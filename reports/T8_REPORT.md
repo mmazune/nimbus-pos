@@ -13,8 +13,9 @@ Grades: **[live]** run here and seen · **[emulation]** a real state written on 
 
 ## Verdict
 
-**Done, with the look below the pass mark on 18 screens.** Every phase is built against T6's API. All eight Done-when
-lines are proven [live], and Done-when 8 is partly settled by a decision. The three final runs on `3683668` passed in a
+**Done, with the look below the pass mark on 18 screens.** Every phase is built against T6's API. Done-when 1 to 7 are proven
+[live]. Done-when 8 is proven for the rows (every row T8 built says `built` with its score). Phase 7's "look review
+20/24 pass" is not met on 18 screens; decision 34 settles that, it is not proven. The three final runs on `3683668` passed in a
 row: T1+T3+T5 got 86 passed, 0 failed, 12 skipped by design; T8 got 15 passed; the phone chains got 3 passed. The PIN
 scan found 0 PINs in every part. The look review stopped after three rounds (decision 34): 12 of the 30 screens T8
 built or changed reach 20/24, and 18 score 17–19. Each score is in its SCREENS row, with the remaining findings in
@@ -300,7 +301,7 @@ Each gate names the commit it ran on [live]:
 
 ## Close
 
-Done, with 18 screens below the look-review pass mark. T8 is built on T6's API and all eight Done-when lines are proven.
+Done, with 18 screens below the look-review pass mark. Done-when 1 to 8 are proven; the 20/24 look pass on 18 screens is settled by decision 34, not met.
 Three final runs passed in a row on `3683668`: 86 + 15 + 3 tests, 0 failed, 0 PINs found.
 Two earlier sets are kept: attempt 1 failed once, most likely a T1/T5 table collision; attempt 2 passed before a sheet-field cut was fixed.
 Look review, three rounds (decision 34): 12 of 30 screens at 20/24 or more; 18 at 17–19, with the findings in LOOK_REVIEW_5/6.
