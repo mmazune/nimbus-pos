@@ -1,3 +1,4 @@
+import { assertDayOpen } from '../../common/day/day-open';
 import { allocateOrderNumber } from '../orders/order-number';
 import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
@@ -246,13 +247,14 @@ export class ReservationsService {
     });
     if (!table) throw new NotFoundException('Table not found in this branch');
 
-    let seatedOrderId: string | null = null;
-
-    if (dto.createOrder) {
-      // Create a new DINE_IN order linked to this reservation
-      // T9 phase 1: numbered by the one allocator, under the branch lock (RT6 R2).
-      const order = await this.prisma.$transaction(async (tx) =>
-        tx.order.create({
+    // T13 (RT9 F26): the seat and its order are one transaction, so two seats at once leave one
+    // order (the loser's order rolls back with its refused transition).
+    const { seatedOrderId, applied } = await this.prisma.$transaction(async (tx) => {
+      let orderId: string | null = null;
+      if (dto.createOrder) {
+        // T9 phase 1: numbered by the one allocator, under the branch lock (RT6 R2).
+        await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+        const order = await tx.order.create({
           data: {
             orgId: ctx.organizationId,
             branchId: ctx.branchId,
@@ -263,17 +265,28 @@ export class ReservationsService {
             status: 'NEW',
             notes: dto.orderNotes || null,
           },
-        }),
-      );
-      seatedOrderId = order.id;
-    }
-
-    const applied = await this.applyGuardedTransition(id, ctx, ReservationStatus.CONFIRMED, {
-      status: ReservationStatus.SEATED,
-      seatedAt: new Date(),
-      tableId: seatTableId,
-      seatedOrderId,
-      updatedById: userId,
+        });
+        orderId = order.id;
+      }
+      const res = await tx.reservation.updateMany({
+        where: {
+          id,
+          branchId: ctx.branchId,
+          orgId: ctx.organizationId,
+          status: { in: [ReservationStatus.CONFIRMED] },
+        },
+        data: {
+          status: ReservationStatus.SEATED,
+          seatedAt: new Date(),
+          tableId: seatTableId,
+          seatedOrderId: orderId,
+          updatedById: userId,
+        },
+      });
+      if (res.count === 0) {
+        throw new ConflictException('Reservation was modified concurrently; refresh and retry');
+      }
+      return { seatedOrderId: orderId, applied: true };
     });
     if (!applied) {
       throw new ConflictException('Reservation was modified concurrently; refresh and retry');

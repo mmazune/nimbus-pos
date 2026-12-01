@@ -1,3 +1,4 @@
+import { assertDayOpen } from '../../common/day/day-open';
 import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
 import {
   CardScheme,
@@ -361,6 +362,7 @@ export class QuickSaleService {
     dto: QuickSaleDto,
     plan: Plan,
   ) {
+    await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
     const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
     const order = await tx.order.create({
       data: {

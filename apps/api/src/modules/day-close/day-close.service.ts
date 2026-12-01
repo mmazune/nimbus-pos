@@ -1,3 +1,4 @@
+import { lockDayExclusive } from '../../common/day/day-open';
 import {
   BadRequestException,
   ConflictException,
@@ -62,10 +63,15 @@ export class DayCloseService {
   }
 
   /** Every loose end of the day, with the way out of each. */
-  async looseEnds(ctx: Ctx, day: string, end: Date): Promise<LooseEnd[]> {
+  async looseEnds(
+    ctx: Ctx,
+    day: string,
+    end: Date,
+    db: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<LooseEnd[]> {
     const b = { branchId: ctx.branchId, orgId: ctx.organizationId };
     const out: LooseEnd[] = [];
-    const orders = await this.prisma.order.findMany({
+    const orders = await db.order.findMany({
       where: { ...b, status: { in: [...OPEN] }, createdAt: { lt: end } },
       include: {
         table: { select: { label: true } },
@@ -75,7 +81,9 @@ export class DayCloseService {
     });
     for (const o of orders) {
       const carried = (o.metadata as { carriedOver?: { fromDay?: string } } | null)?.carriedOver;
-      if (carried?.fromDay === day) continue;
+      // T13 (RT9 F20): a carry made on or after this day covers it (a bill carried this
+      // morning, after the hour turned, still lets yesterday close).
+      if (carried?.fromDay && carried.fromDay >= day) continue;
       out.push({
         kind: 'OPEN_TABLE',
         subjectType: 'Order',
@@ -97,7 +105,7 @@ export class DayCloseService {
         });
       }
     }
-    const tills = await this.prisma.tillSession.findMany({
+    const tills = await db.tillSession.findMany({
       where: {
         branchId: ctx.branchId,
         openedAt: { lt: end },
@@ -119,7 +127,7 @@ export class DayCloseService {
         waysOut: ['POST /api/tills/:id/reconcile', 'Answer its request for approval'],
       });
     }
-    const pending = await this.prisma.payment.findMany({
+    const pending = await db.payment.findMany({
       where: { branchId: ctx.branchId, status: 'PENDING', createdAt: { lt: end } },
     });
     for (const p of pending) {
@@ -134,7 +142,7 @@ export class DayCloseService {
         ],
       });
     }
-    const intents = await this.prisma.paymentIntent.findMany({
+    const intents = await db.paymentIntent.findMany({
       where: {
         branchId: ctx.branchId,
         status: { in: ['PENDING', 'REQUIRES_ACTION'] },
@@ -150,7 +158,7 @@ export class DayCloseService {
         waysOut: ['Cancel it, or take the payment another way'],
       });
     }
-    const requests = await this.prisma.storeRequest.findMany({
+    const requests = await db.storeRequest.findMany({
       where: { branchId: ctx.branchId, status: 'ISSUED', createdAt: { lt: end } },
     });
     for (const r of requests) {
@@ -206,6 +214,7 @@ export class DayCloseService {
     });
     if (already)
       throw new ConflictException({ code: 'DAY_CLOSED', message: `${w.day} is already closed` });
+    // A fast answer outside the lock; the same checks run again under it (T13 RT9 F5).
     const ends = await this.looseEnds(ctx, w.day, w.end);
     if (ends.length > 0) {
       throw new ConflictException({
@@ -214,19 +223,19 @@ export class DayCloseService {
         looseEnds: ends,
       });
     }
-    const report = await this.reports.dayFigures(ctx, w.start, w.end);
     const batchId = randomUUID();
     // Two closes of the same day at once: the unique (branch, day) row lets one through; the
     // other answers 409, never 500.
     let closed: Awaited<ReturnType<typeof this.closeInTx>>;
     try {
-      closed = await this.closeInTx(ctx, me, w, report, batchId);
+      closed = await this.closeInTx(ctx, me, w, batchId);
     } catch (e) {
       if ((e as { code?: string })?.code === 'P2002') {
         throw new ConflictException({ code: 'DAY_CLOSED', message: `${w.day} is already closed` });
       }
       throw e;
     }
+    const report = closed.report;
     await this.audit.log({
       actorUserId: me.id,
       action: 'BUSINESS_DAY_CLOSED',
@@ -241,60 +250,79 @@ export class DayCloseService {
     ctx: Ctx,
     me: Me,
     w: { day: string; start: Date; end: Date },
-    report: Awaited<ReturnType<ReportBookService['dayFigures']>>,
     batchId: string,
   ) {
-    return this.prisma.$transaction(async (tx) => {
-      const row = await tx.businessDay.create({
-        data: {
-          orgId: ctx.organizationId,
-          branchId: ctx.branchId,
-          day: w.day,
-          closedById: me.id,
-          report: report as unknown as Prisma.InputJsonValue,
-          resetBatch: batchId,
-        },
-      });
-      // Manual sold-out marks and counted-down numbers reset; the RESET rows are the list the
-      // chef sees at opening ("still sold out?").
-      const rows = await tx.$queryRaw<{ menu_item_id: string }[]>`
-        SELECT "menu_item_id" FROM "menu_item_availability"
-         WHERE "branch_id" = ${ctx.branchId} AND ("state" = 'SOLD_OUT' OR "left" IS NOT NULL)
-         ORDER BY "menu_item_id" FOR UPDATE`;
-      const now = new Date();
-      for (const { menu_item_id: menuItemId } of rows) {
-        const before = await tx.menuItemAvailability.findUniqueOrThrow({ where: { menuItemId } });
-        await tx.menuItemAvailability.update({
-          where: { menuItemId },
+    return this.prisma.$transaction(
+      async (tx) => {
+        // T13 (RT9 F5, decision D1): the day lock, exclusive. Every order, line, send and payment
+        // takes it shared, so this waits for those already in flight and holds new ones back;
+        // the loose ends and the figures are then read here, and nothing lands between the read
+        // and the closed day.
+        await lockDayExclusive(tx, ctx.branchId);
+        const ends = await this.looseEnds(ctx, w.day, w.end, tx);
+        if (ends.length > 0) {
+          throw new ConflictException({
+            code: 'LOOSE_ENDS',
+            message: `${ends.length} loose end${ends.length === 1 ? '' : 's'} before the day can close`,
+            looseEnds: ends,
+          });
+        }
+        const report = await this.reports.dayFigures(ctx, w.start, w.end, tx);
+        const row = await tx.businessDay.create({
           data: {
-            state: 'AVAILABLE',
-            source: 'MANUAL',
-            left: null,
-            lowAt: DEFAULT_LOW_AT,
-            since: now,
-            byUserId: me.id,
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            day: w.day,
+            closedById: me.id,
+            report: report as unknown as Prisma.InputJsonValue,
+            resetBatch: batchId,
           },
         });
-        await logChange(tx, ctx, menuItemId, {
-          change: 'RESET',
-          fromState: before.state,
-          toState: 'AVAILABLE',
-          source: before.source,
-          leftBefore: before.left,
-          leftAfter: null,
-          byUserId: me.id,
-          batchId,
-          createdAt: now,
+        // Manual sold-out marks and counted-down numbers reset; the RESET rows are the list the
+        // chef sees at opening ("still sold out?").
+        const rows = await tx.$queryRaw<{ menu_item_id: string }[]>`
+        SELECT "menu_item_id" FROM "menu_item_availability"
+         WHERE "branch_id" = ${ctx.branchId} AND ("state" = 'SOLD_OUT' OR "left" IS NOT NULL)
+           -- T13 (RT9 F19): only marks set in the day being closed (or before it); closing a
+           -- past day leaves today's marks alone.
+           AND "since" < ${w.end}
+         ORDER BY "menu_item_id" FOR UPDATE`;
+        const now = new Date();
+        for (const { menu_item_id: menuItemId } of rows) {
+          const before = await tx.menuItemAvailability.findUniqueOrThrow({ where: { menuItemId } });
+          await tx.menuItemAvailability.update({
+            where: { menuItemId },
+            data: {
+              state: 'AVAILABLE',
+              source: 'MANUAL',
+              left: null,
+              lowAt: DEFAULT_LOW_AT,
+              since: now,
+              byUserId: me.id,
+            },
+          });
+          await logChange(tx, ctx, menuItemId, {
+            change: 'RESET',
+            fromState: before.state,
+            toState: 'AVAILABLE',
+            source: before.source,
+            leftBefore: before.left,
+            leftAfter: null,
+            byUserId: me.id,
+            batchId,
+            createdAt: now,
+          });
+        }
+        // "We have it" lasts until day close.
+        await tx.stockAvailabilityOverride.updateMany({
+          where: { branchId: ctx.branchId, businessDay: w.day, clearedAt: null },
+          data: { clearedAt: now },
         });
-      }
-      // "We have it" lasts until day close.
-      await tx.stockAvailabilityOverride.updateMany({
-        where: { branchId: ctx.branchId, businessDay: w.day, clearedAt: null },
-        data: { clearedAt: now },
-      });
-      await this.alerts.clear(tx, ctx, 'DAY_NOT_CLOSED', 'BusinessDay', w.day, 'closed');
-      return row;
-    });
+        await this.alerts.clear(tx, ctx, 'DAY_NOT_CLOSED', 'BusinessDay', w.day, 'closed');
+        return { ...row, report };
+      },
+      { timeout: 30_000, maxWait: 30_000 },
+    );
   }
 
   /** GET /api/day-close/report?day= — a closed day's report as it was made. */
@@ -375,6 +403,14 @@ export class DayCloseService {
     if (!reason || !reason.trim()) throw new BadRequestException('A walk-out needs a reason');
     const res = await this.prisma.$transaction(async (tx) => {
       const o = await this.lockOpenOrder(tx, ctx, orderId);
+      // T13 (RT9 F7): a mobile-money payment still waiting would be taken on a voided bill.
+      const waiting = await tx.payment.count({ where: { orderId: o.id, status: 'PENDING' } });
+      if (waiting > 0) {
+        throw new ConflictException({
+          code: 'PAYMENT_PENDING',
+          message: 'A payment is waiting on this bill. Confirm it or change its method first.',
+        });
+      }
       const paid = await tx.payment.aggregate({
         where: { orderId: o.id, status: 'COMPLETED' },
         _sum: { amount: true },

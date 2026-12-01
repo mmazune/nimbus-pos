@@ -1,3 +1,4 @@
+import { assertDayOpen } from '../../common/day/day-open';
 import {
   Injectable,
   NotFoundException,
@@ -246,6 +247,7 @@ export class PaymentsService {
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
+      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
       // Lock the order, then judge everything against the locked state.
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({
@@ -864,6 +866,7 @@ export class PaymentsService {
     // E1F (B3, S4): the gate, the balance check and the payment row are one transaction under
     // the order's row lock, so a reference cannot be posted on an order a close is finishing.
     const payment = await this.prisma.$transaction(async (tx) => {
+      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${dto.orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({
         where: { id: dto.orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
