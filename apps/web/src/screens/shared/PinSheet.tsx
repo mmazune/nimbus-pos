@@ -15,7 +15,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { answerWithPin, PIN_TRIES_PER_REQUEST, pinRefusalWords, type ApprovalRequest } from "./approval-requests";
 
-export type PinFact = { label: string; value: string };
+export type PinFact = { label: string; value: string; tone?: "red" | "amber" | "green" };
 
 type Props = {
   placement: SheetPlacement;
@@ -96,11 +96,12 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
     >
       <div className="grid grid-cols-1 gap-kit-16 sm:grid-cols-2 sm:gap-kit-24">
         <div className="flex flex-col gap-kit-8">
-          <div className="flex flex-col" data-pin-facts>
+          {/* T11: the facts sit in their own grey block, so the PIN pad is not alone on a white sheet. */}
+          <div className="flex flex-col rounded-kit-control bg-kit-canvas px-kit-16 py-kit-8" data-pin-facts>
             {facts.map((f) => (
-              <div key={f.label} className="flex items-baseline justify-between gap-kit-12 py-kit-4">
+              <div key={f.label} className="flex min-h-kit-row-s items-center justify-between gap-kit-12">
                 <Text variant="sup" tone="muted">{f.label}</Text>
-                <Text variant="body" strong>{f.value}</Text>
+                <Text variant="body" strong tone={f.tone ?? "text"}>{f.value}</Text>
               </div>
             ))}
           </div>
@@ -110,7 +111,7 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
               : `Any supervisor on shift types their own PIN here. Their name goes on it with ${asker}’s.`}
           </Text>
         </div>
-        <div className="flex flex-col gap-kit-12" data-pin-pad aria-live="polite">
+        <div className="flex flex-col gap-kit-12 pb-kit-8" data-pin-pad aria-live="polite">
           <PinDots length={pinLength} filled={error && !pin && !locked ? pinLength : pin.length} bad={Boolean(error) && !pin && !locked} />
           {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}
           <PinKeys

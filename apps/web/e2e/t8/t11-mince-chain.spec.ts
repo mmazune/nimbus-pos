@@ -229,6 +229,7 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
     await sk.page.locator("[data-store-receive-find]").getByRole("button", { name: /^Beef mince/ }).first().click();
     const lines = sk.page.locator("[data-store-receive-lines]");
     await lines.getByLabel(/^Amount/).fill("25");
+    await lines.getByLabel(/^Price per/).fill("36000");
     await sk.page.getByRole("button", { name: /^Receive 1 line/ }).click();
     await expect(sk.page.locator("[data-store-receive-result]")).toBeVisible();
     await expect.poll(toBuy, { timeout: 15_000 }).toBe(0);

@@ -131,7 +131,7 @@ export function SetPinScreen() {
       <Card padding="roomy" label="Set your own PIN">
         <div className="flex flex-col gap-kit-16" data-pin-code>
           <Text variant="h" as="h2">Set your own PIN</Text>
-          <Text variant="body" tone="muted">Type the setup code a manager gave you. It works once.</Text>
+          <Text variant="body" tone="muted">Type the setup code a manager gave you. It works once; with it you choose your own PIN and nobody else sees it.</Text>
           <Field label="Setup code" value={token} onChange={setToken} name="setupCode" autoComplete="off" />
           {error ? <Text variant="sup" tone="red">{error}</Text> : null}
           <Button tone="filled" disabled={busy || !token.trim()} onClick={() => void checkToken(token)}>
@@ -156,7 +156,10 @@ export function SetPinScreen() {
       <Card padding="roomy" label={step === "first" ? `Type ${len} numbers` : "Type the same again"}>
         <div className="flex flex-col gap-kit-16" data-pin-set={step}>
           <Text variant="h" as="h2" align="center">{step === "first" ? `Type ${len} numbers` : `Type the same ${len} again`}</Text>
-          <Text variant="sup" tone="muted" align="center">{`Step ${step === "first" ? 1 : 2} of 2`}</Text>
+          {/* The step list beside the card says this on a terminal; a phone has no list, so it says it here. */}
+          <div className="md:hidden">
+            <Text variant="sup" tone="muted" align="center">{`Step ${step === "first" ? 1 : 2} of 2 · nobody else sees your PIN`}</Text>
+          </div>
           <PinDots length={len} filled={typing.length} />
           {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}
           <PinKeys
@@ -179,6 +182,9 @@ export function SetPinScreen() {
           >
             Start over
           </Button>
+          <div className="flex justify-center md:hidden">
+            <Button tone="text" onClick={() => void router.replace("/lock")}>Back to the lock screen</Button>
+          </div>
         </div>
       </Card>
     );
@@ -188,7 +194,7 @@ export function SetPinScreen() {
     <div className="flex min-h-dvh flex-col bg-kit-canvas font-kit" data-set-pin-screen>
       <SlimHeader title={venue ?? "Nimbus POS"} context={terminal} />
       <main className="flex flex-1 flex-col items-center justify-center gap-kit-32 px-kit-16 py-kit-24 md:flex-row md:gap-kit-56">
-        <section className={["w-full flex-none flex-col gap-kit-16 md:flex md:w-kit-sheet-side", step === "code" ? "flex" : "hidden"].join(" ")}>
+        <section className={["w-full flex-none flex-col gap-kit-16 md:w-kit-sheet-side", step === "code" ? "hidden" : "hidden md:flex"].join(" ")}>
           {step !== "code" ? (
             <>
               <div>
@@ -197,9 +203,7 @@ export function SetPinScreen() {
               </div>
               <Card padding="regular" label="Steps">{steps}</Card>
             </>
-          ) : (
-            <Text variant="body" tone="muted">A manager gives each new person a setup code. With it you choose your own PIN, on this terminal; nobody else sees it.</Text>
-          )}
+          ) : null}
         </section>
         <section className="w-full flex-none md:w-kit-pin-card">{body}</section>
       </main>

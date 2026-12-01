@@ -214,7 +214,7 @@ export function TillScreen() {
               placement={wide.phone ? "bottom" : "middle"}
               requestId={signOff.requestId}
               summary="Till difference"
-              facts={[{ label: toCents(varianceAmount) < 0n ? "Short" : "Over", value: `UGX ${groupCents(toCents(varianceAmount) < 0n ? -toCents(varianceAmount) : toCents(varianceAmount))}` }]}
+              facts={[{ label: toCents(varianceAmount) < 0n ? "Short" : "Over", value: `UGX ${groupCents(toCents(varianceAmount) < 0n ? -toCents(varianceAmount) : toCents(varianceAmount))}`, tone: toCents(varianceAmount) < 0n ? "red" : "amber" }]}
               onAnswered={(r) => {
                 setPinOpen(false);
                 setSignOff(null);

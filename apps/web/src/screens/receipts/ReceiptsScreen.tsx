@@ -506,6 +506,7 @@ export function RefundSheet({
         facts={[
           { label: "Refund", value: `UGX ${groupCents(toCents(waiting.amount))}` },
           { label: "Why", value: reason.trim() },
+          ...(chosen ? [{ label: "Goes back as", value: ({ CASH: "Cash", CARD: "Card", MOMO: "Mobile money", MOBILE_MONEY: "Mobile money", BANK_TRANSFER: "Bank" } as Record<string, string>)[String(chosen.method).toUpperCase()] ?? "The payment it came from" }] : []),
         ]}
         onAnswered={(r) => {
           setPinOpen(false);
