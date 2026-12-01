@@ -1,3 +1,5 @@
+import { allocateOrderNumber } from '../orders/order-number';
+import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
   Injectable,
   NotFoundException,
@@ -82,24 +84,12 @@ export class ReservationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
-  ) { }
+  ) {}
 
   // ── Number Generation ──
 
   private async generateReservationNumber(branchId: string): Promise<string> {
-    const last = await this.prisma.reservation.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { reservationNumber: true },
-    });
-
-    let nextSeq = 1;
-    if (last?.reservationNumber) {
-      const match = last.reservationNumber.match(/RES-(\d+)/);
-      if (match) nextSeq = parseInt(match[1], 10) + 1;
-    }
-
-    return `RES-${String(nextSeq).padStart(6, '0')}`;
+    return nextNumber(this.prisma, 'reservations', branchId, 'RES');
   }
 
   // ── Create ──
@@ -121,29 +111,32 @@ export class ReservationsService {
       );
     }
 
-    const reservationNumber = await this.generateReservationNumber(ctx.branchId);
-
-    const reservation = await this.prisma.reservation.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        reservationNumber,
-        customerName: dto.customerName,
-        customerPhone: dto.customerPhone || null,
-        customerEmail: dto.customerEmail || null,
-        partySize: dto.partySize,
-        reservationAt: new Date(dto.reservationAt),
-        expectedDurationMinutes: dto.expectedDurationMinutes || null,
-        source: (dto.source as ReservationSource) || ReservationSource.MANUAL,
-        status: ReservationStatus.PENDING,
-        notes: dto.notes || null,
-        specialRequests: dto.specialRequests || null,
-        tableId: dto.tableId || null,
-        depositRequired: dto.depositRequired != null ? new Decimal(dto.depositRequired) : null,
-        createdById: userId,
-      },
-      include: { table: true, deposits: true, events: true },
+    // T9: numbered by the numeric MAX, retried if two are made at the same instant.
+    const reservation = await retryOnUnique(async () => {
+      const reservationNumber = await this.generateReservationNumber(ctx.branchId);
+      return this.prisma.reservation.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          reservationNumber,
+          customerName: dto.customerName,
+          customerPhone: dto.customerPhone || null,
+          customerEmail: dto.customerEmail || null,
+          partySize: dto.partySize,
+          reservationAt: new Date(dto.reservationAt),
+          expectedDurationMinutes: dto.expectedDurationMinutes || null,
+          source: (dto.source as ReservationSource) || ReservationSource.MANUAL,
+          status: ReservationStatus.PENDING,
+          notes: dto.notes || null,
+          specialRequests: dto.specialRequests || null,
+          tableId: dto.tableId || null,
+          depositRequired: dto.depositRequired != null ? new Decimal(dto.depositRequired) : null,
+          createdById: userId,
+        },
+        include: { table: true, deposits: true, events: true },
+      });
     });
+    const reservationNumber = reservation.reservationNumber;
 
     // Record creation event
     await this.prisma.reservationEvent.create({
@@ -197,9 +190,7 @@ export class ReservationsService {
       notes: dto.notes ?? reservation.notes,
     });
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     await this.prisma.reservationEvent.create({
@@ -259,19 +250,21 @@ export class ReservationsService {
 
     if (dto.createOrder) {
       // Create a new DINE_IN order linked to this reservation
-      const orderNumber = await this.generateOrderNumber(ctx.branchId);
-      const order = await this.prisma.order.create({
-        data: {
-          orgId: ctx.organizationId,
-          branchId: ctx.branchId,
-          userId,
-          tableId: seatTableId,
-          orderNumber,
-          serviceType: 'DINE_IN',
-          status: 'NEW',
-          notes: dto.orderNotes || null,
-        },
-      });
+      // T9 phase 1: numbered by the one allocator, under the branch lock (RT6 R2).
+      const order = await this.prisma.$transaction(async (tx) =>
+        tx.order.create({
+          data: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            userId,
+            tableId: seatTableId,
+            orderNumber: await allocateOrderNumber(tx, ctx.branchId),
+            serviceType: 'DINE_IN',
+            status: 'NEW',
+            notes: dto.orderNotes || null,
+          },
+        }),
+      );
       seatedOrderId = order.id;
     }
 
@@ -283,9 +276,7 @@ export class ReservationsService {
       updatedById: userId,
     });
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     // Waiter MVP — auto-occupy the table once the party is seated, regardless of
@@ -352,9 +343,7 @@ export class ReservationsService {
       },
     );
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     // Handle deposit outcome
@@ -418,9 +407,7 @@ export class ReservationsService {
       },
     );
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     // Handle deposit outcome
@@ -903,10 +890,10 @@ export class ReservationsService {
   }
 
   /** Whether a scheduled active reservation has passed its grace window. */
-  private computeOverdue(row: {
-    status: string;
-    reservationAt: Date | string;
-  }): { overdue: boolean; overdueByMinutes: number } {
+  private computeOverdue(row: { status: string; reservationAt: Date | string }): {
+    overdue: boolean;
+    overdueByMinutes: number;
+  } {
     if (row.status !== ReservationStatus.PENDING && row.status !== ReservationStatus.CONFIRMED) {
       return { overdue: false, overdueByMinutes: 0 };
     }
@@ -966,21 +953,5 @@ export class ReservationsService {
       },
       data: { status: newStatus },
     });
-  }
-
-  private async generateOrderNumber(branchId: string): Promise<string> {
-    const lastOrder = await this.prisma.order.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { orderNumber: true },
-    });
-
-    let nextSeq = 1;
-    if (lastOrder?.orderNumber) {
-      const match = lastOrder.orderNumber.match(/ORD-(\d+)/);
-      if (match) nextSeq = parseInt(match[1], 10) + 1;
-    }
-
-    return `ORD-${String(nextSeq).padStart(6, '0')}`;
   }
 }

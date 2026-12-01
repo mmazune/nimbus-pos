@@ -50,6 +50,8 @@ describe('RefundsService', () => {
       user: {
         findUnique: jest.fn(),
       },
+      // RT6 R1: the payment row is locked inside the refund's transaction.
+      $queryRaw: jest.fn().mockResolvedValue([]),
       $transaction: jest.fn((cb: any) => cb(prisma)),
     };
     approvals = {

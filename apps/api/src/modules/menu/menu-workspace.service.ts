@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { MenuSection } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { availabilityView } from './availability-engine';
+import { StockAvailabilityService } from '../stock/stock-availability.service';
 
 interface BranchContext {
   branchId: string;
@@ -29,7 +30,11 @@ export function initialsOf(name: string): string {
  */
 @Injectable()
 export class MenuWorkspaceService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    // T9 self-review: sold out from stock reaches the menu the screens read.
+    @Optional() private readonly stockAvailability?: StockAvailabilityService,
+  ) {}
 
   async getWorkspace(ctx: BranchContext, now: Date = new Date()) {
     const where = { branchId: ctx.branchId, orgId: ctx.organizationId };
@@ -151,8 +156,24 @@ export class MenuWorkspaceService {
           required: g.required,
           options: g.options,
         })),
-      availability: availabilityView(it.availability),
+      availability: availabilityView(it.availability) as ReturnType<typeof availabilityView> & {
+        stock?: unknown;
+      },
     }));
+    if (this.stockAvailability) {
+      // Additive: a stock-tracked item's answer gains its stock block, and `source: STOCK` with
+      // its state where stock is the strongest reason (03 section 6).
+      const tracked = await this.prisma.menuItem.findMany({
+        where: { branchId: ctx.branchId, soldAs: { not: 'NOT_TRACKED' } },
+        select: { id: true },
+      });
+      const ids = new Set(tracked.map((t) => t.id));
+      for (const it of outItems) {
+        if (!ids.has(it.id)) continue;
+        const answer = await this.stockAvailability.answer(this.prisma, ctx as any, it.id);
+        it.availability = this.stockAvailability.merge(it.availability, answer) as any;
+      }
+    }
 
     const qtyById = new Map(sales.map((s) => [s.menu_item_id, Number(s.qty)]));
     const sections = SECTIONS.map((section) => {

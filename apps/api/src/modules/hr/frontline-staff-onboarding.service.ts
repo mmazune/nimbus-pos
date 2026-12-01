@@ -101,9 +101,25 @@ export class FrontlineStaffOnboardingService {
     if (realEmail) {
       existingUser = await this.prisma.user.findUnique({
         where: { email: realEmail },
-        include: { memberships: true } as any,
+        include: { memberships: true, userRoles: { include: { role: true } } } as any,
       });
       if (existingUser) {
+        // RT6 R24: frontline onboarding hands the manager the person's PIN and password setup
+        // tokens, so it never takes an existing person who holds any other kind of role (an
+        // owner, a manager, an accountant): their session would carry those rights.
+        const roles = ((existingUser as any).userRoles ?? []) as Array<{
+          role: { name: string; jobRole: string | null };
+        }>;
+        const other = roles.find(
+          (ur) => !isFrontlinePinFirstRole(ur.role.jobRole as JobRole | null),
+        );
+        if (other) {
+          throw new ConflictException({
+            code: 'EXISTING_PERSON_NOT_FRONTLINE',
+            message:
+              'This email belongs to someone who already holds a role that is not frontline; add them through people settings, not frontline onboarding.',
+          });
+        }
         const memberships = (existingUser as any).memberships as Array<{
           organizationId: string;
           branchId: string;

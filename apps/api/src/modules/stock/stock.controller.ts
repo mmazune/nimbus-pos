@@ -10,6 +10,7 @@ import {
   Query,
   Req,
   UseGuards,
+  Optional,
 } from '@nestjs/common';
 import { Request } from 'express';
 import { IsIn, IsInt, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
@@ -17,6 +18,7 @@ import { StockKind } from '@prisma/client';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { StockService, TAKE_OUT_REASONS, TakeOutReason } from './stock.service';
+import { StockAvailabilityService } from './stock-availability.service';
 
 const AMOUNT = /^\d{1,9}(\.\d{1,3})?$/;
 
@@ -113,7 +115,10 @@ type Me = { id: string; permissions?: string[] };
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class StockController {
-  constructor(private readonly stock: StockService) {}
+  constructor(
+    private readonly stock: StockService,
+    @Optional() private readonly availability?: StockAvailabilityService,
+  ) {}
 
   @Get('stock/levels')
   @Permissions('pos:stock:read')
@@ -123,12 +128,27 @@ export class StockController {
 
   @Get('stock/servings-left')
   @Permissions('pos:menu:read')
-  servingsLeft(
+  async servingsLeft(
     @Query('menuItemId') menuItemId: string,
     @Query('servingId') servingId: string,
     @Req() req: Request,
   ) {
-    return this.stock.servingsLeft((req as any).branchContext, menuItemId, servingId || undefined);
+    const ctx = (req as any).branchContext;
+    const base = await this.stock.servingsLeft(ctx, menuItemId, servingId || undefined);
+    if (!this.availability) return base;
+    // T9 phase 2: the venue or item mode, the low mark and "We have it" ride along (additive).
+    const s = await this.availability.answer(
+      this.stock['prisma'],
+      ctx,
+      menuItemId,
+      servingId || null,
+    );
+    return {
+      ...base,
+      mode: s.mode,
+      lowServings: s.lowServings,
+      overriddenToday: s.overriddenToday,
+    };
   }
 
   @Get('stock/movements')

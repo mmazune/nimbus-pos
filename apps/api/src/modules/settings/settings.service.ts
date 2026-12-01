@@ -84,6 +84,12 @@ export class SettingsService {
     if (dto.tillVarianceLimit !== undefined)
       data.tillVarianceLimit = new Prisma.Decimal(dto.tillVarianceLimit);
     if (dto.businessDayEndsHour !== undefined) data.businessDayEndsHour = dto.businessDayEndsHour;
+    if (dto.stockAvailabilityMode !== undefined)
+      data.stockAvailabilityMode = dto.stockAvailabilityMode;
+    if (dto.openItemCap !== undefined) data.openItemCap = new Prisma.Decimal(dto.openItemCap);
+    if (dto.serviceChargePct !== undefined)
+      data.serviceChargePct = new Prisma.Decimal(dto.serviceChargePct);
+    if (dto.tipsAtPayment !== undefined) data.tipsAtPayment = dto.tipsAtPayment;
     if (dto.metadata !== undefined) data.metadata = dto.metadata as Prisma.InputJsonValue;
     if (dto.anomalyThresholds !== undefined)
       data.anomalyThresholds = dto.anomalyThresholds as Prisma.InputJsonValue;
