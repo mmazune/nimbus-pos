@@ -97,7 +97,7 @@ export class StockService {
     // uses at once insert one row, and ON CONFLICT never aborts a surrounding transaction.
     await db.$executeRaw`
       INSERT INTO "stores" ("id", "org_id", "branch_id", "name", "kind", "is_active", "created_at", "updated_at")
-      VALUES (${createId()}, ${ctx.organizationId}, ${ctx.branchId}, 'Main store', 'MAIN', true, now(), now())
+      VALUES (${createId()}, ${ctx.organizationId}, ${ctx.branchId}, 'Main store', 'MAIN', true, (now() AT TIME ZONE 'UTC'), (now() AT TIME ZONE 'UTC'))
       ON CONFLICT DO NOTHING`;
     return db.store.findFirstOrThrow({
       where: { branchId: ctx.branchId, kind: 'MAIN', isActive: true },
@@ -138,19 +138,22 @@ export class StockService {
     const id = createId();
     const rows = await tx.$queryRaw<{ id: string }[]>`
       INSERT INTO "stock_movements" ("id","org_id","branch_id","store_id","inventory_item_id","amount","type",
-        "reason","note","ref_type","ref_id","order_item_id","user_id","approved_by_id","unit_cost","value","dedupe_key")
+        "reason","note","ref_type","ref_id","order_item_id","user_id","approved_by_id","unit_cost","value","dedupe_key","created_at")
       VALUES (${id}, ${ctx.organizationId}, ${ctx.branchId}, ${m.storeId}, ${m.inventoryItemId}, ${m.amount},
         ${m.type}::"StockMovementType", ${m.reason ?? null}, ${m.note ?? null}, ${m.refType ?? null}, ${m.refId ?? null},
         ${m.orderItemId ?? null}, ${m.userId ?? null}, ${m.approvedById ?? null}, ${unitCost.toFixed(6)}::numeric,
-        ${value.toFixed(2)}::numeric, ${m.dedupeKey ?? null})
+        ${value.toFixed(2)}::numeric, ${m.dedupeKey ?? null},
+        -- T13: UTC like every Prisma-written time (the column has no zone; a database whose
+        -- zone is not UTC stored local time here, 3 hours off in Kampala).
+        (now() AT TIME ZONE 'UTC'))
       ON CONFLICT ("dedupe_key") DO NOTHING
       RETURNING "id"`;
     if (rows.length === 0) return null;
     await tx.$executeRaw`
       INSERT INTO "store_levels" ("id","store_id","inventory_item_id","on_hand","updated_at")
-      VALUES (${createId()}, ${m.storeId}, ${m.inventoryItemId}, ${m.amount}, now())
+      VALUES (${createId()}, ${m.storeId}, ${m.inventoryItemId}, ${m.amount}, (now() AT TIME ZONE 'UTC'))
       ON CONFLICT ("store_id","inventory_item_id")
-      DO UPDATE SET "on_hand" = "store_levels"."on_hand" + EXCLUDED."on_hand", "updated_at" = now()`;
+      DO UPDATE SET "on_hand" = "store_levels"."on_hand" + EXCLUDED."on_hand", "updated_at" = (now() AT TIME ZONE 'UTC')`;
     if (this.availability) await this.availability.afterMove(tx, ctx, m.storeId, m.inventoryItemId);
     return tx.stockMovement.findUniqueOrThrow({ where: { id } });
   }
@@ -828,6 +831,11 @@ export class StockService {
           kind: it?.stockKind,
           onHand: l.onHand,
           negative: l.onHand < 0,
+          // T13 phase 1 (additive): the store's minimum and fill-to for this item, in base
+          // units (null when not set), and whether it is below the minimum.
+          minimum: l.minimum ?? null,
+          fillTo: l.fillTo ?? null,
+          belowMinimum: l.minimum !== null && l.minimum !== undefined && l.onHand < l.minimum,
           ...(seesCost && it
             ? { value: new Decimal(it.costPerBase).mul(l.onHand).toDecimalPlaces(2).toString() }
             : {}),
