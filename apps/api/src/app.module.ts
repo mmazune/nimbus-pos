@@ -5,6 +5,7 @@ import { ApprovalRequestsModule } from './modules/approval-requests/approval-req
 import { StockModule } from './modules/stock/stock.module';
 import { StaffAlertsModule } from './modules/staff-alerts/staff-alerts.module';
 import { DayCloseModule } from './modules/day-close/day-close.module';
+import { MoneyExceptionsModule } from './modules/money-exceptions/money-exceptions.module';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -71,6 +72,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     ApprovalRequestsModule,
     StaffAlertsModule,
     DayCloseModule,
+    MoneyExceptionsModule,
     StockModule,
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,

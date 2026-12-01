@@ -822,6 +822,11 @@ model OrgSettings {
     costChangePct             Decimal  @default(10) @map("cost_change_pct") @db.Decimal(5, 2)
     // T9 phase 2 — sold out from stock: OFF, WARN (default) or BLOCK for the venue.
     stockAvailabilityMode     StockAvailabilityMode @default(WARN) @map("stock_availability_mode")
+    // T9 phase 5 — money exceptions (07 "Money"): the waiter's cap on an open item (above it a
+    // supervisor's PIN), a service charge added to every bill, and a tip line at payment.
+    openItemCap               Decimal  @default(20000) @map("open_item_cap") @db.Decimal(12, 2)
+    serviceChargePct          Decimal  @default(0) @map("service_charge_pct") @db.Decimal(5, 2)
+    tipsAtPayment             Boolean  @default(false) @map("tips_at_payment")
     createdAt                 DateTime @default(now()) @map("created_at")
     updatedAt                 DateTime @updatedAt @map("updated_at")
 
@@ -1363,6 +1368,8 @@ model Order {
     tax               Decimal     @default(0) @db.Decimal(12, 2)
     discount          Decimal     @default(0) @db.Decimal(10, 2)
     total             Decimal     @default(0) @db.Decimal(12, 2)
+    // T9 phase 5 — the venue's service charge on this bill (included in total).
+    serviceCharge     Decimal     @default(0) @map("service_charge") @db.Decimal(12, 2)
     anomalyFlags      Json?       @map("anomaly_flags")
     notes             String?
     metadata          Json?
@@ -7950,4 +7957,38 @@ model BusinessDay {
 
     @@unique([branchId, day])
     @@map("business_days")
+}
+
+/// T9 phase 5 — happy hour: a price for one item between set hours on set days (Kampala).
+model HappyHour {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    menuItemId  String   @map("menu_item_id")
+    price       Decimal  @db.Decimal(12, 2)
+    /// 0 = Sunday … 6 = Saturday.
+    days        Int[]
+    startMinute Int      @map("start_minute")
+    endMinute   Int      @map("end_minute")
+    isActive    Boolean  @default(true) @map("is_active")
+    createdById String   @map("created_by_id")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    @@index([branchId, menuItemId])
+    @@map("happy_hours")
+}
+
+/// T9 phase 5 — a tip given at payment: kept apart from sales, tied to the bill and the method.
+model Tip {
+    id        String        @id @default(cuid())
+    orgId     String        @map("org_id")
+    branchId  String        @map("branch_id")
+    orderId   String        @map("order_id")
+    amount    Decimal       @db.Decimal(12, 2)
+    method    PaymentMethod
+    byUserId  String        @map("by_user_id")
+    createdAt DateTime      @default(now()) @map("created_at")
+
+    @@index([branchId, createdAt])
+    @@map("tips")
 }

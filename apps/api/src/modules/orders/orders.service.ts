@@ -1,5 +1,6 @@
 import { allocateOrderNumber } from './order-number';
 import { StockService } from '../stock/stock.service';
+import { happyHourPrice } from '../money-exceptions/happy-hour';
 import { StockAvailabilityService } from '../stock/stock-availability.service';
 import { recipeRowsForLine } from '../stock/line-ingredients';
 import { allowedActions } from './allowed-actions';
@@ -362,6 +363,11 @@ export class OrdersService {
         offerBase = new Decimal(lockedOfferBase);
       } else if (menuItem.isOffer && menuItem.offerPrice !== null) {
         offerBase = new Decimal(menuItem.offerPrice);
+      } else {
+        // T9 phase 5: a happy-hour price for this item now is an offer like any other; the
+        // normal price stays beside the line and the price is locked on later edits.
+        const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date());
+        if (hh) offerBase = hh.price;
       }
     }
 
@@ -519,13 +525,27 @@ export class OrdersService {
       }
     }
 
-    const total = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
+    const afterDiscount = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
+    // T9 phase 5: the venue's service charge, a percentage added to the bill (0 by default).
+    const orderRow = await db.order.findUnique({ where: { id: orderId }, select: { orgId: true } });
+    const sc = orderRow
+      ? await db.orgSettings.findUnique({
+          where: { orgId: orderRow.orgId },
+          select: { serviceChargePct: true },
+        })
+      : null;
+    const serviceCharge = afterDiscount
+      .mul(new Decimal(sc?.serviceChargePct ?? 0))
+      .div(100)
+      .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+    const total = afterDiscount.add(serviceCharge);
 
     await db.order.update({
       where: { id: orderId },
       data: {
         subtotal: subtotal.toDecimalPlaces(2),
         discount: discountAmount.toDecimalPlaces(2),
+        serviceCharge,
         total: total.toDecimalPlaces(2),
       },
     });
@@ -638,6 +658,28 @@ export class OrdersService {
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });
+
+    // T9 phase 5: a line priced by a happy hour is written down (Exceptions report).
+    if (pricing.offerBasePrice && pricing.normalPrice) {
+      const hh = await happyHourPrice(this.prisma, ctx.branchId, dto.menuItemId, new Date());
+      if (hh && hh.price.eq(pricing.offerBasePrice)) {
+        await this.audit.log({
+          actorUserId: userId,
+          action: 'HAPPY_HOUR_PRICE',
+          entityType: 'orderItem',
+          entityId: item.id,
+          metadata: {
+            orderId,
+            branchId: ctx.branchId,
+            reason: 'happy hour',
+            value: new Decimal(pricing.normalPrice).sub(pricing.offerBasePrice).mul(quantity).toFixed(2),
+            detail: { happyHourId: hh.id, normal: pricing.normalPrice.toString(), happy: hh.price.toFixed(2) },
+          },
+          ipAddress: meta.ipAddress,
+          userAgent: meta.userAgent,
+        });
+      }
+    }
 
     return item;
   }
@@ -797,6 +839,11 @@ export class OrdersService {
    * the last unsent line is sent or removed and the payments cover the bill, it closes here,
    * through the close door, so it never sits paid and open with no way out.
    */
+  /** T9 phase 5: a pending payment confirmed or its method changed may settle the bill. */
+  async settleIfPaid(userId: string, ctx: BranchContext, orderId: string, meta: RequestMeta) {
+    return this.closeIfSettled(userId, ctx, orderId, meta);
+  }
+
   private async closeIfSettled(
     userId: string,
     ctx: BranchContext,

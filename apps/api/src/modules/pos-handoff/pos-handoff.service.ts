@@ -168,16 +168,24 @@ export class PosHandoffService {
       }),
       tx.order.findUnique({
         where: { id: orderId },
-        select: { tax: true, discount: true },
+        select: { tax: true, discount: true, orgId: true },
       }),
     ]);
     if (!order) return;
     const subtotal = this.recomputeTotals(items);
-    const total = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
+    const before = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
+    // T9 phase 5: the venue's service charge, as OrdersService.recalcOrderTotals adds it.
+    const sc = await tx.orgSettings.findUnique({
+      where: { orgId: order.orgId },
+      select: { serviceChargePct: true },
+    });
+    const serviceCharge = round2(before.mul(new Decimal(sc?.serviceChargePct ?? 0)).div(100));
+    const total = before.add(serviceCharge);
     await tx.order.update({
       where: { id: orderId },
       data: {
         subtotal: subtotal.toFixed(2),
+        serviceCharge: serviceCharge.toFixed(2),
         total: total.toFixed(2),
       },
     });

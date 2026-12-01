@@ -71,6 +71,8 @@ export const EXCEPTION_ACTIONS = [
   'ORDER_CARRIED_OVER',
   'SERVICE_CHARGE_REMOVED',
   'HAPPY_HOUR_PRICE',
+  'ORDER_SPLIT_BY_GUEST',
+  'TIP_RECORDED',
 ];
 
 /**
@@ -140,7 +142,11 @@ export class ReportBookService {
           include: { cashMovements: true },
           orderBy: { openedAt: 'asc' },
         });
-        columns = ['tillCode', 'openedAt', 'status', 'float', 'cashIn', 'paidOut', 'dropped', 'expected', 'counted', 'difference', 'signedOffById'];
+        const noSale = await this.prisma.auditLog.findMany({
+          where: { action: 'DRAWER_OPENED_NO_SALE', entityId: { in: tills.map((t) => t.id) } },
+          select: { entityId: true },
+        });
+        columns = ['tillCode', 'openedAt', 'status', 'float', 'cashIn', 'paidOut', 'dropped', 'expected', 'counted', 'difference', 'signedOffById', 'noSaleOpenings'];
         rows = tills.map((t) => ({
           tillCode: t.tillCode,
           openedAt: t.openedAt.toISOString(),
@@ -153,6 +159,7 @@ export class ReportBookService {
           counted: t.countedCash === null ? null : money(t.countedCash),
           difference: t.variance === null ? null : money(t.variance),
           signedOffById: t.varianceSignedOffById,
+          noSaleOpenings: noSale.filter((a) => a.entityId === t.id).length,
         }));
         totals = { tills: rows.length, difference: money(sum(rows.map((r) => r.difference as string))) };
         break;
@@ -300,6 +307,28 @@ export class ReportBookService {
             detail: JSON.stringify(m.detail ?? {}),
           };
         });
+        // Venue money settings (service charge, tips) are organisation-wide rows: listed too.
+        const set = await this.prisma.auditLog.findMany({
+          where: { action: 'ORG_SETTINGS_UPDATED', createdAt: range, metadata: { path: ['orgId'], equals: ctx.organizationId } },
+          include: { actor: { select: { firstName: true, lastName: true } } },
+          orderBy: { createdAt: 'asc' },
+        });
+        for (const e of set) {
+          const fields = (((e.metadata ?? {}) as any).fields ?? []) as string[];
+          const moneyFields = fields.filter((f) => ['serviceChargePct', 'tipsAtPayment', 'openItemCap'].includes(f));
+          if (!moneyFields.length) continue;
+          rows.push({
+            at: e.createdAt.toISOString(),
+            what: 'MONEY_SETTING_CHANGED',
+            who: e.actor ? `${e.actor.firstName} ${e.actor.lastName?.[0] ?? ''}.`.trim() : null,
+            why: null,
+            value: null,
+            approvedById: null,
+            orderId: null,
+            detail: JSON.stringify({ fields: moneyFields }),
+          });
+        }
+        rows.sort((a, b2) => String(a.at).localeCompare(String(b2.at)));
         totals = { exceptions: rows.length };
         notes.push('Bill reprints and bills changed after printing wait for a bill-print event (E4); none can appear yet.');
         break;

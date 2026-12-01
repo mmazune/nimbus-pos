@@ -61,6 +61,21 @@ export class UpdateOrgSettingsDto {
   @IsIn(['OFF', 'WARN', 'BLOCK'])
   stockAvailabilityMode?: 'OFF' | 'WARN' | 'BLOCK';
 
+  /** T9 phase 5 — the waiter's cap on an open item's price (above it a supervisor's PIN). */
+  @IsOptional()
+  @Matches(/^\d{1,10}(\.\d{1,2})?$/)
+  openItemCap?: string;
+
+  /** T9 phase 5 — a service charge percentage added to every bill (0 = none). */
+  @IsOptional()
+  @Matches(/^\d{1,2}(\.\d{1,2})?$/)
+  serviceChargePct?: string;
+
+  /** T9 phase 5 — a tip line at payment. */
+  @IsOptional()
+  @IsBoolean()
+  tipsAtPayment?: boolean;
+
   @IsOptional()
   @IsString()
   @MaxLength(500)
