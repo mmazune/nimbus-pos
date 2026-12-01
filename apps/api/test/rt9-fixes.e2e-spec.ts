@@ -5,7 +5,7 @@
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { bootWorld, T2World } from './support/t2-helpers';
-import { freshVenue, openShifts, orderWith, P, Venue } from './support/t13-helpers';
+import { freshVenue, openShifts, orderWith } from './support/t13-helpers';
 
 jest.setTimeout(300000);
 

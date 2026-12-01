@@ -92,12 +92,18 @@ describe('RT9 day close', () => {
   it("closing yesterday leaves today's sold-out marks alone", async () => {
     const x = await venue();
     const fish = (await x.v.item('RT9 fish', 30000)).id;
-    expect((await http().post(`/api/menu/items/${fish}/sold-out`).set(x.v.as(x.chef.token))).status).toBeLessThan(300);
-    const today = (await http().get('/api/day-close').set(x.v.as(x.manager.token))).body.day as string;
+    expect(
+      (await http().post(`/api/menu/items/${fish}/sold-out`).set(x.v.as(x.chef.token))).status,
+    ).toBeLessThan(300);
+    const today = (await http().get('/api/day-close').set(x.v.as(x.manager.token))).body
+      .day as string;
     const y = new Date(`${today}T12:00:00Z`);
     y.setUTCDate(y.getUTCDate() - 1);
     const yesterday = y.toISOString().slice(0, 10);
-    const c = await http().post('/api/day-close').set(x.v.as(x.manager.token)).send({ day: yesterday });
+    const c = await http()
+      .post('/api/day-close')
+      .set(x.v.as(x.manager.token))
+      .send({ day: yesterday });
     expect(c.status).toBe(200);
     const a = await w.prisma.menuItemAvailability.findUnique({ where: { menuItemId: fish } });
     expect(a?.state).toBe('SOLD_OUT');

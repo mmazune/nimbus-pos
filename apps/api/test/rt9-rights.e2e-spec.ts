@@ -30,7 +30,10 @@ afterAll(async () => w?.app.close());
 /** A manager of a second, fictional organisation, signed in there. */
 async function otherOrgManager() {
   const org = await w.prisma.organization.create({
-    data: { name: `RT9 Other Org ${w.run}`, slug: `rt9-${w.run}-${randomBytes(2).toString('hex')}` } as any,
+    data: {
+      name: `RT9 Other Org ${w.run}`,
+      slug: `rt9-${w.run}-${randomBytes(2).toString('hex')}`,
+    } as any,
   });
   const branch = await w.prisma.branch.create({
     data: { organizationId: org.id, name: `RT9 Other Branch ${w.run}` } as any,
@@ -47,14 +50,20 @@ async function otherOrgManager() {
   });
   await w.prisma.userRole.create({ data: { userId: user.id, roleId: role.id } });
   await w.prisma.membership.create({
-    data: { userId: user.id, organizationId: org.id, branchId: branch.id, roleId: role.id, isDefaultBranch: true },
+    data: {
+      userId: user.id,
+      organizationId: org.id,
+      branchId: branch.id,
+      roleId: role.id,
+      isDefaultBranch: true,
+    },
   });
   const login = await http().post('/api/auth/login').send({ email: user.email, password });
   return { token: login.body.accessToken as string, branchId: branch.id };
 }
 
 describe('RT9 the fix(rt6f) commits', () => {
-  it('R23 across organisations: a second organisation\'s invitation cannot set the password of an account another made', async () => {
+  it("R23 across organisations: a second organisation's invitation cannot set the password of an account another made", async () => {
     const email = `rt9.invitee.${w.run}@example.test`;
     const first = await http()
       .post('/api/onboarding/invitations')
@@ -69,7 +78,9 @@ describe('RT9 the fix(rt6f) commits', () => {
     const token = second.body?.invitations?.[0]?.invitationToken;
     const chosen = `Taken-${randomBytes(6).toString('hex')}-9a`;
     if (token) {
-      await http().post('/api/auth/invitations/accept').send({ invitationToken: token, newPassword: chosen });
+      await http()
+        .post('/api/auth/invitations/accept')
+        .send({ invitationToken: token, newPassword: chosen });
     }
     const login = await http().post('/api/auth/login').send({ email, password: chosen });
     expect(login.status).toBe(401);

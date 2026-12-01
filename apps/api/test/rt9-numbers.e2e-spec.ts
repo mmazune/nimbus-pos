@@ -17,7 +17,8 @@ beforeAll(async () => {
   w = await bootWorld();
   v = await freshVenue(w, 'Numbers');
   waiters = [];
-  for (const n of ['Ama', 'Bwire', 'Cissy', 'Dan', 'Esi']) waiters.push(await v.person('Waiter', n));
+  for (const n of ['Ama', 'Bwire', 'Cissy', 'Dan', 'Esi'])
+    waiters.push(await v.person('Waiter', n));
   supervisor = await v.person('Supervisor', 'Grace');
   await openShifts(w, v, waiters);
   soup = (await v.item('RT9 soup', 8000)).id;

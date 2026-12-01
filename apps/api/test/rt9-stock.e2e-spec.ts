@@ -22,8 +22,14 @@ async function tracked(name: string, grams: number, perServing: number) {
     .post('/api/inventory/items')
     .set(w.as(manager.token))
     .send({ name: `${name} stock ${w.run}`, unit: 'g', theoreticalUnitCost: '1' });
-  await http().patch(`/api/stock/items/${c.body.id}`).set(w.as(manager.token)).send({ stockKind: 'WEIGHT' });
-  await http().put(`/api/stock/items/${c.body.id}/cost`).set(w.as(manager.token)).send({ unitCost: '10' });
+  await http()
+    .patch(`/api/stock/items/${c.body.id}`)
+    .set(w.as(manager.token))
+    .send({ stockKind: 'WEIGHT' });
+  await http()
+    .put(`/api/stock/items/${c.body.id}/cost`)
+    .set(w.as(manager.token))
+    .send({ unitCost: '10' });
   if (grams > 0)
     await http()
       .post('/api/stock/opening')
@@ -33,8 +39,13 @@ async function tracked(name: string, grams: number, perServing: number) {
   await http()
     .post(`/api/inventory/recipes/${d}`)
     .set(w.as(manager.token))
-    .send({ ingredients: [{ inventoryItemId: c.body.id, qtyPerUnit: String(perServing), unit: 'g' }] });
-  await http().patch(`/api/menu/items/${d}/sold-as`).set(w.as(manager.token)).send({ soldAs: 'RECIPE' });
+    .send({
+      ingredients: [{ inventoryItemId: c.body.id, qtyPerUnit: String(perServing), unit: 'g' }],
+    });
+  await http()
+    .patch(`/api/menu/items/${d}/sold-as`)
+    .set(w.as(manager.token))
+    .send({ soldAs: 'RECIPE' });
   return { inv: c.body.id as string, dish: d };
 }
 const level = async (inv: string) =>
@@ -81,7 +92,10 @@ beforeAll(async () => {
     .set(w.as(manager.token))
     .send({ name: `RT9 stock kitchen ${w.run}`, kind: 'POINT' });
   kitchenId = k.body.id;
-  await http().put('/api/stores/stations/KITCHEN').set(w.as(manager.token)).send({ storeId: kitchenId });
+  await http()
+    .put('/api/stores/stations/KITCHEN')
+    .set(w.as(manager.token))
+    .send({ storeId: kitchenId });
 });
 afterAll(async () => {
   if (kitchenLinkBefore)
@@ -141,7 +155,10 @@ describe('RT9 split-items with the same line twice', () => {
       });
     expect(r.status).toBe(400);
     const lines = await w.prisma.orderItem.findMany({
-      where: { OR: [{ orderId: l.orderId }, { order: { splitFromOrderId: l.orderId } }], voidedAt: null },
+      where: {
+        OR: [{ orderId: l.orderId }, { order: { splitFromOrderId: l.orderId } }],
+        voidedAt: null,
+      },
     });
     expect(lines.reduce((t, x) => t + x.quantity, 0)).toBe(3);
   });
