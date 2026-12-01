@@ -197,12 +197,22 @@ export class ApprovalRequestsService {
     return { data: rows.map((r) => this.shape(r, now)), total: rows.length };
   }
 
-  async get(ctx: Ctx, id: string) {
+  async get(ctx: Ctx, id: string, viewer?: { id: string; permissions: string[] }) {
     await this.sweepClimbs(ctx);
     const r = await this.prisma.approvalRequest.findFirst({
       where: { id, orgId: ctx.organizationId, branchId: ctx.branchId },
     });
     if (!r) throw new NotFoundException('Request not found');
+    // RT6 R8: the person who asked, or someone who may answer; nobody else reads a request
+    // (a till's holds the counted and expected cash). 404, so its existence is not confirmed.
+    if (
+      viewer &&
+      r.requestedById !== viewer.id &&
+      !viewer.permissions.includes(ANSWER_KEY) &&
+      !viewer.permissions.includes(ANSWER_MANAGER_KEY)
+    ) {
+      throw new NotFoundException('Request not found');
+    }
     const [requestedBy, decidedBy] = await Promise.all([
       this.prisma.user.findUnique({ where: { id: r.requestedById }, select: SAFE_USER_SELECT }),
       r.decidedById
@@ -246,13 +256,22 @@ export class ApprovalRequestsService {
       throw new ForbiddenException('Only the person who asked can take a PIN for this request');
     }
     if (req.status !== 'PENDING') throw new ConflictException(`Request is ${req.status}`);
-    const tries = Number((req.payload as any)?.pinTries ?? 0);
-    if (tries >= MAX_PIN_TRIES_PER_REQUEST) {
+    // RT6 R5: a try is taken atomically BEFORE the PIN is checked, so PINs sent at once cannot
+    // all pass a count read earlier. Every PIN typed on the device uses one of the five.
+    const taken = await this.prisma.$queryRaw<{ tries: number }[]>`
+      UPDATE "approval_requests"
+         SET "payload" = jsonb_set(COALESCE("payload", '{}'::jsonb), '{pinTries}',
+               to_jsonb(COALESCE(("payload"->>'pinTries')::int, 0) + 1))
+       WHERE "id" = ${req.id} AND "status" = 'PENDING'
+         AND COALESCE(("payload"->>'pinTries')::int, 0) < ${MAX_PIN_TRIES_PER_REQUEST}
+      RETURNING (("payload"->>'pinTries')::int) AS "tries"`;
+    if (taken.length !== 1) {
       throw new HttpException(
         { code: 'PIN_TRIES_USED', message: 'Too many wrong PINs; answer it from Approvals' },
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
+    const tries = taken[0].tries;
 
     const approver = await this.prisma.user.findUnique({
       where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
@@ -272,16 +291,12 @@ export class ApprovalRequestsService {
       !(approver.pinLockedUntil && approver.pinLockedUntil > new Date()) &&
       (await bcrypt.compare(String(pin), approver.quickPinHash));
     if (!pinOk) {
-      await this.prisma.approvalRequest.update({
-        where: { id: req.id },
-        data: { payload: { ...((req.payload as object) ?? {}), pinTries: tries + 1 } },
-      });
       await this.audit.log({
         actorUserId: requester.id,
         action: 'APPROVAL_PIN_REFUSED',
         entityType: 'ApprovalRequest',
         entityId: req.id,
-        metadata: { branchId: ctx.branchId, tries: tries + 1 },
+        metadata: { branchId: ctx.branchId, tries },
       });
       throw new UnauthorizedException({
         code: 'PIN_NOT_RECOGNISED',
@@ -290,9 +305,14 @@ export class ApprovalRequestsService {
     }
     const perms = [
       ...new Set(
-        approver!.userRoles.flatMap((ur) =>
-          ur.role.rolePermissions.map((rp) => rp.permission.action),
-        ),
+        approver!.userRoles
+          // RT6 R10: only roles that apply here (no org/branch on the role = everywhere).
+          .filter(
+            (ur) =>
+              (!ur.orgId || ur.orgId === ctx.organizationId) &&
+              (!ur.branchId || ur.branchId === ctx.branchId),
+          )
+          .flatMap((ur) => ur.role.rolePermissions.map((rp) => rp.permission.action)),
       ),
     ];
     return this.answer(ctx, id, approver!.id, perms, decision, 'PIN_ON_DEVICE', note);

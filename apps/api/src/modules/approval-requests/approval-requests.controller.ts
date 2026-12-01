@@ -54,8 +54,11 @@ export class ApprovalRequestsController {
   }
 
   @Get(':id')
-  get(@Param('id') id: string, @Req() req: Request) {
-    return this.approvals.get((req as any).branchContext, id);
+  get(@Param('id') id: string, @CurrentUser() user: Me, @Req() req: Request) {
+    return this.approvals.get((req as any).branchContext, id, {
+      id: user.id,
+      permissions: user.permissions ?? [],
+    });
   }
 
   @Post(':id/decide')

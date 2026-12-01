@@ -226,7 +226,10 @@ describe('Requests for approval (step 5)', () => {
         .post(`/api/approval-requests/${reqId}/pin`)
         .set(w.as(cashier.token))
         .send({ pin: '90817', decision: 'APPROVE' });
-    await Promise.all(Array.from({ length: 10 }, wrong));
+    const codes = (await Promise.all(Array.from({ length: 10 }, wrong))).map((r) => r.status);
+    // Each wrong PIN either reached the check (401) or found the tries used (429).
+    expect(codes.filter((c) => c === 401).length).toBeLessThanOrEqual(5);
+    expect(codes.every((c) => c === 401 || c === 429)).toBe(true);
     const right = await w
       .http()
       .post(`/api/approval-requests/${reqId}/pin`)
