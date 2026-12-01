@@ -1,0 +1,110 @@
+=== look2 run 1 part C on 0e4cd1f 2026-12-01T20:01:37Z: e2e/t8/chains.spec.ts e2e/t8/t11-alerts-chain.spec.ts e2e/t8/t11-bends-chain.spec.ts e2e/t8/t11-mince-chain.spec.ts 
+t8-stack: database nimbus_event_t8_522527b6
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t8/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 46464 on :4100, branch cmx54i305000350w7s3y1ra3l
+Running 8 tests using 1 worker
+[1/8] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+[2/8] [vp-1440x900] › e2e/t8/chains.spec.ts:195:5 › A burger takes 150 g of mince, through the screens
+[3/8] [vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[4/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+  1) [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('[data-supervisor-alert="REQUEST_WAITING"]')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" with timeout 15000ms
+      - waiting for locator('[data-supervisor-alert="REQUEST_WAITING"]')
+      103 |   await sup.page.goto("/supervisor/approvals");
+      104 |   const climbed = sup.page.locator('[data-supervisor-alert="REQUEST_WAITING"]');
+    > 105 |   await expect(climbed).toBeVisible({ timeout: 15_000 });
+          |                         ^
+      106 |   await expect(climbed).toContainText("Passed to you");
+      107 |   await expect.poll(() => badge(sup.page, "approvals"), { timeout: 10_000 }).toBeGreaterThan(0);
+      108 |   await shot11(sup.page, `phase3-Supervisor-also-needs-you-${TAG}.png`);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/error-context.md
+[5/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:130:5 › mobile money pending: on the cashier's Till until the code is entered
+[6/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:162:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
+[7/8] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:90:5 › Everything that bends, from the touch screens
+  2) [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:90:5 › Everything that bends, from the touch screens 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Search the whole menu' })
+        - locator resolved to <button type="button" class="flex h-kit-target flex-none items-center gap-kit-8 rounded-kit-seg bg-kit-primary-2 px-kit-12 text-left text-kit-sup text-kit-on-primary-muted w-kit-search-w-lg active:bg-kit-primary outline-none focus-visible:shadow-kit-focus transition-colors duration-kit-press ease-kit select-none touch-manipulation">…</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+      - element was detached from the DOM, retrying
+      60 | async function search(page: Page, words: string) {
+      61 |   const box = page.getByRole("textbox", { name: "Search the whole menu" });
+    > 62 |   if (!(await box.isVisible())) await page.getByRole("button", { name: "Search the whole menu" }).click();
+         |                                                                                                   ^
+      63 |   await box.fill(words);
+      64 | }
+      65 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/error-context.md
+[8/8] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once
+  3) [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once 
+    Error: POST /stock-counts/cmx54jvxe00avrbqn7gwbmrvq/close → 409 {"code":"NEEDS_MANAGER_NOTE","message":"A difference is above the limit; the manager writes a note before the count closes","lines":[{"inventoryItemId":"cmx54i36c01bc50w7yjy0hj9x","value":"-311400.00","limit":"20000.00"}]}
+      37 |   });
+      38 |   const text = await res.text();
+    > 39 |   if (!ok.includes(res.status)) throw new Error(`${method} ${path} → ${res.status} ${text.slice(0, 240)}`);
+         |                                       ^
+      40 |   return (text ? JSON.parse(text) : undefined) as T;
+      41 | }
+      42 |
+    Error Context: e2e/.evidence/test-output/t8-t11-mince-chain-Mince-r-a6caf-ns-on-two-terminals-at-once-vp-1440x900/error-context.md
+  3 failed
+    [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:90:5 › Everything that bends, from the touch screens 
+    [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once 
+  5 passed (1.3m)
+pin-scan: 17 PINs, 94 files scanned, 0 found
+exit 1

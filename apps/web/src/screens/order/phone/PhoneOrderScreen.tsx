@@ -121,7 +121,11 @@ export function PhoneOrderScreen(p: Props) {
   const held = session.lines.filter((l) => l.state === "unsent" && l.serverId && (l.held || l.fireAt));
   const unsent = session.lines
     .filter((l) => l.state === "unsent" && !(l.serverId && (l.held || l.fireAt)))
-    .map((l) => (l.unsendable || p.menu?.items[l.menuItemId]?.availability.state === "soldOut" ? { ...l, unsendable: true } : l));
+    .map((l) =>
+      l.serverId && p.session.refusedIds.has(l.serverId)
+        ? { ...l, unsendable: true, noStock: true }
+        : l.unsendable || p.menu?.items[l.menuItemId]?.availability.state === "soldOut" ? { ...l, unsendable: true } : l,
+    );
   const rounds = sentRounds(session.lines);
   const status = session.order?.status;
   const roundWord = status === "READY" ? "Ready" : status === "IN_KITCHEN" || status === "SENT" ? "In the kitchen" : status === "SERVED" ? "Served" : null;
@@ -260,7 +264,7 @@ export function PhoneOrderScreen(p: Props) {
               </section>
             ) : null}
             {unsent.length ? (
-              <section aria-label="Not sent">
+              <section aria-label="Not sent" data-order-unsent>
                 <div className="pb-kit-4 pt-kit-4"><Text variant="cap" tone="muted">Not sent · tap a line to change it</Text></div>
                 {unsent.map((l) =>
                   l.unsendable ? (

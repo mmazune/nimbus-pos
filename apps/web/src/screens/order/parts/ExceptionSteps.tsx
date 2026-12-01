@@ -80,6 +80,7 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
   const [line, setLine] = useState<OrderLineModel | null>(null);
   const [pin, setPin] = useState("");
   const [cap, setCap] = useState<string | null>(null);
+  const [pinStep, setPinStep] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pickable = lines.filter((l) => l.serverId && l.state !== "voided");
@@ -122,7 +123,8 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
     const shillings = Number(price || 0);
     const ready = name.trim().length >= 2 && shillings > 0;
     const needPin = cap !== null;
-    const label = ready ? `Add ${name.trim()} · UGX ${groupShillings(shillings * 100)}` : "Name it and price it";
+    // The name is on the sheet already; the button says what it costs (it must fit a phone's footer).
+    const label = ready ? `Add · UGX ${groupShillings(shillings * 100)}` : "Name it and price it";
     return (
       <Sheet
         placement={placement}
@@ -140,12 +142,22 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
         }
       >
         <div className="flex flex-col gap-kit-12" data-exception-step="openItem">
-          <Field label="What it is" required value={name} placeholder="Birthday cake, cutting" onChange={(v) => setName(v.slice(0, 80))} />
-          <Field label="Price, UGX" required value={price ? groupShillings(Number(price) * 100) : ""} inputMode="numeric" placeholder="15,000" onChange={(v) => { setCap(null); setPrice(digits(v)); }} />
-          <div className="grid grid-cols-2 gap-kit-8">
-            <OptionTile label="Kitchen" current={station === "KITCHEN"} onClick={() => setStation("KITCHEN")} />
-            <OptionTile label="Bar" current={station === "BAR"} onClick={() => setStation("BAR")} />
-          </div>
+          {needPin ? (
+            // With the PIN pad the fields fold to one line, so the pad and the button fit a phone.
+            <div className="flex items-center justify-between gap-kit-12 rounded-kit-control bg-kit-canvas px-kit-16 py-kit-12">
+              <Text variant="body" strong>{name.trim()}</Text>
+              <Button tone="text" onClick={() => setCap(null)}>Change</Button>
+            </div>
+          ) : (
+            <>
+              <Field label="What it is" required value={name} placeholder="Birthday cake, cutting" onChange={(v) => setName(v.slice(0, 80))} />
+              <Field label="Price, UGX" required value={price ? groupShillings(Number(price) * 100) : ""} inputMode="numeric" placeholder="15,000" onChange={(v) => { setCap(null); setPrice(digits(v)); }} />
+              <div className="grid grid-cols-2 gap-kit-8">
+                <OptionTile label="Kitchen" current={station === "KITCHEN"} onClick={() => setStation("KITCHEN")} />
+                <OptionTile label="Bar" current={station === "BAR"} onClick={() => setStation("BAR")} />
+              </div>
+            </>
+          )}
           {needPin ? <PinBox pin={pin} setPin={setPin} busy={busy} bad={Boolean(error)} label="Supervisor’s PIN" /> : null}
           {error ? <Text variant="sup" tone="red">{error}</Text> : null}
         </div>
@@ -157,7 +169,8 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
     if (!line) return linePicker("Change a price");
     const unit = line.quantity > 0 ? Math.round(line.lineMinor / line.quantity) : line.lineMinor;
     const shillings = Number(price || 0);
-    const ready = price !== "" && reason.trim().length >= 3 && pin.length >= 6;
+    const filledIn = price !== "" && reason.trim().length >= 3;
+    const ready = filledIn && pin.length >= 6;
     return (
       <Sheet
         placement={placement}
@@ -168,16 +181,33 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
           <>
             {back}
             <span className="flex-1" />
-            <Button tone="filled" disabled={!ready || busy} onClick={() => void run(() => changeLinePrice(ctx as Ctx, orderId as string, line.serverId as string, { price: String(shillings), reason: reason.trim(), supervisorPin: pin }), { leave: false, message: `${line.name} is now UGX ${groupShillings(shillings * 100)}` }, true)}>
-              {busy ? "Saving…" : price ? `Set UGX ${groupShillings(shillings * 100)}` : "Type the new price"}
-            </Button>
+            {pinStep ? (
+              <Button tone="filled" disabled={!ready || busy} onClick={() => void run(() => changeLinePrice(ctx as Ctx, orderId as string, line.serverId as string, { price: String(shillings), reason: reason.trim(), supervisorPin: pin }), { leave: false, message: `${line.name} is now UGX ${groupShillings(shillings * 100)}` }, true)}>
+                {busy ? "Saving…" : `Set UGX ${groupShillings(shillings * 100)}`}
+              </Button>
+            ) : (
+              <Button tone="filled" disabled={!filledIn} onClick={() => setPinStep(true)}>
+                {price ? "Next: the supervisor’s PIN" : "Type the new price"}
+              </Button>
+            )}
           </>
         }
       >
         <div className="flex flex-col gap-kit-12" data-exception-step="price">
-          <Field label="New price each, UGX" required value={price ? groupShillings(Number(price) * 100) : ""} inputMode="numeric" placeholder={groupShillings(unit)} onChange={(v) => setPrice(digits(v))} />
-          <Field label="Why" required value={reason} placeholder="Served cold" onChange={setReason} />
-          <PinBox pin={pin} setPin={setPin} busy={busy} bad={Boolean(error)} label="Supervisor’s PIN" />
+          {pinStep ? (
+            <>
+              <div className="flex items-center justify-between gap-kit-12 rounded-kit-control bg-kit-canvas px-kit-16 py-kit-12">
+                <Text variant="body" strong>{`UGX ${groupShillings(shillings * 100)} · ${reason.trim()}`}</Text>
+                <Button tone="text" onClick={() => setPinStep(false)}>Change</Button>
+              </div>
+              <PinBox pin={pin} setPin={setPin} busy={busy} bad={Boolean(error)} label="Supervisor’s PIN" />
+            </>
+          ) : (
+            <>
+              <Field label="New price each, UGX" required value={price ? groupShillings(Number(price) * 100) : ""} inputMode="numeric" placeholder={groupShillings(unit)} onChange={(v) => setPrice(digits(v))} />
+              <Field label="Why" required value={reason} placeholder="Served cold" onChange={setReason} />
+            </>
+          )}
           {error ? <Text variant="sup" tone="red">{error}</Text> : null}
         </div>
       </Sheet>

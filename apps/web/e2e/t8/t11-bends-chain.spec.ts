@@ -58,24 +58,38 @@ async function full(id: string): Promise<Json> {
 const nameOf = (i: Json) => i.menuItem?.name ?? i.name ?? "";
 
 async function search(page: Page, words: string) {
+  // As T8's chains do: on a phone the field is on the screen; on a terminal it opens from the header.
   const box = page.getByRole("textbox", { name: "Search the whole menu" });
-  if (!(await box.isVisible())) await page.getByRole("button", { name: "Search the whole menu" }).click();
+  const opener = page.getByRole("button", { name: "Search the whole menu" });
+  if (PHONE) await expect(box).toBeVisible();
+  else if (!(await box.isVisible())) await opener.click();
   await box.fill(words);
 }
 
-/** Add an item from the search, for one seat (set on the line before Send, as T5 does). */
-async function addFor(page: Page, words: string, name: string, seat: string) {
+/** Add an item from the search; with a seat, set it on the line before Send (as T5 does). */
+async function addFor(page: Page, words: string, name: string, seat?: string) {
   await search(page, words);
   await page.getByRole("button", { name: new RegExp(`^${name}, `) }).first().click();
   const sheet = page.locator("[data-order-item-sheet]");
   if (await sheet.count()) {
-    await sheet.getByRole("button", { name: seat, exact: true }).click();
+    if (seat) await sheet.getByRole("button", { name: seat, exact: true }).click();
     await page.getByRole("button", { name: /^Add/ }).click();
-  } else {
-    await page.locator("[data-order-unsent]").getByRole("button", { name: new RegExp(name) }).last().click();
-    await page.locator("[data-order-item-sheet]").getByRole("button", { name: seat, exact: true }).click();
-    await page.getByRole("button", { name: /^Save/ }).click();
+    return;
   }
+  if (!seat) return;
+  // On a phone the lines sit in the order sheet ("Order · n").
+  const lines = page.locator("[data-order-unsent]");
+  if (!(await lines.isVisible())) await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
+  await lines.getByRole("button", { name: new RegExp(name) }).last().click();
+  await page.locator("[data-order-item-sheet]").getByRole("button", { name: seat, exact: true }).click();
+  await page.getByRole("button", { name: /^Save/ }).click();
+  if (PHONE && (await page.getByRole("dialog").count())) await page.keyboard.press("Escape");
+}
+
+/** On a phone the order's lines sit in the order sheet ("Order · n"). */
+async function showLines(page: Page) {
+  if (await page.locator("[data-order-unsent]").isVisible()) return;
+  await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
 }
 
 async function actions(page: Page) {
@@ -111,9 +125,9 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await expect(ciderTile.locator("s")).toHaveText("9,000");
     await shot11(w.page, `phase4-Happy-hour-${TAG}.png`);
     await rule10(w.page, `Happy hour ${TAG}`, log);
-    await addFor(w.page, "House lager", "House lager", "1");
-    await addFor(w.page, "Light lager", "Light lager", "1");
-    await addFor(w.page, "Dry apple", "Dry apple cider", "1");
+    await addFor(w.page, "House lager", "House lager");
+    await addFor(w.page, "Light lager", "Light lager");
+    await addFor(w.page, "Dry apple", "Dry apple cider");
     await w.page.getByRole("button", { name: /^Send/ }).first().click();
     await expect.poll(async () => (await openOrders(table.id)).length, { timeout: 15_000 }).toBe(1);
     const orderId = (await openOrders(table.id))[0].id as string;
@@ -125,13 +139,13 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     const oi = w.page.locator('[data-exception-step="openItem"]');
     await oi.getByLabel(/What it is/).fill("Whole goat stew pot");
     await oi.getByLabel(/Price, UGX/).fill("45000");
-    await w.page.getByRole("dialog").getByRole("button", { name: /^Add Whole goat stew pot/ }).click();
+    await w.page.getByRole("dialog").getByRole("button", { name: /^Add · UGX 45,000/ }).click();
     await expect(w.page.locator("[data-exception-pin]")).toBeVisible({ timeout: 10_000 });
     await expect(w.page.getByRole("dialog")).toContainText("20,000 cap");
     await shot11(w.page, `phase4-Open-item-PIN-${TAG}.png`);
     await rule10(w.page, `Open item PIN ${TAG}`, log);
     await pinOn(w.page, "[data-exception-pin]", "supervisor1");
-    await w.page.getByRole("dialog").getByRole("button", { name: /^Add Whole goat stew pot/ }).click();
+    await w.page.getByRole("dialog").getByRole("button", { name: /^Add · UGX 45,000/ }).click();
     await expect(w.page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
     await expect.poll(async () => ((await full(orderId)).items as Json[]).some((i) => /goat stew pot/i.test(nameOf(i) + JSON.stringify(i.metadata ?? {}))), { timeout: 15_000 }).toBe(true);
     // The open item is a line like any other: the waiter sends it to the kitchen.
@@ -147,6 +161,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     const pr = w.page.locator('[data-exception-step="price"]');
     await pr.getByLabel(/New price each/).fill("5000");
     await pr.getByLabel("Why").fill("Served warm");
+    await w.page.getByRole("dialog").getByRole("button", { name: /^Next: the supervisor/ }).click();
     await pinOn(w.page, "[data-exception-pin]", "supervisor1");
     await shot11(w.page, `phase4-Price-change-${TAG}.png`);
     await rule10(w.page, `Price change ${TAG}`, log);
@@ -159,6 +174,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await openTable(w.page, "waiter", table2.id);
     await addFor(w.page, "House lager", "House lager", "1");
     await addFor(w.page, "Golden lager", "Golden lager", "2");
+    await showLines(w.page);
     await expect(w.page.locator("[data-order-unsent]")).toContainText("Guest 2");
     await shot11(w.page, `phase4-Seats-${TAG}.png`);
     await rule10(w.page, `Seats ${TAG}`, log);

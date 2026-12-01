@@ -79,8 +79,11 @@ async function freeTable(not: string[] = []): Promise<{ id: string; label: strin
 
 /** The item's tile on the order screen (the search finds it on any group). */
 async function findItem(page: Page, words: string, name: RegExp) {
+  // As T8's chains do: on a phone the field is on the screen; on a terminal it opens from the header.
   const box = page.getByRole("textbox", { name: "Search the whole menu" });
-  if (!(await box.isVisible())) await page.getByRole("button", { name: "Search the whole menu" }).click();
+  const opener = page.getByRole("button", { name: "Search the whole menu" });
+  if (PHONE) await expect(box).toBeVisible();
+  else if (!(await box.isVisible())) await opener.click();
   await box.fill(words);
   return page.getByRole("button", { name }).first();
 }
@@ -89,6 +92,16 @@ async function addItem(page: Page, words: string, name: RegExp) {
   await (await findItem(page, words, name)).click();
   const sheet = page.locator("[data-order-item-sheet]");
   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+}
+
+/** On a phone the order's lines sit in the order sheet ("Order · n"). */
+async function showLines(page: Page) {
+  if (await page.locator("[data-order-unsent]").isVisible()) return;
+  await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
+}
+
+async function hideLines(page: Page) {
+  if (PHONE && (await page.getByRole("dialog").count())) await page.keyboard.press("Escape");
 }
 
 async function send(page: Page) {
@@ -113,7 +126,9 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
     // Another case on this venue left more (T8's burger chain): a spot count by the manager sets it.
     const count = await api<Json>(await m(), "POST", "/stock-counts", { storeId: kitchenId, kind: "SPOT", blind: true, inventoryItemIds: [mince] });
     await api(await m(), "PUT", `/stock-counts/${count.id}/lines/${mince}`, { amount: "1050", unit: "g" });
-    await api(await m(), "POST", `/stock-counts/${count.id}/close`, { note: "T11 case: the kitchen store set to 1,050 g" });
+    // The difference is above the venue's limit, so the manager writes a note before it closes.
+    await api(await m(), "POST", `/stock-counts/${count.id}/manager-note`, { note: "Set to 1,050 g for the mince case" });
+    await api(await m(), "POST", `/stock-counts/${count.id}/close`, {});
   }
   expect(await level(kitchenId, mince), "the kitchen store holds 1,050 g").toBe(1050);
   await api(await m(), "POST", "/stock/opening", { inventoryItemId: bun, amount: "40", unit: "piece", storeId: kitchenId });
@@ -157,7 +172,9 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
     await rule10(b.page, `Check stock ${TAG}`, log);
     await addItem(b.page, "Plain beef", TILE);
     await addItem(b.page, "House lager", /^House lager, /);
+    await showLines(b.page);
     await expect(b.page.locator("[data-order-unsent]")).toContainText(BURGER);
+    await hideLines(b.page);
 
     // 3. The manager blocks the burger: A's tile greys, with since when, within 10 seconds.
     await api(await m(), "PUT", `/menu/items/${burger.id}/stock-mode`, { mode: "BLOCK" });
@@ -179,6 +196,7 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
     // 4. B sends: the burger is refused and shows red with Remove; the lager goes.
     await send(b.page);
     await expect(b.page.getByText(/Not enough in stock to make it\. The rest went to the kitchen\./)).toBeVisible({ timeout: 15_000 });
+    await showLines(b.page);
     const red = b.page.locator("[data-order-line-soldout]").filter({ hasText: BURGER });
     await expect(red).toBeVisible();
     await expect(red).toContainText("Not enough in stock");

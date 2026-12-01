@@ -6,8 +6,8 @@ and `t9/engines-3` (`20044e5`, clean). Mac run (LOCAL-RUN v3): Postgres 127.0.0.
 
 ## Where I am
 
-- Phase 1 done (diagnostic run: T1+T3+T5 86/0; T8 14+1 red fixed: OWN_TILL). Phases 2–4 built; chains
-  `e2e/t8/t11-mince-chain.spec.ts` and `t11-bends-chain.spec.ts` being run. Next: phase 5 look review.
+- Phases 1–4 built; chains pass alone (mince, bends, alerts). Look round 1 fixes in. Full run `look2` going;
+  next: reviewer round on its screenshots, then three final runs.
 
 ## Merge conflicts
 
@@ -33,18 +33,32 @@ and `t9/engines-3` (`20044e5`, clean). Mac run (LOCAL-RUN v3): Postgres 127.0.0.
 10. The stock answers (`GET /api/menu/availability/stock`) are read every 5 s beside T2's changed-since
     poll; a hand change never lifts a stock state (the stock answer merges both).
 11. "We have it" today reads as available (no "0 left", no "Check stock") until the day closes.
-12. Open item, price change, on the house / staff meal, walk-out: no drawing; kit sheets inside the table
-    actions sheet, one filled button each (the walk-out's is the danger button).
+12. Open item, price change, on the house / staff meal: no drawing; kit sheets inside the table actions sheet,
+    one filled button each. Walk-out has a drawing (Walk-Out, Walk-Out-Phone) and is built to it.
 13. The chain blocks the burger with the item's own stock mode (PUT stock-mode): a venue-wide switch
     (PATCH /settings) re-evaluates no alert, so no ITEM_SOLD_OUT and no "since" (listed for T13).
 14. A grey tile is no longer aria-disabled: a tap says why and since when (02 §5.3); T5's two specs choose
     a sellable tile by `data-item-state` (rule 23).
-15. A manager at a touch terminal may work the supervisor's floor (SupervisorSessionGuard): T9's walk-out is
-    the manager's alone and the Walk-Out drawing's route is under T12's `manager/**`.
+15. The manager reaches walk-out from her own floor (T10's `/manager/operations/floor`, which mounts this
+    order screen; the tile shows by `pos:approvals:answer-manager`). The supervisor guard is T8's, unchanged.
 16. Seat numbers are T2's line guest ("Guest 1"); split by seat is T5's split by guest. Words unchanged.
 17. Happy hour: the tile shows the happy price, the usual one struck and "Happy hour" while a window is on
     (read every minute, Kampala time); the server prices the line. Measure rows show the word only.
 18. Pending mobile money settles by its code or changes to cash (no PIN: T9 allows a pending change);
     a completed payment's wrong method is on Receipts (supervisor PIN before the count, manager after).
+
+19. The kitchen banner reads STORE_LOW and also the live suggestion: T9 raises STORE_LOW only when stock moves,
+    not when a minimum is set (listed for T13).
+20. A cashier cannot read `/api/settings` (403): the tip line is offered and the server refuses it when the venue
+    takes no tips; the service charge comes from the order itself.
+21. Happy hour: T9 prices it only on a line without a serving, so an item on happy hour goes without its one
+    serving. Stock still leaves for items sold as bought, by measure (default serving) or by an item-level
+    recipe [code]; a serving-level recipe would not, and the ticket loses the serving word (listed for T13).
+22. Disabled buttons stay as kit.css draws them (neutral tint); PIN keys stay white, on a grey ground under the pad.
+23. Climbs ([emulation]): the wait moved back by SQL on the throwaway venue (T8 decision 26); T9 climbs on read.
+24. An open item carries no seat (T9's route takes no guest), so split by seat runs on a table without one (T13).
+25. "We have it" in warn mode is [code]; block mode is proven live.
+26. T1's and T8's booking cases cap their time at 23:45 (they booked "now + 90 min", past midnight after 22:30).
+27. The mince case sets the kitchen store to 1,050 g with a manager's spot count when another case left more.
 
 ## Left out (and why)

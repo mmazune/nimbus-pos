@@ -97,7 +97,10 @@ test("store low and a request waiting: shown to the chef and the store keeper, g
   const { execFileSync } = await import("node:child_process");
   const dbUrl = process.env.T8_DB_URL;
   if (!dbUrl) throw new Error("T8_DB_URL is not set: run through e2e/t8/stack.sh");
-  execFileSync("psql", [dbUrl, "-X", "-q", "-c", `update staff_alerts set climbs_at = now() - interval '1 minute' where kind = 'REQUEST_WAITING' and subject_id = '${asked.id}' and state = 'OPEN'`]);
+  const moved = execFileSync("psql", [dbUrl, "-X", "-q", "-tA", "-c", `update staff_alerts set climbs_at = raised_at - interval '1 day' where kind = 'REQUEST_WAITING' and subject_id = '${asked.id}' and state = 'OPEN' returning id`]).toString().trim();
+  log.climbMoved = moved.split("\n").filter(Boolean).length;
+  expect(log.climbMoved, "the request's alert row whose wait was moved back").toBe(1);
+  await expect.poll(async () => (await mine("supervisor1", "REQUEST_WAITING")).filter((a) => a.subjectId === asked.id).length, { timeout: 15_000 }).toBe(1);
   const sup = await terminal(browser, WIDE);
   await pinSignIn(sup.page, "supervisor1");
   await sup.page.goto("/supervisor/approvals");

@@ -73,20 +73,27 @@ export function ChangeMethodSheet({ placement, ctx, payments, onClose, onDone }:
       }
     >
       <div className="flex flex-col gap-kit-12" data-change-method>
-        {usable.length > 1 ? (
+        {needPin ? (
+          // With the PIN pad the choices fold to one line, so the pad and the button fit a phone.
+          <div className="flex items-center justify-between gap-kit-12 rounded-kit-control bg-kit-canvas px-kit-16 py-kit-12">
+            <Text variant="body" strong>{`${WORD[String(chosen?.method ?? "")] ?? "Payment"} → ${to ? WORD[to] : ""} · ${reason.trim()}`}</Text>
+            <Button tone="text" onClick={() => setNeedPin(false)}>Change</Button>
+          </div>
+        ) : null}
+        {!needPin && usable.length > 1 ? (
           <div className="grid grid-cols-2 gap-kit-8">
             {usable.map((p) => (
               <OptionTile key={p.id} label={WORD[String(p.method ?? "")] ?? "Payment"} second={`UGX ${groupCents(toCents(p.amount ?? 0))}`} current={paymentId === p.id} onClick={() => { setPaymentId(p.id as string); setTo(null); }} />
             ))}
           </div>
         ) : null}
-        <Text variant="sup" strong>{chosen ? `It was recorded as ${(WORD[String(chosen.method ?? "")] ?? "another method").toLowerCase()}. It really was` : "Choose the payment first"}</Text>
-        <div className="grid grid-cols-3 gap-kit-8">
+        {needPin ? null : <Text variant="sup" strong>{chosen ? `It was recorded as ${(WORD[String(chosen.method ?? "")] ?? "another method").toLowerCase()}. It really was` : "Choose the payment first"}</Text>}
+        <div className={needPin ? "hidden" : "grid grid-cols-3 gap-kit-8"}>
           {(["CASH", "MOMO", "CARD"] as Method[]).map((m) => (
             <OptionTile key={m} label={WORD[m]} current={to === m} disabled={!chosen || chosen.method === m} onClick={() => setTo(m)} />
           ))}
         </div>
-        <Field label="Why" required value={reason} placeholder="The guest paid by phone after all" onChange={setReason} />
+        {needPin ? null : <Field label="Why" required value={reason} placeholder="The guest paid by phone after all" onChange={setReason} />}
         {needPin ? (
           <div className="flex flex-col gap-kit-12" data-change-method-pin>
             <Text variant="row">Supervisor’s PIN</Text>
