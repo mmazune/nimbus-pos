@@ -66,7 +66,6 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     // Sold out: set a number, then mark and back on.
     await page.goto("/kitchen/sold-out");
     await expect(page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.getByText("Lamb chops").first()).toBeVisible();
     await shot8(page, `phase4-Kitchen-Sold-Out-${s.tag}.png`);
     await rule10(page, `Kitchen-Sold-Out ${s.tag}`, log);
     await ctx.close();

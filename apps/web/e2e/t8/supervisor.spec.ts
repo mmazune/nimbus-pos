@@ -46,14 +46,7 @@ for (const s of SIZES) {
     await page.getByRole("button", { name: /^GN Gloria N\.|^Gloria N\./ }).first().click();
     const person = page.locator('[data-team-person="Gloria N."]');
     await person.locator("[data-team-tables]").getByRole("button", { name: new RegExp(`^${bill.label}`) }).click();
-    await page.getByRole("tab", { name: /^Everyone/ }).count();
-    await person.locator("[data-team-to]").getByRole("button", { name: /^Felix T\./ }).click().catch(async () => {
-      // Felix holds no table yet: he is in the list once "Everyone" is shown.
-      await page.getByRole("tab", { name: "Everyone" }).click();
-      await page.getByRole("button", { name: /Gloria N\./ }).first().click();
-      await person.locator("[data-team-tables]").getByRole("button", { name: new RegExp(`^${bill.label}`) }).click();
-      await person.locator("[data-team-to]").getByRole("button", { name: /^Felix T\./ }).click();
-    });
+    await person.locator("[data-team-to]").getByRole("button", { name: /^Felix T\./ }).click();
     await shot8(page, `phase6-Supervisor-Team-move-${s.tag}.png`);
     await rule10(page, `Supervisor-Team move ${s.tag}`, log);
     await person.getByRole("button", { name: /^Move 1 table to Felix T\./ }).click();

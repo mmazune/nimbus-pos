@@ -1,5 +1,7 @@
 import {
   ArrowClockwise,
+  CreditCard,
+  DeviceMobile,
   ArrowLeft,
   Bank,
   Bell,
@@ -102,4 +104,6 @@ export const operationalIcons = {
   store: Warehouse,
   tickets: Ticket,
   today: Sun,
+  card: CreditCard,
+  mobileMoney: DeviceMobile,
 } as const;

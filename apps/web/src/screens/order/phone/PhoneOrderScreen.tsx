@@ -26,6 +26,8 @@ type Props = {
   session: OrderSession;
   rights: OrderRights;
   readOnly: boolean;
+  /** T8: a paid or cancelled bill shows this card in place of the menu (with Refund where allowed). */
+  closedCard?: ReactNode;
   othersName: string | null;
   filled: FilledAction;
   armedQty: number | null;
@@ -143,7 +145,9 @@ export function PhoneOrderScreen(p: Props) {
       ) : (
         <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-12 overflow-y-auto px-kit-16 pb-kit-16 pt-kit-16" data-order-menu>
           {p.notices}
-          {p.readOnly ? (
+          {p.closedCard ? (
+            p.closedCard
+          ) : p.readOnly ? (
             <div className="flex flex-col gap-kit-8 rounded-kit-card bg-kit-card p-kit-20 shadow-kit-raised" data-order-other>
               <Text variant="row">{`This is ${p.othersName ?? "another waiter"}’s table`}</Text>
               <Text variant="sup" tone="muted">{`${session.count} items · ${formatMoney(session.summary?.totalMinor ?? 0)}. To add or change items, the table has to be yours. A supervisor can move it to you.`}</Text>

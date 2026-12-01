@@ -185,6 +185,7 @@ test("phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the 
     // The PIN pad step, with a setup code a manager made for a new person at this size.
     const sfx = String(randomInt(100, 999));
     const made = await api<Record<string, any>>(m, "POST", "/hr/frontline-staff/onboard", { firstName: "Esther", lastName: `Lubega${sfx}`, phone: `+256700000${sfx}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: "2026-12-01", employmentType: "PERMANENT" } });
+    await page.goto("/lock");
     await page.goto(`/pin/set#token=${encodeURIComponent(made.quickPin.pinSetup.setupToken)}`);
     await expect(page.locator("[data-pin-set='first']")).toBeVisible();
     await typePin(page, "247");

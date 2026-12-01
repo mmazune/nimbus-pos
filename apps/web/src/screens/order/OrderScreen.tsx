@@ -571,6 +571,23 @@ export function OrderScreen(props: OrderScreenProps) {
 
   // The ⋯ shows whenever the table has an order (as drawn); its sheet lists what this role may do.
   const showActions = rights.canTableActions || canSameAgain || Boolean(order);
+  const closedCard =
+    closed && order ? (
+      <div data-order-closed>
+        <Card padding="roomy" label={order.status === "CLOSED" ? "Paid" : "Cancelled"}>
+            <div className="flex flex-col gap-kit-8">
+              <Text variant="h" as="h2">{order.status === "CLOSED" ? "This bill is paid" : "This order was cancelled"}</Text>
+              <Text variant="body" tone="muted">{order.status === "CLOSED" ? "Nothing more can be added. Its receipt is under Receipts." : "Nothing more can be added. Who cancelled it and why are saved."}</Text>
+              {serverActions?.includes("REFUND") ? (
+                <Button tone="tonal" icon="lock" data-action="REFUND" onClick={() => setRefundOpen(true)}>
+                  Refund
+                </Button>
+              ) : null}
+            </div>
+          </Card>
+      </div>
+    ) : null;
+
   const payPane =
     paying && order ? (
       <PayPane
@@ -636,6 +653,7 @@ export function OrderScreen(props: OrderScreenProps) {
   if (phone && frame === "touch") {
     return (
       <PhoneOrderScreen
+        closedCard={closedCard}
         title={title}
         context={context}
         menu={menu}
@@ -674,19 +692,9 @@ export function OrderScreen(props: OrderScreenProps) {
   const menuSide = payPane ? (
     payPane
   ) : closed && order ? (
-    <div className="flex flex-1 items-center justify-center p-kit-24" data-order-closed>
+    <div className="flex flex-1 items-center justify-center p-kit-24">
       <div className="w-kit-sheet-mid">
-        <Card padding="roomy" label={order.status === "CLOSED" ? "Paid" : "Cancelled"}>
-          <div className="flex flex-col gap-kit-8">
-            <Text variant="h" as="h2">{order.status === "CLOSED" ? "This bill is paid" : "This order was cancelled"}</Text>
-            <Text variant="body" tone="muted">{order.status === "CLOSED" ? "Nothing more can be added. Its receipt is under Receipts." : "Nothing more can be added. Who cancelled it and why are saved."}</Text>
-            {serverActions?.includes("REFUND") ? (
-              <Button tone="tonal" icon="lock" data-action="REFUND" onClick={() => setRefundOpen(true)}>
-                Refund
-              </Button>
-            ) : null}
-          </div>
-        </Card>
+        {closedCard}
       </div>
     </div>
   ) : reservation && !order && !summary && session.status === "ready" ? (

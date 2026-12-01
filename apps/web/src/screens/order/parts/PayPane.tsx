@@ -61,10 +61,10 @@ export function quickAmounts(dueMinor: Minor): Minor[] {
   return out;
 }
 
-const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "revenue" | "workstation" | "cashierTill" }> = [
+const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "revenue" | "mobileMoney" | "card" }> = [
   { key: "CASH", label: "Cash", second: "Notes and coins", icon: "revenue" },
-  { key: "MOMO", label: "Mobile money", second: "On their phone", icon: "workstation" },
-  { key: "CARD", label: "Card", second: "Card machine", icon: "cashierTill" },
+  { key: "MOMO", label: "Mobile money", second: "On their phone", icon: "mobileMoney" },
+  { key: "CARD", label: "Card", second: "Card machine", icon: "card" },
 ];
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];

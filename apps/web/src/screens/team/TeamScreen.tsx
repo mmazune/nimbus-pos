@@ -147,7 +147,7 @@ export function TeamScreen() {
           </div>
           <Text variant="sup" strong>To</Text>
           <div className="grid grid-cols-3 gap-kit-8" data-team-to>
-            {targets.slice(0, 8).map((p) => (
+            {targets.map((p) => (
               <OptionTile key={p.userId} pick label={p.name} current={to === p.userId} onClick={() => setTo(p.userId)} />
             ))}
           </div>

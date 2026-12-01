@@ -59,7 +59,7 @@ export function RequestsCard() {
   const [note, setNote] = useState<{ tone: "green" | "red"; text: string } | null>(null);
 
   const rows = q.data ?? [];
-  if (!q.isSuccess || rows.length === 0) return null;
+  if (!q.isSuccess || (rows.length === 0 && !note)) return null;
 
   const answer = async (r: ApprovalRequest, decision: "APPROVE" | "DECLINE") => {
     if (!ctx) return;

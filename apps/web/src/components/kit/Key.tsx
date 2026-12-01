@@ -21,7 +21,8 @@ export function Key({ label, name, disabled, onPress, demo, size = "pay" }: KeyP
       disabled={disabled}
       onClick={onPress}
       className={[
-        "flex w-full min-w-0 items-center justify-center rounded-kit-control text-center text-kit-key font-kit",
+        "flex w-full min-w-0 items-center justify-center rounded-kit-control text-center font-kit",
+        /^\d+$/.test(label) || label === "⌫" ? "text-kit-key" : "text-kit-option",
         size === "pin" ? "h-kit-key-pin" : "h-kit-key",
         disabled
           ? "bg-kit-neutral-t text-kit-muted cursor-not-allowed"

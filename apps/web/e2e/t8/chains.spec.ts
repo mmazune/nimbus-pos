@@ -315,7 +315,8 @@ test("A refund the next day: the supervisor's refund asks for a manager", async 
   if (!dbUrl) throw new Error("T8_DB_URL is not set: run through e2e/t8/stack.sh");
   execFileSync("psql", [dbUrl, "-X", "-q", "-c", `update payments set created_at = created_at - interval '1 day' where order_id = '${o.id}'`]);
 
-  const s = await terminal(browser, WIDE);
+  // The supervisor is not one of the phone parts: a terminal in both passes.
+  const s = await terminal(browser);
   await pinSignIn(s.page, "supervisor1");
   await s.page.goto(`/supervisor/floor?orderId=${o.id}`);
   await expect(s.page.locator("[data-order-closed]")).toBeVisible();
@@ -325,8 +326,8 @@ test("A refund the next day: the supervisor's refund asks for a manager", async 
   await dlg.getByLabel("Why").fill("Cold chips");
   await dlg.getByRole("button", { name: "Ask for the refund" }).click();
   await expect(s.page.getByText("A manager’s PIN is needed")).toBeVisible();
-  await shot8(s.page, `phase3-Refund-Supervisor-${TAG}.png`);
-  await rule10(s.page, `Refund-Supervisor ${TAG}`, log);
+  await shot8(s.page, `phase3-Refund-Supervisor${PHONE ? "-again" : ""}-1280x800.png`);
+  await rule10(s.page, "Refund-Supervisor 1280", log);
   // The manager types their own PIN on the supervisor's device.
   await typeKeys(s.page, "[data-pin-pad]", venuePerson("manager1").pin);
   await expect(s.page.getByText("A manager approved it. Refund recorded.")).toBeVisible();
