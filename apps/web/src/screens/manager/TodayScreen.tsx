@@ -1,26 +1,26 @@
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 
-import { Card, Text } from "@/components/kit";
-import { StatRow, type Stat } from "@/components/kit/laptop";
+import { Button, Card, Text } from "@/components/kit";
+import { BarRow, StatRow, type Stat } from "@/components/kit/laptop";
+import { alertNeed, useNeedsYou } from "@/lib/backoffice/alerts";
 import { useBoQuery } from "@/lib/backoffice/api";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
-import { useStaffNames } from "@/lib/backoffice/people";
+import { businessDay, type ReportAnswer } from "@/lib/backoffice/reports";
 import { useBackOffice } from "@/lib/backoffice/session";
 import { clock, dayLabel, waited } from "@/lib/backoffice/time";
-import type { ApprovalRequest, DashManager, Page, StoreRequest, TodaySummary, ToBuy, Unavailable } from "@/lib/backoffice/types";
+import type { ApprovalRequest, DashManager, Page, TodaySummary } from "@/lib/backoffice/types";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Failed, MoneyLine, NeedsYou, Section, Skeleton, type Need } from "@/screens/backoffice/parts";
 
 type OpenOrders = { total: number; orders: Array<{ total: string }> };
-type InventoryItem = { id: string; name: string; unit: string };
+type Settings = { businessDayEndsHour?: number | null };
 
 /**
- * Manager · Today (drawings Manager-Today, Manager-Today-Phone): sales so far,
- * what is open, discounts, how it was paid, and "Needs you" from the approvals
- * waiting, stock below minimum, sold-out items and requests that arrived short.
- * Left out until an endpoint answers (T10 report): voids today and sales by hour
- * (T9's reports), "Pending" payments (E13), Day report and Close the day (E11).
+ * Manager · Today (drawings Manager-Today, Manager-Today-Phone): sales so far, what is open, voids
+ * and discounts, how it was paid with what is pending, sales by hour, and "Needs you": the approvals
+ * waiting and every open alert the engine holds for the manager, each of which clears itself when its
+ * cause is gone. The day report so far and Close the day sit in the control panel.
  */
 export function ManagerTodayScreen() {
   const router = useRouter();
@@ -29,17 +29,23 @@ export function ManagerTodayScreen() {
   const summary = useBoQuery<TodaySummary>(["dash", "today"], "/api/dash/today-summary", { refetchMs: 60_000 });
   const open = useBoQuery<OpenOrders>(["dash", "open"], "/api/dash/open-orders", { refetchMs: 60_000 });
   const waiting = useBoQuery<Page<ApprovalRequest>>(["approvals", "waiting"], "/api/approval-requests?scope=waiting", { refetchMs: 30_000 });
-  const toBuy = useBoQuery<ToBuy>(["stock", "to-buy"], "/api/to-buy");
-  const soldOut = useBoQuery<Unavailable>(["menu", "unavailable"], "/api/menu/availability/unavailable", { refetchMs: 30_000 });
-  const short = useBoQuery<Page<StoreRequest>>(["stock", "losses"], "/api/store-requests?losses=open");
-  const items = useBoQuery<InventoryItem[]>(["stock", "items"], "/api/inventory/items");
-  const staff = useStaffNames();
+  const alerts = useNeedsYou();
+  const settings = useBoQuery<Settings>(["settings"], "/api/settings");
+  const day = settings.data ? businessDay(settings.data.businessDayEndsHour ?? 5) : null;
+  const report = (key: string) => (day ? `/api/report-book/${key}?from=${day}&to=${day}` : null);
+  const dayFig = useBoQuery<ReportAnswer>(["report", "day", day, day, "{}"], report("day"), { refetchMs: 60_000 });
+  const hours = useBoQuery<ReportAnswer>(["report", "sales-by-hour", day, day, "{}"], report("sales-by-hour"), { refetchMs: 60_000 });
+  const pay = useBoQuery<ReportAnswer>(["report", "payments-by-method", day, day, "{}"], report("payments-by-method"), { refetchMs: 60_000 });
 
   const asAt = clock(dash.data?.calculatedAt ?? summary.data?.calculatedAt);
   const sales = dash.data?.today.grossSales;
   const bills = dash.data?.today.orderCount ?? 0;
   const openValue = useMemo(() => (open.data?.orders ?? []).reduce((a, o) => a + toCents(o.total), 0n), [open.data]);
   const openCount = open.data?.total ?? dash.data?.openOrders ?? 0;
+  const t = dayFig.data?.totals;
+  const pending = (pay.data?.rows ?? []).filter((r) => r.status === "PENDING");
+  const pendingValue = pending.reduce((a, r) => a + toCents(String(r.value ?? "0")), 0n);
+  const pendingCount = pending.reduce((a, r) => a + Number(r.count ?? 0), 0);
 
   const needs = useMemo<Need[]>(() => {
     const out: Need[] = [];
@@ -54,74 +60,37 @@ export function ManagerTodayScreen() {
         onClick: () => void router.push("/manager/approvals"),
       });
     }
-    const names = new Map((items.data ?? []).map((i) => [i.id, i]));
-    const low = toBuy.data?.lines ?? [];
-    if (low.length) {
-      const first = names.get(low[0].inventoryItemId)?.name ?? "An item";
-      out.push({
-        key: "low",
-        icon: "stock",
-        title: low.length === 1 ? `${first} is below its minimum` : `${low.length} items are below their minimum`,
-        line: low.length === 1 ? "Main store · on the To buy list" : `${first} and ${low.length - 1} more · Main store`,
-        onClick: () => void router.push("/manager/stock/to-buy"),
-      });
-    }
-    for (const s of (soldOut.data?.items ?? []).filter((i) => i.availability.state === "SOLD_OUT").slice(0, 3)) {
-      out.push({
-        key: `sold-${s.menuItemId}`,
-        icon: "soldOut",
-        title: `${s.name} sold out${s.availability.since ? ` since ${clock(s.availability.since)}` : ""}`,
-        line: s.availability.byUserId ? `Marked by ${staff.name(s.availability.byUserId)}` : "Marked from stock",
-        onClick: () => void router.push(`/manager/menu?state=sold-out`),
-      });
-    }
-    for (const r of (short.data?.data ?? []).slice(0, 2)) {
-      out.push({
-        key: `short-${r.id}`,
-        icon: "time",
-        title: `Request ${r.number ?? ""} arrived short`.replace("  ", " "),
-        line: r.transitLoss?.value ? `${ugx(r.transitLoss.value)} kept against the trip · ${clock(r.createdAt)}` : clock(r.createdAt),
-        onClick: () => void router.push("/manager/stock"),
-      });
+    for (const a of (alerts.data?.data ?? []).filter((x) => x.kind !== "APPROVAL_WAITING")) {
+      const n = alertNeed(a, "manager");
+      out.push({ key: n.key, icon: n.icon, title: n.title, line: n.line, onClick: n.href ? () => void router.push(n.href as string) : undefined });
     }
     return out;
-  }, [waiting.data, toBuy.data, soldOut.data, short.data, items.data, staff, router]);
+  }, [waiting.data, alerts.data, router]);
 
   const stats: Stat[] = [
-    {
-      key: "sales",
-      label: "Sales today",
-      value: sales ? ugx(sales) : "…",
-      line: `${bills} bill${bills === 1 ? "" : "s"} paid`,
-      onClick: () => void router.push("/manager/operations/orders"),
-    },
-    {
-      key: "open",
-      label: "Open now",
-      value: `${openCount} bill${openCount === 1 ? "" : "s"}`,
-      line: ugx(openValue),
-      onClick: () => void router.push("/manager/operations/floor"),
-    },
-    {
-      key: "discounts",
-      label: "Discounts",
-      value: summary.data ? ugx(summary.data.discountTotal) : "…",
-      line: summary.data && toCents(summary.data.refundsTotal) > 0n ? `Refunds ${ugx(summary.data.refundsTotal)}` : "Today",
-    },
+    { key: "sales", label: "Sales today", value: sales ? ugx(sales) : "…", line: `${bills} bill${bills === 1 ? "" : "s"} paid`, onClick: () => void router.push("/manager/reports/day") },
+    { key: "open", label: "Open now", value: `${openCount} bill${openCount === 1 ? "" : "s"}`, line: ugx(openValue), onClick: () => void router.push("/manager/operations/floor") },
+    { key: "voids", label: "Voids", value: t ? String(Number(t.voidLines ?? 0)) : "…", line: t ? ugx(String(t.voidValue ?? "0")) : "", onClick: () => void router.push("/manager/reports/voids") },
+    { key: "discounts", label: "Discounts", value: summary.data ? ugx(summary.data.discountTotal) : "…", line: summary.data && toCents(summary.data.refundsTotal) > 0n ? `Refunds ${ugx(summary.data.refundsTotal)}` : "Today", onClick: () => void router.push("/manager/reports/discounts") },
   ];
 
   const mix = summary.data?.paymentMix;
   const failed = dash.isError || summary.isError;
+  const hourRows = hours.data?.rows ?? [];
+  const most = hourRows.reduce((m, r) => (toCents(String(r.value ?? "0")) > m ? toCents(String(r.value ?? "0")) : m), 0n);
+  const hourTotal = hourRows.reduce((a, r) => a + toCents(String(r.value ?? "0")), 0n);
+  const actions = (phone: boolean) => (
+    <>
+      <Button tone="tonal" size={phone ? "touch" : "laptop"} fill={phone} onClick={() => void router.push("/manager/reports/day")}>Day report so far</Button>
+      <Button tone="tonal" size={phone ? "touch" : "laptop"} fill={phone} onClick={() => void router.push("/manager/overview/close")}>Close the day</Button>
+    </>
+  );
 
   return (
     <BackOfficeShell
       role={["manager", "owner"]}
       phoneKey="today"
-      panel={{
-        trail: [{ label: bo.branchName }],
-        title: `Today · ${dayLabel()}`,
-        meta: asAt ? `as at ${asAt}` : undefined,
-      }}
+      panel={{ trail: [{ label: bo.branchName }], title: `Today · ${dayLabel()}`, meta: asAt ? `as at ${asAt}` : undefined, actions: actions(false) }}
       phoneTitle="Today"
       phoneSummary={`${bo.branchName}${asAt ? ` · as at ${asAt}` : ""}`}
     >
@@ -135,9 +104,10 @@ export function ManagerTodayScreen() {
             <Card label="Sales today" padding="roomy">
               <Text variant="cap" tone="muted">Sales today</Text>
               <Text variant="titleLg" as="p">{ugx(sales)}</Text>
-              <Text variant="sup" tone="muted">{`${bills} bills · ${openCount} open now`}</Text>
+              <Text variant="sup" tone="muted">{`${bills} bills · ${openCount} open now${t ? ` · ${Number(t.voidLines ?? 0)} voids` : ""}`}</Text>
             </Card>
             <NeedsYou needs={needs} phone quiet="Nothing waits for you right now." />
+            <div className="flex gap-kit-12">{actions(true)}</div>
           </>
         ) : (
           <div className="grid grid-cols-3 items-start gap-kit-20">
@@ -152,15 +122,28 @@ export function ManagerTodayScreen() {
                     <MoneyLine label="Cash" value={ugx(mix.cash)} />
                     <MoneyLine label="Mobile money" value={ugx(mix.momo)} />
                     <MoneyLine label="Card" value={ugx(mix.card)} />
-                    <div className="px-kit-20 pb-kit-8 pt-kit-4">
-                      <Text variant="small" tone="muted">
-                        {`Paid so far: UGX ${figure(toCents(mix.cash) + toCents(mix.momo) + toCents(mix.card))}`}
-                      </Text>
-                    </div>
+                    <MoneyLine label="Pending" value={pay.data ? `${pendingCount} · ${ugx(pendingValue)}` : "…"} />
                   </>
                 ) : (
                   <Skeleton rows={3} />
                 )}
+              </Section>
+              <Section label="Sales by hour, UGX thousands" phone={false}>
+                <div className="flex flex-col px-kit-20 pb-kit-12">
+                  {hourRows.length === 0 ? (
+                    <Text variant="sup" tone="muted">Nothing sent yet today.</Text>
+                  ) : (
+                    hourRows.map((r) => {
+                      const v = toCents(String(r.value ?? "0"));
+                      return <BarRow key={String(r.hour)} label={String(r.hour)} value={figure(((v / 100n + 500n) / 1000n) * 100n)} share={most ? Number((v * 100n) / most) : 0} />;
+                    })
+                  )}
+                  {hourRows.length ? (
+                    <div className="pt-kit-8">
+                      <Text variant="small" tone="muted">{`Lines sent, at their price before a bill discount; they add up to UGX ${figure(hourTotal)}.`}</Text>
+                    </div>
+                  ) : null}
+                </div>
               </Section>
             </div>
           </div>

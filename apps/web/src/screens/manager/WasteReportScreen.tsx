@@ -1,138 +1,127 @@
 import { useRouter } from "next/router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
-import { Card, Pill, Row, RowGroup, Text } from "@/components/kit";
-import { DataTable, StatRow } from "@/components/kit/laptop";
+import { Banner } from "@/components/kit";
 import { useBoQuery } from "@/lib/backoffice/api";
 import { figure, toCents } from "@/lib/backoffice/money";
-import { useStaffNames } from "@/lib/backoffice/people";
-import { amountText, displayUnit, useStockItems, type Movement } from "@/lib/backoffice/stock";
-import { clock, isToday } from "@/lib/backoffice/time";
-import type { Unavailable } from "@/lib/backoffice/types";
+import type { ReportAnswer } from "@/lib/backoffice/reports";
+import type { BackOfficeRole } from "@/lib/backoffice/role";
+import { useBackOffice } from "@/lib/backoffice/session";
+import type { Movement } from "@/lib/backoffice/stock";
+import { clock } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
-import { Empty, Failed, Section, Skeleton } from "@/screens/backoffice/parts";
+import { Failed, Skeleton } from "@/screens/backoffice/parts";
+import { specOf, type View } from "@/screens/backoffice/report-book";
+import {
+  NotYours,
+  REPORTS_PATH,
+  ReportBody,
+  ReportControls,
+  SideCard,
+  periodMeta,
+  useDownload,
+  useLookups,
+  useReportAnswer,
+  useReportBook,
+  useReportFrame,
+} from "@/screens/backoffice/ReportScreen";
 
-const REASON: Record<string, string> = {
-  SPOILED_OR_EXPIRED: "Spoiled or expired",
-  BURNT_DROPPED_OR_BROKEN: "Burnt, dropped or broken",
-  STAFF_MEAL: "Staff meal",
-  MISSING: "Missing",
-  RETURNED_TO_SUPPLIER: "Returned to supplier",
-};
+const c = (v: unknown) => toCents(v === null || v === undefined ? "0" : String(v));
 
 /**
- * Waste and sold out (drawing Manager-Waste-Report), from the stock ledger:
- * what was taken out today and why, with its value; staff meals are shown apart
- * and never counted as waste (R21); and what sold out today. A void "made, it
- * is waste" lives on the order, not in the ledger: that part waits for T9.
+ * Waste and sold out (drawing Manager-Waste-Report; report 18 with 13, 19 and 20 beside it):
+ * what was thrown away in the period, biggest first, why, how much and what it cost; staff meals
+ * counted apart (never waste, R21); what went missing; the count differences; and what sold out,
+ * with the drawn "sales it probably cost" left as the estimate the server does not make yet.
  */
 export function WasteReportScreen() {
+  const s = useBackOffice();
   const router = useRouter();
-  const waste = useBoQuery<{ data: Movement[] }>(["stock", "moves", "waste"], "/api/stock/movements?type=WASTE&take=500");
-  const meals = useBoQuery<{ data: Movement[] }>(["stock", "moves", "meals"], "/api/stock/movements?type=STAFF_MEAL&take=500");
-  const missing = useBoQuery<{ data: Movement[] }>(["stock", "moves", "missing"], "/api/stock/movements?type=MISSING&take=500");
-  const sold = useBoQuery<Unavailable>(["menu", "unavailable"], "/api/menu/availability/unavailable");
-  const items = useStockItems();
-  const staff = useStaffNames();
-  const today = useMemo(() => [...(waste.data?.data ?? []), ...(missing.data?.data ?? [])].filter((m) => isToday(m.createdAt)), [waste.data, missing.data]);
-  const mealsToday = (meals.data?.data ?? []).filter((m) => isToday(m.createdAt));
-  const value = (ms: readonly Movement[]) => ms.reduce((a, m) => a + toCents(m.value), 0n);
-  const byReason = useMemo(() => {
-    const m = new Map<string, { n: number; v: bigint }>();
-    for (const x of today) {
-      const k = x.type === "MISSING" ? "MISSING" : x.reason ?? "SPOILED_OR_EXPIRED";
-      const e = m.get(k) ?? { n: 0, v: 0n };
-      m.set(k, { n: e.n + 1, v: e.v + toCents(x.value) });
-    }
-    return [...m.entries()].sort((a, b) => (b[1].v > a[1].v ? 1 : -1));
-  }, [today]);
-  const soldOut = (sold.data?.items ?? []).filter((i) => i.availability.state === "SOLD_OUT");
+  const role = (s.role ?? "manager") as BackOfficeRole;
+  const book = useReportBook();
+  const entry = book.data?.reports.find((r) => r.key === "waste");
+  const allowed = entry ? s.permissions.has(entry.right) : null;
+  const frame = useReportFrame("today");
+  const on = Boolean(allowed);
+  const waste = useReportAnswer("waste", frame, {}, on);
+  const meals = useReportAnswer("staff-meals", frame, {}, on);
+  const counts = useReportAnswer("count-differences", frame, {}, on && s.permissions.has("pos:reports:stock-variance:generate"));
+  const soldOut = useReportAnswer("sold-out", frame, {}, on);
+  const missing = useBoQuery<{ data: Movement[] }>(["stock", "moves", "missing"], on ? "/api/stock/movements?type=MISSING&take=500" : null, { branchId: frame.branchId });
+  const lookups = useLookups(frame);
+  const download = useDownload("waste", frame);
+  const [shown, setShown] = useState(25);
+
+  const view = useMemo<View | null>(() => {
+    const w = waste.data as ReportAnswer | undefined;
+    if (!w) return null;
+    const base = specOf("waste")!.view(w, lookups);
+    const win = w.window;
+    const gone = (missing.data?.data ?? []).filter((m) => m.createdAt >= win.start && m.createdAt < win.end);
+    const goneValue = gone.reduce((a, m) => a + c(m.value), 0n);
+    const cd = (counts.data as ReportAnswer | undefined)?.rows ?? [];
+    const cdValue = cd.reduce((a, r) => a + c(r.value), 0n);
+    const mealsT = (meals.data as ReportAnswer | undefined)?.totals;
+    return {
+      ...base,
+      tiles: [
+        base.tiles[0],
+        { key: "meals", label: "Staff meals, UGX", value: figure(c(mealsT?.value)), line: "counted apart" },
+        { key: "missing", label: "Missing, UGX", value: figure(goneValue), line: `${gone.length} entr${gone.length === 1 ? "y" : "ies"}` },
+        { key: "counts", label: "Count differences, UGX", value: cdValue > 0n ? `+${figure(cdValue)}` : figure(cdValue), line: `${cd.filter((r) => r.managerNote).length} with a note` },
+      ],
+    };
+  }, [waste.data, meals.data, counts.data, missing.data, lookups]);
+
+  const outs = ((soldOut.data as ReportAnswer | undefined)?.rows ?? []).map((r, i) => ({
+    key: `${r.item}-${i}`,
+    label: `${r.item} · ${clock(String(r.from))} to ${r.to ? clock(String(r.to)) : "close"}`,
+    value: r.salesProbablyLost === null || r.salesProbablyLost === undefined ? "no estimate yet" : `about ${figure(c(r.salesProbablyLost))}`,
+  }));
+  const back = () => void router.push(REPORTS_PATH[role]);
 
   return (
     <BackOfficeShell
-      role={["manager", "owner"]}
-      laptopKey="more"
+      role={["manager", "owner", "accountant"]}
+      laptopKey={role === "manager" ? "stock" : "reports"}
       phoneKey="reports"
-      panel={{ trail: [{ label: "Reports", onClick: () => void router.push("/manager/reports") }], title: "Waste and sold out", meta: "Today" }}
+      panel={{
+        trail: role === "manager" ? [{ label: "Stock", onClick: () => void router.push("/manager/stock") }, { label: "Reports", onClick: back }] : [{ label: "Reports", onClick: back }],
+        title: "Waste and sold out",
+        meta: [periodMeta(frame), frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · "),
+        actions: <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run("Waste")} showBranch />,
+      }}
       phoneTitle="Waste and sold out"
-      phoneSummary="Today"
-      onPhoneBack={() => void router.push("/manager/reports")}
+      phoneSummary={periodMeta(frame)}
+      onPhoneBack={back}
     >
-      {(phone) =>
-        waste.isError ? (
-          <Failed what="Waste" onRetry={() => void waste.refetch()} />
-        ) : !waste.data || !items.query.data ? (
-          <Skeleton rows={5} />
-        ) : (
-          <div className={phone ? "flex flex-col gap-kit-14" : "grid grid-cols-3 items-start gap-kit-20"}>
-            <div className={phone ? "flex flex-col gap-kit-14" : "col-span-2 flex flex-col gap-kit-20"}>
-              <StatRow
-                label="Today"
-                stats={[
-                  { key: "w", label: "Waste, UGX", value: figure(value(today)), line: `${today.length} entries` },
-                  { key: "s", label: "Sold out", value: String(soldOut.length), line: "Items today" },
-                  { key: "m", label: "Staff meals, UGX", value: figure(value(mealsToday)), line: "Not waste" },
-                ].slice(0, phone ? 2 : 3)}
+      {(phone) => {
+        if (allowed === false) return <NotYours role={role} />;
+        return (
+          <>
+            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run("Waste")} showBranch /> : null}
+            {download.said ? <Banner tone={download.said.tone} title={download.said.text} /> : null}
+            {waste.isError ? (
+              <Failed what="Waste" onRetry={() => void waste.refetch()} />
+            ) : !view ? (
+              <Skeleton rows={5} />
+            ) : (
+              <ReportBody
+                view={{ ...view, side: [] }}
+                phone={phone}
+                shown={shown}
+                onMore={() => setShown(shown + 25)}
+                extraSide={
+                  <>
+                    <SideCard label="Sold out · sales it probably cost" lines={outs} quiet="Nothing sold out." phone={phone} />
+                    {view.side.map((sd) => <SideCard key={sd.label} label={sd.label} lines={sd.lines} quiet={sd.quiet} phone={phone} />)}
+                  </>
+                }
               />
-              {today.length === 0 ? (
-                <Card label="Entries"><Empty icon="stock" line="Nothing was taken out as waste today." /></Card>
-              ) : phone ? (
-                <Card label="Entries">
-                  <RowGroup>
-                    {today.map((m) => {
-                      const it = items.byId.get(m.inventoryItemId);
-                      return <Row key={m.id} title={it?.name ?? "Item"} line={`${REASON[m.type === "MISSING" ? "MISSING" : m.reason ?? ""] ?? "Waste"} · ${clock(m.createdAt)} · ${staff.name(m.userId)}`} trailing={<Text variant="body" strong nowrap>{figure(toCents(m.value))}</Text>} />;
-                    })}
-                  </RowGroup>
-                </Card>
-              ) : (
-                <DataTable
-                  label="Entries"
-                  columns={[
-                    { key: "time", label: "Time", span: 1 },
-                    { key: "item", label: "Item", span: 3, strong: true },
-                    { key: "amount", label: "Amount", span: 2, align: "end" },
-                    { key: "why", label: "Why", span: 3 },
-                    { key: "who", label: "Who", span: 1 },
-                    { key: "value", label: "Value, UGX", span: 2, align: "end" },
-                  ]}
-                  rows={today.map((m) => {
-                    const it = items.byId.get(m.inventoryItemId);
-                    return {
-                      id: m.id,
-                      label: it?.name ?? "Item",
-                      cells: {
-                        time: clock(m.createdAt),
-                        item: it?.name ?? "Item",
-                        amount: `${amountText(Math.abs(m.amount))} ${it ? displayUnit(it) : ""}`,
-                        why: `${REASON[m.type === "MISSING" ? "MISSING" : m.reason ?? ""] ?? "Waste"}${m.note ? ` · ${m.note}` : ""}`,
-                        who: staff.name(m.userId),
-                        value: figure(toCents(m.value)),
-                      },
-                    };
-                  })}
-                />
-              )}
-            </div>
-            <div className="flex flex-col gap-kit-14">
-              <Section label="By reason" phone={phone}>
-                {byReason.length === 0 ? <div className="px-kit-20 py-kit-8"><Text variant="sup" tone="muted">None today.</Text></div> : (
-                  <RowGroup>
-                    {byReason.map(([k, e]) => <Row key={k} title={REASON[k] ?? k} line={`${e.n} entr${e.n === 1 ? "y" : "ies"}`} trailing={<Text variant="body" strong nowrap>{figure(e.v)}</Text>} />)}
-                  </RowGroup>
-                )}
-              </Section>
-              <Section label="Sold out today" phone={phone}>
-                {soldOut.length === 0 ? <div className="px-kit-20 py-kit-8"><Text variant="sup" tone="muted">Nothing sold out.</Text></div> : (
-                  <RowGroup>
-                    {soldOut.map((s) => <Row key={s.menuItemId} title={s.name} line={s.availability.since ? `Since ${clock(s.availability.since)}` : undefined} trailing={<Pill tone="red">Sold out</Pill>} />)}
-                  </RowGroup>
-                )}
-              </Section>
-            </div>
-          </div>
-        )
-      }
+            )}
+          </>
+        );
+      }}
     </BackOfficeShell>
   );
 }

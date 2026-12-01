@@ -11,4 +11,5 @@ export { Fact, SidePanel, type SidePanelProps } from "./SidePanel";
 export { StatRow, type Stat } from "./StatRow";
 export { SelectInput, TextInput, type SelectInputProps, type SelectOption, type TextInputProps } from "./Inputs";
 export { ShareRow, type ShareRowProps } from "./ShareRow";
+export { BarRow } from "./BarRow";
 export { SetupTile, SheetLayer, type SetupTileProps } from "./SetupTile";

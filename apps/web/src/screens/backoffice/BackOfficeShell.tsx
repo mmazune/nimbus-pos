@@ -5,6 +5,7 @@ import { Button, HeaderBand, TabBar, Text, type HeaderAction } from "@/component
 import { AppBar, ControlPanel, type ControlPanelProps } from "@/components/kit/laptop";
 import { OperationalIdleLogoutHandler } from "@/components/pos-shell/OperationalIdleLogoutHandler";
 import { phoneSections } from "@/components/kit/sections";
+import { useAlertCounts } from "@/lib/backoffice/alerts";
 import { useBoQuery } from "@/lib/backoffice/api";
 import { TODAY_PATH, type BackOfficeRole } from "@/lib/backoffice/role";
 import { useBackOffice } from "@/lib/backoffice/session";
@@ -48,6 +49,8 @@ export function BackOfficeShell(props: BackOfficeShellProps) {
   const waiting = useBoQuery<Waiting>(["approvals", "waiting"], role && answers ? "/api/approval-requests?scope=waiting" : null, {
     refetchMs: 30_000,
   });
+  // The alert engine's badges (T9 phase 2): open alerts for this person, by the section they belong to.
+  const alerts = useAlertCounts(Boolean(role));
 
   useEffect(() => {
     if (!s.ready || s.signedIn) return;
@@ -76,8 +79,16 @@ export function BackOfficeShell(props: BackOfficeShellProps) {
   }
 
   const count = waiting.data?.total ?? 0;
+  const open = alerts.data?.open ?? 0;
+  const floorOpen = alerts.data?.bySection?.Floor?.open ?? 0;
   if (phone) {
-    const counts = count ? { approvals: count, alerts: count } : undefined;
+    const all: Record<string, number> =
+      role === "manager"
+        ? { today: open, floor: floorOpen, approvals: count }
+        : role === "owner"
+          ? { today: open, alerts: open }
+          : { today: open };
+    const counts = Object.values(all).some(Boolean) ? Object.fromEntries(Object.entries(all).filter(([, v]) => v > 0)) : undefined;
     return (
       <div className="flex min-h-screen flex-col bg-kit-canvas font-kit">
         <HeaderBand
@@ -106,7 +117,7 @@ export function BackOfficeShell(props: BackOfficeShellProps) {
         personName={s.name}
         searchHref={SEARCH_PATH[role]}
         alertsHref={ALERTS_PATH[role]}
-        alertsCount={answers ? count : undefined}
+        alertsCount={open}
         accountHref={MORE_PATH[role]}
       />
       <ControlPanel {...props.panel} />

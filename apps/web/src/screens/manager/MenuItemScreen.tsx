@@ -73,8 +73,10 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   const row = m.byId.get(itemId);
   const ws = m.wsById.get(itemId);
   const recipe = useBoQuery<Recipe>(["menu", "recipe", itemId], isNew ? null : `/api/inventory/recipes/${itemId}`);
+  // T9's cost per serving for the saved item: the recipe at each ingredient's moving average, waste included.
+  const served = useBoQuery<{ servings: Array<{ servingId: string | null; servingLabel: string | null; cost: string | null; margin: string | null; marginPercent: string | null }> }>(["cost", "item", itemId], isNew ? null : `/api/cost/items/${itemId}`);
   const stores = useBoQuery<{ stores: Array<{ id: string; name: string; kind: string }>; stations: Array<{ station: string; storeId: string }> }>(["stock", "stores"], "/api/stores");
-  const write = useBoWrite([["menu"]]);
+  const write = useBoWrite([["menu"], ["cost"]]);
   const [form, setForm] = useState<Form | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
@@ -370,6 +372,16 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
             <Text variant="body" strong>{figure(estimate)}</Text>
           </div>
         ) : null}
+        {(() => {
+          const base = served.data?.servings.find((x) => x.servingId === null) ?? served.data?.servings[0];
+          if (!base || base.cost === null) return null;
+          return (
+            <div className="flex items-center justify-between px-kit-4 pt-kit-4" data-served-cost>
+              <Text variant="sup" tone="muted">{"As saved, with each line's waste allowed"}</Text>
+              <Text variant="sup" strong>{`UGX ${figure(toCents(base.cost))}${base.marginPercent !== null ? ` · ${Math.round(Number(base.marginPercent))}% margin` : ""}`}</Text>
+            </div>
+          );
+        })()}
       </div>
     );
 

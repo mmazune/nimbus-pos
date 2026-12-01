@@ -1,112 +1,79 @@
 import { useRouter } from "next/router";
-import { useState } from "react";
 
-import { Banner, Button, Card, Row, RowGroup, Segmented, Text } from "@/components/kit";
-import { boError } from "@/lib/backoffice/api";
+import { Button, Card, Row, RowGroup, Text } from "@/components/kit";
 import type { BackOfficeRole } from "@/lib/backoffice/role";
 import { useBackOffice } from "@/lib/backoffice/session";
-import {
-  createManagerReportCsvExport,
-  downloadManagerReportExport,
-  generateManagerReport,
-  saveManagerReportDownload,
-} from "@/lib/manager/reports-api";
 
 import { BackOfficeShell } from "./BackOfficeShell";
-
-type Report = { path: string; title: string; line: string; right: string; roles: readonly BackOfficeRole[] };
+import { Failed, Skeleton } from "./parts";
+import { REPORT_SPECS } from "./report-book";
+import { REPORTS_PATH, useReportBook } from "./ReportScreen";
 
 /**
- * The reports that answer today (the report generators), by the person's own
- * rights. The 24 reports of `05-reports.md` with their own screens wait for T9's
- * report engine; those listed here download as CSV, the format the API gives.
+ * Who reads each report by default (docs/direction/05-reports.md, "Reads it"), by report number.
+ * The list shows these first; any other report the server lets the person open follows under
+ * "Also open to you" (rights follow R14: the server's right decides, the table orders).
  */
-const REPORTS: readonly Report[] = [
-  { path: "daily-sales", title: "Sales", line: "Sales, tax and bills for the period", right: "pos:reports:daily-sales:generate", roles: ["manager", "owner", "accountant"] },
-  { path: "payment-mix", title: "Payments by method", line: "Cash, card and mobile money", right: "pos:reports:payment-mix:generate", roles: ["manager", "owner", "accountant"] },
-  { path: "sales-by-hour", title: "Sales by hour", line: "When the money came in", right: "pos:reports:sales-by-hour:generate", roles: ["manager", "owner"] },
-  { path: "top-items", title: "What sold most", line: "Items by quantity and value", right: "pos:reports:top-items:generate", roles: ["manager", "owner"] },
-  { path: "sales-by-category", title: "Sales by group", line: "Each menu group's share", right: "pos:reports:sales-by-category:generate", roles: ["manager", "owner"] },
-  { path: "voids-summary", title: "Voids", line: "What was voided and its value", right: "pos:reports:voids:generate", roles: ["manager", "owner"] },
-  { path: "discounts-summary", title: "Discounts", line: "Discounts given and their value", right: "pos:reports:discounts:generate", roles: ["manager", "owner", "accountant"] },
-  { path: "refunds-summary", title: "Refunds", line: "Money given back", right: "pos:reports:refunds:generate", roles: ["manager", "owner", "accountant"] },
-  { path: "cash-variance", title: "Till differences", line: "Counted against expected, per till", right: "pos:reports:cash-variance:generate", roles: ["manager", "owner", "accountant"] },
-  { path: "wastage-summary", title: "Waste", line: "Stock taken out as waste", right: "pos:reports:wastage:generate", roles: ["manager", "owner", "accountant"] },
-  { path: "low-stock", title: "Low stock", line: "Items under their reorder level", right: "pos:reports:low-stock:generate", roles: ["manager", "owner", "accountant"] },
-  { path: "reservation-summary", title: "Bookings", line: "Bookings, seated and no-shows", right: "pos:reports:reservations:generate", roles: ["manager", "owner"] },
-];
+const READS: Record<BackOfficeRole, readonly number[]> = {
+  manager: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 24],
+  owner: [1, 3, 7, 8, 10, 13, 18, 20],
+  accountant: [6, 9, 14, 16, 20, 21, 22, 23],
+};
 
-const PERIODS = [
-  { key: "DAY", label: "Today" },
-  { key: "WEEK", label: "This week" },
-  { key: "MONTH", label: "This month" },
-] as const;
-
+/** The report book: every report the person may open, one tap to its answer. */
 export function ReportsScreen({ role }: { role: BackOfficeRole }) {
   const s = useBackOffice();
   const router = useRouter();
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]["key"]>("DAY");
-  const [busy, setBusy] = useState<string | null>(null);
-  const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
-  const list = REPORTS.filter((r) => r.roles.includes(role) && s.permissions.has(r.right));
-  const periodWord = PERIODS.find((p) => p.key === period)?.label.toLowerCase() ?? "";
-
-  async function download(r: Report) {
-    if (!s.token || !s.branchId) return;
-    setBusy(r.path);
-    setSaid(null);
-    try {
-      const run = await generateManagerReport(s.token, s.branchId, r.path, { reportWindow: period });
-      const artifact = await createManagerReportCsvExport(s.token, s.branchId, run.id);
-      const file = await downloadManagerReportExport(s.token, s.branchId, artifact.id, `${r.path}-${period.toLowerCase()}.csv`);
-      saveManagerReportDownload(file);
-      setSaid({ tone: "amber", text: `${r.title}, ${periodWord}: downloaded.` });
-    } catch (e) {
-      setSaid({ tone: "red", text: boError(e, `${r.title} could not be made. Nothing was saved; try again.`) });
-    } finally {
-      setBusy(null);
-    }
-  }
+  const book = useReportBook();
+  const mine = (book.data?.reports ?? []).filter((r) => s.permissions.has(r.right));
+  const first = mine.filter((r) => READS[role].includes(r.number));
+  const also = mine.filter((r) => !READS[role].includes(r.number));
+  const open = (key: string) => void router.push(`${REPORTS_PATH[role]}/${key}`);
+  const list = (rs: typeof mine, label: string, phone: boolean) => (
+    <Card label={label} size={phone ? "touch" : "laptop"}>
+      <div className="px-kit-20 pt-kit-16">
+        <Text variant="cap" tone="muted" as="h2">{label}</Text>
+      </div>
+      <RowGroup>
+        {rs.map((r) => {
+          const spec = REPORT_SPECS.find((x) => x.key === r.key);
+          return <Row key={r.key} title={spec?.title ?? r.title} line={spec?.line ?? r.question} chevron onClick={() => open(r.key)} />;
+        })}
+      </RowGroup>
+    </Card>
+  );
 
   return (
     <BackOfficeShell
       role={role}
       laptopKey={role === "manager" ? "more" : "reports"}
       phoneKey="reports"
-      panel={{ trail: [{ label: "Reports" }], title: `${list.length} reports`, meta: s.branchName }}
+      panel={{ trail: [{ label: "Reports" }], title: `${mine.length} reports`, meta: s.branchName }}
       phoneTitle="Reports"
       phoneSummary={s.branchName}
     >
-      {(phone) => (
-        <div className={phone ? "flex flex-col gap-kit-14" : "flex max-w-4xl flex-col gap-kit-16"}>
-          <Segmented label="Period" value={period} onChange={(k) => setPeriod(k as typeof period)} options={PERIODS} fill={phone} />
-          {said ? <Banner tone={said.tone} title={said.text} /> : null}
-          <Card label="Reports" size={phone ? "touch" : "laptop"}>
-            <RowGroup>
-              {list.map((r) => (
-                <Row
-                  key={r.path}
-                  title={r.title}
-                  line={r.line}
-                  trailing={
-                    <Button tone="tonal" size={phone ? "touch" : "laptop"} disabled={busy !== null} onClick={() => void download(r)}>
-                      {busy === r.path ? "Making…" : "Download"}
-                    </Button>
-                  }
-                />
-              ))}
-            </RowGroup>
-          </Card>
-          <Text variant="sup" tone="muted">Each report is made from what was recorded and downloads as a spreadsheet (CSV).</Text>
-          {role === "manager" ? (
-            <div className="flex flex-wrap gap-kit-8">
-              <Button tone="tonal" onClick={() => void router.push("/manager/reports/waste")}>Waste and sold out today</Button>
-              <Button tone="text" onClick={() => void router.push("/manager/reports/runs")}>Reports made before</Button>
+      {(phone) =>
+        book.isError ? (
+          <Failed what="The reports" onRetry={() => void book.refetch()} />
+        ) : !book.data ? (
+          <Skeleton rows={6} />
+        ) : (
+          <div className={phone ? "flex flex-col gap-kit-14" : "grid grid-cols-2 items-start gap-kit-20"}>
+            <div className="flex flex-col gap-kit-14">
+              {list(first, "Your reports", phone)}
+              <Text variant="sup" tone="muted">Each report opens on its answer for today, with its own dates and a spreadsheet (CSV) to download.</Text>
             </div>
-          ) : null}
-        </div>
-      )}
+            <div className="flex flex-col gap-kit-14">
+              {also.length ? list(also, "Also open to you", phone) : null}
+              {role === "manager" ? (
+                <div className="flex flex-wrap gap-kit-8">
+                  <Button tone="text" onClick={() => void router.push("/manager/reports/runs")}>Reports made before</Button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        )
+      }
     </BackOfficeShell>
   );
 }
-
