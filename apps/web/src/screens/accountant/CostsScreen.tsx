@@ -55,7 +55,11 @@ export function CostsScreen() {
       if (!item.stockKind) {
         const k = kindOf(item);
         if (!k) throw new Error("This item has no kind yet (pieces, weight or volume); the manager sets it on the item.");
-        await write.mutateAsync({ method: "PATCH", path: `/api/stock/items/${item.id}`, body: { stockKind: k } });
+        try {
+          await write.mutateAsync({ method: "PATCH", path: `/api/stock/items/${item.id}`, body: { stockKind: k } });
+        } catch {
+          throw new Error("This item is not yet set as counted in pieces, by weight or by volume. The manager sets that first; then its cost can be saved.");
+        }
       }
       await write.mutateAsync({ method: "PUT", path: `/api/stock/items/${item.id}/cost`, body: { unitCost } });
       setSaid({ tone: "amber", text: `${item.name} now costs UGX ${figure(BigInt(unitCost) * 100n)} a ${displayUnit(item)}. Recipes that use it cost from this.` });
@@ -74,7 +78,7 @@ export function CostsScreen() {
     const onHand = here.reduce((a, l) => a + l.onHand, 0);
     const worth = here.reduce((a, l) => a + toCents(l.value), 0n);
     return (
-      <SidePanel title={item.name} line={`${k ? KIND_WORD[k] : "Kind not set"} · counted in ${unit}`} onClose={() => go({ item: undefined })}>
+      <SidePanel title={item.name} line={k ? KIND_WORD[k] : "Not yet set as pieces, weight or volume"} onClose={() => go({ item: undefined })}>
         <div className="flex flex-col">
           <Text variant="cap" tone="muted">Cost now</Text>
           {hasCost(item) ? <Text variant="titleLg" as="p">{ugx(costPerDisplayCents(item))}</Text> : <Pill tone="amber">No cost yet</Pill>}
@@ -109,7 +113,7 @@ export function CostsScreen() {
 
   return (
     <BackOfficeShell
-      role="accountant"
+      role={["accountant", "manager"]}
       laptopKey="costs"
       phoneKey="costs"
       panel={{ title: "Item costs", meta: `${all.length} items · as at ${dateLabel(new Date())}, ${clock(new Date())}`, actions: search(false) }}

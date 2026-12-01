@@ -32,6 +32,7 @@ const MORE: Record<BackOfficeRole, readonly Group[]> = {
         { title: "Receive a delivery", line: "Line by line, with its price", href: "/manager/stock/receive", icon: "receive" },
         { title: "Counts", line: "Count a store; a big difference needs your note", href: "/manager/stock/count", icon: "count" },
         { title: "Stores", line: "Main store, point stores, which station takes from which", href: "/manager/stock/stores", icon: "store" },
+        { title: "Item costs", line: "What each ingredient and bottle costs", href: "/accounting/costs", icon: "revenue" },
       ],
     },
     {
