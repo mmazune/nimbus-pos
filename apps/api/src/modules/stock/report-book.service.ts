@@ -554,11 +554,22 @@ export class ReportBookService {
         const ds = await this.prisma.discount.findMany({
           where: { ...b, createdAt: range },
           orderBy: { createdAt: 'asc' },
+          include: { order: { select: { subtotal: true } } },
         });
+        // T13 (RT9 F18, additive): `amount` is the shillings taken off (a percentage is worked
+        // out on the bill's subtotal, capped at it); `value` stays what was asked.
+        const off = (d: (typeof ds)[number]) =>
+          d.type === 'PERCENTAGE'
+            ? Decimal.min(
+                new Decimal(d.order.subtotal).mul(d.value).div(100),
+                new Decimal(d.order.subtotal),
+              )
+            : Decimal.min(new Decimal(d.value), new Decimal(d.order.subtotal));
         columns = [
           'at',
           'type',
           'value',
+          'amount',
           'reason',
           'status',
           'byUserId',
@@ -569,6 +580,7 @@ export class ReportBookService {
           at: d.createdAt.toISOString(),
           type: d.type,
           value: money(d.value),
+          amount: money(off(d)),
           reason: d.reason,
           status: d.status,
           byUserId: d.createdById,
@@ -910,6 +922,30 @@ export class ReportBookService {
           byUserId: m.userId,
           note: m.note,
         }));
+        if (key === 'staff-meals') {
+          // T13 (RT9 F18): a staff meal given on a bill left stock as its sale; it is listed here
+          // from its own event, with who it was for.
+          const given = await this.prisma.auditLog.findMany({
+            where: {
+              action: 'STAFF_MEAL_GIVEN',
+              createdAt: range,
+              metadata: { path: ['branchId'], equals: ctx.branchId },
+            },
+          });
+          for (const g of given) {
+            const m = (g.metadata ?? {}) as Record<string, any>;
+            rows.push({
+              at: g.createdAt.toISOString(),
+              item: g.entityId,
+              type: 'STAFF_MEAL_ON_BILL',
+              reason: m.reason ?? null,
+              amount: null,
+              value: m.value ?? null,
+              byUserId: g.actorUserId,
+              note: m.detail?.forWhom ?? null,
+            });
+          }
+        }
         if (key === 'waste') {
           // Voided lines marked "made" are waste too (05 report 18): their value at the cost recorded on the line.
           const made = await this.prisma.orderItem.findMany({
@@ -1019,6 +1055,8 @@ export class ReportBookService {
           const g = by.get(m.inventoryItemId) ?? { sold: 0, left: 0 };
           if (m.type === 'SALE' || m.type === 'SALE_REVERSAL') g.sold -= m.amount;
           if (m.amount < 0 && m.type !== 'ISSUE_OUT') g.left -= m.amount;
+          // T13 (RT9 F18): a not-made void put it back; it never left (no false gap).
+          if (m.type === 'SALE_REVERSAL') g.left -= m.amount;
           if (m.type === 'COUNT_ADJUST' && m.amount > 0) g.left -= m.amount;
           by.set(m.inventoryItemId, g);
         }
@@ -1171,10 +1209,17 @@ export class ReportBookService {
         })),
       );
     }
+    // T13 (RT9 F12, additive): tips taken in the window, apart from sales.
+    const tips = await db.tip.findMany({
+      where: { branchId: ctx.branchId, createdAt: range },
+      select: { amount: true, method: true },
+    });
     const done = pays.filter((p) => p.status === 'COMPLETED' || p.status === 'REFUNDED');
     const by = (m: string) => money(sum(done.filter((p) => p.method === m).map((p) => p.amount)));
     return {
       paidTotal: money(sum(done.map((p) => p.amount))),
+      tips: money(sum(tips.map((t) => t.amount))),
+      tipsCash: money(sum(tips.filter((t) => t.method === 'CASH').map((t) => t.amount))),
       paidCash: by('CASH'),
       paidMobileMoney: by('MOMO'),
       paidCard: by('CARD'),
