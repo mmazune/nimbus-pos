@@ -24,7 +24,7 @@ import { ageOf, hhmm, loadTickets, markReady, tableWord, toMakeNow, type Kitchen
 
 export const kitchenMenuKey = (branchId: string | null | undefined) => ["kitchen", "menu", branchId] as const;
 
-function TicketCard({ t, now, busy, onReady, showStation, onRemake }: { t: KitchenTicket; now: number; busy: boolean; onReady: () => void; showStation: boolean; onRemake?: () => void }) {
+function TicketCard({ t, now, busy, onReady, showStation, onRemake, first = false }: { t: KitchenTicket; now: number; busy: boolean; onReady: () => void; showStation: boolean; onRemake?: () => void; first?: boolean }) {
   const age = ageOf(t, now);
   const flags = [...new Set([...t.allergies.map((a) => `${a} allergy`), ...t.lines.filter((l) => l.allergy && !l.voided).map((l) => `${l.allergy} allergy`)])].map((a) => a.charAt(0).toUpperCase() + a.slice(1));
   const takeaway = t.lines.some((l) => l.takeaway && !l.voided);
@@ -65,7 +65,7 @@ function TicketCard({ t, now, busy, onReady, showStation, onRemake }: { t: Kitch
               Remake
             </Button>
           ) : null}
-          <Button tone="tonal" fill disabled={busy} onClick={onReady}>
+          <Button tone={first && !t.lines.every((l) => l.voided) ? "filled" : "tonal"} fill disabled={busy} onClick={onReady}>
             {busy ? "Saving…" : t.lines.every((l) => l.voided) ? "Clear, nothing to make" : "Ready"}
           </Button>
         </div>
@@ -84,6 +84,7 @@ export function TicketsScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [remaking, setRemaking] = useState<KitchenTicket | null>(null);
+  const [openingShown, setOpeningShown] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const canRemake = Boolean(user?.permissions?.includes("pos:stock:remake"));
   const canAvailability = Boolean(user?.permissions?.includes("pos:menu:availability:write"));
@@ -142,7 +143,7 @@ export function TicketsScreen() {
           {`Oldest first. Green under ${Math.round((open[0]?.amberAt ?? 600) / 60)} minutes, amber under ${Math.round((open[0]?.redAt ?? 1200) / 60)}, red after.`}
         </Text>
         <LowStockBanner ctx={ctx} stations={stations} />
-        <OpeningList ctx={ctx} canWrite={canAvailability} stations={stations} />
+        <OpeningList ctx={ctx} canWrite={canAvailability} stations={stations} onShown={setOpeningShown} />
         {notice ? <Text variant="body" tone="green" strong>{notice}</Text> : null}
         {failure ? <Text variant="body" tone="red">{failure}</Text> : null}
         {q.isError ? (
@@ -164,7 +165,7 @@ export function TicketsScreen() {
           </Card>
         ) : (
           <div className="grid min-h-0 grid-cols-1 content-start gap-kit-12 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-kitchen-tickets>
-            {shown.map((t) => <TicketCard key={t.id} t={t} now={now} busy={busy === t.id} onReady={() => void ready(t)} showStation={stations.length > 1 && station === null} onRemake={canRemake && t.lines.some((l) => !l.voided) ? () => { setNotice(null); setRemaking(t); } : undefined} />)}
+            {shown.map((t, i) => <TicketCard key={t.id} first={i === 0 && !openingShown} t={t} now={now} busy={busy === t.id} onReady={() => void ready(t)} showStation={stations.length > 1 && station === null} onRemake={canRemake && t.lines.some((l) => !l.voided) ? () => { setNotice(null); setRemaking(t); } : undefined} />)}
           </div>
         )}
       </div>

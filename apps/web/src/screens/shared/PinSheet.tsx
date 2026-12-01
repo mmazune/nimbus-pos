@@ -86,6 +86,10 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
           <Button tone="text" onClick={onLater}>
             Send to Approvals instead
           </Button>
+          <span className="flex-1" />
+          <Button tone="filled" disabled={busy || locked || pin.length !== pinLength} onClick={() => void submit(pin, "APPROVE")}>
+            {busy ? "Checking…" : "Approve"}
+          </Button>
 
         </>
       }

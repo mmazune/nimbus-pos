@@ -61,7 +61,7 @@ export function ShiftStartScreen() {
     <div className="flex min-h-dvh flex-col bg-kit-canvas font-kit" data-shift-start>
       <SlimHeader title="Start of shift" context={terminal} end={[name, roleWord(user)].filter(Boolean).join(" · ")} />
       <main className="flex flex-1 items-center justify-center px-kit-16 py-kit-24">
-        <section className="w-full md:w-kit-sheet-mid">
+        <section className="w-full md:w-kit-sheet-side">
           <Card padding="roomy" label="Start my shift">
             <div className="flex flex-col gap-kit-16">
               <div className="flex items-center gap-kit-12">

@@ -11,7 +11,7 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
-import { Button, Card, Field, PinDots, PinKeys, SlimHeader, Text } from "@/components/kit";
+import { Button, Card, Field, Pill, PinDots, PinKeys, SlimHeader, Text } from "@/components/kit";
 import { useStationTerminalLabel } from "@/components/pos-shell/station";
 import { apiRequest } from "@/lib/api/client";
 import { station } from "@/lib/auth/landing";
@@ -111,10 +111,16 @@ export function SetPinScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first, again]);
 
+  const stepRow = (n: number, words: string, state: "done" | "now" | "later") => (
+    <div className="flex items-center justify-between gap-kit-12 py-kit-4">
+      <Text variant="body" strong={state === "now"} tone={state === "later" ? "muted" : "text"}>{`${n}. ${words}`}</Text>
+      {state === "done" ? <Pill tone="green">Done</Pill> : state === "now" ? <Pill tone="brand">Now</Pill> : null}
+    </div>
+  );
   const steps = (
-    <div className="flex flex-col gap-kit-8" data-pin-steps>
-      <Text variant="body" tone={step === "first" ? "text" : "muted"} strong={step === "first"}>{`1. Type ${len} numbers${step === "again" || step === "done" ? " · Done" : step === "first" ? " · Now" : ""}`}</Text>
-      <Text variant="body" tone={step === "again" ? "text" : "muted"} strong={step === "again"}>{`2. Type them again${step === "done" ? " · Done" : step === "again" ? " · Now" : ""}`}</Text>
+    <div className="flex flex-col gap-kit-4" data-pin-steps>
+      {stepRow(1, `Type ${len} numbers`, step === "first" ? "now" : "done")}
+      {stepRow(2, "Type them again", step === "again" ? "now" : step === "done" ? "done" : "later")}
       <Text variant="sup" tone="muted">Nobody else sees your PIN, not even the manager. Do not use 123456 or your birthday.</Text>
     </div>
   );
@@ -182,7 +188,7 @@ export function SetPinScreen() {
     <div className="flex min-h-dvh flex-col bg-kit-canvas font-kit" data-set-pin-screen>
       <SlimHeader title={venue ?? "Nimbus POS"} context={terminal} />
       <main className="flex flex-1 flex-col items-center justify-center gap-kit-32 px-kit-16 py-kit-24 md:flex-row md:gap-kit-56">
-        <section className="flex w-full flex-none flex-col gap-kit-16 md:w-kit-sheet-mid">
+        <section className={["w-full flex-none flex-col gap-kit-16 md:flex md:w-kit-sheet-side", step === "code" ? "flex" : "hidden"].join(" ")}>
           {step !== "code" ? (
             <>
               <div>

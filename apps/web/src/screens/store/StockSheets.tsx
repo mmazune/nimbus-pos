@@ -96,11 +96,26 @@ export function ReceiveSheet({ ctx, placement, request, names, onClose, onDone }
           })}
         </div>
       ) : (
-        <div className="flex flex-col gap-kit-16" data-store-receive-pin>
-          <Text variant="sup" tone="muted">Type your own PIN. Your name goes on what arrived.</Text>
-          <PinDots length={Math.max(6, pin.length)} filled={pin.length} bad={Boolean(error) && !pin} />
-          {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}
-          <PinKeys disabled={busy} onDigit={(d) => { setError(null); setPin((p) => (p.length < 8 ? p + d : p)); }} onBack={() => setPin((p) => p.slice(0, -1))} onClear={() => setPin("")} />
+        <div className="grid grid-cols-1 gap-kit-16 sm:grid-cols-2 sm:gap-kit-24" data-store-receive-pin>
+          <div className="flex flex-col gap-kit-8">
+            {request.lines.map((l) => {
+              const n = names.get(l.inventoryItemId);
+              const got = Number(typed[l.id] ?? 0) * 1000;
+              const sent = l.issued ?? l.requested;
+              return (
+                <div key={l.id} className="flex items-baseline justify-between gap-kit-12">
+                  <Text variant="body">{n?.name ?? "An item"}</Text>
+                  <Text variant="body" strong tone={got < sent ? "red" : "text"}>{`${amountWords(got, n?.kind)} of ${amountWords(sent, n?.kind)}`}</Text>
+                </div>
+              );
+            })}
+            <Text variant="sup" tone="muted">Type your own PIN. Your name goes on what arrived.</Text>
+          </div>
+          <div className="flex flex-col gap-kit-12">
+            <PinDots length={Math.max(6, pin.length)} filled={pin.length} bad={Boolean(error) && !pin} />
+            {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}
+            <PinKeys disabled={busy} onDigit={(d) => { setError(null); setPin((p) => (p.length < 8 ? p + d : p)); }} onBack={() => setPin((p) => p.slice(0, -1))} onClear={() => setPin("")} />
+          </div>
         </div>
       )}
     </Sheet>
@@ -160,11 +175,13 @@ export function TakeOutSheet({ ctx, placement, items, onClose, onDone }: { ctx: 
           </>
         }
       >
-        <div className="flex flex-col gap-kit-16" data-takeout-pin>
+        <div className="grid grid-cols-1 gap-kit-16 sm:grid-cols-2 sm:gap-kit-24" data-takeout-pin>
           <Text variant="sup" tone="muted">Any supervisor on shift types their own PIN here. Their name goes on it with yours.</Text>
-          <PinDots length={Math.max(8, pin.length)} filled={pin.length} bad={Boolean(error) && !pin} />
-          {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}
-          <PinKeys disabled={busy} onDigit={(d) => { setError(null); setPin((p) => (p.length < 8 ? p + d : p)); }} onBack={() => setPin((p) => p.slice(0, -1))} onClear={() => setPin("")} />
+          <div className="flex flex-col gap-kit-12">
+            <PinDots length={Math.max(8, pin.length)} filled={pin.length} bad={Boolean(error) && !pin} />
+            {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}
+            <PinKeys disabled={busy} onDigit={(d) => { setError(null); setPin((p) => (p.length < 8 ? p + d : p)); }} onBack={() => setPin((p) => p.slice(0, -1))} onClear={() => setPin("")} />
+          </div>
         </div>
       </Sheet>
     );

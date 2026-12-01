@@ -115,6 +115,7 @@ export function OrderScreen(props: OrderScreenProps) {
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
+  const [paidDone, setPaidDone] = useState(false);
   // T8 phase 3: the shares a split recorded, read when payment opens (they live on the order's metadata).
   const rawQ = useQuery({
     queryKey: ["order-screen", "raw", branchId, session.order?.id],
@@ -616,6 +617,7 @@ export function OrderScreen(props: OrderScreenProps) {
         billTotalMinor={session.totalMinor}
         printedMinor={printedBills.read(order.id)}
         loadReceipt={() => (ctx ? receiptOf(ctx, order.id).catch(() => null) : Promise.resolve(null))}
+        onPaid={() => setPaidDone(true)}
       />
     ) : null;
 
@@ -654,6 +656,7 @@ export function OrderScreen(props: OrderScreenProps) {
     return (
       <PhoneOrderScreen
         closedCard={closedCard}
+        payTitle={paidDone ? "Paid · receipt" : "Take payment"}
         title={title}
         context={context}
         menu={menu}
@@ -833,7 +836,7 @@ export function OrderScreen(props: OrderScreenProps) {
         <OrderHeader
           backLabel={paying ? title : "Floor"}
           onBack={back}
-          title={paying ? "Take payment" : title}
+          title={paying ? (paidDone ? "Paid · receipt" : "Take payment") : title}
           context={paying ? [title, waiterName ? `served by ${waiterName}` : null].filter(Boolean).join(" · ") : context}
           searchLabel="Search the whole menu"
           hideSearch={readOnly || paying}

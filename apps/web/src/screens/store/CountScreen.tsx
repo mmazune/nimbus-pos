@@ -118,7 +118,7 @@ export function CountScreen() {
               })}
             </RowGroup>
             {/* Close is the one filled action only once every line is counted. */}
-            <Button tone={saved.size >= lineIds.length ? "filled" : "tonal"} disabled={busy === "close"} onClick={() => void close()}>
+            <Button tone={saved.size >= lineIds.length ? "filled" : "text"} disabled={busy === "close"} onClick={() => void close()}>
               {saved.size >= lineIds.length ? "Close the count" : `Close the count · ${lineIds.length - saved.size} not counted`}
             </Button>
           </div>

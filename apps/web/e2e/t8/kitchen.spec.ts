@@ -44,7 +44,7 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
       await expect(opening).toContainText("Lamb chops");
       await shot8(page, `phase4-Kitchen-Opening-${s.tag}.png`);
       await rule10(page, `Kitchen-Opening ${s.tag}`, log);
-      await opening.locator('[data-opening-item="Lamb chops"]').getByRole("button", { name: "Back on" }).click();
+      await opening.locator('[data-opening-item="Lamb chops"]').getByRole("tab", { name: "Back on" }).click();
       await opening.getByRole("button", { name: /^Done/ }).click();
       await expect(opening).toHaveCount(0);
     }

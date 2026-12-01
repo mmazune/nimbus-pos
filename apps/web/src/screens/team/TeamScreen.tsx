@@ -121,7 +121,7 @@ export function TeamScreen() {
               key={p.userId}
               initials={p.name.split(" ").map((w) => w.charAt(0)).join("").slice(0, 2)}
               title={p.name}
-              line={`${p.tables.length === 1 ? "1 table" : `${p.tables.length} tables`} open · sold ${formatMoney(p.soldMinor)} today`}
+              line={`${p.tables.length === 1 ? "1 table" : `${p.tables.length} tables`} open · sold ${formatMoney(p.soldMinor).replace(" ", "\u00a0")} today`}
               current={p.userId === person}
               chevron
               onClick={() => { setPerson(p.userId); setPicked([]); setTo(null); setNotice(null); }}
@@ -135,8 +135,10 @@ export function TeamScreen() {
 
   const panel = chosen ? (
     <div className="flex flex-col gap-kit-12" data-team-person={chosen.name}>
-      <Text variant="h" as="h2">{chosen.name}</Text>
-      <Text variant="sup" tone="muted">{`${chosen.tables.length === 1 ? "1 table" : `${chosen.tables.length} tables`} open`}</Text>
+      <div className="sticky top-kit-0 flex flex-col bg-kit-card pb-kit-4">
+        <Text variant="h" as="h2">{chosen.name}</Text>
+        <Text variant="sup" tone="muted">{`${chosen.tables.length === 1 ? "1 table" : `${chosen.tables.length} tables`} open`}</Text>
+      </div>
       {chosen.tables.length ? (
         <>
           <Text variant="sup" strong>{`Tables to move · ${picked.length} picked`}</Text>

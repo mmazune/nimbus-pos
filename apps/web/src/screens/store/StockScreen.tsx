@@ -1,10 +1,10 @@
 /**
  * T8 phase 5 — the store keeper's Stock (drawings Store-Stock, Take-Out-Terminal; phone sizes).
  * One store at a time: each item's amount on hand; a chosen item opens beside the list with its
- * minimum and fill-to (set them here) and every movement that moved it in any store (sale, remake,
+ * minimum and fill to (set them here) and every movement that moved it in any store (sale, remake,
  * take-out, issue, receive, count), newest first, each with its store. Take out of stock and To buy are one tap away.
  *
- * Left out (T8 decision 20): the minimum and fill-to of an item that is not below its minimum are
+ * Left out (T8 decision 20): the minimum and fill to of an item that is not below its minimum are
  * not shown — `GET /api/stock/levels` does not answer them (only the suggestion does, for the low
  * ones); setting them works for every item. Listed for T9.
  */
@@ -79,7 +79,7 @@ export function StockScreen() {
         const a = typedAmount(minimum, item.kind);
         const b = typedAmount(fillTo, item.kind);
         await setLevels(ctx, store.id, item.inventoryItemId, a.amount, b.amount, a.unit);
-        setNotice(`${item.name}: minimum and fill-to saved.`);
+        setNotice(`${item.name}: minimum and fill to saved.`);
         await qc.invalidateQueries({ queryKey: ["store"] });
       }}
     />
@@ -90,13 +90,15 @@ export function StockScreen() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14 sm:px-kit-32 sm:pt-kit-16" data-store-stock>
       {notice ? <Banner tone="green" title={notice} /> : null}
-      <div className="flex flex-wrap items-center gap-kit-8">
+      <div className="flex flex-col gap-kit-8 sm:flex-row sm:items-center">
         <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stores">
           {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => { setStoreId(s.id); setItemId(null); }} />)}
         </div>
-        <span className="flex-1" />
+        <span className="hidden flex-1 sm:block" />
+        <div className="grid grid-cols-2 gap-kit-8 sm:flex">
         {canToBuy ? <Button tone="tonal" onClick={() => void router.push("/store/to-buy")}>To buy</Button> : null}
         {canTakeOut ? <Button tone="tonal" onClick={() => { setNotice(null); setTakingOut(true); }}>Take out of stock</Button> : null}
+        </div>
       </div>
       <div className="flex min-h-0 flex-1 gap-kit-20">
         <div className={["min-h-0 min-w-kit-0 flex-1 overflow-y-auto", wide.phone && item ? "hidden" : ""].join(" ")}>
@@ -166,7 +168,7 @@ function ItemPanel({ item, low, canLevels, moves, onSave }: { item: Level; low: 
             <Field label={`Minimum, ${unit}`} value={minimum} onChange={(v) => setMinimum(v.replace(/[^\d.]/g, ""))} inputMode="decimal" />
             <Field label={`Fill to, ${unit}`} value={fillTo} onChange={(v) => setFillTo(v.replace(/[^\d.]/g, ""))} inputMode="decimal" />
           </div>
-          <Text variant="sup" tone="muted">Below the minimum the item joins the suggested request, up to the fill-to.</Text>
+          <Text variant="sup" tone="muted">Below the minimum the item joins the suggested request, up to the fill to.</Text>
           {failure ? <Text variant="sup" tone="red">{failure}</Text> : null}
           <Button
             tone="filled"

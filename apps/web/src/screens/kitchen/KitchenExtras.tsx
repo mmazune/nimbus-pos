@@ -14,14 +14,14 @@
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { Banner, Button, Card, OptionTile, Sheet, Text } from "@/components/kit";
+import { Banner, Button, Card, OptionTile, Segmented, Sheet, Text } from "@/components/kit";
 import { apiRequest } from "@/lib/api/client";
 
 import { amountWords, loadLevels, loadStores, loadSuggestion, storeForStations, type Ctx } from "../store/stock-data";
 import { errorWords } from "../shared/words";
-import { markSoldOut, type KitchenLine, type KitchenTicket } from "./kitchen-data";
+import { markAvailable, markSoldOut, type KitchenLine, type KitchenTicket } from "./kitchen-data";
 
 export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: readonly string[] }) {
   const router = useRouter();
@@ -55,7 +55,7 @@ export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: r
 
 type Yesterday = { resetAt: string | null; batchId: string | null; cleared: Array<{ menuItemId: string; name?: string; station?: string | null; wasState?: string; wasLeft?: number | null }> };
 
-export function OpeningList({ ctx, canWrite, stations }: { ctx: Ctx | null; canWrite: boolean; stations: readonly string[] }) {
+export function OpeningList({ ctx, canWrite, stations, onShown }: { ctx: Ctx | null; canWrite: boolean; stations: readonly string[]; onShown?: (shown: boolean) => void }) {
   const qc = useQueryClient();
   const [answered, setAnswered] = useState<Record<string, "out" | "on">>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -77,7 +77,11 @@ export function OpeningList({ ctx, canWrite, stations }: { ctx: Ctx | null; canW
   // The reset puts back on everything that was off or counted down; each one is asked about.
   // Only this screen's stations: the bar is never asked about a kitchen dish.
   const items = (y?.cleared ?? []).filter((c) => !c.station || stations.includes(c.station));
-  if (!y?.batchId || items.length === 0 || closed === y.batchId) return null;
+  const showing = Boolean(y?.batchId && items.length > 0 && closed !== y?.batchId);
+  // The list's Done is the screen's one filled button while it shows (the tickets' Ready steps back).
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  useEffect(() => onShown?.(showing), [showing, onShown]);
+  if (!y?.batchId || !showing) return null;
   const done = () => {
     try {
       window.localStorage.setItem("nimbus.kitchen.openingDone", y.batchId as string);
@@ -98,28 +102,33 @@ export function OpeningList({ ctx, canWrite, stations }: { ctx: Ctx | null; canW
               <Text variant="row">{c.name ?? "An item"}</Text>
               <Text variant="sup" tone="muted">{c.wasState === "SOLD_OUT" ? `Sold out when the day closed${y.resetAt ? ` (${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Kampala" }).format(new Date(y.resetAt))})` : ""}` : c.wasLeft !== null && c.wasLeft !== undefined ? `${c.wasLeft} left when the day closed` : "Off when the day closed"}</Text>
             </div>
-            <div className="grid grid-cols-2 gap-kit-8">
-              <OptionTile
-                label="Still out"
-                current={answered[c.menuItemId] === "out"}
-                disabled={busy === c.menuItemId}
-                onClick={async () => {
-                  if (!ctx) return;
-                  setBusy(c.menuItemId);
-                  setFailure(null);
-                  try {
-                    await markSoldOut(ctx, c.menuItemId);
-                    setAnswered((a) => ({ ...a, [c.menuItemId]: "out" }));
-                    await qc.invalidateQueries({ queryKey: ["kitchen", "menu", ctx.branchId] });
-                  } catch (e) {
-                    setFailure(errorWords(e, "That did not go through. Try again."));
-                  } finally {
-                    setBusy(null);
-                  }
-                }}
-              />
-              <OptionTile label="Back on" current={answered[c.menuItemId] === "on"} onClick={() => setAnswered((a) => ({ ...a, [c.menuItemId]: "on" }))} />
-            </div>
+            <Segmented
+              label={`${c.name ?? "The item"} today`}
+              options={[
+                { key: "on", label: "Back on" },
+                { key: "out", label: "Still out" },
+              ]}
+              value={answered[c.menuItemId] ?? "on"}
+              onChange={async (k) => {
+                if (!ctx || busy) return;
+                if (k === "on") {
+                  if (answered[c.menuItemId] === "out") await markAvailable(ctx, c.menuItemId).catch(() => undefined);
+                  setAnswered((a) => ({ ...a, [c.menuItemId]: "on" }));
+                  return;
+                }
+                setBusy(c.menuItemId);
+                setFailure(null);
+                try {
+                  await markSoldOut(ctx, c.menuItemId);
+                  setAnswered((a) => ({ ...a, [c.menuItemId]: "out" }));
+                  await qc.invalidateQueries({ queryKey: ["kitchen", "menu", ctx.branchId] });
+                } catch (e) {
+                  setFailure(errorWords(e, "That did not go through. Try again."));
+                } finally {
+                  setBusy(null);
+                }
+              }}
+            />
           </div>
         ))}
         {failure ? <Text variant="sup" tone="red">{failure}</Text> : null}

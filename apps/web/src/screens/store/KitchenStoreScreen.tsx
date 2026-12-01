@@ -3,7 +3,7 @@
  * Request-Received-Short, Chef-Waste-Phone; the kitchen's bar gains Store).
  *
  * The station's own store: what is below its minimum, with the suggested request ready (T6:
- * up to fill-to, less what is on its way, in whole packs) — one tap asks the store it is fed from.
+ * up to fill to, less what is on its way, in whole packs) — one tap asks the store it is fed from.
  * Requests on their way are received here with the receiver's own PIN; one that came short shows
  * its loss. Take out of stock for what leaves unsold.
  */
@@ -113,7 +113,7 @@ export function KitchenStoreScreen() {
                 return <Row key={l.inventoryItemId} title={l.name ?? "An item"} line={`${amountWords(l.onHand, kind)} here · minimum ${amountWords(l.minimum, kind)}${l.onItsWay ? ` · ${amountWords(l.onItsWay, kind)} on its way` : ""}`} trailing={<Text variant="row">{`Ask ${amountWords(l.amount, kind)}`}</Text>} />;
               })}
             </RowGroup>
-            <Text variant="sup" tone="muted">The request fills each item up to its fill-to, in whole packs.</Text>
+            <Text variant="sup" tone="muted">The request fills each item up to its fill to, in whole packs.</Text>
             {canAsk ? (
               <Button tone="filled" disabled={busy} onClick={() => void ask()}>
                 {busy ? "Asking…" : `Ask the ${d.feeder?.name ?? "store"}`}
@@ -153,7 +153,7 @@ export function KitchenStoreScreen() {
   const stock = (
     <Card padding="regular" label="In this store">
       <div className="flex flex-col gap-kit-8" data-kitchen-store-stock>
-        <div className="flex items-center justify-between gap-kit-12">
+        <div className="flex flex-col gap-kit-8 sm:flex-row sm:items-center sm:justify-between">
           <Text variant="h" as="h2">{`In the ${d.store?.name ?? "store"}`}</Text>
           {canTakeOut ? <Button tone="tonal" size="laptop" onClick={() => { setNotice(null); setTakingOut(true); }}>Take out of stock</Button> : null}
         </div>

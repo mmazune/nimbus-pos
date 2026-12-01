@@ -84,7 +84,7 @@ export function ReceiveScreen() {
       <Card padding="regular" label="The delivery">
         <div className="flex flex-col gap-kit-12">
           <Field label="Supplier" value={supplier} onChange={setSupplier} required placeholder="Green Valley Farms" />
-          <Field label="Add an item" value={query} onChange={setQuery} placeholder="Type to find it" search />
+          <Field label="Add an item" value={query} onChange={setQuery} placeholder="Find an item to add" search />
           {found.length ? (
             <div className="grid grid-cols-2 gap-kit-8 md:grid-cols-3" data-store-receive-find>
               {found.map((i) => (
@@ -108,9 +108,11 @@ export function ReceiveScreen() {
         </Card>
       ) : null}
       {failure ? <Banner tone="red" title={failure} /> : null}
-      <Button tone="filled" disabled={busy || !supplier.trim() || lines.length === 0 || lines.some((l) => !Number(l.amount) || !Number(l.unitCost))} onClick={() => void save()}>
-        {busy ? "Saving…" : `Receive ${lines.length === 1 ? "1 line" : `${lines.length} lines`}`}
-      </Button>
+      {lines.length ? (
+        <Button tone="filled" disabled={busy || !supplier.trim() || lines.some((l) => !Number(l.amount) || !Number(l.unitCost))} onClick={() => void save()}>
+          {busy ? "Saving…" : `Receive ${lines.length === 1 ? "1 line" : `${lines.length} lines`}`}
+        </Button>
+      ) : null}
     </div>
   );
 }

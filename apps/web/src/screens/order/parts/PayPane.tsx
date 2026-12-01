@@ -16,7 +16,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { Banner, Button, Field, Key, OptionTile, Pill, Text } from "@/components/kit";
+import { Banner, Button, Field, Key, KitIcon, OptionTile, Text } from "@/components/kit";
 
 import { formatMoney, groupShillings, shillingsToMinor, type Minor } from "../data/money";
 import type { PayMethod, PayResult, ReceiptView, ReferencePayResult } from "../data/order";
@@ -43,6 +43,8 @@ type Props = {
   printedMinor?: Minor | null;
   /** T8: read the receipt once paid. */
   loadReceipt?: () => Promise<ReceiptView | null>;
+  /** T8: tells the screen the bill is paid (its title becomes "Paid"). */
+  onPaid?: () => void;
 };
 
 /** "Exact", then the next round notes up: 98,000 → 100,000, 150,000, 200,000. */
@@ -70,7 +72,7 @@ const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "rev
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 const METHOD_WORD: Record<string, string> = { CASH: "Cash", CARD: "Card", MOMO: "Mobile money", MOBILE_MONEY: "Mobile money", BANK_TRANSFER: "Bank" };
 
-export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt }: Props) {
+export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid }: Props) {
   const [chosen, setMethod] = useState<PayMethod | null>(null);
   const method: PayMethod = chosen ?? (tillOpen === false ? "CARD" : "CASH");
   const [typed, setTyped] = useState("");
@@ -92,6 +94,10 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   const shareMinor = shareIdx !== null ? Math.min(shares[shareIdx] ?? due, due) : due;
   const changed = printedMinor !== null && printedMinor !== undefined && billTotalMinor !== undefined && printedMinor !== billTotalMinor;
 
+  useEffect(() => {
+    if (result) onPaid?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
   useEffect(() => {
     if (!result || !loadReceipt) return;
     let live = true;
@@ -143,7 +149,10 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   if (result) {
     return (
       <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col items-center gap-kit-16 overflow-y-auto p-kit-24 text-center" data-order-paid>
-        <Text variant="cap" tone="muted">Paid</Text>
+        <span className="flex h-kit-bubble w-kit-bubble items-center justify-center rounded-kit-full bg-kit-green-t text-kit-green" aria-hidden="true">
+          <KitIcon name="done" />
+        </span>
+        <Text variant="h" as="h2" tone="green">Paid</Text>
         <span className="text-kit-big text-kit-text">{formatMoney(billTotalMinor ?? due)}</span>
         {result.method === "CASH" ? (
           <div className="flex flex-col items-center gap-kit-4 rounded-kit-card bg-kit-green-t px-kit-32 py-kit-20" data-order-change-after>
@@ -188,8 +197,9 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   if (changed && !changedSeen) {
     return (
       <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col items-center justify-center gap-kit-16 p-kit-24" data-order-bill-changed>
-        <Text variant="h" as="h2">Bill changed</Text>
-        <Text variant="body" tone="muted" align="center">Something was added or taken off after the bill was printed. Show the guest the new total.</Text>
+        <div className="w-full md:w-kit-sheet-side">
+          <Banner tone="amber" title="Bill changed" detail="Something was added or taken off after it was printed. Show the guest the new total." />
+        </div>
         <div className="grid w-full grid-cols-2 gap-kit-12 md:w-kit-sheet-side">
           <div className="flex flex-col items-center gap-kit-4 rounded-kit-card bg-kit-neutral-t px-kit-16 py-kit-16">
             <Text variant="sup" tone="muted">Printed</Text>
@@ -215,11 +225,11 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
     <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay>
       <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-12">
       {part ? (
-        <div data-order-part>
+        <div data-order-part data-order-momo-pending={part.method === "MOMO" && part.unverified ? "" : undefined}>
           <Banner
             tone="amber"
             title={`${formatMoney(part.amountMinor)} paid by ${part.method === "CARD" ? "card" : "mobile money"}. ${formatMoney(part.leftMinor)} left.`}
-            detail={part.unverified ? "Recorded by its code; checked against the statement later." : undefined}
+            detail={part.unverified ? (part.method === "MOMO" ? "Mobile money not yet checked against the statement." : "Recorded by its code; checked against the statement later.") : undefined}
           />
         </div>
       ) : null}
@@ -265,6 +275,11 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             </>
           ) : (
             <div className="flex flex-col gap-kit-12" data-order-reference={method}>
+              {/* The code first, high on the screen: it is what the cashier types now. */}
+              <div className={method === "MOMO" ? "grid grid-cols-1 gap-kit-12 sm:grid-cols-2" : "flex flex-col"}>
+                <Field label={method === "CARD" ? "Approval code" : "Code from the guest’s message"} value={reference} onChange={(v) => setReference(v.toUpperCase().replace(/\s+/g, ""))} name="reference" autoComplete="off" required />
+                {method === "MOMO" ? <Field label="Their phone" value={phone} onChange={setPhone} inputMode="tel" placeholder="+256 7…" /> : null}
+              </div>
               {shares.length > 1 ? (
                 <>
                   <Text variant="sup" strong>Which share?</Text>
@@ -281,8 +296,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                   ? `Run ${formatMoney(shareMinor)} on the card machine, then type the approval code from its slip.`
                   : `The guest sends ${formatMoney(shareMinor)} from their phone. Type the code from their confirmation message.`}
               </Text>
-              <Field label={method === "CARD" ? "Approval code" : "Code from the guest’s message"} value={reference} onChange={(v) => setReference(v.toUpperCase().replace(/\s+/g, ""))} name="reference" autoComplete="off" required />
-              {method === "MOMO" ? <Field label="Their phone" value={phone} onChange={setPhone} inputMode="tel" placeholder="+256 7…" /> : null}
+
             </div>
           )}
         </div>
@@ -303,11 +317,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
       {/* The foot stays in view: the one filled button is never below the fold. */}
       <div className="flex flex-none flex-col gap-kit-8 bg-kit-canvas px-kit-24 pb-kit-16 pt-kit-8" data-order-pay-foot>
         {error || refError ? <Text variant="sup" tone="red">{refError ?? error}</Text> : null}
-        {part?.unverified && part.method === "MOMO" ? (
-          <span className="flex justify-center" data-order-momo-pending>
-            <Pill tone="amber">Mobile money not yet checked</Pill>
-          </span>
-        ) : null}
+
         <div className="flex">
           <Button
             tone="filled"

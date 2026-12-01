@@ -128,7 +128,7 @@ export function LockScreen() {
     <div className="flex min-h-dvh flex-col bg-kit-canvas font-kit" data-lock-screen>
       <SlimHeader title={venue ?? "Nimbus POS"} context={terminal} end={`${c.time} · ${c.day}`} />
       <main className="flex flex-1 flex-col items-center justify-center gap-kit-32 px-kit-16 py-kit-24 md:flex-row md:gap-kit-56">
-        <section className="hidden w-kit-sheet-mid flex-none flex-col gap-kit-16 md:flex">
+        <section className="hidden w-kit-sheet-side flex-none flex-col gap-kit-16 md:flex">
           <div>
             <Text variant="sup" tone="muted">{c.long}</Text>
             <Text variant="big">{c.time}</Text>
