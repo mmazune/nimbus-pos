@@ -1,3 +1,4 @@
+import { allocateOrderNumber } from './order-number';
 import { recipeRowsForLine } from '../stock/line-ingredients';
 import { allowedActions } from './allowed-actions';
 import {
@@ -98,23 +99,10 @@ export class OrdersService {
   ) {}
 
   // ── Order Number Generation ──
-  // Format: ORD-XXXXXX, branch-scoped, sequential, concurrency-safe via DB
-
-  private async generateOrderNumber(branchId: string): Promise<string> {
-    const lastOrder = await this.prisma.order.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { orderNumber: true },
-    });
-
-    let nextSeq = 1;
-    if (lastOrder?.orderNumber) {
-      const match = lastOrder.orderNumber.match(/ORD-(\d+)/);
-      if (match) nextSeq = parseInt(match[1], 10) + 1;
-    }
-
-    return `ORD-${String(nextSeq).padStart(6, '0')}`;
-  }
+  // T9 phase 1: every order is numbered by allocateOrderNumber (branch advisory lock + numeric
+  // MAX over `ORD-<digits>` only), inside the transaction that creates it. The old "newest by
+  // created_at, plus one" read a split child `ORD-n-S1` as n and proposed a number that existed,
+  // so every later order answered 500 (T5 decision 20, RT6 R2).
 
   // ── Waiter MVP guard helpers ──
 
@@ -176,20 +164,21 @@ export class OrdersService {
       if (!table) throw new NotFoundException('Table not found in this branch');
     }
 
-    const orderNumber = await this.generateOrderNumber(ctx.branchId);
-
-    const order = await this.prisma.order.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        userId,
-        tableId: dto.tableId ?? null,
-        orderNumber,
-        serviceType: dto.serviceType,
-        notes: dto.notes ?? null,
-        metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
-      },
-    });
+    const order = await this.prisma.$transaction(async (tx) =>
+      tx.order.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          userId,
+          tableId: dto.tableId ?? null,
+          orderNumber: await allocateOrderNumber(tx, ctx.branchId),
+          serviceType: dto.serviceType,
+          notes: dto.notes ?? null,
+          metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+        },
+      }),
+    );
+    const orderNumber = order.orderNumber;
 
     await this.audit.log({
       actorUserId: userId,
