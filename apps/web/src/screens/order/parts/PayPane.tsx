@@ -60,6 +60,8 @@ type Props = {
   onPendingToCash?: (id: string, reason: string) => Promise<boolean>;
   /** T11: the parts already paid, listed above what is left (Pay-Split-Part). */
   paidParts?: Array<{ id: string; method: string; amountMinor: Minor; checked: boolean }>;
+  /** T11: print the bill again when it changed after printing (Pay-Bill-Changed). */
+  onPrintAgain?: () => void;
 };
 
 /** "Exact", then the next round notes up: 98,000 → 100,000, 150,000, 200,000. */
@@ -87,7 +89,7 @@ const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "rev
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 const METHOD_WORD: Record<string, string> = { CASH: "Cash", CARD: "Card", MOMO: "Mobile money", MOBILE_MONEY: "Mobile money", BANK_TRANSFER: "Bank" };
 
-export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash, paidParts = [] }: Props) {
+export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash, paidParts = [], onPrintAgain }: Props) {
   const [chosen, setMethod] = useState<PayMethod | null>(null);
   const method: PayMethod = chosen ?? (tillOpen === false ? "CARD" : "CASH");
   const [typed, setTyped] = useState("");
@@ -231,7 +233,12 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             <span className="text-kit-h text-kit-text">{formatMoney(billTotalMinor ?? 0)}</span>
           </div>
         </div>
-        <div className="flex w-full md:w-kit-sheet-side">
+        <div className="flex w-full gap-kit-8 md:w-kit-sheet-side">
+          {onPrintAgain ? (
+            <Button tone="tonal" fill onClick={onPrintAgain}>
+              Print the new bill
+            </Button>
+          ) : null}
           <Button tone="filled" fill onClick={() => setChangedSeen(true)}>
             {`Take ${formatMoney(due)}`}
           </Button>

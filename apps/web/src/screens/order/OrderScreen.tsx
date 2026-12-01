@@ -669,6 +669,7 @@ export function OrderScreen(props: OrderScreenProps) {
         }}
         pending={payExtrasQ.data?.pending ?? []}
         paidParts={payExtrasQ.data?.paid ?? []}
+        onPrintAgain={rights.canRequestBill ? () => void printBill() : undefined}
         onPending={async (p) => {
           if (!ctx) return false;
           await payPending(ctx, order.id, { amount: String(Math.trunc(p.amountMinor / 100)), ...(p.payerPhone ? { payerPhone: p.payerPhone } : {}) });
