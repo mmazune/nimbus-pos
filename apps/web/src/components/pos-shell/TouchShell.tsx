@@ -11,6 +11,7 @@ import {
 
 import { BottomBar, HeaderBand, TabBar, TouchHeader, type HeaderAction } from "@/components/kit";
 import { formatOperationalStaffIdentity } from "@/components/floor/formatters";
+import { badgeCounts, mergeCounts, useMyAlerts } from "@/lib/alerts/alerts";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { station as stationMemory } from "@/lib/auth/landing";
 
@@ -113,6 +114,9 @@ export function TouchShell({ role, roleWord, children, notice, idleHandler, coun
   const [config, setConfig] = useState<TouchHeaderConfig | null>(null);
   const slot = useMemo<Slot>(() => ({ set: setConfig }), []);
   const [locking, setLocking] = useState(false);
+  // T11 phase 3: the bar's badges also count this person's open alerts (one shared poll).
+  const alerts = useMyAlerts();
+  const shown = useMemo(() => mergeCounts(counts, badgeCounts(role, alerts.data)), [alerts.data, counts, role]);
 
   const sections = touchSections(role);
   const current = touchSectionKey(role, router.pathname);
@@ -163,10 +167,10 @@ export function TouchShell({ role, roleWord, children, notice, idleHandler, coun
           {children}
         </main>
         <div className="relative -z-10 hidden flex-none sm:block" data-touch-bar="terminal">
-          <BottomBar sections={sections} currentKey={current} counts={counts} />
+          <BottomBar sections={sections} currentKey={current} counts={shown} />
         </div>
         <div className="relative -z-10 flex-none sm:hidden" data-touch-bar="phone">
-          <TabBar sections={sections} currentKey={current} counts={counts} />
+          <TabBar sections={sections} currentKey={current} counts={shown} />
         </div>
       </div>
     </TouchHeaderSlot.Provider>

@@ -42,6 +42,8 @@ export type OrderLineModel = {
   unsendable?: boolean;
   /** "19:40": when its item sold out, for the red line's words. */
   soldOutAt?: string;
+  /** Refused at Send: not enough in stock to make it (T9 BLOCK). */
+  noStock?: boolean;
   /** Held back (starters now, mains later): Send skips it until it is fired. */
   held?: boolean;
   /** Fired and inside its 3-second undo window: goes to the kitchen at `fireAt`. */
@@ -329,7 +331,15 @@ export async function deleteLine(ctx: Ctx, orderId: string, serverId: string): P
 }
 
 /** A line Send could not send (T2): its item sold out, or fewer left than asked for. */
-export type SkippedLine = { name: string; quantity: number; reason: "SOLD_OUT" | "NOT_ENOUGH_LEFT" | string; left?: number | null };
+export type SkippedLine = {
+  name: string;
+  quantity: number;
+  /** NO_STOCK: a block-mode item the store cannot make (T9). */
+  reason: "SOLD_OUT" | "NOT_ENOUGH_LEFT" | "NO_STOCK" | string;
+  left?: number | null;
+  /** The saved line the server refused to send (it stays on the order, not sent). */
+  orderItemId?: string | null;
+};
 
 export type SendReport = { skipped: SkippedLine[]; held: number; sent: number };
 
@@ -341,11 +351,12 @@ export function serverCode(e: unknown): string | null {
 
 function skippedOf(raw: unknown): SkippedLine[] {
   return Array.isArray(raw)
-    ? raw.map((k: { name?: string; quantity?: number; reason?: string; left?: number | null }) => ({
+    ? raw.map((k: { name?: string; quantity?: number; reason?: string; left?: number | null; orderItemId?: string | null }) => ({
         name: k.name ?? "An item",
         quantity: k.quantity ?? 1,
         reason: k.reason ?? "SOLD_OUT",
         left: k.left ?? null,
+        orderItemId: k.orderItemId ?? null,
       }))
     : [];
 }
@@ -698,3 +709,9 @@ export const printedBills = {
     }
   },
 };
+
+/** The words under a red line that cannot send (02 section 5: remove it, or ask the kitchen). */
+export function refusedNote(l: { soldOutAt?: string; noStock?: boolean; serverId?: string | null }): string {
+  const why = l.noStock ? "Not enough in stock to make it" : `Sold out${l.soldOutAt ? ` at ${l.soldOutAt}` : ""}, after you added it`;
+  return l.serverId ? `${why}. It did not send; remove it or ask the kitchen.` : `${why}. It will not send and is not on the bill.`;
+}

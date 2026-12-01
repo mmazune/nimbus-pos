@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Button, KitIcon, OrderLine, SquareAction, Text } from "@/components/kit";
 
 import { formatMoney, groupShillings } from "../data/money";
-import { choicesText, sentRounds, type OrderLineModel } from "../data/order";
+import { choicesText, refusedNote, sentRounds, type OrderLineModel } from "../data/order";
 import type { FilledAction } from "../data/rights";
 
 export function timeOf(iso: string | null): string {
@@ -111,7 +111,7 @@ export function OrderPanel(props: Props) {
               l.unsendable ? (
                 <div key={l.key} className="flex items-center gap-kit-8 pr-kit-16" data-order-line-soldout>
                   <div className="min-w-0 flex-1">
-                    <OrderLine quantity={l.quantity} name={l.name} choices={choicesText(l) || undefined} price="" state="soldOut" note={`Sold out${l.soldOutAt ? ` at ${l.soldOutAt}` : ""}, after you added it. It will not send and is not on the bill.`} />
+                    <OrderLine quantity={l.quantity} name={l.name} choices={choicesText(l) || undefined} price="" state="soldOut" note={refusedNote(l)} />
                   </div>
                   {onRemove ? (
                     <Button tone="danger" size="laptop" onClick={() => onRemove(l)}>

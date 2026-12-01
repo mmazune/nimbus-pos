@@ -12,8 +12,10 @@ export type MenuAvailability =
   | { state: "available" }
   /** A counted-down number set by the kitchen or bar: shown as "3 left". */
   | { state: "low"; left: number }
-  /** `since`: when it was marked (ISO), shown as "since 19:40". */
-  | { state: "soldOut"; since?: string | null };
+  /** Stock says none left but the venue only warns (T9 WARN): an amber "Check stock"; it still sells. */
+  | { state: "check" }
+  /** `since`: when it was marked (ISO), shown as "since 19:40". `stock`: greyed by stock (T9 BLOCK). */
+  | { state: "soldOut"; since?: string | null; stock?: boolean };
 
 export type MenuServing = { id: string; label: string; priceMinor: Minor; isDefault: boolean };
 
@@ -263,6 +265,10 @@ export type ApiAvailability = {
   state?: "AVAILABLE" | "LOW" | "SOLD_OUT" | string | null;
   left?: number | null;
   since?: string | null;
+  /** MANUAL, COUNT or STOCK (T9): which reason won. */
+  source?: string | null;
+  /** T9's stock block: servings left from the station's store, the venue's mode, "check stock". */
+  stock?: { left?: number | null; mode?: string | null; checkStock?: boolean | null; overriddenToday?: boolean | null } | null;
 };
 
 type ApiWorkspaceItem = {
@@ -301,7 +307,9 @@ export type ApiWorkspace = {
 /** The server's availability, as the tile shows it: any number left reads "N left"; sold out says since when. */
 export function toAvailability(a: ApiAvailability | null | undefined): MenuAvailability {
   if (!a) return { state: "available" };
-  if (a.state === "SOLD_OUT") return { state: "soldOut", since: a.since ?? null };
+  if (a.state === "SOLD_OUT") return { state: "soldOut", since: a.since ?? null, ...(a.source === "STOCK" ? { stock: true } : {}) };
+  // T9 WARN at zero: LOW with left 0 and checkStock; it still sells, so never "0 left".
+  if (a.stock?.checkStock) return { state: "check" };
   if (typeof a.left === "number") return { state: "low", left: a.left };
   return { state: "available" };
 }
@@ -388,6 +396,19 @@ export async function loadAvailabilityChanges(
     { token, branchId },
   );
   return { cursor: res.cursor ?? since, items: res.items ?? [] };
+}
+
+/**
+ * T9's stock answers for every tracked item (`GET /api/menu/availability/stock`): the availability
+ * with the stock reason merged in. The changed-since poll does not carry stock-driven changes (T9,
+ * Left out), so the order screen reads this too.
+ */
+export async function loadStockAvailability(
+  token: string,
+  branchId: string,
+): Promise<Array<{ menuItemId: string; availability: ApiAvailability }>> {
+  const res = await apiRequest<{ items?: Array<{ menuItemId: string; availability: ApiAvailability }> }>("/api/menu/availability/stock", { token, branchId });
+  return res.items ?? [];
 }
 
 /** A copy of the menu with changed availability applied (the same object when nothing changed). */

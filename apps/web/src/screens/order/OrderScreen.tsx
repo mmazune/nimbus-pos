@@ -559,7 +559,7 @@ export function OrderScreen(props: OrderScreenProps) {
         <Banner
           tone="amber"
           title={`Not sent: ${session.sendReport.skipped.map((k) => `${k.quantity} ${k.name}`).join(", ")}`}
-          detail={`${session.sendReport.skipped.some((k) => k.reason === "NOT_ENOUGH_LEFT") ? "Sold out or not enough left." : "Sold out."}${session.sendReport.sent > 0 ? " The rest went to the kitchen." : ""}`}
+          detail={`${sendWhy(session.sendReport.skipped)}${session.sendReport.sent > 0 ? " The rest went to the kitchen." : ""}`}
           action={{ label: "Close", onClick: session.clearSendReport }}
         />
       ) : null}
@@ -639,11 +639,13 @@ export function OrderScreen(props: OrderScreenProps) {
   const shownLines = useMemo(
     () =>
       pricedLines.map((l) =>
-        l.state === "unsent" && (l.unsendable || menu?.items[l.menuItemId]?.availability.state === "soldOut")
-          ? { ...l, unsendable: true, soldOutAt: menu?.items[l.menuItemId] ? soldSince(menu.items[l.menuItemId]) : undefined }
-          : l,
+        l.state === "unsent" && l.serverId && session.refusedIds.has(l.serverId)
+          ? { ...l, unsendable: true, noStock: true }
+          : l.state === "unsent" && (l.unsendable || menu?.items[l.menuItemId]?.availability.state === "soldOut")
+            ? { ...l, unsendable: true, soldOutAt: menu?.items[l.menuItemId] ? soldSince(menu.items[l.menuItemId]) : undefined }
+            : l,
       ),
-    [menu, pricedLines],
+    [menu, pricedLines, session.refusedIds],
   );  // What Send can actually send, and the total without lines that cannot go.
   const blocked = shownLines.filter((l) => l.state === "unsent" && l.unsendable);
   const heldOnServer = shownLines.filter((l) => l.state === "unsent" && l.serverId && (l.held || l.fireAt) && !l.unsendable);
@@ -852,4 +854,11 @@ export function OrderScreen(props: OrderScreenProps) {
       {commonSheets}
     </div>
   );
+}
+
+/** Why Send left lines behind, in the words of 02 section 5. */
+function sendWhy(skipped: ReadonlyArray<{ reason: string }>): string {
+  if (skipped.every((k) => k.reason === "NO_STOCK")) return "Not enough in stock to make it.";
+  if (skipped.some((k) => k.reason === "NOT_ENOUGH_LEFT" || k.reason === "NO_STOCK")) return "Sold out or not enough left.";
+  return "Sold out.";
 }

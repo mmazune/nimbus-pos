@@ -63,6 +63,7 @@ function ItemGrid({ items, onPick, disabled, wide }: { items: MenuItem[]; onPick
               measures={item.servings.map((s) => ({ key: s.id, label: s.label, price: groupShillings(s.priceMinor) }))}
               soldOut={item.availability.state === "soldOut" ? (soldSince(item) ? `Sold out since ${soldSince(item)}` : "Sold out") : undefined}
               left={item.availability.state === "low" ? item.availability.left : undefined}
+              check={item.availability.state === "check"}
               onPick={(key) => {
                 if (disabled) return;
                 onPick(item, item.servings.find((s) => s.id === key) ?? null);
@@ -81,6 +82,7 @@ function ItemGrid({ items, onPick, disabled, wide }: { items: MenuItem[]; onPick
               soldOut={item.availability.state === "soldOut"}
               soldOutSince={soldSince(item)}
               left={item.availability.state === "low" ? item.availability.left : undefined}
+              check={item.availability.state === "check"}
               onClick={() => {
                 if (disabled || item.availability.state === "soldOut") return;
                 onPick(item, item.servings[0] ?? null);

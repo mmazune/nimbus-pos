@@ -12,19 +12,21 @@ export type MeasureRowProps = {
   soldOut?: string;
   /** A counted-down number: an amber "3 left" beside the name. */
   left?: number;
+  /** Stock says none left but the venue only warns: an amber "Check stock"; it still sells. */
+  check?: boolean;
   /** Gallery only: force a look on one measure. */
   demo?: { key: string; look: KitDemo };
 };
 
 /** An item sold in measures: the measures are buttons on the row (R3). */
-export function MeasureRow({ name, measures, onPick, soldOut, left, demo }: MeasureRowProps) {
+export function MeasureRow({ name, measures, onPick, soldOut, left, check = false, demo }: MeasureRowProps) {
   return (
     <div className="flex min-h-kit-row min-w-0 items-center gap-kit-8 rounded-kit-control bg-kit-card py-kit-8 pl-kit-14 pr-kit-8 shadow-kit-small font-kit">
       <span className={["flex min-w-0 flex-1 flex-col text-kit-item", soldOut ? "text-kit-muted" : "text-kit-text"].join(" ")}>
         {name}
         {soldOut ? <span className="text-kit-sup text-kit-muted">{soldOut}</span> : null}
       </span>
-      {!soldOut && left !== undefined ? <Pill tone="amber">{`${left} left`}</Pill> : null}
+      {!soldOut && check ? <Pill tone="amber">Check stock</Pill> : !soldOut && left !== undefined ? <Pill tone="amber">{`${left} left`}</Pill> : null}
       {measures.map((m) => {
         const look = demo?.key === m.key ? demo.look : undefined;
         return (

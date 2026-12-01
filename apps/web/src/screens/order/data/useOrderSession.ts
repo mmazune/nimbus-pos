@@ -150,6 +150,8 @@ export type OrderSession = {
   clearError: () => void;
   /** What the last Send could not send, by name (sold out or not enough left). */
   sendReport: SendReport | null;
+  /** Saved lines the last Send refused (T9 BLOCK: not enough in stock), by server id. */
+  refusedIds: ReadonlySet<string>;
   clearSendReport: () => void;
   refresh: () => Promise<void>;
 };
@@ -181,6 +183,7 @@ export function useOrderSession(args: {
   const [busy, setBusy] = useState<string | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const [sendReport, setSendReport] = useState<SendReport | null>(null);
+  const [refusedIds, setRefusedIds] = useState<ReadonlySet<string>>(new Set());
   /** The id of an order this device created whose first Send has not finished. */
   const createdIdRef = useRef<string | null>(null);
   const lockRef = useRef(false);
@@ -349,8 +352,12 @@ export function useOrderSession(args: {
       setLocal((cur) => cur.filter((l) => !savedKeys.has(l.key)));
       createdIdRef.current = null;
       setSendReport(report.skipped.length ? report : null);
+      setRefusedIds(new Set(report.skipped.filter((k) => k.reason === "NO_STOCK" && k.orderItemId).map((k) => k.orderItemId as string)));
       // Something ran out under us: read the menu's changes now rather than at the next poll.
-      if (report.skipped.length) void qc.refetchQueries({ queryKey: ["order-screen", "menu-changes", ctx.branchId] });
+      if (report.skipped.length) {
+        void qc.refetchQueries({ queryKey: ["order-screen", "menu-changes", ctx.branchId] });
+        void qc.refetchQueries({ queryKey: ["order-screen", "menu-stock", ctx.branchId] });
+      }
       await refresh();
       onChanged?.();
       return report.skipped.length === 0;
@@ -463,6 +470,7 @@ export function useOrderSession(args: {
     lastError,
     clearError: () => setLastError(null),
     sendReport,
+    refusedIds,
     clearSendReport: () => setSendReport(null),
     refresh,
   };

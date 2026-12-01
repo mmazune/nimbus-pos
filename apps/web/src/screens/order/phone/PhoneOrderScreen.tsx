@@ -10,7 +10,7 @@ import { Button, Chip, Field, ItemTile, MeasureRow, OptionTile, OrderLine, Round
 import type { MenuItem, MenuServing, MenuWorkspace } from "../data/menu";
 import { searchMenu, soldSince } from "../data/menu";
 import { formatMoney, groupShillings } from "../data/money";
-import { choicesText, sentRounds, type OrderLineModel } from "../data/order";
+import { choicesText, refusedNote, sentRounds, type OrderLineModel } from "../data/order";
 import type { FilledAction, OrderRights } from "../data/rights";
 import type { OrderSession } from "../data/useOrderSession";
 import { firstNav, type MenuNav, type MixerOffer } from "../parts/MenuPane";
@@ -66,6 +66,7 @@ function Items({ items, onPick }: { items: MenuItem[]; onPick: Props["onPick"] }
           measures={item.servings.map((s) => ({ key: s.id, label: s.label, price: groupShillings(s.priceMinor) }))}
           soldOut={item.availability.state === "soldOut" ? (soldSince(item) ? `Sold out since ${soldSince(item)}` : "Sold out") : undefined}
           left={item.availability.state === "low" ? item.availability.left : undefined}
+              check={item.availability.state === "check"}
           onPick={(key) => onPick(item, item.servings.find((s) => s.id === key) ?? null)}
         />
       ))}
@@ -79,6 +80,7 @@ function Items({ items, onPick }: { items: MenuItem[]; onPick: Props["onPick"] }
               soldOut={item.availability.state === "soldOut"}
               soldOutSince={soldSince(item)}
               left={item.availability.state === "low" ? item.availability.left : undefined}
+              check={item.availability.state === "check"}
               onClick={() => item.availability.state !== "soldOut" && onPick(item, item.servings[0] ?? null)}
             />
           ))}
@@ -260,7 +262,7 @@ export function PhoneOrderScreen(p: Props) {
                   l.unsendable ? (
                     <div key={l.key} className="flex items-center gap-kit-8" data-order-line-soldout>
                       <div className="min-w-0 flex-1">
-                        <OrderLine flush quantity={l.quantity} name={l.name} choices={choicesText(l) || undefined} price="" state="soldOut" note={`Sold out${l.soldOutAt ? ` at ${l.soldOutAt}` : ""}, after you added it. It will not send and is not on the bill.`} />
+                        <OrderLine flush quantity={l.quantity} name={l.name} choices={choicesText(l) || undefined} price="" state="soldOut" note={refusedNote(l)} />
                       </div>
                       <Button tone="danger" onClick={() => session.remove(l.key)}>Remove</Button>
                     </div>

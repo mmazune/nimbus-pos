@@ -7,6 +7,8 @@ export type ItemTileProps = {
   price: string;
   /** A counted-down number: shown as an amber "3 left". */
   left?: number;
+  /** Stock says none left but the venue only warns (T9 WARN): an amber "Check stock"; it still sells. */
+  check?: boolean;
   /** Sold out: greyed, the price replaced by "Sold out". */
   soldOut?: boolean;
   /** When it was marked sold out, "19:40": the tile reads "Sold out since 19:40". */
@@ -16,15 +18,15 @@ export type ItemTileProps = {
 };
 
 /** A 96 px menu item on the order screen. */
-export function ItemTile({ name, price, left, soldOut = false, soldOutSince, onClick, demo }: ItemTileProps) {
+export function ItemTile({ name, price, left, check = false, soldOut = false, soldOutSince, onClick, demo }: ItemTileProps) {
   const soldWords = soldOutSince ? `Sold out since ${soldOutSince}` : "Sold out";
   return (
     <button
       type="button"
       onClick={onClick}
       aria-disabled={soldOut || undefined}
-      data-item-state={soldOut ? "soldOut" : left !== undefined ? "left" : "available"}
-      aria-label={[name, soldOut ? soldWords : price, !soldOut && left !== undefined ? `${left} left` : ""].filter(Boolean).join(", ")}
+      data-item-state={soldOut ? "soldOut" : check ? "check" : left !== undefined ? "left" : "available"}
+      aria-label={[name, soldOut ? soldWords : price, !soldOut && check ? "Check stock" : !soldOut && left !== undefined ? `${left} left` : ""].filter(Boolean).join(", ")}
       className={[
         "flex h-kit-item w-full min-w-0 flex-col justify-between rounded-kit-control px-kit-14 py-kit-12 text-left font-kit",
         soldOut
@@ -41,7 +43,7 @@ export function ItemTile({ name, price, left, soldOut = false, soldOutSince, onC
       <span className="text-kit-item">{name}</span>
       <span className="flex items-center justify-between gap-kit-6 text-kit-sup text-kit-muted">
         {soldOut ? soldWords : price}
-        {!soldOut && left !== undefined ? <Pill tone="amber">{`${left} left`}</Pill> : null}
+        {!soldOut && check ? <Pill tone="amber">Check stock</Pill> : !soldOut && left !== undefined ? <Pill tone="amber">{`${left} left`}</Pill> : null}
       </span>
     </button>
   );
