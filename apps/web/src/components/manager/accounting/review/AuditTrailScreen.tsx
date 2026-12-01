@@ -88,7 +88,7 @@ export function AuditTrailScreen() {
   const columns: ManagerListColumn<AuditTimelineItem>[] = useMemo(
     () => [
       { key: "timestamp", header: "When", render: (row) => formatAuditTimestamp(row.timestamp) },
-      { key: "action", header: "Action", render: (row) => row.action || "—" },
+      { key: "action", header: "Action", render: (row) => (row.action ? row.action.toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : "Missing") },
       {
         key: "entity",
         header: "Entity",
@@ -109,7 +109,7 @@ export function AuditTrailScreen() {
       title="Audit trail"
       routeKey="audit.timeline"
       search={{
-        emptyHint: "This endpoint has no text search — filter by entity.",
+        emptyHint: "Filter by entity.",
         filterChips: entityType ? (
           <ManagerFilterChip
             label={AUDIT_ENTITY_LABELS[entityType]}
@@ -132,9 +132,9 @@ export function AuditTrailScreen() {
       isError={listQuery.isError}
       onRetry={() => void listQuery.refetch()}
       emptyTitle="No matching audit event was returned"
-      emptyMessage="This does not mean nothing happened: a verified backend gap (C-26) means every journal, posting-run and posting-error audit event is missing the branch tag this rail filters by, so none can appear here regardless of how much real activity exists. See the Journal entries, Posting runs and Posting errors lists directly for real activity."
+      emptyMessage="This does not mean nothing happened: a known gap means every journal, posting-run and posting-error audit event is missing the branch tag this rail filters by, so none can appear here regardless of how much real activity exists. See the Journal entries, Posting runs and Posting errors lists directly for real activity."
       pager={{ ...pager, onPrevious: () => patchQuery({ page: Math.max(1, page - 1) }), onNext: () => patchQuery({ page: page + 1 }) }}
-      footnote="Scoped to journal-entry, posting-run and posting-error events — the full organisation-wide audit feed spans every domain and is not offered here. 🔴 C-26: the backend never stamps metadata.branchId on these three event types, so this branch-scoped rail cannot currently surface any of them — a verified gap, not an empty history. This is a system log with no write path for any role; there is nothing to review-and-decide, only to read."
+      footnote="Scoped to journal-entry, posting-run and posting-error events — the full organisation-wide audit feed spans every domain and is not offered here. These three kinds of event carry no branch yet, so this branch view cannot show them — a known gap, not an empty history. This is a system log with no write path for any role; there is nothing to review-and-decide, only to read."
     />
   );
 }

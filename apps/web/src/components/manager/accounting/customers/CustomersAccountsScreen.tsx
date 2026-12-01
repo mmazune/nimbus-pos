@@ -106,7 +106,7 @@ export function CustomersAccountsScreen() {
       title="Accounts"
       routeKey="ar.accounts"
       search={{
-        emptyHint: "This endpoint has no text search — filter by status or type.",
+        emptyHint: "Filter by status or type.",
         filterChips: (
           <>
             {status ? (

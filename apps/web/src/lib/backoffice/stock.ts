@@ -83,6 +83,11 @@ export function costPerDisplayCents(item: Pick<StockItem, "costPerBase">): bigin
   return (micro * 1000n + 5000n) / 10_000n;
 }
 
+/** A per-base-unit price ("18", "18.5", "0.123456") → cents per display unit (× 1000), exact. */
+export function perBaseToDisplayCents(perBase: string | null | undefined): bigint {
+  return costPerDisplayCents({ costPerBase: perBase ?? "0" });
+}
+
 export function hasCost(item: Pick<StockItem, "costPerBase">): boolean {
   return costPerDisplayCents(item) > 0n;
 }

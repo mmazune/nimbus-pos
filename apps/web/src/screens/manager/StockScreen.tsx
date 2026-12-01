@@ -45,7 +45,7 @@ export function StockScreen({ role }: { role: BackOfficeRole }) {
   const moves = useBoQuery<{ data: Movement[]; total: number }>(["stock", "moves", itemId], itemId ? `/api/stock/movements?inventoryItemId=${itemId}&take=50` : null);
   const base = role === "manager" ? "/manager/stock" : "/accounting/stock-value";
 
-  const stores = levels.data?.stores ?? [];
+  const stores = useMemo(() => levels.data?.stores ?? [], [levels.data]);
   const rows = useMemo(() => {
     const all = levels.data?.levels ?? [];
     return storeId === "ALL" ? all : all.filter((l) => l.storeId === storeId);

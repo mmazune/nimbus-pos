@@ -32,7 +32,7 @@ import type { AccountingDashboardSnapshot } from "@/lib/manager/accounting-conte
  * scope badge is not decorative.
  *
  * **PC-07: four states, not three.** `DRAFT → OPEN → CLOSED → LOCKED`. A period
- * is created DRAFT (not OPEN), and **`LOCKED` is terminal — this backend has no
+ * is created DRAFT (not OPEN), and **`LOCKED` is terminal — the system has no
  * unlock route.** The badge renders all four and never implies a fifth.
  *
  * The current period is resolved by DATE WINDOW, not by "the first OPEN row":
@@ -67,7 +67,7 @@ export function AccountingPeriodCard({ snapshot }: { snapshot: AccountingDashboa
       actions={<AccountingRouteScopeNote routeKey="accounting.periods" />}
       footnote={
         <>
-          Fiscal periods and close runs are organisation-wide on this backend — neither model is
+          Fiscal periods and close runs are organisation-wide — neither model is
           scoped to a branch, so switching branch does not change these two figures.{" "}
           <AccountingUnpaginatedNote label={unpaginatedCountLabel(closeRunCount, "close runs")} />{" "}
           <AccountingReadOnlyNote actions={["Opening, closing and locking a period"]} />
@@ -98,8 +98,8 @@ export function AccountingPeriodCard({ snapshot }: { snapshot: AccountingDashboa
         ]}
       />
       <p className="text-xs leading-5 text-text-muted">
-        Lifecycle: Draft → Open → Closed → Locked. Locked is final — this backend has no unlock
-        route.
+        Lifecycle: Draft → Open → Closed → Locked. Locked is final — a locked period cannot be
+        unlocked.
       </p>
     </ManagerDashboardCard>
   );

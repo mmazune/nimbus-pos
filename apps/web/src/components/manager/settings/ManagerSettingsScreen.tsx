@@ -23,7 +23,7 @@ import { ManagerThresholdsSection } from "./ManagerThresholdsSection";
 import { ManagerTolerancesSection } from "./ManagerTolerancesSection";
 
 /**
- * Manager Settings (Track B6) — an Odoo-style grouped-category screen (section
+ * Manager Settings — an Odoo-style grouped-category screen (section
  * rail + save bar per section, `ai/ODOO_REFERENCE_RESEARCH.md` screenshots 07-11)
  * over the real `SettingsController` contract. Every field maps 1:1 to a verified
  * route in `docs/manager-settings-docs/MANAGER_SETTINGS_API_MATRIX.md` §1.

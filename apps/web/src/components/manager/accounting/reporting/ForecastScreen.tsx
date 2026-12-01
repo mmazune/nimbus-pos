@@ -145,16 +145,6 @@ export function ForecastScreen() {
             ) : null}
           </Card>
 
-          <Card className="min-w-0">
-            <h2 className="text-lg font-semibold text-text-primary">Demand signals + daypart summaries</h2>
-            <p className="mt-1 text-xs leading-5 text-text-muted">
-              These are free-form fields this endpoint computes with no governing contract — shown as
-              structured data rather than guessed into a table this UI cannot verify.
-            </p>
-            <pre className="mt-3 max-h-80 overflow-auto rounded-md bg-surface-muted p-3 text-xs leading-5 text-text-secondary">
-              {JSON.stringify({ demandSignals: run.demandSignals, daypartSummaries: run.daypartSummaries }, null, 2)}
-            </pre>
-          </Card>
 
           <ManagerListTable
             caption="Procurement suggestions from this run"

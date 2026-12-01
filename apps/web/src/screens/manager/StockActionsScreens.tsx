@@ -5,7 +5,7 @@ import { Banner, Button, Card, Pill, Row, RowGroup, Text } from "@/components/ki
 import { DataTable, SelectInput, TextInput } from "@/components/kit/laptop";
 import { boCode, boDetails, boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
-import { amountText, costText, displayUnit, hasCost, useStockItems } from "@/lib/backoffice/stock";
+import { amountText, perBaseToDisplayCents, costPerDisplayCents, costText, displayUnit, hasCost, useStockItems } from "@/lib/backoffice/stock";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Empty, Failed, Skeleton } from "@/screens/backoffice/parts";
 
@@ -51,7 +51,7 @@ export function ToBuyScreen() {
   const lines = toBuy.data?.lines ?? [];
   const total = lines.reduce((a, l) => {
     const it = items.byId.get(l.inventoryItemId);
-    return a + (it ? (BigInt(l.amount) * BigInt(costText(it).replace(/[^\d]/g, "") || "0") * 100n) / 1000n : 0n);
+    return a + (it ? (BigInt(l.amount) * costPerDisplayCents(it) + 500n) / 1000n : 0n);
   }, 0n);
 
   async function order() {
@@ -188,8 +188,8 @@ export function ReceiveScreen() {
                   {result.map((l) => {
                     const it = items.byId.get(l.inventoryItemId);
                     const u = it ? displayUnit(it) : "";
-                    const before = l.averageBefore ? toCents(l.averageBefore) * 1000n : 0n;
-                    const after = l.averageAfter ? toCents(l.averageAfter) * 1000n : 0n;
+                    const before = l.averageBefore ? perBaseToDisplayCents(l.averageBefore) : 0n;
+                    const after = l.averageAfter ? perBaseToDisplayCents(l.averageAfter) : 0n;
                     return (
                       <Row
                         key={l.inventoryItemId}
@@ -200,7 +200,7 @@ export function ReceiveScreen() {
                     );
                   })}
                 </RowGroup>
-                <Text variant="sup" tone="muted">The average cost is what the accountant sees and what recipes cost from now on. A price more than 10% off goes on the accountant's “Cost changed” list.</Text>
+                <Text variant="sup" tone="muted">The average cost is what the accountant sees and what recipes cost from now on. A price more than 10% off goes on the accountant’s “Cost changed” list.</Text>
                 <div className="flex gap-kit-8">
                   <Button tone="tonal" onClick={() => { setResult(null); setLines([{ key: `r${++seq}`, inventoryItemId: "", amount: "", unitCost: "" }]); }}>Receive another</Button>
                   <Button tone="text" onClick={() => void router.push("/manager/stock")}>See stock</Button>

@@ -5,7 +5,7 @@ import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Text } from "@/
 import { DataTable, Fact, SidePanel, TextInput } from "@/components/kit/laptop";
 import { boCode, boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
-import { amountText, costPerDisplayCents, costText, displayUnit, hasCost, kindOf, useCostChanges, useLevels, useStockItems, type Movement } from "@/lib/backoffice/stock";
+import { amountText, perBaseToDisplayCents, costPerDisplayCents, costText, displayUnit, hasCost, kindOf, useCostChanges, useLevels, useStockItems, type Movement } from "@/lib/backoffice/stock";
 import { clock, dateLabel } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Empty, Failed, Skeleton } from "@/screens/backoffice/parts";
@@ -82,7 +82,7 @@ export function CostsScreen() {
         </div>
         <Fact label="In store" value={`${amountText(onHand)} ${unit}${worth > 0n ? ` · worth ${ugx(worth)}` : ""}`} />
         {(moves.data?.data ?? []).map((m) => (
-          <Fact key={m.id} label={`Bought ${dateLabel(m.createdAt)}`} value={`${amountText(m.amount)} ${unit}${m.unitCost ? ` at ${figure(toCents(m.unitCost) * 1000n)} a ${unit}` : ""}`} />
+          <Fact key={m.id} label={`Bought ${dateLabel(m.createdAt)}`} value={`${amountText(m.amount)} ${unit}${m.unitCost ? ` at ${figure(perBaseToDisplayCents(m.unitCost))} a ${unit}` : ""}`} />
         ))}
         {changedIds.has(item.id) ? <Banner tone="amber" title="Cost changed on a recent delivery" detail="More than 10% from the order or the average." /> : null}
         <TextInput label={`Set the cost yourself, a ${unit}`} value={cost ? `UGX ${figure(BigInt(cost.replace(/[^\d]/g, "") || "0") * 100n)}` : ""} placeholder={hasCost(item) ? `UGX ${costText(item)}` : "UGX"} onChange={(v) => setCost(v.replace(/[^\d]/g, ""))} inputMode="numeric" size={phone ? "touch" : "laptop"} />

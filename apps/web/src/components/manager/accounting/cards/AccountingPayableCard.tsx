@@ -50,7 +50,7 @@ export function AccountingPayableCard({ snapshot }: { snapshot: AccountingDashbo
       isEmpty={isEmpty}
       emptyMessage="No supplier bill in this branch is currently outstanding."
       actions={<AccountingRouteScopeNote routeKey="ap.aging" />}
-      footnote="Open APPROVED, PARTIALLY_PAID and OVERDUE bills with a balance, aged against their due date. This report reads every matching bill for the branch, so the figures are branch totals rather than a page subtotal."
+      footnote="Open approved, part-paid and overdue bills with a balance, aged against their due date. This report reads every matching bill for the branch, so the figures are branch totals rather than a page subtotal."
     >
       <AccountingPrimaryKpi
         kpiKey="ap.outstanding"

@@ -20,6 +20,8 @@ const MORE: Record<BackOfficeRole, readonly Group[]> = {
         { title: "Today", line: "Sales so far and what needs you", href: "/manager/overview", icon: "today" },
         { title: "Approvals", line: "Requests waiting for a manager", href: "/manager/approvals", icon: "approvals" },
         { title: "Reports", line: "Sales, stock and voids", href: "/manager/reports", icon: "reportsChart" },
+        { title: "Menu", line: "Items, prices, recipes and what is sold out", href: "/manager/menu", icon: "operations" },
+        { title: "Staff", line: "People, roles and PINs", href: "/manager/staff/directory", icon: "staff" },
       ],
     },
     {

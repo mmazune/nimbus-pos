@@ -36,7 +36,7 @@ export function MenuListScreen() {
   }
 
   const sec = m.ws.data?.sections.find((s) => s.section === section);
-  const groups = sec?.groups ?? [];
+  const groups = useMemo(() => sec?.groups ?? [], [sec]);
   const counts = useMemo(() => {
     const c: Record<Section, number> = { FOOD: 0, DRINKS: 0 };
     for (const i of m.ws.data?.items ?? []) c[i.section] += 1;

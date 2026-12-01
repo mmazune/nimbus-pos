@@ -50,7 +50,7 @@ export function ManagerSessionGuard({ children }: ManagerSessionGuardProps) {
       <main className="flex min-h-screen items-center justify-center bg-page p-4 sm:p-8">
         <BlockedState
           title="Manager access required."
-          description="This route requires the MANAGER role from the authenticated /api/auth/me context."
+          description="This page is for managers."
           action={
             <Button
               variant="secondary"
@@ -73,7 +73,7 @@ export function ManagerSessionGuard({ children }: ManagerSessionGuardProps) {
       <main className="flex min-h-screen items-center justify-center bg-page p-4 sm:p-8">
         <BlockedState
           title="Branch context unavailable."
-          description="The manager workspace needs at least one active branch membership from /api/auth/me before branch-scoped reads can run."
+          description="The manager workspace needs at least one active branch before it can open."
           action={
             <Button
               variant="secondary"
@@ -96,7 +96,7 @@ export function ManagerSessionGuard({ children }: ManagerSessionGuardProps) {
       <main className="flex min-h-screen items-center justify-center bg-page p-4 sm:p-8">
         <BlockedState
           title="Organization context unavailable."
-          description="The manager workspace needs an organization context from /api/auth/me before branch-scoped reads can run."
+          description="The manager workspace needs an organisation before it can open."
           action={
             <Button
               variant="secondary"

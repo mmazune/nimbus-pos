@@ -21,6 +21,8 @@ PG="postgresql://postgres@127.0.0.1:55432"
 for v in DATABASE_URL DIRECT_DATABASE_URL; do unset "$v"; done
 db="nimbus_event_t10_$(openssl rand -hex 4)"
 psql "$PG/postgres" -X -q -c "create database $db" >/dev/null
+# Run the throwaway database in UTC, as the cloud database runs (this Mac's container defaults to Kampala).
+psql "$PG/postgres" -X -q -c "alter database $db set timezone to 'UTC'" >/dev/null
 export DATABASE_URL="$PG/$db" DIRECT_DATABASE_URL="$PG/$db"
 echo "t10-stack: database $db" >&2
 

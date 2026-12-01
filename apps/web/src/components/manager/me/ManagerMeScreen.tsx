@@ -104,7 +104,7 @@ export function ManagerMeScreen() {
         <ProfileSection
           id="manager-identity"
           title="Identity"
-          description="Read from the authenticated /api/auth/me context."
+          description="Your own account."
         >
           <ProfileMetaGrid items={identityItems} />
         </ProfileSection>

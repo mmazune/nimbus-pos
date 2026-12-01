@@ -20,7 +20,7 @@ import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Failed, Section, Skeleton } from "@/screens/backoffice/parts";
 
 type SoldAs = MenuItemRow["soldAs"];
-type Line = { key: string; inventoryItemId: string; qty: string; unit: string };
+type Line = { key: string; inventoryItemId: string; qty: string; unit: string; wastePct: string; notes: string | null };
 type Form = {
   name: string;
   price: string;
@@ -101,7 +101,7 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
             offerNote: row!.offerNote ?? "",
           },
     );
-    setLines((recipe.data?.baseIngredients ?? []).map((l) => ({ key: newKey(), inventoryItemId: l.inventoryItemId, qty: l.qtyPerUnit, unit: l.unit })));
+    setLines((recipe.data?.baseIngredients ?? []).map((l) => ({ key: newKey(), inventoryItemId: l.inventoryItemId, qty: l.qtyPerUnit, unit: l.unit, wastePct: l.wastePct ?? "0", notes: l.notes ?? null })));
   }, [ready, form, isNew, row, recipe.data, m.groups.data]);
 
   const items = useMemo(() => [...stock.items].sort((a, b) => a.name.localeCompare(b.name)), [stock.items]);
@@ -172,13 +172,14 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
           qtyPerUnit: l.qtyPerUnit,
           unit: l.unit,
           wastePct: l.wastePct ?? "0",
+          ...(l.notes ? { notes: l.notes } : {}),
           ...(l.menuItemServingId ? { menuItemServingId: l.menuItemServingId } : {}),
           ...(l.modifierOptionId ? { modifierOptionId: l.modifierOptionId } : {}),
         }));
         await write.mutateAsync({
           method: "POST",
           path: `/api/inventory/recipes/${id}`,
-          body: { ingredients: [...lines.map((l) => ({ inventoryItemId: l.inventoryItemId, qtyPerUnit: l.qty, unit: l.unit, wastePct: "0" })), ...keep] },
+          body: { ingredients: [...lines.map((l) => ({ inventoryItemId: l.inventoryItemId, qtyPerUnit: l.qty, unit: l.unit, wastePct: l.wastePct || "0", ...(l.notes ? { notes: l.notes } : {}) })), ...keep] },
         });
       }
       await write.mutateAsync({
@@ -275,7 +276,7 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
       <div className="flex flex-col gap-kit-8">
         <div className="flex items-center justify-between gap-kit-12">
           <Text variant="sup" strong as="h2">{`Recipe for 1 ${f.name.trim().toLowerCase() || "item"}`}</Text>
-          <Button tone="text" size={phone ? "touch" : "laptop"} icon="plus" onClick={() => setLines([...lines, { key: newKey(), inventoryItemId: "", qty: "", unit: "g" }])}>
+          <Button tone="text" size={phone ? "touch" : "laptop"} icon="plus" onClick={() => setLines([...lines, { key: newKey(), inventoryItemId: "", qty: "", unit: "g", wastePct: "0", notes: null }])}>
             Add an ingredient
           </Button>
         </div>

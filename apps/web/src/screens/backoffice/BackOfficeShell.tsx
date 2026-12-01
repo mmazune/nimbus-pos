@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import { Button, HeaderBand, TabBar, Text, type HeaderAction } from "@/components/kit";
 import { AppBar, ControlPanel, type ControlPanelProps } from "@/components/kit/laptop";
@@ -40,7 +40,8 @@ export function BackOfficeShell(props: BackOfficeShellProps) {
   const s = useBackOffice();
   const router = useRouter();
   const phone = usePhone();
-  const roles: readonly BackOfficeRole[] = typeof props.role === "string" ? [props.role] : props.role;
+  const roleKey = typeof props.role === "string" ? props.role : props.role.join(",");
+  const roles = useMemo<readonly BackOfficeRole[]>(() => roleKey.split(",") as BackOfficeRole[], [roleKey]);
   const role = s.role && roles.includes(s.role) ? s.role : null;
   const answers = s.role === "manager" || s.role === "owner";
   const waiting = useBoQuery<Waiting>(["approvals", "waiting"], role && answers ? "/api/approval-requests?scope=waiting" : null, {
