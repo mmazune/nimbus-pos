@@ -19,5 +19,8 @@
         "/test/franchise.e2e-spec.ts",
         "/test/franchise-analytics.e2e-spec.ts",
         "/test/bg7-hms-integration.e2e-spec.ts"
+    ],
+    "setupFilesAfterEnv": [
+        "<rootDir>/support/listen-once.ts"
     ]
 }
