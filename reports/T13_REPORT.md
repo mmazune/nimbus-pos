@@ -13,7 +13,7 @@ second reader before merge (Done-when 6, below).
 `moses-build-standards` was loaded during phase 0 (after the first probes, not first; rule 8). What
 it asks of a backend track was then held: money exact (Decimal; printed as whole shillings), nothing
 hard-deleted, idempotency keys on payment writes, no real names or phones, PINs never logged,
-the advisor asked at phase boundaries. Its screen sections do not apply: no `apps/web` change.
+the advisor asked after the phase-0 fixes (before phase 1) and again before handing over (not at every phase boundary, against rule 6). Its screen sections do not apply: no `apps/web` change.
 
 Grades: **[live]** run here and seen · **[emulation]** a state written by SQL with the real code run
 on it · **[code]** read, not run · **[asserted]** someone's word.
@@ -46,8 +46,8 @@ bill (F7); a bill paid twice through two pending payments or one reference (F8).
 Every finding is fixed with its probe passing, or answered by name — the table "Fixes and
 answers" in the review. Answered, not changed: F12 (cash tips in the till's expected cash: the
 venue's rule, no pay-out route), F23 (send lock order: not reproduced), F27 (PIN-session roles:
-identity work for T11/T12's sign-in), F29 (alert from a stale snapshot: self-correcting), F22
-(answered by phase 2). After the fixes all 122 RT9/RT6/T9 probes and cases pass on one database
+identity work for T11/T12's sign-in), F29 (alert from a stale snapshot: self-correcting). F22 is fixed: numbers by phase 2, event
+seats by a guarded update and tickets under the booking lock (`test/t13-followups.e2e-spec.ts`). After the fixes all 122 RT9/RT6/T9 probes and cases pass on one database
 [live]. Two faults outside the review were found and fixed on the way: raw-SQL times stored in
 the database's zone (3 h off on a Kampala-zoned database; `06ec1a7`, `de108a1`), and the
 idempotency store replaying a failed request as an empty 200 (phase 3).
@@ -173,7 +173,9 @@ Reds seen on the way and what became of them (nothing hidden):
 
 All need `Authorization` and `X-Branch-Id`. Money is a decimal string. Any write below accepts an
 `Idempotency-Key` header (8–128 characters): sent again it answers as the first time; a different
-body with the same key is 409 `IDEMPOTENCY_CONFLICT`.
+body (or another person) with the same key is 409 `IDEMPOTENCY_KEY_PAYLOAD_MISMATCH`; a second
+request while the first runs waits for it and answers the same; a request that failed runs again
+with its key; a key whose request died mid-way (left in flight) is never re-run — send a new key.
 
 **Phase 1**
 - `POST /api/pos/orders/:id/items/:itemId/void-request` (`pos:orders:write`; a waiter on her own order) `{reason, note?, wasMade, quantity?}` → 201 the request `{id, kind: VOID_LINE, level, status, number, payload{orderId,itemId,item,quantity,reason,note,wasMade,value}, askedOf[], waitingSeconds, requestedBy, alreadyAsked}`.
@@ -182,7 +184,8 @@ body with the same key is 409 `IDEMPOTENCY_CONFLICT`.
 - `allowedActions` may contain `REQUEST_VOID_LINE`, `REQUEST_DISCOUNT`.
 - `GET /api/shifts/on-now` (`pos:shift:read`) → `{data:[{shiftId, shiftNumber, userId, name, roles[], jobRoles[], since}], total, at}`.
 - `GET /api/stock/levels` rows add `minimum, fillTo, belowMinimum`.
-- `GET /api/menu/availability?since=` also lists dishes whose stock moved, with `availability.stock`.
+- `GET /api/menu/availability?since=` also lists dishes whose stock moved, whose "We have it" was given or cleared, whose stock mode or low mark changed, and every tracked dish when the venue's mode changed, each with `availability.stock`.
+- Discount buttons: a waiter or cashier holds the older direct request (`DISCOUNT`, auto-approved below the venue's threshold) and now `REQUEST_DISCOUNT`; show one Discount button that asks (`discount-request`), which gives the PIN-on-device flow.
 
 **Phase 0 fixes visible to screens (new refusals and fields)**
 - 409 `DAY_CLOSED {day, closedAt, nextDayStartsAt}` on new orders, lines, sends and payments once the business day is closed; a carried-over bill is still finished (D1).
@@ -212,6 +215,9 @@ body with the same key is 409 `IDEMPOTENCY_CONFLICT`.
   the kept one by exactly those; corrections that are not sales (line voids, refunds, waste,
   walk-outs) are not refused after the close and likewise show only in the live report. The close
   takes a per-branch day lock exclusive, writers take it shared and first in their transaction.
+  A day closed by mistake cannot be reopened before `nextDayStartsAt` (no reopen route exists; a
+  manager can still carry bills over first). Not gated: tips (taken on a served bill), the
+  mobile-money webhook (a payment already asked of the guest), split-bill and the seating splits.
 - **D2** Fixes grouped by area into `fix(rt9f)` commits naming their findings (shared files).
 - **D3** Phase 3 adds no migration: the idempotency store exists; an empty migration would fake
   "one per phase" (rule 21).
@@ -220,6 +226,12 @@ body with the same key is 409 `IDEMPOTENCY_CONFLICT`.
   only on her own order; `allowedActions` offers the request only to someone without the action's
   own right.
 - **D6** Raw-SQL times are written as UTC (`now() AT TIME ZONE 'UTC'`), as Prisma writes them.
+- **D8** Purchases (report 22) drops `value` and `costPerBase` for a reader without
+  `pos:cost:read` (F18): a field lost for the stock keeper, against "no answer lost a field", kept
+  on purpose because cost is the manager's and accountant's (03 §11, T9's D17). The manager's
+  answer keeps every field (the contract test reads as manager).
+- **D9** Orders keep T9's own allocator (branch advisory lock and numeric MAX); it already met the
+  50-at-once case, and every other number now uses `allocateNumber`.
 - **D7** Every e2e app listens once on a real loopback port (`test/support/listen-once.ts`); a
   request through supertest's per-request listener was answered 404 by another process on the
   shared Mac. Two older tests were made order-independent (`t6-stores` restores the kitchen's
@@ -234,6 +246,7 @@ body with the same key is 409 `IDEMPOTENCY_CONFLICT`.
   with proof and what removing each takes; nothing was deleted.
 - Cash tips in the till's expected cash (F12): an owner rule; no tip pay-out exists.
 - F23, F27, F29: answered in the review; F27 is identity work for the sign-in tracks.
+- A request key left in flight by a crash is not re-run (its work may have committed); the client sends a new key.
 - Report 18/19 "reprints and bills changed after printing": the events now exist (`BILL_PRINTED`,
   `BILL_REPRINTED`, `BILL_CHANGED`); the report rows are not written yet.
 - Older rows of the five newly numbered kinds keep `number: null` (no backfill).
