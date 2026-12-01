@@ -1,4 +1,5 @@
-﻿import { PrismaClient, RoleLevel, JobRole } from '@prisma/client';
+﻿import { applyRightsRulings } from './rights-rulings';
+import { PrismaClient, RoleLevel, JobRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
@@ -380,6 +381,23 @@ const PERMISSIONS_DATA = [
   { action: 'pos:payroll:runs:approve', description: 'Approve a pay run' },
   { action: 'pos:payroll:runs:pay', description: 'Mark a pay run as paid' },
   { action: 'pos:payroll:slips:read', description: 'List and view pay slips' },
+  // T6 — answer a request for approval (refund, till over/short), by PIN on the asking device or from Approvals
+  { action: 'pos:approvals:answer', description: 'Answer a request for approval at supervisor level — POST /api/approval-requests/:id/decide (and by PIN on the asking device)' },
+  { action: 'pos:approvals:answer-manager', description: 'Answer a request for approval at manager level (a refund on an earlier business day; a climbed request)' },
+  // T6 — stock that moves (03-stock-stores-availability.md section 11)
+  { action: 'pos:stock:read', description: 'See stock levels and the movement ledger — GET /api/stock/levels, /api/stock/movements (cost shown only with pos:cost:read)' },
+  { action: 'pos:stock:take-out', description: 'Take out of stock with a fixed reason, or record we found more — POST /api/stock/take-out, /api/stock/found (a supervisor PIN above the venue value limit)' },
+  { action: 'pos:stock:remake', description: 'Remake a sent dish: its ingredients leave stock again — POST /api/pos/orders/:orderId/lines/:itemId/remake' },
+  { action: 'pos:cost:write', description: 'Set the cost of a stock item — PUT /api/stock/items/:id/cost' },
+  // T6 phase 5 — stores (03-stock-stores-availability.md section 11)
+  { action: 'pos:store:setup', description: 'Set up the chain of stores and which station takes from which — POST /api/stores, PUT /api/stores/stations/:station' },
+  { action: 'pos:store:levels:write', description: 'Set an item\'s minimum and fill-to in a store — PUT /api/stores/:storeId/levels/:itemId' },
+  { action: 'pos:store:request', description: 'Ask the feeding store and receive with your PIN — POST /api/store-requests, /:id/receive, /:id/not-arrived' },
+  { action: 'pos:store:issue', description: 'Issue or decline a store request — POST /api/store-requests/:id/issue, /:id/decline' },
+  { action: 'pos:stock:count', description: 'Open, save and close a stock count — /api/stock-counts' },
+  { action: 'pos:purchasing:read', description: 'See what to buy — GET /api/to-buy' },
+  { action: 'pos:purchasing:write', description: 'Turn To buy lines into a purchase order — POST /api/purchase-orders' },
+  { action: 'pos:delivery:receive', description: 'Receive a delivery (with or without an order); moves the average cost — POST /api/deliveries' },
   // M27: Staff Insights + Awards + Promotion Suggestions
   { action: 'pos:staff:insights:read', description: 'View staff insight snapshots' },
   { action: 'pos:staff:awards:create', description: 'Create staff awards' },
@@ -1485,12 +1503,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     'pos:workforce:schedules:read',
     'pos:workforce:schedules:create',
     'pos:workforce:coverage-rules:read',
-    // M26: Payroll Engine (Supervisor: read + create adjustments)
-    'pos:payroll:components:read',
-    'pos:payroll:adjustments:read',
-    'pos:payroll:adjustments:create',
-    'pos:payroll:runs:read',
-    'pos:payroll:slips:read',
+    // M26: Payroll — none for Supervisor (T6, R14: payroll is finance; see rights-rulings.ts)
     // M27: Staff Insights (Supervisor: read insights + awards only)
     'pos:staff:insights:read',
     'pos:staff:awards:read',
@@ -1554,8 +1567,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     // M25: Scheduling (Cashier: read-only roster)
     'pos:workforce:templates:read',
     'pos:workforce:schedules:read',
-    // M26: Payroll (Cashier: read own slips only)
-    'pos:payroll:slips:read',
+    // M26: Payroll — own slips at GET /api/payroll/my-slips, no key (T6, rights-rulings.ts)
     // BG4.A: Receipts surface (Cashier: read + reprint + send)
     'pos:receipt:read',
     'pos:receipt:reprint',
@@ -1645,8 +1657,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     // M25: Scheduling (Waiter: read-only roster)
     'pos:workforce:templates:read',
     'pos:workforce:schedules:read',
-    // M26: Payroll (Waiter: read own slips only)
-    'pos:payroll:slips:read',
+    // M26: Payroll — own slips at GET /api/payroll/my-slips, no key (T6, rights-rulings.ts)
     // BG4.A: Receipts surface (Waiter: read + reprint + send)
     'pos:receipt:read',
     'pos:receipt:reprint',
@@ -8132,6 +8143,17 @@ async function main(): Promise<void> {
   console.log('── Role scope tightening (revoke stale perms) ──');
   const staleRevoke = await revokeStaleRolePermissions();
   console.log(`   Revoked: ${staleRevoke.revoked}\n`);
+
+  // 4c) T6 rights rulings: for each key listed in rights-rulings.ts the holders become
+  //     exactly that list (grant missing, revoke the rest). Wins over ROLE_PERM_MATRIX.
+  console.log('── Rights rulings (T6, rights-rulings.ts) ──');
+  const rulings = await applyRightsRulings(prisma);
+  console.log(
+    `   Granted: ${rulings.granted}, Revoked: ${rulings.revoked}` +
+      (rulings.missingKeys.length ? `, keys without a row: ${rulings.missingKeys.join(', ')}` : '') +
+      (rulings.missingRoles.length ? `, roles not found: ${rulings.missingRoles.join(', ')}` : '') +
+      '\n',
+  );
 
   // 5) Seed Demo Users
   console.log('── Users ──');
