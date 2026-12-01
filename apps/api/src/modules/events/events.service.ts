@@ -72,17 +72,7 @@ export class EventsService {
   }
 
   private async generateTicketNumber(branchId: string): Promise<string> {
-    const last = await this.prisma.eventTicket.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { ticketNumber: true },
-    });
-    let seq = 1;
-    if (last?.ticketNumber) {
-      const m = last.ticketNumber.match(/TKT-(\d+)/);
-      if (m) seq = parseInt(m[1], 10) + 1;
-    }
-    return `TKT-${String(seq).padStart(6, '0')}`;
+    return nextNumber(this.prisma, 'event_tickets', branchId, 'TKT');
   }
 
   private generateQrToken(): string {
@@ -695,22 +685,24 @@ export class EventsService {
     const tickets = [];
 
     for (let i = 0; i < remaining; i++) {
-      const ticketNumber = await this.generateTicketNumber(ctx.branchId);
-      const qrToken = this.generateQrToken();
-
-      const ticket = await this.prisma.eventTicket.create({
-        data: {
-          orgId: ctx.organizationId,
-          branchId: ctx.branchId,
-          eventId: booking.eventId,
-          bookingId,
-          ticketClassId: booking.ticketClassId,
-          ticketNumber,
-          holderName: dto.holderName || booking.customerName,
-          holderPhone: dto.holderPhone || booking.customerPhone,
-          status: TicketStatus.ISSUED,
-          qrToken,
-        },
+      // T9: two tickets made in the same millisecond used to read the same "newest" number.
+      const ticket = await retryOnUnique(async () => {
+        const ticketNumber = await this.generateTicketNumber(ctx.branchId);
+        const qrToken = this.generateQrToken();
+        return this.prisma.eventTicket.create({
+          data: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            eventId: booking.eventId,
+            bookingId,
+            ticketClassId: booking.ticketClassId,
+            ticketNumber,
+            holderName: dto.holderName || booking.customerName,
+            holderPhone: dto.holderPhone || booking.customerPhone,
+            status: TicketStatus.ISSUED,
+            qrToken,
+          },
+        });
       });
       tickets.push(ticket);
     }

@@ -7,6 +7,7 @@ const TARGETS = {
   reservations: 'reservation_number',
   events: 'event_number',
   event_bookings: 'booking_number',
+  event_tickets: 'ticket_number',
 } as const;
 
 /**

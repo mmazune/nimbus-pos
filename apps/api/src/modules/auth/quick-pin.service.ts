@@ -571,16 +571,18 @@ export class QuickPinService {
    * with the actor, else it is answered as not found (its existence is not confirmed).
    */
   private async assertSharesBranch(targetUserId: string, actorUserId: string) {
+    // RT6 R26: the target must belong to an organisation the actor works in (a person of
+    // another organisation is answered as not found). Branch-level limits are R25's, on the
+    // routes that hand out a PIN setup.
     if (targetUserId === actorUserId) return;
     const mine = await this.prisma.membership.findMany({
       where: { userId: actorUserId, status: 'ACTIVE' },
-      select: { branchId: true },
+      select: { organizationId: true },
     });
     const shared = await this.prisma.membership.findFirst({
       where: {
         userId: targetUserId,
-        status: 'ACTIVE',
-        branchId: { in: mine.map((m) => m.branchId) },
+        organizationId: { in: [...new Set(mine.map((m) => m.organizationId))] },
       },
       select: { id: true },
     });
