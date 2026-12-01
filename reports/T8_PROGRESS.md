@@ -7,8 +7,8 @@ Harness: `apps/web/e2e/t8/stack.sh` (fresh venue per run), `apps/web/e2e/t8/web.
 
 ## Where I am
 
-- Phases 1–6 built; phase 7 chains written. Now: making every T8 spec green, then T1/T3/T5 + T8 three runs,
-  look review, SCREENS rows, report.
+- All phases built; look review done (three rounds, decision 34); SCREENS rows set; report written
+  (`reports/T8_REPORT.md`). Now: the three final runs (`runs.sh 3 final`), then the runs table, verdict, push.
 
 ## Decisions taken (numbers carry into the report)
 
@@ -48,6 +48,8 @@ Harness: `apps/web/e2e/t8/stack.sh` (fresh venue per run), `apps/web/e2e/t8/web.
     as T6 did); no route back-dates a payment.
 27. Rule-10 measurer for T8 screens: T1's "more than 3 targets" floor lowered to 1 (screens with two buttons).
 28. Traces off in proof runs (`--trace=off`): trace zips would hold sign-in request bodies.
+29–34: see `reports/T8_REPORT.md` (bookings not rebuilt; three venues per run; kit rules kept; take-out from
+the main store; "Bookings" on the phone bar; look review capped at three rounds).
 
 ## Left out (and why) → for T9 unless said
 
