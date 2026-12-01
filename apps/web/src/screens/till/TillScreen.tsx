@@ -17,6 +17,7 @@ import { groupCents, shortName, toCents } from "../floor/floor-model";
 import { useAttemptKey } from "../shared/attempt-key";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
+import { PinSheet } from "../shared/PinSheet";
 
 /**
  * Till (T1 phase 4, drawing Cashier-Till) on the existing till routes, with the
@@ -94,6 +95,9 @@ export function TillScreen() {
   const [varianceReason, setVarianceReason] = useState("");
   const [tried, setTried] = useState(false);
   const [closed, setClosed] = useState<CashierTillApi>(null);
+  // T6: a count over the venue's limit waits for a supervisor's sign-off (PIN here, or Approvals).
+  const [signOff, setSignOff] = useState<{ requestId: string | null; state: "waiting" | "signed" | "declined"; limit: string | null } | null>(null);
+  const [pinOpen, setPinOpen] = useState(false);
   const keys = useAttemptKey();
 
   const summaryQ = useQuery({
@@ -236,15 +240,33 @@ export function TillScreen() {
   const closePanel: ReactNode = closed || !isOpen ? (
     <div className="flex flex-col gap-kit-12">
       <Text variant="h" as="h2">
-        The till is closed
+        {signOff?.state === "waiting" ? "The till waits for a sign-off" : signOff?.state === "declined" ? "The count was declined" : "The till is closed"}
       </Text>
+      {signOff ? (
+        <Banner
+          tone={signOff.state === "signed" ? "green" : signOff.state === "declined" ? "red" : "amber"}
+          title={
+            signOff.state === "signed"
+              ? "A supervisor signed the difference."
+              : signOff.state === "declined"
+                ? "A supervisor declined the count. Count the till again."
+                : `The difference is over UGX ${ugx(signOff.limit)}. A supervisor signs it here or in Approvals.`
+          }
+        />
+      ) : null}
       {/* the next till opens from here, without a reload */}
       <Line label="Counted" value={`UGX ${ugx(source?.countedCash)}`} />
       <Line label="Expected" value={`UGX ${ugx(source?.expectedCash ?? expected)}`} />
       <Line label={toCents(source?.variance ?? 0) === 0n ? "No difference" : toCents(source?.variance ?? 0) < 0n ? "Short" : "Over"} value={`UGX ${groupCents(toCents(source?.variance ?? 0) < 0n ? -toCents(source?.variance ?? 0) : toCents(source?.variance ?? 0))}`} strong />
+      {signOff?.state === "waiting" && signOff.requestId ? (
+        <Button tone="filled" data-till-sign onClick={() => setPinOpen(true)}>
+          A supervisor signs here
+        </Button>
+      ) : null}
       <Button
         tone="tonal"
         onClick={() => {
+          setSignOff(null);
           setClosed(null);
           setCounted("");
           setVarianceReason("");
@@ -263,6 +285,9 @@ export function TillScreen() {
       </Text>
       <Text variant="sup" tone="muted">
         Count the notes and coins, then type the total. Write why if it does not match.
+      </Text>
+      <Text variant="sup" tone="muted" data-till-sign-rule>
+        A supervisor signs any difference over the venue’s limit.
       </Text>
       <Field label="Cash counted" value={counted} onChange={(v) => setCounted(groupTyped(v))} inputMode="numeric" placeholder="UGX" error={tried && reconcile.reasons.some((r) => /Counted/.test(r)) ? reconcile.reasons.find((r) => /Counted/.test(r)) : undefined} />
       {counted.trim() && variance !== undefined && Math.abs(variance) > 0.01 ? (
@@ -328,7 +353,13 @@ export function TillScreen() {
                     input: value,
                   });
                   setClosed(result);
-                }, "The till is counted and closed.");
+                  const so = (result as { signOff?: { required?: boolean; signedOffById?: string | null; approvalRequestId?: string | null; limit?: string } } | null)?.signOff;
+                  if (so?.required) {
+                    const signed = Boolean(so.signedOffById);
+                    setSignOff({ requestId: so.approvalRequestId ?? null, state: signed ? "signed" : "waiting", limit: so.limit ?? null });
+                    if (!signed && so.approvalRequestId) setPinOpen(true);
+                  } else setSignOff(null);
+                }, "The till is counted.");
               }}
             >
               Close the till
@@ -349,6 +380,32 @@ export function TillScreen() {
       </Sheet>
     ) : null;
 
+  const signSheet =
+    pinOpen && signOff?.requestId && closed ? (
+      <PinSheet
+        placement={wide.phone ? "bottom" : "middle"}
+        requestId={signOff.requestId}
+        summary="Till difference"
+        facts={[
+          { label: "Counted", value: `UGX ${ugx(source?.countedCash)}` },
+          { label: "Expected", value: `UGX ${ugx(source?.expectedCash ?? expected)}` },
+          { label: toCents(source?.variance ?? 0) < 0n ? "Short" : "Over", value: `UGX ${groupCents(toCents(source?.variance ?? 0) < 0n ? -toCents(source?.variance ?? 0) : toCents(source?.variance ?? 0))}` },
+        ]}
+        onAnswered={(r) => {
+          setPinOpen(false);
+          if (r.status === "APPROVED") {
+            setSignOff((s0) => (s0 ? { ...s0, state: "signed" } : s0));
+            setNotice("A supervisor signed the difference. The till is closed.");
+          } else {
+            setSignOff((s0) => (s0 ? { ...s0, state: "declined" } : s0));
+            setNotice(null);
+          }
+          void refresh();
+        }}
+        onLater={() => setPinOpen(false)}
+      />
+    ) : null;
+
   const noticeLine = notice ? (
     <Text variant="body" tone="green" strong>
       {notice}
@@ -366,6 +423,7 @@ export function TillScreen() {
         </Card>
         {dropSheet}
         {confirmClose}
+        {signSheet}
       </div>
     );
   }
@@ -381,6 +439,7 @@ export function TillScreen() {
       </aside>
       {dropSheet}
       {confirmClose}
+      {signSheet}
     </div>
   );
 }

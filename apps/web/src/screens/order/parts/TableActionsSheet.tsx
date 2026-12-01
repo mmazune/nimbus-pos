@@ -332,17 +332,17 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
   return (
     <Sheet placement={placement} title={title} summary={summary} onClose={onClose}>
       <div className="grid grid-cols-1 gap-kit-8 md:grid-cols-2" data-order-actions>
-        {lead && tableId && rights.canMoveTable ? <ActionTile icon="table" title="Move table" line="To a free table, the order goes with it" onClick={() => { setTarget(null); setStep("move"); }} /> : null}
-        {lead && tableId && rights.canJoin ? <ActionTile icon="serviceArea" title="Join tables" line="Put two tables on one bill" onClick={() => { setTarget(null); setStep("join"); }} /> : null}
-        {lead && tableId && rights.canJoin && joinedHere.length ? <ActionTile icon="serviceArea" title="Split tables again" line={`${joinedHere.map((t) => t.label).join(", ")} joined here`} onClick={() => { setTarget(null); setStep("unjoin"); }} /> : null}
-        {lead && tableId && rights.canMoveLine ? <ActionTile icon="table" title="Move a line" line="It was entered on the wrong table" onClick={() => setStep("linePick")} /> : null}
-        {lead && rights.canSplit ? <ActionTile icon="count" title="Split bill" line="By guest, by item, by amount or evenly" onClick={() => setStep("split")} /> : null}
-        {lead && rights.canChangeWaiter ? <ActionTile icon="staff" title="Change waiter" line="Give this table to someone else" onClick={() => { setTarget(null); setStep("waiter"); }} /> : null}
-        {tableId && orderId && rights.canHandover ? <ActionTile icon="staff" title="Hand over this table" line="A colleague accepts it on their screen" onClick={() => { setTarget(null); setStep("handover"); }} /> : null}
-        {lead && rights.canDiscount && !hasPayment ? <ActionTile icon="revenue" title="Discount" line="A reason is saved with your name" onClick={() => { setReason(""); setStep("discount"); }} /> : null}
-        {lead && rights.canVoidLine ? <ActionTile icon="soldOut" title="Void an item" line="Pick the line, say why" onClick={() => setStep("voidPick")} /> : null}
+        {tableId && rights.canMoveTable ? <ActionTile action="TRANSFER_TABLE" icon="table" title="Move table" line="To a free table, the order goes with it" onClick={() => { setTarget(null); setStep("move"); }} /> : null}
+        {tableId && rights.canJoin ? <ActionTile action="MERGE" icon="serviceArea" title="Join tables" line="Put two tables on one bill" onClick={() => { setTarget(null); setStep("join"); }} /> : null}
+        {tableId && rights.canJoin && joinedHere.length ? <ActionTile action="MERGE" icon="serviceArea" title="Split tables again" line={`${joinedHere.map((t) => t.label).join(", ")} joined here`} onClick={() => { setTarget(null); setStep("unjoin"); }} /> : null}
+        {tableId && rights.canMoveLine ? <ActionTile action="MOVE_ITEMS" icon="table" title="Move a line" line="It was entered on the wrong table" onClick={() => setStep("linePick")} /> : null}
+        {rights.canSplit ? <ActionTile action="SPLIT" icon="count" title="Split bill" line="By guest, by item, by amount or evenly" onClick={() => setStep("split")} /> : null}
+        {rights.canChangeWaiter ? <ActionTile action="TRANSFER_TABLE" icon="staff" title="Change waiter" line="Give this table to someone else" onClick={() => { setTarget(null); setStep("waiter"); }} /> : null}
+        {tableId && orderId && rights.canHandover ? <ActionTile action="ADD_ITEMS" icon="staff" title="Hand over this table" line="A colleague accepts it on their screen" onClick={() => { setTarget(null); setStep("handover"); }} /> : null}
+        {rights.canDiscount && !hasPayment ? <ActionTile action="DISCOUNT" icon="revenue" title="Discount" line="A reason is saved with your name" onClick={() => { setReason(""); setStep("discount"); }} /> : null}
+        {rights.canVoidLine ? <ActionTile action="VOID_LINE" icon="soldOut" title="Void an item" line="Pick the line, say why" onClick={() => setStep("voidPick")} /> : null}
         {canSameAgain ? <ActionTile icon="refresh" title="Same again" line="The drinks of the last round, not sent yet" onClick={onSameAgain} /> : null}
-        {lead && rights.canVoidOrder && !hasPayment ? <ActionTile icon="close" title="Cancel the order" line="Everything on this table" danger onClick={() => { setReason(""); setStep("cancel"); }} /> : null}
+        {rights.canVoidOrder && !hasPayment ? <ActionTile action="VOID_ORDER" icon="close" title="Cancel the order" line="Everything on this table" danger onClick={() => { setReason(""); setStep("cancel"); }} /> : null}
       </div>
       {rights.canSetTableStatus && tableId ? (
         <div className="grid grid-cols-1 gap-kit-8 md:grid-cols-2">

@@ -75,6 +75,8 @@
   --kit-size-grab-h: 4px;
   --kit-size-progress: 6px;
   --kit-size-icon-sm: 18px;
+  /* T8: kit.css .pin i (T7) — one PIN dot. */
+  --kit-size-pin-dot: 18px;
   --kit-size-badge-phone: 18px;
   --kit-size-icon: 24px;
   --kit-size-badge: 24px;

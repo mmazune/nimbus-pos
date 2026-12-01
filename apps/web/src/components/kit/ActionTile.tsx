@@ -12,10 +12,12 @@ export type ActionTileProps = {
   disabled?: boolean;
   onClick?: () => void;
   demo?: KitDemo;
+  /** The server action this button stands for (`allowedActions`), as `data-action`, for the rights test. */
+  action?: string;
 };
 
 /** A 72 px action in a sheet's grid (Supervisor-Table): icon, a title, one line. */
-export function ActionTile({ icon, title, line, danger = false, disabled, onClick, demo }: ActionTileProps) {
+export function ActionTile({ icon, title, line, danger = false, disabled, onClick, demo, action }: ActionTileProps) {
   const ground = disabled
     ? "bg-kit-neutral-t text-kit-muted cursor-not-allowed"
     : danger
@@ -30,6 +32,7 @@ export function ActionTile({ icon, title, line, danger = false, disabled, onClic
       type="button"
       onClick={onClick}
       disabled={disabled}
+      data-action={action}
       className={[
         "flex h-kit-action w-full min-w-0 items-center gap-kit-12 rounded-kit-control px-kit-16 text-left font-kit",
         ground,

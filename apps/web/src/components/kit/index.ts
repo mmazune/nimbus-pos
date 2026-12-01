@@ -22,6 +22,7 @@ export { Field, type FieldProps } from "./Field";
 export { HeaderBand, type HeaderAction, type HeaderBandProps } from "./HeaderBand";
 export { ItemTile, type ItemTileProps } from "./ItemTile";
 export { Key, type KeyProps } from "./Key";
+export { PinDots, PinKeys, type PinDotsProps, type PinKeysProps } from "./PinPad";
 export { KitIcon, type KitIconProps, type KitIconSize } from "./KitIcon";
 export { MeasureRow, type Measure, type MeasureRowProps } from "./MeasureRow";
 export { OptionTile, type OptionTileProps } from "./OptionTile";

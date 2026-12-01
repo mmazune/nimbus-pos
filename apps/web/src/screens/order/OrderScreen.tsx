@@ -15,7 +15,7 @@ import { useMenu } from "./data/useMenu";
 import { formatMoney } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
-import { filledAction, rightsFor, type OrderRole } from "./data/rights";
+import { filledAction, rightsFor, withAllowedActions, type OrderRole } from "./data/rights";
 import { unitPriceOf, useOrderSession } from "./data/useOrderSession";
 import { ItemSheet, type ItemSheetResult } from "./parts/ItemSheet";
 import { firstNav, MenuPane, type MenuNav, type MixerOffer } from "./parts/MenuPane";
@@ -76,7 +76,9 @@ export function OrderScreen(props: OrderScreenProps) {
   const { accessToken, branchId, user } = useAuth();
   const qc = useQueryClient();
   const ctx = useMemo(() => (accessToken && branchId ? { token: accessToken, branchId } : null), [accessToken, branchId]);
-  const rights = useMemo(() => {
+  // What the session needs before an order exists comes from the person's keys; every order button
+  // then follows the server's allowedActions for this order (T8 phase 1, withAllowedActions).
+  const baseRights = useMemo(() => {
     const r = rightsFor(role, user?.permissions ?? []);
     return orderingBlocked ? { ...r, canOrder: false } : r;
   }, [role, user?.permissions, orderingBlocked]);
@@ -87,16 +89,18 @@ export function OrderScreen(props: OrderScreenProps) {
     ctx,
     tableId,
     orderId,
-    canReadOthers: rights.canReadOthers,
-    canReadPayments: rights.canReadPayments,
+    canReadOthers: baseRights.canReadOthers,
+    canReadPayments: baseRights.canReadPayments,
     userId: user?.id ?? null,
     onChanged,
   });
+  const serverActions = session.order?.allowedActions ?? null;
+  const rights = useMemo(() => withAllowedActions(baseRights, session.order ? serverActions : null), [baseRights, serverActions, session.order]);
   const menuQ = useMenu(ctx);
   const menu = menuQ.data;
   const tillQ = useQuery({
     queryKey: ["order-screen", "till", branchId, user?.id],
-    enabled: Boolean(ctx && rights.canPay),
+    enabled: Boolean(ctx && baseRights.canPay),
     queryFn: () => hasOpenTill(ctx!),
     staleTime: 30_000,
   });
@@ -726,6 +730,7 @@ export function OrderScreen(props: OrderScreenProps) {
       onFire={readOnly || !rights.canOrder ? undefined : () => void doFire()}
       onSend={doSend}
       onPrintBill={printBill}
+      printAllowed={rights.canRequestBill}
       onTakePayment={() => setPaying(true)}
       onMore={showActions && !readOnly && !paying && frame !== "laptop" ? () => setSheet({ kind: "actions" }) : undefined}
       onSameAgain={sameAgain}
@@ -754,16 +759,18 @@ export function OrderScreen(props: OrderScreenProps) {
           <span className="flex-1" />
           {rights.canTableActions && order && !readOnly ? (
             <>
-              {tableId ? (
-                <Button tone="tonal" size="laptop" onClick={() => setSheet({ kind: "actions", step: "move" })}>
+              {tableId && rights.canMoveTable ? (
+                <Button tone="tonal" size="laptop" data-action="TRANSFER_TABLE" onClick={() => setSheet({ kind: "actions", step: "move" })}>
                   Move table
                 </Button>
               ) : null}
-              <Button tone="tonal" size="laptop" onClick={() => setSheet({ kind: "actions", step: "split" })}>
-                Split bill
-              </Button>
+              {rights.canSplit ? (
+                <Button tone="tonal" size="laptop" data-action="SPLIT" onClick={() => setSheet({ kind: "actions", step: "split" })}>
+                  Split bill
+                </Button>
+              ) : null}
               {rights.canDiscount && session.paidKnown && session.paidMinor === 0 ? (
-                <Button tone="tonal" size="laptop" onClick={() => setSheet({ kind: "actions", step: "discount" })}>
+                <Button tone="tonal" size="laptop" data-action="DISCOUNT" onClick={() => setSheet({ kind: "actions", step: "discount" })}>
                   Discount
                 </Button>
               ) : null}

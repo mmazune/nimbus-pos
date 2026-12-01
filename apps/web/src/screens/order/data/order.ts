@@ -65,6 +65,8 @@ export type OrderModel = {
   /** Discount taken off the bill (approved discounts only; the server keeps the sum). */
   discountMinor: Minor;
   lines: OrderLineModel[];
+  /** T6: what the signed-in person may do to this order now; null when the answer carried none. */
+  allowedActions: string[] | null;
 };
 
 export type OrderSummary = {
@@ -125,6 +127,7 @@ type ApiOrder = {
   discount?: string | number | null;
   createdAt?: string | null;
   items?: ApiLine[] | null;
+  allowedActions?: string[] | null;
 };
 
 // ── Pure helpers ──
@@ -208,6 +211,7 @@ export function mapOrder(raw: ApiOrder): OrderModel {
     totalMinor: toMinor(raw.total) ?? 0,
     discountMinor: toMinor(raw.discount) ?? 0,
     lines: (raw.items ?? []).map(mapLine),
+    allowedActions: Array.isArray(raw.allowedActions) ? raw.allowedActions : null,
   };
 }
 
