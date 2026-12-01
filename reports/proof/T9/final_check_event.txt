@@ -1,11 +1,9 @@
-loadmaster: #9419 `check-event` is waiting (weight 1, 1 job ahead) for 1 core (3 of 3 in use); running: #9416 `api-e2e` for 37s, #9418 `test-e2e-falcon` for 24s
-qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
-loadmaster: #9419 `check-event` started after waiting 1m16s
+loadmaster: #9459 `check-event` started
 
 > nimbus-pos@0.0.0 check:event /Users/mosesmazune/Code/nimbus-t9
 > node tools/check-event.mjs
 
-check:event scanned 1527 files
+check:event scanned 1528 files
 check:event allowed 1 hit(s) via 1 allow entry
 check:event green
-loadmaster: #9419 `check-event` passed in 0.6s (exit 0; waited 1m16s)
+loadmaster: #9459 `check-event` passed in 0.4s (exit 0)
