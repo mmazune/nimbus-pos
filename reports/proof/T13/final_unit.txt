@@ -1,0 +1,89 @@
+loadmaster: #9773 `api-unit` is waiting (weight 3, 2 jobs ahead) for all 3 cores (2 in use); running: #9770 `t10-journeys` for 58s
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
+loadmaster: #9773 `api-unit` started after waiting 2m39s
+PASS src/modules/orders/allowed-actions.spec.ts (17.681 s)
+PASS src/modules/client-onboarding/client-onboarding.service.spec.ts (18.751 s)
+PASS src/modules/franchise/franchise.service.spec.ts
+PASS src/modules/shifts/shifts.service.spec.ts (19.298 s)
+PASS src/modules/attendance/attendance.service.spec.ts (19.374 s)
+PASS src/modules/accounts-receivable/accounts-receivable.service.spec.ts
+PASS src/modules/orders/orders.service.spec.ts (19.495 s)
+PASS src/modules/accounts-payable/accounts-payable.service.spec.ts (19.705 s)
+PASS src/modules/ledger/ledger.service.spec.ts
+PASS src/modules/tills/tills.service.spec.ts (19.758 s)
+PASS src/modules/hr/hr.service.spec.ts
+PASS src/modules/stock/stores.service.spec.ts
+PASS src/modules/auth/auth.service.spec.ts (19.859 s)
+PASS src/modules/reservations/reservations.service.spec.ts
+PASS src/modules/events/events.service.spec.ts
+PASS src/modules/settings/settings.service.spec.ts
+PASS src/modules/approval-requests/approval-requests.spec.ts
+PASS src/modules/menu/availability-engine.spec.ts
+PASS src/common/guards/branch-context.guard.spec.ts
+PASS src/modules/reports/reports.service.spec.ts
+PASS src/modules/bank-rec/bank-rec.service.spec.ts
+PASS src/modules/analytics/analytics.service.spec.ts
+PASS src/modules/auth/quick-pin.service.spec.ts (20.634 s)
+PASS src/modules/budget/budget.service.spec.ts
+PASS src/modules/accounting/dto/query-dtos.spec.ts
+PASS src/modules/merchant-payments/merchant-payments.service.spec.ts
+PASS src/modules/dashboards/dashboards.service.spec.ts
+PASS src/modules/recipes/recipes.service.spec.ts
+PASS src/modules/staff-insights/staff-insights.service.spec.ts
+PASS src/modules/discounts/discounts.service.spec.ts
+PASS src/modules/budget/demand-calendar.service.spec.ts
+PASS src/modules/auth/me-membership-context.spec.ts
+PASS src/modules/billing-pesapal/billing-pesapal.service.spec.ts
+PASS src/modules/billing/billing.service.spec.ts
+PASS src/modules/refunds/refunds.service.spec.ts
+PASS src/modules/franchise-analytics/franchise-analytics.service.spec.ts
+PASS src/modules/payroll/payroll.service.spec.ts
+PASS src/modules/feedback/feedback.service.spec.ts
+PASS src/modules/public-commerce/public-commerce.m393.spec.ts
+PASS src/modules/menu/menu.service.spec.ts
+PASS src/modules/inventory/inventory.service.spec.ts
+PASS src/modules/workforce/workforce.service.spec.ts
+PASS src/common/audit/audit-branchid-guard.spec.ts
+PASS src/modules/accounting/accounting.service.spec.ts
+PASS src/modules/ops-portal/ops-portal.service.spec.ts
+PASS src/app.controller.spec.ts
+PASS src/modules/ledger/dto/query-dtos.spec.ts
+PASS src/modules/auth/password-lifecycle.service.spec.ts
+PASS src/modules/kds/kds.service.spec.ts
+PASS src/modules/payments/payments.service.spec.ts
+PASS src/modules/hr/employee-credential-reset.service.spec.ts
+PASS src/modules/public-commerce-payments/public-commerce-payments.service.spec.ts
+PASS src/modules/attendance/dto/list-leave-query.dto.spec.ts
+PASS src/modules/accounts-receivable/dto/query-dtos.spec.ts
+PASS src/modules/alerts/owner-live.service.spec.ts
+PASS src/modules/accounts-payable/dto/query-dtos.spec.ts
+PASS src/modules/tenancy/tenancy.service.spec.ts
+PASS src/modules/budget/forecast.service.spec.ts
+PASS src/modules/documents/documents.service.spec.ts
+[31m[Nest] 91946  - [39m01/12/2026, 11:49:14 pm [31m  ERROR[39m [38;5;3m[QuickSaleService] [39m[31mORDER_QUICK_SALE audit write failed {"orderId":"o1","orderNumber":"ORD-000007","clientSaleId":"sale-0000001","branchId":"branch-1","tillCode":"DRK-03","error":"Error","reason":"audit down"}[39m
+PASS src/modules/alerts/digest.service.spec.ts
+PASS src/modules/quick-sale/quick-sale.service.spec.ts
+PASS src/modules/attendance/dto/list-shift-swaps-query.dto.spec.ts
+PASS src/modules/public-commerce/public-commerce.service.spec.ts
+PASS src/common/guards/permission.guard.spec.ts
+PASS src/modules/audit-timeline/audit-timeline.service.spec.ts
+PASS src/modules/orders/order-close.spec.ts
+PASS src/modules/alerts/alerts.service.spec.ts
+PASS src/modules/floor/floor.service.spec.ts
+PASS src/modules/quick-sale/dto/payment-reference.spec.ts
+PASS src/modules/orders/order-number.spec.ts
+PASS src/common/pagination/list-bounds.spec.ts
+PASS src/modules/analytics/dto/list-anomalies-query.dto.spec.ts
+PASS src/modules/budget/dto/query-dtos.spec.ts
+PASS src/common/guards/platform-access.guard.spec.ts
+PASS src/modules/stock/units.spec.ts
+PASS src/modules/discounts/dto/list-order-discounts-query.dto.spec.ts
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 76 passed, 76 total
+Tests:       1340 passed, 1340 total
+Snapshots:   0 total
+Time:        24.431 s, estimated 52 s
+Ran all test suites.
+loadmaster: #9773 `api-unit` passed in 25s (exit 0; waited 2m39s)
