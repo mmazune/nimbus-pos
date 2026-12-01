@@ -119,6 +119,10 @@ describe('Sold out from stock reaches the menu workspace (phase 2)', () => {
       ? (ws.body.items ?? []).find((x: any) => x.id === drink.id)
       : null;
     expect(it?.availability).toMatchObject({ state: 'SOLD_OUT', source: 'STOCK' });
+    await http()
+      .patch('/api/settings')
+      .set(w.as(manager.token))
+      .send({ stockAvailabilityMode: 'WARN' });
   });
 });
 

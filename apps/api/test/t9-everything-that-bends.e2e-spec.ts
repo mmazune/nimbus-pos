@@ -310,7 +310,8 @@ describe('Everything that bends, written down (T9 phase 5)', () => {
       .post(`/api/payments/${pid}/change-method`)
       .set(asB(ppl.supervisor.token))
       .send({ method: 'CASH', reason: 'It was cash after all', supervisorPin: supPin });
-    expect([sup.status, sup.body.code]).toEqual([403, 'NEEDS_MANAGER']);
+    // A supervisor holds no payment-write right (T9 self-review): refused by the guard.
+    expect(sup.status).toBe(403);
     const mgr = await http()
       .post(`/api/payments/${pid}/change-method`)
       .set(asB(ppl.manager.token))
