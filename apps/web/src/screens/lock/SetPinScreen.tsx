@@ -131,6 +131,7 @@ export function SetPinScreen() {
           <Button tone="filled" disabled={busy || !token.trim()} onClick={() => void checkToken(token)}>
             {busy ? "Checking…" : "Continue"}
           </Button>
+          <Button tone="text" onClick={() => void router.replace("/lock")}>Back to the lock screen</Button>
         </div>
       </Card>
     );
@@ -182,11 +183,17 @@ export function SetPinScreen() {
       <SlimHeader title={venue ?? "Nimbus POS"} context={terminal} />
       <main className="flex flex-1 flex-col items-center justify-center gap-kit-32 px-kit-16 py-kit-24 md:flex-row md:gap-kit-56">
         <section className="flex w-full flex-none flex-col gap-kit-16 md:w-kit-sheet-mid">
-          <div>
-            {name ? <Text variant="sup" tone="muted">{`Welcome, ${name}`}</Text> : null}
-            <Text variant="title" as="h2">Set your own PIN</Text>
-          </div>
-          {step !== "code" ? steps : null}
+          {step !== "code" ? (
+            <>
+              <div>
+                {name ? <Text variant="sup" tone="muted">{`Welcome, ${name}`}</Text> : null}
+                <Text variant="title" as="h2">Set your own PIN</Text>
+              </div>
+              <Card padding="regular" label="Steps">{steps}</Card>
+            </>
+          ) : (
+            <Text variant="body" tone="muted">A manager gives each new person a setup code. With it you choose your own PIN, on this terminal; nobody else sees it.</Text>
+          )}
         </section>
         <section className="w-full flex-none md:w-kit-pin-card">{body}</section>
       </main>

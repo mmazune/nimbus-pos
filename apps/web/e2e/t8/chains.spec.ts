@@ -22,6 +22,11 @@ import { api, as, BRANCH, itemByName, openTable, pinSignIn, rule10, save8, shot8
 
 type Json = Record<string, any>;
 const PIECE = 1000;
+// The phone pass (runs.sh part C): the waiter's and the chef's parts again at 390 × 844.
+const PHONE = process.env.T8_PHONE === "1";
+const WIDE = PHONE ? { width: 390, height: 844 } : { width: 1280, height: 800 };
+const KITCHEN = PHONE ? { width: 390, height: 844 } : { width: 1920, height: 1080 };
+const TAG = PHONE ? "390x844" : "1280x800";
 
 async function m() {
   return (await as("manager1")).token;
@@ -95,6 +100,8 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   const log: Record<string, unknown> = {};
   const bun = await invByName("Brioche burger buns");
   await setKind(bun, "COUNT", 12 * PIECE);
+  // The bun's cost (venue price UGX 1,200 a piece) so the short is valued on the trip.
+  await api(await m(), "PUT", `/stock/items/${bun}/cost`, { unitCost: "1200" });
   const { mainId, kitchenId } = await kitchenStore();
   for (const [storeId, amount] of [[mainId, "100"], [kitchenId, "11"]] as const) {
     await api(await m(), "POST", "/stock/opening", { inventoryItemId: bun, amount, unit: "piece", storeId });
@@ -104,32 +111,34 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   await api(keeper, "PUT", `/stores/${mainId}/levels/${bun}`, { minimum: "80", fillTo: "150", unit: "piece" });
 
   // The chef's kitchen screen shows the low-stock banner (also at 1920 × 1080).
-  const chef = await terminal(browser, { width: 1920, height: 1080 });
+  const chef = await terminal(browser, KITCHEN);
   await pinSignIn(chef.page, "chef1");
   await chef.page.goto("/kitchen");
   const banner = chef.page.locator("[data-kitchen-low-stock]");
   await expect(banner).toContainText("Brioche burger buns");
-  await shot8(chef.page, "phase7-buns-Kitchen-Low-Stock-1920x1080.png");
-  await rule10(chef.page, "Kitchen-Low-Stock 1920", log);
-  await chef.page.setViewportSize({ width: 1280, height: 800 });
-  await shot8(chef.page, "phase4-Kitchen-Low-Stock-1280x800.png");
+  await shot8(chef.page, `phase7-buns-Kitchen-Low-Stock-${PHONE ? "390x844" : "1920x1080"}.png`);
+  await rule10(chef.page, `Kitchen-Low-Stock ${PHONE ? "390" : "1920"}`, log);
+  if (!PHONE) {
+    await chef.page.setViewportSize({ width: 1280, height: 800 });
+    await shot8(chef.page, "phase4-Kitchen-Low-Stock-1280x800.png");
+  }
   await banner.getByRole("button", { name: "Look at the request" }).click();
   await chef.page.waitForURL(/\/kitchen\/store/);
   const sug = chef.page.locator("[data-kitchen-store-suggestion]");
   await expect(sug).toContainText("Ask 36");
-  await shot8(chef.page, "phase5-Kitchen-Store-1280x800.png");
-  await rule10(chef.page, "Kitchen-Store 1280", log);
+  await shot8(chef.page, PHONE ? "phase5-Chef-Request-Phone-390x844.png" : "phase5-Kitchen-Store-1280x800.png");
+  await rule10(chef.page, `Kitchen-Store ${TAG}`, log);
   await sug.getByRole("button", { name: /^Ask the / }).click();
   await expect(chef.page.getByText(/Asked the .* for 1 item/)).toBeVisible();
 
   // The store keeper signs in with a PIN and lands on Requests; issues 36.
-  const sk = await terminal(browser);
+  const sk = await terminal(browser, WIDE);
   await pinSignIn(sk.page, "store1");
   await sk.page.waitForURL(/\/store\/requests/);
   await expect(sk.page.locator("[data-store-request]")).toContainText("Kitchen store asks");
   await expect(sk.page.locator("[data-store-request]")).toContainText("36");
-  await shot8(sk.page, "phase5-Store-Requests-1280x800.png");
-  await rule10(sk.page, "Store-Requests 1280", log);
+  await shot8(sk.page, `phase7-buns-Store-Requests-${TAG}.png`);
+  await rule10(sk.page, `Store-Requests ${TAG}`, log);
   await sk.page.locator("[data-store-request]").getByRole("button", { name: "Issue" }).click();
   await sk.page.getByRole("dialog").getByRole("button", { name: "Issue all" }).click();
   await expect(sk.page.getByText("Issued to the Kitchen store.")).toBeVisible();
@@ -141,20 +150,25 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   await trip.getByRole("button", { name: "Receive" }).click();
   const dlg = chef.page.getByRole("dialog");
   await dlg.getByLabel(/^Arrived/).fill("24");
+  await shot8(chef.page, `phase5-Request-Received-Short-${TAG}.png`);
+  await rule10(chef.page, `Request-Received-Short ${TAG}`, log);
   await dlg.getByRole("button", { name: "Received short" }).click();
-  await shot8(chef.page, "phase5-Request-Received-Short-1280x800.png");
+  await shot8(chef.page, `phase5-Request-Received-Short-pin-${TAG}.png`);
   await typeKeys(chef.page, "[data-store-receive-pin]", venuePerson("chef1").pin);
   await dlg.getByRole("button", { name: "Receive" }).click();
   await expect(chef.page.getByText(/Received short\. The gap stays on the trip/)).toBeVisible();
   expect(await onHand(kitchenId, bun)).toBe(35 * PIECE);
   const req = (await api<{ data: Json[] }>(await m(), "GET", "/store-requests?losses=open")).data[0];
   expect(req.status).toBe("RECEIVED_SHORT");
+  expect(req.lines[0].shortBy).toBe(12 * PIECE);
+  expect(Number(req.transitLoss)).toBe(14400);
   log.loss = { shortBy: req.lines[0].shortBy, transitLoss: req.transitLoss };
 
   // The loss shows to the store keeper.
   await sk.page.reload();
-  await expect(sk.page.locator("[data-store-losses]")).toContainText("12 short");
-  await shot8(sk.page, "phase5-Store-Requests-loss-1280x800.png");
+  await expect(sk.page.locator("[data-store-losses]")).toContainText("12 pieces short");
+  await expect(sk.page.locator("[data-store-losses]")).toContainText("UGX 14,400");
+  await shot8(sk.page, `phase5-Store-Requests-loss-${TAG}.png`);
 
   // A blind count of the kitchen store closes the trip.
   await sk.page.goto("/store/count");
@@ -163,8 +177,8 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   const line = sk.page.locator('[data-count-item="Brioche burger buns"]');
   await expect(line).toBeVisible();
   await expect(sk.page.locator("[data-store-counting]")).not.toContainText("35");
-  await shot8(sk.page, "phase5-Store-Count-1280x800.png");
-  await rule10(sk.page, "Store-Count 1280", log);
+  await shot8(sk.page, `phase5-Store-Count-${TAG}.png`);
+  await rule10(sk.page, `Store-Count ${TAG}`, log);
   await line.getByLabel(/^On the shelf/).fill("35");
   await line.getByRole("button", { name: "Save" }).click();
   await expect(line.getByText("Saved")).toBeVisible();
@@ -173,13 +187,7 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   const after = (await api<{ data: Json[] }>(await m(), "GET", "/store-requests?losses=open")).data;
   expect(after.length).toBe(0);
 
-  // Phone: the chef's Store.
-  await chef.page.setViewportSize({ width: 390, height: 844 });
-  await chef.page.goto("/kitchen/store");
-  await expect(chef.page.locator("[data-kitchen-store]")).toBeVisible();
-  await shot8(chef.page, "phase5-Chef-Request-Phone-390x844.png");
-  await rule10(chef.page, "Chef-Request-Phone 390", log);
-  save8("phase7-buns.json", log);
+  save8(`phase7-buns-${TAG}.json`, log);
   await chef.ctx.close();
   await sk.ctx.close();
 });
@@ -204,19 +212,25 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   const start = await total(mince);
 
   // The waiter sends a burger, then another.
-  const w = await terminal(browser);
+  const w = await terminal(browser, WIDE);
   await pinSignIn(w.page, "waiter1");
   await api((await as("waiter1")).token, "POST", "/shifts/open", {}, [200, 201, 409]);
   const table = await freeTable();
   await openTable(w.page, "waiter", table.id);
   for (let round = 0; round < 2; round += 1) {
-    await w.page.getByRole("button", { name: "Search the whole menu" }).click();
-    await w.page.getByLabel("Search the whole menu").fill("Plain beef");
+    // On a terminal the search opens from the header; on a phone it is a field on the screen.
+    const box = w.page.getByRole("textbox", { name: "Search the whole menu" });
+    const opener = w.page.getByRole("button", { name: "Search the whole menu" });
+    await expect(box.or(opener).first()).toBeVisible();
+    if (!(await box.isVisible())) await opener.click();
+    await box.fill("Plain beef");
     await w.page.getByRole("button", { name: /^Plain beef burger, / }).first().click();
     const sheet = w.page.locator("[data-order-item-sheet]");
     if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
-    await w.page.locator("[data-order-panel]").getByRole("button", { name: /^Send/ }).click();
-    await expect(w.page.locator("[data-order-panel] [data-order-round]")).toHaveCount(round + 1, { timeout: 15_000 });
+    await w.page.getByRole("button", { name: /^Send/ }).first().click();
+    await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(150 * (round + 1));
+    if (!PHONE) await expect(w.page.locator("[data-order-panel] [data-order-round]")).toHaveCount(round + 1, { timeout: 15_000 });
+    await shot8(w.page, `phase7-burger-waiter-sent-${round + 1}-${TAG}.png`);
   }
   await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(300);
 
@@ -233,15 +247,15 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(150);
 
   // The chef remakes the other burger, then takes 1.5 kg of mince out, spoiled, with a supervisor's PIN.
-  const c = await terminal(browser, { width: 1920, height: 1080 });
+  const c = await terminal(browser, KITCHEN);
   await pinSignIn(c.page, "chef1");
   await c.page.goto("/kitchen");
   const ticket = c.page.locator("[data-kitchen-ticket]").filter({ hasText: table.label }).filter({ hasText: "Plain beef burger" }).filter({ hasNot: c.page.locator('[data-kitchen-line="voided"]') }).first();
   await ticket.getByRole("button", { name: "Remake" }).click();
   const rm = c.page.getByRole("dialog");
   await rm.getByRole("button", { name: "Burnt" }).click();
-  await shot8(c.page, "phase4-Kitchen-Remake-1920x1080.png");
-  await rule10(c.page, "Kitchen-Remake 1920", log);
+  await shot8(c.page, `phase4-Kitchen-Remake-${PHONE ? "390x844" : "1920x1080"}.png`);
+  await rule10(c.page, `Kitchen-Remake ${PHONE ? "390" : "1920"}`, log);
   await rm.getByRole("button", { name: /^Remake 1 Plain beef burger/ }).click();
   await expect(c.page.getByText(/made again/)).toBeVisible();
   await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(300);
@@ -273,11 +287,11 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   await sk.page.getByRole("button", { name: /^Beef mince/ }).first().click();
   const item = sk.page.locator('[data-store-item="Beef mince"]');
   for (const word of ["Sold", "Void, not made: back", "Remake, kitchen error", "Taken out, spoiled or broken"]) await expect(item).toContainText(word);
-  await shot8(sk.page, "phase5-Store-Stock-1280x800.png");
-  await rule10(sk.page, "Store-Stock 1280", log);
+  await shot8(sk.page, `phase7-burger-Store-Stock-${TAG}.png`);
+  await rule10(sk.page, `Store-Stock ${TAG}`, log);
   const moves = await api<{ data: Json[] }>(await m(), "GET", `/stock/movements?inventoryItemId=${mince}&take=20`);
   log.mince = moves.data.map((x) => ({ type: x.type, amount: x.amount }));
-  save8("phase7-burger.json", log);
+  save8(`phase7-burger-${TAG}.json`, log);
   for (const t of [w, s, c, sk]) await t.ctx.close();
 });
 
@@ -301,7 +315,7 @@ test("A refund the next day: the supervisor's refund asks for a manager", async 
   if (!dbUrl) throw new Error("T8_DB_URL is not set: run through e2e/t8/stack.sh");
   execFileSync("psql", [dbUrl, "-X", "-q", "-c", `update payments set created_at = created_at - interval '1 day' where order_id = '${o.id}'`]);
 
-  const s = await terminal(browser);
+  const s = await terminal(browser, WIDE);
   await pinSignIn(s.page, "supervisor1");
   await s.page.goto(`/supervisor/floor?orderId=${o.id}`);
   await expect(s.page.locator("[data-order-closed]")).toBeVisible();
@@ -311,8 +325,8 @@ test("A refund the next day: the supervisor's refund asks for a manager", async 
   await dlg.getByLabel("Why").fill("Cold chips");
   await dlg.getByRole("button", { name: "Ask for the refund" }).click();
   await expect(s.page.getByText("A manager’s PIN is needed")).toBeVisible();
-  await shot8(s.page, "phase3-Refund-Supervisor-1280x800.png");
-  await rule10(s.page, "Refund-Supervisor 1280", log);
+  await shot8(s.page, `phase3-Refund-Supervisor-${TAG}.png`);
+  await rule10(s.page, `Refund-Supervisor ${TAG}`, log);
   // The manager types their own PIN on the supervisor's device.
   await typeKeys(s.page, "[data-pin-pad]", venuePerson("manager1").pin);
   await expect(s.page.getByText("A manager approved it. Refund recorded.")).toBeVisible();
@@ -320,6 +334,6 @@ test("A refund the next day: the supervisor's refund asks for a manager", async 
   expect(refunds[0].status).toBe("COMPLETED");
   log.refund = { status: refunds[0].status, amount: refunds[0].amount };
   void BRANCH;
-  save8("phase7-refund.json", log);
+  save8(`phase7-refund-${TAG}.json`, log);
   await s.ctx.close();
 });

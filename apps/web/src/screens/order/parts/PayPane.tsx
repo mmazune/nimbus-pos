@@ -212,7 +212,8 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   const reference_ok = reference.trim().length >= 4;
 
   return (
-    <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24" data-order-pay>
+    <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay>
+      <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-12">
       {part ? (
         <div data-order-part>
           <Banner
@@ -298,7 +299,9 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
           </div>
         ) : null}
       </div>
-      <div className="flex flex-col gap-kit-8">
+      </div>
+      {/* The foot stays in view: the one filled button is never below the fold. */}
+      <div className="flex flex-none flex-col gap-kit-8 bg-kit-canvas px-kit-24 pb-kit-16 pt-kit-8" data-order-pay-foot>
         {error || refError ? <Text variant="sup" tone="red">{refError ?? error}</Text> : null}
         {part?.unverified && part.method === "MOMO" ? (
           <span className="flex justify-center" data-order-momo-pending>

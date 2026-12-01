@@ -5,9 +5,10 @@
  * keeper sees the list and tells the manager (T8 decision 22).
  */
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 import { useMemo } from "react";
 
-import { Card, Row, RowGroup, Text } from "@/components/kit";
+import { Button, Card, Row, RowGroup, Text } from "@/components/kit";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
@@ -15,6 +16,7 @@ import { amountWords, loadLevels, loadToBuy } from "./stock-data";
 
 export function ToBuyScreen() {
   const { accessToken, branchId } = useAuth();
+  const router = useRouter();
   const ctx = useMemo(() => (accessToken && branchId ? { token: accessToken, branchId } : null), [accessToken, branchId]);
   const q = useQuery({
     queryKey: ["store", "to-buy", branchId],
@@ -29,6 +31,9 @@ export function ToBuyScreen() {
   useTouchHeader({ title: "To buy", summary: q.data ? `${lines.length === 1 ? "1 item" : `${lines.length} items`} below minimum` : undefined, asAt: q.dataUpdatedAt || undefined });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-kit-14 overflow-y-auto px-kit-16 pb-kit-16 pt-kit-14 sm:px-kit-32 sm:pt-kit-16" data-store-to-buy>
+      <div className="flex">
+        <Button tone="text" icon="back" onClick={() => void router.push("/store/stock")}>Back to Stock</Button>
+      </div>
       <Card padding="regular" label="To buy">
         <div className="flex flex-col gap-kit-8">
           {!q.data ? <Text variant="body" tone="muted">Reading the list…</Text> : lines.length === 0 ? <Text variant="body" tone="muted">Nothing is below its minimum.</Text> : null}

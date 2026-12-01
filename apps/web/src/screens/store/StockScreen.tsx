@@ -12,7 +12,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
 
-import { Banner, Button, Card, Chip, Field, Row, RowGroup, Text } from "@/components/kit";
+import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Text } from "@/components/kit";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
@@ -95,7 +95,7 @@ export function StockScreen() {
           {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => { setStoreId(s.id); setItemId(null); }} />)}
         </div>
         <span className="flex-1" />
-        {canToBuy ? <Button tone="text" onClick={() => void router.push("/store/to-buy")}>To buy</Button> : null}
+        {canToBuy ? <Button tone="tonal" onClick={() => void router.push("/store/to-buy")}>To buy</Button> : null}
         {canTakeOut ? <Button tone="tonal" onClick={() => { setNotice(null); setTakingOut(true); }}>Take out of stock</Button> : null}
       </div>
       <div className="flex min-h-0 flex-1 gap-kit-20">
@@ -110,7 +110,7 @@ export function StockScreen() {
                     key={l.inventoryItemId}
                     title={l.name}
                     line={lo ? `Below its minimum of ${amountWords(lo.minimum, l.kind)} · fill to ${amountWords(lo.fillTo, l.kind)}` : l.negative ? "Below zero: count it" : undefined}
-                    trailing={<Text variant="row" tone={l.negative ? "red" : lo ? "amber" : "text"}>{amountWords(l.onHand, l.kind)}</Text>}
+                    trailing={l.negative ? <Pill tone="red">{amountWords(l.onHand, l.kind)}</Pill> : lo ? <Pill tone="amber">{amountWords(l.onHand, l.kind)}</Pill> : <Text variant="row">{amountWords(l.onHand, l.kind)}</Text>}
                     current={l.inventoryItemId === item?.inventoryItemId}
                     chevron
                     onClick={() => setItemId(l.inventoryItemId)}
@@ -169,7 +169,7 @@ function ItemPanel({ item, low, canLevels, moves, onSave }: { item: Level; low: 
           <Text variant="sup" tone="muted">Below the minimum the item joins the suggested request, up to the fill-to.</Text>
           {failure ? <Text variant="sup" tone="red">{failure}</Text> : null}
           <Button
-            tone="tonal"
+            tone="filled"
             disabled={busy || !minimum || !fillTo || Number(fillTo) < Number(minimum)}
             onClick={async () => {
               setBusy(true);

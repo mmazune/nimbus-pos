@@ -53,9 +53,9 @@ export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: r
   );
 }
 
-type Yesterday = { resetAt: string | null; batchId: string | null; cleared: Array<{ menuItemId: string; name?: string; wasState?: string; wasLeft?: number | null }> };
+type Yesterday = { resetAt: string | null; batchId: string | null; cleared: Array<{ menuItemId: string; name?: string; station?: string | null; wasState?: string; wasLeft?: number | null }> };
 
-export function OpeningList({ ctx, canWrite }: { ctx: Ctx | null; canWrite: boolean }) {
+export function OpeningList({ ctx, canWrite, stations }: { ctx: Ctx | null; canWrite: boolean; stations: readonly string[] }) {
   const qc = useQueryClient();
   const [answered, setAnswered] = useState<Record<string, "out" | "on">>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -75,7 +75,8 @@ export function OpeningList({ ctx, canWrite }: { ctx: Ctx | null; canWrite: bool
   });
   const y = q.data;
   // The reset puts back on everything that was off or counted down; each one is asked about.
-  const items = y?.cleared ?? [];
+  // Only this screen's stations: the bar is never asked about a kitchen dish.
+  const items = (y?.cleared ?? []).filter((c) => !c.station || stations.includes(c.station));
   if (!y?.batchId || items.length === 0 || closed === y.batchId) return null;
   const done = () => {
     try {
@@ -95,7 +96,7 @@ export function OpeningList({ ctx, canWrite }: { ctx: Ctx | null; canWrite: bool
           <div key={c.menuItemId} className="flex flex-wrap items-center gap-kit-8 border-t border-kit-line pt-kit-8" data-opening-item={c.name}>
             <div className="flex min-w-kit-0 flex-1 flex-col">
               <Text variant="row">{c.name ?? "An item"}</Text>
-              <Text variant="sup" tone="muted">{c.wasState === "SOLD_OUT" ? "Was sold out" : c.wasLeft !== null && c.wasLeft !== undefined ? `Was counted down to ${c.wasLeft}` : "Was off"}</Text>
+              <Text variant="sup" tone="muted">{c.wasState === "SOLD_OUT" ? `Sold out when the day closed${y.resetAt ? ` (${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Kampala" }).format(new Date(y.resetAt))})` : ""}` : c.wasLeft !== null && c.wasLeft !== undefined ? `${c.wasLeft} left when the day closed` : "Off when the day closed"}</Text>
             </div>
             <div className="grid grid-cols-2 gap-kit-8">
               <OptionTile
@@ -124,7 +125,8 @@ export function OpeningList({ ctx, canWrite }: { ctx: Ctx | null; canWrite: bool
         {failure ? <Text variant="sup" tone="red">{failure}</Text> : null}
         <div className="flex gap-kit-8">
           <Button tone="text" onClick={done}>Not now</Button>
-          <Button tone="tonal" fill onClick={done}>{`Done${still ? ` · ${still} still out` : ""}`}</Button>
+          <span className="flex-1" />
+          <Button tone="filled" onClick={done}>{`Done${still ? ` · ${still} still out` : ""}`}</Button>
         </div>
       </div>
     </Card>

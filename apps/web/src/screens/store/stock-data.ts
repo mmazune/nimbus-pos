@@ -14,7 +14,7 @@ export type StockKind = "COUNT" | "WEIGHT" | "VOLUME";
 
 export const DISPLAY_UNIT: Record<StockKind, string> = { COUNT: "pc", WEIGHT: "kg", VOLUME: "L" };
 
-/** 1500 g → "1.5 kg"; 24000 thousandths of a piece → "24"; 800 g → "800 g". */
+/** 1500 g → "1.5 kg"; 24000 thousandths of a piece → "24 pieces"; 800 g → "800 g". */
 export function amountWords(base: number | null | undefined, kind: StockKind | null | undefined): string {
   if (base === null || base === undefined || Number.isNaN(base)) return "—";
   const sign = base < 0 ? "−" : "";
@@ -22,7 +22,8 @@ export function amountWords(base: number | null | undefined, kind: StockKind | n
   if (kind === "COUNT" || !kind) {
     const whole = Math.trunc(abs / 1000);
     const part = abs % 1000;
-    return `${sign}${part === 0 ? String(whole) : (abs / 1000).toFixed(3).replace(/0+$/, "")}`;
+    const n = part === 0 ? String(whole) : (abs / 1000).toFixed(3).replace(/0+$/, "");
+    return `${sign}${n} ${n === "1" ? "piece" : "pieces"}`;
   }
   const small = kind === "WEIGHT" ? "g" : "ml";
   const big = kind === "WEIGHT" ? "kg" : "L";

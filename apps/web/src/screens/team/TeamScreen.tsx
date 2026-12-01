@@ -140,22 +140,25 @@ export function TeamScreen() {
       {chosen.tables.length ? (
         <>
           <Text variant="sup" strong>{`Tables to move · ${picked.length} picked`}</Text>
-          <div className="grid grid-cols-2 gap-kit-8" data-team-tables>
+          <div className="grid grid-cols-3 gap-kit-8" data-team-tables>
             {chosen.tables.map((o) => (
-              <OptionTile key={o.id} label={o.table?.label ?? "Table"} second={formatMoney(toMinor(o.total) ?? 0)} current={picked.includes(o.id)} onClick={() => setPicked((p) => (p.includes(o.id) ? p.filter((x) => x !== o.id) : [...p, o.id]))} />
+              <OptionTile key={o.id} pick label={o.table?.label ?? "Table"} second={formatMoney(toMinor(o.total) ?? 0)} current={picked.includes(o.id)} onClick={() => setPicked((p) => (p.includes(o.id) ? p.filter((x) => x !== o.id) : [...p, o.id]))} />
             ))}
           </div>
           <Text variant="sup" strong>To</Text>
-          <div className="grid grid-cols-2 gap-kit-8" data-team-to>
+          <div className="grid grid-cols-3 gap-kit-8" data-team-to>
             {targets.slice(0, 8).map((p) => (
-              <OptionTile key={p.userId} label={p.name} current={to === p.userId} onClick={() => setTo(p.userId)} />
+              <OptionTile key={p.userId} pick label={p.name} current={to === p.userId} onClick={() => setTo(p.userId)} />
             ))}
           </div>
           <Text variant="sup" tone="muted">Both waiters see the change. Sales already sent stay counted for the first waiter.</Text>
           {failure ? <Text variant="sup" tone="red">{failure}</Text> : null}
-          <Button tone="filled" disabled={busy || !to || picked.length === 0} onClick={() => void move()}>
-            {busy ? "Moving…" : to && picked.length ? `Move ${picked.length === 1 ? "1 table" : `${picked.length} tables`} to ${people.find((p) => p.userId === to)?.name}` : "Pick tables and a person"}
-          </Button>
+          {/* The one filled button stays in view at the foot of the panel. */}
+          <div className="sticky bottom-kit-0 flex bg-kit-card pb-kit-4 pt-kit-8" data-team-foot>
+            <Button tone="filled" fill disabled={busy || !to || picked.length === 0} onClick={() => void move()}>
+              {busy ? "Moving…" : to && picked.length ? `Move ${picked.length === 1 ? "1 table" : `${picked.length} tables`} to ${people.find((p) => p.userId === to)?.name}` : "Pick tables and a person"}
+            </Button>
+          </div>
         </>
       ) : (
         <Text variant="body" tone="muted">No tables open.</Text>

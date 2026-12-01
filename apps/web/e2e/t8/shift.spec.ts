@@ -85,7 +85,7 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   await expect(page.getByText(/Welcome, Joy/)).toBeVisible();
   expect(page.url()).not.toContain(setupToken);
   await typePin(page, pin.slice(0, 3));
-  await shot8(page, "phase2-PIN-Set-Own-1280x800.png");
+  await shot8(page, "phase2-new-waiter-PIN-Set-Own-1280x800.png");
   await rule10(page, "PIN-Set-Own 1280", log);
   await typePin(page, pin.slice(3));
   await expect(page.locator("[data-pin-set='again']")).toBeVisible();
@@ -101,13 +101,13 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   // Sign in on the lock screen: a wrong PIN first, then hers.
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("[data-lock-pad]")).toBeVisible();
-  await shot8(page, "phase2-Lock-PIN-1280x800.png");
+  await shot8(page, "phase2-new-waiter-Lock-PIN-1280x800.png");
   await rule10(page, "Lock-PIN 1280", log);
   const wrong = pin.split("").reverse().join("") === pin ? "918273" : pin.split("").reverse().join("");
   await typePin(page, wrong);
   await page.locator("[data-lock-pad]").getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("That PIN is not right. Type it again.")).toBeVisible();
-  await shot8(page, "phase2-Lock-Wrong-PIN-1280x800.png");
+  await shot8(page, "phase2-new-waiter-Lock-Wrong-PIN-1280x800.png");
   await rule10(page, "Lock-Wrong-PIN 1280", log);
   await typePin(page, pin);
   await page.locator("[data-lock-pad]").getByRole("button", { name: "Sign in" }).click();
@@ -116,7 +116,7 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   await page.waitForURL(/\/shift\/start/);
   await expect(page.getByRole("button", { name: "Start my shift" })).toBeVisible();
   await expect(page.getByText(/Joy M\./).first()).toBeVisible();
-  await shot8(page, "phase2-Shift-Start-1280x800.png");
+  await shot8(page, "phase2-new-waiter-Shift-Start-1280x800.png");
   await rule10(page, "Shift-Start 1280", log);
   await page.getByRole("button", { name: "Start my shift" }).click();
   await page.waitForURL(/\/waiter\/floor/);
@@ -182,6 +182,14 @@ test("phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the 
     await expect(page.locator("[data-pin-code]")).toBeVisible();
     await shot8(page, `phase2-PIN-Set-Own-code-${s.tag}.png`);
     await rule10(page, `PIN-Set-Own code ${s.tag}`, log);
+    // The PIN pad step, with a setup code a manager made for a new person at this size.
+    const sfx = String(randomInt(100, 999));
+    const made = await api<Record<string, any>>(m, "POST", "/hr/frontline-staff/onboard", { firstName: "Esther", lastName: `Lubega${sfx}`, phone: `+256700000${sfx}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: "2026-12-01", employmentType: "PERMANENT" } });
+    await page.goto(`/pin/set#token=${encodeURIComponent(made.quickPin.pinSetup.setupToken)}`);
+    await expect(page.locator("[data-pin-set='first']")).toBeVisible();
+    await typePin(page, "247");
+    await shot8(page, `phase2-PIN-Set-Own-${s.tag}.png`);
+    await rule10(page, `PIN-Set-Own ${s.tag}`, log);
 
     // A waiter with no shift: the Floor says so, with Start my shift.
     const w = venuePerson("waiter4");
@@ -194,6 +202,7 @@ test("phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the 
     await pinSignIn(page, "waiter4");
     await page.goto("/waiter/floor");
     await expect(page.getByText("Your shift has not started.")).toBeVisible();
+    await expect(page.locator("[data-floor-tile]").first()).toBeVisible();
     await shot8(page, `phase2-Floor-Shift-Not-Started-${s.tag}.png`);
     await rule10(page, `Floor-Shift-Not-Started ${s.tag}`, log);
     await page.goto("/shift/start");

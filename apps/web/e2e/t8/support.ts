@@ -49,7 +49,39 @@ export function expectNoPin(text: string, pins: string[], where: string) {
  * blind" floor (more than 3 targets) is 1 here, because some T8 screens truly hold two buttons
  * (Start my shift; the setup-code step). Every other rule is the same.
  */
+/**
+ * T8 addition to rule 10: the screen's filled button and a sheet's footer buttons are inside the
+ * viewport (not below the fold or cut by its edge). Returns what lies outside.
+ */
+export async function offScreenActions(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const primary = getComputedStyle(document.documentElement).getPropertyValue("--kit-color-primary").trim();
+    const probe = document.createElement("i");
+    probe.style.color = primary;
+    document.body.appendChild(probe);
+    const primaryRgb = getComputedStyle(probe).color;
+    probe.remove();
+    const out: string[] = [];
+    const modal = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')).find((d) => d.getBoundingClientRect().height > 0) ?? null;
+    const scope: ParentNode = modal ?? document.body;
+    for (const el of Array.from(scope.querySelectorAll<HTMLElement>("button"))) {
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const filled = cs.backgroundColor === primaryRgb && !el.closest("header, nav");
+      const inFooter = Boolean(modal && el.closest("[data-sheet-foot]"));
+      if (!filled && !inFooter) continue;
+      if (r.bottom > window.innerHeight + 1 || r.top < -1 || r.right > window.innerWidth + 1) out.push(`${(el.textContent ?? "").trim().slice(0, 40)} ${Math.round(r.top)}..${Math.round(r.bottom)}`);
+    }
+    return out;
+  });
+}
+
 export async function rule10(page: Page, label: string, log: Record<string, unknown>) {
+  const off = await offScreenActions(page);
+  log[`${label} · actions off screen`] = off;
+  expect(off, `${label}: the filled button or a sheet's footer is off screen`).toEqual([]);
   if (await page.locator("[data-order-screen]").count()) {
     await settle(page);
     const m = await measurePage(page);

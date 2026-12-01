@@ -101,7 +101,7 @@ export function ReceiveScreen() {
               <div key={l.item.inventoryItemId} className="grid grid-cols-1 items-end gap-kit-12 md:grid-cols-3">
                 <Text variant="row">{l.item.name}</Text>
                 <Field label={`Amount, ${unitOf(l.item)}`} value={l.amount} onChange={(v) => setLines((ls) => ls.map((x, j) => (j === idx ? { ...x, amount: v.replace(/[^\d.]/g, "") } : x)))} inputMode="decimal" />
-                <Field label={`Price per ${unitOf(l.item)}, UGX`} value={l.unitCost} onChange={(v) => setLines((ls) => ls.map((x, j) => (j === idx ? { ...x, unitCost: v.replace(/[^\d]/g, "") } : x)))} inputMode="numeric" />
+                <Field label={`Price per ${unitOf(l.item)}, UGX`} value={l.unitCost ? Number(l.unitCost).toLocaleString("en-GB") : ""} onChange={(v) => setLines((ls) => ls.map((x, j) => (j === idx ? { ...x, unitCost: v.replace(/[^\d]/g, "") } : x)))} inputMode="numeric" hint={Number(l.amount) && Number(l.unitCost) ? `Line UGX ${Math.round(Number(l.amount) * Number(l.unitCost)).toLocaleString("en-GB")}` : undefined} />
               </div>
             ))}
           </div>

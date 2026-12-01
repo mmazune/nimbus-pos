@@ -62,6 +62,7 @@ export function KitchenStoreScreen() {
   const d = q.data;
   const names = useMemo(() => new Map((d?.levels ?? []).map((l) => [l.inventoryItemId, { name: l.name, kind: l.kind }])), [d?.levels]);
   const mine = (d?.levels ?? []).filter((l) => l.storeId === d?.store?.id);
+  const lowIds = new Set((d?.suggestion ?? []).map((l) => l.inventoryItemId));
   const open = (d?.requests ?? []).filter((r) => r.status === "REQUESTED" || r.status === "ISSUED");
   const recent = (d?.requests ?? []).filter((r) => r.status !== "REQUESTED" && r.status !== "ISSUED").slice(0, 5);
 
@@ -136,7 +137,11 @@ export function KitchenStoreScreen() {
             <Row
               key={r.id}
               title={lineWords(r)}
-              line={[STATUS[r.status]?.word ?? r.status, r.status === "RECEIVED_SHORT" && r.transitLoss ? `short, UGX ${Math.round(Number(r.transitLoss)).toLocaleString("en-GB")} on the trip` : null].filter(Boolean).join(" · ")}
+              line={[
+                r.status === "RECEIVED_SHORT"
+                  ? `${r.lines.filter((l) => (l.shortBy ?? 0) > 0).map((l) => `${amountWords(l.shortBy, names.get(l.inventoryItemId)?.kind)} short`).join(", ")}${Number(r.transitLoss ?? 0) > 0 ? `, UGX ${Math.round(Number(r.transitLoss)).toLocaleString("en-GB")} on the trip` : ""}`
+                  : STATUS[r.status]?.word ?? r.status,
+              ].join(" · ")}
               trailing={r.status === "ISSUED" && canAsk ? <Button tone="tonal" size="laptop" onClick={() => { setNotice(null); setReceiving(r); }}>Receive</Button> : <Pill tone={STATUS[r.status]?.tone ?? "neutral"}>{STATUS[r.status]?.word ?? r.status}</Pill>}
             />
           ))}
@@ -154,7 +159,12 @@ export function KitchenStoreScreen() {
         </div>
         <RowGroup>
           {mine.slice(0, 12).map((l) => (
-            <Row key={l.inventoryItemId} title={l.name} trailing={<Text variant="row" tone={l.onHand < 0 ? "red" : "text"}>{amountWords(l.onHand, l.kind)}</Text>} />
+            <Row
+              key={l.inventoryItemId}
+              title={l.name}
+              line={lowIds.has(l.inventoryItemId) ? `${amountWords(l.onHand, l.kind)} · below its minimum` : amountWords(l.onHand, l.kind)}
+              trailing={l.onHand < 0 ? <Pill tone="red">Below zero</Pill> : lowIds.has(l.inventoryItemId) ? <Pill tone="amber">Low</Pill> : <Pill tone="green">In stock</Pill>}
+            />
           ))}
         </RowGroup>
         {mine.length === 0 ? <Text variant="sup" tone="muted">Nothing is kept in this store yet.</Text> : null}

@@ -23,7 +23,11 @@ export function touchSections(role: TouchRole): readonly KitSection[] {
 }
 
 /** The section a path belongs to: `/cashier/floor?tableId=x` → "floor". */
+/** Screens reached from a section that live at their own path (To buy is part of Stock). */
+const BELONGS: Record<string, string> = { "/store/to-buy": "stock" };
+
 export function touchSectionKey(role: TouchRole, pathname: string): string {
+  if (BELONGS[pathname]) return BELONGS[pathname];
   // The longest href that matches: /kitchen/done is Done, not Tickets (/kitchen).
   const match = touchSections(role)
     .filter((s) => pathname === s.href || pathname.startsWith(`${s.href}/`))

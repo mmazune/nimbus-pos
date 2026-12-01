@@ -88,7 +88,7 @@ export function RequestsScreen() {
             <Row
               key={r.id}
               title={`${storeName(r.toStoreId)} · ${r.lines.filter((l) => (l.shortBy ?? 0) > 0).map((l) => `${names.get(l.inventoryItemId)?.name ?? "An item"} ${amountWords(l.shortBy, names.get(l.inventoryItemId)?.kind)} short`).join(", ") || "did not arrive"}`}
-              trailing={<Pill tone="red">{`UGX ${Math.round(Number(r.transitLoss ?? 0)).toLocaleString("en-GB")}`}</Pill>}
+              trailing={Number(r.transitLoss ?? 0) > 0 ? <Pill tone="red">{`UGX ${Math.round(Number(r.transitLoss)).toLocaleString("en-GB")}`}</Pill> : <Pill tone="red">Short</Pill>}
             />
           ))}
         </RowGroup>

@@ -92,11 +92,13 @@ for (const s of SIZES) {
     await expect(page.locator("[data-order-part]")).toBeVisible();
     await expect(page.locator("[data-order-momo-pending]")).toBeVisible();
     await shot8(page, `phase3-Pay-Mobile-Pending-${s.tag}.png`);
+    await rule10(page, `Pay-Mobile-Pending ${s.tag}`, log);
+
+    // The rest by card: the part paid stays above the next method.
+    await page.getByRole("button", { name: /^Card/ }).click();
+    await expect(page.locator("[data-order-part]")).toBeVisible();
     await shot8(page, `phase3-Pay-Split-Part-${s.tag}.png`);
     await rule10(page, `Pay-Split-Part ${s.tag}`, log);
-
-    // The rest by card.
-    await page.getByRole("button", { name: /^Card/ }).click();
     await page.getByLabel(/Approval code/).fill(`AP${Date.now().toString().slice(-6)}`);
     await shot8(page, `phase3-Pay-Card-${s.tag}.png`);
     await rule10(page, `Pay-Card ${s.tag}`, log);

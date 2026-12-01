@@ -38,6 +38,7 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     await pinSignIn(page, "chef1");
     await page.goto("/kitchen");
     await expect(page.locator("[data-kitchen-screen]")).toBeVisible();
+    await expect(page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
     const opening = page.locator("[data-kitchen-opening]");
     if (s.tag === "1920x1080") {
       await expect(opening).toContainText("Lamb chops");
@@ -53,6 +54,7 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     const ticket = page.locator("[data-kitchen-ticket]").filter({ hasText: "T09" }).first();
     if (await ticket.count()) await ticket.getByRole("button", { name: "Ready" }).click();
     await page.goto("/kitchen/done");
+    await expect(page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
     await shot8(page, `phase4-Kitchen-Done-${s.tag}.png`);
     await rule10(page, `Kitchen-Done ${s.tag}`, log);
     const back = page.getByRole("button", { name: /Bring back/ }).first();
@@ -63,6 +65,8 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     }
     // Sold out: set a number, then mark and back on.
     await page.goto("/kitchen/sold-out");
+    await expect(page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.getByText("Lamb chops").first()).toBeVisible();
     await shot8(page, `phase4-Kitchen-Sold-Out-${s.tag}.png`);
     await rule10(page, `Kitchen-Sold-Out ${s.tag}`, log);
     await ctx.close();
@@ -70,6 +74,7 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     const b = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(b.page, "bartender1");
     await b.page.goto("/kitchen");
+    await expect(b.page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
     await expect(b.page.getByRole("heading", { name: "Bar" }).first()).toBeVisible();
     await shot8(b.page, `phase4-Bar-${s.tag}.png`);
     await rule10(b.page, `Bar ${s.tag}`, log);

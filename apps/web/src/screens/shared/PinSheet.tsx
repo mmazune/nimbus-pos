@@ -86,34 +86,39 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
           <Button tone="text" onClick={onLater}>
             Send to Approvals instead
           </Button>
+
         </>
       }
     >
-      <div className="flex flex-col" data-pin-facts>
-        {facts.map((f) => (
-          <div key={f.label} className="flex items-baseline justify-between gap-kit-12 py-kit-4">
-            <Text variant="sup" tone="muted">{f.label}</Text>
-            <Text variant="body">{f.value}</Text>
+      <div className="grid grid-cols-1 gap-kit-16 sm:grid-cols-2 sm:gap-kit-24">
+        <div className="flex flex-col gap-kit-8">
+          <div className="flex flex-col" data-pin-facts>
+            {facts.map((f) => (
+              <div key={f.label} className="flex items-baseline justify-between gap-kit-12 py-kit-4">
+                <Text variant="sup" tone="muted">{f.label}</Text>
+                <Text variant="body" strong>{f.value}</Text>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <Text variant="sup" tone="muted">
-        {who === "manager"
-          ? `A manager types their own PIN here. Their name goes on it with ${asker}’s.`
-          : `Any supervisor on shift types their own PIN here. Their name goes on it with ${asker}’s.`}
-      </Text>
-      <div className="flex flex-col gap-kit-16 py-kit-8" data-pin-pad aria-live="polite">
-        <PinDots length={pinLength} filled={error && !pin && !locked ? pinLength : pin.length} bad={Boolean(error) && !pin && !locked} />
-        {error ? <Text variant="sup" tone="red">{error}</Text> : null}
-        <PinKeys
-          disabled={busy || locked}
-          onDigit={(d) => {
-            setError(null);
-            setPin((p) => (p.length < pinLength ? p + d : p));
-          }}
-          onBack={() => setPin((p) => p.slice(0, -1))}
-          onClear={() => setPin("")}
-        />
+          <Text variant="sup" tone="muted">
+            {who === "manager"
+              ? `A manager types their own PIN here. Their name goes on it with ${asker}’s.`
+              : `Any supervisor on shift types their own PIN here. Their name goes on it with ${asker}’s.`}
+          </Text>
+        </div>
+        <div className="flex flex-col gap-kit-12" data-pin-pad aria-live="polite">
+          <PinDots length={pinLength} filled={error && !pin && !locked ? pinLength : pin.length} bad={Boolean(error) && !pin && !locked} />
+          {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}
+          <PinKeys
+            disabled={busy || locked}
+            onDigit={(d) => {
+              setError(null);
+              setPin((p) => (p.length < pinLength ? p + d : p));
+            }}
+            onBack={() => setPin((p) => p.slice(0, -1))}
+            onClear={() => setPin("")}
+          />
+        </div>
       </div>
     </Sheet>
   );

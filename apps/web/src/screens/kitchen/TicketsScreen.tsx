@@ -66,7 +66,7 @@ function TicketCard({ t, now, busy, onReady, showStation, onRemake }: { t: Kitch
             </Button>
           ) : null}
           <Button tone="tonal" fill disabled={busy} onClick={onReady}>
-            {busy ? "Saving…" : "Ready"}
+            {busy ? "Saving…" : t.lines.every((l) => l.voided) ? "Clear, nothing to make" : "Ready"}
           </Button>
         </div>
       </div>
@@ -142,7 +142,7 @@ export function TicketsScreen() {
           {`Oldest first. Green under ${Math.round((open[0]?.amberAt ?? 600) / 60)} minutes, amber under ${Math.round((open[0]?.redAt ?? 1200) / 60)}, red after.`}
         </Text>
         <LowStockBanner ctx={ctx} stations={stations} />
-        <OpeningList ctx={ctx} canWrite={canAvailability} />
+        <OpeningList ctx={ctx} canWrite={canAvailability} stations={stations} />
         {notice ? <Text variant="body" tone="green" strong>{notice}</Text> : null}
         {failure ? <Text variant="body" tone="red">{failure}</Text> : null}
         {q.isError ? (

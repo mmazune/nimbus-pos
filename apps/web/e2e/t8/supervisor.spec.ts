@@ -101,12 +101,17 @@ for (const s of SIZES) {
     await shot8(page, `phase6-Booking-Cancel-${s.tag}.png`);
     await rule10(page, `Booking-Cancel ${s.tag}`, log);
     await page.keyboard.press("Escape");
-    // Attention: the venue's late bookings; No-show is offered only once a booking is late.
+    // Attention: a booking 40 minutes late; No-show is offered only once a booking is late.
+    const late40 = new Date(Date.now() - 40 * 60_000).toISOString();
+    const lateB = await api<Json>((await as("supervisor1")).token, "POST", "/reservations", { customerName: `Ivan Lutalo ${stamp}`, partySize: 2, reservationAt: late40, source: "PHONE" });
+    await api((await as("supervisor1")).token, "PATCH", `/reservations/${lateB.id}/confirm`, {});
+    await page.goto("/supervisor/reservations");
     await page.getByRole("tab", { name: /^Attention/ }).click();
+    await expect(page.getByRole("tab", { name: /^Attention/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("button", { name: new RegExp(`I\\. Lutalo ${stamp}`) })).toBeVisible();
     await shot8(page, `phase6-Booking-Attention-${s.tag}.png`);
     await rule10(page, `Booking-Attention ${s.tag}`, log);
-    const late = page.locator("[data-res-role]").getByRole("button").filter({ hasText: /\d{2}:\d{2}/ }).first();
-    if (await late.count()) await late.click();
+    await page.getByRole("button", { name: new RegExp(`I\\. Lutalo ${stamp}`) }).click();
     const noShow = page.getByRole("button", { name: "No-show" }).first();
     if (await noShow.count()) {
       await noShow.click();
@@ -116,6 +121,7 @@ for (const s of SIZES) {
     } else log[`Booking-No-Show ${s.tag}`] = "no late booking on the venue at this hour";
     await page.goto("/supervisor/reservations");
     await page.getByRole("button", { name: "History", exact: true }).or(page.getByRole("tab", { name: /^History/ })).first().click();
+    await expect(page.getByText(/Completed|Cancelled|No-show|No show/).first()).toBeVisible();
     await shot8(page, `phase6-Booking-History-${s.tag}.png`);
     await rule10(page, `Booking-History ${s.tag}`, log);
     save8(`phase6-supervisor-${s.tag}.json`, log);
