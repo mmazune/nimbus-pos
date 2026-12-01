@@ -19,7 +19,8 @@ Left: the approved drawing. Right: the built screen on the demo venue (productio
 | [Manager-Menu-List](Manager-Menu-List.png) | [Manager-Menu-List](../../../design/screens/png/Manager-Menu-List.png) | [beside](beside/Manager-Menu-List.png) |
 | [Manager-Menu-List-Phone](Manager-Menu-List-Phone.png) | [Manager-Menu-List-Phone](../../../design/screens/png/Manager-Menu-List-Phone.png) | [beside](beside/Manager-Menu-List-Phone.png) |
 | [Manager-Item](Manager-Item.png) | [Manager-Item](../../../design/screens/png/Manager-Item.png) | [beside](beside/Manager-Item.png) |
-| [Manager-Item-Phone](Manager-Item-Phone.png) | [Manager-Item-Servings-Phone](../../../design/screens/png/Manager-Item-Servings-Phone.png) | [beside](beside/Manager-Item-Phone.png) |
+| [Manager-Item-Phone](Manager-Item-Phone.png) | [Manager-Item](../../../design/screens/png/Manager-Item.png) | [beside](beside/Manager-Item-Phone.png) |
+| [Manager-Item-Servings-Phone](Manager-Item-Servings-Phone.png) | [Manager-Item-Servings-Phone](../../../design/screens/png/Manager-Item-Servings-Phone.png) | [beside](beside/Manager-Item-Servings-Phone.png) |
 | [Manager-Item-Servings](Manager-Item-Servings.png) | [Manager-Item-Servings](../../../design/screens/png/Manager-Item-Servings.png) | [beside](beside/Manager-Item-Servings.png) |
 | [Manager-Floor](Manager-Floor.png) | [Manager-Floor](../../../design/screens/png/Manager-Floor.png) | [beside](beside/Manager-Floor.png) |
 | [Settings-Areas](Settings-Areas.png) | [Settings-Areas](../../../design/screens/png/Settings-Areas.png) | [beside](beside/Settings-Areas.png) |
