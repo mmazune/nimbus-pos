@@ -15,6 +15,7 @@ import { useMenu } from "./data/useMenu";
 import { formatMoney } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
+import { RefundSheet } from "../receipts/ReceiptsScreen";
 import { filledAction, rightsFor, withAllowedActions, type OrderRole } from "./data/rights";
 import { unitPriceOf, useOrderSession } from "./data/useOrderSession";
 import { ItemSheet, type ItemSheetResult } from "./parts/ItemSheet";
@@ -112,6 +113,7 @@ export function OrderScreen(props: OrderScreenProps) {
   const [sheet, setSheet] = useState<SheetState>(null);
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
   const [billAsked, setBillAsked] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
@@ -334,6 +336,17 @@ export function OrderScreen(props: OrderScreenProps) {
 
   const commonSheets = (
     <>
+      {refundOpen && order && ctx ? (
+        <RefundSheet
+          orderId={order.id}
+          bill={order.number ?? order.id.slice(-6)}
+          place={phone ? "bottom" : "middle"}
+          token={ctx.token}
+          branch={ctx.branchId}
+          onClose={() => setRefundOpen(false)}
+          onDone={() => void session.refresh()}
+        />
+      ) : null}
       {sheet?.kind === "item" ? (
         <ItemSheet
           placement={phone ? "bottom" : "wide"}
@@ -642,6 +655,11 @@ export function OrderScreen(props: OrderScreenProps) {
           <div className="flex flex-col gap-kit-8">
             <Text variant="h" as="h2">{order.status === "CLOSED" ? "This bill is paid" : "This order was cancelled"}</Text>
             <Text variant="body" tone="muted">{order.status === "CLOSED" ? "Nothing more can be added. Its receipt is under Receipts." : "Nothing more can be added. Who cancelled it and why are saved."}</Text>
+            {serverActions?.includes("REFUND") ? (
+              <Button tone="tonal" icon="lock" data-action="REFUND" onClick={() => setRefundOpen(true)}>
+                Refund
+              </Button>
+            ) : null}
           </div>
         </Card>
       </div>

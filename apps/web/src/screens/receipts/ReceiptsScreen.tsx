@@ -19,6 +19,7 @@ import { groupCents, shortName, toCents } from "../floor/floor-model";
 import { useAttemptKey } from "../shared/attempt-key";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
+import { PinSheet } from "../shared/PinSheet";
 
 /**
  * Receipts (T1 phase 4, drawing Cashier-Receipts): today's and earlier paid
@@ -233,10 +234,15 @@ export function ReceiptsScreen() {
         </div>
       ) : null}
       {canRefund ? (
-        <Button tone="tonal" icon="lock" onClick={() => setRefunding(true)}>
+        <Button tone="tonal" icon="lock" data-action="REFUND" onClick={() => setRefunding(true)}>
           Refund
         </Button>
-      ) : null}
+      ) : (
+        // T6: a cashier no longer refunds; a supervisor does (and a manager after the day).
+        <Text variant="sup" tone="muted" data-refund-needs="SUPERVISOR">
+          Refund · needs a supervisor
+        </Text>
+      )}
     </div>
   );
 
@@ -381,7 +387,7 @@ export function ReceiptsScreen() {
   );
 }
 
-function RefundSheet({
+export function RefundSheet({
   orderId,
   bill,
   place,
@@ -421,6 +427,9 @@ function RefundSheet({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // T6: a refund on a later business day waits for a manager (PIN on this device, or Approvals).
+  const [waiting, setWaiting] = useState<{ requestId: string; amount: string } | null>(null);
+  const [pinOpen, setPinOpen] = useState(false);
   const keys = useAttemptKey();
   const check = validateRefundInput({ amount: amount.replace(/,/g, ""), reason, selectedPayment: chosen, remainingRefundable: summary.remainingRefundable });
   const loading = paymentsQ.isLoading || refundsQ.isLoading;
@@ -440,8 +449,15 @@ function RefundSheet({
         input: { paymentId: chosen.id, amount: Number(amount.replace(/,/g, "")), reason: reason.trim(), metadata: { source: "t1_receipts" } },
       });
       keys.done();
-      // No screen lists refunds waiting for approval yet, so the words promise no one.
-      setDone(deriveRefundStatus(created.status).approvalRequired ? "Saved. It waits for approval before money goes back." : "Refund recorded.");
+      const needs = (created as { needs?: string | null; approvalRequestId?: string | null }).needs ?? null;
+      const requestId = (created as { approvalRequestId?: string | null }).approvalRequestId ?? null;
+      if (needs === "MANAGER" && requestId) {
+        setWaiting({ requestId, amount: amount.replace(/,/g, "") });
+        setDone("This bill was paid on an earlier day, so the refund needs a manager. Nothing goes back until a manager approves.");
+        setPinOpen(true);
+      } else {
+        setDone(deriveRefundStatus(created.status).approvalRequired ? "Saved. It waits for approval before money goes back." : "Refund recorded.");
+      }
       onDone();
     } catch (e) {
       setFailure(errorText(e));
@@ -450,17 +466,46 @@ function RefundSheet({
     }
   }
 
+  if (pinOpen && waiting) {
+    return (
+      <PinSheet
+        placement={place}
+        requestId={waiting.requestId}
+        who="manager"
+        summary={`Refund · bill ${bill} · paid on an earlier day`}
+        facts={[
+          { label: "Refund", value: `UGX ${groupCents(toCents(waiting.amount))}` },
+          { label: "Why", value: reason.trim() },
+        ]}
+        onAnswered={(r) => {
+          setPinOpen(false);
+          setWaiting(null);
+          setDone(r.status === "APPROVED" ? "A manager approved it. Refund recorded." : "A manager declined the refund. Nothing went back.");
+          onDone();
+        }}
+        onLater={() => setPinOpen(false)}
+      />
+    );
+  }
+
   return (
     <Sheet
       placement={place}
-      title={`Refund · bill ${bill}`}
+      title={waiting ? `Refund · needs a manager` : `Refund · bill ${bill}`}
       summary={summary.remainingRefundable !== undefined ? `Up to UGX ${groupCents(toCents(String(summary.remainingRefundable)))} can be refunded.` : undefined}
       onClose={onClose}
       footer={
         done ? (
-          <Button tone="tonal" fill onClick={onClose}>
-            Done
-          </Button>
+          <>
+            <Button tone={waiting ? "text" : "tonal"} fill={!waiting} onClick={onClose}>
+              {waiting ? "Leave it in Approvals" : "Done"}
+            </Button>
+            {waiting ? (
+              <Button tone="filled" fill onClick={() => setPinOpen(true)}>
+                A manager signs here
+              </Button>
+            ) : null}
+          </>
         ) : (
           <>
             <Button tone="text" onClick={onClose}>
@@ -494,8 +539,8 @@ function RefundSheet({
             <Field label="Amount, UGX" value={amount} onChange={setAmount} inputMode="numeric" required error={tried ? check.amountError : undefined} />
             <Field label="Why" value={reason} onChange={setReason} required error={tried ? check.reasonError : undefined} placeholder="Dish sent back" />
           </div>
-          <Text variant="small" tone="muted">
-            A refund above the approval limit waits for approval.
+          <Text variant="small" tone="muted" data-refund-rule>
+            On the day it was paid a supervisor refunds at once. After that it needs a manager.
           </Text>
         </>
       )}

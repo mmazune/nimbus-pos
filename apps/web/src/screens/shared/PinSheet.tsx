@@ -40,7 +40,7 @@ function codeOf(e: unknown): { status: number; code: string | null } {
   return { status, code };
 }
 
-export function PinSheet({ placement, requestId, title, summary, facts, who = "supervisor", pinLength = 6, onAnswered, onLater }: Props) {
+export function PinSheet({ placement, requestId, title, summary, facts, who = "supervisor", pinLength = 8, onAnswered, onLater }: Props) {
   const { accessToken, branchId, user } = useAuth();
   const ctx = useMemo(() => (accessToken && branchId ? { token: accessToken, branchId } : null), [accessToken, branchId]);
   const [pin, setPin] = useState("");
