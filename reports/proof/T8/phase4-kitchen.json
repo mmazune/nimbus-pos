@@ -1,0 +1,185 @@
+{
+  "Kitchen-Opening 1920x1080 · actions off screen": [],
+  "Kitchen-Opening 1920x1080": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Done"
+    ],
+    "checkedText": 149,
+    "checkedTargets": 38
+  },
+  "Kitchen 1920x1080 · actions off screen": [],
+  "Kitchen 1920x1080": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 141,
+    "checkedTargets": 34
+  },
+  "Kitchen-Done 1920x1080 · actions off screen": [],
+  "Kitchen-Done 1920x1080": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 21,
+    "checkedTargets": 11
+  },
+  "Kitchen-Sold-Out 1920x1080 · actions off screen": [],
+  "Kitchen-Sold-Out 1920x1080": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 14,
+    "checkedTargets": 9
+  },
+  "Bar 1920x1080 · actions off screen": [],
+  "Bar 1920x1080": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 95,
+    "checkedTargets": 22
+  },
+  "Kitchen 1280x800 · actions off screen": [],
+  "Kitchen 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Done"
+    ],
+    "checkedText": 142,
+    "checkedTargets": 36
+  },
+  "Kitchen-Done 1280x800 · actions off screen": [],
+  "Kitchen-Done 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 21,
+    "checkedTargets": 11
+  },
+  "Kitchen-Sold-Out 1280x800 · actions off screen": [],
+  "Kitchen-Sold-Out 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 14,
+    "checkedTargets": 9
+  },
+  "Bar 1280x800 · actions off screen": [],
+  "Bar 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 95,
+    "checkedTargets": 22
+  },
+  "Kitchen 390x844 · actions off screen": [],
+  "Kitchen 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Done"
+    ],
+    "checkedText": 110,
+    "checkedTargets": 34
+  },
+  "Kitchen-Done 390x844 · actions off screen": [],
+  "Kitchen-Done 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 19,
+    "checkedTargets": 9
+  },
+  "Kitchen-Sold-Out 390x844 · actions off screen": [],
+  "Kitchen-Sold-Out 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 12,
+    "checkedTargets": 7
+  },
+  "Bar 390x844 · actions off screen": [],
+  "Bar 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 71,
+    "checkedTargets": 20
+  }
+}

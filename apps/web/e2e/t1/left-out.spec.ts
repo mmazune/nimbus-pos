@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { ensureFloorFixture } from "./floor-fixture";
 import { apiCall, makePins, pinSignIn, saveJson, shot, mainItemId } from "./support";
 
+const T5_TABLES = ["T03", "V06", "M03", "M08", "M14"];
+
 /**
  * T1 Done-when 3: proof for the three drawn texts the screens do not print.
  *   1. The header station ("Till 1"): an installer's setting. Shown when set.
@@ -48,15 +50,16 @@ test("2. closing a till takes no supervisor sign-off", async () => {
   expect(signed).toMatch(/→ 400 .*(supervisorId|signedBy) should not exist/);
 });
 
-test("3. a small refund is paid at once and the cashier cannot read the limit", async () => {
+test("3. a same-day refund is paid at once and the cashier cannot read the limit", async () => {
   const settings = await status(() => apiCall("cashier", "/settings"));
   proof.cashierSettings = settings;
   expect(settings).toMatch(/→ 403/);
   const limit = (await apiCall<{ discountApprovalThreshold?: string | number }>("manager", "/settings")).discountApprovalThreshold;
   proof.orgLimit = limit;
 
-  const tables = await apiCall<Array<{ id: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
-  const terrace = tables.filter((t) => t.floorPlan?.name === "Terrace");
+  const tables = await apiCall<Array<{ id: string; label?: string; name?: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
+  // T5's menu case opens T03, V06, M03, M08 and M14 for its own waiters: never take them here (T8 decision 30).
+  const terrace = tables.filter((t) => t.floorPlan?.name === "Terrace" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
   const order = await apiCall<{ id: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: terrace[(Date.now() + 3) % terrace.length].id });
   await apiCall("waiter", `/pos/orders/${order.id}/items`, "POST", { menuItemId: await mainItemId(), quantity: 1 });
   await apiCall("waiter", `/pos/orders/${order.id}/send`, "POST", {});
@@ -64,8 +67,9 @@ test("3. a small refund is paid at once and the cashier cannot read the limit", 
   const full = await apiCall<{ total: string }>("waiter", `/pos/orders/${order.id}`);
   await apiCall("cashier", `/pos/orders/${order.id}/close`, "POST", { payments: [{ method: "CASH", amount: Number(full.total) }] }, { "Idempotency-Key": `t1-lo-${order.id}` });
   const { payments: list } = await apiCall<{ payments: Array<{ id: string }> }>("cashier", `/pos/orders/${order.id}/payments`);
+  // T8 (rule 23): T6 took refunds from the cashier; a supervisor's refund on the day it was paid is at once.
   const refund = await apiCall<{ status: string }>(
-    "cashier",
+    "supervisor",
     `/pos/orders/${order.id}/refunds`,
     "POST",
     { paymentId: list[0].id, amount: 1000, reason: "Left-out proof" },

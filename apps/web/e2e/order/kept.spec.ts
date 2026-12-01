@@ -3,6 +3,7 @@
  * browser: quantity first from a keyboard digit, the supervisor's Find order, the
  * reservation card ("Seat them here"), and the shift-not-started banner.
  */
+import { onVenue, venuePerson } from "../t5/venue";
 import { expect, test, type Page } from "@playwright/test";
 
 import { tapTable } from "../t5/floor";
@@ -72,14 +73,29 @@ test("a booked table: Seat them here, then the menu", async ({ page }) => {
   await api(v.managerToken, "POST", `/api/reservations/${res.id}/complete`, {});
 });
 
+async function waiterWithNoTables(v: Awaited<ReturnType<typeof setupVenue>>): Promise<string> {
+  const open = ((await api(v.managerToken, "GET", "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=200")).json?.data ?? []) as Array<{ userId?: string | null }>;
+  const busy = new Set(open.map((o) => o.userId));
+  if (!onVenue()) return v.people.waiter2.pin;
+  for (const key of ["waiter4", "waiter3", "waiter2"]) {
+    const p = venuePerson(key);
+    const me = (await api(await pinToken(p.pin), "GET", "/api/auth/me")).json;
+    if (!busy.has(me.id)) return p.pin;
+  }
+  throw new Error("every venue waiter holds an open table");
+}
+
 test("a waiter whose shift is not open sees why, and nothing is added", async ({ page }) => {
   const v = await setupVenue();
   const table = await freeTable(v.managerToken);
-  const t = await pinToken(v.people.waiter2.pin);
+  // T8: a waiter's shift does not end while they hold open tables (T2 E3, 409 OPEN_TABLES). On the
+  // venue the cast's waiters hold tables, so the test takes a waiter who holds none.
+  const pin = await waiterWithNoTables(v);
+  const t = await pinToken(pin);
   const shift = (await api(t, "GET", "/api/shifts/active")).json;
   if (shift?.id) expect([200, 201]).toContain((await api(t, "POST", `/api/shifts/${shift.id}/close`, {})).status);
   try {
-    await signInWithPin(page, v.people.waiter2.pin, /\/waiter\/floor/);
+    await signInWithPin(page, pin, /\/waiter\/floor/);
     await openTable(page, table.id);
     await expect(page.locator("[data-order-screen]").getByText("Shift not started")).toBeVisible();
     await expect(page.getByText("Start your shift under Me before taking orders.")).toBeVisible();

@@ -23,6 +23,8 @@ function countWord(n: number) {
 
 type Props = {
   title?: string;
+  /** The tonal Print bill beside Send or Take payment: only when the server lists PRINT_BILL. */
+  printAllowed?: boolean;
   lines: OrderLineModel[];
   count: number;
   totalMinor: number;
@@ -65,21 +67,21 @@ export function OrderPanel(props: Props) {
 
   const filledButton =
     filled === "send" ? (
-      <Button tone="filled" fill disabled={unsentCount === 0 || busy !== null} onClick={onSend}>
+      <Button tone="filled" fill data-action="SEND" disabled={unsentCount === 0 || busy !== null} onClick={onSend}>
         {busy === "send" ? "Sending…" : sendLabel(unsentCount)}
       </Button>
     ) : filled === "takePayment" ? (
-      <Button tone="filled" fill disabled={busy !== null} onClick={onTakePayment}>
+      <Button tone="filled" fill data-action="TAKE_PAYMENT" disabled={busy !== null} onClick={onTakePayment}>
         Take payment
       </Button>
     ) : filled === "printBill" ? (
-      <Button tone="filled" fill disabled={busy !== null} onClick={onPrintBill}>
+      <Button tone="filled" fill data-action="PRINT_BILL" disabled={busy !== null} onClick={onPrintBill}>
         Print bill
       </Button>
     ) : null;
 
   // The second button: Print bill beside Send or Take payment, when the role may ask for the bill.
-  const showPrintTonal = (filled === "send" && rounds.length > 0) || filled === "takePayment" || billMode;
+  const showPrintTonal = (props.printAllowed ?? true) && ((filled === "send" && rounds.length > 0) || filled === "takePayment" || billMode);
 
   return (
     <aside className="flex min-h-kit-0 w-kit-sheet-wide-gap flex-none flex-col bg-kit-card shadow-kit-line-left" aria-label="Order" data-order-panel>
@@ -195,7 +197,7 @@ export function OrderPanel(props: Props) {
         <div className="flex items-center gap-kit-8">
           {onMore ? <SquareAction icon="more" label="More for this table" tone="tonal" onClick={onMore} /> : null}
           {showPrintTonal ? (
-            <Button tone="tonal" fill disabled={busy !== null} onClick={onPrintBill}>
+            <Button tone="tonal" fill data-action="PRINT_BILL" disabled={busy !== null} onClick={onPrintBill}>
               Print bill
             </Button>
           ) : null}

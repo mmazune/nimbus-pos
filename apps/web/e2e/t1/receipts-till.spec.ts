@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { ensureFloorFixture } from "./floor-fixture";
 import { apiCall, expectRules, makePins, pageRules, pinSignIn, saveJson, shot, mainItemId } from "./support";
 
+const T5_TABLES = ["T03", "V06", "M03", "M08", "M14"];
+
 /**
  * T1 phase 4: Receipts and Till for the cashier, by PIN (drawings
  * Cashier-Receipts and Cashier-Till). Fixture database (T1_FLOOR_FIXTURE=1).
@@ -13,13 +15,15 @@ test.describe.configure({ mode: "serial" });
 const measured: Record<string, unknown> = {};
 let bill = "";
 let paidTotal = "";
+let paidOrderId = "";
 
 test.beforeAll(async () => {
   await ensureFloorFixture();
   await makePins();
   // A bill paid today: opened, sent, served, paid in cash at a VIP table.
-  const tables = await apiCall<Array<{ id: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
-  const vip = tables.filter((t) => t.floorPlan?.name === "VIP");
+  const tables = await apiCall<Array<{ id: string; label?: string; name?: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
+  // T5's menu case opens T03, V06, M03, M08 and M14 for its own waiters: never take them here (T8 decision 30).
+  const vip = tables.filter((t) => t.floorPlan?.name === "VIP" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
   const table = vip[Date.now() % vip.length];
   const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: table.id });
   // 5 × 42,000 = 210,000: room for a refund above the demo org's approval limit (UGX 150,000)
@@ -29,6 +33,7 @@ test.beforeAll(async () => {
   const full = await apiCall<{ total: string; orderNumber: string }>("waiter", `/pos/orders/${order.id}`);
   await apiCall("cashier", `/pos/orders/${order.id}/close`, "POST", { payments: [{ method: "CASH", amount: Number(full.total) }] }, { "Idempotency-Key": `t1-rt-${order.id}` });
   bill = full.orderNumber.replace(/^ORD-/, "");
+  paidOrderId = order.id;
   paidTotal = full.total;
 });
 test.afterAll(() => saveJson("receipts-till-measured.json", measured));
@@ -56,35 +61,24 @@ test("cashier finds today's paid bill, opens it and asks for refunds (1280 × 80
   await rules(page, "receipts-1280");
   await shot(page, "Cashier-Receipts-1280x800.png");
 
-  // a small refund (under the approval limit) is recorded at once
-  await panel.getByRole("button", { name: "Refund" }).click();
-  let sheet = page.getByRole("dialog", { name: new RegExp(`^Refund · bill ${bill}`) });
+  // T8 (rule 23): T6 took refunds from the cashier; the bill says who does it now, and the
+  // supervisor refunds from the paid bill on the same day, at once.
+  await expect(panel.getByRole("button", { name: "Refund" })).toHaveCount(0);
+  await expect(panel.getByText("Refund · needs a supervisor")).toBeVisible();
+  const sup = await page.context().browser()!.newContext({ viewport: { width: 1280, height: 800 } });
+  const sp = await sup.newPage();
+  await pinSignIn(sp, "supervisor");
+  await sp.goto(`/supervisor/floor?orderId=${paidOrderId}`);
+  await sp.locator("[data-order-closed]").getByRole("button", { name: "Refund" }).click();
+  const sheet = sp.getByRole("dialog", { name: new RegExp(`^Refund · bill `) });
   await expect(sheet.getByRole("button", { name: /^Cash/ })).toBeVisible();
-  await sheet.getByRole("button", { name: "Ask for the refund" }).click();
-  await expect(sheet.getByText(/Enter a refund amount/)).toBeVisible();
   await sheet.getByLabel(/^amount/i).fill("2000");
   await sheet.getByLabel(/^why/i).fill("Dish sent back");
-  await rules(page, "refund-sheet-1280");
-  await shot(page, "Cashier-Receipts-refund-1280x800.png");
+  await rules(sp, "refund-sheet-1280");
+  await shot(sp, "Cashier-Receipts-refund-1280x800.png");
   await sheet.getByRole("button", { name: "Ask for the refund" }).click();
   await expect(sheet.getByText("Refund recorded.")).toBeVisible();
-  await sheet.getByRole("button", { name: "Done" }).click();
-
-  // a refund above the limit waits; what can still be refunded drops, and the bill shows it
-  await panel.getByRole("button", { name: "Refund" }).click();
-  sheet = page.getByRole("dialog", { name: new RegExp(`^Refund · bill ${bill}`) });
-  const left = Number(paidTotal) - 2000;
-  await expect(sheet).toContainText(`Up to UGX ${left.toLocaleString("en-US")} can be refunded.`);
-  await sheet.getByLabel(/^amount/i).fill("160000");
-  await sheet.getByLabel(/^why/i).fill("Wrong order");
-  await sheet.getByRole("button", { name: "Ask for the refund" }).click();
-  await expect(sheet.getByText("Saved. It waits for approval before money goes back.")).toBeVisible();
-  await sheet.getByRole("button", { name: "Done" }).click();
-  await expect(panel.getByText("Refund waiting for approval")).toBeVisible();
-  await panel.getByRole("button", { name: "Refund" }).click();
-  sheet = page.getByRole("dialog", { name: new RegExp(`^Refund · bill ${bill}`) });
-  await expect(sheet).toContainText(`Up to UGX ${(left - 160000).toLocaleString("en-US")} can be refunded.`);
-  await sheet.getByRole("button", { name: "Cancel" }).click();
+  await sup.close();
 
   // the refund flag moves the order's updatedAt; the bill stays under Today (split by opening day)
   await page.reload();
@@ -172,14 +166,9 @@ test("Receipts and Till at 390 × 844, each sheet open", async ({ page }) => {
   await expect(billSheet).toBeVisible();
   await rules(page, "receipts-sheet-390");
   await shot(page, "Cashier-Receipts-390x844.png");
-  await billSheet.getByRole("button", { name: "Refund" }).click();
-  const refund = page.getByRole("dialog", { name: new RegExp(`^Refund · bill ${bill}`) });
-  await refund.getByLabel(/^amount/i).fill("1000");
-  await refund.getByLabel(/^why/i).fill("Short pour");
-  await rules(page, "refund-sheet-390");
-  await refund.getByRole("button", { name: "Ask for the refund" }).click();
-  await expect(refund.getByText("Refund recorded.")).toBeVisible();
-  await refund.getByRole("button", { name: "Done" }).click();
+  // T8 (rule 23): T6 took refunds from the cashier; the bill says who refunds now.
+  await expect(billSheet.getByRole("button", { name: "Refund" })).toHaveCount(0);
+  await expect(billSheet.getByText("Refund · needs a supervisor")).toBeVisible();
   // back on the bill, as the person left it; close it
   await page.getByRole("dialog", { name: "Bill" }).getByRole("button", { name: "Close" }).click();
   await page.getByLabel(/find a bill/i).fill("");

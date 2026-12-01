@@ -66,8 +66,8 @@ export function Sheet({ placement, title, summary, onClose, footer, children }: 
           <RoundAction icon="close" label="Close" size="small" tone="field" onClick={onClose} />
         </div>
         {/* A long sheet scrolls its body; the title and the footer stay in view. */}
-        {children ? <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto">{children}</div> : null}
-        {footer ? <div className="flex flex-none items-center gap-kit-12">{footer}</div> : null}
+        {children ? <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto pb-kit-4">{children}</div> : null}
+        {footer ? <div className="flex flex-none items-center gap-kit-12" data-sheet-foot>{footer}</div> : null}
       </section>
     </>
   );

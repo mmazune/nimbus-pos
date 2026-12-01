@@ -75,6 +75,8 @@
   --kit-size-grab-h: 4px;
   --kit-size-progress: 6px;
   --kit-size-icon-sm: 18px;
+  /* T8: kit.css .pin i (T7) — one PIN dot. */
+  --kit-size-pin-dot: 18px;
   --kit-size-badge-phone: 18px;
   --kit-size-icon: 24px;
   --kit-size-badge: 24px;
@@ -119,6 +121,10 @@
   --kit-size-item: 96px;
   --kit-size-option-xl: 96px;
   --kit-size-key: 100px;
+  /* T8: the PIN keypad on Lock-PIN / PIN-Set-Own / Supervisor-PIN-Pad (76 px keys). */
+  --kit-size-key-pin: 76px;
+  /* T8: the PIN card on Lock-PIN / PIN-Set-Own (420 px wide). */
+  --kit-size-pin-card: 420px;
   --kit-size-tile: 108px;
   --kit-size-search-w: 280px;
   --kit-size-search-w-sm: 240px;   /* Floor-1024 */

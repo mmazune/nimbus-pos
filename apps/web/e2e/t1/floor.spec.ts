@@ -121,7 +121,8 @@ test("supervisor, 1920 × 1080: All areas is 12 across", async ({ page }) => {
   measured.supervisor1920 = { ...f, chrome: c, rules: r };
   expect(c.header).toBe(64);
   expect(c.bar).toBe(76);
-  expect(c.sections).toEqual(["floor", "reservations", "approvals", "me"]);
+  // T8 built the supervisor's Team (R9 order: Floor, Reservations, Approvals, Team, Me).
+  expect(c.sections).toEqual(["floor", "reservations", "approvals", "team", "me"]);
   expect(f.columns).toBe(12);
   expect(f.tiles).toBeGreaterThanOrEqual(70);
   expectRules(r);

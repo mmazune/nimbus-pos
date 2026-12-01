@@ -6,7 +6,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { tapTable } from "../t5/floor";
 
@@ -16,6 +16,17 @@ const PROOF = join(__dirname, "../../../../reports/proof/T3");
 mkdirSync(PROOF, { recursive: true });
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+/**
+ * T8: on the venue a section holds more groups than a phone shows; the rest sit under "More · N",
+ * as drawn (Order-Subgroup-Phone). Tap the group where it shows, else open More first.
+ */
+async function groupTap(page: Page, name: string) {
+  const direct = page.locator("[data-order-groups]").getByRole("button", { name, exact: true });
+  if (await direct.count()) return direct.first().tap();
+  await page.locator("[data-order-groups]").getByRole("button", { name: /^More · \d+$/ }).tap();
+  await page.getByRole("dialog").getByRole("button", { name, exact: true }).first().tap();
+}
 
 test("waiter on a phone: food, then drinks, two sends", async ({ page }) => {
   test.setTimeout(120_000);
@@ -38,10 +49,10 @@ test("waiter on a phone: food, then drinks, two sends", async ({ page }) => {
   await page.screenshot({ path: join(PROOF, "built-Order-Phone-Item-390x844.png") });
   expectRule10(await measurePage(page), "Order-Phone-Item 390");
   await page.getByRole("button", { name: "Add · UGX 31,000" }).tap();
-  await page.getByRole("button", { name: "Sides", exact: true }).tap();
+  await groupTap(page, "Sides");
   await page.getByRole("button", { name: /^Chips,/ }).tap();
   await page.getByRole("button", { name: /^Chips,/ }).tap();
-  await page.getByRole("button", { name: "Grills", exact: true }).tap();
+  await groupTap(page, "Grills");
   await page.getByRole("button", { name: /^Chicken wings,/ }).tap();
   expect((await ordersOnTable(v.managerToken, table.id)).filter((o) => !["CLOSED", "VOIDED"].includes(o.status))).toHaveLength(0);
 
@@ -60,7 +71,7 @@ test("waiter on a phone: food, then drinks, two sends", async ({ page }) => {
   await page.getByLabel("Search the whole menu").fill("col");
   await page.getByRole("button", { name: /^Cola 300 ml,/ }).tap();
   await page.getByLabel("Search the whole menu").fill("");
-  await page.getByRole("button", { name: "Whisky", exact: true }).tap();
+  await groupTap(page, "Whisky");
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(PROOF, "built-Order-Phone-390x844.png") });
   expectRule10(await measurePage(page), "Order-Phone 390");

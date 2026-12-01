@@ -148,6 +148,6 @@ test("a bartender signs in with a PIN and lands on the bar screen, bar tickets o
   // Chef and bartender bars: Tickets, Done, Sold out (Store waits for its engine).
   const nav = await B.page.locator("[data-touch-bar='terminal'] nav a, [data-touch-bar='terminal'] nav button").allTextContents();
   log.kitchenBar = nav;
-  expect(nav.map((t) => t.replace(/\d+$/, "").trim())).toEqual(["Tickets", "Done", "Sold out"]);
+  expect(nav.map((t) => t.replace(/\d+$/, "").trim())).toEqual(["Tickets", "Done", "Sold out", "Store"]); // T8: the kitchen's bar gains Store
   await B.ctx.close();
 });

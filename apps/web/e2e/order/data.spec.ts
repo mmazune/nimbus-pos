@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 import { buildMenuWorkspace, initialsOf, searchMenu, type MenuItem } from "../../src/screens/order/data/menu";
 import { formatMoney, groupShillings, shillingsToMinor, toApiAmount, toMinor } from "../../src/screens/order/data/money";
 import { choicesText, itemCount, linesTotal, mapLine, sentRounds } from "../../src/screens/order/data/order";
-import { filledAction, rightsFor } from "../../src/screens/order/data/rights";
+import { filledAction, rightsFor, withAllowedActions } from "../../src/screens/order/data/rights";
 import { draftLine } from "../../src/screens/order/data/useOrderSession";
 
 test.describe("money is exact", () => {
@@ -131,7 +131,8 @@ test.describe("rights and the one filled button (R5)", () => {
     expect(filledAction(r, 3, true, false)).toBe("send");
     expect(filledAction(r, 0, true, false)).toBe("printBill");
     expect(filledAction(r, 0, false, false)).toBe("send");
-    expect(filledAction(r, 0, true, true)).toBe("printBill");
+    // T8 decision 10: another waiter's table (read only) shows no bill button.
+    expect(filledAction(r, 0, true, true)).toBe("none");
     expect(filledAction(r, 0, false, true)).toBe("none");
   });
   test("cashier and manager take payment; supervisor prints the bill", () => {
@@ -141,5 +142,28 @@ test.describe("rights and the one filled button (R5)", () => {
     expect(sup.canPay).toBe(false);
     expect(sup.canVoidLine).toBe(true);
     expect(filledAction(sup, 0, true, false)).toBe("printBill");
+  });
+});
+
+test.describe("T8: order buttons follow the server's allowedActions", () => {
+  const all = ["pos:orders:write", "pos:orders:close", "pos:payment:create", "pos:order:item:void", "pos:discount:request", "pos:orders:void", "pos:order:split", "pos:order:merge", "pos:order:transfer", "pos:order:move-items"];
+  test("a supervisor's keys do not show what the order's list leaves out", () => {
+    const r = withAllowedActions(rightsFor("supervisor", all), ["VOID_LINE"]);
+    expect(r.canVoidLine).toBe(true);
+    expect([r.canVoidOrder, r.canDiscount, r.canSplit, r.canJoin, r.canMoveTable, r.canChangeWaiter, r.canPay]).toEqual([false, false, false, false, false, false, false]);
+  });
+  test("no order yet: only ordering", () => {
+    const r = withAllowedActions(rightsFor("waiter", ["pos:orders:write"]), null);
+    expect(r.canOrder).toBe(true);
+    expect([r.canRequestBill, r.canHandover, r.canSplit, r.canPay]).toEqual([false, false, false, false]);
+  });
+  test("a waiter's own order: send, bill, hand over; never pay", () => {
+    const r = withAllowedActions(rightsFor("waiter", ["pos:orders:write"]), ["ADD_ITEMS", "SEND", "PRINT_BILL", "MARK_SERVED"]);
+    expect([r.canOrder, r.canRequestBill, r.canHandover, r.canPay, r.canVoidLine]).toEqual([true, true, true, false, false]);
+  });
+  test("a cashier takes payment only when both TAKE_PAYMENT and CLOSE are listed", () => {
+    const base = rightsFor("cashier", all);
+    expect(withAllowedActions(base, ["TAKE_PAYMENT", "CLOSE"]).canPay).toBe(true);
+    expect(withAllowedActions(base, ["CLOSE"]).canPay).toBe(false);
   });
 });

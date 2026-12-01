@@ -1,0 +1,60 @@
+{
+  "PIN-Set-Own 1280 · actions off screen": [],
+  "PIN-Set-Own 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 13
+  },
+  "Lock-PIN 1280 · actions off screen": [],
+  "Lock-PIN 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 15
+  },
+  "Lock-Wrong-PIN 1280 · actions off screen": [],
+  "Lock-Wrong-PIN 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 15
+  },
+  "Shift-Start 1280 · actions off screen": [],
+  "Shift-Start 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Start my shift"
+    ],
+    "checkedText": 12,
+    "checkedTargets": 2
+  },
+  "newWaiter": {
+    "table": "B02",
+    "orders": 1
+  }
+}

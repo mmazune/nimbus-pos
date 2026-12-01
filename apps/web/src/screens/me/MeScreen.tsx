@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { Banner, Button, Card, Field, OptionTile, Pill, Row, RowGroup, Sheet, Text, type PillTone } from "@/components/kit";
 import { useStationTerminalLabel } from "@/components/pos-shell/station";
+import { listApprovalRequests } from "../shared/approval-requests";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { ApiError, shouldRetryApiRequest } from "@/lib/api/client";
 import { getActiveShiftRequest } from "@/lib/auth/auth-api";
@@ -36,8 +37,8 @@ import { serverCode } from "../order/data/order";
  * void count), "Ask to swap" (a swap needs a colleague the person cannot list),
  * "Change my PIN" (no endpoint lets a person set their own PIN).
  */
-type Role = "waiter" | "cashier" | "supervisor";
-const ROLE_WORD: Record<Role, string> = { waiter: "Waiter", cashier: "Cashier", supervisor: "Supervisor" };
+type Role = "waiter" | "cashier" | "supervisor" | "storeKeeper";
+const ROLE_WORD: Record<Role, string> = { waiter: "Waiter", cashier: "Cashier", supervisor: "Supervisor", storeKeeper: "Store keeper" };
 const KEY = ["t1", "me"] as const;
 const ACTIVE = new Set(["NEW", "SENT", "IN_KITCHEN", "READY", "SERVED"]);
 
@@ -152,6 +153,18 @@ export function MeScreen({ role }: { role: Role }) {
     retry: shouldRetryApiRequest,
     staleTime: 30_000,
   });
+  const supQ = useQuery({
+    queryKey: [...KEY, "answered", branch, user?.id],
+    enabled: ready && role === "supervisor",
+    queryFn: () => listApprovalRequests({ token, branchId: branch }, "all"),
+    staleTime: 30_000,
+  });
+  const supDay = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const mine = (supQ.data ?? []).filter((r) => r.decidedById === user?.id && r.decidedAt && new Date(r.decidedAt) >= today);
+    return { answered: String(mine.length), approved: String(mine.filter((r) => r.status === "APPROVED").length), declined: String(mine.filter((r) => r.status === "DECLINED").length) };
+  }, [supQ.data, user?.id]);
   const dayQ = useQuery({
     queryKey: [...KEY, "day", branch, user?.id],
     enabled: ready,
@@ -353,8 +366,19 @@ export function MeScreen({ role }: { role: Role }) {
         ) : (
           <>
             {role === "waiter" ? <Fact label="Sales so far" value={day.sales} /> : null}
-            <Fact label="Tables served" value={day.served} />
-            <Fact label="Open now" value={day.open} />
+            {role === "supervisor" ? (
+              <>
+                {/* T8 phase 6 (Supervisor-Me): the requests this supervisor answered today (T6). */}
+                <Fact label="Approvals answered" value={supDay.answered} />
+                <Fact label="Approved" value={supDay.approved} />
+                <Fact label="Declined" value={supDay.declined} />
+              </>
+            ) : (
+              <>
+                <Fact label="Tables served" value={day.served} />
+                <Fact label="Open now" value={day.open} />
+              </>
+            )}
           </>
         )}
         <span className="flex-1" />
@@ -436,7 +460,7 @@ export function MeScreen({ role }: { role: Role }) {
     return (
       <div className="flex flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14" data-me-role={role}>
         {shiftCard}
-        {dayCard}
+        {role === "storeKeeper" ? null : dayCard}
         {requestsCard}
         {actions}
         {sheet}
@@ -447,7 +471,7 @@ export function MeScreen({ role }: { role: Role }) {
   return (
     <div className="grid min-h-0 flex-1 grid-cols-3 gap-kit-20 px-kit-24 py-kit-16" data-me-role={role}>
       {shiftCard}
-      {dayCard}
+      {role === "storeKeeper" ? null : dayCard}
       <div className="flex min-h-0 flex-col justify-between gap-kit-16">
         {requestsCard}
         {actions}

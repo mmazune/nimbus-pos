@@ -1,7 +1,7 @@
 {
-  "openChefTickets": 26,
+  "openChefTickets": 41,
   "at1920": {
-    "cards": 26,
+    "cards": 41,
     "fullyVisible": 12,
     "gridScrolls": true,
     "pageScrolls": false
@@ -14,9 +14,11 @@
     "clipped": [],
     "small": [],
     "tinyText": [],
-    "filled": [],
-    "checkedText": 222,
-    "checkedTargets": 34
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 371,
+    "checkedTargets": 91
   },
   "kitchen-1280": {
     "viewport": "1280x800",
@@ -26,9 +28,11 @@
     "clipped": [],
     "small": [],
     "tinyText": [],
-    "filled": [],
-    "checkedText": 222,
-    "checkedTargets": 34
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 371,
+    "checkedTargets": 91
   },
   "done-sheet-1280": {
     "viewport": "1280x800",
@@ -41,8 +45,8 @@
     "filled": [
       "Bring back to Tickets"
     ],
-    "checkedText": 33,
-    "checkedTargets": 15
+    "checkedText": 34,
+    "checkedTargets": 16
   },
   "soldout-1280": {
     "viewport": "1280x800",
@@ -53,8 +57,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 17,
-    "checkedTargets": 10
+    "checkedText": 18,
+    "checkedTargets": 11
   },
   "set-number-1280": {
     "viewport": "1280x800",
@@ -67,10 +71,10 @@
     "filled": [
       "Set 12 left"
     ],
-    "checkedText": 27,
-    "checkedTargets": 18
+    "checkedText": 28,
+    "checkedTargets": 19
   },
-  "barTickets": 17,
+  "barTickets": 21,
   "bar-1280": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -79,13 +83,16 @@
     "clipped": [],
     "small": [],
     "tinyText": [],
-    "filled": [],
-    "checkedText": 151,
-    "checkedTargets": 22
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 207,
+    "checkedTargets": 48
   },
   "kitchenBar": [
-    "Tickets17",
+    "Tickets21",
     "Done",
-    "Sold out"
+    "Sold out",
+    "Store"
   ]
 }

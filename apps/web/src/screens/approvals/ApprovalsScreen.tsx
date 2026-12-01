@@ -31,6 +31,7 @@ import { fetchSupervisorOrderPayments, getPaymentState, type SupervisorOrderUser
 import { formatMinutes, groupCents, shortName, toCents } from "../floor/floor-model";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
+import { RequestsCard } from "./RequestsCard";
 
 /**
  * Approvals (T1 phase 5, drawing Supervisor-Approvals) on the approval routes
@@ -43,8 +44,10 @@ import { errorWords } from "../shared/words";
  *   Alert        Acknowledge, then Mark resolved (notes)
  * Waiting = what needs a decision now; Done today = decided since midnight (leave,
  * swaps and alerts; discounts have no branch-wide list once decided).
- * Left out: Void, Refund and Take over rows (no route lists them), "Approve on
- * the spot with a PIN" (no second-person approval exists).
+ * T8: T6's requests for approval (till differences, refunds after the day, take-outs
+ * above the limit) are listed above, in RequestsCard; "Approve on the spot with a PIN"
+ * is the PinSheet on the asking device. Left out: Void and Take over rows (no request
+ * kind exists for them yet).
  */
 type View = "waiting" | "done" | "history";
 const HISTORY_PAGE = 25;
@@ -416,7 +419,7 @@ export function ApprovalsScreen() {
     );
   }
 
-  const list = (
+  const listCard = (
     <Card label={view === "waiting" ? "Waiting" : view === "done" ? "Done today" : "History"}>
       {loading ? (
         <div className="p-kit-16">
@@ -471,6 +474,13 @@ export function ApprovalsScreen() {
         </RowGroup>
       )}
     </Card>
+  );
+  // T8: T6's requests for approval (asked on a device) sit above the older domains.
+  const list = (
+    <div className="flex flex-col gap-kit-14">
+      {view === "waiting" ? <RequestsCard /> : null}
+      {listCard}
+    </div>
   );
 
   const segmented = (

@@ -1,0 +1,121 @@
+{
+  "Supervisor-Team 1280x800 · actions off screen": [],
+  "Supervisor-Team 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 24,
+    "checkedTargets": 13
+  },
+  "Supervisor-Team move 1280x800 · actions off screen": [],
+  "Supervisor-Team move 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Move 1 table to Felix T."
+    ],
+    "checkedText": 64,
+    "checkedTargets": 43
+  },
+  "moved": {
+    "table": "V01",
+    "to": "Felix T."
+  },
+  "Supervisor-Me 1280x800 · actions off screen": [],
+  "Supervisor-Me 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Log out"
+    ],
+    "checkedText": 28,
+    "checkedTargets": 11
+  },
+  "Booking-New 1280x800 · actions off screen": [],
+  "Booking-New 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Create booking"
+    ],
+    "checkedText": 46,
+    "checkedTargets": 28
+  },
+  "Booking-Edit 1280x800 · actions off screen": [],
+  "Booking-Edit 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Confirm booking"
+    ],
+    "checkedText": 44,
+    "checkedTargets": 23
+  },
+  "Booking-Cancel 1280x800 · actions off screen": [],
+  "Booking-Cancel 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Cancel booking"
+    ],
+    "checkedText": 50,
+    "checkedTargets": 27
+  },
+  "Booking-Attention 1280x800 · actions off screen": [],
+  "Booking-Attention 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 14
+  },
+  "Booking-No-Show 1280x800": "no late booking on the venue at this hour",
+  "Booking-History 1280x800 · actions off screen": [],
+  "Booking-History 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 27,
+    "checkedTargets": 15
+  }
+}

@@ -37,8 +37,20 @@ async function sentOrder(v: Venue, tableId: string | null, lines: Array<{ item: 
 }
 
 async function openTable(page: Page, tableId: string) {
-  await tapTable(page, tableId, "click");
+  // The manager's Operations › Tables (T10's screen) still mounts the older shared OperationalFloor,
+  // whose tiles carry data-operational-table-id; every touch role's Floor carries data-floor-table-id.
+  const old = page.locator(`[data-operational-table-id="${tableId}"]`).first();
+  if (await old.count().then((n) => n > 0, () => false)) {
+    await old.scrollIntoViewIfNeeded();
+    await old.click();
+  } else await tapTable(page, tableId, "click");
   await expect(page.locator("[data-order-screen]")).toBeVisible();
+}
+
+function short(full: string) {
+  const [first, ...rest] = full.trim().split(/\s+/);
+  const last = rest.join(" ");
+  return last ? `${first} ${last.charAt(0)}.` : first;
 }
 
 async function actions(page: Page) {
@@ -68,18 +80,22 @@ test("supervisor: move, change waiter, split, discount, join, cancel", async ({ 
   await openTable(sup, b.id);
   await actions(sup);
   await sup.getByRole("button", { name: /Change waiter/ }).click();
-  await sup.locator("[data-order-waiters]").getByRole("button", { name: "Grace A.", exact: true }).first().click();
-  await sup.getByRole("button", { name: "Give it to Grace A." }).click();
-  await expect(sup.getByText("Grace A. has this table now")).toBeVisible();
+  // The second waiter by the floor's staff format, "First L." (T8: the venue's own cast, not "Grace A.").
+  const w2 = short(v.people.waiter2.name);
+  await sup.locator("[data-order-waiters]").getByRole("button", { name: w2, exact: true }).first().click();
+  await sup.getByRole("button", { name: `Give it to ${w2}` }).click();
+  await expect(sup.getByText(`${w2} has this table now`)).toBeVisible();
   const moved = (await api(v.managerToken, "GET", `/api/pos/orders/${order.id}`)).json;
   expect([v.people.waiter2.userId]).toContain(moved.userId);
 
   // Split bill: equal parts recorded.
   await actions(sup);
   await sup.getByRole("button", { name: /Split bill/ }).click();
-  await sup.locator("[data-order-split]").getByRole("button", { name: /^2/ }).click();
-  await sup.getByRole("button", { name: "Split in 2" }).click();
-  await expect(sup.getByText("Split in 2 recorded")).toBeVisible();
+  // T5 rebuilt this sheet as four ways (Split-Guest/Item/Amount/Even): evenly in 2, as T5 drives it.
+  await sup.getByRole("dialog").getByRole("tab", { name: "Evenly" }).click();
+  await sup.getByRole("dialog").getByRole("button", { name: "2", exact: true }).click();
+  await sup.getByRole("dialog").getByRole("button", { name: "Make 2 bills" }).click();
+  await expect(sup.getByText(/recorded for the cashier/)).toBeVisible();
 
   // Discount: the words follow the API's answer (taken, or waiting for approval).
   await actions(sup);
@@ -102,17 +118,21 @@ test("supervisor: move, change waiter, split, discount, join, cancel", async ({ 
   const c = await freeTable(v.managerToken, [a.id, b.id]);
   const other = await sentOrder(v, c.id, [{ item: "wings" }]);
   await sup.reload();
-  await openTable(sup, c.id);
+  // T5 rebuilt Join (Table-Join): from the table that keeps the bill, pick the table that joins it.
+  await openTable(sup, b.id);
   await actions(sup);
   await sup.getByRole("button", { name: /Join tables/ }).click();
-  await sup.locator("[data-order-join]").getByRole("button", { name: new RegExp(`^${b.label}`) }).click();
-  await sup.getByRole("button", { name: `Join to ${b.label}` }).click();
-  await expect(sup.locator("[data-order-screen]")).toHaveCount(0);
+  await sup.getByRole("dialog").getByRole("button", { name: new RegExp(`^${c.label}\\b`) }).first().click();
+  await expect(sup.getByRole("dialog")).toContainText(new RegExp(`One bill on (Table )?${b.label}`));
+  await sup.getByRole("dialog").getByRole("button", { name: /^Join 2 tables/ }).click();
+  await expect(sup.getByRole("dialog")).toHaveCount(0, { timeout: 10_000 });
   const joined = (await api(v.managerToken, "GET", `/api/pos/orders/${order.id}`)).json;
   expect(joined.items.some((i: { menuItem: { name: string } }) => i.menuItem.name === "Chicken wings")).toBe(true);
   expect(["CLOSED", "VOIDED", "MERGED"]).toContain((await api(v.managerToken, "GET", `/api/pos/orders/${other.id}`)).json.status);
 
   // Cancel the order: voided, not deleted; table b is free.
+  if (await sup.locator("[data-order-screen]").count()) await sup.locator("[data-order-screen]").getByRole("button", { name: "Floor" }).first().click();
+  await expect(sup.locator("[data-order-screen]")).toHaveCount(0);
   await openTable(sup, b.id);
   await actions(sup);
   await sup.getByRole("button", { name: /Cancel the order/ }).click();
@@ -149,6 +169,8 @@ test("a posted payment hides Discount and Cancel, and To pay is what is left", a
   await expect(cashier.locator("[data-order-to-pay]")).toHaveText("UGX 18,000");
   await expect(cashier.getByText("UGX 10,000 already paid")).toBeVisible();
   await cashier.getByRole("button", { name: /^Card/ }).click();
+  // T8 phase 3 (Pay-Card): the card is run on the machine and its approval code typed here.
+  await cashier.getByLabel(/Approval code/).fill(`AP${Date.now().toString().slice(-6)}`);
   await cashier.getByRole("button", { name: "Take UGX 18,000 by card" }).click();
   await expect(cashier.locator("[data-order-paid]")).toBeVisible();
   expect((await api(v.managerToken, "GET", `/api/pos/orders/${order.id}`)).json.status).toBe("CLOSED");
@@ -178,6 +200,7 @@ test("manager on a laptop: the same table under the top bar", async ({ browser }
   const order = await sentOrder(v, t.id, [{ item: "burger" }, { item: "lager", qty: 2 }]);
   const mgr = await person(browser, v.people.manager.pin, /\/manager\//, { width: 1440, height: 900 });
   await mgr.goto("/manager/operations/tables");
+  await expect(mgr.locator(`[data-operational-table-id], [data-floor-grid]`).first()).toBeVisible();
   await openTable(mgr, t.id);
   await expect(mgr.locator("[data-order-laptop-bar]")).toBeVisible();
   await expect(mgr.locator("[data-operational-top-nav]")).toBeVisible();

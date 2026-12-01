@@ -205,32 +205,22 @@ test("another waiter's table: read only, as drawn", async ({ page }) => {
   await tapTable(page, table.id, "click");
   const other = page.locator("[data-order-other]");
   await expect(other).toBeVisible();
-  await expect(other.getByText("This is Grace A.’s table")).toBeVisible();
+  const [first, ...rest] = v.people.waiter2.name.trim().split(/\s+/);
+  await expect(other.getByText(`This is ${first} ${rest.join(" ").charAt(0)}.’s table`)).toBeVisible();
   const panel = page.locator("[data-order-panel]");
   // The lines, as the kitchen sees them (the order read is refused to a waiter).
   await expect(panel.getByText("3 items")).toBeVisible();
   await expect(panel.getByRole("button", { name: /^2 Lager 500 ml/ })).toBeVisible();
   await expect(panel.getByRole("button", { name: /^1 Chips/ })).toBeVisible();
   await expect(panel.locator("[data-order-total]")).toHaveText("UGX 20,000");
-  await expect(panel.getByRole("button", { name: /Send|Take payment/ })).toHaveCount(0);
+  // T8 decision 10: no Send, Take payment or Print bill — the server lists nothing for this waiter here.
+  await expect(panel.getByRole("button", { name: /Send|Take payment|Print bill/ })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: /^2 Lager 500 ml, 12,000/ })).toBeVisible();
   await expect(panel.getByText("The lines as the kitchen has them")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Search the whole menu" })).toHaveCount(0);
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(PROOF, "built-Order-Other-1280x800.png") });
   expectRule10(await measurePage(page), "Order-Other 1280");
-
-  // Print bill prints from this terminal (the API refuses the bill request to a waiter, so none is recorded).
-  await page.evaluate(() => {
-    (window as unknown as { __prints: number }).__prints = 0;
-    window.print = () => {
-      (window as unknown as { __prints: number }).__prints += 1;
-    };
-  });
-  await panel.getByRole("button", { name: "Print bill" }).click();
-  await expect(page.getByText("Bill sent to print")).toBeVisible();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __prints: number }).__prints)).toBe(1);
-  await page.getByRole("button", { name: "Done" }).click();
 
   // Take it over with a supervisor's PIN, typed by the supervisor on this device.
   await other.getByRole("button", { name: /Take it over/ }).click();

@@ -24,8 +24,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 50,
-    "checkedTargets": 28
+    "checkedText": 51,
+    "checkedTargets": 29
   },
   "supervisor-1280": {
     "viewport": "1280x800",
@@ -38,8 +38,8 @@
     "filled": [
       "Seat at table 12"
     ],
-    "checkedText": 58,
-    "checkedTargets": 27
+    "checkedText": 59,
+    "checkedTargets": 28
   },
   "waiter-390": {
     "viewport": "390x844",
@@ -50,7 +50,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 29,
+    "checkedText": 27,
     "checkedTargets": 11
   },
   "supervisor-390": {
@@ -62,8 +62,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 32,
-    "checkedTargets": 17
+    "checkedText": 33,
+    "checkedTargets": 18
   },
   "supervisor-history-390": {
     "viewport": "390x844",
@@ -74,8 +74,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 31,
-    "checkedTargets": 14
+    "checkedText": 36,
+    "checkedTargets": 16
   },
   "waiter-detail-sheet-390": {
     "viewport": "390x844",
@@ -102,8 +102,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 46,
-    "checkedTargets": 26
+    "checkedText": 47,
+    "checkedTargets": 27
   },
   "supervisor-cancel-sheet-390": {
     "viewport": "390x844",
@@ -116,7 +116,7 @@
     "filled": [
       "Cancel booking"
     ],
-    "checkedText": 43,
-    "checkedTargets": 22
+    "checkedText": 44,
+    "checkedTargets": 23
   }
 }

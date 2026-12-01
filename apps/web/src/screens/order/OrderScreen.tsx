@@ -15,7 +15,9 @@ import { useMenu } from "./data/useMenu";
 import { formatMoney } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
-import { filledAction, rightsFor, type OrderRole } from "./data/rights";
+import { RefundSheet } from "../receipts/ReceiptsScreen";
+import { orderRaw, payByReference, printedBills, receiptOf, sharesOf } from "./data/order";
+import { filledAction, rightsFor, withAllowedActions, type OrderRole } from "./data/rights";
 import { unitPriceOf, useOrderSession } from "./data/useOrderSession";
 import { ItemSheet, type ItemSheetResult } from "./parts/ItemSheet";
 import { firstNav, MenuPane, type MenuNav, type MixerOffer } from "./parts/MenuPane";
@@ -76,7 +78,9 @@ export function OrderScreen(props: OrderScreenProps) {
   const { accessToken, branchId, user } = useAuth();
   const qc = useQueryClient();
   const ctx = useMemo(() => (accessToken && branchId ? { token: accessToken, branchId } : null), [accessToken, branchId]);
-  const rights = useMemo(() => {
+  // What the session needs before an order exists comes from the person's keys; every order button
+  // then follows the server's allowedActions for this order (T8 phase 1, withAllowedActions).
+  const baseRights = useMemo(() => {
     const r = rightsFor(role, user?.permissions ?? []);
     return orderingBlocked ? { ...r, canOrder: false } : r;
   }, [role, user?.permissions, orderingBlocked]);
@@ -87,16 +91,18 @@ export function OrderScreen(props: OrderScreenProps) {
     ctx,
     tableId,
     orderId,
-    canReadOthers: rights.canReadOthers,
-    canReadPayments: rights.canReadPayments,
+    canReadOthers: baseRights.canReadOthers,
+    canReadPayments: baseRights.canReadPayments,
     userId: user?.id ?? null,
     onChanged,
   });
+  const serverActions = session.order?.allowedActions ?? null;
+  const rights = useMemo(() => withAllowedActions(baseRights, session.order ? serverActions : null), [baseRights, serverActions, session.order]);
   const menuQ = useMenu(ctx);
   const menu = menuQ.data;
   const tillQ = useQuery({
     queryKey: ["order-screen", "till", branchId, user?.id],
-    enabled: Boolean(ctx && rights.canPay),
+    enabled: Boolean(ctx && baseRights.canPay),
     queryFn: () => hasOpenTill(ctx!),
     staleTime: 30_000,
   });
@@ -108,6 +114,16 @@ export function OrderScreen(props: OrderScreenProps) {
   const [sheet, setSheet] = useState<SheetState>(null);
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [paidDone, setPaidDone] = useState(false);
+  // T8 phase 3: the shares a split recorded, read when payment opens (they live on the order's metadata).
+  const rawQ = useQuery({
+    queryKey: ["order-screen", "raw", branchId, session.order?.id],
+    enabled: Boolean(ctx && paying && session.order?.id),
+    queryFn: () => orderRaw(ctx!, session.order!.id),
+    staleTime: 10_000,
+  });
+  const shares = useMemo(() => sharesOf(rawQ.data), [rawQ.data]);
   const [billAsked, setBillAsked] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
@@ -168,7 +184,9 @@ export function OrderScreen(props: OrderScreenProps) {
   const summary = session.summary;
   const hasSent = session.lines.some((l) => l.state !== "unsent");
   const localUnsent = session.lines.filter((l) => l.state === "unsent" && !l.serverId);
-  const filled = filledAction(rights, session.unsentCount, hasSent, readOnly);
+  // T8: an existing order still loading shows no filled button (a disabled Send would flash on a
+  // closed bill whose list holds no SEND).
+  const filled = (orderId || session.summary) && session.status === "loading" ? "none" : filledAction(rights, session.unsentCount, hasSent, readOnly);
 
   // Quantity first from a keyboard: a digit arms the next item, Esc clears it.
   useEffect(() => {
@@ -310,6 +328,7 @@ export function OrderScreen(props: OrderScreenProps) {
     }
     const ok = await session.askForBill();
     if (ok) setBillAsked(true);
+    if (ok && order) printedBills.remember(order.id, session.totalMinor);
     setSheet({ kind: "bill" });
     if (ok) window.setTimeout(() => window.print(), 50);
   };
@@ -330,6 +349,17 @@ export function OrderScreen(props: OrderScreenProps) {
 
   const commonSheets = (
     <>
+      {refundOpen && order && ctx ? (
+        <RefundSheet
+          orderId={order.id}
+          bill={order.number ?? order.id.slice(-6)}
+          place={phone ? "bottom" : "middle"}
+          token={ctx.token}
+          branch={ctx.branchId}
+          onClose={() => setRefundOpen(false)}
+          onDone={() => void session.refresh()}
+        />
+      ) : null}
       {sheet?.kind === "item" ? (
         <ItemSheet
           placement={phone ? "bottom" : "wide"}
@@ -542,6 +572,23 @@ export function OrderScreen(props: OrderScreenProps) {
 
   // The ⋯ shows whenever the table has an order (as drawn); its sheet lists what this role may do.
   const showActions = rights.canTableActions || canSameAgain || Boolean(order);
+  const closedCard =
+    closed && order ? (
+      <div data-order-closed>
+        <Card padding="roomy" label={order.status === "CLOSED" ? "Paid" : "Cancelled"}>
+            <div className="flex flex-col gap-kit-8">
+              <Text variant="h" as="h2">{order.status === "CLOSED" ? "This bill is paid" : "This order was cancelled"}</Text>
+              <Text variant="body" tone="muted">{order.status === "CLOSED" ? "Nothing more can be added. Its receipt is under Receipts." : "Nothing more can be added. Who cancelled it and why are saved."}</Text>
+              {serverActions?.includes("REFUND") ? (
+                <Button tone="tonal" icon="lock" data-action="REFUND" onClick={() => setRefundOpen(true)}>
+                  Refund
+                </Button>
+              ) : null}
+            </div>
+          </Card>
+      </div>
+    ) : null;
+
   const payPane =
     paying && order ? (
       <PayPane
@@ -557,6 +604,20 @@ export function OrderScreen(props: OrderScreenProps) {
           setPaying(false);
           onClose();
         }}
+        onReference={async (p) => {
+          if (!ctx) return null;
+          const r = await payByReference(ctx, order.id, p);
+          // The last part settles the bill: keep the pay pane on screen for the paid state (a refresh
+          // would drop the now-closed order from the session); refresh after a part payment only.
+          if (!r.autoSettled) await session.refresh();
+          onChanged?.();
+          return r;
+        }}
+        shares={shares}
+        billTotalMinor={session.totalMinor}
+        printedMinor={printedBills.read(order.id)}
+        loadReceipt={() => (ctx ? receiptOf(ctx, order.id).catch(() => null) : Promise.resolve(null))}
+        onPaid={() => setPaidDone(true)}
       />
     ) : null;
 
@@ -594,6 +655,8 @@ export function OrderScreen(props: OrderScreenProps) {
   if (phone && frame === "touch") {
     return (
       <PhoneOrderScreen
+        closedCard={closedCard}
+        payTitle={paidDone ? "Paid · receipt" : "Take payment"}
         title={title}
         context={context}
         menu={menu}
@@ -632,14 +695,9 @@ export function OrderScreen(props: OrderScreenProps) {
   const menuSide = payPane ? (
     payPane
   ) : closed && order ? (
-    <div className="flex flex-1 items-center justify-center p-kit-24" data-order-closed>
+    <div className="flex flex-1 items-center justify-center p-kit-24">
       <div className="w-kit-sheet-mid">
-        <Card padding="roomy" label={order.status === "CLOSED" ? "Paid" : "Cancelled"}>
-          <div className="flex flex-col gap-kit-8">
-            <Text variant="h" as="h2">{order.status === "CLOSED" ? "This bill is paid" : "This order was cancelled"}</Text>
-            <Text variant="body" tone="muted">{order.status === "CLOSED" ? "Nothing more can be added. Its receipt is under Receipts." : "Nothing more can be added. Who cancelled it and why are saved."}</Text>
-          </div>
-        </Card>
+        {closedCard}
       </div>
     </div>
   ) : reservation && !order && !summary && session.status === "ready" ? (
@@ -726,6 +784,7 @@ export function OrderScreen(props: OrderScreenProps) {
       onFire={readOnly || !rights.canOrder ? undefined : () => void doFire()}
       onSend={doSend}
       onPrintBill={printBill}
+      printAllowed={rights.canRequestBill}
       onTakePayment={() => setPaying(true)}
       onMore={showActions && !readOnly && !paying && frame !== "laptop" ? () => setSheet({ kind: "actions" }) : undefined}
       onSameAgain={sameAgain}
@@ -754,16 +813,18 @@ export function OrderScreen(props: OrderScreenProps) {
           <span className="flex-1" />
           {rights.canTableActions && order && !readOnly ? (
             <>
-              {tableId ? (
-                <Button tone="tonal" size="laptop" onClick={() => setSheet({ kind: "actions", step: "move" })}>
+              {tableId && rights.canMoveTable ? (
+                <Button tone="tonal" size="laptop" data-action="TRANSFER_TABLE" onClick={() => setSheet({ kind: "actions", step: "move" })}>
                   Move table
                 </Button>
               ) : null}
-              <Button tone="tonal" size="laptop" onClick={() => setSheet({ kind: "actions", step: "split" })}>
-                Split bill
-              </Button>
+              {rights.canSplit ? (
+                <Button tone="tonal" size="laptop" data-action="SPLIT" onClick={() => setSheet({ kind: "actions", step: "split" })}>
+                  Split bill
+                </Button>
+              ) : null}
               {rights.canDiscount && session.paidKnown && session.paidMinor === 0 ? (
-                <Button tone="tonal" size="laptop" onClick={() => setSheet({ kind: "actions", step: "discount" })}>
+                <Button tone="tonal" size="laptop" data-action="DISCOUNT" onClick={() => setSheet({ kind: "actions", step: "discount" })}>
                   Discount
                 </Button>
               ) : null}
@@ -775,7 +836,7 @@ export function OrderScreen(props: OrderScreenProps) {
         <OrderHeader
           backLabel={paying ? title : "Floor"}
           onBack={back}
-          title={paying ? "Take payment" : title}
+          title={paying ? (paidDone ? "Paid · receipt" : "Take payment") : title}
           context={paying ? [title, waiterName ? `served by ${waiterName}` : null].filter(Boolean).join(" · ") : context}
           searchLabel="Search the whole menu"
           hideSearch={readOnly || paying}

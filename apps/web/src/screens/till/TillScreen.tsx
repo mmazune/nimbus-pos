@@ -17,6 +17,8 @@ import { groupCents, shortName, toCents } from "../floor/floor-model";
 import { useAttemptKey } from "../shared/attempt-key";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
+import { PinSheet } from "../shared/PinSheet";
+import { listApprovalRequests } from "../shared/approval-requests";
 
 /**
  * Till (T1 phase 4, drawing Cashier-Till) on the existing till routes, with the
@@ -81,7 +83,7 @@ function Line({ label, value, strong = false }: { label: string; value: string; 
 export function TillScreen() {
   const qc = useQueryClient();
   const wide = useWide();
-  const { accessToken, branchId } = useAuth();
+  const { accessToken, branchId, user } = useAuth();
   const token = accessToken as string;
   const branch = branchId as string;
   const readiness = useCashierReadiness();
@@ -94,7 +96,19 @@ export function TillScreen() {
   const [varianceReason, setVarianceReason] = useState("");
   const [tried, setTried] = useState(false);
   const [closed, setClosed] = useState<CashierTillApi>(null);
+  // T6: a count over the venue's limit waits for a supervisor's sign-off (PIN here, or Approvals).
+  const [signOff, setSignOff] = useState<{ requestId: string | null; state: "waiting" | "signed" | "declined"; limit: string | null } | null>(null);
+  const [pinOpen, setPinOpen] = useState(false);
   const keys = useAttemptKey();
+  // After a reload the count that waits for a sign-off is no longer the active till: find it again
+  // from this person's own waiting requests (T6: /api/approval-requests?scope=mine).
+  const mineQ = useQuery({
+    queryKey: ["cashier", "till-sign-off", branchId, user?.id],
+    enabled: Boolean(accessToken && branchId) && !signOff,
+    queryFn: () => listApprovalRequests({ token, branchId: branch }, "mine"),
+    staleTime: 15_000,
+  });
+  const waitingReq = (mineQ.data ?? []).find((r) => r.kind === "TILL_VARIANCE" && r.status === "PENDING") ?? null;
 
   const summaryQ = useQuery({
     queryKey: ["cashier", "till-summary", branchId, tillId],
@@ -148,7 +162,7 @@ export function TillScreen() {
     ]);
   }
 
-  async function run(fn: () => Promise<unknown>, done: string) {
+  async function run(fn: () => Promise<unknown>, done: string | (() => string)) {
     if (busy) return;
     setBusy(true);
     setFailure(null);
@@ -156,7 +170,7 @@ export function TillScreen() {
     try {
       await fn();
       keys.done();
-      setNotice(done);
+      setNotice(typeof done === "function" ? done() : done);
       setPending(null);
       await refresh();
     } catch (e) {
@@ -174,6 +188,40 @@ export function TillScreen() {
         <Text variant="body" tone="muted">
           Reading the till…
         </Text>
+      </div>
+    );
+  }
+  if (!tillId && !closed && waitingReq && waitingReq.subjectId) {
+    const varianceAmount = waitingReq.amount ?? "0";
+    return (
+      <div className={wide.phone ? "flex flex-col gap-kit-14 px-kit-16 py-kit-14" : "flex justify-center px-kit-24 py-kit-24"}>
+        <div className="flex w-full max-w-screen-sm flex-col gap-kit-16" data-till-waiting>
+          <Card padding="roomy" label="The till waits for a sign-off">
+            <div className="flex flex-col gap-kit-12">
+              <Text variant="h" as="h2">The till waits for a sign-off</Text>
+              <Banner tone="amber" title={`${toCents(varianceAmount) < 0n ? "Short" : "Over"} by UGX ${groupCents(toCents(varianceAmount) < 0n ? -toCents(varianceAmount) : toCents(varianceAmount))}. A supervisor signs it here or in Approvals.`} />
+              <Button tone="filled" data-till-sign onClick={() => { setSignOff({ requestId: waitingReq.id, state: "waiting", limit: null }); setPinOpen(true); }}>
+                A supervisor signs here
+              </Button>
+            </div>
+          </Card>
+          {pinOpen && signOff?.requestId ? (
+            <PinSheet
+              placement={wide.phone ? "bottom" : "middle"}
+              requestId={signOff.requestId}
+              summary="Till difference"
+              facts={[{ label: toCents(varianceAmount) < 0n ? "Short" : "Over", value: `UGX ${groupCents(toCents(varianceAmount) < 0n ? -toCents(varianceAmount) : toCents(varianceAmount))}` }]}
+              onAnswered={(r) => {
+                setPinOpen(false);
+                setSignOff(null);
+                setNotice(r.status === "APPROVED" ? "A supervisor signed the difference. The till is closed." : "A supervisor declined the count. Count the till again.");
+                void mineQ.refetch();
+                void refresh();
+              }}
+              onLater={() => { setPinOpen(false); setSignOff(null); }}
+            />
+          ) : null}
+        </div>
       </div>
     );
   }
@@ -236,15 +284,33 @@ export function TillScreen() {
   const closePanel: ReactNode = closed || !isOpen ? (
     <div className="flex flex-col gap-kit-12">
       <Text variant="h" as="h2">
-        The till is closed
+        {signOff?.state === "waiting" ? "The till waits for a sign-off" : signOff?.state === "declined" ? "The count was declined" : "The till is closed"}
       </Text>
+      {signOff ? (
+        <Banner
+          tone={signOff.state === "signed" ? "green" : signOff.state === "declined" ? "red" : "amber"}
+          title={
+            signOff.state === "signed"
+              ? "A supervisor signed the difference."
+              : signOff.state === "declined"
+                ? "A supervisor declined the count. Count the till again."
+                : `The difference is over UGX ${ugx(signOff.limit)}. A supervisor signs it here or in Approvals.`
+          }
+        />
+      ) : null}
       {/* the next till opens from here, without a reload */}
       <Line label="Counted" value={`UGX ${ugx(source?.countedCash)}`} />
       <Line label="Expected" value={`UGX ${ugx(source?.expectedCash ?? expected)}`} />
       <Line label={toCents(source?.variance ?? 0) === 0n ? "No difference" : toCents(source?.variance ?? 0) < 0n ? "Short" : "Over"} value={`UGX ${groupCents(toCents(source?.variance ?? 0) < 0n ? -toCents(source?.variance ?? 0) : toCents(source?.variance ?? 0))}`} strong />
+      {signOff?.state === "waiting" && signOff.requestId ? (
+        <Button tone="filled" data-till-sign onClick={() => setPinOpen(true)}>
+          A supervisor signs here
+        </Button>
+      ) : null}
       <Button
         tone="tonal"
         onClick={() => {
+          setSignOff(null);
           setClosed(null);
           setCounted("");
           setVarianceReason("");
@@ -263,6 +329,9 @@ export function TillScreen() {
       </Text>
       <Text variant="sup" tone="muted">
         Count the notes and coins, then type the total. Write why if it does not match.
+      </Text>
+      <Text variant="sup" tone="muted" data-till-sign-rule>
+        A supervisor signs any difference over the venue’s limit.
       </Text>
       <Field label="Cash counted" value={counted} onChange={(v) => setCounted(groupTyped(v))} inputMode="numeric" placeholder="UGX" error={tried && reconcile.reasons.some((r) => /Counted/.test(r)) ? reconcile.reasons.find((r) => /Counted/.test(r)) : undefined} />
       {counted.trim() && variance !== undefined && Math.abs(variance) > 0.01 ? (
@@ -319,6 +388,7 @@ export function TillScreen() {
               onClick={() => {
                 const value = reconcile.value;
                 if (!value) return;
+                let waits = false;
                 void run(async () => {
                   const result = await reconcileCashierTill({
                     token,
@@ -328,7 +398,14 @@ export function TillScreen() {
                     input: value,
                   });
                   setClosed(result);
-                }, "The till is counted and closed.");
+                  const so = (result as { signOff?: { required?: boolean; signedOffById?: string | null; approvalRequestId?: string | null; limit?: string } } | null)?.signOff;
+                  if (so?.required) {
+                    const signed = Boolean(so.signedOffById);
+                    waits = !signed;
+                    setSignOff({ requestId: so.approvalRequestId ?? null, state: signed ? "signed" : "waiting", limit: so.limit ?? null });
+                    if (!signed && so.approvalRequestId) setPinOpen(true);
+                  } else setSignOff(null);
+                }, () => (waits ? "The till is counted. It waits for a supervisor’s sign-off." : "The till is counted and closed."));
               }}
             >
               Close the till
@@ -349,6 +426,32 @@ export function TillScreen() {
       </Sheet>
     ) : null;
 
+  const signSheet =
+    pinOpen && signOff?.requestId && closed ? (
+      <PinSheet
+        placement={wide.phone ? "bottom" : "middle"}
+        requestId={signOff.requestId}
+        summary="Till difference"
+        facts={[
+          { label: "Counted", value: `UGX ${ugx(source?.countedCash)}` },
+          { label: "Expected", value: `UGX ${ugx(source?.expectedCash ?? expected)}` },
+          { label: toCents(source?.variance ?? 0) < 0n ? "Short" : "Over", value: `UGX ${groupCents(toCents(source?.variance ?? 0) < 0n ? -toCents(source?.variance ?? 0) : toCents(source?.variance ?? 0))}` },
+        ]}
+        onAnswered={(r) => {
+          setPinOpen(false);
+          if (r.status === "APPROVED") {
+            setSignOff((s0) => (s0 ? { ...s0, state: "signed" } : s0));
+            setNotice("A supervisor signed the difference. The till is closed.");
+          } else {
+            setSignOff((s0) => (s0 ? { ...s0, state: "declined" } : s0));
+            setNotice(null);
+          }
+          void refresh();
+        }}
+        onLater={() => setPinOpen(false)}
+      />
+    ) : null;
+
   const noticeLine = notice ? (
     <Text variant="body" tone="green" strong>
       {notice}
@@ -366,6 +469,7 @@ export function TillScreen() {
         </Card>
         {dropSheet}
         {confirmClose}
+        {signSheet}
       </div>
     );
   }
@@ -381,6 +485,7 @@ export function TillScreen() {
       </aside>
       {dropSheet}
       {confirmClose}
+      {signSheet}
     </div>
   );
 }

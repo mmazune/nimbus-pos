@@ -52,9 +52,9 @@ export function WaiterShiftNotice() {
         <Banner
           tone="amber"
           title="Your shift has not started."
-          detail={failed ?? 'Tables open for orders once it starts.'}
+          detail={failed ?? 'You can look at every table. To take an order, start your shift.'}
           action={{
-            label: start.isPending ? 'Starting…' : 'Start shift',
+            label: start.isPending ? 'Starting…' : 'Start my shift',
             onClick: () => (start.isPending ? undefined : start.mutate()),
           }}
         />

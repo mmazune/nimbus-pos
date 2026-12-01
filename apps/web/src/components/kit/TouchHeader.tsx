@@ -67,3 +67,30 @@ export function TouchHeader({ title, context, searchLabel, searchSize = "regular
     </header>
   );
 }
+
+export type SlimHeaderProps = {
+  /** The venue: "Tapas Downtown". */
+  title: string;
+  /** The terminal: "Terminal 01 · Main hall". */
+  context?: string;
+  /** The right end: the time and day. */
+  end?: string;
+};
+
+/**
+ * The slim navy header of the screens before anyone is signed in (Lock-PIN, PIN-Set-Own; T7
+ * decision 1): the mark, the venue and the terminal, the time. No sections, no lock.
+ */
+export function SlimHeader({ title, context, end }: SlimHeaderProps) {
+  return (
+    <header className="flex h-kit-touch-header flex-none items-center gap-kit-12 bg-kit-primary px-kit-16 text-kit-on-primary font-kit sm:gap-kit-20 sm:px-kit-24" data-slim-header>
+      <span className="flex h-kit-target w-kit-target flex-none items-center justify-center" aria-label="Nimbus POS" role="img">
+        <span className="block h-kit-mark w-kit-mark rounded-kit-qty bg-kit-on-primary" aria-hidden="true" />
+      </span>
+      <h1 className="m-kit-0 whitespace-nowrap text-kit-h">{title}</h1>
+      {context ? <span className="hidden whitespace-nowrap text-kit-sup text-kit-on-primary-muted sm:inline">{context}</span> : null}
+      <span className="min-w-0 flex-1" />
+      {end ? <span className="hidden whitespace-nowrap text-kit-sup text-kit-on-primary-muted sm:inline">{end}</span> : null}
+    </header>
+  );
+}

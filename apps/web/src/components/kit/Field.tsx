@@ -18,10 +18,14 @@ export type FieldProps = {
   demo?: "focus";
   /** A search field as drawn: the label read by screen readers only, a search icon inside. */
   search?: boolean;
+  /** The form name (sign-in fields: "email", "password", "branchId"). */
+  name?: string;
+  type?: "text" | "email" | "password";
+  autoComplete?: string;
 };
 
 /** Filled field, no outline at rest, a 2 px focus ring; the label above at 14 px semi-bold. */
-export function Field({ label, value, placeholder, onChange, size = "touch", inputMode = "text", hint, error, required, disabled, demo, search = false }: FieldProps & { demo?: KitDemo }) {
+export function Field({ label, value, placeholder, onChange, size = "touch", inputMode = "text", hint, error, required, disabled, demo, search = false, name, type = "text", autoComplete }: FieldProps & { demo?: KitDemo }) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -40,6 +44,9 @@ export function Field({ label, value, placeholder, onChange, size = "touch", inp
       ) : null}
       <input
         id={id}
+        name={name}
+        type={type}
+        autoComplete={autoComplete}
         value={value}
         placeholder={placeholder}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}

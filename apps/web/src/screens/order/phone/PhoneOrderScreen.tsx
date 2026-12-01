@@ -26,6 +26,10 @@ type Props = {
   session: OrderSession;
   rights: OrderRights;
   readOnly: boolean;
+  /** T8: a paid or cancelled bill shows this card in place of the menu (with Refund where allowed). */
+  closedCard?: ReactNode;
+  /** The header while paying: "Take payment", then "Paid · receipt". */
+  payTitle?: string;
   othersName: string | null;
   filled: FilledAction;
   armedQty: number | null;
@@ -118,13 +122,13 @@ export function PhoneOrderScreen(p: Props) {
 
   const filledButton =
     p.filled === "send" ? (
-      <Button tone="filled" fill disabled={session.unsentCount === 0 || session.busy !== null} onClick={p.onSend}>
+      <Button tone="filled" fill data-action="SEND" disabled={session.unsentCount === 0 || session.busy !== null} onClick={p.onSend}>
         {session.busy === "send" ? "Sending…" : sendLabel(session.unsentCount)}
       </Button>
     ) : p.filled === "takePayment" ? (
-      <Button tone="filled" fill disabled={session.busy !== null} onClick={p.onTakePayment}>Take payment</Button>
+      <Button tone="filled" fill data-action="TAKE_PAYMENT" disabled={session.busy !== null} onClick={p.onTakePayment}>Take payment</Button>
     ) : p.filled === "printBill" ? (
-      <Button tone="filled" fill disabled={session.busy !== null} onClick={p.onPrintBill}>Print bill</Button>
+      <Button tone="filled" fill data-action="PRINT_BILL" disabled={session.busy !== null} onClick={p.onPrintBill}>Print bill</Button>
     ) : null;
 
   return (
@@ -132,7 +136,7 @@ export function PhoneOrderScreen(p: Props) {
       <header className="flex flex-none items-center gap-kit-12 bg-kit-primary px-kit-16 pb-kit-16 pt-kit-16 text-kit-on-primary">
         <RoundAction icon="back" label={p.payPane ? "Back to the order" : "Back to the floor"} tone="onPrimary" size="small" onClick={p.onBack} />
         <div className="flex min-w-kit-0 flex-1 flex-col">
-          <h1 className="m-kit-0 text-kit-h">{p.payPane ? "Take payment" : p.title}</h1>
+          <h1 className="m-kit-0 text-kit-h">{p.payPane ? p.payTitle ?? "Take payment" : p.title}</h1>
           <span className="text-kit-sup text-kit-on-primary-muted">{p.payPane ? p.title : p.context}</span>
         </div>
         {p.showMore && !p.payPane ? <RoundAction icon="more" label="More for this table" tone="onPrimary" size="small" onClick={p.onMore} /> : null}
@@ -143,7 +147,9 @@ export function PhoneOrderScreen(p: Props) {
       ) : (
         <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-12 overflow-y-auto px-kit-16 pb-kit-16 pt-kit-16" data-order-menu>
           {p.notices}
-          {p.readOnly ? (
+          {p.closedCard ? (
+            p.closedCard
+          ) : p.readOnly ? (
             <div className="flex flex-col gap-kit-8 rounded-kit-card bg-kit-card p-kit-20 shadow-kit-raised" data-order-other>
               <Text variant="row">{`This is ${p.othersName ?? "another waiter"}’s table`}</Text>
               <Text variant="sup" tone="muted">{`${session.count} items · ${formatMoney(session.summary?.totalMinor ?? 0)}. To add or change items, the table has to be yours. A supervisor can move it to you.`}</Text>
@@ -225,8 +231,8 @@ export function PhoneOrderScreen(p: Props) {
                 <span className="text-kit-h text-kit-text" data-order-total>{formatMoney(p.readOnly ? session.summary?.totalMinor ?? 0 : session.totalMinor)}</span>
               </div>
               <div className="flex gap-kit-8">
-                {(p.filled === "send" && rounds.length > 0) || p.filled === "takePayment" ? (
-                  <Button tone="tonal" fill onClick={p.onPrintBill}>Print bill</Button>
+                {p.rights.canRequestBill && ((p.filled === "send" && rounds.length > 0) || p.filled === "takePayment") ? (
+                  <Button tone="tonal" fill data-action="PRINT_BILL" onClick={p.onPrintBill}>Print bill</Button>
                 ) : null}
                 {filledButton}
               </div>

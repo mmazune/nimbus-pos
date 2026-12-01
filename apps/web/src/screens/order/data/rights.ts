@@ -62,13 +62,82 @@ export function rightsFor(role: OrderRole, permissions: readonly string[]): Orde
   };
 }
 
+/** The order actions the server answers on `GET /api/pos/orders/:id` (T6 `allowedActions`). */
+export type OrderAction =
+  | "ADD_ITEMS" | "SEND" | "PRINT_BILL" | "MARK_SERVED" | "TAKE_PAYMENT" | "CLOSE" | "VOID_ORDER" | "VOID_LINE"
+  | "DISCOUNT" | "APPROVE_DISCOUNT" | "SPLIT" | "MERGE" | "MOVE_ITEMS" | "TRANSFER_TABLE" | "REFUND";
+
+/**
+ * T8: once an order exists, every order button takes its shown or hidden state from the server's
+ * `allowedActions` for this person and this order, never from the role (T6 D13). The role still
+ * picks the layout (the lead's sheet, the filled button), not what may be done.
+ *
+ * Buttons the list does not name (T8 decisions 3–5):
+ * - before the first line there is no order and so no list: ordering follows `pos:orders:write`
+ *   and nothing else is offered;
+ * - Change waiter is the transfer route (`TRANSFER_TABLE`), shown to supervisor and manager only;
+ * - Hand over is the waiter's own `ADD_ITEMS`; table status is the table's key, not the order's.
+ */
+export function withAllowedActions(rights: OrderRights, actions: readonly string[] | null | undefined): OrderRights {
+  if (!actions) {
+    return {
+      ...rights,
+      canVoidLine: false,
+      canPay: false,
+      canRequestBill: false,
+      canDiscount: false,
+      canVoidOrder: false,
+      canMoveTable: false,
+      canJoin: false,
+      canMoveLine: false,
+      canSplit: false,
+      canChangeWaiter: false,
+      canHandover: false,
+    };
+  }
+  const has = (a: OrderAction) => actions.includes(a);
+  const lead = rights.role === "supervisor" || rights.role === "manager";
+  return {
+    ...rights,
+    canOrder: rights.canOrder && has("ADD_ITEMS"),
+    canVoidLine: has("VOID_LINE"),
+    canPay: has("TAKE_PAYMENT") && has("CLOSE"),
+    canRequestBill: has("PRINT_BILL"),
+    canDiscount: has("DISCOUNT"),
+    canVoidOrder: has("VOID_ORDER"),
+    canMoveTable: has("TRANSFER_TABLE"),
+    canJoin: has("MERGE"),
+    canMoveLine: has("MOVE_ITEMS"),
+    canSplit: has("SPLIT"),
+    canChangeWaiter: lead && has("TRANSFER_TABLE"),
+    canHandover: rights.role === "waiter" && has("ADD_ITEMS"),
+  };
+}
+
+/** The `data-action` name each shown order button carries, for the rights test (Done-when 2). */
+export const BUTTON_ACTION = {
+  moveTable: "TRANSFER_TABLE",
+  join: "MERGE",
+  unjoin: "MERGE",
+  moveLine: "MOVE_ITEMS",
+  split: "SPLIT",
+  changeWaiter: "TRANSFER_TABLE",
+  handover: "ADD_ITEMS",
+  discount: "DISCOUNT",
+  voidLine: "VOID_LINE",
+  voidOrder: "VOID_ORDER",
+  pay: "TAKE_PAYMENT",
+  printBill: "PRINT_BILL",
+  send: "SEND",
+} as const;
+
 export type FilledAction = "send" | "printBill" | "takePayment" | "none";
 
 /** R5: Send when there are unsent lines; otherwise Print bill (waiter, supervisor) or Take payment (cashier, manager). */
 export function filledAction(rights: OrderRights, unsentCount: number, hasSentLines: boolean, readOnly: boolean): FilledAction {
-  // Another waiter's table: the API refuses the bill request to a waiter, but the terminal can
-  // still print what it shows (Order-Other's filled Print bill). Nothing else is offered.
-  if (readOnly) return hasSentLines ? "printBill" : "none";
+  // Another waiter's table or a closed bill: the server lists no PRINT_BILL for this person, so no
+  // bill button shows (T8 decision 10; T3 showed a local-only Print bill on Order-Other).
+  if (readOnly) return "none";
   if (unsentCount > 0 && rights.canOrder) return "send";
   if (!hasSentLines) return rights.canOrder ? "send" : "none";
   if (rights.canPay) return "takePayment";

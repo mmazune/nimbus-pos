@@ -18,6 +18,7 @@ import {
   isManagerCompatible,
   isSupervisorCompatible,
   isWaiterCompatible, getKitchenLandingPath, isKitchenCompatible } from "@/lib/auth/role";
+import { landingFor, station, venueOf } from "@/lib/auth/landing";
 import type { AuthMeResponse } from "@/lib/auth/types";
 
 export const getServerSideProps: GetServerSideProps = async () => ({
@@ -149,31 +150,17 @@ export default function LoginPage() {
 
     try {
       const me = await resolveLogin();
-      const isWaiterUser = isWaiterCompatible(me);
-      const isCashierUser = isCashierCompatible(me);
-      const isSupervisorUser = isSupervisorCompatible(me);
-      const isManagerUser = isManagerCompatible(me);
-      const isKitchenUser = isKitchenCompatible(me);
-
-      if (!isWaiterUser && !isCashierUser && !isSupervisorUser && !isManagerUser && !isKitchenUser) {
+      // T8: one landing for every touch role, the store keeper's Requests included.
+      const landingPath = landingFor(me);
+      if (!landingPath) {
         clearSession();
         setBlockedMessage("There is no screen for your role on this terminal yet. Ask a manager.");
         return;
       }
 
       if (typeof window !== "undefined" && branchId) {
-        window.localStorage.setItem(STATION_BRANCH_KEY, branchId);
+        station.remember(branchId, venueOf(me, branchId));
       }
-
-      const landingPath = isManagerUser
-        ? getManagerLandingPath()
-        : isSupervisorUser
-          ? getSupervisorLandingPath()
-          : isCashierUser
-            ? getCashierLandingPath()
-            : isWaiterUser
-              ? "/waiter/floor"
-              : getKitchenLandingPath();
 
       if (typeof window !== "undefined") {
         window.location.replace(landingPath);

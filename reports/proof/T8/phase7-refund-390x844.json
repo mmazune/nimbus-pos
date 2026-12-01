@@ -1,0 +1,18 @@
+{
+  "Refund-Supervisor 1280 · actions off screen": [],
+  "Refund-Supervisor 1280": {
+    "sideways": 0,
+    "clipped": [],
+    "smallTargets": [],
+    "smallText": [],
+    "filled": 0,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "refund": {
+    "status": "COMPLETED",
+    "amount": "8000"
+  }
+}
