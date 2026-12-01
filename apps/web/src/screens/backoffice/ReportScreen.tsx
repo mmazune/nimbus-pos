@@ -58,7 +58,10 @@ export function useReportFrame(defaultPeriod: Exclude<PeriodKey, "dates"> = "tod
   const def = today ? periodRange(defaultPeriod, today) : null;
   const from = fromQ ?? def?.from ?? null;
   const to = toQ ?? (fromQ ? fromQ : def?.to ?? null);
-  const period: PeriodKey | null = from && to && today ? periodOf(from, to, today) : null;
+  // The chip the person chose wins (on the 1st, "This month" and "Today" are the same days).
+  const chosen = typeof q.period === "string" && PERIODS.some((p) => p.key === q.period) ? (q.period as PeriodKey) : null;
+  const named = from && to && today ? periodOf(from, to, today) : null;
+  const period: PeriodKey | null = !fromQ ? defaultPeriod : chosen && named && today && periodRange(chosen as Exclude<PeriodKey, "dates">, today).from === from && periodRange(chosen as Exclude<PeriodKey, "dates">, today).to === to ? chosen : named;
   const branches = useBoQuery<Branch[]>(["branches"], s.role === "owner" ? "/api/branches" : null);
   const branchList = (branches.data ?? []).filter((b) => (b.status ?? "ACTIVE") === "ACTIVE");
   const branchId = typeof q.branch === "string" && branchList.some((b) => b.id === q.branch) ? q.branch : s.branchId;
@@ -78,8 +81,8 @@ export function useReportFrame(defaultPeriod: Exclude<PeriodKey, "dates"> = "tod
     branchList,
     item,
     settingsFailed: settings.isError,
-    choosePeriod: (k: Exclude<PeriodKey, "dates">) => today && set(periodRange(k, today)),
-    chooseDates: (f: string, t: string) => set({ from: f, to: t }),
+    choosePeriod: (k: Exclude<PeriodKey, "dates">) => today && set({ ...periodRange(k, today), period: k }),
+    chooseDates: (f: string, t: string) => set({ from: f, to: t, period: "dates" }),
     chooseBranch: (id: string) => set({ branch: id }),
     chooseItem: (id: string) => set({ item: id }),
   };

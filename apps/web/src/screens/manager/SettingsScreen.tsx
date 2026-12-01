@@ -82,7 +82,8 @@ export function SettingsScreen() {
   const [hh, setHh] = useState({ item: "", price: "", from: "17:00", to: "19:00", days: [1, 2, 3, 4, 5] as number[] });
 
   useEffect(() => {
-    if (!settings.data || !stations.data || form) return;
+    // Every source the form reads must be in, or a per-item value would be missing and saved as cleared.
+    if (!settings.data || !stations.data || (!stock.data && !stock.isError) || form) return;
     const s = settings.data;
     const f: Record<string, string> = {
       discount: whole(String(toCents(s.discountApprovalThreshold ?? "0") / 100n)),
@@ -133,8 +134,11 @@ export function SettingsScreen() {
       } else if (page === "stock") {
         await write.mutateAsync({ method: "PATCH", path: "/api/settings", body: { stockAvailabilityMode: form.mode } });
         for (const it of stock.data?.items ?? []) {
-          const mode = form[`imode:${it.menuItemId}`] || null;
-          const low = form[`ilow:${it.menuItemId}`] === "" ? null : Number(form[`ilow:${it.menuItemId}`]);
+          const mk = `imode:${it.menuItemId}`;
+          const lk = `ilow:${it.menuItemId}`;
+          if (!(mk in form) || !(lk in form)) continue;
+          const mode = form[mk] || null;
+          const low = form[lk] === "" ? null : Number(form[lk]);
           if (mode !== (it.availability.stock?.mode ?? null) || low !== (it.availability.stock?.lowServings ?? null)) {
             await write.mutateAsync({ method: "PUT", path: `/api/menu/items/${it.menuItemId}/stock-mode`, body: { mode, lowServings: low } });
           }

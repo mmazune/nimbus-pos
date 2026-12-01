@@ -6,7 +6,7 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
 ## Now
 
 - Phase 1 done: T10's journeys 9/9 three runs in a row on fresh demo venues against T9's API (`reports/proof/T12/phase1_t10_journeys_run{1,2,3}.txt`); T10's proof spec 4/4 (`phase1_t10_proof_spec.txt`). Nothing on screen broke under T9's changes.
-- Phase 2 (reports) in progress: `lib/backoffice/reports.ts`, `screens/backoffice/report-book.ts`.
+- Phases 2–5 built (commit 53015e8 and after): report book screens, day close, alerts on Today and the bars, settings, costs per serving. Next: build, run `e2e/t12/journeys.spec.ts`, fix, score, three runs.
 
 ## Decisions taken
 
@@ -15,5 +15,14 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
 - D3 Databases `nimbus_event_t12_<random>` (stack.sh `STACK_TRACK=t12`): the venue loader refuses names not starting `nimbus_event_` (T10 D1).
 - D4 T12's specs live in a new `apps/web/e2e/t12/`; T10's `e2e/t10/stack.sh` and `venue.mjs` are reused (T10's folder, which T12 owns). T10 specs write to `T10_PROOF_DIR` when set, so reruns land in `reports/proof/T12/t10-rerun/` and T10's own proof stays as it was proven.
 - D5 Loadmaster: tasks `web-verify`, `web-build`, `web-eslint`, `t10-journeys`, `t10-proof`, `t12-browser`, `t12-probe` added under a T12 comment; the stack tasks share resource `t12-api-4200` (one API on :4200 at a time).
+
+- D6 Reports list: the 24 of the report book the person's rights open; 05's default readers first ("Your reports"), the rest under "Also open to you". The old one-tap generator downloads are gone from the list (each report now has its own Download); "Reports made before" stays.
+- D7 Periods: Today, Yesterday, This week (from Monday), Last week, This month, and Choose dates (any range); days are business days by the venue's hour, read from Settings. Screen and CSV use the same from/to and branch.
+- D8 Drawn figures the answer does not hold are left out, not worked out: voids "a usual day"; ticket times "ready, not collected" and slowest dishes; sales "not sold today"; the till report's line-by-line drawer movements (the answer gives each till's totals); the day report's bill count (it shows payments, and "usual payment").
+- D9 Day close ways out: Take payment opens the manager's floor on that table (T3's order screen); Count and close reconciles the till as the manager; Receive it / Mark not arrived need the receiver's own PIN, typed by them; a mobile-money request still waiting at the guest (payment intent) has no way out on this screen (cancel at the till) — listed.
+- D10 Alerts: Needs you = approvals waiting + the engine's open alerts (APPROVAL_WAITING not doubled); the bell counts open alerts and goes to Today (manager); phone badges: manager Today/Floor/Approvals, owner Today/Alerts, accountant Today.
+- D11 Settings: waste limit and count limit are shown, not changed (the settings route has no field for them); happy hours can be added and listed, not removed (no route). Both for T13.
+- D12 Costs: T9's cost routes answer the accountant with price and margin, so T10's D21 is lifted. The item screen keeps its exact "as typed" sum and adds T9's saved cost with waste allowed, labelled apart.
+- D13 The Download button has no icon: the icon registry (T8's) has no download glyph.
 
 ## Left out, and why

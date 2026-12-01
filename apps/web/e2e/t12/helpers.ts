@@ -106,3 +106,25 @@ export async function costTheBurger(): Promise<{ id: string; minceId: string }> 
   await venue.ok("manager1", "PATCH", `menu/items/${burger.id}/sold-as`, { soldAs: "RECIPE" });
   return { id: burger.id, minceId };
 }
+
+/**
+ * Stock movements so the stock reports have rows (as the store keeper and manager would make them):
+ * a delivery of mince, a waste entry, a staff meal, and a count of mince closed with a manager's note.
+ */
+export async function stockDay(): Promise<void> {
+  const stores = await venue.ok("manager1", "GET", "stores");
+  const main = (stores.stores as Array<{ id: string; kind: string }>).find((s) => s.kind === "MAIN") ?? stores.stores[0];
+  const stock = await venue.ok("manager1", "GET", "inventory/items");
+  const mince = stock.find((i: { name: string }) => /mince/i.test(i.name));
+  await venue.ok("manager1", "PATCH", `stock/items/${mince.id}`, { stockKind: "WEIGHT" });
+  await venue.ok("manager1", "POST", "deliveries", { supplierName: "Lakeview Butchery", storeId: main.id, lines: [{ inventoryItemId: mince.id, amount: "10", unit: "kg", unitCost: "18000" }] });
+  await venue.ok("manager1", "POST", "stock/take-out", { inventoryItemId: mince.id, amount: "0.5", unit: "kg", reason: "SPOILED_OR_EXPIRED", note: "Left out overnight" });
+  await venue.ok("manager1", "POST", "stock/take-out", { inventoryItemId: mince.id, amount: "0.2", unit: "kg", reason: "STAFF_MEAL", forWhom: "Kitchen team" });
+  const count = await venue.ok("manager1", "POST", "stock-counts", { storeId: main.id, kind: "SPOT", inventoryItemIds: [mince.id] });
+  await venue.ok("manager1", "PUT", `stock-counts/${count.id}/lines/${mince.id}`, { amount: "6", unit: "kg" });
+  const closed = await venue.call("manager1", "POST", `stock-counts/${count.id}/close`, {});
+  if (closed.status >= 300) {
+    await venue.ok("manager1", "POST", `stock-counts/${count.id}/manager-note`, { note: "Some went to the second kitchen and was not written down" });
+    await venue.ok("manager1", "POST", `stock-counts/${count.id}/close`, {});
+  }
+}

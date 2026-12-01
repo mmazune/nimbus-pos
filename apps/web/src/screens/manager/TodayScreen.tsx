@@ -128,7 +128,7 @@ export function ManagerTodayScreen() {
                   <Skeleton rows={3} />
                 )}
               </Section>
-              <Section label="Sales by hour, UGX thousands" phone={false}>
+              <Section label="Sent by hour, UGX thousands" phone={false}>
                 <div className="flex flex-col px-kit-20 pb-kit-12">
                   {hourRows.length === 0 ? (
                     <Text variant="sup" tone="muted">Nothing sent yet today.</Text>

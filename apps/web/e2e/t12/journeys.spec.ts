@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { LAPTOP, PHONE, businessDay, costTheBurger, parseCsv, prove, signIn, venue } from "./helpers";
+import { LAPTOP, PHONE, businessDay, costTheBurger, parseCsv, prove, signIn, stockDay, venue } from "./helpers";
 
 /**
  * T12 phase 6, on a fresh demo venue at 1440 × 900 and 390 × 844:
@@ -53,6 +53,7 @@ async function voidLines(n: number) {
 
 test("every report opens on its answer, filters by date and downloads its CSV", async ({ browser }) => {
   await costTheBurger();
+  await stockDay();
   await voidLines(3);
   const book = await venue.ok("manager1", "GET", "report-book");
   expect(book.reports.length, "the report book has 24 reports").toBe(24);
@@ -81,11 +82,9 @@ test("every report opens on its answer, filters by date and downloads its CSV", 
     expect(file.suggestedFilename(), `${r.key}: named after the report`).toContain(r.key);
     opened.push(r.key);
     await prove(lap, DRAWN[r.key] ?? `Report-${r.key}`);
-    if (DRAWN[r.key]) {
-      await ph.goto(url);
-      await answered(ph);
-      await prove(ph, `${DRAWN[r.key]}-Phone`);
-    }
+    await ph.goto(url);
+    await answered(ph);
+    await prove(ph, `${DRAWN[r.key] ?? `Report-${r.key}`}-Phone`);
   }
   expect(opened.length).toBe(24);
   await lap.goto("/manager/reports");
@@ -129,6 +128,52 @@ test("the manager downloads the voids CSV and its rows match the screen", async 
   }).sort();
   expect(fromScreen, "item and value of every row").toEqual(fromCsv);
   await prove(lap, "Report-Voids-After-Download");
+  await lap.context().close();
+});
+
+test("the other ways out, each clicked once: carry to tomorrow, send, remove, change the method", async ({ browser }) => {
+  const st = await venue.ok("manager1", "GET", "day-close");
+  const ends = st.looseEnds as Json[];
+  const unsent = ends.filter((e) => e.kind === "UNSENT_LINE");
+  expect(unsent.length, "the venue has unsent lines").toBeGreaterThan(1);
+  const lap = await signIn(browser, "manager1", LAPTOP);
+  await lap.goto("/manager/overview/close");
+  // Send one unsent line, remove another.
+  const sendRow = lap.locator('[data-loose-end="UNSENT_LINE"]').first();
+  await expect(sendRow.getByRole("button", { name: "Send it" })).toBeVisible();
+  const before = await lap.locator('[data-loose-end="UNSENT_LINE"]').count();
+  await sendRow.getByRole("button", { name: "Send it" }).click();
+  await expect(lap.locator('[data-loose-end="UNSENT_LINE"]')).not.toHaveCount(before);
+  const mid = await lap.locator('[data-loose-end="UNSENT_LINE"]').count();
+  if (mid > 0) {
+    await lap.locator('[data-loose-end="UNSENT_LINE"]').first().getByRole("button", { name: "Remove it" }).click();
+    await expect(lap.locator('[data-loose-end="UNSENT_LINE"]')).not.toHaveCount(mid);
+  }
+  // Carry one open table to tomorrow, with a reason.
+  const tables = await lap.locator('[data-loose-end="OPEN_TABLE"]').count();
+  await lap.locator('[data-loose-end="OPEN_TABLE"]').first().getByRole("button", { name: "Carry to tomorrow" }).click();
+  await lap.getByRole("dialog").getByLabel("Why, if you want to say").fill("Guests past midnight");
+  await lap.getByRole("dialog").getByRole("button", { name: "Carry to tomorrow" }).click();
+  await expect(lap.locator('[data-loose-end="OPEN_TABLE"]')).toHaveCount(tables - 1);
+  // A pending mobile-money payment, settled by changing the method to cash.
+  const open = (await venue.ok("manager1", "GET", "day-close")).looseEnds.find((e: Json) => e.kind === "OPEN_TABLE");
+  const pend = await venue.ok("cashier1", "POST", `pos/orders/${open.subjectId}/payments/pending`, { amount: "5000", payerPhone: "+256700000124" });
+  await lap.reload();
+  await lap.locator('[data-loose-end="PAYMENT_PENDING"]').getByRole("button", { name: "Change the method" }).click();
+  await lap.getByRole("dialog").getByLabel("Why the method changes").fill("Guest paid in cash instead");
+  await prove(lap, "Day-Close-Change-Method");
+  await lap.getByRole("dialog").getByRole("button", { name: "Change the method" }).click();
+  await expect(lap.locator('[data-loose-end="PAYMENT_PENDING"]')).toHaveCount(0);
+  const pays = await venue.ok("manager1", "GET", `pos/orders/${open.subjectId}/payments`);
+  const p = (Array.isArray(pays) ? pays : pays.data ?? pays.payments ?? []).find((x: Json) => x.id === pend.id);
+  expect(p?.method, "the method changed on the server").toBe("CASH");
+  // The phone: tapping a loose end offers its ways out in a sheet.
+  const ph = await signIn(browser, "manager1", PHONE);
+  await ph.goto("/manager/overview/close");
+  await ph.getByRole("button", { name: /still open/ }).first().click();
+  await expect(ph.getByRole("dialog").getByRole("button", { name: "Carry to tomorrow" })).toBeVisible();
+  await prove(ph, "Day-Close-Phone-Ways-Out");
+  await ph.context().close();
   await lap.context().close();
 });
 
