@@ -50,15 +50,17 @@ test("a till UGX 20,000 short waits; after a reload it still waits; the supervis
   await expect(page.locator("[data-till-waiting]")).toBeVisible();
   await shot8(page, "phase1-Till-waiting-after-reload-1280x800.png");
   await rule10(page, "Till waiting after reload 1280", log);
+  // T11 (T9 RT6 R6): the demo venue's till for cashier1 was opened by supervisor1, and whoever
+  // opened or works a drawer never signs its difference, so the second supervisor signs.
   await page.locator("[data-till-waiting]").getByRole("button", { name: "A supervisor signs here" }).click();
-  for (const d of venuePerson("supervisor1").pin) await page.locator("[data-pin-pad]").getByRole("button", { name: d, exact: true }).click();
+  for (const d of venuePerson("supervisor2").pin) await page.locator("[data-pin-pad]").getByRole("button", { name: d, exact: true }).click();
   await expect(page.getByText("A supervisor signed the difference. The till is closed.")).toBeVisible();
   const signed = await api<Json>((await as("manager1")).token, "GET", `/tills/${tillId}`);
-  const sup = await api<Json>((await as("supervisor1")).token, "GET", "/auth/me");
+  const sup = await api<Json>((await as("supervisor2")).token, "GET", "/auth/me");
   expect(signed.varianceSignedOffById).toBe(sup.id);
   expect(signed.closedAt).toBeTruthy();
-  expectNoPin(await page.content(), [venuePerson("supervisor1").pin], "the till screen");
-  log.signed = { by: "supervisor1", closed: Boolean(signed.closedAt) };
+  expectNoPin(await page.content(), [venuePerson("supervisor2").pin], "the till screen");
+  log.signed = { by: "supervisor2", closed: Boolean(signed.closedAt) };
   save8("phase1-till.json", log);
   await ctx.close();
 });

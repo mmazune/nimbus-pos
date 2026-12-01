@@ -8,7 +8,8 @@
 # Results (Playwright's line reporter, test names and counts only) go to reports/proof/T8/runs/.
 set -uo pipefail
 web="$(cd "$(dirname "$0")/../.." && pwd)"
-out="$web/../../reports/proof/T8/runs"
+# T11: results go to reports/proof/T11/runs; T11's specs live in e2e/t8 (t11-*); part C adds T11's chains.
+out="$web/../../reports/proof/${RUNS_TRACK:-T11}/runs"
 mkdir -p "$out"
 n="${1:-3}"; label="${2:-final}"
 cd "$web"
@@ -17,7 +18,8 @@ for i in $(seq 1 "$n"); do
   for part in A B C; do
     # C: the chains again with the waiter's and the chef's terminals at 390 × 844.
     phone=0
-    if [ "$part" = A ]; then specs="e2e/t1 e2e/order e2e/t5"; elif [ "$part" = B ]; then specs="e2e/t8"; else specs="e2e/t8/chains.spec.ts"; phone=1; fi
+    # T11: a trailing slash, because Playwright reads each as a pattern ("e2e/t1" also matched e2e/t10).
+    if [ "$part" = A ]; then specs="e2e/t1/ e2e/order/ e2e/t5/"; elif [ "$part" = B ]; then specs="e2e/t8/"; else specs="e2e/t8/chains.spec.ts $(cd "$web" && ls e2e/t8/t11-*chain*.spec.ts 2>/dev/null | tr '\n' ' ')"; phone=1; fi
     f="$out/$label-run$i-$part.txt"
     echo "=== $label run $i part $part on $sha $(date -u +%FT%TZ): $specs" > "$f"
     # The PIN scan (Done-when 5) runs in the same venue session, after the tests, over the proof

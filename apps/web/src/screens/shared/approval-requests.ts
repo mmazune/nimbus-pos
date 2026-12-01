@@ -69,6 +69,7 @@ export function pinRefusalWords(code: string | null, status: number, triesLeft: 
   if (status === 429 || code === "PIN_TRIES_USED") return "Too many wrong PINs. It waits in Approvals now.";
   if (code === "OWN_REQUEST") return "You cannot approve your own request. Another supervisor types their PIN.";
   if (code === "NEEDS_MANAGER") return "This needs a manager’s PIN.";
+  if (code === "OWN_TILL") return "Whoever opened or works this till cannot sign it. Another supervisor types their PIN.";
   if (code === "NEEDS_SUPERVISOR") return "That PIN cannot approve this. A supervisor types their own PIN.";
   if (status === 409) return "Someone has already answered this.";
   return triesLeft > 0 ? `That PIN is not recognised. ${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left.` : "That PIN is not recognised.";

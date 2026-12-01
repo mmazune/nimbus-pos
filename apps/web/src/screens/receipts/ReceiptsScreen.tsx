@@ -492,7 +492,14 @@ export function RefundSheet({
     <Sheet
       placement={place}
       title={waiting ? `Refund · needs a manager` : `Refund · bill ${bill}`}
-      summary={summary.remainingRefundable !== undefined ? `Up to UGX ${groupCents(toCents(String(summary.remainingRefundable)))} can be refunded.` : undefined}
+      summary={
+        // T9: a refund never exceeds what is left on the one payment it goes back to.
+        usable.length > 1 && chosen?.refundableAmount !== undefined
+          ? `Up to UGX ${groupCents(toCents(String(chosen.refundableAmount)))} from this payment.`
+          : summary.remainingRefundable !== undefined
+            ? `Up to UGX ${groupCents(toCents(String(summary.remainingRefundable)))} can be refunded.`
+            : undefined
+      }
       onClose={onClose}
       footer={
         done ? (
