@@ -213,7 +213,7 @@ test("split the bill four ways from the table actions sheet", async ({ browser }
   // Waiter: two lines on M06, one for guest 1 and one for guest 2, set on the line before Send.
   await openTable(W.page, "waiter", (await tableByLabel("M06")).id);
   await W.page.getByRole("button", { name: "Sides", exact: true }).click();
-  const sides = W.page.locator("[data-order-items] button:not([aria-disabled])");
+  const sides = W.page.locator("[data-order-items] button:not([data-item-state=soldOut])");
   for (const [i, g] of [[0, "1"], [1, "2"]] as const) {
     await sides.nth(i).click();
     const sheet = W.page.locator("[data-order-item-sheet]");

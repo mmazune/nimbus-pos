@@ -66,7 +66,7 @@ test("one menu call; 2 left, then sold out, on three terminals within 10 seconds
   if (await bSheet.count()) await bSheet.getByRole("button", { name: /^Add/ }).click();
   await B.page.getByRole("tab", { name: "Drinks" }).click();
   await B.page.getByRole("button", { name: "Soft drinks", exact: true }).click().catch(() => undefined);
-  const soft = B.page.locator("[data-order-items] button:not([aria-disabled])").first();
+  const soft = B.page.locator("[data-order-items] button:not([data-item-state=soldOut])").first();
   const softName = ((await soft.getAttribute("aria-label")) ?? "").split(",")[0];
   await soft.click();
   const softSheet = B.page.locator("[data-order-item-sheet]");

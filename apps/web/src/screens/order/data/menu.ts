@@ -39,6 +39,8 @@ export type MenuItem = {
   priceMinor: Minor;
   /** On offer: the usual price, shown struck beside the offer price (the server prices the line). */
   normalPriceMinor?: Minor;
+  /** T11: a happy-hour price is on now, until "19:00" (T9 happy hours; the server prices the line). */
+  happyUntil?: string;
   station: string | null;
   sectionKey: string | null;
   groupId: string | null;

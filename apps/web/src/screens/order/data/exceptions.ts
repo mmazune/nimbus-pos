@@ -106,3 +106,32 @@ export async function loadPayExtras(ctx: Ctx, orderId: string): Promise<PayExtra
       .map((p) => ({ id: p.id, amountMinor: toMinor(p.amount ?? 0) ?? 0, createdAt: p.createdAt ?? null })),
   };
 }
+
+/**
+ * The menu with the happy-hour prices that are on now: the tile shows the happy price with the usual
+ * one struck, and "Happy hour". Only items sold as one thing (a measure row keeps its own prices).
+ */
+type HappyItem = { id: string; priceMinor: number; normalPriceMinor?: number; happyUntil?: string; servings: Array<{ priceMinor: number }> };
+export function withHappyHours<I extends HappyItem, M extends { items: Record<string, I> }>(menu: M | undefined, rows: readonly HappyHour[] | undefined, at = new Date()): M | undefined {
+  if (!menu || !rows?.length) return menu;
+  let items: Record<string, I> | null = null;
+  for (const id of new Set(rows.map((r) => r.menuItemId))) {
+    const item = menu.items[id];
+    if (!item || item.servings.length > 1) continue;
+    const h = happyHourNow(rows, id, at);
+    if (!h) continue;
+    const price = toMinor(h.price);
+    if (price === null) continue;
+    const usual = item.servings[0]?.priceMinor ?? item.priceMinor;
+    if (price >= usual) continue;
+    items = items ?? { ...menu.items };
+    items[id] = {
+      ...item,
+      priceMinor: price,
+      normalPriceMinor: usual,
+      happyUntil: hhmmOfMinute(h.endMinute),
+      servings: item.servings.map((v) => ({ ...v, priceMinor: price })),
+    };
+  }
+  return items ? { ...menu, items } : menu;
+}

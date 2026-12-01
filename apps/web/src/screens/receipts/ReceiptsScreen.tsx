@@ -13,6 +13,8 @@ import { getCashierReceipt } from "@/lib/cashier/receipts";
 import { deriveRefundableAmount, deriveRefundStatus } from "@/lib/cashier/refund-state";
 import { validateRefundInput } from "@/lib/cashier/refund-validation";
 import { createCashierRefund, listCashierOrderRefunds } from "@/lib/cashier/refunds";
+
+import { ChangeMethodSheet } from "./ChangeMethodSheet";
 import { apiRequest } from "@/lib/api/client";
 
 import { groupCents, shortName, toCents } from "../floor/floor-model";
@@ -95,6 +97,10 @@ export function ReceiptsScreen() {
   const branch = branchId as string;
   const ready = Boolean(accessToken && branchId);
   const canRefund = Boolean(user?.permissions?.includes("pos:refund:create"));
+  // T11: a payment recorded as the wrong method (a payment write: cashier, manager).
+  const canChangeMethod = Boolean(user?.permissions?.includes("pos:payment:create"));
+  const [changing, setChanging] = useState(false);
+  const [changedWords, setChangedWords] = useState<string | null>(null);
   const [when, setWhen] = useState<"today" | "earlier">("today");
   const [query, setQuery] = useState("");
   const [refunding, setRefunding] = useState(false);
@@ -233,6 +239,12 @@ export function ReceiptsScreen() {
           <Text variant="body" strong>{`UGX ${groupCents(toCents(receipt.totals?.paid ?? receipt.totals?.total) - givenBack)}`}</Text>
         </div>
       ) : null}
+      {changedWords ? <Text variant="sup" tone="green">{changedWords}</Text> : null}
+      {canChangeMethod && paid.length ? (
+        <Button tone="text" data-change-method-open onClick={() => { setChangedWords(null); setChanging(true); }}>
+          Wrong method?
+        </Button>
+      ) : null}
       {canRefund ? (
         <Button tone="tonal" icon="lock" data-action="REFUND" onClick={() => setRefunding(true)}>
           Refund
@@ -301,6 +313,21 @@ export function ReceiptsScreen() {
       <Text variant="small" tone="muted">{`The newest ${TODAY_READ} paid bills are shown.`}</Text>
     ) : null;
 
+  const changeSheet =
+    changing && selectedId ? (
+      <ChangeMethodSheet
+        placement={wide.phone ? "bottom" : "middle"}
+        ctx={{ token, branchId: branch }}
+        payments={paid}
+        onClose={() => setChanging(false)}
+        onDone={(words) => {
+          setChanging(false);
+          setChangedWords(words);
+          void detailQ.refetch();
+        }}
+      />
+    ) : null;
+
   const refundSheet =
     refunding && selectedId ? (
       <RefundSheet
@@ -356,6 +383,8 @@ export function ReceiptsScreen() {
           </Sheet>
         ) : null}
         {refundSheet}
+      {changeSheet}
+        {changeSheet}
       </div>
     );
   }
@@ -383,6 +412,7 @@ export function ReceiptsScreen() {
         {panel}
       </aside>
       {refundSheet}
+      {changeSheet}
     </div>
   );
 }

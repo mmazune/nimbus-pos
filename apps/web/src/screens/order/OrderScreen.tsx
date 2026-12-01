@@ -15,7 +15,7 @@ import { useMenu } from "./data/useMenu";
 import { formatMoney } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
-import { addTip, changeMethod, confirmPending, loadPayExtras, payPending } from "./data/exceptions";
+import { addTip, changeMethod, confirmPending, listHappyHours, loadPayExtras, payPending, withHappyHours } from "./data/exceptions";
 import { SoldOutItemSheet } from "./parts/SoldOutItemSheet";
 import { RefundSheet } from "../receipts/ReceiptsScreen";
 import { orderRaw, payByReference, printedBills, receiptOf, sharesOf } from "./data/order";
@@ -102,7 +102,16 @@ export function OrderScreen(props: OrderScreenProps) {
   const serverActions = session.order?.allowedActions ?? null;
   const rights = useMemo(() => withAllowedActions(baseRights, session.order ? serverActions : null), [baseRights, serverActions, session.order]);
   const menuQ = useMenu(ctx);
-  const menu = menuQ.data;
+  // T11: happy-hour prices that are on now (re-read every minute, so a window that opens or ends shows).
+  const happyQ = useQuery({
+    queryKey: ["order-screen", "happy-hours", branchId],
+    enabled: Boolean(ctx),
+    queryFn: () => listHappyHours(ctx!),
+    refetchInterval: 60_000,
+    retry: false,
+  });
+  const happyAt = happyQ.dataUpdatedAt;
+  const menu = useMemo(() => withHappyHours(menuQ.data, happyQ.data, happyAt ? new Date() : undefined), [menuQ.data, happyQ.data, happyAt]);
   const tillQ = useQuery({
     queryKey: ["order-screen", "till", branchId, user?.id],
     enabled: Boolean(ctx && baseRights.canPay),

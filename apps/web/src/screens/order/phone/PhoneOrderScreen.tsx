@@ -67,6 +67,8 @@ function Items({ items, onPick }: { items: MenuItem[]; onPick: Props["onPick"] }
           soldOut={item.availability.state === "soldOut" ? (soldSince(item) ? `Sold out since ${soldSince(item)}` : "Sold out") : undefined}
           left={item.availability.state === "low" ? item.availability.left : undefined}
               check={item.availability.state === "check"}
+              was={item.normalPriceMinor !== undefined ? groupShillings(item.normalPriceMinor) : undefined}
+              offer={item.happyUntil ? "Happy hour" : undefined}
           onPick={(key) => onPick(item, item.servings.find((s) => s.id === key) ?? null)}
         />
       ))}
@@ -81,6 +83,8 @@ function Items({ items, onPick }: { items: MenuItem[]; onPick: Props["onPick"] }
               soldOutSince={soldSince(item)}
               left={item.availability.state === "low" ? item.availability.left : undefined}
               check={item.availability.state === "check"}
+              was={item.normalPriceMinor !== undefined ? groupShillings(item.normalPriceMinor) : undefined}
+              offer={item.happyUntil ? "Happy hour" : undefined}
               onClick={() => onPick(item, item.servings[0] ?? null)}
             />
           ))}
