@@ -24,7 +24,10 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-const day = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+// The venue's business day (Kampala, ending at the venue's hour: 05:00 by default), never the
+// calendar date — just after midnight the business day is still yesterday's.
+const day = (d: Date, endsHour = 5) =>
+  new Date(d.getTime() + 3 * 3600_000 - endsHour * 3600_000).toISOString().slice(0, 10);
 
 describe('RT9 report book sums', () => {
   it('a 20,000 bill paid half yesterday, half today: sales-by-waiter over both days is 20,000, not 40,000 [emulation: first payment moved back a day by SQL]', async () => {
