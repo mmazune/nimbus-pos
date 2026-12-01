@@ -52,6 +52,8 @@ describe('OrdersService', () => {
       reservation: { findMany: jest.fn().mockResolvedValue([]), updateMany: jest.fn() },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
       $queryRaw: jest.fn().mockResolvedValue([]),
+      // T9 phase 1: orders are numbered under a branch lock inside a transaction.
+      $executeRaw: jest.fn().mockResolvedValue(0),
       table: {
         findFirst: jest.fn(),
       },
