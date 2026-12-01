@@ -1,0 +1,37 @@
+T10 journeys, three runs in a row, each on a fresh demo venue (stack.sh), web = production build on :3200. 2026-12-01T11:55:08Z ; build and spec as committed at 0457bcf (the header was written before that commit)
+== run 1
+t10-stack: database nimbus_event_t10_485a7514
+  ✓  1 [t10] › e2e/t10/journeys.spec.ts:67:5 › each role lands on its own Today, with its drawn bar (6.7s)
+  ✓  2 [t10] › e2e/t10/journeys.spec.ts:90:5 › journey 1: add a menu item with a recipe and see its cost (5.7s)
+  ✓  3 [t10] › e2e/t10/journeys.spec.ts:140:5 › journey 2: add eight tables to Main hall (13.6s)
+  ✓  4 [t10] › e2e/t10/journeys.spec.ts:169:5 › journey 3: onboard a waiter and hand her the setup code (6.5s)
+  ✓  5 [t10] › e2e/t10/journeys.spec.ts:210:5 › journey 4: approve from the phone (a till difference: decision D7) (1.1m)
+  ✓  6 [t10] › e2e/t10/journeys.spec.ts:240:5 › journey 5: receive a delivery and see the average cost change (18.5s)
+  ✓  7 [t10] › e2e/t10/journeys.spec.ts:277:5 › journey 6: close a count with a note (11.9s)
+  ✓  8 [t10] › e2e/t10/journeys.spec.ts:313:5 › owner screens across branches (12.2s)
+  8 passed (2.4m)
+exit 0 (8 passed, 0 failed)
+== run 2
+t10-stack: database nimbus_event_t10_c1871c5c
+  ✓  1 [t10] › e2e/t10/journeys.spec.ts:67:5 › each role lands on its own Today, with its drawn bar (6.3s)
+  ✓  2 [t10] › e2e/t10/journeys.spec.ts:90:5 › journey 1: add a menu item with a recipe and see its cost (5.0s)
+  ✓  3 [t10] › e2e/t10/journeys.spec.ts:140:5 › journey 2: add eight tables to Main hall (13.6s)
+  ✓  4 [t10] › e2e/t10/journeys.spec.ts:169:5 › journey 3: onboard a waiter and hand her the setup code (3.5s)
+  ✓  5 [t10] › e2e/t10/journeys.spec.ts:210:5 › journey 4: approve from the phone (a till difference: decision D7) (1.0m)
+  ✓  6 [t10] › e2e/t10/journeys.spec.ts:240:5 › journey 5: receive a delivery and see the average cost change (12.1s)
+  ✓  7 [t10] › e2e/t10/journeys.spec.ts:277:5 › journey 6: close a count with a note (9.7s)
+  ✓  8 [t10] › e2e/t10/journeys.spec.ts:313:5 › owner screens across branches (10.6s)
+  8 passed (2.1m)
+exit 0 (8 passed, 0 failed)
+== run 3
+t10-stack: database nimbus_event_t10_29adba87
+  ✓  1 [t10] › e2e/t10/journeys.spec.ts:67:5 › each role lands on its own Today, with its drawn bar (6.8s)
+  ✓  2 [t10] › e2e/t10/journeys.spec.ts:90:5 › journey 1: add a menu item with a recipe and see its cost (5.5s)
+  ✓  3 [t10] › e2e/t10/journeys.spec.ts:140:5 › journey 2: add eight tables to Main hall (14.7s)
+  ✓  4 [t10] › e2e/t10/journeys.spec.ts:169:5 › journey 3: onboard a waiter and hand her the setup code (5.1s)
+  ✓  5 [t10] › e2e/t10/journeys.spec.ts:210:5 › journey 4: approve from the phone (a till difference: decision D7) (1.1m)
+  ✓  6 [t10] › e2e/t10/journeys.spec.ts:240:5 › journey 5: receive a delivery and see the average cost change (13.2s)
+  ✓  7 [t10] › e2e/t10/journeys.spec.ts:277:5 › journey 6: close a count with a note (10.5s)
+  ✓  8 [t10] › e2e/t10/journeys.spec.ts:313:5 › owner screens across branches (11.0s)
+  8 passed (2.2m)
+exit 0 (8 passed, 0 failed)
