@@ -38,8 +38,10 @@ export function ManagerTodayScreen() {
   const pay = useBoQuery<ReportAnswer>(["report", "payments-by-method", day, day, "{}"], report("payments-by-method"), { refetchMs: 60_000 });
 
   const asAt = clock(dash.data?.calculatedAt ?? summary.data?.calculatedAt);
-  const sales = dash.data?.today.grossSales;
-  const bills = dash.data?.today.orderCount ?? 0;
+  // Today is report 1 so far (05-reports): the business day's payments, not the calendar day's.
+  const t0 = dayFig.data?.totals;
+  const sales = t0 ? String(t0.paidTotal ?? "0") : undefined;
+  const bills = (pay.data?.rows ?? []).filter((r) => r.status === "COMPLETED").reduce((a, r) => a + Number(r.count ?? 0), 0);
   const openValue = useMemo(() => (open.data?.orders ?? []).reduce((a, o) => a + toCents(o.total), 0n), [open.data]);
   const openCount = open.data?.total ?? dash.data?.openOrders ?? 0;
   const t = dayFig.data?.totals;
@@ -68,7 +70,7 @@ export function ManagerTodayScreen() {
   }, [waiting.data, alerts.data, router]);
 
   const stats: Stat[] = [
-    { key: "sales", label: "Sales today", value: sales ? ugx(sales) : "…", line: `${bills} bill${bills === 1 ? "" : "s"} paid`, onClick: () => void router.push("/manager/reports/day") },
+    { key: "sales", label: "Paid today", value: sales ? ugx(sales) : "…", line: `${bills} payment${bills === 1 ? "" : "s"}`, onClick: () => void router.push("/manager/reports/day") },
     { key: "open", label: "Open now", value: `${openCount} bill${openCount === 1 ? "" : "s"}`, line: ugx(openValue), onClick: () => void router.push("/manager/operations/floor") },
     { key: "voids", label: "Voids", value: t ? String(Number(t.voidLines ?? 0)) : "…", line: t ? ugx(String(t.voidValue ?? "0")) : "", onClick: () => void router.push("/manager/reports/voids") },
     { key: "discounts", label: "Discounts", value: summary.data ? ugx(summary.data.discountTotal) : "…", line: summary.data && toCents(summary.data.refundsTotal) > 0n ? `Refunds ${ugx(summary.data.refundsTotal)}` : "Today", onClick: () => void router.push("/manager/reports/discounts") },
@@ -106,10 +108,10 @@ export function ManagerTodayScreen() {
           <Skeleton rows={4} />
         ) : phone ? (
           <>
-            <Card label="Sales today" padding="roomy">
-              <Text variant="cap" tone="muted">Sales today</Text>
-              <Text variant="titleLg" as="p">{ugx(sales)}</Text>
-              <Text variant="sup" tone="muted">{`${bills} bills · ${openCount} open now${t ? ` · ${Number(t.voidLines ?? 0)} voids` : ""}`}</Text>
+            <Card label="Paid today" padding="roomy">
+              <Text variant="cap" tone="muted">Paid today</Text>
+              <Text variant="titleLg" as="p">{sales ? ugx(sales) : "…"}</Text>
+              <Text variant="sup" tone="muted">{`${bills} payments · ${openCount} open now${t ? ` · ${Number(t.voidLines ?? 0)} voids` : ""}`}</Text>
             </Card>
             <NeedsYou needs={needs} phone quiet="Nothing waits for you right now." />
             <div className="flex gap-kit-12">{actions(true)}</div>
@@ -124,9 +126,9 @@ export function ManagerTodayScreen() {
               <Section label="How it was paid" phone={false}>
                 {mix ? (
                   <>
-                    <MoneyLine label="Cash" value={ugx(mix.cash)} />
-                    <MoneyLine label="Mobile money" value={ugx(mix.momo)} />
-                    <MoneyLine label="Card" value={ugx(mix.card)} />
+                    <MoneyLine label="Cash" value={ugx(String(t0?.paidCash ?? mix.cash))} />
+                    <MoneyLine label="Mobile money" value={ugx(String(t0?.paidMobileMoney ?? mix.momo))} />
+                    <MoneyLine label="Card" value={ugx(String(t0?.paidCard ?? mix.card))} />
                     <MoneyLine label="Pending" value={pay.data ? `${pendingCount} · ${ugx(pendingValue)}` : "…"} />
                   </>
                 ) : (

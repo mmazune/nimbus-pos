@@ -31,6 +31,10 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
 
 ## Left out, and why
 - D18 21 screens at 18–19 after three review rounds, each named with what would lift it (see the report).
+- D19 Back-office figures show whole shillings, rounded half up (`figure()` in `lib/backoffice/money.ts`, used by T10's screens too). Shillings have no cents in use and the reviewer marked "29,007.50" as a fault; every sum is still made in exact cents first, so a shown total can differ from the sum of shown rows by a shilling, and the CSV (the server's file) keeps the cents.
+- D20 Today shows "Paid today" from the report book's day report for the business day (05: Today is report 1 so far), for the manager and the owner, instead of the dashboard's calendar-day sales; between midnight and the day's end hour it no longer drops to zero while the day is still open.
+- D21 Till report "Cash from bills" = expected − float − paid in + paid out + dropped, from the answer's own figures (T9's expected cash adds paid in and takes off cash refunds), labelled "less any cash refunds".
+- D22 A suspended waiter's PIN was accepted once in T10's proof spec on the final build (`final_t10_proof_attempt1_failed.txt`) and refused in every other run; run alone it passed. Listed for T13 as a possible race between suspending and the PIN check, not only a flake.
 
 ## Left out, and why
 

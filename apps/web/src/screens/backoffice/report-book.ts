@@ -142,9 +142,10 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       const rows = a.rows;
       const float = sumCents(rows, "float");
       const out = sumCents(rows, "paidOut") + sumCents(rows, "dropped");
-      // What came in from bills: the drawer should hold float + cash in − out, so cash in = expected − float + out
-      // (the answer's own figures; its cashIn column counts manual cash-in only).
-      const fromBills = (r: ReportRow) => cents(r.expected) - cents(r.float) + cents(r.paidOut) + cents(r.dropped);
+      // What came in from bills. The till's expected cash is float + cash sales + paid in − drops − paid out
+      // − cash refunds (tills.service computeExpectedCash), so cash sales less cash refunds =
+      // expected − float − paid in + paid out + dropped (the answer's own figures).
+      const fromBills = (r: ReportRow) => cents(r.expected) - cents(r.float) - cents(r.cashIn) + cents(r.paidOut) + cents(r.dropped);
       const cashIn = rows.reduce((a, r) => a + fromBills(r), 0n);
       const diff = cents(a.totals.difference);
       const expected = sumCents(rows, "expected");
@@ -152,7 +153,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       return {
         tiles: [
           { key: "float", label: "Float, UGX", value: figure(float), line: plural(rows.length, "till") },
-          { key: "in", label: "Cash from bills, UGX", value: figure(cashIn), line: "into the drawers" },
+          { key: "in", label: "Cash from bills, UGX", value: figure(cashIn), line: "less any cash refunds" },
           { key: "out", label: "Out of the drawer, UGX", value: figure(out), line: "paid out and dropped" },
           { key: "diff", label: "Difference, UGX", value: counted.length ? signed(diff) : "—", line: counted.length === rows.length ? "every till counted" : `${rows.length - counted.length} not counted yet` },
         ],
