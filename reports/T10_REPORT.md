@@ -144,5 +144,5 @@ Found for T9: recipe cost ignores units (UGX 3,301,200 for a burger); ledger sto
 For T8: /login should send owners and accountants to their Today (until then /owner/sign-in).
 Left out (listed with milestones): void/discount requests (E9), day close (E11), alerts (E10), report screens (T9).
 Branch t10/back-office pushed; no pull request.
-You need to: review reports/proof/T10/BESIDE.md and the decisions in reports/T10_REPORT.md.
+You need to: nothing further for this track; the screens beside their drawings are in reports/proof/T10/BESIDE.md.
 ```
