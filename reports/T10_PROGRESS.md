@@ -6,7 +6,8 @@ Branch `t10/back-office`, cut from `rebuild/main` 3239417; merges `origin/t5/joi
 
 - Phases 1-3 written: kit/laptop (AppBar, ControlPanel, DataTable, StatRow, SidePanel, ShareRow, TextInput, SelectInput), BackOfficeShell (laptop bar / phone bar under 640 px), sign-in for owner and accountant (/owner/sign-in, /accounting/sign-in), More per role, manager Today, Approvals (+ phone record), owner Today/Branches/Branch/Alerts, accountant Today, Reports (all three), Menu list and item.
 - Proof driver: `apps/web/e2e/t10/stack.sh node e2e/t10/driver.mjs` (fresh demo venue, API :4200, web :3200).
-- Next: drive menu journey; phase 4 (floor/areas, stores, settings), 5 (staff), 6 (stock/costs), 7.
+- Phases 4-6 written and driven (journeys 1, 2, 3, 5, 6 seen working on dev). Phase 7 started: old pages under the drawn bar, replaced pages redirected.
+- Next: fixes from the advisor review (recipe waste kept on save, settings defaults, More has Menu/Staff, wording scan, gates on a built app, own e2e config, three runs, proof beside drawings, reviewer scores, report).
 
 ## Decisions taken
 
