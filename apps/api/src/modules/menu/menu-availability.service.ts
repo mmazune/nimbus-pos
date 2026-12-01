@@ -273,6 +273,40 @@ export class MenuAvailabilityService {
           ids.add(t.id);
         }
       }
+      // A vouch ("We have it") or its clearing, a dish's own stock mode or low mark, and the
+      // venue's mode change the answer without moving stock; they are carried too.
+      const window = { ...(from ? { gt: from } : {}), lte: cursor };
+      const [vouched, edited, settings] = await Promise.all([
+        this.prisma.stockAvailabilityOverride.findMany({
+          where: {
+            branchId: ctx.branchId,
+            OR: [{ createdAt: window }, { clearedAt: window }],
+          },
+          select: { menuItemId: true },
+        }),
+        this.prisma.menuItem.findMany({
+          where: { branchId: ctx.branchId, soldAs: { not: 'NOT_TRACKED' }, updatedAt: window },
+          select: { id: true },
+        }),
+        from
+          ? this.prisma.orgSettings.findFirst({
+              where: { orgId: ctx.organizationId, updatedAt: window },
+              select: { orgId: true },
+            })
+          : null,
+      ]);
+      const more = [...vouched.map((v) => v.menuItemId), ...edited.map((e) => e.id)];
+      if (settings) {
+        const all = await this.prisma.menuItem.findMany({
+          where: { branchId: ctx.branchId, soldAs: { not: 'NOT_TRACKED' } },
+          select: { id: true },
+        });
+        more.push(...all.map((a) => a.id));
+      }
+      for (const id of more) {
+        stockIds.add(id);
+        ids.add(id);
+      }
     }
     const all = [...ids].sort();
     const rows = all.length

@@ -107,12 +107,10 @@ export class IdempotencyService {
         };
       }
       // T13 phase 3: a request that failed (a refusal, a timeout, a crash) did nothing; the
-      // same key sent again runs it again instead of replaying an empty answer. So does
-      // one left IN_FLIGHT for longer than any request runs (the process died mid-way).
-      const staleInFlight =
-        existing.status === 'IN_FLIGHT' &&
-        Date.now() - existing.createdAt.getTime() > 2 * 60 * 1000;
-      if (existing.status === 'FAILED' || staleInFlight) {
+      // same key sent again runs it again instead of replaying an empty answer. A key left IN_FLIGHT
+      // (the process died mid-way) is never re-run: its work may have committed; the client sends
+      // a new key.
+      if (existing.status === 'FAILED') {
         const retaken = await this.prisma.idempotencyKey.updateMany({
           where: { id: existing.id, status: existing.status },
           data: {
