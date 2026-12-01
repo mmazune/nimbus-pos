@@ -1,4 +1,5 @@
 import { allocateOrderNumber } from './order-number';
+import { StockService } from '../stock/stock.service';
 import { recipeRowsForLine } from '../stock/line-ingredients';
 import { allowedActions } from './allowed-actions';
 import {
@@ -7,6 +8,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  Optional,
 } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
 import { Prisma, OrderStatus, ShiftStatus, TableStatus } from '@prisma/client';
@@ -96,6 +98,9 @@ export class OrdersService {
     private readonly audit: AuditService,
     private readonly kdsService: KdsService,
     private readonly eventEmitter: EventEmitter2,
+    // RT6 R13: the send writes its stock rows in its own transaction. Optional so unit tests
+    // that build OrdersService alone still can.
+    @Optional() private readonly stock?: StockService,
   ) {}
 
   // ── Order Number Generation ──
@@ -1062,6 +1067,20 @@ export class OrdersService {
 
       const fireId = mode.kind === 'fire' ? (unsent.find((l) => l.fireId)?.fireId ?? null) : null;
       tickets = await this.kdsService.createTicketsForLines(tx, ctx, orderId, lineIds, { fireId });
+
+      // RT6 R13: stock leaves with the send, in this transaction. A stock fault never stops a
+      // dish reaching the kitchen (R18): it rolls back to the savepoint, is logged, and the
+      // after-commit listener tries again (idempotent).
+      if (this.stock) {
+        await tx.$executeRawUnsafe('SAVEPOINT stock_on_send');
+        try {
+          await this.stock.recordSaleInTx(tx, ctx, lineIds);
+          await tx.$executeRawUnsafe('RELEASE SAVEPOINT stock_on_send');
+        } catch (err) {
+          await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT stock_on_send');
+          this.logger.warn(`stock on send ${orderId}: ${(err as Error).message}`);
+        }
+      }
     }
 
     await tx.auditLog.create({
@@ -1577,7 +1596,12 @@ export class OrdersService {
             allergy: item.allergy,
             takeaway: item.takeaway,
             notes: item.notes,
-            metadata: item.metadata ? (item.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+            // RT6 R14: the voided part names the line it came from, so its stock is given
+            // back as its share of that line's own sale rows.
+            metadata: {
+              ...((item.metadata as Prisma.JsonObject | null) ?? {}),
+              voidedFrom: item.id,
+            } as Prisma.InputJsonValue,
             costUnit: item.costUnit,
             costTotal: item.costUnit
               ? new Decimal(item.costUnit).mul(voidQty).toDecimalPlaces(2)

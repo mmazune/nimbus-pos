@@ -188,6 +188,32 @@ describe('Sends and voids (R13, R14)', () => {
       ['REMAKE:-150', 'SALE:-150', 'SALE_REVERSAL:150'].sort(),
     );
   });
+
+  it('a "not made" void of one of two burgers on a line gives back one portion (150 g)', async () => {
+    const o = await http()
+      .post('/api/pos/orders')
+      .set(w.as(waiter.token))
+      .send({ serviceType: 'DINE_IN', tableId });
+    const a = await http()
+      .post(`/api/pos/orders/${o.body.id}/items`)
+      .set(w.as(waiter.token))
+      .send({ menuItemId: burger, quantity: 2 });
+    expect(a.status).toBe(201);
+    await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({});
+    const line = await w.prisma.orderItem.findFirstOrThrow({ where: { orderId: o.body.id } });
+    await new Promise((r) => setTimeout(r, 500));
+    const v = await http()
+      .post(`/api/pos/orders/${o.body.id}/items/${line.id}/void`)
+      .set(w.as(manager.token))
+      .send({ reason: 'GUEST_CHANGED_MIND', wasMade: false, quantity: 1 });
+    expect(v.status).toBeLessThan(300);
+    await new Promise((r) => setTimeout(r, 1500));
+    const lines = await w.prisma.orderItem.findMany({ where: { orderId: o.body.id } });
+    const rows = await w.prisma.stockMovement.findMany({
+      where: { orderItemId: { in: lines.map((l) => l.id) } },
+    });
+    expect(rows.reduce((t, r) => t + r.amount, 0)).toBe(-150);
+  });
 });
 
 describe('Take-out and PINs (R17)', () => {
@@ -203,7 +229,11 @@ describe('Take-out and PINs (R17)', () => {
           reason: 'SPOILED_OR_EXPIRED',
           supervisorPin: '80716',
         });
-    for (let i = 0; i < 8; i++) await wrong();
+    const codes: number[] = [];
+    for (let i = 0; i < 8; i++) codes.push((await wrong()).status);
+    // The wrong PINs reach the PIN check (401), then the device waits (429).
+    expect(codes.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
+    expect(codes.slice(5)).toEqual([429, 429, 429]);
     const right = await http()
       .post('/api/stock/take-out')
       .set(w.as(chef.token))
@@ -219,8 +249,9 @@ describe('Take-out and PINs (R17)', () => {
 });
 
 describe('Deliveries and the average (R15)', () => {
-  it('R15: two deliveries at once give the same moving average as one after the other', async () => {
-    const item = await newStockItem('RT6 beef fillet', '20000', '10'); // 10 kg at 20,000/kg
+  it('R15: two deliveries at once give the same moving average as one after the other (three rounds)', async () => {
+    for (let round = 0; round < 3; round++) {
+    const item = await newStockItem(`RT6 beef fillet ${round}`, '20000', '10'); // 10 kg at 20,000/kg
     const deliver = (cost: string) =>
       http()
         .post('/api/deliveries')
@@ -234,6 +265,7 @@ describe('Deliveries and the average (R15)', () => {
     const inv = await w.prisma.inventoryItem.findUniqueOrThrow({ where: { id: item } });
     // (10 kg × 20,000 + 10 × 26,000 + 10 × 32,000) / 30 kg = 26,000 a kg = 26 a gram.
     expect(Number((inv as any).costPerBase)).toBeCloseTo(26, 6);
+    }
   });
 });
 

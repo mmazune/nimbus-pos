@@ -15,6 +15,7 @@ import { QuickPinService } from '../auth/quick-pin.service';
 import { ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 import { StockService } from './stock.service';
 import { toBase } from './units';
+import { assertPinTriesLeft, recordPinRefused, rolesHere } from '../../common/pin/pin-on-device';
 
 type Ctx = { organizationId: string; branchId: string };
 type Me = { id: string; permissions: string[] };
@@ -366,7 +367,8 @@ export class StoresService {
   }
 
   /** The receiver types their own PIN; it must belong to someone here who may receive. */
-  private async receiverFromPin(ctx: Ctx, pin: string) {
+  private async receiverFromPin(ctx: Ctx, pin: string, callerId: string) {
+    await assertPinTriesLeft(this.prisma, callerId, ctx.branchId);
     const u = await this.prisma.user.findUnique({
       where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
       include: {
@@ -382,13 +384,16 @@ export class StoresService {
       u.quickPinEnabled &&
       !!u.quickPinHash &&
       u.memberships.length > 0 &&
+      !(u.pinLockedUntil && u.pinLockedUntil > new Date()) &&
       (await bcrypt.compare(String(pin), u.quickPinHash));
-    if (!ok)
+    if (!ok) {
+      await recordPinRefused(this.prisma, callerId, ctx.branchId, 'receive');
       throw new UnauthorizedException({
         code: 'PIN_NOT_RECOGNISED',
         message: 'PIN not recognised',
       });
-    const perms = u!.userRoles.flatMap((ur) =>
+    }
+    const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
       ur.role.rolePermissions.map((rp) => rp.permission.action),
     );
     if (!perms.includes('pos:store:request')) {
@@ -408,7 +413,7 @@ export class StoresService {
   ) {
     const req = await this.request(ctx, id);
     if (req.status !== 'ISSUED') throw new ConflictException(`Request is ${req.status}`);
-    const receiverId = await this.receiverFromPin(ctx, dto.pin);
+    const receiverId = await this.receiverFromPin(ctx, dto.pin, me.id);
     const given = new Map((dto.lines ?? []).map((l) => [l.lineId, l]));
     const now = new Date();
     const out = await this.prisma.$transaction(async (tx) => {
@@ -486,7 +491,7 @@ export class StoresService {
   async notArrived(ctx: Ctx, me: Me, id: string, pin: string) {
     const req = await this.request(ctx, id);
     if (req.status !== 'ISSUED') throw new ConflictException(`Request is ${req.status}`);
-    const receiverId = await this.receiverFromPin(ctx, pin);
+    const receiverId = await this.receiverFromPin(ctx, pin, me.id);
     await this.prisma.$transaction(async (tx) => {
       for (const l of req.lines) {
         const shortBy = l.issued ?? 0;
@@ -619,6 +624,11 @@ export class StoresService {
           receivedById: me.id,
         },
       });
+      // RT6 R15: the items' rows are locked (in id order, so two deliveries never deadlock)
+      // before their average is read, so deliveries at once each weigh in.
+      for (const itemId of [...new Set(dto.lines.map((x) => x.inventoryItemId))].sort()) {
+        await tx.$queryRaw`SELECT "id" FROM "inventory_items" WHERE "id" = ${itemId} FOR UPDATE`;
+      }
       for (const l of dto.lines) {
         const item = await tx.inventoryItem.findFirst({
           where: { id: l.inventoryItemId, branchId: ctx.branchId },
@@ -836,16 +846,26 @@ export class StoresService {
     });
     const book = level?.onHand ?? 0;
     const difference = counted - book;
-    await this.prisma.stockCountLine.update({
-      where: { id: line.id },
-      data: {
-        counted,
-        bookAtSave: book,
-        difference,
-        value: new Decimal(item.costPerBase).mul(difference).toDecimalPlaces(2),
-        savedAt: new Date(),
-        savedById: me.id,
-      },
+    // RT6 R18: saved under the count's row lock, and only while it is open, so a save cannot
+    // land on a count that closed a moment before.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "stock_counts" WHERE "id" = ${c.id} FOR UPDATE`;
+      const still = await tx.stockCount.findUniqueOrThrow({
+        where: { id: c.id },
+        select: { status: true },
+      });
+      if (still.status !== 'OPEN') throw new ConflictException('The count is closed');
+      await tx.stockCountLine.update({
+        where: { id: line.id },
+        data: {
+          counted,
+          bookAtSave: book,
+          difference,
+          value: new Decimal(item.costPerBase).mul(difference).toDecimalPlaces(2),
+          savedAt: new Date(),
+          savedById: me.id,
+        },
+      });
     });
     return this.getCount(ctx, me, id);
   }
@@ -943,12 +963,16 @@ export class StoresService {
     }
     const now = new Date();
     const closed = await this.prisma.$transaction(async (tx) => {
+      // RT6 R18: the count's row lock, then its lines as they are now (a save may have landed
+      // since they were read above).
+      await tx.$queryRaw`SELECT "id" FROM "stock_counts" WHERE "id" = ${c.id} FOR UPDATE`;
       const claimed = await tx.stockCount.updateMany({
         where: { id: c.id, status: 'OPEN' },
         data: { status: 'CLOSED', closedById: me.id, closedAt: now },
       });
       if (claimed.count !== 1) throw new ConflictException('The count is closed');
-      for (const l of c.lines) {
+      const freshLines = await tx.stockCountLine.findMany({ where: { countId: c.id } });
+      for (const l of freshLines) {
         if (!l.difference) continue;
         await this.stock.move(tx, ctx, {
           storeId: c.storeId,

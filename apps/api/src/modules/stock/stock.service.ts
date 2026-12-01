@@ -25,6 +25,7 @@ import {
   OrderLineVoidedEvent,
 } from '../orders/order-events';
 import { ingredientsForLine } from './line-ingredients';
+import { assertPinTriesLeft, recordPinRefused, rolesHere } from '../../common/pin/pin-on-device';
 import { DISPLAY_UNIT, toBase } from './units';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 
@@ -85,18 +86,16 @@ export class StockService {
       orderBy: { createdAt: 'asc' },
     });
     if (found) return found;
-    try {
-      return await db.store.create({
-        data: {
-          orgId: ctx.organizationId,
-          branchId: ctx.branchId,
-          name: 'Main store',
-          kind: 'MAIN',
-        },
-      });
-    } catch {
-      return db.store.findFirstOrThrow({ where: { branchId: ctx.branchId, kind: 'MAIN' } });
-    }
+    // RT6 R16: one main store per branch is a unique index (migration t9_phase1); two first
+    // uses at once insert one row, and ON CONFLICT never aborts a surrounding transaction.
+    await db.$executeRaw`
+      INSERT INTO "stores" ("id", "org_id", "branch_id", "name", "kind", "is_active", "created_at", "updated_at")
+      VALUES (${createId()}, ${ctx.organizationId}, ${ctx.branchId}, 'Main store', 'MAIN', true, now(), now())
+      ON CONFLICT DO NOTHING`;
+    return db.store.findFirstOrThrow({
+      where: { branchId: ctx.branchId, kind: 'MAIN', isActive: true },
+      orderBy: { createdAt: 'asc' },
+    });
   }
 
   /** The store a station's sends take from: its link, else the branch's main store. */
@@ -165,32 +164,41 @@ export class StockService {
   async recordSale(ctx: Ctx, orderItemIds: string[]) {
     let written = 0;
     for (const lineId of orderItemIds) {
-      written += await this.prisma.$transaction(async (tx) => {
-        const line = await tx.orderItem.findUnique({
-          where: { id: lineId },
-          include: { menuItem: { select: { station: true } }, order: { select: { userId: true } } },
-        });
-        if (!line || !line.sentAt || line.voidedAt) return 0;
-        const store = await this.storeForStation(tx, ctx, line.menuItem.station);
-        let n = 0;
-        for (const ing of await ingredientsForLine(tx, ctx.branchId, line)) {
-          const row = await this.move(tx, ctx, {
-            storeId: store.id,
-            inventoryItemId: ing.inventoryItemId,
-            amount: -ing.amount,
-            type: 'SALE',
-            orderItemId: line.id,
-            refType: 'OrderItem',
-            refId: line.id,
-            userId: line.order.userId,
-            dedupeKey: `SALE:${line.id}:${ing.inventoryItemId}`,
-          });
-          if (row) n++;
-        }
-        return n;
-      });
+      written += await this.prisma.$transaction((tx) => this.recordSaleInTx(tx, ctx, [lineId]));
     }
     return written;
+  }
+
+  /**
+   * RT6 R13: the send writes its SALE rows inside its own transaction (OrdersService.sendInTx),
+   * so no void can land between the send and its stock. One row per line and ingredient
+   * (dedupe key), so hearing it again (the listener above, a retry) writes nothing.
+   */
+  async recordSaleInTx(tx: Prisma.TransactionClient, ctx: Ctx, orderItemIds: string[]) {
+    let n = 0;
+    for (const lineId of orderItemIds) {
+      const line = await tx.orderItem.findUnique({
+        where: { id: lineId },
+        include: { menuItem: { select: { station: true } }, order: { select: { userId: true } } },
+      });
+      if (!line || !line.sentAt || line.voidedAt) continue;
+      const store = await this.storeForStation(tx, ctx, line.menuItem.station);
+      for (const ing of await ingredientsForLine(tx, ctx.branchId, line)) {
+        const row = await this.move(tx, ctx, {
+          storeId: store.id,
+          inventoryItemId: ing.inventoryItemId,
+          amount: -ing.amount,
+          type: 'SALE',
+          orderItemId: line.id,
+          refType: 'OrderItem',
+          refId: line.id,
+          userId: line.order.userId,
+          dedupeKey: `SALE:${line.id}:${ing.inventoryItemId}`,
+        });
+        if (row) n++;
+      }
+    }
+    return n;
   }
 
   // ── A void marked "not made" puts it back ──
@@ -206,26 +214,55 @@ export class StockService {
 
   async reverseIfNotMade(ctx: Ctx, voidedLineId: string) {
     return this.prisma.$transaction(async (tx) => {
-      const line = await tx.orderItem.findUnique({
-        where: { id: voidedLineId },
-        include: { menuItem: { select: { station: true } } },
-      });
+      const line = await tx.orderItem.findUnique({ where: { id: voidedLineId } });
       // Only a sent line took stock; only "not made" gives it back. Made-and-voided stays used.
       if (!line || !line.sentAt || line.wasMade !== false) return 0;
-      const store = await this.storeForStation(tx, ctx, line.menuItem.station);
+      // RT6 R14: give back exactly what this line's sale took — its own SALE rows, row by row,
+      // to the store each came from — never a fresh reading of today's recipe. A part voided off
+      // a line (`metadata.voidedFrom`) gives back its share of the original line's rows.
+      let back: { storeId: string; inventoryItemId: string; amount: number }[] = (
+        await tx.stockMovement.findMany({
+          where: { orderItemId: line.id, type: 'SALE' },
+          select: { storeId: true, inventoryItemId: true, amount: true },
+        })
+      ).map((r) => ({ ...r, amount: -r.amount }));
+      const from = (line.metadata as { voidedFrom?: string } | null)?.voidedFrom;
+      if (back.length === 0 && from) {
+        const [source, parts, rows] = await Promise.all([
+          tx.orderItem.findUnique({ where: { id: from }, select: { quantity: true } }),
+          tx.orderItem.findMany({
+            where: { metadata: { path: ['voidedFrom'], equals: from } },
+            select: { quantity: true },
+          }),
+          tx.stockMovement.findMany({
+            where: { orderItemId: from, type: 'SALE' },
+            select: { storeId: true, inventoryItemId: true, amount: true },
+          }),
+        ]);
+        // What was sent = what the line holds now + every part voided off it since.
+        const sentQty = (source?.quantity ?? 0) + parts.reduce((t, p) => t + p.quantity, 0);
+        if (sentQty > 0) {
+          back = rows.map((r) => ({
+            storeId: r.storeId,
+            inventoryItemId: r.inventoryItemId,
+            amount: Math.round((-r.amount * line.quantity) / sentQty),
+          }));
+        }
+      }
       let n = 0;
-      for (const ing of await ingredientsForLine(tx, ctx.branchId, line)) {
+      for (const b of back) {
+        if (b.amount === 0) continue;
         const row = await this.move(tx, ctx, {
-          storeId: store.id,
-          inventoryItemId: ing.inventoryItemId,
-          amount: ing.amount,
+          storeId: b.storeId,
+          inventoryItemId: b.inventoryItemId,
+          amount: b.amount,
           type: 'SALE_REVERSAL',
           reason: line.voidReason ?? null,
           orderItemId: line.id,
           refType: 'OrderItem',
           refId: line.id,
           userId: line.voidedById,
-          dedupeKey: `REV:${line.id}:${ing.inventoryItemId}`,
+          dedupeKey: `REV:${line.id}:${b.inventoryItemId}`,
         });
         if (row) n++;
       }
@@ -285,6 +322,7 @@ export class StockService {
   // ── Take out of stock, and we found more (R21) ──
 
   private async approverFromPin(ctx: Ctx, pin: string, callerId: string) {
+    await assertPinTriesLeft(this.prisma, callerId, ctx.branchId);
     const approver = await this.prisma.user.findUnique({
       where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
       include: {
@@ -300,19 +338,22 @@ export class StockService {
       approver.quickPinEnabled &&
       !!approver.quickPinHash &&
       approver.memberships.length > 0 &&
+      !(approver.pinLockedUntil && approver.pinLockedUntil > new Date()) &&
       (await bcrypt.compare(String(pin), approver.quickPinHash));
-    if (!ok)
+    if (!ok) {
+      await recordPinRefused(this.prisma, callerId, ctx.branchId, 'take-out');
       throw new UnauthorizedException({
         code: 'PIN_NOT_RECOGNISED',
         message: 'PIN not recognised',
       });
+    }
     if (approver!.id === callerId) {
       throw new ForbiddenException({
         code: 'OWN_PIN',
         message: 'Someone else confirms with their PIN',
       });
     }
-    const perms = approver!.userRoles.flatMap((ur) =>
+    const perms = rolesHere(approver!.userRoles, ctx).flatMap((ur) =>
       ur.role.rolePermissions.map((rp) => rp.permission.action),
     );
     if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
@@ -641,6 +682,16 @@ export class StockService {
       select: { id: true, station: true, soldAs: true },
     });
     if (!item) throw new NotFoundException('Menu item not found');
+    // RT6 R22: the serving must be one of this item's.
+    if (
+      servingId &&
+      !(await this.prisma.menuItemServing.findFirst({
+        where: { id: servingId, menuItemId },
+        select: { id: true },
+      }))
+    ) {
+      throw new NotFoundException('Serving not found on this item');
+    }
     const store = await this.storeForStation(this.prisma, ctx, item.station);
     const one = await ingredientsForLine(
       this.prisma as unknown as Prisma.TransactionClient,
