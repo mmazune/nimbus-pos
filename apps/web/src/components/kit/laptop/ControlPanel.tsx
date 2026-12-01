@@ -31,7 +31,7 @@ export function ControlPanel({ trail, title, meta, status, actions }: ControlPan
               key={i}
               type="button"
               onClick={c.onClick}
-              className={`min-h-kit-target whitespace-nowrap rounded-kit-control text-kit-sup text-kit-muted hover:text-kit-text ${FOCUS}`}
+              className={`min-h-kit-target min-w-kit-target whitespace-nowrap rounded-kit-control text-kit-sup text-kit-muted hover:text-kit-text ${FOCUS}`}
             >
               {c.label} ›
             </button>
