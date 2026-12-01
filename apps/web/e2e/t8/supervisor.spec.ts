@@ -94,6 +94,7 @@ for (const s of SIZES) {
     await expect(page.getByRole("dialog", { name: "Change table" })).toBeVisible();
     await shot8(page, `phase6-Booking-Change-Table-${s.tag}.png`);
     await page.getByRole("dialog", { name: "Change table" }).getByRole("button", { name: /^Keep it/ }).click();
+    if (!(await page.getByRole("button", { name: "Cancel booking" }).count())) await row.first().click();
     await page.getByRole("button", { name: "Cancel booking" }).first().click();
     const cancel = page.getByRole("dialog", { name: "Cancel booking" });
     await expect(cancel).toBeVisible();
@@ -113,7 +114,7 @@ for (const s of SIZES) {
       await rule10(page, `Booking-No-Show ${s.tag}`, log);
       await page.keyboard.press("Escape");
     } else log[`Booking-No-Show ${s.tag}`] = "no late booking on the venue at this hour";
-    await page.getByRole("button", { name: "History", exact: true }).click();
+    await page.getByRole("button", { name: "History", exact: true }).or(page.getByRole("tab", { name: /^History/ })).first().click();
     await shot8(page, `phase6-Booking-History-${s.tag}.png`);
     await rule10(page, `Booking-History ${s.tag}`, log);
     save8(`phase6-supervisor-${s.tag}.json`, log);

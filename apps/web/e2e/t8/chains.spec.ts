@@ -66,6 +66,12 @@ async function setKind(id: string, stockKind: string, packSize?: number) {
   await api(await m(), "PATCH", `/stock/items/${id}`, { stockKind, ...(packSize ? { packSize } : {}) }, [200, 409]);
 }
 
+/** All the item's stock in the branch, every store together. */
+async function total(itemId: string): Promise<number> {
+  const lv = await api<{ levels: Array<{ inventoryItemId: string; onHand: number }> }>(await m(), "GET", "/stock/levels");
+  return lv.levels.filter((l) => l.inventoryItemId === itemId).reduce((a, l) => a + l.onHand, 0);
+}
+
 async function onHand(storeId: string, itemId: string): Promise<number> {
   const lv = await api<{ levels: Array<{ storeId: string; inventoryItemId: string; onHand: number }> }>(await m(), "GET", "/stock/levels");
   return lv.levels.find((l) => l.storeId === storeId && l.inventoryItemId === itemId)?.onHand ?? 0;
@@ -195,7 +201,7 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   const burger = await plainBurger();
   await api(await m(), "POST", `/inventory/recipes/${burger.id}`, { ingredients: [{ inventoryItemId: mince, qtyPerUnit: "150", unit: "g" }, { inventoryItemId: bun, qtyPerUnit: "1", unit: "piece" }] });
   await api(await m(), "PATCH", `/menu/items/${burger.id}/sold-as`, { soldAs: "RECIPE" });
-  const start = await onHand(kitchenId, mince);
+  const start = await total(mince);
 
   // The waiter sends a burger, then another.
   const w = await terminal(browser);
@@ -212,7 +218,7 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
     await w.page.locator("[data-order-panel]").getByRole("button", { name: /^Send/ }).click();
     await expect(w.page.locator("[data-order-panel] [data-order-round]")).toHaveCount(round + 1, { timeout: 15_000 });
   }
-  await expect.poll(async () => start - (await onHand(kitchenId, mince)), { timeout: 15_000 }).toBe(300);
+  await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(300);
 
   // The supervisor voids the second as not made: its mince goes back.
   const s = await terminal(browser);
@@ -224,7 +230,7 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   await v.getByRole("tab", { name: /^Not made/ }).or(v.getByRole("button", { name: /^Not made/ })).first().click();
   await v.getByRole("button", { name: "Guest changed their mind" }).click();
   await v.getByRole("button", { name: /^Void 1 / }).click();
-  await expect.poll(async () => start - (await onHand(kitchenId, mince)), { timeout: 15_000 }).toBe(150);
+  await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(150);
 
   // The chef remakes the other burger, then takes 1.5 kg of mince out, spoiled, with a supervisor's PIN.
   const c = await terminal(browser, { width: 1920, height: 1080 });
@@ -238,7 +244,7 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   await rule10(c.page, "Kitchen-Remake 1920", log);
   await rm.getByRole("button", { name: /^Remake 1 Plain beef burger/ }).click();
   await expect(c.page.getByText(/made again/)).toBeVisible();
-  await expect.poll(async () => start - (await onHand(kitchenId, mince)), { timeout: 15_000 }).toBe(300);
+  await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(300);
 
   await c.page.setViewportSize({ width: 390, height: 844 });
   await c.page.goto("/kitchen/store");
@@ -255,12 +261,14 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   await typeKeys(c.page, "[data-takeout-pin]", venuePerson("supervisor1").pin);
   await c.page.getByRole("dialog").getByRole("button", { name: "Take it out" }).click();
   await expect(c.page.getByText(/1.5 kg of Beef mince taken out/)).toBeVisible();
-  await expect.poll(async () => start - (await onHand(kitchenId, mince)), { timeout: 15_000 }).toBe(1800);
+  await expect.poll(async () => start - (await total(mince)), { timeout: 15_000 }).toBe(1800);
 
   // The store keeper's Stock shows each movement.
   const sk = await terminal(browser);
   await pinSignIn(sk.page, "store1");
   await sk.page.goto("/store/stock");
+  // The remake and the sales left the Kitchen store; the take-out left the main store (T6: one take-out
+  // store per branch for now). The item's movements list every store.
   await sk.page.getByRole("group", { name: "Stores" }).getByRole("button", { name: "Kitchen store" }).click();
   await sk.page.getByRole("button", { name: /^Beef mince/ }).first().click();
   const item = sk.page.locator('[data-store-item="Beef mince"]');

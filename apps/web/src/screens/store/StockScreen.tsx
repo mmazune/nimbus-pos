@@ -1,8 +1,8 @@
 /**
  * T8 phase 5 — the store keeper's Stock (drawings Store-Stock, Take-Out-Terminal; phone sizes).
  * One store at a time: each item's amount on hand; a chosen item opens beside the list with its
- * minimum and fill-to (set them here) and every movement that moved it (sale, remake, take-out,
- * issue, receive, count), newest first. Take out of stock and To buy are one tap away.
+ * minimum and fill-to (set them here) and every movement that moved it in any store (sale, remake,
+ * take-out, issue, receive, count), newest first, each with its store. Take out of stock and To buy are one tap away.
  *
  * Left out (T8 decision 20): the minimum and fill-to of an item that is not below its minimum are
  * not shown — `GET /api/stock/levels` does not answer them (only the suggestion does, for the low
@@ -73,7 +73,7 @@ export function StockScreen() {
       item={item}
       low={low.get(item.inventoryItemId) ?? null}
       canLevels={canLevels && Boolean(store)}
-      moves={(movesQ.data ?? []).filter((m) => !m.storeId || m.storeId === store?.id)}
+      moves={(movesQ.data ?? []).map((m) => ({ ...m, storeName: stores.find((x) => x.id === m.storeId)?.name ?? null }))}
       onSave={async (minimum, fillTo) => {
         if (!ctx || !store) return;
         const a = typedAmount(minimum, item.kind);
@@ -150,7 +150,7 @@ export function StockScreen() {
   );
 }
 
-function ItemPanel({ item, low, canLevels, moves, onSave }: { item: Level; low: { minimum: number; fillTo: number } | null; canLevels: boolean; moves: Array<{ id: string; type: string; amount: number; createdAt: string; note?: string | null }>; onSave: (minimum: string, fillTo: string) => Promise<void> }) {
+function ItemPanel({ item, low, canLevels, moves, onSave }: { item: Level; low: { minimum: number; fillTo: number } | null; canLevels: boolean; moves: Array<{ id: string; type: string; amount: number; createdAt: string; note?: string | null; storeName?: string | null }>; onSave: (minimum: string, fillTo: string) => Promise<void> }) {
   const [minimum, setMinimum] = useState(low ? String(low.minimum / 1000) : "");
   const [fillTo, setFillTo] = useState(low ? String(low.fillTo / 1000) : "");
   const [busy, setBusy] = useState(false);
@@ -190,7 +190,7 @@ function ItemPanel({ item, low, canLevels, moves, onSave }: { item: Level; low: 
       <Text variant="row">Movements</Text>
       <RowGroup>
         {moves.map((m) => (
-          <Row key={m.id} title={MOVE_WORD[m.type] ?? m.type} line={[when(m.createdAt), m.note].filter(Boolean).join(" · ")} trailing={<Text variant="row" tone={m.amount < 0 ? "red" : "green"}>{`${m.amount > 0 ? "+" : ""}${amountWords(m.amount, item.kind)}`}</Text>} />
+          <Row key={m.id} title={MOVE_WORD[m.type] ?? m.type} line={[m.storeName, when(m.createdAt), m.note].filter(Boolean).join(" · ")} trailing={<Text variant="row" tone={m.amount < 0 ? "red" : "green"}>{`${m.amount > 0 ? "+" : ""}${amountWords(m.amount, item.kind)}`}</Text>} />
         ))}
       </RowGroup>
       {moves.length === 0 ? <Text variant="sup" tone="muted">No movement yet.</Text> : null}

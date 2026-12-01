@@ -162,7 +162,7 @@ export function TillScreen() {
     ]);
   }
 
-  async function run(fn: () => Promise<unknown>, done: string) {
+  async function run(fn: () => Promise<unknown>, done: string | (() => string)) {
     if (busy) return;
     setBusy(true);
     setFailure(null);
@@ -170,7 +170,7 @@ export function TillScreen() {
     try {
       await fn();
       keys.done();
-      setNotice(done);
+      setNotice(typeof done === "function" ? done() : done);
       setPending(null);
       await refresh();
     } catch (e) {
@@ -388,6 +388,7 @@ export function TillScreen() {
               onClick={() => {
                 const value = reconcile.value;
                 if (!value) return;
+                let waits = false;
                 void run(async () => {
                   const result = await reconcileCashierTill({
                     token,
@@ -400,10 +401,11 @@ export function TillScreen() {
                   const so = (result as { signOff?: { required?: boolean; signedOffById?: string | null; approvalRequestId?: string | null; limit?: string } } | null)?.signOff;
                   if (so?.required) {
                     const signed = Boolean(so.signedOffById);
+                    waits = !signed;
                     setSignOff({ requestId: so.approvalRequestId ?? null, state: signed ? "signed" : "waiting", limit: so.limit ?? null });
                     if (!signed && so.approvalRequestId) setPinOpen(true);
                   } else setSignOff(null);
-                }, "The till is counted.");
+                }, () => (waits ? "The till is counted. It waits for a supervisor’s sign-off." : "The till is counted and closed."));
               }}
             >
               Close the till
