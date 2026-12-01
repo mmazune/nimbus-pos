@@ -73,17 +73,29 @@ export class InvitationLifecycleService {
             throw new NotFoundException('User attached to invitation no longer exists');
         }
 
-        const passwordHash = await bcrypt.hash(dto.newPassword, this.SALT_ROUNDS);
+        // RT6 R23: an invitation sets a password only for an account it made itself that has
+        // never been signed in to. An existing person invited by email keeps their own password
+        // (the inviter holds the token, so the token must never be able to change it).
+        const wasNewUser = (invitation.metadata as { wasNewUser?: boolean } | null)?.wasNewUser === true;
+        const signedInBefore = (await this.prisma.session.count({ where: { userId: user.id } })) > 0;
+        const setsPassword = wasNewUser && !signedInBefore;
+        const passwordHash = setsPassword
+            ? await bcrypt.hash(dto.newPassword, this.SALT_ROUNDS)
+            : undefined;
 
         const [updatedUser] = await this.prisma.$transaction([
             this.prisma.user.update({
                 where: { id: user.id },
                 data: {
-                    passwordHash,
-                    mustChangePassword: false,
-                    isActive: true,
-                    ...(dto.firstName ? { firstName: dto.firstName } : {}),
-                    ...(dto.lastName ? { lastName: dto.lastName } : {}),
+                    ...(passwordHash
+                        ? {
+                              passwordHash,
+                              mustChangePassword: false,
+                              isActive: true,
+                              ...(dto.firstName ? { firstName: dto.firstName } : {}),
+                              ...(dto.lastName ? { lastName: dto.lastName } : {}),
+                          }
+                        : {}),
                 },
             }),
             this.prisma.invitation.update({
@@ -128,6 +140,7 @@ export class InvitationLifecycleService {
             organizationId: invitation.organizationId,
             branchId: invitation.branchId,
             nextStep: 'login',
+            passwordSet: setsPassword,
             loginHint:
                 'Call POST /api/auth/login with email + new password. Then GET /api/auth/me resolves your active membership context.',
         };
