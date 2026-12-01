@@ -1,0 +1,21 @@
+{
+  "Till pending 1280 · actions off screen": [],
+  "Till pending 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Count and close"
+    ],
+    "checkedText": 25,
+    "checkedTargets": 10
+  },
+  "till": {
+    "before": 0,
+    "after": 0
+  }
+}

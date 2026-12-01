@@ -72,7 +72,15 @@ export function RequestsScreen() {
         {!d ? <Text variant="body" tone="muted">Reading the requests…</Text> : d.waiting.length === 0 ? <Text variant="body" tone="muted">Nothing is waiting.</Text> : null}
         <RowGroup>
           {(d?.waiting ?? []).map((r) => (
-            <Row key={r.id} title={storeName(r.toStoreId)} line={`${r.lines.length === 1 ? "1 item" : `${r.lines.length} items`} · ${hhmm(r.createdAt)}`} current={selected?.id === r.id} chevron onClick={() => setChosen(r.id)} />
+            <Row
+              key={r.id}
+              title={storeName(r.toStoreId)}
+              line={`${r.lines.length === 1 ? "1 item" : `${r.lines.length} items`} · asked ${hhmm(r.createdAt)}`}
+              // T11: how long it has waited, as a word on a tint (it climbs to a supervisor after 15 min).
+              trailing={<Pill tone={waitedMin(r.createdAt) >= 15 ? "red" : "amber"}>{`Waiting ${waitedWords(r.createdAt)}`}</Pill>}
+              current={selected?.id === r.id}
+              onClick={() => setChosen(r.id)}
+            />
           ))}
         </RowGroup>
       </div>
@@ -218,4 +226,15 @@ function DeclineSheet({ placement, onClose, onDecline }: { placement: "middle" |
       <Field label="Why" value={why} onChange={setWhy} required placeholder="None left on the shelf" />
     </Sheet>
   );
+}
+
+function waitedMin(iso: string | undefined): number {
+  if (!iso) return 0;
+  const t = new Date(iso).getTime();
+  return Number.isNaN(t) ? 0 : Math.max(0, Math.floor((Date.now() - t) / 60_000));
+}
+
+function waitedWords(iso: string | undefined): string {
+  const m = waitedMin(iso);
+  return m < 1 ? "just now" : `${m} min`;
 }

@@ -315,7 +315,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             <Text variant="cap" tone="muted">{part ? "Left to pay" : "To pay"}</Text>
             <span className="text-kit-big text-kit-text" data-order-to-pay>{ready ? formatMoney(due) : "…"}</span>
             {paidMinor > 0 && !part ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
-            {serviceChargeMinor > 0 ? <Text variant="sup" tone="muted" data-order-service-charge>{`Includes service charge ${formatMoney(serviceChargeMinor)}${serviceChargePct ? ` (${serviceChargePct}%)` : ""}`}</Text> : null}
+            {serviceChargeMinor > 0 ? <div data-order-service-charge><Text variant="sup" tone="muted">{`Includes service charge ${formatMoney(serviceChargeMinor)}${serviceChargePct ? ` (${serviceChargePct}%)` : ""}`}</Text></div> : null}
           </div>
           <Text variant="sup" strong>{part ? "How do they pay the rest?" : "How are they paying?"}</Text>
           <div className="grid grid-cols-3 gap-kit-8">
@@ -354,7 +354,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                         const ok = await onTip({ amountMinor, method });
                         if (ok) setTipDone(`Tip ${formatMoney(amountMinor)} recorded (${METHOD_WORD[method] ?? method}), kept apart from the bill.`);
                         return ok;
-                      }, "The tip was not recorded. Try again.")
+                      }, "The tip was not recorded. If the venue takes no tips at payment, a manager turns them on in Settings.")
                     }
                   >
                     Add the tip

@@ -176,7 +176,9 @@ export function mapLine(raw: ApiLine): OrderLineModel {
   const quantity = raw.quantity ?? 1;
   const unit = toMinor(raw.price) ?? 0;
   const servingRaw = raw.metadata?.servingLabel ?? raw.menuItemServing?.label ?? null;
-  const servingLabel = servingRaw && servingRaw.toLowerCase() !== "standard" ? servingRaw : null;
+  const ownName = raw.metadata?.openItem?.name ?? null;
+  // An open item carries its own name as its serving label too: shown once, as the name.
+  const servingLabel = servingRaw && servingRaw.toLowerCase() !== "standard" && servingRaw !== ownName ? servingRaw : null;
   return {
     key: raw.id,
     serverId: raw.id,

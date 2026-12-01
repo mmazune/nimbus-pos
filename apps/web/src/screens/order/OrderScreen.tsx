@@ -233,7 +233,10 @@ export function OrderScreen(props: OrderScreenProps) {
   const [choiceError, setChoiceError] = useState<string | null>(null);
 
   const pick = useCallback(
-    async (item: MenuItem, serving: MenuServing | null) => {
+    async (item: MenuItem, pickedServing: MenuServing | null) => {
+      // T11: T9 prices a happy hour only on a line sent without a serving, so an item on happy hour
+      // (sold as one thing) goes without its one serving and is charged what its tile says.
+      const serving = item.happyUntil && item.servings.length <= 1 ? null : pickedServing;
       // A grey item says why and since when (and offers "We have it" to those who may).
       if (item.availability.state === "soldOut") {
         setSheet({ kind: "soldOut", item });

@@ -86,21 +86,20 @@ export type PayExtras = {
 };
 
 export async function loadPayExtras(ctx: Ctx, orderId: string): Promise<PayExtras> {
+  type Pay = { id: string; amount?: string | number | null; status?: string | null; method?: string | null; createdAt?: string | null };
   const [order, pays, settings] = await Promise.all([
-    apiRequest<{ serviceCharge?: string | number | null }>(`/api/pos/orders/${orderId}`, ctx),
-    apiRequest<{ payments?: Array<{ id: string; amount?: string | number | null; status?: string | null; method?: string | null; createdAt?: string | null }> } | Array<{ id: string; amount?: string | number | null; status?: string | null; method?: string | null; createdAt?: string | null }>>(
-      `/api/pos/orders/${orderId}/payments`,
-      ctx,
-    ),
-    // The org's settings (read right held by every role); if they cannot be read the tip line hides.
+    apiRequest<{ serviceCharge?: string | number | null }>(`/api/pos/orders/${orderId}`, ctx).catch(() => null),
+    apiRequest<{ payments?: Pay[] } | Pay[]>(`/api/pos/orders/${orderId}/payments`, ctx).catch(() => null),
+    // The org's settings need a right a cashier does not hold (403): then the tip is offered and the
+    // server says if the venue takes none (T11 decision 20).
     apiRequest<{ tipsAtPayment?: boolean | null; serviceChargePct?: string | number | null }>("/api/settings", ctx).catch(() => null),
   ]);
-  const list = Array.isArray(pays) ? pays : pays.payments ?? [];
+  const list = !pays ? [] : Array.isArray(pays) ? pays : pays.payments ?? [];
   const pct = settings?.serviceChargePct;
   return {
-    serviceChargeMinor: toMinor(order.serviceCharge ?? 0) ?? 0,
+    serviceChargeMinor: toMinor(order?.serviceCharge ?? 0) ?? 0,
     serviceChargePct: pct !== undefined && pct !== null && Number(pct) > 0 ? String(Number(pct)) : null,
-    tipsOn: Boolean(settings?.tipsAtPayment),
+    tipsOn: settings ? Boolean(settings.tipsAtPayment) : true,
     pending: list
       .filter((p) => String(p.status ?? "").toUpperCase() === "PENDING")
       .map((p) => ({ id: p.id, amountMinor: toMinor(p.amount ?? 0) ?? 0, createdAt: p.createdAt ?? null })),

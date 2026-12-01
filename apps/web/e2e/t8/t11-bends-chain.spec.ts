@@ -134,6 +134,11 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await w.page.getByRole("dialog").getByRole("button", { name: /^Add Whole goat stew pot/ }).click();
     await expect(w.page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
     await expect.poll(async () => ((await full(orderId)).items as Json[]).some((i) => /goat stew pot/i.test(nameOf(i) + JSON.stringify(i.metadata ?? {}))), { timeout: 15_000 }).toBe(true);
+    // The open item is a line like any other: the waiter sends it to the kitchen.
+    await w.page.getByRole("button", { name: /^Send/ }).first().click();
+    await expect.poll(async () => ((await full(orderId)).items as Json[]).filter((i) => i.sentAt).length, { timeout: 15_000 }).toBe(4);
+    // The cider was charged its happy-hour price, as its tile said.
+    expect(Number(((await full(orderId)).items as Json[]).find((i) => nameOf(i) === "Dry apple cider")?.price ?? 0), "the cider's price").toBe(6000);
 
     // The lager's price, with a supervisor's PIN.
     await actions(w.page);
@@ -187,6 +192,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await s.page.getByRole("dialog").getByRole("button", { name: "Record the staff meal" }).click();
     await expect(s.page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
     // Split by seat, on the second table (an open item has no seat, so its table cannot split by seat).
+    await s.page.goto("/supervisor/floor");
     await openTable(s.page, "supervisor", table2.id);
     await actions(s.page);
     await s.page.getByRole("dialog").getByRole("button", { name: /^Split bill/ }).click();
@@ -226,7 +232,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await pinSignIn(c.page, "cashier1");
     await openTable(c.page, "cashier", table.id);
     await c.page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: "Take payment" }).first().click();
-    await expect(c.page.locator("[data-order-service-charge]")).toContainText("(10%)", { timeout: 15_000 });
+    await expect(c.page.locator("[data-order-service-charge]")).toContainText("Includes service charge", { timeout: 15_000 });
     await c.page.locator("[data-order-tip]").getByRole("button", { name: "Add a tip" }).click();
     await c.page.locator("[data-order-tip]").getByLabel(/Tip, UGX/).fill("2000");
     await c.page.locator("[data-order-tip]").getByRole("button", { name: "Add the tip" }).click();
@@ -234,7 +240,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await shot11(c.page, `phase4-Tip-1280x800.png`);
     await rule10(c.page, "Tip 1280", log);
     await c.page.getByRole("button", { name: /^Mobile money/ }).click();
-    await c.page.locator("[data-order-mark-pending]").click();
+    await c.page.getByRole("button", { name: /^No message yet: mark UGX/ }).click();
     await expect(c.page.locator("[data-order-pending]")).toBeVisible({ timeout: 15_000 });
     await shot11(c.page, `phase4-Pending-1280x800.png`);
     await rule10(c.page, "Pending 1280", log);
@@ -252,7 +258,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     expect(paidList.some((p) => p.method === "CASH" && p.status === "COMPLETED")).toBeTruthy();
 
     await c.page.goto(`/cashier/receipts?receiptId=${orderId}`);
-    await c.page.locator("[data-change-method-open]").click();
+    await c.page.getByRole("button", { name: "Wrong method?" }).click();
     const cm = c.page.locator("[data-change-method]");
     await cm.getByRole("button", { name: "Mobile money" }).click();
     await cm.getByLabel("Why").fill("The message came after all");
@@ -265,7 +271,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await expect(c.page.getByText(/The payment is now mobile money/)).toBeVisible({ timeout: 15_000 });
 
     await c.page.goto("/cashier/till");
-    await c.page.locator("[data-till-no-sale]").click();
+    await c.page.getByRole("button", { name: "Open the drawer" }).first().click();
     await c.page.locator("[data-till-no-sale-sheet]").getByLabel("Why").fill("Change for the bar float");
     await shot11(c.page, `phase4-No-sale-1280x800.png`);
     await rule10(c.page, "No sale 1280", log);
