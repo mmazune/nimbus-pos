@@ -132,6 +132,11 @@ export async function markAvailable(ctx: Ctx, menuItemId: string) {
   return apiRequest(`/api/menu/items/${menuItemId}/available`, { ...ctx, method: "POST", body: {} });
 }
 
+/** T9 "We have it": lifts a stock block (or a "Check stock") until the day closes and opens a count task. */
+export async function weHaveIt(ctx: Ctx, menuItemId: string) {
+  return apiRequest<{ countTasks?: unknown[] }>(`/api/menu/items/${menuItemId}/we-have-it`, { ...ctx, method: "POST", body: {} });
+}
+
 export async function setLeft(ctx: Ctx, menuItemId: string, left: number) {
   return apiRequest(`/api/menu/items/${menuItemId}/left`, { ...ctx, method: "PUT", body: { left } });
 }

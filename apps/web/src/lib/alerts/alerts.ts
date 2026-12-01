@@ -79,7 +79,8 @@ export function badgeKeyFor(role: BadgeRole, a: Pick<StaffAlert, "kind" | "secti
     case "cashier":
       return a.section === "Till" ? "till" : a.section === "Floor" ? "floor" : null;
     case "supervisor":
-      return a.section === "Approvals" ? "approvals" : a.section === "Floor" ? "floor" : null;
+      // A request or a payment passed up to the supervisor is listed in Approvals ("Also needs you").
+      return a.section === "Approvals" || a.section === "Store" || a.section === "Till" ? "approvals" : a.section === "Floor" ? "floor" : null;
     case "kitchen":
       if (a.kind === "ITEM_SOLD_OUT") return "sold-out";
       return a.section === "Kitchen" ? "tickets" : a.section === "Store" ? "store" : null;

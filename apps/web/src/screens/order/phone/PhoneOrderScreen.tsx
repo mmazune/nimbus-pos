@@ -81,7 +81,7 @@ function Items({ items, onPick }: { items: MenuItem[]; onPick: Props["onPick"] }
               soldOutSince={soldSince(item)}
               left={item.availability.state === "low" ? item.availability.left : undefined}
               check={item.availability.state === "check"}
-              onClick={() => item.availability.state !== "soldOut" && onPick(item, item.servings[0] ?? null)}
+              onClick={() => onPick(item, item.servings[0] ?? null)}
             />
           ))}
         </div>

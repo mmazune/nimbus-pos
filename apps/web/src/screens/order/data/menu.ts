@@ -309,6 +309,9 @@ export function toAvailability(a: ApiAvailability | null | undefined): MenuAvail
   if (!a) return { state: "available" };
   if (a.state === "SOLD_OUT") return { state: "soldOut", since: a.since ?? null, ...(a.source === "STOCK" ? { stock: true } : {}) };
   // T9 WARN at zero: LOW with left 0 and checkStock; it still sells, so never "0 left".
+  // "We have it" today: the stock count says 0 but the kitchen has it; it sells, with no number and
+  // no "Check stock", until the day closes (a hand mark or count stays stronger, above).
+  if (a.stock?.overriddenToday && (a.stock.left ?? 0) <= 0 && (a.source === "STOCK" || a.stock.checkStock)) return { state: "available" };
   if (a.stock?.checkStock) return { state: "check" };
   if (typeof a.left === "number") return { state: "low", left: a.left };
   return { state: "available" };

@@ -31,6 +31,7 @@ import { fetchSupervisorOrderPayments, getPaymentState, type SupervisorOrderUser
 import { formatMinutes, groupCents, shortName, toCents } from "../floor/floor-model";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
+import { AlertsCard } from "./AlertsCard";
 import { RequestsCard } from "./RequestsCard";
 
 /**
@@ -479,6 +480,7 @@ export function ApprovalsScreen() {
   const list = (
     <div className="flex flex-col gap-kit-14">
       {view === "waiting" ? <RequestsCard /> : null}
+      {view === "waiting" ? <AlertsCard /> : null}
       {listCard}
     </div>
   );

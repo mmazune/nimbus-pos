@@ -19,35 +19,64 @@ import { useEffect, useState } from "react";
 import { Banner, Button, Card, OptionTile, Segmented, Sheet, Text } from "@/components/kit";
 import { apiRequest } from "@/lib/api/client";
 
-import { amountWords, loadLevels, loadStores, loadSuggestion, storeForStations, type Ctx } from "../store/stock-data";
+import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
+
+import { amountWords, listRequests, loadLevels, loadStores, storeForStations, type Ctx } from "../store/stock-data";
 import { errorWords } from "../shared/words";
 import { markAvailable, markSoldOut, type KitchenLine, type KitchenTicket } from "./kitchen-data";
 
+/**
+ * T11 phase 3: the banner reads the alert engine (T9). STORE_LOW is raised once when an item of
+ * this station's store falls below its minimum and clears itself when it is back above, so the
+ * banner comes and goes with no one dismissing it. A request this station sent that the store
+ * keeper has not answered yet shows as a second line ("requests waiting", 04-alerts.md).
+ */
 export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: readonly string[] }) {
   const router = useRouter();
-  const q = useQuery({
-    queryKey: ["kitchen", "low-stock", ctx?.branchId, stations.join(",")],
+  const alerts = useMyAlerts();
+  const storeQ = useQuery({
+    queryKey: ["kitchen", "station-store", ctx?.branchId, stations.join(",")],
     enabled: Boolean(ctx),
-    refetchInterval: 30_000,
+    staleTime: 60_000,
     queryFn: async () => {
-      const data = await loadStores(ctx!);
-      const store = storeForStations(data, stations);
-      if (!store || !store.feedsFromStoreId) return null;
-      const [sug, lv] = await Promise.all([loadSuggestion(ctx!, store.id), loadLevels(ctx!)]);
-      const kind = new Map(lv.levels.map((l) => [l.inventoryItemId, l.kind]));
-      return { store, lines: sug.lines.map((l) => ({ ...l, kind: kind.get(l.inventoryItemId) ?? null })) };
+      const store = storeForStations(await loadStores(ctx!), stations);
+      if (!store) return null;
+      const lv = await loadLevels(ctx!);
+      return { store, kind: new Map(lv.levels.map((l) => [l.inventoryItemId, l.kind])) };
     },
   });
-  const low = q.data?.lines ?? [];
-  if (!q.data || low.length === 0) return null;
-  const words = low.slice(0, 3).map((l) => `${l.name ?? "An item"} ${amountWords(l.onHand, l.kind)} (minimum ${amountWords(l.minimum, l.kind)})`).join(" · ");
+  const store = storeQ.data?.store ?? null;
+  const waitingQ = useQuery({
+    queryKey: ["kitchen", "requests-waiting", ctx?.branchId, store?.id],
+    enabled: Boolean(ctx && store),
+    refetchInterval: 10_000,
+    queryFn: () => listRequests(ctx!, { status: "REQUESTED", storeId: store!.id }),
+  });
+  if (!store) return null;
+  const low = alertsOf(alerts.data, "STORE_LOW").filter((a) => (a.payload as { storeId?: string } | null)?.storeId === store.id);
+  const waiting = (waitingQ.data ?? []).filter((r) => r.toStoreId === store.id && r.status === "REQUESTED");
+  if (low.length === 0 && waiting.length === 0) return null;
+  const words = low
+    .slice(0, 3)
+    .map((a) => {
+      const p = (a.payload ?? {}) as { inventoryItemId?: string; onHand?: number | string; minimum?: number | string | null };
+      const kind = p.inventoryItemId ? storeQ.data?.kind.get(p.inventoryItemId) ?? null : null;
+      const name = a.summary.replace(/ is below its minimum in .*$/, "");
+      return p.minimum !== undefined && p.minimum !== null ? `${name} ${amountWords(Number(p.onHand ?? 0), kind)} (minimum ${amountWords(Number(p.minimum), kind)})` : name;
+    })
+    .join(" · ");
+  const oldest = waiting.reduce<string | null>((o, r) => (!r.createdAt ? o : !o || r.createdAt < o ? r.createdAt : o), null);
+  const minutes = oldest ? Math.max(0, Math.round((Date.now() - new Date(oldest).getTime()) / 60_000)) : null;
+  const waitWords = waiting.length
+    ? `${waiting.length === 1 ? "Your request" : `${waiting.length} requests`} to the store ${waiting.length === 1 ? "is" : "are"} waiting${minutes !== null ? ` · ${minutes} min` : ""}.`
+    : "";
   return (
-    <div data-kitchen-low-stock>
+    <div data-kitchen-low-stock data-kitchen-alerts={low.length} data-kitchen-waiting={waiting.length}>
       <Banner
         tone="amber"
-        title={`The ${q.data.store.name} is low on ${low.length === 1 ? "1 item" : `${low.length} items`}`}
-        detail={`${words}${low.length > 3 ? ` · and ${low.length - 3} more` : ""}. A request is ready.`}
-        action={{ label: "Look at the request", onClick: () => void router.push("/kitchen/store") }}
+        title={low.length ? `The ${store.name} is low on ${low.length === 1 ? "1 item" : `${low.length} items`}` : waitWords}
+        detail={low.length ? [`${words}${low.length > 3 ? ` · and ${low.length - 3} more` : ""}.`, waitWords || (store.feedsFromStoreId ? "A request is ready." : "")].filter(Boolean).join(" ") : undefined}
+        action={{ label: waiting.length && !low.length ? "Look at the store" : "Look at the request", onClick: () => void router.push("/kitchen/store") }}
       />
     </div>
   );

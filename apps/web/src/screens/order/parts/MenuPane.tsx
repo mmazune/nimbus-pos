@@ -84,7 +84,7 @@ function ItemGrid({ items, onPick, disabled, wide }: { items: MenuItem[]; onPick
               left={item.availability.state === "low" ? item.availability.left : undefined}
               check={item.availability.state === "check"}
               onClick={() => {
-                if (disabled || item.availability.state === "soldOut") return;
+                if (disabled) return;
                 onPick(item, item.servings[0] ?? null);
               }}
             />

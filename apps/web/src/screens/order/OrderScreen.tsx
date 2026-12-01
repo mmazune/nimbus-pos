@@ -15,6 +15,7 @@ import { useMenu } from "./data/useMenu";
 import { formatMoney } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
+import { SoldOutItemSheet } from "./parts/SoldOutItemSheet";
 import { RefundSheet } from "../receipts/ReceiptsScreen";
 import { orderRaw, payByReference, printedBills, receiptOf, sharesOf } from "./data/order";
 import { filledAction, rightsFor, withAllowedActions, type OrderRole } from "./data/rights";
@@ -71,6 +72,7 @@ export type SheetState =
   | { kind: "bill" }
   | { kind: "orders" }
   | { kind: "takeover" }
+  | { kind: "soldOut"; item: MenuItem }
   | null;
 
 export function OrderScreen(props: OrderScreenProps) {
@@ -215,6 +217,11 @@ export function OrderScreen(props: OrderScreenProps) {
 
   const pick = useCallback(
     async (item: MenuItem, serving: MenuServing | null) => {
+      // A grey item says why and since when (and offers "We have it" to those who may).
+      if (item.availability.state === "soldOut") {
+        setSheet({ kind: "soldOut", item });
+        return;
+      }
       if (readOnly || !rights.canOrder || !ctx) return;
       const quantity = armedQty ?? 1;
       setArmedQty(null);
@@ -495,6 +502,19 @@ export function OrderScreen(props: OrderScreenProps) {
                 : session.lastError ?? "The bill request did not go through. Try again."}
           </Text>
         </Sheet>
+      ) : null}
+      {sheet?.kind === "soldOut" ? (
+        <SoldOutItemSheet
+          item={menu?.items[sheet.item.id] ?? sheet.item}
+          placement={phone ? "bottom" : "middle"}
+          ctx={ctx}
+          canAnswer={Boolean(user?.permissions?.includes("pos:menu:availability:write"))}
+          onClose={() => setSheet(null)}
+          onAnswered={(words) => {
+            setSheet(null);
+            setToast(words);
+          }}
+        />
       ) : null}
       {sheet?.kind === "takeover" && summary && ctx && user?.id ? (
         <TakeOverSheet

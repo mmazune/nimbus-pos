@@ -2,8 +2,10 @@
  * Sold out (drawings Kitchen-Sold-Out and Kitchen-Set-Number): the station's items that are out or
  * counted down, and every item when asked. Mark sold out, Back on, and Set a number — each one is
  * T2's availability route, so every waiter's menu greys out or shows "N left" within seconds.
- * Left out (listed): who marked it (the answer carries only an id) and the stock warnings
- * ("Check stock", "We have it"), which wait for the stock engine (E6/E7).
+ * Left out (listed): who marked it (the answer carries only an id).
+ * T11: sold out from stock (T9). An item the store cannot make greys by itself in block mode
+ * ("Out of stock", since the ITEM_SOLD_OUT alert) or warns in warn mode ("Check stock"); the chef
+ * answers either with "We have it", which lifts it until the day closes and asks for a count.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -11,13 +13,14 @@ import { useMemo, useState } from "react";
 import { Button, Card, Field, OptionTile, Pill, Row, RowGroup, Segmented, Sheet, Text } from "@/components/kit";
 import { useStations } from "@/components/kitchen/KitchenShell";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
+import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { isBartender } from "@/lib/auth/role";
 import { loadMenu, soldSince, type MenuItem } from "@/screens/order/data/menu";
 
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
-import { markAvailable, markSoldOut, setLeft } from "./kitchen-data";
+import { markAvailable, markSoldOut, setLeft, weHaveIt } from "./kitchen-data";
 import { kitchenMenuKey } from "./TicketsScreen";
 
 const QUICK = [5, 10, 12, 20];
@@ -34,7 +37,12 @@ export function SoldOutScreen() {
   const [count, setCount] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const q = useQuery({ queryKey: kitchenMenuKey(branchId), enabled: Boolean(ctx), queryFn: () => loadMenu(ctx!.token, ctx!.branchId), refetchInterval: 10_000 });
+  const q = useQuery({ queryKey: kitchenMenuKey(branchId), enabled: Boolean(ctx), queryFn: () => loadMenu(ctx!.token, ctx!.branchId), refetchInterval: 5_000 });
+  const alerts = useMyAlerts();
+  const stockSince = (id: string) => {
+    const a = alertsOf(alerts.data, "ITEM_SOLD_OUT").find((x) => x.subjectId === id);
+    return a ? hhmm(a.raisedAt) : null;
+  };
   const groupName = useMemo(() => {
     const m = new Map<string, string>();
     for (const sec of q.data?.sections ?? []) for (const g of sec.groups) if (g.kind === "plain") for (const id of g.itemIds) if (!m.has(id)) m.set(id, g.name);
@@ -93,8 +101,18 @@ export function SoldOutScreen() {
           <RowGroup>
             {listed.map((i) => {
               const a = i.availability;
-              const now = a.state === "soldOut" ? <Pill tone="red">Sold out</Pill> : a.state === "low" ? <Pill tone="amber">{`${a.left} left`}</Pill> : <Pill tone="green">On</Pill>;
-              const why = a.state === "soldOut" ? (soldSince(i) ? `Marked at ${soldSince(i)}` : "Marked sold out") : a.state === "low" ? "Number set, counts down with each send" : groupName.get(i.id) ?? "";
+              const fromStock = (a.state === "soldOut" && a.stock) || a.state === "check";
+              const now =
+                a.state === "soldOut" ? <Pill tone="red">{a.stock ? "Out of stock" : "Sold out"}</Pill> : a.state === "check" ? <Pill tone="amber">Check stock</Pill> : a.state === "low" ? <Pill tone="amber">{`${a.left} left`}</Pill> : <Pill tone="green">On</Pill>;
+              const since = a.state === "soldOut" && a.stock ? stockSince(i.id) : null;
+              const why =
+                a.state === "soldOut"
+                  ? a.stock
+                    ? `The store has none left${since ? ` since ${since}` : ""}`
+                    : soldSince(i) ? `Marked at ${soldSince(i)}` : "Marked sold out"
+                  : a.state === "check"
+                    ? "The store shows none left; waiters can still sell it"
+                    : a.state === "low" ? "Counts down with each send" : groupName.get(i.id) ?? "";
               return (
                 <div key={i.id} className="flex items-center gap-kit-8 pr-kit-16" data-soldout-row={i.name}>
                   <div className="min-w-kit-0 flex-1">
@@ -103,7 +121,9 @@ export function SoldOutScreen() {
                   <Button tone="tonal" size="laptop" disabled={busy !== null} onClick={() => { setSetting(i); setCount(a.state === "low" ? String(a.left) : ""); }}>
                     Set a number
                   </Button>
-                  {a.state === "soldOut" ? (
+                  {fromStock ? (
+                    <Button tone="tonal" size="laptop" data-we-have-it={i.name} disabled={busy !== null} onClick={() => void act(i.id, () => weHaveIt(ctx!, i.id))}>We have it</Button>
+                  ) : a.state === "soldOut" ? (
                     <Button tone="tonal" size="laptop" disabled={busy !== null} onClick={() => void act(i.id, () => markAvailable(ctx!, i.id))}>Back on</Button>
                   ) : (
                     <Button tone="tonal" size="laptop" disabled={busy !== null} onClick={() => void act(i.id, () => markSoldOut(ctx!, i.id))}>Mark sold out</Button>
@@ -114,7 +134,7 @@ export function SoldOutScreen() {
           </RowGroup>
         </Card>
       )}
-      <Text variant="sup" tone="muted">Sold out greys the item for every waiter at once. A number counts down with each send; at 0 it is sold out. Marks and numbers clear when the day closes.</Text>
+      <Text variant="sup" tone="muted">“We have it” sells an item the store shows as empty until the day closes, and asks the store for a count. Sold out greys the item for every waiter at once. A number counts down with each send; at 0 it is sold out. Marks and numbers clear when the day closes.</Text>
       {setting ? (
         <Sheet
           placement={wide.phone ? "bottom" : "middle"}
@@ -140,4 +160,10 @@ export function SoldOutScreen() {
       ) : null}
     </div>
   );
+}
+
+function hhmm(iso: string): string | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Kampala" }).format(d);
 }
