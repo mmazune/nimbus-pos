@@ -36,6 +36,6 @@ export { Stepper, type StepperProps } from "./Stepper";
 export { Switcher, type SwitcherProps } from "./Switcher";
 export { NewTabTile, TableTile, type TableState, type TableTileProps } from "./TableTile";
 export { Text, type TextProps, type TextTone, type TextVariant } from "./Text";
-export { BarSearch, TouchHeader, type SearchSize, type TouchHeaderProps } from "./TouchHeader";
+export { BarSearch, SlimHeader, TouchHeader, type SearchSize, type SlimHeaderProps, type TouchHeaderProps } from "./TouchHeader";
 export { phoneSections, terminalSections, type KitSection, type PhoneRole, type TerminalRole } from "./sections";
 export type { KitDemo } from "./states";

@@ -1,0 +1,73 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { expect, type Page } from "@playwright/test";
+
+import { pageRules, settle } from "../t1/support";
+import { expectRule10, measurePage } from "../order/fixture";
+import { REPO } from "../t5/support";
+
+/**
+ * T8 shared e2e support, on the demo venue only (run through e2e/t8/stack.sh). It re-uses T5's
+ * helpers (sign-in by the venue's load-time PINs, kept in memory only) and saves T8's proof under
+ * reports/proof/T8. Nothing here writes, logs or prints a password or a PIN.
+ */
+export * from "../t5/support";
+export { pageRules } from "../t1/support";
+export { venuePerson, type VenueKey } from "../t5/venue";
+
+export const PROOF8 = join(REPO, "reports", "proof", "T8");
+mkdirSync(PROOF8, { recursive: true });
+
+export async function shot8(page: Page, name: string) {
+  await settle(page);
+  await page.screenshot({ path: join(PROOF8, name), fullPage: false });
+}
+
+export function save8(name: string, value: unknown) {
+  writeFileSync(join(PROOF8, name), JSON.stringify(value, null, 2));
+}
+
+/** Every visible button that names the server action it stands for. */
+export async function visibleActions(page: Page): Promise<string[]> {
+  const loc = page.locator("[data-action]");
+  const out: string[] = [];
+  for (let i = 0; i < (await loc.count()); i += 1) {
+    const el = loc.nth(i);
+    if (await el.isVisible()) out.push((await el.getAttribute("data-action")) as string);
+  }
+  return [...new Set(out)].sort();
+}
+
+/** Rule 15 in a test: no PIN of anyone's appears in this text. */
+export function expectNoPin(text: string, pins: string[], where: string) {
+  for (const p of pins.filter(Boolean)) expect(text.includes(p), `${where} shows a PIN`).toBe(false);
+}
+
+/**
+ * Rule 10 on what is on screen now, as T5's rule10 does, with one change: T1's "measurer not
+ * blind" floor (more than 3 targets) is 1 here, because some T8 screens truly hold two buttons
+ * (Start my shift; the setup-code step). Every other rule is the same.
+ */
+export async function rule10(page: Page, label: string, log: Record<string, unknown>) {
+  if (await page.locator("[data-order-screen]").count()) {
+    await settle(page);
+    const m = await measurePage(page);
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    log[label] = { ...m, sideways, viewport: page.viewportSize() };
+    expectRule10({ ...m, sideways: Math.max(0, sideways) }, label);
+    return m;
+  }
+  const r = await pageRules(page);
+  log[label] = r;
+  expect(r.checkedText, `${label}: text elements checked`).toBeGreaterThan(2);
+  expect(r.checkedTargets, `${label}: targets checked`).toBeGreaterThan(0);
+  expect(r.sideways, `${label}: sideways overflow px`).toBeLessThanOrEqual(0);
+  expect(r.offEdge, `${label}: past the screen edge`).toEqual([]);
+  expect(r.wrappedMoney, `${label}: money broken across lines`).toEqual([]);
+  expect(r.clipped, `${label}: clipped text`).toEqual([]);
+  expect(r.small, `${label}: targets under 44 px`).toEqual([]);
+  expect(r.tinyText, `${label}: text under 12 px`).toEqual([]);
+  expect(r.filled.length, `${label}: filled buttons: ${r.filled.join(", ")}`).toBeLessThanOrEqual(1);
+  return r;
+}

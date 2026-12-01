@@ -135,9 +135,9 @@ export type FilledAction = "send" | "printBill" | "takePayment" | "none";
 
 /** R5: Send when there are unsent lines; otherwise Print bill (waiter, supervisor) or Take payment (cashier, manager). */
 export function filledAction(rights: OrderRights, unsentCount: number, hasSentLines: boolean, readOnly: boolean): FilledAction {
-  // Another waiter's table: the API refuses the bill request to a waiter, but the terminal can
-  // still print what it shows (Order-Other's filled Print bill). Nothing else is offered.
-  if (readOnly) return hasSentLines ? "printBill" : "none";
+  // Another waiter's table or a closed bill: the server lists no PRINT_BILL for this person, so no
+  // bill button shows (T8 decision 10; T3 showed a local-only Print bill on Order-Other).
+  if (readOnly) return "none";
   if (unsentCount > 0 && rights.canOrder) return "send";
   if (!hasSentLines) return rights.canOrder ? "send" : "none";
   if (rights.canPay) return "takePayment";

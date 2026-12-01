@@ -16,6 +16,7 @@ import { formatMoney } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
 import { RefundSheet } from "../receipts/ReceiptsScreen";
+import { orderRaw, payByReference, printedBills, receiptOf, sharesOf } from "./data/order";
 import { filledAction, rightsFor, withAllowedActions, type OrderRole } from "./data/rights";
 import { unitPriceOf, useOrderSession } from "./data/useOrderSession";
 import { ItemSheet, type ItemSheetResult } from "./parts/ItemSheet";
@@ -114,6 +115,14 @@ export function OrderScreen(props: OrderScreenProps) {
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
+  // T8 phase 3: the shares a split recorded, read when payment opens (they live on the order's metadata).
+  const rawQ = useQuery({
+    queryKey: ["order-screen", "raw", branchId, session.order?.id],
+    enabled: Boolean(ctx && paying && session.order?.id),
+    queryFn: () => orderRaw(ctx!, session.order!.id),
+    staleTime: 10_000,
+  });
+  const shares = useMemo(() => sharesOf(rawQ.data), [rawQ.data]);
   const [billAsked, setBillAsked] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
@@ -316,6 +325,7 @@ export function OrderScreen(props: OrderScreenProps) {
     }
     const ok = await session.askForBill();
     if (ok) setBillAsked(true);
+    if (ok && order) printedBills.remember(order.id, session.totalMinor);
     setSheet({ kind: "bill" });
     if (ok) window.setTimeout(() => window.print(), 50);
   };
@@ -574,6 +584,17 @@ export function OrderScreen(props: OrderScreenProps) {
           setPaying(false);
           onClose();
         }}
+        onReference={async (p) => {
+          if (!ctx) return null;
+          const r = await payByReference(ctx, order.id, p);
+          await session.refresh();
+          onChanged?.();
+          return r;
+        }}
+        shares={shares}
+        billTotalMinor={session.totalMinor}
+        printedMinor={printedBills.read(order.id)}
+        loadReceipt={() => (ctx ? receiptOf(ctx, order.id).catch(() => null) : Promise.resolve(null))}
       />
     ) : null;
 

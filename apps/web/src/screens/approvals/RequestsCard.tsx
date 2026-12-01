@@ -10,7 +10,7 @@ import { useMemo, useState } from "react";
 import { Banner, Button, Card, Pill, RowGroup, Text } from "@/components/kit";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
-import { decideApprovalRequest, listApprovalRequests, personShort, pinRefusalWords, type ApprovalRequest } from "../shared/approval-requests";
+import { decideApprovalRequest, listApprovalRequests, personShort, type ApprovalRequest } from "../shared/approval-requests";
 import { groupCents, toCents } from "../floor/floor-model";
 
 const KIND_WORD: Record<string, string> = {
@@ -31,6 +31,16 @@ function codeOf(e: unknown) {
   const status = e && typeof e === "object" && "status" in e ? Number((e as { status: unknown }).status) : 0;
   const d = e && typeof e === "object" && "details" in e ? (e as { details?: unknown }).details : null;
   return { status, code: d && typeof d === "object" && typeof (d as { code?: unknown }).code === "string" ? (d as { code: string }).code : null };
+}
+
+/** Why Approve or Decline was refused, in words (no PIN is typed here). */
+function decideRefusal(code: string | null, status: number) {
+  if (code === "OWN_REQUEST") return "You cannot answer your own request.";
+  if (code === "NEEDS_MANAGER") return "This needs a manager.";
+  if (code === "NEEDS_SUPERVISOR") return "This needs a supervisor.";
+  if (status === 409) return "Someone has already answered this.";
+  if (status === 403) return "You cannot answer this request.";
+  return "That did not go through. Nothing changed. Try again.";
 }
 
 export const REQUESTS_KEY = ["approval-requests", "waiting"] as const;
@@ -60,7 +70,7 @@ export function RequestsCard() {
       setNote({ tone: "green", text: `${KIND_WORD[r.kind] ?? "Request"} ${decision === "APPROVE" ? "approved" : "declined"}.` });
     } catch (e) {
       const { status, code } = codeOf(e);
-      setNote({ tone: "red", text: pinRefusalWords(code, status, 0) });
+      setNote({ tone: "red", text: decideRefusal(code, status) });
     } finally {
       setBusy(null);
       void qc.invalidateQueries({ queryKey: REQUESTS_KEY });

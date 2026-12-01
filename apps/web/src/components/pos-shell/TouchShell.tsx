@@ -12,6 +12,7 @@ import {
 import { BottomBar, HeaderBand, TabBar, TouchHeader, type HeaderAction } from "@/components/kit";
 import { formatOperationalStaffIdentity } from "@/components/floor/formatters";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { station as stationMemory } from "@/lib/auth/landing";
 
 import { useStationTerminalLabel } from "./station";
 import { touchSectionKey, touchSections, type TouchRole } from "./touch-sections";
@@ -128,11 +129,13 @@ export function TouchShell({ role, roleWord, children, notice, idleHandler, coun
     station,
   };
 
+  // T8: locking keeps the terminal's branch and says who locked it; the next person types a PIN.
   async function lock() {
     if (locking) return;
     setLocking(true);
+    stationMemory.setLockedBy(person.name || null);
     await logout();
-    window.location.replace("/login?reason=logged_out");
+    window.location.replace("/lock");
   }
 
   return (

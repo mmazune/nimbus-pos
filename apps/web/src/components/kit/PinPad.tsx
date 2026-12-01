@@ -45,6 +45,7 @@ export function PinKeys({ onDigit, onBack, onClear, disabled }: PinKeysProps) {
           label={k === "back" ? "⌫" : k === "clear" ? "Clear" : k}
           name={k === "back" ? "Delete one digit" : k === "clear" ? "Clear the PIN" : undefined}
           disabled={disabled}
+          size="pin"
           onPress={() => (k === "back" ? onBack() : k === "clear" ? onClear() : onDigit(k))}
         />
       ))}

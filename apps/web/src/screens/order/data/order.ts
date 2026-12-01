@@ -610,3 +610,91 @@ export async function fireLines(ctx: Ctx, orderId: string, itemIds?: string[]): 
 export async function undoFire(ctx: Ctx, orderId: string, fireId: string) {
   return apiRequest(`/api/pos/orders/${orderId}/fire/${fireId}/undo`, { ...ctx, method: "POST", body: {} });
 }
+
+// ── T8 phase 3: paying by reference, shares, the receipt, the printed bill ──
+
+export type ReferencePayResult = { remainingMinor: Minor; autoSettled: boolean; verification: string | null };
+
+/**
+ * Card or mobile money by reference (T6/E1 `POST /api/payments/manual-reference`): the guest pays on
+ * the machine or their phone, the cashier types the code. A part payment leaves the rest to pay; the
+ * last part settles the bill (`autoSettled`). The payment is recorded at once and marked UNVERIFIED
+ * until it is checked against the provider's statement.
+ */
+export async function payByReference(
+  ctx: Ctx,
+  orderId: string,
+  p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null },
+): Promise<ReferencePayResult> {
+  const res = await apiRequest<{ remainingBalance?: string | number | null; autoSettled?: unknown; verificationStatus?: string | null; payment?: { verificationStatus?: string | null } }>(
+    "/api/payments/manual-reference",
+    {
+      ...ctx,
+      method: "POST",
+      body: {
+        orderId,
+        method: p.method,
+        amount: toApiAmount(p.amountMinor),
+        externalTransactionId: p.reference.trim(),
+        ...(p.payerPhone ? { payerPhone: p.payerPhone } : {}),
+      },
+    },
+  );
+  return {
+    remainingMinor: toMinor(res.remainingBalance) ?? 0,
+    autoSettled: Boolean(res.autoSettled),
+    verification: res.verificationStatus ?? res.payment?.verificationStatus ?? null,
+  };
+}
+
+/** The shares a split by amount or evenly recorded on the order (`metadata.splitBill.groups`). */
+export function sharesOf(raw: unknown): Minor[] {
+  const groups = (raw as { metadata?: { splitBill?: { groups?: Array<{ amount?: unknown }> } } } | null)?.metadata?.splitBill?.groups;
+  if (!Array.isArray(groups)) return [];
+  return groups.map((g) => toMinor(g?.amount as string | number | null) ?? 0).filter((m) => m > 0);
+}
+
+export async function orderRaw(ctx: Ctx, orderId: string): Promise<unknown> {
+  return apiRequest<unknown>(`/api/pos/orders/${orderId}`, ctx);
+}
+
+export type ReceiptView = { number: string | null; lines: Array<{ name: string; quantity: number; totalMinor: Minor }>; totalMinor: Minor; payments: Array<{ method: string; amountMinor: Minor; reference: string | null }> };
+
+export async function receiptOf(ctx: Ctx, orderId: string): Promise<ReceiptView> {
+  const r = await apiRequest<{
+    receiptNumber?: string | null;
+    orderNumber?: string | null;
+    totals?: { total?: string | number | null } | null;
+    items?: Array<{ name?: string | null; menuItemName?: string | null; quantity?: number | null; lineTotal?: string | number | null; total?: string | number | null }> | null;
+    payments?: Array<{ method?: string | null; amount?: string | number | null; reference?: string | null; externalTransactionId?: string | null }> | null;
+  }>(`/api/receipts/${orderId}`, ctx);
+  return {
+    number: r.receiptNumber ?? r.orderNumber ?? null,
+    lines: (r.items ?? []).map((i) => ({ name: i.name ?? i.menuItemName ?? "Item", quantity: i.quantity ?? 1, totalMinor: toMinor(i.lineTotal ?? i.total) ?? 0 })),
+    totalMinor: toMinor(r.totals?.total) ?? 0,
+    payments: (r.payments ?? []).map((p) => ({ method: p.method ?? "", amountMinor: toMinor(p.amount) ?? 0, reference: p.reference ?? p.externalTransactionId ?? null })),
+  };
+}
+
+/**
+ * "Bill changed" (Pay-Bill-Changed): the total this terminal printed for an order. The server keeps
+ * the printed total only in an audit row a cashier cannot read, so the comparison covers bills
+ * printed on this terminal (T8 decision 17). Kept for the session only.
+ */
+export const printedBills = {
+  remember(orderId: string, totalMinor: Minor) {
+    try {
+      window.sessionStorage.setItem(`nimbus.printed.${orderId}`, String(totalMinor));
+    } catch {
+      /* storage blocked */
+    }
+  },
+  read(orderId: string): Minor | null {
+    try {
+      const v = window.sessionStorage.getItem(`nimbus.printed.${orderId}`);
+      return v === null ? null : Number(v);
+    } catch {
+      return null;
+    }
+  },
+};

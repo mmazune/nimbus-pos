@@ -18,6 +18,7 @@ import { useAttemptKey } from "../shared/attempt-key";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
 import { PinSheet } from "../shared/PinSheet";
+import { listApprovalRequests } from "../shared/approval-requests";
 
 /**
  * Till (T1 phase 4, drawing Cashier-Till) on the existing till routes, with the
@@ -82,7 +83,7 @@ function Line({ label, value, strong = false }: { label: string; value: string; 
 export function TillScreen() {
   const qc = useQueryClient();
   const wide = useWide();
-  const { accessToken, branchId } = useAuth();
+  const { accessToken, branchId, user } = useAuth();
   const token = accessToken as string;
   const branch = branchId as string;
   const readiness = useCashierReadiness();
@@ -99,6 +100,15 @@ export function TillScreen() {
   const [signOff, setSignOff] = useState<{ requestId: string | null; state: "waiting" | "signed" | "declined"; limit: string | null } | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
   const keys = useAttemptKey();
+  // After a reload the count that waits for a sign-off is no longer the active till: find it again
+  // from this person's own waiting requests (T6: /api/approval-requests?scope=mine).
+  const mineQ = useQuery({
+    queryKey: ["cashier", "till-sign-off", branchId, user?.id],
+    enabled: Boolean(accessToken && branchId) && !signOff,
+    queryFn: () => listApprovalRequests({ token, branchId: branch }, "mine"),
+    staleTime: 15_000,
+  });
+  const waitingReq = (mineQ.data ?? []).find((r) => r.kind === "TILL_VARIANCE" && r.status === "PENDING") ?? null;
 
   const summaryQ = useQuery({
     queryKey: ["cashier", "till-summary", branchId, tillId],
@@ -178,6 +188,40 @@ export function TillScreen() {
         <Text variant="body" tone="muted">
           Reading the till…
         </Text>
+      </div>
+    );
+  }
+  if (!tillId && !closed && waitingReq && waitingReq.subjectId) {
+    const varianceAmount = waitingReq.amount ?? "0";
+    return (
+      <div className={wide.phone ? "flex flex-col gap-kit-14 px-kit-16 py-kit-14" : "flex justify-center px-kit-24 py-kit-24"}>
+        <div className="flex w-full max-w-screen-sm flex-col gap-kit-16" data-till-waiting>
+          <Card padding="roomy" label="The till waits for a sign-off">
+            <div className="flex flex-col gap-kit-12">
+              <Text variant="h" as="h2">The till waits for a sign-off</Text>
+              <Banner tone="amber" title={`${toCents(varianceAmount) < 0n ? "Short" : "Over"} by UGX ${groupCents(toCents(varianceAmount) < 0n ? -toCents(varianceAmount) : toCents(varianceAmount))}. A supervisor signs it here or in Approvals.`} />
+              <Button tone="filled" data-till-sign onClick={() => { setSignOff({ requestId: waitingReq.id, state: "waiting", limit: null }); setPinOpen(true); }}>
+                A supervisor signs here
+              </Button>
+            </div>
+          </Card>
+          {pinOpen && signOff?.requestId ? (
+            <PinSheet
+              placement={wide.phone ? "bottom" : "middle"}
+              requestId={signOff.requestId}
+              summary="Till difference"
+              facts={[{ label: toCents(varianceAmount) < 0n ? "Short" : "Over", value: `UGX ${groupCents(toCents(varianceAmount) < 0n ? -toCents(varianceAmount) : toCents(varianceAmount))}` }]}
+              onAnswered={(r) => {
+                setPinOpen(false);
+                setSignOff(null);
+                setNotice(r.status === "APPROVED" ? "A supervisor signed the difference. The till is closed." : "A supervisor declined the count. Count the till again.");
+                void mineQ.refetch();
+                void refresh();
+              }}
+              onLater={() => { setPinOpen(false); setSignOff(null); }}
+            />
+          ) : null}
+        </div>
       </div>
     );
   }

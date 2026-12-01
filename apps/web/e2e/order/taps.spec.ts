@@ -4,6 +4,7 @@
  * starts on the Floor with nothing unsent on the table and ends with "Leave without
  * sending" (not counted). Typing is not a tap (moses-build-standards §4.1).
  */
+import { showTable } from "../t5/floor";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -27,6 +28,9 @@ test("tap counts from the Floor", async ({ page }) => {
     await loc.click();
   };
   const task = async (name: string, steps: () => Promise<void>, expectLine: RegExp) => {
+    // T8: on the venue the waiter's Floor opens on "My tables"; the free test table is put in view
+    // first (not counted: it is where the Floor stays between tasks), then the taps are counted.
+    await showTable(page, table.id);
     n = 0;
     await tap(page.locator(`[data-floor-table-id="${table.id}"] button`).first());
     await expect(page.locator("[data-order-menu]")).toBeVisible();
