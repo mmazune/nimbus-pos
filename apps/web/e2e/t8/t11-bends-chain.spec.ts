@@ -171,6 +171,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     expect(await w.page.content(), "no PIN on the waiter's page").not.toContain(venuePerson("supervisor1").pin);
 
     // A second table with two seats: a lager for seat 1, a golden lager for seat 2.
+    await w.page.goto("/waiter/floor");
     await openTable(w.page, "waiter", table2.id);
     await addFor(w.page, "House lager", "House lager", "1");
     await addFor(w.page, "Golden lager", "Golden lager", "2");
@@ -178,7 +179,9 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await expect(w.page.locator("[data-order-unsent]")).toContainText("Guest 2");
     await shot11(w.page, `phase4-Seats-${TAG}.png`);
     await rule10(w.page, `Seats ${TAG}`, log);
-    await w.page.getByRole("button", { name: /^Send/ }).first().click();
+    // With the phone's order sheet open, its own Send is the one on top.
+    if (await w.page.getByRole("dialog").count()) await w.page.getByRole("dialog").getByRole("button", { name: /^Send/ }).click();
+    else await w.page.getByRole("button", { name: /^Send/ }).first().click();
     await expect.poll(async () => (await openOrders(table2.id)).length, { timeout: 15_000 }).toBe(1);
     const order2Id = (await openOrders(table2.id))[0].id as string;
     await expect.poll(async () => ((await full(order2Id)).items as Json[]).filter((i) => i.sentAt).length, { timeout: 15_000 }).toBe(2);
@@ -246,7 +249,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await wo.getByLabel("Note").fill("Left during the power cut");
     await shot11(mg.page, `phase4-Walk-out-${TAG}.png`);
     await rule10(mg.page, `Walk-out ${TAG}`, log);
-    await mg.page.getByRole("dialog").getByRole("button", { name: /^Close as walk-out · UGX/ }).click();
+    await mg.page.getByRole("dialog").getByRole("button", { name: /walk-out · UGX/i }).click();
     await expect.poll(async () => (await full(seat2.id)).status, { timeout: 15_000 }).toBe("VOIDED");
     await mg.ctx.close();
 
@@ -281,9 +284,14 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     expect(paidList.some((p) => p.method === "CASH" && p.status === "COMPLETED")).toBeTruthy();
 
     await c.page.goto(`/cashier/receipts?receiptId=${orderId}`);
+    // On a phone a bill opens by tapping its row.
+    if (PHONE) await c.page.getByRole("button", { name: new RegExp(`^Bill .* · ${table.label} `) }).first().click();
     await c.page.getByRole("button", { name: "Wrong method?" }).click();
     const cm = c.page.locator("[data-change-method]");
-    await cm.getByRole("button", { name: "Mobile money" }).click();
+    // When the bill holds two payments (the tip is one), the sheet asks which first: the bill's own.
+    const billPay = cm.getByRole("button", { name: /UGX 12,100/ });
+    if (await billPay.count()) await billPay.first().click();
+    await cm.getByRole("button", { name: "Mobile money", exact: true }).last().click();
     await cm.getByLabel("Why").fill("The message came after all");
     await c.page.getByRole("dialog").getByRole("button", { name: /^Change it to mobile money/ }).click();
     await expect(c.page.locator("[data-change-method-pin]")).toBeVisible({ timeout: 10_000 });

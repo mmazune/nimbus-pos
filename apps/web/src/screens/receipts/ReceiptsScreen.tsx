@@ -377,13 +377,12 @@ export function ReceiptsScreen() {
           )}
         </Card>
         {capNote}
-        {detailOpen && selectedId && !refunding ? (
+        {detailOpen && selectedId && !refunding && !changing ? (
           <Sheet placement="bottom" title="Bill" onClose={() => setDetailOpen(false)}>
             {panel}
           </Sheet>
         ) : null}
         {refundSheet}
-      {changeSheet}
         {changeSheet}
       </div>
     );

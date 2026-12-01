@@ -261,7 +261,14 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
           <Button tone="text" onClick={onClose}>Keep it open</Button>
           <span className="flex-1" />
           <Button tone="filled" disabled={story.length < 3 || busy} onClick={() => void run(() => walkOut(ctx as Ctx, orderId as string, story), { leave: true, message: `${title} closed as a walk-out` }, false)}>
-            {busy ? "Saving…" : `Close as walk-out · UGX ${unpaid}`}
+            {busy ? "Saving…" : (
+              <>
+                {/* The drawing's words on a terminal; a phone's footer has room for the short form. */}
+                <span className="hidden sm:inline">Close as walk-out</span>
+                <span className="sm:hidden">Walk-out</span>
+                {` · UGX ${unpaid}`}
+              </>
+            )}
           </Button>
         </>
       }
