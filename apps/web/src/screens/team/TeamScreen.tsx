@@ -140,7 +140,7 @@ export function TeamScreen() {
       {chosen.tables.length ? (
         <>
           <Text variant="sup" strong>{`Tables to move · ${picked.length} picked`}</Text>
-          <div className="grid grid-cols-3 gap-kit-8" data-team-tables>
+          <div className="grid grid-cols-2 gap-kit-8" data-team-tables>
             {chosen.tables.map((o) => (
               <OptionTile key={o.id} pick label={o.table?.label ?? "Table"} second={formatMoney(toMinor(o.total) ?? 0)} current={picked.includes(o.id)} onClick={() => setPicked((p) => (p.includes(o.id) ? p.filter((x) => x !== o.id) : [...p, o.id]))} />
             ))}
