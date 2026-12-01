@@ -45,7 +45,7 @@ for (const s of SIZES) {
     await item.getByLabel(/^Minimum/).fill("5");
     await item.getByLabel(/^Fill to/).fill("12");
     await item.getByRole("button", { name: "Save the levels" }).click();
-    await expect(page.getByText("Tomatoes: minimum and fill-to saved.")).toBeVisible();
+    await expect(page.getByText("Tomatoes: minimum and fill to saved.")).toBeVisible();
     await shot8(page, `phase5-Store-Stock-${s.tag}.png`);
     await rule10(page, `Store-Stock ${s.tag}`, log);
 
