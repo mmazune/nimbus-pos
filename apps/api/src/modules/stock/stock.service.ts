@@ -25,10 +25,11 @@ import {
   OrderLinesSentEvent,
   OrderLineVoidedEvent,
 } from '../orders/order-events';
+import { stockRootOf, lineageWhere } from '../orders/line-lineage';
 import { ingredientsForLine } from './line-ingredients';
 import { StockAvailabilityService } from './stock-availability.service';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
-import { assertPinTriesLeft, recordPinRefused, rolesHere } from '../../common/pin/pin-on-device';
+import { PinRefusal, rolesHere, underPinTries } from '../../common/pin/pin-on-device';
 import { DISPLAY_UNIT, toBase } from './units';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 
@@ -224,38 +225,47 @@ export class StockService {
       const line = await tx.orderItem.findUnique({ where: { id: voidedLineId } });
       // Only a sent line took stock; only "not made" gives it back. Made-and-voided stays used.
       if (!line || !line.sentAt || line.wasMade !== false) return 0;
-      // RT6 R14: give back exactly what this line's sale took — its own SALE rows, row by row,
-      // to the store each came from — never a fresh reading of today's recipe. A part voided off
-      // a line (`metadata.voidedFrom`) gives back its share of the original line's rows.
-      let back: { storeId: string; inventoryItemId: string; amount: number }[] = (
-        await tx.stockMovement.findMany({
-          where: { orderItemId: line.id, type: 'SALE' },
+      // RT6 R14, T13 RT9 F1/F9: give back this line's share of what its lineage's sale took —
+      // the SALE rows of the line that was sent (its stock root), row by row, to the store each
+      // came from — never a fresh reading of today's recipe, and never more than the lineage
+      // has left to give back (what earlier "not made" voids of its parts already returned).
+      const root = stockRootOf(line);
+      const [rows, lineage] = await Promise.all([
+        tx.stockMovement.findMany({
+          where: { orderItemId: root, type: 'SALE' },
           select: { storeId: true, inventoryItemId: true, amount: true },
-        })
-      ).map((r) => ({ ...r, amount: -r.amount }));
-      const from = (line.metadata as { voidedFrom?: string } | null)?.voidedFrom;
-      if (back.length === 0 && from) {
-        const [source, parts, rows] = await Promise.all([
-          tx.orderItem.findUnique({ where: { id: from }, select: { quantity: true } }),
-          tx.orderItem.findMany({
-            where: { metadata: { path: ['voidedFrom'], equals: from } },
-            select: { quantity: true },
-          }),
-          tx.stockMovement.findMany({
-            where: { orderItemId: from, type: 'SALE' },
-            select: { storeId: true, inventoryItemId: true, amount: true },
-          }),
-        ]);
-        // What was sent = what the line holds now + every part voided off it since.
-        const sentQty = (source?.quantity ?? 0) + parts.reduce((t, p) => t + p.quantity, 0);
-        if (sentQty > 0) {
-          back = rows.map((r) => ({
-            storeId: r.storeId,
-            inventoryItemId: r.inventoryItemId,
-            amount: Math.round((-r.amount * line.quantity) / sentQty),
-          }));
-        }
-      }
+        }),
+        tx.orderItem.findMany({ where: lineageWhere(root), select: { id: true, quantity: true } }),
+      ]);
+      // What was sent = every line of the lineage now (splits and voids only cut it up).
+      const sentQty = lineage.reduce((t, p) => t + p.quantity, 0);
+      const already = await tx.stockMovement.groupBy({
+        by: ['storeId', 'inventoryItemId'],
+        where: {
+          orderItemId: { in: lineage.map((p) => p.id).filter((id) => id !== line.id) },
+          type: 'SALE_REVERSAL',
+        },
+        _sum: { amount: true },
+      });
+      const backSoFar = new Map(
+        already.map((a) => [`${a.storeId}|${a.inventoryItemId}`, a._sum.amount ?? 0]),
+      );
+      const back: { storeId: string; inventoryItemId: string; amount: number }[] =
+        sentQty <= 0
+          ? []
+          : rows.map((r) => {
+              const taken = -r.amount;
+              const left = Math.max(
+                0,
+                taken - (backSoFar.get(`${r.storeId}|${r.inventoryItemId}`) ?? 0),
+              );
+              const share = Math.round((taken * line.quantity) / sentQty);
+              return {
+                storeId: r.storeId,
+                inventoryItemId: r.inventoryItemId,
+                amount: Math.min(share, left),
+              };
+            });
       let n = 0;
       for (const b of back) {
         if (b.amount === 0) continue;
@@ -329,47 +339,57 @@ export class StockService {
   // ── Take out of stock, and we found more (R21) ──
 
   private async approverFromPin(ctx: Ctx, pin: string, callerId: string) {
-    await assertPinTriesLeft(this.prisma, callerId, ctx.branchId);
-    const approver = await this.prisma.user.findUnique({
-      where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
-      include: {
-        userRoles: {
-          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+    // T13 (RT9 F14, F15): one check at a time per device; every refusal counts as a try.
+    return underPinTries(this.prisma, callerId, ctx.branchId, 'take-out', async (tx) => {
+      const approver = await tx.user.findUnique({
+        where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+        include: {
+          userRoles: {
+            include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+          },
+          memberships: {
+            where: { branchId: ctx.branchId, status: 'ACTIVE' },
+            select: { id: true },
+          },
         },
-        memberships: { where: { branchId: ctx.branchId, status: 'ACTIVE' }, select: { id: true } },
-      },
+      });
+      const ok =
+        !!approver &&
+        approver.isActive &&
+        approver.quickPinEnabled &&
+        !!approver.quickPinHash &&
+        approver.memberships.length > 0 &&
+        !(approver.pinLockedUntil && approver.pinLockedUntil > new Date()) &&
+        (await bcrypt.compare(String(pin), approver.quickPinHash));
+      if (!ok) {
+        return new PinRefusal(
+          new UnauthorizedException({
+            code: 'PIN_NOT_RECOGNISED',
+            message: 'PIN not recognised',
+          }),
+        );
+      }
+      if (approver!.id === callerId) {
+        return new PinRefusal(
+          new ForbiddenException({
+            code: 'OWN_PIN',
+            message: 'Someone else confirms with their PIN',
+          }),
+        );
+      }
+      const perms = rolesHere(approver!.userRoles, ctx).flatMap((ur) =>
+        ur.role.rolePermissions.map((rp) => rp.permission.action),
+      );
+      if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
+        return new PinRefusal(
+          new ForbiddenException({
+            code: 'NEEDS_SUPERVISOR',
+            message: 'A supervisor confirms this one',
+          }),
+        );
+      }
+      return approver!.id;
     });
-    const ok =
-      !!approver &&
-      approver.isActive &&
-      approver.quickPinEnabled &&
-      !!approver.quickPinHash &&
-      approver.memberships.length > 0 &&
-      !(approver.pinLockedUntil && approver.pinLockedUntil > new Date()) &&
-      (await bcrypt.compare(String(pin), approver.quickPinHash));
-    if (!ok) {
-      await recordPinRefused(this.prisma, callerId, ctx.branchId, 'take-out');
-      throw new UnauthorizedException({
-        code: 'PIN_NOT_RECOGNISED',
-        message: 'PIN not recognised',
-      });
-    }
-    if (approver!.id === callerId) {
-      throw new ForbiddenException({
-        code: 'OWN_PIN',
-        message: 'Someone else confirms with their PIN',
-      });
-    }
-    const perms = rolesHere(approver!.userRoles, ctx).flatMap((ur) =>
-      ur.role.rolePermissions.map((rp) => rp.permission.action),
-    );
-    if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
-      throw new ForbiddenException({
-        code: 'NEEDS_SUPERVISOR',
-        message: 'A supervisor confirms this one',
-      });
-    }
-    return approver!.id;
   }
 
   async takeOut(

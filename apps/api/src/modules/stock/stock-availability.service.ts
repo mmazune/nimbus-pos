@@ -71,7 +71,14 @@ export class StockAvailabilityService {
       const link = await db.stationStore.findUnique({
         where: { branchId_station: { branchId: ctx.branchId, station } },
       });
-      if (link) return link.storeId;
+      // T13 (RT9 F24): as the sale resolves it — a put-away store is skipped for the main one.
+      if (link) {
+        const store = await db.store.findUnique({
+          where: { id: link.storeId },
+          select: { isActive: true },
+        });
+        if (store?.isActive) return link.storeId;
+      }
     }
     const main = await db.store.findFirst({
       where: { branchId: ctx.branchId, kind: 'MAIN', isActive: true },

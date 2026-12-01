@@ -1,4 +1,6 @@
+import { assertDayOpen } from '../../common/day/day-open';
 import { allocateOrderNumber } from './order-number';
+import { partMetadata } from './line-lineage';
 import { StockService } from '../stock/stock.service';
 import { happyHourPrice } from '../money-exceptions/happy-hour';
 import { StockAvailabilityService } from '../stock/stock-availability.service';
@@ -173,8 +175,9 @@ export class OrdersService {
       if (!table) throw new NotFoundException('Table not found in this branch');
     }
 
-    const order = await this.prisma.$transaction(async (tx) =>
-      tx.order.create({
+    const order = await this.prisma.$transaction(async (tx) => {
+      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+      return tx.order.create({
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
@@ -185,8 +188,8 @@ export class OrdersService {
           notes: dto.notes ?? null,
           metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
         },
-      }),
-    );
+      });
+    });
     const orderNumber = order.orderNumber;
 
     await this.audit.log({
@@ -573,6 +576,7 @@ export class OrdersService {
     // totals are written in the same transaction, so a line cannot land on an order that a
     // payment is closing at that moment.
     const { item, pricing } = await this.prisma.$transaction(async (tx) => {
+      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const locked = await tx.order.findFirst({
         where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -728,20 +732,47 @@ export class OrdersService {
     }
 
     const quantity = dto.quantity ?? existingItem.quantity;
+    // T13 (RT9 F6): a price set by an exception (a supervisor's price change, an on-the-house or
+    // staff-meal line, an open item) is the line's price; an edit never re-prices it from the
+    // menu, and the edit's metadata never drops the record of it.
+    const before = (existingItem.metadata as Record<string, unknown> | null) ?? {};
+    const KEPT = ['priceChange', 'given', 'openItem'] as const;
+    const exception = KEPT.some((k) => before[k] !== undefined);
     const metadata =
       dto.metadata !== undefined
-        ? dto.metadata
+        ? {
+            ...((dto.metadata as Record<string, unknown> | null) ?? {}),
+            ...Object.fromEntries(
+              KEPT.filter((k) => before[k] !== undefined).map((k) => [k, before[k]]),
+            ),
+          }
         : (existingItem.metadata as Record<string, unknown> | null);
 
-    const pricing = await this.computeLinePricing(
-      ctx,
-      existingItem.menuItemId,
-      existingItem.menuItemServingId,
-      quantity,
-      metadata as Record<string, unknown> | undefined,
-      undefined,
-      existingItem.offerBasePrice,
-    );
+    const pricing = exception
+      ? {
+          ...(await this.computeLinePricing(
+            ctx,
+            existingItem.menuItemId,
+            existingItem.menuItemServingId,
+            quantity,
+            metadata as Record<string, unknown> | undefined,
+            undefined,
+            existingItem.offerBasePrice,
+          )),
+          price: new Decimal(existingItem.price),
+          subtotal: new Decimal(existingItem.price).mul(quantity).toDecimalPlaces(2),
+          normalPrice: existingItem.normalPrice,
+          offerBasePrice: existingItem.offerBasePrice,
+        }
+      : await this.computeLinePricing(
+          ctx,
+          existingItem.menuItemId,
+          existingItem.menuItemServingId,
+          quantity,
+          metadata as Record<string, unknown> | undefined,
+          undefined,
+          existingItem.offerBasePrice,
+        );
 
     const updated = await this.prisma.orderItem.update({
       where: { id: itemId },
@@ -750,7 +781,7 @@ export class OrdersService {
         notes: dto.notes !== undefined ? dto.notes : existingItem.notes,
         metadata:
           dto.metadata !== undefined
-            ? ((dto.metadata as Prisma.InputJsonValue) ?? Prisma.JsonNull)
+            ? ((metadata as Prisma.InputJsonValue) ?? Prisma.JsonNull)
             : undefined,
         price: pricing.price,
         subtotal: pricing.subtotal,
@@ -1022,6 +1053,9 @@ export class OrdersService {
     mode: { kind: 'send'; reason: string | null } | { kind: 'fire'; now: Date },
     meta: RequestMeta,
   ) {
+    // T13 (RT9 F5): a closed day takes no more sends. A held line firing on its own clock is
+    // not refused here: the day close lists unsent lines as loose ends, so none is left.
+    if (mode.kind === 'send') await assertDayOpen(tx, ctx);
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const locked = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
     if (!SENDABLE_STATES.includes(locked.status)) {
@@ -1520,6 +1554,14 @@ export class OrdersService {
           message: 'This order already has a payment, so it cannot be voided.',
         });
       }
+      // T13 (RT9 F7): a mobile-money payment still waiting would be taken on a voided bill.
+      const waiting = await tx.payment.count({ where: { orderId: orderId, status: 'PENDING' } });
+      if (waiting > 0) {
+        throw new ConflictException({
+          code: 'PAYMENT_PENDING',
+          message: 'A payment is waiting on this bill. Confirm it or change its method first.',
+        });
+      }
 
       const claimed = await tx.order.updateMany({
         where: { id: orderId, status: locked.status },
@@ -1679,8 +1721,9 @@ export class OrdersService {
             notes: item.notes,
             // RT6 R14: the voided part names the line it came from, so its stock is given
             // back as its share of that line's own sale rows.
+            // T13 (RT9 F9): and names the line that was sent (its stock root).
             metadata: {
-              ...((item.metadata as Prisma.JsonObject | null) ?? {}),
+              ...(partMetadata(item) as Prisma.JsonObject),
               voidedFrom: item.id,
             } as Prisma.InputJsonValue,
             costUnit: item.costUnit,
