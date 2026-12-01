@@ -111,7 +111,7 @@ export function LockScreen() {
             A manager sends you a new setup code. You then set your own PIN; nobody else sees it.
           </Text>
         ) : (
-          <span className="flex justify-center gap-kit-8">
+          <span className="flex flex-col items-center justify-center gap-kit-4 sm:flex-row sm:gap-kit-8">
             <Button tone="text" onClick={() => setForgot(true)}>
               Forgot your PIN?
             </Button>

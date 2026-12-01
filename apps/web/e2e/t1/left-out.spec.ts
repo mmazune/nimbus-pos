@@ -48,7 +48,7 @@ test("2. closing a till takes no supervisor sign-off", async () => {
   expect(signed).toMatch(/→ 400 .*(supervisorId|signedBy) should not exist/);
 });
 
-test("3. a small refund is paid at once and the cashier cannot read the limit", async () => {
+test("3. a same-day refund is paid at once and the cashier cannot read the limit", async () => {
   const settings = await status(() => apiCall("cashier", "/settings"));
   proof.cashierSettings = settings;
   expect(settings).toMatch(/→ 403/);
@@ -64,8 +64,9 @@ test("3. a small refund is paid at once and the cashier cannot read the limit", 
   const full = await apiCall<{ total: string }>("waiter", `/pos/orders/${order.id}`);
   await apiCall("cashier", `/pos/orders/${order.id}/close`, "POST", { payments: [{ method: "CASH", amount: Number(full.total) }] }, { "Idempotency-Key": `t1-lo-${order.id}` });
   const { payments: list } = await apiCall<{ payments: Array<{ id: string }> }>("cashier", `/pos/orders/${order.id}/payments`);
+  // T8 (rule 23): T6 took refunds from the cashier; a supervisor's refund on the day it was paid is at once.
   const refund = await apiCall<{ status: string }>(
-    "cashier",
+    "supervisor",
     `/pos/orders/${order.id}/refunds`,
     "POST",
     { paymentId: list[0].id, amount: 1000, reason: "Left-out proof" },
