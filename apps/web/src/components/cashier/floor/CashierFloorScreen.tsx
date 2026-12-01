@@ -1,16 +1,18 @@
-import { MagnifyingGlass } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { OperationalFloor } from "@/components/floor/OperationalFloor";
-import { OperationalTableWorkspaceFrame } from "@/components/floor/OperationalTableWorkspaceFrame";
 import { Button, ErrorState } from "@/components/ui";
 import { ApiError, shouldRetryApiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { cashierBillQueryKeys } from "@/lib/cashier/bill-query-keys";
 import { useCashierContext } from "@/lib/cashier/context";
-import { loadCashierFloorData } from "@/lib/cashier/floor-api";
+import { listCashierOperationalReservations, type CashierFloorData } from "@/lib/cashier/floor-api";
+import type { CashierOrderApi } from "@/lib/cashier/order-types";
+import { listCashierTables } from "@/lib/cashier/resolution";
+import { FloorScreen } from "@/screens/floor/FloorScreen";
+import { errorWords } from "@/screens/shared/words";
+import { loadAllActiveOrders, loadAreas, loadFloorState } from "@/screens/floor/floor-data";
 import {
   normalizeCashierFloorTables,
   type CashierFloorTableViewModel,
@@ -23,9 +25,8 @@ import {
 } from "@/lib/cashier/floor-route";
 import { useCashierReadiness } from "@/lib/cashier/readiness";
 
-import { CashierBillResolutionPanel } from "./CashierBillResolutionPanel";
 import { CashierFindBillDialog } from "./CashierFindBillDialog";
-import { CashierSettlementWorkspace } from "./CashierSettlementWorkspace";
+import { OrderScreen } from "@/screens/order/OrderScreen";
 
 function getErrorCopy(error: unknown) {
   if (error instanceof ApiError) {
@@ -38,12 +39,12 @@ function getErrorCopy(error: unknown) {
     if (error.isAuthError) {
       return { title: "Session expired", description: "Please log in again to continue." };
     }
-    return { title: "Could not load floor", description: error.message };
+    return { title: "Could not load floor", description: errorWords(error) };
   }
 
   return {
     title: "Could not load floor",
-    description: error instanceof Error ? error.message : "Try again when the connection is stable.",
+    description: errorWords(error, "Try again when the connection is stable."),
   };
 }
 
@@ -62,8 +63,11 @@ function getErrorCopy(error: unknown) {
  * partial/split settlement, and close execute inside the settlement workspace
  * (C3). Refund, receipt, transfer, void, and discount remain out of scope.
  */
+const FLOOR_VIEWER = { ownership: "names" as const };
+
 export function CashierFloorScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { accessToken, branchId, clearSession, isAuthenticated, isCashier } = useAuth();
   const context = useCashierContext();
   const readiness = useCashierReadiness();
@@ -78,9 +82,21 @@ export function CashierFloorScreen() {
   const floorQuery = useQuery({
     queryKey: cashierBillQueryKeys.floor(branchId),
     enabled: canQuery,
-    queryFn: () => loadCashierFloorData(accessToken as string, branchId as string),
+    queryFn: async (): Promise<CashierFloorData> => {
+      const token = accessToken as string;
+      const branch = branchId as string;
+      const [tables, activeOrders, reservations, areas, floorState] = await Promise.all([
+        listCashierTables(token, branch),
+        loadAllActiveOrders<CashierOrderApi>(token, branch),
+        listCashierOperationalReservations(token, branch),
+        loadAreas(token, branch),
+        loadFloorState(token, branch),
+      ]);
+      return { tables, activeOrders, reservations, areas, floorState };
+    },
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
+    refetchInterval: 30_000,
   });
 
   useEffect(() => {
@@ -106,13 +122,6 @@ export function CashierFloorScreen() {
     [selectedTableId, tables],
   );
 
-  const floorOrder = useMemo(
-    () =>
-      requestedOrderId
-        ? floorQuery.data?.activeOrders.find((order) => order.id === requestedOrderId)
-        : undefined,
-    [floorQuery.data?.activeOrders, requestedOrderId],
-  );
 
   function handleSelectTable(table: CashierFloorTableViewModel) {
     const hasSelection = Boolean(selectedTableId || requestedOrderId);
@@ -128,38 +137,11 @@ export function CashierFloorScreen() {
 
   // Exactly one payable bill on the selected table — resolve into the workspace
   // WITHOUT a new history entry (Back from the workspace returns to Floor).
-  function handleResolveSingle(orderId: string) {
-    void router.replace(
-      {
-        pathname: CASHIER_FLOOR_ROUTE,
-        query: buildCashierBillQuery(router.query, { tableId: selectedTableId ?? null, orderId }),
-      },
-      undefined,
-      { shallow: true, scroll: false },
-    );
-  }
 
   // Explicit pick from the multiple-bill selector — pushes history so browser
   // Back returns to the selector.
-  function handleSelectBill(orderId: string) {
-    void router.push(
-      {
-        pathname: CASHIER_FLOOR_ROUTE,
-        query: buildCashierBillQuery(router.query, { tableId: selectedTableId ?? null, orderId }),
-      },
-      undefined,
-      { shallow: true, scroll: false },
-    );
-  }
 
   // "Back to bills" — deterministically return to the table's bill list.
-  function handleBackToBills() {
-    void router.replace(
-      { pathname: CASHIER_FLOOR_ROUTE, query: clearCashierBillQuery(router.query) },
-      undefined,
-      { shallow: true, scroll: false },
-    );
-  }
 
   // Find bill → open the canonical settlement workspace. Table-linked bills
   // anchor to their table; tableless/takeaway bills open with orderId only.
@@ -208,27 +190,33 @@ export function CashierFloorScreen() {
 
   return (
     <>
-      {/* Cashier-only workspace control. Rendered as a sibling ABOVE the shared
-          OperationalFloor — it never forks the shared Floor presentation. */}
-      <div className="-mb-2 flex justify-end">
-        <Button variant="secondary" size="compact" onClick={() => setFindOpen(true)} disabled={!canQuery}>
-          <span className="inline-flex items-center gap-2">
-            <MagnifyingGlass size={18} weight="bold" aria-hidden />
-            Find bill
-          </span>
-        </Button>
-      </div>
+      {invalidSelectedTable && !requestedOrderId ? (
+        <div className="grid gap-3" data-floor-table-unavailable>
+          <ErrorState
+            title="Table unavailable"
+            description="The selected table is not accessible on this Floor. Choose another table."
+          />
+          <div>
+            <Button variant="secondary" size="compact" onClick={handleCloseWorkspace}>
+              Close
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
-      <OperationalFloor
-        branchName={context.branchName}
-        readinessLabel={readiness.shift.label}
-        readinessTone={readiness.shift.tone}
-        tables={tables}
+      <FloorScreen
+        role="cashier"
+        source={floorQuery.data}
+        readAt={floorQuery.dataUpdatedAt}
+        viewer={FLOOR_VIEWER}
         isLoading={floorQuery.isLoading}
         error={floorError}
-        selectedTableId={selectedTableId}
-        onSelectTable={handleSelectTable}
         onRetry={() => void floorQuery.refetch()}
+        onOpenTable={(tableId) => {
+          const table = tables.find((entry) => entry.id === tableId);
+          if (table) handleSelectTable(table);
+        }}
+        extraAction={canQuery ? { label: "Find bill", icon: "search", onClick: () => setFindOpen(true) } : undefined}
       />
 
       {findOpen && accessToken && branchId ? (
@@ -241,55 +229,19 @@ export function CashierFloorScreen() {
         />
       ) : null}
 
-      {selectedTable && !resolvingTable && accessToken && branchId ? (
-        <OperationalTableWorkspaceFrame onClose={handleCloseWorkspace}>
-          <CashierBillResolutionPanel
-            table={selectedTable}
-            selectedOrderId={requestedOrderId}
-            token={accessToken}
-            branchId={branchId}
-            fallbackBranchName={context.branchName}
-            readiness={readiness}
-            onResolveSingle={handleResolveSingle}
-            onSelectBill={handleSelectBill}
-            onBackToBills={handleBackToBills}
-            onClose={handleCloseWorkspace}
-          />
-        </OperationalTableWorkspaceFrame>
+      {(selectedTable || directBill) && !resolvingTable ? (
+        <OrderScreen
+          key={`${selectedTable?.id ?? "none"}:${directBill ? requestedOrderId : ""}`}
+          role="cashier"
+          tableId={directBill ? null : selectedTable?.id ?? null}
+          tableLabel={directBill ? null : selectedTable?.label ?? null}
+          orderId={requestedOrderId ?? null}
+          seats={selectedTable?.capacity}
+          onClose={handleCloseWorkspace}
+          onChanged={() => void queryClient.invalidateQueries({ queryKey: cashierBillQueryKeys.floor(branchId) })}
+        />
       ) : null}
 
-      {directBill && !resolvingTable && accessToken && branchId ? (
-        <OperationalTableWorkspaceFrame onClose={handleCloseWorkspace}>
-          <CashierSettlementWorkspace
-            orderId={requestedOrderId as string}
-            token={accessToken}
-            branchId={branchId}
-            tableId={selectedTableId ?? null}
-            fallbackBranchName={context.branchName}
-            fallbackOrder={floorOrder}
-            readiness={readiness}
-            onClose={handleCloseWorkspace}
-          />
-        </OperationalTableWorkspaceFrame>
-      ) : null}
-
-      {invalidSelectedTable && !requestedOrderId ? (
-        <OperationalTableWorkspaceFrame onClose={handleCloseWorkspace}>
-          <div className="grid gap-5">
-            <button
-              type="button"
-              className="w-fit rounded-md px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-surface-muted focus-visible:shadow-focus"
-              onClick={handleCloseWorkspace}
-            >
-              Back to Floor
-            </button>
-            <ErrorState
-              title="Table unavailable"
-              description="The selected table is not accessible on this Floor. Return to Floor and choose another table."
-            />
-          </div>
-        </OperationalTableWorkspaceFrame>
-      ) : null}
     </>
   );
 }
