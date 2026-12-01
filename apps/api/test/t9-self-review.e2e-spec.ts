@@ -1,0 +1,131 @@
+// T9 self-review probes: what the phase-0 probes never asked of T9's own phases 2–5, found
+// before handing over (each states the correct behaviour). Fictional cast only.
+import * as bcrypt from 'bcrypt';
+import { randomBytes } from 'crypto';
+import { bootWorld, T2World, makeItem, makeTable, ensureShift, openOrder } from './support/t2-helpers';
+import { makeEmployee } from './support/t6-helpers';
+
+jest.setTimeout(240000);
+
+let w: T2World;
+type Staff = Awaited<ReturnType<typeof makeEmployee>>;
+let manager: Staff;
+let waiter: Staff;
+let waiter2: Staff;
+let cashier: Staff;
+let chef: Staff;
+const http = () => w.http();
+
+beforeAll(async () => {
+  w = await bootWorld();
+  manager = await makeEmployee(w, 'Manager', 'Abel');
+  waiter = await makeEmployee(w, 'Waiter', 'Bella');
+  waiter2 = await makeEmployee(w, 'Waiter', 'Cyrus');
+  cashier = await makeEmployee(w, 'Cashier', 'Dora');
+  chef = await makeEmployee(w, 'Chef', 'Enoch');
+  for (const s of [waiter, waiter2, cashier]) await ensureShift(w, s.token);
+});
+afterAll(async () => {
+  await http().patch('/api/settings').set(w.as(manager.token)).send({ stockAvailabilityMode: 'WARN' });
+  await w?.app.close();
+});
+
+describe('Money and rights (phase 5)', () => {
+  it('a waiter cannot settle or change a payment; pending confirmed twice at once settles once', async () => {
+    const item = await makeItem(w, 'SR Pilau', 10000, 'KITCHEN');
+    const o = await openOrder(w, waiter.token, (await makeTable(w, 'SR1')).id);
+    await http().post(`/api/pos/orders/${o}/items`).set(w.as(waiter.token)).send({ menuItemId: item.id, quantity: 1 });
+    await http().post(`/api/pos/orders/${o}/send`).set(w.as(waiter.token)).send({});
+    const p = await http().post(`/api/pos/orders/${o}/payments/pending`).set(w.as(cashier.token)).send({ amount: '10000' });
+    expect(p.status).toBe(201);
+    const byWaiter = await http().post(`/api/payments/${p.body.id}/change-method`).set(w.as(waiter.token)).send({ method: 'CASH', reason: 'paid cash' });
+    expect(byWaiter.status).toBe(403);
+    const confirm = () =>
+      http().post(`/api/payments/${p.body.id}/confirm-pending`).set(w.as(cashier.token)).send({ reference: 'MP-SR-000001' });
+    const res = await Promise.all([confirm(), confirm()]);
+    expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await w.prisma.payment.count({ where: { orderId: o, status: 'COMPLETED' } })).toBe(1);
+  });
+
+  it("a waiter adds no open item to another waiter's order", async () => {
+    const o = await openOrder(w, waiter2.token, (await makeTable(w, 'SR2')).id);
+    const r = await http().post(`/api/pos/orders/${o}/open-item`).set(w.as(waiter.token)).send({ name: 'Cake cutting', price: '5000' });
+    expect(r.status).toBe(403);
+  });
+});
+
+describe('Cost stays with those who read cost (phase 4)', () => {
+  it('the chef reads stock on hand without values; the manager with them', async () => {
+    const chefView = await http().get('/api/report-book/stock-on-hand').set(w.as(chef.token));
+    expect(chefView.status).toBe(200);
+    expect(chefView.body.columns).not.toContain('value');
+    expect(JSON.stringify(chefView.body.rows)).not.toContain('"value"');
+    const mgr = await http().get('/api/report-book/stock-on-hand').set(w.as(manager.token));
+    expect(mgr.body.columns).toContain('value');
+  });
+});
+
+describe('Sold out from stock reaches the menu workspace (phase 2)', () => {
+  it('in BLOCK mode an item with no stock reads SOLD_OUT, source STOCK, in /api/menu/workspace', async () => {
+    const c = await http().post('/api/inventory/items').set(w.as(manager.token)).send({ name: `SR gin ${w.run}`, unit: 'ml', theoreticalUnitCost: '1' });
+    await http().patch(`/api/stock/items/${c.body.id}`).set(w.as(manager.token)).send({ stockKind: 'VOLUME' });
+    const drink = await makeItem(w, 'SR Gin tonic', 12000, 'BAR');
+    await http()
+      .post(`/api/inventory/recipes/${drink.id}`)
+      .set(w.as(manager.token))
+      .send({ ingredients: [{ inventoryItemId: c.body.id, qtyPerUnit: '50', unit: 'ml' }] });
+    await http().patch(`/api/menu/items/${drink.id}/sold-as`).set(w.as(manager.token)).send({ soldAs: 'RECIPE' });
+    await http().patch('/api/settings').set(w.as(manager.token)).send({ stockAvailabilityMode: 'BLOCK' });
+    const ws = await http().get('/api/menu/workspace').set(w.as(waiter.token));
+    expect(ws.status).toBe(200);
+    const it = JSON.stringify(ws.body).includes(drink.id)
+      ? (ws.body.items ?? []).find((x: any) => x.id === drink.id)
+      : null;
+    expect(it?.availability).toMatchObject({ state: 'SOLD_OUT', source: 'STOCK' });
+  });
+});
+
+describe('Alerts are read by their audience only (phase 2)', () => {
+  it('a waiter cannot mark (or read) a till-difference alert', async () => {
+    const till = await http().post('/api/tills/open').set(w.as(cashier.token)).send({ tillCode: `SR-${w.run}`, openingFloat: 50000 });
+    await http().post(`/api/tills/${till.body.id}/reconcile`).set(w.as(cashier.token)).send({ countedCash: 10000, varianceReason: 'short' });
+    const a = await w.prisma.staffAlert.findFirstOrThrow({ where: { kind: 'TILL_DIFFERENCE', state: 'OPEN', branchId: w.branchId }, orderBy: { raisedAt: 'desc' } });
+    expect((await http().post(`/api/alerts/${a.id}/seen`).set(w.as(waiter.token))).status).toBe(404);
+  });
+});
+
+describe('Invitations (R23 follow-up)', () => {
+  it('a person invited twice before ever signing in sets their password with the second token', async () => {
+    const email = `t9.reinvite.${w.run}@example.test`;
+    const inv = () =>
+      http().post('/api/onboarding/invitations').set(w.as(manager.token)).send({ invitations: [{ email, roleName: 'Accountant' }] });
+    expect((await inv()).status).toBeLessThan(300);
+    const second = await inv();
+    const token = second.body.invitations[0].invitationToken;
+    const chosen = `Own-${randomBytes(6).toString('hex')}-9a`;
+    const acc = await http().post('/api/auth/invitations/accept').send({ invitationToken: token, newPassword: chosen });
+    expect(acc.status).toBeLessThan(300);
+    expect((await http().post('/api/auth/login').send({ email, password: chosen })).status).toBe(201);
+  });
+});
+
+describe('Day close (phase 4)', () => {
+  it('two closes of the same quiet day at once: one 200, one 409, one row', async () => {
+    const B = (await w.prisma.branch.create({ data: { organizationId: w.orgId, name: `SR Quiet ${w.run}` } as any })).id;
+    const role = await w.prisma.role.findUniqueOrThrow({ where: { name: 'Manager' } });
+    const pw = `SR-${randomBytes(10).toString('hex')}#1a`;
+    const u = await w.prisma.user.create({
+      data: { email: `t9.sr.mgr.${w.run}@example.test`, passwordHash: await bcrypt.hash(pw, 4), firstName: 'Faith', lastName: 'SR' },
+    });
+    await w.prisma.userRole.create({ data: { userId: u.id, roleId: role.id } });
+    await w.prisma.membership.create({ data: { userId: u.id, organizationId: w.orgId, branchId: B, roleId: role.id, isDefaultBranch: true } });
+    const token = (await http().post('/api/auth/login').send({ email: u.email, password: pw })).body.accessToken;
+    const h = { Authorization: `Bearer ${token}`, 'X-Branch-Id': B };
+    const res = await Promise.all([
+      http().post('/api/day-close').set(h).send({}),
+      http().post('/api/day-close').set(h).send({}),
+    ]);
+    expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await w.prisma.businessDay.count({ where: { branchId: B } })).toBe(1);
+  });
+});
