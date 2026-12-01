@@ -114,10 +114,12 @@ export function SoldOutScreen() {
                     ? "The store shows none left; waiters can still sell it"
                     : a.state === "low" ? "Counts down with each send" : groupName.get(i.id) ?? "";
               return (
-                <div key={i.id} className="flex items-center gap-kit-8 pr-kit-16" data-soldout-row={i.name}>
+                // T11: on a phone the buttons go under the row (they squeezed the name to one letter a line).
+                <div key={i.id} className="flex flex-col gap-kit-8 pb-kit-8 sm:flex-row sm:items-center sm:pb-kit-0 sm:pr-kit-16" data-soldout-row={i.name}>
                   <div className="min-w-kit-0 flex-1">
                     <Row title={i.name} line={[groupName.get(i.id), why].filter(Boolean).filter((v, k, arr) => arr.indexOf(v) === k).join(" · ")} trailing={now} />
                   </div>
+                  <div className="flex gap-kit-8 px-kit-16 sm:px-kit-0">
                   <Button tone="tonal" size="laptop" disabled={busy !== null} onClick={() => { setSetting(i); setCount(a.state === "low" ? String(a.left) : ""); }}>
                     Set a number
                   </Button>
@@ -128,6 +130,7 @@ export function SoldOutScreen() {
                   ) : (
                     <Button tone="tonal" size="laptop" disabled={busy !== null} onClick={() => void act(i.id, () => markSoldOut(ctx!, i.id))}>Mark sold out</Button>
                   )}
+                  </div>
                 </div>
               );
             })}

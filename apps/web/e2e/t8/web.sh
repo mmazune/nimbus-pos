@@ -28,7 +28,7 @@ case "${1:-}" in
   rebuild)
     stop
     cd "$web"
-    NEXT_PUBLIC_API_BASE_URL=http://localhost:4100 corepack pnpm@8.15.0 exec next build > "$state/build.log" 2>&1 \
+    NEXT_PUBLIC_KIT_GALLERY=1 NEXT_PUBLIC_API_BASE_URL=http://localhost:4100 corepack pnpm@8.15.0 exec next build > "$state/build.log" 2>&1 \
       || { tail -40 "$state/build.log" >&2; echo "web.sh: next build failed" >&2; exit 1; }
     # T11: the server leaves the caller's process group (setsid), so a loadmaster slot is not held by it.
     nohup perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' corepack pnpm@8.15.0 exec next start -p 3100 > "$state/start.log" 2>&1 &

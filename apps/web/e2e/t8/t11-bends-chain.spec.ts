@@ -122,7 +122,8 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     const ciderTile = w.page.getByRole("button", { name: /^Dry apple cider, / }).first();
     await expect(ciderTile).toContainText("Happy hour", { timeout: 70_000 });
     await expect(ciderTile).toContainText("6,000");
-    await expect(ciderTile.locator("s")).toHaveText("9,000");
+    if (!PHONE) await expect(ciderTile.locator("s")).toHaveText("9,000");
+    await expect(ciderTile).toHaveAttribute("aria-label", /Happy hour, usually 9,000/);
     await shot11(w.page, `phase4-Happy-hour-${TAG}.png`);
     await rule10(w.page, `Happy hour ${TAG}`, log);
     await addFor(w.page, "House lager", "House lager");

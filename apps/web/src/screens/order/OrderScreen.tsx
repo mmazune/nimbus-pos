@@ -650,7 +650,7 @@ export function OrderScreen(props: OrderScreenProps) {
           const r = await payByReference(ctx, order.id, p);
           // The last part settles the bill: keep the pay pane on screen for the paid state (a refresh
           // would drop the now-closed order from the session); refresh after a part payment only.
-          if (!r.autoSettled) await session.refresh();
+          if (!r.autoSettled) await Promise.all([session.refresh(), payExtrasQ.refetch()]);
           onChanged?.();
           return r;
         }}
@@ -668,6 +668,7 @@ export function OrderScreen(props: OrderScreenProps) {
           return true;
         }}
         pending={payExtrasQ.data?.pending ?? []}
+        paidParts={payExtrasQ.data?.paid ?? []}
         onPending={async (p) => {
           if (!ctx) return false;
           await payPending(ctx, order.id, { amount: String(Math.trunc(p.amountMinor / 100)), ...(p.payerPhone ? { payerPhone: p.payerPhone } : {}) });

@@ -89,14 +89,14 @@ for (const s of SIZES) {
     await shot8(page, `phase3-Pay-Mobile-Money-${s.tag}.png`);
     await rule10(page, `Pay-Mobile-Money ${s.tag}`, log);
     await page.getByRole("button", { name: /by mobile money$/ }).click();
-    await expect(page.locator("[data-order-part]")).toBeVisible();
-    await expect(page.locator("[data-order-momo-pending]")).toBeVisible();
+    // T11: the parts paid are listed (Pay-Split-Part); mobile money by its code reads "not yet checked".
+    await expect(page.locator("[data-order-paid-parts]")).toContainText("not yet checked", { timeout: 15_000 });
     await shot8(page, `phase3-Pay-Mobile-Pending-${s.tag}.png`);
     await rule10(page, `Pay-Mobile-Pending ${s.tag}`, log);
 
     // The rest by card: the part paid stays above the next method.
     await page.getByRole("button", { name: /^Card/ }).click();
-    await expect(page.locator("[data-order-part]")).toBeVisible();
+    await expect(page.locator("[data-order-paid-parts]")).toBeVisible();
     await shot8(page, `phase3-Pay-Split-Part-${s.tag}.png`);
     await rule10(page, `Pay-Split-Part ${s.tag}`, log);
     await page.getByLabel(/Approval code/).fill(`AP${Date.now().toString().slice(-6)}`);

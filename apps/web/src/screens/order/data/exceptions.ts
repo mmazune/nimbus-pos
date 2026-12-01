@@ -83,10 +83,12 @@ export type PayExtras = {
   serviceChargePct: string | null;
   tipsOn: boolean;
   pending: Array<{ id: string; amountMinor: number; createdAt: string | null }>;
+  /** T11: the parts already paid (Pay-Split-Part): method, amount, and whether the network confirmed it. */
+  paid: Array<{ id: string; method: string; amountMinor: number; checked: boolean }>;
 };
 
 export async function loadPayExtras(ctx: Ctx, orderId: string): Promise<PayExtras> {
-  type Pay = { id: string; amount?: string | number | null; status?: string | null; method?: string | null; createdAt?: string | null };
+  type Pay = { id: string; amount?: string | number | null; status?: string | null; method?: string | null; createdAt?: string | null; verificationStatus?: string | null };
   const [order, pays, settings] = await Promise.all([
     apiRequest<{ serviceCharge?: string | number | null }>(`/api/pos/orders/${orderId}`, ctx).catch(() => null),
     apiRequest<{ payments?: Pay[] } | Pay[]>(`/api/pos/orders/${orderId}/payments`, ctx).catch(() => null),
@@ -103,6 +105,9 @@ export async function loadPayExtras(ctx: Ctx, orderId: string): Promise<PayExtra
     pending: list
       .filter((p) => String(p.status ?? "").toUpperCase() === "PENDING")
       .map((p) => ({ id: p.id, amountMinor: toMinor(p.amount ?? 0) ?? 0, createdAt: p.createdAt ?? null })),
+    paid: list
+      .filter((p) => String(p.status ?? "").toUpperCase() === "COMPLETED")
+      .map((p) => ({ id: p.id, method: String(p.method ?? ""), amountMinor: toMinor(p.amount ?? 0) ?? 0, checked: String(p.verificationStatus ?? "").toUpperCase() !== "UNVERIFIED" })),
   };
 }
 

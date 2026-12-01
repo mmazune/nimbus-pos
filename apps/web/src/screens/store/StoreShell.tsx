@@ -24,7 +24,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
     queryKey: ["store", "requests", branchId, "REQUESTED"],
     enabled: Boolean(accessToken && branchId && allowed),
     queryFn: () => listRequests({ token: accessToken as string, branchId: branchId as string }, { status: "REQUESTED" }),
-    refetchInterval: 15_000,
+    refetchInterval: 5_000, // T11: as often as the alerts
   });
   if (isLoading || !accessToken || !isAuthenticated) return null;
   if (!allowed) {

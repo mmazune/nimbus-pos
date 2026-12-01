@@ -32,7 +32,7 @@ export function RequestsScreen() {
   const q = useQuery({
     queryKey: ["store", "requests-screen", branchId],
     enabled: Boolean(ctx),
-    refetchInterval: 10_000,
+    refetchInterval: 5_000, // T11: as often as the alerts that badge it
     queryFn: async () => {
       const [waiting, losses, lv] = await Promise.all([listRequests(ctx!, { status: "REQUESTED" }), listRequests(ctx!, { losses: true }), loadLevels(ctx!)]);
       return { waiting: [...waiting].reverse(), losses, stores: lv.stores, levels: lv.levels };

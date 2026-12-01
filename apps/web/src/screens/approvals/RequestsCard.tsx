@@ -53,7 +53,7 @@ export function RequestsCard() {
     queryKey: [...REQUESTS_KEY, branchId],
     enabled: Boolean(ctx),
     queryFn: () => listApprovalRequests(ctx!, "waiting"),
-    refetchInterval: 15_000,
+    refetchInterval: 5_000, // T11: as often as the alerts that badge Approvals
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ tone: "green" | "red"; text: string } | null>(null);

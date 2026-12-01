@@ -58,6 +58,8 @@ type Props = {
   onPending?: (p: { amountMinor: Minor; payerPhone: string | null }) => Promise<boolean>;
   onConfirmPending?: (id: string, reference: string) => Promise<boolean>;
   onPendingToCash?: (id: string, reason: string) => Promise<boolean>;
+  /** T11: the parts already paid, listed above what is left (Pay-Split-Part). */
+  paidParts?: Array<{ id: string; method: string; amountMinor: Minor; checked: boolean }>;
 };
 
 /** "Exact", then the next round notes up: 98,000 → 100,000, 150,000, 200,000. */
@@ -85,7 +87,7 @@ const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "rev
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 const METHOD_WORD: Record<string, string> = { CASH: "Cash", CARD: "Card", MOMO: "Mobile money", MOBILE_MONEY: "Mobile money", BANK_TRANSFER: "Bank" };
 
-export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash }: Props) {
+export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash, paidParts = [] }: Props) {
   const [chosen, setMethod] = useState<PayMethod | null>(null);
   const method: PayMethod = chosen ?? (tillOpen === false ? "CARD" : "CASH");
   const [typed, setTyped] = useState("");
@@ -300,7 +302,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   return (
     <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay>
       <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-32">
-      {part ? (
+      {part && !paidParts.length ? (
         <div data-order-part data-order-momo-pending={part.method === "MOMO" && part.unverified ? "" : undefined}>
           <Banner
             tone={part.method === "MOMO" && part.unverified ? "amber" : "green"}
@@ -311,10 +313,20 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
       ) : null}
       <div className="flex flex-1 flex-wrap gap-kit-24">
         <div className="flex min-w-kit-0 flex-1 flex-col gap-kit-16">
+          {paidParts.length ? (
+            <div className="flex flex-col rounded-kit-control bg-kit-card px-kit-16 py-kit-4 shadow-kit-small" data-order-paid-parts>
+              {paidParts.map((pp) => (
+                <div key={pp.id} className="flex min-h-kit-row-s items-center justify-between gap-kit-12">
+                  <Text variant="body">{`${METHOD_WORD[pp.method] ?? "Payment"} · ${formatMoney(pp.amountMinor)}`}</Text>
+                  <Pill tone={pp.checked ? "green" : "amber"}>{pp.checked ? "Paid" : "Paid · not yet checked"}</Pill>
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div className="flex flex-col gap-kit-2">
-            <Text variant="cap" tone="muted">{part ? "Left to pay" : "To pay"}</Text>
+            <Text variant="cap" tone="muted">{part || paidParts.length ? "Left to pay" : "To pay"}</Text>
             <span className="text-kit-big text-kit-text" data-order-to-pay>{ready ? formatMoney(due) : "…"}</span>
-            {paidMinor > 0 && !part ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
+            {paidMinor > 0 && !part && !paidParts.length ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
             {serviceChargeMinor > 0 ? <div data-order-service-charge><Text variant="sup" tone="muted">{`Includes service charge ${formatMoney(serviceChargeMinor)}${serviceChargePct ? ` (${serviceChargePct}%)` : ""}`}</Text></div> : null}
           </div>
           <Text variant="sup" strong>{part ? "How do they pay the rest?" : "How are they paying?"}</Text>

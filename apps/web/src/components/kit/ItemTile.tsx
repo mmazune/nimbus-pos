@@ -48,7 +48,8 @@ export function ItemTile({ name, price, left, check = false, was, offer, soldOut
       <span className="flex items-center justify-between gap-kit-6 text-kit-sup text-kit-muted">
         <span className="flex min-w-0 items-baseline gap-kit-6">
           {soldOut ? soldWords : price}
-          {!soldOut && was ? <s className="text-kit-small">{was}</s> : null}
+          {/* A phone's tile has room for the price and the word, not the usual price too. */}
+          {!soldOut && was ? <s className="hidden text-kit-small sm:inline">{was}</s> : null}
         </span>
         {!soldOut && check ? <Pill tone="amber">Check stock</Pill> : !soldOut && left !== undefined ? <Pill tone="amber">{`${left} left`}</Pill> : !soldOut && offer ? <Pill tone="green">{offer}</Pill> : null}
       </span>
