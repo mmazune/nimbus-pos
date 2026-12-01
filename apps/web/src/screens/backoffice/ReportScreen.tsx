@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { Banner, Button, Card, Chip, Row, RowGroup, Sheet, Text } from "@/components/kit";
 import { DataTable, SelectInput, SheetLayer, StatRow, TextInput } from "@/components/kit/laptop";
@@ -27,6 +27,18 @@ import { clock } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "./BackOfficeShell";
 import { Empty, Failed, Section, Skeleton } from "./parts";
 import { specOf, type Lookups, type View } from "./report-book";
+
+/** Shorter titles for the phone's header band, where a long title would wrap. */
+const SHORT: Record<string, string> = {
+  "sales-by-item": "Sales by item",
+  discounts: "Discounts",
+  refunds: "Refunds",
+  "to-buy": "To buy",
+  "stock-movements": "Stock movements",
+  "count-differences": "Count differences",
+  "used-against-sold": "Used and sold",
+  "payments-by-method": "Payments",
+};
 
 export const REPORTS_PATH: Record<BackOfficeRole, string> = {
   manager: "/manager/reports",
@@ -120,21 +132,27 @@ export function ReportControls({
   onDownload,
   busy,
   showBranch,
+  part = "all",
 }: {
   frame: ReportFrame;
   phone: boolean;
   onDownload: () => void;
   busy: boolean;
   showBranch?: boolean;
+  /** On a phone the period sits at the top and Download at the foot (drawing Report-Day-Phone). */
+  part?: "all" | "period" | "download";
 }) {
   const [dates, setDates] = useState<{ from: string; to: string } | null>(null);
   const size = phone ? "touch" : "laptop";
+  // A phone shows three chips (drawing Report-Day-Phone); the other periods and any dates sit behind "Other dates".
+  const shown = phone ? PERIODS.filter((p) => p.key === "today" || p.key === "yesterday" || p.key === "week") : PERIODS;
+  const otherOn = phone ? !shown.some((p) => p.key === frame.period) : frame.period === "dates";
   const chips = (
     <div className="flex flex-wrap items-center gap-kit-8" role="group" aria-label="Period">
-      {PERIODS.map((p) => (
+      {shown.map((p) => (
         <Chip key={p.key} label={p.label} current={frame.period === p.key} onClick={() => frame.choosePeriod(p.key)} />
       ))}
-      <Chip label="Choose dates" current={frame.period === "dates"} onClick={() => setDates({ from: frame.from ?? "", to: frame.to ?? "" })} />
+      <Chip label={phone ? "Other dates" : "Choose dates"} current={otherOn} onClick={() => setDates({ from: frame.from ?? "", to: frame.to ?? "" })} />
     </div>
   );
   const sheet = dates ? (
@@ -163,6 +181,13 @@ export function ReportControls({
         }
       >
         <div className="flex flex-col gap-kit-12">
+          {phone ? (
+            <div className="flex flex-wrap gap-kit-8" role="group" aria-label="More periods">
+              {PERIODS.filter((p) => p.key === "last-week" || p.key === "month").map((p) => (
+                <Chip key={p.key} label={p.label} current={frame.period === p.key} onClick={() => { frame.choosePeriod(p.key); setDates(null); }} />
+              ))}
+            </div>
+          ) : null}
           <TextInput label="From" type="date" value={dates.from} onChange={(v) => setDates({ ...dates, from: v })} size={size} />
           <TextInput label="To" type="date" value={dates.to} onChange={(v) => setDates({ ...dates, to: v })} size={size} error={dates.to && dates.from && dates.to < dates.from ? "The last day comes before the first." : undefined} />
         </div>
@@ -175,16 +200,20 @@ export function ReportControls({
         <SelectInput label="Branch" quiet={!phone} value={frame.branchId ?? ""} onChange={frame.chooseBranch} options={frame.branchList.map((b) => ({ value: b.id, label: b.name }))} size={size} />
       </div>
     ) : null;
+  const download = (
+    // A wrapper keeps the button's own height inside a column (fill would let flex squeeze it).
+    <div className={phone ? "flex w-full" : "flex"}>
+      <Button tone="tonal" size={size} fill={phone} disabled={busy || !frame.from} onClick={onDownload}>
+        {busy ? "Downloading…" : "Download"}
+      </Button>
+    </div>
+  );
+  if (part === "download") return download;
   return (
     <>
       {branch}
       {chips}
-      {/* A wrapper keeps the button's own height inside a column (fill would let flex squeeze it). */}
-      <div className={phone ? "flex w-full" : "flex"}>
-        <Button tone="tonal" size={size} fill={phone} disabled={busy || !frame.from} onClick={onDownload}>
-          {busy ? "Downloading…" : "Download"}
-        </Button>
-      </div>
+      {part === "all" ? download : null}
       {sheet}
     </>
   );
@@ -193,6 +222,8 @@ export function ReportControls({
 /** "Thu 26 Nov · to 19:42", "Mon 16 to Sun 22 Nov". */
 export function periodMeta(frame: ReportFrame): string {
   if (!frame.from || !frame.to) return "";
+  if (frame.period === "month") return `This month, from ${rangeLabel(frame.from, frame.from)}`;
+  if (frame.period === "week") return frame.from === frame.to ? `This week, ${rangeLabel(frame.from, frame.to)}` : `This week, ${rangeLabel(frame.from, frame.to)}`;
   const label = rangeLabel(frame.from, frame.to);
   return frame.from === frame.to && frame.from === frame.today ? `${label} · to ${clock(new Date())}` : label;
 }
@@ -201,14 +232,19 @@ export function periodMeta(frame: ReportFrame): string {
 export function useDownload(key: string, frame: ReportFrame, extra: Record<string, string | undefined> = {}) {
   const s = useBackOffice();
   const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
+  const [said, setSaid] = useState<{ tone: "green" | "red"; text: string } | null>(null);
+  useEffect(() => {
+    if (said?.tone !== "green") return;
+    const t = globalThis.setTimeout(() => setSaid(null), 4000);
+    return () => globalThis.clearTimeout(t);
+  }, [said]);
   async function run(title: string) {
     if (!s.token || !frame.branchId || !frame.from || !frame.to) return;
     setBusy(true);
     setSaid(null);
     try {
       await downloadReportCsv(s.token, frame.branchId, reportPath(key, frame.from, frame.to, extra, true), `${key}_${frame.from}_${frame.to}.csv`);
-      setSaid({ tone: "amber", text: `${title}, ${rangeLabel(frame.from, frame.to)}: downloaded as a spreadsheet.` });
+      setSaid({ tone: "green", text: `${title}, ${rangeLabel(frame.from, frame.to)}: downloaded as a spreadsheet.` });
     } catch (e) {
       setSaid({ tone: "red", text: e instanceof Error ? e.message : "The report could not be made. Nothing was saved; try again." });
     } finally {
@@ -279,9 +315,10 @@ export function ReportBody({ view, phone, extraSide, shown, onMore }: { view: Vi
         }))}
       />
     );
+  // With no rows the side cards would only say "nothing" again: the note alone stays.
   const side = (
     <div className="flex flex-col gap-kit-14">
-      {view.side.map((sd) => <SideCard key={sd.label} label={sd.label} lines={sd.lines} quiet={sd.quiet} phone={phone} />)}
+      {view.rows.length ? view.side.map((sd) => <SideCard key={sd.label} label={sd.label} lines={sd.lines} quiet={sd.quiet} phone={phone} />) : null}
       {extraSide}
       <NoteCard text={view.note} />
     </div>
@@ -347,7 +384,7 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
   const itemPick = spec?.needsItem ? (
     (phone: boolean) => (
       <div className={phone ? "w-full" : "w-kit-search-w-sm"}>
-        <SelectInput label="Item" quiet={!phone} value={item ?? ""} onChange={frame.chooseItem} options={[...items.items].sort((a, b) => a.name.localeCompare(b.name)).map((i) => ({ value: i.id, label: i.name }))} size={phone ? "touch" : "laptop"} />
+        <SelectInput label="Item" value={item ?? ""} onChange={frame.chooseItem} options={[...items.items].sort((a, b) => a.name.localeCompare(b.name)).map((i) => ({ value: i.id, label: i.name }))} size={phone ? "touch" : "laptop"} />
       </div>
     )
   ) : null;
@@ -361,14 +398,9 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
         trail: [{ label: "Reports", onClick: back }],
         title,
         meta: [periodMeta(frame), frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · "),
-        actions: (
-          <>
-            {itemPick?.(false)}
-            <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run(title)} showBranch />
-          </>
-        ),
+        actions: <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run(title)} showBranch />,
       }}
-      phoneTitle={title}
+      phoneTitle={SHORT[spec?.key ?? ""] ?? title}
       phoneSummary={[periodMeta(frame), frame.branchName].filter(Boolean).join(" · ")}
       onPhoneBack={back}
     >
@@ -380,8 +412,10 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
             {phone ? (
               <div className="flex flex-col gap-kit-12">
                 {itemPick?.(true)}
-                <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run(title)} showBranch />
+                <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run(title)} showBranch part="period" />
               </div>
+            ) : itemPick ? (
+              <div className="flex items-end gap-kit-12">{itemPick(false)}</div>
             ) : null}
             {download.said ? <Banner tone={download.said.tone} title={download.said.text} /> : null}
             {answer.isError || frame.settingsFailed ? (
@@ -391,6 +425,7 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
             ) : (
               <ReportBody view={view} phone={phone} shown={shown} onMore={() => setShown(shown + 25)} />
             )}
+            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run(title)} part="download" /> : null}
           </>
         );
       }}

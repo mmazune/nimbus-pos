@@ -27,6 +27,8 @@ import {
 } from "@/screens/backoffice/ReportScreen";
 
 const c = (v: unknown) => toCents(v === null || v === undefined ? "0" : String(v));
+/** Stock leaving reads negative in the book; a page of what was thrown away shows how much, so plain. */
+const out = (v: unknown) => { const x = c(v); return x < 0n ? -x : x; };
 
 /**
  * Waste and sold out (drawing Manager-Waste-Report; report 18 with 13, 19 and 20 beside it):
@@ -58,7 +60,7 @@ export function WasteReportScreen() {
     const base = specOf("waste")!.view(w, lookups);
     const win = w.window;
     const gone = (missing.data?.data ?? []).filter((m) => m.createdAt >= win.start && m.createdAt < win.end);
-    const goneValue = gone.reduce((a, m) => a + c(m.value), 0n);
+    const goneValue = gone.reduce((a, m) => a + out(m.value), 0n);
     const cd = (counts.data as ReportAnswer | undefined)?.rows ?? [];
     const cdValue = cd.reduce((a, r) => a + c(r.value), 0n);
     const mealsT = (meals.data as ReportAnswer | undefined)?.totals;
@@ -66,7 +68,7 @@ export function WasteReportScreen() {
       ...base,
       tiles: [
         base.tiles[0],
-        { key: "meals", label: "Staff meals, UGX", value: figure(c(mealsT?.value)), line: "counted apart" },
+        { key: "meals", label: "Staff meals, UGX", value: figure(out(mealsT?.value)), line: "counted apart" },
         { key: "missing", label: "Missing, UGX", value: figure(goneValue), line: `${gone.length} entr${gone.length === 1 ? "y" : "ies"}` },
         { key: "counts", label: "Count differences, UGX", value: cdValue > 0n ? `+${figure(cdValue)}` : figure(cdValue), line: `${cd.filter((r) => r.managerNote).length} with a note` },
       ],
@@ -99,7 +101,7 @@ export function WasteReportScreen() {
         if (allowed === false) return <NotYours role={role} />;
         return (
           <>
-            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run("Waste")} showBranch /> : null}
+            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run("Waste")} showBranch part="period" /> : null}
             {download.said ? <Banner tone={download.said.tone} title={download.said.text} /> : null}
             {waste.isError ? (
               <Failed what="Waste" onRetry={() => void waste.refetch()} />
@@ -119,6 +121,7 @@ export function WasteReportScreen() {
                 }
               />
             )}
+            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run("Waste")} part="download" /> : null}
           </>
         );
       }}

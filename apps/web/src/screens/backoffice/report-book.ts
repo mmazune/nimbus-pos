@@ -82,6 +82,24 @@ function minutes(v: ReportCell): string {
   if (v === null || v === undefined || v === "") return "—";
   return `${Math.round(n(v))} min`;
 }
+function tillName(code: ReportCell): string {
+  return `Till ${String(code ?? "").replace(/^TILL-/, "")}`.trim();
+}
+/** A delivery line's value: whole base units × cost per base unit (six decimals), exact, in cents. */
+function lineValue(r: ReportRow): bigint {
+  if (r.value !== null && r.value !== undefined && r.value !== "") return cents(r.value);
+  const [w, f = ""] = String(r.costPerBase ?? "0").split(".");
+  const micro = BigInt(w || "0") * 1_000_000n + BigInt((f + "000000").slice(0, 6));
+  return (micro * BigInt(Math.round(n(r.amount))) + 5_000n) / 10_000n;
+}
+const abs = (c: bigint) => (c < 0n ? -c : c);
+/** A waste row's amount: a stock item in its unit, or a dish voided after it was made, as a count. */
+function wasteAmount(r: ReportRow, l: Lookups): string {
+  const item = l.itemByName(r.item);
+  if (item) return amount(Math.abs(n(r.amount)), item);
+  const k = Math.abs(n(r.amount));
+  return `${k} made, voided`;
+}
 function hourRange(h: ReportCell): string {
   const s = String(h ?? "");
   const m = /^(\d{2}):00$/.exec(s);
@@ -110,30 +128,33 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     view: (a, l) => {
       const rows = a.rows;
       const float = sumCents(rows, "float");
-      const cashIn = sumCents(rows, "cashIn");
       const out = sumCents(rows, "paidOut") + sumCents(rows, "dropped");
+      // What came in from bills: the drawer should hold float + cash in − out, so cash in = expected − float + out
+      // (the answer's own figures; its cashIn column counts manual cash-in only).
+      const fromBills = (r: ReportRow) => cents(r.expected) - cents(r.float) + cents(r.paidOut) + cents(r.dropped);
+      const cashIn = rows.reduce((a, r) => a + fromBills(r), 0n);
       const diff = cents(a.totals.difference);
       const expected = sumCents(rows, "expected");
       const counted = rows.filter((r) => r.counted !== null);
       return {
         tiles: [
           { key: "float", label: "Float, UGX", value: figure(float), line: plural(rows.length, "till") },
-          { key: "in", label: "Cash taken, UGX", value: figure(cashIn), line: "into the drawers" },
+          { key: "in", label: "Cash from bills, UGX", value: figure(cashIn), line: "into the drawers" },
           { key: "out", label: "Out of the drawer, UGX", value: figure(out), line: "paid out and dropped" },
           { key: "diff", label: "Difference, UGX", value: signed(diff), line: counted.length === rows.length ? "every till counted" : `${rows.length - counted.length} not counted yet` },
         ],
         columns: [
-          { key: "till", label: "Till", span: 2, strong: true, cell: (r) => String(r.tillCode ?? "Till") },
+          { key: "till", label: "Till", span: 2, strong: true, cell: (r) => tillName(r.tillCode) },
           { key: "opened", label: "Opened", span: 2, cell: (r) => when(r.openedAt, l.multiDay) },
           { key: "float", label: "Float", span: 1, align: "end", cell: (r) => moneyCell(r.float) },
-          { key: "in", label: "Cash in", span: 2, align: "end", cell: (r) => moneyCell(r.cashIn) },
+          { key: "in", label: "Cash from bills", span: 2, align: "end", cell: (r) => figure(fromBills(r)) },
           { key: "out", label: "Out", span: 1, align: "end", cell: (r) => figure(cents(r.paidOut) + cents(r.dropped)) },
           { key: "counted", label: "Counted", span: 2, align: "end", cell: (r) => (r.counted === null ? "Not yet" : moneyCell(r.counted)) },
           { key: "diff", label: "Difference", span: 2, align: "end", cell: (r) => (r.difference === null ? "—" : signed(cents(r.difference))) },
         ],
         rows,
         phone: (r) => ({
-          title: String(r.tillCode ?? "Till"),
+          title: tillName(r.tillCode),
           line: `${word("tillStatus", r.status)} · float ${moneyCell(r.float)}${r.noSaleOpenings ? ` · ${plural(n(r.noSaleOpenings), "no-sale opening")}` : ""}`,
           value: r.difference === null ? "Not counted" : signed(cents(r.difference)),
         }),
@@ -260,7 +281,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         ],
         rows: a.rows,
         phone: (r) => ({ title: word("method", r.method), line: `${word("payStatus", r.status)} · ${plural(n(r.count), "payment")}`, value: moneyCell(r.value) }),
-        side: [{ label: "Paid, by method", lines: a.rows.filter((r) => r.status === "COMPLETED").map((r) => ({ key: String(r.method), label: word("method", r.method), value: ugxLine(cents(r.value)) })) }],
+        side: [],
         note: "A pending mobile-money payment is a loose end at day close until its reference is entered or its method changed.",
         empty: "No payment was taken in this period.",
       };
@@ -589,19 +610,19 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     line: "What we threw away, why, and what it cost",
     view: (a, l) => ({
       tiles: [
-        { key: "waste", label: "Thrown away, UGX", value: moneyCell(a.totals.value), line: plural(a.rows.length, "entry", "entries") },
+        { key: "waste", label: "Thrown away, UGX", value: figure(abs(cents(a.totals.value))), line: plural(a.rows.length, "entry", "entries") },
       ],
       columns: [
         { key: "item", label: "Thrown away, biggest first", span: 3, strong: true, cell: (r) => String(r.item ?? "") },
         { key: "why", label: "Why", span: 3, cell: (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)) },
-        { key: "amount", label: "How much", span: 2, align: "end", cell: (r) => amount(Math.abs(n(r.amount)), l.itemByName(r.item)) },
-        { key: "value", label: "Cost, UGX", span: 2, align: "end", cell: (r) => moneyCell(r.value) },
+        { key: "amount", label: "How much", span: 2, align: "end", cell: (r) => wasteAmount(r, l) },
+        { key: "value", label: "Cost, UGX", span: 2, align: "end", cell: (r) => figure(abs(cents(r.value))) },
         { key: "who", label: "Who", span: 1, cell: (r) => l.staff(r.byUserId) },
         { key: "at", label: "When", span: 1, cell: (r) => when(r.at, l.multiDay) },
       ],
-      rows: [...a.rows].sort((x, y) => (cents(y.value) > cents(x.value) ? 1 : -1)),
-      phone: (r) => ({ title: String(r.item ?? ""), line: `${r.reason ? word("stockReason", r.reason) : word("moveType", r.type)} · ${l.staff(r.byUserId)} · ${when(r.at, l.multiDay)}`, value: moneyCell(r.value) }),
-      side: [{ label: "By reason", lines: groupSum(a.rows, (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)), (r) => cents(r.value)).map(([k, e]) => ({ key: k, label: k, value: ugxLine(e.v) })), quiet: "Nothing thrown away." }],
+      rows: [...a.rows].sort((x, y) => (abs(cents(y.value)) > abs(cents(x.value)) ? 1 : -1)),
+      phone: (r) => ({ title: String(r.item ?? ""), line: `${wasteAmount(r, l)} · ${r.reason ? word("stockReason", r.reason) : word("moveType", r.type)} · ${when(r.at, l.multiDay)}`, value: figure(abs(cents(r.value))) }),
+      side: [{ label: "By reason", lines: groupSum(a.rows, (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)), (r) => abs(cents(r.value))).map(([k, e]) => ({ key: k, label: k, value: ugxLine(e.v) })), quiet: "Nothing thrown away." }],
       note: "The sales a waste would have made are left out: a stock item has no selling price to say it.",
       empty: "Nothing was thrown away in this period.",
     }),
@@ -613,19 +634,19 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     line: "What staff ate and its cost",
     view: (a, l) => ({
       tiles: [
-        { key: "value", label: "Staff meals, UGX", value: moneyCell(a.totals.value), line: plural(a.rows.length, "entry", "entries") },
+        { key: "value", label: "Staff meals, UGX", value: figure(abs(cents(a.totals.value))), line: plural(a.rows.length, "entry", "entries") },
         { key: "people", label: "People", value: String(new Set(a.rows.map((r) => r.byUserId)).size), line: "who entered one" },
       ],
       columns: [
         { key: "at", label: "When", span: 2, cell: (r) => when(r.at, l.multiDay) },
         { key: "item", label: "Item", span: 4, strong: true, cell: (r) => String(r.item ?? "") },
-        { key: "amount", label: "How much", span: 2, align: "end", cell: (r) => amount(Math.abs(n(r.amount)), l.itemByName(r.item)) },
+        { key: "amount", label: "How much", span: 2, align: "end", cell: (r) => wasteAmount(r, l) },
         { key: "who", label: "Entered by", span: 2, cell: (r) => l.staff(r.byUserId) },
-        { key: "value", label: "Cost, UGX", span: 2, align: "end", cell: (r) => moneyCell(r.value) },
+        { key: "value", label: "Cost, UGX", span: 2, align: "end", cell: (r) => figure(abs(cents(r.value))) },
       ],
       rows: a.rows,
-      phone: (r) => ({ title: String(r.item ?? ""), line: `${l.staff(r.byUserId)} · ${when(r.at, l.multiDay)}`, value: moneyCell(r.value) }),
-      side: [{ label: "By who entered it", lines: groupSum(a.rows, (r) => l.staff(r.byUserId), (r) => cents(r.value)).map(([k, e]) => ({ key: k, label: k, value: ugxLine(e.v) })), quiet: "No staff meals." }],
+      phone: (r) => ({ title: String(r.item ?? ""), line: `${l.staff(r.byUserId)} · ${when(r.at, l.multiDay)}`, value: figure(abs(cents(r.value))) }),
+      side: [{ label: "By who entered it", lines: groupSum(a.rows, (r) => l.staff(r.byUserId), (r) => abs(cents(r.value))).map(([k, e]) => ({ key: k, label: k, value: ugxLine(e.v) })), quiet: "No staff meals." }],
       note: "A staff meal is never waste and never a discount; it is counted here apart.",
       empty: "No staff meal was entered in this period.",
     }),
@@ -727,10 +748,10 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     title: "Purchases",
     line: "What was bought, from whom, price changes",
     view: (a, l) => {
-      const changed = a.rows.filter((r) => r.costChanged === true || r.costChanged === "true");
+      const changed = a.rows.filter((r) => r.costChanged === true || r.costChanged === "true" || r.costChanged === "yes");
       return {
         tiles: [
-          { key: "value", label: "Bought, UGX", value: figure(sumCents(a.rows, "value")), line: plural(a.rows.length, "line") },
+          { key: "value", label: "Bought, UGX", value: figure(a.rows.reduce((t, r) => t + lineValue(r), 0n)), line: plural(a.rows.length, "line") },
           { key: "suppliers", label: "Suppliers", value: String(new Set(a.rows.map((r) => r.supplier ?? "")).size), line: "delivered" },
           { key: "changed", label: "Price changed", value: plural(changed.length, "line"), line: "above the venue's limit" },
         ],
@@ -739,12 +760,12 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
           { key: "item", label: "Item", span: 3, strong: true, cell: (r) => l.itemById(r.inventoryItemId)?.name ?? "Item" },
           { key: "supplier", label: "From", span: 2, cell: (r) => String(r.supplier ?? "—") },
           { key: "amount", label: "How much", span: 2, align: "end", cell: (r) => amount(r.amount, l.itemById(r.inventoryItemId)) },
-          { key: "value", label: "UGX", span: 2, align: "end", cell: (r) => moneyCell(r.value) },
-          { key: "chg", label: "Change", span: 1, align: "end", cell: (r) => (r.changePct === null || r.changePct === undefined ? "—" : `${Math.round(n(r.changePct))}%`) },
+          { key: "value", label: "UGX", span: 2, align: "end", cell: (r) => figure(lineValue(r)) },
+          { key: "chg", label: "Change", span: 1, align: "end", cell: (r) => (r.costChanged === "yes" && r.changePct !== null && r.changePct !== undefined ? `${Math.round(n(r.changePct))}%` : "—") },
         ],
         rows: a.rows,
-        phone: (r) => ({ title: l.itemById(r.inventoryItemId)?.name ?? "Item", line: `${r.supplier ?? "No supplier"} · ${amount(r.amount, l.itemById(r.inventoryItemId))}`, value: moneyCell(r.value) }),
-        side: [{ label: "By supplier, UGX", lines: groupSum(a.rows, (r) => String(r.supplier ?? "No supplier"), (r) => cents(r.value)).map(([k, e]) => ({ key: k, label: k, value: figure(e.v) })), quiet: "Nothing was delivered." }],
+        phone: (r) => ({ title: l.itemById(r.inventoryItemId)?.name ?? "Item", line: `${r.supplier ?? "No supplier"} · ${amount(r.amount, l.itemById(r.inventoryItemId))}`, value: figure(lineValue(r)) }),
+        side: [{ label: "By supplier, UGX", lines: groupSum(a.rows, (r) => String(r.supplier ?? "No supplier"), lineValue).map(([k, e]) => ({ key: k, label: k, value: figure(e.v) })), quiet: "Nothing was delivered." }],
         note: "From deliveries received. A price change above the venue's limit puts the item on Cost changed for the accountant.",
         empty: "Nothing was delivered in this period.",
       };

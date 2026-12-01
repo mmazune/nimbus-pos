@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { Banner, Button, Card, Row, RowGroup, Segmented, Text } from "@/components/kit";
+import { Banner, Button, Card, Chip, Row, RowGroup, Segmented, Text } from "@/components/kit";
 import { SelectInput, TextInput } from "@/components/kit/laptop";
 import { boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { figure, toCents } from "@/lib/backoffice/money";
@@ -25,7 +25,8 @@ type Settings = {
 };
 type Station = { station: string; greenSeconds: number; amberSeconds: number; redSeconds: number; configured: boolean };
 type StockItem = { menuItemId: string; name: string; station?: string; availability: { state: string; left: number | null; stock?: { left: number | null; mode: Mode | null; lowServings: number | null } | null } };
-type HappyHour = { id: string; menuItemId: string; price: string; days: number[]; from: string; to: string; isActive?: boolean };
+type HappyHour = { id: string; menuItemId: string; price: string; days: number[]; startMinute: number; endMinute: number; isActive?: boolean };
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 type MenuWorkspace = { items: Array<{ id: string; name: string; price: string; section: string }> };
 type Page = "limits" | "stations" | "day" | "stock" | "money" | "happy";
 
@@ -48,6 +49,8 @@ const MODE_LINE: Record<Mode, string> = {
   BLOCK: "At zero the item cannot be sent until stock comes in",
 };
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const HOURS = Array.from({ length: 48 }, (_, i) => { const t = `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`; return { value: t, label: t }; });
+const DAY_END = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${String(h).padStart(2, "0")}:00` }));
 
 function whole(v: string) {
   return v.replace(/[^\d]/g, "");
@@ -78,7 +81,7 @@ export function SettingsScreen() {
   const stores = useBoQuery<{ stores: unknown[] }>(["stock", "stores"], "/api/stores");
   const write = useBoWrite([["settings"]]);
   const [form, setForm] = useState<Record<string, string> | null>(null);
-  const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
+  const [said, setSaid] = useState<{ tone: "green" | "red"; text: string } | null>(null);
   const [hh, setHh] = useState({ item: "", price: "", from: "17:00", to: "19:00", days: [1, 2, 3, 4, 5] as number[] });
 
   useEffect(() => {
@@ -166,7 +169,7 @@ export function SettingsScreen() {
           }
         }
       }
-      setSaid({ tone: "amber", text: "Saved. Every screen uses the new values now." });
+      setSaid({ tone: "green", text: "Saved. Every screen uses the new values now." });
       setForm(null);
       await Promise.all([settings.refetch(), stations.refetch(), stock.refetch(), happy.refetch()]);
     } catch (e) {
@@ -245,7 +248,9 @@ export function SettingsScreen() {
       return (
         <Card label="The business day" size={size}>
           <RowGroup>
-            {line("The day ends at", `${String(form.dayEnds || "0").padStart(2, "0")}:00, Kampala time; sales after midnight count to the day before until then`, plainField("dayEnds", "Hour the business day ends, 0 to 23", "an hour, 0 to 23", phone), phone)}
+            {line("The day ends at", "Kampala time; sales after midnight count to the day before until then", <div className={phone ? "w-full" : "w-kit-search-w-sm"}><SelectInput label="Hour the business day ends" quiet={!phone} value={form.dayEnds} onChange={(v) => set("dayEnds", v)} options={DAY_END} size={size} /></div>, phone)}
+            {line("What resets when the day closes", "Sold-out marks and counted-down numbers; the chef sees yesterday's list at opening", <Text variant="body" strong nowrap>At close</Text>, phone)}
+            {line("What stays open", "A loose end stops the close: open tables, unsent lines, uncounted tills, pending payments, requests on their way", <Text variant="body" strong nowrap>Until cleared</Text>, phone)}
           </RowGroup>
         </Card>
       );
@@ -316,7 +321,7 @@ export function SettingsScreen() {
             ) : (
               <RowGroup>
                 {list.map((h) => (
-                  <Row key={h.id} title={names.get(h.menuItemId)?.name ?? "An item"} line={`${h.days.map((d) => DAYS[d]).join(", ")} · ${h.from} to ${h.to}`} trailing={<Text variant="body" strong nowrap>{`UGX ${figure(toCents(h.price))}`}</Text>} />
+                  <Row key={h.id} title={names.get(h.menuItemId)?.name ?? "An item"} line={`${h.days.map((d) => DAYS[d]).join(", ")} · ${hhmm(h.startMinute)} to ${hhmm(h.endMinute)}`} trailing={<Text variant="body" strong nowrap>{`UGX ${figure(toCents(h.price))}`}</Text>} />
                 ))}
               </RowGroup>
             )}
@@ -327,14 +332,12 @@ export function SettingsScreen() {
               <SelectInput label="Item" value={hh.item} onChange={(v) => setHh({ ...hh, item: v })} options={[{ value: "", label: "Choose an item" }, ...[...(menu.data?.items ?? [])].sort((a, b) => a.name.localeCompare(b.name)).map((i) => ({ value: i.id, label: `${i.name} · UGX ${figure(toCents(i.price))}` }))]} size={size} />
               <div className={phone ? "flex flex-col gap-kit-12" : "grid grid-cols-3 gap-kit-12"}>
                 <TextInput label="Happy-hour price, UGX" value={hh.price ? figure(BigInt(hh.price) * 100n) : ""} onChange={(v) => setHh({ ...hh, price: whole(v) })} inputMode="numeric" figures size={size} />
-                <TextInput label="From" value={hh.from} onChange={(v) => setHh({ ...hh, from: v.replace(/[^\d:]/g, "").slice(0, 5) })} inputMode="numeric" size={size} hint="17:00" />
-                <TextInput label="To" value={hh.to} onChange={(v) => setHh({ ...hh, to: v.replace(/[^\d:]/g, "").slice(0, 5) })} inputMode="numeric" size={size} hint="19:00" />
+                <SelectInput label="From" value={hh.from} onChange={(v) => setHh({ ...hh, from: v })} options={HOURS} size={size} />
+                <SelectInput label="To" value={hh.to} onChange={(v) => setHh({ ...hh, to: v })} options={HOURS} size={size} />
               </div>
               <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Days">
                 {DAYS.map((d, i) => (
-                  <Button key={d} tone={hh.days.includes(i) ? "tonal" : "text"} size={size} onClick={() => setHh({ ...hh, days: hh.days.includes(i) ? hh.days.filter((x) => x !== i) : [...hh.days, i].sort() })}>
-                    {`${hh.days.includes(i) ? "✓ " : ""}${d}`}
-                  </Button>
+                  <Chip key={d} label={d} current={hh.days.includes(i)} onClick={() => setHh({ ...hh, days: hh.days.includes(i) ? hh.days.filter((x) => x !== i) : [...hh.days, i].sort() })} />
                 ))}
               </div>
               <Text variant="sup" tone="muted">A happy hour is kept once added; there is no way to take one off here yet.</Text>

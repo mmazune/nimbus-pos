@@ -123,7 +123,6 @@ export function CostsScreen() {
         <TextInput label={`Set the cost yourself, a ${unit}`} value={cost ? `UGX ${figure(BigInt(cost.replace(/[^\d]/g, "") || "0") * 100n)}` : ""} placeholder={hasCost(item) ? `UGX ${costText(item)}` : "UGX"} onChange={(v) => setCost(v.replace(/[^\d]/g, ""))} inputMode="numeric" size={phone ? "touch" : "laptop"} />
         {said ? <Banner tone={said.tone} title={said.text} /> : null}
         <Button tone="filled" size={phone ? "touch" : "laptop"} disabled={!cost || write.isPending} onClick={() => void save()}>{write.isPending ? "Saving…" : "Save cost"}</Button>
-        {phone ? <Button tone="text" onClick={() => go({ item: undefined })}>Back to the list</Button> : null}
       </SidePanel>
     );
   };
@@ -150,8 +149,9 @@ export function CostsScreen() {
       laptopKey="costs"
       phoneKey="costs"
       panel={{ title: "Item costs", meta: `${all.length} items · as at ${dateLabel(new Date())}, ${clock(new Date())}`, actions: search(false) }}
-      phoneTitle="Costs"
-      phoneSummary={`${noCost.length} with no cost yet`}
+      phoneTitle={item ? item.name : "Costs"}
+      phoneSummary={item ? "Item cost" : `${noCost.length} with no cost yet`}
+      onPhoneBack={item ? () => go({ item: undefined }) : undefined}
     >
       {(phone) => {
         if (items.query.isError) return <Failed what="Item costs" onRetry={() => void items.query.refetch()} />;

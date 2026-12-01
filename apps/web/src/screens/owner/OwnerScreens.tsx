@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 
-import { Card, Row, RowGroup, Text } from "@/components/kit";
+import { Button, Card, Row, RowGroup, Text } from "@/components/kit";
 import { DataTable, ShareRow, StatRow } from "@/components/kit/laptop";
 import { alertNeed } from "@/lib/backoffice/alerts";
 import { useBranchesToday, type BranchToday } from "@/lib/backoffice/branches";
@@ -119,7 +119,7 @@ export function OwnerTodayScreen() {
       role="owner"
       laptopKey="today"
       phoneKey="today"
-      panel={{ title: "Today", meta: `${n === 1 ? "1 branch" : `All ${n} branches`}${asAt ? ` · as at ${asAt}` : ""}` }}
+      panel={{ title: "Today", meta: `${n === 1 ? "1 branch" : `All ${n} branches`}${asAt ? ` · as at ${asAt}` : ""}`, actions: <Button tone="tonal" size="laptop" onClick={() => void router.push("/owner/reports/day")}>Day report so far</Button> }}
       phoneSummary={`${n === 1 ? "1 branch" : `All ${n} branches`}${asAt ? ` · as at ${asAt}` : ""}`}
     >
       {(phone) =>
@@ -198,10 +198,10 @@ export function OwnerBranchesScreen() {
             label="Branches today"
             onOpen={(id) => void router.push(`/owner/branches/${id}`)}
             columns={[
-              { key: "name", label: "Branch", span: 4, strong: true },
+              { key: "name", label: "Branch", span: 3, strong: true },
               { key: "sales", label: "Sales today, UGX", span: 3, align: "end" },
               { key: "bills", label: "Bills paid", span: 2, align: "end" },
-              { key: "open", label: "Open now", span: 1, align: "end" },
+              { key: "open", label: "Open", span: 2, align: "end" },
               { key: "voids", label: "Voids, UGX", span: 2, align: "end" },
             ]}
             rows={rows.map((r) => {
@@ -277,7 +277,7 @@ export function OwnerAlertsScreen() {
   const needs = useMemo(() => ownerNeeds(t.rows, (p) => void router.push(p)), [t.rows, router]);
   return (
     <BackOfficeShell role="owner" laptopKey="alerts" phoneKey="alerts" panel={{ title: "Alerts", meta: `${needs.length} need you` }} phoneSummary={`${needs.length} need you`}>
-      {(phone) => (!t.list.data ? <Skeleton rows={3} /> : <NeedsYou needs={needs} phone={phone} quiet="Nothing needs you at any branch." />)}
+      {(phone) => (!t.list.data ? <Skeleton rows={3} /> : <div className={phone ? "flex flex-col" : "max-w-3xl"}><NeedsYou needs={needs} phone={phone} quiet="Nothing needs you at any branch. Alerts clear by themselves when their cause is gone." /></div>)}
     </BackOfficeShell>
   );
 }

@@ -347,7 +347,7 @@ test("owner screens across branches", async ({ browser }) => {
   }
   await lap.getByRole("link", { name: "Branches" }).click();
   await lap.getByRole("button", { name: /Tapas Downtown/ }).click();
-  await lap.waitForSelector("text=Average bill");
+  await lap.waitForSelector("text=This week"); // T12: the branch tiles are sales, open, voids today and this week (rule 23)
   await prove(lap, "Owner-Branch");
   const ph = await signIn(browser, "owner1", PHONE);
   for (const [path, name] of [["/owner/branches", "Owner-Branches-Phone"]] as const) {

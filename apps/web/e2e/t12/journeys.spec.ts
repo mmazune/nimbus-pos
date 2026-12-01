@@ -347,7 +347,7 @@ test("the other settings save and read back from the server", async ({ browser }
   expect(Number(s.serviceChargePct)).toBe(10);
   expect(s.tipsAtPayment).toBe(true);
   await lap.goto("/manager/settings?page=day");
-  await lap.getByLabel("Hour the business day ends, 0 to 23").fill("4");
+  await lap.getByLabel("Hour the business day ends").selectOption("4");
   await lap.getByRole("button", { name: "Save", exact: true }).click();
   await expect(lap.getByText("Saved. Every screen uses the new values now.")).toBeVisible();
   expect((await venue.ok("manager1", "GET", "settings")).businessDayEndsHour).toBe(4);

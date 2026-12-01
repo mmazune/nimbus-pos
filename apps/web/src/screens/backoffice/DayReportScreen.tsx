@@ -162,9 +162,10 @@ export function DayReportScreen() {
           );
         return (
           <>
-            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run("Day report")} showBranch /> : null}
+            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run("Day report")} showBranch part="period" /> : null}
             {download.said ? <Banner tone={download.said.tone} title={download.said.text} /> : null}
             {body}
+            {phone ? <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run("Day report")} part="download" /> : null}
           </>
         );
       }}

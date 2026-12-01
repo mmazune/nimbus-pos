@@ -62,7 +62,7 @@ export function DayCloseScreen() {
   const staff = useStaffNames();
   const write = useBoWrite([["day-close"], ["report"], ["floor"]]);
   const [sheet, setSheet] = useState<SheetState | null>(null);
-  const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
+  const [said, setSaid] = useState<{ tone: "green" | "red"; text: string } | null>(null);
   const [text, setText] = useState("");
   const [method, setMethod] = useState("CASH");
   const [closing, setClosing] = useState(false);
@@ -147,7 +147,7 @@ export function DayCloseScreen() {
   async function run(e: (typeof ends)[number], way: Way) {
     setSaid(null);
     const done = (t: string) => {
-      setSaid({ tone: "amber", text: t });
+      setSaid({ tone: "green", text: t });
       setSheet(null);
       setText("");
     };
