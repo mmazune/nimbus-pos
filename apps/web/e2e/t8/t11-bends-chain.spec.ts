@@ -5,11 +5,12 @@
  *
  *  The manager's venue settings (through the API, as the manager would on Settings): an open-item
  *  cap of UGX 20,000, a 10 % service charge, tips at payment; a happy hour on Dry apple cider.
- *  1. Waiter: four drinks, two seats (House lager, Light lager and the cider for seat 1, Golden
- *     lager for seat 2); the cider shows "Happy hour" with its usual price struck. Send.
+ *  1. Waiter: three drinks (House lager, Light lager, the cider); the cider shows "Happy hour" with its
+ *     usual price struck. Send. A second table has two seats: a lager for seat 1, a golden lager for 2.
  *  2. Waiter: an open item over the cap (a whole goat stew pot, UGX 45,000): a supervisor types their
  *     PIN on the waiter's screen. Then the lager's price changed to UGX 5,000, with a supervisor's PIN.
- *  3. Supervisor: the Light lager on the house, the goat pot as a staff meal, then split by seat.
+ *  3. Supervisor: the Light lager on the house, the goat pot as a staff meal; the second table split
+ *     by seat (an open item carries no seat, so the first table cannot be split by seat).
  *  4. Manager, at a touch terminal: seat 2's bill closed as a walk-out with a reason.
  *  5. Cashier: a tip of UGX 2,000 in cash, then mobile money with no message yet (pending), then the
  *     guest pays cash instead; paid. On Receipts the bill's payment turns out to be mobile money
@@ -37,10 +38,10 @@ async function itemId(name: string): Promise<string> {
   return hit.id;
 }
 
-async function freeTable(): Promise<{ id: string; label: string }> {
+async function freeTable(not: string[] = []): Promise<{ id: string; label: string }> {
   const tables = await api<Array<{ id: string; label: string; status: string }>>(await m(), "GET", "/tables");
   const open = (await api<{ data: Array<{ tableId: string }> }>(await m(), "GET", "/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=200")).data;
-  const busy = new Set(open.map((o) => o.tableId));
+  const busy = new Set([...open.map((o) => o.tableId), ...not]);
   const t = tables.filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && /^B\d/.test(x.label)).sort((a, b) => b.label.localeCompare(a.label, undefined, { numeric: true }))[0];
   if (!t) throw new Error("no free bar table");
   return t;
@@ -95,7 +96,8 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
   await api(mt, "POST", "/happy-hours", { menuItemId: cider, price: "6000", days: [0, 1, 2, 3, 4, 5, 6], from: "00:00", to: "23:59" });
   for (const k of ["waiter1", "cashier1"]) await api((await as(k)).token, "POST", "/shifts/open", {}, [200, 201, 409]);
   const table = await freeTable();
-  log.table = table.label;
+  const table2 = await freeTable([table.id]);
+  log.tables = [table.label, table2.label];
 
   try {
     // 1. The waiter's four drinks on two seats; the cider at its happy-hour price.
@@ -112,12 +114,10 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await addFor(w.page, "House lager", "House lager", "1");
     await addFor(w.page, "Light lager", "Light lager", "1");
     await addFor(w.page, "Dry apple", "Dry apple cider", "1");
-    await addFor(w.page, "Golden lager", "Golden lager", "2");
-    await expect(w.page.locator("[data-order-unsent]")).toContainText("Guest 2");
     await w.page.getByRole("button", { name: /^Send/ }).first().click();
     await expect.poll(async () => (await openOrders(table.id)).length, { timeout: 15_000 }).toBe(1);
     const orderId = (await openOrders(table.id))[0].id as string;
-    await expect.poll(async () => ((await full(orderId)).items as Json[]).filter((i) => i.sentAt).length, { timeout: 15_000 }).toBe(4);
+    await expect.poll(async () => ((await full(orderId)).items as Json[]).filter((i) => i.sentAt).length, { timeout: 15_000 }).toBe(3);
 
     // 2. An open item over the cap: the supervisor types their PIN on the waiter's screen.
     await actions(w.page);
@@ -149,6 +149,18 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await expect(w.page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
     await expect.poll(async () => Number(((await full(orderId)).items as Json[]).find((i) => nameOf(i) === "House lager")?.price ?? 0), { timeout: 15_000 }).toBe(5000);
     expect(await w.page.content(), "no PIN on the waiter's page").not.toContain(venuePerson("supervisor1").pin);
+
+    // A second table with two seats: a lager for seat 1, a golden lager for seat 2.
+    await openTable(w.page, "waiter", table2.id);
+    await addFor(w.page, "House lager", "House lager", "1");
+    await addFor(w.page, "Golden lager", "Golden lager", "2");
+    await expect(w.page.locator("[data-order-unsent]")).toContainText("Guest 2");
+    await shot11(w.page, `phase4-Seats-${TAG}.png`);
+    await rule10(w.page, `Seats ${TAG}`, log);
+    await w.page.getByRole("button", { name: /^Send/ }).first().click();
+    await expect.poll(async () => (await openOrders(table2.id)).length, { timeout: 15_000 }).toBe(1);
+    const order2Id = (await openOrders(table2.id))[0].id as string;
+    await expect.poll(async () => ((await full(order2Id)).items as Json[]).filter((i) => i.sentAt).length, { timeout: 15_000 }).toBe(2);
     await w.ctx.close();
 
     // 3. The supervisor: on the house, a staff meal, then split by seat.
@@ -174,15 +186,18 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await rule10(s.page, "Staff meal 1280", log);
     await s.page.getByRole("dialog").getByRole("button", { name: "Record the staff meal" }).click();
     await expect(s.page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
+    // Split by seat, on the second table (an open item has no seat, so its table cannot split by seat).
+    await openTable(s.page, "supervisor", table2.id);
     await actions(s.page);
     await s.page.getByRole("dialog").getByRole("button", { name: /^Split bill/ }).click();
     await expect(s.page.getByRole("dialog")).toContainText("Guest 2");
     await shot11(s.page, `phase4-Split-by-seat-1280x800.png`);
+    await rule10(s.page, "Split by seat 1280", log);
     await s.page.getByRole("dialog").getByRole("button", { name: "Make 2 bills" }).click();
-    await expect.poll(async () => (await openOrders(table.id)).length, { timeout: 15_000 }).toBe(2);
+    await expect.poll(async () => (await openOrders(table2.id)).length, { timeout: 15_000 }).toBe(2);
     await s.ctx.close();
-    const bills = await openOrders(table.id);
-    const seat2 = bills.find((b) => b.id !== orderId)!;
+    const bills = await openOrders(table2.id);
+    const seat2 = bills.find((b) => b.id !== order2Id)!;
     const seat2Full = await full(seat2.id);
     expect((seat2Full.items as Json[]).map(nameOf), "seat 2's bill").toEqual(["Golden lager"]);
 
@@ -190,7 +205,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     const mg = await terminal(browser);
     await pinSignIn(mg.page, "manager1");
     await mg.page.goto("/supervisor/floor");
-    await openTable(mg.page, "supervisor", table.id);
+    await openTable(mg.page, "supervisor", table2.id);
     const chooser = mg.page.getByRole("button", { name: "Choose" });
     if (await chooser.count()) {
       await chooser.first().click();

@@ -21,7 +21,7 @@ import { apiRequest } from "@/lib/api/client";
 
 import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
 
-import { amountWords, listRequests, loadLevels, loadStores, storeForStations, type Ctx } from "../store/stock-data";
+import { amountWords, listRequests, loadLevels, loadStores, loadSuggestion, storeForStations, type Ctx } from "../store/stock-data";
 import { errorWords } from "../shared/words";
 import { markAvailable, markSoldOut, type KitchenLine, type KitchenTicket } from "./kitchen-data";
 
@@ -37,12 +37,14 @@ export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: r
   const storeQ = useQuery({
     queryKey: ["kitchen", "station-store", ctx?.branchId, stations.join(",")],
     enabled: Boolean(ctx),
-    staleTime: 60_000,
+    // The suggestion is read live (every 30 s): T9 raises STORE_LOW only when stock moves, not when a
+    // minimum is set, so the alert alone would miss an item set low by hand (T11 decision 19).
+    refetchInterval: 30_000,
     queryFn: async () => {
       const store = storeForStations(await loadStores(ctx!), stations);
       if (!store) return null;
-      const lv = await loadLevels(ctx!);
-      return { store, kind: new Map(lv.levels.map((l) => [l.inventoryItemId, l.kind])) };
+      const [lv, sug] = await Promise.all([loadLevels(ctx!), store.feedsFromStoreId ? loadSuggestion(ctx!, store.id) : Promise.resolve(null)]);
+      return { store, kind: new Map(lv.levels.map((l) => [l.inventoryItemId, l.kind])), suggested: sug?.lines ?? [] };
     },
   });
   const store = storeQ.data?.store ?? null;
@@ -53,7 +55,15 @@ export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: r
     queryFn: () => listRequests(ctx!, { status: "REQUESTED", storeId: store!.id }),
   });
   if (!store) return null;
-  const low = alertsOf(alerts.data, "STORE_LOW").filter((a) => (a.payload as { storeId?: string } | null)?.storeId === store.id);
+  const fromAlerts = alertsOf(alerts.data, "STORE_LOW").filter((a) => (a.payload as { storeId?: string } | null)?.storeId === store.id);
+  const alerted = new Set(fromAlerts.map((a) => (a.payload as { inventoryItemId?: string } | null)?.inventoryItemId));
+  // One row per item: the alert's words, or the live suggestion's for an item not yet alerted.
+  const low = [
+    ...fromAlerts,
+    ...(storeQ.data?.suggested ?? [])
+      .filter((l) => !alerted.has(l.inventoryItemId))
+      .map((l) => ({ summary: `${l.name ?? "An item"} is below its minimum in ${store.name}`, payload: { inventoryItemId: l.inventoryItemId, onHand: l.onHand, minimum: l.minimum } as Record<string, unknown> })),
+  ];
   const waiting = (waitingQ.data ?? []).filter((r) => r.toStoreId === store.id && r.status === "REQUESTED");
   if (low.length === 0 && waiting.length === 0) return null;
   const words = low
