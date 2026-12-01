@@ -34,3 +34,29 @@ cmd = ["sh", "-c", "cd apps/api && exec npx eslint \"$@\"", "api-eslint"]
 description = "pnpm check:event"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "check:event"]
+
+# T11 (1 Dec 2026): web checks and the browser runs for the touch screens. Run from the repo root.
+[tasks.web-verify]
+description = "pnpm verify:web (web lint, web typecheck, check:ui)"
+weight = 2
+cmd = ["corepack", "pnpm@8.15.0", "verify:web"]
+
+[tasks.web-eslint]
+description = "eslint on given web files (never --fix); pass paths relative to apps/web after --"
+weight = 1
+cmd = ["sh", "-c", "cd apps/web && exec npx eslint \"$@\"", "web-eslint"]
+
+[tasks.web-rebuild]
+description = "stop T11's web server, next build (API :4100), next start on :3100"
+weight = 2
+cmd = ["apps/web/e2e/t8/web.sh", "rebuild"]
+
+[tasks.web-e2e]
+description = "Playwright on a fresh demo venue (API :4100, web :3100); pass playwright args after --"
+weight = 2
+cmd = ["sh", "-c", "T1_FLOOR_FIXTURE=1 exec apps/web/e2e/t8/stack.sh npx playwright test --reporter=line --trace=off \"$@\"", "web-e2e"]
+
+[tasks.web-runs]
+description = "T11 runs: N runs in a row of every browser suite on fresh venues; args: N label"
+weight = 2
+cmd = ["sh", "-c", "exec apps/web/e2e/t8/runs.sh \"$@\"", "web-runs"]
