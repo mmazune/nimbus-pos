@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
 import { businessDayOf } from '../approval-requests/business-day';
@@ -213,6 +214,8 @@ const COST_MASKED = new Set([
   'waste',
   'staff-meals',
   'requests',
+  // T13 (RT9 F18): a delivery's cost per unit and value are cost too.
+  'purchases',
 ]);
 
 /** Exception events (report 10): audit actions that bend a rule, each with who and why. */
@@ -416,7 +419,15 @@ export class ReportBookService {
             status: 'CLOSED',
             payments: { some: { status: 'COMPLETED', createdAt: range } },
           },
-          include: { user: { select: { firstName: true, lastName: true } } },
+          include: {
+            user: { select: { firstName: true, lastName: true } },
+            // T13 (RT9 F18): what was paid in this range, not the whole bill in every range
+            // that holds one of its payments.
+            payments: {
+              where: { status: 'COMPLETED', createdAt: range },
+              select: { amount: true },
+            },
+          },
         });
         const by = new Map<
           string,
@@ -431,7 +442,7 @@ export class ReportBookService {
           };
           g.bills++;
           if (o.tableId) g.tables.add(o.tableId);
-          g.value = g.value.add(o.total);
+          g.value = g.value.add(sum(o.payments.map((p) => p.amount)));
           by.set(o.userId, g);
         }
         columns = ['waiter', 'bills', 'tables', 'value', 'averageBill'];
@@ -442,7 +453,10 @@ export class ReportBookService {
           value: money(g.value),
           averageBill: money(g.value.div(g.bills)),
         }));
-        totals = { bills: orders.length, value: money(sum(orders.map((o) => o.total))) };
+        totals = {
+          bills: orders.length,
+          value: money(sum(orders.flatMap((o) => o.payments.map((p) => p.amount)))),
+        };
         break;
       }
       case 'payments-by-method': {
@@ -462,6 +476,15 @@ export class ReportBookService {
         });
         totals = {
           completed: money(sum(pays.filter((p) => p.status === 'COMPLETED').map((p) => p.amount))),
+          // T13 (RT9 F18, additive): everything taken in the range, as the day report's
+          // paidTotal counts it (a payment later refunded was still taken; refunds are apart).
+          taken: money(
+            sum(
+              pays
+                .filter((p) => p.status === 'COMPLETED' || p.status === 'REFUNDED')
+                .map((p) => p.amount),
+            ),
+          ),
         };
         break;
       }
@@ -471,6 +494,37 @@ export class ReportBookService {
           include: { menuItem: { select: { name: true } } },
           orderBy: { voidedAt: 'asc' },
         });
+        // T13 (RT9 F18): a whole bill voided after sending voids its live sent lines too (the
+        // void marks only the order): they are listed at the order's void time.
+        const voidedOrders = await this.prisma.auditLog.findMany({
+          where: {
+            action: 'ORDER_VOIDED',
+            createdAt: range,
+            metadata: { path: ['branchId'], equals: ctx.branchId },
+          },
+          select: { entityId: true, createdAt: true, actorUserId: true, metadata: true },
+        });
+        if (voidedOrders.length > 0) {
+          const whole = await this.prisma.orderItem.findMany({
+            where: {
+              orderId: { in: voidedOrders.map((v) => v.entityId!).filter(Boolean) },
+              voidedAt: null,
+              sentAt: { not: null },
+            },
+            include: { menuItem: { select: { name: true } } },
+          });
+          const at = new Map(voidedOrders.map((v) => [v.entityId, v]));
+          for (const l of whole) {
+            const v = at.get(l.orderId)!;
+            lines.push({
+              ...l,
+              voidedAt: v.createdAt,
+              voidedById: v.actorUserId,
+              voidReason: ((v.metadata ?? {}) as { reason?: string }).reason ?? 'ORDER_VOIDED',
+              voidNote: 'whole bill voided',
+            } as (typeof lines)[number]);
+          }
+        }
         columns = [
           'at',
           'item',
@@ -1045,7 +1099,7 @@ export class ReportBookService {
     // store keeper), who see no cost (T6, /stock/levels and /stock/movements). Their value
     // columns are dropped unless the reader holds pos:cost:read.
     if (permissions && !permissions.includes('pos:cost:read') && COST_MASKED.has(key)) {
-      const hidden = new Set(['value', 'shortValue']);
+      const hidden = new Set(['value', 'shortValue', 'costPerBase']);
       columns = columns.filter((c) => !hidden.has(c));
       rows = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !hidden.has(k))));
       totals = Object.fromEntries(Object.entries(totals).filter(([k]) => !hidden.has(k)));
@@ -1069,21 +1123,26 @@ export class ReportBookService {
   }
 
   /** Report 1's figures for a window: payments, voids, discounts, refunds, waste, tills. */
-  async dayFigures(ctx: Ctx, start: Date, end: Date) {
+  async dayFigures(
+    ctx: Ctx,
+    start: Date,
+    end: Date,
+    db: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
     const b = { branchId: ctx.branchId };
     const range = { gte: start, lt: end };
     const [pays, voids, refunds, waste, tills, discounts, alertsOpen, walkouts] = await Promise.all(
       [
-        this.prisma.payment.findMany({ where: { ...b, createdAt: range } }),
-        this.prisma.orderItem.findMany({ where: { voidedAt: range, order: b } }),
-        this.prisma.refund.findMany({ where: { ...b, createdAt: range, status: 'COMPLETED' } }),
-        this.prisma.stockMovement.findMany({
+        db.payment.findMany({ where: { ...b, createdAt: range } }),
+        db.orderItem.findMany({ where: { voidedAt: range, order: b } }),
+        db.refund.findMany({ where: { ...b, createdAt: range, status: 'COMPLETED' } }),
+        db.stockMovement.findMany({
           where: { ...b, createdAt: range, type: { in: ['WASTE', 'REMAKE'] } },
         }),
-        this.prisma.tillSession.findMany({ where: { ...b, openedAt: range } }),
-        this.prisma.discount.findMany({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
-        this.prisma.staffAlert.count({ where: { ...b, state: 'OPEN' } }),
-        this.prisma.auditLog.findMany({
+        db.tillSession.findMany({ where: { ...b, openedAt: range } }),
+        db.discount.findMany({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
+        db.staffAlert.count({ where: { ...b, state: 'OPEN' } }),
+        db.auditLog.findMany({
           where: {
             action: 'ORDER_WALKED_OUT',
             createdAt: range,
@@ -1092,6 +1151,26 @@ export class ReportBookService {
         }),
       ],
     );
+    // T13 (RT9 F18): a whole bill voided after sending counts its live sent lines as voided.
+    const voidedOrderIds = (
+      await db.auditLog.findMany({
+        where: {
+          action: 'ORDER_VOIDED',
+          createdAt: range,
+          metadata: { path: ['branchId'], equals: ctx.branchId },
+        },
+        select: { entityId: true },
+      })
+    )
+      .map((a) => a.entityId)
+      .filter((x): x is string => !!x);
+    if (voidedOrderIds.length > 0) {
+      voids.push(
+        ...(await db.orderItem.findMany({
+          where: { orderId: { in: voidedOrderIds }, voidedAt: null, sentAt: { not: null } },
+        })),
+      );
+    }
     const done = pays.filter((p) => p.status === 'COMPLETED' || p.status === 'REFUNDED');
     const by = (m: string) => money(sum(done.filter((p) => p.method === m).map((p) => p.amount)));
     return {
