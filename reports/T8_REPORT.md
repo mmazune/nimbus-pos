@@ -14,13 +14,14 @@ Grades: **[live]** run here and seen · **[emulation]** a real state written on 
 ## Verdict
 
 **Done, with the look below the pass mark on 18 screens.** Every phase is built against T6's API. All eight Done-when
-lines are proven [live], and Done-when 8 is partly settled by a decision. The three final runs on `24978dc` passed in a
+lines are proven [live], and Done-when 8 is partly settled by a decision. The three final runs on `3683668` passed in a
 row: T1+T3+T5 got 86 passed, 0 failed, 12 skipped by design; T8 got 15 passed; the phone chains got 3 passed. The PIN
 scan found 0 PINs in every part. The look review stopped after three rounds (decision 34): 12 of the 30 screens T8
 built or changed reach 20/24, and 18 score 17–19. Each score is in its SCREENS row, with the remaining findings in
-`LOOK_REVIEW_5.md` and `LOOK_REVIEW_6.md`. One earlier set of three runs failed once in run 3: a T1 spec took a table
-at random that T5's menu case needed. The spec was fixed and all three runs were repeated. That first set is kept in
-`reports/proof/T8/runs/attempt1/`.
+`LOOK_REVIEW_5.md` and `LOOK_REVIEW_6.md`. Two earlier sets are kept. In the first (`runs/attempt1/`), run 3 failed once, most likely because a T1 spec took at
+random a table that T5's menu case needed. The second set (`runs/attempt2/`, on `24978dc`) passed all three runs; then
+a final check found a sheet field cut by the sheet's footer, which the measurer had missed. The fix changed the kit
+`Sheet`, so all three runs were repeated.
 
 ## How the proofs run
 
@@ -144,7 +145,7 @@ again (part C) with the waiter's and chef's terminals at 390 × 844:
 Each run is three throwaway venues, loaded fresh (decision 30). After each part the PIN scan reads the proof files,
 the test output and that venue's API log. Output: `reports/proof/T8/runs/final-run<i>-<part>.txt` [live].
 
-| Run on `24978dc` | A: T1 + T3 + T5 suites | B: T8 suites (rights, shift, pay, kitchen, store, supervisor, till, chains) | C: chains, waiter and chef on 390 × 844 | PIN scan |
+| Run on `3683668` | A: T1 + T3 + T5 suites | B: T8 suites (rights, shift, pay, kitchen, store, supervisor, till, chains) | C: chains, waiter and chef on 390 × 844 | PIN scan |
 |---|---|---|---|---|
 | 1 | 86 passed, 0 failed, 12 skipped | 15 passed | 3 passed | 0 found (×3) |
 | 2 | 86 passed, 0 failed, 12 skipped | 15 passed | 3 passed | 0 found (×3) |
@@ -154,11 +155,20 @@ The 12 skips are T3's `order/compare.spec.ts` (11, which composes drawing-beside
 `T3_COMPARE=1`) and `order/fixture.spec.ts` (1, which runs with `T3_FIXTURE=1` on a fixture stack). They are T3's own
 switches; T8 leaves them off.
 
-**Earlier attempt on `1a2fad8` (kept, `runs/attempt1/`):** runs 1 and 2 passed in full. In run 3, part A failed once:
-T5's `menu.spec.ts` timed out waiting for the Grill button on one of its three terminals. T1's `left-out` and
-`receipts-till` specs open a bill on a terrace or VIP table chosen by the clock (`Date.now() % n`), and T03 or V06 can be
-one of the tables T5's waiters open. Both T1 specs now skip T03, V06, M03, M08 and M14 (rule 23). No screen code
-changed, and the three runs above were then repeated from the start.
+**Attempt 1, on `1a2fad8` (kept, `runs/attempt1/`):** runs 1 and 2 passed in full. In run 3, part A failed once:
+T5's `menu.spec.ts` timed out waiting for the Grill button on one of its three terminals. The failing terminal's
+snapshot was overwritten before it was read, so the cause is the most likely one, not a proven one. T1's `left-out`
+and `receipts-till` specs open a bill on a terrace or VIP table chosen by the clock (`Date.now() % n`), and T03 or V06
+can be one of the tables T5's waiters open. Both T1 specs now skip T03, V06, M03, M08 and M14 (rule 23). No screen
+code changed.
+
+**Attempt 2, on `24978dc` (kept, `runs/attempt2/`):** all three runs passed (86 + 15 + 3, 0 PINs). Before the close,
+a check of the committed screenshots found that `Request-Received-Short` still cut its Arrived field: the field ended
+at the edge of the sheet's scrolling body, so its focus ring and lower edge were hidden under the footer. The
+measurer had not caught it. Rule 10 now fails a field the sheet's body cuts, leaving room for its 2 px focus ring.
+The check was proven red on the unfixed code (`field cut … 656..708 in 630..708`). The kit `Sheet` now keeps 4 px
+of room below its last field (`5583626`). Because `Sheet` is shared with T1, T3 and T5 screens, all three runs were
+repeated, above.
 
 ## Done when
 
@@ -169,24 +179,22 @@ changed, and the three runs above were then repeated from the start.
 | 3 | Each phase 2–6 screen sits beside its drawing in `reports/proof/T8/`; differences listed with the reason | `reports/proof/T8/DRAWING_DIFF.md` (38 drawings), drawings copied to `reports/proof/T8/drawings/`, screenshots `phase2-*` … `phase6-*`, `phase7-*` [live] |
 | 4 | The four chains pass three runs in a row | "A new waiter sets her own PIN" (`shift.spec.ts`), "Twelve buns short", "A burger takes 150 g of mince", "A refund the next day" (`chains.spec.ts`): part B (1280 × 800, kitchen 1920 × 1080) and part C (waiter and chef at 390 × 844) of each final run [live; the refund's time [emulation]] |
 | 5 | No screen, log or test output shows another person's PIN | Each part of each run ends with `e2e/t8/pin-scan.mjs` over the proof files, the test output and the run's API log: 0 found (`final-run*-*.txt`); the new-waiter case searches every API answer, console line and the page for her PIN; the till case searches the page for the supervisor's [live] |
-| 6 | Rule 10 holds on every screen at its sizes; `pnpm verify:web` and the web build are green | Every T8 screenshot measured by `rule10` (sideways, clipped, targets ≥ 44 px, text ≥ 12 px, one filled button, the filled button and a sheet's foot on screen): `reports/proof/T8/phase*-*.json`; gates below [live] |
+| 6 | Rule 10 holds on every screen at its sizes; `pnpm verify:web` and the web build are green | Every T8 screenshot is measured by `rule10`: sideways, clipped, targets ≥ 44 px, text ≥ 12 px, one filled button, the filled button and a sheet's foot on screen, and (since `5583626`) no field cut by a sheet's body. Results are in `reports/proof/T8/phase*-*.json`, gates below [live]. Until `5583626` the measurer missed one field cut by a sheet (Request-Received-Short, found in look round 3). It is fixed, and the check is now part of every run. Look findings about space and weight below 20/24 are taste, not rule 10, and are settled by decision 34. |
 | 7 | `git diff --stat` from the last merge commit stays inside what T8 owns | `git diff --name-only 33e3532 HEAD`: `apps/web/src/{screens,components/kit,components/pos-shell (not OperationalTopNav),components/waiter,lib/auth,pages (_app untouched; login, kitchen, supervisor, new lock/pin/shift/store),styles}`, `apps/web/e2e/{t1,t5,order,t8}`, `reports/**`, the Status cells and two added rows of `SCREENS-2.md`, five Status cells of `SCREENS.md`. Nothing under `apps/api`, `packages/db`, T10's folders or `design/screens/{html,png,kit.css}` [live] |
 | 8 | `SCREENS.md` and `SCREENS-2.md` rows for what T8 built say `built` with their score | Status cells set from round 3 (`LOOK_REVIEW_5/6.md`); rows under 20/24 say so and are settled by decision 34; T1-built bookings say not rebuilt (decision 29) |
 
 ## Gates
 
-Run on the final code (screens unchanged since `83d4f8e`; the runs on `24978dc`) [live]:
+Each gate names the commit it ran on [live]:
 
-| Gate | Result |
-|---|---|
-| Web typecheck (`tsc --noEmit`) | exit 0 |
-| Web lint (`next lint`, no `--fix`) | "No ESLint warnings or errors" |
-| `pnpm verify:web` (lint, typecheck, `check:ui`) | exit 0; check:ui green (82 files, 0 allow entries) |
-| Web build (`next build`, by `web.sh rebuild` before each run) | exit 0 |
-| `pnpm check:event` | green (1,516 files scanned) |
-| API typecheck (`tsc --noEmit`, merged branch; no API file changed by T8) | exit 0 |
-| API unit (`jest`, merged branch) | 76 suites, 1,339 passed, 0 failed |
-| Browser suites | the runs above |
+| Gate | Commit | Result |
+|---|---|---|
+| `pnpm verify:web` (lint, typecheck, `check:ui`) | `63fe4cb` and on the final commit | exit 0; "No ESLint warnings or errors"; check:ui green (82 files, 0 allow entries) |
+| Web build (`next build`, by `web.sh rebuild` before each run) | `5583626` | exit 0 |
+| `pnpm check:event` (scans the proof files and this report too) | `63fe4cb` and on the final commit | green (1,519 files scanned) |
+| API typecheck (`tsc --noEmit`) | merged branch; no API file changed since `33e3532` | exit 0 |
+| API unit (`jest`) | merged branch; no API file changed since `33e3532` | 76 suites, 1,339 passed, 0 failed |
+| Browser suites | `3683668` | the runs above |
 
 
 ## Decisions taken
@@ -293,8 +301,8 @@ Run on the final code (screens unchanged since `83d4f8e`; the runs on `24978dc`)
 ## Close
 
 Done, with 18 screens below the look-review pass mark. T8 is built on T6's API and all eight Done-when lines are proven.
-Three final runs passed in a row on `24978dc`: 86 + 15 + 3 tests, 0 failed, 0 PINs found.
-An earlier set failed once (a T1/T5 table collision in the specs); it was fixed and kept in `runs/attempt1/`.
+Three final runs passed in a row on `3683668`: 86 + 15 + 3 tests, 0 failed, 0 PINs found.
+Two earlier sets are kept: attempt 1 failed once, most likely a T1/T5 table collision; attempt 2 passed before a sheet-field cut was fixed.
 Look review, three rounds (decision 34): 12 of 30 screens at 20/24 or more; 18 at 17–19, with the findings in LOOK_REVIEW_5/6.
 Still open for T9: the order-number collision after a split, who is on shift, stock minimums in the levels answer,
 the open-purchase-order list and the printed total.

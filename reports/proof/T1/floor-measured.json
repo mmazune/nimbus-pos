@@ -117,6 +117,7 @@
         "floor",
         "reservations",
         "approvals",
+        "team",
         "me"
       ]
     },
@@ -129,8 +130,8 @@
       "small": [],
       "tinyText": [],
       "filled": [],
-      "checkedText": 352,
-      "checkedTargets": 91
+      "checkedText": 353,
+      "checkedTargets": 92
     }
   },
   "phone": {
@@ -229,6 +230,7 @@
         "floor",
         "reservations",
         "approvals",
+        "team",
         "me"
       ]
     },
@@ -241,8 +243,8 @@
       "small": [],
       "tinyText": [],
       "filled": [],
-      "checkedText": 64,
-      "checkedTargets": 24
+      "checkedText": 65,
+      "checkedTargets": 25
     }
   },
   "supervisor-390": {
@@ -253,6 +255,7 @@
         "floor",
         "reservations",
         "approvals",
+        "team",
         "me"
       ]
     },
@@ -265,8 +268,8 @@
       "small": [],
       "tinyText": [],
       "filled": [],
-      "checkedText": 49,
-      "checkedTargets": 19
+      "checkedText": 50,
+      "checkedTargets": 20
     }
   },
   "search-1280": {

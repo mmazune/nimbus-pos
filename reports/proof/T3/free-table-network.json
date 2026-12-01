@@ -13,42 +13,52 @@
     },
     {
       "method": "GET",
-      "path": "/api/tables",
-      "status": 200
-    },
-    {
-      "method": "GET",
       "path": "/api/reservations?pageSize=200",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/menu/navigation?activeOnly=true",
+      "path": "/api/handovers",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=100",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/menu/catalog",
+      "path": "/api/tables",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/menu/navigation?activeOnly=true",
+      "path": "/api/areas",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmwxe4vua00keaev4jefrrbbs&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/menu/workspace",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/menu/catalog",
+      "path": "/api/kds/ready?scope=mine",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/floor/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/availability?since=2026-12-01T13%3A52%3A36.936Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmx4rbl1a004k12yhry4r11nj&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     }
   ],
