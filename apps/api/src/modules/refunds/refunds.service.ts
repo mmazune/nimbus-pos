@@ -62,6 +62,8 @@ export class RefundsService implements OnModuleInit {
   }
 
   private async markPaymentRefundedIfFull(tx: Prisma.TransactionClient, paymentId: string) {
+    // RT6 R4: under the payment's row lock, so two refunds completing at once both count.
+    await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${paymentId} FOR UPDATE`;
     const payment = await tx.payment.findUnique({ where: { id: paymentId } });
     if (!payment) return;
     const done = await tx.refund.findMany({ where: { paymentId, status: RefundStatus.COMPLETED } });
@@ -140,6 +142,24 @@ export class RefundsService implements OnModuleInit {
     const status = autoApprove ? RefundStatus.COMPLETED : RefundStatus.PENDING;
 
     const { refund, request } = await this.prisma.$transaction(async (tx) => {
+      // RT6 R1: the check above is a fast answer only. Under the payment's row lock the
+      // refunds already made are summed again, so two refunds at once cannot both pass.
+      await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      const locked = await tx.refund.findMany({
+        where: {
+          paymentId: dto.paymentId,
+          status: { in: [RefundStatus.PENDING, RefundStatus.APPROVED, RefundStatus.COMPLETED] },
+        },
+        select: { amount: true },
+      });
+      const stillAvailable = new Decimal(payment.amount).sub(
+        locked.reduce((sum, r) => sum.add(new Decimal(r.amount)), new Decimal(0)),
+      );
+      if (refundAmount.gt(stillAvailable)) {
+        throw new BadRequestException(
+          `Refund amount exceeds available balance. Max refundable: ${stillAvailable.toFixed(2)}`,
+        );
+      }
       const refund = await tx.refund.create({
         data: {
           orgId: ctx.organizationId,
