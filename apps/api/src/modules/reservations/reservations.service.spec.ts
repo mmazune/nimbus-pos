@@ -97,7 +97,8 @@ describe('ReservationsService', () => {
   });
 
   it('should increment reservation number from last reservation', async () => {
-    prisma.reservation.findFirst.mockResolvedValueOnce({ reservationNumber: 'RES-000010' });
+    // T9: the next number is the numeric MAX of RES-n numbers in the branch, plus one.
+    prisma.$queryRaw.mockResolvedValueOnce([{ max: '10' }]);
     prisma.reservation.create.mockResolvedValue({
       id: 'res-2',
       reservationNumber: 'RES-000011',
