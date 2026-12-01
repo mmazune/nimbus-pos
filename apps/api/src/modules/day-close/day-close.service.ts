@@ -291,7 +291,7 @@ export class DayCloseService {
          WHERE "branch_id" = ${ctx.branchId} AND ("state" = 'SOLD_OUT' OR "left" IS NOT NULL)
            -- T13 (RT9 F19): only marks set in the day being closed (or before it); closing a
            -- past day leaves today's marks alone.
-           AND "since" < ${w.end}
+           AND "since" < (${w.end.toISOString()}::timestamptz AT TIME ZONE 'UTC')
          ORDER BY "menu_item_id" FOR UPDATE`;
         const now = new Date();
         for (const { menu_item_id: menuItemId } of rows) {

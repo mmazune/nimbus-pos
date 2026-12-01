@@ -44,7 +44,8 @@ export class StaffAlertsService {
                                   "state","summary","payload","raised_at","climbs_at")
       VALUES (${createId()}, ${ctx.organizationId}, ${ctx.branchId},
               ${a.kind}::"StaffAlertKind", ${a.subjectType}, ${a.subjectId}, 'OPEN',
-              ${a.summary}, ${JSON.stringify(a.payload ?? {})}::jsonb, now(), ${climbsAt})
+              ${a.summary}, ${JSON.stringify(a.payload ?? {})}::jsonb, (now() AT TIME ZONE 'UTC'),
+              (${climbsAt ? climbsAt.toISOString() : null}::timestamptz AT TIME ZONE 'UTC'))
       ON CONFLICT ("branch_id","kind","subject_type","subject_id") WHERE "state" = 'OPEN'
       DO NOTHING`;
     return n === 1;
