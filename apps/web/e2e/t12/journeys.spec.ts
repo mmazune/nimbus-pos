@@ -231,7 +231,7 @@ test("a day that will not close: three loose ends, each cleared its own way, the
   const tills = await venue.ok("manager1", "GET", `report-book/till?from=${day}&to=${day}`);
   const tr = (tills.rows as Json[]).find((r) => r.status === "OPEN");
   await lap.locator('[data-loose-end="TILL_NOT_COUNTED"]').getByRole("button", { name: "Count and close" }).click();
-  await lap.getByRole("dialog").getByLabel("Cash counted in the drawer, UGX").fill(String(Math.round(Number(tr.expected))));
+  await lap.getByRole("dialog").getByLabel("Cash counted in the drawer, UGX").fill(String(Math.round(Number(tr?.expected ?? 0))));
   await lap.getByRole("dialog").getByRole("button", { name: "Count and close" }).click();
   await expect(lap.locator('[data-loose-end="TILL_NOT_COUNTED"]')).toHaveCount(0);
   const counted = await venue.ok("manager1", "GET", `tills/${till.subjectId}`);
@@ -405,7 +405,7 @@ test("Today and the bars show alerts that clear by themselves", async ({ browser
   expect(counts.bySection?.Floor?.open ?? 0, "nothing left on the Floor badge").toBe(0);
   const olap = await signIn(browser, "owner1", LAPTOP);
   await olap.goto("/owner/today");
-  await expect(olap.getByText("Needs you")).toBeVisible();
+  await expect(olap.getByText("Needs you", { exact: true })).toBeVisible();
   await prove(olap, "Owner-Today-Laptop");
   await olap.goto("/owner/alerts");
   await prove(olap, "Owner-Alerts");
@@ -413,7 +413,7 @@ test("Today and the bars show alerts that clear by themselves", async ({ browser
   await prove(olap, "Owner-Branches");
   const acc = await signIn(browser, "accountant1", LAPTOP);
   await acc.goto("/accounting/today");
-  await expect(acc.getByText("Needs you")).toBeVisible();
+  await expect(acc.getByText("Needs you", { exact: true })).toBeVisible();
   await prove(acc, "Accountant-Today");
   for (const p of [lap, ph, own, olap, acc]) await p.context().close();
 });

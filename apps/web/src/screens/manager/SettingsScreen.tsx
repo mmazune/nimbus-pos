@@ -104,7 +104,7 @@ export function SettingsScreen() {
       f[`ilow:${it.menuItemId}`] = it.availability.stock?.lowServings === null || it.availability.stock?.lowServings === undefined ? "" : String(it.availability.stock.lowServings);
     }
     setForm(f);
-  }, [settings.data, stations.data, stock.data, form]);
+  }, [settings.data, stations.data, stock.data, stock.isError, form]);
 
   const go = (p: Page) => {
     setSaid(null);

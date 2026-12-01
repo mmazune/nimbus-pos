@@ -179,9 +179,12 @@ export function ReportControls({
     <>
       {branch}
       {chips}
-      <Button tone="tonal" size={size} fill={phone} disabled={busy || !frame.from} onClick={onDownload}>
-        {busy ? "Downloading…" : "Download"}
-      </Button>
+      {/* A wrapper keeps the button's own height inside a column (fill would let flex squeeze it). */}
+      <div className={phone ? "flex w-full" : "flex"}>
+        <Button tone="tonal" size={size} fill={phone} disabled={busy || !frame.from} onClick={onDownload}>
+          {busy ? "Downloading…" : "Download"}
+        </Button>
+      </div>
       {sheet}
     </>
   );

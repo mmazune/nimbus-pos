@@ -209,9 +209,11 @@ export function DayCloseScreen() {
           <Sheet placement="bottom" title={d.title} summary={d.line} onClose={() => setSheet(null)}>
             <div className="flex flex-col gap-kit-8">
               {d.ways.map((w) => (
-                <Button key={w} tone="tonal" fill onClick={() => (w === "pay" || w === "answer" || w === "send" || w === "remove" ? void run(e, w) : setSheet({ end: e, way: w }))}>
-                  {WAY_WORD[w]}
-                </Button>
+                <div key={w} className="flex w-full">
+                  <Button tone="tonal" fill onClick={() => (w === "pay" || w === "answer" || w === "send" || w === "remove" ? void run(e, w) : setSheet({ end: e, way: w }))}>
+                    {WAY_WORD[w]}
+                  </Button>
+                </div>
               ))}
             </div>
           </Sheet>

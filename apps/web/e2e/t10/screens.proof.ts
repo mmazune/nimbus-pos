@@ -90,9 +90,9 @@ test("Done-when 4: no developer words on any back-office page, three roles, both
 
 test("every kept page is reachable from a bar or More", async ({ browser }) => {
   const fromScreens: Record<string, string[]> = {
-    manager: ["/manager/menu/items/new", "/manager/settings", "/manager/reports/runs", "/manager/reports/waste", "/manager/stock/count", "/manager/stock/receive", "/manager/stock/to-buy", "/manager/me", "/manager/settings/general", "/manager/overview/close", ...REPORT_KEYS.map((k) => `/manager/reports/${k}`)],
-    owner: REPORT_KEYS.map((k) => `/owner/reports/${k}`),
-    accountant: REPORT_KEYS.map((k) => `/accounting/reports/${k}`),
+    manager: ["/manager/menu/items/new", "/manager/settings", "/manager/reports/runs", "/manager/reports/waste", "/manager/stock/count", "/manager/stock/receive", "/manager/stock/to-buy", "/manager/me", "/manager/settings/general", "/manager/overview/close", ...(REPORT_KEYS as string[]).map((k: string) => `/manager/reports/${k}`)],
+    owner: (REPORT_KEYS as string[]).map((k: string) => `/owner/reports/${k}`),
+    accountant: (REPORT_KEYS as string[]).map((k: string) => `/accounting/reports/${k}`),
   };
   for (const [key, role, more] of [["manager1", "manager", "/manager/more"], ["owner1", "owner", "/owner/more"], ["accountant1", "accountant", "/accounting/more"]] as const) {
     const page = await signIn(browser, key, LAPTOP);
