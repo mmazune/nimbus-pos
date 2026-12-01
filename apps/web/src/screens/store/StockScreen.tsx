@@ -13,6 +13,7 @@ import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
 
 import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Text } from "@/components/kit";
+import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
@@ -59,6 +60,14 @@ export function StockScreen() {
   const q = useQuery({ queryKey: ["store", "levels", branchId], enabled: Boolean(ctx), refetchInterval: 15_000, queryFn: () => loadLevels(ctx!) });
   const stores = q.data?.stores ?? [];
   const store = stores.find((s) => s.id === storeId) ?? stores.find((s) => s.kind === "MAIN") ?? stores[0] ?? null;
+  // T11: an item below its minimum in this store is also told by the alert engine (STORE_LOW, TO_BUY).
+  const alerts = useMyAlerts();
+  const lowAlerts = new Set(
+    alertsOf(alerts.data, "STORE_LOW", "TO_BUY")
+      .map((a) => a.payload as { storeId?: string; inventoryItemId?: string } | null)
+      .filter((p) => p?.storeId === store?.id && p?.inventoryItemId)
+      .map((p) => p!.inventoryItemId as string),
+  );
   const rows = (q.data?.levels ?? []).filter((l) => l.storeId === store?.id).sort((a, b) => a.name.localeCompare(b.name));
   const item = rows.find((l) => l.inventoryItemId === itemId) ?? null;
   const sugQ = useQuery({ queryKey: ["store", "suggestion", branchId, store?.id], enabled: Boolean(ctx && store?.feedsFromStoreId), queryFn: () => loadSuggestion(ctx!, store!.id) });
@@ -91,9 +100,14 @@ export function StockScreen() {
     <div className="flex min-h-0 flex-1 flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14 sm:px-kit-32 sm:pt-kit-16" data-store-stock>
       {notice ? <Banner tone="green" title={notice} /> : null}
       <div className="flex flex-col gap-kit-8 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stores">
-          {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => { setStoreId(s.id); setItemId(null); }} />)}
-        </div>
+        {/* T11: one store is a name, not a choice (a lone chip read as a button). */}
+        {stores.length > 1 ? (
+          <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stores">
+            {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => { setStoreId(s.id); setItemId(null); }} />)}
+          </div>
+        ) : (
+          <Text variant="row">{store?.name ?? ""}</Text>
+        )}
         <span className="hidden flex-1 sm:block" />
         <div className="grid grid-cols-2 gap-kit-8 sm:flex">
         {canToBuy ? <Button tone="tonal" onClick={() => void router.push("/store/to-buy")}>To buy</Button> : null}
@@ -107,12 +121,13 @@ export function StockScreen() {
             <RowGroup>
               {rows.map((l) => {
                 const lo = low.get(l.inventoryItemId);
+                const alerted = lowAlerts.has(l.inventoryItemId);
                 return (
                   <Row
                     key={l.inventoryItemId}
                     title={l.name}
                     line={lo ? `Below its minimum of ${amountWords(lo.minimum, l.kind)} · fill to ${amountWords(lo.fillTo, l.kind)}` : l.negative ? "Below zero: count it" : undefined}
-                    trailing={l.negative ? <Pill tone="red">{amountWords(l.onHand, l.kind)}</Pill> : lo ? <Pill tone="amber">{amountWords(l.onHand, l.kind)}</Pill> : <Text variant="row">{amountWords(l.onHand, l.kind)}</Text>}
+                    trailing={l.negative ? <Pill tone="red">{`Below zero · ${amountWords(l.onHand, l.kind)}`}</Pill> : lo || alerted ? <Pill tone="amber">{`Low · ${amountWords(l.onHand, l.kind)}`}</Pill> : <Text variant="row">{amountWords(l.onHand, l.kind)}</Text>}
                     current={l.inventoryItemId === item?.inventoryItemId}
                     chevron
                     onClick={() => setItemId(l.inventoryItemId)}

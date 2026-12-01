@@ -44,6 +44,8 @@ export type OrderLineModel = {
   soldOutAt?: string;
   /** Refused at Send: not enough in stock to make it (T9 BLOCK). */
   noStock?: boolean;
+  /** T11: given away, not charged: "On the house" or "Staff meal, …". */
+  given?: string;
   /** Held back (starters now, mains later): Send skips it until it is fired. */
   held?: boolean;
   /** Fired and inside its 3-second undo window: goes to the kitchen at `fireAt`. */
@@ -100,7 +102,13 @@ type ApiLine = {
   price?: string | number | null;
   subtotal?: string | number | null;
   notes?: string | null;
-  metadata?: { selectedModifiers?: ApiChoiceMeta[]; servingLabel?: string } | null;
+  metadata?: {
+    selectedModifiers?: ApiChoiceMeta[];
+    servingLabel?: string;
+    /** T9: an open item's own name; a line given away (on the house, staff meal); a changed price. */
+    openItem?: { name?: string | null } | null;
+    given?: { kind?: string | null; forWhom?: string | null } | null;
+  } | null;
   sentAt?: string | null;
   voidedAt?: string | null;
   voidReason?: string | null;
@@ -146,9 +154,10 @@ const LEAVE_OUT = /(^|\s)(leave out|without|no)\b/i;
 
 /** "Double · Cola", "Medium · No onions", then the note. */
 export function choicesText(
-  line: Pick<OrderLineModel, "servingLabel" | "choices" | "note"> & Partial<Pick<OrderLineModel, "allergy" | "takeaway" | "held" | "guest">>,
+  line: Pick<OrderLineModel, "servingLabel" | "choices" | "note"> & Partial<Pick<OrderLineModel, "allergy" | "takeaway" | "held" | "guest" | "given">>,
 ): string {
   const parts: string[] = [];
+  if (line.given) parts.push(line.given);
   if (line.held) parts.push("Held for later");
   if (line.servingLabel) parts.push(line.servingLabel);
   for (const c of line.choices) {
@@ -173,7 +182,8 @@ export function mapLine(raw: ApiLine): OrderLineModel {
     serverId: raw.id,
     menuItemId: raw.menuItemId ?? raw.menuItem?.id ?? "",
     servingId: raw.menuItemServingId ?? raw.menuItemServing?.id ?? null,
-    name: (raw.menuItem?.name ?? "").trim() || "Item",
+    name: (raw.metadata?.openItem?.name ?? raw.menuItem?.name ?? "").trim() || "Item",
+    ...(raw.metadata?.given?.kind ? { given: raw.metadata.given.kind === "STAFF_MEAL" ? (`Staff meal${raw.metadata.given.forWhom ? `, ${raw.metadata.given.forWhom}` : ""}`) : "On the house" } : {}),
     servingLabel,
     choices: (raw.metadata?.selectedModifiers ?? []).map((m) => ({
       groupId: m.modifierGroupId ?? "",

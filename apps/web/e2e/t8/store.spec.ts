@@ -39,7 +39,8 @@ for (const s of SIZES) {
 
     // Stock: tomatoes in the main store; set minimum 5 kg and fill-to 12 kg.
     await page.goto("/store/stock");
-    await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
+    // T11: with one store there is no chooser, only its name.
+    if (await page.getByRole("group", { name: "Stores" }).count()) await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
     await page.getByRole("button", { name: /^Tomatoes/ }).first().click();
     const item = page.locator('[data-store-item="Tomatoes"]');
     await item.getByLabel(/^Minimum/).fill("5");
@@ -81,7 +82,8 @@ for (const s of SIZES) {
 
     // Count (blind) and To buy.
     await page.goto("/store/count");
-    await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
+    // T11: with one store there is no chooser, only its name.
+    if (await page.getByRole("group", { name: "Stores" }).count()) await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
     await shot8(page, `phase5-Store-Count-start-${s.tag}.png`);
     await rule10(page, `Store-Count start ${s.tag}`, log);
     await page.goto("/store/to-buy");

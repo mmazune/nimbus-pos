@@ -91,9 +91,11 @@ export function CountScreen() {
         <Card padding="regular" label="Start a count">
           <div className="flex flex-col gap-kit-12">
             <Text variant="h" as="h2">Start a count</Text>
-            <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stores">
-              {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => setStoreId(s.id)} />)}
-            </div>
+            {stores.length > 1 ? (
+              <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stores">
+                {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => setStoreId(s.id)} />)}
+              </div>
+            ) : null}
             <Text variant="sup" tone="muted">A blind count: type what is on the shelf. The books stay hidden until it closes.</Text>
             <Button tone="filled" disabled={!store || busy === "start"} onClick={() => void start()}>{`Count the ${store?.name ?? "store"}`}</Button>
           </div>

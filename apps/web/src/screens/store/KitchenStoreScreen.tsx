@@ -110,10 +110,10 @@ export function KitchenStoreScreen() {
             <RowGroup>
               {d.suggestion.map((l) => {
                 const kind = names.get(l.inventoryItemId)?.kind;
-                return <Row key={l.inventoryItemId} title={l.name ?? "An item"} line={`${amountWords(l.onHand, kind)} here · minimum ${amountWords(l.minimum, kind)}${l.onItsWay ? ` · ${amountWords(l.onItsWay, kind)} on its way` : ""}`} trailing={<Text variant="row">{`Ask ${amountWords(l.amount, kind)}`}</Text>} />;
+                return <Row key={l.inventoryItemId} title={l.name ?? "An item"} line={`${amountWords(l.onHand, kind)} here · minimum ${amountWords(l.minimum, kind)}${l.onItsWay ? ` · ${amountWords(l.onItsWay, kind)} on its way` : ""}`} trailing={<Text variant="body" tone="muted">{amountWords(l.amount, kind)}</Text>} />;
               })}
             </RowGroup>
-            <Text variant="sup" tone="muted">The request fills each item up to its fill to, in whole packs.</Text>
+            <Text variant="sup" tone="muted">The amount on the right is asked for: up to the item’s full level, in whole packs.</Text>
             {canAsk ? (
               <Button tone="filled" disabled={busy} onClick={() => void ask()}>
                 {busy ? "Asking…" : `Ask the ${d.feeder?.name ?? "store"}`}

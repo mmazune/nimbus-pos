@@ -125,7 +125,7 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   await banner.getByRole("button", { name: "Look at the request" }).click();
   await chef.page.waitForURL(/\/kitchen\/store/);
   const sug = chef.page.locator("[data-kitchen-store-suggestion]");
-  await expect(sug).toContainText("Ask 36");
+  await expect(sug).toContainText("36 pieces"); // T11: the amount stands alone (it read as a button)
   await shot8(chef.page, PHONE ? "phase5-Chef-Request-Phone-390x844.png" : "phase5-Kitchen-Store-1280x800.png");
   await rule10(chef.page, `Kitchen-Store ${TAG}`, log);
   await sug.getByRole("button", { name: /^Ask the / }).click();

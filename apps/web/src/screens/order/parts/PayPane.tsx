@@ -18,7 +18,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { Banner, Button, Field, Key, KitIcon, OptionTile, Text } from "@/components/kit";
+import { Banner, Button, Field, Key, KitIcon, OptionTile, Pill, Text } from "@/components/kit";
 
 import { formatMoney, groupShillings, shillingsToMinor, type Minor } from "../data/money";
 import type { PayMethod, PayResult, ReceiptView, ReferencePayResult } from "../data/order";
@@ -219,14 +219,14 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
         <div className="w-full md:w-kit-sheet-side">
           <Banner tone="amber" title="Bill changed" detail="Something was added or taken off after it was printed. Show the guest the new total." />
         </div>
-        <div className="grid w-full grid-cols-2 gap-kit-12 md:w-kit-sheet-side">
-          <div className="flex flex-col items-center gap-kit-4 rounded-kit-card bg-kit-neutral-t px-kit-16 py-kit-16">
-            <Text variant="sup" tone="muted">Printed</Text>
-            <span className="text-kit-h text-kit-muted">{formatMoney(printedMinor ?? 0)}</span>
+        <div className="flex w-full flex-col rounded-kit-card bg-kit-card px-kit-20 py-kit-8 shadow-kit-small md:w-kit-sheet-side" data-order-bill-totals>
+          <div className="flex min-h-kit-row items-center justify-between gap-kit-12">
+            <Text variant="body" tone="muted">On the printed bill</Text>
+            <s className="text-kit-h text-kit-muted">{formatMoney(printedMinor ?? 0)}</s>
           </div>
-          <div className="flex flex-col items-center gap-kit-4 rounded-kit-card bg-kit-amber-t px-kit-16 py-kit-16">
-            <Text variant="sup" tone="amber">Now</Text>
-            <span className="text-kit-h text-kit-amber">{formatMoney(billTotalMinor ?? 0)}</span>
+          <div className="flex min-h-kit-row items-center justify-between gap-kit-12 shadow-kit-line-top">
+            <Text variant="row">Now</Text>
+            <span className="text-kit-h text-kit-text">{formatMoney(billTotalMinor ?? 0)}</span>
           </div>
         </div>
         <div className="flex w-full md:w-kit-sheet-side">
@@ -263,7 +263,12 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
     return (
       <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay data-order-pending={waiting.id}>
         <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-12">
-          <Banner tone="amber" title={`${formatMoney(waiting.amountMinor)} by mobile money · pending`} detail={`No message from the network yet${since ? ` (since ${since})` : ""}. ${title} stays open until it is settled.`} />
+          <div className="flex items-center justify-between gap-kit-12">
+            <Text variant="cap" tone="muted">Mobile money</Text>
+            <Pill tone="amber">{since ? `Pending since ${since}` : "Pending"}</Pill>
+          </div>
+          <span className="text-kit-big text-kit-text">{formatMoney(waiting.amountMinor)}</span>
+          <Text variant="body">{`No message from the network yet. ${title} stays open until it is settled.`}</Text>
           <Field label="Code from the guest’s message" value={pendingCode} onChange={(v) => setPendingCode(v.toUpperCase().replace(/\s+/g, ""))} name="pending-reference" autoComplete="off" />
           <Text variant="sup" tone="muted">If the message never comes and the guest pays cash, change it to cash: the reason is saved with your name.</Text>
           <div className="flex">
@@ -294,11 +299,11 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
 
   return (
     <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay>
-      <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-12">
+      <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-32">
       {part ? (
         <div data-order-part data-order-momo-pending={part.method === "MOMO" && part.unverified ? "" : undefined}>
           <Banner
-            tone="amber"
+            tone={part.method === "MOMO" && part.unverified ? "amber" : "green"}
             title={`${formatMoney(part.amountMinor)} paid by ${part.method === "CARD" ? "card" : "mobile money"}. ${formatMoney(part.leftMinor)} left.`}
             detail={part.unverified ? (part.method === "MOMO" ? "Mobile money not yet checked against the statement." : "Recorded by its code; checked against the statement later.") : undefined}
           />
@@ -309,7 +314,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
           <div className="flex flex-col gap-kit-2">
             <Text variant="cap" tone="muted">{part ? "Left to pay" : "To pay"}</Text>
             <span className="text-kit-big text-kit-text" data-order-to-pay>{ready ? formatMoney(due) : "…"}</span>
-            {paidMinor > 0 ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
+            {paidMinor > 0 && !part ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
             {serviceChargeMinor > 0 ? <Text variant="sup" tone="muted" data-order-service-charge>{`Includes service charge ${formatMoney(serviceChargeMinor)}${serviceChargePct ? ` (${serviceChargePct}%)` : ""}`}</Text> : null}
           </div>
           <Text variant="sup" strong>{part ? "How do they pay the rest?" : "How are they paying?"}</Text>
@@ -387,9 +392,9 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                 <>
                   <Text variant="sup" strong>Which share?</Text>
                   <div className="grid grid-cols-2 gap-kit-8 md:grid-cols-4" data-order-shares>
-                    <OptionTile label="All that is left" second={groupShillings(due)} current={shareIdx === null} onClick={() => setShareIdx(null)} />
+                    <OptionTile label="All that is left" second={`UGX ${groupShillings(due)}`} current={shareIdx === null} onClick={() => setShareIdx(null)} />
                     {shares.map((m, i) => (
-                      <OptionTile key={i} label={`Share ${i + 1}`} second={groupShillings(m)} current={shareIdx === i} disabled={m > due} onClick={() => setShareIdx(i)} />
+                      <OptionTile key={i} label={`Share ${i + 1}`} second={`UGX ${groupShillings(m)}`} current={shareIdx === i} disabled={m > due} onClick={() => setShareIdx(i)} />
                     ))}
                   </div>
                 </>

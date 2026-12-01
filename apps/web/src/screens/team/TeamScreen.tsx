@@ -150,7 +150,7 @@ export function TeamScreen() {
           <Text variant="sup" strong>To</Text>
           <div className="grid grid-cols-3 gap-kit-8" data-team-to>
             {targets.map((p) => (
-              <OptionTile key={p.userId} pick label={p.name} current={to === p.userId} onClick={() => setTo(p.userId)} />
+              <OptionTile key={p.userId} label={p.name} current={to === p.userId} onClick={() => setTo(p.userId)} />
             ))}
           </div>
           <Text variant="sup" tone="muted">Both waiters see the change. Sales already sent stay counted for the first waiter.</Text>

@@ -51,7 +51,7 @@ export function Button({ tone, size = "touch", icon, fill = false, disabled, onC
         disabled
           ? plain
             ? "bg-kit-card text-kit-muted cursor-not-allowed"
-            : "bg-kit-neutral-t text-kit-muted cursor-not-allowed"
+            : "bg-kit-card text-kit-muted shadow-kit-ring-off cursor-not-allowed"
           : demo === "pressed"
             ? t.pressed
             : t.idle,

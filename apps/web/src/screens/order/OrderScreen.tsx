@@ -858,7 +858,8 @@ export function OrderScreen(props: OrderScreenProps) {
       onFire={readOnly || !rights.canOrder ? undefined : () => void doFire()}
       onSend={doSend}
       onPrintBill={printBill}
-      printAllowed={rights.canRequestBill}
+      // T11: a paid bill offers no Print bill (Pay-Paid finding); the receipt is on the pay pane.
+      printAllowed={rights.canRequestBill && !paidDone}
       onTakePayment={() => setPaying(true)}
       onMore={showActions && !readOnly && !paying && frame !== "laptop" ? () => setSheet({ kind: "actions" }) : undefined}
       onSameAgain={sameAgain}
