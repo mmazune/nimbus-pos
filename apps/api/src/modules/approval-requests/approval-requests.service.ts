@@ -1,3 +1,5 @@
+import { PinRefusal, underPinTries } from '../../common/pin/pin-on-device';
+import { rightsHere } from '../../common/auth/rights-here';
 import {
   BadRequestException,
   ConflictException,
@@ -188,6 +190,8 @@ export class ApprovalRequestsService {
     user: { id: string; permissions: string[] },
     scope: 'waiting' | 'mine' | 'all' = 'waiting',
   ) {
+    // T13 (RT9 F25): who may answer is judged on the roles of this branch.
+    user = { id: user.id, permissions: (await rightsHere(this.prisma, user.id, ctx)).permissions };
     await this.sweepClimbs(ctx);
     const base: Prisma.ApprovalRequestWhereInput = {
       orgId: ctx.organizationId,
@@ -221,6 +225,12 @@ export class ApprovalRequestsService {
   }
 
   async get(ctx: Ctx, id: string, viewer?: { id: string; permissions: string[] }) {
+    if (viewer) {
+      viewer = {
+        id: viewer.id,
+        permissions: (await rightsHere(this.prisma, viewer.id, ctx)).permissions,
+      };
+    }
     await this.sweepClimbs(ctx);
     const r = await this.prisma.approvalRequest.findFirst({
       where: { id, orgId: ctx.organizationId, branchId: ctx.branchId },
@@ -253,7 +263,9 @@ export class ApprovalRequestsService {
     decision: 'APPROVE' | 'DECLINE',
     note?: string,
   ) {
-    return this.answer(ctx, id, approver.id, approver.permissions, decision, 'APPROVALS', note);
+    // T13 (RT9 F25): the approver's rights in this branch, not every role in the token.
+    const here = await rightsHere(this.prisma, approver.id, ctx);
+    return this.answer(ctx, id, approver.id, here.permissions, decision, 'APPROVALS', note);
   }
 
   /**
@@ -296,36 +308,54 @@ export class ApprovalRequestsService {
     }
     const tries = taken[0].tries;
 
-    const approver = await this.prisma.user.findUnique({
-      where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
-      include: {
-        userRoles: {
-          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
-        },
-        memberships: { where: { branchId: ctx.branchId, status: 'ACTIVE' }, select: { id: true } },
+    // T13 (RT9 F15): the device's own limit too (five wrong PINs in fifteen minutes, one check
+    // at a time), so a waiter who may now ask freely cannot try five PINs per request.
+    const approver = await underPinTries(
+      this.prisma,
+      requester.id,
+      ctx.branchId,
+      'approval',
+      async (tx) => {
+        const u = await tx.user.findUnique({
+          where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+          include: {
+            userRoles: {
+              include: {
+                role: { include: { rolePermissions: { include: { permission: true } } } },
+              },
+            },
+            memberships: {
+              where: { branchId: ctx.branchId, status: 'ACTIVE' },
+              select: { id: true },
+            },
+          },
+        });
+        const ok =
+          !!u &&
+          u.isActive &&
+          u.quickPinEnabled &&
+          !!u.quickPinHash &&
+          u.memberships.length > 0 &&
+          !(u.pinLockedUntil && u.pinLockedUntil > new Date()) &&
+          (await bcrypt.compare(String(pin), u.quickPinHash));
+        if (!ok) {
+          await this.audit.log({
+            actorUserId: requester.id,
+            action: 'APPROVAL_PIN_REFUSED',
+            entityType: 'ApprovalRequest',
+            entityId: req.id,
+            metadata: { branchId: ctx.branchId, tries },
+          });
+          return new PinRefusal(
+            new UnauthorizedException({
+              code: 'PIN_NOT_RECOGNISED',
+              message: 'PIN not recognised',
+            }),
+          );
+        }
+        return u!;
       },
-    });
-    const pinOk =
-      !!approver &&
-      approver.isActive &&
-      approver.quickPinEnabled &&
-      !!approver.quickPinHash &&
-      approver.memberships.length > 0 &&
-      !(approver.pinLockedUntil && approver.pinLockedUntil > new Date()) &&
-      (await bcrypt.compare(String(pin), approver.quickPinHash));
-    if (!pinOk) {
-      await this.audit.log({
-        actorUserId: requester.id,
-        action: 'APPROVAL_PIN_REFUSED',
-        entityType: 'ApprovalRequest',
-        entityId: req.id,
-        metadata: { branchId: ctx.branchId, tries },
-      });
-      throw new UnauthorizedException({
-        code: 'PIN_NOT_RECOGNISED',
-        message: 'PIN not recognised',
-      });
-    }
+    );
     const perms = [
       ...new Set(
         approver!.userRoles

@@ -1,3 +1,4 @@
+import { rightsHere } from '../../common/auth/rights-here';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { JobRole, Prisma, StaffAlertKind } from '@prisma/client';
 import { randomBytes } from 'crypto';
@@ -27,6 +28,11 @@ export interface RaiseInput {
 @Injectable()
 export class StaffAlertsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** T13 (RT9 F30): an alert is told to the job roles a person holds in this branch. */
+  private async here(ctx: Ctx, me: { id: string; roles: JobRole[] }) {
+    return { id: me.id, roles: (await rightsHere(this.prisma, me.id, ctx)).jobRoles };
+  }
 
   async raise(db: Db, ctx: Ctx, a: RaiseInput): Promise<boolean> {
     const row = ALERT_KINDS[a.kind];
@@ -110,6 +116,7 @@ export class StaffAlertsService {
 
   /** GET /api/alerts/mine — the open alerts told to this person's roles. */
   async mine(ctx: Ctx, me: { id: string; roles: JobRole[] }) {
+    me = await this.here(ctx, me);
     const rows = await this.openFor(ctx, me.roles, me.id);
     return { data: rows.map((a) => this.shape(a, me.id)), total: rows.length };
   }
@@ -119,6 +126,7 @@ export class StaffAlertsService {
    * have not been seen yet first, then the seen ones.
    */
   async needsYou(ctx: Ctx, me: { id: string; roles: JobRole[] }) {
+    me = await this.here(ctx, me);
     const rows = (await this.openFor(ctx, me.roles, me.id)).map((a) => this.shape(a, me.id));
     rows.sort((a, b) => Number(a.seen) - Number(b.seen));
     return { data: rows, total: rows.length };
@@ -126,6 +134,7 @@ export class StaffAlertsService {
 
   /** GET /api/alerts/counts — badge numbers per bottom-bar section. */
   async counts(ctx: Ctx, me: { id: string; roles: JobRole[] }) {
+    me = await this.here(ctx, me);
     const rows = (await this.openFor(ctx, me.roles, me.id)).map((a) => this.shape(a, me.id));
     const bySection: Record<string, { open: number; unseen: number }> = {};
     for (const r of rows) {
@@ -138,6 +147,7 @@ export class StaffAlertsService {
 
   /** POST /api/alerts/:id/seen — read per person. A manager seeing REQUEST_SHORT clears it. */
   async seen(ctx: Ctx, me: { id: string; roles: JobRole[] }, id: string) {
+    me = await this.here(ctx, me);
     const a = await this.prisma.staffAlert.findFirst({
       where: { id, branchId: ctx.branchId, orgId: ctx.organizationId },
     });

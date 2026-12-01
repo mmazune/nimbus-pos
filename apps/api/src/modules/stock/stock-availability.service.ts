@@ -1,3 +1,4 @@
+import { rightsHere } from '../../common/auth/rights-here';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { JobRole, PrepStation, Prisma, StockAvailabilityMode } from '@prisma/client';
 import { OnEvent } from '@nestjs/event-emitter';
@@ -274,7 +275,9 @@ export class StockAvailabilityService {
 
   /** "We have it": clears a stock block on this item until day close and opens a count task. */
   async weHaveIt(ctx: Ctx, me: { id: string; roles: JobRole[] }, menuItemId: string) {
-    if (!me.roles.some((r) => WE_HAVE_IT_ROLES.has(r))) {
+    // T13 (RT9 F30): the job roles that apply in this branch, not every role the person holds.
+    const here = (await rightsHere(this.prisma, me.id, ctx)).jobRoles;
+    if (!here.some((r) => WE_HAVE_IT_ROLES.has(r))) {
       throw new ForbiddenException({
         code: 'WE_HAVE_IT_ROLES',
         message: 'A chef, bartender, supervisor or manager says "We have it".',
