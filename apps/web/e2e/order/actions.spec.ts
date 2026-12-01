@@ -123,7 +123,7 @@ test("supervisor: move, change waiter, split, discount, join, cancel", async ({ 
   await actions(sup);
   await sup.getByRole("button", { name: /Join tables/ }).click();
   await sup.getByRole("dialog").getByRole("button", { name: new RegExp(`^${c.label}\\b`) }).first().click();
-  await expect(sup.getByRole("dialog")).toContainText(new RegExp(`One bill on ${b.label}`));
+  await expect(sup.getByRole("dialog")).toContainText(new RegExp(`One bill on (Table )?${b.label}`));
   await sup.getByRole("dialog").getByRole("button", { name: /^Join 2 tables/ }).click();
   await expect(sup.getByRole("dialog")).toHaveCount(0, { timeout: 10_000 });
   const joined = (await api(v.managerToken, "GET", `/api/pos/orders/${order.id}`)).json;

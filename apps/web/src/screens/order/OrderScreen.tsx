@@ -183,7 +183,9 @@ export function OrderScreen(props: OrderScreenProps) {
   const summary = session.summary;
   const hasSent = session.lines.some((l) => l.state !== "unsent");
   const localUnsent = session.lines.filter((l) => l.state === "unsent" && !l.serverId);
-  const filled = filledAction(rights, session.unsentCount, hasSent, readOnly);
+  // T8: an existing order still loading shows no filled button (a disabled Send would flash on a
+  // closed bill whose list holds no SEND).
+  const filled = (orderId || session.summary) && session.status === "loading" ? "none" : filledAction(rights, session.unsentCount, hasSent, readOnly);
 
   // Quantity first from a keyboard: a digit arms the next item, Esc clears it.
   useEffect(() => {
@@ -587,7 +589,9 @@ export function OrderScreen(props: OrderScreenProps) {
         onReference={async (p) => {
           if (!ctx) return null;
           const r = await payByReference(ctx, order.id, p);
-          await session.refresh();
+          // The last part settles the bill: keep the pay pane on screen for the paid state (a refresh
+          // would drop the now-closed order from the session); refresh after a part payment only.
+          if (!r.autoSettled) await session.refresh();
           onChanged?.();
           return r;
         }}

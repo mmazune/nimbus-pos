@@ -121,12 +121,21 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   await page.getByRole("button", { name: "Start my shift" }).click();
   await page.waitForURL(/\/waiter\/floor/);
 
-  // She opens a free table and sends a drink.
+  // She opens a free table (one with no booking waiting) and sends a drink.
   const free = await api<Array<{ id: string; label: string; status: string }>>(m, "GET", "/tables");
   const open = (await api<{ data: Array<{ tableId: string }> }>(m, "GET", "/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=200")).data;
   const busy = new Set(open.map((o) => o.tableId));
-  const table = free.filter((t) => t.status === "AVAILABLE" && !busy.has(t.id) && /^V\d/.test(t.label))[0] ?? free.filter((t) => t.status === "AVAILABLE" && !busy.has(t.id))[0];
-  await openTable(page, "waiter", table.id);
+  const candidates = free.filter((t) => t.status === "AVAILABLE" && !busy.has(t.id)).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  let table = candidates[0];
+  for (const t of candidates) {
+    await openTable(page, "waiter", t.id);
+    if (await page.locator("[data-order-menu]").count()) {
+      table = t;
+      break;
+    }
+    await page.locator("[data-order-screen]").getByRole("button", { name: "Floor" }).first().click();
+    await expect(page.locator("[data-order-screen]")).toHaveCount(0);
+  }
   // A drink by search (Order-Search), the way a waiter finds one item in a long menu.
   const ws = await api<{ items: Array<{ name: string; itemType?: string; price?: string | number; available?: boolean }> }>(m, "GET", "/menu/workspace");
   const drink = ws.items.find((i) => /cola|soda|water/i.test(i.name)) ?? ws.items[0];
@@ -207,6 +216,10 @@ test("phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the 
     const t = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(t.page, "waiter1");
     await t.page.goto("/waiter/floor");
+    // The venue's Tabs area is made by a manager, as T5 does (T5 decision 12).
+    const areas = await api<{ areas: Array<{ kind: string }> }>(m, "GET", "/areas");
+    if (!areas.areas.some((a) => a.kind === "TABS")) await api(m, "POST", "/areas", { name: "Tabs", kind: "TABS" });
+    await t.page.reload();
     const tabs = t.page.getByRole("group", { name: "Areas" }).getByRole("button", { name: /^Tabs/ });
     if (await tabs.count()) await tabs.first().click();
     else {

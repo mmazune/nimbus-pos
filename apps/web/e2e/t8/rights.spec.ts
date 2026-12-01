@@ -91,6 +91,9 @@ test("Done-when 2: every touch role sees exactly the order buttons the server al
       } else {
         await openOrder(page, role, o.tableId);
       }
+      // Read the buttons once the order has loaded and settled.
+      await page.locator(state === "paid" ? "[data-order-closed]" : state === "other" && role === "waiter" ? "[data-order-other]" : "[data-order-panel] [data-order-round]").first().waitFor({ state: "visible", timeout: 15_000 });
+      await page.waitForTimeout(500);
       const server = await api<{ allowedActions?: string[] }>(me, "GET", `/pos/orders/${o.orderId}`, undefined, [200, 403, 404]);
       const allowed = server?.allowedActions ?? [];
       const shown = await visibleActions(page);

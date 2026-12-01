@@ -36,8 +36,8 @@ import { serverCode } from "../order/data/order";
  * void count), "Ask to swap" (a swap needs a colleague the person cannot list),
  * "Change my PIN" (no endpoint lets a person set their own PIN).
  */
-type Role = "waiter" | "cashier" | "supervisor";
-const ROLE_WORD: Record<Role, string> = { waiter: "Waiter", cashier: "Cashier", supervisor: "Supervisor" };
+type Role = "waiter" | "cashier" | "supervisor" | "storeKeeper";
+const ROLE_WORD: Record<Role, string> = { waiter: "Waiter", cashier: "Cashier", supervisor: "Supervisor", storeKeeper: "Store keeper" };
 const KEY = ["t1", "me"] as const;
 const ACTIVE = new Set(["NEW", "SENT", "IN_KITCHEN", "READY", "SERVED"]);
 
@@ -436,7 +436,7 @@ export function MeScreen({ role }: { role: Role }) {
     return (
       <div className="flex flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14" data-me-role={role}>
         {shiftCard}
-        {dayCard}
+        {role === "storeKeeper" ? null : dayCard}
         {requestsCard}
         {actions}
         {sheet}
@@ -447,7 +447,7 @@ export function MeScreen({ role }: { role: Role }) {
   return (
     <div className="grid min-h-0 flex-1 grid-cols-3 gap-kit-20 px-kit-24 py-kit-16" data-me-role={role}>
       {shiftCard}
-      {dayCard}
+      {role === "storeKeeper" ? null : dayCard}
       <div className="flex min-h-0 flex-col justify-between gap-kit-16">
         {requestsCard}
         {actions}

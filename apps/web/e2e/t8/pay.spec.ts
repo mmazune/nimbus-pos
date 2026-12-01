@@ -56,7 +56,9 @@ for (const s of SIZES) {
     await page.evaluate(() => {
       window.print = () => undefined;
     });
-    const print = page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: "Print bill" }).first();
+    // On a phone the bill's buttons sit in the order sheet ("Order · n").
+    if (s.w < 640) await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
+    const print = page.getByRole("button", { name: "Print bill" }).first();
     await print.click();
     const done = page.getByRole("button", { name: "Done" });
     if (await done.count()) await done.first().click();
@@ -68,8 +70,10 @@ for (const s of SIZES) {
     const after = await api<Json>(w, "GET", `/pos/orders/${o.id}`);
     expect(Number(after.total)).toBeGreaterThan(Number(before.total));
 
+    // The cashier comes back to the table: the screen reads the bill again.
     await page.reload();
-    await openTable(page, "cashier", table.id);
+    await page.locator("[data-order-screen]").first().waitFor({ state: "visible", timeout: 8_000 }).catch(() => undefined);
+    if (!(await page.locator("[data-order-screen]").count())) await openTable(page, "cashier", table.id);
     await page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: "Take payment" }).first().click();
     await expect(page.locator("[data-order-bill-changed]")).toBeVisible();
     await shot8(page, `phase3-Pay-Bill-Changed-${s.tag}.png`);

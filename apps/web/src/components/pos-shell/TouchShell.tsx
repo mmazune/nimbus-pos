@@ -92,7 +92,7 @@ export function withClock(summary: string | undefined, clock: string): string | 
   return summary || asAt || undefined;
 }
 
-const ROLE_WORD: Record<TouchRole, string> = { waiter: "Waiter", cashier: "Cashier", supervisor: "Supervisor", kitchen: "Kitchen" };
+const ROLE_WORD: Record<TouchRole, string> = { waiter: "Waiter", cashier: "Cashier", supervisor: "Supervisor", kitchen: "Kitchen", storeKeeper: "Store keeper" };
 
 export type TouchShellProps = {
   /** A count badge per section key on the bars, e.g. { approvals: 3 }. */

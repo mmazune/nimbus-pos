@@ -19,11 +19,12 @@ import { loadMenu } from "@/screens/order/data/menu";
 
 import { stationWord } from "../ready/ReadyScreen";
 import { errorWords } from "../shared/words";
+import { LowStockBanner, OpeningList, RemakeSheet } from "./KitchenExtras";
 import { ageOf, hhmm, loadTickets, markReady, tableWord, toMakeNow, type KitchenTicket } from "./kitchen-data";
 
 export const kitchenMenuKey = (branchId: string | null | undefined) => ["kitchen", "menu", branchId] as const;
 
-function TicketCard({ t, now, busy, onReady, showStation }: { t: KitchenTicket; now: number; busy: boolean; onReady: () => void; showStation: boolean }) {
+function TicketCard({ t, now, busy, onReady, showStation, onRemake }: { t: KitchenTicket; now: number; busy: boolean; onReady: () => void; showStation: boolean; onRemake?: () => void }) {
   const age = ageOf(t, now);
   const flags = [...new Set([...t.allergies.map((a) => `${a} allergy`), ...t.lines.filter((l) => l.allergy && !l.voided).map((l) => `${l.allergy} allergy`)])].map((a) => a.charAt(0).toUpperCase() + a.slice(1));
   const takeaway = t.lines.some((l) => l.takeaway && !l.voided);
@@ -58,7 +59,12 @@ function TicketCard({ t, now, busy, onReady, showStation }: { t: KitchenTicket; 
             </div>
           ))}
         </div>
-        <div className="flex flex-none">
+        <div className="flex flex-none gap-kit-8">
+          {onRemake ? (
+            <Button tone="text" disabled={busy} onClick={onRemake}>
+              Remake
+            </Button>
+          ) : null}
           <Button tone="tonal" fill disabled={busy} onClick={onReady}>
             {busy ? "Saving…" : "Ready"}
           </Button>
@@ -77,6 +83,11 @@ export function TicketsScreen() {
   const [station, setStation] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [remaking, setRemaking] = useState<KitchenTicket | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const canRemake = Boolean(user?.permissions?.includes("pos:stock:remake"));
+  const canAvailability = Boolean(user?.permissions?.includes("pos:menu:availability:write"));
+  const phone = typeof window !== "undefined" && window.innerWidth < 640;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 15_000);
@@ -130,6 +141,9 @@ export function TicketsScreen() {
         <Text variant="sup" tone="muted">
           {`Oldest first. Green under ${Math.round((open[0]?.amberAt ?? 600) / 60)} minutes, amber under ${Math.round((open[0]?.redAt ?? 1200) / 60)}, red after.`}
         </Text>
+        <LowStockBanner ctx={ctx} stations={stations} />
+        <OpeningList ctx={ctx} canWrite={canAvailability} />
+        {notice ? <Text variant="body" tone="green" strong>{notice}</Text> : null}
         {failure ? <Text variant="body" tone="red">{failure}</Text> : null}
         {q.isError ? (
           <Card padding="roomy" label="Tickets did not load">
@@ -150,7 +164,7 @@ export function TicketsScreen() {
           </Card>
         ) : (
           <div className="grid min-h-0 grid-cols-1 content-start gap-kit-12 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-kitchen-tickets>
-            {shown.map((t) => <TicketCard key={t.id} t={t} now={now} busy={busy === t.id} onReady={() => void ready(t)} showStation={stations.length > 1 && station === null} />)}
+            {shown.map((t) => <TicketCard key={t.id} t={t} now={now} busy={busy === t.id} onReady={() => void ready(t)} showStation={stations.length > 1 && station === null} onRemake={canRemake && t.lines.some((l) => !l.voided) ? () => { setNotice(null); setRemaking(t); } : undefined} />)}
           </div>
         )}
       </div>
@@ -178,6 +192,18 @@ export function TicketsScreen() {
           </div>
         </Card>
       </aside>
+      {remaking && ctx ? (
+        <RemakeSheet
+          ctx={ctx}
+          ticket={{ ...remaking, table: tableWord(remaking.table, remaking.serviceType) }}
+          placement={phone ? "bottom" : "middle"}
+          onClose={() => setRemaking(null)}
+          onDone={(words) => {
+            setRemaking(null);
+            setNotice(words);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
