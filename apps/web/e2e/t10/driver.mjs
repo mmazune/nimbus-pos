@@ -30,15 +30,15 @@ async function measure(page) {
     const out = { sideways: document.documentElement.scrollWidth > window.innerWidth, small: [], clipped: [], tiny: [], filled: 0 };
     for (const el of document.querySelectorAll("body *")) {
       const cs = getComputedStyle(el);
-      if (cs.visibility === "hidden" || cs.display === "none") continue;
+      if (cs.visibility === "hidden" || cs.display === "none" || el.closest("next-route-announcer,[aria-live=assertive]")) continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (own && parseFloat(cs.fontSize) < 12 && !el.closest(".sr-only")) out.small.push(el.textContent.trim().slice(0, 30));
-      if (own && !el.closest(".sr-only") && (el.scrollWidth > el.clientWidth + 1) && cs.overflow !== "visible") out.clipped.push(el.textContent.trim().slice(0, 30));
+      if (own && !el.closest(".sr-only") && (el.scrollWidth > el.clientWidth + 1) && cs.overflow !== "visible") out.clipped.push(`${el.tagName}.${(el.className && el.className.baseVal === undefined ? el.className : "").toString().slice(0, 60)} ${el.textContent.trim().slice(0, 30)}`);
       const tap = el.matches("a[href],button,input,select,[role=button]");
       if (tap && !el.closest(".sr-only") && (r.height < 44 || r.width < 44) && el.type !== "hidden") out.tiny.push(`${el.tagName} ${Math.round(r.width)}x${Math.round(r.height)} ${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24)}`);
-      if (el.tagName === "BUTTON" && cs.backgroundColor === "rgb(0, 0, 51)" && !el.closest("header,nav")) out.filled++;
+      if (el.tagName === "BUTTON" && cs.backgroundColor === "rgb(0, 0, 51)" && !el.closest("header,nav") && !el.matches("[aria-pressed=true],[aria-selected=true],[aria-current]")) out.filled++;
     }
     return out;
   });

@@ -45,7 +45,7 @@ export function boError(error: unknown, fallback = "That did not save. Nothing w
     if (error.status === 404) return "This is no longer here. Refresh and try again.";
     const raw = (error.details as { message?: unknown } | undefined)?.message ?? error.message;
     const text = Array.isArray(raw) ? raw.join(". ") : typeof raw === "string" ? raw : "";
-    if (text && !/[A-Z_]{4,}|\/api|\bv1\b|stub/i.test(text) && text.length < 160) return text;
+    if (text && !/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|[a-z]+:[a-z]+:|\/api|\bv1\b|\bstub\b|\bAPI\b/.test(text) && text.length < 160) return text;
     if (error.status === 409) return "Someone changed this first. Refresh and try again.";
     if (error.status === 0 || error.status === undefined) return "The connection dropped. Nothing was changed; try again.";
   }

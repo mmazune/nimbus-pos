@@ -13,7 +13,6 @@ import {
   useMenu,
   type MenuItemRow,
   type Recipe,
-  type RecipeCost,
   type RecipeLine,
 } from "@/lib/backoffice/menu";
 import { costPerDisplayCents, displayUnit, kindOf, useStockItems, type StockItem } from "@/lib/backoffice/stock";
@@ -73,7 +72,6 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   const row = m.byId.get(itemId);
   const ws = m.wsById.get(itemId);
   const recipe = useBoQuery<Recipe>(["menu", "recipe", itemId], isNew ? null : `/api/inventory/recipes/${itemId}`);
-  const cost = useBoQuery<RecipeCost>(["menu", "cost", itemId], isNew ? null : `/api/inventory/recipes/${itemId}/cost`);
   const stores = useBoQuery<{ stores: Array<{ id: string; name: string; kind: string }>; stations: Array<{ station: string; storeId: string }> }>(["stock", "stores"], "/api/stores");
   const write = useBoWrite([["menu"]]);
   const [form, setForm] = useState<Form | null>(null);
@@ -124,7 +122,6 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   };
 
   const priceCents = toCents(f.price || "0");
-  const serverCost = cost.data ? toCents(cost.data.totalTheoreticalCogs) : null;
   const linesWithCost = lines.map((l) => ({ ...l, cents: lineCostCents(stock.byId.get(l.inventoryItemId), l.qty, l.unit) }));
   const estimate = linesWithCost.reduce((a, l) => a + (l.cents ?? 0n), 0n);
   const missingCost = linesWithCost.some((l) => l.cents === 0n);
@@ -168,13 +165,8 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         await write.mutateAsync({ method: "PATCH", path: `/api/menu/items/${id}`, body });
       }
       await write.mutateAsync({ method: "PATCH", path: `/api/menu/items/${id}/browse`, body: { browseGroupId: f.groupId || null, browseSubgroupId: f.subgroupId || null } });
-      await write.mutateAsync({
-        method: "PATCH",
-        path: `/api/menu/items/${id}/sold-as`,
-        body: { soldAs: f.soldAs, ...(f.soldAs === "AS_BOUGHT" || f.soldAs === "MEASURE" ? { stockItemId: f.stockItemId } : {}) },
-      });
       if (f.soldAs === "RECIPE") {
-        // The recipe route replaces every line, so the serving and choice lines go back unchanged.
+        // The recipe goes first (sold-as RECIPE needs one). The recipe route replaces every line, so the serving and choice lines go back unchanged.
         const keep = [...(recipe.data?.servingIngredients ?? []), ...(recipe.data?.modifierIngredients ?? [])].map((l: RecipeLine) => ({
           inventoryItemId: l.inventoryItemId,
           qtyPerUnit: l.qtyPerUnit,
@@ -189,11 +181,15 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
           body: { ingredients: [...lines.map((l) => ({ inventoryItemId: l.inventoryItemId, qtyPerUnit: l.qty, unit: l.unit, wastePct: "0" })), ...keep] },
         });
       }
+      await write.mutateAsync({
+        method: "PATCH",
+        path: `/api/menu/items/${id}/sold-as`,
+        body: { soldAs: f.soldAs, ...(f.soldAs === "AS_BOUGHT" || f.soldAs === "MEASURE" ? { stockItemId: f.stockItemId } : {}) },
+      });
       setSaid({ tone: "amber", text: `${f.name.trim()} saved.` });
       if (isNew) void router.replace(`/manager/menu/items/${id}`);
       else {
         void recipe.refetch();
-        void cost.refetch();
       }
     } catch (e) {
       setSaid({ tone: "red", text: e instanceof Error && !("status" in e) ? e.message : boError(e) });
@@ -222,10 +218,10 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   const fields = (phone: boolean) => (
     <div className={phone ? "flex flex-col gap-kit-12" : "grid grid-cols-6 gap-kit-12"}>
       <div className={phone ? "" : "col-span-2"}>
-        <TextInput label="Name on the menu" value={f.name} onChange={(v) => set({ name: v })} size={phone ? "touch" : "laptop"} required />
+        <TextInput label="Name on the menu" value={f.name} onChange={(v) => set({ name: v })} size={phone ? "touch" : "laptop"} />
       </div>
       <div>
-        <TextInput label="Price, UGX" value={f.price ? figure(BigInt(f.price) * 100n) : ""} onChange={(v) => set({ price: digits(v) })} inputMode="numeric" figures size={phone ? "touch" : "laptop"} required />
+        <TextInput label="Price, UGX" value={f.price ? figure(BigInt(f.price) * 100n) : ""} onChange={(v) => set({ price: digits(v) })} inputMode="numeric" figures size={phone ? "touch" : "laptop"} />
       </div>
       <div className={phone ? "" : "col-span-2"}>
         <SelectInput
@@ -364,9 +360,7 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
             <Text variant="small" tone="muted">
               {missingCost
                 ? "Some ingredients have no cost yet; the accountant sets them."
-                : serverCost !== null && f.soldAs === "RECIPE"
-                  ? `Ingredient costs come from the accountant. Saved recipe: UGX ${figure(serverCost)}.`
-                  : "Ingredient costs come from the accountant."}
+                : "Ingredient costs come from the accountant: the average of what is in store."}
             </Text>
           </div>
         </div>

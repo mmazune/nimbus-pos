@@ -50,7 +50,7 @@ export function AppBar({
     window.location.assign(value ? `${searchHref}?q=${encodeURIComponent(value)}` : searchHref);
   }
   return (
-    <header className="flex h-kit-app-bar flex-none items-center gap-kit-24 bg-kit-primary px-kit-24 font-kit text-kit-on-primary">
+    <header data-operational-top-nav className="flex h-kit-app-bar flex-none items-center gap-kit-24 bg-kit-primary px-kit-24 font-kit text-kit-on-primary">
       <Link
         href={homeHref}
         className={`flex h-kit-target flex-none items-center gap-kit-12 rounded-kit-control text-kit-mark ${FOCUS}`}
