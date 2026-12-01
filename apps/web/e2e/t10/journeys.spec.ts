@@ -207,7 +207,34 @@ test("journey 3: onboard a waiter and hand her the setup code", async ({ browser
   await ph.context().close();
 });
 
-test("journey 4: approve from the phone (a till difference: decision D7)", async ({ browser }) => {
+test("journey 4: a void, approved by the manager from the phone", async ({ browser }) => {
+  // A sent line on an open table (the demo venue has seventeen); the manager voids it on her phone
+  // through the same order screen every role has (T3), giving the reason and whether it was made.
+  const floor = await venue.ok("manager1", "GET", "floor/state");
+  let target: { tableId: string; orderId: string; itemId: string; name: string } | undefined;
+  for (const t of floor.tables.filter((x: { orderIds: string[]; counts: { tickets: number } }) => x.orderIds.length === 1 && x.counts.tickets > 0)) {
+    const order = await venue.ok("manager1", "GET", `pos/orders/${t.orderIds[0]}`);
+    const line = (order.items ?? []).find((i: { sentAt?: string | null; status?: string; voidedAt?: string | null; quantity: number }) => i.sentAt && !i.voidedAt && i.status !== "VOIDED" && i.quantity === 1);
+    if (line) { target = { tableId: t.tableId, orderId: order.id, itemId: line.id, name: line.name ?? line.menuItem?.name }; break; }
+  }
+  expect(target, "an open table with a sent line").toBeTruthy();
+  const ph = await signIn(browser, "manager1", PHONE);
+  await ph.goto(`/manager/operations/floor?tableId=${target!.tableId}`);
+  await ph.getByRole("button", { name: "More for this table" }).click();
+  await ph.getByRole("button", { name: /Void an item/ }).click();
+  await ph.getByRole("dialog").getByRole("button", { name: new RegExp(target!.name) }).first().click();
+  await ph.getByRole("tab", { name: "Made, waste" }).click();
+  await ph.getByRole("button", { name: "Guest changed their mind" }).click();
+  await prove(ph, "Manager-Phone-Void");
+  await ph.getByRole("button", { name: /^Void 1 / }).click();
+  await expect(ph.getByRole("dialog")).toHaveCount(0);
+  const after = await venue.ok("manager1", "GET", `pos/orders/${target!.orderId}`);
+  const voided = after.items.find((i: { id: string }) => i.id === target!.itemId);
+  expect(voided?.voidedAt || voided?.status === "VOIDED", "the line is voided on the server").toBeTruthy();
+  await ph.context().close();
+});
+
+test("journey 4b: answer a request for approval from the phone (a till difference)", async ({ browser }) => {
   await venue.ok("manager1", "PATCH", "settings", { approvalClimbMinutes: 1 });
   const { till } = await venue.tillShort("cashier2", 20000);
   // Nobody answers in a minute, so it climbs to the managers (T6's climb).
