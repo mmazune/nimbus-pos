@@ -57,3 +57,43 @@ export function rolesHere<T extends { orgId: string | null; branchId: string | n
       (!ur.branchId || ur.branchId === ctx.branchId),
   );
 }
+
+/** What a PIN check hands back to refuse: recorded as a wrong try, then thrown after commit. */
+export class PinRefusal {
+  constructor(readonly error: Error) {}
+}
+
+type TxRunner = {
+  $transaction<R>(
+    fn: (tx: Prisma.TransactionClient) => Promise<R>,
+    opts?: { timeout?: number; maxWait?: number },
+  ): Promise<R>;
+};
+
+/**
+ * T13 (RT9 F14, F15): one PIN check at a time per asking person and branch. Under a transaction
+ * advisory lock the refusals are counted, the check runs, and a refusal (any refusal: a PIN that
+ * matches nobody, or a colleague's PIN without the right) is recorded before the lock goes, so
+ * PINs sent at once cannot all pass a count read before any of them was recorded, and a valid PIN
+ * of the wrong person is no free test of whose PIN is whose. The answers keep their codes.
+ */
+export async function underPinTries<T>(
+  prisma: TxRunner,
+  callerId: string,
+  branchId: string,
+  what: string,
+  check: (tx: Prisma.TransactionClient) => Promise<T | PinRefusal>,
+): Promise<T> {
+  const out = await prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`pin:${callerId}:${branchId}`}))`;
+      await assertPinTriesLeft(tx, callerId, branchId);
+      const r = await check(tx);
+      if (r instanceof PinRefusal) await recordPinRefused(tx, callerId, branchId, what);
+      return r;
+    },
+    { timeout: 20_000, maxWait: 20_000 },
+  );
+  if (out instanceof PinRefusal) throw out.error;
+  return out;
+}

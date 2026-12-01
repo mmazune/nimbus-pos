@@ -15,7 +15,7 @@ import { QuickPinService } from '../auth/quick-pin.service';
 import { OrdersService } from '../orders/orders.service';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
-import { assertPinTriesLeft, recordPinRefused, rolesHere } from '../../common/pin/pin-on-device';
+import { PinRefusal, rolesHere, underPinTries } from '../../common/pin/pin-on-device';
 import {
   ActorLike,
   assertWaiterOrderOwnership,
@@ -47,43 +47,50 @@ export class MoneyExceptionsService {
     return this.prisma.orgSettings.findUnique({ where: { orgId: ctx.organizationId } });
   }
 
-  /** A supervisor-level PIN typed on this device (limited per device, lockouts kept). */
+  /**
+   * A supervisor-level PIN typed on this device (limited per device, lockouts kept). T13 (RT9
+   * F14, F15): checked one at a time per device, and every refusal counts as a try.
+   */
   private async supervisorFromPin(ctx: Ctx, pin: string, callerId: string, what: string) {
-    await assertPinTriesLeft(this.prisma, callerId, ctx.branchId);
-    const u = await this.prisma.user.findUnique({
-      where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
-      include: {
-        userRoles: {
-          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+    return underPinTries(this.prisma, callerId, ctx.branchId, what, async (tx) => {
+      const u = await tx.user.findUnique({
+        where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+        include: {
+          userRoles: {
+            include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+          },
+          memberships: {
+            where: { branchId: ctx.branchId, status: 'ACTIVE' },
+            select: { id: true },
+          },
         },
-        memberships: { where: { branchId: ctx.branchId, status: 'ACTIVE' }, select: { id: true } },
-      },
+      });
+      const ok =
+        !!u &&
+        u.isActive &&
+        u.quickPinEnabled &&
+        !!u.quickPinHash &&
+        u.memberships.length > 0 &&
+        !(u.pinLockedUntil && u.pinLockedUntil > new Date()) &&
+        (await bcrypt.compare(String(pin), u.quickPinHash));
+      if (!ok) {
+        return new PinRefusal(
+          new UnauthorizedException({ code: 'PIN_NOT_RECOGNISED', message: 'PIN not recognised' }),
+        );
+      }
+      const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
+        ur.role.rolePermissions.map((rp) => rp.permission.action),
+      );
+      if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
+        return new PinRefusal(
+          new ForbiddenException({
+            code: 'NEEDS_SUPERVISOR',
+            message: 'A supervisor confirms this one',
+          }),
+        );
+      }
+      return u!.id;
     });
-    const ok =
-      !!u &&
-      u.isActive &&
-      u.quickPinEnabled &&
-      !!u.quickPinHash &&
-      u.memberships.length > 0 &&
-      !(u.pinLockedUntil && u.pinLockedUntil > new Date()) &&
-      (await bcrypt.compare(String(pin), u.quickPinHash));
-    if (!ok) {
-      await recordPinRefused(this.prisma, callerId, ctx.branchId, what);
-      throw new UnauthorizedException({
-        code: 'PIN_NOT_RECOGNISED',
-        message: 'PIN not recognised',
-      });
-    }
-    const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
-      ur.role.rolePermissions.map((rp) => rp.permission.action),
-    );
-    if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
-      throw new ForbiddenException({
-        code: 'NEEDS_SUPERVISOR',
-        message: 'A supervisor confirms this one',
-      });
-    }
-    return u!.id;
   }
 
   private async lockOpen(tx: Tx, ctx: Ctx, orderId: string, me?: Me) {
@@ -122,6 +129,41 @@ export class MoneyExceptionsService {
       });
     }
     return o;
+  }
+
+  /** T13 (RT9 F7): money is taken only on a bill that still stands (never a voided one). */
+  private async lockPayableOrder(tx: Tx, ctx: Ctx, orderId: string) {
+    await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
+    const o = await tx.order.findFirst({ where: { id: orderId, branchId: ctx.branchId } });
+    if (!o || o.status === 'VOIDED') {
+      throw new ConflictException({
+        code: 'ORDER_VOIDED',
+        message: 'This bill was voided; no money is taken on it',
+      });
+    }
+    return o;
+  }
+
+  /**
+   * T13 (RT9 F8): a mobile-money, card or bank reference confirms one payment in a branch. Two
+   * confirms with the same reference at once take the same advisory lock.
+   */
+  private async assertReferenceFree(tx: Tx, ctx: Ctx, reference: string, paymentId: string) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`payref:${ctx.branchId}:${reference}`}))`;
+    const used = await tx.payment.count({
+      where: {
+        branchId: ctx.branchId,
+        externalTransactionId: reference,
+        status: { in: ['COMPLETED', 'REFUNDED'] },
+        id: { not: paymentId },
+      },
+    });
+    if (used > 0) {
+      throw new ConflictException({
+        code: 'REFERENCE_USED',
+        message: 'This reference already confirmed another payment',
+      });
+    }
   }
 
   private async line(tx: Tx, orderId: string, itemId: string) {
@@ -194,7 +236,8 @@ export class MoneyExceptionsService {
     let approvedById: string | null = null;
     const answers =
       me.permissions.includes(ANSWER_KEY) || me.permissions.includes(ANSWER_MANAGER_KEY);
-    if (price.gt(cap) && !answers) {
+    // T13 (RT9 F10): the cap is on what the line adds to the bill, price × quantity.
+    if (price.mul(qty).gt(cap) && !answers) {
       if (!dto.supervisorPin) {
         throw new ForbiddenException({
           code: 'NEEDS_SUPERVISOR_PIN',
@@ -318,6 +361,13 @@ export class MoneyExceptionsService {
     const res = await this.prisma.$transaction(async (tx) => {
       await this.lockOpen(tx, ctx, orderId, me);
       const l = await this.line(tx, orderId, itemId);
+      // T13 (RT9 F13): given once; a second give would overwrite the first (value 0.00).
+      if ((l.metadata as { given?: unknown } | null)?.given) {
+        throw new ConflictException({
+          code: 'ALREADY_GIVEN',
+          message: 'This line is already given',
+        });
+      }
       const value = new Decimal(l.subtotal);
       await tx.orderItem.update({
         where: { id: l.id },
@@ -370,6 +420,16 @@ export class MoneyExceptionsService {
       where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
     });
     if (!o) throw new NotFoundException('Order not found');
+    // T13 (RT9 F12): a tip belongs to a bill that was served: never a voided or unsent one.
+    const sent = await this.prisma.orderItem.count({
+      where: { orderId, sentAt: { not: null }, voidedAt: null },
+    });
+    if (o.status === 'VOIDED' || sent === 0) {
+      throw new ConflictException({
+        code: 'NO_TIP_ON_THIS_BILL',
+        message: 'A tip is taken on a served bill',
+      });
+    }
     const t = await this.prisma.tip.create({
       data: {
         orgId: ctx.organizationId,
@@ -405,6 +465,19 @@ export class MoneyExceptionsService {
       if (!o) throw new NotFoundException('Order not found');
       if (!(OPEN as readonly string[]).includes(o.status))
         throw new ConflictException(`A ${o.status} order takes no payment`);
+      // T13 (RT9 F8): never more than the bill has left after what is paid and what is waiting.
+      const taken = await tx.payment.aggregate({
+        where: { orderId, status: { in: ['COMPLETED', 'PENDING'] } },
+        _sum: { amount: true },
+      });
+      const left = new Decimal(o.total).sub(taken._sum.amount ?? 0);
+      if (money(amount).gt(left)) {
+        throw new ConflictException({
+          code: 'OVER_BALANCE',
+          message: `The bill has ${money(left.lt(0) ? new Decimal(0) : left).toFixed(0)} left to pay`,
+          left: money(left.lt(0) ? new Decimal(0) : left).toFixed(2),
+        });
+      }
       const p = await tx.payment.create({
         data: {
           orgId: ctx.organizationId,
@@ -449,6 +522,8 @@ export class MoneyExceptionsService {
     if (!reference?.trim()) throw new BadRequestException('Enter the mobile-money reference');
     const p = await this.payment(ctx, paymentId);
     const done = await this.prisma.$transaction(async (tx) => {
+      await this.lockPayableOrder(tx, ctx, p.orderId);
+      await this.assertReferenceFree(tx, ctx, reference.trim(), p.id);
       const c = await tx.payment.updateMany({
         where: { id: p.id, status: 'PENDING' },
         data: {
@@ -487,14 +562,24 @@ export class MoneyExceptionsService {
     const p = await this.payment(ctx, paymentId);
     if (p.method === dto.method) throw new BadRequestException('That is already the method');
     if (p.status === 'PENDING') {
+      // T13 (RT9 F11): a card, bank or mobile-money payment is taken with its reference.
+      if (dto.method !== 'CASH' && !dto.reference?.trim()) {
+        throw new BadRequestException({
+          code: 'REFERENCE_NEEDED',
+          message: 'Enter the reference of the card, bank or mobile-money payment',
+        });
+      }
       const done = await this.prisma.$transaction(async (tx) => {
+        await this.lockPayableOrder(tx, ctx, p.orderId);
+        if (dto.reference?.trim())
+          await this.assertReferenceFree(tx, ctx, dto.reference.trim(), p.id);
         const c = await tx.payment.updateMany({
           where: { id: p.id, status: 'PENDING' },
           data: {
             method: dto.method,
             status: 'COMPLETED',
             verificationStatus: dto.method === 'CASH' ? 'NOT_REQUIRED' : 'VERIFIED',
-            externalTransactionId: dto.reference ?? null,
+            externalTransactionId: dto.reference?.trim() || null,
             postedAt: new Date(),
             metadata: {
               ...((p.metadata as Prisma.JsonObject | null) ?? {}),

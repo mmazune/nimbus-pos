@@ -16,7 +16,7 @@ import { QuickPinService } from '../auth/quick-pin.service';
 import { ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 import { StockService } from './stock.service';
 import { toBase } from './units';
-import { assertPinTriesLeft, recordPinRefused, rolesHere } from '../../common/pin/pin-on-device';
+import { PinRefusal, rolesHere, underPinTries } from '../../common/pin/pin-on-device';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { StockAvailabilityService } from './stock-availability.service';
 
@@ -393,41 +393,49 @@ export class StoresService {
 
   /** The receiver types their own PIN; it must belong to someone here who may receive. */
   private async receiverFromPin(ctx: Ctx, pin: string, callerId: string) {
-    await assertPinTriesLeft(this.prisma, callerId, ctx.branchId);
-    const u = await this.prisma.user.findUnique({
-      where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
-      include: {
-        userRoles: {
-          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+    // T13 (RT9 F14, F15): one check at a time per device; every refusal counts as a try.
+    return underPinTries(this.prisma, callerId, ctx.branchId, 'receive', async (tx) => {
+      const u = await tx.user.findUnique({
+        where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+        include: {
+          userRoles: {
+            include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+          },
+          memberships: {
+            where: { branchId: ctx.branchId, status: 'ACTIVE' },
+            select: { id: true },
+          },
         },
-        memberships: { where: { branchId: ctx.branchId, status: 'ACTIVE' }, select: { id: true } },
-      },
+      });
+      const ok =
+        !!u &&
+        u.isActive &&
+        u.quickPinEnabled &&
+        !!u.quickPinHash &&
+        u.memberships.length > 0 &&
+        !(u.pinLockedUntil && u.pinLockedUntil > new Date()) &&
+        (await bcrypt.compare(String(pin), u.quickPinHash));
+      if (!ok) {
+        return new PinRefusal(
+          new UnauthorizedException({
+            code: 'PIN_NOT_RECOGNISED',
+            message: 'PIN not recognised',
+          }),
+        );
+      }
+      const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
+        ur.role.rolePermissions.map((rp) => rp.permission.action),
+      );
+      if (!perms.includes('pos:store:request')) {
+        return new PinRefusal(
+          new ForbiddenException({
+            code: 'NOT_A_RECEIVER',
+            message: 'This PIN cannot receive for a store',
+          }),
+        );
+      }
+      return u!.id;
     });
-    const ok =
-      !!u &&
-      u.isActive &&
-      u.quickPinEnabled &&
-      !!u.quickPinHash &&
-      u.memberships.length > 0 &&
-      !(u.pinLockedUntil && u.pinLockedUntil > new Date()) &&
-      (await bcrypt.compare(String(pin), u.quickPinHash));
-    if (!ok) {
-      await recordPinRefused(this.prisma, callerId, ctx.branchId, 'receive');
-      throw new UnauthorizedException({
-        code: 'PIN_NOT_RECOGNISED',
-        message: 'PIN not recognised',
-      });
-    }
-    const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
-      ur.role.rolePermissions.map((rp) => rp.permission.action),
-    );
-    if (!perms.includes('pos:store:request')) {
-      throw new ForbiddenException({
-        code: 'NOT_A_RECEIVER',
-        message: 'This PIN cannot receive for a store',
-      });
-    }
-    return u!.id;
   }
 
   async receive(
