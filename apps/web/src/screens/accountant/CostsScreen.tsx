@@ -32,11 +32,14 @@ export function CostsScreen() {
   const moves = useBoQuery<{ data: Movement[] }>(["stock", "moves", itemId, "receive"], itemId ? `/api/stock/movements?inventoryItemId=${itemId}&type=RECEIVE&take=5` : null);
   const [cost, setCost] = useState("");
   const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
+  const [shownCount, setShownCount] = useState(15);
 
   const changedIds = useMemo(() => new Set((changes.data?.data ?? []).map((c) => c.inventoryItemId)), [changes.data]);
   const all = useMemo(() => [...items.items].sort((a, b) => a.name.localeCompare(b.name)), [items.items]);
   const noCost = all.filter((i) => !hasCost(i));
-  const list = (view === "no-cost" ? noCost : view === "changed" ? all.filter((i) => changedIds.has(i.id)) : all).filter((i) => !q || i.name.toLowerCase().includes(q));
+  const fullList = (view === "no-cost" ? noCost : view === "changed" ? all.filter((i) => changedIds.has(i.id)) : all).filter((i) => !q || i.name.toLowerCase().includes(q));
+  const list = fullList.slice(0, shownCount);
+  const more = fullList.length > list.length ? <Button tone="tonal" onClick={() => setShownCount(shownCount + 15)}>{`Show ${Math.min(15, fullList.length - list.length)} more`}</Button> : null;
   const item = itemId ? items.byId.get(itemId) : undefined;
   const go = (next: Record<string, string | undefined>) => {
     setSaid(null);
@@ -138,6 +141,7 @@ export function CostsScreen() {
                   </RowGroup>
                 )}
               </Card>
+              {more}
             </>
           );
         }
@@ -170,7 +174,10 @@ export function CostsScreen() {
                   };
                 })}
               />
-              <Text variant="sup" tone="muted">{`Showing ${list.length} of ${all.length}. The same items the manager set up; only you set what they cost.`}</Text>
+              <div className="flex flex-wrap items-center justify-between gap-kit-12">
+                <Text variant="sup" tone="muted">{`Showing ${list.length} of ${fullList.length}. The same items the manager set up; only you set what they cost.`}</Text>
+                {more}
+              </div>
             </div>
             {panel(false)}
           </div>

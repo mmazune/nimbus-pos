@@ -28,12 +28,16 @@ export async function token(key) {
 }
 
 /** One call; returns {status, body}. Throws on 5xx so a broken stack is loud. */
-export async function call(key, method, path, body) {
+export async function call(key, method, path, body, again = true) {
   const r = await fetch(`${api}/api/${path}`, {
     method,
     headers: { authorization: `Bearer ${await token(key)}`, "x-branch-id": branch, "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (r.status === 401 && again) {
+    delete tokens[key];
+    return call(key, method, path, body, false);
+  }
   const text = await r.text();
   let json = null;
   try { json = JSON.parse(text); } catch { json = text; }

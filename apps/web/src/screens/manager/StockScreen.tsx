@@ -105,7 +105,7 @@ export function StockScreen({ role }: { role: BackOfficeRole }) {
       role={role}
       laptopKey={role === "manager" ? "stock" : "stock-value"}
       phoneKey="more"
-      panel={{ trail: [{ label: "Stock" }], title: role === "manager" ? "Stock on hand" : "Stock value", meta: `${rows.length} items · ${ugx(total)}`, actions }}
+      panel={{ trail: [{ label: "Stock" }], title: role === "manager" ? "Stock on hand" : "Stock value", meta: `${rows.length} item${rows.length === 1 ? "" : "s"} · ${ugx(total)}`, actions }}
       phoneTitle={role === "manager" ? "Stock" : "Stock value"}
       phoneSummary={`Worth ${ugx(total)}`}
       onPhoneBack={() => void router.push(role === "manager" ? "/manager/more" : "/accounting/more")}
@@ -128,7 +128,7 @@ export function StockScreen({ role }: { role: BackOfficeRole }) {
           <StatRow
             label="Value by store"
             stats={[
-              { key: "all", label: "All stores, UGX", value: figure(total), line: `${(levels.data?.levels ?? []).length} items` },
+              { key: "all", label: "All stores, UGX", value: figure(total), line: `${(levels.data?.levels ?? []).length} item${(levels.data?.levels ?? []).length === 1 ? "" : "s"}` },
               ...byStore.slice(0, 2).map(({ s, value }) => ({ key: s.id, label: `${s.name}, UGX`, value: figure(value), onClick: () => go({ store: s.id }) })),
               { key: "neg", label: "Below zero", value: String(negative), line: negative ? "A count is due" : "None" },
             ].slice(0, phone ? 2 : 4)}
