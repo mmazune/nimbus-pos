@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import {
   BadRequestException,
   ConflictException,
@@ -277,6 +278,7 @@ export class StoresService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
+        number: await allocateNumber(this.prisma, 'storeRequest', ctx.branchId), // T13 phase 2
         fromStoreId: to.feedsFromStoreId,
         toStoreId: to.id,
         suggested: !!dto.fromSuggestion,
@@ -617,6 +619,7 @@ export class StoresService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
+        number: await allocateNumber(this.prisma, 'purchaseOrder', ctx.branchId), // T13 phase 2
         supplierName: dto.supplierName,
         createdById: me.id,
         lines: { create: lines },
@@ -665,6 +668,7 @@ export class StoresService {
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
+          number: await allocateNumber(tx, 'delivery', ctx.branchId), // T13 phase 2
           storeId: store.id,
           purchaseOrderId: po?.id ?? null,
           supplierName: dto.supplierName ?? po?.supplierName ?? null,
@@ -839,6 +843,7 @@ export class StoresService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
+        number: await allocateNumber(this.prisma, 'stockCount', ctx.branchId), // T13 phase 2
         storeId: dto.storeId,
         kind: dto.kind,
         blind: dto.blind ?? true,

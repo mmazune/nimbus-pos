@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import { Injectable, NotFoundException, ConflictException, Logger } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ShiftStatus, TillSessionStatus, PaymentMethod, OrderStatus } from '@prisma/client';
@@ -38,19 +39,8 @@ export class ShiftsService {
       throw new ConflictException('User already has an active shift in this branch');
     }
 
-    // Generate shift number: SHF-XXXXXX
-    const lastShift = await this.prisma.shift.findFirst({
-      where: { branchId: ctx.branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { shiftNumber: true },
-    });
-
-    let nextNum = 1;
-    if (lastShift?.shiftNumber) {
-      const match = lastShift.shiftNumber.match(/SHF-(\d+)/);
-      if (match) nextNum = parseInt(match[1], 10) + 1;
-    }
-    const shiftNumber = `SHF-${String(nextNum).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    const shiftNumber = await allocateNumber(this.prisma, 'shift', ctx.branchId);
 
     const shift = await this.prisma.shift.create({
       data: {

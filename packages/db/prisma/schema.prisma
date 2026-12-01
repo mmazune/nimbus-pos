@@ -7279,6 +7279,8 @@ model ApprovalRequest {
     id            String                @id @default(cuid())
     orgId         String                @map("org_id")
     branchId      String                @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     kind          ApprovalKind
     status        ApprovalRequestStatus @default(PENDING)
     level         ApprovalLevel
@@ -7300,6 +7302,7 @@ model ApprovalRequest {
 
     @@index([orgId, branchId, status])
     @@index([subjectType, subjectId])
+    @@unique([branchId, number])
     @@map("approval_requests")
 }
 
@@ -7724,6 +7727,8 @@ model StoreRequest {
     id            String             @id @default(cuid())
     orgId         String             @map("org_id")
     branchId      String             @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     fromStoreId   String             @map("from_store_id")
     toStoreId     String             @map("to_store_id")
     status        StoreRequestStatus @default(REQUESTED)
@@ -7742,6 +7747,7 @@ model StoreRequest {
     lines StoreRequestLine[]
 
     @@index([branchId, status])
+    @@unique([branchId, number])
     @@map("store_requests")
 }
 
@@ -7767,6 +7773,8 @@ model PurchaseOrder {
     id           String   @id @default(cuid())
     orgId        String   @map("org_id")
     branchId     String   @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     supplierName String   @map("supplier_name")
     status       String   @default("OPEN")
     createdById  String   @map("created_by_id")
@@ -7776,6 +7784,7 @@ model PurchaseOrder {
     lines PurchaseOrderLine[]
 
     @@index([branchId])
+    @@unique([branchId, number])
     @@map("purchase_orders")
 }
 
@@ -7798,6 +7807,8 @@ model Delivery {
     id              String   @id @default(cuid())
     orgId           String   @map("org_id")
     branchId        String   @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     storeId         String   @map("store_id")
     purchaseOrderId String?  @map("purchase_order_id")
     supplierName    String?  @map("supplier_name")
@@ -7807,6 +7818,7 @@ model Delivery {
     lines DeliveryLine[]
 
     @@index([branchId])
+    @@unique([branchId, number])
     @@map("deliveries")
 }
 
@@ -7838,6 +7850,8 @@ model StockCount {
     id          String           @id @default(cuid())
     orgId       String           @map("org_id")
     branchId    String           @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     storeId     String           @map("store_id")
     kind        StockCountKind
     status      StockCountStatus @default(OPEN)
@@ -7853,6 +7867,7 @@ model StockCount {
     lines StockCountLine[]
 
     @@index([branchId, status])
+    @@unique([branchId, number])
     @@map("stock_counts")
 }
 
@@ -7994,4 +8009,17 @@ model Tip {
 
     @@index([branchId, createdAt])
     @@map("tips")
+}
+
+/// T13 phase 2 — one counter per numbered kind and scope (branch or organisation). The next
+/// number is the counter moved by one UPDATE that also takes the highest number already in the
+/// table (common/numbering/allocate.ts).
+model NumberCounter {
+    scopeKey  String   @map("scope_key")
+    kind      String
+    last      BigInt
+    updatedAt DateTime @map("updated_at")
+
+    @@id([scopeKey, kind])
+    @@map("number_counters")
 }

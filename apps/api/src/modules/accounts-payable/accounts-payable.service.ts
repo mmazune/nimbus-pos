@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import {
   Injectable,
   BadRequestException,
@@ -33,48 +34,18 @@ export class AccountsPayableService {
   // ── Number Generators ──
 
   private async nextBillNumber(orgId: string): Promise<string> {
-    const last = await this.prisma.vendorBill.findFirst({
-      where: { orgId },
-      orderBy: { createdAt: 'desc' },
-      select: { billNumber: true },
-    });
-    let seq = 1;
-    if (last?.billNumber) {
-      const parts = last.billNumber.split('-');
-      const parsed = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(parsed)) seq = parsed + 1;
-    }
-    return `BILL-${String(seq).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'apBill', orgId);
   }
 
   private async nextPaymentNumber(orgId: string): Promise<string> {
-    const last = await this.prisma.vendorPayment.findFirst({
-      where: { orgId },
-      orderBy: { createdAt: 'desc' },
-      select: { paymentNumber: true },
-    });
-    let seq = 1;
-    if (last?.paymentNumber) {
-      const parts = last.paymentNumber.split('-');
-      const parsed = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(parsed)) seq = parsed + 1;
-    }
-    return `AP-PAY-${String(seq).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'apPayment', orgId);
   }
 
   private async nextCreditNoteNumber(orgId: string): Promise<string> {
-    const last = await this.prisma.creditNote.findFirst({
-      where: { orgId },
-      orderBy: { createdAt: 'desc' },
-      select: { creditNoteNumber: true },
-    });
-    let seq = 1;
-    if (last?.creditNoteNumber) {
-      const parts = last.creditNoteNumber.split('-');
-      const parsed = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(parsed)) seq = parsed + 1;
-    }
-    return `CN-${String(seq).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'apCreditNote', orgId);
   }
 
   // ── Bill Math ──

@@ -1,4 +1,5 @@
-﻿import {
+import { allocateNumber } from '../../common/numbering/allocate';
+import {
   Injectable,
   BadRequestException,
   ConflictException,
@@ -30,48 +31,18 @@ export class AccountsReceivableService {
   // ───────────────────────────────────────────
 
   private async nextInvoiceNumber(orgId: string): Promise<string> {
-    const last = await this.prisma.invoice.findFirst({
-      where: { orgId },
-      orderBy: { createdAt: 'desc' },
-      select: { invoiceNumber: true },
-    });
-    let seq = 1;
-    if (last?.invoiceNumber) {
-      const parts = last.invoiceNumber.split('-');
-      const parsed = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(parsed)) seq = parsed + 1;
-    }
-    return `INV-${String(seq).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'invoice', orgId);
   }
 
   private async nextReceiptNumber(orgId: string): Promise<string> {
-    const last = await this.prisma.arReceipt.findFirst({
-      where: { orgId },
-      orderBy: { createdAt: 'desc' },
-      select: { receiptNumber: true },
-    });
-    let seq = 1;
-    if (last?.receiptNumber) {
-      const parts = last.receiptNumber.split('-');
-      const parsed = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(parsed)) seq = parsed + 1;
-    }
-    return `RCP-${String(seq).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'arReceipt', orgId);
   }
 
   private async nextCreditNoteNumber(orgId: string): Promise<string> {
-    const last = await this.prisma.arCreditNote.findFirst({
-      where: { orgId },
-      orderBy: { createdAt: 'desc' },
-      select: { creditNoteNumber: true },
-    });
-    let seq = 1;
-    if (last?.creditNoteNumber) {
-      const parts = last.creditNoteNumber.split('-');
-      const parsed = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(parsed)) seq = parsed + 1;
-    }
-    return `AR-CN-${String(seq).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'arCreditNote', orgId);
   }
 
   // ───────────────────────────────────────────

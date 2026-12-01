@@ -1,3 +1,4 @@
+import { allocateNumber } from './allocate';
 import { Prisma } from '@prisma/client';
 
 type Db = { $queryRaw: Prisma.TransactionClient['$queryRaw'] };
@@ -22,14 +23,16 @@ export async function nextNumber(
   branchId: string,
   prefix: string,
 ): Promise<string> {
-  const col = Prisma.raw(`"${TARGETS[table]}"`);
-  const tbl = Prisma.raw(`"${table}"`);
-  const pattern = `^${prefix}-([0-9]+)$`;
-  const rows = await db.$queryRaw<{ max: string | null }[]>`
-    SELECT MAX(CAST(SUBSTRING(${col} FROM ${pattern}) AS NUMERIC))::text AS max
-      FROM ${tbl} WHERE "branch_id" = ${branchId}`;
-  const next = BigInt(rows[0]?.max ?? '0') + BigInt(1);
-  return `${prefix}-${next.toString().padStart(6, '0')}`;
+  // T13 phase 2: one allocator for every number (common/numbering/allocate.ts).
+  const kind = (
+    {
+      reservations: 'reservation',
+      events: 'event',
+      event_bookings: 'booking',
+      event_tickets: 'ticket',
+    } as const
+  )[table];
+  return allocateNumber(db as any, kind, branchId, prefix);
 }
 
 /** Runs `fn` again (up to `tries` times) when it fails on a unique constraint. */

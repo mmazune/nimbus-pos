@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import {
   Injectable,
   BadRequestException,
@@ -20,20 +21,8 @@ export class LedgerService {
   // ── Journal Number Generation ──
 
   private async nextJournalNumber(orgId: string): Promise<string> {
-    const last = await this.prisma.journalEntry.findFirst({
-      where: { orgId },
-      orderBy: { createdAt: 'desc' },
-      select: { journalNumber: true },
-    });
-
-    let seq = 1;
-    if (last?.journalNumber) {
-      const parts = last.journalNumber.split('-');
-      const parsed = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(parsed)) seq = parsed + 1;
-    }
-
-    return `JNL-${String(seq).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'journal', orgId);
   }
 
   // ── Manual Journal Create ──

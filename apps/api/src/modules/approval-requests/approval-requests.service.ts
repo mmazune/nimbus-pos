@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import { PinRefusal, underPinTries } from '../../common/pin/pin-on-device';
 import { rightsHere } from '../../common/auth/rights-here';
 import {
@@ -113,6 +114,7 @@ export class ApprovalRequestsService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
+        number: await allocateNumber(tx, 'approvalRequest', ctx.branchId), // T13 phase 2
         kind: args.kind,
         level: args.level,
         subjectType: args.subjectType,
