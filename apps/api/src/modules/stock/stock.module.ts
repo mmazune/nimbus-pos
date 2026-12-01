@@ -6,13 +6,14 @@ import { StockAvailabilityService } from './stock-availability.service';
 import { StockAvailabilityController } from './stock-availability.controller';
 import { CostService } from './cost.service';
 import { CostController } from './cost.controller';
+import { ReportBookService } from './report-book.service';
 import { StoresController } from './stores.controller';
 import { StoresService } from './stores.service';
 
 @Module({
   imports: [AuthModule],
   controllers: [StockController, StoresController, StockAvailabilityController, CostController],
-  providers: [StockService, StoresService, StockAvailabilityService, CostService],
-  exports: [StockService, StoresService, StockAvailabilityService, CostService],
+  providers: [StockService, StoresService, StockAvailabilityService, CostService, ReportBookService],
+  exports: [StockService, StoresService, StockAvailabilityService, CostService, ReportBookService],
 })
 export class StockModule {}

@@ -7934,3 +7934,20 @@ model StaffAlertRead {
     @@unique([alertId, userId])
     @@map("staff_alert_reads")
 }
+
+/// T9 phase 4 — a business day closed (02-life-cycles.md section 11): no loose end left, then
+/// the day report is made and kept here.
+model BusinessDay {
+    id         String    @id @default(cuid())
+    orgId      String    @map("org_id")
+    branchId   String    @map("branch_id")
+    day        String
+    status     String    @default("CLOSED")
+    closedById String    @map("closed_by_id")
+    closedAt   DateTime  @default(now()) @map("closed_at")
+    report     Json
+    resetBatch String?   @map("reset_batch")
+
+    @@unique([branchId, day])
+    @@map("business_days")
+}
