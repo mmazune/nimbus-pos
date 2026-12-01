@@ -2,6 +2,16 @@
 
 The Event Till was cancelled on 25 Nov 2026; its prompts are listed in `README.md` and stay parked. Plan and briefs: `docs/direction/06-roadmap.md`. How to continue: `docs/direction/09-architect-handover.md`. Long runs follow `LONG-RUN-RULES.md`: one cloud session at claude.ai/code per track, on Opus, on `rebuild/main`, each on its own branch.
 
+## Fourth run: three terminal sessions (written 1 Dec 2026)
+
+| Track | Prompt | Folder | Branch | Starts from | Covers |
+|---|---|---|---|---|---|
+| T11 | `T11-touch-2.md` | `~/Code/nimbus-t8` | `t11/touch-2` | t8 + t10 + t9 | Sold out from stock and alerts on touch screens; money exceptions; 18 screens raised to 20/24 |
+| T12 | `T12-back-office-2.md` | `~/Code/nimbus-t10` | `t12/back-office-2` | t10 + t8 + t9 | Reports (U9), day close, alerts on Today, settings, costs complete |
+| T13 | `T13-engines-4.md` | `~/Code/nimbus-t9` | `t13/engines-4` | t9 | Review of T9 first; requests for approval; number clashes; dropped connection (E12); printing (E4) |
+
+Third run results: T8 `68c59c9` (18 screens at 17-19 of 24, decision 34), T9 `3cf8f80` (review of T6: 5 blockers, all fixed by the same session; E10, E8, E11, E13 built), T10 `bb9392d` (back office; D7: no void request exists for a waiter to send). See `LOCAL-RUN.md` for how to run.
+
 ## Third run: four tracks (written 27 Nov 2026)
 
 | Track | Prompt | Branch | Starts from | Covers |
