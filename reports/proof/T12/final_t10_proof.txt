@@ -1,0 +1,48 @@
+loadmaster: #9819 `t10-proof` resumed its place in line
+loadmaster: #9819 `t10-proof` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #9806 `test-e2e` for 44m29s, #9818 `web-e2e` for 55s
+loadmaster: #9819 `t10-proof` started after waiting 13s
+t10-stack: database nimbus_event_t12_74a7c67b
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t10-stack: API pid 51662 on :4200, branch cmx5ar26w0003nq03pdlwp4yj
+
+Running 4 tests using 1 worker
+
+  ✓  1 [t10] › e2e/t10/screens.proof.ts:68:5 › Done-when 4: no developer words on any back-office page, three roles, both sizes (4.8m)
+  ✓  2 [t10] › e2e/t10/screens.proof.ts:91:5 › every kept page is reachable from a bar or More (7.2s)
+  ✓  3 [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server (3.8s)
+  ✓  4 [t10] › e2e/t10/screens.proof.ts:215:5 › proof: an item sold by measure, the business day, the owner and accountant on a phone (12.0s)
+
+  Slow test file: [t10] › e2e/t10/screens.proof.ts (5.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  4 passed (5.2m)
+loadmaster: #9819 `t10-proof` passed in 5m49s (exit 0; waited 13s)

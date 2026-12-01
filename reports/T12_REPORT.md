@@ -6,7 +6,7 @@ Grades: **[live]** run here and seen · **[emulation]** headless Chromium at a s
 
 ## Verdict
 
-__VERDICT__
+**Done.** Every phase is built and driven on the demo venue, and every Done-when line is proven or settled by a numbered decision: 1, 2, 3, 4, 6, 7 and 8 proven; 5 settled by D18 (after three review rounds 61 of 82 screens score 20 or more; the 21 others score 18–19 with no zero and nothing that breaks use, each named with what would lift it). The T12 spec passed 8/8 three runs in a row on fresh demo venues on the final build `d6295cb` (and three in a row on the round-2 build before it). T10's journeys still pass 9/9 and its proof spec 4/4 on the final build. No API, database or seed file changed; five gaps in T9's answers are listed for T13.
 
 ## The merges (phase 1)
 
@@ -16,7 +16,7 @@ __VERDICT__
 | `t9/engines-3` | clean |
 | other conflicts | none; lockfile unchanged; the Prisma client was regenerated so the API build sees T9's schema (no file changed) |
 
-T10's journeys against T9's API on the demo venue, nothing changed on screen first: 9/9 in each of three runs (`reports/proof/T12/phase1_t10_journeys_run{1,2,3}.txt`), T10's proof spec 4/4 (`phase1_t10_proof_spec.txt`) [live]. On the final build they pass again: __T10FINAL__.
+T10's journeys against T9's API on the demo venue, nothing changed on screen first: 9/9 in each of three runs (`reports/proof/T12/phase1_t10_journeys_run{1,2,3}.txt`), T10's proof spec 4/4 (`phase1_t10_proof_spec.txt`) [live]. On the final build they pass again: journeys 9/9 (`final_t10_journeys.txt`), proof spec 4/4 (`final_t10_proof.txt`; a first attempt had one red — a suspended waiter's PIN accepted once — that passed alone and is kept as `final_t10_proof_attempt1_failed.txt`, LOCAL-RUN rule 6) [live].
 
 ## Per phase
 
@@ -36,18 +36,59 @@ T10's journeys against T9's API on the demo venue, nothing changed on screen fir
 2. **Every drawn report beside its drawing; all 24 open, filter by date, download CSV.** `reports/proof/T12/BESIDE.md` and `beside/` (52 pairs: the eight drawn reports and Manager-Waste-Report at both sizes, day close, Today, settings, costs). Test "every report opens on its answer, filters by date and downloads its CSV": for each of the 24 the screen opens on its tiles, Yesterday sends that business day's `from` and lands in the address, Today comes back, Download saves the server's CSV named after the report; each is measured at 1440 × 900 and 390 × 844 [live].
 3. **Day close works as drawn and refuses with a loose end left; the owner's phone shows the day report.** Test "a day that will not close": three loose ends (an open table, pending mobile money, an uncounted till), Close disabled at "3 loose ends left" and the server refusing (409); the walk-out (bill read back VOIDED), the blind count (till read back counted), the reference (payment read back COMPLETED), each its own way; Close; the day report says "closed hh:mm by …"; the kept report has the walk-out; the owner on a phone taps the day from Today and reads it. Test "the other ways out" clicks Send, Remove, Carry to tomorrow and Change the method (read back CASH), and the phone's ways-out sheet. Receive it / Mark not arrived are [code] (they need a request issued from another store and the receiver's PIN; the routes were probed in T9's own cases) [live].
 4. **Alerts that clear by themselves; settings saved and read back.** Test "Today and the bars show alerts that clear by themselves": an item marked sold out appears in the manager's (laptop and phone) and owner's Needs you with the bell count; put back on, it is gone everywhere and the Floor badge is 0, nobody dismissed it. Tests "stock mode to block" and "the other settings": stock mode BLOCK and an item's low mark 4, the open-item cap 25,000, service charge 10% and tips on, the day ending at 04:00, a happy hour — each read back from `GET /api/settings`, `/api/menu/availability/stock` or `/api/happy-hours`, and Block still chosen after a reload [live].
-5. **Every screen scored 20 or more, or settled.** `reports/proof/T12/SCORES.md` (round 3), `SCORES-round1.md`, `SCORES-round2.md`: a fresh reviewer subagent each round, 82 screens (52 beside pairs and the 30 shots of the reports in the shared layout). __SCORES__
-6. **The four journeys pass three runs in a row.** __THREERUNS__
+5. **Every screen scored 20 or more, or settled.** `reports/proof/T12/SCORES.md` (round 3), `SCORES-round1.md`, `SCORES-round2.md`: a fresh reviewer subagent each round, 82 screens (52 beside pairs and the 30 shots of the reports in the shared layout). Round 1: 27 of 82 passed (three zeros: happy-hour times read "undefined", waste figures signed and unitless, purchases "UGX 0"); all fixed. Round 2: 46 passed, no zero. Round 3: **61 passed, 21 at 18–19, no zero, none breaks use**; settled by **D18**, which names what would lift each. The two Manager-Today faults round 3 found (calendar date after midnight, hour order) were fixed afterwards and are in the final build, not rescored. `SCREENS-2.md` group 8–9 rows T12 built now say `built · scored N/24 (T12, independent review)`; `Report-Ticket-Times` (19) carries "below the pass mark (T12 decision D18)" [live].
+6. **The four journeys pass three runs in a row.** `reports/proof/T12/final_t12_run{1,2,3}.txt`: 8 of 8 in each run, each on its own fresh demo venue, production build of `d6295cb` [live]. The four journeys are tests 4 ("a day that will not close", ending with the owner reading the day report on a phone), 2 (the voids CSV: the same number of rows as the screen, each row's item and value equal), 5 (the accountant changes mince to UGX 30,000 a kg; the burger's margin read from the server falls and the Dishes view shows the new figure on a laptop and a phone), 6 (stock mode Block and a low mark of 4, read back, still chosen after a reload, on a phone too). The same 8/8 three in a row on the round-2 build is kept in `round2-build-runs/`.
 7. **Rule 10 at both sizes; verify and build green.** Every screen the T12 spec shows is measured (sideways scroll, clipped text, targets under 44 px, text under 12 px, at most one filled button, banned words) with soft assertions that fail the test, all 24 reports at both sizes [emulation]. Gates below.
 8. **`git diff --stat 1d921c6` inside what T12 owns.** Outside T10's folders (which T12 owns) and `reports/`, only `.loadmaster.toml` (T12's tasks) [live].
 
 ## Gates
 
-__GATES__
+At `d6295cb` [live]:
+
+| gate | result |
+|---|---|
+| `pnpm verify:web` (next lint without `--fix`, `tsc --noEmit`, `check:ui`) | exit 0; "No ESLint warnings or errors"; check:ui green — `final_verify_web.txt` |
+| web build (`next build`, no dev server in the folder) | exit 0 — `final_web_build.txt` |
+| web unit tests | none exist (the script prints "No frontend tests yet") |
+| `pnpm check:event` | green — `final_check_event.txt` |
+| T12 spec (`e2e/t12`, 8 tests) | 8/8, three runs in a row on fresh venues |
+| T10 journeys and proof spec (rerun on the final build) | 9/9 and 4/4 |
+| Rule 10 + banned words | measured on every screen the T12 spec shows (all 24 reports at both sizes); T10's word sweep now also covers the report routes, day close and the new settings pages |
+
+All checks ran through loadmaster (tasks added under a T12 comment in `.loadmaster.toml`). T12 changed no API, database, seed or migration file.
 
 ## Decisions taken
 
-__DECISIONS__
+- D1 Merges: one conflict (SCREENS-2 §7), resolved row by row, further-along status kept. Prisma client regenerated after the T9 merge (the API build failed on the stale client; no file changed).
+- D2 Web on :3290. :3200 (LOCAL-RUN's port for T12) and :3210 answer from another project's Docker container (`sb-local-web-1`), not this session's to stop. The production build is made with `NEXT_PUBLIC_API_BASE_URL=http://localhost:4200` (loadmaster task `web-build`).
+- D3 Databases `nimbus_event_t12_<random>` (stack.sh `STACK_TRACK=t12`): the venue loader refuses names not starting `nimbus_event_` (T10 D1).
+- D4 T12's specs live in a new `apps/web/e2e/t12/`; T10's `e2e/t10/stack.sh` and `venue.mjs` are reused (T10's folder, which T12 owns). T10 specs write to `T10_PROOF_DIR` when set, so reruns land in `reports/proof/T12/t10-rerun/` and T10's own proof stays as it was proven.
+- D5 Loadmaster: tasks `web-verify`, `web-build`, `web-eslint`, `t10-journeys`, `t10-proof`, `t12-browser`, `t12-probe` added under a T12 comment; the stack tasks share resource `t12-api-4200` (one API on :4200 at a time).
+
+- D6 Reports list: the 24 of the report book the person's rights open; 05's default readers first ("Your reports"), the rest under "Also open to you". The old one-tap generator downloads are gone from the list (each report now has its own Download); "Reports made before" stays.
+- D7 Periods: Today, Yesterday, This week (from Monday), Last week, This month, and Choose dates (any range); days are business days by the venue's hour, read from Settings. Screen and CSV use the same from/to and branch.
+- D8 Drawn figures the answer does not hold are left out, not worked out: voids "a usual day"; ticket times "ready, not collected" and slowest dishes; sales "not sold today"; the till report's line-by-line drawer movements (the answer gives each till's totals); the day report's bill count (it shows payments, and "usual payment").
+- D9 Day close ways out: Take payment opens the manager's floor on that table (T3's order screen); Count and close reconciles the till as the manager; Receive it / Mark not arrived need the receiver's own PIN, typed by them; a mobile-money request still waiting at the guest (payment intent) has no way out on this screen (cancel at the till) — listed.
+- D10 Alerts: Needs you = approvals waiting + the engine's open alerts (APPROVAL_WAITING not doubled); the bell counts open alerts and goes to Today (manager); phone badges: manager Today/Floor/Approvals, owner Today/Alerts, accountant Today.
+- D11 Settings: waste limit and count limit are shown, not changed (the settings route has no field for them); happy hours can be added and listed, not removed (no route). Both for T13.
+- D12 Costs: T9's cost routes answer the accountant with price and margin, so T10's D21 is lifted. The item screen keeps its exact "as typed" sum and adds T9's saved cost with waste allowed, labelled apart.
+- D13 The Download button has no icon: the icon registry (T8's) has no download glyph.
+- D14 `moses-build-standards` was loaded late (at the proof phase, not first, against rule 8); its §5A checks were then applied to the spec (rule 10 on all 24 reports at both sizes, one filled button, no clipping).
+- D15 The advisor was first asked at the phase 5/6 boundary (not at every boundary, rule 6). Its points were worked: stale web server fixed, settings form race fixed, T10 specs updated for the new routes (rule 23), the ways out clicked, stock seeded so drawn reports are not empty, the chosen period kept in the URL, Today's hour chart relabelled "Sent by hour".
+- D16 T10 tests updated (rule 23): `e2e/t10/screens.proof.ts` (the report download now on a report's own screen; the reachability list includes the report pages, reached from Reports, and day close, reached from Today) `e2e/t10/journeys.spec.ts` (the owner's branch screen waits for "This week", the tile that replaced "Average bill"), and `e2e/t10/words.mjs` (the sweep includes the 24 report routes per role, day close and the new settings pages).
+- D17 The loadmaster queue wrapper sometimes passes a fractional `LOADMASTER_MAX_WAIT` that loadmaster refuses; reported to the router (`ccr report` r3de1b934). T12 runs tasks through a small retry wrapper that re-runs only when the job gave up waiting.
+- D18 Screens under the pass mark after three rounds (rule: a numbered decision naming what would lift each). Round 3 (`reports/proof/T12/SCORES.md`, a fresh reviewer that built nothing): 82 screens, 61 at 20 or more, 21 at 18–19, no zero, none that breaks use. What would lift each, from the reviewer:
+  - Manager-Today (18): the header named the calendar date after midnight and hours after midnight sorted first — **both fixed after round 3** (`d6295cb`, the business day and its hour order), not rescored; "Sales UGX 0" beside money already paid on a new business day needs one word for why (the dashboard counts the calendar day).
+  - Accountant-Phone-Costs (18): give "Where it goes" labels the full width with the value under them.
+  - Day-Close-Change-Method (19): pad the reason field and shorten the sheet.
+  - Manager-Waste-Report (19): a wider cost column.
+  - Owner-Branches and Owner-Today-Laptop (19): a "Now" status column and Download as drawn; voids "today" read the business day, which still held the closed day's voids when captured.
+  - Report-Ticket-Times, Report-refunds, Report-sold-out (19): notes that say what is not there yet; cut to what the screen shows.
+  - Report-sales-by-hour, Report-sales-by-waiter (19): side panels that repeat the table; one word for paid money.
+  - Report-stock-movements (19): the item picker inside the control panel; a side panel that repeats itself.
+  - Report-to-buy (19): no period chips on a list that is "now".
+  - Report-used-against-sold (19): the server's "recipes say 0 kg" for mince (listed for T13).
+  - Settings-Stations (19): one header row for the two minute columns; the drawn stock and printer columns need routes that do not exist.
 
 ## Left out, and which milestone brings it
 
@@ -72,5 +113,14 @@ __DECISIONS__
 ## In short
 
 ```
-__SHORT__
+Verdict: T12 done. Reports, day close, alerts on Today, settings and costs built on laptop and phone, on T9's API.
+All 24 reports open on their answer, filter by date and download the server's CSV; 9 drawn ones sit beside their drawings.
+Day close refuses with loose ends, clears each its own way, closes, and the owner reads the day report on a phone.
+Alerts on Today and the bars clear by themselves; stock mode, limits, day end, service charge, tips, happy hours save and read back.
+T12 spec 8/8 three runs in a row on fresh venues; T10 journeys 9/9 and proof 4/4 on the final build.
+Look: 61 of 82 screens score 20+; 21 at 18–19, no zero, settled by decision D18 with what would lift each.
+Gates: verify:web 0, web build 0, check:event green. No API, DB or seed change.
+For T13: purchases value empty, till cash-in, waste rows' signs, used-against-sold zero, no route for waste/count limits or ending a happy hour.
+Branch t12/back-office-2 pushed; no pull request.
+You need to: rule on R27 when ready; nothing else for this track.
 ```

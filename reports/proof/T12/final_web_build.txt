@@ -1,6 +1,6 @@
-loadmaster: #9784 `web-build` resumed its place in line
-loadmaster: #9784 `web-build` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9783 `api-e2e-jest-order` for 3m24s
-loadmaster: #9784 `web-build` started after waiting 19s
+loadmaster: #9807 `web-build` resumed its place in line
+loadmaster: #9807 `web-build` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #9804 `api-e2e` for 7m03s, #9806 `test-e2e` for 8m46s
+loadmaster: #9807 `web-build` started after waiting 12s
   ▲ Next.js 14.2.35
 
    Linting and checking validity of types ...
@@ -88,7 +88,7 @@ Route (pages)                                              Size     First Load J
 ├ ƒ /manager/operations/orders                             350 B           207 kB
 ├ ƒ /manager/operations/reservations                       351 B           207 kB
 ├ ƒ /manager/operations/tables                             264 B          95.1 kB
-├ ○ /manager/overview                                      5.77 kB         152 kB
+├ ○ /manager/overview                                      5.88 kB         152 kB
 ├ ○ /manager/overview/close                                9.63 kB         155 kB
 ├ ○ /manager/reports                                       1.23 kB         164 kB
 ├ ○ /manager/reports/[key]                                 300 B           167 kB
@@ -153,4 +153,4 @@ Route (pages)                                              Size     First Load J
 ○  (Static)   prerendered as static content
 ƒ  (Dynamic)  server-rendered on demand
 
-loadmaster: #9784 `web-build` passed in 32s (exit 0; waited 19s)
+loadmaster: #9807 `web-build` passed in 1m12s (exit 0; waited 12s)

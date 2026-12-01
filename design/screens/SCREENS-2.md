@@ -181,29 +181,29 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Settings-Limits-Phone` | 390 × 844 | Manager | Settings, limits: caps, PIN thresholds, till and count differences, phone | `/manager/settings#limits` | U7, needs E9 | built · scored 21/24 (T10, independent review) |
 | `Settings-Business-Day` | 1440 × 900 | Manager | Settings, the business day: when it ends, what resets | `/manager/settings#the` | U7, needs E11 | built · scored 21/24 (T10, independent review) |
 | `Settings-Business-Day-Phone` | 390 × 844 | Manager | Settings, the business day: when it ends, what resets, phone | `/manager/settings#the` | U7, needs E11 | built · scored 22/24 (T10, independent review) |
-| `Day-Close` | 1440 × 900 | Manager | Day close: the loose ends and the way out of each; the day report after | `/manager/overview/close (new)` | U9, needs E11 | drawn, awaiting the owner |
-| `Day-Close-Phone` | 390 × 844 | Manager | Day close on a phone | `/manager/overview/close (new)` | U9, needs E11 | drawn, awaiting the owner |
+| `Day-Close` | 1440 × 900 | Manager | Day close: the loose ends and the way out of each; the day report after | `/manager/overview/close (new)` | U9, needs E11 | built · scored 22/24 (T12, independent review) |
+| `Day-Close-Phone` | 390 × 844 | Manager | Day close on a phone | `/manager/overview/close (new)` | U9, needs E11 | built · scored 20/24 (T12, independent review) |
 
 ## 9. Reports
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Report-Day` | 1440 × 900 | Owner, manager | The day report: sales, how it was paid, what went wrong, what sold most | `/manager/reports/day (new)` | U9, needs E11 | drawn, awaiting the owner |
-| `Report-Day-Phone` | 390 × 844 | Owner, manager | The day report: sales, how it was paid, what went wrong, what sold most, phone | `/manager/reports/day (new)` | U9, needs E11 | drawn, awaiting the owner |
-| `Report-Till` | 1440 × 900 | Cashier (own), supervisor, manager | Till report: float, cash in, paid out, dropped, counted, difference | `/manager/reports/till (new)` | U9, needs E11 | drawn, awaiting the owner |
-| `Report-Till-Phone` | 390 × 844 | Cashier (own), supervisor, manager | Till report: float, cash in, paid out, dropped, counted, difference, phone | `/manager/reports/till (new)` | U9, needs E11 | drawn, awaiting the owner |
-| `Report-Voids` | 1440 × 900 | Manager | Voids: what, who asked, who approved, made or not, why, value | `/manager/reports/voids (new)` | U9, needs E1 | drawn, awaiting the owner |
-| `Report-Voids-Phone` | 390 × 844 | Manager | Voids: what, who asked, who approved, made or not, why, value, phone | `/manager/reports/voids (new)` | U9, needs E1 | drawn, awaiting the owner |
-| `Report-Sales-By-Item` | 1440 × 900 | Manager | Sales by item and group: what sells, what does not | `/manager/reports/sales-by-item (new)` | U9 | drawn, awaiting the owner |
-| `Report-Sales-By-Item-Phone` | 390 × 844 | Manager | Sales by item and group: what sells, what does not, phone | `/manager/reports/sales-by-item (new)` | U9 | drawn, awaiting the owner |
-| `Report-Ticket-Times` | 1440 × 900 | Manager, chef | Ticket times: how long by station and hour, how many late | `/manager/reports/ticket-times (new)` | U9, needs E5 | drawn, awaiting the owner |
-| `Report-Ticket-Times-Phone` | 390 × 844 | Manager, chef | Ticket times: how long by station and hour, how many late, phone | `/manager/reports/ticket-times (new)` | U9, needs E5 | drawn, awaiting the owner |
-| `Report-Stock-On-Hand` | 1440 × 900 | Store keeper, manager, accountant | Stock on hand: what is in each store and what it is worth | `/manager/reports/stock-on-hand (new)` | U9, needs E7 and E8 | drawn, awaiting the owner |
-| `Report-Stock-On-Hand-Phone` | 390 × 844 | Store keeper, manager, accountant | Stock on hand: what is in each store and what it is worth, phone | `/manager/reports/stock-on-hand (new)` | U9, needs E7 and E8 | drawn, awaiting the owner |
-| `Report-Count-Differences` | 1440 × 900 | Manager, accountant, owner | Count differences: what the count found against the books, with the manager’s note | `/manager/reports/count-differences (new)` | U9, needs E7 | drawn, awaiting the owner |
-| `Report-Count-Differences-Phone` | 390 × 844 | Manager, accountant, owner | Count differences: what the count found against the books, with the manager’s note, phone | `/manager/reports/count-differences (new)` | U9, needs E7 | drawn, awaiting the owner |
-| `Report-Cost-Margin` | 1440 × 900 | Accountant, manager | Cost and margin per item; items with no cost | `/manager/reports/cost-margin (new)` | U9, needs E8 | drawn, awaiting the owner |
-| `Report-Cost-Margin-Phone` | 390 × 844 | Accountant, manager | Cost and margin per item; items with no cost, phone | `/manager/reports/cost-margin (new)` | U9, needs E8 | drawn, awaiting the owner |
+| `Report-Day` | 1440 × 900 | Owner, manager | The day report: sales, how it was paid, what went wrong, what sold most | `/manager/reports/day (new)` | U9, needs E11 | built · scored 20/24 (T12, independent review) |
+| `Report-Day-Phone` | 390 × 844 | Owner, manager | The day report: sales, how it was paid, what went wrong, what sold most, phone | `/manager/reports/day (new)` | U9, needs E11 | built · scored 21/24 (T12, independent review) |
+| `Report-Till` | 1440 × 900 | Cashier (own), supervisor, manager | Till report: float, cash in, paid out, dropped, counted, difference | `/manager/reports/till (new)` | U9, needs E11 | built · scored 20/24 (T12, independent review) |
+| `Report-Till-Phone` | 390 × 844 | Cashier (own), supervisor, manager | Till report: float, cash in, paid out, dropped, counted, difference, phone | `/manager/reports/till (new)` | U9, needs E11 | built · scored 21/24 (T12, independent review) |
+| `Report-Voids` | 1440 × 900 | Manager | Voids: what, who asked, who approved, made or not, why, value | `/manager/reports/voids (new)` | U9, needs E1 | built · scored 20/24 (T12, independent review) |
+| `Report-Voids-Phone` | 390 × 844 | Manager | Voids: what, who asked, who approved, made or not, why, value, phone | `/manager/reports/voids (new)` | U9, needs E1 | built · scored 21/24 (T12, independent review) |
+| `Report-Sales-By-Item` | 1440 × 900 | Manager | Sales by item and group: what sells, what does not | `/manager/reports/sales-by-item (new)` | U9 | built · scored 20/24 (T12, independent review) |
+| `Report-Sales-By-Item-Phone` | 390 × 844 | Manager | Sales by item and group: what sells, what does not, phone | `/manager/reports/sales-by-item (new)` | U9 | built · scored 20/24 (T12, independent review) |
+| `Report-Ticket-Times` | 1440 × 900 | Manager, chef | Ticket times: how long by station and hour, how many late | `/manager/reports/ticket-times (new)` | U9, needs E5 | built · scored 19/24 (T12, independent review), below the pass mark (T12 decision D18) |
+| `Report-Ticket-Times-Phone` | 390 × 844 | Manager, chef | Ticket times: how long by station and hour, how many late, phone | `/manager/reports/ticket-times (new)` | U9, needs E5 | built · scored 20/24 (T12, independent review) |
+| `Report-Stock-On-Hand` | 1440 × 900 | Store keeper, manager, accountant | Stock on hand: what is in each store and what it is worth | `/manager/reports/stock-on-hand (new)` | U9, needs E7 and E8 | built · scored 20/24 (T12, independent review) |
+| `Report-Stock-On-Hand-Phone` | 390 × 844 | Store keeper, manager, accountant | Stock on hand: what is in each store and what it is worth, phone | `/manager/reports/stock-on-hand (new)` | U9, needs E7 and E8 | built · scored 21/24 (T12, independent review) |
+| `Report-Count-Differences` | 1440 × 900 | Manager, accountant, owner | Count differences: what the count found against the books, with the manager’s note | `/manager/reports/count-differences (new)` | U9, needs E7 | built · scored 20/24 (T12, independent review) |
+| `Report-Count-Differences-Phone` | 390 × 844 | Manager, accountant, owner | Count differences: what the count found against the books, with the manager’s note, phone | `/manager/reports/count-differences (new)` | U9, needs E7 | built · scored 21/24 (T12, independent review) |
+| `Report-Cost-Margin` | 1440 × 900 | Accountant, manager | Cost and margin per item; items with no cost | `/manager/reports/cost-margin (new)` | U9, needs E8 | built · scored 20/24 (T12, independent review) |
+| `Report-Cost-Margin-Phone` | 390 × 844 | Accountant, manager | Cost and margin per item; items with no cost, phone | `/manager/reports/cost-margin (new)` | U9, needs E8 | built · scored 21/24 (T12, independent review) |
 
 The other 16 reports of `docs/direction/05-reports.md` (sales by hour, sales by waiter, payments by method, discounts and on the house, refunds and reopened bills, exceptions, approvals log, sold-out log, low stock and To buy, stock movements, requests, waste by reason, staff meals, used against sold, purchases, bookings) follow this layout: the control panel with period chips and Download; four tiles; the rows in one table; a 420 px side panel; on a phone two tiles and the rows. The waste report is the approved `Manager-Waste-Report`.
 

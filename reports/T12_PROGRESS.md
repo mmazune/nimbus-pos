@@ -5,8 +5,8 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
 
 ## Now
 
-- Phase 1 done: T10's journeys 9/9 three runs in a row on fresh demo venues against T9's API (`reports/proof/T12/phase1_t10_journeys_run{1,2,3}.txt`); T10's proof spec 4/4 (`phase1_t10_proof_spec.txt`). Nothing on screen broke under T9's changes.
-- Phases 2–5 built (commit 53015e8 and after): report book screens, day close, alerts on Today and the bars, settings, costs per serving. Next: build, run `e2e/t12/journeys.spec.ts`, fix, score, three runs.
+- All six phases done; report written (`reports/T12_REPORT.md`). Final build `d6295cb`: T12 spec 8/8 three runs in a row, T10 journeys 9/9, T10 proof 4/4, verify:web and build green, check:event green. Look: 61/82 at 20+, the rest settled by D18.
+- Next: nothing; branch pushed.
 
 ## Decisions taken
 
@@ -30,3 +30,8 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
 - D17 The loadmaster queue wrapper sometimes passes a fractional `LOADMASTER_MAX_WAIT` that loadmaster refuses; reported to the router (`ccr report` r3de1b934). T12 runs tasks through a small retry wrapper that re-runs only when the job gave up waiting.
 
 ## Left out, and why
+- D18 21 screens at 18–19 after three review rounds, each named with what would lift it (see the report).
+
+## Left out, and why
+
+See the report's "Left out" table (waste/count limits and ending a happy hour need T13 routes; figures the report answers do not hold; purchases' empty value; payment intents as a way out; receive/not-arrived driven in a browser; alert history; R27).
