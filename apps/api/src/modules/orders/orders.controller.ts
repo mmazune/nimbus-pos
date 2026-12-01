@@ -1,3 +1,5 @@
+import { keyed } from '../../common/idempotent/keyed';
+import { Bg3ReliabilityService } from '../bg3-reliability';
 import {
   Controller,
   Get,
@@ -32,7 +34,11 @@ type WaiterActor = ActorLike & { id: string; email?: string };
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(
+    private readonly ordersService: OrdersService,
+    // T13 phase 3: open, add, send and void take an Idempotency-Key (a dropped connection).
+    private readonly bg3: Bg3ReliabilityService,
+  ) {}
 
   // E1F (review ruling 4): the line void under the same prefix as every other order route.
   // The first path, /api/orders/:orderId/items/:itemId/void, stays so no caller breaks.
@@ -47,11 +53,13 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ordersService.voidOrderItem(user.id, ctx, orderId, itemId, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-      actor: user,
-    });
+    return keyed(this.bg3, req, 'pos.orders.void-line', { orderId, itemId, dto }, () =>
+      this.ordersService.voidOrderItem(user.id, ctx, orderId, itemId, dto, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+        actor: user,
+      }),
+    );
   }
 
   @Post()
@@ -62,11 +70,13 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ordersService.createOrder(user.id, ctx, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-      actor: user,
-    });
+    return keyed(this.bg3, req, 'pos.orders.open', { dto }, () =>
+      this.ordersService.createOrder(user.id, ctx, dto, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+        actor: user,
+      }),
+    );
   }
 
   @Get()
@@ -96,11 +106,13 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ordersService.addOrderItem(user.id, ctx, id, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-      actor: user,
-    });
+    return keyed(this.bg3, req, 'pos.orders.add', { id, dto }, () =>
+      this.ordersService.addOrderItem(user.id, ctx, id, dto, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+        actor: user,
+      }),
+    );
   }
 
   @Patch(':id/items/:itemId')
@@ -146,11 +158,13 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ordersService.sendOrder(user.id, ctx, id, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-      actor: user,
-    });
+    return keyed(this.bg3, req, 'pos.orders.send', { id, dto }, () =>
+      this.ordersService.sendOrder(user.id, ctx, id, dto, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+        actor: user,
+      }),
+    );
   }
 
   @Post(':id/in-kitchen')
@@ -234,11 +248,13 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ordersService.voidOrder(user.id, ctx, id, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-      actor: user,
-    });
+    return keyed(this.bg3, req, 'pos.orders.void', { id, dto }, () =>
+      this.ordersService.voidOrder(user.id, ctx, id, dto, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+        actor: user,
+      }),
+    );
   }
 }
 
@@ -251,7 +267,10 @@ export class OrdersController {
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class OrderItemVoidController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(
+    private readonly ordersService: OrdersService,
+    private readonly bg3: Bg3ReliabilityService,
+  ) {}
 
   @Post(':orderId/items/:itemId/void')
   @HttpCode(HttpStatus.OK)
@@ -264,10 +283,12 @@ export class OrderItemVoidController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ordersService.voidOrderItem(user.id, ctx, orderId, itemId, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-      actor: user,
-    });
+    return keyed(this.bg3, req, 'pos.orders.void-line', { orderId, itemId, dto }, () =>
+      this.ordersService.voidOrderItem(user.id, ctx, orderId, itemId, dto, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+        actor: user,
+      }),
+    );
   }
 }

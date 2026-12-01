@@ -172,7 +172,10 @@ export class IdempotencyService {
       data: {
         status: opts.failed ? 'FAILED' : 'SUCCEEDED',
         statusCode: opts.statusCode,
-        responseBody: opts.body === undefined ? undefined : (opts.body as any),
+        // T13 phase 3: kept exactly as it went over the wire (a Decimal is the string the first
+        // answer carried, never a number), so a replay answers the same way.
+        responseBody:
+          opts.body === undefined ? undefined : JSON.parse(JSON.stringify(opts.body ?? null)),
         responseRef: opts.responseRef ?? null,
         failureSummary: opts.failureSummary ?? null,
         completedAt: new Date(),

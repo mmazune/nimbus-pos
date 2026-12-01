@@ -571,6 +571,18 @@ export class OrdersService {
     await this.assertWaiterShiftOpen(meta.actor, ctx);
 
     const quantity = dto.quantity ?? 1;
+    // T13 phase 3: a line taken on the device while the connection was down keeps its own time.
+    let takenAt: Date | null = null;
+    if (dto.takenAt) {
+      takenAt = new Date(dto.takenAt);
+      const now = Date.now();
+      if (takenAt.getTime() > now + 60_000 || takenAt.getTime() < now - 12 * 3600_000) {
+        throw new BadRequestException({
+          code: 'TAKEN_AT_OUT_OF_RANGE',
+          message: 'takenAt must be within the last 12 hours and not in the future',
+        });
+      }
+    }
 
     // E1F (B2): the status is judged under the order's row lock, and the line and the new
     // totals are written in the same transaction, so a line cannot land on an order that a
@@ -611,6 +623,7 @@ export class OrdersService {
 
       const created = await tx.orderItem.create({
         data: {
+          ...(takenAt ? { createdAt: takenAt } : {}),
           orderId,
           menuItemId: dto.menuItemId,
           menuItemServingId: dto.menuItemServingId ?? null,

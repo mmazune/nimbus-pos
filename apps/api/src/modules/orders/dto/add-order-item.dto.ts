@@ -1,4 +1,13 @@
-import { IsBoolean, Max, IsString, IsOptional, IsInt, Min, MaxLength } from 'class-validator';
+import {
+  IsISO8601,
+  IsBoolean,
+  Max,
+  IsString,
+  IsOptional,
+  IsInt,
+  Min,
+  MaxLength,
+} from 'class-validator';
 
 export class AddOrderItemDto {
   @IsString()
@@ -41,4 +50,13 @@ export class AddOrderItemDto {
   @IsOptional()
   @IsBoolean()
   takeaway?: boolean;
+
+  /**
+   * T13 phase 3: when the line was taken on the device (ISO time). A line held on a phone while
+   * the connection was down and sent later keeps its own time. At most 12 hours back; never
+   * ahead of the server by more than a minute. Omit it and the line is timed on arrival.
+   */
+  @IsOptional()
+  @IsISO8601()
+  takenAt?: string;
 }
