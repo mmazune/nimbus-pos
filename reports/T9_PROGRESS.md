@@ -5,15 +5,15 @@ Rules: `docs/prompts/LONG-RUN-RULES.md`, `docs/prompts/LOCAL-RUN.md` (T9 reviews
 
 | phase | state | last commit |
 |---|---|---|
-| 0 review of T6 (RT6 steps 2-8) | done: verdict blockers, 37 probes (21 fail on faults) | (this commit) |
-| 1 order numbers and split | not started | |
-| 2 sold out from stock, alerts | not started | |
-| 3 cost | not started | |
-| 4 reports and day close | not started | |
-| 5 money exceptions | not started | |
+| 0 review of T6 (RT6 steps 2-8) | done: verdict blockers, 37 probes; all fixed or answered | 2f97c00 |
+| 1 order numbers and split | done | 38f732d |
+| 2 sold out from stock, alerts | done | 971d34d |
+| 3 cost | done | 950e973 |
+| 4 reports and day close | done | 7b576d7 |
+| 5 money exceptions | done | 893811f |
 
 ## Next
-Phase 1: order numbers (R2) + split lock (R3) + real case "Split, then a new table". Then fix(rt6f) commits for every other blocker/should-fix before phase 2.
+All phases and gates done; report written (reports/T9_REPORT.md); branch pushed.
 
 ## Decisions taken
 - D0 Database names are `nimbus_event_t9_<x>`: the existing guard (`apps/api/test/support/event-db-guard.ts`) refuses any name not starting `nimbus_event_`, and LOCAL-RUN wants the track first. `nimbus_event_t9_` keeps the guard unchanged and is unique to T9.

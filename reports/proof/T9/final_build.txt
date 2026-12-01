@@ -1,6 +1,2 @@
-loadmaster: #9417 `api-build` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9416 `api-e2e` for 3.6s
-qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
-qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
-qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
-loadmaster: #9417 `api-build` started after waiting 3m25s
-loadmaster: #9417 `api-build` passed in 12s (exit 0; waited 3m25s)
+loadmaster: #9440 `api-build` started
+loadmaster: #9440 `api-build` passed in 14s (exit 0)

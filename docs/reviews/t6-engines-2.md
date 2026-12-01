@@ -85,3 +85,11 @@ fault is there. Run on a fresh throwaway database (`nimbus_event_t9_a`, Postgres
 Phase 1 fixes R2 and R3 (order numbers, split lock). Every other blocker and should-fix is fixed
 before phase 2 starts, one `fix(rt6f): …` commit each with its probe passing; notes are answered in
 `reports/T9_REPORT.md`.
+
+## After the fixes (T9, same session — an independent check is still owed)
+
+Every blocker and should-fix above is fixed in a `fix(rt6f)` or phase-1 commit on `t9/engines-3`;
+R3 and R7 were not reproduced; R10, R11, R19, R21, R27, R28 are answered in `reports/T9_REPORT.md`.
+All 37 probes pass, three runs in a row on fresh databases (`reports/proof/T9/final_cases_run_{1,2,3}.txt`).
+Correction to the count above: of the 21 reds before the fixes, two ("last serving", "held line")
+failed only because R2 had poisoned order creation in that run; 19 were faults of their own.
