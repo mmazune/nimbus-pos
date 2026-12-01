@@ -154,7 +154,7 @@ export function TeamScreen() {
           <Text variant="sup" tone="muted">Both waiters see the change. Sales already sent stay counted for the first waiter.</Text>
           {failure ? <Text variant="sup" tone="red">{failure}</Text> : null}
           {/* The one filled button stays in view at the foot of the panel. */}
-          <div className="sticky bottom-kit-0 flex bg-kit-card pb-kit-4 pt-kit-8" data-team-foot>
+          <div className="sticky bottom-kit-0 flex bg-kit-card pb-kit-4 pt-kit-8" data-team-foot data-keep-in-view>
             <Button tone="filled" fill disabled={busy || !to || picked.length === 0} onClick={() => void move()}>
               {busy ? "Moving…" : to && picked.length ? `Move ${picked.length === 1 ? "1 table" : `${picked.length} tables`} to ${people.find((p) => p.userId === to)?.name}` : "Pick tables and a person"}
             </Button>

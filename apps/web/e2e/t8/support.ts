@@ -50,8 +50,9 @@ export function expectNoPin(text: string, pins: string[], where: string) {
  * (Start my shift; the setup-code step). Every other rule is the same.
  */
 /**
- * T8 addition to rule 10: the screen's filled button and a sheet's footer buttons are inside the
- * viewport (not below the fold or cut by its edge). Returns what lies outside.
+ * T8 addition to rule 10: a sheet's footer buttons, the order screen's filled button and any
+ * footer marked `data-keep-in-view` are inside the viewport (not below the fold or cut by its edge).
+ * Returns what lies outside.
  */
 export async function offScreenActions(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -69,9 +70,12 @@ export async function offScreenActions(page: Page): Promise<string[]> {
       if (cs.display === "none" || cs.visibility === "hidden") continue;
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) continue;
+      // What must stay in view: a sheet's footer, the order screen's filled button, and any footer a
+      // screen marks to stay in view. A long page may end with its button below the fold (Me, Log out).
       const filled = cs.backgroundColor === primaryRgb && !el.closest("header, nav");
       const inFooter = Boolean(modal && el.closest("[data-sheet-foot]"));
-      if (!filled && !inFooter) continue;
+      const mustShow = inFooter || (filled && Boolean(el.closest("[data-order-screen], [data-keep-in-view]")));
+      if (!mustShow) continue;
       if (r.bottom > window.innerHeight + 1 || r.top < -1 || r.right > window.innerWidth + 1) out.push(`${(el.textContent ?? "").trim().slice(0, 40)} ${Math.round(r.top)}..${Math.round(r.bottom)}`);
     }
     return out;
