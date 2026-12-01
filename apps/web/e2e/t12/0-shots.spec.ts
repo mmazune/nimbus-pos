@@ -6,7 +6,9 @@ import { LAPTOP, PHONE, costTheBurger, prove, signIn, venue } from "./helpers";
  * T12 — the screens T12 changed that the journeys do not photograph (Done-when 5), each measured for
  * rule 10: the owner's branch, the item screen's saved cost, the accountant's and owner's phone
  * pages, the date sheet on both sizes (the phone's other periods live there), and the day-close
- * sheets, with one loose end cleared on a phone.
+ * sheets, with one loose end cleared on a phone. It runs before journeys.spec.ts (the file name
+ * sorts first) because it needs the business day still open, and it settles the payment it leaves
+ * pending so the journeys find the venue as they expect.
  */
 test.describe.configure({ mode: "serial" });
 
@@ -67,7 +69,7 @@ test("changed screens, and the date sheet on both sizes", async ({ browser }) =>
   // Day-close sheets on a laptop: count, reference, carry.
   const st = await venue.ok("manager1", "GET", "day-close");
   const open = (st.looseEnds as Json[]).find((e) => e.kind === "OPEN_TABLE");
-  await venue.ok("cashier1", "POST", `pos/orders/${open!.subjectId}/payments/pending`, { amount: "5000", payerPhone: "+256700000125" });
+  const pend = await venue.ok("cashier1", "POST", `pos/orders/${open!.subjectId}/payments/pending`, { amount: "5000", payerPhone: "+256700000125" });
   await man.goto("/manager/overview/close");
   await man.locator('[data-loose-end="TILL_NOT_COUNTED"]').getByRole("button", { name: "Count and close" }).click();
   await prove(man, "Day-Close-Count");
@@ -90,5 +92,6 @@ test("changed screens, and the date sheet on both sizes", async ({ browser }) =>
   await expect(manPh.getByRole("dialog")).toHaveCount(0);
   const after = (await venue.ok("manager1", "GET", "day-close")).looseEnds.filter((e: Json) => e.kind === "OPEN_TABLE").length;
   expect(after, "one table carried to tomorrow from the phone").toBe(before - 1);
+  await venue.ok("manager1", "POST", `payments/${pend.id}/confirm-pending`, { reference: "MP-T12-0002" });
   for (const p of [own, ownPh, man, manPh, acc]) await p.context().close();
 });

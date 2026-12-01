@@ -1,6 +1,10 @@
-loadmaster: #9802 `web-verify` resumed its place in line
-loadmaster: #9802 `web-verify` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9801 `test` for 19m02s (usually 17m12s)
-loadmaster: #9802 `web-verify` started after waiting 30s
+loadmaster: #9848 `web-verify` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use); running: #9845 `web-e2e` for 1m07s
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 2m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 4m00s)
+loadmaster: #9848 `web-verify` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #9848 `web-verify` started after waiting 4m14s
 
 > nimbus-pos@0.0.0 verify:web /Users/mosesmazune/Code/nimbus-t10
 > pnpm --filter @nimbus-pos/web lint && pnpm --filter @nimbus-pos/web typecheck && node tools/check-ui.mjs
@@ -19,4 +23,4 @@ check:ui apps/web/src/screens: 81 file(s)
 check:ui scanned 120 files with 6 rules; 61 kit colour and type names
 check:ui allowed 0 hit(s) via 0 allow entries
 check:ui green
-loadmaster: #9802 `web-verify` passed in 18s (exit 0; waited 30s)
+loadmaster: #9848 `web-verify` passed in 15s (exit 0; waited 4m14s)

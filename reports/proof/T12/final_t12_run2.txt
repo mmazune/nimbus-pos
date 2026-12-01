@@ -1,6 +1,6 @@
-loadmaster: #9811 `t12-browser` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #9806 `test-e2e` for 17m32s, #9810 `api-e2e` for 0.2s
-loadmaster: #9811 `t12-browser` started after waiting 31s
-t10-stack: database nimbus_event_t12_be2569eb
+loadmaster: #9847 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9845 `web-e2e` for 48s
+loadmaster: #9847 `t12-browser` started after waiting 2m44s
+t10-stack: database nimbus_event_t12_0723cca7
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
   people             21
@@ -32,18 +32,19 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 38077 on :4200, branch cmx59swfu0003z6vtik63gveh
+t10-stack: API pid 78991 on :4200, branch cmx5c6ka3000360a3d63il6vf
 
-Running 8 tests using 1 worker
+Running 9 tests using 1 worker
 
-  ✓  1 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (30.5s)
-  ✓  2 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (1.3s)
-  ✓  3 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (4.2s)
-  ✓  4 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (6.1s)
-  ✓  5 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (3.5s)
-  ✓  6 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.8s)
-  ✓  7 [t12] › e2e/t12/journeys.spec.ts:332:5 › the other settings save and read back from the server (5.2s)
-  ✓  8 [t12] › e2e/t12/journeys.spec.ts:378:5 › Today and the bars show alerts that clear by themselves (7.0s)
+  ✓  1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (11.3s)
+  ✓  2 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (27.3s)
+  ✓  3 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (1.3s)
+  ✓  4 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (3.1s)
+  ✓  5 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (5.3s)
+  ✓  6 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (3.4s)
+  ✓  7 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.3s)
+  ✓  8 [t12] › e2e/t12/journeys.spec.ts:332:5 › the other settings save and read back from the server (4.7s)
+  ✓  9 [t12] › e2e/t12/journeys.spec.ts:378:5 › Today and the bars show alerts that clear by themselves (5.8s)
 
-  8 passed (1.0m)
-loadmaster: #9811 `t12-browser` passed in 1m54s (exit 0; waited 31s)
+  9 passed (1.1m)
+loadmaster: #9847 `t12-browser` passed in 1m48s (exit 0; waited 2m44s)

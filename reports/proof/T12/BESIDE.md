@@ -54,6 +54,19 @@ Left: the approved drawing (or, for a screen with no drawing of its own, the dra
 | [Settings-Money-Phone](Settings-Money-Phone.png) | [Settings-Limits-Phone](../../../design/screens/png/Settings-Limits-Phone.png) | [beside](beside/Settings-Money-Phone.png) |
 | [Settings-Happy-Hours](Settings-Happy-Hours.png) | [Settings-Limits](../../../design/screens/png/Settings-Limits.png) | [beside](beside/Settings-Happy-Hours.png) |
 | [Settings-Happy-Hours-Phone](Settings-Happy-Hours-Phone.png) | [Settings-Limits-Phone](../../../design/screens/png/Settings-Limits-Phone.png) | [beside](beside/Settings-Happy-Hours-Phone.png) |
+| [Owner-Branch](Owner-Branch.png) | [Owner-Branch](../../../design/screens/png/Owner-Branch.png) | [beside](beside/Owner-Branch.png) |
+| [Owner-Branch-Phone](Owner-Branch-Phone.png) | [Owner-Branch-Phone](../../../design/screens/png/Owner-Branch-Phone.png) | [beside](beside/Owner-Branch-Phone.png) |
+| [Owner-Branches-Phone](Owner-Branches-Phone.png) | [Owner-Branches-Phone](../../../design/screens/png/Owner-Branches-Phone.png) | [beside](beside/Owner-Branches-Phone.png) |
+| [Owner-Alerts-Phone](Owner-Alerts-Phone.png) | [Owner-Phone-Today](../../../design/screens/png/Owner-Phone-Today.png) | [beside](beside/Owner-Alerts-Phone.png) |
+| [Manager-Item](Manager-Item.png) | [Manager-Item](../../../design/screens/png/Manager-Item.png) | [beside](beside/Manager-Item.png) |
+| [Manager-Item-Phone](Manager-Item-Phone.png) | [Manager-Item](../../../design/screens/png/Manager-Item.png) | [beside](beside/Manager-Item-Phone.png) |
+| [Accountant-Today-Phone](Accountant-Today-Phone.png) | [Accountant-Phone-Costs](../../../design/screens/png/Accountant-Phone-Costs.png) | [beside](beside/Accountant-Today-Phone.png) |
+| [Report-Choose-Dates](Report-Choose-Dates.png) | [Report-Voids](../../../design/screens/png/Report-Voids.png) | [beside](beside/Report-Choose-Dates.png) |
+| [Report-Other-Dates-Phone](Report-Other-Dates-Phone.png) | [Report-Voids-Phone](../../../design/screens/png/Report-Voids-Phone.png) | [beside](beside/Report-Other-Dates-Phone.png) |
+| [Day-Close-Count](Day-Close-Count.png) | [Day-Close](../../../design/screens/png/Day-Close.png) | [beside](beside/Day-Close-Count.png) |
+| [Day-Close-Reference](Day-Close-Reference.png) | [Day-Close](../../../design/screens/png/Day-Close.png) | [beside](beside/Day-Close-Reference.png) |
+| [Day-Close-Carry](Day-Close-Carry.png) | [Day-Close](../../../design/screens/png/Day-Close.png) | [beside](beside/Day-Close-Carry.png) |
+| [Day-Close-Carry-Phone](Day-Close-Carry-Phone.png) | [Day-Close-Phone](../../../design/screens/png/Day-Close-Phone.png) | [beside](beside/Day-Close-Carry-Phone.png) |
 | [Reports-List](Reports-List.png) | [Report-Day](../../../design/screens/png/Report-Day.png) | [beside](beside/Reports-List.png) |
 | [Reports-List-Phone](Reports-List-Phone.png) | [Report-Day-Phone](../../../design/screens/png/Report-Day-Phone.png) | [beside](beside/Reports-List-Phone.png) |
 

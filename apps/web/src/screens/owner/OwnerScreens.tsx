@@ -273,10 +273,10 @@ export function OwnerBranchScreen({ branchId }: { branchId: string }) {
               <StatRow
                 label="Today"
                 stats={[
-                  { key: "sales", label: "Paid today", value: ugx(paidOf(r)), line: `${r.dash?.today.orderCount ?? 0} bills paid` },
+                  { key: "sales", label: "Paid today, UGX", value: figure(paidOf(r)), line: `${r.dash?.today.orderCount ?? 0} bills paid` },
                   { key: "open", label: "Open now", value: `${r.dash?.openOrders ?? 0} bills` },
-                  { key: "voids", label: "Voids today", value: ugx(String(r.today?.totals.voidValue ?? "0")), line: `${Number(r.today?.totals.voidLines ?? 0)} lines` },
-                  { key: "week", label: "Paid this week", value: ugx(String(r.week?.totals.paidTotal ?? "0")), line: `${Number(r.week?.totals.voidLines ?? 0)} voids · from Monday` },
+                  { key: "voids", label: "Voids today, UGX", value: figure(toCents(String(r.today?.totals.voidValue ?? "0"))), line: `${Number(r.today?.totals.voidLines ?? 0)} lines` },
+                  { key: "week", label: "Paid this week, UGX", value: figure(toCents(String(r.week?.totals.paidTotal ?? "0"))), line: "from Monday" },
                 ]}
               />
               <DayReports rows={[r]} phone={phone} go={(p) => void router.push(p)} />
@@ -319,7 +319,7 @@ export function OwnerAlertsScreen() {
               </div>
               <RowGroup>
                 {mine.map((k) => (
-                  <Row key={k.kind} title={KIND_WORD[k.kind]} line={k.firstTold.includes("OWNER") ? "Straight away" : k.climbAfterMin ? `If nobody acts in ${k.climbAfterMin >= 60 ? `${Math.round(k.climbAfterMin / 60)} h` : `${k.climbAfterMin} min`}` : "When it climbs"} />
+                  <Row key={k.kind} title={KIND_WORD[k.kind]} line={k.firstTold.includes("OWNER") ? "To you straight away, on Today and here" : k.climbAfterMin ? `To you if nobody acts in ${k.climbAfterMin >= 60 ? `${Math.round(k.climbAfterMin / 60)} h` : `${k.climbAfterMin} min`}` : "To you when it climbs"} />
                 ))}
               </RowGroup>
             </Card>

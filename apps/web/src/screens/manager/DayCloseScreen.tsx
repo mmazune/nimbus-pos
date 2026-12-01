@@ -45,6 +45,13 @@ const WAY_WORD: Record<Way, string> = {
   receive: "Receive it",
   "not-arrived": "Mark not arrived",
 };
+const KIND_HEAD: Record<string, string> = {
+  OPEN_TABLE: "Open tables",
+  UNSENT_LINE: "Lines never sent",
+  TILL_NOT_COUNTED: "Tills",
+  PAYMENT_PENDING: "Payments pending",
+  REQUEST_ON_ITS_WAY: "Store requests on their way",
+};
 const ORDER_OF: Record<string, number> = { OPEN_TABLE: 0, UNSENT_LINE: 1, TILL_NOT_COUNTED: 2, PAYMENT_PENDING: 3, REQUEST_ON_ITS_WAY: 4 };
 
 /**
@@ -223,8 +230,8 @@ export function DayCloseScreen() {
     const needs: Record<string, { label: string; hint?: string; ok: boolean; input?: "numeric" | "text"; password?: boolean }> = {
       carry: { label: "Why, if you want to say", ok: true },
       walk: { label: "What happened", hint: "The guests left without paying; the bill is closed as a walk-out with its value kept", ok: text.trim().length >= 3 },
-      count: { label: "Cash counted in the drawer, UGX", hint: "Count first; the drawer's expected figure stays hidden until you save", ok: /\d/.test(text), input: "numeric" },
-      reference: { label: "The mobile-money reference", hint: "From the guest's message", ok: text.trim().length >= 3 },
+      count: { label: "Cash counted in the drawer, UGX", hint: "Count first, then type the total; the drawer's expected figure stays hidden until you save", ok: /\d/.test(text), input: "numeric" },
+      reference: { label: "The mobile-money reference", hint: "From the guest's message, at least 3 characters; the button opens once it is typed", ok: text.trim().length >= 3 },
       method: { label: "Why the method changes", ok: text.trim().length >= 3 },
       receive: { label: "Your PIN, to say it arrived in full", ok: /^\d{4,12}$/.test(text), input: "numeric", password: true },
       "not-arrived": { label: "Your PIN, to say it did not arrive", ok: /^\d{4,12}$/.test(text), input: "numeric", password: true },
@@ -314,10 +321,18 @@ export function DayCloseScreen() {
                     </RowGroup>
                   ) : (
                     <div className="flex flex-col">
-                      {ends.map((e) => {
+                      {ends.map((e, i) => {
                         const d = describe(e);
+                        // A small heading before each kind, so a long list reads by kind.
+                        const head = i === 0 || ends[i - 1].kind !== e.kind ? (
+                          <div className="px-kit-16 pb-kit-4 pt-kit-12">
+                            <Text variant="cap" tone="muted" as="h3">{`${KIND_HEAD[e.kind] ?? "Other"} · ${ends.filter((x) => x.kind === e.kind).length}`}</Text>
+                          </div>
+                        ) : null;
                         return (
-                          <div key={`${e.kind}-${e.subjectId}`} data-loose-end={e.kind} className="flex items-center gap-kit-16 px-kit-16 py-kit-12 shadow-kit-line-bottom">
+                          <div key={`${e.kind}-${e.subjectId}`}>
+                          {head}
+                          <div data-loose-end={e.kind} className="flex items-center gap-kit-16 px-kit-16 py-kit-12 shadow-kit-line-bottom">
                             <div className="flex min-w-0 flex-1 flex-col">
                               <Text variant="body" strong>{d.title}</Text>
                               <Text variant="sup" tone="muted">{d.line}</Text>
@@ -329,6 +344,7 @@ export function DayCloseScreen() {
                                 </Button>
                               ))}
                             </div>
+                          </div>
                           </div>
                         );
                       })}

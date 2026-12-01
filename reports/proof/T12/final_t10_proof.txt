@@ -1,7 +1,11 @@
-loadmaster: #9819 `t10-proof` resumed its place in line
-loadmaster: #9819 `t10-proof` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #9806 `test-e2e` for 44m29s, #9818 `web-e2e` for 55s
-loadmaster: #9819 `t10-proof` started after waiting 13s
-t10-stack: database nimbus_event_t12_74a7c67b
+loadmaster: #9860 `t10-proof` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9858 `api-e2e` for 14s
+qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 2m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 3m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 4m00s)
+loadmaster: #9860 `t10-proof` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #9860 `t10-proof` started after waiting 4m04s
+t10-stack: database nimbus_event_t12_fea8eafe
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
   people             21
@@ -33,16 +37,40 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 51662 on :4200, branch cmx5ar26w0003nq03pdlwp4yj
+t10-stack: API pid 91955 on :4200, branch cmx5co0340003gas5l4y8z828
 
 Running 4 tests using 1 worker
 
   ✓  1 [t10] › e2e/t10/screens.proof.ts:68:5 › Done-when 4: no developer words on any back-office page, three roles, both sizes (4.8m)
-  ✓  2 [t10] › e2e/t10/screens.proof.ts:91:5 › every kept page is reachable from a bar or More (7.2s)
-  ✓  3 [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server (3.8s)
-  ✓  4 [t10] › e2e/t10/screens.proof.ts:215:5 › proof: an item sold by measure, the business day, the owner and accountant on a phone (12.0s)
+  ✓  2 [t10] › e2e/t10/screens.proof.ts:91:5 › every kept page is reachable from a bar or More (7.1s)
+  ✘  3 [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server (3.3s)
+  -  4 [t10] › e2e/t10/screens.proof.ts:215:5 › proof: an item sold by measure, the business day, the owner and accountant on a phone
 
-  Slow test file: [t10] › e2e/t10/screens.proof.ts (5.1m)
-  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
-  4 passed (5.2m)
-loadmaster: #9819 `t10-proof` passed in 5m49s (exit 0; waited 13s)
+
+  1) [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server ─────────────
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 400
+    Received:    201
+
+      203 |   await lap.getByRole("button", { name: "Suspend" }).click();
+      204 |   await expect(lap.getByText(/is suspended; their PIN no longer opens a terminal\./)).toBeVisible();
+    > 205 |   expect(await pinLogin(waiter.pin)).toBeGreaterThanOrEqual(400);
+          |                                      ^
+      206 |   await lap.getByRole("button", { name: "Make active again" }).click();
+      207 |   await expect(lap.getByText(/is active again\./)).toBeVisible();
+      208 |   expect([200, 201]).toContain(await pinLogin(waiter.pin));
+        at /Users/mosesmazune/Code/nimbus-t10/apps/web/e2e/t10/screens.proof.ts:205:38
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t10/.out/screens.proof.ts-writes-from-the-screens-reach-the-server-t10/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/t10/.out/screens.proof.ts-writes-from-the-screens-reach-the-server-t10/error-context.md
+
+  1 failed
+    [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server ──────────────
+  1 did not run
+  2 passed (5.0m)
+loadmaster: #9860 `t10-proof` failed in 5m40s (exit 1; waited 4m04s)
