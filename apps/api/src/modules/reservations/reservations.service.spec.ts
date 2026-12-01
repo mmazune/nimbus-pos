@@ -43,6 +43,10 @@ describe('ReservationsService', () => {
         findFirst: jest.fn(),
         create: jest.fn(),
       },
+      // T9 phase 1: the seated order is numbered by the allocator, in a transaction.
+      $executeRaw: jest.fn().mockResolvedValue(0),
+      $queryRaw: jest.fn().mockResolvedValue([{ max: null }]),
+      $transaction: jest.fn((cb: any) => cb(prisma)),
     };
     audit = { log: jest.fn().mockResolvedValue(undefined) };
 
@@ -93,7 +97,8 @@ describe('ReservationsService', () => {
   });
 
   it('should increment reservation number from last reservation', async () => {
-    prisma.reservation.findFirst.mockResolvedValueOnce({ reservationNumber: 'RES-000010' });
+    // T9: the next number is the numeric MAX of RES-n numbers in the branch, plus one.
+    prisma.$queryRaw.mockResolvedValueOnce([{ max: '10' }]);
     prisma.reservation.create.mockResolvedValue({
       id: 'res-2',
       reservationNumber: 'RES-000011',

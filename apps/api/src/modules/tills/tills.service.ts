@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  ForbiddenException,
   BadRequestException,
   Logger,
   OnModuleInit,
@@ -38,6 +39,17 @@ export class TillsService implements OnModuleInit {
   onModuleInit() {
     this.approvals.registerEffect('TILL_VARIANCE', {
       approve: async (tx, req, approverId) => {
+        // RT6 R6: the person whose drawer it is never signs off its own over or short.
+        const till = await tx.tillSession.findUnique({
+          where: { id: req.subjectId },
+          select: { operatorUserId: true, openedById: true },
+        });
+        if (till && (till.operatorUserId === approverId || till.openedById === approverId)) {
+          throw new ForbiddenException({
+            code: 'OWN_TILL',
+            message: 'Someone other than the till’s own cashier signs its difference',
+          });
+        }
         const done = await tx.tillSession.updateMany({
           where: { id: req.subjectId, varianceSignOffRequired: true, varianceSignedOffAt: null },
           data: {

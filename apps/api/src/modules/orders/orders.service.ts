@@ -1,3 +1,7 @@
+import { allocateOrderNumber } from './order-number';
+import { StockService } from '../stock/stock.service';
+import { happyHourPrice } from '../money-exceptions/happy-hour';
+import { StockAvailabilityService } from '../stock/stock-availability.service';
 import { recipeRowsForLine } from '../stock/line-ingredients';
 import { allowedActions } from './allowed-actions';
 import {
@@ -6,6 +10,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  Optional,
 } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
 import { Prisma, OrderStatus, ShiftStatus, TableStatus } from '@prisma/client';
@@ -24,6 +29,7 @@ import {
   MENU_AVAILABILITY_CHANGED,
   MenuAvailabilityChangedEvent,
   takeAvailabilityForSend,
+  SkippedLine,
   availabilityView,
 } from '../menu/availability-engine';
 import {
@@ -95,26 +101,17 @@ export class OrdersService {
     private readonly audit: AuditService,
     private readonly kdsService: KdsService,
     private readonly eventEmitter: EventEmitter2,
+    // RT6 R13: the send writes its stock rows in its own transaction. Optional so unit tests
+    // that build OrdersService alone still can.
+    @Optional() private readonly stock?: StockService,
+    @Optional() private readonly stockAvailability?: StockAvailabilityService,
   ) {}
 
   // ── Order Number Generation ──
-  // Format: ORD-XXXXXX, branch-scoped, sequential, concurrency-safe via DB
-
-  private async generateOrderNumber(branchId: string): Promise<string> {
-    const lastOrder = await this.prisma.order.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { orderNumber: true },
-    });
-
-    let nextSeq = 1;
-    if (lastOrder?.orderNumber) {
-      const match = lastOrder.orderNumber.match(/ORD-(\d+)/);
-      if (match) nextSeq = parseInt(match[1], 10) + 1;
-    }
-
-    return `ORD-${String(nextSeq).padStart(6, '0')}`;
-  }
+  // T9 phase 1: every order is numbered by allocateOrderNumber (branch advisory lock + numeric
+  // MAX over `ORD-<digits>` only), inside the transaction that creates it. The old "newest by
+  // created_at, plus one" read a split child `ORD-n-S1` as n and proposed a number that existed,
+  // so every later order answered 500 (T5 decision 20, RT6 R2).
 
   // ── Waiter MVP guard helpers ──
 
@@ -176,20 +173,21 @@ export class OrdersService {
       if (!table) throw new NotFoundException('Table not found in this branch');
     }
 
-    const orderNumber = await this.generateOrderNumber(ctx.branchId);
-
-    const order = await this.prisma.order.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        userId,
-        tableId: dto.tableId ?? null,
-        orderNumber,
-        serviceType: dto.serviceType,
-        notes: dto.notes ?? null,
-        metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
-      },
-    });
+    const order = await this.prisma.$transaction(async (tx) =>
+      tx.order.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          userId,
+          tableId: dto.tableId ?? null,
+          orderNumber: await allocateOrderNumber(tx, ctx.branchId),
+          serviceType: dto.serviceType,
+          notes: dto.notes ?? null,
+          metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+        },
+      }),
+    );
+    const orderNumber = order.orderNumber;
 
     await this.audit.log({
       actorUserId: userId,
@@ -365,6 +363,11 @@ export class OrdersService {
         offerBase = new Decimal(lockedOfferBase);
       } else if (menuItem.isOffer && menuItem.offerPrice !== null) {
         offerBase = new Decimal(menuItem.offerPrice);
+      } else {
+        // T9 phase 5: a happy-hour price for this item now is an offer like any other; the
+        // normal price stays beside the line and the price is locked on later edits.
+        const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date());
+        if (hh) offerBase = hh.price;
       }
     }
 
@@ -522,13 +525,27 @@ export class OrdersService {
       }
     }
 
-    const total = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
+    const afterDiscount = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
+    // T9 phase 5: the venue's service charge, a percentage added to the bill (0 by default).
+    const orderRow = await db.order.findUnique({ where: { id: orderId }, select: { orgId: true } });
+    const sc = orderRow
+      ? await db.orgSettings.findUnique({
+          where: { orgId: orderRow.orgId },
+          select: { serviceChargePct: true },
+        })
+      : null;
+    const serviceCharge = afterDiscount
+      .mul(new Decimal(sc?.serviceChargePct ?? 0))
+      .div(100)
+      .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+    const total = afterDiscount.add(serviceCharge);
 
     await db.order.update({
       where: { id: orderId },
       data: {
         subtotal: subtotal.toDecimalPlaces(2),
         discount: discountAmount.toDecimalPlaces(2),
+        serviceCharge,
         total: total.toDecimalPlaces(2),
       },
     });
@@ -641,6 +658,35 @@ export class OrdersService {
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });
+
+    // T9 phase 5: a line priced by a happy hour is written down (Exceptions report).
+    if (pricing.offerBasePrice && pricing.normalPrice) {
+      const hh = await happyHourPrice(this.prisma, ctx.branchId, dto.menuItemId, new Date());
+      if (hh && hh.price.eq(pricing.offerBasePrice)) {
+        await this.audit.log({
+          actorUserId: userId,
+          action: 'HAPPY_HOUR_PRICE',
+          entityType: 'orderItem',
+          entityId: item.id,
+          metadata: {
+            orderId,
+            branchId: ctx.branchId,
+            reason: 'happy hour',
+            value: new Decimal(pricing.normalPrice)
+              .sub(pricing.offerBasePrice)
+              .mul(quantity)
+              .toFixed(2),
+            detail: {
+              happyHourId: hh.id,
+              normal: pricing.normalPrice.toString(),
+              happy: hh.price.toFixed(2),
+            },
+          },
+          ipAddress: meta.ipAddress,
+          userAgent: meta.userAgent,
+        });
+      }
+    }
 
     return item;
   }
@@ -800,6 +846,11 @@ export class OrdersService {
    * the last unsent line is sent or removed and the payments cover the bill, it closes here,
    * through the close door, so it never sits paid and open with no way out.
    */
+  /** T9 phase 5: a pending payment confirmed or its method changed may settle the bill. */
+  async settleIfPaid(userId: string, ctx: BranchContext, orderId: string, meta: RequestMeta) {
+    return this.closeIfSettled(userId, ctx, orderId, meta);
+  }
+
   private async closeIfSettled(
     userId: string,
     ctx: BranchContext,
@@ -993,6 +1044,8 @@ export class OrdersService {
       select: {
         id: true,
         menuItemId: true,
+        menuItemServingId: true,
+        metadata: true,
         quantity: true,
         fireId: true,
         menuItem: { select: { name: true } },
@@ -1020,18 +1073,40 @@ export class OrdersService {
 
     // T2 phase 1 (E2): sold-out lines are skipped and reported; counted items lose portions
     // with a guarded update, so two sends racing for the last one cannot both take it.
+    // T9 phase 2 (03 section 6): in BLOCK mode a line whose dish cannot be made from the
+    // station's store is refused — only that line — before any counted portion is taken.
+    let candidates = unsent;
+    let stockSkipped: SkippedLine[] = [];
+    if (this.stockAvailability) {
+      const b = await this.stockAvailability.blockForSend(
+        tx,
+        ctx,
+        unsent.map((l) => ({
+          id: l.id,
+          menuItemId: l.menuItemId,
+          menuItemServingId: l.menuItemServingId,
+          quantity: l.quantity,
+          metadata: l.metadata,
+          name: l.menuItem.name,
+        })),
+      );
+      stockSkipped = b.skipped;
+      const ok = new Set(b.sendIds);
+      candidates = unsent.filter((l) => ok.has(l.id));
+    }
     const take = await takeAvailabilityForSend(
       tx,
       ctx,
       orderId,
       userId,
-      unsent.map((l) => ({
+      candidates.map((l) => ({
         id: l.id,
         menuItemId: l.menuItemId,
         quantity: l.quantity,
         name: l.menuItem.name,
       })),
     );
+    take.skipped = [...stockSkipped, ...take.skipped];
     if (take.sendIds.length === 0 && mode.kind === 'send') {
       throw new ConflictException({
         code: 'NOTHING_SENDABLE',
@@ -1073,6 +1148,20 @@ export class OrdersService {
 
       const fireId = mode.kind === 'fire' ? (unsent.find((l) => l.fireId)?.fireId ?? null) : null;
       tickets = await this.kdsService.createTicketsForLines(tx, ctx, orderId, lineIds, { fireId });
+
+      // RT6 R13: stock leaves with the send, in this transaction. A stock fault never stops a
+      // dish reaching the kitchen (R18): it rolls back to the savepoint, is logged, and the
+      // after-commit listener tries again (idempotent).
+      if (this.stock) {
+        await tx.$executeRawUnsafe('SAVEPOINT stock_on_send');
+        try {
+          await this.stock.recordSaleInTx(tx, ctx, lineIds);
+          await tx.$executeRawUnsafe('RELEASE SAVEPOINT stock_on_send');
+        } catch (err) {
+          await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT stock_on_send');
+          this.logger.warn(`stock on send ${orderId}: ${(err as Error).message}`);
+        }
+      }
     }
 
     await tx.auditLog.create({
@@ -1588,7 +1677,12 @@ export class OrdersService {
             allergy: item.allergy,
             takeaway: item.takeaway,
             notes: item.notes,
-            metadata: item.metadata ? (item.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+            // RT6 R14: the voided part names the line it came from, so its stock is given
+            // back as its share of that line's own sale rows.
+            metadata: {
+              ...((item.metadata as Prisma.JsonObject | null) ?? {}),
+              voidedFrom: item.id,
+            } as Prisma.InputJsonValue,
             costUnit: item.costUnit,
             costTotal: item.costUnit
               ? new Decimal(item.costUnit).mul(voidQty).toDecimalPlaces(2)

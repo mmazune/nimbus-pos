@@ -356,8 +356,9 @@ export class QuickPinService {
     }
     const orgId = user.memberships.find((m) => m.branchId === branchId)!.organizationId;
     if (actorUserId !== targetUserId) {
+      // RT6 R25: the actor must work in the branch the PIN is for, not merely the organisation.
       const actorMember = await this.prisma.membership.findFirst({
-        where: { userId: actorUserId, organizationId: orgId, status: 'ACTIVE' },
+        where: { userId: actorUserId, organizationId: orgId, branchId, status: 'ACTIVE' },
         select: { id: true },
       });
       if (!actorMember) {
@@ -565,6 +566,29 @@ export class QuickPinService {
 
   // ── Update Quick PIN Settings ──
 
+  /**
+   * RT6 R26: the identity PIN routes take any user id; the target must share an active branch
+   * with the actor, else it is answered as not found (its existence is not confirmed).
+   */
+  private async assertSharesBranch(targetUserId: string, actorUserId: string) {
+    // RT6 R26: the target must belong to an organisation the actor works in (a person of
+    // another organisation is answered as not found). Branch-level limits are R25's, on the
+    // routes that hand out a PIN setup.
+    if (targetUserId === actorUserId) return;
+    const mine = await this.prisma.membership.findMany({
+      where: { userId: actorUserId, status: 'ACTIVE' },
+      select: { organizationId: true },
+    });
+    const shared = await this.prisma.membership.findFirst({
+      where: {
+        userId: targetUserId,
+        organizationId: { in: [...new Set(mine.map((m) => m.organizationId))] },
+      },
+      select: { id: true },
+    });
+    if (!shared) throw new NotFoundException('User not found');
+  }
+
   async updateQuickPinSettings(
     targetUserId: string,
     actorUserId: string,
@@ -577,6 +601,7 @@ export class QuickPinService {
     },
     meta?: RequestMeta,
   ) {
+    await this.assertSharesBranch(targetUserId, actorUserId);
     const user = await this.prisma.user.findUnique({
       where: { id: targetUserId },
     });
@@ -644,7 +669,8 @@ export class QuickPinService {
 
   // ── Quick PIN Status ──
 
-  async getQuickPinStatus(targetUserId: string) {
+  async getQuickPinStatus(targetUserId: string, actorUserId?: string) {
+    if (actorUserId) await this.assertSharesBranch(targetUserId, actorUserId);
     const user = await this.prisma.user.findUnique({
       where: { id: targetUserId },
       select: {

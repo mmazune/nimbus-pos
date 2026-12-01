@@ -18,6 +18,8 @@ describe('EventsService', () => {
 
   beforeEach(async () => {
     prisma = {
+      // T9: numbers are the numeric MAX of their shape (none yet: the first is 000001).
+      $queryRaw: jest.fn().mockResolvedValue([{ max: null }]),
       event: {
         findFirst: jest.fn(),
         findMany: jest.fn(),

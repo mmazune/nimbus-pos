@@ -31,7 +31,12 @@ describe('OrdersService', () => {
         count: jest.fn(),
         findUniqueOrThrow: jest.fn(),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        // T9 phase 5: the service charge reads the order's organisation.
+        findUnique: jest.fn().mockResolvedValue({ orgId: 'org-1' }),
       },
+      // T9 phase 5: no service charge set, and no happy hour.
+      orgSettings: { findUnique: jest.fn().mockResolvedValue(null) },
+      happyHour: { findMany: jest.fn().mockResolvedValue([]) },
       orderItem: {
         findFirst: jest.fn(),
         findMany: jest.fn(),
@@ -52,6 +57,8 @@ describe('OrdersService', () => {
       reservation: { findMany: jest.fn().mockResolvedValue([]), updateMany: jest.fn() },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
       $queryRaw: jest.fn().mockResolvedValue([]),
+      // T9 phase 1: orders are numbered under a branch lock inside a transaction.
+      $executeRaw: jest.fn().mockResolvedValue(0),
       table: {
         findFirst: jest.fn(),
       },

@@ -77,7 +77,7 @@ export interface SkippedLine {
   menuItemId: string;
   name: string;
   quantity: number;
-  reason: 'SOLD_OUT' | 'NOT_ENOUGH_LEFT';
+  reason: 'SOLD_OUT' | 'NOT_ENOUGH_LEFT' | 'NO_STOCK';
   left: number | null;
   message: string;
 }

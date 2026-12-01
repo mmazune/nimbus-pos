@@ -258,6 +258,9 @@ export class SeatingService {
   /** Put away, never delete: refused while any table in it has an open order. */
   async putAwayArea(ctx: Ctx, actor: SeatingActor, id: string, meta: Meta) {
     return this.prisma.$transaction(async (tx) => {
+      // RT6 R9: the same branch lock as bulk add, so tables added at that moment are either
+      // all in before this reads them, or see the area put away and are refused.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;
       const area = await tx.area.findFirst({ where: { id, branchId: ctx.branchId } });
       if (!area) throw new NotFoundException('Area not found in this branch');
       const tables = await tx.table.findMany({
@@ -1006,6 +1009,9 @@ export class SeatingService {
           tableIds: notMine,
         });
       }
+      // RT6 R12: the offered tables are locked before the "already offered" check, so two
+      // offers of one table at the same instant cannot both pass it.
+      await this.lockTables(tx, tableIds);
       const pending = await tx.tableHandover.findMany({
         where: {
           branchId: ctx.branchId,

@@ -1,0 +1,9 @@
+loadmaster: #9459 `check-event` started
+
+> nimbus-pos@0.0.0 check:event /Users/mosesmazune/Code/nimbus-t9
+> node tools/check-event.mjs
+
+check:event scanned 1528 files
+check:event allowed 1 hit(s) via 1 allow entry
+check:event green
+loadmaster: #9459 `check-event` passed in 0.4s (exit 0)

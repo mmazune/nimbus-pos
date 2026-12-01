@@ -187,8 +187,8 @@ export class AuthController {
   @Get('users/:id/quick-pin-status')
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @Permissions('identity:user:read')
-  async quickPinStatus(@Param('id') userId: string) {
-    return this.quickPinService.getQuickPinStatus(userId);
+  async quickPinStatus(@Param('id') userId: string, @CurrentUser() actor: { id: string }) {
+    return this.quickPinService.getQuickPinStatus(userId, actor.id);
   }
 
   // ── BG1: Invitation Acceptance ──

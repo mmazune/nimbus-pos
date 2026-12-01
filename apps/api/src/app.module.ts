@@ -3,6 +3,9 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { SecretScrubInterceptor } from './common/interceptors/secret-scrub.interceptor';
 import { ApprovalRequestsModule } from './modules/approval-requests/approval-requests.module';
 import { StockModule } from './modules/stock/stock.module';
+import { StaffAlertsModule } from './modules/staff-alerts/staff-alerts.module';
+import { DayCloseModule } from './modules/day-close/day-close.module';
+import { MoneyExceptionsModule } from './modules/money-exceptions/money-exceptions.module';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -67,6 +70,9 @@ import { HmsIntegrationModule } from './modules/hms-integration';
 @Module({
   imports: [
     ApprovalRequestsModule,
+    StaffAlertsModule,
+    DayCloseModule,
+    MoneyExceptionsModule,
     StockModule,
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,

@@ -1,3 +1,4 @@
+import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
   Injectable,
   NotFoundException,
@@ -63,45 +64,15 @@ export class EventsService {
   // ── Number Generators ──
 
   private async generateEventNumber(branchId: string): Promise<string> {
-    const last = await this.prisma.event.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { eventNumber: true },
-    });
-    let seq = 1;
-    if (last?.eventNumber) {
-      const m = last.eventNumber.match(/EVT-(\d+)/);
-      if (m) seq = parseInt(m[1], 10) + 1;
-    }
-    return `EVT-${String(seq).padStart(6, '0')}`;
+    return nextNumber(this.prisma, 'events', branchId, 'EVT');
   }
 
   private async generateBookingNumber(branchId: string): Promise<string> {
-    const last = await this.prisma.eventBooking.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { bookingNumber: true },
-    });
-    let seq = 1;
-    if (last?.bookingNumber) {
-      const m = last.bookingNumber.match(/BKG-(\d+)/);
-      if (m) seq = parseInt(m[1], 10) + 1;
-    }
-    return `BKG-${String(seq).padStart(6, '0')}`;
+    return nextNumber(this.prisma, 'event_bookings', branchId, 'BKG');
   }
 
   private async generateTicketNumber(branchId: string): Promise<string> {
-    const last = await this.prisma.eventTicket.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { ticketNumber: true },
-    });
-    let seq = 1;
-    if (last?.ticketNumber) {
-      const m = last.ticketNumber.match(/TKT-(\d+)/);
-      if (m) seq = parseInt(m[1], 10) + 1;
-    }
-    return `TKT-${String(seq).padStart(6, '0')}`;
+    return nextNumber(this.prisma, 'event_tickets', branchId, 'TKT');
   }
 
   private generateQrToken(): string {
@@ -122,27 +93,30 @@ export class EventsService {
       if (!table) throw new NotFoundException('Table not found in this branch');
     }
 
-    const eventNumber = await this.generateEventNumber(ctx.branchId);
-
-    const event = await this.prisma.event.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        eventNumber,
-        title: dto.title,
-        description: dto.description || null,
-        startsAt: new Date(dto.startsAt),
-        endsAt: dto.endsAt ? new Date(dto.endsAt) : null,
-        bookingOpensAt: dto.bookingOpensAt ? new Date(dto.bookingOpensAt) : null,
-        bookingClosesAt: dto.bookingClosesAt ? new Date(dto.bookingClosesAt) : null,
-        capacity: dto.capacity,
-        status: EventStatus.DRAFT,
-        venueTableId: dto.venueTableId || null,
-        venueNotes: dto.venueNotes || null,
-        createdById: userId,
-      },
-      include: { ticketClasses: true, venueTable: true },
+    // T9: numbered by the numeric MAX, retried if two are made at the same instant.
+    const event = await retryOnUnique(async () => {
+      const eventNumber = await this.generateEventNumber(ctx.branchId);
+      return this.prisma.event.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          eventNumber,
+          title: dto.title,
+          description: dto.description || null,
+          startsAt: new Date(dto.startsAt),
+          endsAt: dto.endsAt ? new Date(dto.endsAt) : null,
+          bookingOpensAt: dto.bookingOpensAt ? new Date(dto.bookingOpensAt) : null,
+          bookingClosesAt: dto.bookingClosesAt ? new Date(dto.bookingClosesAt) : null,
+          capacity: dto.capacity,
+          status: EventStatus.DRAFT,
+          venueTableId: dto.venueTableId || null,
+          venueNotes: dto.venueNotes || null,
+          createdById: userId,
+        },
+        include: { ticketClasses: true, venueTable: true },
+      });
     });
+    const eventNumber = event.eventNumber;
 
     await this.logEventAudit(
       ctx,
@@ -520,47 +494,51 @@ export class EventsService {
       );
     }
 
-    const bookingNumber = await this.generateBookingNumber(ctx.branchId);
     const subtotal = ticketClass.price.mul(dto.quantity);
 
-    // Use transaction for atomic capacity update
-    const booking = await this.prisma.$transaction(async (tx) => {
-      const b = await tx.eventBooking.create({
-        data: {
-          orgId: ctx.organizationId,
-          branchId: ctx.branchId,
-          eventId,
-          ticketClassId: dto.ticketClassId,
-          bookingNumber,
-          customerName: dto.customerName,
-          customerPhone: dto.customerPhone || null,
-          customerEmail: dto.customerEmail || null,
-          quantity: dto.quantity,
-          subtotal,
-          depositAmount: dto.depositAmount != null ? new Decimal(dto.depositAmount) : null,
-          paymentId: dto.paymentId || null,
-          reservationId: dto.reservationId || null,
-          status: EventBookingStatus.CONFIRMED,
-          confirmedAt: new Date(),
-          bookedById: userId,
-          notes: dto.notes || null,
-        },
-        include: { ticketClass: true, event: true },
-      });
+    // Use transaction for atomic capacity update. T9: the number is the numeric MAX, and the
+    // whole booking is retried if another took that number at the same instant.
+    const booking = await retryOnUnique(async () => {
+      const bookingNumber = await this.generateBookingNumber(ctx.branchId);
+      return this.prisma.$transaction(async (tx) => {
+        const b = await tx.eventBooking.create({
+          data: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            eventId,
+            ticketClassId: dto.ticketClassId,
+            bookingNumber,
+            customerName: dto.customerName,
+            customerPhone: dto.customerPhone || null,
+            customerEmail: dto.customerEmail || null,
+            quantity: dto.quantity,
+            subtotal,
+            depositAmount: dto.depositAmount != null ? new Decimal(dto.depositAmount) : null,
+            paymentId: dto.paymentId || null,
+            reservationId: dto.reservationId || null,
+            status: EventBookingStatus.CONFIRMED,
+            confirmedAt: new Date(),
+            bookedById: userId,
+            notes: dto.notes || null,
+          },
+          include: { ticketClass: true, event: true },
+        });
 
-      // Update sold counts atomically
-      await tx.eventTicketClass.update({
-        where: { id: dto.ticketClassId },
-        data: { soldCount: { increment: dto.quantity } },
-      });
+        // Update sold counts atomically
+        await tx.eventTicketClass.update({
+          where: { id: dto.ticketClassId },
+          data: { soldCount: { increment: dto.quantity } },
+        });
 
-      await tx.event.update({
-        where: { id: eventId },
-        data: { soldCount: { increment: dto.quantity } },
-      });
+        await tx.event.update({
+          where: { id: eventId },
+          data: { soldCount: { increment: dto.quantity } },
+        });
 
-      return b;
+        return b;
+      });
     });
+    const bookingNumber = booking.bookingNumber;
 
     await this.logEventAudit(
       ctx,
@@ -707,22 +685,24 @@ export class EventsService {
     const tickets = [];
 
     for (let i = 0; i < remaining; i++) {
-      const ticketNumber = await this.generateTicketNumber(ctx.branchId);
-      const qrToken = this.generateQrToken();
-
-      const ticket = await this.prisma.eventTicket.create({
-        data: {
-          orgId: ctx.organizationId,
-          branchId: ctx.branchId,
-          eventId: booking.eventId,
-          bookingId,
-          ticketClassId: booking.ticketClassId,
-          ticketNumber,
-          holderName: dto.holderName || booking.customerName,
-          holderPhone: dto.holderPhone || booking.customerPhone,
-          status: TicketStatus.ISSUED,
-          qrToken,
-        },
+      // T9: two tickets made in the same millisecond used to read the same "newest" number.
+      const ticket = await retryOnUnique(async () => {
+        const ticketNumber = await this.generateTicketNumber(ctx.branchId);
+        const qrToken = this.generateQrToken();
+        return this.prisma.eventTicket.create({
+          data: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            eventId: booking.eventId,
+            bookingId,
+            ticketClassId: booking.ticketClassId,
+            ticketNumber,
+            holderName: dto.holderName || booking.customerName,
+            holderPhone: dto.holderPhone || booking.customerPhone,
+            status: TicketStatus.ISSUED,
+            qrToken,
+          },
+        });
       });
       tickets.push(ticket);
     }

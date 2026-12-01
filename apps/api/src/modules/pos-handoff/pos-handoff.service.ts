@@ -168,16 +168,24 @@ export class PosHandoffService {
       }),
       tx.order.findUnique({
         where: { id: orderId },
-        select: { tax: true, discount: true },
+        select: { tax: true, discount: true, orgId: true },
       }),
     ]);
     if (!order) return;
     const subtotal = this.recomputeTotals(items);
-    const total = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
+    const before = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
+    // T9 phase 5: the venue's service charge, as OrdersService.recalcOrderTotals adds it.
+    const sc = await tx.orgSettings.findUnique({
+      where: { orgId: order.orgId },
+      select: { serviceChargePct: true },
+    });
+    const serviceCharge = round2(before.mul(new Decimal(sc?.serviceChargePct ?? 0)).div(100));
+    const total = before.add(serviceCharge);
     await tx.order.update({
       where: { id: orderId },
       data: {
         subtotal: subtotal.toFixed(2),
+        serviceCharge: serviceCharge.toFixed(2),
         total: total.toFixed(2),
       },
     });
@@ -335,9 +343,9 @@ export class PosHandoffService {
     const existingChildCount = await tx.order.count({
       where: { splitFromOrderId: parentId },
     });
-    // ${parent}-S1, -S2, ... — keeps split lineage visible at a glance
-    // and never collides with the existing ORD-NNNNNN sequence used
-    // by OrdersService.generateOrderNumber.
+    // ${parent}-S1, -S2, ... — keeps split lineage visible at a glance. T9 phase 1: the
+    // allocator (orders/order-number.ts) reads only `ORD-<digits>`, so a child number is never
+    // taken for the sequence; the count is read under the parent's order lock.
     return `${parentOrderNumber}-S${existingChildCount + 1}`;
   }
 
@@ -383,6 +391,35 @@ export class PosHandoffService {
 
     const result = await this.prisma.$transaction(
       async (tx) => {
+        // T9 phase 1 (RT6 R3): the order lock first, then the lines as they are now, so two
+        // splits of the same line cannot both read the old quantity.
+        await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${source.id} FOR UPDATE`;
+        const fresh = await tx.order.findUniqueOrThrow({
+          where: { id: source.id },
+          include: { items: true },
+        });
+        if (!HANDOFF_OPEN_STATUSES.has(fresh.status)) {
+          throw new ConflictException({
+            code: 'ORDER_NOT_OPEN_FOR_HANDOFF',
+            message: `Order is in ${fresh.status} state`,
+            orderId: fresh.id,
+            status: fresh.status,
+          });
+        }
+        itemMap.clear();
+        for (const i of fresh.items) itemMap.set(i.id, i);
+        for (const sel of dto.items) {
+          const it = itemMap.get(sel.orderItemId);
+          if (!it || it.voidedAt || sel.quantity > it.quantity) {
+            throw new ConflictException({
+              code: 'SPLIT_QUANTITY_EXCEEDS_SOURCE',
+              message: 'The line changed while you were splitting it; look again and retry.',
+              orderItemId: sel.orderItemId,
+              requested: sel.quantity,
+              available: it && !it.voidedAt ? it.quantity : 0,
+            });
+          }
+        }
         const childOrderNumber = await this.generateChildOrderNumber(
           tx,
           source.orderNumber,
