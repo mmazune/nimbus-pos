@@ -32,6 +32,8 @@ export type ApprovalRequest = {
   requestedBy?: { firstName?: string | null; lastName?: string | null } | null;
   decidedBy?: { firstName?: string | null; lastName?: string | null } | null;
   decidedVia?: string | null;
+  decidedById?: string | null;
+  decidedAt?: string | null;
 };
 
 export async function listApprovalRequests(ctx: Ctx, scope: "waiting" | "mine" | "all" = "waiting") {

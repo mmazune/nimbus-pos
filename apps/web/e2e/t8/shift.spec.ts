@@ -220,15 +220,15 @@ test("phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the 
     const areas = await api<{ areas: Array<{ kind: string }> }>(m, "GET", "/areas");
     if (!areas.areas.some((a) => a.kind === "TABS")) await api(m, "POST", "/areas", { name: "Tabs", kind: "TABS" });
     await t.page.reload();
+    // "All tables", then the Tabs area (a chip on a terminal, ‹ › on a phone), as a waiter would.
+    const all = t.page.getByRole("tab", { name: /^All (tables|tabs)$/ });
+    if (await all.count()) await all.first().click();
     const tabs = t.page.getByRole("group", { name: "Areas" }).getByRole("button", { name: /^Tabs/ });
     if (await tabs.count()) await tabs.first().click();
-    else {
-      for (let i = 0; i < 8; i += 1) {
-        if (await t.page.getByRole("button", { name: /New tab/ }).count()) break;
-        const next = t.page.getByRole("button", { name: "Next area" });
-        if (!(await next.count())) break;
-        await next.click();
-      }
+    for (let i = 0; i < 10 && !(await t.page.getByRole("button", { name: /New tab/ }).count()); i += 1) {
+      const next = t.page.getByRole("button", { name: "Next area" });
+      if (!(await next.count())) break;
+      await next.click();
     }
     await t.page.getByRole("button", { name: /New tab/ }).first().click();
     await expect(t.page.getByRole("dialog")).toBeVisible();
