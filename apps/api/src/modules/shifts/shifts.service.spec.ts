@@ -4,6 +4,39 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { Decimal } from '@prisma/client/runtime/library';
 import { NotFoundException, ConflictException } from '@nestjs/common';
+// T13 phase 2: numbers come from the one allocator (proven against the database by
+// test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
+jest.mock('../../common/numbering/allocate', () => {
+  const seen = new Map<string, number>();
+  const prefixes: Record<string, string> = {
+    journal: 'JNL',
+    invoice: 'INV',
+    arReceipt: 'RCP',
+    arCreditNote: 'AR-CN',
+    apBill: 'BILL',
+    apPayment: 'AP-PAY',
+    apCreditNote: 'CN',
+    shift: 'SHF',
+    employee: 'EMP',
+    contract: 'CTR',
+    transfer: 'TRF',
+    reservation: 'RES',
+    event: 'EVT',
+    booking: 'BKG',
+    ticket: 'TKT',
+  };
+  const width: Record<string, number> = { employee: 5, contract: 5 };
+  return {
+    allocateNumber: jest.fn(async (_db: unknown, kind: string, scope: string, prefix?: string) => {
+      const p = prefix ?? prefixes[kind];
+      const n = (seen.get(`${kind}:${scope}:${p}`) ?? 0) + 1;
+      seen.set(`${kind}:${scope}:${p}`, n);
+      return `${p}-${String(n).padStart(width[kind] ?? 6, '0')}`;
+    }),
+  };
+});
+
+import { allocateNumber } from '../../common/numbering/allocate';
 
 describe('ShiftsService', () => {
   let service: ShiftsService;
@@ -83,7 +116,8 @@ describe('ShiftsService', () => {
 
   it('should increment shift number from last shift', async () => {
     prisma.shift.findFirst.mockResolvedValueOnce(null); // no existing open shift
-    prisma.shift.findFirst.mockResolvedValueOnce({ shiftNumber: 'SHF-000005' }); // last shift
+    // T13 phase 2: the number comes from the one allocator (test/t13-numbers.e2e-spec.ts).
+    (allocateNumber as jest.Mock).mockResolvedValueOnce('SHF-000006');
     prisma.shift.create.mockResolvedValue({
       id: 'shift-2',
       shiftNumber: 'SHF-000006',

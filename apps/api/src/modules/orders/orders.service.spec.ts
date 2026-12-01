@@ -33,6 +33,11 @@ describe('OrdersService', () => {
 
   beforeEach(async () => {
     prisma = {
+      // T13 phase 4: the order answer carries its printed bill (none here).
+      billPrint: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        count: jest.fn().mockResolvedValue(0),
+      },
       order: {
         findFirst: jest.fn(),
         findMany: jest.fn(),

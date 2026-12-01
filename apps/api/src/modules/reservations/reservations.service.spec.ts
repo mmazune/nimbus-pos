@@ -14,6 +14,39 @@ jest.mock('../../common/pay/payment-guards', () => ({
   assertNoPendingPayment: jest.fn().mockResolvedValue(undefined),
   assertReferenceFree: jest.fn().mockResolvedValue(undefined),
 }));
+// T13 phase 2: numbers come from the one allocator (proven against the database by
+// test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
+jest.mock('../../common/numbering/allocate', () => {
+  const seen = new Map<string, number>();
+  const prefixes: Record<string, string> = {
+    journal: 'JNL',
+    invoice: 'INV',
+    arReceipt: 'RCP',
+    arCreditNote: 'AR-CN',
+    apBill: 'BILL',
+    apPayment: 'AP-PAY',
+    apCreditNote: 'CN',
+    shift: 'SHF',
+    employee: 'EMP',
+    contract: 'CTR',
+    transfer: 'TRF',
+    reservation: 'RES',
+    event: 'EVT',
+    booking: 'BKG',
+    ticket: 'TKT',
+  };
+  const width: Record<string, number> = { employee: 5, contract: 5 };
+  return {
+    allocateNumber: jest.fn(async (_db: unknown, kind: string, scope: string, prefix?: string) => {
+      const p = prefix ?? prefixes[kind];
+      const n = (seen.get(`${kind}:${scope}:${p}`) ?? 0) + 1;
+      seen.set(`${kind}:${scope}:${p}`, n);
+      return `${p}-${String(n).padStart(width[kind] ?? 6, '0')}`;
+    }),
+  };
+});
+
+import { allocateNumber } from '../../common/numbering/allocate';
 
 describe('ReservationsService', () => {
   let service: ReservationsService;
@@ -107,8 +140,9 @@ describe('ReservationsService', () => {
   });
 
   it('should increment reservation number from last reservation', async () => {
-    // T9: the next number is the numeric MAX of RES-n numbers in the branch, plus one.
-    prisma.$queryRaw.mockResolvedValueOnce([{ max: '10' }]);
+    // T13 phase 2: the number comes from the one allocator (counter + numeric MAX, proven in
+    // test/t13-numbers.e2e-spec.ts); here it hands back the next number after RES-000010.
+    (allocateNumber as jest.Mock).mockResolvedValueOnce('RES-000011');
     prisma.reservation.create.mockResolvedValue({
       id: 'res-2',
       reservationNumber: 'RES-000011',

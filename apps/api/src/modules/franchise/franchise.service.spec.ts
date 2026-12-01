@@ -3,6 +3,37 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 import { FranchiseService } from './franchise.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+// T13 phase 2: numbers come from the one allocator (proven against the database by
+// test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
+jest.mock('../../common/numbering/allocate', () => {
+  const seen = new Map<string, number>();
+  const prefixes: Record<string, string> = {
+    journal: 'JNL',
+    invoice: 'INV',
+    arReceipt: 'RCP',
+    arCreditNote: 'AR-CN',
+    apBill: 'BILL',
+    apPayment: 'AP-PAY',
+    apCreditNote: 'CN',
+    shift: 'SHF',
+    employee: 'EMP',
+    contract: 'CTR',
+    transfer: 'TRF',
+    reservation: 'RES',
+    event: 'EVT',
+    booking: 'BKG',
+    ticket: 'TKT',
+  };
+  const width: Record<string, number> = { employee: 5, contract: 5 };
+  return {
+    allocateNumber: jest.fn(async (_db: unknown, kind: string, scope: string, prefix?: string) => {
+      const p = prefix ?? prefixes[kind];
+      const n = (seen.get(`${kind}:${scope}:${p}`) ?? 0) + 1;
+      seen.set(`${kind}:${scope}:${p}`, n);
+      return `${p}-${String(n).padStart(width[kind] ?? 6, '0')}`;
+    }),
+  };
+});
 
 const ORG = 'org-1';
 const BRANCH_A = 'branch-a';
@@ -11,326 +42,326 @@ const USER = 'user-1';
 const META = { ipAddress: '127.0.0.1', userAgent: 'jest' };
 
 const BRANCHES = [
-    { id: BRANCH_A, name: 'Main', code: 'MAIN' },
-    { id: BRANCH_B, name: 'Downtown', code: 'DOWNTOWN' },
+  { id: BRANCH_A, name: 'Main', code: 'MAIN' },
+  { id: BRANCH_B, name: 'Downtown', code: 'DOWNTOWN' },
 ];
 
 function makePrisma() {
-    return {
-        membership: {
-            findFirst: jest.fn().mockResolvedValue({
-                organizationId: ORG,
-                userId: USER,
-                status: 'ACTIVE',
-                role: { id: 'r1', name: 'Owner' },
-            }),
-        },
-        branch: {
-            findMany: jest.fn().mockResolvedValue(BRANCHES),
-            findFirst: jest.fn(),
-        },
-        budgetLine: {
-            aggregate: jest.fn().mockResolvedValue({
-                _sum: { budgetAmount: 2400000, actualAmount: 2210000, varianceAmount: -190000 },
-            }),
-        },
-        procurementSuggestion: {
-            groupBy: jest.fn().mockResolvedValue([]),
-            count: jest.fn().mockResolvedValue(0),
-            findMany: jest.fn().mockResolvedValue([]),
-        },
-        demandCalendarEntry: {
-            findMany: jest.fn().mockResolvedValue([]),
-        },
-        interBranchTransfer: {
-            create: jest.fn(),
-            findMany: jest.fn().mockResolvedValue([]),
-            findFirst: jest.fn(),
-            update: jest.fn(),
-            count: jest.fn().mockResolvedValue(0),
-        },
-        franchiseRanking: {
-            findMany: jest.fn().mockResolvedValue([]),
-            upsert: jest.fn(),
-            findFirst: jest.fn(),
-        },
-        branchBudgetRollup: {
-            findFirst: jest.fn(),
-        },
-        hqDigestSubscription: {
-            create: jest.fn(),
-            findMany: jest.fn().mockResolvedValue([]),
-            findUnique: jest.fn().mockResolvedValue(null),
-            findFirst: jest.fn(),
-            update: jest.fn(),
-        },
-        inventoryItem: {
-            findFirst: jest.fn(),
-        },
-        $queryRaw: jest.fn().mockResolvedValue([{ count: BigInt(2) }]),
-    };
+  return {
+    membership: {
+      findFirst: jest.fn().mockResolvedValue({
+        organizationId: ORG,
+        userId: USER,
+        status: 'ACTIVE',
+        role: { id: 'r1', name: 'Owner' },
+      }),
+    },
+    branch: {
+      findMany: jest.fn().mockResolvedValue(BRANCHES),
+      findFirst: jest.fn(),
+    },
+    budgetLine: {
+      aggregate: jest.fn().mockResolvedValue({
+        _sum: { budgetAmount: 2400000, actualAmount: 2210000, varianceAmount: -190000 },
+      }),
+    },
+    procurementSuggestion: {
+      groupBy: jest.fn().mockResolvedValue([]),
+      count: jest.fn().mockResolvedValue(0),
+      findMany: jest.fn().mockResolvedValue([]),
+    },
+    demandCalendarEntry: {
+      findMany: jest.fn().mockResolvedValue([]),
+    },
+    interBranchTransfer: {
+      create: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+      count: jest.fn().mockResolvedValue(0),
+    },
+    franchiseRanking: {
+      findMany: jest.fn().mockResolvedValue([]),
+      upsert: jest.fn(),
+      findFirst: jest.fn(),
+    },
+    branchBudgetRollup: {
+      findFirst: jest.fn(),
+    },
+    hqDigestSubscription: {
+      create: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+      findUnique: jest.fn().mockResolvedValue(null),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+    },
+    inventoryItem: {
+      findFirst: jest.fn(),
+    },
+    $queryRaw: jest.fn().mockResolvedValue([{ count: BigInt(2) }]),
+  };
 }
 
 describe('FranchiseService', () => {
-    let service: FranchiseService;
-    let prisma: ReturnType<typeof makePrisma>;
-    let audit: { log: jest.Mock };
+  let service: FranchiseService;
+  let prisma: ReturnType<typeof makePrisma>;
+  let audit: { log: jest.Mock };
 
-    beforeEach(async () => {
-        prisma = makePrisma();
-        audit = { log: jest.fn() };
-        const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                FranchiseService,
-                { provide: PrismaService, useValue: prisma },
-                { provide: AuditService, useValue: audit },
-            ],
-        }).compile();
-        service = module.get<FranchiseService>(FranchiseService);
+  beforeEach(async () => {
+    prisma = makePrisma();
+    audit = { log: jest.fn() };
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        FranchiseService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: AuditService, useValue: audit },
+      ],
+    }).compile();
+    service = module.get<FranchiseService>(FranchiseService);
+  });
+
+  // ── resolveOrgContext ──
+
+  describe('resolveOrgContext', () => {
+    it('returns organizationId from active membership', async () => {
+      const ctx = await service.resolveOrgContext(USER);
+      expect(ctx.organizationId).toBe(ORG);
     });
 
-    // ── resolveOrgContext ──
+    it('throws ForbiddenException if no active membership', async () => {
+      prisma.membership.findFirst.mockResolvedValue(null);
+      await expect(service.resolveOrgContext(USER)).rejects.toThrow(ForbiddenException);
+    });
+  });
 
-    describe('resolveOrgContext', () => {
-        it('returns organizationId from active membership', async () => {
-            const ctx = await service.resolveOrgContext(USER);
-            expect(ctx.organizationId).toBe(ORG);
-        });
+  // ── getOverview ──
 
-        it('throws ForbiddenException if no active membership', async () => {
-            prisma.membership.findFirst.mockResolvedValue(null);
-            await expect(service.resolveOrgContext(USER)).rejects.toThrow(ForbiddenException);
-        });
+  describe('getOverview', () => {
+    it('returns overview with branch summaries', async () => {
+      const result = await service.getOverview(ORG, {});
+      expect(result.orgId).toBe(ORG);
+      expect(result.branchCount).toBe(2);
+      expect(result.branches).toHaveLength(2);
+      expect(result.branches[0].branchId).toBe(BRANCH_A);
+      expect(result.branches[0].budget.totalBudget).toBeDefined();
+    });
+  });
+
+  // ── getRankings ──
+
+  describe('getRankings', () => {
+    it('returns grouped rankings', async () => {
+      prisma.franchiseRanking.findMany.mockResolvedValue([
+        { rankingType: 'REVENUE', rank: 1, branch: BRANCHES[0] },
+        { rankingType: 'REVENUE', rank: 2, branch: BRANCHES[1] },
+      ]);
+      const result = await service.getRankings(ORG, {});
+      expect(result.rankings.REVENUE).toHaveLength(2);
+      expect(result.totalRankings).toBe(2);
+    });
+  });
+
+  // ── getBudgetRollups ──
+
+  describe('getBudgetRollups', () => {
+    it('returns portfolio totals across branches', async () => {
+      const result = await service.getBudgetRollups(ORG, {});
+      expect(result.orgId).toBe(ORG);
+      expect(result.portfolio).toBeDefined();
+      expect(result.branches).toHaveLength(2);
     });
 
-    // ── getOverview ──
-
-    describe('getOverview', () => {
-        it('returns overview with branch summaries', async () => {
-            const result = await service.getOverview(ORG, {});
-            expect(result.orgId).toBe(ORG);
-            expect(result.branchCount).toBe(2);
-            expect(result.branches).toHaveLength(2);
-            expect(result.branches[0].branchId).toBe(BRANCH_A);
-            expect(result.branches[0].budget.totalBudget).toBeDefined();
-        });
+    it('filters by branchId', async () => {
+      const result = await service.getBudgetRollups(ORG, { branchId: BRANCH_A });
+      expect(result.branches).toHaveLength(1);
     });
 
-    // ── getRankings ──
+    it('throws NotFoundException for invalid branchId', async () => {
+      await expect(service.getBudgetRollups(ORG, { branchId: 'nonexistent' })).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
 
-    describe('getRankings', () => {
-        it('returns grouped rankings', async () => {
-            prisma.franchiseRanking.findMany.mockResolvedValue([
-                { rankingType: 'REVENUE', rank: 1, branch: BRANCHES[0] },
-                { rankingType: 'REVENUE', rank: 2, branch: BRANCHES[1] },
-            ]);
-            const result = await service.getRankings(ORG, {});
-            expect(result.rankings.REVENUE).toHaveLength(2);
-            expect(result.totalRankings).toBe(2);
-        });
+  // ── createTransfer ──
+
+  describe('createTransfer', () => {
+    const dto = {
+      fromBranchId: BRANCH_A,
+      toBranchId: BRANCH_B,
+      transferType: 'STOCK',
+      urgency: 'MEDIUM',
+      quantity: 10,
+      rationale: 'Low stock at Downtown',
+    };
+
+    beforeEach(() => {
+      prisma.branch.findFirst
+        .mockResolvedValueOnce({ id: BRANCH_A, name: 'Main' })
+        .mockResolvedValueOnce({ id: BRANCH_B, name: 'Downtown' });
+      prisma.interBranchTransfer.create.mockResolvedValue({
+        id: 'txn-1',
+        transferNumber: 'TRF-000001',
+        ...dto,
+        orgId: ORG,
+        status: 'REQUESTED',
+      });
     });
 
-    // ── getBudgetRollups ──
-
-    describe('getBudgetRollups', () => {
-        it('returns portfolio totals across branches', async () => {
-            const result = await service.getBudgetRollups(ORG, {});
-            expect(result.orgId).toBe(ORG);
-            expect(result.portfolio).toBeDefined();
-            expect(result.branches).toHaveLength(2);
-        });
-
-        it('filters by branchId', async () => {
-            const result = await service.getBudgetRollups(ORG, { branchId: BRANCH_A });
-            expect(result.branches).toHaveLength(1);
-        });
-
-        it('throws NotFoundException for invalid branchId', async () => {
-            await expect(service.getBudgetRollups(ORG, { branchId: 'nonexistent' })).rejects.toThrow(
-                NotFoundException,
-            );
-        });
+    it('creates a transfer and audits', async () => {
+      const result = await service.createTransfer(USER, ORG, dto as any, META);
+      expect(result.transferNumber).toBe('TRF-000001');
+      expect(audit.log).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'INTER_BRANCH_TRANSFER_CREATED' }),
+      );
     });
 
-    // ── createTransfer ──
-
-    describe('createTransfer', () => {
-        const dto = {
-            fromBranchId: BRANCH_A,
-            toBranchId: BRANCH_B,
-            transferType: 'STOCK',
-            urgency: 'MEDIUM',
-            quantity: 10,
-            rationale: 'Low stock at Downtown',
-        };
-
-        beforeEach(() => {
-            prisma.branch.findFirst
-                .mockResolvedValueOnce({ id: BRANCH_A, name: 'Main' })
-                .mockResolvedValueOnce({ id: BRANCH_B, name: 'Downtown' });
-            prisma.interBranchTransfer.create.mockResolvedValue({
-                id: 'txn-1',
-                transferNumber: 'TRF-000001',
-                ...dto,
-                orgId: ORG,
-                status: 'REQUESTED',
-            });
-        });
-
-        it('creates a transfer and audits', async () => {
-            const result = await service.createTransfer(USER, ORG, dto as any, META);
-            expect(result.transferNumber).toBe('TRF-000001');
-            expect(audit.log).toHaveBeenCalledWith(
-                expect.objectContaining({ action: 'INTER_BRANCH_TRANSFER_CREATED' }),
-            );
-        });
-
-        it('rejects same-branch transfer', async () => {
-            await expect(
-                service.createTransfer(USER, ORG, { ...dto, toBranchId: BRANCH_A } as any, META),
-            ).rejects.toThrow(BadRequestException);
-        });
-
-        it('rejects invalid source branch', async () => {
-            prisma.branch.findFirst.mockReset().mockResolvedValue(null);
-            await expect(service.createTransfer(USER, ORG, dto as any, META)).rejects.toThrow(
-                BadRequestException,
-            );
-        });
+    it('rejects same-branch transfer', async () => {
+      await expect(
+        service.createTransfer(USER, ORG, { ...dto, toBranchId: BRANCH_A } as any, META),
+      ).rejects.toThrow(BadRequestException);
     });
 
-    // ── getTransfer ──
+    it('rejects invalid source branch', async () => {
+      prisma.branch.findFirst.mockReset().mockResolvedValue(null);
+      await expect(service.createTransfer(USER, ORG, dto as any, META)).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+  });
 
-    describe('getTransfer', () => {
-        it('returns transfer by id', async () => {
-            const mockTransfer = { id: 'txn-1', orgId: ORG, status: 'REQUESTED' };
-            prisma.interBranchTransfer.findFirst.mockResolvedValue(mockTransfer);
-            const result = await service.getTransfer(ORG, 'txn-1');
-            expect(result.id).toBe('txn-1');
-        });
+  // ── getTransfer ──
 
-        it('throws NotFoundException', async () => {
-            prisma.interBranchTransfer.findFirst.mockResolvedValue(null);
-            await expect(service.getTransfer(ORG, 'bad-id')).rejects.toThrow(NotFoundException);
-        });
+  describe('getTransfer', () => {
+    it('returns transfer by id', async () => {
+      const mockTransfer = { id: 'txn-1', orgId: ORG, status: 'REQUESTED' };
+      prisma.interBranchTransfer.findFirst.mockResolvedValue(mockTransfer);
+      const result = await service.getTransfer(ORG, 'txn-1');
+      expect(result.id).toBe('txn-1');
     });
 
-    // ── updateTransferStatus ──
+    it('throws NotFoundException', async () => {
+      prisma.interBranchTransfer.findFirst.mockResolvedValue(null);
+      await expect(service.getTransfer(ORG, 'bad-id')).rejects.toThrow(NotFoundException);
+    });
+  });
 
-    describe('updateTransferStatus', () => {
-        it('approves a REQUESTED transfer', async () => {
-            prisma.interBranchTransfer.findFirst.mockResolvedValue({
-                id: 'txn-1',
-                orgId: ORG,
-                status: 'REQUESTED',
-            });
-            prisma.interBranchTransfer.update.mockResolvedValue({
-                id: 'txn-1',
-                status: 'APPROVED',
-            });
+  // ── updateTransferStatus ──
 
-            const result = await service.updateTransferStatus(
-                USER,
-                ORG,
-                'txn-1',
-                { status: 'APPROVED' },
-                META,
-            );
-            expect(result.status).toBe('APPROVED');
-            expect(audit.log).toHaveBeenCalledWith(
-                expect.objectContaining({ action: 'INTER_BRANCH_TRANSFER_STATUS_CHANGED' }),
-            );
-        });
+  describe('updateTransferStatus', () => {
+    it('approves a REQUESTED transfer', async () => {
+      prisma.interBranchTransfer.findFirst.mockResolvedValue({
+        id: 'txn-1',
+        orgId: ORG,
+        status: 'REQUESTED',
+      });
+      prisma.interBranchTransfer.update.mockResolvedValue({
+        id: 'txn-1',
+        status: 'APPROVED',
+      });
 
-        it('rejects invalid transition', async () => {
-            prisma.interBranchTransfer.findFirst.mockResolvedValue({
-                id: 'txn-1',
-                orgId: ORG,
-                status: 'COMPLETED',
-            });
-            await expect(
-                service.updateTransferStatus(USER, ORG, 'txn-1', { status: 'APPROVED' }, META),
-            ).rejects.toThrow(BadRequestException);
-        });
+      const result = await service.updateTransferStatus(
+        USER,
+        ORG,
+        'txn-1',
+        { status: 'APPROVED' },
+        META,
+      );
+      expect(result.status).toBe('APPROVED');
+      expect(audit.log).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'INTER_BRANCH_TRANSFER_STATUS_CHANGED' }),
+      );
     });
 
-    // ── Digest Subscriptions ──
+    it('rejects invalid transition', async () => {
+      prisma.interBranchTransfer.findFirst.mockResolvedValue({
+        id: 'txn-1',
+        orgId: ORG,
+        status: 'COMPLETED',
+      });
+      await expect(
+        service.updateTransferStatus(USER, ORG, 'txn-1', { status: 'APPROVED' }, META),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
 
-    describe('createDigestSubscription', () => {
-        it('creates new subscription', async () => {
-            const mockSub = { id: 'sub-1', digestType: 'EXECUTIVE_SUMMARY', frequency: 'WEEKLY' };
-            prisma.hqDigestSubscription.create.mockResolvedValue(mockSub);
+  // ── Digest Subscriptions ──
 
-            const result = await service.createDigestSubscription(
-                USER,
-                ORG,
-                { digestType: 'EXECUTIVE_SUMMARY', frequency: 'WEEKLY' } as any,
-                META,
-            );
-            expect(result.digestType).toBe('EXECUTIVE_SUMMARY');
-            expect(audit.log).toHaveBeenCalled();
-        });
+  describe('createDigestSubscription', () => {
+    it('creates new subscription', async () => {
+      const mockSub = { id: 'sub-1', digestType: 'EXECUTIVE_SUMMARY', frequency: 'WEEKLY' };
+      prisma.hqDigestSubscription.create.mockResolvedValue(mockSub);
 
-        it('upserts if subscription already exists', async () => {
-            prisma.hqDigestSubscription.findUnique.mockResolvedValue({
-                id: 'sub-1',
-                frequency: 'WEEKLY',
-                isActive: true,
-            });
-            prisma.hqDigestSubscription.update.mockResolvedValue({
-                id: 'sub-1',
-                frequency: 'DAILY',
-                isActive: true,
-            });
-
-            const result = await service.createDigestSubscription(
-                USER,
-                ORG,
-                { digestType: 'EXECUTIVE_SUMMARY', frequency: 'DAILY' } as any,
-                META,
-            );
-            expect(result.frequency).toBe('DAILY');
-        });
+      const result = await service.createDigestSubscription(
+        USER,
+        ORG,
+        { digestType: 'EXECUTIVE_SUMMARY', frequency: 'WEEKLY' } as any,
+        META,
+      );
+      expect(result.digestType).toBe('EXECUTIVE_SUMMARY');
+      expect(audit.log).toHaveBeenCalled();
     });
 
-    describe('updateDigestSubscription', () => {
-        it('updates existing subscription', async () => {
-            prisma.hqDigestSubscription.findFirst.mockResolvedValue({
-                id: 'sub-1',
-                orgId: ORG,
-                userId: USER,
-            });
-            prisma.hqDigestSubscription.update.mockResolvedValue({
-                id: 'sub-1',
-                isActive: false,
-            });
+    it('upserts if subscription already exists', async () => {
+      prisma.hqDigestSubscription.findUnique.mockResolvedValue({
+        id: 'sub-1',
+        frequency: 'WEEKLY',
+        isActive: true,
+      });
+      prisma.hqDigestSubscription.update.mockResolvedValue({
+        id: 'sub-1',
+        frequency: 'DAILY',
+        isActive: true,
+      });
 
-            const result = await service.updateDigestSubscription(
-                USER,
-                ORG,
-                'sub-1',
-                { isActive: false } as any,
-                META,
-            );
-            expect(result.isActive).toBe(false);
-        });
+      const result = await service.createDigestSubscription(
+        USER,
+        ORG,
+        { digestType: 'EXECUTIVE_SUMMARY', frequency: 'DAILY' } as any,
+        META,
+      );
+      expect(result.frequency).toBe('DAILY');
+    });
+  });
 
-        it('throws NotFoundException for wrong subscription', async () => {
-            prisma.hqDigestSubscription.findFirst.mockResolvedValue(null);
-            await expect(
-                service.updateDigestSubscription(USER, ORG, 'bad', {} as any, META),
-            ).rejects.toThrow(NotFoundException);
-        });
+  describe('updateDigestSubscription', () => {
+    it('updates existing subscription', async () => {
+      prisma.hqDigestSubscription.findFirst.mockResolvedValue({
+        id: 'sub-1',
+        orgId: ORG,
+        userId: USER,
+      });
+      prisma.hqDigestSubscription.update.mockResolvedValue({
+        id: 'sub-1',
+        isActive: false,
+      });
+
+      const result = await service.updateDigestSubscription(
+        USER,
+        ORG,
+        'sub-1',
+        { isActive: false } as any,
+        META,
+      );
+      expect(result.isActive).toBe(false);
     });
 
-    // ── Procurement Pressure ──
-
-    describe('getProcurementPressure', () => {
-        it('returns branch procurement pressure', async () => {
-            const result = await service.getProcurementPressure(ORG);
-            expect(result.orgId).toBe(ORG);
-            expect(result.branches).toHaveLength(2);
-            expect(result.totalUrgentCount).toBeDefined();
-        });
+    it('throws NotFoundException for wrong subscription', async () => {
+      prisma.hqDigestSubscription.findFirst.mockResolvedValue(null);
+      await expect(
+        service.updateDigestSubscription(USER, ORG, 'bad', {} as any, META),
+      ).rejects.toThrow(NotFoundException);
     });
+  });
+
+  // ── Procurement Pressure ──
+
+  describe('getProcurementPressure', () => {
+    it('returns branch procurement pressure', async () => {
+      const result = await service.getProcurementPressure(ORG);
+      expect(result.orgId).toBe(ORG);
+      expect(result.branches).toHaveLength(2);
+      expect(result.totalUrgentCount).toBeDefined();
+    });
+  });
 });
