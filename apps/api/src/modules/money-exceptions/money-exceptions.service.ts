@@ -636,21 +636,38 @@ export class MoneyExceptionsService {
         me.id,
         'change-method',
       );
-      await this.prisma.payment.update({
-        where: { id: p.id },
-        data: {
-          method: dto.method,
-          metadata: {
-            ...((p.metadata as Prisma.JsonObject | null) ?? {}),
-            methodChange: {
-              from: p.method,
-              to: dto.method,
-              reason: dto.reason.trim(),
-              approvedById,
-              byUserId: me.id,
-            },
-          } as Prisma.InputJsonValue,
-        },
+      // T13 (RT9 F21): the till is locked and read again with the write, so a count that
+      // lands after the check above cannot let a change through without a manager.
+      await this.prisma.$transaction(async (tx) => {
+        if (till) {
+          await tx.$queryRaw`SELECT "id" FROM "till_sessions" WHERE "id" = ${till.id} FOR UPDATE`;
+          const now = await tx.tillSession.findUniqueOrThrow({
+            where: { id: till.id },
+            select: { status: true },
+          });
+          if (now.status !== 'OPEN') {
+            throw new ConflictException({
+              code: 'TILL_COUNTED',
+              message: 'The till was counted meanwhile; a manager writes a correction now',
+            });
+          }
+        }
+        await tx.payment.update({
+          where: { id: p.id },
+          data: {
+            method: dto.method,
+            metadata: {
+              ...((p.metadata as Prisma.JsonObject | null) ?? {}),
+              methodChange: {
+                from: p.method,
+                to: dto.method,
+                reason: dto.reason.trim(),
+                approvedById,
+                byUserId: me.id,
+              },
+            } as Prisma.InputJsonValue,
+          },
+        });
       });
       await this.log(me, 'PAYMENT_METHOD_CHANGED', ctx, 'Payment', p.id, {
         orderId: p.orderId,
