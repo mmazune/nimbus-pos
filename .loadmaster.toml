@@ -34,3 +34,47 @@ cmd = ["sh", "-c", "cd apps/api && exec npx eslint \"$@\"", "api-eslint"]
 description = "pnpm check:event"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "check:event"]
+
+# T12 (1 Dec 2026): the back office's web checks and browser runs. The web build never runs beside a
+# dev server in apps/web (rule 19); the browser runs use T10's stack.sh (a fresh demo venue, API :4200).
+[tasks.web-verify]
+description = "pnpm verify:web (next lint without --fix, tsc --noEmit, check:ui)"
+weight = 2
+cmd = ["corepack", "pnpm@8.15.0", "verify:web"]
+
+[tasks.web-build]
+description = "web production build (next build) in apps/web, pointed at the T12 API on :4200"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:4200 exec npx next build"]
+
+[tasks.web-eslint]
+description = "eslint on given files (never --fix); pass paths relative to apps/web after --"
+weight = 1
+cmd = ["sh", "-c", "cd apps/web && exec npx eslint \"$@\"", "web-eslint"]
+
+[resources.t12-api-4200]
+per_checkout = 1
+
+[tasks.t12-browser]
+description = "T12 browser run on a fresh demo venue: stack.sh + playwright -c e2e/t12/playwright.config.ts; pass spec names or -g after --"
+weight = 2
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 exec apps/web/e2e/t10/stack.sh corepack pnpm@8.15.0 exec playwright test -c e2e/t12/playwright.config.ts \"$@\"", "t12-browser"]
+uses = { t12-api-4200 = 1 }
+
+[tasks.t12-probe]
+description = "a node script against a fresh demo venue (stack.sh); pass the script path after --"
+weight = 1
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 exec apps/web/e2e/t10/stack.sh node \"$@\"", "t12-probe"]
+uses = { t12-api-4200 = 1 }
+
+[tasks.t10-journeys]
+description = "T10's journeys on a fresh demo venue (stack.sh + e2e/t10 config)"
+weight = 2
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 T10_PROOF_DIR=$PWD/reports/proof/T12/t10-rerun/ exec apps/web/e2e/t10/stack.sh corepack pnpm@8.15.0 exec playwright test -c e2e/t10/playwright.config.ts \"$@\"", "t10-journeys"]
+uses = { t12-api-4200 = 1 }
+
+[tasks.t10-proof]
+description = "T10's proof spec on a fresh demo venue (stack.sh + e2e/t10/proof.config.ts)"
+weight = 2
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 T10_PROOF_DIR=$PWD/reports/proof/T12/t10-rerun/ exec apps/web/e2e/t10/stack.sh corepack pnpm@8.15.0 exec playwright test -c e2e/t10/proof.config.ts \"$@\"", "t10-proof"]
+uses = { t12-api-4200 = 1 }

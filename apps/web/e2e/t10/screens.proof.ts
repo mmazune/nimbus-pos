@@ -12,7 +12,8 @@ import { findBanned, ROUTES } from "./words.mjs";
  */
 const LAPTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const PROOF = `${__dirname}/../../../../reports/proof/T10/`;
+// T12 reruns name their own folder (T10_PROOF_DIR) so T10's record stays as it was proven.
+const PROOF = process.env.T10_PROOF_DIR || `${__dirname}/../../../../reports/proof/T10/`;
 
 async function signIn(browser: Browser, key: string, viewport = LAPTOP): Promise<Page> {
   const ctx = await browser.newContext({ viewport });
