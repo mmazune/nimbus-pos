@@ -22,7 +22,10 @@ export type OrderAction =
   | 'MERGE'
   | 'MOVE_ITEMS'
   | 'TRANSFER_TABLE'
-  | 'REFUND';
+  | 'REFUND'
+  // T13 phase 1: may ask (a supervisor answers) where the person may not act alone.
+  | 'REQUEST_VOID_LINE'
+  | 'REQUEST_DISCOUNT';
 
 export interface AllowedActionsInput {
   status: string;
@@ -70,5 +73,20 @@ export function allowedActions(order: AllowedActionsInput, actor: Actor): OrderA
   add('MOVE_ITEMS', open && live.length > 0 && has('pos:order:move-items'));
   add('TRANSFER_TABLE', open && !!order.tableId && has('pos:order:transfer'));
   add('REFUND', order.status === 'CLOSED' && paid && has('pos:refund:create'));
+  // T13 phase 1: a waiter or cashier asks for what they may not do alone (POST …/void-request,
+  // …/discount-request); a supervisor answers. Never shown beside the action itself.
+  add(
+    'REQUEST_VOID_LINE',
+    open && sent && !paid && mine && has('pos:orders:write') && !has('pos:order:item:void'),
+  );
+  add(
+    'REQUEST_DISCOUNT',
+    open &&
+      !paid &&
+      live.length > 0 &&
+      mine &&
+      has('pos:orders:write') &&
+      !has('pos:discount:approve'),
+  );
   return out;
 }

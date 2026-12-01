@@ -39,6 +39,21 @@ type Ctx = { organizationId: string; branchId: string };
 export interface ApprovalEffect {
   approve(tx: Tx, req: ApprovalRequest, approverId: string): Promise<void>;
   decline(tx: Tx, req: ApprovalRequest, approverId: string): Promise<void>;
+  /**
+   * T13 phase 1: why the thing asked about can no longer be done (the line was voided or
+   * paid, the bill closed), checked under the same transaction before an approval. A reason
+   * cancels the request instead of leaving it waiting and climbing for ever.
+   */
+  stale?(tx: Tx, req: ApprovalRequest): Promise<string | null>;
+  /** T13 phase 1: after the answer commits (events that must follow the write). */
+  after?(req: ApprovalRequest, decision: 'APPROVE' | 'DECLINE', approverId: string): Promise<void>;
+}
+
+/** Thrown inside the answer's transaction when the request went stale; it rolls back the claim. */
+class StaleRequest extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
 }
 
 export function mayAnswer(permissions: string[], level: ApprovalLevel): boolean {
@@ -407,28 +422,68 @@ export class ApprovalRequestsService {
 
     const now = new Date();
     const status = decision === 'APPROVE' ? 'APPROVED' : 'DECLINED';
-    const done = await this.prisma.$transaction(async (tx) => {
-      const claimed = await tx.approvalRequest.updateMany({
-        where: { id: req.id, status: 'PENDING' },
-        data: {
-          status,
-          decidedById: approverId,
-          decidedAt: now,
-          decidedVia: via,
-          decisionNote: note ?? null,
-        },
-      });
-      if (claimed.count !== 1) throw new ConflictException('Request already answered');
-      if (this.alerts) {
-        for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
-          await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+    let done: ApprovalRequest;
+    try {
+      done = await this.prisma.$transaction(async (tx) => {
+        const claimed = await tx.approvalRequest.updateMany({
+          where: { id: req.id, status: 'PENDING' },
+          data: {
+            status,
+            decidedById: approverId,
+            decidedAt: now,
+            decidedVia: via,
+            decisionNote: note ?? null,
+          },
+        });
+        if (claimed.count !== 1) throw new ConflictException('Request already answered');
+        if (this.alerts) {
+          for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
+            await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+          }
         }
-      }
-      const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
-      if (decision === 'APPROVE') await effect.approve(tx, fresh, approverId);
-      else await effect.decline(tx, fresh, approverId);
-      return fresh;
-    });
+        const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
+        if (decision === 'APPROVE') {
+          const why = effect.stale ? await effect.stale(tx, fresh) : null;
+          if (why) throw new StaleRequest(why);
+          await effect.approve(tx, fresh, approverId);
+        } else await effect.decline(tx, fresh, approverId);
+        return fresh;
+      });
+    } catch (e) {
+      if (!(e instanceof StaleRequest)) throw e;
+      // T13 phase 1: the thing asked about changed meanwhile; the request is cancelled with the
+      // reason (never left PENDING and climbing), its alert cleared, and the answer says why.
+      await this.prisma.$transaction(async (tx) => {
+        const c = await tx.approvalRequest.updateMany({
+          where: { id: req.id, status: 'PENDING' },
+          data: {
+            status: 'CANCELLED',
+            decidedById: approverId,
+            decidedAt: now,
+            decidedVia: via,
+            decisionNote: `Cancelled: ${e.reason}`,
+          },
+        });
+        if (c.count === 1 && this.alerts) {
+          for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
+            await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'cancelled');
+          }
+        }
+      });
+      await this.audit.log({
+        actorUserId: approverId,
+        action: 'APPROVAL_CANCELLED',
+        entityType: 'ApprovalRequest',
+        entityId: req.id,
+        metadata: { branchId: ctx.branchId, kind: req.kind, reason: e.reason },
+      });
+      throw new ConflictException({
+        code: 'REQUEST_STALE',
+        message: `This request can no longer be done: ${e.reason}`,
+        reason: e.reason,
+      });
+    }
+    if (effect.after) await effect.after(done, decision, approverId);
 
     await this.audit.log({
       actorUserId: approverId,

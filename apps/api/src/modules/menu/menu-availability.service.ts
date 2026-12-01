@@ -1,8 +1,10 @@
+import { StockAvailabilityService } from '../stock/stock-availability.service';
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Prisma, PrepStation } from '@prisma/client';
@@ -50,6 +52,8 @@ export class MenuAvailabilityService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
+    // T13 phase 1: the changed-since poll also carries stock-driven changes.
+    @Optional() private readonly stockAvailability?: StockAvailabilityService,
   ) {}
 
   private async loadItem(ctx: BranchContext, menuItemId: string, actor: AvailabilityActor) {
@@ -229,17 +233,62 @@ export class MenuAvailabilityService {
       select: { menuItemId: true },
       distinct: ['menuItemId'],
     });
-    const ids = logs.map((l) => l.menuItemId);
-    const rows = ids.length
-      ? await this.prisma.menuItemAvailability.findMany({ where: { menuItemId: { in: ids } } })
+    const ids = new Set(logs.map((l) => l.menuItemId));
+    // T13 phase 1: a dish whose stock moved since `since` (a send, a delivery, a count) may have
+    // changed state without an availability row; it is carried too, with its stock answer.
+    const stockIds = new Set<string>();
+    if (this.stockAvailability) {
+      const moved = await this.prisma.stockMovement.findMany({
+        where: {
+          branchId: ctx.branchId,
+          orgId: ctx.organizationId,
+          createdAt: { ...(from ? { gt: from } : {}), lte: cursor },
+        },
+        select: { inventoryItemId: true },
+        distinct: ['inventoryItemId'],
+      });
+      const inv = moved.map((m) => m.inventoryItemId);
+      if (inv.length) {
+        const [viaRecipe, direct] = await Promise.all([
+          this.prisma.recipeIngredient.findMany({
+            where: { branchId: ctx.branchId, inventoryItemId: { in: inv } },
+            select: { menuItemId: true },
+            distinct: ['menuItemId'],
+          }),
+          this.prisma.menuItem.findMany({
+            where: { branchId: ctx.branchId, stockItemId: { in: inv } },
+            select: { id: true },
+          }),
+        ]);
+        const tracked = await this.prisma.menuItem.findMany({
+          where: {
+            branchId: ctx.branchId,
+            soldAs: { not: 'NOT_TRACKED' },
+            id: { in: [...viaRecipe.map((r) => r.menuItemId), ...direct.map((d) => d.id)] },
+          },
+          select: { id: true },
+        });
+        for (const t of tracked) {
+          stockIds.add(t.id);
+          ids.add(t.id);
+        }
+      }
+    }
+    const all = [...ids].sort();
+    const rows = all.length
+      ? await this.prisma.menuItemAvailability.findMany({ where: { menuItemId: { in: all } } })
       : [];
     const byId = new Map(rows.map((r) => [r.menuItemId, r]));
-    return {
-      cursor: cursor.toISOString(),
-      items: ids
-        .sort()
-        .map((id) => ({ menuItemId: id, availability: availabilityView(byId.get(id)) })),
-    };
+    const items = [];
+    for (const id of all) {
+      let availability: unknown = availabilityView(byId.get(id));
+      if (stockIds.has(id) && this.stockAvailability) {
+        const answer = await this.stockAvailability.answer(this.prisma, ctx as any, id);
+        availability = this.stockAvailability.merge(availability as any, answer);
+      }
+      items.push({ menuItemId: id, availability });
+    }
+    return { cursor: cursor.toISOString(), items };
   }
 
   async reset(ctx: BranchContext, actor: AvailabilityActor) {

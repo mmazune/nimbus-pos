@@ -7306,6 +7306,9 @@ model ApprovalRequest {
 enum ApprovalKind {
     REFUND
     TILL_VARIANCE
+    // T13 phase 1: a waiter or cashier asks; a supervisor answers.
+    VOID_LINE
+    DISCOUNT
 }
 
 enum ApprovalRequestStatus {

@@ -23,7 +23,7 @@ export class ShiftsController {
   constructor(
     private readonly shiftsService: ShiftsService,
     private readonly bg3: Bg3ReliabilityService,
-  ) { }
+  ) {}
 
   @Post('open')
   @Permissions('pos:shift:open')
@@ -83,6 +83,13 @@ export class ShiftsController {
           userAgent: req.headers['user-agent'],
         }),
     );
+  }
+
+  /** T13 phase 1: who is on shift now in this branch (the supervisor's Team). */
+  @Get('on-now')
+  @Permissions('pos:shift:read')
+  onNow(@Req() req: Request) {
+    return this.shiftsService.onNow((req as any).branchContext);
   }
 
   @Get('active')

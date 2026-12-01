@@ -1,3 +1,5 @@
+import { keyed } from '../../common/idempotent/keyed';
+import { Bg3ReliabilityService } from '../bg3-reliability';
 import { Body, Controller, Get, HttpCode, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { Request } from 'express';
 import {
@@ -79,7 +81,11 @@ const me = (u: Me) => ({ id: u.id, permissions: u.permissions ?? [], roles: u.ro
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class MoneyExceptionsController {
-  constructor(private readonly svc: MoneyExceptionsService) {}
+  constructor(
+    private readonly svc: MoneyExceptionsService,
+    // T13 phases 1 and 3: payment writes take an Idempotency-Key.
+    private readonly bg3: Bg3ReliabilityService,
+  ) {}
 
   @Post('pos/orders/:id/open-item')
   @Permissions('pos:orders:write')
@@ -121,7 +127,9 @@ export class MoneyExceptionsController {
   @Post('pos/orders/:id/tip')
   @Permissions('pos:payment:create')
   tip(@Param('id') id: string, @Body() dto: TipDto, @CurrentUser() u: Me, @Req() req: Request) {
-    return this.svc.tip(ctx(req), me(u), id, dto);
+    return keyed(this.bg3, req, 'pos.tip', { id, dto }, () =>
+      this.svc.tip(ctx(req), me(u), id, dto),
+    );
   }
 
   @Post('pos/orders/:id/payments/pending')
@@ -132,7 +140,9 @@ export class MoneyExceptionsController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return this.svc.pendingPayment(ctx(req), me(u), id, dto);
+    return keyed(this.bg3, req, 'pos.payment.pending', { id, dto }, () =>
+      this.svc.pendingPayment(ctx(req), me(u), id, dto),
+    );
   }
 
   @Post('payments/:id/confirm-pending')
@@ -144,7 +154,9 @@ export class MoneyExceptionsController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return this.svc.confirmPending(ctx(req), me(u), id, dto.reference);
+    return keyed(this.bg3, req, 'pos.payment.confirm-pending', { id, dto }, () =>
+      this.svc.confirmPending(ctx(req), me(u), id, dto.reference),
+    );
   }
 
   @Post('payments/:id/change-method')
@@ -157,7 +169,9 @@ export class MoneyExceptionsController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return this.svc.changeMethod(ctx(req), me(u), id, dto);
+    return keyed(this.bg3, req, 'pos.payment.change-method', { id, dto }, () =>
+      this.svc.changeMethod(ctx(req), me(u), id, dto),
+    );
   }
 
   @Post('tills/:id/no-sale')
