@@ -575,15 +575,27 @@ export class QuickPinService {
     // another organisation is answered as not found). Branch-level limits are R25's, on the
     // routes that hand out a PIN setup.
     if (targetUserId === actorUserId) return;
+    // T13 (RT9 F16): a person of the actor's own branches (an ACTIVE membership in a branch
+    // the actor works in); an owner acts across the organisation, as before.
     const mine = await this.prisma.membership.findMany({
       where: { userId: actorUserId, status: 'ACTIVE' },
-      select: { organizationId: true },
+      select: { organizationId: true, branchId: true },
+    });
+    const owner = await this.prisma.userRole.findFirst({
+      where: { userId: actorUserId, role: { name: 'Owner' } },
+      select: { id: true },
     });
     const shared = await this.prisma.membership.findFirst({
-      where: {
-        userId: targetUserId,
-        organizationId: { in: [...new Set(mine.map((m) => m.organizationId))] },
-      },
+      where: owner
+        ? {
+            userId: targetUserId,
+            organizationId: { in: [...new Set(mine.map((m) => m.organizationId))] },
+          }
+        : {
+            userId: targetUserId,
+            status: 'ACTIVE',
+            branchId: { in: [...new Set(mine.map((m) => m.branchId))] },
+          },
       select: { id: true },
     });
     if (!shared) throw new NotFoundException('User not found');

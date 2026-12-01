@@ -436,6 +436,9 @@ export class SeatingService {
   /** A tab for standing guests: the next free number in the branch, an optional note. */
   async openTab(ctx: Ctx, actor: SeatingActor, areaId: string, dto: { note?: string }, meta: Meta) {
     return this.prisma.$transaction(async (tx) => {
+      // T13 (RT9 F28): the put-away lock first (as bulk add), so a tab cannot land in an area
+      // being put away; then the tab numbering lock.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tabs:' + ctx.branchId}))`;
       const area = await tx.area.findFirst({
         where: { id: areaId, branchId: ctx.branchId, isActive: true },

@@ -140,28 +140,38 @@ export class FloorService {
       throw new ConflictException(`Table label "${dto.label}" already exists in this branch`);
     }
 
-    let areaId = dto.areaId ?? null;
-    if (areaId) {
-      const area = await this.prisma.area.findFirst({
-        where: { id: areaId, branchId: ctx.branchId },
+    // T13 (RT9 F28): under the branch's tables lock (as bulk add and put-away), and only into an
+    // area that is not put away.
+    const table = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;
+      let areaId = dto.areaId ?? null;
+      if (areaId) {
+        const area = await tx.area.findFirst({
+          where: { id: areaId, branchId: ctx.branchId },
+        });
+        if (!area) throw new NotFoundException('Area not found in this branch');
+        if (!area.isActive) {
+          throw new ConflictException({
+            code: 'AREA_PUT_AWAY',
+            message: 'This area is put away; bring it back before adding tables',
+          });
+        }
+      } else {
+        areaId = await areaForNewTable(tx, ctx, dto.floorPlanId);
+      }
+      return tx.table.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          areaId,
+          floorPlanId: dto.floorPlanId ?? null,
+          label: dto.label,
+          capacity: dto.capacity ?? 4,
+          status: dto.status ?? TableStatus.AVAILABLE,
+          isActive: dto.isActive ?? true,
+          metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : undefined,
+        },
       });
-      if (!area) throw new NotFoundException('Area not found in this branch');
-    } else {
-      areaId = await areaForNewTable(this.prisma, ctx, dto.floorPlanId);
-    }
-
-    const table = await this.prisma.table.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        areaId,
-        floorPlanId: dto.floorPlanId ?? null,
-        label: dto.label,
-        capacity: dto.capacity ?? 4,
-        status: dto.status ?? TableStatus.AVAILABLE,
-        isActive: dto.isActive ?? true,
-        metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : undefined,
-      },
     });
 
     await this.audit.log({
