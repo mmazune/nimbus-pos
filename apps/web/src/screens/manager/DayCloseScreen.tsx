@@ -2,8 +2,8 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
 
-import { Banner, Button, Card, Row, RowGroup, Sheet, Text } from "@/components/kit";
-import { SelectInput, SheetLayer, TextInput } from "@/components/kit/laptop";
+import { Banner, Button, Card, Row, RowGroup, Segmented, Sheet, Text } from "@/components/kit";
+import { SheetLayer, TextInput } from "@/components/kit/laptop";
 import { apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
 import { BO, boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { figure, toCents } from "@/lib/backoffice/money";
@@ -247,7 +247,7 @@ export function DayCloseScreen() {
           <div className="flex flex-col gap-kit-12">
             <Text variant="sup" tone="muted">{d.line}</Text>
             {way === "method" ? (
-              <SelectInput label="Paid by" value={method} onChange={setMethod} options={[{ value: "CASH", label: "Cash" }, { value: "CARD", label: "Card" }]} size={size} />
+              <Segmented label="Paid by" value={method} onChange={setMethod} options={[{ key: "CASH", label: "Cash" }, { key: "CARD", label: "Card" }]} fill />
             ) : null}
             {n ? (
               <TextInput

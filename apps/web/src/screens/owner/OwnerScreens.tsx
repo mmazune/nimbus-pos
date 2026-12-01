@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Button, Card, Row, RowGroup, Text } from "@/components/kit";
 import { DataTable, ShareRow, StatRow } from "@/components/kit/laptop";
 import { alertNeed } from "@/lib/backoffice/alerts";
+import { useBoQuery } from "@/lib/backoffice/api";
 import { useBranchesToday, type BranchToday } from "@/lib/backoffice/branches";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
 import { clock, waited } from "@/lib/backoffice/time";
@@ -147,7 +148,7 @@ export function OwnerTodayScreen() {
                   { key: "sales", label: "Sales today", value: ugx(sum.sales), line: `${sum.bills} bills paid` },
                   { key: "open", label: "Open now", value: `${sum.open} bills`, line: n === 1 ? "1 branch" : `${n} branches` },
                   { key: "voids", label: "Voids today", value: ugx(sum.voids), line: `${sum.voidLines} line${sum.voidLines === 1 ? "" : "s"}` },
-                  { key: "week", label: "This week", value: ugx(sum.week), line: "paid, from Monday" },
+                  { key: "week", label: "Paid this week", value: ugx(sum.week), line: "from Monday" },
                 ]}
               />
               {branchRows}
@@ -193,7 +194,19 @@ export function OwnerBranchesScreen() {
           </Card>
         ) : (
           <div className="grid grid-cols-3 items-start gap-kit-20">
-          <div className="col-span-2">
+          <div className="col-span-2 flex flex-col gap-kit-20">
+          <StatRow
+            label="All branches today"
+            stats={(() => {
+              const sum = totals(rows);
+              return [
+                { key: "sales", label: "Sales today", value: ugx(sum.sales), line: `${sum.bills} bills paid` },
+                { key: "open", label: "Open now", value: `${sum.open} bills`, line: `${rows.length} branch${rows.length === 1 ? "" : "es"}` },
+                { key: "voids", label: "Voids today", value: ugx(sum.voids), line: `${sum.voidLines} line${sum.voidLines === 1 ? "" : "s"}` },
+                { key: "week", label: "Paid this week", value: ugx(sum.week), line: "from Monday" },
+              ];
+            })()}
+          />
           <DataTable
             label="Branches today"
             onOpen={(id) => void router.push(`/owner/branches/${id}`)}
@@ -219,7 +232,10 @@ export function OwnerBranchesScreen() {
             })}
           />
           </div>
-          <NeedsYou needs={ownerNeeds(t.rows, (p) => void router.push(p))} phone={false} quiet="Nothing needs you at any branch." />
+          <div className="flex flex-col gap-kit-20">
+            <NeedsYou needs={ownerNeeds(t.rows, (p) => void router.push(p))} phone={false} quiet="Nothing needs you at any branch." />
+            <DayReports rows={t.rows} phone={false} go={(p) => void router.push(p)} />
+          </div>
           </div>
         )
       }
@@ -257,7 +273,7 @@ export function OwnerBranchScreen({ branchId }: { branchId: string }) {
                   { key: "sales", label: "Sales today", value: ugx(r.dash?.today.grossSales), line: `${r.dash?.today.orderCount ?? 0} bills paid` },
                   { key: "open", label: "Open now", value: `${r.dash?.openOrders ?? 0} bills` },
                   { key: "voids", label: "Voids today", value: ugx(String(r.today?.totals.voidValue ?? "0")), line: `${Number(r.today?.totals.voidLines ?? 0)} lines` },
-                  { key: "week", label: "This week", value: ugx(String(r.week?.totals.paidTotal ?? "0")), line: `${Number(r.week?.totals.voidLines ?? 0)} voids · from Monday` },
+                  { key: "week", label: "Paid this week", value: ugx(String(r.week?.totals.paidTotal ?? "0")), line: `${Number(r.week?.totals.voidLines ?? 0)} voids · from Monday` },
                 ]}
               />
               <DayReports rows={[r]} phone={phone} go={(p) => void router.push(p)} />
@@ -271,13 +287,42 @@ export function OwnerBranchScreen({ branchId }: { branchId: string }) {
 }
 
 /** Owner · Alerts: every open alert for the owner at every branch, from the alert engine; each clears itself when its cause is gone. */
+const KIND_WORD: Record<string, string> = {
+  ITEM_SOLD_OUT: "An item sold out", REQUEST_SHORT: "A store request arrived short", TO_BUY: "The main store needs buying",
+  STOCK_MISSING: "Stock taken out as missing", STOCK_NEGATIVE: "A store reads below zero", REQUEST_WAITING: "A store request waits too long",
+  COUNT_VARIANCE: "A count difference over the limit", COST_CHANGED: "A cost changed on a delivery", APPROVAL_WAITING: "A request for approval waits",
+  TILL_DIFFERENCE: "A till over or short", PAYMENT_PENDING: "Mobile money not confirmed", DAY_NOT_CLOSED: "A day not closed",
+};
+
 export function OwnerAlertsScreen() {
   const router = useRouter();
   const t = useBranchesToday();
+  const kinds = useBoQuery<{ kinds: Array<{ kind: string; firstTold: string[]; climbsTo: string[]; climbAfterMin: number | null; wired: boolean }> }>(["alerts", "kinds"], "/api/alerts/kinds");
+  const mine = (kinds.data?.kinds ?? []).filter((k) => k.wired && (k.firstTold.includes("OWNER") || k.climbsTo.includes("OWNER")) && KIND_WORD[k.kind]);
   const needs = useMemo(() => ownerNeeds(t.rows, (p) => void router.push(p)), [t.rows, router]);
   return (
     <BackOfficeShell role="owner" laptopKey="alerts" phoneKey="alerts" panel={{ title: "Alerts", meta: `${needs.length} need you` }} phoneSummary={`${needs.length} need you`}>
-      {(phone) => (!t.list.data ? <Skeleton rows={3} /> : <div className={phone ? "flex flex-col" : "max-w-3xl"}><NeedsYou needs={needs} phone={phone} quiet="Nothing needs you at any branch. Alerts clear by themselves when their cause is gone." /></div>)}
+      {(phone) =>
+        !t.list.data ? (
+          <Skeleton rows={3} />
+        ) : (
+          <div className={phone ? "flex flex-col gap-kit-14" : "grid grid-cols-3 items-start gap-kit-20"}>
+            <div className={phone ? "flex flex-col" : "col-span-2"}>
+              <NeedsYou needs={needs} phone={phone} quiet="Nothing needs you at any branch. An alert clears by itself when its cause is gone." />
+            </div>
+            <Card label="What you are told about" size={phone ? "touch" : "laptop"}>
+              <div className="px-kit-20 pt-kit-16">
+                <Text variant="cap" tone="muted" as="h2">What you are told about</Text>
+              </div>
+              <RowGroup>
+                {mine.map((k) => (
+                  <Row key={k.kind} title={KIND_WORD[k.kind]} line={k.firstTold.includes("OWNER") ? "Straight away" : k.climbAfterMin ? `If nobody acts in ${k.climbAfterMin >= 60 ? `${Math.round(k.climbAfterMin / 60)} h` : `${k.climbAfterMin} min`}` : "When it climbs"} />
+                ))}
+              </RowGroup>
+            </Card>
+          </div>
+        )
+      }
     </BackOfficeShell>
   );
 }

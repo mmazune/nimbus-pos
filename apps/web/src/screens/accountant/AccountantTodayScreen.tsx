@@ -1,10 +1,10 @@
 import { useRouter } from "next/router";
 
-import { Card, Text } from "@/components/kit";
+import { Card, Row, RowGroup, Text } from "@/components/kit";
 import { StatRow } from "@/components/kit/laptop";
 import { alertNeed, useNeedsYou } from "@/lib/backoffice/alerts";
-import { ugx } from "@/lib/backoffice/money";
-import { hasCost, sumValue, useCostChanges, useLevels, useStockItems } from "@/lib/backoffice/stock";
+import { figure, ugx } from "@/lib/backoffice/money";
+import { displayUnit, hasCost, perBaseToDisplayCents, sumValue, useCostChanges, useLevels, useStockItems } from "@/lib/backoffice/stock";
 import { clock } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Failed, NeedsYou, Skeleton, type Need } from "@/screens/backoffice/parts";
@@ -59,7 +59,34 @@ export function AccountantTodayScreen() {
                 />
               )}
             </div>
-            <NeedsYou needs={needs} phone={phone} quiet="Every item has a cost and nothing changed." />
+            <div className="flex flex-col gap-kit-14">
+              <NeedsYou needs={needs} phone={phone} quiet="Every item has a cost and nothing changed." />
+              <Card label="Costs that changed" size={phone ? "touch" : "laptop"}>
+                <div className="px-kit-20 pt-kit-16">
+                  <Text variant="cap" tone="muted" as="h2">Costs that changed on a delivery</Text>
+                </div>
+                {(changes.data?.data ?? []).length === 0 ? (
+                  <div className="px-kit-20 py-kit-12"><Text variant="sup" tone="muted">No delivery changed a cost.</Text></div>
+                ) : (
+                  <RowGroup>
+                    {(changes.data?.data ?? []).slice(0, 5).map((ch) => {
+                      const it = items.byId.get(ch.inventoryItemId);
+                      const unit = it ? displayUnit(it) : "";
+                      return (
+                        <Row
+                          key={ch.id}
+                          title={it?.name ?? "An item"}
+                          line={ch.delivery?.supplierName ? `From ${ch.delivery.supplierName}` : "On a delivery"}
+                          trailing={<Text variant="body" strong nowrap>{`${figure(perBaseToDisplayCents(ch.averageBefore))} to ${figure(perBaseToDisplayCents(ch.averageAfter))}${unit ? ` a ${unit}` : ""}`}</Text>}
+                          chevron
+                          onClick={() => void router.push(`/accounting/costs?item=${ch.inventoryItemId}`)}
+                        />
+                      );
+                    })}
+                  </RowGroup>
+                )}
+              </Card>
+            </div>
           </div>
         )
       }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Banner, Button, Card, Chip, Row, RowGroup, Sheet, Text } from "@/components/kit";
 import { DataTable, SelectInput, SheetLayer, StatRow, TextInput } from "@/components/kit/laptop";
 import { useBoQuery } from "@/lib/backoffice/api";
+import { figure, toCents } from "@/lib/backoffice/money";
 import type { Branch } from "@/lib/backoffice/branches";
 import { useStaffNames } from "@/lib/backoffice/people";
 import {
@@ -33,10 +34,8 @@ const SHORT: Record<string, string> = {
   "sales-by-item": "Sales by item",
   discounts: "Discounts",
   refunds: "Refunds",
-  "to-buy": "To buy",
   "stock-movements": "Stock movements",
   "count-differences": "Count differences",
-  "used-against-sold": "Used and sold",
   "payments-by-method": "Payments",
 };
 
@@ -112,17 +111,20 @@ export function useLookups(frame: ReportFrame): Lookups {
   const staff = useStaffNames();
   const items = useStockItems();
   const stores = useBoQuery<{ stores: Store[] }>(["stock", "stores"], "/api/stores", { branchId: frame.branchId });
+  const settings = useBoQuery<{ countVariancePct?: string | null; countVarianceValue?: string | null }>(["settings"], "/api/settings");
   return useMemo(() => {
     const byName = new Map(items.items.map((i) => [i.name, i]));
     const storeNames = new Map((stores.data?.stores ?? []).map((x) => [x.id, x.name]));
     return {
-      staff: (id: ReportCell) => staff.name(id ? String(id) : null),
+      // A name never breaks across lines ("Daudi M.").
+      staff: (id: ReportCell) => staff.name(id ? String(id) : null).replace(/ /g, "\u00a0"),
       itemById: (id: ReportCell) => (id ? items.byId.get(String(id)) : undefined),
       itemByName: (name: ReportCell) => (name ? byName.get(String(name)) : undefined),
       store: (id: ReportCell) => (id ? storeNames.get(String(id)) ?? "A store" : "—"),
       multiDay: Boolean(frame.from && frame.to && frame.from !== frame.to),
+      countLimit: `${Number(settings.data?.countVariancePct ?? "2")}% or UGX ${figure(toCents(settings.data?.countVarianceValue ?? "20000"))}`,
     };
-  }, [staff, items.items, items.byId, stores.data, frame.from, frame.to]);
+  }, [staff, items.items, items.byId, stores.data, settings.data, frame.from, frame.to]);
 }
 
 /** The period chips, "Choose dates" and Download, as the control panel shows them. */
@@ -145,7 +147,7 @@ export function ReportControls({
   const [dates, setDates] = useState<{ from: string; to: string } | null>(null);
   const size = phone ? "touch" : "laptop";
   // A phone shows three chips (drawing Report-Day-Phone); the other periods and any dates sit behind "Other dates".
-  const shown = phone ? PERIODS.filter((p) => p.key === "today" || p.key === "yesterday" || p.key === "week") : PERIODS;
+  const shown = phone ? PERIODS.filter((p) => p.key === "today" || p.key === "week") : PERIODS;
   const otherOn = phone ? !shown.some((p) => p.key === frame.period) : frame.period === "dates";
   const chips = (
     <div className="flex flex-wrap items-center gap-kit-8" role="group" aria-label="Period">
@@ -183,7 +185,7 @@ export function ReportControls({
         <div className="flex flex-col gap-kit-12">
           {phone ? (
             <div className="flex flex-wrap gap-kit-8" role="group" aria-label="More periods">
-              {PERIODS.filter((p) => p.key === "last-week" || p.key === "month").map((p) => (
+              {PERIODS.filter((p) => p.key === "yesterday" || p.key === "last-week" || p.key === "month").map((p) => (
                 <Chip key={p.key} label={p.label} current={frame.period === p.key} onClick={() => { frame.choosePeriod(p.key); setDates(null); }} />
               ))}
             </div>
@@ -220,8 +222,9 @@ export function ReportControls({
 }
 
 /** "Thu 26 Nov · to 19:42", "Mon 16 to Sun 22 Nov". */
-export function periodMeta(frame: ReportFrame): string {
+export function periodMeta(frame: ReportFrame, short = false): string {
   if (!frame.from || !frame.to) return "";
+  if (short && frame.period === "today") return `Today, ${rangeLabel(frame.from, frame.to)}`;
   if (frame.period === "month") return `This month, from ${rangeLabel(frame.from, frame.from)}`;
   if (frame.period === "week") return frame.from === frame.to ? `This week, ${rangeLabel(frame.from, frame.to)}` : `This week, ${rangeLabel(frame.from, frame.to)}`;
   const label = rangeLabel(frame.from, frame.to);
@@ -311,7 +314,7 @@ export function ReportBody({ view, phone, extraSide, shown, onMore }: { view: Vi
         rows={rows.map((r, i) => ({
           id: String(i),
           label: view.columns[0] ? view.columns.find((c) => c.strong)?.cell(r) ?? view.columns[0].cell(r) : String(i),
-          cells: Object.fromEntries(view.columns.map((c) => [c.key, c.cell(r)])),
+          cells: Object.fromEntries(view.columns.map((c) => [c.key, c.node ? c.node(r) : c.cell(r)])),
         }))}
       />
     );
@@ -371,7 +374,9 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
   const allowed = entry ? s.permissions.has(entry.right) : null;
   const frame = useReportFrame(spec?.key === "cost-and-margin" ? "month" : "today");
   const items = useStockItems(Boolean(spec?.needsItem));
-  const item = spec?.needsItem ? frame.item ?? [...items.items].sort((a, b) => a.name.localeCompare(b.name))[0]?.id : undefined;
+  // Report 16 opens on the item that moved last, so the first answer is never empty by accident.
+  const latest = useBoQuery<{ data: Array<{ inventoryItemId: string }> }>(["stock", "moves", "latest"], spec?.needsItem && !frame.item ? "/api/stock/movements?take=1" : null);
+  const item = spec?.needsItem ? frame.item ?? latest.data?.data[0]?.inventoryItemId ?? (latest.isFetched ? [...items.items].sort((a, b) => a.name.localeCompare(b.name))[0]?.id : undefined) : undefined;
   const extra = useMemo(() => (spec?.needsItem ? { inventoryItemId: item } : {}), [spec?.needsItem, item]);
   const answer = useReportAnswer(spec?.key ?? reportKey, frame, extra, Boolean(spec && allowed && (!spec.needsItem || item)));
   const lookups = useLookups(frame);
@@ -401,7 +406,7 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
         actions: <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run(title)} showBranch />,
       }}
       phoneTitle={SHORT[spec?.key ?? ""] ?? title}
-      phoneSummary={[periodMeta(frame), frame.branchName].filter(Boolean).join(" · ")}
+      phoneSummary={[periodMeta(frame, true), frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · ")}
       onPhoneBack={back}
     >
       {(phone) => {

@@ -1,3 +1,5 @@
+import { createElement, type ReactNode } from "react";
+
 import type { DataColumn } from "@/components/kit/laptop";
 import { figure, percent, toCents } from "@/lib/backoffice/money";
 import { intCell, moneyCell, word, type ReportAnswer, type ReportCell, type ReportRow } from "@/lib/backoffice/reports";
@@ -16,9 +18,11 @@ export type Lookups = {
   itemByName: (name: ReportCell) => StockItem | undefined;
   store: (id: ReportCell) => string;
   multiDay: boolean;
+  /** The venue's count limit in words ("2% or UGX 20,000"), from Settings. */
+  countLimit: string;
 };
 export type Tile = { key: string; label: string; value: string; line?: string };
-export type Col = DataColumn & { cell: (r: ReportRow) => string };
+export type Col = DataColumn & { cell: (r: ReportRow) => string; node?: (r: ReportRow) => ReactNode };
 export type SideLine = { key: string; label: string; value: string };
 export type View = {
   /** Up to four tiles; a phone shows the first two. */
@@ -82,6 +86,15 @@ function minutes(v: ReportCell): string {
   if (v === null || v === undefined || v === "") return "—";
   return `${Math.round(n(v))} min`;
 }
+/** A share as a short bar and its percent (drawing Report-Sales-By-Item). */
+function shareBar(pct: number): ReactNode {
+  return createElement(
+    "span",
+    { className: "flex items-center gap-kit-8" },
+    createElement("span", { "aria-hidden": "true", className: "block h-kit-progress min-w-0 flex-1 rounded-kit-progress bg-kit-tonal" }, createElement("span", { className: "block h-kit-progress rounded-kit-progress bg-kit-primary", style: { width: `${Math.max(2, Math.min(100, pct))}%` } })),
+    createElement("span", { className: "w-kit-target flex-none text-end tabular-nums" }, `${pct}%`),
+  );
+}
 function tillName(code: ReportCell): string {
   return `Till ${String(code ?? "").replace(/^TILL-/, "")}`.trim();
 }
@@ -141,7 +154,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
           { key: "float", label: "Float, UGX", value: figure(float), line: plural(rows.length, "till") },
           { key: "in", label: "Cash from bills, UGX", value: figure(cashIn), line: "into the drawers" },
           { key: "out", label: "Out of the drawer, UGX", value: figure(out), line: "paid out and dropped" },
-          { key: "diff", label: "Difference, UGX", value: signed(diff), line: counted.length === rows.length ? "every till counted" : `${rows.length - counted.length} not counted yet` },
+          { key: "diff", label: "Difference, UGX", value: counted.length ? signed(diff) : "—", line: counted.length === rows.length ? "every till counted" : `${rows.length - counted.length} not counted yet` },
         ],
         columns: [
           { key: "till", label: "Till", span: 2, strong: true, cell: (r) => tillName(r.tillCode) },
@@ -185,7 +198,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       const rows = [...a.rows].sort((x, y) => (cents(y.value) > cents(x.value) ? 1 : -1));
       return {
         tiles: [
-          { key: "sales", label: "Sales, UGX", value: figure(total), line: "lines sent, before bill discounts" },
+          { key: "sales", label: "Sent, UGX", value: figure(total), line: "lines sent, before bill discounts" },
           { key: "qty", label: "Items sold", value: intCell(a.totals.quantity), line: "lines sent, not voided" },
           { key: "groups", label: "Groups", value: String(groups.length), line: "with a sale" },
           { key: "items", label: "Items", value: String(rows.length), line: "with a sale" },
@@ -195,7 +208,13 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
           { key: "group", label: "Group", span: 3, cell: (r) => String(r.group ?? "—") },
           { key: "qty", label: "Sold", span: 1, align: "end", cell: (r) => intCell(r.quantity) },
           { key: "value", label: "UGX", span: 2, align: "end", cell: (r) => moneyCell(r.value) },
-          { key: "share", label: "Share of sales", span: 2, align: "end", cell: (r) => `${percent(cents(r.value), total) ?? 0}%` },
+          {
+            key: "share",
+            label: "Share of sales",
+            span: 2,
+            cell: (r) => `${percent(cents(r.value), total) ?? 0}%`,
+            node: (r) => shareBar(percent(cents(r.value), total) ?? 0),
+          },
         ],
         rows,
         phone: (r) => ({ title: String(r.item ?? ""), line: `${r.group ?? "No group"} · ${intCell(r.quantity)} sold`, value: moneyCell(r.value) }),
@@ -215,7 +234,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       const busiest = [...a.rows].sort((x, y) => (cents(y.value) > cents(x.value) ? 1 : -1));
       return {
         tiles: [
-          { key: "sales", label: "Sales, UGX", value: figure(total), line: "lines sent" },
+          { key: "sales", label: "Sent, UGX", value: figure(total), line: "lines sent, before bill discounts" },
           { key: "qty", label: "Items sold", value: intCell(a.totals.quantity), line: "lines sent, not voided" },
           { key: "busiest", label: "Busiest hour", value: busiest[0] ? String(busiest[0].hour) : "—", line: busiest[0] ? `UGX ${moneyCell(busiest[0].value)}` : "no sales" },
           { key: "hours", label: "Hours with a sale", value: String(a.rows.length), line: "in this period" },
@@ -331,7 +350,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         tiles: [
           { key: "given", label: "Given away, UGX", value: figure(sumCents(given, "value")), line: plural(given.length, "entry", "entries") },
           { key: "comp", label: "On the house, UGX", value: figure(sumCents(a.rows.filter((r) => r.type === "ON_THE_HOUSE"), "value")), line: "free to the guest" },
-          { key: "meal", label: "Staff meals, UGX", value: figure(sumCents(a.rows.filter((r) => r.type === "STAFF_MEAL_GIVEN"), "value")), line: "never a discount" },
+          { key: "meal", label: "Staff meals on a bill, UGX", value: figure(sumCents(a.rows.filter((r) => r.type === "STAFF_MEAL_GIVEN"), "value")), line: "never a discount" },
           { key: "waiting", label: "Waiting", value: String(a.rows.filter((r) => r.status === "PENDING").length), line: "for an approval" },
         ],
         columns: [
@@ -522,7 +541,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
   {
     key: "to-buy",
     drawing: "shared layout",
-    title: "Low stock and To buy",
+    title: "Low stock and to buy",
     line: "What to order now",
     view: (a, l) => ({
       tiles: [
@@ -616,8 +635,8 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         { key: "item", label: "Thrown away, biggest first", span: 3, strong: true, cell: (r) => String(r.item ?? "") },
         { key: "why", label: "Why", span: 3, cell: (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)) },
         { key: "amount", label: "How much", span: 2, align: "end", cell: (r) => wasteAmount(r, l) },
-        { key: "value", label: "Cost, UGX", span: 2, align: "end", cell: (r) => figure(abs(cents(r.value))) },
-        { key: "who", label: "Who", span: 1, cell: (r) => l.staff(r.byUserId) },
+        { key: "value", label: "Cost, UGX", span: 1, align: "end", cell: (r) => figure(abs(cents(r.value))) },
+        { key: "who", label: "Who", span: 2, cell: (r) => l.staff(r.byUserId) },
         { key: "at", label: "When", span: 1, cell: (r) => when(r.at, l.multiDay) },
       ],
       rows: [...a.rows].sort((x, y) => (abs(cents(y.value)) > abs(cents(x.value)) ? 1 : -1)),
@@ -678,7 +697,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         ],
         rows: a.rows,
         phone: (r) => ({ title: l.itemById(r.inventoryItemId)?.name ?? "Item", line: `${l.store(r.storeId)} · ${signedAmount(r.difference, l.itemById(r.inventoryItemId))}${r.managerNote ? ` · ${r.managerNote}` : ""}`, value: signed(cents(r.value)) }),
-        side: [{ label: "The limit", lines: [] }],
+        side: [{ label: "The limit", lines: [{ key: "item", label: "An item", value: l.countLimit }, { key: "above", label: "Above it", value: "the manager writes a note" }] }],
         note: "Each line is compared with the books at the minute it was counted, so selling during a count does not show as a difference.",
         empty: "No count found a difference in this period.",
       };

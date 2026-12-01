@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
 
-import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Text } from "@/components/kit";
+import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Segmented, Text } from "@/components/kit";
 import { DataTable, Fact, SidePanel, TextInput } from "@/components/kit/laptop";
 import { boCode, boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
@@ -96,7 +96,7 @@ export function CostsScreen() {
     const onHand = here.reduce((a, l) => a + l.onHand, 0);
     const worth = here.reduce((a, l) => a + toCents(l.value), 0n);
     return (
-      <SidePanel title={item.name} line={k ? KIND_WORD[k] : "Not yet set as pieces, weight or volume"} onClose={() => go({ item: undefined })}>
+      <SidePanel title={item.name} line={k ? KIND_WORD[k] : "Not yet set as pieces, weight or volume"} onClose={phone ? undefined : () => go({ item: undefined })}>
         <div className="flex flex-col">
           <Text variant="cap" tone="muted">Cost now</Text>
           {hasCost(item) ? <Text variant="titleLg" as="p">{ugx(costPerDisplayCents(item))}</Text> : <Pill tone="amber">No cost yet</Pill>}
@@ -127,6 +127,17 @@ export function CostsScreen() {
     );
   };
 
+  // A phone shows three views (the drawing's segmented control); the cost-changed and low-margin
+  // views open from Today's alerts and the laptop's chips.
+  const phoneViews = (
+    <Segmented
+      label="View"
+      value={view === "no-cost" || view === "dishes" ? view : "all"}
+      onChange={(k) => go({ view: k === "all" ? undefined : k, item: undefined })}
+      options={[{ key: "all", label: "Items" }, { key: "no-cost", label: "No cost" }, { key: "dishes", label: "Dishes" }]}
+      fill
+    />
+  );
   const chips = (
     <div className="flex flex-wrap gap-kit-8">
       <Chip label="All" count={all.length} current={view === "all"} onClick={() => go({ view: undefined, item: undefined })} />
@@ -162,13 +173,13 @@ export function CostsScreen() {
           return (
             <div className="flex flex-col gap-kit-12">
               {phone ? search(true) : null}
-              {chips}
+              {phone ? phoneViews : chips}
               {phone ? (
                 <Card label="Dishes">
                   {dishList.length === 0 ? <Empty icon="revenue" line="No dish is sold by recipe, as bought or by measure yet." /> : (
                     <RowGroup>
                       {dishList.map((d) => (
-                        <Row key={`${d.menuItemId}-${d.servingId}`} title={dishName(d)} line={d.cost === null ? `Sells for ${figure(toCents(d.price))} · no cost yet` : `Sells for ${figure(toCents(d.price))} · costs ${figure(toCents(d.cost))}`} trailing={<Text variant="body" strong nowrap>{d.marginPercent === null ? "—" : `${Math.round(Number(d.marginPercent))}%`}</Text>} />
+                        <Row key={`${d.menuItemId}-${d.servingId}`} chevron onClick={() => d.rows[0] && go({ view: undefined, item: d.rows[0].inventoryItemId })} title={dishName(d)} line={d.cost === null ? `Sells for ${figure(toCents(d.price))} · no cost yet` : `Sells for ${figure(toCents(d.price))} · costs ${figure(toCents(d.cost))}`} trailing={<Text variant="body" strong nowrap>{d.marginPercent === null ? "—" : `${Math.round(Number(d.marginPercent))}%`}</Text>} />
                       ))}
                     </RowGroup>
                   )}
@@ -199,7 +210,7 @@ export function CostsScreen() {
           return (
             <>
               {search(true)}
-              {chips}
+              {phoneViews}
               <Card label="Items">
                 {list.length === 0 ? empty : (
                   <RowGroup>

@@ -15,13 +15,16 @@ export function groupDigits(whole: string): string {
   return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** "1,140,000" — the bare figure (tiles that carry the currency in their label). */
+/**
+ * "1,140,000" — the bare figure (tiles that carry the currency in their label). Shillings have no
+ * cents in use, so the figure is shown in whole shillings, rounded half up (T12); every sum is still
+ * made in exact cents before it is shown.
+ */
 export function figure(cents: bigint): string {
   const neg = cents < 0n;
   const abs = neg ? -cents : cents;
-  const whole = groupDigits((abs / 100n).toString());
-  const frac = abs % 100n;
-  return `${neg ? "−" : ""}${whole}${frac ? "." + frac.toString().padStart(2, "0") : ""}`;
+  const shillings = (abs + 50n) / 100n;
+  return `${neg && shillings > 0n ? "−" : ""}${groupDigits(shillings.toString())}`;
 }
 
 export function ugx(value: string | number | bigint | null | undefined, currency = "UGX"): string {

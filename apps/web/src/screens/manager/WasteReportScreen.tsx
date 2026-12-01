@@ -94,7 +94,7 @@ export function WasteReportScreen() {
         actions: <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run("Waste")} showBranch />,
       }}
       phoneTitle="Waste and sold out"
-      phoneSummary={periodMeta(frame)}
+      phoneSummary={periodMeta(frame, true)}
       onPhoneBack={back}
     >
       {(phone) => {

@@ -208,7 +208,7 @@ export function SettingsScreen() {
   );
   const plainField = (k: string, label: string, hint: string, phone: boolean, clean: (v: string) => string = whole) => (
     <div className={phone ? "w-full" : "w-kit-search-w-sm"}>
-      <TextInput label={label} quiet value={form?.[k] ?? ""} onChange={(v) => set(k, clean(v))} inputMode="decimal" figures size={phone ? "touch" : "laptop"} hint={hint} />
+      <TextInput label={`${label}`} quiet value={form?.[k] ? `${form[k]} ${hint}` : ""} onChange={(v) => set(k, clean(v.replace(hint, "")))} inputMode="decimal" figures size={phone ? "touch" : "laptop"} />
     </div>
   );
   const line = (title: string, sub: string, control: ReactNode, phone: boolean, key?: string) =>
@@ -238,9 +238,9 @@ export function SettingsScreen() {
             {line("Discount without approval", "Up to this amount, UGX; above it a supervisor approves", money("discount", "Discount without approval, UGX", phone), phone)}
             {line("Open item a waiter may enter", "Up to this price, UGX; above it a supervisor's PIN", money("openItem", "Open item cap, UGX", phone), phone)}
             {line("Till over or short", "Above it, UGX, a supervisor signs", money("till", "Till difference limit, UGX", phone), phone)}
-            {line("Unanswered approval goes to you", "After this many minutes, on your phone and laptop", plainField("climb", "Minutes before an approval climbs", "minutes", phone), phone)}
-            {line("Waste entry without a PIN", "A supervisor's PIN above it; this one is not changed here yet", <Text variant="body" strong nowrap>{`Up to UGX ${figure(toCents(s.wasteValueLimit ?? "50000"))}`}</Text>, phone)}
-            {line("Count difference", "Above it the manager writes a note; not changed here yet", <Text variant="body" strong nowrap>{`${Number(s.countVariancePct ?? "2")}% or UGX ${figure(toCents(s.countVarianceValue ?? "20000"))}`}</Text>, phone)}
+            {line("Unanswered approval goes to you", "After this many minutes, on your phone and laptop", plainField("climb", "Minutes before an approval climbs", "min", phone), phone)}
+            {line("Waste entry without a PIN", "A supervisor's PIN above it; fixed for now", <Text variant="body" strong nowrap>{`Up to UGX ${figure(toCents(s.wasteValueLimit ?? "50000"))}`}</Text>, phone)}
+            {line("Count difference", "Above it the manager writes a note; fixed for now", <Text variant="body" strong nowrap>{`${Number(s.countVariancePct ?? "2")}% or UGX ${figure(toCents(s.countVarianceValue ?? "20000"))}`}</Text>, phone)}
           </RowGroup>
         </Card>
       );
@@ -261,7 +261,9 @@ export function SettingsScreen() {
           <Card label="For the venue" size={size}>
             <div className="flex flex-col gap-kit-10 px-kit-16 py-kit-14">
               <Text variant="body" strong>{"When an item's stock runs out"}</Text>
-              <Segmented label="Sold out from stock, for the venue" value={form.mode} onChange={(k) => set("mode", k)} options={MODES} fill={phone} />
+              <div className={phone ? "w-full" : "w-kit-sheet-side"}>
+                <Segmented label="Sold out from stock, for the venue" value={form.mode} onChange={(k) => set("mode", k)} options={MODES} fill />
+              </div>
               <Text variant="sup" tone="muted">{MODE_LINE[(form.mode as Mode) || "WARN"]}</Text>
             </div>
           </Card>
@@ -335,12 +337,11 @@ export function SettingsScreen() {
                 <SelectInput label="From" value={hh.from} onChange={(v) => setHh({ ...hh, from: v })} options={HOURS} size={size} />
                 <SelectInput label="To" value={hh.to} onChange={(v) => setHh({ ...hh, to: v })} options={HOURS} size={size} />
               </div>
-              <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Days">
+              <div className="flex flex-wrap gap-kit-8 rounded-kit-control bg-kit-canvas p-kit-8" role="group" aria-label="Days">
                 {DAYS.map((d, i) => (
                   <Chip key={d} label={d} current={hh.days.includes(i)} onClick={() => setHh({ ...hh, days: hh.days.includes(i) ? hh.days.filter((x) => x !== i) : [...hh.days, i].sort() })} />
                 ))}
               </div>
-              <Text variant="sup" tone="muted">A happy hour is kept once added; there is no way to take one off here yet.</Text>
             </div>
           </Card>
         </div>
@@ -370,7 +371,7 @@ export function SettingsScreen() {
   const saveWord = page === "happy" ? "Add happy hour" : "Save";
   const actions = (phone: boolean) => (
     <>
-      <Button tone={phone ? "tonal" : "text"} size={phone ? "touch" : "laptop"} fill={phone} onClick={() => { setForm(null); setSaid(null); }}>Discard changes</Button>
+      {page === "happy" ? null : <Button tone={phone ? "tonal" : "text"} size={phone ? "touch" : "laptop"} fill={phone} onClick={() => { setForm(null); setSaid(null); }}>Discard changes</Button>}
       <Button tone="filled" size={phone ? "touch" : "laptop"} fill={phone} disabled={write.isPending || !form} onClick={() => void save()}>{write.isPending ? "Saving…" : saveWord}</Button>
     </>
   );

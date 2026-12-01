@@ -58,7 +58,7 @@ export function DayReportScreen() {
     const out: Wrong[] = [];
     const tillDiff = c(t.tillDifference);
     if (tillDiff !== 0n) out.push({ key: "till", text: `The tills were UGX ${figure(tillDiff < 0n ? -tillDiff : tillDiff)} ${tillDiff < 0n ? "short" : "over"}`, pill: "Counted", tone: "neutral" });
-    if (num(t.voidLines) > 0) out.push({ key: "voids", text: `${num(t.voidLines)} void${num(t.voidLines) === 1 ? "" : "s"}, UGX ${figure(c(t.voidValue))}`, pill: `${figure(c(t.voidValueMade))} made`, tone: "neutral" });
+    if (num(t.voidLines) > 0) out.push({ key: "voids", text: `${num(t.voidLines)} void${num(t.voidLines) === 1 ? "" : "s"}, UGX ${figure(c(t.voidValue))}`, pill: "Voids", tone: "neutral" });
     if (num(t.walkOuts) > 0) out.push({ key: "walk", text: `${num(t.walkOuts)} walk-out${num(t.walkOuts) === 1 ? "" : "s"}, UGX ${figure(c(t.walkOutValue))} unpaid`, pill: "Walk-out", tone: "red" });
     for (const r of ((soldOut.data as ReportAnswer | undefined)?.rows ?? []).slice(0, 3)) out.push({ key: `so-${r.item}-${r.from}`, text: `${r.item} ran out ${clock(String(r.from))}${r.to ? ` to ${clock(String(r.to))}` : " to close"}`, pill: "Sold out", tone: "amber" });
     const late = ((tickets.data as ReportAnswer | undefined)?.rows ?? []).reduce((k, r) => k + num(r.late), 0);
@@ -70,11 +70,12 @@ export function DayReportScreen() {
   }, [t, soldOut.data, tickets.data]);
 
   const top = useMemo(() => [...((items.data as ReportAnswer | undefined)?.rows ?? [])].sort((a, b) => (c(b.value) > c(a.value) ? 1 : -1)).slice(0, 5), [items.data]);
+  const closedShort = closed.data ? `closed ${clock(closed.data.closedAt)}` : oneDay && oneDay === frame.today ? "so far" : oneDay ? "not closed" : "";
   const closedLine = closed.data ? `closed ${clock(closed.data.closedAt)} by ${staff.name(closed.data.closedById)}` : oneDay && oneDay === frame.today ? "the day so far" : oneDay ? "not closed" : "";
   const meta = [periodMeta(frame), closedLine, frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · ");
 
   const stats: Stat[] = [
-    { key: "sales", label: "Sales, UGX", value: figure(paid), line: pay.data ? `${billCount} payment${billCount === 1 ? "" : "s"}` : "paid" },
+    { key: "sales", label: "Paid, UGX", value: figure(paid), line: pay.data ? `${billCount} payment${billCount === 1 ? "" : "s"}` : "paid" },
     { key: "usual", label: "Usual payment, UGX", value: billCount ? figure(paid / BigInt(billCount)) : "—", line: "average" },
     { key: "voids", label: "Voids, UGX", value: figure(c(t.voidValue)), line: `${num(t.voidLines)} line${num(t.voidLines) === 1 ? "" : "s"}` },
     { key: "discounts", label: "Discounts", value: String(num(t.discountsApproved)), line: "approved" },
@@ -94,7 +95,7 @@ export function DayReportScreen() {
       phoneKey="reports"
       panel={{ trail: [{ label: "Reports", onClick: back }], title: "Day report", meta, actions: <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run("Day report")} showBranch /> }}
       phoneTitle="Day report"
-      phoneSummary={meta}
+      phoneSummary={[frame.from && frame.to ? (frame.from === frame.to ? new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${frame.from}T12:00:00Z`)) : periodMeta(frame, true)) : "", closedShort].filter(Boolean).join(" · ")}
       onPhoneBack={back}
     >
       {(phone) => {
@@ -118,7 +119,7 @@ export function DayReportScreen() {
                 <Text variant="cap" tone="muted" as="h2">What went wrong</Text>
                 <Text variant="sup">{wrong.length ? wrong.map((w) => w.text).join(". ") + "." : "Nothing went wrong."}</Text>
               </Card>
-              <SideCard label="Sold most, UGX" lines={top.map((r) => ({ key: String(r.item), label: `${r.item} · ${r.quantity}`, value: figure(c(r.value)) }))} quiet="Nothing sold." phone />
+              <SideCard label="Sold most, sent, UGX" lines={top.map((r) => ({ key: String(r.item), label: `${r.item} · ${r.quantity}`, value: figure(c(r.value)) }))} quiet="Nothing sold." phone />
             </div>
           ) : (
             <div className="grid grid-cols-3 items-start gap-kit-20">
@@ -156,7 +157,7 @@ export function DayReportScreen() {
                     )}
                   </div>
                 </Card>
-                <SideCard label="Sold most, UGX" lines={top.map((r) => ({ key: String(r.item), label: `${r.item} · ${r.quantity}`, value: figure(c(r.value)) }))} quiet="Nothing sold." phone={false} />
+                <SideCard label="Sold most, sent, UGX" lines={top.map((r) => ({ key: String(r.item), label: `${r.item} · ${r.quantity}`, value: figure(c(r.value)) }))} quiet="Nothing sold." phone={false} />
               </div>
             </div>
           );
