@@ -1,4 +1,4 @@
-# T6 rights walk — 2026-11-26T17:52:39.172Z
+# T6 rights walk — 2026-12-01T11:03:53.596Z
 screen paths found in apps/web/src: 160
 API routes registered: 640
 routes walked (have a permission key, matched to a screen path): 249

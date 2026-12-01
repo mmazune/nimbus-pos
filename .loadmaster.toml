@@ -1,0 +1,36 @@
+# T9 (1 Dec 2026): the machine's checks for this checkout. Each task runs from the repo root and
+# reads DATABASE_URL / DIRECT_DATABASE_URL from the calling shell (a throwaway local database).
+[tasks.api-e2e]
+description = "API e2e (T4 order); pass spec name fragments after --"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx jest --config ./test/jest-e2e.json \"$@\"", "api-e2e"]
+
+[tasks.api-e2e-jest-order]
+description = "API e2e in Jest's own file order"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx jest --config ./test/jest-e2e.jest-order.json \"$@\"", "api-e2e-jest-order"]
+
+[tasks.api-unit]
+description = "API unit tests (jest); pass test names after --"
+weight = 3
+cmd = ["sh", "-c", "cd apps/api && exec npx jest \"$@\"", "api-unit"]
+
+[tasks.api-typecheck]
+description = "API typecheck (tsc --noEmit)"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx tsc --noEmit -p tsconfig.json"]
+
+[tasks.api-build]
+description = "API build (nest build)"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx nest build"]
+
+[tasks.api-eslint]
+description = "eslint on given files (never --fix); pass paths relative to apps/api after --"
+weight = 1
+cmd = ["sh", "-c", "cd apps/api && exec npx eslint \"$@\"", "api-eslint"]
+
+[tasks.check-event]
+description = "pnpm check:event"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "check:event"]

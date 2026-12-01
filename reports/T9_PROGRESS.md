@@ -5,7 +5,7 @@ Rules: `docs/prompts/LONG-RUN-RULES.md`, `docs/prompts/LOCAL-RUN.md` (T9 reviews
 
 | phase | state | last commit |
 |---|---|---|
-| 0 review of T6 (RT6 steps 2-8) | in progress: first version pushed (code reading) | (this commit) |
+| 0 review of T6 (RT6 steps 2-8) | done: verdict blockers, 37 probes (21 fail on faults) | (this commit) |
 | 1 order numbers and split | not started | |
 | 2 sold out from stock, alerts | not started | |
 | 3 cost | not started | |
@@ -13,10 +13,12 @@ Rules: `docs/prompts/LONG-RUN-RULES.md`, `docs/prompts/LOCAL-RUN.md` (T9 reviews
 | 5 money exceptions | not started | |
 
 ## Next
-Install deps, make throwaway db `nimbus_event_t9_*` on 127.0.0.1:55432, write `rt6-*.e2e-spec.ts` probes for R1-R22 plus steps 3-7, run them, update the review with results.
+Phase 1: order numbers (R2) + split lock (R3) + real case "Split, then a new table". Then fix(rt6f) commits for every other blocker/should-fix before phase 2.
 
 ## Decisions taken
 - D0 Database names are `nimbus_event_t9_<x>`: the existing guard (`apps/api/test/support/event-db-guard.ts`) refuses any name not starting `nimbus_event_`, and LOCAL-RUN wants the track first. `nimbus_event_t9_` keeps the guard unchanged and is unique to T9.
 - D0b `origin/t4/review-and-data` is not downloaded here; T6 alone is judged as `1604419..origin/t6/engines-2` (1604419 is T6's merge of T4).
+
+- D0c `.loadmaster.toml` added at the repo root: this Mac's hook refuses jest/tsc unless run through loadmaster, and loadmaster needs the file. Tasks: api-e2e, api-e2e-jest-order, api-unit, api-typecheck, api-build, api-eslint, check-event. `tools/t9-fresh-db.sh <suffix>` makes a fresh migrated, seeded `nimbus_event_t9_<suffix>`.
 
 ## Left out
