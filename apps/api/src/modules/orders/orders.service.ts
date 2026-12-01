@@ -1,3 +1,5 @@
+import { billFingerprint } from '../printing/bill-hash';
+import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { assertDayOpen } from '../../common/day/day-open';
 import { allocateOrderNumber } from './order-number';
 import { partMetadata } from './line-lineage';
@@ -107,6 +109,8 @@ export class OrdersService {
     // that build OrdersService alone still can.
     @Optional() private readonly stock?: StockService,
     @Optional() private readonly stockAvailability?: StockAvailabilityService,
+    // T13 phase 4: "Bill changed" (global module; optional for unit tests built alone).
+    @Optional() private readonly alerts?: StaffAlertsService,
   ) {}
 
   // ── Order Number Generation ──
@@ -246,8 +250,24 @@ export class OrdersService {
     const paidCount = await this.prisma.payment.count({
       where: { orderId: order.id, status: 'COMPLETED' },
     });
+    // T13 phase 4 (additive): the printed bill's number and version, and whether it changed since.
+    const lastBill = await this.prisma.billPrint.findFirst({
+      where: { orderId: order.id },
+      orderBy: { version: 'desc' },
+      select: { id: true, billNumber: true, version: true, linesHash: true, createdAt: true },
+    });
+    const bill = lastBill
+      ? {
+          billPrintId: lastBill.id,
+          billNumber: lastBill.billNumber,
+          version: lastBill.version,
+          printedAt: lastBill.createdAt,
+          changed: lastBill.linesHash !== billFingerprint(order.items, order.total),
+        }
+      : null;
     return {
       ...order,
+      bill,
       allowedActions: actor
         ? allowedActions(
             {
@@ -655,6 +675,17 @@ export class OrdersService {
       }
       return { item: created, pricing: linePricing };
     });
+
+    // T13 phase 4: a line added after the bill was printed — the tile says "Bill changed".
+    if (this.alerts && (await this.prisma.billPrint.count({ where: { orderId } })) > 0) {
+      await this.alerts.raise(this.prisma, ctx, {
+        kind: 'BILL_CHANGED',
+        subjectType: 'Order',
+        subjectId: orderId,
+        summary: `${order.orderNumber}: ordered after the bill was printed`,
+        payload: { orderId },
+      });
+    }
 
     await this.audit.log({
       actorUserId: userId,

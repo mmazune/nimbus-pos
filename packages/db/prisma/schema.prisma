@@ -796,6 +796,8 @@ model OrgSettings {
     discountApprovalThreshold Decimal  @default(5000) @map("discount_approval_threshold") @db.Decimal(10, 2)
     reservationHoldMinutes    Int      @default(30) @map("reservation_hold_minutes")
     receiptFooter             String?  @map("receipt_footer")
+    /// T13 phase 4: the venue's header on printed bills and receipts (lines, e.g. name, address, TIN).
+    receiptHeader             String?  @map("receipt_header")
     metadata                  Json?
     anomalyThresholds         Json?    @map("anomaly_thresholds")
     platformAccess            Json?    @map("platform_access")
@@ -8022,4 +8024,57 @@ model NumberCounter {
 
     @@id([scopeKey, kind])
     @@map("number_counters")
+}
+
+/// T13 phase 4 — a printed bill. The first print of an order's bill takes a number from the
+/// allocator; printing again after lines were added makes the next version under the same
+/// number ("Bill changed"); printing again with nothing changed keeps the version. The snapshot
+/// is what was printed (lines and totals), so a reprint shows the same paper.
+model BillPrint {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    orderId     String   @map("order_id")
+    billNumber  String   @map("bill_number")
+    version     Int
+    total       Decimal  @db.Decimal(12, 2)
+    linesHash   String   @map("lines_hash")
+    snapshot    Json
+    printedById String   @map("printed_by_id")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    @@unique([orderId, version])
+    @@index([branchId, billNumber])
+    @@map("bill_prints")
+}
+
+enum PrintJobStatus {
+    QUEUED
+    PRINTING
+    PRINTED
+    FAILED
+}
+
+/// T13 phase 4 — a print job in a station's queue (no device driver: the station's own screen
+/// or agent takes the next job, prints the HTML or PDF, and says printed or failed).
+model PrintJob {
+    id            String         @id @default(cuid())
+    orgId         String         @map("org_id")
+    branchId      String         @map("branch_id")
+    station       String
+    kind          String
+    documentId    String         @map("document_id")
+    orderId       String?        @map("order_id")
+    status        PrintJobStatus @default(QUEUED)
+    attempts      Int            @default(0)
+    lastError     String?        @map("last_error")
+    copyOfJobId   String?        @map("copy_of_job_id")
+    requestedById String         @map("requested_by_id")
+    claimedById   String?        @map("claimed_by_id")
+    createdAt     DateTime       @default(now()) @map("created_at")
+    updatedAt     DateTime       @updatedAt @map("updated_at")
+    printedAt     DateTime?      @map("printed_at")
+
+    @@index([branchId, station, status])
+    @@map("print_jobs")
 }
