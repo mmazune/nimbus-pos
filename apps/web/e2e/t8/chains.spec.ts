@@ -221,8 +221,8 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
     // On a terminal the search opens from the header; on a phone it is a field on the screen.
     const box = w.page.getByRole("textbox", { name: "Search the whole menu" });
     const opener = w.page.getByRole("button", { name: "Search the whole menu" });
-    await expect(box.or(opener).first()).toBeVisible();
-    if (!(await box.isVisible())) await opener.click();
+    if (PHONE) await expect(box).toBeVisible();
+    else if (!(await box.isVisible())) await opener.click();
     await box.fill("Plain beef");
     await w.page.getByRole("button", { name: /^Plain beef burger, / }).first().click();
     const sheet = w.page.locator("[data-order-item-sheet]");
