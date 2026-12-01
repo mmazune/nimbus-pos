@@ -154,7 +154,7 @@ test("journey 2: add eight tables to Main hall", async ({ browser }) => {
   await ph.goto("/manager/settings/floor");
   await ph.waitForSelector("text=Floor setup");
   await prove(ph, "Settings-Areas-Phone");
-  for (const [path, name] of [["/manager/settings", "Settings-Limits"], ["/manager/settings?page=stations", "Settings-Stations"], ["/manager/stock/stores", "Stores-Setup"]] as const) {
+  for (const [path, name] of [["/manager/settings?page=limits", "Settings-Limits"], ["/manager/settings?page=stations", "Settings-Stations"], ["/manager/stock/stores", "Stores-Setup"]] as const) {
     await lap.goto(path);
     await lap.waitForTimeout(1500);
     await prove(lap, name);

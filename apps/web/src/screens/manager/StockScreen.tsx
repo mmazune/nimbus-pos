@@ -7,7 +7,7 @@ import { useBoQuery } from "@/lib/backoffice/api";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
 import { useStaffNames } from "@/lib/backoffice/people";
 import type { BackOfficeRole } from "@/lib/backoffice/role";
-import { amountText, displayUnit, sumValue, useLevels, useStockItems, type Movement } from "@/lib/backoffice/stock";
+import { withUnit, amountText, displayUnit, sumValue, useLevels, useStockItems, type Movement } from "@/lib/backoffice/stock";
 import { clock, dateLabel } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Empty, Failed, Skeleton } from "@/screens/backoffice/parts";
@@ -66,7 +66,7 @@ export function StockScreen({ role }: { role: BackOfficeRole }) {
             key={l.storeId}
             title={stores.find((s) => s.id === l.storeId)?.name ?? "Store"}
             line={l.value !== undefined ? `Worth ${ugx(l.value)}` : undefined}
-            trailing={<Text variant="body" strong nowrap>{`${amountText(l.onHand)} ${unit}`}</Text>}
+            trailing={<Text variant="body" strong nowrap>{`${withUnit(l.onHand, unit)}`}</Text>}
           />
         ))}
         <Text variant="cap" tone="muted" as="h3">Movements</Text>
@@ -79,7 +79,7 @@ export function StockScreen({ role }: { role: BackOfficeRole }) {
                 line={`${dateLabel(m.createdAt)} ${clock(m.createdAt)}${m.userId && role === "manager" ? ` · ${staff.name(m.userId)}` : ""}${m.note ? ` · ${m.note}` : ""}`}
                 trailing={
                   <span className="flex flex-col items-end">
-                    <Text variant="body" strong nowrap>{`${m.amount > 0 ? "+" : ""}${amountText(m.amount)} ${unit}`}</Text>
+                    <Text variant="body" strong nowrap>{`${m.amount > 0 ? "+" : ""}${withUnit(m.amount, unit)}`}</Text>
                     {m.value ? <Text variant="small" tone="muted" nowrap>{figure(toCents(m.value))}</Text> : null}
                   </span>
                 }
@@ -150,7 +150,7 @@ export function StockScreen({ role }: { role: BackOfficeRole }) {
                           key={`${l.storeId}-${l.inventoryItemId}`}
                           title={l.name}
                           line={`${stores.find((s) => s.id === l.storeId)?.name ?? ""}${l.value !== undefined ? ` · ${ugx(l.value)}` : ""}`}
-                          trailing={l.negative ? <Pill tone="red">{`${amountText(l.onHand)} ${u}`}</Pill> : <Text variant="body" strong nowrap>{`${amountText(l.onHand)} ${u}`}</Text>}
+                          trailing={l.negative ? <Pill tone="red">{`${withUnit(l.onHand, u)}`}</Pill> : <Text variant="body" strong nowrap>{`${withUnit(l.onHand, u)}`}</Text>}
                           chevron
                           onClick={() => go({ item: l.inventoryItemId })}
                         />
@@ -197,7 +197,7 @@ export function StockScreen({ role }: { role: BackOfficeRole }) {
                       cells: {
                         name: l.name,
                         store: stores.find((s) => s.id === l.storeId)?.name ?? "",
-                        onHand: l.negative ? <Pill tone="red">{`${amountText(l.onHand)} ${u}`}</Pill> : `${amountText(l.onHand)} ${u}`,
+                        onHand: l.negative ? <Pill tone="red">{`${withUnit(l.onHand, u)}`}</Pill> : `${withUnit(l.onHand, u)}`,
                         value: l.value !== undefined ? figure(toCents(l.value)) : "",
                       },
                     };

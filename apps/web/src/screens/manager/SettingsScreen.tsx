@@ -40,7 +40,8 @@ function whole(v: string) {
  */
 export function SettingsScreen() {
   const router = useRouter();
-  const page = (["limits", "stations", "day"].includes(String(router.query.page)) ? router.query.page : "limits") as Page;
+  const chosenPage = ["limits", "stations", "day"].includes(String(router.query.page));
+  const page = (chosenPage ? router.query.page : "limits") as Page;
   const settings = useBoQuery<Settings>(["settings"], "/api/settings");
   const stations = useBoQuery<{ stations: Station[] }>(["settings", "stations"], "/api/kds/stations");
   const areas = useBoQuery<{ areas: Array<{ tables: unknown[]; isActive: boolean; putAwayAt: string | null }> }>(["floor", "areas"], "/api/areas?includePutAway=false");
@@ -129,7 +130,7 @@ export function SettingsScreen() {
             onClick={() => go(p.key)}
           />
         ))}
-        <Row title="Stores" line={`${stores.data?.stores.length ?? 0} stores`} chevron onClick={() => void router.push("/manager/stock/stores")} />
+        <Row title="Stores" line={`${stores.data?.stores.length ?? 0} store${stores.data?.stores.length === 1 ? "" : "s"}`} chevron onClick={() => void router.push("/manager/stock/stores")} />
         <Row title="Tax, currency and receipts" line="VAT, rounding, exchange rates" chevron onClick={() => void router.push("/manager/settings/general")} />
       </RowGroup>
     </Card>
@@ -175,7 +176,7 @@ export function SettingsScreen() {
       return (
         <Card label="The business day" size={phone ? "touch" : "laptop"}>
           <RowGroup>
-            {line("The day ends at", "An hour from 0 to 23, Kampala time; sales after midnight count to the day before until then", field("dayEnds", "Hour the business day ends", "hour, 0 to 23", phone), phone)}
+            {line("The day ends at", `${String(form.dayEnds || "0").padStart(2, "0")}:00, Kampala time; sales after midnight count to the day before until then`, field("dayEnds", "Hour the business day ends, 0 to 23", "an hour, 0 to 23", phone), phone)}
           </RowGroup>
         </Card>
       );
@@ -185,10 +186,10 @@ export function SettingsScreen() {
           {(stations.data?.stations ?? []).map((st) =>
             line(
               STATION_WORD[st.station] ?? st.station,
-              "Minutes until a ticket shows as getting late, then late",
+              "Minutes on a ticket",
               <div className={phone ? "grid grid-cols-2 gap-kit-8" : "grid w-kit-sheet-side grid-cols-2 gap-kit-8"}>
-                <TextInput label={`${STATION_WORD[st.station] ?? st.station}: getting late, minutes`} value={form[`amber:${st.station}`] ?? ""} onChange={(v) => set(`amber:${st.station}`, v)} inputMode="numeric" figures size={phone ? "touch" : "laptop"} hint="Getting late" />
-                <TextInput label={`${STATION_WORD[st.station] ?? st.station}: late, minutes`} value={form[`red:${st.station}`] ?? ""} onChange={(v) => set(`red:${st.station}`, v)} inputMode="numeric" figures size={phone ? "touch" : "laptop"} hint="Late" />
+                <TextInput label="Getting late, min" value={form[`amber:${st.station}`] ?? ""} onChange={(v) => set(`amber:${st.station}`, v)} inputMode="numeric" figures size={phone ? "touch" : "laptop"} />
+                <TextInput label="Late, min" value={form[`red:${st.station}`] ?? ""} onChange={(v) => set(`red:${st.station}`, v)} inputMode="numeric" figures size={phone ? "touch" : "laptop"} />
               </div>,
               phone,
             ),
@@ -211,10 +212,10 @@ export function SettingsScreen() {
       laptopKey="more"
       phoneKey="more"
       panel={{ trail: [{ label: "Settings" }], title, actions: actions(false) }}
-      phoneTitle={title}
-      phoneSummary="Settings"
-      onPhoneBack={() => void router.push("/manager/more")}
-      phoneFooter={<div className="flex gap-kit-12 bg-kit-card px-kit-16 pb-kit-16 pt-kit-12 shadow-kit-foot">{actions(true)}</div>}
+      phoneTitle={chosenPage ? title : "Settings"}
+      phoneSummary={chosenPage ? "Settings" : undefined}
+      onPhoneBack={() => void router.push(chosenPage ? "/manager/settings" : "/manager/more")}
+      phoneFooter={chosenPage ? <div className="flex gap-kit-12 bg-kit-card px-kit-16 pb-kit-16 pt-kit-12 shadow-kit-foot">{actions(true)}</div> : undefined}
     >
       {(phone) =>
         settings.isError ? (
@@ -223,16 +224,13 @@ export function SettingsScreen() {
           <>
             {said ? <Banner tone={said.tone} title={said.text} /> : null}
             {phone ? (
-              <>
-                {menu}
-                {body(true)}
-              </>
+              chosenPage ? body(true) : menu
             ) : (
               <div className="grid grid-cols-3 items-start gap-kit-20">
                 {menu}
                 <div className="col-span-2 flex flex-col gap-kit-12">
                   {body(false)}
-                  <Text variant="sup" tone="muted">Every action above a limit is still allowed with a PIN or a note, and always written down with a name and a reason.</Text>
+                  <Text variant="sup" tone="muted">{page === "stations" ? "A ticket turns amber when it is getting late and red when it is late, on the kitchen and bar screens." : page === "limits" ? "Every action above a limit is still allowed with a PIN or a note, and always written down with a name and a reason." : "The day report and day close follow this hour."}</Text>
                 </div>
               </div>
             )}

@@ -5,7 +5,7 @@ import { Banner, Button, Card, Pill, Row, RowGroup, Text } from "@/components/ki
 import { DataTable, SelectInput, TextInput } from "@/components/kit/laptop";
 import { boCode, boDetails, boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
-import { amountText, perBaseToDisplayCents, costPerDisplayCents, costText, displayUnit, hasCost, useStockItems } from "@/lib/backoffice/stock";
+import { withUnit, amountText, perBaseToDisplayCents, costPerDisplayCents, costText, displayUnit, hasCost, useStockItems } from "@/lib/backoffice/stock";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Empty, Failed, Skeleton } from "@/screens/backoffice/parts";
 
@@ -18,21 +18,22 @@ type Count = {
   storeId: string;
   blind?: boolean;
   managerNote?: string | null;
-  lines: Array<{ inventoryItemId: string; name?: string; counted: number | null; expected?: number | null; difference?: number | null; value?: string | null }>;
+  lines: Array<{ inventoryItemId: string; name?: string; counted: number | null; bookAtSave?: number | null; difference?: number | null; value?: string | null }>;
 };
 
 /** "1.5" kg → the amount the API takes, with the display unit it is typed in. */
 const API_UNIT: Record<string, string> = { kg: "kg", L: "l", piece: "piece" };
 
-function Shell({ title, trail, children, actions }: { title: string; trail?: string; children: (phone: boolean) => ReactNode; actions?: ReactNode }) {
+function Shell({ title, trail, meta, children, actions }: { title: string; trail?: string; meta?: string; children: (phone: boolean) => ReactNode; actions?: ReactNode }) {
   const router = useRouter();
   return (
     <BackOfficeShell
       role="manager"
       laptopKey="stock"
       phoneKey="more"
-      panel={{ trail: [{ label: trail ?? "Stock", onClick: () => void router.push("/manager/stock") }], title, actions }}
+      panel={{ trail: [{ label: trail ?? "Stock", onClick: () => void router.push("/manager/stock") }], title, meta, actions }}
       phoneTitle={title}
+      phoneSummary={meta}
       onPhoneBack={() => void router.push("/manager/stock")}
     >
       {children}
@@ -93,7 +94,7 @@ export function ToBuyScreen() {
                   {lines.map((l) => {
                     const it = items.byId.get(l.inventoryItemId);
                     const u = it ? displayUnit(it) : "";
-                    return <Row key={l.inventoryItemId} title={l.name ?? it?.name ?? "Item"} line={`${amountText(l.onHand)} of ${amountText(l.minimum)} ${u} · fill to ${amountText(l.fillTo)}`} trailing={<Pill tone="amber">{`Buy ${amountText(l.amount)} ${u}`}</Pill>} />;
+                    return <Row key={l.inventoryItemId} title={l.name ?? it?.name ?? "Item"} line={`${amountText(l.onHand)} of ${withUnit(l.minimum, u)} · fill to ${amountText(l.fillTo)}`} trailing={<Pill tone="amber">{`Buy ${withUnit(l.amount, u)}`}</Pill>} />;
                   })}
                 </RowGroup>
               </Card>
@@ -110,7 +111,7 @@ export function ToBuyScreen() {
                 rows={lines.map((l) => {
                   const it = items.byId.get(l.inventoryItemId);
                   const u = it ? displayUnit(it) : "";
-                  return { id: l.inventoryItemId, label: l.name ?? "Item", cells: { name: l.name ?? it?.name ?? "Item", onHand: `${amountText(l.onHand)} ${u}`, min: amountText(l.minimum), fill: amountText(l.fillTo), buy: `${amountText(l.amount)} ${u}` } };
+                  return { id: l.inventoryItemId, label: l.name ?? "Item", cells: { name: l.name ?? it?.name ?? "Item", onHand: `${withUnit(l.onHand, u)}`, min: amountText(l.minimum), fill: amountText(l.fillTo), buy: `${withUnit(l.amount, u)}` } };
                 })}
               />
             )}
@@ -302,7 +303,14 @@ export function CountScreen() {
   }
 
   return (
-    <Shell title={countId ? "Count" : "Start a count"}>
+    <Shell
+      title={!countId ? "Start a count" : count.data && count.data.status !== "OPEN" ? "Count differences" : "Count"}
+      meta={
+        count.data
+          ? `${stores.data?.stores.find((x) => x.id === count.data?.storeId)?.name ?? "Store"} · ${count.data.lines.filter((l) => l.counted !== null && l.counted !== undefined).length} of ${count.data.lines.length} counted`
+          : undefined
+      }
+    >
       {(phone) => {
         if (!stores.data || !items.query.data) return <Skeleton rows={4} />;
         if (!countId) {
@@ -321,8 +329,68 @@ export function CountScreen() {
         if (!count.data) return <Skeleton rows={5} />;
         const c = count.data;
         const closed = c.status !== "OPEN";
+        if (closed) {
+          const total = c.lines.reduce((t, l) => t + toCents(l.value), 0n);
+          return (
+            <div className="flex max-w-4xl flex-col gap-kit-14">
+              {said ? <Banner tone={said.tone} title={said.text} /> : null}
+              {phone ? (
+                <Card label="Count differences">
+                  <RowGroup>
+                    {c.lines.map((l) => {
+                      const it = items.byId.get(l.inventoryItemId);
+                      const u = it ? displayUnit(it) : "";
+                      const d = l.difference ?? 0;
+                      return (
+                        <Row
+                          key={l.inventoryItemId}
+                          title={it?.name ?? "Item"}
+                          line={`Books ${amountText(l.bookAtSave ?? 0)} · counted ${withUnit(l.counted ?? 0, u)}`}
+                          trailing={<Pill tone={d === 0 ? "green" : "amber"}>{`${d > 0 ? "+" : ""}${withUnit(d, u)}`}</Pill>}
+                        />
+                      );
+                    })}
+                  </RowGroup>
+                </Card>
+              ) : (
+                <DataTable
+                  label="Count differences"
+                  columns={[
+                    { key: "item", label: "Item", span: 4, strong: true },
+                    { key: "book", label: "Books", span: 2, align: "end" },
+                    { key: "counted", label: "Counted", span: 2, align: "end" },
+                    { key: "diff", label: "Difference", span: 2, align: "end" },
+                    { key: "value", label: "Value, UGX", span: 2, align: "end" },
+                  ]}
+                  rows={c.lines.map((l) => {
+                    const it = items.byId.get(l.inventoryItemId);
+                    const u = it ? displayUnit(it) : "";
+                    const d = l.difference ?? 0;
+                    return {
+                      id: l.inventoryItemId,
+                      label: it?.name ?? "Item",
+                      cells: {
+                        item: it?.name ?? "Item",
+                        book: `${withUnit(l.bookAtSave ?? 0, u)}`,
+                        counted: `${withUnit(l.counted ?? 0, u)}`,
+                        diff: <Pill tone={d === 0 ? "green" : "amber"}>{`${d > 0 ? "+" : ""}${withUnit(d, u)}`}</Pill>,
+                        value: figure(toCents(l.value)),
+                      },
+                    };
+                  })}
+                />
+              )}
+              <Card label="Manager's note" size={phone ? "touch" : "laptop"} padding="roomy">
+                <div className="flex flex-col gap-kit-4">
+                  <Text variant="cap" tone="muted">{`Difference in value: ${ugx(total)}`}</Text>
+                  <Text variant="body">{c.managerNote ? `Manager's note: “${c.managerNote}”` : "No note was needed."}</Text>
+                </div>
+              </Card>
+            </div>
+          );
+        }
         return (
-          <>
+          <div className="flex max-w-2xl flex-col gap-kit-14">
             {said ? <Banner tone={said.tone} title={said.text} /> : null}
             <Card label="Count lines" size={phone ? "touch" : "laptop"}>
               <RowGroup>
@@ -333,10 +401,10 @@ export function CountScreen() {
                     <Row
                       key={l.inventoryItemId}
                       title={l.name ?? it?.name ?? "Item"}
-                      line={closed && l.difference !== null && l.difference !== undefined ? `Difference ${l.difference > 0 ? "+" : ""}${amountText(l.difference)} ${u}${l.value ? ` · ${ugx(l.value)}` : ""}` : `Counted in ${u}`}
+                      line={closed && l.difference !== null && l.difference !== undefined ? `Difference ${l.difference > 0 ? "+" : ""}${withUnit(l.difference, u)}${l.value ? ` · ${ugx(l.value)}` : ""}` : `Counted in ${u}`}
                       trailing={
                         closed ? (
-                          <Text variant="body" strong nowrap>{l.counted === null ? "Not counted" : `${amountText(l.counted)} ${u}`}</Text>
+                          <Text variant="body" strong nowrap>{l.counted === null ? "Not counted" : `${withUnit(l.counted, u)}`}</Text>
                         ) : (
                           <div className="w-kit-tile">
                             <TextInput label={`${l.name ?? it?.name ?? "Item"}, ${u}`} quiet value={typed[l.inventoryItemId] ?? (l.counted !== null && l.counted !== undefined ? amountText(l.counted).replace(/,/g, "") : "")} onChange={(v) => setTyped({ ...typed, [l.inventoryItemId]: v.replace(/[^\d.]/g, "") })} inputMode="decimal" figures />
@@ -358,10 +426,10 @@ export function CountScreen() {
               </Card>
             ) : (
               <Card label="Closed" size={phone ? "touch" : "laptop"} padding="roomy">
-                <Text variant="body">{`Closed${c.managerNote ? `, with your note: “${c.managerNote}”` : ""}.`}</Text>
+                <Text variant="body">Closed.</Text>
               </Card>
             )}
-          </>
+          </div>
         );
       }}
     </Shell>

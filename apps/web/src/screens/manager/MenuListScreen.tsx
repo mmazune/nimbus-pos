@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { Button, Card, Field, OptionTile, Pill, Row, RowGroup, Segmented, Text } from "@/components/kit";
 import { DataTable, SelectInput } from "@/components/kit/laptop";
@@ -55,6 +55,9 @@ export function MenuListScreen() {
     return inSection.filter((i) => ids.has(i.id));
   }, [m.ws.data, search, soldOutView, section, group, groups]);
 
+  const [limit, setLimit] = useState(25);
+  const shownItems = items.slice(0, limit);
+  const more = items.length > shownItems.length ? <Button tone="tonal" onClick={() => setLimit(limit + 25)}>{`Show ${Math.min(25, items.length - shownItems.length)} more of ${items.length}`}</Button> : null;
   const title = search
     ? `“${q(router.query.q)}”`
     : soldOutView
@@ -100,6 +103,7 @@ export function MenuListScreen() {
         if (phone) {
           return (
             <>
+              <Button tone="filled" icon="plus" onClick={() => void router.push("/manager/menu/items/new")}>New item</Button>
               {searchField(true)}
               {sectionSeg}
               <SelectInput
@@ -116,7 +120,7 @@ export function MenuListScreen() {
               <Card label="Items">
                 {items.length === 0 ? empty : (
                   <RowGroup>
-                    {items.map((i) => {
+                    {shownItems.map((i) => {
                       const a = availabilityWord(i.availability);
                       return (
                         <Row
@@ -132,7 +136,7 @@ export function MenuListScreen() {
                   </RowGroup>
                 )}
               </Card>
-              <Button tone="filled" icon="plus" onClick={() => void router.push("/manager/menu/items/new")}>New item</Button>
+              {more}
             </>
           );
         }
@@ -164,7 +168,7 @@ export function MenuListScreen() {
                   { key: "station", label: "Goes to", span: 1 },
                   { key: "today", label: "Today", span: 2 },
                 ]}
-                rows={items.map((i) => {
+                rows={shownItems.map((i) => {
                   const r = m.byId.get(i.id);
                   const a = availabilityWord(i.availability);
                   return {
@@ -181,7 +185,7 @@ export function MenuListScreen() {
                   };
                 })}
               />
-              <Text variant="sup" tone="muted">Tap an item to open it. Search looks across the whole menu.</Text>
+              <div className="flex flex-wrap items-center justify-between gap-kit-12"><Text variant="sup" tone="muted">{`Showing ${shownItems.length} of ${items.length}. Tap an item to open it; search looks across the whole menu.`}</Text>{more}</div>
             </div>
           </div>
         );

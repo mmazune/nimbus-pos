@@ -35,7 +35,7 @@ const STATUS_WORD: Record<string, { tone: "green" | "amber" | "neutral"; word: s
 
 function pinWord(p: PinStatus | undefined): { tone: "green" | "amber" | "neutral"; word: string } {
   if (!p) return { tone: "neutral", word: "…" };
-  if (!p.eligibleForPin) return { tone: "neutral", word: "Signs in with a password" };
+  if (!p.eligibleForPin) return { tone: "neutral", word: "Password" };
   if (p.isLocked) return { tone: "amber", word: "Locked" };
   if (p.pinExists && p.pinEnabled) return { tone: "green", word: "Set" };
   if (p.pinExists && !p.pinEnabled) return { tone: "neutral", word: "Stopped" };
@@ -146,12 +146,13 @@ export function StaffScreen({ personId }: { personId?: string }) {
     }
   }
 
+  const who = code ? code.who.replace(/\.$/, "") : "";
   const codeCard = code ? (
     <Card label="Setup code" padding="roomy">
       <div className="flex flex-col gap-kit-8" data-setup-code>
-        <Text variant="cap" tone="muted">{`Setup code for ${code.who}`}</Text>
+        <Text variant="cap" tone="muted">{`Setup code for ${who}`}</Text>
         <Text variant="title" as="p">{code.token}</Text>
-        <Text variant="sup">{`Hand this code to ${code.who}. On a terminal they open “Set my PIN”, type the code, then choose their own PIN twice. It works once, until ${clock(code.expiresAt)}. Nobody else sees their PIN.`}</Text>
+        <Text variant="sup">{`Hand this code to ${who}. On a terminal they open “Set my PIN”, type the code, then choose their own PIN twice. It works once, until ${clock(code.expiresAt)}. Nobody else sees their PIN.`}</Text>
         <Button tone="tonal" onClick={() => setCode(null)}>Done, it is handed over</Button>
       </div>
     </Card>
@@ -307,6 +308,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
             <Skeleton rows={6} />
           ) : phone ? (
             <>
+              {addButton(true)}
               <Card label="People">
                 <RowGroup>
                   {shown.map((e) => {
@@ -316,7 +318,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
                         key={e.id}
                         initials={`${e.firstName[0] ?? ""}${e.lastName[0] ?? ""}`}
                         title={shortName(e.firstName, e.lastName)}
-                        line={`${roleOf(e.userId)} · PIN ${p.word.toLowerCase()}`}
+                        line={`${roleOf(e.userId)} · ${p.word === "Password" ? "signs in with a password" : `PIN ${p.word.toLowerCase()}`}`}
                         trailing={<Pill tone={(STATUS_WORD[e.status] ?? STATUS_WORD.ACTIVE).tone}>{(STATUS_WORD[e.status] ?? STATUS_WORD.ACTIVE).word}</Pill>}
                         chevron
                         onClick={() => void router.push(`/manager/staff/directory/${e.id}`)}
@@ -325,7 +327,6 @@ export function StaffScreen({ personId }: { personId?: string }) {
                   })}
                 </RowGroup>
               </Card>
-              {addButton(true)}
             </>
           ) : (
             <DataTable

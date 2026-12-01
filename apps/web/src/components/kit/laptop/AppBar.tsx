@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { NimbusLogomark } from "@/components/pos-shell/NimbusLogomark";
+
 import { KitIcon } from "../KitIcon";
 import { FOCUS, MOTION } from "../states";
 
@@ -56,7 +58,7 @@ export function AppBar({
         className={`flex h-kit-target flex-none items-center gap-kit-12 rounded-kit-control text-kit-mark ${FOCUS}`}
         aria-label="Nimbus POS, Today"
       >
-        <span aria-hidden="true" className="h-kit-mark w-kit-mark rounded-kit-badge bg-kit-card" />
+        <span aria-hidden="true" className="flex h-kit-mark w-kit-mark items-center justify-center rounded-kit-badge bg-kit-card text-kit-primary"><NimbusLogomark size={20} aria-hidden /></span>
         <span className="whitespace-nowrap">Nimbus POS</span>
       </Link>
       <nav aria-label="Main" className="flex h-full min-w-0 items-stretch gap-kit-8">

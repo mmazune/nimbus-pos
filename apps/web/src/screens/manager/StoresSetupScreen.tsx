@@ -5,7 +5,7 @@ import { Banner, Button, Card, Field, OptionTile, Pill, Row, RowGroup, Sheet, Te
 import { SelectInput, SheetLayer, TextInput } from "@/components/kit/laptop";
 import { boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { STATION_WORD } from "@/lib/backoffice/menu";
-import { amountText, displayUnit, useStockItems } from "@/lib/backoffice/stock";
+import { withUnit, amountText, displayUnit, useStockItems } from "@/lib/backoffice/stock";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Failed, Skeleton } from "@/screens/backoffice/parts";
 
@@ -136,8 +136,8 @@ export function StoresSetupScreen() {
                   <Row
                     key={l.inventoryItemId}
                     title={l.name ?? it?.name ?? "Item"}
-                    line={`${amountText(l.onHand)} ${u} · minimum ${amountText(l.minimum)} · fill to ${amountText(l.fillTo)}`}
-                    trailing={<Pill tone="amber">{`Needs ${amountText(l.amount)} ${u}`}</Pill>}
+                    line={`${withUnit(l.onHand, u)} · minimum ${amountText(l.minimum)} · fill to ${amountText(l.fillTo)}`}
+                    trailing={<Pill tone="amber">{`Needs ${withUnit(l.amount, u)}`}</Pill>}
                   />
                 );
               })}

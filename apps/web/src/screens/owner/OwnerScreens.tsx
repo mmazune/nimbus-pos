@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 
-import { Card, Pill, Row, RowGroup, Text } from "@/components/kit";
+import { Card, Row, RowGroup, Text } from "@/components/kit";
 import { DataTable, ShareRow, StatRow } from "@/components/kit/laptop";
 import { useBranchesToday, type BranchToday } from "@/lib/backoffice/branches";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
@@ -118,7 +118,7 @@ export function OwnerBranchesScreen() {
   const q = typeof router.query.q === "string" ? router.query.q.toLowerCase() : "";
   const rows = t.rows.filter((r) => !q || r.branch.name.toLowerCase().includes(q));
   return (
-    <BackOfficeShell role="owner" laptopKey="branches" phoneKey="branches" panel={{ title: "Branches", meta: `${rows.length} open today` }} phoneSummary={`${rows.length} branches`}>
+    <BackOfficeShell role="owner" laptopKey="branches" phoneKey="branches" panel={{ title: "Branches", meta: `${rows.length} branch${rows.length === 1 ? "" : "es"} today` }} phoneSummary={`${rows.length} branch${rows.length === 1 ? "" : "es"}`}>
       {(phone) =>
         t.list.isError ? (
           <Failed what="Your branches" onRetry={t.refetch} />
@@ -140,19 +140,18 @@ export function OwnerBranchesScreen() {
             </RowGroup>
           </Card>
         ) : (
+          <div className="grid grid-cols-3 items-start gap-kit-20">
+          <div className="col-span-2">
           <DataTable
             label="Branches today"
             onOpen={(id) => void router.push(`/owner/branches/${id}`)}
             columns={[
-              { key: "name", label: "Branch", span: 3, strong: true },
-              { key: "sales", label: "Sales today, UGX", span: 2, align: "end" },
+              { key: "name", label: "Branch", span: 4, strong: true },
+              { key: "sales", label: "Sales today, UGX", span: 3, align: "end" },
               { key: "bills", label: "Bills paid", span: 2, align: "end" },
-              { key: "open", label: "Open now", span: 2, align: "end" },
-              { key: "needs", label: "Needs you", span: 3 },
+              { key: "open", label: "Open now", span: 3, align: "end" },
             ]}
             rows={rows.map((r) => {
-              const w = r.waiting?.total ?? 0;
-              const low = r.toBuy?.lines.length ?? 0;
               return {
                 id: r.branch.id,
                 label: r.branch.name,
@@ -161,11 +160,13 @@ export function OwnerBranchesScreen() {
                   sales: r.dash ? figure(toCents(r.dash.today.grossSales)) : "…",
                   bills: String(r.dash?.today.orderCount ?? "…"),
                   open: String(r.dash?.openOrders ?? "…"),
-                  needs: w || low ? <Pill tone="amber">{[w ? `${w} waiting` : "", low ? `${low} to buy` : ""].filter(Boolean).join(" · ")}</Pill> : <Pill tone="green">Nothing</Pill>,
                 },
               };
             })}
           />
+          </div>
+          <NeedsYou needs={ownerNeeds(t.rows, (p) => void router.push(p))} phone={false} quiet="Nothing needs you at any branch." />
+          </div>
         )
       }
     </BackOfficeShell>

@@ -114,3 +114,9 @@ export function useCostChanges() {
 export function sumValue(levels: readonly Level[]): bigint {
   return levels.reduce((a, l) => a + toCents(l.value), 0n);
 }
+
+/** "1.5 kg", "1 piece", "3 pieces", "0 pieces". */
+export function withUnit(base: number, unit: string): string {
+  const word = unit === "piece" && base !== 1000 && base !== -1000 ? "pieces" : unit;
+  return `${amountText(base)} ${word}`.trim();
+}
