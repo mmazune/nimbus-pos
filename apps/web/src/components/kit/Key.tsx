@@ -27,11 +27,8 @@ export function Key({ label, name, disabled, onPress, demo, size = "pay" }: KeyP
         disabled
           ? "bg-kit-neutral-t text-kit-muted cursor-not-allowed"
           : demo === "pressed"
-            ? size === "pin" ? "bg-kit-tonal text-kit-text shadow-kit-small" : "bg-kit-canvas text-kit-text shadow-kit-small"
-            : size === "pin"
-              ? // T11: PIN pads sit on white sheets and cards; their keys take the page's grey (the drawings).
-                "bg-kit-canvas text-kit-text shadow-kit-small active:bg-kit-tonal"
-              : "bg-kit-card text-kit-text shadow-kit-small active:bg-kit-canvas",
+            ? "bg-kit-canvas text-kit-text shadow-kit-small"
+            : "bg-kit-card text-kit-text shadow-kit-small active:bg-kit-canvas",
         FOCUS,
         focusLook(demo),
         MOTION,

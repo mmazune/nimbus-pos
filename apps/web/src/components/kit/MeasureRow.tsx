@@ -37,8 +37,8 @@ export function MeasureRow({ name, measures, onPick, soldOut, left, check = fals
             key={m.key}
             type="button"
             aria-label={`${name}, ${m.label}, ${soldOut ?? m.price}`}
-            aria-disabled={soldOut ? true : undefined}
-            onClick={() => (soldOut ? undefined : onPick?.(m.key))}
+            // T11: a sold-out measure is tappable too: the screen says why and since when.
+            onClick={() => onPick?.(m.key)}
             className={[
               "flex h-kit-measure-h min-w-kit-measure-w flex-none flex-col items-center justify-center rounded-kit-seg px-kit-10 text-kit-measure text-kit-primary",
               soldOut ? "bg-kit-neutral-t text-kit-muted" : look === "pressed" ? "bg-kit-tonal-2" : "bg-kit-tonal active:bg-kit-tonal-2",

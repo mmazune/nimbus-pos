@@ -11,7 +11,7 @@
  *     PIN on the waiter's screen. Then the lager's price changed to UGX 5,000, with a supervisor's PIN.
  *  3. Supervisor: the Light lager on the house, the goat pot as a staff meal; the second table split
  *     by seat (an open item carries no seat, so the first table cannot be split by seat).
- *  4. Manager, at a touch terminal: seat 2's bill closed as a walk-out with a reason.
+ *  4. Manager, from her own floor (T10's, the same order screen): seat 2's bill closed as a walk-out.
  *  5. Cashier: a tip of UGX 2,000 in cash, then mobile money with no message yet (pending), then the
  *     guest pays cash instead; paid. On Receipts the bill's payment turns out to be mobile money
  *     after all (wrong method, a supervisor's PIN before the till is counted). On the Till the drawer
@@ -169,15 +169,15 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await w.ctx.close();
 
     // 3. The supervisor: on the house, a staff meal, then split by seat.
-    const s = await terminal(browser);
+    const s = await terminal(browser, WIDE);
     await pinSignIn(s.page, "supervisor1");
     await openTable(s.page, "supervisor", table.id);
     await actions(s.page);
     await s.page.getByRole("dialog").getByRole("button", { name: /^On the house or staff meal/ }).click();
     await s.page.locator('[data-exception-pick="give"]').getByRole("button", { name: /Light lager/ }).first().click();
     await s.page.locator('[data-exception-step="give"]').getByLabel("Why").fill("Birthday table");
-    await shot11(s.page, `phase4-On-the-house-1280x800.png`);
-    await rule10(s.page, "On the house 1280", log);
+    await shot11(s.page, `phase4-On-the-house-${TAG}.png`);
+    await rule10(s.page, `On the house ${TAG}`, log);
     await s.page.getByRole("dialog").getByRole("button", { name: "Give it on the house" }).click();
     await expect(s.page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
     await actions(s.page);
@@ -187,8 +187,8 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await g.getByRole("button", { name: "Staff meal" }).click();
     await g.getByLabel("Why").fill("Double shift");
     await g.getByLabel(/For whom/).fill("Cook on the late shift");
-    await shot11(s.page, `phase4-Staff-meal-1280x800.png`);
-    await rule10(s.page, "Staff meal 1280", log);
+    await shot11(s.page, `phase4-Staff-meal-${TAG}.png`);
+    await rule10(s.page, `Staff meal ${TAG}`, log);
     await s.page.getByRole("dialog").getByRole("button", { name: "Record the staff meal" }).click();
     await expect(s.page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
     // Split by seat, on the second table (an open item has no seat, so its table cannot split by seat).
@@ -197,8 +197,8 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await actions(s.page);
     await s.page.getByRole("dialog").getByRole("button", { name: /^Split bill/ }).click();
     await expect(s.page.getByRole("dialog")).toContainText("Guest 2");
-    await shot11(s.page, `phase4-Split-by-seat-1280x800.png`);
-    await rule10(s.page, "Split by seat 1280", log);
+    await shot11(s.page, `phase4-Split-by-seat-${TAG}.png`);
+    await rule10(s.page, `Split by seat ${TAG}`, log);
     await s.page.getByRole("dialog").getByRole("button", { name: "Make 2 bills" }).click();
     await expect.poll(async () => (await openOrders(table2.id)).length, { timeout: 15_000 }).toBe(2);
     await s.ctx.close();
@@ -207,12 +207,17 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     const seat2Full = await full(seat2.id);
     expect((seat2Full.items as Json[]).map(nameOf), "seat 2's bill").toEqual(["Golden lager"]);
 
-    // 4. The manager, at a touch terminal: seat 2 walked out.
-    const mg = await terminal(browser);
-    await pinSignIn(mg.page, "manager1");
-    await mg.page.goto("/supervisor/floor");
-    await openTable(mg.page, "supervisor", table2.id);
+    // 4. The manager, from her own floor (T10's, which mounts the same order screen): seat 2 walked out.
+    const mg = await terminal(browser, WIDE);
+    const mp = venuePerson("manager1");
+    await mg.page.goto("/owner/sign-in");
+    await mg.page.getByLabel("Email").fill(mp.email);
+    await mg.page.getByLabel("Password").fill(mp.password);
+    await mg.page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await mg.page.waitForURL((u) => !u.pathname.endsWith("/sign-in"));
+    await mg.page.goto(`/manager/operations/floor?tableId=${table2.id}`);
     const chooser = mg.page.getByRole("button", { name: "Choose" });
+    await expect(mg.page.locator("[data-order-screen]").first()).toBeVisible({ timeout: 15_000 });
     if (await chooser.count()) {
       await chooser.first().click();
       const money = `UGX ${Number(seat2Full.total).toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
@@ -220,15 +225,17 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     }
     await actions(mg.page);
     await mg.page.getByRole("dialog").getByRole("button", { name: /^Walk-out/ }).click();
-    await mg.page.locator('[data-exception-step="walkOut"]').getByLabel("What happened").fill("Left during the power cut");
-    await shot11(mg.page, `phase4-Walk-out-1280x800.png`);
-    await rule10(mg.page, "Walk-out 1280", log);
-    await mg.page.getByRole("dialog").getByRole("button", { name: "Close as a walk-out" }).click();
+    const wo = mg.page.locator('[data-exception-step="walkOut"]');
+    await wo.getByLabel("Last seen").fill("About 21:40, by the door");
+    await wo.getByLabel("Note").fill("Left during the power cut");
+    await shot11(mg.page, `phase4-Walk-out-${TAG}.png`);
+    await rule10(mg.page, `Walk-out ${TAG}`, log);
+    await mg.page.getByRole("dialog").getByRole("button", { name: /^Close as walk-out · UGX/ }).click();
     await expect.poll(async () => (await full(seat2.id)).status, { timeout: 15_000 }).toBe("VOIDED");
     await mg.ctx.close();
 
     // 5. The cashier: a tip, mobile money pending, then cash; then the method was wrong; the drawer.
-    const c = await terminal(browser);
+    const c = await terminal(browser, WIDE);
     await pinSignIn(c.page, "cashier1");
     await openTable(c.page, "cashier", table.id);
     await c.page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: "Take payment" }).first().click();
@@ -237,20 +244,20 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await c.page.locator("[data-order-tip]").getByLabel(/Tip, UGX/).fill("2000");
     await c.page.locator("[data-order-tip]").getByRole("button", { name: "Add the tip" }).click();
     await expect(c.page.locator("[data-order-tip]")).toContainText("Tip UGX 2,000 recorded");
-    await shot11(c.page, `phase4-Tip-1280x800.png`);
-    await rule10(c.page, "Tip 1280", log);
+    await shot11(c.page, `phase4-Tip-${TAG}.png`);
+    await rule10(c.page, `Tip ${TAG}`, log);
     await c.page.getByRole("button", { name: /^Mobile money/ }).click();
     await c.page.getByRole("button", { name: /^No message yet: mark UGX/ }).click();
     await expect(c.page.locator("[data-order-pending]")).toBeVisible({ timeout: 15_000 });
-    await shot11(c.page, `phase4-Pending-1280x800.png`);
-    await rule10(c.page, "Pending 1280", log);
+    await shot11(c.page, `phase4-Pending-${TAG}.png`);
+    await rule10(c.page, `Pending ${TAG}`, log);
     const pend = await api<Json>(await m(), "GET", `/pos/orders/${orderId}/payments`);
     const pendList: Json[] = Array.isArray(pend) ? pend : pend.payments ?? [];
     log.pending = pendList.map((p) => ({ method: p.method, status: p.status, amount: p.amount }));
     expect(pendList.some((p) => p.status === "PENDING" && p.method === "MOMO")).toBeTruthy();
     await c.page.locator("[data-order-pending]").getByRole("button", { name: /in cash$/ }).click();
     await expect(c.page.locator("[data-order-paid]")).toBeVisible({ timeout: 15_000 });
-    await shot11(c.page, `phase4-Pending-to-cash-paid-1280x800.png`);
+    await shot11(c.page, `phase4-Pending-to-cash-paid-${TAG}.png`);
     await expect.poll(async () => (await full(orderId)).status, { timeout: 15_000 }).toBe("CLOSED");
     const paid = await api<Json>(await m(), "GET", `/pos/orders/${orderId}/payments`);
     const paidList: Json[] = Array.isArray(paid) ? paid : paid.payments ?? [];
@@ -265,16 +272,16 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     await c.page.getByRole("dialog").getByRole("button", { name: /^Change it to mobile money/ }).click();
     await expect(c.page.locator("[data-change-method-pin]")).toBeVisible({ timeout: 10_000 });
     await pinOn(c.page, "[data-change-method-pin]", "supervisor1");
-    await shot11(c.page, `phase4-Wrong-method-PIN-1280x800.png`);
-    await rule10(c.page, "Wrong method PIN 1280", log);
+    await shot11(c.page, `phase4-Wrong-method-PIN-${TAG}.png`);
+    await rule10(c.page, `Wrong method PIN ${TAG}`, log);
     await c.page.getByRole("dialog").getByRole("button", { name: /^Change it to mobile money/ }).click();
     await expect(c.page.getByText(/The payment is now mobile money/)).toBeVisible({ timeout: 15_000 });
 
     await c.page.goto("/cashier/till");
     await c.page.getByRole("button", { name: "Open the drawer" }).first().click();
     await c.page.locator("[data-till-no-sale-sheet]").getByLabel("Why").fill("Change for the bar float");
-    await shot11(c.page, `phase4-No-sale-1280x800.png`);
-    await rule10(c.page, "No sale 1280", log);
+    await shot11(c.page, `phase4-No-sale-${TAG}.png`);
+    await rule10(c.page, `No sale ${TAG}`, log);
     await c.page.getByRole("dialog").getByRole("button", { name: "Open the drawer" }).click();
     await expect(c.page.getByText("The drawer was opened. The reason is saved.")).toBeVisible({ timeout: 15_000 });
     expect(await c.page.content(), "no PIN on the cashier's page").not.toContain(venuePerson("supervisor1").pin);
@@ -294,7 +301,7 @@ test("Everything that bends, from the touch screens", async ({ browser }) => {
     const why = (k: string) => mine.find((r) => r.what === k)?.why;
     expect(why("LINE_PRICE_CHANGED")).toBe("Served warm");
     expect(why("ON_THE_HOUSE")).toBe("Birthday table");
-    expect(why("ORDER_WALKED_OUT")).toBe("Left during the power cut");
+    expect(why("ORDER_WALKED_OUT")).toBe("Left without paying; last seen About 21:40, by the door; Left during the power cut");
     expect(why("DRAWER_OPENED_NO_SALE")).toBe("Change for the bar float");
     for (const r of mine) expect([r.what, typeof r.who], "each row names who").toEqual([r.what, "string"]);
     save11(`phase6-bends-${TAG}.json`, log);

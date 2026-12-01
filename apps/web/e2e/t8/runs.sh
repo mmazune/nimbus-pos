@@ -13,6 +13,7 @@ out="$web/../../reports/proof/${RUNS_TRACK:-T11}/runs"
 mkdir -p "$out"
 n="${1:-3}"; label="${2:-final}"
 cd "$web"
+red=0
 for i in $(seq 1 "$n"); do
   sha="$(git rev-parse --short HEAD)"
   for part in A B C; do
@@ -27,8 +28,12 @@ for i in $(seq 1 "$n"); do
     log="${TMPDIR:-/tmp}/t8-api-$label-$i-$part.log"
     T8_PROOF_DIR="$web/../../reports/proof/T11/t8" T8_PHONE="$phone" T8_API_LOG="$log" T1_FLOOR_FIXTURE=1 ./e2e/t8/stack.sh bash -c "npx playwright test $specs --project=vp-1440x900 --reporter=line --trace=off; s=\$?; node e2e/t8/pin-scan.mjs; p=\$?; [ \$s -eq 0 ] && [ \$p -eq 0 ]" 2>&1 \
       | grep -vE "^\s+at |^\s*$" >> "$f"
-    echo "exit ${PIPESTATUS[0]}" >> "$f"
+    code=${PIPESTATUS[0]}
+    echo "exit $code" >> "$f"
+    # T11: any red part makes the whole task red (it used to return the last part's status only).
+    [ "$code" -eq 0 ] || red=1
     rm -f "$log"
     tail -8 "$f" | grep -E "passed|failed|flaky|skipped|exit|pin-scan" | sed "s/^/$label run $i $part: /"
   done
 done
+exit "$red"

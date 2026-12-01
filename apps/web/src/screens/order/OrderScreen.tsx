@@ -479,7 +479,7 @@ export function OrderScreen(props: OrderScreenProps) {
           ctx={ctx}
           orderId={order?.id ?? null}
           tableId={tableId}
-          totalMinor={session.totalMinor}
+          totalMinor={Math.max(0, session.totalMinor - session.paidMinor)}
           canSameAgain={canSameAgain}
           onSameAgain={() => {
             sameAgain();

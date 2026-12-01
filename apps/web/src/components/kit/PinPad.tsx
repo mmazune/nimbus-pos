@@ -38,7 +38,8 @@ export type PinKeysProps = {
 /** The 3 × 4 PIN keypad: 1–9, Clear, 0, delete (a backspace mark, T7 decision 5). */
 export function PinKeys({ onDigit, onBack, onClear, disabled }: PinKeysProps) {
   return (
-    <div className="grid grid-cols-3 gap-kit-8" data-pin-keys>
+    // T11: white keys on the page's grey (the drawings), also when the pad sits on a white sheet or card.
+    <div className="grid grid-cols-3 gap-kit-8 rounded-kit-control bg-kit-canvas p-kit-8" data-pin-keys>
       {KEYS.map((k) => (
         <Key
           key={k}

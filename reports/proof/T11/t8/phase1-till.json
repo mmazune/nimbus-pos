@@ -1,0 +1,34 @@
+{
+  "Till sign-off PIN 1280 · actions off screen": [],
+  "Till sign-off PIN 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 49,
+    "checkedTargets": 23
+  },
+  "Till waiting after reload 1280 · actions off screen": [],
+  "Till waiting after reload 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "A supervisor signs here"
+    ],
+    "checkedText": 10,
+    "checkedTargets": 7
+  },
+  "signed": {
+    "by": "supervisor2",
+    "closed": true
+  }
+}

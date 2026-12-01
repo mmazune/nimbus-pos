@@ -1,0 +1,222 @@
+{
+  "Lock-PIN 1280x800 · actions off screen": [],
+  "Lock-PIN 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 15
+  },
+  "Lock-Wrong-PIN 1280x800 · actions off screen": [],
+  "Lock-Wrong-PIN 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 15
+  },
+  "PIN-Set-Own code 1280x800 · actions off screen": [],
+  "PIN-Set-Own code 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 7,
+    "checkedTargets": 3
+  },
+  "PIN-Set-Own 1280x800 · actions off screen": [],
+  "PIN-Set-Own 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 22,
+    "checkedTargets": 13
+  },
+  "Floor-Shift-Not-Started 1280x800 · actions off screen": [],
+  "Floor-Shift-Not-Started 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Start my shift"
+    ],
+    "checkedText": 68,
+    "checkedTargets": 24
+  },
+  "Shift-Start 1280x800 · actions off screen": [],
+  "Shift-Start 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Start my shift"
+    ],
+    "checkedText": 12,
+    "checkedTargets": 2
+  },
+  "Cashier-Floor 1280x800 · actions off screen": [],
+  "Cashier-Floor 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 64,
+    "checkedTargets": 22
+  },
+  "Tab-Name 1280x800 · actions off screen": [],
+  "Tab-Name 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Open Tab 1"
+    ],
+    "checkedText": 34,
+    "checkedTargets": 23
+  },
+  "Lock-PIN 390x844 · actions off screen": [],
+  "Lock-PIN 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 18,
+    "checkedTargets": 15
+  },
+  "Lock-Wrong-PIN 390x844 · actions off screen": [],
+  "Lock-Wrong-PIN 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 18,
+    "checkedTargets": 15
+  },
+  "PIN-Set-Own code 390x844 · actions off screen": [],
+  "PIN-Set-Own code 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 6,
+    "checkedTargets": 3
+  },
+  "PIN-Set-Own 390x844 · actions off screen": [],
+  "PIN-Set-Own 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 17,
+    "checkedTargets": 14
+  },
+  "Floor-Shift-Not-Started 390x844 · actions off screen": [],
+  "Floor-Shift-Not-Started 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Start my shift"
+    ],
+    "checkedText": 53,
+    "checkedTargets": 21
+  },
+  "Shift-Start 390x844 · actions off screen": [],
+  "Shift-Start 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Start my shift"
+    ],
+    "checkedText": 10,
+    "checkedTargets": 2
+  },
+  "Cashier-Floor 390x844 · actions off screen": [],
+  "Cashier-Floor 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 49,
+    "checkedTargets": 19
+  },
+  "Tab-Name 390x844 · actions off screen": [],
+  "Tab-Name 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Open Tab 1"
+    ],
+    "checkedText": 23,
+    "checkedTargets": 19
+  }
+}

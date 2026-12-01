@@ -50,13 +50,12 @@ const FLOOR_VIEWER = { ownership: "names" as const };
 export function SupervisorFloorScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { accessToken, branchId, clearSession, isAuthenticated, isSupervisor, isManager } = useAuth();
+  const { accessToken, branchId, clearSession, isAuthenticated, isSupervisor } = useAuth();
   const context = useSupervisorContext();
   const [selectionOverride, setSelectionOverride] = useState<string | null>();
   const [findOpen, setFindOpen] = useState(false);
   const selectionPushedRef = useRef(false);
-  // T11 decision 15: a manager at a touch terminal works this floor too.
-  const canQuery = Boolean(accessToken && branchId && isAuthenticated && (isSupervisor || isManager));
+  const canQuery = Boolean(accessToken && branchId && isAuthenticated && isSupervisor);
   const routeTableId = firstLegacyQueryValue(router.query.tableId) || undefined;
   const requestedOrderId = firstLegacyQueryValue(router.query.orderId) || undefined;
   const selectedTableId = selectionOverride === undefined ? routeTableId : selectionOverride || undefined;

@@ -113,7 +113,8 @@ test("supervisor creates, confirms, moves, completes and cancels bookings (1280 
   await expect(page.getByRole("tab", { name: /^Arriving/ })).toBeVisible();
 
   // create
-  const later = new Date(Date.now() + 90 * 60_000);
+  // T11: never past midnight (the form books today), as T1's floor fixture does.
+  const later = new Date(Math.min(Date.now() + 90 * 60_000, new Date().setHours(23, 45, 0, 0)));
   const hh = String(later.getHours()).padStart(2, "0");
   const mm = String(later.getMinutes()).padStart(2, "0");
   await page.getByRole("button", { name: "New reservation" }).click();
@@ -221,7 +222,7 @@ test("at 390 × 844: the waiter seats from the booking sheet; the supervisor cre
   const create = page.getByRole("dialog", { name: "New reservation" });
   await create.getByLabel("Guest's name").fill(`Phone Booking ${stamp}`);
   await create.getByLabel("Guests").fill("3");
-  const later = new Date(Date.now() + 150 * 60_000);
+  const later = new Date(Math.min(Date.now() + 150 * 60_000, new Date().setHours(23, 50, 0, 0)));
   await create.getByLabel("Time").fill(`${String(later.getHours()).padStart(2, "0")}:${String(later.getMinutes()).padStart(2, "0")}`);
   await rules(page, "supervisor-create-sheet-390");
   await shot(page, "Reservations-supervisor-new-390x844.png");

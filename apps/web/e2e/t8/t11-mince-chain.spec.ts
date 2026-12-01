@@ -109,6 +109,12 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
   const have = await level(kitchenId, mince);
   // Levels are whole base units: grams for a weight.
   if (have < 1050) await api(await m(), "POST", "/stock/opening", { inventoryItemId: mince, amount: String(1050 - have), unit: "g", storeId: kitchenId });
+  else if (have > 1050) {
+    // Another case on this venue left more (T8's burger chain): a spot count by the manager sets it.
+    const count = await api<Json>(await m(), "POST", "/stock-counts", { storeId: kitchenId, kind: "SPOT", blind: true, inventoryItemIds: [mince] });
+    await api(await m(), "PUT", `/stock-counts/${count.id}/lines/${mince}`, { amount: "1050", unit: "g" });
+    await api(await m(), "POST", `/stock-counts/${count.id}/close`, { note: "T11 case: the kitchen store set to 1,050 g" });
+  }
   expect(await level(kitchenId, mince), "the kitchen store holds 1,050 g").toBe(1050);
   await api(await m(), "POST", "/stock/opening", { inventoryItemId: bun, amount: "40", unit: "piece", storeId: kitchenId });
   const burger = await plainBurger();

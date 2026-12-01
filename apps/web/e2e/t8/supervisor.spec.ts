@@ -66,7 +66,8 @@ for (const s of SIZES) {
     const stamp = String(Date.now()).slice(-5);
     await page.goto("/supervisor/reservations");
     await expect(page.getByRole("tab", { name: /^Arriving/ })).toBeVisible();
-    const later = new Date(Date.now() + 90 * 60_000);
+    // T11: never past midnight (the form books today), as T1's floor fixture does.
+  const later = new Date(Math.min(Date.now() + 90 * 60_000, new Date().setHours(23, 45, 0, 0)));
     const hh = String(later.getHours()).padStart(2, "0");
     const mm = String(later.getMinutes()).padStart(2, "0");
     await page.getByRole("button", { name: "New reservation" }).click();

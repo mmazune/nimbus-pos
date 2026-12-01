@@ -19,7 +19,6 @@ export function SupervisorSessionGuard({ children }: SupervisorSessionGuardProps
     isAuthenticated,
     isLoading,
     isSupervisor,
-    isManager,
     organizationId,
   } = useAuth();
 
@@ -46,9 +45,7 @@ export function SupervisorSessionGuard({ children }: SupervisorSessionGuardProps
     );
   }
 
-  // T11 decision 15: a manager at a touch terminal may work the supervisor's floor (a manager holds
-  // every supervisor right); the walk-out (manager only, T9) is reached from its table actions.
-  if (!isSupervisor && !isManager) {
+  if (!isSupervisor) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-page p-4 sm:p-8">
         <SupervisorBlockedState

@@ -1,0 +1,71 @@
+{
+  "Kitchen-Remake 390 · actions off screen": [],
+  "Kitchen-Remake 390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Remake 1 Plain beef burger"
+    ],
+    "checkedText": 105,
+    "checkedTargets": 35
+  },
+  "Chef-Waste-Phone 390 · actions off screen": [],
+  "Chef-Waste-Phone 390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Take out 1.5 kg"
+    ],
+    "checkedText": 36,
+    "checkedTargets": 16
+  },
+  "Store-Stock 390x844 · actions off screen": [],
+  "Store-Stock 390x844": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 44,
+    "checkedTargets": 16
+  },
+  "mince": [
+    {
+      "type": "OPENING",
+      "amount": 10000
+    },
+    {
+      "type": "SALE",
+      "amount": -150
+    },
+    {
+      "type": "SALE",
+      "amount": -150
+    },
+    {
+      "type": "SALE_REVERSAL",
+      "amount": 150
+    },
+    {
+      "type": "REMAKE",
+      "amount": -150
+    },
+    {
+      "type": "WASTE",
+      "amount": -1500
+    }
+  ]
+}

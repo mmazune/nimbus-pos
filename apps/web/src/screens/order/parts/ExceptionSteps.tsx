@@ -1,7 +1,7 @@
 /**
  * T11 phase 4 — the money exceptions a table can take (07 "Sensitive actions": flexible, but never
  * silent), as steps inside the table actions sheet (never a sheet from a sheet). No drawing exists
- * for these four, so each is a kit sheet with one filled button (T11 decision 12):
+ * for the first three, so each is a kit sheet with one filled button (T11 decision 12):
  *
  *   Open item     a name and a price; a waiter adds it up to the venue's cap, above it a supervisor
  *                 types their PIN on this screen (the server answers NEEDS_SUPERVISOR_PIN with the cap).
@@ -9,6 +9,8 @@
  *   On the house  one line, given away with a reason (supervisor, manager); a staff meal also names
  *   Staff meal    who ate it. Neither is a discount.
  *   Walk-out      the manager closes an unpaid table with a reason; what was left is its own total.
+ *                 This one has a drawing (Walk-Out, Walk-Out-Phone) and is built to it; the manager
+ *                 reaches it from T10's floor, which mounts this order screen.
  *
  * Each is recorded by the server with who, why and the amounts, and shows on the Exceptions report.
  */
@@ -40,6 +42,8 @@ type Props = {
 };
 
 const digits = (v: string) => v.replace(/\D/g, "").slice(0, 9);
+
+const WALK_WORDS = { LEFT: "Left without paying", PRINTED: "Left while the bill was printed", OTHER: "Something else" } as const;
 
 function details(e: unknown): Record<string, unknown> {
   const d = e && typeof e === "object" && "details" in e ? (e as { details?: unknown }).details : null;
@@ -79,6 +83,8 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pickable = lines.filter((l) => l.serverId && l.state !== "voided");
+  const [walkWhy, setWalkWhy] = useState<"LEFT" | "PRINTED" | "OTHER">("LEFT");
+  const [lastSeen, setLastSeen] = useState("");
 
   async function run(fn: () => Promise<unknown>, outcome: { leave: boolean; message: string }, withPin: boolean) {
     if (!ctx || !orderId || busy) return;
@@ -211,25 +217,37 @@ export function ExceptionStep({ kind, placement, ctx, orderId, title, lines, tot
     );
   }
 
-  // Walk-out
+  // Walk-out (drawing Walk-Out): what happened, last seen, a note; the unpaid amount on the button.
+  const story = [walkWhy === "OTHER" ? "" : WALK_WORDS[walkWhy], lastSeen.trim() ? `last seen ${lastSeen.trim()}` : "", reason.trim()].filter(Boolean).join("; ");
+  const unpaid = groupShillings(totalMinor);
   return (
     <Sheet
       placement={placement}
-      title={`Walk-out · ${title}`}
-      summary={`The guests left without paying UGX ${groupShillings(totalMinor)}. The table closes as a walk-out; nothing is deleted.`}
+      title={`Close ${title} as a walk-out`}
+      summary={`UGX ${unpaid} unpaid · manager only`}
       onClose={onClose}
       footer={
         <>
-          {back}
+          <Button tone="text" onClick={onClose}>Keep it open</Button>
           <span className="flex-1" />
-          <Button tone="danger" disabled={reason.trim().length < 3 || busy} onClick={() => void run(() => walkOut(ctx as Ctx, orderId as string, reason.trim()), { leave: true, message: `${title} closed as a walk-out` }, false)}>
-            {busy ? "Saving…" : "Close as a walk-out"}
+          <Button tone="filled" disabled={story.length < 3 || busy} onClick={() => void run(() => walkOut(ctx as Ctx, orderId as string, story), { leave: true, message: `${title} closed as a walk-out` }, false)}>
+            {busy ? "Saving…" : `Close as walk-out · UGX ${unpaid}`}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-kit-12" data-exception-step="walkOut">
-        <Field label="What happened" required value={reason} placeholder="Left during the power cut" onChange={setReason} />
+        <Text variant="row">What happened</Text>
+        <div className="grid grid-cols-1 gap-kit-8 sm:grid-cols-2">
+          {(["LEFT", "PRINTED", "OTHER"] as const).map((k) => (
+            <OptionTile key={k} label={WALK_WORDS[k]} current={walkWhy === k} onClick={() => setWalkWhy(k)} />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-kit-12 sm:grid-cols-2">
+          <Field label="Last seen" value={lastSeen} placeholder="About 21:40, by the door" onChange={(v) => setLastSeen(v.slice(0, 120))} />
+          <Field label="Note" required={walkWhy === "OTHER"} value={reason} placeholder="Anything that helps later" onChange={setReason} />
+        </div>
+        <Text variant="sup" tone="muted">{`The table closes and frees. UGX ${unpaid} is counted as a walk-out, not as a sale or a discount, with your name and reason. Nothing is deleted; the stock used stays used.`}</Text>
         {error ? <Text variant="sup" tone="red">{error}</Text> : null}
       </div>
     </Sheet>
