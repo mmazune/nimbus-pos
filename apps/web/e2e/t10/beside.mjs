@@ -20,6 +20,7 @@ export const PAIRS = [
   ["Manager-Approvals", "Manager-Approvals"],
   ["Manager-Approvals-Phone", "Manager-Approvals-Phone"],
   ["Manager-Phone-Approve", "Manager-Phone-Approve"],
+  ["Manager-Phone-Void", "Manager-Phone-Approve"],
   ["Manager-Menu-List", "Manager-Menu-List"],
   ["Manager-Menu-List-Phone", "Manager-Menu-List-Phone"],
   ["Manager-Item", "Manager-Item"],

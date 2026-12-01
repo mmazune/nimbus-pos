@@ -16,6 +16,7 @@ Left: the approved drawing. Right: the built screen on the demo venue (productio
 | [Manager-Approvals](Manager-Approvals.png) | [Manager-Approvals](../../../design/screens/png/Manager-Approvals.png) | [beside](beside/Manager-Approvals.png) |
 | [Manager-Approvals-Phone](Manager-Approvals-Phone.png) | [Manager-Approvals-Phone](../../../design/screens/png/Manager-Approvals-Phone.png) | [beside](beside/Manager-Approvals-Phone.png) |
 | [Manager-Phone-Approve](Manager-Phone-Approve.png) | [Manager-Phone-Approve](../../../design/screens/png/Manager-Phone-Approve.png) | [beside](beside/Manager-Phone-Approve.png) |
+| [Manager-Phone-Void](Manager-Phone-Void.png) | [Manager-Phone-Approve](../../../design/screens/png/Manager-Phone-Approve.png) | [beside](beside/Manager-Phone-Void.png) |
 | [Manager-Menu-List](Manager-Menu-List.png) | [Manager-Menu-List](../../../design/screens/png/Manager-Menu-List.png) | [beside](beside/Manager-Menu-List.png) |
 | [Manager-Menu-List-Phone](Manager-Menu-List-Phone.png) | [Manager-Menu-List-Phone](../../../design/screens/png/Manager-Menu-List-Phone.png) | [beside](beside/Manager-Menu-List-Phone.png) |
 | [Manager-Item](Manager-Item.png) | [Manager-Item](../../../design/screens/png/Manager-Item.png) | [beside](beside/Manager-Item.png) |
