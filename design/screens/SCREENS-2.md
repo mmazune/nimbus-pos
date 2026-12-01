@@ -154,33 +154,33 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Request-Received-Short-Phone` | 390 × 844 | Chef | A request received short on a phone | `/kitchen/store#receive` | U6, needs E7 | built (T8), 20/24 with a zero (field cut by the sheet foot), below the pass mark (decision 34) |
 | `To-Buy` | 1280 × 800 | Store keeper | To buy: everything below minimum, suggested to fill-to, turned into an order | `/store/to-buy (new)` | U7, needs E7 | built (T8), 19/24, below the pass mark (decision 34) |
 | `To-Buy-Phone` | 390 × 844 | Store keeper | To buy on a phone | `/store/to-buy (new)` | U7, needs E7 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Stores-Setup` | 1440 × 900 | Manager | Stores set-up: main, point stores, which stations take from which | `/manager/stock/stores (new)` | U7, needs E7 | drawn, awaiting the owner |
-| `Stores-Setup-Phone` | 390 × 844 | Manager | Stores set-up on a phone | `/manager/stock/stores (new)` | U7, needs E7 | drawn, awaiting the owner |
+| `Stores-Setup` | 1440 × 900 | Manager | Stores set-up: main, point stores, which stations take from which | `/manager/stock/stores (new)` | U7, needs E7 | built · scored 22/24 (T10, independent review) |
+| `Stores-Setup-Phone` | 390 × 844 | Manager | Stores set-up on a phone | `/manager/stock/stores (new)` | U7, needs E7 | built · scored 21/24 (T10, independent review) |
 
 ## 8. Manager on a laptop
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Manager-Today` | 1440 × 900 | Manager | Today on a laptop: sales, what needs the manager, how it was paid | `/manager/overview` | U7 | drawn, awaiting the owner |
-| `Manager-Today-Phone` | 390 × 844 | Manager | Today on a phone (same as the approved Manager-Phone-Today, with the sold-out line) | `/manager/overview` | U7 | drawn, awaiting the owner |
-| `Manager-Menu-List` | 1440 × 900 | Manager | Menu list: the tree on the left, items with price, how sold, station and today’s state | `/manager/menu (new)` | U7, needs E2 | drawn, awaiting the owner |
-| `Manager-Menu-List-Phone` | 390 × 844 | Manager | Menu list on a phone | `/manager/menu (new)` | U7, needs E2 | drawn, awaiting the owner |
-| `Manager-Item-Servings` | 1440 × 900 | Manager | An item sold by measure: servings with price and cost, and choice groups | `/manager/menu/items/[id] (new)` | U7, needs E2 | drawn, awaiting the owner |
-| `Manager-Item-Servings-Phone` | 390 × 844 | Manager | Item with servings on a phone | `/manager/menu/items/[id] (new)` | U7, needs E2 | drawn, awaiting the owner |
-| `Manager-Staff` | 1440 × 900 | Manager | Staff list: who, role, area, today, and whether they have set their own PIN | `/manager/staff/directory` | U7 | drawn, awaiting the owner |
-| `Manager-Staff-Phone` | 390 × 844 | Manager | Staff list on a phone | `/manager/staff/directory` | U7 | drawn, awaiting the owner |
-| `Manager-Person` | 1440 × 900 | Manager | A person: role, areas, roster; the PIN is only ever set by its owner | `/manager/staff/directory/[id] (new)` | U7 | drawn, awaiting the owner |
-| `Manager-Person-Phone` | 390 × 844 | Manager | A person on a phone | `/manager/staff/directory/[id] (new)` | U7 | drawn, awaiting the owner |
-| `Manager-Approvals` | 1440 × 900 | Manager | Approvals on a laptop: the waiting list and the chosen request | `/manager/approvals` | U7, needs E9 | drawn, awaiting the owner |
-| `Manager-Approvals-Phone` | 390 × 844 | Manager | Approvals list on a phone (the approved Manager-Phone-Approve opens from a row) | `/manager/approvals` | U7, needs E9 | drawn, awaiting the owner |
-| `Settings-Areas` | 1440 × 900 | Manager | Settings, areas: each area and its tables; extra tables added in bulk | `/manager/settings#areas` | U7, needs E3 | drawn, awaiting the owner |
-| `Settings-Areas-Phone` | 390 × 844 | Manager | Settings, areas: each area and its tables; extra tables added in bulk, phone | `/manager/settings#areas` | U7, needs E3 | drawn, awaiting the owner |
-| `Settings-Stations` | 1440 × 900 | Manager | Settings, stations and late times | `/manager/settings#stations` | U7, needs E5 | drawn, awaiting the owner |
-| `Settings-Stations-Phone` | 390 × 844 | Manager | Settings, stations and late times, phone | `/manager/settings#stations` | U7, needs E5 | drawn, awaiting the owner |
-| `Settings-Limits` | 1440 × 900 | Manager | Settings, limits: caps, PIN thresholds, till and count differences | `/manager/settings#limits` | U7, needs E9 | drawn, awaiting the owner |
-| `Settings-Limits-Phone` | 390 × 844 | Manager | Settings, limits: caps, PIN thresholds, till and count differences, phone | `/manager/settings#limits` | U7, needs E9 | drawn, awaiting the owner |
-| `Settings-Business-Day` | 1440 × 900 | Manager | Settings, the business day: when it ends, what resets | `/manager/settings#the` | U7, needs E11 | drawn, awaiting the owner |
-| `Settings-Business-Day-Phone` | 390 × 844 | Manager | Settings, the business day: when it ends, what resets, phone | `/manager/settings#the` | U7, needs E11 | drawn, awaiting the owner |
+| `Manager-Today` | 1440 × 900 | Manager | Today on a laptop: sales, what needs the manager, how it was paid | `/manager/overview` | U7 | built · scored 23/24 (T10, independent review) |
+| `Manager-Today-Phone` | 390 × 844 | Manager | Today on a phone (same as the approved Manager-Phone-Today, with the sold-out line) | `/manager/overview` | U7 | built · scored 23/24 (T10, independent review) |
+| `Manager-Menu-List` | 1440 × 900 | Manager | Menu list: the tree on the left, items with price, how sold, station and today’s state | `/manager/menu (new)` | U7, needs E2 | built · scored 22/24 (T10, independent review) |
+| `Manager-Menu-List-Phone` | 390 × 844 | Manager | Menu list on a phone | `/manager/menu (new)` | U7, needs E2 | built · scored 23/24 (T10, independent review) |
+| `Manager-Item-Servings` | 1440 × 900 | Manager | An item sold by measure: servings with price and cost, and choice groups | `/manager/menu/items/[id] (new)` | U7, needs E2 | built · scored 20/24 (T10, independent review) |
+| `Manager-Item-Servings-Phone` | 390 × 844 | Manager | Item with servings on a phone | `/manager/menu/items/[id] (new)` | U7, needs E2 | built · scored 20/24 (T10, independent review) |
+| `Manager-Staff` | 1440 × 900 | Manager | Staff list: who, role, area, today, and whether they have set their own PIN | `/manager/staff/directory` | U7 | built · scored 21/24 (T10, independent review) |
+| `Manager-Staff-Phone` | 390 × 844 | Manager | Staff list on a phone | `/manager/staff/directory` | U7 | built · scored 23/24 (T10, independent review) |
+| `Manager-Person` | 1440 × 900 | Manager | A person: role, areas, roster; the PIN is only ever set by its owner | `/manager/staff/directory/[id] (new)` | U7 | built · scored 23/24 (T10, independent review) |
+| `Manager-Person-Phone` | 390 × 844 | Manager | A person on a phone | `/manager/staff/directory/[id] (new)` | U7 | built · scored 23/24 (T10, independent review) |
+| `Manager-Approvals` | 1440 × 900 | Manager | Approvals on a laptop: the waiting list and the chosen request | `/manager/approvals` | U7, needs E9 | built · scored 22/24 (T10, independent review) |
+| `Manager-Approvals-Phone` | 390 × 844 | Manager | Approvals list on a phone (the approved Manager-Phone-Approve opens from a row) | `/manager/approvals` | U7, needs E9 | built · scored 23/24 (T10, independent review) |
+| `Settings-Areas` | 1440 × 900 | Manager | Settings, areas: each area and its tables; extra tables added in bulk | `/manager/settings#areas` | U7, needs E3 | built · scored 21/24 (T10, independent review) |
+| `Settings-Areas-Phone` | 390 × 844 | Manager | Settings, areas: each area and its tables; extra tables added in bulk, phone | `/manager/settings#areas` | U7, needs E3 | built · scored 23/24 (T10, independent review) |
+| `Settings-Stations` | 1440 × 900 | Manager | Settings, stations and late times | `/manager/settings#stations` | U7, needs E5 | built · scored 23/24 (T10, independent review) |
+| `Settings-Stations-Phone` | 390 × 844 | Manager | Settings, stations and late times, phone | `/manager/settings#stations` | U7, needs E5 | built · scored 23/24 (T10, independent review) |
+| `Settings-Limits` | 1440 × 900 | Manager | Settings, limits: caps, PIN thresholds, till and count differences | `/manager/settings#limits` | U7, needs E9 | built · scored 20/24 (T10, independent review) |
+| `Settings-Limits-Phone` | 390 × 844 | Manager | Settings, limits: caps, PIN thresholds, till and count differences, phone | `/manager/settings#limits` | U7, needs E9 | built · scored 21/24 (T10, independent review) |
+| `Settings-Business-Day` | 1440 × 900 | Manager | Settings, the business day: when it ends, what resets | `/manager/settings#the` | U7, needs E11 | built · scored 21/24 (T10, independent review) |
+| `Settings-Business-Day-Phone` | 390 × 844 | Manager | Settings, the business day: when it ends, what resets, phone | `/manager/settings#the` | U7, needs E11 | built · scored 22/24 (T10, independent review) |
 | `Day-Close` | 1440 × 900 | Manager | Day close: the loose ends and the way out of each; the day report after | `/manager/overview/close (new)` | U9, needs E11 | drawn, awaiting the owner |
 | `Day-Close-Phone` | 390 × 844 | Manager | Day close on a phone | `/manager/overview/close (new)` | U9, needs E11 | drawn, awaiting the owner |
 
@@ -211,14 +211,14 @@ The other 16 reports of `docs/direction/05-reports.md` (sales by hour, sales by 
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Owner-Branches` | 1440 × 900 | Owner | All branches today: sales, open tables, voids, what needs the owner | `/owner/branches (new)` | U7 | drawn, awaiting the owner |
-| `Owner-Branches-Phone` | 390 × 844 | Owner | All branches on a phone (Today on a phone is the approved Owner-Phone-Today) | `/owner/branches (new)` | U7 | drawn, awaiting the owner |
-| `Owner-Branch` | 1440 × 900 | Owner | One branch: today, this week, who is on, what needs the owner | `/owner/branches/[id] (new)` | U7 | drawn, awaiting the owner |
+| `Owner-Branches` | 1440 × 900 | Owner | All branches today: sales, open tables, voids, what needs the owner | `/owner/branches (new)` | U7 | built · scored 23/24 (T10, independent review) |
+| `Owner-Branches-Phone` | 390 × 844 | Owner | All branches on a phone (Today on a phone is the approved Owner-Phone-Today) | `/owner/branches (new)` | U7 | built · scored 22/24 (T10, independent review) |
+| `Owner-Branch` | 1440 × 900 | Owner | One branch: today, this week, who is on, what needs the owner | `/owner/branches/[id] (new)` | U7 | built · scored 22/24 (T10, independent review) |
 | `Owner-Branch-Phone` | 390 × 844 | Owner | One branch on a phone | `/owner/branches/[id] (new)` | U7 | drawn, awaiting the owner |
-| `Accountant-Purchases` | 1440 × 900 | Accountant | Purchases: what was bought, from whom, price changes, shorts | `/accounting/purchases (new)` | U7, needs E7 and E8 | drawn, awaiting the owner |
-| `Accountant-Purchases-Phone` | 390 × 844 | Accountant | Purchases on a phone | `/accounting/purchases (new)` | U7, needs E7 and E8 | drawn, awaiting the owner |
-| `Accountant-Stock-Value` | 1440 × 900 | Accountant | Stock value: by store and group, and how it moved this month | `/accounting/stock-value (new)` | U7, needs E7 and E8 | drawn, awaiting the owner |
-| `Accountant-Stock-Value-Phone` | 390 × 844 | Accountant | Stock value on a phone | `/accounting/stock-value (new)` | U7, needs E7 and E8 | drawn, awaiting the owner |
+| `Accountant-Purchases` | 1440 × 900 | Accountant | Purchases: what was bought, from whom, price changes, shorts | `/accounting/purchases (new)` | U7, needs E7 and E8 | built · scored 22/24 (T10, independent review) |
+| `Accountant-Purchases-Phone` | 390 × 844 | Accountant | Purchases on a phone | `/accounting/purchases (new)` | U7, needs E7 and E8 | built · scored 23/24 (T10, independent review) |
+| `Accountant-Stock-Value` | 1440 × 900 | Accountant | Stock value: by store and group, and how it moved this month | `/accounting/stock-value (new)` | U7, needs E7 and E8 | built · scored 23/24 (T10, independent review) |
+| `Accountant-Stock-Value-Phone` | 390 × 844 | Accountant | Stock value on a phone | `/accounting/stock-value (new)` | U7, needs E7 and E8 | built · scored 24/24 (T10, independent review) |
 
 ## 11. Empty, loading and error
 

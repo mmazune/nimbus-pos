@@ -60,7 +60,7 @@ export function AccountingReadOnlyNote({ actions }: { actions: readonly string[]
 export function AccountingUnpaginatedNote({ label }: { label: string }) {
   return (
     <span data-accounting-unpaginated-note>
-      {label} — this endpoint returns the complete list with no server-side page count, so this is a
+      {label} — the whole list comes at once, so this is a
       count of every row loaded, not a server total.
     </span>
   );
@@ -85,23 +85,18 @@ export function AccountingDeniedWritesPanel() {
         What this workspace cannot do
       </h2>
       <p className="mt-1 text-xs leading-5 text-text-secondary">
-        The manager role holds accounting <strong>read</strong> permissions only. Rather than show
-        buttons that would be refused, the actions an accounting workspace normally offers are
-        listed here with the role that can perform them.
+        These accounting actions are not on these screens yet. An owner or the accountant does them
+        for now.
       </p>
       <ul className="mt-3 flex flex-col gap-2">
         {ACCOUNTING_DENIED_WRITES.map((entry) => (
           <li key={entry.label} className="flex min-w-0 flex-col gap-0.5">
             <span className="text-sm font-semibold text-text-primary">{entry.label}</span>
-            <span className="break-words font-mono text-[0.6875rem] leading-4 text-text-muted">
-              {entry.route}
-            </span>
           </li>
         ))}
       </ul>
       <p className="mt-3 border-t border-border-subtle pt-2 text-xs leading-5 text-text-muted">
-        Owner and Accountant hold all 36 accounting permission strings. Granting any of these to a
-        manager is a permissions decision recorded as PC-01, and is not made by the UI.
+        The manager has the right to do them; the screens come in a later step.
       </p>
     </section>
   );

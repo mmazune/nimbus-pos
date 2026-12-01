@@ -123,7 +123,7 @@ export function ManagerShiftSwapReviewScreen() {
         title="Shift swaps"
         badge={<Badge variant="warning">Reject only</Badge>}
         search={{
-          emptyHint: "This endpoint has no text search — filter by status.",
+          emptyHint: "Filter by status.",
           filterChips: status ? (
             <ManagerFilterChip
               label={titleCaseManagerStatus(status)}
@@ -154,8 +154,8 @@ export function ManagerShiftSwapReviewScreen() {
           Swaps can be declined here, but not granted
         </h2>
         <p className="mt-2 max-w-4xl text-sm leading-6 text-text-secondary">
-          Nimbus cannot reassign a shift. Published rosters are read-only across the whole API —
-          there is no endpoint anywhere that creates, updates or deletes a schedule assignment — and
+          Nimbus cannot reassign a shift. Published rosters cannot be changed anywhere in the system —
+          nothing creates, updates or deletes a schedule assignment — and
           a swap request names only a date, not a specific shift. Marking a swap &ldquo;approved&rdquo;
           would therefore change the request&apos;s status and nothing else, while telling two people
           their shifts had been exchanged. So this screen offers <strong>Decline</strong> only.
@@ -270,7 +270,7 @@ export function ManagerShiftSwapReviewScreen() {
         tone="danger"
         confirmLabel="Decline swap"
         pending={review.isRejecting}
-        consequence={`The request is recorded as rejected, with you as the reviewer. No roster row changes — this backend has no roster write — so ${selected?.requester.displayName || "the requester"} keeps the shift they already had.`}
+        consequence={`The request is recorded as rejected, with you as the reviewer. No roster row changes — the roster cannot be changed — so ${selected?.requester.displayName || "the requester"} keeps the shift they already had.`}
         context={
           selected ? (
             <p>

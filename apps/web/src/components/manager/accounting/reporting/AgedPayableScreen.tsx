@@ -97,7 +97,7 @@ export function AgedPayableScreen() {
           />
 
           <p className="text-xs leading-5 text-text-muted">
-            This report reads every open APPROVED, PARTIALLY_PAID and OVERDUE bill for the branch with
+            This report reads every open approved, part-paid and overdue bill for the branch with
             no page size — the headline total, the {formatAccountingCount(billCount, "unknown")} open
             bills it counts, and the supplier-by-supplier table below are all branch totals, not a page
             subtotal.

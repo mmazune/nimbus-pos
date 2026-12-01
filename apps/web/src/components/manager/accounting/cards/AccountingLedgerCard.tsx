@@ -55,7 +55,7 @@ export function AccountingLedgerCard({ snapshot }: { snapshot: AccountingDashboa
       <AccountingPrimaryKpi
         kpiKey="ledger.journals"
         value={formatAccountingCount(journals)}
-        hint="Counted by the endpoint itself, not by a page length."
+        hint="Counted by the system, not from one page."
       />
       <AccountingStatList
         rows={[
@@ -74,7 +74,7 @@ export function AccountingLedgerCard({ snapshot }: { snapshot: AccountingDashboa
       />
       <p className="text-xs leading-5 text-text-muted">
         This backend produces no balance sheet, profit and loss, cash flow statement or trial
-        balance — no endpoint exists for any of them, so none is offered.
+        balance — the system has none of them yet, so none is offered.
       </p>
     </ManagerDashboardCard>
   );

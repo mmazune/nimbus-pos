@@ -1,7 +1,6 @@
 import { useRouter } from "next/router";
 import { useCallback, useMemo } from "react";
 
-import { ManagerContentShell, ManagerControlPanel } from "@/components/manager/chrome";
 import { OrderScreen } from "@/screens/order/OrderScreen";
 import { OperationalFloor } from "@/components/floor";
 import { useManagerFloor } from "@/lib/manager/operations-context";
@@ -53,44 +52,28 @@ export function ManagerTablesScreen() {
   }, [floor.tables]);
 
   return (
-    <ManagerContentShell>
-      <ManagerControlPanel
-        title="Tables"
-
-      />
-
-      <p className="max-w-3xl text-sm text-text-secondary">
-        {floor.isLoading
-          ? "Reading the floor for this branch…"
-          : floor.isError
-            ? "The floor snapshot could not be read for this branch."
-            : `${counts.total} tables on this floor — ${counts.occupied} occupied, ${counts.reserved} reserved. Tap a table to open its order: the same screen every role uses.`}
+    <div className="flex min-w-0 flex-col gap-kit-12">
+      <p className="sr-only">
+        {`${counts.total} tables, ${counts.occupied} occupied, ${counts.reserved} reserved.`}
       </p>
-
-      <div className="min-w-0">
-        <div className="min-w-0">
-          <OperationalFloor
-            branchName={floor.branchName}
-            readinessLabel="Oversight"
-            readinessTone="info"
-            tables={floor.tables}
-            isLoading={floor.isLoading}
-            error={
-              floor.isError
-                ? {
-                    title: "Floor unavailable",
-                    description:
-                      "The tables, active orders or reservations could not be read for this branch. Retry when the connection is stable.",
-                  }
-                : null
-            }
-            selectedTableId={selectedTableId || undefined}
-            onSelectTable={(table) => selectTable(table.id)}
-            onRetry={floor.refetch}
-          />
-        </div>
-
-      </div>
+      <OperationalFloor
+        branchName={floor.branchName}
+        readinessLabel="Today"
+        readinessTone="info"
+        tables={floor.tables}
+        isLoading={floor.isLoading}
+        error={
+          floor.isError
+            ? {
+                title: "Floor unavailable",
+                description: "The tables could not be read. Check the connection and try again; nothing was changed.",
+              }
+            : null
+        }
+        selectedTableId={selectedTableId || undefined}
+        onSelectTable={(table) => selectTable(table.id)}
+        onRetry={floor.refetch}
+      />
       {selected ? (
         <OrderScreen
           key={selected.id}
@@ -104,6 +87,6 @@ export function ManagerTablesScreen() {
           onChanged={floor.refetch}
         />
       ) : null}
-    </ManagerContentShell>
+    </div>
   );
 }

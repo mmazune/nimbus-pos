@@ -1,0 +1,11 @@
+T10 gates at 162659b, 2026-12-01T12:44:00Z
+pnpm verify:web (next lint without --fix, tsc --noEmit, check:ui): exit 0
+✔ No ESLint warnings or errors
+check:ui scanned 96 files with 6 rules; 61 kit colour and type names
+check:ui green
+web build (next build, production, at 162659b): exit 0
+ ✓ Compiled successfully
+No frontend tests yet
+check:event: check:event green
+manager-b5-assertions: Manager B5.1 + B5.2 + B5.3 + B5.4 + B5.5 + B5.6 + B5.7 assertions: all checks passed.
+manager-b6-assertions: Manager B6 assertions passed — 19 new files, 20 forbidden keys proven absent from the B6 file set, 7 settings sections, 

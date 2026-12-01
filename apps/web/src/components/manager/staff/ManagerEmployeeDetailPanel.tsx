@@ -101,7 +101,7 @@ export function ManagerEmployeeDetailPanel({
       {isOutsideBranch ? (
         <p className="mt-4 rounded-md bg-status-warning-surface px-3 py-2 text-xs leading-5 text-text-secondary">
           This record belongs to another branch in the organization. It is visible because the
-          employee endpoint is organization-scoped and cannot be filtered by branch.
+          staff list covers the whole organisation and cannot be filtered by branch.
         </p>
       ) : null}
 
@@ -121,14 +121,14 @@ export function ManagerEmployeeDetailPanel({
       <ManagerEmployeeStatusAction employee={employee} />
 
       <p className="mt-4 text-xs leading-5 text-text-muted">
-        Suspend / Reactivate / Offboard change the HR status field only (Track B6). Editing a staff
+        Suspend / Reactivate / Offboard change the HR status field only. Editing a staff
         profile, changing employment terms and everything to do with pay are outside this workspace.
       </p>
 
       <ManagerCredentialResetAction employee={employee} />
 
       <p className="mt-2 text-xs leading-5 text-text-muted">
-        Sends a one-time reset link — this Manager never sees or sets the new password (Track B6.7).
+        Sends a one-time reset link — this Manager never sees or sets the new password.
       </p>
     </Card>
   );

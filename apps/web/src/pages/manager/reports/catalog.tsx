@@ -1,14 +1,8 @@
 import type { GetServerSideProps } from "next";
 
-import { ManagerReportCatalogScreen } from "@/components/manager/reports";
-import { ManagerShell } from "@/components/manager/shell";
+/** Replaced by Reports (T10). */
+export const getServerSideProps: GetServerSideProps = async () => ({ redirect: { destination: "/manager/reports", permanent: false } });
 
-export const getServerSideProps: GetServerSideProps = async () => ({ props: {} });
-
-export default function ManagerReportsCatalogPage() {
-  return (
-    <ManagerShell>
-      <ManagerReportCatalogScreen />
-    </ManagerShell>
-  );
+export default function RedirectPage() {
+  return null;
 }

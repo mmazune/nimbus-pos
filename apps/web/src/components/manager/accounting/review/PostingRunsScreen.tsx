@@ -96,7 +96,7 @@ export function PostingRunsScreen() {
       emptyMessage="No posting run has been recorded for this branch."
       pager={{ ...pager, onPrevious: () => patchQuery({ page: Math.max(1, page - 1) }), onNext: () => patchQuery({ page: page + 1 }) }}
       totalsLabel="This page"
-      footnote="This endpoint accepts no filter of any kind, not even status. A posting run replays automated postings from a source document (e.g. a closed order); replaying one is performed by an Owner or Accountant — the manager role holds accounting read access only."
+      footnote="This list has no filters. A posting run replays automated postings from a source document (e.g. a closed order); replaying one is performed by an Owner or Accountant — the manager role holds accounting read access only."
     />
   );
 }

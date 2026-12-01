@@ -135,7 +135,7 @@ export function ManagerSearchFilterMenu({
               })
             ) : (
               <p className="px-2 py-1.5 text-sm text-text-muted">
-                This surface&apos;s endpoint has no group-by support.
+                Grouping is not offered here.
               </p>
             )}
           </MenuColumn>

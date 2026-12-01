@@ -119,7 +119,7 @@ export function VendorsSuppliersScreen() {
       title="Suppliers"
       routeKey="ap.suppliers"
       search={{
-        emptyHint: "This endpoint has no text search — filter by counterparty type.",
+        emptyHint: "Filter by counterparty type.",
         filterChips: counterpartyType ? (
           <ManagerFilterChip
             label={titleCaseAccountingStatus(counterpartyType)}

@@ -16,7 +16,7 @@ const EXCLUDED = [
   {
     label: "Pay and compensation",
     detail:
-      "Salary basis, base amount, allowances and deductions are not requested by this workspace. The employee endpoint no longer returns them by default at all.",
+      "Salary basis, base amount, allowances and deductions are not requested by this workspace. They are not read at all.",
   },
   {
     label: "Contracts",
@@ -35,7 +35,7 @@ const EXCLUDED = [
   {
     label: "Roles and permissions",
     detail:
-      "There is no role or permission editor. Role-to-permission mapping is fixed in the seed and has no API to change it.",
+      "There is no role or permission editor. Role-to-permission mapping is fixed in the seed and cannot be changed here.",
   },
 ] as const;
 
@@ -56,7 +56,7 @@ const EXCLUDED = [
  */
 const ABSENT = [
   "Manager-set or Manager-chosen passwords — credential resets are always a one-time token the staff member redeems themselves; a Manager can trigger one but never sees or picks the new value.",
-  "Two-factor authentication, API keys and passkeys — none exist in this backend.",
+  "Two-factor sign-in and passkeys do not exist yet.",
   "Per-user session revocation on demand — sessions only end as a side effect of a credential reset or Suspend, not as a standalone action.",
   "Invite-by-email onboarding for frontline (PIN-only) staff — they are created directly, with a PIN.",
 ] as const;

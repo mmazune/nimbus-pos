@@ -12,7 +12,7 @@ function todayIsoDate() {
 
 /**
  * List + create only — `CreateExchangeRateDto`/`ExchangeRate` has no edit or
- * delete route on this backend (verified against `settings.controller.ts`
+ * delete route in the system (verified against `settings.controller.ts`
  * directly). A wrong rate is corrected by adding a new row with a later
  * `effectiveAt`, not by editing history.
  */
@@ -28,7 +28,7 @@ export function ManagerExchangeRatesSection() {
     <Card className="min-w-0" data-manager-settings-section>
       <h2 className="text-lg font-bold text-text-primary">Exchange rates</h2>
       <p className="mt-1 text-sm leading-6 text-text-secondary">
-        A history of currency-pair rates used for conversions. There is no edit or delete route on this backend — add
+        A history of currency-pair rates used for conversions. There is no edit or delete route in the system — add
         a new rate with today&apos;s date to correct one, rather than changing history.
       </p>
 
