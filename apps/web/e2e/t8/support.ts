@@ -78,6 +78,22 @@ export async function offScreenActions(page: Page): Promise<string[]> {
       if (!mustShow) continue;
       if (r.bottom > window.innerHeight + 1 || r.top < -1 || r.right > window.innerWidth + 1) out.push(`${(el.textContent ?? "").trim().slice(0, 40)} ${Math.round(r.top)}..${Math.round(r.bottom)}`);
     }
+    // A field inside a sheet must not be half hidden by the sheet's scrolling body (T8 round 3:
+    // the Arrived field's lower edge sat under the footer; reachable by scrolling, but cut as drawn).
+    if (modal) {
+      for (const f of Array.from(modal.querySelectorAll<HTMLElement>("input, textarea, select"))) {
+        const r = f.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        let box: HTMLElement | null = f.parentElement;
+        while (box && box !== modal && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+        if (!box || box === modal) continue;
+        const b = box.getBoundingClientRect();
+        // Room for the 2 px focus ring drawn outside the field.
+        const partBelow = r.top < b.bottom && r.bottom + 2 > b.bottom;
+        const partAbove = r.bottom > b.top && r.top - 2 < b.top;
+        if (partBelow || partAbove) out.push(`field cut ${f.getAttribute("name") ?? f.id} ${Math.round(r.top)}..${Math.round(r.bottom)} in ${Math.round(b.top)}..${Math.round(b.bottom)}`);
+      }
+    }
     return out;
   });
 }
@@ -85,7 +101,7 @@ export async function offScreenActions(page: Page): Promise<string[]> {
 export async function rule10(page: Page, label: string, log: Record<string, unknown>) {
   const off = await offScreenActions(page);
   log[`${label} · actions off screen`] = off;
-  expect(off, `${label}: the filled button or a sheet's footer is off screen`).toEqual([]);
+  expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
   if (await page.locator("[data-order-screen]").count()) {
     await settle(page);
     const m = await measurePage(page);
