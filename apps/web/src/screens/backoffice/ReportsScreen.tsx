@@ -99,7 +99,10 @@ export function ReportsScreen({ role }: { role: BackOfficeRole }) {
           </Card>
           <Text variant="sup" tone="muted">Each report is made from what was recorded and downloads as a spreadsheet (CSV).</Text>
           {role === "manager" ? (
-            <Button tone="text" onClick={() => void router.push("/manager/reports/runs")}>Reports made before</Button>
+            <div className="flex flex-wrap gap-kit-8">
+              <Button tone="tonal" onClick={() => void router.push("/manager/reports/waste")}>Waste and sold out today</Button>
+              <Button tone="text" onClick={() => void router.push("/manager/reports/runs")}>Reports made before</Button>
+            </div>
           ) : null}
         </div>
       )}
