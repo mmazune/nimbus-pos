@@ -1,0 +1,21 @@
+T10 gates at 93d2166, 2026-12-01T12:08:24Z
+== pnpm verify:web (lint, typecheck, check:ui)
+
+check:ui apps/web/src/components/kit: 37 file(s)
+check:ui apps/web/src/screens: 59 file(s)
+check:ui scanned 96 files with 6 rules; 61 kit colour and type names
+check:ui allowed 0 hit(s) via 0 allow entries
+check:ui green
+exit 
+== web unit tests
+
+No frontend tests yet
+== check:event
+check:event green
+== web build (next build, production; last run after the last code change)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+verify:web exit 0
+ ✓ Compiled successfully

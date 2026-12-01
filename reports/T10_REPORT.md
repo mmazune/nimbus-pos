@@ -29,15 +29,50 @@ VERDICT_LINE
 - Test PINs and passwords exist only in the loader's stderr and the test process; the one setup code
   that reaches a screenshot is masked (`pst_••••••••`).
 
-PER_PHASE
+## Per phase
+
+**1. The laptop shell and the phone bars.** New laptop kit in `components/kit/laptop/` (own `index.ts`): `AppBar`, `ControlPanel`, `DataTable`, `StatRow`, `SidePanel` with `Fact`, `ShareRow`, `SetupTile` with `SheetLayer`, `TextInput`, `SelectInput`. `screens/backoffice/BackOfficeShell` draws the top bar and control panel on a laptop and the header band and the role's bottom bar under 640 px; `bars.ts` holds the laptop words (D17). Owner and accountant sign in at `/owner/sign-in` and land on their Today (D3). Every role has a More with every other place. [live]
+
+**2. Today and approvals.** Manager Today (`/manager/overview`): sales today, open bills and their value, discounts, how it was paid, and Needs you from approvals waiting, items below minimum, sold out and requests that arrived short. Approvals on a laptop (list and side panel) and on a phone (list, then the record with Decline and Approve at the foot), on T6's requests (D5, D7). Owner Today across branches with each branch's share, Branches, one Branch, Alerts. Accountant Today. Reports for all three (D6). [live]
+
+**3. Menu.** Menu list by Food or Drinks and group, search across the menu, a Sold out and low view; the item screen with name, price, group, sub-group, station, How is it sold, the recipe with units and exact cost, servings when sold by measure, choices, the offer, today's state with Mark sold out / Back on the menu. Saving keeps the serving and choice lines and each line's waste and note. [live]
+
+**4. Floor, areas, stores and settings.** Floor setup: areas, add tables in bulk (how many, seats, first number, preview), change seats, put a table or area away, new area including a Tabs area. Settings: stations and late times, limits, the business day (D12). Stores set-up: the chain, a new store, which station takes from which store, minimum and fill-to (D14). The manager's floor is T1's Floor with T3's order screen (D8). The old settings page lives on as Tax, currency and receipts. [live]
+
+**5. Staff.** Staff list (role, phone, own PIN set or not, status) and a person (name and phone editable, role, started, PIN card, status card). Add a person gives a setup code to hand over; a reset gives a new code and stops the old PIN at once; suspend and make active again (D13, D19). No pay field is read or shown. [live]
+
+**6. Stock, purchases and costs.** Stock on hand by store with value, one item's movements from the ledger; To buy turned into an order; receive a delivery with the average cost before and after; a blind count closed with the manager's note above the limit. Accountant: Item costs with No cost yet and Cost changed, set a cost (D15, D21), Stock value, Purchases. Waste and sold out from the ledger (D20). [live]
+
+**7. Clean-up and proof.** Old pages that the new ones replace are gone or redirect (onboarding, quick PIN, directory, report catalog, tables, Me); the August top bar, readiness strip, branch switcher and dashboard are deleted; every page left sits under the drawn bar (D9) and lost its developer wording (sweep below). The six journeys run as a spec, three runs in a row. [live]
+
 
 ## Done when
 
-DONE_WHEN
+1. **The laptop bar and the three phone bars match their drawings; each role lands on its own Today.** Spec test "each role lands on its own Today" asserts the landing URL and the bar words per role at 1440 × 900 and 390 × 844 (manager Floor, Menu, Stock, Staff, More / Today, Floor, Approvals, Reports, More; owner Today, Branches, Reports, Alerts, More on both; accountant Costs, Stock value, Purchases, Reports / Today, Costs, Purchases, Reports, More), three runs green [live]. Laptop words per T7 decisions 15 and 18; launcher and branch switcher per D17.
+2. **Each screen in phases 2 to 6 sits beside its drawing; what has no endpoint is listed.** `reports/proof/T10/BESIDE.md` and `reports/proof/T10/beside/` (52 pairs, drawing left, built right, from the last run). What has no endpoint is the table under "Left out" with the milestone that brings it [live].
+3. **The six journeys pass three runs in a row.** `reports/proof/T10/three_runs.txt`: 8 of 8 passed in each of three runs, each on its own fresh venue (databases `nimbus_event_t10_485a7514`, `…c1871c5c`, `…29adba87`), production build [live]. 1 menu item with a recipe and its cost (2,700 + 800 = UGX 3,500; the server holds 150 g and 1 piece); 2 eight tables to Main hall (count +8 on the server); 3 onboard a waiter, the setup code on screen, no PIN, she sets her PIN with the code and signs in with it, her page shows "Set by Joy"; 4 approve from the phone, settled by D7 (till difference, server `APPROVED`); 5 receive a delivery: average 18,000 → 19,000 a kg, also on the accountant's Item costs; 6 count refused without a note, closed with it.
+4. **No screen shows a permission key, a route, "API", "stub" or "v1"; no PIN or compensation to a manager.** `reports/proof/T10/words-sweep.json`: 132 page loads (every back-office route, three roles, both sizes), 0 hits; a planted permission key was caught in all six runs [live]. The same check runs on every screen in the journeys. PIN: the setup code only, never a PIN (journey 3 asserts no 4–8 digit number on screen); pay: the safe projection only, "salary"/"compensation" in the banned list.
+5. **Rule 10 holds at 1440 × 900 and 390 × 844; `verify:web` and the web build are green.** Every screen the spec shows is measured (sideways scroll, clipped text, targets under 44 px, text under 12 px, at most one filled button) with soft assertions that fail the test; three runs green [emulation]. Gates below.
+6. **`git diff --stat` from the last merge commit stays inside what T10 owns.** Outside T10's folders only the two retired assertion scripts (1,727 deleted lines), settled by D10 (rule 23) [live].
+7. **`SCREENS-2.md` rows T10 built say `built` with a score of 20 or more.** SCORES_LINE
+
 
 ## Gates
 
-GATES
+`reports/proof/T10/gates.txt` [live]:
+
+| gate | result |
+|---|---|
+| `pnpm verify:web` (next lint without `--fix`, `tsc --noEmit`, `check:ui`) | exit 0; "No ESLint warnings or errors"; check:ui green (96 files) |
+| web build (`next build`, no dev server running) | exit 0 |
+| web unit tests | the script prints "No frontend tests yet" (exit 0) |
+| `pnpm check:event` | green |
+| T10 e2e (`e2e/t10`, own config) | 8/8, three runs in a row on fresh venues; proof spec 1/1 |
+| wording sweep | 132 loads, 0 hits, control caught 6/6 |
+| old assertion scripts | b5, b6 pass; b3, b4 retired (D10); p1, b2, b67 do not compile in this checkout (Node types), b1 fails on the waiter shell: not T10's, not touched |
+
+T10 changed no API, database, seed or migration file, so the API gates belong to T9.
+
 
 ## Decisions taken
 
@@ -80,6 +115,10 @@ GATES
 | Accountant: sells for, margin, used in N items | no menu read for the role | rights decision |
 | Void "made, waste" in the waste report | on the order, not the ledger | T9 |
 | The 16 other reports and the drawn report screens | report engine | T9 (U9) |
+
+## Built but not driven in the browser (graded [code])
+
+New store and station link, minimum and fill-to, Settings Save, To buy into an order, a report download, Mark sold out from the item screen, change seats and put away, PIN reset, Suspend and Make active again. Each calls a T6 or T2 route already tested by its own track; none of these clicks was run here.
 
 ## Found, for other tracks
 
