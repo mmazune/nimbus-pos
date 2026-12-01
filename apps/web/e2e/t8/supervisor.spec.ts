@@ -114,6 +114,7 @@ for (const s of SIZES) {
       await rule10(page, `Booking-No-Show ${s.tag}`, log);
       await page.keyboard.press("Escape");
     } else log[`Booking-No-Show ${s.tag}`] = "no late booking on the venue at this hour";
+    await page.goto("/supervisor/reservations");
     await page.getByRole("button", { name: "History", exact: true }).or(page.getByRole("tab", { name: /^History/ })).first().click();
     await shot8(page, `phase6-Booking-History-${s.tag}.png`);
     await rule10(page, `Booking-History ${s.tag}`, log);

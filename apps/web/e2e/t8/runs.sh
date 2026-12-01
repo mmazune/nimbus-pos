@@ -17,9 +17,13 @@ for i in $(seq 1 "$n"); do
     if [ "$part" = A ]; then specs="e2e/t1 e2e/order e2e/t5"; else specs="e2e/t8"; fi
     f="$out/$label-run$i-$part.txt"
     echo "=== $label run $i part $part on $sha $(date -u +%FT%TZ): $specs" > "$f"
-    T1_FLOOR_FIXTURE=1 ./e2e/t8/stack.sh npx playwright test $specs --project=vp-1440x900 --reporter=line --trace=off 2>&1 \
+    # The PIN scan (Done-when 5) runs in the same venue session, after the tests, over the proof
+    # files, the test output and this run's API log.
+    log="${TMPDIR:-/tmp}/t8-api-$label-$i-$part.log"
+    T8_API_LOG="$log" T1_FLOOR_FIXTURE=1 ./e2e/t8/stack.sh bash -c "npx playwright test $specs --project=vp-1440x900 --reporter=line --trace=off; s=\$?; node e2e/t8/pin-scan.mjs; p=\$?; [ \$s -eq 0 ] && [ \$p -eq 0 ]" 2>&1 \
       | grep -vE "^\s+at |^\s*$" >> "$f"
     echo "exit ${PIPESTATUS[0]}" >> "$f"
-    tail -6 "$f" | grep -E "passed|failed|flaky|skipped|exit" | sed "s/^/$label run $i $part: /"
+    rm -f "$log"
+    tail -8 "$f" | grep -E "passed|failed|flaky|skipped|exit|pin-scan" | sed "s/^/$label run $i $part: /"
   done
 done

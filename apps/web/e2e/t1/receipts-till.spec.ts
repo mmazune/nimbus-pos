@@ -163,14 +163,9 @@ test("Receipts and Till at 390 × 844, each sheet open", async ({ page }) => {
   await expect(billSheet).toBeVisible();
   await rules(page, "receipts-sheet-390");
   await shot(page, "Cashier-Receipts-390x844.png");
-  await billSheet.getByRole("button", { name: "Refund" }).click();
-  const refund = page.getByRole("dialog", { name: new RegExp(`^Refund · bill ${bill}`) });
-  await refund.getByLabel(/^amount/i).fill("1000");
-  await refund.getByLabel(/^why/i).fill("Short pour");
-  await rules(page, "refund-sheet-390");
-  await refund.getByRole("button", { name: "Ask for the refund" }).click();
-  await expect(refund.getByText("Refund recorded.")).toBeVisible();
-  await refund.getByRole("button", { name: "Done" }).click();
+  // T8 (rule 23): T6 took refunds from the cashier; the bill says who refunds now.
+  await expect(billSheet.getByRole("button", { name: "Refund" })).toHaveCount(0);
+  await expect(billSheet.getByText("Refund · needs a supervisor")).toBeVisible();
   // back on the bill, as the person left it; close it
   await page.getByRole("dialog", { name: "Bill" }).getByRole("button", { name: "Close" }).click();
   await page.getByLabel(/find a bill/i).fill("");

@@ -129,6 +129,8 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   let table = candidates[0];
   for (const t of candidates) {
     await openTable(page, "waiter", t.id);
+    // Wait for the screen to settle: the menu, or a booking card in its place.
+    await page.locator("[data-order-menu], [data-order-reserved]").first().waitFor({ state: "visible", timeout: 15_000 });
     if (await page.locator("[data-order-menu]").count()) {
       table = t;
       break;
