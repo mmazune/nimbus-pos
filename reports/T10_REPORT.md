@@ -10,7 +10,7 @@ Grades: **[live]** run here and seen · **[emulation]** headless Chromium at a s
 
 ## Verdict
 
-**Done.** Every phase is built and driven on the demo venue (every write clicked through its screen and read back from the server), and every Done-when line is proven or settled by a numbered decision: 1, 2, 4, 5 and 7 proven; 3 proven for journeys 1, 2, 3, 5 and 6 and settled for journey 4 by D7 (no void request exists, so the phone approve is proven on a till difference); 6 settled by D10 (two retired test scripts outside T10's folders, rule 23). The six journeys passed 8 of 8, three runs in a row, each on a fresh venue, on the final production build. 52 screens sit beside their drawings; an independent reviewer scored them all 20 or more, no zero. No API, database or seed file changed. Two API faults were found for T9 (recipe cost ignores units; ledger time stored in the session's zone).
+**Done.** Every phase is built and driven on the demo venue (every write clicked through its screen and read back from the server), and every Done-when line is proven or settled by a numbered decision: 1, 2, 4, 5 and 7 proven; 3 proven for journeys 1, 2, 3, 5 and 6 and settled for journey 4 by D7 (no void request exists, so the phone approve is proven on a till difference); 6 settled by D10 (two retired test scripts outside T10's folders, rule 23). The six journeys passed 8 of 8, three runs in a row, each on a fresh venue, on the final production build. 53 screens sit beside their drawings; an independent reviewer scored them all 20 or more, no zero. No API, database or seed file changed. Two API faults were found for T9 (recipe cost ignores units; ledger time stored in the session's zone).
 
 ## How the proofs run (rules 14, 15, 24)
 
@@ -49,17 +49,17 @@ Grades: **[live]** run here and seen · **[emulation]** headless Chromium at a s
 ## Done when
 
 1. **The laptop bar and the three phone bars match their drawings; each role lands on its own Today.** Spec test "each role lands on its own Today" asserts the landing URL and the bar words per role at 1440 × 900 and 390 × 844 (manager Floor, Menu, Stock, Staff, More / Today, Floor, Approvals, Reports, More; owner Today, Branches, Reports, Alerts, More on both; accountant Costs, Stock value, Purchases, Reports / Today, Costs, Purchases, Reports, More), three runs green [live]. Laptop words per T7 decisions 15 and 18; launcher and branch switcher per D17.
-2. **Each screen in phases 2 to 6 sits beside its drawing; what has no endpoint is listed.** `reports/proof/T10/BESIDE.md` and `reports/proof/T10/beside/` (52 pairs, drawing left, built right, from the last run). What has no endpoint is the table under "Left out" with the milestone that brings it [live].
-3. **The six journeys pass three runs in a row.** `reports/proof/T10/three_runs.txt`: 8 of 8 passed in each of three runs, each on its own fresh venue (databases `nimbus_event_t10_485a7514`, `…c1871c5c`, `…29adba87`), production build [live]. 1 menu item with a recipe and its cost (2,700 + 800 = UGX 3,500; the server holds 150 g and 1 piece); 2 eight tables to Main hall (count +8 on the server); 3 onboard a waiter, the setup code on screen, no PIN, she sets her PIN with the code and signs in with it, her page shows "Set by Joy"; 4 approve from the phone, settled by D7 (till difference, server `APPROVED`); 5 receive a delivery: average 18,000 → 19,000 a kg, also on the accountant's Item costs; 6 count refused without a note, closed with it.
-4. **No screen shows a permission key, a route, "API", "stub" or "v1"; no PIN or compensation to a manager.** `reports/proof/T10/words-sweep.json`: 132 page loads (every back-office route, three roles, both sizes), 0 hits; a planted permission key was caught in all six runs [live]. The same check runs on every screen in the journeys. PIN: the setup code only, never a PIN (journey 3 asserts no 4–8 digit number on screen); pay: the safe projection only, "salary"/"compensation" in the banned list.
+2. **Each screen in phases 2 to 6 sits beside its drawing; what has no endpoint is listed.** `reports/proof/T10/BESIDE.md` and `reports/proof/T10/beside/` (53 pairs, drawing left, built right, from the final build). What has no endpoint is the table under "Left out" with the milestone that brings it [live].
+3. **The six journeys pass three runs in a row.** `reports/proof/T10/three_runs.txt`: 8 of 8 passed in each of three runs, each on its own fresh venue (databases `nimbus_event_t10_d088ac99`, `…2aca06d2`, `…c835fa52`), production build of `162659b` [live]. 1 menu item with a recipe and its cost (2,700 + 800 = UGX 3,500; the server holds 150 g and 1 piece); 2 eight tables to Main hall (count +8 on the server); 3 onboard a waiter, the setup code on screen, no PIN, she sets her PIN with the code and signs in with it, her page shows "Set by Joy"; 4 approve from the phone, settled by D7 (till difference, server `APPROVED`); 5 receive a delivery: average 18,000 → 19,000 a kg, also on the accountant's Item costs; 6 count refused without a note, closed with it.
+4. **No screen shows a permission key, a route, "API", "stub" or "v1"; no PIN or compensation to a manager.** `reports/proof/T10/words-sweep.json`, written by the proof spec on the final build: 132 page loads (every back-office route, three roles, both sizes), 0 hits; a planted permission key was caught at every role and size [live]. The proof spec also proves every kept page has a way in from a bar or More. The same check runs on every screen in the journeys. PIN: the setup code only, never a PIN (journey 3 asserts no 4–8 digit number on screen); pay: the safe projection only, "salary"/"compensation" in the banned list.
 5. **Rule 10 holds at 1440 × 900 and 390 × 844; `verify:web` and the web build are green.** Every screen the spec shows is measured (sideways scroll, clipped text, targets under 44 px, text under 12 px, at most one filled button) with soft assertions that fail the test; three runs green [emulation]. Gates below.
 6. **`git diff --stat` from the last merge commit stays inside what T10 owns.** Outside T10's folders only the two retired assertion scripts (1,727 deleted lines), settled by D10 (rule 23) [live].
-7. **`SCREENS-2.md` rows T10 built say `built` with a score of 20 or more.** `design/screens/SCREENS-2.md`: 29 rows T10 built now read `built · scored N/24 (T10, independent review)`, lowest 20, from `reports/proof/T10/SCORES.md` (reviewer: a subagent that built nothing; 52 pairs scored, 7 at 19 fixed and rescored 21–23, none under 20, no zero) [live]. Rows not marked: `Day-Close`(+Phone) (E11), the group 9 report screens (T9), and drawings in `SCREENS.md`, which is T8's file (listed under "Found").
+7. **`SCREENS-2.md` rows T10 built say `built` with a score of 20 or more.** `design/screens/SCREENS-2.md`: 29 rows T10 built now read `built · scored N/24 (T10, independent review)`, lowest 20, from `reports/proof/T10/SCORES.md` (reviewer: a subagent that built nothing; 53 pairs scored, 7 at 19 fixed and rescored 21–23, the item screens rescored 20–22 after the servings editor, none under 20, no zero) [live]. Rows not marked: `Day-Close`(+Phone) (E11), the group 9 report screens (T9), and drawings in `SCREENS.md`, which is T8's file (listed under "Found").
 
 
 ## Gates
 
-`reports/proof/T10/gates.txt` [live]:
+`reports/proof/T10/gates.txt`, at `162659b` [live]:
 
 | gate | result |
 |---|---|
@@ -67,9 +67,9 @@ Grades: **[live]** run here and seen · **[emulation]** headless Chromium at a s
 | web build (`next build`, no dev server running) | exit 0 |
 | web unit tests | the script prints "No frontend tests yet" (exit 0) |
 | `pnpm check:event` | green |
-| T10 e2e (`e2e/t10`, own config) | 8/8, three runs in a row on fresh venues; proof spec 1/1 |
+| T10 e2e (`e2e/t10`, own config) | journeys 8/8, three runs in a row on fresh venues; proof spec 4/4 (wording sweep, reachability, every write, servings) |
 | wording sweep | 132 loads, 0 hits, control caught 6/6 |
-| old assertion scripts | b5, b6 pass; b3, b4 retired (D10); p1, b2, b67 do not compile in this checkout (Node types), b1 fails on the waiter shell: not T10's, not touched |
+| old assertion scripts | b5 and b6 pass at `162659b`; b3, b4 retired (D10); p1, b2, b67 do not compile in this checkout (Node types), b1 fails on the waiter shell: not T10's, not touched |
 
 T10 changed no API, database, seed or migration file, so the API gates belong to T9.
 
@@ -137,7 +137,7 @@ The August top bar with its seven menus, the readiness strip, the branch switche
 ```
 Verdict: T10 done. Back office for manager, owner and accountant built on laptop and phone, under the drawn bars.
 Six journeys: 8/8 three runs in a row on fresh demo venues (journey 4 on a till difference, D7: no void request yet).
-52 screens beside their drawings, independent scores all 20+ (no zero); 29 SCREENS-2 rows marked built.
+53 screens beside their drawings, independent scores all 20+ (no zero); 29 SCREENS-2 rows marked built.
 Wording sweep: 132 page loads, 0 permission keys, routes or "API"; no PIN or pay shown to a manager.
 Gates: verify:web 0, web build 0, check:event green, check:ui green. No API, DB or seed change.
 Found for T9: recipe cost ignores units (UGX 3,301,200 for a burger); ledger stores local time; venue items have no kind.

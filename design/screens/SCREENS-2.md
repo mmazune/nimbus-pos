@@ -163,10 +163,10 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 |---|---|---|---|---|---|---|
 | `Manager-Today` | 1440 × 900 | Manager | Today on a laptop: sales, what needs the manager, how it was paid | `/manager/overview` | U7 | built · scored 23/24 (T10, independent review) |
 | `Manager-Today-Phone` | 390 × 844 | Manager | Today on a phone (same as the approved Manager-Phone-Today, with the sold-out line) | `/manager/overview` | U7 | built · scored 23/24 (T10, independent review) |
-| `Manager-Menu-List` | 1440 × 900 | Manager | Menu list: the tree on the left, items with price, how sold, station and today’s state | `/manager/menu (new)` | U7, needs E2 | built · scored 20/24 (T10, independent review) |
+| `Manager-Menu-List` | 1440 × 900 | Manager | Menu list: the tree on the left, items with price, how sold, station and today’s state | `/manager/menu (new)` | U7, needs E2 | built · scored 22/24 (T10, independent review) |
 | `Manager-Menu-List-Phone` | 390 × 844 | Manager | Menu list on a phone | `/manager/menu (new)` | U7, needs E2 | built · scored 23/24 (T10, independent review) |
-| `Manager-Item-Servings` | 1440 × 900 | Manager | An item sold by measure: servings with price and cost, and choice groups | `/manager/menu/items/[id] (new)` | U7, needs E2 | built · scored 21/24 (T10, independent review) |
-| `Manager-Item-Servings-Phone` | 390 × 844 | Manager | Item with servings on a phone | `/manager/menu/items/[id] (new)` | U7, needs E2 | built · scored 22/24 (T10, independent review) |
+| `Manager-Item-Servings` | 1440 × 900 | Manager | An item sold by measure: servings with price and cost, and choice groups | `/manager/menu/items/[id] (new)` | U7, needs E2 | built · scored 20/24 (T10, independent review) |
+| `Manager-Item-Servings-Phone` | 390 × 844 | Manager | Item with servings on a phone | `/manager/menu/items/[id] (new)` | U7, needs E2 | built · scored 20/24 (T10, independent review) |
 | `Manager-Staff` | 1440 × 900 | Manager | Staff list: who, role, area, today, and whether they have set their own PIN | `/manager/staff/directory` | U7 | built · scored 21/24 (T10, independent review) |
 | `Manager-Staff-Phone` | 390 × 844 | Manager | Staff list on a phone | `/manager/staff/directory` | U7 | built · scored 23/24 (T10, independent review) |
 | `Manager-Person` | 1440 × 900 | Manager | A person: role, areas, roster; the PIN is only ever set by its owner | `/manager/staff/directory/[id] (new)` | U7 | built · scored 23/24 (T10, independent review) |
