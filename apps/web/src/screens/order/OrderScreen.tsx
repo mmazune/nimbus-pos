@@ -15,6 +15,7 @@ import { useMenu } from "./data/useMenu";
 import { formatMoney } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
+import { addTip, changeMethod, confirmPending, loadPayExtras, payPending } from "./data/exceptions";
 import { SoldOutItemSheet } from "./parts/SoldOutItemSheet";
 import { RefundSheet } from "../receipts/ReceiptsScreen";
 import { orderRaw, payByReference, printedBills, receiptOf, sharesOf } from "./data/order";
@@ -116,6 +117,13 @@ export function OrderScreen(props: OrderScreenProps) {
   const [sheet, setSheet] = useState<SheetState>(null);
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  // T11: the service charge, the tip switch and any pending mobile money, read when paying.
+  const payExtrasQ = useQuery({
+    queryKey: ["order-screen", "pay-extras", branchId, session.order?.id],
+    enabled: Boolean(ctx && paying && session.order?.id),
+    queryFn: () => loadPayExtras(ctx!, session.order!.id),
+    refetchInterval: 10_000,
+  });
   const [refundOpen, setRefundOpen] = useState(false);
   const [paidDone, setPaidDone] = useState(false);
   // T8 phase 3: the shares a split recorded, read when payment opens (they live on the order's metadata).
@@ -468,6 +476,7 @@ export function OrderScreen(props: OrderScreenProps) {
           sentLines={rights.canVoidLine ? session.lines.filter((l) => l.state === "sent" && l.serverId) : []}
           onVoidItem={(line) => setSheet({ kind: "void", line })}
           lines={session.lines}
+          permissions={user?.permissions ?? []}
           userId={user?.id ?? null}
           waiterId={order?.waiterId ?? null}
           hasPayment={session.paidMinor > 0 || !session.paidKnown}
@@ -638,6 +647,40 @@ export function OrderScreen(props: OrderScreenProps) {
         printedMinor={printedBills.read(order.id)}
         loadReceipt={() => (ctx ? receiptOf(ctx, order.id).catch(() => null) : Promise.resolve(null))}
         onPaid={() => setPaidDone(true)}
+        serviceChargeMinor={payExtrasQ.data?.serviceChargeMinor ?? 0}
+        serviceChargePct={payExtrasQ.data?.serviceChargePct ?? null}
+        tipsOn={payExtrasQ.data?.tipsOn ?? false}
+        onTip={async (p) => {
+          if (!ctx) return false;
+          await addTip(ctx, order.id, { amount: String(Math.trunc(p.amountMinor / 100)), method: p.method === "CASH" || p.method === "CARD" || p.method === "MOMO" ? p.method : "CASH" });
+          return true;
+        }}
+        pending={payExtrasQ.data?.pending ?? []}
+        onPending={async (p) => {
+          if (!ctx) return false;
+          await payPending(ctx, order.id, { amount: String(Math.trunc(p.amountMinor / 100)), ...(p.payerPhone ? { payerPhone: p.payerPhone } : {}) });
+          await payExtrasQ.refetch();
+          onChanged?.();
+          return true;
+        }}
+        onConfirmPending={async (id, reference) => {
+          if (!ctx) return false;
+          await confirmPending(ctx, id, reference);
+          // The last part settles the bill: keep the pay pane for the paid state (as T8 does for a code).
+          const amount = payExtrasQ.data?.pending.find((x) => x.id === id)?.amountMinor ?? 0;
+          if (amount < session.totalMinor - session.paidMinor) await Promise.all([payExtrasQ.refetch(), session.refresh()]);
+          onChanged?.();
+          return true;
+        }}
+        onPendingToCash={async (id, reason) => {
+          if (!ctx) return false;
+          await changeMethod(ctx, id, { method: "CASH", reason });
+          // The last part settles the bill: keep the pay pane for the paid state (as T8 does for a code).
+          const amount = payExtrasQ.data?.pending.find((x) => x.id === id)?.amountMinor ?? 0;
+          if (amount < session.totalMinor - session.paidMinor) await Promise.all([payExtrasQ.refetch(), session.refresh()]);
+          onChanged?.();
+          return true;
+        }}
       />
     ) : null;
 

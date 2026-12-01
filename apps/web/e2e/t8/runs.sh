@@ -25,7 +25,7 @@ for i in $(seq 1 "$n"); do
     # The PIN scan (Done-when 5) runs in the same venue session, after the tests, over the proof
     # files, the test output and this run's API log.
     log="${TMPDIR:-/tmp}/t8-api-$label-$i-$part.log"
-    T8_PHONE="$phone" T8_API_LOG="$log" T1_FLOOR_FIXTURE=1 ./e2e/t8/stack.sh bash -c "npx playwright test $specs --project=vp-1440x900 --reporter=line --trace=off; s=\$?; node e2e/t8/pin-scan.mjs; p=\$?; [ \$s -eq 0 ] && [ \$p -eq 0 ]" 2>&1 \
+    T8_PROOF_DIR="$web/../../reports/proof/T11/t8" T8_PHONE="$phone" T8_API_LOG="$log" T1_FLOOR_FIXTURE=1 ./e2e/t8/stack.sh bash -c "npx playwright test $specs --project=vp-1440x900 --reporter=line --trace=off; s=\$?; node e2e/t8/pin-scan.mjs; p=\$?; [ \$s -eq 0 ] && [ \$p -eq 0 ]" 2>&1 \
       | grep -vE "^\s+at |^\s*$" >> "$f"
     echo "exit ${PIPESTATUS[0]}" >> "$f"
     rm -f "$log"

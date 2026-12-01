@@ -1,0 +1,108 @@
+/**
+ * T11 phase 4 — T9's money-exception routes, as the touch screens call them. Money goes as a
+ * decimal string of whole shillings; a PIN goes in one request body and nowhere else.
+ */
+import { apiRequest } from "@/lib/api/client";
+
+import { toMinor } from "./money";
+
+type Ctx = { token: string; branchId: string };
+
+export function openItem(ctx: Ctx, orderId: string, body: { name: string; price: string; quantity?: number; station?: "KITCHEN" | "BAR"; supervisorPin?: string }) {
+  return apiRequest(`/api/pos/orders/${orderId}/open-item`, { ...ctx, method: "POST", body });
+}
+
+export function changeLinePrice(ctx: Ctx, orderId: string, itemId: string, body: { price: string; reason: string; supervisorPin: string }) {
+  return apiRequest(`/api/pos/orders/${orderId}/lines/${itemId}/price`, { ...ctx, method: "POST", body });
+}
+
+export function giveLine(ctx: Ctx, orderId: string, itemId: string, body: { kind: "ON_THE_HOUSE" | "STAFF_MEAL"; reason: string; forWhom?: string }) {
+  return apiRequest(`/api/pos/orders/${orderId}/lines/${itemId}/give`, { ...ctx, method: "POST", body });
+}
+
+export function walkOut(ctx: Ctx, orderId: string, reason: string) {
+  return apiRequest<{ orderId: string; status: string; walkOut?: { reason: string; value: string } }>(`/api/pos/orders/${orderId}/walk-out`, { ...ctx, method: "POST", body: { reason } });
+}
+
+export function addTip(ctx: Ctx, orderId: string, body: { amount: string; method: "CASH" | "CARD" | "MOMO" | "BANK_TRANSFER" }) {
+  return apiRequest(`/api/pos/orders/${orderId}/tip`, { ...ctx, method: "POST", body });
+}
+
+export type PendingPayment = { id: string; amount: string; method: string; status: string; createdAt?: string };
+
+export function payPending(ctx: Ctx, orderId: string, body: { amount: string; payerPhone?: string }) {
+  return apiRequest<PendingPayment>(`/api/pos/orders/${orderId}/payments/pending`, { ...ctx, method: "POST", body });
+}
+
+export function confirmPending(ctx: Ctx, paymentId: string, reference: string) {
+  return apiRequest(`/api/payments/${paymentId}/confirm-pending`, { ...ctx, method: "POST", body: { reference } });
+}
+
+export function changeMethod(ctx: Ctx, paymentId: string, body: { method: "CASH" | "CARD" | "MOMO" | "BANK_TRANSFER"; reason: string; supervisorPin?: string; reference?: string }) {
+  return apiRequest(`/api/payments/${paymentId}/change-method`, { ...ctx, method: "POST", body });
+}
+
+export function noSale(ctx: Ctx, tillId: string, reason: string) {
+  return apiRequest(`/api/tills/${tillId}/no-sale`, { ...ctx, method: "POST", body: { reason } });
+}
+
+export type HappyHour = { id: string; menuItemId: string; price: string; days: number[]; startMinute: number; endMinute: number };
+
+export async function listHappyHours(ctx: Ctx): Promise<HappyHour[]> {
+  const r = await apiRequest<{ data?: HappyHour[] }>("/api/happy-hours", ctx);
+  return r.data ?? [];
+}
+
+/** Day of week (0 = Sunday) and minute of the day in Kampala (the server's own rule, T9 happy-hour.ts). */
+export function kampalaClock(at: Date) {
+  const k = new Date(at.getTime() + 3 * 3600_000);
+  return { day: k.getUTCDay(), minute: k.getUTCHours() * 60 + k.getUTCMinutes() };
+}
+
+/** The happy hour on an item now, or null; a window may cross midnight. The server prices the line. */
+export function happyHourNow(rows: readonly HappyHour[], menuItemId: string, at = new Date()): HappyHour | null {
+  const { day, minute } = kampalaClock(at);
+  for (const h of rows) {
+    if (h.menuItemId !== menuItemId) continue;
+    const inside =
+      h.startMinute <= h.endMinute
+        ? h.days.includes(day) && minute >= h.startMinute && minute < h.endMinute
+        : (h.days.includes(day) && minute >= h.startMinute) || (h.days.includes((day + 6) % 7) && minute < h.endMinute);
+    if (inside) return h;
+  }
+  return null;
+}
+
+export function hhmmOfMinute(m: number): string {
+  return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** What the pay pane needs beyond the total: the service charge in it, the tip switch, pending mobile money. */
+export type PayExtras = {
+  serviceChargeMinor: number;
+  serviceChargePct: string | null;
+  tipsOn: boolean;
+  pending: Array<{ id: string; amountMinor: number; createdAt: string | null }>;
+};
+
+export async function loadPayExtras(ctx: Ctx, orderId: string): Promise<PayExtras> {
+  const [order, pays, settings] = await Promise.all([
+    apiRequest<{ serviceCharge?: string | number | null }>(`/api/pos/orders/${orderId}`, ctx),
+    apiRequest<{ payments?: Array<{ id: string; amount?: string | number | null; status?: string | null; method?: string | null; createdAt?: string | null }> } | Array<{ id: string; amount?: string | number | null; status?: string | null; method?: string | null; createdAt?: string | null }>>(
+      `/api/pos/orders/${orderId}/payments`,
+      ctx,
+    ),
+    // The org's settings (read right held by every role); if they cannot be read the tip line hides.
+    apiRequest<{ tipsAtPayment?: boolean | null; serviceChargePct?: string | number | null }>("/api/settings", ctx).catch(() => null),
+  ]);
+  const list = Array.isArray(pays) ? pays : pays.payments ?? [];
+  const pct = settings?.serviceChargePct;
+  return {
+    serviceChargeMinor: toMinor(order.serviceCharge ?? 0) ?? 0,
+    serviceChargePct: pct !== undefined && pct !== null && Number(pct) > 0 ? String(Number(pct)) : null,
+    tipsOn: Boolean(settings?.tipsAtPayment),
+    pending: list
+      .filter((p) => String(p.status ?? "").toUpperCase() === "PENDING")
+      .map((p) => ({ id: p.id, amountMinor: toMinor(p.amount ?? 0) ?? 0, createdAt: p.createdAt ?? null })),
+  };
+}

@@ -16,7 +16,8 @@ export * from "../t5/support";
 export { pageRules } from "../t1/support";
 export { venuePerson, type VenueKey } from "../t5/venue";
 
-export const PROOF8 = join(REPO, "reports", "proof", "T8");
+// T11: runs write T8's screens under reports/proof/T11/t8 (T8's own proof stays as T8 left it).
+export const PROOF8 = process.env.T8_PROOF_DIR || join(REPO, "reports", "proof", "T8");
 mkdirSync(PROOF8, { recursive: true });
 
 export async function shot8(page: Page, name: string) {
@@ -122,4 +123,17 @@ export async function rule10(page: Page, label: string, log: Record<string, unkn
   expect(r.tinyText, `${label}: text under 12 px`).toEqual([]);
   expect(r.filled.length, `${label}: filled buttons: ${r.filled.join(", ")}`).toBeLessThanOrEqual(1);
   return r;
+}
+
+// T11 — T11's own proof folder.
+export const PROOF11 = join(REPO, "reports", "proof", "T11");
+mkdirSync(PROOF11, { recursive: true });
+
+export async function shot11(page: Page, name: string) {
+  await settle(page);
+  await page.screenshot({ path: join(PROOF11, name), fullPage: false });
+}
+
+export function save11(name: string, value: unknown) {
+  writeFileSync(join(PROOF11, name), JSON.stringify(value, null, 2));
 }

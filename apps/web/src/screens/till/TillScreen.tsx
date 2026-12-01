@@ -19,6 +19,8 @@ import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
 import { PinSheet } from "../shared/PinSheet";
 import { listApprovalRequests } from "../shared/approval-requests";
+import { noSale } from "../order/data/exceptions";
+import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
 
 /**
  * Till (T1 phase 4, drawing Cashier-Till) on the existing till routes, with the
@@ -30,7 +32,7 @@ import { listApprovalRequests } from "../shared/approval-requests";
  * sales line (the summary has no per-method totals), "Pay out" (no route),
  * "Open the drawer" (hardware), "96 bills" (no count per till).
  */
-type Pending = null | "safeDrop" | "close";
+type Pending = null | "safeDrop" | "close" | "noSale";
 
 function ugx(value: number | string | null | undefined) {
   return groupCents(toCents(value === null || value === undefined ? "0" : String(value)));
@@ -89,6 +91,8 @@ export function TillScreen() {
   const readiness = useCashierReadiness();
   const tillId = (readiness.tillQuery.data as { id?: string } | null | undefined)?.id;
   const [pending, setPending] = useState<Pending>(null);
+  const [noSaleWhy, setNoSaleWhy] = useState("");
+  const myAlerts = useMyAlerts();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -278,8 +282,42 @@ export function TillScreen() {
       <Button tone="tonal" fill onClick={() => { setFailure(null); setPending("safeDrop"); }}>
         Drop to the safe
       </Button>
+      {/* T11: the drawer opened with no sale, with its reason; counted on the till report. */}
+      <Button tone="tonal" fill data-till-no-sale onClick={() => { setFailure(null); setNoSaleWhy(""); setPending("noSale"); }}>
+        Open the drawer
+      </Button>
     </div>
   ) : null;
+  // T11: mobile money not confirmed on this terminal's bills (PAYMENT_PENDING): it waits on the bill.
+  const pendingAlerts = alertsOf(myAlerts.data, "PAYMENT_PENDING");
+  const pendingCard = pendingAlerts.length ? (
+    <div data-till-pending={pendingAlerts.length}>
+      <Banner tone="amber" title={`Mobile money not confirmed · ${pendingAlerts.length}`} detail={pendingAlerts.map((a) => a.summary).join(" · ") + ". Settle it on the bill: the code, or cash."} />
+    </div>
+  ) : null;
+  const noSaleSheet =
+    pending === "noSale" && tillId ? (
+      <Sheet
+        placement={wide.phone ? "bottom" : "middle"}
+        title="Open the drawer, no sale"
+        summary="The reason is saved with your name and counted on the till report."
+        onClose={() => setPending(null)}
+        footer={
+          <>
+            <Button tone="text" onClick={() => setPending(null)}>Cancel</Button>
+            <span className="flex-1" />
+            <Button tone="filled" disabled={busy || noSaleWhy.trim().length < 3} onClick={() => void run(() => noSale({ token, branchId: branch }, tillId, noSaleWhy.trim()), "The drawer was opened. The reason is saved.")}>
+              {busy ? "Saving…" : "Open the drawer"}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-kit-12" data-till-no-sale-sheet>
+          <Field label="Why" required value={noSaleWhy} placeholder="Change for the bar float" onChange={setNoSaleWhy} />
+          {failure ? <Text variant="sup" tone="red">{failure}</Text> : null}
+        </div>
+      </Sheet>
+    ) : null;
 
   const closePanel: ReactNode = closed || !isOpen ? (
     <div className="flex flex-col gap-kit-12">
@@ -462,12 +500,14 @@ export function TillScreen() {
     return (
       <div className="flex flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14">
         {noticeLine}
+        {pendingCard}
         {drawer}
         {actions}
         <Card padding="roomy" label="Close the till">
           {closePanel}
         </Card>
         {dropSheet}
+        {noSaleSheet}
         {confirmClose}
         {signSheet}
       </div>
@@ -477,6 +517,7 @@ export function TillScreen() {
     <div className="flex min-h-0 flex-1 gap-kit-20 px-kit-24 py-kit-16">
       <section className="flex min-w-0 flex-1 flex-col gap-kit-16">
         {noticeLine}
+        {pendingCard}
         {drawer}
         {actions}
       </section>
@@ -484,6 +525,7 @@ export function TillScreen() {
         {closePanel}
       </aside>
       {dropSheet}
+      {noSaleSheet}
       {confirmClose}
       {signSheet}
     </div>

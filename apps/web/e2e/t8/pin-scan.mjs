@@ -16,7 +16,7 @@ if (pins.length === 0) {
   console.error("pin-scan: no PINs known (run inside e2e/t8/stack.sh)");
   process.exit(2);
 }
-const roots = [join(repo, "reports", "proof", "T8"), join(web, "e2e", ".evidence")];
+const roots = [join(repo, "reports", "proof", "T8"), join(repo, "reports", "proof", "T11"), join(web, "e2e", ".evidence")];
 const files = [];
 const walk = (d) => {
   if (!existsSync(d)) return;

@@ -8,11 +8,13 @@
  * all that is left, or one share of a split, then the next method for the rest. The last part
  * settles the bill. The paid screen shows the receipt as the server holds it.
  *
- * Left out and listed for T9 (no route yet): paying one share in cash before the rest (the cash
- * close takes the whole remainder); a mobile-money request sent to the guest's phone that waits for
- * the network (E13, intents with a live provider) — the "pending" drawn here is the true state of a
- * reference payment: recorded, not yet checked against the network's statement; walk-out; changing
- * the method after the count.
+ * T11 (T9's money exceptions): the service charge inside the total is named; a tip is recorded at
+ * payment when the venue takes tips, kept apart from the sale; mobile money with no message yet is
+ * recorded as pending (the table stays open, the cashier is told), then settled by its code or
+ * changed to cash.
+ *
+ * Left out and listed: paying one share in cash before the rest (the cash close takes the whole
+ * remainder); a request sent to the guest's phone that waits for the network (E13).
  */
 import { useEffect, useState } from "react";
 
@@ -45,6 +47,17 @@ type Props = {
   loadReceipt?: () => Promise<ReceiptView | null>;
   /** T8: tells the screen the bill is paid (its title becomes "Paid"). */
   onPaid?: () => void;
+  /** T11: the service charge inside the total, and the venue's percentage. */
+  serviceChargeMinor?: Minor;
+  serviceChargePct?: string | null;
+  /** T11: the venue takes tips at payment. */
+  tipsOn?: boolean;
+  onTip?: (p: { amountMinor: Minor; method: PayMethod }) => Promise<boolean>;
+  /** T11: mobile money with no message yet, recorded as pending; settled by its code or changed to cash. */
+  pending?: Array<{ id: string; amountMinor: Minor; createdAt: string | null }>;
+  onPending?: (p: { amountMinor: Minor; payerPhone: string | null }) => Promise<boolean>;
+  onConfirmPending?: (id: string, reference: string) => Promise<boolean>;
+  onPendingToCash?: (id: string, reason: string) => Promise<boolean>;
 };
 
 /** "Exact", then the next round notes up: 98,000 → 100,000, 150,000, 200,000. */
@@ -72,7 +85,7 @@ const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "rev
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 const METHOD_WORD: Record<string, string> = { CASH: "Cash", CARD: "Card", MOMO: "Mobile money", MOBILE_MONEY: "Mobile money", BANK_TRANSFER: "Bank" };
 
-export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid }: Props) {
+export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash }: Props) {
   const [chosen, setMethod] = useState<PayMethod | null>(null);
   const method: PayMethod = chosen ?? (tillOpen === false ? "CARD" : "CASH");
   const [typed, setTyped] = useState("");
@@ -86,6 +99,12 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   const [result, setResult] = useState<{ changeMinor: Minor; method: PayMethod; givenMinor: Minor; unverified: boolean } | null>(null);
   const [receipt, setReceipt] = useState<ReceiptView | null>(null);
   const [changedSeen, setChangedSeen] = useState(false);
+  const [tip, setTip] = useState("");
+  const [tipOpen, setTipOpen] = useState(false);
+  const [tipDone, setTipDone] = useState<string | null>(null);
+  const [extraBusy, setExtraBusy] = useState(false);
+  const [extraError, setExtraError] = useState<string | null>(null);
+  const [pendingCode, setPendingCode] = useState("");
   const due = totalMinor;
   const given = typed ? shillingsToMinor(typed) : 0;
   const change = method === "CASH" && given > due ? given - due : 0;
@@ -221,6 +240,58 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
 
   const reference_ok = reference.trim().length >= 4;
 
+  async function extra(fn: () => Promise<boolean>, fail: string) {
+    if (extraBusy) return false;
+    setExtraBusy(true);
+    setExtraError(null);
+    try {
+      const ok = await fn();
+      if (!ok) setExtraError(fail);
+      return ok;
+    } catch {
+      setExtraError(fail);
+      return false;
+    } finally {
+      setExtraBusy(false);
+    }
+  }
+
+  // Mobile money waiting for its message: the table stays open until it is settled one way or the other.
+  const waiting = pending[0];
+  if (waiting && !result) {
+    const since = waiting.createdAt ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Kampala" }).format(new Date(waiting.createdAt)) : null;
+    return (
+      <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay data-order-pending={waiting.id}>
+        <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-12">
+          <Banner tone="amber" title={`${formatMoney(waiting.amountMinor)} by mobile money · pending`} detail={`No message from the network yet${since ? ` (since ${since})` : ""}. ${title} stays open until it is settled.`} />
+          <Field label="Code from the guest’s message" value={pendingCode} onChange={(v) => setPendingCode(v.toUpperCase().replace(/\s+/g, ""))} name="pending-reference" autoComplete="off" />
+          <Text variant="sup" tone="muted">If the message never comes and the guest pays cash, change it to cash: the reason is saved with your name.</Text>
+          <div className="flex">
+            <Button tone="tonal" fill disabled={extraBusy || tillOpen !== true} onClick={() => void extra(async () => {
+              const ok = onPendingToCash ? await onPendingToCash(waiting.id, "The message never came; the guest paid cash") : false;
+              if (ok && waiting.amountMinor >= due) setResult({ changeMinor: 0, method: "CASH", givenMinor: waiting.amountMinor, unverified: false });
+              return ok;
+            }, "It was not changed. Try again.")}>
+              {tillOpen === true ? `They paid ${formatMoney(waiting.amountMinor)} in cash` : "Cash needs your till open"}
+            </Button>
+          </div>
+        </div>
+        <div className="flex flex-none flex-col gap-kit-8 bg-kit-canvas px-kit-24 pb-kit-16 pt-kit-8" data-order-pay-foot>
+          {extraError ? <Text variant="sup" tone="red">{extraError}</Text> : null}
+          <div className="flex">
+            <Button tone="filled" fill disabled={extraBusy || pendingCode.trim().length < 4} onClick={() => void extra(async () => {
+              const ok = onConfirmPending ? await onConfirmPending(waiting.id, pendingCode.trim()) : false;
+              if (ok && waiting.amountMinor >= due) setResult({ changeMinor: 0, method: "MOMO", givenMinor: waiting.amountMinor, unverified: false });
+              return ok;
+            }, "That code was not accepted. Check it and try again.")}>
+              {extraBusy ? "Saving…" : "Record the code"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay>
       <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-12">
@@ -239,6 +310,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             <Text variant="cap" tone="muted">{part ? "Left to pay" : "To pay"}</Text>
             <span className="text-kit-big text-kit-text" data-order-to-pay>{ready ? formatMoney(due) : "…"}</span>
             {paidMinor > 0 ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
+            {serviceChargeMinor > 0 ? <Text variant="sup" tone="muted" data-order-service-charge>{`Includes service charge ${formatMoney(serviceChargeMinor)}${serviceChargePct ? ` (${serviceChargePct}%)` : ""}`}</Text> : null}
           </div>
           <Text variant="sup" strong>{part ? "How do they pay the rest?" : "How are they paying?"}</Text>
           <div className="grid grid-cols-3 gap-kit-8">
@@ -259,6 +331,37 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             ))}
           </div>
           {tillOpen === false ? <Text variant="sup" tone="muted">Cash needs your till open: open it under Till. Card and mobile money work without one.</Text> : null}
+          {tipsOn && onTip ? (
+            <div className="flex flex-col gap-kit-8" data-order-tip>
+              {tipDone ? (
+                <Text variant="sup" tone="green">{tipDone}</Text>
+              ) : tipOpen ? (
+                <div className="flex items-end gap-kit-8">
+                  <div className="min-w-kit-0 flex-1">
+                    <Field label="Tip, UGX" value={tip ? groupShillings(shillingsToMinor(tip)) : ""} inputMode="numeric" placeholder="2,000" onChange={(v) => setTip(v.replace(/\D/g, "").slice(0, 7))} />
+                  </div>
+                  <Button
+                    tone="tonal"
+                    disabled={extraBusy || !tip || Number(tip) <= 0}
+                    onClick={() =>
+                      void extra(async () => {
+                        const amountMinor = shillingsToMinor(tip);
+                        const ok = await onTip({ amountMinor, method });
+                        if (ok) setTipDone(`Tip ${formatMoney(amountMinor)} recorded (${METHOD_WORD[method] ?? method}), kept apart from the bill.`);
+                        return ok;
+                      }, "The tip was not recorded. Try again.")
+                    }
+                  >
+                    Add the tip
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex">
+                  <Button tone="text" onClick={() => setTipOpen(true)}>Add a tip</Button>
+                </div>
+              )}
+            </div>
+          ) : null}
           {method === "CASH" ? (
             <>
               <Text variant="sup" strong>Cash given</Text>
@@ -296,6 +399,13 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                   ? `Run ${formatMoney(shareMinor)} on the card machine, then type the approval code from its slip.`
                   : `The guest sends ${formatMoney(shareMinor)} from their phone. Type the code from their confirmation message.`}
               </Text>
+              {method === "MOMO" && onPending ? (
+                <div className="flex">
+                  <Button tone="tonal" disabled={extraBusy || !ready} data-order-mark-pending onClick={() => void extra(() => onPending({ amountMinor: shareMinor, payerPhone: phone.trim() || null }), "It was not recorded. Try again.")}>
+                    {`No message yet: mark ${formatMoney(shareMinor)} pending`}
+                  </Button>
+                </div>
+              ) : null}
 
             </div>
           )}
@@ -316,7 +426,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
       </div>
       {/* The foot stays in view: the one filled button is never below the fold. */}
       <div className="flex flex-none flex-col gap-kit-8 bg-kit-canvas px-kit-24 pb-kit-16 pt-kit-8" data-order-pay-foot>
-        {error || refError ? <Text variant="sup" tone="red">{refError ?? error}</Text> : null}
+        {error || refError || extraError ? <Text variant="sup" tone="red">{refError ?? extraError ?? error}</Text> : null}
 
         <div className="flex">
           <Button

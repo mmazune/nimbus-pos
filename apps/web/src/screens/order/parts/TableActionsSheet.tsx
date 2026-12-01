@@ -29,11 +29,13 @@ import {
 import type { OrderRights } from "../data/rights";
 import { changeWaiterAt, colleaguesOnFloor, joinTables, moveLine, moveTable, offerHandover, splitTables } from "../data/seating";
 import { SplitSheet } from "./SplitSheet";
+import { ExceptionStep, type ExceptionKind } from "./ExceptionSteps";
 
 type Ctx = { token: string; branchId: string };
 export type Step =
   | "menu" | "move" | "discount" | "cancel" | "voidPick" | "join" | "unjoin" | "waiter" | "split" | "status"
-  | "linePick" | "lineTo" | "handover";
+  | "linePick" | "lineTo" | "handover"
+  | ExceptionKind;
 
 type Props = {
   placement: SheetPlacement;
@@ -59,6 +61,8 @@ type Props = {
   hasPayment: boolean;
   /** Open straight on one action (the laptop bar's Move table, Split bill, Discount). */
   initialStep?: Step;
+  /** The signed-in person's rights (T11: on the house and walk-out are a supervisor's and a manager's). */
+  permissions?: readonly string[];
   /** After a change on the server: the screen re-reads; `leave` when the table no longer holds this order. */
   onDone: (outcome: { leave: boolean; message: string }) => void;
   onClose: () => void;
@@ -67,7 +71,7 @@ type Props = {
 const PERCENTS = [5, 10, 15, 20, 50];
 const DISCOUNT_REASONS = ["Regular guest", "Slow service", "Kitchen error", "Manager’s offer"];
 
-export function TableActionsSheet({ placement, title, summary, rights, ctx, orderId, tableId, totalMinor, canSameAgain, onSameAgain, sentLines, onVoidItem, lines, userId, waiterId = null, hasPayment, initialStep = "menu", onDone, onClose }: Props) {
+export function TableActionsSheet({ placement, title, summary, rights, ctx, orderId, tableId, totalMinor, canSameAgain, onSameAgain, sentLines, onVoidItem, lines, userId, waiterId = null, hasPayment, initialStep = "menu", permissions = [], onDone, onClose }: Props) {
   const [step, setStep] = useState<Step>(initialStep);
   const [target, setTarget] = useState<string | null>(null);
   const [percent, setPercent] = useState<number | null>(null);
@@ -108,6 +112,10 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
     staleTime: 5_000,
   });
   const [line, setLine] = useState<OrderLineModel | null>(null);
+  // T11 phase 4: who may give a line away (supervisor, manager) and close a walk-out (manager).
+  const canGive = permissions.includes("pos:approvals:answer") || permissions.includes("pos:approvals:answer-manager");
+  const canWalkOut = permissions.includes("pos:approvals:answer-manager");
+  const savedLines = lines.filter((l) => l.serverId && l.state !== "voided").length;
   // One area at a time in Move table and Move a line (T5 look review: no wall of every table).
   const hereArea = (areasQ.data ?? []).find((a) => (a.tables ?? []).some((t) => t.id === tableId))?.id ?? null;
   const [areaPick, setAreaPick] = useState<string | null>(null);
@@ -306,6 +314,10 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
     );
   }
 
+  if (step === "openItem" || step === "price" || step === "give" || step === "walkOut") {
+    return <ExceptionStep kind={step} placement={placement} ctx={ctx} orderId={orderId} title={title} lines={lines} totalMinor={totalMinor} back={back} onDone={onDone} onClose={onClose} />;
+  }
+
   if (step === "voidPick") {
     return (
       <Sheet placement={placement} title="Void an item" summary="Tap the line to void." onClose={onClose} footer={<>{back}</>}>
@@ -341,7 +353,11 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
         {tableId && orderId && rights.canHandover ? <ActionTile action="ADD_ITEMS" icon="staff" title="Hand over this table" line="A colleague accepts it on their screen" onClick={() => { setTarget(null); setStep("handover"); }} /> : null}
         {rights.canDiscount && !hasPayment ? <ActionTile action="DISCOUNT" icon="revenue" title="Discount" line="A reason is saved with your name" onClick={() => { setReason(""); setStep("discount"); }} /> : null}
         {rights.canVoidLine ? <ActionTile action="VOID_LINE" icon="soldOut" title="Void an item" line="Pick the line, say why" onClick={() => setStep("voidPick")} /> : null}
+        {orderId && rights.canOrder ? <ActionTile action="ADD_ITEMS" icon="plus" title="Open item" line="Not on the menu: a name and a price" onClick={() => setStep("openItem")} /> : null}
+        {orderId && rights.canOrder && savedLines > 0 ? <ActionTile action="ADD_ITEMS" icon="revenue" title="Change a price" line="One line, with a supervisor’s PIN" onClick={() => setStep("price")} /> : null}
+        {orderId && rights.canOrder && savedLines > 0 && canGive ? <ActionTile action="ADD_ITEMS" icon="done" title="On the house or staff meal" line="Not charged, with a reason" onClick={() => setStep("give")} /> : null}
         {canSameAgain ? <ActionTile icon="refresh" title="Same again" line="The drinks of the last round, not sent yet" onClick={onSameAgain} /> : null}
+        {orderId && canWalkOut && savedLines > 0 ? <ActionTile icon="close" title="Walk-out" line="The guests left without paying" danger onClick={() => { setReason(""); setStep("walkOut"); }} /> : null}
         {rights.canVoidOrder && !hasPayment ? <ActionTile action="VOID_ORDER" icon="close" title="Cancel the order" line="Everything on this table" danger onClick={() => { setReason(""); setStep("cancel"); }} /> : null}
       </div>
       {rights.canSetTableStatus && tableId ? (
