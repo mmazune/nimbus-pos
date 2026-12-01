@@ -141,7 +141,10 @@ export class StaffAlertsService {
     const a = await this.prisma.staffAlert.findFirst({
       where: { id, branchId: ctx.branchId, orgId: ctx.organizationId },
     });
-    if (!a) throw new NotFoundException('Alert not found');
+    // T9 self-review: only someone the alert is told to may mark it (and read its payload).
+    if (!a || ![...audienceOf(a.kind, !!a.climbedAt)].some((r) => me.roles.includes(r))) {
+      throw new NotFoundException('Alert not found');
+    }
     await this.prisma.staffAlertRead.upsert({
       where: { alertId_userId: { alertId: id, userId: me.id } },
       update: {},

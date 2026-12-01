@@ -216,7 +216,35 @@ export class DayCloseService {
     }
     const report = await this.reports.dayFigures(ctx, w.start, w.end);
     const batchId = randomUUID();
-    const closed = await this.prisma.$transaction(async (tx) => {
+    // Two closes of the same day at once: the unique (branch, day) row lets one through; the
+    // other answers 409, never 500.
+    let closed: Awaited<ReturnType<typeof this.closeInTx>>;
+    try {
+      closed = await this.closeInTx(ctx, me, w, report, batchId);
+    } catch (e) {
+      if ((e as { code?: string })?.code === 'P2002') {
+        throw new ConflictException({ code: 'DAY_CLOSED', message: `${w.day} is already closed` });
+      }
+      throw e;
+    }
+    await this.audit.log({
+      actorUserId: me.id,
+      action: 'BUSINESS_DAY_CLOSED',
+      entityType: 'BusinessDay',
+      entityId: closed.id,
+      metadata: { branchId: ctx.branchId, day: w.day, report },
+    });
+    return { day: w.day, closedAt: closed.closedAt, report, resetBatch: batchId };
+  }
+
+  private async closeInTx(
+    ctx: Ctx,
+    me: Me,
+    w: { day: string; start: Date; end: Date },
+    report: Awaited<ReturnType<ReportBookService['dayFigures']>>,
+    batchId: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
       const row = await tx.businessDay.create({
         data: {
           orgId: ctx.organizationId,
@@ -267,14 +295,6 @@ export class DayCloseService {
       await this.alerts.clear(tx, ctx, 'DAY_NOT_CLOSED', 'BusinessDay', w.day, 'closed');
       return row;
     });
-    await this.audit.log({
-      actorUserId: me.id,
-      action: 'BUSINESS_DAY_CLOSED',
-      entityType: 'BusinessDay',
-      entityId: closed.id,
-      metadata: { branchId: ctx.branchId, day: w.day, report },
-    });
-    return { day: w.day, closedAt: closed.closedAt, report, resetBatch: batchId };
   }
 
   /** GET /api/day-close/report?day= — a closed day's report as it was made. */

@@ -16,9 +16,14 @@ import { OrdersService } from '../orders/orders.service';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 import { assertPinTriesLeft, recordPinRefused, rolesHere } from '../../common/pin/pin-on-device';
+import {
+  ActorLike,
+  assertWaiterOrderOwnership,
+  isWaiterOnly,
+} from '../../common/auth/waiter-scope';
 
 type Ctx = { organizationId: string; branchId: string };
-type Me = { id: string; permissions: string[] };
+type Me = { id: string; permissions: string[]; roles?: ActorLike['roles'] };
 type Tx = Prisma.TransactionClient;
 const OPEN = ['NEW', 'SENT', 'IN_KITCHEN', 'READY', 'SERVED'] as const;
 const money = (d: Decimal) => d.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
@@ -81,12 +86,32 @@ export class MoneyExceptionsService {
     return u!.id;
   }
 
-  private async lockOpen(tx: Tx, ctx: Ctx, orderId: string) {
+  private async lockOpen(tx: Tx, ctx: Ctx, orderId: string, me?: Me) {
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const o = await tx.order.findFirst({
       where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
     });
     if (!o) throw new NotFoundException('Order not found');
+    // T9 self-review: the same waiter rules as adding a line — their own order, an open shift.
+    if (me) {
+      assertWaiterOrderOwnership({ id: me.id, roles: me.roles }, o);
+      if (isWaiterOnly({ id: me.id, roles: me.roles })) {
+        const shifts = await tx.shift.count({
+          where: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            openedById: me.id,
+            status: 'OPEN',
+          },
+        });
+        if (shifts === 0) {
+          throw new ConflictException({
+            code: 'SHIFT_NOT_OPEN',
+            message: 'Waiter must open a shift before performing this action',
+          });
+        }
+      }
+    }
     if (!(OPEN as readonly string[]).includes(o.status))
       throw new ConflictException(`A ${o.status} order cannot change`);
     const paid = await tx.payment.count({ where: { orderId, status: 'COMPLETED' } });
@@ -180,7 +205,7 @@ export class MoneyExceptionsService {
       approvedById = await this.supervisorFromPin(ctx, dto.supervisorPin, me.id, 'open-item');
     }
     const line = await this.prisma.$transaction(async (tx) => {
-      await this.lockOpen(tx, ctx, orderId);
+      await this.lockOpen(tx, ctx, orderId, me);
       const carrier = await this.openItemCarrier(tx, ctx, dto.station ?? 'KITCHEN');
       const l = await tx.orderItem.create({
         data: {
@@ -235,7 +260,7 @@ export class MoneyExceptionsService {
       'price-change',
     );
     const res = await this.prisma.$transaction(async (tx) => {
-      await this.lockOpen(tx, ctx, orderId);
+      await this.lockOpen(tx, ctx, orderId, me);
       const l = await this.line(tx, orderId, itemId);
       const from = new Decimal(l.price);
       await tx.orderItem.update({
@@ -291,7 +316,7 @@ export class MoneyExceptionsService {
     if (dto.kind === 'STAFF_MEAL' && !dto.forWhom?.trim())
       throw new BadRequestException('A staff meal names who it is for');
     const res = await this.prisma.$transaction(async (tx) => {
-      await this.lockOpen(tx, ctx, orderId);
+      await this.lockOpen(tx, ctx, orderId, me);
       const l = await this.line(tx, orderId, itemId);
       const value = new Decimal(l.subtotal);
       await tx.orderItem.update({

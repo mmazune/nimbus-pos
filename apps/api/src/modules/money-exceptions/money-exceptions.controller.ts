@@ -66,9 +66,13 @@ export class HappyHourDto {
   @Matches(/^\d{2}:\d{2}$/) to!: string;
 }
 
-type Me = { id: string; permissions?: string[] };
+type Me = {
+  id: string;
+  permissions?: string[];
+  roles?: ({ jobRole?: string | null } | null)[];
+};
 const ctx = (req: Request) => (req as any).branchContext;
-const me = (u: Me) => ({ id: u.id, permissions: u.permissions ?? [] });
+const me = (u: Me) => ({ id: u.id, permissions: u.permissions ?? [], roles: u.roles ?? [] });
 
 /** T9 phase 5 — money exceptions (07 "Money" and "Sensitive actions"). */
 @Controller()
@@ -145,7 +149,8 @@ export class MoneyExceptionsController {
 
   @Post('payments/:id/change-method')
   @HttpCode(200)
-  @Permissions('pos:payment:read')
+  // T9 self-review: settling or changing a payment is a payment write (cashier, manager, owner).
+  @Permissions('pos:payment:create')
   changeMethod(
     @Param('id') id: string,
     @Body() dto: ChangeMethodDto,

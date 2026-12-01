@@ -71,7 +71,14 @@ export class InvitationLifecycleService {
     const wasNewUser =
       (invitation.metadata as { wasNewUser?: boolean } | null)?.wasNewUser === true;
     const signedInBefore = (await this.prisma.session.count({ where: { userId: user.id } })) > 0;
-    const setsPassword = wasNewUser && !signedInBefore;
+    // T9 self-review: a person re-invited before ever signing in still sets their password —
+    // any invitation that made this account counts, not only this one.
+    const madeByAnInvitation =
+      wasNewUser ||
+      (await this.prisma.invitation.count({
+        where: { userId: user.id, metadata: { path: ['wasNewUser'], equals: true } },
+      })) > 0;
+    const setsPassword = madeByAnInvitation && !signedInBefore;
     const passwordHash = setsPassword
       ? await bcrypt.hash(dto.newPassword, this.SALT_ROUNDS)
       : undefined;

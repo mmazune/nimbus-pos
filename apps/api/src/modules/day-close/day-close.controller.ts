@@ -124,11 +124,16 @@ export class DayCloseController {
     if (meta && !(u.permissions ?? []).includes(meta.key2)) {
       throw new ForbiddenException({ code: 'NO_RIGHT', message: `This report needs ${meta.key2}` });
     }
-    const a = await this.book.run(ctx(req), key, {
-      from: from || undefined,
-      to: to || undefined,
-      inventoryItemId: inventoryItemId || undefined,
-    });
+    const a = await this.book.run(
+      ctx(req),
+      key,
+      {
+        from: from || undefined,
+        to: to || undefined,
+        inventoryItemId: inventoryItemId || undefined,
+      },
+      u.permissions ?? [],
+    );
     if (format === 'csv') {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', `attachment; filename="${key}_${a.from}_${a.to}.csv"`);

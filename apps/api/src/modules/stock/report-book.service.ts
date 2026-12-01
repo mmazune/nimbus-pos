@@ -207,6 +207,14 @@ export const REPORTS: {
   },
 ];
 
+const COST_MASKED = new Set([
+  'stock-on-hand',
+  'stock-movements',
+  'waste',
+  'staff-meals',
+  'requests',
+]);
+
 /** Exception events (report 10): audit actions that bend a rule, each with who and why. */
 export const EXCEPTION_ACTIONS = [
   'LINE_PRICE_CHANGED',
@@ -276,7 +284,12 @@ export class ReportBookService {
     return { from: f, to: t, start, end, endsHour: h };
   }
 
-  async run(ctx: Ctx, key: string, q: { from?: string; to?: string; inventoryItemId?: string }) {
+  async run(
+    ctx: Ctx,
+    key: string,
+    q: { from?: string; to?: string; inventoryItemId?: string },
+    permissions?: string[],
+  ) {
     const meta = REPORTS.find((r) => r.key === key);
     if (!meta) throw new NotFoundException(`No report "${key}"`);
     const w = await this.window(ctx, q.from, q.to);
@@ -1027,6 +1040,16 @@ export class ReportBookService {
         };
         break;
       }
+    }
+    // T9 self-review: stock reports are read on pos:stock:read (chef, bartender, supervisor,
+    // store keeper), who see no cost (T6, /stock/levels and /stock/movements). Their value
+    // columns are dropped unless the reader holds pos:cost:read.
+    if (permissions && !permissions.includes('pos:cost:read') && COST_MASKED.has(key)) {
+      const hidden = new Set(['value', 'shortValue']);
+      columns = columns.filter((c) => !hidden.has(c));
+      rows = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !hidden.has(k))));
+      totals = Object.fromEntries(Object.entries(totals).filter(([k]) => !hidden.has(k)));
+      notes.push('Values are hidden: reading them needs pos:cost:read.');
     }
     const answer: ReportAnswer = {
       report: key,
