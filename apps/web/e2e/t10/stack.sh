@@ -60,6 +60,7 @@ curl -sf http://localhost:4200/api/health >/dev/null || { echo "t10-stack: the A
 unset JWT_ACCESS_SECRET JWT_REFRESH_SECRET DATABASE_URL DIRECT_DATABASE_URL
 echo "t10-stack: API pid $api_pid on :4200, branch $branch" >&2
 
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$root/node_modules/.pw-browsers}"
 export PW_API_URL=http://localhost:4200 PW_BASE_URL="${PW_BASE_URL:-http://localhost:3200}" PW_BRANCH_ID="$branch" T10_SIGNIN T10_DB="$db"
 cd "$root/apps/web"
 "$@"

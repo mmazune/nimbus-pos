@@ -9,7 +9,8 @@ import { chromium } from "@playwright/test";
 import * as venue from "./venue.mjs";
 
 const base = process.env.PW_BASE_URL;
-const browser = await chromium.launch({ args: ["--disable-gpu"] });
+let browser = null;
+process.on("uncaughtException", (e) => console.error("t10-driver: uncaught", String(e).slice(0, 200)));
 
 async function signIn(key, viewport = { width: 1440, height: 900 }) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
@@ -34,7 +35,7 @@ async function measure(page) {
       if (r.width === 0 || r.height === 0) continue;
       const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (own && parseFloat(cs.fontSize) < 12 && !el.closest(".sr-only")) out.small.push(el.textContent.trim().slice(0, 30));
-      if (own && (el.scrollWidth > el.clientWidth + 1) && cs.overflow !== "visible") out.clipped.push(el.textContent.trim().slice(0, 30));
+      if (own && !el.closest(".sr-only") && (el.scrollWidth > el.clientWidth + 1) && cs.overflow !== "visible") out.clipped.push(el.textContent.trim().slice(0, 30));
       const tap = el.matches("a[href],button,input,select,[role=button]");
       if (tap && !el.closest(".sr-only") && (r.height < 44 || r.width < 44) && el.type !== "hidden") out.tiny.push(`${el.tagName} ${Math.round(r.width)}x${Math.round(r.height)} ${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24)}`);
       if (el.tagName === "BUTTON" && cs.backgroundColor === "rgb(0, 0, 51)" && !el.closest("header,nav")) out.filled++;
@@ -50,15 +51,18 @@ async function shot(page, name) {
   return path;
 }
 
-const kit = { browser, signIn, venue, shot, measure, base };
+const kit = { signIn, venue, shot, measure, base };
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
+    browser = await chromium.launch({ args: ["--disable-gpu"] });
     const mod = await import(`${url.searchParams.get("file")}?t=${Date.now()}`);
     const result = await mod.default(kit);
     res.end(JSON.stringify({ ok: true, result }, null, 1));
   } catch (e) {
     res.end(JSON.stringify({ ok: false, error: String(e?.stack || e).slice(0, 2000) }));
+  } finally {
+    await browser?.close().catch(() => {});
   }
 });
 server.listen(4299, "127.0.0.1", () => console.error("t10-driver: ready on 127.0.0.1:4299"));

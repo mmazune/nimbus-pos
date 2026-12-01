@@ -56,7 +56,7 @@ export function AppBar({
         className={`flex h-kit-target flex-none items-center gap-kit-12 rounded-kit-control text-kit-mark ${FOCUS}`}
         aria-label="Nimbus POS, Today"
       >
-        <span aria-hidden="true" className="h-kit-mark w-kit-mark rounded-kit-chip bg-kit-card" />
+        <span aria-hidden="true" className="h-kit-mark w-kit-mark rounded-kit-badge bg-kit-card" />
         <span className="whitespace-nowrap">Nimbus POS</span>
       </Link>
       <nav aria-label="Main" className="flex h-full min-w-0 items-stretch gap-kit-8">
@@ -83,7 +83,7 @@ export function AppBar({
       </nav>
       <div className="ml-auto flex flex-none items-center gap-kit-16">
         <form role="search" onSubmit={submit} className="hidden lg:block">
-          <label className="flex h-kit-search-h w-kit-search-w items-center gap-kit-10 rounded-kit-control bg-kit-primary-2 px-kit-14">
+          <label className="flex h-kit-target w-kit-search-w items-center gap-kit-10 rounded-kit-control bg-kit-primary-2 px-kit-14">
             <KitIcon name="search" size="inButton" />
             <span className="sr-only">{searchPlaceholder}</span>
             <input
@@ -113,9 +113,9 @@ export function AppBar({
         <Link
           href={accountHref}
           aria-label={`${personName}, my account`}
-          className={`flex h-kit-avatar w-kit-avatar flex-none items-center justify-center rounded-kit-full bg-kit-card text-kit-avatar text-kit-primary ${FOCUS}`}
+          className={`flex h-kit-target w-kit-target flex-none items-center justify-center rounded-kit-full ${FOCUS}`}
         >
-          {initials}
+          <span className="flex h-kit-avatar w-kit-avatar items-center justify-center rounded-kit-full bg-kit-card text-kit-avatar text-kit-primary">{initials}</span>
         </Link>
       </div>
     </header>

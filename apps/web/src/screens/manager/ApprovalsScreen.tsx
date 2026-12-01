@@ -36,12 +36,24 @@ function facts(r: ApprovalRequest, asker: string): Array<[string, string]> {
     if (p.expectedCash) rows.push(["Expected in the drawer", ugx(str(p.expectedCash))]);
     if (p.countedCash) rows.push(["Counted", ugx(str(p.countedCash))]);
     if (r.amount) rows.push([r.amount.startsWith("-") ? "Short by" : "Over by", ugx(r.amount.replace("-", ""))]);
-    if (p.limit) rows.push(["A supervisor signs anything above", ugx(str(p.limit))]);
+    if (p.limit) rows.push(["Limit", ugx(str(p.limit))]);
   } else {
     if (r.amount) rows.push(["Value", ugx(r.amount.replace("-", ""))]);
   }
   if (p.reason) rows.push(["Reason", str(p.reason)]);
   return rows;
+}
+
+/** One line for a request: "T10-73669 · short by UGX 20,000". Built from its fields, never by rewriting the server's sentence. */
+function describe(r: ApprovalRequest): string {
+  const p = (r.payload ?? {}) as Record<string, unknown>;
+  const amount = r.amount ? ugx(r.amount.replace("-", "")) : "";
+  if (r.kind === "TILL_VARIANCE") {
+    const dir = r.amount?.startsWith("-") ? "short by" : "over by";
+    return [str(p.tillCode) ? `Till ${str(p.tillCode)}` : "Till", amount ? `${dir} ${amount}` : ""].filter(Boolean).join(" · ");
+  }
+  if (r.kind === "REFUND") return ["Refund", amount].filter(Boolean).join(" · ");
+  return amount || "Request";
 }
 
 function consequence(r: ApprovalRequest): string {
@@ -145,8 +157,8 @@ export function ManagerApprovalsScreen({ recordId }: { recordId?: string }) {
             <Row
               key={x.id}
               size="tall"
-              title={`${KIND_TITLE[x.kind] ?? "Request"} · ${x.summary.replace(/^Till \S+ /, "").replace(/(\d{4,})/g, (m) => ugx(m))}`}
-              line={`${staff.name(x.requestedById)} · ${clock(x.requestedAt)}`}
+              title={KIND_TITLE[x.kind] ?? "Request"}
+              line={`${describe(x)} · ${staff.name(x.requestedById)} · ${clock(x.requestedAt)}`}
               current={x.id === selectedId}
               chevron={phone}
               trailing={
@@ -187,8 +199,8 @@ export function ManagerApprovalsScreen({ recordId }: { recordId?: string }) {
         laptopKey="more"
         phoneKey="approvals"
         panel={{ trail: [{ label: "Approvals", onClick: () => void router.push("/manager/approvals") }], title: r ? `${KIND_TITLE[r.kind] ?? "Request"}` : "Request" }}
-        phoneTitle={r ? `${KIND_TITLE[r.kind] ?? "Request"}${r.amount ? ` · ${ugx(r.amount.replace("-", ""))}` : ""}` : "Request"}
-        phoneSummary={r ? r.summary.replace(/(\d{4,})/g, (m) => ugx(m)) : undefined}
+        phoneTitle={r ? KIND_TITLE[r.kind] ?? "Request" : "Request"}
+        phoneSummary={r ? describe(r) : undefined}
         onPhoneBack={() => void router.push("/manager/approvals")}
         phoneFooter={
           r && pending && !done ? (
@@ -206,7 +218,7 @@ export function ManagerApprovalsScreen({ recordId }: { recordId?: string }) {
           ) : (
             <div className="grid grid-cols-3 gap-kit-20">
               <div className="col-span-2">{rows(false)}</div>
-              <SidePanel title={KIND_TITLE[r.kind] ?? "Request"} line={r.summary} footer={actions(false)}>{detail(false)}</SidePanel>
+              <SidePanel title={KIND_TITLE[r.kind] ?? "Request"} line={describe(r)} footer={actions(false)}>{detail(false)}</SidePanel>
             </div>
           )
         }
@@ -243,7 +255,7 @@ export function ManagerApprovalsScreen({ recordId }: { recordId?: string }) {
             {r ? (
               <SidePanel
                 title={KIND_TITLE[r.kind] ?? "Request"}
-                line={r.summary.replace(/(\d{4,})/g, (m) => ugx(m))}
+                line={describe(r)}
                 status={pending ? <Pill tone="amber">{waited(r.waitingSeconds ?? 0)}</Pill> : undefined}
                 onClose={() => void router.replace("/manager/approvals", undefined, { shallow: true })}
                 footer={actions(false)}

@@ -123,7 +123,7 @@ export function ManagerTodayScreen() {
         meta: asAt ? `as at ${asAt}` : undefined,
       }}
       phoneTitle="Today"
-      phoneSummary={asAt ? `as at ${asAt}` : undefined}
+      phoneSummary={`${bo.branchName}${asAt ? ` · as at ${asAt}` : ""}`}
     >
       {(phone) =>
         failed ? (
