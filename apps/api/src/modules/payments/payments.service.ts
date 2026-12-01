@@ -1,3 +1,4 @@
+import { assertNoPendingPayment, assertReferenceFree } from '../../common/pay/payment-guards';
 import { assertDayOpen } from '../../common/day/day-open';
 import {
   Injectable,
@@ -247,7 +248,7 @@ export class PaymentsService {
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+      await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5): a closed day takes no more sales
       // Lock the order, then judge everything against the locked state.
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({
@@ -256,6 +257,7 @@ export class PaymentsService {
       });
       if (!order) throw new NotFoundException('Order not found');
       await this.assertOrderPayable(tx, order);
+      await assertNoPendingPayment(tx, orderId); // T13 (RT9 F8): never paid twice
 
       const orderTotal = new Decimal(order.total);
       const alreadyPaid = order.payments
@@ -866,7 +868,7 @@ export class PaymentsService {
     // E1F (B3, S4): the gate, the balance check and the payment row are one transaction under
     // the order's row lock, so a reference cannot be posted on an order a close is finishing.
     const payment = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+      await assertDayOpen(tx, ctx, { orderId: dto.orderId }); // T13 (RT9 F5)
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${dto.orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({
         where: { id: dto.orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -875,6 +877,10 @@ export class PaymentsService {
 
       // E1 — same gate as the cash close: sent, at least one live line, nothing left unsent.
       await this.assertOrderPayable(tx, order);
+
+      // T13 (RT9 F8): a waiting payment is resolved first; a reference pays once in the branch.
+      await assertNoPendingPayment(tx, dto.orderId);
+      await assertReferenceFree(tx, ctx.branchId, dto.externalTransactionId);
 
       // Dedupe by externalTransactionId
       const existing = await tx.payment.findFirst({

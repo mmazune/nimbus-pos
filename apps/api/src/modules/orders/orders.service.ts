@@ -576,7 +576,7 @@ export class OrdersService {
     // totals are written in the same transaction, so a line cannot land on an order that a
     // payment is closing at that moment.
     const { item, pricing } = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+      await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5): a closed day takes no more sales
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const locked = await tx.order.findFirst({
         where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -738,6 +738,14 @@ export class OrdersService {
     const before = (existingItem.metadata as Record<string, unknown> | null) ?? {};
     const KEPT = ['priceChange', 'given', 'openItem'] as const;
     const exception = KEPT.some((k) => before[k] !== undefined);
+    // Its quantity is part of what was approved (an open item's cap, a supervisor's price): a
+    // different quantity is a new line, added the way the first one was.
+    if (exception && quantity !== existingItem.quantity) {
+      throw new ConflictException({
+        code: 'EXCEPTION_LINE_QUANTITY',
+        message: 'This line was priced as an exception; add the extra as a new line instead.',
+      });
+    }
     const metadata =
       dto.metadata !== undefined
         ? {
@@ -1055,7 +1063,7 @@ export class OrdersService {
   ) {
     // T13 (RT9 F5): a closed day takes no more sends. A held line firing on its own clock is
     // not refused here: the day close lists unsent lines as loose ends, so none is left.
-    if (mode.kind === 'send') await assertDayOpen(tx, ctx);
+    if (mode.kind === 'send') await assertDayOpen(tx, ctx, { orderId });
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const locked = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
     if (!SENDABLE_STATES.includes(locked.status)) {

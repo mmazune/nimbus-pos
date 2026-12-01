@@ -1,3 +1,4 @@
+import { rightsHere } from '../../common/auth/rights-here';
 import { lockDayExclusive } from '../../common/day/day-open';
 import {
   BadRequestException,
@@ -49,6 +50,11 @@ export class DayCloseService {
     private readonly reports: ReportBookService,
     private readonly alerts: StaffAlertsService,
   ) {}
+
+  /** T13 (RT9 F25): answer rights from the roles that apply in this branch, not the token's. */
+  private async permsHere(ctx: Ctx, me: { id: string }) {
+    return (await rightsHere(this.prisma, me.id, ctx)).permissions;
+  }
 
   private async dayOf(ctx: Ctx, day?: string) {
     const s = await this.prisma.orgSettings.findUnique({
@@ -205,7 +211,7 @@ export class DayCloseService {
 
   /** POST /api/day-close — refuses while a loose end is left; then the day report is made. */
   async close(ctx: Ctx, me: Me, day?: string) {
-    if (!me.permissions.includes(ANSWER_MANAGER_KEY)) {
+    if (!(await this.permsHere(ctx, me)).includes(ANSWER_MANAGER_KEY)) {
       throw new ForbiddenException({ code: 'NEEDS_MANAGER', message: 'A manager closes the day' });
     }
     const w = await this.dayOf(ctx, day);
@@ -348,7 +354,10 @@ export class DayCloseService {
 
   /** Guests past midnight: the open bill goes to the next business day (supervisor or manager). */
   async carryOver(ctx: Ctx, me: Me, orderId: string, reason?: string) {
-    if (!me.permissions.includes(ANSWER_KEY) && !me.permissions.includes(ANSWER_MANAGER_KEY)) {
+    if (
+      !(await this.permsHere(ctx, me)).includes(ANSWER_KEY) &&
+      !(await this.permsHere(ctx, me)).includes(ANSWER_MANAGER_KEY)
+    ) {
       throw new ForbiddenException({
         code: 'NEEDS_SUPERVISOR',
         message: 'A supervisor or manager carries a bill over',
@@ -394,7 +403,7 @@ export class DayCloseService {
    * Exceptions report. The order is voided, never deleted; the table is freed.
    */
   async walkOut(ctx: Ctx, me: Me, orderId: string, reason: string) {
-    if (!me.permissions.includes(ANSWER_MANAGER_KEY)) {
+    if (!(await this.permsHere(ctx, me)).includes(ANSWER_MANAGER_KEY)) {
       throw new ForbiddenException({
         code: 'NEEDS_MANAGER',
         message: 'A manager records a walk-out',

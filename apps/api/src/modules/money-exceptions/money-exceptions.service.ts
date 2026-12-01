@@ -1,3 +1,6 @@
+import { rightsHere } from '../../common/auth/rights-here';
+import { assertReferenceFree } from '../../common/pay/payment-guards';
+import { assertDayOpen } from '../../common/day/day-open';
 import {
   BadRequestException,
   ConflictException,
@@ -42,6 +45,11 @@ export class MoneyExceptionsService {
     private readonly orders: OrdersService,
     private readonly alerts: StaffAlertsService,
   ) {}
+
+  /** T13 (RT9 F25): answer rights from the roles that apply in this branch, not the token's. */
+  private async permsHere(ctx: Ctx, me: { id: string }) {
+    return (await rightsHere(this.prisma, me.id, ctx)).permissions;
+  }
 
   private async settings(ctx: Ctx) {
     return this.prisma.orgSettings.findUnique({ where: { orgId: ctx.organizationId } });
@@ -94,6 +102,7 @@ export class MoneyExceptionsService {
   }
 
   private async lockOpen(tx: Tx, ctx: Ctx, orderId: string, me?: Me) {
+    await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5): a closed day takes no more sales
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const o = await tx.order.findFirst({
       where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -133,6 +142,7 @@ export class MoneyExceptionsService {
 
   /** T13 (RT9 F7): money is taken only on a bill that still stands (never a voided one). */
   private async lockPayableOrder(tx: Tx, ctx: Ctx, orderId: string) {
+    await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5)
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const o = await tx.order.findFirst({ where: { id: orderId, branchId: ctx.branchId } });
     if (!o || o.status === 'VOIDED') {
@@ -144,24 +154,17 @@ export class MoneyExceptionsService {
     return o;
   }
 
-  /**
-   * T13 (RT9 F8): a mobile-money, card or bank reference confirms one payment in a branch. Two
-   * confirms with the same reference at once take the same advisory lock.
-   */
-  private async assertReferenceFree(tx: Tx, ctx: Ctx, reference: string, paymentId: string) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`payref:${ctx.branchId}:${reference}`}))`;
-    const used = await tx.payment.count({
-      where: {
-        branchId: ctx.branchId,
-        externalTransactionId: reference,
-        status: { in: ['COMPLETED', 'REFUNDED'] },
-        id: { not: paymentId },
-      },
+  /** T13 (RT9 F8): a waiting payment never takes more than the bill has left. */
+  private async assertBillNotPaid(tx: Tx, orderId: string, amount: Prisma.Decimal) {
+    const o = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { total: true } });
+    const paid = await tx.payment.aggregate({
+      where: { orderId, status: 'COMPLETED' },
+      _sum: { amount: true },
     });
-    if (used > 0) {
+    if (new Decimal(paid._sum.amount ?? 0).add(amount).gt(o.total)) {
       throw new ConflictException({
-        code: 'REFERENCE_USED',
-        message: 'This reference already confirmed another payment',
+        code: 'BILL_ALREADY_PAID',
+        message: 'The bill is already paid; this waiting payment would take it twice',
       });
     }
   }
@@ -235,7 +238,8 @@ export class MoneyExceptionsService {
     const cap = new Decimal((await this.settings(ctx))?.openItemCap ?? 20000);
     let approvedById: string | null = null;
     const answers =
-      me.permissions.includes(ANSWER_KEY) || me.permissions.includes(ANSWER_MANAGER_KEY);
+      (await this.permsHere(ctx, me)).includes(ANSWER_KEY) ||
+      (await this.permsHere(ctx, me)).includes(ANSWER_MANAGER_KEY);
     // T13 (RT9 F10): the cap is on what the line adds to the bill, price × quantity.
     if (price.mul(qty).gt(cap) && !answers) {
       if (!dto.supervisorPin) {
@@ -349,7 +353,10 @@ export class MoneyExceptionsService {
     itemId: string,
     dto: { kind: 'ON_THE_HOUSE' | 'STAFF_MEAL'; reason: string; forWhom?: string },
   ) {
-    if (!me.permissions.includes(ANSWER_KEY) && !me.permissions.includes(ANSWER_MANAGER_KEY)) {
+    if (
+      !(await this.permsHere(ctx, me)).includes(ANSWER_KEY) &&
+      !(await this.permsHere(ctx, me)).includes(ANSWER_MANAGER_KEY)
+    ) {
       throw new ForbiddenException({
         code: 'NEEDS_SUPERVISOR',
         message: 'A supervisor or manager gives this',
@@ -458,6 +465,7 @@ export class MoneyExceptionsService {
     const amount = new Decimal(dto.amount);
     if (amount.lte(0)) throw new BadRequestException('An amount above zero');
     const p = await this.prisma.$transaction(async (tx) => {
+      await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5)
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const o = await tx.order.findFirst({
         where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -523,7 +531,8 @@ export class MoneyExceptionsService {
     const p = await this.payment(ctx, paymentId);
     const done = await this.prisma.$transaction(async (tx) => {
       await this.lockPayableOrder(tx, ctx, p.orderId);
-      await this.assertReferenceFree(tx, ctx, reference.trim(), p.id);
+      await assertReferenceFree(tx, ctx.branchId, reference.trim(), p.id);
+      await this.assertBillNotPaid(tx, p.orderId, p.amount);
       const c = await tx.payment.updateMany({
         where: { id: p.id, status: 'PENDING' },
         data: {
@@ -572,7 +581,8 @@ export class MoneyExceptionsService {
       const done = await this.prisma.$transaction(async (tx) => {
         await this.lockPayableOrder(tx, ctx, p.orderId);
         if (dto.reference?.trim())
-          await this.assertReferenceFree(tx, ctx, dto.reference.trim(), p.id);
+          await assertReferenceFree(tx, ctx.branchId, dto.reference.trim(), p.id);
+        await this.assertBillNotPaid(tx, p.orderId, p.amount);
         const c = await tx.payment.updateMany({
           where: { id: p.id, status: 'PENDING' },
           data: {
@@ -678,7 +688,7 @@ export class MoneyExceptionsService {
       });
       return { paymentId: p.id, from: p.method, to: dto.method, approvedById, correction: false };
     }
-    if (!me.permissions.includes(ANSWER_MANAGER_KEY)) {
+    if (!(await this.permsHere(ctx, me)).includes(ANSWER_MANAGER_KEY)) {
       throw new ForbiddenException({
         code: 'NEEDS_MANAGER',
         message: 'After the count only a manager writes a correction',
