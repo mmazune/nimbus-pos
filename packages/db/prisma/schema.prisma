@@ -808,6 +808,18 @@ model OrgSettings {
     bookingPolicies           Json?    @map("booking_policies")
     attendance                Json?
     inventoryTolerance        Json?    @map("inventory_tolerance")
+    // T6 — the wait before a request for approval climbs to managers, the till difference a
+    // supervisor must sign above, and the hour (Africa/Kampala) a business day ends.
+    approvalClimbMinutes      Int      @default(3) @map("approval_climb_minutes")
+    tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(12, 2)
+    businessDayEndsHour       Int      @default(5) @map("business_day_ends_hour")
+    // T6 — taking out of stock above this value needs a supervisor's PIN (01-decisions waiting point 6).
+    wasteValueLimit           Decimal  @default(50000) @map("waste_value_limit") @db.Decimal(12, 2)
+    // T6 phase 5 — a count line differing by more than the larger of these needs the manager's
+    // note; a delivery priced more than costChangePct away from expected goes on "Cost changed".
+    countVariancePct          Decimal  @default(2) @map("count_variance_pct") @db.Decimal(5, 2)
+    countVarianceValue        Decimal  @default(20000) @map("count_variance_value") @db.Decimal(12, 2)
+    costChangePct             Decimal  @default(10) @map("cost_change_pct") @db.Decimal(5, 2)
     createdAt                 DateTime @default(now()) @map("created_at")
     updatedAt                 DateTime @updatedAt @map("updated_at")
 
@@ -978,6 +990,10 @@ model MenuItem {
     price            Decimal      @db.Decimal(10, 2)
     itemType         MenuItemType @map("item_type")
     station          PrepStation  @default(NONE)
+    // T6 — how it is sold: as bought (one stock item, one unit), a measure (each serving its own
+    // amount of stockItemId), from a recipe, or not tracked.
+    soldAs           SoldAs       @default(NOT_TRACKED) @map("sold_as")
+    stockItemId      String?      @map("stock_item_id")
     sortOrder        Int          @default(0) @map("sort_order")
     isActive         Boolean      @default(true) @map("is_active")
     metadata         Json?
@@ -1088,6 +1104,8 @@ model MenuItemServing {
     format     ServingFormat
     label      String?
     price      Decimal       @db.Decimal(10, 2)
+    // T6 — for a measure: the whole base units this serving takes (a 30 ml tot = 30).
+    stockAmount Int?    @map("stock_amount")
     volumeText String?       @map("volume_text")
     isDefault  Boolean       @default(false) @map("is_default")
     sortOrder  Int           @default(0) @map("sort_order")
@@ -1186,6 +1204,12 @@ model InventoryItem {
     theoreticalUnitCost Decimal  @default(0) @map("theoretical_unit_cost") @db.Decimal(10, 3)
     reorderLevel        Decimal  @default(0) @map("reorder_level") @db.Decimal(10, 3)
     reorderQty          Decimal  @default(0) @map("reorder_qty") @db.Decimal(10, 3)
+    // T6 — a stock item's kind (count, weight, volume), locked after its first movement. Amounts
+    // are whole base units: thousandths of a piece, grams, millilitres. packSize is base units per
+    // pack (a crate of 24 = 24000). costPerBase is the moving average cost of one base unit.
+    stockKind           StockKind? @map("stock_kind")
+    packSize            Int?       @map("pack_size")
+    costPerBase         Decimal    @default(0) @map("cost_per_base") @db.Decimal(18, 6)
     isActive            Boolean  @default(true) @map("is_active")
     metadata            Json?
     createdAt           DateTime @default(now()) @map("created_at")
@@ -1219,6 +1243,8 @@ model RecipeIngredient {
     menuItemServingId String?  @map("menu_item_serving_id")
     modifierOptionId  String?  @map("modifier_option_id")
     qtyPerUnit        Decimal  @map("qty_per_unit") @db.Decimal(10, 3)
+    // T6 — the same amount in whole base units of the item's kind (with waste), set at save.
+    amountBase        Int?     @map("amount_base")
     wastePct          Decimal  @default(0) @map("waste_pct") @db.Decimal(5, 2)
     unit              String
     notes             String?
@@ -1513,6 +1539,20 @@ model KdsTicketItem {
     @@map("kds_ticket_items")
 }
 
+/// E1 (corrected by T6) — ticket lines that pre-E1 concurrent sends had put on a second
+/// ticket. Kept whole for the record; taken out of kds_ticket_items so a line has one ticket.
+model KdsTicketItemSetAside {
+    id          String   @id
+    ticketId    String   @map("ticket_id")
+    orderItemId String   @map("order_item_id")
+    createdAt   DateTime @map("created_at")
+    keptId      String   @map("kept_id")
+    setAsideAt  DateTime @default(now()) @map("set_aside_at")
+    reason      String   @default("DUPLICATE_TICKET_LINE")
+
+    @@map("kds_ticket_items_set_aside")
+}
+
 model KdsSlaConfig {
     id           String   @id @default(cuid())
     orgId        String   @map("org_id")
@@ -1595,6 +1635,7 @@ enum RefundStatus {
     APPROVED
     COMPLETED
     FAILED
+    DECLINED
 }
 
 // ── Enums (M13) ──
@@ -1885,6 +1926,10 @@ model TillSession {
     countedCash    Decimal?          @map("counted_cash") @db.Decimal(10, 2)
     variance       Decimal?          @db.Decimal(10, 2)
     varianceStatus VarianceStatus?   @map("variance_status")
+    // T6 — a count over or short above the venue's limit waits for a supervisor's sign-off.
+    varianceSignOffRequired Boolean   @default(false) @map("variance_sign_off_required")
+    varianceSignedOffById   String?   @map("variance_signed_off_by_id")
+    varianceSignedOffAt     DateTime? @map("variance_signed_off_at")
     status         TillSessionStatus @default(OPEN)
     notes          String?
     metadata       Json?
@@ -7190,6 +7235,84 @@ model PasswordResetToken {
     @@map("password_reset_tokens")
 }
 
+/// T6 — one-time PIN setup token. A manager starts onboarding or a PIN reset; the person
+/// opens it on the POS and types their own PIN twice. The PIN is never in any response,
+/// log or audit row; only this token's SHA-256 is stored. Single use, short-lived.
+model PinSetupToken {
+    id            String          @id @default(cuid())
+    userId        String          @map("user_id")
+    branchId      String          @map("branch_id")
+    tokenHash     String          @unique @map("token_hash")
+    purpose       PinSetupPurpose
+    issuedById    String          @map("issued_by_id")
+    expiresAt     DateTime        @map("expires_at")
+    consumedAt    DateTime?       @map("consumed_at")
+    invalidatedAt DateTime?       @map("invalidated_at")
+    createdAt     DateTime        @default(now()) @map("created_at")
+
+    @@index([userId, consumedAt])
+    @@map("pin_setup_tokens")
+}
+
+enum PinSetupPurpose {
+    ONBOARDING
+    RESET
+}
+
+/// T6 — a request for approval. Answered by a supervisor's PIN typed on the device that asked,
+/// or from Approvals; after the venue's wait (OrgSettings.approvalClimbMinutes) it climbs, so
+/// managers are asked too. `level` is who may answer: SUPERVISOR means a supervisor, manager or
+/// owner; MANAGER means a manager or owner (a refund on an earlier business day).
+model ApprovalRequest {
+    id            String                @id @default(cuid())
+    orgId         String                @map("org_id")
+    branchId      String                @map("branch_id")
+    kind          ApprovalKind
+    status        ApprovalRequestStatus @default(PENDING)
+    level         ApprovalLevel
+    subjectType   String                @map("subject_type")
+    subjectId     String                @map("subject_id")
+    summary       String
+    amount        Decimal?              @db.Decimal(12, 2)
+    payload       Json?
+    requestedById String                @map("requested_by_id")
+    requestedAt   DateTime              @default(now()) @map("requested_at")
+    climbsAt      DateTime?             @map("climbs_at")
+    climbedAt     DateTime?             @map("climbed_at")
+    decidedById   String?               @map("decided_by_id")
+    decidedAt     DateTime?             @map("decided_at")
+    decidedVia    ApprovalChannel?      @map("decided_via")
+    decisionNote  String?               @map("decision_note")
+    createdAt     DateTime              @default(now()) @map("created_at")
+    updatedAt     DateTime              @updatedAt @map("updated_at")
+
+    @@index([orgId, branchId, status])
+    @@index([subjectType, subjectId])
+    @@map("approval_requests")
+}
+
+enum ApprovalKind {
+    REFUND
+    TILL_VARIANCE
+}
+
+enum ApprovalRequestStatus {
+    PENDING
+    APPROVED
+    DECLINED
+    CANCELLED
+}
+
+enum ApprovalLevel {
+    SUPERVISOR
+    MANAGER
+}
+
+enum ApprovalChannel {
+    PIN_ON_DEVICE
+    APPROVALS
+}
+
 // ============================================================
 // BG5 — Device / Printer / Terminal Registry
 // ------------------------------------------------------------
@@ -7392,4 +7515,293 @@ model TableHandover {
     @@index([branchId, toUserId, status])
     @@index([branchId, fromUserId, status])
     @@map("table_handovers")
+}
+
+// ── T6 phase 4: stock that moves ──
+
+enum StockKind {
+    COUNT
+    WEIGHT
+    VOLUME
+}
+
+enum SoldAs {
+    AS_BOUGHT
+    MEASURE
+    RECIPE
+    NOT_TRACKED
+}
+
+enum StoreKind {
+    MAIN
+    SECONDARY
+    POINT
+}
+
+enum StockMovementType {
+    RECEIVE
+    ISSUE_OUT
+    ISSUE_IN
+    SALE
+    SALE_REVERSAL
+    REMAKE
+    WASTE
+    STAFF_MEAL
+    ON_THE_HOUSE
+    MISSING
+    FOUND
+    COUNT_ADJUST
+    RETURN_TO_SUPPLIER
+    OPENING
+}
+
+/// T6 — a place stock is kept. One per branch for now (MAIN); the chain comes in phase 5.
+model Store {
+    id               String    @id @default(cuid())
+    orgId            String    @map("org_id")
+    branchId         String    @map("branch_id")
+    name             String
+    kind             StoreKind
+    feedsFromStoreId String?   @map("feeds_from_store_id")
+    isActive         Boolean   @default(true) @map("is_active")
+    createdAt        DateTime  @default(now()) @map("created_at")
+    updatedAt        DateTime  @updatedAt @map("updated_at")
+
+    @@index([branchId])
+    @@map("stores")
+}
+
+/// T6 — which store a station's sends take from.
+model StationStore {
+    id        String      @id @default(cuid())
+    branchId  String      @map("branch_id")
+    station   PrepStation
+    storeId   String      @map("store_id")
+    createdAt DateTime    @default(now()) @map("created_at")
+    updatedAt DateTime    @updatedAt @map("updated_at")
+
+    @@unique([branchId, station])
+    @@map("station_stores")
+}
+
+/// T6 — what a store holds of an item: onHand is the sum of the ledger, kept beside it.
+model StoreLevel {
+    id              String   @id @default(cuid())
+    storeId         String   @map("store_id")
+    inventoryItemId String   @map("inventory_item_id")
+    onHand          Int      @default(0) @map("on_hand")
+    // T6 phase 5 — below minimum the item joins the store's suggestion, up to fillTo.
+    minimum         Int?
+    fillTo          Int?     @map("fill_to")
+    updatedAt       DateTime @updatedAt @map("updated_at")
+
+    @@unique([storeId, inventoryItemId])
+    @@map("store_levels")
+}
+
+/// T6 — every movement of stock, append only (a trigger refuses UPDATE and DELETE). A correction
+/// is a new row. amount is signed whole base units; value = amount x unitCost, signed, exact.
+model StockMovement {
+    id              String            @id @default(cuid())
+    orgId           String            @map("org_id")
+    branchId        String            @map("branch_id")
+    storeId         String            @map("store_id")
+    inventoryItemId String            @map("inventory_item_id")
+    amount          Int
+    type            StockMovementType
+    reason          String?
+    note            String?
+    refType         String?           @map("ref_type")
+    refId           String?           @map("ref_id")
+    orderItemId     String?           @map("order_item_id")
+    userId          String?           @map("user_id")
+    approvedById    String?           @map("approved_by_id")
+    unitCost        Decimal           @map("unit_cost") @db.Decimal(18, 6)
+    value           Decimal           @db.Decimal(14, 2)
+    dedupeKey       String?           @unique @map("dedupe_key")
+    createdAt       DateTime          @default(now()) @map("created_at")
+
+    @@index([branchId, inventoryItemId])
+    @@index([storeId, inventoryItemId])
+    @@index([orderItemId])
+    @@index([refType, refId])
+    @@map("stock_movements")
+}
+
+// ── T6 phase 5: stores ──
+
+enum StoreRequestStatus {
+    REQUESTED
+    ISSUED
+    RECEIVED
+    RECEIVED_SHORT
+    DECLINED
+    NOT_ARRIVED
+}
+
+enum StockCountKind {
+    SPOT
+    FULL
+    BAR_SHIFT
+}
+
+enum StockCountStatus {
+    OPEN
+    CLOSED
+}
+
+/// T6 — a store asks the store that feeds it: REQUESTED -> ISSUED -> RECEIVED (or RECEIVED_SHORT,
+/// DECLINED, NOT_ARRIVED). What was issued and not received stays on the request as a loss on
+/// that trip until a count of the receiving store closes it.
+model StoreRequest {
+    id            String             @id @default(cuid())
+    orgId         String             @map("org_id")
+    branchId      String             @map("branch_id")
+    fromStoreId   String             @map("from_store_id")
+    toStoreId     String             @map("to_store_id")
+    status        StoreRequestStatus @default(REQUESTED)
+    suggested     Boolean            @default(false)
+    note          String?
+    requestedById String             @map("requested_by_id")
+    issuedById    String?            @map("issued_by_id")
+    issuedAt      DateTime?          @map("issued_at")
+    receivedById  String?            @map("received_by_id")
+    receivedAt    DateTime?          @map("received_at")
+    resolvedAt    DateTime?          @map("resolved_at")
+    resolvedByCountId String?        @map("resolved_by_count_id")
+    createdAt     DateTime           @default(now()) @map("created_at")
+    updatedAt     DateTime           @updatedAt @map("updated_at")
+
+    lines StoreRequestLine[]
+
+    @@index([branchId, status])
+    @@map("store_requests")
+}
+
+model StoreRequestLine {
+    id              String  @id @default(cuid())
+    requestId       String  @map("request_id")
+    inventoryItemId String  @map("inventory_item_id")
+    requested       Int
+    issued          Int?
+    received        Int?
+    shortBy         Int?    @map("short_by")
+    shortValue      Decimal? @map("short_value") @db.Decimal(14, 2)
+    unitCost        Decimal? @map("unit_cost") @db.Decimal(18, 6)
+
+    request StoreRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+    @@index([requestId])
+    @@map("store_request_lines")
+}
+
+/// T6 — a simple purchase order: supplier, lines, expected price.
+model PurchaseOrder {
+    id           String   @id @default(cuid())
+    orgId        String   @map("org_id")
+    branchId     String   @map("branch_id")
+    supplierName String   @map("supplier_name")
+    status       String   @default("OPEN")
+    createdById  String   @map("created_by_id")
+    createdAt    DateTime @default(now()) @map("created_at")
+    updatedAt    DateTime @updatedAt @map("updated_at")
+
+    lines PurchaseOrderLine[]
+
+    @@index([branchId])
+    @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+    id                  String  @id @default(cuid())
+    purchaseOrderId     String  @map("purchase_order_id")
+    inventoryItemId     String  @map("inventory_item_id")
+    amount              Int
+    expectedCostPerBase Decimal @map("expected_cost_per_base") @db.Decimal(18, 6)
+
+    purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+
+    @@index([purchaseOrderId])
+    @@map("purchase_order_lines")
+}
+
+/// T6 — goods arriving, against an order or with none. Each line writes RECEIVE and moves the
+/// item's moving weighted average cost.
+model Delivery {
+    id              String   @id @default(cuid())
+    orgId           String   @map("org_id")
+    branchId        String   @map("branch_id")
+    storeId         String   @map("store_id")
+    purchaseOrderId String?  @map("purchase_order_id")
+    supplierName    String?  @map("supplier_name")
+    receivedById    String   @map("received_by_id")
+    createdAt       DateTime @default(now()) @map("created_at")
+
+    lines DeliveryLine[]
+
+    @@index([branchId])
+    @@map("deliveries")
+}
+
+model DeliveryLine {
+    id                  String   @id @default(cuid())
+    deliveryId          String   @map("delivery_id")
+    inventoryItemId     String   @map("inventory_item_id")
+    amount              Int
+    orderedAmount       Int?     @map("ordered_amount")
+    outcome             String
+    costPerBase         Decimal  @map("cost_per_base") @db.Decimal(18, 6)
+    expectedCostPerBase Decimal? @map("expected_cost_per_base") @db.Decimal(18, 6)
+    averageBefore       Decimal  @map("average_before") @db.Decimal(18, 6)
+    averageAfter        Decimal  @map("average_after") @db.Decimal(18, 6)
+    costChanged         Boolean  @default(false) @map("cost_changed")
+    changePct           Decimal? @map("change_pct") @db.Decimal(9, 2)
+
+    delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
+
+    @@index([deliveryId])
+    @@index([inventoryItemId, costChanged])
+    @@map("delivery_lines")
+}
+
+/// T6 — a count. Blind by default; each line compares with the books at the second it is saved,
+/// so selling goes on. Closing writes COUNT_ADJUST rows; a difference above the venue's limit
+/// needs the manager's note first.
+model StockCount {
+    id          String           @id @default(cuid())
+    orgId       String           @map("org_id")
+    branchId    String           @map("branch_id")
+    storeId     String           @map("store_id")
+    kind        StockCountKind
+    status      StockCountStatus @default(OPEN)
+    blind       Boolean          @default(true)
+    openedById  String           @map("opened_by_id")
+    closedById  String?          @map("closed_by_id")
+    closedAt    DateTime?        @map("closed_at")
+    managerNote String?          @map("manager_note")
+    managerNoteById String?      @map("manager_note_by_id")
+    createdAt   DateTime         @default(now()) @map("created_at")
+    updatedAt   DateTime         @updatedAt @map("updated_at")
+
+    lines StockCountLine[]
+
+    @@index([branchId, status])
+    @@map("stock_counts")
+}
+
+model StockCountLine {
+    id              String    @id @default(cuid())
+    countId         String    @map("count_id")
+    inventoryItemId String    @map("inventory_item_id")
+    counted         Int?
+    bookAtSave      Int?      @map("book_at_save")
+    difference      Int?
+    value           Decimal?  @db.Decimal(14, 2)
+    savedAt         DateTime? @map("saved_at")
+    savedById       String?   @map("saved_by_id")
+
+    count StockCount @relation(fields: [countId], references: [id], onDelete: Restrict)
+
+    @@unique([countId, inventoryItemId])
+    @@map("stock_count_lines")
 }
