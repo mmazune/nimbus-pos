@@ -100,12 +100,19 @@ for (const s of SIZES) {
     await shot8(page, `phase6-Booking-Cancel-${s.tag}.png`);
     await rule10(page, `Booking-Cancel ${s.tag}`, log);
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "No-show" }).first().click();
-    await shot8(page, `phase6-Booking-No-Show-${s.tag}.png`);
-    await page.keyboard.press("Escape");
+    // Attention: the venue's late bookings; No-show is offered only once a booking is late.
     await page.getByRole("tab", { name: /^Attention/ }).click();
     await shot8(page, `phase6-Booking-Attention-${s.tag}.png`);
     await rule10(page, `Booking-Attention ${s.tag}`, log);
+    const late = page.locator("[data-res-role]").getByRole("button").filter({ hasText: /\d{2}:\d{2}/ }).first();
+    if (await late.count()) await late.click();
+    const noShow = page.getByRole("button", { name: "No-show" }).first();
+    if (await noShow.count()) {
+      await noShow.click();
+      await shot8(page, `phase6-Booking-No-Show-${s.tag}.png`);
+      await rule10(page, `Booking-No-Show ${s.tag}`, log);
+      await page.keyboard.press("Escape");
+    } else log[`Booking-No-Show ${s.tag}`] = "no late booking on the venue at this hour";
     await page.getByRole("button", { name: "History", exact: true }).click();
     await shot8(page, `phase6-Booking-History-${s.tag}.png`);
     await rule10(page, `Booking-History ${s.tag}`, log);

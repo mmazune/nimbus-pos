@@ -20,37 +20,37 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Floor-Shift-Not-Started-Phone` | 390 × 844 | Waiter | Floor before the shift starts, phone | `/waiter/floor` | U1 | drawn, awaiting the owner |
 | `Cashier-Floor` | 1280 × 800 | Cashier | The cashier’s floor: every table with its waiter, Bill tables marked | `/cashier/floor` | U1 | drawn, awaiting the owner |
 | `Cashier-Floor-Phone` | 390 × 844 | Cashier | The cashier’s floor on a phone | `/cashier/floor` | U1 | drawn, awaiting the owner |
-| `Floor-Tabs` | 1280 × 800 | Waiter | The Tabs area with New tab | `/waiter/floor?area=tabs` | U1, needs E3 | drawn, awaiting the owner |
-| `Floor-Tabs-Phone` | 390 × 844 | Waiter | Tabs on a phone, as rows with their notes | `/waiter/floor?area=tabs` | U1, needs E3 | drawn, awaiting the owner |
-| `Tab-Name` | 1280 × 800 | Waiter | New tab: number given, a note to find the guests | `/waiter/floor?area=tabs#new-tab` | U1, needs E3 | drawn, awaiting the owner |
-| `Tab-Name-Phone` | 390 × 844 | Waiter | New tab on a phone | `/waiter/floor?area=tabs#new-tab` | U1, needs E3 | drawn, awaiting the owner |
+| `Floor-Tabs` | 1280 × 800 | Waiter | The Tabs area with New tab | `/waiter/floor?area=tabs` | U1, needs E3 | built (T5), 20/24 |
+| `Floor-Tabs-Phone` | 390 × 844 | Waiter | Tabs on a phone, as rows with their notes | `/waiter/floor?area=tabs` | U1, needs E3 | built (T5), 20/24 |
+| `Tab-Name` | 1280 × 800 | Waiter | New tab: number given, a note to find the guests | `/waiter/floor?area=tabs#new-tab` | U1, needs E3 | built (T5), 21/24 |
+| `Tab-Name-Phone` | 390 × 844 | Waiter | New tab on a phone | `/waiter/floor?area=tabs#new-tab` | U1, needs E3 | built (T5), 21/24 |
 
 ## 2. Table actions
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Table-Move` | 1280 × 800 | Waiter | Move table: pick a free table; the order goes with the guests | `/waiter/floor?tableId=#move` | U3, needs E3 | drawn, awaiting the owner |
-| `Table-Move-Phone` | 390 × 844 | Waiter | Move table: pick a free table; the order goes with the guests, phone | `/waiter/floor?tableId=#move` | U3, needs E3 | drawn, awaiting the owner |
-| `Table-Join` | 1280 × 800 | Waiter | Join tables: two parties become one bill | `/waiter/floor?tableId=#join` | U3, needs E3 | drawn, awaiting the owner |
-| `Table-Join-Phone` | 390 × 844 | Waiter | Join tables: two parties become one bill, phone | `/waiter/floor?tableId=#join` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Guest` | 1280 × 800 | Waiter | Split by guest: tap a line, then a guest | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Guest-Phone` | 390 × 844 | Waiter | Split by guest: tap a line, then a guest, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Item` | 1280 × 800 | Waiter | Split by item: tap lines to move them to a new bill | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Item-Phone` | 390 × 844 | Waiter | Split by item: tap lines to move them to a new bill, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Amount` | 1280 × 800 | Waiter | Split by amount: the first bill takes a sum, the rest stays | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Amount-Phone` | 390 × 844 | Waiter | Split by amount: the first bill takes a sum, the rest stays, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Even` | 1280 × 800 | Waiter | Split evenly: tap the number of people | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
-| `Split-Even-Phone` | 390 × 844 | Waiter | Split evenly: tap the number of people, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | drawn, awaiting the owner |
+| `Table-Move` | 1280 × 800 | Waiter | Move table: pick a free table; the order goes with the guests | `/waiter/floor?tableId=#move` | U3, needs E3 | built (T5), 23/24 |
+| `Table-Move-Phone` | 390 × 844 | Waiter | Move table: pick a free table; the order goes with the guests, phone | `/waiter/floor?tableId=#move` | U3, needs E3 | built (T5), 23/24 |
+| `Table-Join` | 1280 × 800 | Waiter | Join tables: two parties become one bill | `/waiter/floor?tableId=#join` | U3, needs E3 | built (T5), 22/24 |
+| `Table-Join-Phone` | 390 × 844 | Waiter | Join tables: two parties become one bill, phone | `/waiter/floor?tableId=#join` | U3, needs E3 | built (T5), 22/24 |
+| `Split-Guest` | 1280 × 800 | Waiter | Split by guest: tap a line, then a guest | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 21/24 |
+| `Split-Guest-Phone` | 390 × 844 | Waiter | Split by guest: tap a line, then a guest, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 21/24 |
+| `Split-Item` | 1280 × 800 | Waiter | Split by item: tap lines to move them to a new bill | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 21/24 |
+| `Split-Item-Phone` | 390 × 844 | Waiter | Split by item: tap lines to move them to a new bill, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 21/24 |
+| `Split-Amount` | 1280 × 800 | Waiter | Split by amount: the first bill takes a sum, the rest stays | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 22/24 |
+| `Split-Amount-Phone` | 390 × 844 | Waiter | Split by amount: the first bill takes a sum, the rest stays, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 22/24 |
+| `Split-Even` | 1280 × 800 | Waiter | Split evenly: tap the number of people | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 22/24 |
+| `Split-Even-Phone` | 390 × 844 | Waiter | Split evenly: tap the number of people, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 22/24 |
 | `Discount` | 1280 × 800 | Waiter | Discount: named ones for staff, any other amount needs a supervisor’s PIN | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner |
 | `Discount-Phone` | 390 × 844 | Waiter | Discount: named ones for staff, any other amount needs a supervisor’s PIN, phone | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner |
-| `Change-Waiter` | 1280 × 800 | Supervisor | Change waiter: a supervisor gives a table to another waiter on shift | `/supervisor/floor?tableId=#waiter` | U3, needs E3 | drawn, awaiting the owner |
-| `Change-Waiter-Phone` | 390 × 844 | Supervisor | Change waiter: a supervisor gives a table to another waiter on shift, phone | `/supervisor/floor?tableId=#waiter` | U3, needs E3 | drawn, awaiting the owner |
-| `Handover-Offer` | 1280 × 800 | Waiter | Hand over: offer tables to a named colleague before going home | `/waiter/me#hand-over` | U4, needs E3 | drawn, awaiting the owner |
-| `Handover-Offer-Phone` | 390 × 844 | Waiter | Hand over: offer tables to a named colleague before going home, phone | `/waiter/me#hand-over` | U4, needs E3 | drawn, awaiting the owner |
-| `Handover-Accept` | 1280 × 800 | Waiter | Hand over: the colleague accepts on their own screen | `/waiter/floor#hand-over` | U4, needs E3 | drawn, awaiting the owner |
-| `Handover-Accept-Phone` | 390 × 844 | Waiter | Hand over: the colleague accepts on their own screen, phone | `/waiter/floor#hand-over` | U4, needs E3 | drawn, awaiting the owner |
-| `Line-Move` | 1280 × 800 | Waiter | Move a line to the right table, with no void | `/waiter/floor?tableId=#move-line` | U3, needs E3 | drawn, awaiting the owner |
-| `Line-Move-Phone` | 390 × 844 | Waiter | Move a line to the right table, with no void, phone | `/waiter/floor?tableId=#move-line` | U3, needs E3 | drawn, awaiting the owner |
+| `Change-Waiter` | 1280 × 800 | Supervisor | Change waiter: a supervisor gives a table to another waiter on shift | `/supervisor/floor?tableId=#waiter` | U3, needs E3 | built (T5), 22/24 |
+| `Change-Waiter-Phone` | 390 × 844 | Supervisor | Change waiter: a supervisor gives a table to another waiter on shift, phone | `/supervisor/floor?tableId=#waiter` | U3, needs E3 | built (T5), 22/24 |
+| `Handover-Offer` | 1280 × 800 | Waiter | Hand over: offer tables to a named colleague before going home | `/waiter/me#hand-over` | U4, needs E3 | built (T5), 21/24 |
+| `Handover-Offer-Phone` | 390 × 844 | Waiter | Hand over: offer tables to a named colleague before going home, phone | `/waiter/me#hand-over` | U4, needs E3 | built (T5), 21/24 |
+| `Handover-Accept` | 1280 × 800 | Waiter | Hand over: the colleague accepts on their own screen | `/waiter/floor#hand-over` | U4, needs E3 | built (T5), 22/24 |
+| `Handover-Accept-Phone` | 390 × 844 | Waiter | Hand over: the colleague accepts on their own screen, phone | `/waiter/floor#hand-over` | U4, needs E3 | built (T5), 22/24 |
+| `Line-Move` | 1280 × 800 | Waiter | Move a line to the right table, with no void | `/waiter/floor?tableId=#move-line` | U3, needs E3 | built (T5), 23/24 |
+| `Line-Move-Phone` | 390 × 844 | Waiter | Move a line to the right table, with no void, phone | `/waiter/floor?tableId=#move-line` | U3, needs E3 | built (T5), 23/24 |
 | `Order-Cancel` | 1280 × 800 | Supervisor | Cancel the whole order: every line voided with one reason | `/supervisor/floor?tableId=#cancel` | U3, needs E1 | drawn, awaiting the owner |
 | `Order-Cancel-Phone` | 390 × 844 | Supervisor | Cancel the whole order: every line voided with one reason, phone | `/supervisor/floor?tableId=#cancel` | U3, needs E1 | drawn, awaiting the owner |
 | `Supervisor-PIN-Pad` | 1280 × 800 | Waiter | A supervisor types their PIN on the waiter’s screen to approve | `/waiter/floor?tableId=#approve` | U3, needs E9 | drawn, awaiting the owner |
@@ -64,12 +64,12 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Order-Search-Phone` | 390 × 844 | Waiter | Search results on a phone | `/waiter/floor?tableId=&q=` | U2 | drawn, awaiting the owner |
 | `Order-Search-None` | 1280 × 800 | Waiter | Search finds nothing: say so, offer an open item | `/waiter/floor?tableId=&q=` | U2, open item needs E13 | drawn, awaiting the owner |
 | `Order-Search-None-Phone` | 390 × 844 | Waiter | Nothing found on a phone | `/waiter/floor?tableId=&q=` | U2, open item needs E13 | drawn, awaiting the owner |
-| `Order-Line-Sold-Out` | 1280 × 800 | Waiter | A line not yet sent whose item sold out: red, Send skips it | `/waiter/floor?tableId=` | U2, needs E2 and E10 | drawn, awaiting the owner |
-| `Order-Line-Sold-Out-Phone` | 390 × 844 | Waiter | A line that sold out, on a phone | `/waiter/floor?tableId=` | U2, needs E2 and E10 | drawn, awaiting the owner |
-| `Order-Hold-Fire` | 1280 × 800 | Waiter | Hold and fire: a held main is fired, 3 seconds to undo | `/waiter/floor?tableId=` | U2, needs E5 | drawn, awaiting the owner |
-| `Order-Hold-Fire-Phone` | 390 × 844 | Waiter | A held main with Fire, and the undo after firing | `/waiter/floor?tableId=` | U2, needs E5 | drawn, awaiting the owner |
-| `Order-Line-Allergy` | 1280 × 800 | Waiter | A line’s options: allergy, takeaway, note | `/waiter/floor?tableId=` | U2, needs E5 | drawn, awaiting the owner |
-| `Order-Line-Allergy-Phone` | 390 × 844 | Waiter | A line’s options on a phone | `/waiter/floor?tableId=` | U2, needs E5 | drawn, awaiting the owner |
+| `Order-Line-Sold-Out` | 1280 × 800 | Waiter | A line not yet sent whose item sold out: red, Send skips it | `/waiter/floor?tableId=` | U2, needs E2 and E10 | built (T5), 20/24 |
+| `Order-Line-Sold-Out-Phone` | 390 × 844 | Waiter | A line that sold out, on a phone | `/waiter/floor?tableId=` | U2, needs E2 and E10 | built (T5), 20/24 |
+| `Order-Hold-Fire` | 1280 × 800 | Waiter | Hold and fire: a held main is fired, 3 seconds to undo | `/waiter/floor?tableId=` | U2, needs E5 | built (T5), 22/24 |
+| `Order-Hold-Fire-Phone` | 390 × 844 | Waiter | A held main with Fire, and the undo after firing | `/waiter/floor?tableId=` | U2, needs E5 | built (T5), 22/24 |
+| `Order-Line-Allergy` | 1280 × 800 | Waiter | A line’s options: allergy, takeaway, note | `/waiter/floor?tableId=` | U2, needs E5 | built (T5), 21/24 |
+| `Order-Line-Allergy-Phone` | 390 × 844 | Waiter | A line’s options on a phone | `/waiter/floor?tableId=` | U2, needs E5 | built (T5), 21/24 |
 | `Order-Same-Again` | 1280 × 800 | Waiter | Same again: one tap re-adds the last sent drinks | `/waiter/floor?tableId=` | U2 | drawn, awaiting the owner |
 | `Order-Same-Again-Phone` | 390 × 844 | Waiter | Same again on a phone | `/waiter/floor?tableId=` | U2 | drawn, awaiting the owner |
 | `Order-Subgroup` | 1280 × 800 | Waiter | A group with a sub-group filter row | `/waiter/floor?tableId=` | U2, needs E2 | drawn, awaiting the owner |
@@ -123,14 +123,14 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Bar` | 1920 × 1080 | Bartender | The bar screen: drink tickets, to pour now, the bar store | `/bar (new)` | U5, needs E5 | drawn, awaiting the owner |
-| `Bar-Phone` | 390 × 844 | Bartender | The bar screen on a phone | `/bar (new)` | U5, needs E5 | drawn, awaiting the owner |
-| `Kitchen-Done` | 1920 × 1080 | Chef | Done: tickets already bumped, with bring back | `/kitchen (new)?view=done` | U5, needs E5 | drawn, awaiting the owner |
-| `Kitchen-Done-Phone` | 390 × 844 | Chef | Done on a phone | `/kitchen (new)?view=done` | U5, needs E5 | drawn, awaiting the owner |
-| `Kitchen-Sold-Out` | 1920 × 1080 | Chef | Sold out: mark, back on, numbers left, stock warnings | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | drawn, awaiting the owner |
-| `Kitchen-Sold-Out-Phone` | 390 × 844 | Chef | Sold out on a phone | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | drawn, awaiting the owner |
-| `Kitchen-Set-Number` | 1920 × 1080 | Chef | Set a number: “12 goat stews left”, counted down by each send | `/kitchen (new)?view=sold-out#count` | U5, needs E2 | drawn, awaiting the owner |
-| `Kitchen-Set-Number-Phone` | 390 × 844 | Chef | Set a number on a phone | `/kitchen (new)?view=sold-out#count` | U5, needs E2 | drawn, awaiting the owner |
+| `Bar` | 1920 × 1080 | Bartender | The bar screen: drink tickets, to pour now, the bar store | `/bar (new)` | U5, needs E5 | built (T5), 20/24 |
+| `Bar-Phone` | 390 × 844 | Bartender | The bar screen on a phone | `/bar (new)` | U5, needs E5 | built (T5), 20/24 |
+| `Kitchen-Done` | 1920 × 1080 | Chef | Done: tickets already bumped, with bring back | `/kitchen (new)?view=done` | U5, needs E5 | built (T5), 23/24 |
+| `Kitchen-Done-Phone` | 390 × 844 | Chef | Done on a phone | `/kitchen (new)?view=done` | U5, needs E5 | built (T5), 23/24 |
+| `Kitchen-Sold-Out` | 1920 × 1080 | Chef | Sold out: mark, back on, numbers left, stock warnings | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | built (T5), 22/24 |
+| `Kitchen-Sold-Out-Phone` | 390 × 844 | Chef | Sold out on a phone | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | built (T5), 22/24 |
+| `Kitchen-Set-Number` | 1920 × 1080 | Chef | Set a number: “12 goat stews left”, counted down by each send | `/kitchen (new)?view=sold-out#count` | U5, needs E2 | built (T5), 22/24 |
+| `Kitchen-Set-Number-Phone` | 390 × 844 | Chef | Set a number on a phone | `/kitchen (new)?view=sold-out#count` | U5, needs E2 | built (T5), 22/24 |
 | `Kitchen-Low-Stock` | 1920 × 1080 | Chef | Low stock: one banner on Tickets, the request already written | `/kitchen (new)` | U6, needs E7 and E10 | drawn, awaiting the owner |
 | `Kitchen-Low-Stock-Phone` | 390 × 844 | Chef | Low-stock banner on a phone | `/kitchen (new)` | U6, needs E7 and E10 | drawn, awaiting the owner |
 | `Kitchen-Remake` | 1920 × 1080 | Chef | Remake: stock out again as kitchen error, no second charge | `/kitchen (new)#remake` | U5, needs E6 | drawn, awaiting the owner |
@@ -246,3 +246,12 @@ The other 16 reports of `docs/direction/05-reports.md` (sales by hour, sales by 
 | `Offline-Held-Phone` | 390 × 844 | Waiter | “Not connected” on a phone | `/waiter/floor` | U1, needs E12 | drawn, awaiting the owner |
 
 Every other list, detail and sheet follows these three patterns: grey shapes in the final places while loading, a 72 px tinted circle with one line and one way forward when empty, what happened, what is safe and Try again on an error.
+
+## 12. Built without a drawing (added by T8)
+
+Forms track T5 built on the order screen's table actions sheet that no T7 drawing shows. They follow the drawn sheet pattern (`Table-Join`).
+
+| Drawing | Size | Role | What it shows | Route | Built in | Status |
+|---|---|---|---|---|---|---|
+| `Table-Unjoin` | 1280 × 800 | Supervisor | Split tables again: a table joined onto this bill gets its own bill back | `/supervisor/floor?tableId=#unjoin` | T5 | built (T5), no drawing; follows Table-Join |
+| `Table-Status` | 1280 × 800 | Supervisor | Table status: free, in use, reserved or cleaning, for a table a move left in use | `/supervisor/floor?tableId=#status` | T3 | built (T3), no drawing; follows the option-grid sheet |

@@ -35,6 +35,19 @@ async function invByName(name: string): Promise<string> {
   return hit.id;
 }
 
+async function plainBurger(): Promise<Json> {
+  const mt = await m();
+  const ws = await api<Json>(mt, "GET", "/menu/workspace");
+  const found = (ws.items as Json[]).find((i) => i.name === "Plain beef burger");
+  if (found) return found;
+  const cats = await api<Json[]>(mt, "GET", "/menu/categories");
+  const made = await api<Json>(mt, "POST", "/menu/items", { name: "Plain beef burger", price: 26000, itemType: "FOOD", station: "KITCHEN", categoryId: cats[0].id });
+  const groups = await api<Json[]>(mt, "GET", "/menu/browse-groups");
+  const grill = groups.find((g) => g.section === "FOOD" && /^grill/i.test(g.name));
+  if (grill) await api(mt, "PATCH", `/menu/items/${made.id}/browse`, { browseGroupId: grill.id, browseSubgroupId: null });
+  return made;
+}
+
 async function stores() {
   return api<{ stores: Array<{ id: string; name: string; kind: string; feedsFromStoreId: string | null }>; stations: Array<{ station: string; storeId: string }> }>(await m(), "GET", "/stores");
 }
@@ -177,7 +190,9 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   const { kitchenId } = await kitchenStore();
   await api(await m(), "POST", "/stock/opening", { inventoryItemId: mince, amount: "10", unit: "kg", storeId: kitchenId });
   await api(await m(), "POST", "/stock/opening", { inventoryItemId: bun, amount: "20", unit: "piece", storeId: kitchenId });
-  const burger = await itemByName("Beef burger");
+  // The venue's own burgers ask for a cooking choice; the case adds a plain one as a manager would
+  // (fictional price, in Grill), so the chain is about stock, not choices (T8 decision 25).
+  const burger = await plainBurger();
   await api(await m(), "POST", `/inventory/recipes/${burger.id}`, { ingredients: [{ inventoryItemId: mince, qtyPerUnit: "150", unit: "g" }, { inventoryItemId: bun, qtyPerUnit: "1", unit: "piece" }] });
   await api(await m(), "PATCH", `/menu/items/${burger.id}/sold-as`, { soldAs: "RECIPE" });
   const start = await onHand(kitchenId, mince);
@@ -190,8 +205,8 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   await openTable(w.page, "waiter", table.id);
   for (let round = 0; round < 2; round += 1) {
     await w.page.getByRole("button", { name: "Search the whole menu" }).click();
-    await w.page.getByLabel("Search the whole menu").fill("Beef burg");
-    await w.page.getByRole("button", { name: new RegExp(`^Beef burger, ${Number(burger.price).toLocaleString("en-GB")}`) }).first().click();
+    await w.page.getByLabel("Search the whole menu").fill("Plain beef");
+    await w.page.getByRole("button", { name: /^Plain beef burger, / }).first().click();
     const sheet = w.page.locator("[data-order-item-sheet]");
     if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
     await w.page.locator("[data-order-panel]").getByRole("button", { name: /^Send/ }).click();
@@ -204,7 +219,7 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   await pinSignIn(s.page, "supervisor1");
   await openTable(s.page, "supervisor", table.id);
   const rounds = s.page.locator("[data-order-panel] [data-order-round]");
-  await rounds.first().getByRole("button", { name: /Beef burger/ }).first().click();
+  await rounds.first().getByRole("button", { name: /Plain beef burger/ }).first().click();
   const v = s.page.getByRole("dialog");
   await v.getByRole("tab", { name: /^Not made/ }).or(v.getByRole("button", { name: /^Not made/ })).first().click();
   await v.getByRole("button", { name: "Guest changed their mind" }).click();
@@ -215,13 +230,13 @@ test("A burger takes 150 g of mince, through the screens", async ({ browser }) =
   const c = await terminal(browser, { width: 1920, height: 1080 });
   await pinSignIn(c.page, "chef1");
   await c.page.goto("/kitchen");
-  const ticket = c.page.locator("[data-kitchen-ticket]").filter({ hasText: table.label }).filter({ hasText: "Beef burger" }).filter({ hasNot: c.page.locator('[data-kitchen-line="voided"]') }).first();
+  const ticket = c.page.locator("[data-kitchen-ticket]").filter({ hasText: table.label }).filter({ hasText: "Plain beef burger" }).filter({ hasNot: c.page.locator('[data-kitchen-line="voided"]') }).first();
   await ticket.getByRole("button", { name: "Remake" }).click();
   const rm = c.page.getByRole("dialog");
   await rm.getByRole("button", { name: "Burnt" }).click();
   await shot8(c.page, "phase4-Kitchen-Remake-1920x1080.png");
   await rule10(c.page, "Kitchen-Remake 1920", log);
-  await rm.getByRole("button", { name: /^Remake 1 Beef burger/ }).click();
+  await rm.getByRole("button", { name: /^Remake 1 Plain beef burger/ }).click();
   await expect(c.page.getByText(/made again/)).toBeVisible();
   await expect.poll(async () => start - (await onHand(kitchenId, mince)), { timeout: 15_000 }).toBe(300);
 

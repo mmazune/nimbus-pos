@@ -16,6 +16,8 @@ export type KitSection = {
   label: string;
   icon: OperationalIconName;
   href: string;
+  /** The word on the phone's tab bar when the full one does not fit (T7 decision 3: "Bookings"). */
+  short?: string;
 };
 
 export type TerminalRole = "waiter" | "cashier" | "supervisor" | "kitchen" | "storeKeeper";
@@ -36,7 +38,7 @@ export const terminalSections: Record<TerminalRole, readonly KitSection[]> = {
   ],
   supervisor: [
     { key: "floor", label: "Floor", icon: "floor", href: "/supervisor/floor" },
-    { key: "reservations", label: "Reservations", icon: "reservations", href: "/supervisor/reservations" },
+    { key: "reservations", label: "Reservations", icon: "reservations", href: "/supervisor/reservations", short: "Bookings" },
     { key: "approvals", label: "Approvals", icon: "approvals", href: "/supervisor/approvals" },
     { key: "team", label: "Team", icon: "staff", href: "/supervisor/team" },
     { key: "me", label: "Me", icon: "me", href: "/supervisor/me" },
