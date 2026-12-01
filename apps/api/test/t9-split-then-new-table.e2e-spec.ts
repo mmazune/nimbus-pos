@@ -3,7 +3,14 @@
 // opens table 8. Then four waiters seat twenty tables at once as a coach party walks in. Before
 // T9 the first new order after a split answered 500 every time (T5 decision 20), and two bills
 // opened at the same instant could take the same number. Fictional cast only.
-import { bootWorld, T2World, makeItem, makeTable, ensureShift, openOrder } from './support/t2-helpers';
+import {
+  bootWorld,
+  T2World,
+  makeItem,
+  makeTable,
+  ensureShift,
+  openOrder,
+} from './support/t2-helpers';
 import { makeEmployee } from './support/t6-helpers';
 
 jest.setTimeout(240000);

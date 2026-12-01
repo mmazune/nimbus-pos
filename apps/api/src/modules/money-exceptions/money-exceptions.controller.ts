@@ -79,21 +79,38 @@ export class MoneyExceptionsController {
 
   @Post('pos/orders/:id/open-item')
   @Permissions('pos:orders:write')
-  openItem(@Param('id') id: string, @Body() dto: OpenItemDto, @CurrentUser() u: Me, @Req() req: Request) {
+  openItem(
+    @Param('id') id: string,
+    @Body() dto: OpenItemDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.svc.openItem(ctx(req), me(u), id, dto);
   }
 
   @Post('pos/orders/:id/lines/:itemId/price')
   @HttpCode(200)
   @Permissions('pos:orders:write')
-  price(@Param('id') id: string, @Param('itemId') itemId: string, @Body() dto: PriceChangeDto, @CurrentUser() u: Me, @Req() req: Request) {
+  price(
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+    @Body() dto: PriceChangeDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.svc.changePrice(ctx(req), me(u), id, itemId, dto);
   }
 
   @Post('pos/orders/:id/lines/:itemId/give')
   @HttpCode(200)
   @Permissions('pos:orders:write')
-  give(@Param('id') id: string, @Param('itemId') itemId: string, @Body() dto: GiveAwayDto, @CurrentUser() u: Me, @Req() req: Request) {
+  give(
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+    @Body() dto: GiveAwayDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.svc.giveAway(ctx(req), me(u), id, itemId, dto);
   }
 
@@ -105,28 +122,48 @@ export class MoneyExceptionsController {
 
   @Post('pos/orders/:id/payments/pending')
   @Permissions('pos:payment:create')
-  pending(@Param('id') id: string, @Body() dto: PendingDto, @CurrentUser() u: Me, @Req() req: Request) {
+  pending(
+    @Param('id') id: string,
+    @Body() dto: PendingDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.svc.pendingPayment(ctx(req), me(u), id, dto);
   }
 
   @Post('payments/:id/confirm-pending')
   @HttpCode(200)
   @Permissions('pos:payment:create')
-  confirm(@Param('id') id: string, @Body() dto: ConfirmDto, @CurrentUser() u: Me, @Req() req: Request) {
+  confirm(
+    @Param('id') id: string,
+    @Body() dto: ConfirmDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.svc.confirmPending(ctx(req), me(u), id, dto.reference);
   }
 
   @Post('payments/:id/change-method')
   @HttpCode(200)
   @Permissions('pos:payment:read')
-  changeMethod(@Param('id') id: string, @Body() dto: ChangeMethodDto, @CurrentUser() u: Me, @Req() req: Request) {
+  changeMethod(
+    @Param('id') id: string,
+    @Body() dto: ChangeMethodDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.svc.changeMethod(ctx(req), me(u), id, dto);
   }
 
   @Post('tills/:id/no-sale')
   @HttpCode(200)
   @Permissions('pos:till:open')
-  noSale(@Param('id') id: string, @Body() dto: NoSaleDto, @CurrentUser() u: Me, @Req() req: Request) {
+  noSale(
+    @Param('id') id: string,
+    @Body() dto: NoSaleDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.svc.noSale(ctx(req), me(u), id, dto.reason);
   }
 

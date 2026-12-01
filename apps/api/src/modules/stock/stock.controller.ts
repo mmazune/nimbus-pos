@@ -137,8 +137,18 @@ export class StockController {
     const base = await this.stock.servingsLeft(ctx, menuItemId, servingId || undefined);
     if (!this.availability) return base;
     // T9 phase 2: the venue or item mode, the low mark and "We have it" ride along (additive).
-    const s = await this.availability.answer(this.stock['prisma'], ctx, menuItemId, servingId || null);
-    return { ...base, mode: s.mode, lowServings: s.lowServings, overriddenToday: s.overriddenToday };
+    const s = await this.availability.answer(
+      this.stock['prisma'],
+      ctx,
+      menuItemId,
+      servingId || null,
+    );
+    return {
+      ...base,
+      mode: s.mode,
+      lowServings: s.lowServings,
+      overriddenToday: s.overriddenToday,
+    };
   }
 
   @Get('stock/movements')

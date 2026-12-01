@@ -30,7 +30,13 @@ async function person(role: string, firstName: string): Promise<P> {
   });
   await w.prisma.userRole.create({ data: { userId: u.id, roleId: r.id } });
   await w.prisma.membership.create({
-    data: { userId: u.id, organizationId: w.orgId, branchId: B, roleId: r.id, isDefaultBranch: true },
+    data: {
+      userId: u.id,
+      organizationId: w.orgId,
+      branchId: B,
+      roleId: r.id,
+      isDefaultBranch: true,
+    },
   });
   const login = await http().post('/api/auth/login').send({ email, password });
   expect(login.status).toBe(201);
@@ -52,22 +58,42 @@ async function pinFor(p: P): Promise<string> {
 }
 async function item(name: string, price: number, extra: Record<string, unknown> = {}) {
   return w.prisma.menuItem.create({
-    data: { orgId: w.orgId, branchId: B, categoryId: catId, name: `${name} ${w.run}`, price, itemType: 'FOOD', station: 'KITCHEN', ...extra },
+    data: {
+      orgId: w.orgId,
+      branchId: B,
+      categoryId: catId,
+      name: `${name} ${w.run}`,
+      price,
+      itemType: 'FOOD',
+      station: 'KITCHEN',
+      ...extra,
+    },
   });
 }
 async function table(label: string) {
-  return w.prisma.table.create({ data: { orgId: w.orgId, branchId: B, label: `${label}-${w.run}`, capacity: 4 } });
+  return w.prisma.table.create({
+    data: { orgId: w.orgId, branchId: B, label: `${label}-${w.run}`, capacity: 4 },
+  });
 }
 async function sentOrder(tableId: string, lines: [string, number][]) {
-  const o = await http().post('/api/pos/orders').set(asB(ppl.waiter.token)).send({ serviceType: 'DINE_IN', tableId });
+  const o = await http()
+    .post('/api/pos/orders')
+    .set(asB(ppl.waiter.token))
+    .send({ serviceType: 'DINE_IN', tableId });
   expect(o.status).toBe(201);
   const ids: string[] = [];
   for (const [menuItemId, quantity] of lines) {
-    const a = await http().post(`/api/pos/orders/${o.body.id}/items`).set(asB(ppl.waiter.token)).send({ menuItemId, quantity });
+    const a = await http()
+      .post(`/api/pos/orders/${o.body.id}/items`)
+      .set(asB(ppl.waiter.token))
+      .send({ menuItemId, quantity });
     expect(a.status).toBe(201);
     ids.push(a.body.id);
   }
-  expect((await http().post(`/api/pos/orders/${o.body.id}/send`).set(asB(ppl.waiter.token)).send({})).status).toBeLessThan(300);
+  expect(
+    (await http().post(`/api/pos/orders/${o.body.id}/send`).set(asB(ppl.waiter.token)).send({}))
+      .status,
+  ).toBeLessThan(300);
   return { orderId: o.body.id as string, lineIds: ids };
 }
 async function pay(orderId: string) {
@@ -88,8 +114,16 @@ let stockItem: string;
 
 beforeAll(async () => {
   w = await bootWorld();
-  B = (await w.prisma.branch.create({ data: { organizationId: w.orgId, name: `T9 Fictional Garden ${w.run}` } as any })).id;
-  catId = (await w.prisma.category.create({ data: { orgId: w.orgId, branchId: B, name: `Mains ${w.run}` } as any })).id;
+  B = (
+    await w.prisma.branch.create({
+      data: { organizationId: w.orgId, name: `T9 Fictional Garden ${w.run}` } as any,
+    })
+  ).id;
+  catId = (
+    await w.prisma.category.create({
+      data: { orgId: w.orgId, branchId: B, name: `Mains ${w.run}` } as any,
+    })
+  ).id;
   ppl.manager = await person('Manager', 'Mercy');
   ppl.waiter = await person('Waiter', 'Ali');
   ppl.cashier = await person('Cashier', 'Kato');
@@ -100,7 +134,10 @@ beforeAll(async () => {
     const s = await http().post('/api/shifts/open').set(asB(p.token)).send({});
     expect([200, 201]).toContain(s.status);
   }
-  const t = await http().post('/api/tills/open').set(asB(ppl.cashier.token)).send({ tillCode: `T9-DAY-${w.run}`, openingFloat: 50000 });
+  const t = await http()
+    .post('/api/tills/open')
+    .set(asB(ppl.cashier.token))
+    .send({ tillCode: `T9-DAY-${w.run}`, openingFloat: 50000 });
   expect(t.status).toBe(201);
   tillId = t.body.id;
 });
@@ -113,7 +150,10 @@ describe('A day that will not close (T9 phase 4)', () => {
     fish = (await item('Whole tilapia', 35000)).id;
     const t1 = await sentOrder((await table('1')).id, [[stew, 2]]);
     await pay(t1.orderId);
-    const t2 = await sentOrder((await table('2')).id, [[stew, 1], [soda, 2]]);
+    const t2 = await sentOrder((await table('2')).id, [
+      [stew, 1],
+      [soda, 2],
+    ]);
     const v = await http()
       .post(`/api/pos/orders/${t2.orderId}/items/${t2.lineIds[1]}/void`)
       .set(asB(ppl.manager.token))
@@ -121,35 +161,71 @@ describe('A day that will not close (T9 phase 4)', () => {
     expect(v.status).toBeLessThan(300);
     await pay(t2.orderId);
 
-    const c = await http().post('/api/inventory/items').set(asB(ppl.manager.token)).send({ name: `Beef ${w.run}`, unit: 'g', theoreticalUnitCost: '1' });
+    const c = await http()
+      .post('/api/inventory/items')
+      .set(asB(ppl.manager.token))
+      .send({ name: `Beef ${w.run}`, unit: 'g', theoreticalUnitCost: '1' });
     stockItem = c.body.id;
-    await http().patch(`/api/stock/items/${stockItem}`).set(asB(ppl.manager.token)).send({ stockKind: 'WEIGHT' });
-    await http().put(`/api/stock/items/${stockItem}/cost`).set(asB(ppl.manager.token)).send({ unitCost: '18000' });
-    expect((await http().post('/api/stock/opening').set(asB(ppl.manager.token)).send({ inventoryItemId: stockItem, amount: '10', unit: 'kg' })).status).toBe(201);
+    await http()
+      .patch(`/api/stock/items/${stockItem}`)
+      .set(asB(ppl.manager.token))
+      .send({ stockKind: 'WEIGHT' });
+    await http()
+      .put(`/api/stock/items/${stockItem}/cost`)
+      .set(asB(ppl.manager.token))
+      .send({ unitCost: '18000' });
+    expect(
+      (
+        await http()
+          .post('/api/stock/opening')
+          .set(asB(ppl.manager.token))
+          .send({ inventoryItemId: stockItem, amount: '10', unit: 'kg' })
+      ).status,
+    ).toBe(201);
     const waste = await http()
       .post('/api/stock/take-out')
       .set(asB(ppl.manager.token))
       .send({ inventoryItemId: stockItem, amount: '1', unit: 'kg', reason: 'SPOILED_OR_EXPIRED' });
     expect(waste.status).toBe(201);
-    expect((await http().post(`/api/menu/items/${fish}/sold-out`).set(asB(ppl.chef.token))).status).toBe(200);
+    expect(
+      (await http().post(`/api/menu/items/${fish}/sold-out`).set(asB(ppl.chef.token))).status,
+    ).toBe(200);
   });
 
   it('three loose ends: an open table, an uncounted till, a request on its way', async () => {
-    walkOrder = (await sentOrder((await table('3')).id, [[(await item('Pork ribs', 30000)).id, 1]])).orderId;
-    const k = await http().post('/api/stores').set(asB(ppl.manager.token)).send({ name: `Kitchen ${w.run}`, kind: 'POINT' });
+    walkOrder = (await sentOrder((await table('3')).id, [[(await item('Pork ribs', 30000)).id, 1]]))
+      .orderId;
+    const k = await http()
+      .post('/api/stores')
+      .set(asB(ppl.manager.token))
+      .send({ name: `Kitchen ${w.run}`, kind: 'POINT' });
     expect(k.status).toBe(201);
     const rq = await http()
       .post('/api/store-requests')
       .set(asB(ppl.chef.token))
-      .send({ toStoreId: k.body.id, lines: [{ inventoryItemId: stockItem, amount: '2', unit: 'kg' }] });
+      .send({
+        toStoreId: k.body.id,
+        lines: [{ inventoryItemId: stockItem, amount: '2', unit: 'kg' }],
+      });
     expect(rq.status).toBe(201);
     requestId = rq.body.id;
-    expect((await http().post(`/api/store-requests/${requestId}/issue`).set(asB(ppl.keeper.token)).send({})).status).toBeLessThan(300);
+    expect(
+      (
+        await http()
+          .post(`/api/store-requests/${requestId}/issue`)
+          .set(asB(ppl.keeper.token))
+          .send({})
+      ).status,
+    ).toBeLessThan(300);
 
     const st = await http().get('/api/day-close').set(asB(ppl.manager.token));
     expect(st.status).toBe(200);
     expect(st.body.canClose).toBe(false);
-    expect(st.body.looseEnds.map((l: any) => l.kind).sort()).toEqual(['OPEN_TABLE', 'REQUEST_ON_ITS_WAY', 'TILL_NOT_COUNTED']);
+    expect(st.body.looseEnds.map((l: any) => l.kind).sort()).toEqual([
+      'OPEN_TABLE',
+      'REQUEST_ON_ITS_WAY',
+      'TILL_NOT_COUNTED',
+    ]);
     for (const l of st.body.looseEnds) expect(l.waysOut.length).toBeGreaterThan(0);
 
     const refused = await http().post('/api/day-close').set(asB(ppl.manager.token)).send({});
@@ -159,7 +235,10 @@ describe('A day that will not close (T9 phase 4)', () => {
   });
 
   it('each is cleared its own way: a walk-out with a reason, the till counted, the request received', async () => {
-    const waiterTry = await http().post(`/api/pos/orders/${walkOrder}/walk-out`).set(asB(ppl.waiter.token)).send({ reason: 'left without paying' });
+    const waiterTry = await http()
+      .post(`/api/pos/orders/${walkOrder}/walk-out`)
+      .set(asB(ppl.waiter.token))
+      .send({ reason: 'left without paying' });
     expect(waiterTry.status).toBe(403);
     const wo = await http()
       .post(`/api/pos/orders/${walkOrder}/walk-out`)
@@ -177,7 +256,10 @@ describe('A day that will not close (T9 phase 4)', () => {
     expect(rec.status).toBe(200);
     expect(rec.body.signOff.required).toBe(false);
 
-    const rv = await http().post(`/api/store-requests/${requestId}/receive`).set(asB(ppl.chef.token)).send({ pin: chefPin });
+    const rv = await http()
+      .post(`/api/store-requests/${requestId}/receive`)
+      .set(asB(ppl.chef.token))
+      .send({ pin: chefPin });
     expect(rv.status).toBeLessThan(300);
 
     const st = await http().get('/api/day-close').set(asB(ppl.manager.token));
@@ -193,10 +275,16 @@ describe('A day that will not close (T9 phase 4)', () => {
     const rep = r.body.report;
 
     // Independent sums straight from the rows of that business day in this branch.
-    const pays = await w.prisma.payment.findMany({ where: { branchId: B, createdAt: { gte: start, lt: end }, status: 'COMPLETED' } });
+    const pays = await w.prisma.payment.findMany({
+      where: { branchId: B, createdAt: { gte: start, lt: end }, status: 'COMPLETED' },
+    });
     const paid = pays.reduce((s, p) => s + Number(p.amount), 0);
-    const voids = await w.prisma.orderItem.findMany({ where: { voidedAt: { gte: start, lt: end }, order: { branchId: B } } });
-    const waste = await w.prisma.stockMovement.findMany({ where: { branchId: B, createdAt: { gte: start, lt: end }, type: { in: ['WASTE', 'REMAKE'] } } });
+    const voids = await w.prisma.orderItem.findMany({
+      where: { voidedAt: { gte: start, lt: end }, order: { branchId: B } },
+    });
+    const waste = await w.prisma.stockMovement.findMany({
+      where: { branchId: B, createdAt: { gte: start, lt: end }, type: { in: ['WASTE', 'REMAKE'] } },
+    });
     expect(rep.paidTotal).toBe(paid.toFixed(2));
     expect(rep.voidValue).toBe(voids.reduce((s, v) => s + Number(v.subtotal), 0).toFixed(2));
     expect(rep.wasteValue).toBe((-waste.reduce((s, m) => s + Number(m.value), 0)).toFixed(2));
@@ -214,7 +302,9 @@ describe('A day that will not close (T9 phase 4)', () => {
     expect(st.body.closed).toBe(true);
     const again = await http().post('/api/day-close').set(asB(ppl.manager.token)).send({});
     expect([again.status, again.body.code]).toEqual([409, 'DAY_CLOSED']);
-    const kept = await http().get(`/api/day-close/report?day=${st.body.day}`).set(asB(ppl.manager.token));
+    const kept = await http()
+      .get(`/api/day-close/report?day=${st.body.day}`)
+      .set(asB(ppl.manager.token));
     expect(kept.body.report.paidTotal).toBe('69000.00');
     const avail = await w.prisma.menuItemAvailability.findUnique({ where: { menuItemId: fish } });
     expect(avail?.state).toBe('AVAILABLE');
@@ -235,13 +325,22 @@ describe('A day that will not close (T9 phase 4)', () => {
       const q = r.key === 'stock-movements' ? `?inventoryItemId=${stockItem}` : '';
       const j = await http().get(`/api/report-book/${r.key}${q}`).set(asB(ppl.manager.token));
       expect([r.key, j.status]).toEqual([r.key, 200]);
-      expect(j.body).toMatchObject({ number: r.number, branchId: B, columns: expect.any(Array), rows: expect.any(Array) });
-      const c = await http().get(`/api/report-book/${r.key}${q}${q ? '&' : '?'}format=csv`).set(asB(ppl.manager.token));
+      expect(j.body).toMatchObject({
+        number: r.number,
+        branchId: B,
+        columns: expect.any(Array),
+        rows: expect.any(Array),
+      });
+      const c = await http()
+        .get(`/api/report-book/${r.key}${q}${q ? '&' : '?'}format=csv`)
+        .set(asB(ppl.manager.token));
       expect([r.key, c.status]).toEqual([r.key, 200]);
       expect(c.text.split('\n')[0]).toBe(j.body.columns.join(','));
     }
     for (const k of ['day', 'payments-by-method', 'refunds', 'cost-and-margin', 'exceptions']) {
-      expect((await http().get(`/api/report-book/${k}`).set(asB(ppl.waiter.token))).status).toBe(403);
+      expect((await http().get(`/api/report-book/${k}`).set(asB(ppl.waiter.token))).status).toBe(
+        403,
+      );
     }
     const waste = await http().get('/api/report-book/waste').set(asB(ppl.manager.token));
     // 1 kg of beef at 18,000; the soda voided as made carries no cost (not tracked), so it adds nothing.

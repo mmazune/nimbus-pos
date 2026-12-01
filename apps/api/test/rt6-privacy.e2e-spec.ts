@@ -65,7 +65,10 @@ describe('Credentials (step 3)', () => {
         .post('/api/auth/invitations/accept')
         .send({ invitationToken: token, newPassword: chosen });
     }
-    const login = await w.http().post('/api/auth/login').send({ email: owner.email, password: chosen });
+    const login = await w
+      .http()
+      .post('/api/auth/login')
+      .send({ email: owner.email, password: chosen });
     expect(login.status).toBe(401);
   });
 
@@ -160,15 +163,12 @@ describe('Credentials (step 3)', () => {
   });
 
   it('forgot-password never answers a token on this (non-production) server with the stub off', async () => {
-    const r = await w
-      .http()
-      .post('/api/auth/forgot-password')
-      .send({ email: 'waiter@demo.local' });
+    const r = await w.http().post('/api/auth/forgot-password').send({ email: 'waiter@demo.local' });
     expect(r.status).toBeLessThan(300);
     expect(JSON.stringify(r.body)).not.toMatch(/token/i);
   });
 
-  it('no list a waiter, cashier or supervisor can read carries a hash, a PIN or another person\'s pay', async () => {
+  it("no list a waiter, cashier or supervisor can read carries a hash, a PIN or another person's pay", async () => {
     const paths = [
       '/api/hr/employees',
       '/api/hr/leave',
@@ -186,7 +186,11 @@ describe('Credentials (step 3)', () => {
         const r = await w.http().get(p).set(w.as(who.token));
         const found = findSecrets(JSON.stringify(r.body ?? ''), []);
         if (found.length) hits.push(`${who.firstName} ${p}: ${found.join(',')}`);
-        if (who !== manager && r.status === 200 && /"(salaryAmount|baseSalary|grossPay)":\s*"?[1-9]/.test(JSON.stringify(r.body))) {
+        if (
+          who !== manager &&
+          r.status === 200 &&
+          /"(salaryAmount|baseSalary|grossPay)":\s*"?[1-9]/.test(JSON.stringify(r.body))
+        ) {
           hits.push(`${who.firstName} ${p}: pay`);
         }
       }

@@ -99,7 +99,9 @@ describe('Order numbers (R2)', () => {
   });
 
   it('ten orders opened at the same instant all open, with ten different numbers', async () => {
-    const tables = await Promise.all(Array.from({ length: 10 }, (_, i) => makeTable(w, `RT6-C${i}`)));
+    const tables = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => makeTable(w, `RT6-C${i}`)),
+    );
     const res = await Promise.all(
       tables.map((t, i) =>
         w
@@ -131,7 +133,9 @@ describe('The last serving (step 7)', () => {
       orders.push(o);
     }
     const res = await Promise.all(
-      orders.map((o) => w.http().post(`/api/pos/orders/${o}/send`).set(w.as(waiter.token)).send({})),
+      orders.map((o) =>
+        w.http().post(`/api/pos/orders/${o}/send`).set(w.as(waiter.token)).send({}),
+      ),
     );
     const sent = await w.prisma.orderItem.count({
       where: { menuItemId: dish.id, sentAt: { not: null } },

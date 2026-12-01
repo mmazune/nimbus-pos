@@ -6,8 +6,7 @@ import { CurrentUser, RequireBranchContext } from '../../common/decorators';
 import { StaffAlertsService } from './staff-alerts.service';
 
 type Me = { id: string; roles?: ({ jobRole?: JobRole | null } | null)[] };
-const rolesOf = (u: Me) =>
-  (u.roles ?? []).map((r) => r?.jobRole).filter((r): r is JobRole => !!r);
+const rolesOf = (u: Me) => (u.roles ?? []).map((r) => r?.jobRole).filter((r): r is JobRole => !!r);
 
 /**
  * T9 phase 2 — alerts read per person (04-alerts.md). Anyone signed in reads the alerts told to

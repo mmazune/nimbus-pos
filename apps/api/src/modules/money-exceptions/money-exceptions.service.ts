@@ -48,7 +48,9 @@ export class MoneyExceptionsService {
     const u = await this.prisma.user.findUnique({
       where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
       include: {
-        userRoles: { include: { role: { include: { rolePermissions: { include: { permission: true } } } } } },
+        userRoles: {
+          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+        },
         memberships: { where: { branchId: ctx.branchId, status: 'ACTIVE' }, select: { id: true } },
       },
     });
@@ -62,23 +64,37 @@ export class MoneyExceptionsService {
       (await bcrypt.compare(String(pin), u.quickPinHash));
     if (!ok) {
       await recordPinRefused(this.prisma, callerId, ctx.branchId, what);
-      throw new UnauthorizedException({ code: 'PIN_NOT_RECOGNISED', message: 'PIN not recognised' });
+      throw new UnauthorizedException({
+        code: 'PIN_NOT_RECOGNISED',
+        message: 'PIN not recognised',
+      });
     }
-    const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) => ur.role.rolePermissions.map((rp) => rp.permission.action));
+    const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
+      ur.role.rolePermissions.map((rp) => rp.permission.action),
+    );
     if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
-      throw new ForbiddenException({ code: 'NEEDS_SUPERVISOR', message: 'A supervisor confirms this one' });
+      throw new ForbiddenException({
+        code: 'NEEDS_SUPERVISOR',
+        message: 'A supervisor confirms this one',
+      });
     }
     return u!.id;
   }
 
   private async lockOpen(tx: Tx, ctx: Ctx, orderId: string) {
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
-    const o = await tx.order.findFirst({ where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId } });
+    const o = await tx.order.findFirst({
+      where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
     if (!o) throw new NotFoundException('Order not found');
-    if (!(OPEN as readonly string[]).includes(o.status)) throw new ConflictException(`A ${o.status} order cannot change`);
+    if (!(OPEN as readonly string[]).includes(o.status))
+      throw new ConflictException(`A ${o.status} order cannot change`);
     const paid = await tx.payment.count({ where: { orderId, status: 'COMPLETED' } });
     if (paid > 0) {
-      throw new ConflictException({ code: 'ORDER_HAS_PAYMENT', message: 'This bill already has a payment' });
+      throw new ConflictException({
+        code: 'ORDER_HAS_PAYMENT',
+        message: 'This bill already has a payment',
+      });
     }
     return o;
   }
@@ -90,7 +106,14 @@ export class MoneyExceptionsService {
     return l;
   }
 
-  private async log(me: Me, action: string, ctx: Ctx, entityType: string, entityId: string, m: Record<string, unknown>) {
+  private async log(
+    me: Me,
+    action: string,
+    ctx: Ctx,
+    entityType: string,
+    entityId: string,
+    m: Record<string, unknown>,
+  ) {
     await this.audit.log({
       actorUserId: me.id,
       action,
@@ -103,9 +126,14 @@ export class MoneyExceptionsService {
   /** The hidden menu item an open item's line hangs on: one per station, never on the menu. */
   private async openItemCarrier(tx: Tx, ctx: Ctx, station: PrepStation) {
     const name = `Open item (${station.toLowerCase()})`;
-    const found = await tx.menuItem.findFirst({ where: { branchId: ctx.branchId, name, isActive: false } });
+    const found = await tx.menuItem.findFirst({
+      where: { branchId: ctx.branchId, name, isActive: false },
+    });
     if (found) return found;
-    const cat = await tx.category.findFirst({ where: { branchId: ctx.branchId }, orderBy: { createdAt: 'asc' } });
+    const cat = await tx.category.findFirst({
+      where: { branchId: ctx.branchId },
+      orderBy: { createdAt: 'asc' },
+    });
     if (!cat) throw new ConflictException('The branch has no menu category yet');
     return tx.menuItem.create({
       data: {
@@ -126,14 +154,21 @@ export class MoneyExceptionsService {
     ctx: Ctx,
     me: Me,
     orderId: string,
-    dto: { name: string; price: string; quantity?: number; station?: PrepStation; supervisorPin?: string },
+    dto: {
+      name: string;
+      price: string;
+      quantity?: number;
+      station?: PrepStation;
+      supervisorPin?: string;
+    },
   ) {
     const price = new Decimal(dto.price);
     if (price.lte(0)) throw new BadRequestException('An open item has a price above zero');
     const qty = dto.quantity ?? 1;
     const cap = new Decimal((await this.settings(ctx))?.openItemCap ?? 20000);
     let approvedById: string | null = null;
-    const answers = me.permissions.includes(ANSWER_KEY) || me.permissions.includes(ANSWER_MANAGER_KEY);
+    const answers =
+      me.permissions.includes(ANSWER_KEY) || me.permissions.includes(ANSWER_MANAGER_KEY);
     if (price.gt(cap) && !answers) {
       if (!dto.supervisorPin) {
         throw new ForbiddenException({
@@ -166,17 +201,39 @@ export class MoneyExceptionsService {
       reason: dto.name.trim(),
       value: money(price.mul(qty)).toFixed(2),
       approvedById,
-      detail: { name: dto.name.trim(), price: money(price).toFixed(2), quantity: qty, cap: cap.toFixed(2) },
+      detail: {
+        name: dto.name.trim(),
+        price: money(price).toFixed(2),
+        quantity: qty,
+        cap: cap.toFixed(2),
+      },
     });
-    return { orderItemId: line.id, name: dto.name.trim(), price: money(price).toFixed(2), quantity: qty, approvedById };
+    return {
+      orderItemId: line.id,
+      name: dto.name.trim(),
+      price: money(price).toFixed(2),
+      quantity: qty,
+      approvedById,
+    };
   }
 
   /** Change the price on a line: always a supervisor's PIN; old and new price and a reason kept. */
-  async changePrice(ctx: Ctx, me: Me, orderId: string, itemId: string, dto: { price: string; reason: string; supervisorPin: string }) {
+  async changePrice(
+    ctx: Ctx,
+    me: Me,
+    orderId: string,
+    itemId: string,
+    dto: { price: string; reason: string; supervisorPin: string },
+  ) {
     const to = new Decimal(dto.price);
     if (to.lt(0)) throw new BadRequestException('A price is not negative');
     if (!dto.reason?.trim()) throw new BadRequestException('A price change needs a reason');
-    const approvedById = await this.supervisorFromPin(ctx, dto.supervisorPin, me.id, 'price-change');
+    const approvedById = await this.supervisorFromPin(
+      ctx,
+      dto.supervisorPin,
+      me.id,
+      'price-change',
+    );
     const res = await this.prisma.$transaction(async (tx) => {
       await this.lockOpen(tx, ctx, orderId);
       const l = await this.line(tx, orderId, itemId);
@@ -189,7 +246,12 @@ export class MoneyExceptionsService {
           normalPrice: l.normalPrice ?? from,
           metadata: {
             ...((l.metadata as Prisma.JsonObject | null) ?? {}),
-            priceChange: { from: from.toFixed(2), to: money(to).toFixed(2), reason: dto.reason.trim(), approvedById },
+            priceChange: {
+              from: from.toFixed(2),
+              to: money(to).toFixed(2),
+              reason: dto.reason.trim(),
+              approvedById,
+            },
           } as Prisma.InputJsonValue,
         },
       });
@@ -203,16 +265,31 @@ export class MoneyExceptionsService {
       approvedById,
       detail: { from: res.from.toFixed(2), to: money(to).toFixed(2) },
     });
-    return { orderItemId: itemId, from: res.from.toFixed(2), to: money(to).toFixed(2), approvedById };
+    return {
+      orderItemId: itemId,
+      from: res.from.toFixed(2),
+      to: money(to).toFixed(2),
+      approvedById,
+    };
   }
 
   /** On the house, or a staff meal: their own actions (never a 100% discount), reason and for whom. */
-  async giveAway(ctx: Ctx, me: Me, orderId: string, itemId: string, dto: { kind: 'ON_THE_HOUSE' | 'STAFF_MEAL'; reason: string; forWhom?: string }) {
+  async giveAway(
+    ctx: Ctx,
+    me: Me,
+    orderId: string,
+    itemId: string,
+    dto: { kind: 'ON_THE_HOUSE' | 'STAFF_MEAL'; reason: string; forWhom?: string },
+  ) {
     if (!me.permissions.includes(ANSWER_KEY) && !me.permissions.includes(ANSWER_MANAGER_KEY)) {
-      throw new ForbiddenException({ code: 'NEEDS_SUPERVISOR', message: 'A supervisor or manager gives this' });
+      throw new ForbiddenException({
+        code: 'NEEDS_SUPERVISOR',
+        message: 'A supervisor or manager gives this',
+      });
     }
     if (!dto.reason?.trim()) throw new BadRequestException('Give a reason');
-    if (dto.kind === 'STAFF_MEAL' && !dto.forWhom?.trim()) throw new BadRequestException('A staff meal names who it is for');
+    if (dto.kind === 'STAFF_MEAL' && !dto.forWhom?.trim())
+      throw new BadRequestException('A staff meal names who it is for');
     const res = await this.prisma.$transaction(async (tx) => {
       await this.lockOpen(tx, ctx, orderId);
       const l = await this.line(tx, orderId, itemId);
@@ -225,46 +302,84 @@ export class MoneyExceptionsService {
           normalPrice: l.normalPrice ?? l.price,
           metadata: {
             ...((l.metadata as Prisma.JsonObject | null) ?? {}),
-            given: { kind: dto.kind, reason: dto.reason.trim(), forWhom: dto.forWhom?.trim() ?? null, value: value.toFixed(2), byUserId: me.id },
+            given: {
+              kind: dto.kind,
+              reason: dto.reason.trim(),
+              forWhom: dto.forWhom?.trim() ?? null,
+              value: value.toFixed(2),
+              byUserId: me.id,
+            },
           } as Prisma.InputJsonValue,
         },
       });
       await this.orders.recalcOrderTotals(orderId, tx);
       return value;
     });
-    await this.log(me, dto.kind === 'ON_THE_HOUSE' ? 'ON_THE_HOUSE' : 'STAFF_MEAL_GIVEN', ctx, 'OrderItem', itemId, {
-      orderId,
-      reason: dto.reason.trim(),
-      value: res.toFixed(2),
-      detail: { forWhom: dto.forWhom?.trim() ?? null },
-    });
+    await this.log(
+      me,
+      dto.kind === 'ON_THE_HOUSE' ? 'ON_THE_HOUSE' : 'STAFF_MEAL_GIVEN',
+      ctx,
+      'OrderItem',
+      itemId,
+      {
+        orderId,
+        reason: dto.reason.trim(),
+        value: res.toFixed(2),
+        detail: { forWhom: dto.forWhom?.trim() ?? null },
+      },
+    );
     return { orderItemId: itemId, kind: dto.kind, value: res.toFixed(2) };
   }
 
   /** A tip at payment (a venue setting): kept apart from sales, tied to the bill and method. */
   async tip(ctx: Ctx, me: Me, orderId: string, dto: { amount: string; method: PaymentMethod }) {
     const s = await this.settings(ctx);
-    if (!s?.tipsAtPayment) throw new ConflictException({ code: 'TIPS_OFF', message: 'This venue takes no tips at payment' });
+    if (!s?.tipsAtPayment)
+      throw new ConflictException({
+        code: 'TIPS_OFF',
+        message: 'This venue takes no tips at payment',
+      });
     const amount = new Decimal(dto.amount);
     if (amount.lte(0)) throw new BadRequestException('A tip is above zero');
-    const o = await this.prisma.order.findFirst({ where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId } });
+    const o = await this.prisma.order.findFirst({
+      where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
     if (!o) throw new NotFoundException('Order not found');
     const t = await this.prisma.tip.create({
-      data: { orgId: ctx.organizationId, branchId: ctx.branchId, orderId, amount: money(amount), method: dto.method, byUserId: me.id },
+      data: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        orderId,
+        amount: money(amount),
+        method: dto.method,
+        byUserId: me.id,
+      },
     });
-    await this.log(me, 'TIP_RECORDED', ctx, 'Tip', t.id, { orderId, value: money(amount).toFixed(2), detail: { method: dto.method } });
+    await this.log(me, 'TIP_RECORDED', ctx, 'Tip', t.id, {
+      orderId,
+      value: money(amount).toFixed(2),
+      detail: { method: dto.method },
+    });
     return t;
   }
 
   /** Mobile money sent, no confirmation yet: a PENDING payment; the tile says "Paying". */
-  async pendingPayment(ctx: Ctx, me: Me, orderId: string, dto: { amount: string; payerPhone?: string }) {
+  async pendingPayment(
+    ctx: Ctx,
+    me: Me,
+    orderId: string,
+    dto: { amount: string; payerPhone?: string },
+  ) {
     const amount = new Decimal(dto.amount);
     if (amount.lte(0)) throw new BadRequestException('An amount above zero');
     const p = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
-      const o = await tx.order.findFirst({ where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId } });
+      const o = await tx.order.findFirst({
+        where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
+      });
       if (!o) throw new NotFoundException('Order not found');
-      if (!(OPEN as readonly string[]).includes(o.status)) throw new ConflictException(`A ${o.status} order takes no payment`);
+      if (!(OPEN as readonly string[]).includes(o.status))
+        throw new ConflictException(`A ${o.status} order takes no payment`);
       const p = await tx.payment.create({
         data: {
           orgId: ctx.organizationId,
@@ -289,12 +404,17 @@ export class MoneyExceptionsService {
       });
       return p;
     });
-    await this.log(me, 'PAYMENT_PENDING_STARTED', ctx, 'Payment', p.id, { orderId, value: p.amount.toString() });
+    await this.log(me, 'PAYMENT_PENDING_STARTED', ctx, 'Payment', p.id, {
+      orderId,
+      value: p.amount.toString(),
+    });
     return p;
   }
 
   private async payment(ctx: Ctx, id: string) {
-    const p = await this.prisma.payment.findFirst({ where: { id, branchId: ctx.branchId, orgId: ctx.organizationId } });
+    const p = await this.prisma.payment.findFirst({
+      where: { id, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
     if (!p) throw new NotFoundException('Payment not found');
     return p;
   }
@@ -306,7 +426,12 @@ export class MoneyExceptionsService {
     const done = await this.prisma.$transaction(async (tx) => {
       const c = await tx.payment.updateMany({
         where: { id: p.id, status: 'PENDING' },
-        data: { status: 'COMPLETED', externalTransactionId: reference.trim(), verificationStatus: 'VERIFIED', postedAt: new Date() },
+        data: {
+          status: 'COMPLETED',
+          externalTransactionId: reference.trim(),
+          verificationStatus: 'VERIFIED',
+          postedAt: new Date(),
+        },
       });
       if (c.count !== 1) throw new ConflictException('This payment is not pending');
       await this.alerts.clear(tx, ctx, 'PAYMENT_PENDING', 'Payment', p.id, 'reference entered');
@@ -327,7 +452,12 @@ export class MoneyExceptionsService {
    * counted needs a supervisor's PIN; after the count only a manager writes a correction (the
    * payment row keeps its method; the correction is recorded beside it).
    */
-  async changeMethod(ctx: Ctx, me: Me, paymentId: string, dto: { method: PaymentMethod; reason: string; supervisorPin?: string; reference?: string }) {
+  async changeMethod(
+    ctx: Ctx,
+    me: Me,
+    paymentId: string,
+    dto: { method: PaymentMethod; reason: string; supervisorPin?: string; reference?: string },
+  ) {
     if (!dto.reason?.trim()) throw new BadRequestException('Give a reason');
     const p = await this.payment(ctx, paymentId);
     if (p.method === dto.method) throw new BadRequestException('That is already the method');
@@ -341,7 +471,15 @@ export class MoneyExceptionsService {
             verificationStatus: dto.method === 'CASH' ? 'NOT_REQUIRED' : 'VERIFIED',
             externalTransactionId: dto.reference ?? null,
             postedAt: new Date(),
-            metadata: { ...((p.metadata as Prisma.JsonObject | null) ?? {}), methodChange: { from: p.method, to: dto.method, reason: dto.reason.trim(), byUserId: me.id } } as Prisma.InputJsonValue,
+            metadata: {
+              ...((p.metadata as Prisma.JsonObject | null) ?? {}),
+              methodChange: {
+                from: p.method,
+                to: dto.method,
+                reason: dto.reason.trim(),
+                byUserId: me.id,
+              },
+            } as Prisma.InputJsonValue,
           },
         });
         if (c.count !== 1) throw new ConflictException('This payment is not pending');
@@ -349,12 +487,22 @@ export class MoneyExceptionsService {
         return c;
       });
       await this.log(me, 'PAYMENT_METHOD_CHANGED', ctx, 'Payment', p.id, {
-        orderId: p.orderId, reason: dto.reason.trim(), value: p.amount.toString(), detail: { from: p.method, to: dto.method, when: 'pending' },
+        orderId: p.orderId,
+        reason: dto.reason.trim(),
+        value: p.amount.toString(),
+        detail: { from: p.method, to: dto.method, when: 'pending' },
       });
       await this.orders.settleIfPaid(me.id, ctx, p.orderId, {});
-      return { paymentId: p.id, status: 'COMPLETED', from: p.method, to: dto.method, done: done.count === 1 };
+      return {
+        paymentId: p.id,
+        status: 'COMPLETED',
+        from: p.method,
+        to: dto.method,
+        done: done.count === 1,
+      };
     }
-    if (p.status !== 'COMPLETED') throw new ConflictException(`A ${p.status} payment cannot change`);
+    if (p.status !== 'COMPLETED')
+      throw new ConflictException(`A ${p.status} payment cannot change`);
     const till = p.tillCode
       ? await this.prisma.tillSession.findFirst({
           where: { branchId: ctx.branchId, tillCode: p.tillCode, openedAt: { lte: p.createdAt } },
@@ -367,56 +515,111 @@ export class MoneyExceptionsService {
     const counted = !!till && till.status !== 'OPEN';
     if (!counted) {
       if (!dto.supervisorPin) {
-        throw new ForbiddenException({ code: 'NEEDS_SUPERVISOR_PIN', message: 'Before the count a supervisor confirms with their PIN' });
+        throw new ForbiddenException({
+          code: 'NEEDS_SUPERVISOR_PIN',
+          message: 'Before the count a supervisor confirms with their PIN',
+        });
       }
-      const approvedById = await this.supervisorFromPin(ctx, dto.supervisorPin, me.id, 'change-method');
+      const approvedById = await this.supervisorFromPin(
+        ctx,
+        dto.supervisorPin,
+        me.id,
+        'change-method',
+      );
       await this.prisma.payment.update({
         where: { id: p.id },
         data: {
           method: dto.method,
-          metadata: { ...((p.metadata as Prisma.JsonObject | null) ?? {}), methodChange: { from: p.method, to: dto.method, reason: dto.reason.trim(), approvedById, byUserId: me.id } } as Prisma.InputJsonValue,
+          metadata: {
+            ...((p.metadata as Prisma.JsonObject | null) ?? {}),
+            methodChange: {
+              from: p.method,
+              to: dto.method,
+              reason: dto.reason.trim(),
+              approvedById,
+              byUserId: me.id,
+            },
+          } as Prisma.InputJsonValue,
         },
       });
       await this.log(me, 'PAYMENT_METHOD_CHANGED', ctx, 'Payment', p.id, {
-        orderId: p.orderId, reason: dto.reason.trim(), value: p.amount.toString(), approvedById, detail: { from: p.method, to: dto.method, when: 'before the count' },
+        orderId: p.orderId,
+        reason: dto.reason.trim(),
+        value: p.amount.toString(),
+        approvedById,
+        detail: { from: p.method, to: dto.method, when: 'before the count' },
       });
       return { paymentId: p.id, from: p.method, to: dto.method, approvedById, correction: false };
     }
     if (!me.permissions.includes(ANSWER_MANAGER_KEY)) {
-      throw new ForbiddenException({ code: 'NEEDS_MANAGER', message: 'After the count only a manager writes a correction' });
+      throw new ForbiddenException({
+        code: 'NEEDS_MANAGER',
+        message: 'After the count only a manager writes a correction',
+      });
     }
     await this.prisma.payment.update({
       where: { id: p.id },
       data: {
-        metadata: { ...((p.metadata as Prisma.JsonObject | null) ?? {}), methodCorrection: { from: p.method, to: dto.method, reason: dto.reason.trim(), byUserId: me.id, at: new Date().toISOString() } } as Prisma.InputJsonValue,
+        metadata: {
+          ...((p.metadata as Prisma.JsonObject | null) ?? {}),
+          methodCorrection: {
+            from: p.method,
+            to: dto.method,
+            reason: dto.reason.trim(),
+            byUserId: me.id,
+            at: new Date().toISOString(),
+          },
+        } as Prisma.InputJsonValue,
       },
     });
     await this.log(me, 'PAYMENT_METHOD_CHANGED', ctx, 'Payment', p.id, {
-      orderId: p.orderId, reason: dto.reason.trim(), value: p.amount.toString(), detail: { from: p.method, to: dto.method, when: 'after the count: a correction entry', tillId: till?.id },
+      orderId: p.orderId,
+      reason: dto.reason.trim(),
+      value: p.amount.toString(),
+      detail: {
+        from: p.method,
+        to: dto.method,
+        when: 'after the count: a correction entry',
+        tillId: till?.id,
+      },
     });
     return { paymentId: p.id, from: p.method, to: dto.method, correction: true };
   }
 
   /** The drawer opened with no sale: the cashier alone, with a reason; counted on the till report. */
   async noSale(ctx: Ctx, me: Me, tillId: string, reason: string) {
-    if (!reason?.trim()) throw new BadRequestException('Opening the drawer with no sale needs a reason');
-    const t = await this.prisma.tillSession.findFirst({ where: { id: tillId, branchId: ctx.branchId, orgId: ctx.organizationId } });
+    if (!reason?.trim())
+      throw new BadRequestException('Opening the drawer with no sale needs a reason');
+    const t = await this.prisma.tillSession.findFirst({
+      where: { id: tillId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
     if (!t) throw new NotFoundException('Till not found');
     if (t.status !== 'OPEN') throw new ConflictException('The till is not open');
-    await this.log(me, 'DRAWER_OPENED_NO_SALE', ctx, 'TillSession', t.id, { reason: reason.trim(), detail: { tillCode: t.tillCode } });
+    await this.log(me, 'DRAWER_OPENED_NO_SALE', ctx, 'TillSession', t.id, {
+      reason: reason.trim(),
+      detail: { tillCode: t.tillCode },
+    });
     return { tillId: t.id, tillCode: t.tillCode, reason: reason.trim() };
   }
 
   /** Happy hour: a price for one item between set hours on set days. */
-  async setHappyHour(ctx: Ctx, me: Me, dto: { menuItemId: string; price: string; days: number[]; from: string; to: string }) {
-    const item = await this.prisma.menuItem.findFirst({ where: { id: dto.menuItemId, branchId: ctx.branchId } });
+  async setHappyHour(
+    ctx: Ctx,
+    me: Me,
+    dto: { menuItemId: string; price: string; days: number[]; from: string; to: string },
+  ) {
+    const item = await this.prisma.menuItem.findFirst({
+      where: { id: dto.menuItemId, branchId: ctx.branchId },
+    });
     if (!item) throw new NotFoundException('Menu item not found');
     const mins = (hhmm: string) => {
       const m = /^(\d{2}):(\d{2})$/.exec(hhmm);
-      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) throw new BadRequestException('Times are HH:MM');
+      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59)
+        throw new BadRequestException('Times are HH:MM');
       return Number(m[1]) * 60 + Number(m[2]);
     };
-    if (!dto.days.length || dto.days.some((d) => d < 0 || d > 6)) throw new BadRequestException('Days are 0 (Sunday) to 6');
+    if (!dto.days.length || dto.days.some((d) => d < 0 || d > 6))
+      throw new BadRequestException('Days are 0 (Sunday) to 6');
     const h = await this.prisma.happyHour.create({
       data: {
         orgId: ctx.organizationId,
@@ -429,12 +632,23 @@ export class MoneyExceptionsService {
         createdById: me.id,
       },
     });
-    await this.log(me, 'HAPPY_HOUR_SET', ctx, 'HappyHour', h.id, { detail: { menuItemId: item.id, price: h.price.toString(), days: h.days, from: dto.from, to: dto.to } });
+    await this.log(me, 'HAPPY_HOUR_SET', ctx, 'HappyHour', h.id, {
+      detail: {
+        menuItemId: item.id,
+        price: h.price.toString(),
+        days: h.days,
+        from: dto.from,
+        to: dto.to,
+      },
+    });
     return h;
   }
 
   async listHappyHours(ctx: Ctx) {
-    const rows = await this.prisma.happyHour.findMany({ where: { branchId: ctx.branchId, isActive: true }, orderBy: { createdAt: 'desc' } });
+    const rows = await this.prisma.happyHour.findMany({
+      where: { branchId: ctx.branchId, isActive: true },
+      orderBy: { createdAt: 'desc' },
+    });
     return { data: rows, total: rows.length };
   }
 }

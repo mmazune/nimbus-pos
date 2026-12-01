@@ -166,7 +166,11 @@ export class CostService {
         distinct: ['menuItemId'],
       });
       const direct = await this.prisma.menuItem.findMany({
-        where: { branchId: ctx.branchId, stockItemId: s.id, soldAs: { in: ['AS_BOUGHT', 'MEASURE'] } },
+        where: {
+          branchId: ctx.branchId,
+          stockItemId: s.id,
+          soldAs: { in: ['AS_BOUGHT', 'MEASURE'] },
+        },
         select: { id: true, name: true },
       });
       const dishes = [...viaRecipe.map((r) => r.menuItem), ...direct];

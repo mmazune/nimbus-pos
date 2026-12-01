@@ -13,7 +13,13 @@ import { StoresService } from './stores.service';
 @Module({
   imports: [AuthModule],
   controllers: [StockController, StoresController, StockAvailabilityController, CostController],
-  providers: [StockService, StoresService, StockAvailabilityService, CostService, ReportBookService],
+  providers: [
+    StockService,
+    StoresService,
+    StockAvailabilityService,
+    CostService,
+    ReportBookService,
+  ],
   exports: [StockService, StoresService, StockAvailabilityService, CostService, ReportBookService],
 })
 export class StockModule {}

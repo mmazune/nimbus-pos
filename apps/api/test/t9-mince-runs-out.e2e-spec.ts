@@ -32,9 +32,14 @@ async function alerts(token: string) {
   return r.body.data as { kind: string; subjectId: string; summary: string; seen: boolean }[];
 }
 const kinds = (rows: { kind: string; subjectId: string }[], ids: string[]) =>
-  rows.filter((a) => ids.some((id) => a.subjectId.includes(id))).map((a) => a.kind).sort();
+  rows
+    .filter((a) => ids.some((id) => a.subjectId.includes(id)))
+    .map((a) => a.kind)
+    .sort();
 async function servingsLeft() {
-  const r = await http().get(`/api/stock/servings-left?menuItemId=${burger}`).set(w.as(waiter.token));
+  const r = await http()
+    .get(`/api/stock/servings-left?menuItemId=${burger}`)
+    .set(w.as(waiter.token));
   expect(r.status).toBe(200);
   return r.body as { left: number; mode: string; overriddenToday: boolean };
 }
@@ -71,8 +76,14 @@ beforeAll(async () => {
       .set(w.as(manager.token))
       .send({ name: `${name} ${w.run}`, unit, theoreticalUnitCost: '1' });
     expect(c.status).toBe(201);
-    await http().patch(`/api/stock/items/${c.body.id}`).set(w.as(manager.token)).send({ stockKind: kind });
-    await http().put(`/api/stock/items/${c.body.id}/cost`).set(w.as(manager.token)).send({ unitCost: cost });
+    await http()
+      .patch(`/api/stock/items/${c.body.id}`)
+      .set(w.as(manager.token))
+      .send({ stockKind: kind });
+    await http()
+      .put(`/api/stock/items/${c.body.id}/cost`)
+      .set(w.as(manager.token))
+      .send({ unitCost: cost });
     return c.body.id as string;
   };
   mince = await stockItem('Beef mince', 'g', 'WEIGHT', '18000');
@@ -90,8 +101,12 @@ beforeAll(async () => {
   expect(k.status).toBe(201);
   kitchenId = k.body.id;
   expect(
-    (await http().put('/api/stores/stations/KITCHEN').set(w.as(manager.token)).send({ storeId: kitchenId }))
-      .status,
+    (
+      await http()
+        .put('/api/stores/stations/KITCHEN')
+        .set(w.as(manager.token))
+        .send({ storeId: kitchenId })
+    ).status,
   ).toBe(200);
   for (const [item, amount, unit] of [
     [mince, '0.6', 'kg'],
@@ -125,8 +140,12 @@ beforeAll(async () => {
     });
   expect(r.status).toBeLessThan(300);
   expect(
-    (await http().patch(`/api/menu/items/${burger}/sold-as`).set(w.as(manager.token)).send({ soldAs: 'RECIPE' }))
-      .status,
+    (
+      await http()
+        .patch(`/api/menu/items/${burger}/sold-as`)
+        .set(w.as(manager.token))
+        .send({ soldAs: 'RECIPE' })
+    ).status,
   ).toBe(200);
   const m = await http()
     .put(`/api/menu/items/${burger}/stock-mode`)
@@ -141,7 +160,10 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   // The venue mode is organisation-wide: hand it back to the default for the specs after this one.
-  await http().patch('/api/settings').set(w.as(manager.token)).send({ stockAvailabilityMode: 'WARN' });
+  await http()
+    .patch('/api/settings')
+    .set(w.as(manager.token))
+    .send({ stockAvailabilityMode: 'WARN' });
   if (kitchenLinkBefore) {
     await http()
       .put('/api/stores/stations/KITCHEN')
@@ -157,11 +179,15 @@ describe('Mince runs out (T9 phase 2)', () => {
     expect([s.left, s.mode, s.overriddenToday]).toEqual([4, 'BLOCK', false]);
     const a = await http().get('/api/menu/availability/stock').set(w.as(waiter.token));
     const mine = a.body.items.find((i: any) => i.menuItemId === burger);
-    expect(mine.availability).toMatchObject({ state: 'AVAILABLE', stock: { left: 4, mode: 'BLOCK' } });
+    expect(mine.availability).toMatchObject({
+      state: 'AVAILABLE',
+      stock: { left: 4, mode: 'BLOCK' },
+    });
   });
 
   it('two burgers: two left — ITEM_LOW at the low mark, STORE_LOW below the 400 g minimum', async () => {
-    for (let i = 0; i < 2; i++) expect((await send(await order([[burger, 1]]))).status).toBeLessThan(300);
+    for (let i = 0; i < 2; i++)
+      expect((await send(await order([[burger, 1]]))).status).toBeLessThan(300);
     expect((await servingsLeft()).left).toBe(2);
     expect(kinds(await alerts(chef.token), [burger, mince])).toEqual(['ITEM_LOW', 'STORE_LOW']);
     expect(kinds(await alerts(waiter.token), [burger])).toEqual(['ITEM_LOW']);
@@ -221,7 +247,9 @@ describe('Mince runs out (T9 phase 2)', () => {
     expect((await servingsLeft()).overriddenToday).toBe(true);
     expect(kinds(await alerts(waiter.token), [burger])).not.toContain('ITEM_SOLD_OUT');
     const tasks = await http().get('/api/stock/count-tasks?status=OPEN').set(w.as(keeper.token));
-    expect(tasks.body.data.some((t: any) => t.inventoryItemId === mince && t.reason === 'WE_HAVE_IT')).toBe(true);
+    expect(
+      tasks.body.data.some((t: any) => t.inventoryItemId === mince && t.reason === 'WE_HAVE_IT'),
+    ).toBe(true);
     // The burger the chef vouched for now goes out (stock may read below zero: R18).
     const o = await order([[burger, 1]]);
     expect((await send(o)).status).toBeLessThan(300);
@@ -258,7 +286,10 @@ describe('Mince runs out (T9 phase 2)', () => {
       .set(w.as(manager.token))
       .send({ name: `Lamb ${w.run}`, unit: 'g', theoreticalUnitCost: '1' });
     const lamb = c.body.id as string;
-    await http().patch(`/api/stock/items/${lamb}`).set(w.as(manager.token)).send({ stockKind: 'WEIGHT' });
+    await http()
+      .patch(`/api/stock/items/${lamb}`)
+      .set(w.as(manager.token))
+      .send({ stockKind: 'WEIGHT' });
     await http()
       .post('/api/stock/opening')
       .set(w.as(manager.token))
@@ -268,11 +299,16 @@ describe('Mince runs out (T9 phase 2)', () => {
       .post(`/api/inventory/recipes/${chop}`)
       .set(w.as(manager.token))
       .send({ ingredients: [{ inventoryItemId: lamb, qtyPerUnit: '300', unit: 'g' }] });
-    await http().patch(`/api/menu/items/${chop}/sold-as`).set(w.as(manager.token)).send({ soldAs: 'RECIPE' });
+    await http()
+      .patch(`/api/menu/items/${chop}/sold-as`)
+      .set(w.as(manager.token))
+      .send({ soldAs: 'RECIPE' });
     const a = await order([[chop, 1]]);
     const b = await order([[chop, 1]]);
     const res = await Promise.all([send(a), send(b)]);
-    const sent = await w.prisma.orderItem.count({ where: { menuItemId: chop, sentAt: { not: null } } });
+    const sent = await w.prisma.orderItem.count({
+      where: { menuItemId: chop, sentAt: { not: null } },
+    });
     expect(sent).toBe(1);
     expect(res.map((r) => r.status).sort()).toEqual([200, 409].sort());
   });

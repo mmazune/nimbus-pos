@@ -4,7 +4,14 @@
 // asks the same questions today and fails if any recorded key path is missing. New keys are fine.
 import * as fs from 'fs';
 import * as path from 'path';
-import { bootWorld, T2World, makeItem, makeTable, ensureShift, openOrder } from './support/t2-helpers';
+import {
+  bootWorld,
+  T2World,
+  makeItem,
+  makeTable,
+  ensureShift,
+  openOrder,
+} from './support/t2-helpers';
 import { makeEmployee, givePin, paidOrder } from './support/t6-helpers';
 
 jest.setTimeout(240000);
@@ -52,7 +59,10 @@ it('the documented answers keep every field they had at T6', async () => {
   const keep = (name: string, body: unknown) => (shapes[name] = keyPaths(body));
 
   const o = await openOrder(w, waiter.token, table.id);
-  keep('POST /api/pos/orders', (await http().get(`/api/pos/orders/${o}`).set(w.as(waiter.token))).body);
+  keep(
+    'POST /api/pos/orders',
+    (await http().get(`/api/pos/orders/${o}`).set(w.as(waiter.token))).body,
+  );
   const add = await http()
     .post(`/api/pos/orders/${o}/items`)
     .set(w.as(waiter.token))
@@ -60,10 +70,23 @@ it('the documented answers keep every field they had at T6', async () => {
   keep('POST /api/pos/orders/:id/items', add.body);
   const send = await http().post(`/api/pos/orders/${o}/send`).set(w.as(waiter.token)).send({});
   keep('POST /api/pos/orders/:id/send', send.body);
-  keep('GET /api/pos/orders/:id', (await http().get(`/api/pos/orders/${o}`).set(w.as(waiter.token))).body);
-  keep('GET /api/menu/availability', (await http().get('/api/menu/availability').set(w.as(waiter.token))).body);
+  keep(
+    'GET /api/pos/orders/:id',
+    (await http().get(`/api/pos/orders/${o}`).set(w.as(waiter.token))).body,
+  );
+  keep(
+    'GET /api/menu/availability',
+    (await http().get('/api/menu/availability').set(w.as(waiter.token))).body,
+  );
 
-  const { orderId, paymentId } = await paidOrder(w, waiter.token, cashier.token, table.id, item.id, 20000);
+  const { orderId, paymentId } = await paidOrder(
+    w,
+    waiter.token,
+    cashier.token,
+    table.id,
+    item.id,
+    20000,
+  );
   const refund = await http()
     .post(`/api/pos/orders/${orderId}/refunds`)
     .set(w.as(manager.token))
@@ -92,16 +115,29 @@ it('the documented answers keep every field they had at T6', async () => {
     ).body,
   );
 
-  keep('GET /api/stock/levels', (await http().get('/api/stock/levels').set(w.as(manager.token))).body);
-  keep('GET /api/stock/movements', (await http().get('/api/stock/movements').set(w.as(manager.token))).body);
+  keep(
+    'GET /api/stock/levels',
+    (await http().get('/api/stock/levels').set(w.as(manager.token))).body,
+  );
+  keep(
+    'GET /api/stock/movements',
+    (await http().get('/api/stock/movements').set(w.as(manager.token))).body,
+  );
   keep(
     'GET /api/stock/servings-left',
-    (await http().get(`/api/stock/servings-left?menuItemId=${item.id}`).set(w.as(manager.token))).body,
+    (await http().get(`/api/stock/servings-left?menuItemId=${item.id}`).set(w.as(manager.token)))
+      .body,
   );
   keep('GET /api/stores', (await http().get('/api/stores').set(w.as(manager.token))).body);
   keep('GET /api/to-buy', (await http().get('/api/to-buy').set(w.as(manager.token))).body);
-  keep('GET /api/cost-changes', (await http().get('/api/cost-changes').set(w.as(manager.token))).body);
-  keep('GET /api/payroll/my-slips', (await http().get('/api/payroll/my-slips').set(w.as(waiter.token))).body);
+  keep(
+    'GET /api/cost-changes',
+    (await http().get('/api/cost-changes').set(w.as(manager.token))).body,
+  );
+  keep(
+    'GET /api/payroll/my-slips',
+    (await http().get('/api/payroll/my-slips').set(w.as(waiter.token))).body,
+  );
   keep('GET /api/areas', (await http().get('/api/areas').set(w.as(manager.token))).body);
   keep('GET /api/handovers', (await http().get('/api/handovers').set(w.as(waiter.token))).body);
   keep('GET /api/auth/me', (await http().get('/api/auth/me').set(w.as(waiter.token))).body);

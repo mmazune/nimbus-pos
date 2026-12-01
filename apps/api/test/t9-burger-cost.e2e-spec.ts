@@ -45,7 +45,10 @@ beforeAll(async () => {
       .send({ name: `${name} ${w.run}`, unit, theoreticalUnitCost: '1' });
     expect(c.status).toBe(201);
     inv[name] = c.body.id;
-    await http().patch(`/api/stock/items/${c.body.id}`).set(w.as(manager.token)).send({ stockKind: kind });
+    await http()
+      .patch(`/api/stock/items/${c.body.id}`)
+      .set(w.as(manager.token))
+      .send({ stockKind: kind });
   }
   await http()
     .post('/api/stock/opening')
@@ -63,7 +66,10 @@ beforeAll(async () => {
       })),
     });
   expect(r.status).toBeLessThan(300);
-  await http().patch(`/api/menu/items/${burger}/sold-as`).set(w.as(manager.token)).send({ soldAs: 'RECIPE' });
+  await http()
+    .patch(`/api/menu/items/${burger}/sold-as`)
+    .set(w.as(manager.token))
+    .send({ soldAs: 'RECIPE' });
 });
 afterAll(async () => w?.app.close());
 
@@ -110,7 +116,9 @@ describe('The beef burger costs UGX 5,700 (T9 phase 3)', () => {
       .set(w.as(manager.token))
       .send({
         supplierName: 'Fictional Meats Ltd',
-        lines: [{ inventoryItemId: inv['Beef mince'], amount: '10', unit: 'kg', unitCost: '24000' }],
+        lines: [
+          { inventoryItemId: inv['Beef mince'], amount: '10', unit: 'kg', unitCost: '24000' },
+        ],
       });
     expect(d.status).toBe(201);
     expect(d.body.lines[0]).toMatchObject({ costChanged: true });
@@ -120,7 +128,9 @@ describe('The beef burger costs UGX 5,700 (T9 phase 3)', () => {
     expect(ch.body.data.map((x: any) => x.inventoryItemId)).toContain(inv['Beef mince']);
     const mine = await http().get('/api/alerts/mine').set(w.as(accountant.token));
     expect(
-      mine.body.data.some((a: any) => a.kind === 'COST_CHANGED' && a.subjectId === inv['Beef mince']),
+      mine.body.data.some(
+        (a: any) => a.kind === 'COST_CHANGED' && a.subjectId === inv['Beef mince'],
+      ),
     ).toBe(true);
   });
 

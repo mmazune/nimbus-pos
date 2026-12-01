@@ -110,7 +110,9 @@ export class FrontlineStaffOnboardingService {
         const roles = ((existingUser as any).userRoles ?? []) as Array<{
           role: { name: string; jobRole: string | null };
         }>;
-        const other = roles.find((ur) => !isFrontlinePinFirstRole(ur.role.jobRole as JobRole | null));
+        const other = roles.find(
+          (ur) => !isFrontlinePinFirstRole(ur.role.jobRole as JobRole | null),
+        );
         if (other) {
           throw new ConflictException({
             code: 'EXISTING_PERSON_NOT_FRONTLINE',

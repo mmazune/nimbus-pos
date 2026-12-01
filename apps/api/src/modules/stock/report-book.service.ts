@@ -29,31 +29,182 @@ const sum = (xs: (Decimal | number | string | null | undefined)[]) =>
   xs.reduce<Decimal>((s, x) => s.add(new Decimal(x ?? 0)), new Decimal(0));
 
 /** The 24 reports of docs/direction/05-reports.md: key, number, title, the question, who reads. */
-export const REPORTS: { key: string; number: number; title: string; question: string; key2: string }[] = [
-  { key: 'day', number: 1, title: 'Day report', question: 'What did we sell, how was it paid, what went wrong today?', key2: 'pos:approvals:answer-manager' },
-  { key: 'till', number: 2, title: 'Till report', question: 'Does the drawer match?', key2: 'pos:reports:cash-variance:generate' },
-  { key: 'sales-by-item', number: 3, title: 'Sales by item and group', question: 'What sells, what does not', key2: 'pos:dash:manager:read' },
-  { key: 'sales-by-hour', number: 4, title: 'Sales by hour', question: 'When are we busy', key2: 'pos:dash:manager:read' },
-  { key: 'sales-by-waiter', number: 5, title: 'Sales by waiter', question: 'Who sold what; tables, average bill', key2: 'pos:dash:manager:read' },
-  { key: 'payments-by-method', number: 6, title: 'Payments by method', question: 'Cash, mobile money, card; pending and failed', key2: 'pos:reports:payment-mix:generate' },
-  { key: 'voids', number: 7, title: 'Voids', question: 'What was voided, by whom, why, made or not, value', key2: 'pos:dash:manager:read' },
-  { key: 'discounts', number: 8, title: 'Discounts and on the house', question: 'Who gave what away, with which reason', key2: 'pos:dash:manager:read' },
-  { key: 'refunds', number: 9, title: 'Refunds and reopened bills', question: 'Money that went back', key2: 'pos:reports:refunds:generate' },
-  { key: 'exceptions', number: 10, title: 'Exceptions', question: 'Price changes, open items, drawer opened with no sale, bills changed after printing, reprints, walk-outs', key2: 'pos:approvals:answer-manager' },
-  { key: 'approvals', number: 11, title: 'Approvals log', question: 'Who asked, who answered, how long it took', key2: 'pos:dash:manager:read' },
-  { key: 'ticket-times', number: 12, title: 'Ticket times', question: 'How long food and drinks take, by station and hour; how many late', key2: 'pos:dash:manager:read' },
-  { key: 'sold-out', number: 13, title: 'Sold-out log', question: 'What ran out, from when to when, and the sales it probably cost', key2: 'pos:stock:read' },
-  { key: 'stock-on-hand', number: 14, title: 'Stock on hand', question: 'What is in each store and what it is worth', key2: 'pos:stock:read' },
-  { key: 'to-buy', number: 15, title: 'Low stock and To buy', question: 'What to order now', key2: 'pos:stock:read' },
-  { key: 'stock-movements', number: 16, title: 'Stock movements', question: 'Everything in and out for one item', key2: 'pos:stock:read' },
-  { key: 'requests', number: 17, title: 'Requests', question: 'Asked, issued, received, short, how long each took', key2: 'pos:stock:read' },
-  { key: 'waste', number: 18, title: 'Waste by reason', question: 'What we threw away, why, what it cost; most wasted first', key2: 'pos:stock:read' },
-  { key: 'staff-meals', number: 19, title: 'Staff meals', question: 'What staff ate and its cost', key2: 'pos:stock:read' },
-  { key: 'count-differences', number: 20, title: 'Count differences', question: 'What the count found against the books, with the manager\'s note', key2: 'pos:reports:stock-variance:generate' },
-  { key: 'used-against-sold', number: 21, title: 'Used against sold', question: 'What the recipes say we should have used, against what left the store', key2: 'pos:reports:stock-variance:generate' },
-  { key: 'cost-and-margin', number: 22, title: 'Cost and margin', question: 'Cost, price and margin per item; items with no cost', key2: 'pos:cost:read' },
-  { key: 'purchases', number: 23, title: 'Purchases', question: 'What was bought, from whom, price changes', key2: 'pos:purchasing:read' },
-  { key: 'bookings', number: 24, title: 'Bookings', question: 'Seated, no-shows, cancelled, deposits', key2: 'pos:dash:manager:read' },
+export const REPORTS: {
+  key: string;
+  number: number;
+  title: string;
+  question: string;
+  key2: string;
+}[] = [
+  {
+    key: 'day',
+    number: 1,
+    title: 'Day report',
+    question: 'What did we sell, how was it paid, what went wrong today?',
+    key2: 'pos:approvals:answer-manager',
+  },
+  {
+    key: 'till',
+    number: 2,
+    title: 'Till report',
+    question: 'Does the drawer match?',
+    key2: 'pos:reports:cash-variance:generate',
+  },
+  {
+    key: 'sales-by-item',
+    number: 3,
+    title: 'Sales by item and group',
+    question: 'What sells, what does not',
+    key2: 'pos:dash:manager:read',
+  },
+  {
+    key: 'sales-by-hour',
+    number: 4,
+    title: 'Sales by hour',
+    question: 'When are we busy',
+    key2: 'pos:dash:manager:read',
+  },
+  {
+    key: 'sales-by-waiter',
+    number: 5,
+    title: 'Sales by waiter',
+    question: 'Who sold what; tables, average bill',
+    key2: 'pos:dash:manager:read',
+  },
+  {
+    key: 'payments-by-method',
+    number: 6,
+    title: 'Payments by method',
+    question: 'Cash, mobile money, card; pending and failed',
+    key2: 'pos:reports:payment-mix:generate',
+  },
+  {
+    key: 'voids',
+    number: 7,
+    title: 'Voids',
+    question: 'What was voided, by whom, why, made or not, value',
+    key2: 'pos:dash:manager:read',
+  },
+  {
+    key: 'discounts',
+    number: 8,
+    title: 'Discounts and on the house',
+    question: 'Who gave what away, with which reason',
+    key2: 'pos:dash:manager:read',
+  },
+  {
+    key: 'refunds',
+    number: 9,
+    title: 'Refunds and reopened bills',
+    question: 'Money that went back',
+    key2: 'pos:reports:refunds:generate',
+  },
+  {
+    key: 'exceptions',
+    number: 10,
+    title: 'Exceptions',
+    question:
+      'Price changes, open items, drawer opened with no sale, bills changed after printing, reprints, walk-outs',
+    key2: 'pos:approvals:answer-manager',
+  },
+  {
+    key: 'approvals',
+    number: 11,
+    title: 'Approvals log',
+    question: 'Who asked, who answered, how long it took',
+    key2: 'pos:dash:manager:read',
+  },
+  {
+    key: 'ticket-times',
+    number: 12,
+    title: 'Ticket times',
+    question: 'How long food and drinks take, by station and hour; how many late',
+    key2: 'pos:dash:manager:read',
+  },
+  {
+    key: 'sold-out',
+    number: 13,
+    title: 'Sold-out log',
+    question: 'What ran out, from when to when, and the sales it probably cost',
+    key2: 'pos:stock:read',
+  },
+  {
+    key: 'stock-on-hand',
+    number: 14,
+    title: 'Stock on hand',
+    question: 'What is in each store and what it is worth',
+    key2: 'pos:stock:read',
+  },
+  {
+    key: 'to-buy',
+    number: 15,
+    title: 'Low stock and To buy',
+    question: 'What to order now',
+    key2: 'pos:stock:read',
+  },
+  {
+    key: 'stock-movements',
+    number: 16,
+    title: 'Stock movements',
+    question: 'Everything in and out for one item',
+    key2: 'pos:stock:read',
+  },
+  {
+    key: 'requests',
+    number: 17,
+    title: 'Requests',
+    question: 'Asked, issued, received, short, how long each took',
+    key2: 'pos:stock:read',
+  },
+  {
+    key: 'waste',
+    number: 18,
+    title: 'Waste by reason',
+    question: 'What we threw away, why, what it cost; most wasted first',
+    key2: 'pos:stock:read',
+  },
+  {
+    key: 'staff-meals',
+    number: 19,
+    title: 'Staff meals',
+    question: 'What staff ate and its cost',
+    key2: 'pos:stock:read',
+  },
+  {
+    key: 'count-differences',
+    number: 20,
+    title: 'Count differences',
+    question: "What the count found against the books, with the manager's note",
+    key2: 'pos:reports:stock-variance:generate',
+  },
+  {
+    key: 'used-against-sold',
+    number: 21,
+    title: 'Used against sold',
+    question: 'What the recipes say we should have used, against what left the store',
+    key2: 'pos:reports:stock-variance:generate',
+  },
+  {
+    key: 'cost-and-margin',
+    number: 22,
+    title: 'Cost and margin',
+    question: 'Cost, price and margin per item; items with no cost',
+    key2: 'pos:cost:read',
+  },
+  {
+    key: 'purchases',
+    number: 23,
+    title: 'Purchases',
+    question: 'What was bought, from whom, price changes',
+    key2: 'pos:purchasing:read',
+  },
+  {
+    key: 'bookings',
+    number: 24,
+    title: 'Bookings',
+    question: 'Seated, no-shows, cancelled, deposits',
+    key2: 'pos:dash:manager:read',
+  },
 ];
 
 /** Exception events (report 10): audit actions that bend a rule, each with who and why. */
@@ -88,7 +239,15 @@ export class ReportBookService {
   ) {}
 
   list() {
-    return { reports: REPORTS.map(({ key, number, title, question, key2 }) => ({ key, number, title, question, right: key2 })) };
+    return {
+      reports: REPORTS.map(({ key, number, title, question, key2 }) => ({
+        key,
+        number,
+        title,
+        question,
+        right: key2,
+      })),
+    };
   }
 
   private async endsHour(ctx: Ctx) {
@@ -146,22 +305,52 @@ export class ReportBookService {
           where: { action: 'DRAWER_OPENED_NO_SALE', entityId: { in: tills.map((t) => t.id) } },
           select: { entityId: true },
         });
-        columns = ['tillCode', 'openedAt', 'status', 'float', 'cashIn', 'paidOut', 'dropped', 'expected', 'counted', 'difference', 'signedOffById', 'noSaleOpenings'];
+        columns = [
+          'tillCode',
+          'openedAt',
+          'status',
+          'float',
+          'cashIn',
+          'paidOut',
+          'dropped',
+          'expected',
+          'counted',
+          'difference',
+          'signedOffById',
+          'noSaleOpenings',
+        ];
         rows = tills.map((t) => ({
           tillCode: t.tillCode,
           openedAt: t.openedAt.toISOString(),
           status: t.status,
           float: money(t.openingFloat),
-          cashIn: money(sum(t.cashMovements.filter((m) => m.type === 'PAID_IN').map((m) => m.amount))),
-          paidOut: money(sum(t.cashMovements.filter((m) => m.type === 'PAID_OUT' || m.type === 'REFUND_PAYOUT').map((m) => m.amount))),
-          dropped: money(sum(t.cashMovements.filter((m) => m.type === 'SAFE_DROP' || m.type === 'CASH_PICKUP').map((m) => m.amount))),
+          cashIn: money(
+            sum(t.cashMovements.filter((m) => m.type === 'PAID_IN').map((m) => m.amount)),
+          ),
+          paidOut: money(
+            sum(
+              t.cashMovements
+                .filter((m) => m.type === 'PAID_OUT' || m.type === 'REFUND_PAYOUT')
+                .map((m) => m.amount),
+            ),
+          ),
+          dropped: money(
+            sum(
+              t.cashMovements
+                .filter((m) => m.type === 'SAFE_DROP' || m.type === 'CASH_PICKUP')
+                .map((m) => m.amount),
+            ),
+          ),
           expected: money(t.expectedCash),
           counted: t.countedCash === null ? null : money(t.countedCash),
           difference: t.variance === null ? null : money(t.variance),
           signedOffById: t.varianceSignedOffById,
           noSaleOpenings: noSale.filter((a) => a.entityId === t.id).length,
         }));
-        totals = { tills: rows.length, difference: money(sum(rows.map((r) => r.difference as string))) };
+        totals = {
+          tills: rows.length,
+          difference: money(sum(rows.map((r) => r.difference as string))),
+        };
         break;
       }
       case 'sales-by-item':
@@ -175,32 +364,58 @@ export class ReportBookService {
           const k =
             key === 'sales-by-item'
               ? l.menuItem.name
-              : String(new Date(l.sentAt!.getTime() + KAMPALA_MS).getUTCHours()).padStart(2, '0') + ':00';
-          const g = groups.get(k) ?? { qty: 0, value: new Decimal(0), group: l.menuItem.category?.name };
+              : String(new Date(l.sentAt!.getTime() + KAMPALA_MS).getUTCHours()).padStart(2, '0') +
+                ':00';
+          const g = groups.get(k) ?? {
+            qty: 0,
+            value: new Decimal(0),
+            group: l.menuItem.category?.name,
+          };
           g.qty += l.quantity;
           g.value = g.value.add(l.subtotal);
           groups.set(k, g);
         }
-        columns = key === 'sales-by-item' ? ['item', 'group', 'quantity', 'value'] : ['hour', 'quantity', 'value'];
+        columns =
+          key === 'sales-by-item'
+            ? ['item', 'group', 'quantity', 'value']
+            : ['hour', 'quantity', 'value'];
         rows = [...groups.entries()]
-          .sort((a, b2) => (key === 'sales-by-item' ? b2[1].value.cmp(a[1].value) : a[0].localeCompare(b2[0])))
-          .map(([k, g]): Row =>
-            key === 'sales-by-item'
-              ? { item: k, group: g.group ?? null, quantity: g.qty, value: money(g.value) }
-              : { hour: k, quantity: g.qty, value: money(g.value) },
+          .sort((a, b2) =>
+            key === 'sales-by-item' ? b2[1].value.cmp(a[1].value) : a[0].localeCompare(b2[0]),
+          )
+          .map(
+            ([k, g]): Row =>
+              key === 'sales-by-item'
+                ? { item: k, group: g.group ?? null, quantity: g.qty, value: money(g.value) }
+                : { hour: k, quantity: g.qty, value: money(g.value) },
           );
-        totals = { quantity: lines.reduce((s, l) => s + l.quantity, 0), value: money(sum(lines.map((l) => l.subtotal))) };
+        totals = {
+          quantity: lines.reduce((s, l) => s + l.quantity, 0),
+          value: money(sum(lines.map((l) => l.subtotal))),
+        };
         notes.push('Sent lines, not voided, at their line price (before bill-level discounts).');
         break;
       }
       case 'sales-by-waiter': {
         const orders = await this.prisma.order.findMany({
-          where: { ...b, status: 'CLOSED', payments: { some: { status: 'COMPLETED', createdAt: range } } },
+          where: {
+            ...b,
+            status: 'CLOSED',
+            payments: { some: { status: 'COMPLETED', createdAt: range } },
+          },
           include: { user: { select: { firstName: true, lastName: true } } },
         });
-        const by = new Map<string, { name: string; bills: number; tables: Set<string>; value: Decimal }>();
+        const by = new Map<
+          string,
+          { name: string; bills: number; tables: Set<string>; value: Decimal }
+        >();
         for (const o of orders) {
-          const g = by.get(o.userId) ?? { name: `${o.user.firstName} ${o.user.lastName?.[0] ?? ''}.`.trim(), bills: 0, tables: new Set(), value: new Decimal(0) };
+          const g = by.get(o.userId) ?? {
+            name: `${o.user.firstName} ${o.user.lastName?.[0] ?? ''}.`.trim(),
+            bills: 0,
+            tables: new Set(),
+            value: new Decimal(0),
+          };
           g.bills++;
           if (o.tableId) g.tables.add(o.tableId);
           g.value = g.value.add(o.total);
@@ -232,7 +447,9 @@ export class ReportBookService {
           const [method, status] = k.split('|');
           return { method, status, count: g.n, value: money(g.value) };
         });
-        totals = { completed: money(sum(pays.filter((p) => p.status === 'COMPLETED').map((p) => p.amount))) };
+        totals = {
+          completed: money(sum(pays.filter((p) => p.status === 'COMPLETED').map((p) => p.amount))),
+        };
         break;
       }
       case 'voids': {
@@ -241,7 +458,17 @@ export class ReportBookService {
           include: { menuItem: { select: { name: true } } },
           orderBy: { voidedAt: 'asc' },
         });
-        columns = ['at', 'item', 'quantity', 'value', 'reason', 'note', 'made', 'byUserId', 'orderId'];
+        columns = [
+          'at',
+          'item',
+          'quantity',
+          'value',
+          'reason',
+          'note',
+          'made',
+          'byUserId',
+          'orderId',
+        ];
         rows = lines.map((l) => ({
           at: l.voidedAt!.toISOString(),
           item: l.menuItem.name,
@@ -257,8 +484,20 @@ export class ReportBookService {
         break;
       }
       case 'discounts': {
-        const ds = await this.prisma.discount.findMany({ where: { ...b, createdAt: range }, orderBy: { createdAt: 'asc' } });
-        columns = ['at', 'type', 'value', 'reason', 'status', 'byUserId', 'approvedById', 'orderId'];
+        const ds = await this.prisma.discount.findMany({
+          where: { ...b, createdAt: range },
+          orderBy: { createdAt: 'asc' },
+        });
+        columns = [
+          'at',
+          'type',
+          'value',
+          'reason',
+          'status',
+          'byUserId',
+          'approvedById',
+          'orderId',
+        ];
         rows = ds.map((d) => ({
           at: d.createdAt.toISOString(),
           type: d.type,
@@ -270,26 +509,68 @@ export class ReportBookService {
           orderId: d.orderId,
         }));
         const comps = await this.prisma.auditLog.findMany({
-          where: { action: { in: ['ON_THE_HOUSE', 'STAFF_MEAL_GIVEN'] }, createdAt: range, metadata: { path: ['branchId'], equals: ctx.branchId } },
+          where: {
+            action: { in: ['ON_THE_HOUSE', 'STAFF_MEAL_GIVEN'] },
+            createdAt: range,
+            metadata: { path: ['branchId'], equals: ctx.branchId },
+          },
         });
         for (const c of comps) {
           const m = (c.metadata ?? {}) as Record<string, unknown>;
-          rows.push({ at: c.createdAt.toISOString(), type: c.action, value: money(m.value as string), reason: (m.reason as string) ?? null, status: 'GIVEN', byUserId: c.actorUserId, approvedById: null, orderId: (m.orderId as string) ?? null });
+          rows.push({
+            at: c.createdAt.toISOString(),
+            type: c.action,
+            value: money(m.value as string),
+            reason: (m.reason as string) ?? null,
+            status: 'GIVEN',
+            byUserId: c.actorUserId,
+            approvedById: null,
+            orderId: (m.orderId as string) ?? null,
+          });
         }
         totals = { entries: rows.length };
         break;
       }
       case 'refunds': {
-        const rs = await this.prisma.refund.findMany({ where: { ...b, createdAt: range }, orderBy: { createdAt: 'asc' } });
-        columns = ['at', 'amount', 'reason', 'status', 'byUserId', 'approvedById', 'orderId', 'paymentId'];
-        rows = rs.map((r) => ({ at: r.createdAt.toISOString(), amount: money(r.amount), reason: r.reason, status: r.status, byUserId: r.createdById, approvedById: r.approvedById, orderId: r.orderId, paymentId: r.paymentId }));
-        totals = { refunded: money(sum(rs.filter((r) => r.status === 'COMPLETED').map((r) => r.amount))) };
-        notes.push('Reopened bills: there is no reopen action yet (07, Sensitive actions); none can appear.');
+        const rs = await this.prisma.refund.findMany({
+          where: { ...b, createdAt: range },
+          orderBy: { createdAt: 'asc' },
+        });
+        columns = [
+          'at',
+          'amount',
+          'reason',
+          'status',
+          'byUserId',
+          'approvedById',
+          'orderId',
+          'paymentId',
+        ];
+        rows = rs.map((r) => ({
+          at: r.createdAt.toISOString(),
+          amount: money(r.amount),
+          reason: r.reason,
+          status: r.status,
+          byUserId: r.createdById,
+          approvedById: r.approvedById,
+          orderId: r.orderId,
+          paymentId: r.paymentId,
+        }));
+        totals = {
+          refunded: money(sum(rs.filter((r) => r.status === 'COMPLETED').map((r) => r.amount))),
+        };
+        notes.push(
+          'Reopened bills: there is no reopen action yet (07, Sensitive actions); none can appear.',
+        );
         break;
       }
       case 'exceptions': {
         const ev = await this.prisma.auditLog.findMany({
-          where: { action: { in: EXCEPTION_ACTIONS }, createdAt: range, metadata: { path: ['branchId'], equals: ctx.branchId } },
+          where: {
+            action: { in: EXCEPTION_ACTIONS },
+            createdAt: range,
+            metadata: { path: ['branchId'], equals: ctx.branchId },
+          },
           include: { actor: { select: { firstName: true, lastName: true } } },
           orderBy: { createdAt: 'asc' },
         });
@@ -309,13 +590,19 @@ export class ReportBookService {
         });
         // Venue money settings (service charge, tips) are organisation-wide rows: listed too.
         const set = await this.prisma.auditLog.findMany({
-          where: { action: 'ORG_SETTINGS_UPDATED', createdAt: range, metadata: { path: ['orgId'], equals: ctx.organizationId } },
+          where: {
+            action: 'ORG_SETTINGS_UPDATED',
+            createdAt: range,
+            metadata: { path: ['orgId'], equals: ctx.organizationId },
+          },
           include: { actor: { select: { firstName: true, lastName: true } } },
           orderBy: { createdAt: 'asc' },
         });
         for (const e of set) {
           const fields = (((e.metadata ?? {}) as any).fields ?? []) as string[];
-          const moneyFields = fields.filter((f) => ['serviceChargePct', 'tipsAtPayment', 'openItemCap'].includes(f));
+          const moneyFields = fields.filter((f) =>
+            ['serviceChargePct', 'tipsAtPayment', 'openItemCap'].includes(f),
+          );
           if (!moneyFields.length) continue;
           rows.push({
             at: e.createdAt.toISOString(),
@@ -330,12 +617,28 @@ export class ReportBookService {
         }
         rows.sort((a, b2) => String(a.at).localeCompare(String(b2.at)));
         totals = { exceptions: rows.length };
-        notes.push('Bill reprints and bills changed after printing wait for a bill-print event (E4); none can appear yet.');
+        notes.push(
+          'Bill reprints and bills changed after printing wait for a bill-print event (E4); none can appear yet.',
+        );
         break;
       }
       case 'approvals': {
-        const rs = await this.prisma.approvalRequest.findMany({ where: { ...b, requestedAt: range }, orderBy: { requestedAt: 'asc' } });
-        columns = ['askedAt', 'kind', 'level', 'summary', 'askedBy', 'status', 'answeredBy', 'via', 'waitSeconds', 'climbed'];
+        const rs = await this.prisma.approvalRequest.findMany({
+          where: { ...b, requestedAt: range },
+          orderBy: { requestedAt: 'asc' },
+        });
+        columns = [
+          'askedAt',
+          'kind',
+          'level',
+          'summary',
+          'askedBy',
+          'status',
+          'answeredBy',
+          'via',
+          'waitSeconds',
+          'climbed',
+        ];
         rows = rs.map((r) => ({
           askedAt: r.requestedAt.toISOString(),
           kind: r.kind,
@@ -345,7 +648,9 @@ export class ReportBookService {
           status: r.status,
           answeredBy: r.decidedById,
           via: r.decidedVia,
-          waitSeconds: r.decidedAt ? Math.round((r.decidedAt.getTime() - r.requestedAt.getTime()) / 1000) : null,
+          waitSeconds: r.decidedAt
+            ? Math.round((r.decidedAt.getTime() - r.requestedAt.getTime()) / 1000)
+            : null,
           climbed: r.climbedAt ? 'yes' : 'no',
         }));
         totals = { requests: rows.length };
@@ -353,10 +658,15 @@ export class ReportBookService {
       }
       case 'ticket-times': {
         const late = 15;
-        const ts = await this.prisma.kdsTicket.findMany({ where: { ...b, startedAt: range, readyAt: { not: null } } });
+        const ts = await this.prisma.kdsTicket.findMany({
+          where: { ...b, startedAt: range, readyAt: { not: null } },
+        });
         const by = new Map<string, { n: number; secs: number; late: number }>();
         for (const t of ts) {
-          const hour = String(new Date(t.startedAt.getTime() + KAMPALA_MS).getUTCHours()).padStart(2, '0');
+          const hour = String(new Date(t.startedAt.getTime() + KAMPALA_MS).getUTCHours()).padStart(
+            2,
+            '0',
+          );
           const k = `${t.station}|${hour}:00`;
           const secs = (t.readyAt!.getTime() - t.startedAt.getTime()) / 1000;
           const g = by.get(k) ?? { n: 0, secs: 0, late: 0 };
@@ -368,19 +678,36 @@ export class ReportBookService {
         columns = ['station', 'hour', 'tickets', 'averageMinutes', 'late'];
         rows = [...by.entries()].sort().map(([k, g]) => {
           const [station, hour] = k.split('|');
-          return { station, hour, tickets: g.n, averageMinutes: Math.round((g.secs / g.n / 60) * 10) / 10, late: g.late };
+          return {
+            station,
+            hour,
+            tickets: g.n,
+            averageMinutes: Math.round((g.secs / g.n / 60) * 10) / 10,
+            late: g.late,
+          };
         });
         totals = { tickets: ts.length };
-        notes.push(`"Late" is more than ${late} minutes from sent to ready; a red time per station is a later setting (U5).`);
+        notes.push(
+          `"Late" is more than ${late} minutes from sent to ready; a red time per station is a later setting (U5).`,
+        );
         break;
       }
       case 'sold-out': {
         const logs = await this.prisma.menuAvailabilityLog.findMany({
-          where: { ...b, createdAt: { lt: w.end }, change: { in: ['SOLD_OUT', 'AVAILABLE', 'RESET'] } },
+          where: {
+            ...b,
+            createdAt: { lt: w.end },
+            change: { in: ['SOLD_OUT', 'AVAILABLE', 'RESET'] },
+          },
           orderBy: { createdAt: 'asc' },
         });
         const names = new Map(
-          (await this.prisma.menuItem.findMany({ where: { id: { in: [...new Set(logs.map((l) => l.menuItemId))] } }, select: { id: true, name: true } })).map((m) => [m.id, m.name]),
+          (
+            await this.prisma.menuItem.findMany({
+              where: { id: { in: [...new Set(logs.map((l) => l.menuItemId))] } },
+              select: { id: true, name: true },
+            })
+          ).map((m) => [m.id, m.name]),
         );
         const open = new Map<string, Date>();
         rows = [];
@@ -389,13 +716,29 @@ export class ReportBookService {
           else if (open.has(l.menuItemId)) {
             const from = open.get(l.menuItemId)!;
             open.delete(l.menuItemId);
-            if (l.createdAt >= w.start) rows.push({ item: names.get(l.menuItemId) ?? l.menuItemId, from: from.toISOString(), to: l.createdAt.toISOString(), salesProbablyLost: null });
+            if (l.createdAt >= w.start)
+              rows.push({
+                item: names.get(l.menuItemId) ?? l.menuItemId,
+                from: from.toISOString(),
+                to: l.createdAt.toISOString(),
+                salesProbablyLost: null,
+              });
           }
         }
-        for (const [id, from] of open) rows.push({ item: names.get(id) ?? id, from: from.toISOString(), to: null, salesProbablyLost: null });
+        for (const [id, from] of open)
+          rows.push({
+            item: names.get(id) ?? id,
+            from: from.toISOString(),
+            to: null,
+            salesProbablyLost: null,
+          });
         columns = ['item', 'from', 'to', 'salesProbablyLost'];
         totals = { times: rows.length };
-        const first = await this.prisma.orderItem.findFirst({ where: { order: b, sentAt: { not: null } }, orderBy: { sentAt: 'asc' }, select: { sentAt: true } });
+        const first = await this.prisma.orderItem.findFirst({
+          where: { order: b, sentAt: { not: null } },
+          orderBy: { sentAt: 'asc' },
+          select: { sentAt: true },
+        });
         const weeks = first ? (Date.now() - first.sentAt!.getTime()) / (7 * 24 * 3600_000) : 0;
         notes.push(
           weeks >= 4
@@ -406,47 +749,145 @@ export class ReportBookService {
       }
       case 'stock-on-hand':
       case 'to-buy': {
-        const levels = await this.prisma.storeLevel.findMany({ where: { storeId: { in: (await this.prisma.store.findMany({ where: b, select: { id: true } })).map((s) => s.id) } } });
-        const stores = new Map((await this.prisma.store.findMany({ where: b })).map((s) => [s.id, s]));
-        const items = new Map((await this.prisma.inventoryItem.findMany({ where: b, select: { id: true, name: true, costPerBase: true } })).map((i) => [i.id, i]));
-        const pick = key === 'to-buy' ? levels.filter((l) => l.minimum !== null && l.onHand < l.minimum) : levels;
-        columns = key === 'to-buy' ? ['store', 'item', 'onHand', 'minimum', 'fillTo', 'need'] : ['store', 'item', 'onHand', 'value'];
+        const levels = await this.prisma.storeLevel.findMany({
+          where: {
+            storeId: {
+              in: (await this.prisma.store.findMany({ where: b, select: { id: true } })).map(
+                (s) => s.id,
+              ),
+            },
+          },
+        });
+        const stores = new Map(
+          (await this.prisma.store.findMany({ where: b })).map((s) => [s.id, s]),
+        );
+        const items = new Map(
+          (
+            await this.prisma.inventoryItem.findMany({
+              where: b,
+              select: { id: true, name: true, costPerBase: true },
+            })
+          ).map((i) => [i.id, i]),
+        );
+        const pick =
+          key === 'to-buy'
+            ? levels.filter((l) => l.minimum !== null && l.onHand < l.minimum)
+            : levels;
+        columns =
+          key === 'to-buy'
+            ? ['store', 'item', 'onHand', 'minimum', 'fillTo', 'need']
+            : ['store', 'item', 'onHand', 'value'];
         rows = pick.map((l): Row => {
           const it = items.get(l.inventoryItemId);
           return key === 'to-buy'
-            ? { store: stores.get(l.storeId)?.name ?? l.storeId, item: it?.name ?? l.inventoryItemId, onHand: l.onHand, minimum: l.minimum, fillTo: l.fillTo, need: Math.max(0, (l.fillTo ?? l.minimum ?? 0) - l.onHand) }
-            : { store: stores.get(l.storeId)?.name ?? l.storeId, item: it?.name ?? l.inventoryItemId, onHand: l.onHand, value: money(new Decimal(it?.costPerBase ?? 0).mul(l.onHand)) };
+            ? {
+                store: stores.get(l.storeId)?.name ?? l.storeId,
+                item: it?.name ?? l.inventoryItemId,
+                onHand: l.onHand,
+                minimum: l.minimum,
+                fillTo: l.fillTo,
+                need: Math.max(0, (l.fillTo ?? l.minimum ?? 0) - l.onHand),
+              }
+            : {
+                store: stores.get(l.storeId)?.name ?? l.storeId,
+                item: it?.name ?? l.inventoryItemId,
+                onHand: l.onHand,
+                value: money(new Decimal(it?.costPerBase ?? 0).mul(l.onHand)),
+              };
         });
-        totals = key === 'to-buy' ? { lines: rows.length } : { value: money(sum(rows.map((r) => r.value as string))) };
-        notes.push('Amounts are whole base units (grams, millilitres, thousandths of a piece). On hand is now, not at the end of the range.');
+        totals =
+          key === 'to-buy'
+            ? { lines: rows.length }
+            : { value: money(sum(rows.map((r) => r.value as string))) };
+        notes.push(
+          'Amounts are whole base units (grams, millilitres, thousandths of a piece). On hand is now, not at the end of the range.',
+        );
         break;
       }
       case 'stock-movements':
       case 'waste':
       case 'staff-meals': {
         const types =
-          key === 'waste' ? ['WASTE', 'REMAKE'] : key === 'staff-meals' ? ['STAFF_MEAL'] : undefined;
-        if (key === 'stock-movements' && !q.inventoryItemId) throw new BadRequestException('Name the item: ?inventoryItemId=');
+          key === 'waste'
+            ? ['WASTE', 'REMAKE']
+            : key === 'staff-meals'
+              ? ['STAFF_MEAL']
+              : undefined;
+        if (key === 'stock-movements' && !q.inventoryItemId)
+          throw new BadRequestException('Name the item: ?inventoryItemId=');
         const mv = await this.prisma.stockMovement.findMany({
-          where: { ...b, createdAt: range, ...(types ? { type: { in: types as any } } : {}), ...(q.inventoryItemId ? { inventoryItemId: q.inventoryItemId } : {}) },
+          where: {
+            ...b,
+            createdAt: range,
+            ...(types ? { type: { in: types as any } } : {}),
+            ...(q.inventoryItemId ? { inventoryItemId: q.inventoryItemId } : {}),
+          },
           orderBy: { createdAt: 'asc' },
         });
-        const items = new Map((await this.prisma.inventoryItem.findMany({ where: { id: { in: [...new Set(mv.map((m) => m.inventoryItemId))] } }, select: { id: true, name: true } })).map((i) => [i.id, i.name]));
+        const items = new Map(
+          (
+            await this.prisma.inventoryItem.findMany({
+              where: { id: { in: [...new Set(mv.map((m) => m.inventoryItemId))] } },
+              select: { id: true, name: true },
+            })
+          ).map((i) => [i.id, i.name]),
+        );
         columns = ['at', 'item', 'type', 'reason', 'amount', 'value', 'byUserId', 'note'];
-        rows = mv.map((m) => ({ at: m.createdAt.toISOString(), item: items.get(m.inventoryItemId) ?? m.inventoryItemId, type: m.type, reason: m.reason, amount: m.amount, value: money(m.value), byUserId: m.userId, note: m.note }));
+        rows = mv.map((m) => ({
+          at: m.createdAt.toISOString(),
+          item: items.get(m.inventoryItemId) ?? m.inventoryItemId,
+          type: m.type,
+          reason: m.reason,
+          amount: m.amount,
+          value: money(m.value),
+          byUserId: m.userId,
+          note: m.note,
+        }));
         if (key === 'waste') {
           // Voided lines marked "made" are waste too (05 report 18): their value at the cost recorded on the line.
-          const made = await this.prisma.orderItem.findMany({ where: { voidedAt: range, wasMade: true, order: b }, include: { menuItem: { select: { name: true } } } });
-          for (const l of made) rows.push({ at: l.voidedAt!.toISOString(), item: l.menuItem.name, type: 'VOID_MADE', reason: l.voidReason, amount: l.quantity, value: l.costTotal ? money(new Decimal(l.costTotal).neg()) : null, byUserId: l.voidedById, note: l.voidNote });
-          rows.sort((a, b2) => new Decimal((a.value as string) ?? 0).cmp(new Decimal((b2.value as string) ?? 0)));
-          notes.push('The sales a waste would have made are left out: no price per stock item exists to say it.');
+          const made = await this.prisma.orderItem.findMany({
+            where: { voidedAt: range, wasMade: true, order: b },
+            include: { menuItem: { select: { name: true } } },
+          });
+          for (const l of made)
+            rows.push({
+              at: l.voidedAt!.toISOString(),
+              item: l.menuItem.name,
+              type: 'VOID_MADE',
+              reason: l.voidReason,
+              amount: l.quantity,
+              value: l.costTotal ? money(new Decimal(l.costTotal).neg()) : null,
+              byUserId: l.voidedById,
+              note: l.voidNote,
+            });
+          rows.sort((a, b2) =>
+            new Decimal((a.value as string) ?? 0).cmp(new Decimal((b2.value as string) ?? 0)),
+          );
+          notes.push(
+            'The sales a waste would have made are left out: no price per stock item exists to say it.',
+          );
         }
         totals = { rows: rows.length, value: money(sum(rows.map((r) => r.value as string))) };
         break;
       }
       case 'requests': {
-        const rs = await this.prisma.storeRequest.findMany({ where: { ...b, createdAt: range }, include: { lines: true }, orderBy: { createdAt: 'asc' } });
-        columns = ['askedAt', 'status', 'toStoreId', 'fromStoreId', 'lines', 'issuedAt', 'receivedAt', 'minutesToIssue', 'minutesToReceive', 'shortValue'];
+        const rs = await this.prisma.storeRequest.findMany({
+          where: { ...b, createdAt: range },
+          include: { lines: true },
+          orderBy: { createdAt: 'asc' },
+        });
+        columns = [
+          'askedAt',
+          'status',
+          'toStoreId',
+          'fromStoreId',
+          'lines',
+          'issuedAt',
+          'receivedAt',
+          'minutesToIssue',
+          'minutesToReceive',
+          'shortValue',
+        ];
         rows = rs.map((r: any) => ({
           askedAt: r.createdAt.toISOString(),
           status: r.status,
@@ -455,25 +896,57 @@ export class ReportBookService {
           lines: r.lines.length,
           issuedAt: r.issuedAt?.toISOString() ?? null,
           receivedAt: r.receivedAt?.toISOString() ?? null,
-          minutesToIssue: r.issuedAt ? Math.round((r.issuedAt.getTime() - r.createdAt.getTime()) / 60000) : null,
-          minutesToReceive: r.receivedAt && r.issuedAt ? Math.round((r.receivedAt.getTime() - r.issuedAt.getTime()) / 60000) : null,
+          minutesToIssue: r.issuedAt
+            ? Math.round((r.issuedAt.getTime() - r.createdAt.getTime()) / 60000)
+            : null,
+          minutesToReceive:
+            r.receivedAt && r.issuedAt
+              ? Math.round((r.receivedAt.getTime() - r.issuedAt.getTime()) / 60000)
+              : null,
           shortValue: money(sum(r.lines.map((l: any) => l.shortValue))),
         }));
         totals = { requests: rows.length };
         break;
       }
       case 'count-differences': {
-        const cs = await this.prisma.stockCount.findMany({ where: { ...b, closedAt: range }, include: { lines: true } });
-        columns = ['closedAt', 'storeId', 'inventoryItemId', 'book', 'counted', 'difference', 'value', 'managerNote'];
+        const cs = await this.prisma.stockCount.findMany({
+          where: { ...b, closedAt: range },
+          include: { lines: true },
+        });
+        columns = [
+          'closedAt',
+          'storeId',
+          'inventoryItemId',
+          'book',
+          'counted',
+          'difference',
+          'value',
+          'managerNote',
+        ];
         rows = cs.flatMap((c: any) =>
-          c.lines.filter((l: any) => l.difference).map((l: any) => ({ closedAt: c.closedAt.toISOString(), storeId: c.storeId, inventoryItemId: l.inventoryItemId, book: l.bookAtSave, counted: l.counted, difference: l.difference, value: money(l.value), managerNote: c.managerNote })),
+          c.lines
+            .filter((l: any) => l.difference)
+            .map((l: any) => ({
+              closedAt: c.closedAt.toISOString(),
+              storeId: c.storeId,
+              inventoryItemId: l.inventoryItemId,
+              book: l.bookAtSave,
+              counted: l.counted,
+              difference: l.difference,
+              value: money(l.value),
+              managerNote: c.managerNote,
+            })),
         );
         totals = { value: money(sum(rows.map((r) => r.value as string))) };
         break;
       }
       case 'used-against-sold': {
         const mv = await this.prisma.stockMovement.findMany({ where: { ...b, createdAt: range } });
-        const items = new Map((await this.prisma.inventoryItem.findMany({ where: b, select: { id: true, name: true } })).map((i) => [i.id, i.name]));
+        const items = new Map(
+          (
+            await this.prisma.inventoryItem.findMany({ where: b, select: { id: true, name: true } })
+          ).map((i) => [i.id, i.name]),
+        );
         const by = new Map<string, { sold: number; left: number }>();
         for (const m of mv) {
           const g = by.get(m.inventoryItemId) ?? { sold: 0, left: 0 };
@@ -483,33 +956,75 @@ export class ReportBookService {
           by.set(m.inventoryItemId, g);
         }
         columns = ['item', 'recipesSay', 'leftTheStore', 'gap'];
-        rows = [...by.entries()].map(([id, g]) => ({ item: items.get(id) ?? id, recipesSay: g.sold, leftTheStore: g.left, gap: g.left - g.sold }));
+        rows = [...by.entries()].map(([id, g]) => ({
+          item: items.get(id) ?? id,
+          recipesSay: g.sold,
+          leftTheStore: g.left,
+          gap: g.left - g.sold,
+        }));
         totals = { items: rows.length };
-        notes.push('Base units. "Left the store" is every outflow except moves between stores, net of count corrections.');
+        notes.push(
+          'Base units. "Left the store" is every outflow except moves between stores, net of count corrections.',
+        );
         break;
       }
       case 'cost-and-margin': {
         const c = await this.cost.items(ctx);
         columns = ['item', 'serving', 'price', 'cost', 'margin', 'marginPercent', 'noCost'];
-        rows = c.data.map((x) => ({ item: x.name, serving: x.servingLabel, price: x.price, cost: x.cost, margin: x.margin, marginPercent: x.marginPercent, noCost: x.noCostItems.map((n) => n.name).join(', ') || null }));
+        rows = c.data.map((x) => ({
+          item: x.name,
+          serving: x.servingLabel,
+          price: x.price,
+          cost: x.cost,
+          margin: x.margin,
+          marginPercent: x.marginPercent,
+          noCost: x.noCostItems.map((n) => n.name).join(', ') || null,
+        }));
         totals = { items: rows.length, withoutCost: rows.filter((r) => r.cost === null).length };
         notes.push('Cost and margin are as of now (moving average); they have no date range.');
         break;
       }
       case 'purchases': {
-        const ls = await this.prisma.deliveryLine.findMany({ where: { delivery: { ...b, createdAt: range } }, include: { delivery: { select: { createdAt: true, supplierName: true } } } });
-        columns = ['at', 'supplier', 'inventoryItemId', 'amount', 'costPerBase', 'value', 'costChanged', 'changePct'];
-        rows = ls.map((l: any) => ({ at: l.delivery.createdAt.toISOString(), supplier: l.delivery.supplierName, inventoryItemId: l.inventoryItemId, amount: l.amount ?? l.received ?? null, costPerBase: l.costPerBase?.toString?.() ?? null, value: l.value !== undefined ? money(l.value) : null, costChanged: l.costChanged ? 'yes' : 'no', changePct: l.changePct?.toString?.() ?? null }));
+        const ls = await this.prisma.deliveryLine.findMany({
+          where: { delivery: { ...b, createdAt: range } },
+          include: { delivery: { select: { createdAt: true, supplierName: true } } },
+        });
+        columns = [
+          'at',
+          'supplier',
+          'inventoryItemId',
+          'amount',
+          'costPerBase',
+          'value',
+          'costChanged',
+          'changePct',
+        ];
+        rows = ls.map((l: any) => ({
+          at: l.delivery.createdAt.toISOString(),
+          supplier: l.delivery.supplierName,
+          inventoryItemId: l.inventoryItemId,
+          amount: l.amount ?? l.received ?? null,
+          costPerBase: l.costPerBase?.toString?.() ?? null,
+          value: l.value !== undefined ? money(l.value) : null,
+          costChanged: l.costChanged ? 'yes' : 'no',
+          changePct: l.changePct?.toString?.() ?? null,
+        }));
         totals = { lines: rows.length };
         break;
       }
       case 'bookings': {
-        const rs = await this.prisma.reservation.findMany({ where: { ...b, reservationAt: range }, include: { deposits: true } });
+        const rs = await this.prisma.reservation.findMany({
+          where: { ...b, reservationAt: range },
+          include: { deposits: true },
+        });
         const by = new Map<string, number>();
         for (const r of rs) by.set(r.status, (by.get(r.status) ?? 0) + 1);
         columns = ['status', 'bookings'];
         rows = [...by.entries()].map(([status, n]) => ({ status, bookings: n }));
-        totals = { bookings: rs.length, deposits: money(sum(rs.flatMap((r: any) => r.deposits.map((d: any) => d.amount)))) };
+        totals = {
+          bookings: rs.length,
+          deposits: money(sum(rs.flatMap((r: any) => r.deposits.map((d: any) => d.amount)))),
+        };
         break;
       }
     }
@@ -534,16 +1049,26 @@ export class ReportBookService {
   async dayFigures(ctx: Ctx, start: Date, end: Date) {
     const b = { branchId: ctx.branchId };
     const range = { gte: start, lt: end };
-    const [pays, voids, refunds, waste, tills, discounts, alertsOpen, walkouts] = await Promise.all([
-      this.prisma.payment.findMany({ where: { ...b, createdAt: range } }),
-      this.prisma.orderItem.findMany({ where: { voidedAt: range, order: b } }),
-      this.prisma.refund.findMany({ where: { ...b, createdAt: range, status: 'COMPLETED' } }),
-      this.prisma.stockMovement.findMany({ where: { ...b, createdAt: range, type: { in: ['WASTE', 'REMAKE'] } } }),
-      this.prisma.tillSession.findMany({ where: { ...b, openedAt: range } }),
-      this.prisma.discount.findMany({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
-      this.prisma.staffAlert.count({ where: { ...b, state: 'OPEN' } }),
-      this.prisma.auditLog.findMany({ where: { action: 'ORDER_WALKED_OUT', createdAt: range, metadata: { path: ['branchId'], equals: ctx.branchId } } }),
-    ]);
+    const [pays, voids, refunds, waste, tills, discounts, alertsOpen, walkouts] = await Promise.all(
+      [
+        this.prisma.payment.findMany({ where: { ...b, createdAt: range } }),
+        this.prisma.orderItem.findMany({ where: { voidedAt: range, order: b } }),
+        this.prisma.refund.findMany({ where: { ...b, createdAt: range, status: 'COMPLETED' } }),
+        this.prisma.stockMovement.findMany({
+          where: { ...b, createdAt: range, type: { in: ['WASTE', 'REMAKE'] } },
+        }),
+        this.prisma.tillSession.findMany({ where: { ...b, openedAt: range } }),
+        this.prisma.discount.findMany({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
+        this.prisma.staffAlert.count({ where: { ...b, state: 'OPEN' } }),
+        this.prisma.auditLog.findMany({
+          where: {
+            action: 'ORDER_WALKED_OUT',
+            createdAt: range,
+            metadata: { path: ['branchId'], equals: ctx.branchId },
+          },
+        }),
+      ],
+    );
     const done = pays.filter((p) => p.status === 'COMPLETED' || p.status === 'REFUNDED');
     const by = (m: string) => money(sum(done.filter((p) => p.method === m).map((p) => p.amount)));
     return {
@@ -574,6 +1099,10 @@ export class ReportBookService {
       const s = String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    return [a.columns.join(','), ...a.rows.map((r) => a.columns.map((c) => esc(r[c])).join(','))].join('\n') + '\n';
+    return (
+      [a.columns.join(','), ...a.rows.map((r) => a.columns.map((c) => esc(r[c])).join(','))].join(
+        '\n',
+      ) + '\n'
+    );
   }
 }

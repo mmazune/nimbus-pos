@@ -219,31 +219,25 @@ describe('Sends and voids (R13, R14)', () => {
 describe('Take-out and PINs (R17)', () => {
   it('R17: wrong supervisor PINs on take-out count against the PIN; after the lockout the right PIN is refused', async () => {
     const wrong = () =>
-      http()
-        .post('/api/stock/take-out')
-        .set(w.as(chef.token))
-        .send({
-          inventoryItemId: mince,
-          amount: '3',
-          unit: 'kg',
-          reason: 'SPOILED_OR_EXPIRED',
-          supervisorPin: '80716',
-        });
+      http().post('/api/stock/take-out').set(w.as(chef.token)).send({
+        inventoryItemId: mince,
+        amount: '3',
+        unit: 'kg',
+        reason: 'SPOILED_OR_EXPIRED',
+        supervisorPin: '80716',
+      });
     const codes: number[] = [];
     for (let i = 0; i < 8; i++) codes.push((await wrong()).status);
     // The wrong PINs reach the PIN check (401), then the device waits (429).
     expect(codes.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
     expect(codes.slice(5)).toEqual([429, 429, 429]);
-    const right = await http()
-      .post('/api/stock/take-out')
-      .set(w.as(chef.token))
-      .send({
-        inventoryItemId: mince,
-        amount: '3',
-        unit: 'kg',
-        reason: 'SPOILED_OR_EXPIRED',
-        supervisorPin: supPin,
-      });
+    const right = await http().post('/api/stock/take-out').set(w.as(chef.token)).send({
+      inventoryItemId: mince,
+      amount: '3',
+      unit: 'kg',
+      reason: 'SPOILED_OR_EXPIRED',
+      supervisorPin: supPin,
+    });
     expect(right.status).not.toBe(201);
   });
 });
@@ -251,20 +245,20 @@ describe('Take-out and PINs (R17)', () => {
 describe('Deliveries and the average (R15)', () => {
   it('R15: two deliveries at once give the same moving average as one after the other (three rounds)', async () => {
     for (let round = 0; round < 3; round++) {
-    const item = await newStockItem(`RT6 beef fillet ${round}`, '20000', '10'); // 10 kg at 20,000/kg
-    const deliver = (cost: string) =>
-      http()
-        .post('/api/deliveries')
-        .set(w.as(manager.token))
-        .send({
-          supplierName: 'RT6 Fictional Meats',
-          lines: [{ inventoryItemId: item, amount: '10', unit: 'kg', unitCost: cost }],
-        });
-    const res = await Promise.all([deliver('26000'), deliver('32000')]);
-    expect(res.map((r) => r.status)).toEqual([201, 201]);
-    const inv = await w.prisma.inventoryItem.findUniqueOrThrow({ where: { id: item } });
-    // (10 kg × 20,000 + 10 × 26,000 + 10 × 32,000) / 30 kg = 26,000 a kg = 26 a gram.
-    expect(Number((inv as any).costPerBase)).toBeCloseTo(26, 6);
+      const item = await newStockItem(`RT6 beef fillet ${round}`, '20000', '10'); // 10 kg at 20,000/kg
+      const deliver = (cost: string) =>
+        http()
+          .post('/api/deliveries')
+          .set(w.as(manager.token))
+          .send({
+            supplierName: 'RT6 Fictional Meats',
+            lines: [{ inventoryItemId: item, amount: '10', unit: 'kg', unitCost: cost }],
+          });
+      const res = await Promise.all([deliver('26000'), deliver('32000')]);
+      expect(res.map((r) => r.status)).toEqual([201, 201]);
+      const inv = await w.prisma.inventoryItem.findUniqueOrThrow({ where: { id: item } });
+      // (10 kg × 20,000 + 10 × 26,000 + 10 × 32,000) / 30 kg = 26,000 a kg = 26 a gram.
+      expect(Number((inv as any).costPerBase)).toBeCloseTo(26, 6);
     }
   });
 });

@@ -35,8 +35,7 @@ export class SetStockModeDto {
 }
 
 type Me = { id: string; permissions?: string[]; roles?: ({ jobRole?: JobRole | null } | null)[] };
-const rolesOf = (u: Me) =>
-  (u.roles ?? []).map((r) => r?.jobRole).filter((r): r is JobRole => !!r);
+const rolesOf = (u: Me) => (u.roles ?? []).map((r) => r?.jobRole).filter((r): r is JobRole => !!r);
 
 /** T9 phase 2 — sold out from stock: modes, "We have it", the stock answer, count tasks. */
 @Controller()
@@ -81,7 +80,11 @@ export class StockAvailabilityController {
   @HttpCode(200)
   @Permissions('pos:menu:availability:write')
   weHaveIt(@Param('id') id: string, @CurrentUser() u: Me, @Req() req: Request) {
-    return this.availability.weHaveIt((req as any).branchContext, { id: u.id, roles: rolesOf(u) }, id);
+    return this.availability.weHaveIt(
+      (req as any).branchContext,
+      { id: u.id, roles: rolesOf(u) },
+      id,
+    );
   }
 
   @Get('stock/count-tasks')

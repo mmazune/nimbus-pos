@@ -22,7 +22,12 @@ type Me = { id: string; permissions: string[] };
 const OPEN = ['NEW', 'SENT', 'IN_KITCHEN', 'READY', 'SERVED'] as const;
 
 export interface LooseEnd {
-  kind: 'OPEN_TABLE' | 'UNSENT_LINE' | 'TILL_NOT_COUNTED' | 'PAYMENT_PENDING' | 'REQUEST_ON_ITS_WAY';
+  kind:
+    | 'OPEN_TABLE'
+    | 'UNSENT_LINE'
+    | 'TILL_NOT_COUNTED'
+    | 'PAYMENT_PENDING'
+    | 'REQUEST_ON_ITS_WAY';
   subjectType: string;
   subjectId: string;
   summary: string;
@@ -62,7 +67,10 @@ export class DayCloseService {
     const out: LooseEnd[] = [];
     const orders = await this.prisma.order.findMany({
       where: { ...b, status: { in: [...OPEN] }, createdAt: { lt: end } },
-      include: { table: { select: { label: true } }, items: { where: { sentAt: null, voidedAt: null } } },
+      include: {
+        table: { select: { label: true } },
+        items: { where: { sentAt: null, voidedAt: null } },
+      },
       orderBy: { createdAt: 'asc' },
     });
     for (const o of orders) {
@@ -73,7 +81,11 @@ export class DayCloseService {
         subjectType: 'Order',
         subjectId: o.id,
         summary: `${o.table ? `Table ${o.table.label}` : 'Takeaway'} ${o.orderNumber} is still open`,
-        waysOut: ['Take payment', 'POST /api/pos/orders/:id/carry-over', 'POST /api/pos/orders/:id/walk-out (manager)'],
+        waysOut: [
+          'Take payment',
+          'POST /api/pos/orders/:id/carry-over',
+          'POST /api/pos/orders/:id/walk-out (manager)',
+        ],
       });
       for (const l of o.items) {
         out.push({
@@ -116,11 +128,18 @@ export class DayCloseService {
         subjectType: 'Payment',
         subjectId: p.id,
         summary: `A ${p.method} payment of ${new Decimal(p.amount).toFixed(0)} is still pending`,
-        waysOut: ['POST /api/payments/:id/confirm-pending (reference)', 'POST /api/payments/:id/change-method'],
+        waysOut: [
+          'POST /api/payments/:id/confirm-pending (reference)',
+          'POST /api/payments/:id/change-method',
+        ],
       });
     }
     const intents = await this.prisma.paymentIntent.findMany({
-      where: { branchId: ctx.branchId, status: { in: ['PENDING', 'REQUIRES_ACTION'] }, createdAt: { lt: end } },
+      where: {
+        branchId: ctx.branchId,
+        status: { in: ['PENDING', 'REQUIRES_ACTION'] },
+        createdAt: { lt: end },
+      },
     });
     for (const i of intents) {
       out.push({
@@ -140,7 +159,10 @@ export class DayCloseService {
         subjectType: 'StoreRequest',
         subjectId: r.id,
         summary: 'A store request was issued and is not received yet',
-        waysOut: ['POST /api/store-requests/:id/receive', 'POST /api/store-requests/:id/not-arrived'],
+        waysOut: [
+          'POST /api/store-requests/:id/receive',
+          'POST /api/store-requests/:id/not-arrived',
+        ],
       });
     }
     return out;
@@ -182,7 +204,8 @@ export class DayCloseService {
     const already = await this.prisma.businessDay.findUnique({
       where: { branchId_day: { branchId: ctx.branchId, day: w.day } },
     });
-    if (already) throw new ConflictException({ code: 'DAY_CLOSED', message: `${w.day} is already closed` });
+    if (already)
+      throw new ConflictException({ code: 'DAY_CLOSED', message: `${w.day} is already closed` });
     const ends = await this.looseEnds(ctx, w.day, w.end);
     if (ends.length > 0) {
       throw new ConflictException({
@@ -215,7 +238,14 @@ export class DayCloseService {
         const before = await tx.menuItemAvailability.findUniqueOrThrow({ where: { menuItemId } });
         await tx.menuItemAvailability.update({
           where: { menuItemId },
-          data: { state: 'AVAILABLE', source: 'MANUAL', left: null, lowAt: DEFAULT_LOW_AT, since: now, byUserId: me.id },
+          data: {
+            state: 'AVAILABLE',
+            source: 'MANUAL',
+            left: null,
+            lowAt: DEFAULT_LOW_AT,
+            since: now,
+            byUserId: me.id,
+          },
         });
         await logChange(tx, ctx, menuItemId, {
           change: 'RESET',
@@ -271,7 +301,10 @@ export class DayCloseService {
   /** Guests past midnight: the open bill goes to the next business day (supervisor or manager). */
   async carryOver(ctx: Ctx, me: Me, orderId: string, reason?: string) {
     if (!me.permissions.includes(ANSWER_KEY) && !me.permissions.includes(ANSWER_MANAGER_KEY)) {
-      throw new ForbiddenException({ code: 'NEEDS_SUPERVISOR', message: 'A supervisor or manager carries a bill over' });
+      throw new ForbiddenException({
+        code: 'NEEDS_SUPERVISOR',
+        message: 'A supervisor or manager carries a bill over',
+      });
     }
     const w = await this.dayOf(ctx);
     const o = await this.prisma.$transaction(async (tx) => {
@@ -281,7 +314,12 @@ export class DayCloseService {
         data: {
           metadata: {
             ...((o.metadata as Prisma.JsonObject | null) ?? {}),
-            carriedOver: { fromDay: w.day, byUserId: me.id, at: new Date().toISOString(), reason: reason ?? null },
+            carriedOver: {
+              fromDay: w.day,
+              byUserId: me.id,
+              at: new Date().toISOString(),
+              reason: reason ?? null,
+            },
           } as Prisma.InputJsonValue,
         },
       });
@@ -291,7 +329,13 @@ export class DayCloseService {
       action: 'ORDER_CARRIED_OVER',
       entityType: 'Order',
       entityId: o.id,
-      metadata: { branchId: ctx.branchId, orderId: o.id, fromDay: w.day, reason: reason ?? null, value: new Decimal(o.total).toFixed(2) },
+      metadata: {
+        branchId: ctx.branchId,
+        orderId: o.id,
+        fromDay: w.day,
+        reason: reason ?? null,
+        value: new Decimal(o.total).toFixed(2),
+      },
     });
     return { orderId: o.id, carriedOver: { fromDay: w.day } };
   }
@@ -303,7 +347,10 @@ export class DayCloseService {
    */
   async walkOut(ctx: Ctx, me: Me, orderId: string, reason: string) {
     if (!me.permissions.includes(ANSWER_MANAGER_KEY)) {
-      throw new ForbiddenException({ code: 'NEEDS_MANAGER', message: 'A manager records a walk-out' });
+      throw new ForbiddenException({
+        code: 'NEEDS_MANAGER',
+        message: 'A manager records a walk-out',
+      });
     }
     if (!reason || !reason.trim()) throw new BadRequestException('A walk-out needs a reason');
     const res = await this.prisma.$transaction(async (tx) => {
@@ -321,7 +368,12 @@ export class DayCloseService {
           status: 'VOIDED',
           metadata: {
             ...((o.metadata as Prisma.JsonObject | null) ?? {}),
-            walkOut: { reason: reason.trim(), value: value.toFixed(2), byUserId: me.id, at: now.toISOString() },
+            walkOut: {
+              reason: reason.trim(),
+              value: value.toFixed(2),
+              byUserId: me.id,
+              at: now.toISOString(),
+            },
           } as Prisma.InputJsonValue,
         },
       });
@@ -333,7 +385,12 @@ export class DayCloseService {
       action: 'ORDER_WALKED_OUT',
       entityType: 'Order',
       entityId: res.orderId,
-      metadata: { branchId: ctx.branchId, orderId: res.orderId, reason: reason.trim(), value: res.value },
+      metadata: {
+        branchId: ctx.branchId,
+        orderId: res.orderId,
+        reason: reason.trim(),
+        value: res.value,
+      },
     });
     return { ...res, status: 'VOIDED', walkOut: { reason: reason.trim(), value: res.value } };
   }

@@ -102,10 +102,21 @@ export class StockAvailabilityService {
   }
 
   /** One item's stock answer. */
-  async answer(db: Db, ctx: Ctx, menuItemId: string, servingId: string | null = null): Promise<StockAnswer> {
+  async answer(
+    db: Db,
+    ctx: Ctx,
+    menuItemId: string,
+    servingId: string | null = null,
+  ): Promise<StockAnswer> {
     const item = await db.menuItem.findFirst({
       where: { id: menuItemId, branchId: ctx.branchId },
-      select: { id: true, station: true, soldAs: true, stockAvailabilityMode: true, lowServings: true },
+      select: {
+        id: true,
+        station: true,
+        soldAs: true,
+        stockAvailabilityMode: true,
+        lowServings: true,
+      },
     });
     if (!item) throw new NotFoundException('Menu item not found');
     const mode = item.stockAvailabilityMode ?? (await this.venueMode(db, ctx));
@@ -153,7 +164,10 @@ export class StockAvailabilityService {
    * low mark) and, where stock is the strongest reason, `source: STOCK` with its state. MANUAL
    * and COUNT stay stronger (03 section 6: "the strongest wins in that order").
    */
-  merge<V extends { state: string; left: number | null; source: string | null }>(view: V, s: StockAnswer) {
+  merge<V extends { state: string; left: number | null; source: string | null }>(
+    view: V,
+    s: StockAnswer,
+  ) {
     const stock = {
       left: s.left,
       mode: s.mode,
@@ -183,7 +197,11 @@ export class StockAvailabilityService {
     lines: (LineForStock & { name: string })[],
   ): Promise<{ sendIds: string[]; skipped: StockSkip[] }> {
     const venue = await this.venueMode(tx, ctx);
-    const plan: { line: (typeof lines)[number]; storeId: string; needs: { id: string; amount: number }[] }[] = [];
+    const plan: {
+      line: (typeof lines)[number];
+      storeId: string;
+      needs: { id: string; amount: number }[];
+    }[] = [];
     const sendIds: string[] = [];
     for (const line of lines) {
       const item = await tx.menuItem.findUnique({
@@ -210,7 +228,9 @@ export class StockAvailabilityService {
       }));
       plan.push({ line, storeId, needs });
     }
-    const keys = [...new Set(plan.flatMap((p) => p.needs.map((n) => `${p.storeId}|${n.id}`)))].sort();
+    const keys = [
+      ...new Set(plan.flatMap((p) => p.needs.map((n) => `${p.storeId}|${n.id}`))),
+    ].sort();
     const left = new Map<string, number>();
     for (const k of keys) {
       const [storeId, itemId] = k.split('|');
@@ -222,11 +242,14 @@ export class StockAvailabilityService {
     for (const p of plan) {
       const ok = p.needs.every((n) => (left.get(`${p.storeId}|${n.id}`) ?? 0) >= n.amount);
       if (ok) {
-        for (const n of p.needs) left.set(`${p.storeId}|${n.id}`, left.get(`${p.storeId}|${n.id}`)! - n.amount);
+        for (const n of p.needs)
+          left.set(`${p.storeId}|${n.id}`, left.get(`${p.storeId}|${n.id}`)! - n.amount);
         sendIds.push(p.line.id);
       } else {
         const servings = Math.min(
-          ...p.needs.map((n) => Math.floor((left.get(`${p.storeId}|${n.id}`) ?? 0) / (n.amount / p.line.quantity))),
+          ...p.needs.map((n) =>
+            Math.floor((left.get(`${p.storeId}|${n.id}`) ?? 0) / (n.amount / p.line.quantity)),
+          ),
         );
         skipped.push({
           orderItemId: p.line.id,
@@ -313,7 +336,12 @@ export class StockAvailabilityService {
       action: 'STOCK_WE_HAVE_IT',
       entityType: 'MenuItem',
       entityId: menuItemId,
-      metadata: { branchId: ctx.branchId, businessDay: day, servingsLeft: before.left, countTasks: tasks },
+      metadata: {
+        branchId: ctx.branchId,
+        businessDay: day,
+        servingsLeft: before.left,
+        countTasks: tasks,
+      },
     });
     return {
       menuItemId,
@@ -445,7 +473,10 @@ export class StockAvailabilityService {
     });
     const ids = [...new Set([...viaRecipe.map((r) => r.menuItemId), ...direct.map((d) => d.id)])];
     for (const id of ids) {
-      const mi = await tx.menuItem.findUnique({ where: { id }, select: { station: true, soldAs: true } });
+      const mi = await tx.menuItem.findUnique({
+        where: { id },
+        select: { station: true, soldAs: true },
+      });
       if (!mi || mi.soldAs === 'NOT_TRACKED') continue;
       if ((await this.storeIdFor(tx, ctx, mi.station)) !== storeId) continue;
       await this.evaluateItem(tx, ctx, id);
@@ -466,7 +497,14 @@ export class StockAvailabilityService {
     });
     if (open) return open.id;
     const t = await db.countTask.create({
-      data: { orgId: ctx.organizationId, branchId: ctx.branchId, storeId, inventoryItemId, reason, openedById },
+      data: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        storeId,
+        inventoryItemId,
+        reason,
+        openedById,
+      },
     });
     return t.id;
   }
@@ -478,7 +516,14 @@ export class StockAvailabilityService {
       data: { status: 'DONE', doneAt: new Date(), countId },
     });
     for (const id of itemIds) {
-      await this.alerts.clear(tx, ctx, 'STOCK_MISSING', 'StoreItem', `${storeId}:${id}`, 'count done');
+      await this.alerts.clear(
+        tx,
+        ctx,
+        'STOCK_MISSING',
+        'StoreItem',
+        `${storeId}:${id}`,
+        'count done',
+      );
     }
   }
 }

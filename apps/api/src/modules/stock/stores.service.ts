@@ -373,7 +373,14 @@ export class StoresService {
       data: { status: 'DECLINED', issuedById: me.id, issuedAt: new Date(), note: note ?? req.note },
     });
     if (done.count !== 1) throw new ConflictException(`Request is ${req.status}`);
-    await this.alerts?.clear(this.prisma, ctx, 'REQUEST_WAITING', 'StoreRequest', req.id, 'declined');
+    await this.alerts?.clear(
+      this.prisma,
+      ctx,
+      'REQUEST_WAITING',
+      'StoreRequest',
+      req.id,
+      'declined',
+    );
     await this.audit.log({
       actorUserId: me.id,
       action: 'STORE_REQUEST_DECLINED',
@@ -925,7 +932,14 @@ export class StoresService {
       where: { id: c.id },
       data: { managerNote: note, managerNoteById: me.id },
     });
-    await this.alerts?.clear(this.prisma, ctx, 'COUNT_VARIANCE', 'StockCount', c.id, 'note written');
+    await this.alerts?.clear(
+      this.prisma,
+      ctx,
+      'COUNT_VARIANCE',
+      'StockCount',
+      c.id,
+      'note written',
+    );
     await this.audit.log({
       actorUserId: me.id,
       action: 'STOCK_COUNT_MANAGER_NOTE',
@@ -1001,7 +1015,7 @@ export class StoresService {
         kind: 'COUNT_VARIANCE',
         subjectType: 'StockCount',
         subjectId: c.id,
-        summary: 'A count found a difference above the limit; it needs the manager\'s note',
+        summary: "A count found a difference above the limit; it needs the manager's note",
         payload: { lines: over },
       });
       throw new ConflictException({

@@ -672,8 +672,15 @@ export class OrdersService {
             orderId,
             branchId: ctx.branchId,
             reason: 'happy hour',
-            value: new Decimal(pricing.normalPrice).sub(pricing.offerBasePrice).mul(quantity).toFixed(2),
-            detail: { happyHourId: hh.id, normal: pricing.normalPrice.toString(), happy: hh.price.toFixed(2) },
+            value: new Decimal(pricing.normalPrice)
+              .sub(pricing.offerBasePrice)
+              .mul(quantity)
+              .toFixed(2),
+            detail: {
+              happyHourId: hh.id,
+              normal: pricing.normalPrice.toString(),
+              happy: hh.price.toFixed(2),
+            },
           },
           ipAddress: meta.ipAddress,
           userAgent: meta.userAgent,

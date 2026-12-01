@@ -71,15 +71,35 @@ export class DayCloseController {
   @Post('pos/orders/:id/carry-over')
   @HttpCode(200)
   @Permissions('pos:orders:read')
-  carryOver(@Param('id') id: string, @Body() dto: ReasonDto, @CurrentUser() u: Me, @Req() req: Request) {
-    return this.days.carryOver(ctx(req), { id: u.id, permissions: u.permissions ?? [] }, id, dto.reason);
+  carryOver(
+    @Param('id') id: string,
+    @Body() dto: ReasonDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
+    return this.days.carryOver(
+      ctx(req),
+      { id: u.id, permissions: u.permissions ?? [] },
+      id,
+      dto.reason,
+    );
   }
 
   @Post('pos/orders/:id/walk-out')
   @HttpCode(200)
   @Permissions('pos:orders:read')
-  walkOut(@Param('id') id: string, @Body() dto: WalkOutDto, @CurrentUser() u: Me, @Req() req: Request) {
-    return this.days.walkOut(ctx(req), { id: u.id, permissions: u.permissions ?? [] }, id, dto.reason);
+  walkOut(
+    @Param('id') id: string,
+    @Body() dto: WalkOutDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
+    return this.days.walkOut(
+      ctx(req),
+      { id: u.id, permissions: u.permissions ?? [] },
+      id,
+      dto.reason,
+    );
   }
 
   /** The 24 reports, each with the right that reads it. */
