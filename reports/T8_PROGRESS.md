@@ -7,8 +7,8 @@ Harness: `apps/web/e2e/t8/stack.sh` (fresh venue per run), `apps/web/e2e/t8/web.
 
 ## Where I am
 
-- All phases built; look review done (three rounds, decision 34); SCREENS rows set; report written
-  (`reports/T8_REPORT.md`). Now: the three final runs (`runs.sh 3 final`), then the runs table, verdict, push.
+- Done. Three final runs green on `24978dc` (first set's run-3 collision fixed, kept in `runs/attempt1/`);
+  report complete (`reports/T8_REPORT.md`); branch pushed.
 
 ## Decisions taken (numbers carry into the report)
 

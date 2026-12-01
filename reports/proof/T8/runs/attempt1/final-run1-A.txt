@@ -1,0 +1,137 @@
+=== final run 1 part A on 80aef5b 2026-12-01T12:55:50Z: e2e/t1 e2e/order e2e/t5
+t8-stack: database nimbus_event_t8_7fb05443
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t8/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 47282 on :4100, branch cmx4paisr0003ztjipjof01wt
+Running 98 tests using 1 worker
+[1/98] [vp-1440x900] › e2e/order/actions.spec.ts:61:5 › supervisor: move, change waiter, split, discount, join, cancel
+[2/98] [vp-1440x900] › e2e/order/actions.spec.ts:148:5 › a posted payment hides Discount and Cancel, and To pay is what is left
+[3/98] [vp-1440x900] › e2e/order/actions.spec.ts:180:5 › cashier: a takeaway opens by id from Find bill, in the same screen
+[4/98] [vp-1440x900] › e2e/order/actions.spec.ts:197:5 › manager on a laptop: the same table under the top bar
+[5/98] [vp-1440x900] › e2e/order/actions.spec.ts:221:5 › a discount, then cash: the change before equals the change recorded after
+[6/98] [vp-1440x900] › e2e/order/actions.spec.ts:254:5 › a supervisor frees an empty table that a move left in use
+[7/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Order-Empty
+[8/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Order-Terminal
+[9/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Order-Other
+[10/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Order-Laptop
+[11/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Order-Phone
+[12/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Order-Phone-Check
+[13/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Order-Phone-Item
+[14/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Supervisor-Table
+[15/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Supervisor-Void
+[16/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Cashier-Pay
+[17/98] [vp-1440x900] › e2e/order/compare.spec.ts:34:7 › compare Table-Life
+[18/98] [vp-1440x900] › e2e/order/data.spec.ts:14:7 › money is exact › parses decimal strings by string
+[19/98] [vp-1440x900] › e2e/order/data.spec.ts:23:7 › money is exact › formats and converts back
+[20/98] [vp-1440x900] › e2e/order/data.spec.ts:32:7 › money is exact › 0.1 + 0.2 never happens: totals are integer sums
+[21/98] [vp-1440x900] › e2e/order/data.spec.ts:66:7 › menu source › Food first, Popular first, sub-groups kept, inactive items dropped
+[22/98] [vp-1440x900] › e2e/order/data.spec.ts:75:7 › menu source › search finds from three letters and from initials
+[23/98] [vp-1440x900] › e2e/order/data.spec.ts:85:7 › menu source › a group named “Popular food” counts as Popular and comes first
+[24/98] [vp-1440x900] › e2e/order/data.spec.ts:95:7 › order lines › rounds group by Send, newest first; voided lines leave the total
+[25/98] [vp-1440x900] › e2e/order/data.spec.ts:107:7 › order lines › choices read as drawn
+[26/98] [vp-1440x900] › e2e/order/data.spec.ts:114:7 › order lines › a draft line prices its serving and choices
+[27/98] [vp-1440x900] › e2e/order/data.spec.ts:127:7 › rights and the one filled button (R5) › waiter: Send, then Print bill; never void or pay
+[28/98] [vp-1440x900] › e2e/order/data.spec.ts:138:7 › rights and the one filled button (R5) › cashier and manager take payment; supervisor prints the bill
+[29/98] [vp-1440x900] › e2e/order/data.spec.ts:150:7 › T8: order buttons follow the server's allowedActions › a supervisor's keys do not show what the order's list leaves out
+[30/98] [vp-1440x900] › e2e/order/data.spec.ts:155:7 › T8: order buttons follow the server's allowedActions › no order yet: only ordering
+[31/98] [vp-1440x900] › e2e/order/data.spec.ts:160:7 › T8: order buttons follow the server's allowedActions › a waiter's own order: send, bill, hand over; never pay
+[32/98] [vp-1440x900] › e2e/order/data.spec.ts:164:7 › T8: order buttons follow the server's allowedActions › a cashier takes payment only when both TAKE_PAYMENT and CLOSE are listed
+[33/98] [vp-1440x900] › e2e/order/evening.spec.ts:36:5 › Table 12's evening
+[34/98] [vp-1440x900] › e2e/order/fixture.spec.ts:12:5 › the fixture builds its world on a fresh database
+[35/98] [vp-1440x900] › e2e/order/kept.spec.ts:20:5 › quantity first from a keyboard digit
+[36/98] [vp-1440x900] › e2e/order/kept.spec.ts:34:5 › supervisor: Find order opens the order in the same screen
+[37/98] [vp-1440x900] › e2e/order/kept.spec.ts:53:5 › a booked table: Seat them here, then the menu
+[38/98] [vp-1440x900] › e2e/order/kept.spec.ts:88:5 › a waiter whose shift is not open sees why, and nothing is added
+[39/98] [vp-1440x900] › e2e/order/phone.spec.ts:31:5 › waiter on a phone: food, then drinks, two sends
+[40/98] [vp-1440x900] › e2e/order/phone.spec.ts:110:5 › supervisor and cashier on a phone: actions, void and payment fit 390
+[41/98] [vp-1440x900] › e2e/order/taps.spec.ts:21:5 › tap counts from the Floor
+[42/98] [vp-1440x900] › e2e/order/waiter.spec.ts:27:5 › a free table tapped and left creates nothing on the server
+[43/98] [vp-1440x900] › e2e/order/waiter.spec.ts:47:5 › waiter sends food, adds drinks, and the second Send sends only the new lines
+[44/98] [vp-1440x900] › e2e/order/waiter.spec.ts:146:5 › race: a double tap on Send makes one order and one ticket round
+[45/98] [vp-1440x900] › e2e/order/waiter.spec.ts:168:5 › race: two waiters send on the same free table at once; the screen shows both orders
+[46/98] [vp-1440x900] › e2e/order/waiter.spec.ts:195:5 › another waiter's table: read only, as drawn
+[47/98] [vp-1440x900] › e2e/t1/approvals.spec.ts:57:5 › supervisor declines a discount, approves leave, declines a swap, resolves an alert (1280 × 800)
+[48/98] [vp-1440x900] › e2e/t1/approvals.spec.ts:128:5 › Approvals at 390 × 844 with the request sheet open
+[49/98] [vp-1440x900] › e2e/t1/floor.spec.ts:63:5 › waiter, 1280 × 800: Main hall is 8 × 4 roomy tiles with no scrolling
+[50/98] [vp-1440x900] › e2e/t1/floor.spec.ts:92:5 › waiter, 1024 × 768: the same area is compact, 7 across, with no scrolling
+[51/98] [vp-1440x900] › e2e/t1/floor.spec.ts:112:5 › supervisor, 1920 × 1080: All areas is 12 across
+[52/98] [vp-1440x900] › e2e/t1/floor.spec.ts:132:5 › waiter, 390 × 844: the phone floor, tab bar 84, three across, Tab 3 fits
+[53/98] [vp-1440x900] › e2e/t1/floor.spec.ts:160:5 › tapping a table opens what it opened before, for each role
+[54/98] [vp-1440x900] › e2e/t1/floor.spec.ts:185:5 › cashier and supervisor Floor at 1280 × 800 and 390 × 844, and the search sheet open
+[55/98] [vp-1440x900] › e2e/t1/left-out.spec.ts:34:5 › 1. the header shows the station's name when the station has one (1280 × 800)
+[56/98] [vp-1440x900] › e2e/t1/left-out.spec.ts:44:5 › 2. closing a till takes no supervisor sign-off
+[57/98] [vp-1440x900] › e2e/t1/left-out.spec.ts:51:5 › 3. a same-day refund is paid at once and the cashier cannot read the limit
+[58/98] [vp-1440x900] › e2e/t1/me.spec.ts:32:5 › waiter: a real order opened, sent and paid moves My day (1280 × 800)
+[59/98] [vp-1440x900] › e2e/t1/me.spec.ts:62:5 › waiter asks for leave, clocks in, and End my shift asks first (1280 × 800)
+[60/98] [vp-1440x900] › e2e/t1/me.spec.ts:98:5 › cashier and supervisor Me, and all three at 390 × 844
+[61/98] [vp-1440x900] › e2e/t1/receipts-till.spec.ts:44:5 › cashier finds today's paid bill, opens it and asks for refunds (1280 × 800)
+[62/98] [vp-1440x900] › e2e/t1/receipts-till.spec.ts:86:5 › cashier drops cash to the safe, counts and closes the till, and opens a new one (1280 × 800)
+[63/98] [vp-1440x900] › e2e/t1/receipts-till.spec.ts:153:5 › Receipts and Till at 390 × 844, each sheet open
+[64/98] [vp-1440x900] › e2e/t1/reservations.spec.ts:45:5 › waiter seats a late booking at another free table (1280 × 800)
+[65/98] [vp-1440x900] › e2e/t1/reservations.spec.ts:109:5 › supervisor creates, confirms, moves, completes and cancels bookings (1280 × 800)
+[66/98] [vp-1440x900] › e2e/t1/reservations.spec.ts:183:5 › both roles at 390 × 844 and the supervisor History
+[67/98] [vp-1440x900] › e2e/t1/reservations.spec.ts:198:5 › at 390 × 844: the waiter seats from the booking sheet; the supervisor creates and cancels
+[68/98] [vp-1440x900] › e2e/t1/sweep.spec.ts:63:9 › waiter at 1280 × 800: no developer wording on any section
+[69/98] [vp-1440x900] › e2e/t1/sweep.spec.ts:63:9 › cashier at 1280 × 800: no developer wording on any section
+[70/98] [vp-1440x900] › e2e/t1/sweep.spec.ts:63:9 › supervisor at 1280 × 800: no developer wording on any section
+[71/98] [vp-1440x900] › e2e/t1/sweep.spec.ts:63:9 › waiter at 390 × 844: no developer wording on any section
+[72/98] [vp-1440x900] › e2e/t1/sweep.spec.ts:63:9 › cashier at 390 × 844: no developer wording on any section
+[73/98] [vp-1440x900] › e2e/t1/sweep.spec.ts:63:9 › supervisor at 390 × 844: no developer wording on any section
+[74/98] [vp-1440x900] › e2e/t5/chains.spec.ts:94:7 › Lamb chops — waiters at 1280: the chef sets 2 left, one is sent, two waiters race for the last, the loser is told and the rest goes; grey on a third terminal
+[75/98] [vp-1440x900] › e2e/t5/chains.spec.ts:179:7 › Starters now, mains later — waiter at 1280: hold, send, Ready on the kitchen screen, the waiter's Ready, Collected, fire, undo once, allergy on the ticket
+[76/98] [vp-1440x900] › e2e/t5/chains.spec.ts:269:7 › A busy Friday — waiters at 1280: a tab opened and named, a party moved, two tables joined and split, a hand-over accepted, then the shift ended
+[77/98] [vp-1440x900] › e2e/t5/chains.spec.ts:94:7 › Lamb chops — waiters at 390: the chef sets 2 left, one is sent, two waiters race for the last, the loser is told and the rest goes; grey on a third terminal
+[78/98] [vp-1440x900] › e2e/t5/chains.spec.ts:179:7 › Starters now, mains later — waiter at 390: hold, send, Ready on the kitchen screen, the waiter's Ready, Collected, fire, undo once, allergy on the ticket
+[79/98] [vp-1440x900] › e2e/t5/chains.spec.ts:269:7 › A busy Friday — waiters at 390: a tab opened and named, a party moved, two tables joined and split, a hand-over accepted, then the shift ended
+[80/98] [vp-1440x900] › e2e/t5/kitchen.spec.ts:55:5 › a chef signs in with a PIN and lands on the kitchen screen; eight tickets fit 1920 × 1080
+[81/98] [vp-1440x900] › e2e/t5/kitchen.spec.ts:81:5 › Ready reaches the waiter; Done lists it and brings it back
+[82/98] [vp-1440x900] › e2e/t5/kitchen.spec.ts:101:5 › Sold out: mark, back on and set a number; the waiter's menu follows
+[83/98] [vp-1440x900] › e2e/t5/kitchen.spec.ts:134:5 › a bartender signs in with a PIN and lands on the bar screen, bar tickets only
+[84/98] [vp-1440x900] › e2e/t5/menu-data.spec.ts:31:5 › Popular: the manager's pinned group first, then the server's list; Offers from the server; More for loose items
+[85/98] [vp-1440x900] › e2e/t5/menu-data.spec.ts:40:5 › an offer prices the tile and keeps the usual price; choices come with the menu
+[86/98] [vp-1440x900] › e2e/t5/menu-data.spec.ts:47:5 › availability: a number reads N left; sold out says since when; a change is applied once
+[87/98] [vp-1440x900] › e2e/t5/menu-data.spec.ts:59:5 › even shares in whole shillings, the first takes the remainder (Split-Even: 98,000 by 3)
+[88/98] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[89/98] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[90/98] [vp-1440x900] › e2e/t5/sweep.spec.ts:40:7 › chef, bartender and the waiter's Ready at 1280: no developer wording
+[91/98] [vp-1440x900] › e2e/t5/sweep.spec.ts:60:7 › the order screen's new sheets at 1280: no developer wording
+[92/98] [vp-1440x900] › e2e/t5/sweep.spec.ts:40:7 › chef, bartender and the waiter's Ready at 390: no developer wording
+[93/98] [vp-1440x900] › e2e/t5/sweep.spec.ts:60:7 › the order screen's new sheets at 390: no developer wording
+[94/98] [vp-1440x900] › e2e/t5/tables.spec.ts:44:5 › the Floor reads areas from the server; the Tabs area and New tab open a named tab
+[95/98] [vp-1440x900] › e2e/t5/tables.spec.ts:82:5 › supervisor: move a table, join two and split them again, move a line, change waiter
+[96/98] [vp-1440x900] › e2e/t5/tables.spec.ts:154:5 › hand over a table and all tables: the colleague accepts on their screen; a shift with open tables is refused with the way out
+[97/98] [vp-1440x900] › e2e/t5/tables.spec.ts:208:5 › split the bill four ways from the table actions sheet
+[98/98] [vp-1440x900] › e2e/t5/tables.spec.ts:292:5 › phone, 390 × 844: the Tabs area and the actions sheet fit
+  12 skipped
+  86 passed (3.8m)
+pin-scan: 17 PINs, 30 files scanned, 0 found
+exit 0

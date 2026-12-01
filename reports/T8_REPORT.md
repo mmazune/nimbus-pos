@@ -13,7 +13,14 @@ Grades: **[live]** run here and seen · **[emulation]** a real state written on 
 
 ## Verdict
 
-<!-- VERDICT -->
+**Done, with the look below the pass mark on 18 screens.** Every phase is built against T6's API. All eight Done-when
+lines are proven [live], and Done-when 8 is partly settled by a decision. The three final runs on `24978dc` passed in a
+row: T1+T3+T5 got 86 passed, 0 failed, 12 skipped by design; T8 got 15 passed; the phone chains got 3 passed. The PIN
+scan found 0 PINs in every part. The look review stopped after three rounds (decision 34): 12 of the 30 screens T8
+built or changed reach 20/24, and 18 score 17–19. Each score is in its SCREENS row, with the remaining findings in
+`LOOK_REVIEW_5.md` and `LOOK_REVIEW_6.md`. One earlier set of three runs failed once in run 3: a T1 spec took a table
+at random that T5's menu case needed. The spec was fixed and all three runs were repeated. That first set is kept in
+`reports/proof/T8/runs/attempt1/`.
 
 ## How the proofs run
 
@@ -134,7 +141,24 @@ again (part C) with the waiter's and chef's terminals at 390 × 844:
 
 ## The runs
 
-<!-- RUNS -->
+Each run is three throwaway venues, loaded fresh (decision 30). After each part the PIN scan reads the proof files,
+the test output and that venue's API log. Output: `reports/proof/T8/runs/final-run<i>-<part>.txt` [live].
+
+| Run on `24978dc` | A: T1 + T3 + T5 suites | B: T8 suites (rights, shift, pay, kitchen, store, supervisor, till, chains) | C: chains, waiter and chef on 390 × 844 | PIN scan |
+|---|---|---|---|---|
+| 1 | 86 passed, 0 failed, 12 skipped | 15 passed | 3 passed | 0 found (×3) |
+| 2 | 86 passed, 0 failed, 12 skipped | 15 passed | 3 passed | 0 found (×3) |
+| 3 | 86 passed, 0 failed, 12 skipped | 15 passed | 3 passed | 0 found (×3) |
+
+The 12 skips are T3's `order/compare.spec.ts` (11, which composes drawing-beside-build images and runs with
+`T3_COMPARE=1`) and `order/fixture.spec.ts` (1, which runs with `T3_FIXTURE=1` on a fixture stack). They are T3's own
+switches; T8 leaves them off.
+
+**Earlier attempt on `1a2fad8` (kept, `runs/attempt1/`):** runs 1 and 2 passed in full. In run 3, part A failed once:
+T5's `menu.spec.ts` timed out waiting for the Grill button on one of its three terminals. T1's `left-out` and
+`receipts-till` specs open a bill on a terrace or VIP table chosen by the clock (`Date.now() % n`), and T03 or V06 can be
+one of the tables T5's waiters open. Both T1 specs now skip T03, V06, M03, M08 and M14 (rule 23). No screen code
+changed, and the three runs above were then repeated from the start.
 
 ## Done when
 
@@ -151,7 +175,7 @@ again (part C) with the waiter's and chef's terminals at 390 × 844:
 
 ## Gates
 
-Run this turn on the final code (`83d4f8e`… see the runs for the exact commit) [live]:
+Run on the final code (screens unchanged since `83d4f8e`; the runs on `24978dc`) [live]:
 
 | Gate | Result |
 |---|---|
@@ -265,3 +289,15 @@ Run this turn on the final code (`83d4f8e`… see the runs for the exact commit)
   `e2e/t1/{floor,left-out,receipts-till}.spec.ts`, `e2e/t5/{floor.ts,kitchen.spec.ts}`.
 - **Reviewer:** T6's rights and money flows now have screens; an independent review of T8's order-screen rights
   (`withAllowedActions`), the PIN sheets and the refund/till paths is owed before merge.
+
+## Close
+
+Done, with 18 screens below the look-review pass mark. T8 is built on T6's API and all eight Done-when lines are proven.
+Three final runs passed in a row on `24978dc`: 86 + 15 + 3 tests, 0 failed, 0 PINs found.
+An earlier set failed once (a T1/T5 table collision in the specs); it was fixed and kept in `runs/attempt1/`.
+Look review, three rounds (decision 34): 12 of 30 screens at 20/24 or more; 18 at 17–19, with the findings in LOOK_REVIEW_5/6.
+Still open for T9: the order-number collision after a split, who is on shift, stock minimums in the levels answer,
+the open-purchase-order list and the printed total.
+Branch `t8/touch-screens` is pushed; no pull request opened, nothing merged.
+You need to: decide whether the 18 screens under 20/24 get a look pass before merge, and have someone review the
+order-screen rights, PIN sheets and refund/till paths before `t8/touch-screens` goes into `rebuild/main`.
