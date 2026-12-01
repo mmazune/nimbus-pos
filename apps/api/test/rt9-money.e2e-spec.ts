@@ -57,7 +57,7 @@ describe('RT9 money exceptions', () => {
     expect(String(line.price)).toBe('5000');
   });
 
-  it('a quantity edit on an open item keeps its price (never becomes free)', async () => {
+  it('a quantity edit on an open item is refused, and the line keeps its price (never free, never past the cap)', async () => {
     const o = await orderWith(w, v, waiter, await table(), [], false);
     const oi = await http()
       .post(`/api/pos/orders/${o.orderId}/open-item`)
@@ -68,9 +68,11 @@ describe('RT9 money exceptions', () => {
       .patch(`/api/pos/orders/${o.orderId}/items/${oi.body.orderItemId}`)
       .set(v.as(waiter.token))
       .send({ quantity: 2 });
-    // Refusing the edit is fine; what must never happen is the line losing its price.
+    // T13 (advisor): a quantity edit on an exception line is refused (it would pass the cap).
+    expect(e.status).toBe(409);
+    expect(e.body.code).toBe('EXCEPTION_LINE_QUANTITY');
     const line = await w.prisma.orderItem.findUniqueOrThrow({ where: { id: oi.body.orderItemId } });
-    expect(String(line.subtotal)).toBe(e.status < 300 ? '30000' : '15000');
+    expect(String(line.subtotal)).toBe('15000');
   });
 
   it('the open-item cap is on the line value: 99 × 20,000 needs a supervisor PIN', async () => {
@@ -115,7 +117,9 @@ describe('RT9 money exceptions', () => {
       expect(wo.status).toBe(409);
     }
     const order = await w.prisma.order.findUniqueOrThrow({ where: { id: o.orderId } });
-    const done = await w.prisma.payment.count({ where: { orderId: o.orderId, status: 'COMPLETED' } });
+    const done = await w.prisma.payment.count({
+      where: { orderId: o.orderId, status: 'COMPLETED' },
+    });
     expect(order.status === 'VOIDED' && done > 0).toBe(false);
   });
 
@@ -141,8 +145,14 @@ describe('RT9 money exceptions', () => {
         .send({ amount: '10000' });
       ids.push(p.body.id);
     }
-    const c1 = await http().post(`/api/payments/${ids[0]}/confirm-pending`).set(v.as(cashier.token)).send({ reference: ref });
-    const c2 = await http().post(`/api/payments/${ids[1]}/confirm-pending`).set(v.as(cashier.token)).send({ reference: ref });
+    const c1 = await http()
+      .post(`/api/payments/${ids[0]}/confirm-pending`)
+      .set(v.as(cashier.token))
+      .send({ reference: ref });
+    const c2 = await http()
+      .post(`/api/payments/${ids[1]}/confirm-pending`)
+      .set(v.as(cashier.token))
+      .send({ reference: ref });
     expect([c1.status, c2.status]).toEqual([200, 409]);
   });
 

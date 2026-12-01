@@ -6,6 +6,16 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { QuickSaleService } from './quick-sale.service';
 import { QuickSaleDto } from './dto';
+// T13: the day lock (RT9 F5) and the payment guards (F8) are proven against the database in
+// test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
+jest.mock('../../common/day/day-open', () => ({
+  assertDayOpen: jest.fn().mockResolvedValue(undefined),
+  lockDayExclusive: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../common/pay/payment-guards', () => ({
+  assertNoPendingPayment: jest.fn().mockResolvedValue(undefined),
+  assertReferenceFree: jest.fn().mockResolvedValue(undefined),
+}));
 
 const ctx = { branchId: 'branch-1', organizationId: 'org-1' };
 const meta = { ipAddress: '127.0.0.1', userAgent: 'jest' };

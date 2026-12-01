@@ -239,11 +239,14 @@ describe('Requests for approval (step 5)', () => {
   });
 
   it('one request answered twice at the same instant (decide and PIN): exactly one wins', async () => {
-    const till = await openTill(cashier.token, `RT6-2X-${w.run}`);
+    // T13 (RT9 F15): the PIN limit is per device too; the cashier above used theirs up on
+    // purpose, so this race is asked from a fresh device (another cashier).
+    const asker = await makeEmployee(w, 'Cashier', 'Gloria');
+    const till = await openTill(asker.token, `RT6-2X-${w.run}`);
     const r = await w
       .http()
       .post(`/api/tills/${till}/reconcile`)
-      .set(w.as(cashier.token))
+      .set(w.as(asker.token))
       .send({ countedCash: 5000, varianceReason: 'short' });
     const id = r.body.signOff.approvalRequestId;
     const [a, b] = await Promise.all([
@@ -255,7 +258,7 @@ describe('Requests for approval (step 5)', () => {
       w
         .http()
         .post(`/api/approval-requests/${id}/pin`)
-        .set(w.as(cashier.token))
+        .set(w.as(asker.token))
         .send({ pin: supPin, decision: 'DECLINE' }),
     ]);
     expect([a.status, b.status].sort()).toEqual([200, 409]);
