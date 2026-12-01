@@ -149,8 +149,8 @@
     "filled": [
       "Change it to mobile money"
     ],
-    "checkedText": 30,
-    "checkedTargets": 24
+    "checkedText": 33,
+    "checkedTargets": 25
   },
   "No sale 390x844 · actions off screen": [],
   "No sale 390x844": {
@@ -168,6 +168,12 @@
     "checkedTargets": 12
   },
   "exceptions": [
+    {
+      "what": "PAYMENT_PENDING_SETTLED",
+      "who": "Mirembe A.",
+      "why": "reference entered",
+      "value": "5000.00"
+    },
     {
       "what": "MONEY_SETTING_CHANGED",
       "who": "Daudi M.",

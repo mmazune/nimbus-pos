@@ -225,7 +225,9 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
     await rule10(c.page, `Sold out with stock ${KTAG}`, log);
     await row.getByRole("button", { name: "We have it" }).click();
     await expect(row).toHaveCount(0, { timeout: 15_000 });
-    await expect.poll(async () => Number(((await soldOutTab.getAttribute("aria-label")) ?? "").replace(/\D/g, "") || 0), { timeout: 10_000 }).toBe(badgeBefore - 1);
+    const soldOutAlerts = async () => ((await api<{ data: Json[] }>((await as("chef1")).token, "GET", "/alerts/mine")).data ?? []).filter((x) => x.kind === "ITEM_SOLD_OUT").length;
+    await expect.poll(async () => Number(((await soldOutTab.getAttribute("aria-label")) ?? "").replace(/\D/g, "") || 0) === (await soldOutAlerts()), { timeout: 10_000 }).toBe(true);
+    expect((await api<{ data: Json[] }>((await as("chef1")).token, "GET", "/alerts/mine")).data.some((x) => x.kind === "ITEM_SOLD_OUT" && x.subjectId === burger.id), "the burger's sold-out alert is gone").toBe(false);
     const tasks = await api<Json>(await m(), "GET", "/stock/count-tasks?status=OPEN");
     log.countTasks = (Array.isArray(tasks) ? tasks : tasks.data ?? []).length;
     const back = Date.now();
@@ -258,7 +260,11 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
     await expect(sk.page.locator("[data-store-receive-result]")).toBeVisible();
     await expect.poll(toBuy, { timeout: 15_000 }).toBe(0);
     const after = async () => Number(((await stockTab.getAttribute("aria-label")) ?? "").replace(/\D/g, "") || 0);
-    await expect.poll(after, { timeout: 10_000 }).toBe(before - 1);
+    // The badge counts every Store alert the store keeper is told (other cases add and clear theirs):
+    // it matches the API's list, which no longer holds this TO_BUY.
+    const stockAlerts = async () =>
+      ((await api<{ data: Json[] }>((await as("store1")).token, "GET", "/alerts/mine")).data ?? []).filter((x) => x.section === "Store" && x.kind !== "REQUEST_WAITING" && x.kind !== "REQUEST_SHORT").length;
+    await expect.poll(async () => (await after()) === (await stockAlerts()), { timeout: 15_000 }).toBe(true);
     log.storeKeeperBadge = { before, after: await after() };
     await shot11(sk.page, `phase3-Store-keeper-badge-cleared-${TAG}.png`);
     save11(`phase6-mince-${TAG}.json`, log);

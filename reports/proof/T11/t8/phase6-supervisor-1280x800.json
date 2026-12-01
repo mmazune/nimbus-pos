@@ -58,8 +58,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 46,
-    "checkedTargets": 28
+    "checkedText": 38,
+    "checkedTargets": 26
   },
   "Booking-Edit 1280x800 · actions off screen": [],
   "Booking-Edit 1280x800": {
@@ -73,8 +73,8 @@
     "filled": [
       "Confirm booking"
     ],
-    "checkedText": 44,
-    "checkedTargets": 23
+    "checkedText": 36,
+    "checkedTargets": 21
   },
   "Booking-Cancel 1280x800 · actions off screen": [],
   "Booking-Cancel 1280x800": {
@@ -88,8 +88,8 @@
     "filled": [
       "Cancel booking"
     ],
-    "checkedText": 50,
-    "checkedTargets": 27
+    "checkedText": 42,
+    "checkedTargets": 25
   },
   "Booking-Attention 1280x800 · actions off screen": [],
   "Booking-Attention 1280x800": {

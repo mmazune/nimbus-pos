@@ -51,6 +51,15 @@ async function badge(page: Page, key: string): Promise<number> {
   return n ? Number(n[1]) : 0;
 }
 
+/** What the store keeper's Requests badge should say: their request alerts, or the requests waiting (the larger). */
+async function requestsBadge(): Promise<number> {
+  const t = (await as("store1")).token;
+  const alerts = ((await api<{ data: Json[] }>(t, "GET", "/alerts/mine")).data ?? []).filter((a) => a.kind === "REQUEST_WAITING" || a.kind === "REQUEST_SHORT").length;
+  const r = await api<Json>(t, "GET", "/store-requests?status=REQUESTED");
+  const waiting = (Array.isArray(r) ? r : r.data ?? []).length;
+  return Math.max(alerts, waiting);
+}
+
 async function mine(key: string, kind: string): Promise<Json[]> {
   return ((await api<{ data: Json[] }>((await as(key)).token, "GET", "/alerts/mine")).data ?? []).filter((a) => a.kind === kind);
 }
@@ -117,7 +126,9 @@ test("store low and a request waiting: shown to the chef and the store keeper, g
   await api((await as("chef1")).token, "POST", `/store-requests/${asked.id}/receive`, { pin: chefPin });
   await expect.poll(async () => (await mine("store1", "REQUEST_WAITING")).filter((a) => a.subjectId === asked.id).length, { timeout: 15_000 }).toBe(0);
   await expect.poll(async () => (await mine("chef1", "STORE_LOW")).filter((a) => a.payload?.inventoryItemId === item).length, { timeout: 15_000 }).toBe(0);
-  await expect.poll(() => badge(sk.page, "requests"), { timeout: 10_000 }).toBe(reqBefore);
+  // Other cases on this venue raise and clear their own alerts, so the badge is checked against what
+  // the API tells the store keeper now, with this request's alert gone (above).
+  await expect.poll(async () => (await badge(sk.page, "requests")) === (await requestsBadge()), { timeout: 15_000 }).toBe(true);
   await expect(climbed).toHaveCount(0, { timeout: 15_000 });
   await sup.ctx.close();
   await expect(chef.page.locator("[data-kitchen-low-stock]").filter({ hasText: "Smoked paprika" })).toHaveCount(0, { timeout: 40_000 });
