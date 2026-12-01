@@ -47,8 +47,11 @@ describe('RT9 report book sums', () => {
       .send({ payments: [{ method: 'CASH', amount: '10000' }] });
     expect(c.status).toBe(200);
     const get = async (d: string) =>
-      (await http().get(`/api/report-book/sales-by-waiter?from=${d}&to=${d}`).set(v.as(manager.token)))
-        .body.totals.value;
+      (
+        await http()
+          .get(`/api/report-book/sales-by-waiter?from=${d}&to=${d}`)
+          .set(v.as(manager.token))
+      ).body.totals.value;
     const both = Number(await get(day(yesterday))) + Number(await get(day(new Date())));
     expect(both).toBe(20000);
   });
@@ -71,6 +74,8 @@ describe('RT9 report book sums', () => {
     const r = await http()
       .get(`/api/report-book/voids?from=${day(new Date())}&to=${day(new Date())}`)
       .set(v.as(manager.token));
-    expect(JSON.stringify(r.body.rows)).toContain(o.lineIds[0]);
+    expect(
+      r.body.rows.filter((x: any) => x.orderId === o.orderId).map((x: any) => x.quantity),
+    ).toEqual([2]);
   });
 });

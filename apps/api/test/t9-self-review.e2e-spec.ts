@@ -63,7 +63,7 @@ describe('Money and rights (phase 5)', () => {
       http()
         .post(`/api/payments/${p.body.id}/confirm-pending`)
         .set(w.as(cashier.token))
-        .send({ reference: 'MP-SR-000001' });
+        .send({ reference: `MP-SR-${w.run}` }); // T13: one reference confirms one payment (RT9 F8)
     const res = await Promise.all([confirm(), confirm()]);
     expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await w.prisma.payment.count({ where: { orderId: o, status: 'COMPLETED' } })).toBe(1);
