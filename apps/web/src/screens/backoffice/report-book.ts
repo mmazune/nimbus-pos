@@ -245,7 +245,12 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
           { key: "value", label: "UGX", span: 3, align: "end", cell: (r) => moneyCell(r.value) },
           { key: "share", label: "Share", span: 2, align: "end", cell: (r) => `${percent(cents(r.value), total) ?? 0}%` },
         ],
-        rows: a.rows,
+        // The answer's window says where the business day starts; hours before it come after midnight.
+        rows: [...a.rows].sort((x, y) => {
+          const start = new Date(a.window.start).getUTCHours() + 3;
+          const h = (r: ReportRow) => { const v = Number(String(r.hour ?? "0").slice(0, 2)); return (v - start + 48) % 24; };
+          return h(x) - h(y);
+        }),
         phone: (r) => ({ title: hourRange(r.hour), line: `${intCell(r.quantity)} items`, value: moneyCell(r.value) }),
         side: [{ label: "Busiest hours, UGX", lines: busiest.slice(0, 4).map((r) => ({ key: String(r.hour), label: hourRange(r.hour), value: moneyCell(r.value) })) }],
         note: "Each line counts in the hour it was sent, Kampala time.",

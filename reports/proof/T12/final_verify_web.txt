@@ -1,0 +1,22 @@
+loadmaster: #9782 `web-verify` resumed its place in line
+loadmaster: #9782 `web-verify` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9781 `web-e2e` for 2m05s
+loadmaster: #9782 `web-verify` started after waiting 6.8s
+
+> nimbus-pos@0.0.0 verify:web /Users/mosesmazune/Code/nimbus-t10
+> pnpm --filter @nimbus-pos/web lint && pnpm --filter @nimbus-pos/web typecheck && node tools/check-ui.mjs
+
+
+> @nimbus-pos/web@0.0.0 lint /Users/mosesmazune/Code/nimbus-t10/apps/web
+> next lint
+
+✔ No ESLint warnings or errors
+
+> @nimbus-pos/web@0.0.0 typecheck /Users/mosesmazune/Code/nimbus-t10/apps/web
+> tsc --noEmit
+
+check:ui apps/web/src/components/kit: 39 file(s)
+check:ui apps/web/src/screens: 81 file(s)
+check:ui scanned 120 files with 6 rules; 61 kit colour and type names
+check:ui allowed 0 hit(s) via 0 allow entries
+check:ui green
+loadmaster: #9782 `web-verify` passed in 13s (exit 0; waited 6.8s)

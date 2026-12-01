@@ -76,7 +76,12 @@ export function ManagerTodayScreen() {
 
   const mix = summary.data?.paymentMix;
   const failed = dash.isError || summary.isError;
-  const hourRows = hours.data?.rows ?? [];
+  // A business day runs past midnight: hours before the day's end hour come last (00:00 after 23:00).
+  const endsHour = settings.data?.businessDayEndsHour ?? 5;
+  const hourRows = [...(hours.data?.rows ?? [])].sort((a, b) => {
+    const h = (r: { hour?: unknown }) => { const x = Number(String(r.hour ?? "0").slice(0, 2)); return x < endsHour ? x + 24 : x; };
+    return h(a) - h(b);
+  });
   const most = hourRows.reduce((m, r) => (toCents(String(r.value ?? "0")) > m ? toCents(String(r.value ?? "0")) : m), 0n);
   const hourTotal = hourRows.reduce((a, r) => a + toCents(String(r.value ?? "0")), 0n);
   const actions = (phone: boolean) => (
@@ -90,7 +95,7 @@ export function ManagerTodayScreen() {
     <BackOfficeShell
       role={["manager", "owner"]}
       phoneKey="today"
-      panel={{ trail: [{ label: bo.branchName }], title: `Today · ${dayLabel()}`, meta: asAt ? `as at ${asAt}` : undefined, actions: actions(false) }}
+      panel={{ trail: [{ label: bo.branchName }], title: `Today · ${day ? dayLabel(`${day}T12:00:00Z`) : dayLabel()}`, meta: asAt ? `as at ${asAt}` : undefined, actions: actions(false) }}
       phoneTitle="Today"
       phoneSummary={`${bo.branchName}${asAt ? ` · as at ${asAt}` : ""}`}
     >
