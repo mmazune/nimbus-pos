@@ -11,6 +11,8 @@ The Event Till was cancelled on 25 Nov 2026; its prompts are listed in `README.m
 | T10 | `T10-back-office.md` | `t10/back-office` | rebuild/main + t5 + t6 + t7 | Manager, owner and accountant on laptop and phone (U7): Today, approvals, menu and recipes, floor and stores set-up, staff with setup tokens, stock, purchases, costs |
 | RT6 | `RT6-review-engines-2.md` | `rt6/review` | t6/engines-2 | Independent review of T6 and of T2's engines; findings go to T9 |
 
+Run in a terminal on the owner's Mac from 1 Dec 2026, as three sessions (T9 does the RT6 review as its phase 0): see `LOCAL-RUN.md`.
+
 Launch line, one per session:
 
 `/goal Finish every phase of docs/prompts/<file> under docs/prompts/LONG-RUN-RULES.md: every Done-when line proven or settled by a numbered decision, the report written, the branch <branch> pushed. Do not stop and do not ask me anything until then. You have my go-ahead to push <branch>.`
