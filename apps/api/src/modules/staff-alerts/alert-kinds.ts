@@ -1,0 +1,52 @@
+import { JobRole, StaffAlertKind } from '@prisma/client';
+
+/**
+ * T9 phase 2 — the table of docs/direction/04-alerts.md, as code. "A builder adds a kind only by
+ * adding a row here first" (04): a kind is raised only if it has a row here.
+ *
+ * firstTold: the job roles told when it is raised. climbsTo: told as well once `climbAfterMin`
+ * passes with the alert still open (null = it does not climb). section: the bottom-bar section
+ * whose badge counts it. wired: whether an event raises it today; if not, `waitsFor` says what.
+ */
+export interface AlertKindRow {
+  firstTold: JobRole[];
+  climbsTo: JobRole[];
+  climbAfterMin: number | null;
+  section: 'Floor' | 'Kitchen' | 'Store' | 'Approvals' | 'Till' | 'Today';
+  wired: boolean;
+  waitsFor?: string;
+}
+
+const MGR: JobRole[] = ['MANAGER', 'OWNER'];
+
+export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
+  ITEM_LOW: { firstTold: ['WAITER', 'CHEF', 'BARTENDER'], climbsTo: [], climbAfterMin: null, section: 'Store', wired: true },
+  ITEM_SOLD_OUT: { firstTold: ['WAITER', 'CHEF', 'BARTENDER', ...MGR], climbsTo: [], climbAfterMin: null, section: 'Floor', wired: true },
+  LINE_UNSENDABLE: { firstTold: ['WAITER'], climbsTo: [], climbAfterMin: null, section: 'Floor', wired: false, waitsFor: 'a per-order view of unsent lines on sold-out items; the order payload already flags them (E2), the alert row waits for the order screen to need it (U2)' },
+  STORE_LOW: { firstTold: ['CHEF', 'BARTENDER'], climbsTo: ['STOCK_MANAGER'], climbAfterMin: null, section: 'Store', wired: true },
+  REQUEST_WAITING: { firstTold: ['STOCK_MANAGER'], climbsTo: ['SUPERVISOR', ...MGR], climbAfterMin: 15, section: 'Store', wired: true },
+  REQUEST_SHORT: { firstTold: ['STOCK_MANAGER', ...MGR], climbsTo: [], climbAfterMin: null, section: 'Store', wired: true },
+  TO_BUY: { firstTold: ['STOCK_MANAGER', ...MGR], climbsTo: [], climbAfterMin: null, section: 'Store', wired: true },
+  STOCK_MISSING: { firstTold: MGR, climbsTo: [], climbAfterMin: null, section: 'Today', wired: true },
+  STOCK_NEGATIVE: { firstTold: ['STOCK_MANAGER'], climbsTo: MGR, climbAfterMin: 24 * 60, section: 'Store', wired: true },
+  WASTE_OVER_LIMIT: { firstTold: ['SUPERVISOR'], climbsTo: [], climbAfterMin: null, section: 'Approvals', wired: false, waitsFor: 'a waste request that waits for an answer; today the supervisor PIN is typed on the spot (T6 D19), so nothing is left open to alert on' },
+  COUNT_VARIANCE: { firstTold: MGR, climbsTo: [], climbAfterMin: null, section: 'Today', wired: true },
+  COST_CHANGED: { firstTold: ['ACCOUNTANT'], climbsTo: MGR, climbAfterMin: 7 * 24 * 60, section: 'Today', wired: true },
+  NO_COST: { firstTold: ['ACCOUNTANT'], climbsTo: MGR, climbAfterMin: 7 * 24 * 60, section: 'Today', wired: false, waitsFor: 'the "No cost yet" list (phase 3) answers it on read; a row per item waits for a reason to push it' },
+  TICKET_LATE: { firstTold: ['CHEF', 'WAITER'], climbsTo: ['SUPERVISOR'], climbAfterMin: null, section: 'Kitchen', wired: false, waitsFor: 'a red-time setting per station and a clock that looks at open tickets (U5)' },
+  READY_WAITING: { firstTold: ['WAITER'], climbsTo: ['SUPERVISOR'], climbAfterMin: 6, section: 'Floor', wired: false, waitsFor: 'the same ticket clock as TICKET_LATE (U5)' },
+  APPROVAL_WAITING: { firstTold: ['SUPERVISOR'], climbsTo: MGR, climbAfterMin: 3, section: 'Approvals', wired: true },
+  BOOKING_LATE: { firstTold: ['SUPERVISOR', 'WAITER'], climbsTo: [], climbAfterMin: null, section: 'Floor', wired: false, waitsFor: 'a clock over bookings; the bookings list already marks overdue on read (Prompt 4A)' },
+  BOOKING_TABLE_BUSY: { firstTold: ['SUPERVISOR', 'WAITER'], climbsTo: [], climbAfterMin: null, section: 'Floor', wired: false, waitsFor: 'the same bookings clock (U4)' },
+  BILL_CHANGED: { firstTold: ['CASHIER', 'WAITER'], climbsTo: [], climbAfterMin: null, section: 'Till', wired: false, waitsFor: 'a "bill printed" event (E4 receipts)' },
+  PAYMENT_PENDING: { firstTold: ['CASHIER'], climbsTo: ['SUPERVISOR'], climbAfterMin: 10, section: 'Till', wired: true },
+  TILL_DIFFERENCE: { firstTold: ['SUPERVISOR'], climbsTo: MGR, climbAfterMin: 3, section: 'Approvals', wired: true },
+  DAY_NOT_CLOSED: { firstTold: MGR, climbsTo: ['OWNER'], climbAfterMin: 6 * 60, section: 'Today', wired: true },
+  DEVICE_DOWN: { firstTold: ['SUPERVISOR'], climbsTo: ['SUPERVISOR'], climbAfterMin: null, section: 'Floor', wired: false, waitsFor: 'device heartbeats (E12)' },
+};
+
+/** Who an open alert is for right now. */
+export function audienceOf(kind: StaffAlertKind, climbed: boolean): Set<JobRole> {
+  const row = ALERT_KINDS[kind];
+  return new Set([...row.firstTold, ...(climbed ? row.climbsTo : [])]);
+}

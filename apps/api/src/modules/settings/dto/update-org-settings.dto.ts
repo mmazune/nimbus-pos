@@ -1,4 +1,5 @@
 import {
+  IsIn,
   IsString,
   IsOptional,
   IsBoolean,
@@ -54,6 +55,11 @@ export class UpdateOrgSettingsDto {
   @Min(0)
   @Max(23)
   businessDayEndsHour?: number;
+
+  /** T9 phase 2 — sold out from stock for the venue: OFF, WARN (default) or BLOCK. */
+  @IsOptional()
+  @IsIn(['OFF', 'WARN', 'BLOCK'])
+  stockAvailabilityMode?: 'OFF' | 'WARN' | 'BLOCK';
 
   @IsOptional()
   @IsString()

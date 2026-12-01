@@ -6,6 +6,7 @@ import {
   Logger,
   NotFoundException,
   UnauthorizedException,
+  Optional,
 } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { Decimal } from '@prisma/client/runtime/library';
@@ -25,6 +26,8 @@ import {
   OrderLineVoidedEvent,
 } from '../orders/order-events';
 import { ingredientsForLine } from './line-ingredients';
+import { StockAvailabilityService } from './stock-availability.service';
+import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { assertPinTriesLeft, recordPinRefused, rolesHere } from '../../common/pin/pin-on-device';
 import { DISPLAY_UNIT, toBase } from './units';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
@@ -76,6 +79,9 @@ export class StockService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly quickPin: QuickPinService,
+    // T9 phase 2: every stock row raises or clears the stock alerts (04-alerts.md).
+    @Optional() private readonly availability?: StockAvailabilityService,
+    @Optional() private readonly alerts?: StaffAlertsService,
   ) {}
 
   // ── Stores (one per branch for now; the chain is phase 5) ──
@@ -144,6 +150,7 @@ export class StockService {
       VALUES (${createId()}, ${m.storeId}, ${m.inventoryItemId}, ${m.amount}, now())
       ON CONFLICT ("store_id","inventory_item_id")
       DO UPDATE SET "on_hand" = "store_levels"."on_hand" + EXCLUDED."on_hand", "updated_at" = now()`;
+    if (this.availability) await this.availability.afterMove(tx, ctx, m.storeId, m.inventoryItemId);
     return tx.stockMovement.findUniqueOrThrow({ where: { id } });
   }
 
@@ -415,6 +422,17 @@ export class StockService {
     }
     const row = await this.prisma.$transaction(async (tx) => {
       const store = await this.mainStore(tx, ctx);
+      // T9 phase 2: stock that went missing tells the manager and opens a count task.
+      if (dto.reason === 'MISSING') {
+        await this.alerts?.raise(tx, ctx, {
+          kind: 'STOCK_MISSING',
+          subjectType: 'StoreItem',
+          subjectId: `${store.id}:${item.id}`,
+          summary: `${item.name} taken out as missing`,
+          payload: { storeId: store.id, inventoryItemId: item.id, amount, value: value.toFixed(2) },
+        });
+        await this.availability?.openCountTask(tx, ctx, store.id, item.id, 'MISSING', caller.id);
+      }
       return this.move(tx, ctx, {
         storeId: store.id,
         inventoryItemId: item.id,
@@ -559,9 +577,13 @@ export class StockService {
     const perDisplay = new Decimal(unitCost);
     if (perDisplay.isNegative()) throw new BadRequestException('A cost is not negative');
     const costPerBase = perDisplay.div(1000).toDecimalPlaces(6);
-    const updated = await this.prisma.inventoryItem.update({
-      where: { id },
-      data: { costPerBase },
+    // RT6 R15: the same row lock as a delivery, so a cost set and a delivery cannot cross.
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "inventory_items" WHERE "id" = ${id} FOR UPDATE`;
+      const u = await tx.inventoryItem.update({ where: { id }, data: { costPerBase } });
+      // T9 phase 2: a cost set answers the accountant's COST_CHANGED alert.
+      await this.alerts?.clear(tx, ctx, 'COST_CHANGED', 'InventoryItem', id, 'cost set');
+      return u;
     });
     await this.audit.log({
       actorUserId: callerId,

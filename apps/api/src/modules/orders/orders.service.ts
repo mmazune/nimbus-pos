@@ -1,5 +1,6 @@
 import { allocateOrderNumber } from './order-number';
 import { StockService } from '../stock/stock.service';
+import { StockAvailabilityService } from '../stock/stock-availability.service';
 import { recipeRowsForLine } from '../stock/line-ingredients';
 import { allowedActions } from './allowed-actions';
 import {
@@ -27,6 +28,7 @@ import {
   MENU_AVAILABILITY_CHANGED,
   MenuAvailabilityChangedEvent,
   takeAvailabilityForSend,
+  SkippedLine,
   availabilityView,
 } from '../menu/availability-engine';
 import {
@@ -101,6 +103,7 @@ export class OrdersService {
     // RT6 R13: the send writes its stock rows in its own transaction. Optional so unit tests
     // that build OrdersService alone still can.
     @Optional() private readonly stock?: StockService,
+    @Optional() private readonly stockAvailability?: StockAvailabilityService,
   ) {}
 
   // ── Order Number Generation ──
@@ -987,6 +990,8 @@ export class OrdersService {
       select: {
         id: true,
         menuItemId: true,
+        menuItemServingId: true,
+        metadata: true,
         quantity: true,
         fireId: true,
         menuItem: { select: { name: true } },
@@ -1014,18 +1019,40 @@ export class OrdersService {
 
     // T2 phase 1 (E2): sold-out lines are skipped and reported; counted items lose portions
     // with a guarded update, so two sends racing for the last one cannot both take it.
+    // T9 phase 2 (03 section 6): in BLOCK mode a line whose dish cannot be made from the
+    // station's store is refused — only that line — before any counted portion is taken.
+    let candidates = unsent;
+    let stockSkipped: SkippedLine[] = [];
+    if (this.stockAvailability) {
+      const b = await this.stockAvailability.blockForSend(
+        tx,
+        ctx,
+        unsent.map((l) => ({
+          id: l.id,
+          menuItemId: l.menuItemId,
+          menuItemServingId: l.menuItemServingId,
+          quantity: l.quantity,
+          metadata: l.metadata,
+          name: l.menuItem.name,
+        })),
+      );
+      stockSkipped = b.skipped;
+      const ok = new Set(b.sendIds);
+      candidates = unsent.filter((l) => ok.has(l.id));
+    }
     const take = await takeAvailabilityForSend(
       tx,
       ctx,
       orderId,
       userId,
-      unsent.map((l) => ({
+      candidates.map((l) => ({
         id: l.id,
         menuItemId: l.menuItemId,
         quantity: l.quantity,
         name: l.menuItem.name,
       })),
     );
+    take.skipped = [...stockSkipped, ...take.skipped];
     if (take.sendIds.length === 0 && mode.kind === 'send') {
       throw new ConflictException({
         code: 'NOTHING_SENDABLE',

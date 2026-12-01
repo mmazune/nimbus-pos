@@ -7,6 +7,7 @@ import {
   Injectable,
   NotFoundException,
   UnauthorizedException,
+  Optional,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import {
@@ -20,6 +21,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { QuickPinService } from '../auth/quick-pin.service';
 import { SAFE_USER_SELECT } from '../../common/projection/people';
+import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 
 /** Answer a request at supervisor level (supervisor, manager, owner). */
 export const ANSWER_KEY = 'pos:approvals:answer';
@@ -58,6 +60,7 @@ export class ApprovalRequestsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly quickPin: QuickPinService,
+    @Optional() private readonly alerts?: StaffAlertsService,
   ) {}
 
   registerEffect(kind: ApprovalKind, effect: ApprovalEffect) {
@@ -89,7 +92,7 @@ export class ApprovalRequestsService {
   ) {
     const now = new Date();
     const minutes = await this.climbMinutes(ctx.organizationId, tx);
-    return tx.approvalRequest.create({
+    const created = await tx.approvalRequest.create({
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
@@ -109,6 +112,26 @@ export class ApprovalRequestsService {
             : null,
       },
     });
+    // T9 phase 2 (04-alerts.md): the request is an alert to the supervisors on shift, climbing
+    // to the managers with the request; a manager-level one is the managers' from the start.
+    if (this.alerts) {
+      const kind = args.kind === 'TILL_VARIANCE' ? 'TILL_DIFFERENCE' : 'APPROVAL_WAITING';
+      await this.alerts.raise(tx, ctx, {
+        kind,
+        subjectType: 'ApprovalRequest',
+        subjectId: created.id,
+        summary: args.summary,
+        payload: { kind: args.kind, level: args.level },
+      });
+      await tx.staffAlert.updateMany({
+        where: { subjectType: 'ApprovalRequest', subjectId: created.id, state: 'OPEN' },
+        data:
+          args.level === ApprovalLevel.SUPERVISOR
+            ? { climbsAt: created.climbsAt }
+            : { climbsAt: now, climbedAt: now },
+      });
+    }
+    return created;
   }
 
   /** Marks every due request as climbed. Safe to call any time; idempotent. */
@@ -366,6 +389,11 @@ export class ApprovalRequestsService {
         },
       });
       if (claimed.count !== 1) throw new ConflictException('Request already answered');
+      if (this.alerts) {
+        for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
+          await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+        }
+      }
       const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
       if (decision === 'APPROVE') await effect.approve(tx, fresh, approverId);
       else await effect.decline(tx, fresh, approverId);
