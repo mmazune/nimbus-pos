@@ -50,6 +50,11 @@ export type RecipeLine = {
   notes?: string | null;
   menuItemServingId?: string | null;
   modifierOptionId?: string | null;
+  /** The recipe answer names the serving and the choice, not their ids (T9 to add the ids). */
+  servingFormat?: string | null;
+  servingLabel?: string | null;
+  modifierGroupName?: string | null;
+  modifierOptionName?: string | null;
 };
 export type Recipe = {
   menuItem: { id: string; name: string; price: string };

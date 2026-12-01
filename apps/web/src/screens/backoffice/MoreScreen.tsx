@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import { Card, Row, RowGroup, Text } from "@/components/kit";
 import type { OperationalIconName } from "@/components/pos-shell/role-icons";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { ACCOUNTING_MENU } from "@/lib/accounting/menu";
 import type { BackOfficeRole } from "@/lib/backoffice/role";
 import { useBackOffice } from "@/lib/backoffice/session";
 
@@ -47,10 +48,12 @@ const MORE: Record<BackOfficeRole, readonly Group[]> = {
         { title: "Invite a manager or accountant", line: "By email", href: "/manager/staff/invitations", icon: "plus" },
       ],
     },
-    {
-      label: "Books",
-      places: [{ title: "Accounting", line: "Invoices, bills, bank and journals", href: "/manager/accounting/dashboard", icon: "accounting" }],
-    },
+    ...ACCOUNTING_MENU.map((g) => ({
+      label: g.heading ? `Books · ${g.heading}` : "Books",
+      places: g.items
+        .filter((i): i is typeof i & { available: true; href: string } => i.available)
+        .map((i) => ({ title: i.label, line: g.heading ?? "Accounting", href: i.href, icon: "accounting" as OperationalIconName })),
+    })).filter((g) => g.places.length > 0),
   ],
   owner: [
     {

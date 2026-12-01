@@ -3,6 +3,7 @@ import { useEffect, useMemo, type ReactNode } from "react";
 
 import { Button, HeaderBand, TabBar, Text, type HeaderAction } from "@/components/kit";
 import { AppBar, ControlPanel, type ControlPanelProps } from "@/components/kit/laptop";
+import { OperationalIdleLogoutHandler } from "@/components/pos-shell/OperationalIdleLogoutHandler";
 import { phoneSections } from "@/components/kit/sections";
 import { useBoQuery } from "@/lib/backoffice/api";
 import { TODAY_PATH, type BackOfficeRole } from "@/lib/backoffice/role";
@@ -89,6 +90,7 @@ export function BackOfficeShell(props: BackOfficeShellProps) {
         <div className="sticky bottom-kit-0 z-10">
           {props.phoneFooter ?? <TabBar sections={phoneSections[role]} currentKey={props.phoneKey ?? ""} counts={counts} />}
         </div>
+        <OperationalIdleLogoutHandler />
       </div>
     );
   }
@@ -109,6 +111,7 @@ export function BackOfficeShell(props: BackOfficeShellProps) {
       />
       <ControlPanel {...props.panel} />
       <main className="flex min-w-0 flex-1 flex-col gap-kit-20 px-kit-32 pb-kit-32 pt-kit-20">{props.children(false)}</main>
+      <OperationalIdleLogoutHandler />
     </div>
   );
 }

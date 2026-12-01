@@ -35,6 +35,7 @@ type Form = {
   offerNote: string;
 };
 
+const SERVING_FORMATS = ["SHOT", "SINGLE", "DOUBLE", "GLASS", "BOTTLE", "PINT", "HALF_PINT", "JUG", "CARAFE", "CUP", "FLIGHT", "CUSTOM"].map((v) => ({ value: v, label: v.charAt(0) + v.slice(1).toLowerCase().replace("_", " ") }));
 const UNITS: Record<"COUNT" | "WEIGHT" | "VOLUME", readonly string[]> = { COUNT: ["piece"], WEIGHT: ["g", "kg"], VOLUME: ["ml", "l"] };
 const PER_BASE: Record<string, bigint> = { piece: 1000n, g: 1n, kg: 1000n, ml: 1n, l: 1000n };
 
@@ -78,6 +79,11 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const servingList = useBoQuery<Array<{ id: string; label: string | null; format: string; price: string; stockAmount: number | null }>>(["menu", "servings", itemId], isNew ? null : `/api/menu/items/${itemId}/servings`);
+  const [servingEdits, setServingEdits] = useState<Record<string, { price: string; amount: string }>>({});
+  const [newServing, setNewServing] = useState<{ format: string; label: string; price: string; amount: string } | null>(null);
+  const [choiceIds, setChoiceIds] = useState<string[] | null>(null);
+  const allGroups = useBoQuery<Array<{ id: string; name: string; min: number; max: number; isActive: boolean; options: Array<{ name: string }> }>>(["menu", "modifier-groups"], "/api/menu/modifier-groups");
 
   // Fill the form once from what the server holds.
   const ready = isNew ? Boolean(m.groups.data && m.rows.data) : Boolean(row && recipe.data && m.groups.data);
@@ -103,6 +109,10 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
     );
     setLines((recipe.data?.baseIngredients ?? []).map((l) => ({ key: newKey(), inventoryItemId: l.inventoryItemId, qty: l.qtyPerUnit, unit: l.unit, wastePct: l.wastePct ?? "0", notes: l.notes ?? null })));
   }, [ready, form, isNew, row, recipe.data, m.groups.data]);
+
+  useEffect(() => {
+    if (choiceIds === null && (isNew || ws)) setChoiceIds((ws?.choiceGroups ?? []).map((g) => g.id));
+  }, [choiceIds, isNew, ws]);
 
   const items = useMemo(() => [...stock.items].sort((a, b) => a.name.localeCompare(b.name)), [stock.items]);
   const group = m.groupById.get(form?.groupId ?? "");
@@ -167,19 +177,34 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
       await write.mutateAsync({ method: "PATCH", path: `/api/menu/items/${id}/browse`, body: { browseGroupId: f.groupId || null, browseSubgroupId: f.subgroupId || null } });
       if (f.soldAs === "RECIPE") {
         // The recipe goes first (sold-as RECIPE needs one). The recipe route replaces every line, so the serving and choice lines go back unchanged.
-        const keep = [...(recipe.data?.servingIngredients ?? []), ...(recipe.data?.modifierIngredients ?? [])].map((l: RecipeLine) => ({
+        // The answer names each serving and choice line's serving or choice, not its id: match them
+        // back, and refuse to save rather than turn them into base lines.
+        const servingId = (l: RecipeLine) =>
+          l.menuItemServingId ?? recipe.data?.servings.find((sv) => (sv.label ?? null) === (l.servingLabel ?? null) && sv.format === l.servingFormat)?.id ?? null;
+        const optionId = (l: RecipeLine) =>
+          l.modifierOptionId ??
+          ws?.choiceGroups.find((g) => g.name === l.modifierGroupName)?.options.find((o) => o.name === l.modifierOptionName)?.id ??
+          null;
+        const keep = [
+          ...(recipe.data?.servingIngredients ?? []).map((l: RecipeLine) => ({ l, menuItemServingId: servingId(l), modifierOptionId: null as string | null })),
+          ...(recipe.data?.modifierIngredients ?? []).map((l: RecipeLine) => ({ l, menuItemServingId: null as string | null, modifierOptionId: optionId(l) })),
+        ];
+        if (keep.some((k) => !k.menuItemServingId && !k.modifierOptionId)) {
+          throw new Error("This item's serving or choice lines could not be matched, so the recipe was not saved. The rest of the item was saved.");
+        }
+        const kept = keep.map(({ l, menuItemServingId, modifierOptionId }) => ({
           inventoryItemId: l.inventoryItemId,
           qtyPerUnit: l.qtyPerUnit,
           unit: l.unit,
           wastePct: l.wastePct ?? "0",
           ...(l.notes ? { notes: l.notes } : {}),
-          ...(l.menuItemServingId ? { menuItemServingId: l.menuItemServingId } : {}),
-          ...(l.modifierOptionId ? { modifierOptionId: l.modifierOptionId } : {}),
+          ...(menuItemServingId ? { menuItemServingId } : {}),
+          ...(modifierOptionId ? { modifierOptionId } : {}),
         }));
         await write.mutateAsync({
           method: "POST",
           path: `/api/inventory/recipes/${id}`,
-          body: { ingredients: [...lines.map((l) => ({ inventoryItemId: l.inventoryItemId, qtyPerUnit: l.qty, unit: l.unit, wastePct: l.wastePct || "0", ...(l.notes ? { notes: l.notes } : {}) })), ...keep] },
+          body: { ingredients: [...lines.map((l) => ({ inventoryItemId: l.inventoryItemId, qtyPerUnit: l.qty, unit: l.unit, wastePct: l.wastePct || "0", ...(l.notes ? { notes: l.notes } : {}) })), ...kept] },
         });
       }
       await write.mutateAsync({
@@ -187,10 +212,33 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         path: `/api/menu/items/${id}/sold-as`,
         body: { soldAs: f.soldAs, ...(f.soldAs === "AS_BOUGHT" || f.soldAs === "MEASURE" ? { stockItemId: f.stockItemId } : {}) },
       });
+      // Servings: price and stock amount per serving, and a new one (03 section 4; T6 stock amounts).
+      const pour = stock.byId.get(f.stockItemId);
+      const baseUnit = pour && kindOf(pour) === "VOLUME" ? "ml" : pour && kindOf(pour) === "WEIGHT" ? "g" : "piece";
+      for (const [sid, e] of Object.entries(servingEdits)) {
+        if (e.price) await write.mutateAsync({ method: "PATCH", path: `/api/menu/items/${id}/servings/${sid}`, body: { price: Number(e.price) } });
+        if (e.amount) await write.mutateAsync({ method: "PUT", path: `/api/menu/servings/${sid}/stock-amount`, body: { amount: e.amount, unit: baseUnit } });
+      }
+      if (newServing && newServing.price) {
+        const created = (await write.mutateAsync({
+          method: "POST",
+          path: `/api/menu/items/${id}/servings`,
+          body: { format: newServing.format, label: newServing.label.trim() || undefined, price: Number(newServing.price) },
+        })) as { id: string };
+        if (newServing.amount) await write.mutateAsync({ method: "PUT", path: `/api/menu/servings/${created.id}/stock-amount`, body: { amount: newServing.amount, unit: baseUnit } });
+      }
+      // Choices the guest can make: the route replaces the item's list.
+      const before = (ws?.choiceGroups ?? []).map((g) => g.id).sort().join(",");
+      if (choiceIds && choiceIds.slice().sort().join(",") !== before) {
+        await write.mutateAsync({ method: "POST", path: `/api/menu/items/${id}/modifier-groups`, body: { groups: choiceIds.map((groupId, i) => ({ groupId, sortOrder: i })) } });
+      }
+      setServingEdits({});
+      setNewServing(null);
       setSaid({ tone: "amber", text: `${f.name.trim()} saved.` });
       if (isNew) void router.replace(`/manager/menu/items/${id}`);
       else {
         void recipe.refetch();
+        void servingList.refetch();
       }
     } catch (e) {
       setSaid({ tone: "red", text: e instanceof Error && !("status" in e) ? e.message : boError(e) });
@@ -212,6 +260,9 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   const today = availabilityWord(ws?.availability);
   const trail = [{ label: "Menu", onClick: () => void router.push("/manager/menu") }, ...(group ? [{ label: `${SECTION_WORD[group.section]} › ${group.name}` }] : [])];
   const discard = () => {
+    setServingEdits({});
+    setNewServing(null);
+    setChoiceIds(null);
     setForm(null);
     setSaid(null);
   };
@@ -323,28 +374,58 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
     );
 
   const servings = ws?.servings ?? [];
-  const servingRows = recipe.data?.servings ?? [];
+  // The servings route holds each serving's stock amount (the recipe answer leaves it out).
+  const servingRows = servingList.data ?? [];
   const pouredFrom = stock.byId.get(f.stockItemId);
+  const pourKind = pouredFrom ? kindOf(pouredFrom) : null;
+  const amountUnit = pourKind === "VOLUME" ? "ml" : pourKind === "WEIGHT" ? "g" : "pieces";
   const servingCard =
     f.soldAs === "MEASURE" || servings.length ? (
       <div className="flex flex-col gap-kit-8">
-        <Text variant="sup" strong as="h2">{pouredFrom ? `Servings · from ${pouredFrom.name}` : "Servings"}</Text>
-        {servings.length === 0 ? <Text variant="sup" tone="muted">No servings yet. A measure needs at least one (tot, glass, bottle).</Text> : null}
-        <RowGroup>
-          {servings.map((s) => {
-            const sr = servingRows.find((x) => x.id === s.id);
-            const base = sr?.stockAmount ?? null;
-            const c = pouredFrom && base ? (BigInt(base) * costPerDisplayCents(pouredFrom) + 500n) / 1000n : null;
-            return (
-              <Row
-                key={s.id}
-                title={s.label || s.format}
-                line={`${base ? `Takes ${base.toLocaleString("en-GB")} ${pouredFrom && kindOf(pouredFrom) === "VOLUME" ? "ml" : pouredFrom && kindOf(pouredFrom) === "WEIGHT" ? "g" : "thousandths"}` : "No stock amount yet"}${c !== null ? ` · costs ${figure(c)}` : ""}`}
-                trailing={<Text variant="body" strong nowrap>{figure(toCents(s.price))}</Text>}
-              />
-            );
-          })}
-        </RowGroup>
+        <div className="flex items-center justify-between gap-kit-12">
+          <Text variant="sup" strong as="h2">{pouredFrom ? `Servings · from ${pouredFrom.name}` : "Servings"}</Text>
+          {!newServing ? (
+            <Button tone="text" size="laptop" icon="plus" onClick={() => setNewServing({ format: "SHOT", label: "", price: "", amount: "" })}>Add a serving</Button>
+          ) : null}
+        </div>
+        {servings.length === 0 && !newServing ? <Text variant="sup" tone="muted">No servings yet. A measure needs at least one (tot, glass, bottle).</Text> : null}
+        {servings.map((sv) => {
+          const sr = servingRows.find((x) => x.id === sv.id);
+          const e = servingEdits[sv.id] ?? { price: "", amount: "" };
+          const amount = e.amount ? Number(e.amount) * (pourKind === "COUNT" ? 1000 : 1) : sr?.stockAmount ?? 0;
+          const c = pouredFrom && amount ? (BigInt(Math.round(amount)) * costPerDisplayCents(pouredFrom) + 500n) / 1000n : null;
+          return (
+            <div key={sv.id} className="grid grid-cols-2 items-end gap-kit-8 sm:grid-cols-12">
+              <div className="col-span-2 flex sm:col-span-4 min-h-kit-field-sm flex-col justify-end">
+                <Text variant="body" strong>{sv.label || sv.format.toLowerCase()}</Text>
+                <Text variant="small" tone="muted">{c !== null ? `costs ${figure(c)}` : "no cost yet"}</Text>
+              </div>
+              <div className="sm:col-span-4">
+                <TextInput label={`Takes, ${amountUnit}`} value={e.amount || (sr?.stockAmount ? String(pourKind === "COUNT" ? sr.stockAmount / 1000 : sr.stockAmount) : "")} onChange={(v) => setServingEdits({ ...servingEdits, [sv.id]: { ...e, amount: v.replace(/[^\d.]/g, "") } })} inputMode="decimal" figures />
+              </div>
+              <div className="sm:col-span-4">
+                <TextInput label="Price, UGX" value={e.price ? figure(BigInt(e.price) * 100n) : figure(toCents(sv.price))} onChange={(v) => setServingEdits({ ...servingEdits, [sv.id]: { ...e, price: digits(v) } })} inputMode="numeric" figures />
+              </div>
+            </div>
+          );
+        })}
+        {newServing ? (
+          <div className="grid grid-cols-2 items-end gap-kit-8 sm:grid-cols-12 rounded-kit-control bg-kit-canvas p-kit-12">
+            <div className="sm:col-span-3">
+              <SelectInput label="Kind" value={newServing.format} onChange={(v) => setNewServing({ ...newServing, format: v })} options={SERVING_FORMATS} />
+            </div>
+            <div className="sm:col-span-3">
+              <TextInput label="Name" value={newServing.label} onChange={(v) => setNewServing({ ...newServing, label: v })} placeholder="Tot" />
+            </div>
+            <div className="sm:col-span-3">
+              <TextInput label={`Takes, ${amountUnit}`} value={newServing.amount} onChange={(v) => setNewServing({ ...newServing, amount: v.replace(/[^\d.]/g, "") })} inputMode="decimal" figures />
+            </div>
+            <div className="sm:col-span-3">
+              <TextInput label="Price, UGX" value={newServing.price ? figure(BigInt(newServing.price) * 100n) : ""} onChange={(v) => setNewServing({ ...newServing, price: digits(v) })} inputMode="numeric" figures />
+            </div>
+          </div>
+        ) : null}
+        <Text variant="small" tone="muted">Each serving is a button on the item’s row for the waiter. Saved with the item.</Text>
       </div>
     ) : null;
 
@@ -367,15 +448,21 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         </div>
       </Section>
       <Section label="Choices the guest can make" phone={phone}>
-        {ws?.choiceGroups.length ? (
-          <RowGroup>
-            {ws.choiceGroups.map((g) => (
-              <Row key={g.id} title={g.name} line={`${g.max === 1 ? "Pick one" : "Any"} · ${g.options.map((o) => o.name).join(", ")}`} />
-            ))}
-          </RowGroup>
-        ) : (
-          <div className="px-kit-20 py-kit-8"><Text variant="sup" tone="muted">No choices on this item.</Text></div>
-        )}
+        <div className="flex flex-col gap-kit-8 px-kit-20 pb-kit-8 pt-kit-8">
+          {(allGroups.data ?? []).filter((g) => g.isActive).length === 0 ? <Text variant="sup" tone="muted">No choice groups are set up yet.</Text> : null}
+          {(allGroups.data ?? []).filter((g) => g.isActive).map((g) => {
+            const on = (choiceIds ?? []).includes(g.id);
+            return (
+              <OptionTile
+                key={g.id}
+                label={g.name}
+                second={`${g.max === 1 ? "Pick one" : "Any"} · ${g.options.length} choices`}
+                current={on}
+                onClick={() => setChoiceIds(on ? (choiceIds ?? []).filter((x) => x !== g.id) : [...(choiceIds ?? []), g.id])}
+              />
+            );
+          })}
+        </div>
       </Section>
       {!isNew ? (
         <Section label="Today" phone={phone} action={<Pill tone={today.tone}>{today.word}</Pill>}>

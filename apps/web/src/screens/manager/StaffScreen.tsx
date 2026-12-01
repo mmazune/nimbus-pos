@@ -113,9 +113,13 @@ export function StaffScreen({ personId }: { personId?: string }) {
   async function resetPin(e: Employee) {
     setSaid(null);
     try {
-      const r = (await write.mutateAsync({ method: "POST", path: `/api/hr/frontline-staff/${e.id}/quick-pin/reset`, body: {} })) as { pinSetup?: { setupToken: string; expiresAt: string } };
-      if (r.pinSetup) setCode({ who: shortName(e.firstName, e.lastName), token: r.pinSetup.setupToken, expiresAt: r.pinSetup.expiresAt });
-      setSaid({ tone: "amber", text: `${shortName(e.firstName, e.lastName)}'s old PIN has stopped working.` });
+      const r = (await write.mutateAsync({ method: "POST", path: `/api/hr/frontline-staff/${e.id}/quick-pin/reset`, body: {} })) as {
+        pinSetup?: { setupToken: string; expiresAt: string };
+        quickPin?: { pinSetup?: { setupToken: string; expiresAt: string } };
+      };
+      const setup = r.quickPin?.pinSetup ?? r.pinSetup;
+      if (setup) setCode({ who: shortName(e.firstName, e.lastName), token: setup.setupToken, expiresAt: setup.expiresAt });
+      setSaid({ tone: "amber", text: `${shortName(e.firstName, e.lastName).replace(/\.$/, "")}’s old PIN has stopped working.` });
     } catch (err) {
       setSaid({ tone: "red", text: boError(err) });
     }
