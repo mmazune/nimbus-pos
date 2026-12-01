@@ -1,0 +1,89 @@
+{
+  "Store-Requests 390x844 · actions off screen": [],
+  "Store-Requests 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 8,
+    "checkedTargets": 5
+  },
+  "Store-Stock 390x844 · actions off screen": [],
+  "Store-Stock 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Save the levels"
+    ],
+    "checkedText": 32,
+    "checkedTargets": 13
+  },
+  "Take-Out-Terminal 390x844 · actions off screen": [],
+  "Take-Out-Terminal 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Take out 0.5 kg"
+    ],
+    "checkedText": 33,
+    "checkedTargets": 23
+  },
+  "Store-Receive 390x844 · actions off screen": [],
+  "Store-Receive 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Receive 1 line"
+    ],
+    "checkedText": 14,
+    "checkedTargets": 10
+  },
+  "tomatoes": 19000,
+  "Store-Count start 390x844 · actions off screen": [],
+  "Store-Count start 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Count the Main store"
+    ],
+    "checkedText": 12,
+    "checkedTargets": 8
+  },
+  "To-Buy 390x844 · actions off screen": [],
+  "To-Buy 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 12,
+    "checkedTargets": 6
+  }
+}

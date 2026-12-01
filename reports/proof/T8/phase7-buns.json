@@ -1,0 +1,72 @@
+{
+  "Kitchen-Low-Stock 1920": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 112,
+    "checkedTargets": 28
+  },
+  "Kitchen-Store 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ask the Main store"
+    ],
+    "checkedText": 21,
+    "checkedTargets": 8
+  },
+  "Store-Requests 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Issue"
+    ],
+    "checkedText": 19,
+    "checkedTargets": 10
+  },
+  "loss": {
+    "shortBy": 12000,
+    "transitLoss": "0.00"
+  },
+  "Store-Count 1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Close the count"
+    ],
+    "checkedText": 15,
+    "checkedTargets": 10
+  },
+  "Chef-Request-Phone 390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 17,
+    "checkedTargets": 5
+  }
+}

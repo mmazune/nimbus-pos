@@ -1,0 +1,79 @@
+{
+  "Kitchen-Low-Stock 1920 · actions off screen": [],
+  "Kitchen-Low-Stock 1920": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 112,
+    "checkedTargets": 28
+  },
+  "Kitchen-Store 1280x800 · actions off screen": [],
+  "Kitchen-Store 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ask the Main store"
+    ],
+    "checkedText": 22,
+    "checkedTargets": 8
+  },
+  "Store-Requests 1280x800 · actions off screen": [],
+  "Store-Requests 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Issue"
+    ],
+    "checkedText": 19,
+    "checkedTargets": 10
+  },
+  "Request-Received-Short 1280x800 · actions off screen": [],
+  "Request-Received-Short 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Received short"
+    ],
+    "checkedText": 27,
+    "checkedTargets": 12
+  },
+  "loss": {
+    "shortBy": 12000,
+    "transitLoss": "14400.00"
+  },
+  "Store-Count 1280x800 · actions off screen": [],
+  "Store-Count 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 15,
+    "checkedTargets": 10
+  }
+}
