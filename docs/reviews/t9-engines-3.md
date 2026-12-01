@@ -33,7 +33,9 @@ Plus 22 should-fix findings (11 seen red) and 14 notes. T9's own gates re-run gr
 | gate | result |
 |---|---|
 | Default e2e, T4 order, fresh DB | 1,366 passed, 1 failed, 6 skipped — the failure an `ECONNRESET` in `shifts-tills` (shared Mac); passes alone (25/25 with the numbering probe) [live] — `reports/proof/T13/phase0_baseline_default_e2e_t4_order.txt` |
-| Typecheck, build, unit, `check:event`, Jest-order e2e | see `reports/proof/T13/phase0_baseline_*.txt` (filled in below when the runs end) |
+| Typecheck, build, `check:event` | 0 / 0 / green — `reports/proof/T13/phase0_baseline_{typecheck,build,check_event}.txt` [live] |
+| Unit | 1,338 passed, 1 failed: a 5 s timeout on a bcrypt login mock while the Mac's load was 12 (`phase0_baseline_unit.txt`); not a fault [live] |
+| Jest-order e2e | stopped by T13 after 33 minutes: it had finished its tests and hung on an open handle ("Jest did not exit") while holding two cores the next checks needed — `phase0_baseline_default_e2e_jest_order.txt` [live] |
 | T9's seven self-review faults (`t9-self-review.e2e-spec.ts`) | all pass inside the default run [live] |
 | T9's 37 RT6 probes | all pass inside the default run [live]; but see F1–F4: three of the fixes they prove are incomplete |
 
@@ -135,7 +137,40 @@ Line numbers are at `3cf8f80`.
 | R26 | `b2d1c9e`, `9e24d93` | partly: organisation only (F16) |
 | R7, R11, R19, R21, R27, R28 | — | as T9 answered; R19 (remake double tap) is phase 1 of T13; R27 waits for the owner |
 
-## What happens next
+## Fixes and answers (phase 0b, by T13 — the same session that wrote this review)
 
-Each blocker and should-fix is fixed in its own `fix(rt9f): …` commit with its probe passing, or
-answered here with a reason. The answers and fixes are listed in `reports/T13_REPORT.md`.
+Every probe below was red on T9's code (`reports/proof/T13/phase0_rt9_probes_before_fixes.txt`)
+and is green after its commit, unless graded otherwise. Commits are grouped by area where several
+findings share a file (decision D2). Probes: `test/rt9-{money,stock,rights,day-close,reports,fixes}.e2e-spec.ts`.
+
+| id | answer | commit | probe |
+|---|---|---|---|
+| F1 | a not-made void gives back its share of the lineage's SALE rows, capped at what the lineage has left | `594b61e` | rt9-stock "3 sent, 1 voided not made, then the other 2" [live] |
+| F2 | only an invitation of the same organisation that made the account sets its password | `db82e22` | rt9-rights R23 across organisations [live] |
+| F3 | refunds and the post-close void lock the order; a refund re-reads the payment; a void refuses once a refund exists | `13cc0fb` | rt9-rights R1 with a post-close void [live] |
+| F4 | a line named twice is refused (400 `LINE_NAMED_TWICE`); move-items locks both orders and re-reads | `7305607` | rt9-stock split 2+2, two moves at once [live] |
+| F5 | a closed day refuses new orders, lines, sends and payments, except a bill carried over (decision D1); the close re-reads loose ends and figures under the day lock | `d0aa936` + follow-up | rt9-day-close (4), rt9-fixes D1 [live] |
+| F6 | an edit keeps an exception's price and its record; a quantity change on such a line is refused (409 `EXCEPTION_LINE_QUANTITY`) | `594b61e` + follow-up | rt9-money price change kept; quantity edit refused [live] |
+| F7 | walk-out and void refuse while a payment waits (409 `PAYMENT_PENDING`); confirm and change-method refuse a voided bill | `d0aa936`, `99f5796`, `594b61e` | rt9-money walk-out with a pending payment [live] |
+| F8 | a pending payment is capped at what is left (409 `OVER_BALANCE`); a reference confirms one payment per branch (409 `REFERENCE_USED`, manual-reference route too); a cash close while a payment waits is refused; confirm refuses a bill already paid | `99f5796` + follow-up | rt9-money (2), rt9-fixes F8 [live] |
+| F9 | a split, moved or void part names the sent line it came from (`metadata.stockFrom`); give-back over the lineage | `7305607`, `594b61e` | rt9-stock split then void [live] |
+| F10 | the open-item cap is on price × quantity | `99f5796` | rt9-money 99 × 20,000 [live] |
+| F11 | card, bank or mobile money needs its reference (400 `REFERENCE_NEEDED`) | `99f5796` | rt9-money [live] |
+| F12 | a tip is refused on a voided or never-sent bill (409 `NO_TIP_ON_THIS_BILL`); the day report adds `tips` and `tipsCash` (additive). **Answered:** cash tips are not added to the till's expected cash — whether a tip stays in the drawer is the venue's rule and no tip pay-out exists; listed for the owner | `99f5796` + follow-up | rt9-money tip on a voided bill [live]; day fields [code] |
+| F13 | given once (409 `ALREADY_GIVEN`) | `99f5796` | rt9-money [live] |
+| F14, F15 | PIN-on-device checks run one at a time per asking person and branch; every refusal (no match, or a colleague's PIN without the right) counts; the approval PIN path also takes the device limit | `99f5796`, `594b61e` + follow-up | rt9-money (2) [live]; T6 R5 probe still green |
+| F16 | PIN settings only for people with an ACTIVE membership in one of the actor's branches; an owner acts across the organisation | `6c7107f` | rt9-rights R26 across branches [live] |
+| F17 | the till's operator cannot decline its own count | `6c7107f` | rt9-rights R6 on decline [live] |
+| F18 | sales-by-waiter sums payments in range; purchases masks `value` and `costPerBase` without `pos:cost:read`; a whole-bill void reaches the voids report and the day; payments-by-method adds `taken` (= the day's `paidTotal`); discounts add `amount` (shillings off); used-against-sold nets not-made reversals; staff meals given on a bill reach report 19 | `8b87dc7` + follow-up | rt9-reports (3) [live]; the other four [code] |
+| F19 | closing a past day resets only marks set before its end | `d0aa936` | rt9-day-close [live] |
+| F20 | a carry made on or after a day covers it | `d0aa936` | rt9-fixes F20 [emulation] |
+| F21 | a method change before the count locks the till and re-reads it with the write (409 `TILL_COUNTED`) | `dcf2ae3` | [code]: the window is between two statements; not reproducible by HTTP |
+| F22 | answered in phase 2 (one locked allocator for every number) | phase 2 | phase-2 numbering case |
+| F23 | **Answered, not changed:** the BLOCK check and the SALE rows run in one transaction under row locks on the BLOCK lines' levels; a swallowed stock fault is logged and retried after commit. A deadlock between a WARN and a BLOCK send was not reproduced; changing the send's lock order touches every send and is left for a stock pass with its own race test | — | [code] |
+| F24 | availability reads the store the sale takes from (a put-away station store falls back to the main store) | `594b61e` | rt9-fixes F24 [emulation: store put away by SQL; no put-away route exists] |
+| F25, F30 | answer rights, alert audiences and "We have it" use the roles that apply in the request's branch (`rightsHere`), never the token's union | follow-up | rt9-fixes F25 [live] |
+| F26 | seating and its order in one transaction | `d0aa936` | rt9-fixes F26 [live] |
+| F27 | **Answered, not changed:** a PIN session carrying every role, and onboarding of a frontline person of another branch, change who may sign in where; that is identity work beyond this review and touches T11/T12's sign-in. F25's fix already keeps answer rights to the branch. Listed for an identity pass | — | [code] |
+| F28 | tables and tabs are made under the tables lock and never in a put-away area (409 `AREA_PUT_AWAY`) | `6c7107f` | rt9-fixes F28 [live] |
+| F29 | **Answered, not changed:** an alert evaluated from a snapshot another move changed corrects itself on the next move of either ingredient (raise and clear are idempotent); kept as a note | — | [code] |
+| N1–N14 | notes, unchanged; N2 (count tasks) not reproduced in 20 pairs | — | — |

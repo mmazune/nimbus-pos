@@ -1,0 +1,6 @@
+loadmaster: #9612 `api-typecheck` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9605 `web-verify` for 19s (usually 45s)
+qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
+loadmaster: #9612 `api-typecheck` started after waiting 3m11s
+loadmaster: #9612 `api-typecheck` passed in 8.6s (exit 0; waited 3m11s)
