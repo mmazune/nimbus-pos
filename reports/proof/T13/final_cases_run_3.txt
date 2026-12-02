@@ -1,41 +1,40 @@
-loadmaster: #10043 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #10042 `build` for 0.0s (usually 20s)
-loadmaster: #10043 `api-e2e` started after waiting 15s
-PASS test/rt6-money.e2e-spec.ts (7.876 s)
+loadmaster: #10103 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #10102 `build-next` for 0.1s (usually 38s)
+loadmaster: #10103 `api-e2e` started after waiting 51s
+PASS test/rt6-money.e2e-spec.ts (6.571 s)
 PASS test/rt6-orders.e2e-spec.ts
 PASS test/rt6-privacy.e2e-spec.ts
-PASS test/rt6-stock.e2e-spec.ts (12.465 s)
-PASS test/rt9-day-close.e2e-spec.ts (5.097 s)
-PASS test/rt9-fixes.e2e-spec.ts (6.419 s)
-PASS test/rt9-money.e2e-spec.ts (9.039 s)
-PASS test/rt9-numbers.e2e-spec.ts (13.524 s)
+PASS test/rt6-stock.e2e-spec.ts (11.943 s)
+PASS test/rt9-day-close.e2e-spec.ts
+PASS test/rt9-fixes.e2e-spec.ts
+PASS test/rt9-money.e2e-spec.ts (8.209 s)
+PASS test/rt9-numbers.e2e-spec.ts (5.554 s)
 PASS test/rt9-reports.e2e-spec.ts
 PASS test/rt9-rights.e2e-spec.ts
 PASS test/rt9-stock-alerts.e2e-spec.ts
-PASS test/rt9-stock.e2e-spec.ts (8.662 s)
-PASS test/t13-amina-asks.e2e-spec.ts (5.327 s)
-[31m[Nest] 83824  - [39m02/12/2026, 9:00:44 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmx5pw1ur06tbsed0jsm3mmt9: Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/rt9-stock.e2e-spec.ts
+PASS test/t13-amina-asks.e2e-spec.ts
 PASS test/t13-contract.e2e-spec.ts
 PASS test/t13-followups.e2e-spec.ts
 PASS test/t13-line-drops.e2e-spec.ts
-PASS test/t13-numbers.e2e-spec.ts (15.858 s)
+PASS test/t13-numbers.e2e-spec.ts (6.624 s)
 PASS test/t13-phase1.e2e-spec.ts
 PASS test/t13-printing.e2e-spec.ts
 PASS test/t2-busy-friday.e2e-spec.ts
-PASS test/t2-lamb-chops.e2e-spec.ts (6.857 s)
+PASS test/t2-lamb-chops.e2e-spec.ts (5.333 s)
   ● Console
 
     console.log
-      WORKSPACE_MEASURE items=263 bytes=197175 ms=193
+      WORKSPACE_MEASURE items=263 bytes=197175 ms=317
 
       at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
 
-PASS test/t2-starters-mains.e2e-spec.ts (14.624 s)
+PASS test/t2-starters-mains.e2e-spec.ts (14.616 s)
 PASS test/t9-burger-cost.e2e-spec.ts
 PASS test/t9-contract.e2e-spec.ts
 PASS test/t9-day-will-not-close.e2e-spec.ts
 PASS test/t9-everything-that-bends.e2e-spec.ts
 PASS test/t9-mince-runs-out.e2e-spec.ts
-[31m[Nest] 83824  - [39m02/12/2026, 9:01:54 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5pxjsk0fmased0axt4f4s9: 
+[31m[Nest] 85351  - [39m02/12/2026, 9:54:24 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5rt2iv0fql1u7hwbgmzh1i: 
 Invalid `prisma.inventoryItem.findFirst()` invocation:
 
 
@@ -44,21 +43,21 @@ PASS test/t9-self-review.e2e-spec.ts
   ● Console
 
     console.log
-      T9 timing: send of 8 tracked lines took 1148 ms
+      T9 timing: send of 8 tracked lines took 966 ms
 
       at Object.<anonymous> (t9-self-review.e2e-spec.ts:253:13)
 
-[31m[Nest] 83824  - [39m02/12/2026, 9:01:58 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5pxmce0fvysed0aca3rm2c,cmx5pxmd30fw3sed0toyzcr01,cmx5pxmdr0fw8sed0wqbmk7yt,cmx5pxmeh0fwdsed0hykri35n,cmx5pxmf00fwised0iony860r,cmx5pxmff0fwnsed0rjc3vqvs,cmx5pxmfu0fwssed0486or7b2,cmx5pxmge0fwxsed0gfrk0t9d: 
+[31m[Nest] 85351  - [39m02/12/2026, 9:54:27 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5rt4g10g091u7h9exq1bt2,cmx5rt4gd0g0e1u7h608fhika,cmx5rt4gn0g0j1u7hc120n6jz,cmx5rt4gx0g0o1u7hd80pp0yo,cmx5rt4h80g0t1u7h7lypni8w,cmx5rt4hi0g0y1u7hxaqb7gh5,cmx5rt4hs0g131u7hp1404w7p,cmx5rt4i20g181u7h9ovjbru1: 
 Invalid `prisma.stationStore.findUnique()` invocation:
 
 
 Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
-PASS test/t9-split-then-new-table.e2e-spec.ts (5.082 s)
+PASS test/t9-split-then-new-table.e2e-spec.ts
 
 Test Suites: 29 passed, 29 total
-Tests:       176 passed, 176 total
+Tests:       181 passed, 181 total
 Snapshots:   0 total
-Time:        164.24 s
+Time:        117.525 s
 Ran all test suites matching /t13-|rt9-|t9-|t2-|rt6-/i.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
-loadmaster: #10043 `api-e2e` passed in 2m45s (exit 0; waited 15s)
+loadmaster: #10103 `api-e2e` passed in 1m58s (exit 0; waited 51s)

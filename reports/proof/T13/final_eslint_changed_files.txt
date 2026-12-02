@@ -1,5 +1,5 @@
 qrun: `api-eslint` is a small check (usually 9s): fast lane, starting at once.
-loadmaster: #10032 `api-eslint` started
+loadmaster: #10088 `api-eslint` started
 
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/common/idempotent/keyed.ts
   18:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
@@ -182,8 +182,8 @@ loadmaster: #10032 `api-eslint` started
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/order-requests.service.ts
    60:68  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
    76:68  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
-  103:51  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
-  111:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:51  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  118:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
 
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.controller.ts
    55:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
@@ -252,8 +252,10 @@ loadmaster: #10032 `api-eslint` started
 
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/printing/printing.service.ts
   170:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
-  446:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
-  488:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  255:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  425:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  463:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  514:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
 
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/refunds/refunds.service.spec.ts
    18:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
@@ -272,9 +274,9 @@ loadmaster: #10032 `api-eslint` started
   312:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
 
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/reliability/idempotency.service.ts
-  159:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
-  226:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
-  242:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  168:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  235:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  246:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
 
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/reservations/reservations.service.spec.ts
   53:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
@@ -410,6 +412,6 @@ loadmaster: #10032 `api-eslint` started
   119:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
   175:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
 
-✖ 299 problems (0 errors, 299 warnings)
+✖ 301 problems (0 errors, 301 warnings)
 
-loadmaster: #10032 `api-eslint` passed in 5.5s (exit 0)
+loadmaster: #10088 `api-eslint` passed in 7.1s (exit 0)

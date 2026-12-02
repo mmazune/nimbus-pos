@@ -1,2 +1,5 @@
-loadmaster: #10029 `api-typecheck` started
-loadmaster: #10029 `api-typecheck` passed in 2.4s (exit 0)
+loadmaster: #10080 `api-typecheck` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #10075 `verify-full` for 1m39s (usually 3m12s)
+qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
+loadmaster: #10080 `api-typecheck` started after waiting 2m58s
+loadmaster: #10080 `api-typecheck` passed in 2.7s (exit 0; waited 2m58s)

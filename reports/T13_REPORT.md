@@ -24,7 +24,7 @@ Every phase is built and every Done-when line is proven or settled by a numbered
 review of T9 found **8 blockers** and 22 should-fix findings (25 of 35 probes red on T9's code); all
 are fixed with their probes passing or answered by name. The four real cases pass three runs in a
 row; the default e2e run is **0 failed in both orders** on fresh databases (T4 order and Jest's
-order, each 1,446 passed, 6 skipped). Unit 1,340/0, typecheck 0, build 0, eslint 0 errors on the
+order, each 1,451 passed, 6 skipped). Unit 1,340/0, typecheck 0, build 0, eslint 0 errors on the
 93 changed files, `check:event` green. No existing answer lost a field (two contract tests).
 
 ## Phase 0 — review of T9 (`docs/reviews/t9-engines-3.md`)
@@ -74,7 +74,7 @@ untouched (R27 pending). Migration `20261202100000_t13_phase1_line_and_discount_
 
 | Done-when | proof |
 |---|---|
-| "Amina asks, Grace answers" | `test/t13-amina-asks.e2e-spec.ts` (8 tests: allowedActions; three taps → one request; PIN on Amina's terminal tapped twice → one void, made, no stock back; discount climbs [emulation: climb time moved by SQL] and is answered from Approvals tapped twice → 10% once; stale request cancelled; Team on shift) — three runs in a row, inside 176/176 × 3 [live] |
+| "Amina asks, Grace answers" | `test/t13-amina-asks.e2e-spec.ts` (8 tests: allowedActions; three taps → one request; PIN on Amina's terminal tapped twice → one void, made, no stock back; discount climbs [emulation: climb time moved by SQL] and is answered from Approvals tapped twice → 10% once; stale request cancelled; Team on shift) — three runs in a row, inside 181/181 × 3 [live] |
 | the smaller asks | `test/t13-phase1.e2e-spec.ts` (levels, changed-since, keys on pending/tip/remake, key refused for another body or person, failed request runs again) [live] |
 
 ## Phase 2 — no number clashes anywhere
@@ -90,7 +90,7 @@ number (nullable). Migration `20261202200000_t13_phase2_one_number_allocator`.
 
 | Done-when | proof |
 |---|---|
-| 50 of each at once, no duplicate, no 500, three runs | `test/t13-numbers.e2e-spec.ts`: journals, invoices, vendor bills, shifts (50 people), requests (50 waiters), store requests, purchase orders, deliveries, counts, reservations — each 50 at once, all 201, distinct, no gap — three runs in a row, inside 176/176 × 3 [live] |
+| 50 of each at once, no duplicate, no 500, three runs | `test/t13-numbers.e2e-spec.ts`: journals, invoices, vendor bills, shifts (50 people), requests (50 waiters), store requests, purchase orders, deliveries, counts, reservations — each 50 at once, all 201, distinct, no gap — three runs in a row, inside 181/181 × 3 [live] |
 
 Each kind's 50 go at once; the kinds go one after another, because macOS queues 128 waiting
 connections and 200 sockets opened in the same instant are reset by the machine (seen:
@@ -108,7 +108,7 @@ time (bounded: 12 h back, 1 min ahead). No migration: the store already exists (
 
 | Done-when | proof |
 |---|---|
-| "The line drops at Send" | `test/t13-line-drops.e2e-spec.ts`: open and add twice with keys → one order, one line (taken 8 min earlier keeps its time); Send answered, then sent again → same answer, one ticket, one SALE row, one ITEM_LOW alert; two sends at once with one key → one ticket; void twice → one void; cash payment at once and again → one payment of 30,000; no key on a closed bill → refused — three runs in a row, inside 176/176 × 3 [live] |
+| "The line drops at Send" | `test/t13-line-drops.e2e-spec.ts`: open and add twice with keys → one order, one line (taken 8 min earlier keeps its time); Send answered, then sent again → same answer, one ticket, one SALE row, one ITEM_LOW alert; two sends at once with one key → one ticket; void twice → one void; cash payment at once and again → one payment of 30,000; no key on a closed bill → refused — three runs in a row, inside 181/181 × 3 [live] |
 
 ## Phase 4 — printing without a driver
 
@@ -123,12 +123,12 @@ footer from `receiptFooter`. Migration `20261202300000_t13_phase4_printing`.
 
 | Done-when | proof |
 |---|---|
-| printed, round added, version 2, paid, receipt | `test/t13-printing.e2e-spec.ts` (7 tests incl. a jammed printer retried and ten bills numbered at once) — three runs in a row, inside 176/176 × 3 [live] |
+| printed, round added, version 2, paid, receipt | `test/t13-printing.e2e-spec.ts` (7 tests incl. a jammed printer retried and ten bills numbered at once) — three runs in a row, inside 181/181 × 3 [live] |
 
 ## Done when (T13)
 
 1. Review pushed before any fix; every finding fixed with its probe passing, or answered — phase 0.
-2. The four real cases three runs in a row; earlier real cases still pass — three runs in a row on fresh databases, 176/176 each (the four cases, phase 1's smaller asks, all RT9 and RT6 probes, T9's five and T2's three earlier real cases, both contract tests), and every earlier case green inside both final full runs [live].
+2. The four real cases three runs in a row; earlier real cases still pass — three runs in a row on fresh databases, 181/181 each (the four cases, phase 1's smaller asks, all RT9 and RT6 probes, T9's five and T2's three earlier real cases, both contract tests), and every earlier case green inside both final full runs [live].
 3. Default e2e 0 failed in both orders — Gates.
 4. One additive migration per phase — phases 1, 2, 4 each one (enum values; a table and nullable
    columns; tables and a column); phase 0 and phase 3 need none (D3, D10). No existing answer
@@ -140,21 +140,20 @@ footer from `receiptFooter`. Migration `20261202300000_t13_phase4_printing`.
 
 ## Gates (final commit)
 
-**Every gate below was rerun at `767dfa9`** (the last code commit is `7c0af62`; later commits change
-only the report), on fresh databases, and all passed in one chain — `reports/proof/T13/head_gates.txt`:
+**Every gate below was rerun at `33c38c1`** (after the phase 1–4 review fixes, D11), on fresh databases, and all passed in one chain — `reports/proof/T13/head_gates.txt`:
 typecheck 0, build 0, `check:event` green, eslint 0 errors (93 files), unit 1,340/0, default e2e
-T4 order 1,446 passed / 0 failed, Jest order 1,446 passed / 0 failed, cases 176/176 three times.
+T4 order 1,451 passed / 0 failed, Jest order 1,451 passed / 0 failed, cases 181/181 three times.
 
 | gate | result |
 |---|---|
 | API typecheck (`tsc --noEmit`, loadmaster) | 0 errors — `reports/proof/T13/final_typecheck.txt` [live] |
 | API build (`nest build`) | exit 0 — `final_build.txt` [live] |
 | Unit (`jest`) | **1,340 passed, 0 failed** (T9's 1,339 + 1) — `final_unit.txt` [live] |
-| eslint on the 93 changed `apps/api` files, never `--fix` | **0 errors**, 299 warnings (`no-explicit-any`, as around them) — `final_eslint_changed_files.txt` [live] |
+| eslint on the 93 changed `apps/api` files, never `--fix` | **0 errors**, 301 warnings (`no-explicit-any`, as around them) — `final_eslint_changed_files.txt` [live] |
 | `pnpm check:event` | green — `final_check_event.txt` [live] |
-| Default e2e, T4 order, fresh database | **0 failed**: 1,446 passed, 6 skipped — `final_default_run_t4_order.txt` [live] |
-| Default e2e, Jest's own order, fresh database | **0 failed**: 1,446 passed, 6 skipped, — `final_default_run_jest_order.txt` [live] |
-| Real cases + RT9/RT6 probes + T9/T2 earlier cases + contracts, three runs, fresh database each | 176/176, 176/176, 176/176 — `final_cases_run_{1,2,3}.txt` [live] |
+| Default e2e, T4 order, fresh database | **0 failed**: 1,451 passed, 6 skipped — `final_default_run_t4_order.txt` [live] |
+| Default e2e, Jest's own order, fresh database | **0 failed**: 1,451 passed, 6 skipped, — `final_default_run_jest_order.txt` [live] |
+| Real cases + RT9/RT6 probes + T9/T2 earlier cases + contracts, three runs, fresh database each | 181/181, 181/181, 181/181 — `final_cases_run_{1,2,3}.txt` [live] |
 | T9's answer shapes | recorded at T9's product code (`phase0_t9_answer_shapes_recorded.txt`); `t13-contract` and `t9-contract` green in both full runs [live] |
 
 Reds seen on the way and what became of them (nothing hidden):
@@ -302,7 +301,7 @@ tables, an enum and a column). Reverting the branch is enough.
 Verdict: every T13 phase done; T9 reviewed first (8 blockers, 22 should-fix), review pushed before any fix.
 Every finding fixed with its probe passing, or answered by name; 25 probes went red → green.
 Phases 1–4 built: requests for permission, one number allocator, keys against dropped connections, printing.
-Four real cases three runs in a row (176/176 × 3); default e2e 0 failed in both orders (1,446 passed).
+Four real cases three runs in a row (181/181 × 3); default e2e 0 failed in both orders (1,451 passed).
 Unit 1,340/0; typecheck, build 0; eslint 0 errors on 93 files; check:event green; contracts hold.
 The same session reviewed and fixed: the fix(rt9f) commits and phases 1–4 need a second reader.
 New refusals T11/T12 will meet: DAY_CLOSED, PAYMENT_PENDING, REQUEST_STALE (endpoint list above).
