@@ -62,7 +62,7 @@ describe('RT9 day close', () => {
     expect(bad).toEqual([]);
   });
 
-  it('the close racing a payment, ten venues: the kept report holds every payment of the day', async () => {
+  it('the close racing a payment, ten venues: the kept report holds every payment made before the close', async () => {
     const bad: string[] = [];
     for (let i = 0; i < 10; i++) {
       const x = await venue();
@@ -77,8 +77,15 @@ describe('RT9 day close', () => {
         pay(x, a.orderId, '6000'),
       ]);
       if (c.status === 200 && p.status === 200) {
+        // Decision D1: a carried bill may still be paid after the close; that payment belongs
+        // to the next day's work and is not in the kept report. Every payment made before the
+        // close must be in it, to the shilling.
         const paid = await w.prisma.payment.findMany({
-          where: { branchId: x.v.B, status: 'COMPLETED' },
+          where: {
+            branchId: x.v.B,
+            status: 'COMPLETED',
+            createdAt: { lt: new Date(c.body.closedAt) },
+          },
           select: { amount: true },
         });
         const total = paid.reduce((t, r) => t + Number(r.amount), 0);

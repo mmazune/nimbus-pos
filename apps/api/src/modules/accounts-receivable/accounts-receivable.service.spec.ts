@@ -91,7 +91,7 @@ const mockInvoiceIssued = {
   updatedAt: new Date(),
 };
 
-const mockInvoicePartiallyPaid = {
+const _mockInvoicePartiallyPaid = {
   ...mockInvoiceIssued,
   id: 'inv-2',
   invoiceNumber: 'INV-000002',
@@ -516,7 +516,7 @@ describe('AccountsReceivableService', () => {
 
   describe('getAgingSummary', () => {
     it('should return bucketed aging with grand totals', async () => {
-      const asOf = new Date('2025-04-01');
+      const _asOf = new Date('2025-04-01');
       const overdueInvoice = {
         ...mockInvoiceIssued,
         dueDate: new Date('2025-03-15'), // 17 days ago → bucket 1_30

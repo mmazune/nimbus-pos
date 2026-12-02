@@ -284,8 +284,8 @@ describe('EventsService', () => {
       ticketClass: { name: 'General' },
       event: { title: 'Jazz Night' },
     });
-    prisma.eventTicketClass.update.mockResolvedValue({});
-    prisma.event.update.mockResolvedValue({});
+    // T13 (RT9 F22): the sold counts move by one guarded UPDATE each (1 row = within capacity).
+    prisma.$executeRaw = jest.fn().mockResolvedValue(1);
     prisma.eventAuditLog.create.mockResolvedValue({});
 
     const result = await service.createBooking(
@@ -302,11 +302,9 @@ describe('EventsService', () => {
 
     expect(result.bookingNumber).toBe('BKG-000001');
     expect(result.status).toBe('CONFIRMED');
-    expect(prisma.eventTicketClass.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: { soldCount: { increment: 2 } },
-      }),
-    );
+    // T13 (RT9 F22): the ticket class and the event each moved by 2, guarded by capacity.
+    expect(prisma.$executeRaw).toHaveBeenCalledTimes(2);
+    expect(prisma.$executeRaw.mock.calls[0].slice(1)).toEqual([2, 'tc-1', 2]);
   });
 
   it('should reject booking when booking window not open', async () => {
