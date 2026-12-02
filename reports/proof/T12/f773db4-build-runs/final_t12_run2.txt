@@ -1,0 +1,94 @@
+loadmaster: #9991 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (3 of 3 in use); running: #9988 `web-runs` for 5m29s, #9990 `test-file` for 2m00s
+qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 2m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 3m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 4m00s)
+loadmaster: #9991 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 5m00s)
+loadmaster: #9991 `t12-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9991 `t12-browser` resumed its place in line
+loadmaster: #9991 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9988 `web-runs` for 10m29s
+qrun: queued, 1 ahead, ~4 min (waiting 6m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 7m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 8m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 9m00s)
+loadmaster: #9991 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 10m00s)
+loadmaster: #9991 `t12-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9991 `t12-browser` resumed its place in line
+loadmaster: #9991 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9988 `web-runs` for 15m29s
+qrun: queued, 1 ahead, ~4 min (waiting 11m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 12m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 13m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 14m00s)
+loadmaster: #9991 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 15m00s)
+loadmaster: #9991 `t12-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9991 `t12-browser` resumed its place in line
+loadmaster: #9991 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9988 `web-runs` for 20m29s
+qrun: queued, 1 ahead, ~4 min (waiting 16m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 17m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 18m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 19m00s)
+loadmaster: #9991 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 20m00s)
+loadmaster: #9991 `t12-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9991 `t12-browser` resumed its place in line
+loadmaster: #9991 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9988 `web-runs` for 25m29s
+qrun: queued, 1 ahead, ~4 min (waiting 21m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 22m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 23m01s)
+loadmaster: #9991 `t12-browser` started after waiting 3m15s
+t10-stack: database nimbus_event_t12_d810a8fb
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t10-stack: API pid 24138 on :4200, branch cmx5juawv0003h20rkwspvx7o
+
+Running 10 tests using 1 worker
+
+  ✓   1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (8.9s)
+  ✓   2 [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded (19.7s)
+  ✓   3 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (24.7s)
+  ✓   4 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (906ms)
+  ✓   5 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (2.3s)
+  ✓   6 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (4.5s)
+  ✓   7 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (2.5s)
+  ✓   8 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.0s)
+  ✓   9 [t12] › e2e/t12/journeys.spec.ts:340:5 › the other settings save and read back from the server (5.0s)
+  ✓  10 [t12] › e2e/t12/journeys.spec.ts:396:5 › Today and the bars show alerts that clear by themselves (4.7s)
+
+  10 passed (1.3m)
+loadmaster: #9991 `t12-browser` passed in 1m38s (exit 0; waited 3m15s)

@@ -373,7 +373,7 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         })}
         {linesWithCost.length ? (
           <div className="flex items-center justify-between px-kit-4 pt-kit-8">
-            <Text variant="body" strong>Cost to make one</Text>
+            <Text variant="body" strong>Cost to make one, as typed</Text>
             <Text variant="body" strong>{figure(estimate)}</Text>
           </div>
         ) : null}
@@ -382,7 +382,7 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
           if (!base || base.cost === null) return null;
           return (
             <div className="flex items-center justify-between px-kit-4 pt-kit-4" data-served-cost>
-              <Text variant="sup" tone="muted">{"As saved, with each line's waste allowed"}</Text>
+              <Text variant="sup" tone="muted">{"As saved, with each line's waste allowed, and its margin"}</Text>
               <Text variant="sup" strong>{`UGX ${figure(toCents(base.cost))}${base.marginPercent !== null ? ` · ${Math.round(Number(base.marginPercent))}% margin` : ""}`}</Text>
             </div>
           );
@@ -465,21 +465,26 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         </div>
       </Section>
       <Section label="Choices the guest can make" phone={phone}>
-        <div className="flex flex-col gap-kit-8 px-kit-20 pb-kit-8 pt-kit-8">
-          {(allGroups.data ?? []).filter((g) => g.isActive).length === 0 ? <Text variant="sup" tone="muted">No choice groups are set up yet.</Text> : null}
-          {(allGroups.data ?? []).filter((g) => g.isActive).map((g) => {
-            const on = (choiceIds ?? []).includes(g.id);
-            return (
-              <OptionTile
-                key={g.id}
-                label={g.name}
-                second={`${g.max === 1 ? "Pick one" : "Any"} · ${g.options.length} choices`}
-                current={on}
-                onClick={() => setChoiceIds(on ? (choiceIds ?? []).filter((x) => x !== g.id) : [...(choiceIds ?? []), g.id])}
-              />
-            );
-          })}
-        </div>
+        {/* T12: one row per group with a plain word for whether the guest gets it on this item; a tap
+            switches it (the filled tiles read as buttons and broke the one-filled-button rule). */}
+        {(allGroups.data ?? []).filter((g) => g.isActive).length === 0 ? (
+          <div className="px-kit-20 pb-kit-8 pt-kit-8"><Text variant="sup" tone="muted">No choice groups are set up yet.</Text></div>
+        ) : (
+          <RowGroup>
+            {(allGroups.data ?? []).filter((g) => g.isActive).map((g) => {
+              const on = (choiceIds ?? []).includes(g.id);
+              return (
+                <Row
+                  key={g.id}
+                  title={g.name}
+                  line={`${g.max === 1 ? "Pick one" : "Any"} · ${g.options.length} choices · tap to ${on ? "take off" : "add"}`}
+                  trailing={<Pill tone={on ? "green" : "neutral"}>{on ? "On this item" : "Not on it"}</Pill>}
+                  onClick={() => setChoiceIds(on ? (choiceIds ?? []).filter((x) => x !== g.id) : [...(choiceIds ?? []), g.id])}
+                />
+              );
+            })}
+          </RowGroup>
+        )}
       </Section>
       {!isNew ? (
         <Section label="Today" phone={phone} action={<Pill tone={today.tone}>{today.word}</Pill>}>
