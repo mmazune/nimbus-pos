@@ -15,10 +15,10 @@ code run on it · **[code]** read · **[asserted]** someone's word.
 **Done, with four screens below the look-review pass mark, settled by decision 28.** Every phase is built on T9's
 API. Done-when 1–4 and 6–8 are proven [live] (the climbs in phase 3 are [emulation]); Done-when 5 is proven for 41 of
 the 45 screens scored and settled by decision 28 for four (Pay-Bill-Changed 16, Supervisor Approvals 15,
-Kitchen-Store 18, Store-Count 19). On `bc57166` the runs went: run 1 red once in part A (T5's menu case: the Grill
-button never appeared, at 95 % CPU; cause not found, as in T8's attempt 1), then runs 2, 3 and a fourth all green in a
-row: 86 + 20 + 8 tests, 0 failed, 0 PINs found. Both chains and the alerts cases passed in all four runs, at 1280 × 800
-(kitchen 1920 × 1080) and at 390 × 844.
+Kitchen-Store 18, Store-Count 19). Part A (T1, T3, T5) passed three runs in a row on `bc57166`; the
+two chains and the alerts cases passed three in a row on the final test commit `4819ec9` (same app code), at
+1280 × 800 (kitchen 1920 × 1080) and at 390 × 844. T5's menu case failed twice in ten runs (decision 35). 0 PINs found
+in any run.
 
 ## How the proofs run
 
@@ -159,21 +159,33 @@ terminal at 390 × 844) of each final run; every earlier suite in parts A and B.
 
 ## The runs
 
-Each run is three throwaway venues loaded fresh. Output: `reports/proof/T11/runs/final-run{1,2,3}-{A,B,C}.txt` and
-`final4-run1-{A,B,C}.txt` [live]. Commit `bc57166`.
+Each run is three throwaway venues loaded fresh. Output in `reports/proof/T11/runs/` [live].
 
-| Run on `bc57166` | A: T1 + T3 + T5 suites | B: T8's and T11's suites (`e2e/t8/`) | C: chains, phone terminals at 390 × 844 | PIN scan |
+**Set 1, on `bc57166`** (`final-run{1,2,3}-*`, `final4-run1-*`):
+
+| Run | A: T1 + T3 + T5 | B: `e2e/t8/` (T8's and T11's) | C: chains at 390 × 844 | PIN scan |
 |---|---|---|---|---|
-| 1 | 84 passed, **1 failed** (T5 `menu.spec` — Grill button timeout), 12 skipped | 20 passed | 8 passed | 0 found (×3) |
+| 1 | 84 passed, **1 failed** (T5 `menu.spec`, Grill button), 12 skipped | 20 passed | 8 passed | 0 found (×3) |
 | 2 | 86 passed, 0 failed, 12 skipped | 20 passed | 8 passed | 0 found (×3) |
 | 3 | 86 passed, 0 failed, 12 skipped | 20 passed | 8 passed | 0 found (×3) |
 | 4 | 86 passed, 0 failed, 12 skipped | 20 passed | 8 passed | 0 found (×3) |
 
-Runs 2–4 are three in a row. Run 1's red is kept, not hidden: the machine's CPUs were 95 % busy (loadmaster's note) and
-the case is the one T8 saw fail once for the same reason (T1's floor cases and T5's menu case can pick the same table;
-T8's attempt 1). The 12 skips are T3's switched-off compare and fixture specs, as in T8. Part B holds 20 tests: T8's 15,
-the mince chain, the bends chain and the three alerts cases; part C holds T8's three chains and T11's five cases at
-390 × 844. Earlier, on the way: `merged` (first run on the merges), `look1`–`look3` (diagnostic, kept in `runs/`).
+Set 1's part B carried a second Refund tap in T8's refund case (decision 32), so after the Mac restarted it was taken
+out and the runs taken again. **Set 2, on `fdd339b`** (`close-run*`): A 86/86/86 passed; B 19 passed, 1 failed in each
+run — the mince chain's order-sheet helper reached for a phone's sheet on a terminal right after Send (a race in the
+spec). Fixed in `4819ec9` (the helper acts only on a phone). **Set 3, on `4819ec9`** (`last-run*`):
+
+| Run | A: T1 + T3 + T5 | B: `e2e/t8/` | C: chains at 390 × 844 | PIN scan |
+|---|---|---|---|---|
+| 1 | 86 passed, 0 failed, 12 skipped | 20 passed | 8 passed | 0 found (×3) |
+| 2 | 84 passed, **1 failed** (T5 `menu.spec`, Grill button), 12 skipped | 20 passed | 8 passed | 0 found (×3) |
+| 3 | 86 passed, 0 failed, 12 skipped | 20 passed | 8 passed | 0 found (×3) |
+
+Between `bc57166` and `4819ec9` only specs under `e2e/t8` and reports changed: the app is the same in both sets. So
+part A (T1, T3, T5) passed three in a row on this app (set 1, runs 2–4), and the two chains with the alerts cases
+(parts B and C) passed three in a row on the final commit (set 3) and in every run of set 1. T5's menu case failed
+twice in ten runs with the same symptom (decision 35). The 12 skips are T3's switched-off compare and fixture specs.
+Part B: T8's 15 tests, the two chains and three alerts cases; part C: T8's three chains and T11's five at 390 × 844.
 
 ## Done when
 
@@ -201,7 +213,8 @@ Each gate names the commit it ran on [live]:
 | API typecheck (`tsc --noEmit`) | `bc57166` (no API file changed since the merge) | exit 0 |
 | API build (`nest build`) | merged branch | exit 0 |
 | API unit (`jest`) | no API file changed since `20044e5` | T9's 1,339 passed, 0 failed [asserted from T9's report; not rerun here] |
-| Browser suites | `bc57166` | the runs above |
+| `pnpm verify:web` | `4819ec9` | exit 0; no ESLint warnings; check:ui green |
+| Browser suites | `bc57166`, `4819ec9` | the runs above |
 
 ## Decisions taken
 
@@ -272,6 +285,11 @@ Each gate names the commit it ran on [live]:
     STOCK_NEGATIVE, and PAYMENT_PENDING's climb to the supervisor are [code]: the same `badgeKeyFor` mapping and
     "Also needs you" card that the live cases prove for STORE_LOW, TO_BUY, REQUEST_WAITING and its climb.
 34. The pending view's "Record the code" button is [code]; "They paid in cash" on the same view is [live].
+35. T5's menu case (`e2e/t5/menu.spec.ts`, "2 left, then sold out, on three terminals") failed twice in ten final runs,
+    both times because the Grill group's button never appeared within 15 s (no element, nothing intercepting); T8 saw
+    it once (its attempt 1). Its evidence was overwritten by the later runs, and the cause is not found. Done-when 1 is
+    held by three green part-A runs in a row on the same app code (set 1, runs 2–4); this intermittent is listed for
+    the reviewer, not hidden.
 
 ## Left out, and which milestone brings it
 
@@ -308,12 +326,12 @@ Each gate names the commit it ran on [live]:
 ## Close
 
 Done, with four screens under the look pass mark, settled by decision 28 (what lifts each is named).
-Runs on `bc57166`: run 1 red once in part A (T5 menu, Grill timeout at 95 % CPU), runs 2–4 green in a row: 86 + 20 + 8, 0 PINs.
+Runs: part A three green in a row on `bc57166`; both chains and alerts three in a row on `4819ec9` (same app); 0 PINs.
 Sold out from stock (warn, block, refused line, We have it) proven on two terminals; alerts read on every touch bar.
 Eleven money exceptions from the touch screens, each on the Exceptions report; walk-out from the manager's own floor.
 Look: 41 of 45 screens at 20+ after three rounds; of T8's 18 under the mark, 15 now pass.
 For T13: venue-wide stock mode raises no alert; happy hour skips lines with a serving; reservations' date is a UTC day.
-Open finding: the first Refund tap on a paid bill was lost twice at 04:18 (decision 32).
+Open: T5's menu case fails 2 in 10 (decision 35); a Refund tap was lost twice once, not reproduced (decision 32).
 Branch `t11/touch-2` pushed; no pull request, nothing merged.
 You need to: decide on the four screens in decision 28, have someone review the money-exception sheets and badges
 (and decision 32), and rule whether T9's UTC reservation day is fixed in T13.

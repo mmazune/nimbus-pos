@@ -23,7 +23,7 @@
       "height": 844
     }
   },
-  "greyAfterMs": 4827,
+  "greyAfterMs": 4835,
   "Block grey 390x844 · actions off screen": [],
   "Block grey 390x844": {
     "sideways": 0,
@@ -75,7 +75,7 @@
     "checkedTargets": 9
   },
   "countTasks": 2,
-  "backOnAfterMs": 1,
+  "backOnAfterMs": 3,
   "storeKeeperBadge": {
     "before": 3,
     "after": 1
