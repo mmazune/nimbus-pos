@@ -1,0 +1,86 @@
+loadmaster: #9960 `t12-browser` is waiting (weight 2, next in line) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9958 `build-next` for 22s (usually 38s)
+loadmaster: #9960 `t12-browser` started after waiting 31s
+t10-stack: database nimbus_event_t12_eaf80cb7
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t10-stack: API pid 72249 on :4200, branch cmx5i3unk0003123f98lwu1nf
+
+Running 10 tests using 1 worker
+
+  ✓   1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (10.0s)
+  ✓   2 [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded (19.9s)
+  ✓   3 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (31.6s)
+  ✓   4 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (2.1s)
+  ✘   5 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (22.0s)
+  -   6 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close
+  -   7 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move
+  -   8 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds
+  -   9 [t12] › e2e/t12/journeys.spec.ts:340:5 › the other settings save and read back from the server
+  -  10 [t12] › e2e/t12/journeys.spec.ts:396:5 › Today and the bars show alerts that clear by themselves
+
+
+  1) [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method 
+
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('button', { name: 'Carry to tomorrow' })
+        - locator resolved to <button type="button" class="inline-flex items-center justify-center gap-kit-8 rounded-kit-control whitespace-nowrap text-center text-kit-button font-kit h-kit-button-sm px-kit-20 flex-1 min-w-kit-0 bg-kit-primary text-kit-on-primary active:bg-kit-primary-2 outline-none focus-visible:shadow-kit-focus  transition-colors duration-kit-press ease-kit select-none touch-manipulation">Carry to tomorrow</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+      - element was detached from the DOM, retrying
+
+
+      154 |   await lap.locator('[data-loose-end="OPEN_TABLE"]').first().getByRole("button", { name: "Carry to tomorrow" }).click();
+      155 |   await lap.getByRole("dialog").getByLabel("Why, if you want to say").fill("Guests past midnight");
+    > 156 |   await lap.getByRole("dialog").getByRole("button", { name: "Carry to tomorrow" }).click();
+          |                                                                                    ^
+      157 |   await expect(lap.locator('[data-loose-end="OPEN_TABLE"]')).toHaveCount(tables - 1);
+      158 |   // A pending mobile-money payment, settled by changing the method to cash.
+      159 |   const open = (await venue.ok("manager1", "GET", "day-close")).looseEnds.find((e: Json) => e.kind === "OPEN_TABLE");
+        at /Users/mosesmazune/Code/nimbus-t10/apps/web/e2e/t12/journeys.spec.ts:156:84
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t12/.out/journeys-the-other-ways-ou-4a5c4-nd-remove-change-the-method-t12/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/t12/.out/journeys-the-other-ways-ou-4a5c4-nd-remove-change-the-method-t12/error-context.md
+
+  1 failed
+    [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method 
+  5 did not run
+  4 passed (1.4m)
+loadmaster: note: the machine's CPUs were 98% busy while `t12-browser` ran (9.8 of 10 cores, inside and outside the queue): a check slowed that much can run into a timeout, so a failure may come from the load rather than the code
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10: it waits for the CPU outside the queue to leave `t12-browser` its 2 cores (at most 10m00s), then gets in line
+loadmaster: #9960 `t12-browser` failed in 1m57s (exit 1; waited 31s)

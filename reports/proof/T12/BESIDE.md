@@ -46,6 +46,7 @@ Left: the approved drawing (or, for a screen with no drawing of its own, the dra
 | [Settings-Limits](Settings-Limits.png) | [Settings-Limits](../../../design/screens/png/Settings-Limits.png) | [beside](beside/Settings-Limits.png) |
 | [Settings-Limits-Phone](Settings-Limits-Phone.png) | [Settings-Limits-Phone](../../../design/screens/png/Settings-Limits-Phone.png) | [beside](beside/Settings-Limits-Phone.png) |
 | [Settings-Stations](Settings-Stations.png) | [Settings-Stations](../../../design/screens/png/Settings-Stations.png) | [beside](beside/Settings-Stations.png) |
+| [Settings-Stations-Phone](Settings-Stations-Phone.png) | [Settings-Stations-Phone](../../../design/screens/png/Settings-Stations-Phone.png) | [beside](beside/Settings-Stations-Phone.png) |
 | [Settings-Business-Day](Settings-Business-Day.png) | [Settings-Business-Day](../../../design/screens/png/Settings-Business-Day.png) | [beside](beside/Settings-Business-Day.png) |
 | [Settings-Business-Day-Phone](Settings-Business-Day-Phone.png) | [Settings-Business-Day-Phone](../../../design/screens/png/Settings-Business-Day-Phone.png) | [beside](beside/Settings-Business-Day-Phone.png) |
 | [Settings-Stock](Settings-Stock.png) | [Settings-Limits](../../../design/screens/png/Settings-Limits.png) | [beside](beside/Settings-Stock.png) |

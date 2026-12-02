@@ -37,6 +37,7 @@ export const PAIRS = [
   ["Settings-Limits", "Settings-Limits"],
   ["Settings-Limits-Phone", "Settings-Limits-Phone"],
   ["Settings-Stations", "Settings-Stations"],
+  ["Settings-Stations-Phone", "Settings-Stations-Phone"],
   ["Settings-Business-Day", "Settings-Business-Day"],
   ["Settings-Business-Day-Phone", "Settings-Business-Day-Phone"],
   ["Settings-Stock", "Settings-Limits"],

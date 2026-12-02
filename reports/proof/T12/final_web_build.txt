@@ -1,7 +1,6 @@
-loadmaster: #9878 `web-build` resumed its place in line
-loadmaster: #9878 `web-build` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9873 `api-e2e` for 1m43s (usually 1m58s)
-qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
-loadmaster: #9878 `web-build` started after waiting 1m10s
+loadmaster: #9956 `web-build` resumed its place in line
+loadmaster: #9956 `web-build` is waiting (weight 2, next in line) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9952 `web-runs` for 10m09s
+loadmaster: #9956 `web-build` started after waiting 28s
   ▲ Next.js 14.2.35
 
    Linting and checking validity of types ...
@@ -82,7 +81,7 @@ Route (pages)                                              Size     First Load J
 ├ ○ /manager/approvals/[id]                                368 B           150 kB
 ├ ƒ /manager/me                                            253 B          95.1 kB
 ├ ○ /manager/menu                                          3.78 kB         150 kB
-├ ○ /manager/menu/items/[id]                               8.45 kB         154 kB
+├ ○ /manager/menu/items/[id]                               8.48 kB         154 kB
 ├ ○ /manager/more                                          298 B           157 kB
 ├ ƒ /manager/operations                                    258 B          95.1 kB
 ├ ○ /manager/operations/floor                              2.97 kB         203 kB
@@ -96,7 +95,7 @@ Route (pages)                                              Size     First Load J
 ├ ƒ /manager/reports/catalog                               262 B          95.1 kB
 ├ ƒ /manager/reports/runs                                  10.5 kB         159 kB
 ├ ○ /manager/reports/waste                                 1.83 kB         165 kB
-├ ○ /manager/settings                                      7.44 kB         153 kB
+├ ○ /manager/settings                                      7.45 kB         153 kB
 ├ ○ /manager/settings/floor                                3.62 kB         149 kB
 ├ ƒ /manager/settings/general                              8.03 kB         157 kB
 ├ ƒ /manager/staff                                         255 B          95.1 kB
@@ -154,4 +153,4 @@ Route (pages)                                              Size     First Load J
 ○  (Static)   prerendered as static content
 ƒ  (Dynamic)  server-rendered on demand
 
-loadmaster: #9878 `web-build` passed in 33s (exit 0; waited 1m10s)
+loadmaster: #9956 `web-build` passed in 37s (exit 0; waited 28s)

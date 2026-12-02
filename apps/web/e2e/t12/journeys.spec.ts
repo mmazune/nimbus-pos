@@ -376,8 +376,8 @@ test("the other settings save and read back from the server", async ({ browser }
   const st0 = stations.stations[0];
   const amber = Math.round(st0.amberSeconds / 60) + 1;
   const red = Math.max(Math.round(st0.redSeconds / 60), amber + 1) + 1;
-  await lap.getByLabel("Getting late, min").first().fill(String(amber));
-  await lap.getByLabel("Late, min").first().fill(String(red));
+  await lap.getByLabel("Getting late, min", { exact: true }).first().fill(String(amber));
+  await lap.getByLabel("Late, min", { exact: true }).first().fill(String(red));
   await prove(lap, "Settings-Stations");
   await lap.getByRole("button", { name: "Save", exact: true }).click();
   await expect(lap.getByText("Saved. Every screen uses the new values now.")).toBeVisible();
