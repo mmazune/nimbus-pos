@@ -1,6 +1,4 @@
-loadmaster: #9956 `web-build` resumed its place in line
-loadmaster: #9956 `web-build` is waiting (weight 2, next in line) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9952 `web-runs` for 10m09s
-loadmaster: #9956 `web-build` started after waiting 28s
+loadmaster: #10007 `web-build` started
   ▲ Next.js 14.2.35
 
    Linting and checking validity of types ...
@@ -81,7 +79,7 @@ Route (pages)                                              Size     First Load J
 ├ ○ /manager/approvals/[id]                                368 B           150 kB
 ├ ƒ /manager/me                                            253 B          95.1 kB
 ├ ○ /manager/menu                                          3.78 kB         150 kB
-├ ○ /manager/menu/items/[id]                               8.48 kB         154 kB
+├ ○ /manager/menu/items/[id]                               8.54 kB         154 kB
 ├ ○ /manager/more                                          298 B           157 kB
 ├ ƒ /manager/operations                                    258 B          95.1 kB
 ├ ○ /manager/operations/floor                              2.97 kB         203 kB
@@ -153,4 +151,4 @@ Route (pages)                                              Size     First Load J
 ○  (Static)   prerendered as static content
 ƒ  (Dynamic)  server-rendered on demand
 
-loadmaster: #9956 `web-build` passed in 37s (exit 0; waited 28s)
+loadmaster: #10007 `web-build` passed in 19s (exit 0)

@@ -109,7 +109,7 @@ export function OwnerTodayScreen() {
           <ShareRow
             key={r.branch.id}
             title={r.branch.name}
-            line={`${r.dash?.today.orderCount ?? 0} bills · ${r.dash?.openOrders ?? 0} open · ${Number(r.today?.totals.voidLines ?? 0)} voids`}
+            line={`${r.dash?.openOrders ?? 0} open · ${Number(r.today?.totals.voidLines ?? 0)} voids`}
             value={r.today ? figure(paidOf(r)) : "…"}
             share={Number((paidOf(r) * 100n) / max)}
             onClick={() => void router.push(`/owner/branches/${r.branch.id}`)}
@@ -136,7 +136,7 @@ export function OwnerTodayScreen() {
             <Card label="Paid today" padding="roomy">
               <Text variant="cap" tone="muted">Paid today</Text>
               <Text variant="titleLg" as="p">{ugx(sum.sales)}</Text>
-              <Text variant="sup" tone="muted">{`${sum.bills} bills · ${sum.open} open now`}</Text>
+              <Text variant="sup" tone="muted">{`${sum.open} open now · this business day`}</Text>
             </Card>
             {branchRows}
             <NeedsYou needs={needs} phone quiet="Nothing needs you at any branch." />
@@ -148,7 +148,7 @@ export function OwnerTodayScreen() {
               <StatRow
                 label="All branches"
                 stats={[
-                  { key: "sales", label: "Paid today", value: ugx(sum.sales), line: `${sum.bills} bills paid` },
+                  { key: "sales", label: "Paid today", value: ugx(sum.sales), line: "this business day" },
                   { key: "open", label: "Open now", value: `${sum.open} bills`, line: n === 1 ? "1 branch" : `${n} branches` },
                   { key: "voids", label: "Voids today", value: ugx(sum.voids), line: `${sum.voidLines} line${sum.voidLines === 1 ? "" : "s"}` },
                   { key: "week", label: "Paid this week", value: ugx(sum.week), line: "from Monday" },
@@ -187,7 +187,7 @@ export function OwnerBranchesScreen() {
                 <Row
                   key={r.branch.id}
                   title={r.branch.name}
-                  line={`${r.dash?.today.orderCount ?? 0} bills · ${r.dash?.openOrders ?? 0} open · ${r.waiting?.total ?? 0} waiting`}
+                  line={`${r.dash?.openOrders ?? 0} open · ${r.waiting?.total ?? 0} waiting`}
                   trailing={<Text variant="body" strong nowrap>{r.today ? figure(paidOf(r)) : "…"}</Text>}
                   chevron
                   onClick={() => void router.push(`/owner/branches/${r.branch.id}`)}
@@ -203,7 +203,7 @@ export function OwnerBranchesScreen() {
             stats={(() => {
               const sum = totals(rows);
               return [
-                { key: "sales", label: "Paid today", value: ugx(sum.sales), line: `${sum.bills} bills paid` },
+                { key: "sales", label: "Paid today", value: ugx(sum.sales), line: "this business day" },
                 { key: "open", label: "Open now", value: `${sum.open} bills`, line: `${rows.length} branch${rows.length === 1 ? "" : "es"}` },
                 { key: "voids", label: "Voids today", value: ugx(sum.voids), line: `${sum.voidLines} line${sum.voidLines === 1 ? "" : "s"}` },
                 { key: "week", label: "Paid this week", value: ugx(sum.week), line: "from Monday" },
@@ -216,8 +216,7 @@ export function OwnerBranchesScreen() {
             columns={[
               { key: "name", label: "Branch", span: 3, strong: true },
               { key: "sales", label: "Paid today, UGX", span: 3, align: "end" },
-              { key: "bills", label: "Bills paid", span: 2, align: "end" },
-              { key: "open", label: "Open", span: 2, align: "end" },
+              { key: "open", label: "Open now", span: 4, align: "end" },
               { key: "voids", label: "Voids, UGX", span: 2, align: "end" },
             ]}
             rows={rows.map((r) => {
@@ -227,7 +226,6 @@ export function OwnerBranchesScreen() {
                 cells: {
                   name: r.branch.name,
                   sales: r.today ? figure(paidOf(r)) : "…",
-                  bills: String(r.dash?.today.orderCount ?? "…"),
                   open: String(r.dash?.openOrders ?? "…"),
                   voids: r.today ? figure(toCents(String(r.today.totals.voidValue ?? "0"))) : "…",
                 },
@@ -273,7 +271,7 @@ export function OwnerBranchScreen({ branchId }: { branchId: string }) {
               <StatRow
                 label="Today"
                 stats={[
-                  { key: "sales", label: "Paid today, UGX", value: figure(paidOf(r)), line: `${r.dash?.today.orderCount ?? 0} bills paid` },
+                  { key: "sales", label: "Paid today, UGX", value: figure(paidOf(r)), line: "this business day" },
                   { key: "open", label: "Open now", value: `${r.dash?.openOrders ?? 0} bills` },
                   { key: "voids", label: "Voids today, UGX", value: figure(toCents(String(r.today?.totals.voidValue ?? "0"))), line: `${Number(r.today?.totals.voidLines ?? 0)} lines` },
                   { key: "week", label: "Paid this week, UGX", value: figure(toCents(String(r.week?.totals.paidTotal ?? "0"))), line: "from Monday" },
