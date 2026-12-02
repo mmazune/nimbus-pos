@@ -1,0 +1,46 @@
+loadmaster: #10017 `t10-proof` started
+t10-stack: database nimbus_event_t12_553a562e
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t10-stack: API pid 48905 on :4200, branch cmx5lntii0003qrdo1bwoyg5b
+
+Running 4 tests using 1 worker
+
+  ✓  1 [t10] › e2e/t10/screens.proof.ts:68:5 › Done-when 4: no developer words on any back-office page, three roles, both sizes (4.8m)
+  ✓  2 [t10] › e2e/t10/screens.proof.ts:91:5 › every kept page is reachable from a bar or More (5.6s)
+  ✓  3 [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server (3.0s)
+  ✓  4 [t10] › e2e/t10/screens.proof.ts:215:5 › proof: an item sold by measure, the business day, the owner and accountant on a phone (11.3s)
+
+  Slow test file: [t10] › e2e/t10/screens.proof.ts (5.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  4 passed (5.1m)
+loadmaster: #10017 `t10-proof` passed in 5m29s (exit 0)

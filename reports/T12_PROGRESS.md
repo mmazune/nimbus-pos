@@ -5,7 +5,7 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
 
 ## Now
 
-- All six phases done; report written (`reports/T12_REPORT.md`). Final proof runs on the last code are recorded in the report (three runs of the T12 specs, T10's two specs, gates); earlier sets of runs are kept in `reports/proof/T12/*-build-runs/`.
+- All six phases done; report written. Final code `428ba1d`: T12 specs 10/10 three runs in a row, T10 journeys 9/9, T10 proof 4/4, verify:web, build and check:event green. Look: 69/96 at 20+, the rest settled by D18.
 - Next: nothing; branch pushed.
 
 ## Decisions taken
@@ -27,16 +27,19 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
 - D15 The advisor was asked three times: at the phase 5/6 boundary, before declaring done, and once more after that (not at every phase boundary, rule 6). Its points were worked: stale web server fixed, settings form race fixed, T10 specs updated for the new routes (rule 23), the ways out clicked, stock seeded so drawn reports are not empty, the chosen period kept in the URL, Today's hour chart relabelled "Sent by hour".
 - D16 T10 tests updated (rule 23): `e2e/t10/screens.proof.ts` (the report download now on a report's own screen; the reachability list includes the report pages, reached from Reports, and day close, reached from Today) `e2e/t10/journeys.spec.ts` (the owner's branch screen waits for "This week", the tile that replaced "Average bill"), and `e2e/t10/words.mjs` (the sweep includes the 24 report routes per role, day close and the new settings pages).
 - D17 The loadmaster queue wrapper sometimes passes a fractional `LOADMASTER_MAX_WAIT` that loadmaster refuses; reported to the router (`ccr report` r3de1b934). T12 runs tasks through a small retry wrapper that re-runs only when the job gave up waiting.
-- D18 Screens under the pass mark after their review rounds (Done-when 5). A fresh reviewer that built nothing scored 95 screens: the 82 the journeys photograph, three rounds (`SCORES-round1.md` 27 passed, `SCORES-round2.md` 46, `SCORES.md` 61), and 13 more changed screens plus 9 rescored after later fixes, two rounds (`SCORES-extra-round1.md`, `SCORES-extra.md`). Final: **71 of 95 at 20 or more; 24 at 15–19**. None breaks use. One carries a zero: Owner-Branch (brand finish: the drawing's week bars, how it was paid, who is on and "Day report so far" are not there). Manager-Item and Manager-Item-Phone are T10's item screen, changed here by one line (the saved cost); their faults are T10's layout. What would lift each, in the reviewer's words:
-  - Manager-Item-Phone (15): Make each ingredient a one- or two-line row (name, amount and unit, cost) instead of a three-field form card. Use rows for the 12 choice buttons and remove the "…" costs.
-  - Manager-Item (16): Show "Choices the guest can make" as rows with chevrons, as drawn, instead of filled navy tiles. Put a real figure or "No cost" where the cost cells show "…". Bring the long right column back to the drawing's height.
+- D18 Screens under the pass mark after their review rounds (Done-when 5). A fresh reviewer that built nothing scored 96 screens: the 82 the journeys photograph, three rounds (`SCORES-round1.md` 27 passed, `SCORES-round2.md` 46, `SCORES.md` 61); 27 changed screens nobody had photographed or that later fixes touched, three rounds (`SCORES-extra-round1.md`, `SCORES-extra-round2.md`, `SCORES-extra.md`); and the item screen once more after its choice groups became rows (`SCORES-item.md`). The latest score of each screen counts. Final: **69 of 96 at 20 or more; 27 at 16–19**. None breaks use (the item screen's choice tiles did, round 3; fixed, rescored). One carries a zero: Owner-Branch, brand finish (the drawing's week bars, how it was paid, who is on and "Day report so far" are not there; its "Paid today 0 · 8 bills paid" was fixed after scoring). Manager-Item (18) and Manager-Item-Phone (16) are T10's item screen; their remaining faults are T10's layout. What would lift each, in the reviewer's words:
+  - Manager-Item-Phone (16): Put each ingredient on one compact row (name, amount + unit, cost) and not a five-part card, label the line cost "UGX", and put the "As saved…" line above its figure so they stop touching.
+  - Owner-Branch (17): Put back the week bars, "How it was paid", staff on today and the "Day report so far" button. "Paid today 0 · 8 bills paid" reads as a contradiction, so say what was paid.
   - Accountant-Phone-Costs (18): "Beef burger" breaks onto two lines and "margin" drops to a line of its own: give the label its full width and put the value line under it.
+  - Owner-Today-Laptop (18): The day closed at 05:32 but the main button still says "Day report so far". Fill the canvas with the drawing's branch table and closed-yesterday card. "Nothing needs you" disagrees with the phone's sold-out alert.
+  - Owner-Alerts-Phone (18): Write "7 days", not "168 h". Drop the "To you straight away, on Today and here" repeated on every row. Show whether a row opens. "0 need you" disagrees with Owner Today, which lists a sold-out item.
+  - Manager-Item (18): Keep recipe rows as plain text rows that turn into fields only when tapped (as drawn), give the cost column its "Cost, UGX" header, cut the repeated "Pick one · N choices · tap to …" line to "Pick one · 5", and stop the right column running twice the height of the left.
+  - Day-Close-Count (18): 17 rows of the same three buttons: give each group one way out ("Carry all open tables"). The sheet is mostly empty. "Tills 0 · difference UGX 0" hides that Till 1 is not counted.
+  - Day-Close-Reference (18): Same as Day-Close-Count: fewer repeated buttons, a shorter sheet, and an honest till line.
   - Day-Close-Change-Method (19): The reason field runs into the sheet's right edge: pad it like the other fields and shrink the empty sheet.
   - Manager-Waste-Report (19): Widen the cost column so "Cost, UGX" does not break over two lines.
-  - Owner-Branches (19): Add the "Now" status column, the Download action and "as at" in the header, and show that the row opens the branch.
-  - Owner-Today-Laptop (19): Fill the empty canvas with the branch table and the closed-yesterday card from the drawing. Rename "Day report so far" after the day has closed. The branch row needs a chevron.
+  - Owner-Branches (19): Add the "Now" status column, Download, and "as at". Show that a row opens its branch.
   - Report-Ticket-Times (19): The side note lists features still to come ("comes later", "left out until…"): cut it to what the screen shows.
-  - Settings-Stations (19): "Getting late, min / Late, min" repeat on every row: one header row, as drawn; the drawing's stock and fallback-printer columns are missing.
   - Report-refunds (19): "There is no way to reopen a paid bill yet" is builder talk: say what the report counts.
   - Report-refunds-Phone (19): Same.
   - Report-sales-by-hour (19): The "Busiest hours" panel repeats the table in another order: replace it with something new, or drop it.
@@ -50,8 +53,8 @@ Merges: `t8/touch-screens` → `a235254` (one conflict, `design/screens/SCREENS-
   - Report-to-buy-Phone (19): Same.
   - Report-used-against-sold (19): "Recipes say 0 kg" for beef mince while beef burgers sold; the note says "after count corrections", yet the 4 kg includes the 3.3 kg correction.
   - Report-used-against-sold-Phone (19): Same.
-  - Owner-Branch (19): Put back the week bars, "How it was paid", staff on today and the "Day report so far" button. The built screen has two of the drawing's five blocks.
-  - Owner-Alerts-Phone (19): Show times as people say them ("7 days", not "168 h") and shorten the repeated "To you straight away, on Today and here". Make it clear whether these rows can be tapped.
+  - Owner-Branch-Phone (19): Add the drawing's "This week" day list, and fix the "0 paid · 8 bills paid" line in the same way.
+  - Day-Close-Carry (19): Same fix for the repeated buttons and the till line. The sheet itself reads well.
 - D19 Back-office figures show whole shillings, rounded half up (`figure()` in `lib/backoffice/money.ts`, used by T10's screens too). Shillings have no cents in use and the reviewer marked "29,007.50" as a fault; every sum is still made in exact cents first, so a shown total can differ from the sum of shown rows by a shilling, and the CSV (the server's file) keeps the cents.
 - D20 Today shows "Paid today" from the report book's day report for the business day (05: Today is report 1 so far), for the manager and the owner, instead of the dashboard's calendar-day sales; between midnight and the day's end hour it no longer drops to zero while the day is still open.
 - D21 Till report "Cash from bills" = expected − float − paid in + paid out + dropped, from the answer's own figures (T9's expected cash adds paid in and takes off cash refunds), labelled "less any cash refunds".
