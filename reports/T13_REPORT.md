@@ -13,7 +13,7 @@ second reader before merge (Done-when 6, below).
 `moses-build-standards` was loaded during phase 0 (after the first probes, not first; rule 8). What
 it asks of a backend track was then held: money exact (Decimal; printed as whole shillings), nothing
 hard-deleted, idempotency keys on payment writes, no real names or phones, PINs never logged,
-the advisor asked after the phase-0 fixes (before phase 1) and again before handing over (not at every phase boundary, against rule 6). Its screen sections do not apply: no `apps/web` change.
+the advisor asked after the phase-0 fixes (before phase 1) and again before handing over (not at every phase boundary, against rule 6; the advisor was not available in the final session after a restart). Its screen sections do not apply: no `apps/web` change.
 
 Grades: **[live]** run here and seen · **[emulation]** a state written by SQL with the real code run
 on it · **[code]** read, not run · **[asserted]** someone's word.
@@ -131,7 +131,7 @@ footer from `receiptFooter`. Migration `20261202300000_t13_phase4_printing`.
 2. The four real cases three runs in a row; earlier real cases still pass — three runs in a row on fresh databases, 176/176 each (the four cases, phase 1's smaller asks, all RT9 and RT6 probes, T9's five and T2's three earlier real cases, both contract tests), and every earlier case green inside both final full runs [live].
 3. Default e2e 0 failed in both orders — Gates.
 4. One additive migration per phase — phases 1, 2, 4 each one (enum values; a table and nullable
-   columns; tables and a column); phase 0's fixes and phase 3 need none (D3). No existing answer
+   columns; tables and a column); phase 0 and phase 3 need none (D3, D10). No existing answer
    lost a field: `test/t13-contract.e2e-spec.ts` compares 23 of T9's answers recorded at T9's
    product code before any phase-1 change (`test/fixtures/t9-answer-shapes.json`), and T9's
    `t9-contract` holds T6's 19 [live].
@@ -219,6 +219,12 @@ with its key; a key whose request died mid-way (left in flight) is never re-run 
   manager can still carry bills over first). Not gated: tips (taken on a served bill), the
   mobile-money webhook (a payment already asked of the guest), split-bill and the seating splits.
 - **D2** Fixes grouped by area into `fix(rt9f)` commits naming their findings (shared files).
+- **D10** Phase 0 (the review of T9 and its fixes) adds no migration: every fix is a change of
+  code and tests over T9's tables (locks, checks, a counter of refusals in the audit log); none
+  needed a new column, and an empty migration would fake "one per phase" (rule 21). Phases 1, 2
+  and 4 each have exactly one: `20261202100000_t13_phase1_line_and_discount_requests`,
+  `20261202200000_t13_phase2_one_number_allocator`, `20261202300000_t13_phase4_printing`, all
+  additive.
 - **D3** Phase 3 adds no migration: the idempotency store exists; an empty migration would fake
   "one per phase" (rule 21).
 - **D4** The numbering case makes each kind's 50 at once and the kinds in turn (macOS listen queue).
@@ -251,6 +257,8 @@ with its key; a key whose request died mid-way (left in flight) is never re-run 
   `BILL_REPRINTED`, `BILL_CHANGED`); the report rows are not written yet.
 - Older rows of the five newly numbered kinds keep `number: null` (no backfill).
 - Screens: none (no `apps/web` change).
+- Redis: no `redis-t13` container was started (no API server or queue was needed); the throwaway
+  `nimbus_event_t13_*` databases were all dropped at the end.
 
 ## For other tracks
 
