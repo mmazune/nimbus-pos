@@ -238,6 +238,14 @@ with its key; a key whose request died mid-way (left in flight) is never re-run 
   (Done-when 6) as the check that covers what an advisor at those boundaries would have seen.
   The prompts were re-read from `rebuild/main` after the restart (T13-engines-4.md,
   LONG-RUN-RULES.md, LOCAL-RUN.md, in full) and the Done-when lines checked against them.
+- **D12** The owner's open items are settled by their defaults (LONG-RUN-RULES rule 1: take the
+  default, record it, carry on), so nothing in this track waits on an answer:
+  R27 (managers reading payslip pay): unchanged, as the prompt says ("change nothing about
+  payslips"). F12 (cash tips in the till): left out of the till's expected cash, the change that
+  changes least; tips appear on the day report. D1 (a closed day): in force as written above.
+  Second reader: Done-when 6 asks the report to name the phases that need one; it does (all of
+  phase 0's fixes and phases 1–4). The owner may overrule any of these; the "You need to" line
+  below follows the "When you finish" section of LONG-RUN-RULES.md.
 - **D3** Phase 3 adds no migration: the idempotency store exists; an empty migration would fake
   "one per phase" (rule 21).
 - **D4** The numbering case makes each kind's 50 at once and the kinds in turn (macOS listen queue).
