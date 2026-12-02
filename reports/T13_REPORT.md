@@ -307,4 +307,4 @@ The same session reviewed and fixed: the fix(rt9f) commits and phases 1–4 need
 New refusals T11/T12 will meet: DAY_CLOSED, PAYMENT_PENDING, REQUEST_STALE (endpoint list above).
 C1 cleanup plan written (12 candidates); nothing deleted.
 Branch `t13/engines-4` pushed.
-You need to: have someone else review fix(rt9f) and phases 1–4, rule on R27 and on cash tips (F12), and approve D1.
+You need to: nothing for T13 to finish (R27, F12, D1 settled by D12, overrule if you wish); before any merge, a second reader of fix(rt9f), fix(t13-review) and phases 1–4 (Done-when 6).
