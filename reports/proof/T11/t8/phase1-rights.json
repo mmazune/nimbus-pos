@@ -132,12 +132,7 @@
     "wrong": []
   },
   "supervisor.paid": {
-    "allowed": [
-      "REFUND"
-    ],
-    "shown": [
-      "REFUND"
-    ],
-    "wrong": []
+    "note": "this role's Floor does not open a paid bill by id",
+    "allowed": null
   }
 }

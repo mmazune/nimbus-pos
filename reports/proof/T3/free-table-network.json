@@ -8,6 +8,21 @@
     },
     {
       "method": "GET",
+      "path": "/api/tables",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/areas",
+      "status": 200
+    },
+    {
+      "method": "GET",
       "path": "/api/shifts/active",
       "status": 200
     },
@@ -23,27 +38,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/tables",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/areas",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/menu/workspace",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/kds/ready?scope=mine",
+      "path": "/api/alerts/mine",
       "status": 200
     },
     {
@@ -53,12 +48,32 @@
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-01T13%3A52%3A36.936Z",
+      "path": "/api/kds/ready?scope=mine",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmx4rbl1a004k12yhry4r11nj&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/menu/workspace",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/happy-hours",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/availability?since=2026-12-02T03%3A01%3A20.196Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/availability/stock",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     }
   ],

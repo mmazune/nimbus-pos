@@ -18,12 +18,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/handovers",
+      "path": "/api/areas",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "path": "/api/handovers",
       "status": 200
     },
     {
@@ -33,7 +33,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/areas",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/alerts/mine",
       "status": 200
     },
     {
@@ -53,12 +58,22 @@
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-01T13%3A52%3A38.787Z",
+      "path": "/api/menu/availability?since=2026-12-02T03%3A01%3A22.195Z",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmx4rbl1a004k12yhry4r11nj&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/menu/availability/stock",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/happy-hours",
       "status": 200
     },
     {
@@ -68,27 +83,27 @@
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/items",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/items",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/items",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/send",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/send",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmx4rbl1a004k12yhry4r11nj&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -109,11 +124,6 @@
     {
       "method": "GET",
       "path": "/api/reservations?pageSize=200",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5",
       "status": 200
     },
     {
@@ -122,33 +132,38 @@
       "status": 200
     },
     {
+      "method": "GET",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm",
+      "status": 200
+    },
+    {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/items",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/items",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/items",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5/send",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/send",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmx4rbl1a004k12yhry4r11nj&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders/cmx4rcdpy00qg12yhnn7t1ia5",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm",
       "status": 200
     },
     {
@@ -158,7 +173,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/areas",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
       "status": 200
     },
     {
@@ -168,7 +183,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "path": "/api/areas",
       "status": 200
     },
     {

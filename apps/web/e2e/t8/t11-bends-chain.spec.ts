@@ -88,7 +88,8 @@ async function addFor(page: Page, words: string, name: string, seat?: string) {
 
 /** On a phone the order's lines sit in the order sheet ("Order · n"). */
 async function showLines(page: Page) {
-  if (await page.locator("[data-order-unsent]").isVisible()) return;
+  // A terminal shows the lines beside the menu; only a phone keeps them in the order sheet.
+  if (!PHONE || (await page.locator("[data-order-unsent]").isVisible())) return;
   await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
 }
 

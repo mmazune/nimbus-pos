@@ -19,8 +19,8 @@
     "left": 0,
     "lowAt": 5,
     "source": "COUNT",
-    "since": "2026-12-01T13:54:46.576Z",
-    "byUserId": "cmx4rbh99005n45jjh1309654"
+    "since": "2026-12-02T03:03:31.581Z",
+    "byUserId": "cmx5jhpvc005naqkce24xzskk"
   },
   "lamb-third-1280": {
     "sideways": 0,
@@ -63,7 +63,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 72,
+    "checkedText": 73,
     "checkedTargets": 17
   },
   "starters-1280-afterUndo": {
@@ -82,7 +82,7 @@
     "filled": [
       "Offer 9 tables to Brian O."
     ],
-    "checkedText": 59,
+    "checkedText": 60,
     "checkedTargets": 16
   },
   "friday-accept-1280": {
@@ -96,7 +96,7 @@
     "filled": [
       "Accept 9 tables"
     ],
-    "checkedText": 79,
+    "checkedText": 80,
     "checkedTargets": 25
   },
   "lamb-loser-390": {
@@ -119,8 +119,8 @@
     "left": 0,
     "lowAt": 5,
     "source": "COUNT",
-    "since": "2026-12-01T13:55:18.943Z",
-    "byUserId": "cmx4rbh9h005u45jjtb69q8ap"
+    "since": "2026-12-02T03:04:04.465Z",
+    "byUserId": "cmx5jhpve005uaqkcis5xfcui"
   },
   "lamb-third-390": {
     "sideways": 0,
@@ -163,7 +163,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 70,
+    "checkedText": 71,
     "checkedTargets": 15
   },
   "starters-390-afterUndo": {
@@ -182,7 +182,7 @@
     "filled": [
       "Offer 3 tables to Brian O."
     ],
-    "checkedText": 46,
+    "checkedText": 47,
     "checkedTargets": 15
   },
   "friday-accept-390": {
@@ -196,7 +196,7 @@
     "filled": [
       "Accept 3 tables"
     ],
-    "checkedText": 119,
+    "checkedText": 120,
     "checkedTargets": 38
   }
 }
