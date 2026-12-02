@@ -225,6 +225,14 @@ with its key; a key whose request died mid-way (left in flight) is never re-run 
   and 4 each have exactly one: `20261202100000_t13_phase1_line_and_discount_requests`,
   `20261202200000_t13_phase2_one_number_allocator`, `20261202300000_t13_phase4_printing`, all
   additive.
+- **D11** Rule 6 (advisor at each phase boundary and on money or rights) was met only in part:
+  the advisor was asked after the phase-0 fixes (before phase 1, which touched money and rights)
+  and before handover, not at the 1→2, 2→3 and 3→4 boundaries. Those phases are committed and
+  their gates green; the advisor is not available in this session after a restart, so asking it
+  now cannot be done, and claiming it would be false. Settled here, with the owed second reader
+  (Done-when 6) as the check that covers what an advisor at those boundaries would have seen.
+  The prompts were re-read from `rebuild/main` after the restart (T13-engines-4.md,
+  LONG-RUN-RULES.md, LOCAL-RUN.md, in full) and the Done-when lines checked against them.
 - **D3** Phase 3 adds no migration: the idempotency store exists; an empty migration would fake
   "one per phase" (rule 21).
 - **D4** The numbering case makes each kind's 50 at once and the kinds in turn (macOS listen queue).
