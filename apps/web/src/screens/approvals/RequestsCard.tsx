@@ -86,7 +86,7 @@ export function RequestsCard() {
             const mine = r.requestedById === user?.id;
             const amount = r.amount !== null && r.amount !== undefined ? `UGX ${groupCents(toCents(String(r.amount).replace("-", "")))}` : null;
             return (
-              <div key={r.id} className="flex flex-col gap-kit-8 py-kit-12" data-approval-request={r.id} data-approval-kind={r.kind}>
+              <div key={r.id} className="flex flex-col gap-kit-8 px-kit-12 py-kit-12" data-approval-request={r.id} data-approval-kind={r.kind}>
                 <div className="flex items-start justify-between gap-kit-12">
                   <div className="flex min-w-kit-0 flex-col">
                     <Text variant="row">{[KIND_WORD[r.kind] ?? "Request", amount].filter(Boolean).join(" · ")}</Text>
@@ -96,7 +96,9 @@ export function RequestsCard() {
                   </div>
                   <Pill tone={r.level === "MANAGER" ? "amber" : "brand"}>{r.level === "MANAGER" ? "Manager" : "Supervisor"}</Pill>
                 </div>
-                {r.summary ? <Text variant="sup">{r.summary}</Text> : null}
+                {/* T11: the server's own line carries codes and raw figures ("short by 30000"); the title
+                    already says the kind and the amount in UGX, so only a request without an amount shows it. */}
+                {r.summary && !amount ? <Text variant="sup">{r.summary}</Text> : null}
                 {mine ? (
                   <Text variant="sup" tone="muted">You asked. Another person answers it.</Text>
                 ) : (

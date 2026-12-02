@@ -75,7 +75,8 @@ export function SoldOutScreen() {
   const n = Number(count.replace(/\D/g, ""));
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14 sm:px-kit-32 sm:pt-kit-16" data-kitchen-soldout-screen>
-      <div className="flex flex-wrap items-end gap-kit-12">
+      {/* T11: on a phone the search takes its own full row (it was cut beside the tabs). */}
+      <div className="flex flex-col gap-kit-12 sm:flex-row sm:flex-wrap sm:items-end">
         <Segmented
           label="Which items"
           value={view}
@@ -85,7 +86,7 @@ export function SoldOutScreen() {
             { key: "all", label: `All ${mine.length} items` },
           ]}
         />
-        <div className="min-w-kit-0 flex-1">
+        <div className="w-full min-w-kit-0 sm:w-auto sm:flex-1">
           <Field label="Find an item" value={find} placeholder="Name or first letters" onChange={setFind} />
         </div>
       </div>

@@ -116,7 +116,7 @@ export function TouchShell({ role, roleWord, children, notice, idleHandler, coun
   const [locking, setLocking] = useState(false);
   // T11 phase 3: the bar's badges also count this person's open alerts (one shared poll).
   const alerts = useMyAlerts();
-  const shown = useMemo(() => mergeCounts(counts, badgeCounts(role, alerts.data)), [alerts.data, counts, role]);
+  const shown = useMemo(() => mergeCounts(counts, badgeCounts(role, alerts.data), role === "supervisor" ? ["approvals"] : []), [alerts.data, counts, role]);
 
   const sections = touchSections(role);
   const current = touchSectionKey(role, router.pathname);

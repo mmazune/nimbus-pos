@@ -31,8 +31,11 @@ import { fetchSupervisorOrderPayments, getPaymentState, type SupervisorOrderUser
 import { formatMinutes, groupCents, shortName, toCents } from "../floor/floor-model";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
-import { AlertsCard } from "./AlertsCard";
-import { RequestsCard } from "./RequestsCard";
+import { useMyAlerts } from "@/lib/alerts/alerts";
+
+import { listApprovalRequests } from "../shared/approval-requests";
+import { AlertsCard, supervisorAlerts } from "./AlertsCard";
+import { REQUESTS_KEY, RequestsCard } from "./RequestsCard";
 
 /**
  * Approvals (T1 phase 5, drawing Supervisor-Approvals) on the approval routes
@@ -228,9 +231,14 @@ export function ApprovalsScreen() {
   const oldest = waiting.length ? since(waiting[0].actionableAtIso) : "";
   const readAt = Math.min(...waitingQs.map((q) => q.dataUpdatedAt || Number.MAX_SAFE_INTEGER));
 
+  // T11: the requests asked on a device and the alerts passed up count too, so the header, the tab and
+  // the bar's badge say the same number.
+  const asked = (useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: Boolean(token && branch), queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting"), refetchInterval: 5_000 }).data ?? []).length;
+  const passedUp = supervisorAlerts(useMyAlerts().data).length;
+  const allWaiting = waiting.length + asked + passedUp;
   useTouchHeader({
     title: "Approvals",
-    summary: waitingQs.every((q) => q.data) ? (waiting.length ? `${waiting.length} waiting · oldest ${oldest}` : "Nothing waiting") : undefined,
+    summary: waitingQs.every((q) => q.data) ? (allWaiting ? `${allWaiting} waiting${waiting.length ? ` · oldest ${oldest}` : ""}` : "Nothing waiting") : undefined,
     asAt: Number.isFinite(readAt) && readAt < Number.MAX_SAFE_INTEGER ? readAt : undefined,
   });
 
@@ -438,7 +446,7 @@ export function ApprovalsScreen() {
       ) : rows.length === 0 ? (
         <div className="p-kit-16">
           <Text variant="body" tone="muted">
-            {view === "waiting" ? "Nothing is waiting for you." : view === "done" ? "Nothing decided today yet." : "No decisions on this page."}
+            {view === "waiting" ? (asked + passedUp ? "Nothing else is waiting." : "Nothing is waiting for you.") : view === "done" ? "Nothing decided today yet." : "No decisions on this page."}
           </Text>
         </div>
       ) : (
@@ -493,7 +501,7 @@ export function ApprovalsScreen() {
       onChange={(k) => go({ view: k as View, id: null })}
       options={[
         // a count shows only once every list is read, so "0" never means "not read yet"
-        { key: "waiting", label: waitingQs.every((q) => q.data) ? `Waiting · ${waiting.length}` : "Waiting" },
+        { key: "waiting", label: waitingQs.every((q) => q.data) ? `Waiting · ${allWaiting}` : "Waiting" },
         { key: "done", label: doneQs.every((q) => q.data) ? `Done today · ${done.length}` : "Done today" },
         { key: "history", label: "History" },
       ]}

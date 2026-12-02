@@ -320,6 +320,12 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
       ) : null}
       <div className="flex flex-1 flex-wrap gap-kit-24">
         <div className="flex min-w-kit-0 flex-1 flex-col gap-kit-16">
+          <div className="flex flex-col gap-kit-2">
+            <Text variant="cap" tone="muted">{part || paidParts.length ? "Left to pay" : "To pay"}</Text>
+            <span className="text-kit-big text-kit-text" data-order-to-pay>{ready ? formatMoney(due) : "…"}</span>
+            {paidMinor > 0 && !part && !paidParts.length ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
+            {serviceChargeMinor > 0 ? <div data-order-service-charge><Text variant="sup" tone="muted">{`Includes service charge ${formatMoney(serviceChargeMinor)}${serviceChargePct ? ` (${serviceChargePct}%)` : ""}`}</Text></div> : null}
+          </div>
           {paidParts.length ? (
             <div className="flex flex-col rounded-kit-control bg-kit-card px-kit-16 py-kit-4 shadow-kit-small" data-order-paid-parts>
               {paidParts.map((pp) => (
@@ -330,12 +336,6 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               ))}
             </div>
           ) : null}
-          <div className="flex flex-col gap-kit-2">
-            <Text variant="cap" tone="muted">{part || paidParts.length ? "Left to pay" : "To pay"}</Text>
-            <span className="text-kit-big text-kit-text" data-order-to-pay>{ready ? formatMoney(due) : "…"}</span>
-            {paidMinor > 0 && !part && !paidParts.length ? <Text variant="sup" tone="muted">{`${formatMoney(paidMinor)} already paid`}</Text> : null}
-            {serviceChargeMinor > 0 ? <div data-order-service-charge><Text variant="sup" tone="muted">{`Includes service charge ${formatMoney(serviceChargeMinor)}${serviceChargePct ? ` (${serviceChargePct}%)` : ""}`}</Text></div> : null}
-          </div>
           <Text variant="sup" strong>{part ? "How do they pay the rest?" : "How are they paying?"}</Text>
           <div className="grid grid-cols-3 gap-kit-8">
             {METHODS.map((m) => (

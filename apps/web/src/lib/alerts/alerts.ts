@@ -85,7 +85,10 @@ export function badgeKeyFor(role: BadgeRole, a: Pick<StaffAlert, "kind" | "secti
       if (a.kind === "ITEM_SOLD_OUT") return "sold-out";
       return a.section === "Kitchen" ? "tickets" : a.section === "Store" ? "store" : null;
     case "storeKeeper":
-      if (a.kind === "REQUEST_WAITING" || a.kind === "REQUEST_SHORT") return "requests";
+      // A request waiting is on Requests; a trip that came short is listed there too but is not "waiting"
+      // (the page's count), so it does not badge the bar (T11 look round 3).
+      if (a.kind === "REQUEST_WAITING") return "requests";
+      if (a.kind === "REQUEST_SHORT") return null;
       return a.section === "Store" ? "stock" : null;
   }
 }
@@ -99,9 +102,14 @@ export function badgeCounts(role: BadgeRole, list: readonly StaffAlert[] | undef
   return out;
 }
 
-/** A screen's own count and the alerts' count for the same section: the larger, never the sum. */
-export function mergeCounts(a: Readonly<Record<string, number>> | undefined, b: Readonly<Record<string, number>>): Record<string, number> | undefined {
+/**
+ * A screen's own count and the alerts' count for the same section: the larger (they count the same
+ * things), except where they count different things and the page lists both (`sum`): the
+ * supervisor's Approvals lists the older domains (the screen's count) and the requests and alerts
+ * (the alerts' count) one above the other.
+ */
+export function mergeCounts(a: Readonly<Record<string, number>> | undefined, b: Readonly<Record<string, number>>, sum: readonly string[] = []): Record<string, number> | undefined {
   const out: Record<string, number> = { ...(a ?? {}) };
-  for (const [k, v] of Object.entries(b)) out[k] = Math.max(out[k] ?? 0, v);
+  for (const [k, v] of Object.entries(b)) out[k] = sum.includes(k) ? (out[k] ?? 0) + v : Math.max(out[k] ?? 0, v);
   return Object.values(out).some((v) => v > 0) ? out : undefined;
 }
