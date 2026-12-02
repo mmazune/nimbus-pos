@@ -15,8 +15,8 @@ code run on it · **[code]** read · **[asserted]** someone's word.
 **Done, with four screens below the look-review pass mark, settled by decision 28.** Every phase is built on T9's
 API. Done-when 1–4 and 6–8 are proven [live] (the climbs in phase 3 are [emulation]); Done-when 5 is proven for 41 of
 the 45 screens scored and settled by decision 28 for four (Pay-Bill-Changed 16, Supervisor Approvals 15,
-Kitchen-Store 18, Store-Count 19). On `bc57166` the runs went: run 1 red once in part A (T5's menu case timed out on
-the Grill button at 95 % CPU, the T1/T5 table collision T8 also saw once), then runs 2, 3 and a fourth all green in a
+Kitchen-Store 18, Store-Count 19). On `bc57166` the runs went: run 1 red once in part A (T5's menu case: the Grill
+button never appeared, at 95 % CPU; cause not found, as in T8's attempt 1), then runs 2, 3 and a fourth all green in a
 row: 86 + 20 + 8 tests, 0 failed, 0 PINs found. Both chains and the alerts cases passed in all four runs, at 1280 × 800
 (kitchen 1920 × 1080) and at 390 × 844.
 
@@ -82,15 +82,15 @@ against what the API tells that person (a shared venue moves other alerts). Row 
 
 | Kind (04-alerts.md) | T9 wires it | Touch reader and where it shows (T11) | Clears by itself, proof |
 |---|---|---|---|
-| `ITEM_LOW` | yes | Waiter: the item tile's "N left" (from the same stock answer); chef/bartender: the Store badge | Back above the low mark; "3 left" proven in `t11-mince-chain` |
+| `ITEM_LOW` | yes | Waiter: the item tile's "N left" (from the same stock answer) [live, `t11-mince-chain`]; chef/bartender: the Store badge [code, decision 33] | Back above the low mark |
 | `ITEM_SOLD_OUT` | yes | Waiter: grey tile "Sold out since HH:MM" (the alert's time) and the Floor badge; chef/bartender: the Sold out badge and the row "Out of stock" | "We have it" or stock back: badge back to its count before (`t11-mince-chain`) [live] |
 | `LINE_UNSENDABLE` | no (T9: waits for U2) | The screen shows it without the alert: the red line with Remove (from the menu poll, and from Send's NO_STOCK refusal) | Line removed (`t11-mince-chain`) |
 | `STORE_LOW` | yes | Chef/bartender: the kitchen banner (also from the live suggestion, decision 19) and the Store badge; store keeper: Low pill on Stock | Back above minimum (`t11-alerts` test 1) [live] |
-| `REQUEST_WAITING` | yes | Store keeper: Requests badge and "Waiting N min" pill; chef: "Your request … is waiting" on the banner; supervisor after 15 min: Approvals "Also needs you" + badge | Issued (`t11-alerts` test 1) [live]; the climb is T9's engine, not waited for here |
-| `REQUEST_SHORT` | yes | Store keeper: Requests badge (the "Came short" list was T8's) | Manager marks it seen (manager's screen, T12) |
+| `REQUEST_WAITING` | yes | Store keeper: Requests badge and "Waiting N min" pill; chef: "Your request … is waiting" on the banner; supervisor after 15 min: Approvals "Also needs you" + badge | Issued (`t11-alerts` test 1) [live]; the climb to the supervisor [emulation] (decision 23) |
+| `REQUEST_SHORT` | yes | Store keeper: the "Came short" list on Requests (T8's); not on the badge since look round 2, which counts only what is waiting (decision 8) | Manager marks it seen (manager's screen, T12) |
 | `TO_BUY` | yes | Store keeper: Stock badge and Low pill | Delivery received (`t11-mince-chain` step 6) [live] |
 | `STOCK_MISSING` | yes | No touch reader (manager, owner) | — listed for T12 |
-| `STOCK_NEGATIVE` | yes | Store keeper: Stock badge; "Below zero" pill (T8) | Count done (T8's count) |
+| `STOCK_NEGATIVE` | yes | Store keeper: Stock badge [code, decision 33]; "Below zero" pill (T8) | Count done (T8's count) |
 | `WASTE_OVER_LIMIT` | no (PIN typed on the spot) | — | — |
 | `COUNT_VARIANCE` | yes | No touch reader (manager) | — listed for T12 |
 | `COST_CHANGED`, `NO_COST` | yes / no | No touch reader (accountant, manager) | — listed for T12 |
@@ -99,7 +99,7 @@ against what the API tells that person (a shared venue moves other alerts). Row 
 | `APPROVAL_WAITING` | yes | Supervisor: Approvals badge; the request in Approvals (T8's RequestsCard) | Answered (`t11-alerts` test 3) [live] |
 | `BOOKING_LATE`, `BOOKING_TABLE_BUSY` | no (bookings clock) | The supervisor's Attention from the overdue list (Prompt 4A) without the alert | — |
 | `BILL_CHANGED` | no (E4) | The pay pane's "Bill changed" from this terminal's print (T8 decision 17) | — |
-| `PAYMENT_PENDING` | yes | Cashier: Till badge, the Till's "Mobile money not confirmed" line, the bill's pending state; supervisor after 10 min: Approvals "Also needs you" + badge | Code entered or method changed (`t11-alerts` test 2; `t11-bends-chain`) [live] |
+| `PAYMENT_PENDING` | yes | Cashier: Till badge, the Till's "Mobile money not confirmed" line, the bill's pending state [live]; supervisor after 10 min: Approvals "Also needs you" + badge [code, decision 33] | Code entered (`t11-alerts` test 2, through the API) or changed to cash on screen (`t11-bends-chain`) [live] |
 | `TILL_DIFFERENCE` | yes | Supervisor: Approvals badge; the till request in Approvals (T8) | Signed or declined (`t11-alerts` test 3) [live] |
 | `DAY_NOT_CLOSED` | yes | No touch reader (manager, owner) | — listed for T12 |
 | `DEVICE_DOWN` | no (E12) | — | — |
@@ -124,8 +124,8 @@ cash, then cash to mobile money with a supervisor's PIN), DRAWER_OPENED_NO_SALE 
 - **Service charge and tip** at payment: the pay pane names the service charge inside the total; a tip is recorded
   apart from the bill.
 - **Pending mobile money** and **change of method**: "No message yet: mark it pending" records it; the bill then
-  waits with "Pending since HH:MM", settled by the code or "They paid in cash" (T9 needs no PIN for a pending
-  change). A paid bill's **wrong method** is on Receipts: a supervisor's PIN before the till is counted, a manager's
+  waits with "Pending since HH:MM", settled by "They paid in cash" [live] (T9 needs no PIN for a pending change) or
+  by the code: the pending view's "Record the code" is [code] (the alerts case confirms through the API, decision 34). A paid bill's **wrong method** is on Receipts: a supervisor's PIN before the till is counted, a manager's
   correction after.
 - **Drawer opened with no sale**: on the Till, with a reason (counted on T9's till report).
 - **Seat numbers and split by seat**: T2's line guest ("Guest 1/2") and T5's split by guest (decision 16, 24).
@@ -145,6 +145,9 @@ drawings (`reports/proof/T11/LOOK_REVIEW_1.md`, `_2`, `_3`):
   a till request shows its amount in UGX; Requests' badge is the waiting list; kitchen search on its own row on a
   phone; Left to pay first.
 - Round 3: 8 screens, 4 pass.
+- Round 4 (a check, not a fix round): the six passed screens the kit changes reached (Lock-PIN 23, Lock-Wrong-PIN
+  22, Take-Out-Terminal 21, Chef-Waste-Phone 21, Request-Received-Short 20, Kitchen-Low-Stock 20) all still pass
+  (`LOOK_REVIEW_4.md`).
 - Of the 18 screens T8 left under the mark, 15 now pass. Final scores are in the Status cells of `SCREENS-2.md`.
   Four screens stay under 20 after three rounds and are settled by decision 28.
 
@@ -212,7 +215,9 @@ Each gate names the commit it ran on [live]:
 7. T8's runs write T8's screens to `reports/proof/T11/t8` (`T8_PROOF_DIR`); T8's own proof is left as T8 left it.
    Regenerated T1/T3/T5 proof images are not committed (T8 decision 9).
 8. Badges: one shared poll of `GET /api/alerts/mine` (5 s) in TouchShell; each alert counted on the bar section
-   that acts on it (`badgeKeyFor`); a screen's own count and the alerts' count for one section: the larger.
+   that acts on it (`badgeKeyFor`). A screen's own count and the alerts' count for one section: the larger (they count
+   the same things), except the supervisor's Approvals, where they are summed (the older domains and the requests and
+   alerts are listed one above the other). The store keeper's Requests badge counts only what is waiting.
 9. A stock block's "since" is the ITEM_SOLD_OUT alert's raise time (T9 writes no availability row for it);
    without the alert no time is shown, never the terminal's clock.
 10. The stock answers (`GET /api/menu/availability/stock`) are read every 5 s beside T2's changed-since
@@ -242,7 +247,8 @@ Each gate names the commit it ran on [live]:
 22. Disabled buttons stay as kit.css draws them (neutral tint); PIN keys stay white, on a grey ground under the pad.
 23. Climbs ([emulation]): the wait moved back by SQL on the throwaway venue (T8 decision 26); T9 climbs on read.
 24. An open item carries no seat (T9's route takes no guest), so split by seat runs on a table without one (T13).
-25. "We have it" in warn mode is [code]; block mode is proven live.
+25. "We have it" in warn mode is [code]; block mode is proven live. The supervisor's "We have it" from a grey item is
+    [code] (the sheet itself is proven live for a waiter, without the button).
 26. T1's and T8's booking cases cap their time at 23:45 (they booked "now + 90 min", past midnight after 22:30).
 27. The mince case sets the kitchen store to 1,050 g with a manager's spot count when another case left more.
 28. **The look review stops after three rounds** (moses-build-standards §8). Four screens stay under 20, each with what
@@ -259,8 +265,13 @@ Each gate names the commit it ran on [live]:
     taken after 03:00.
 31. The router's `qrun` re-run sets a fractional `LOADMASTER_MAX_WAIT` that loadmaster refuses; reported with `ccr
     report` (r51a7349f); long checks were run in the background instead.
-32. Open finding: in T8's "refund the next day" case the first tap on Refund opened nothing in two runs at 04:18;
-    the case taps once more (a person would) and the cause is not found. Listed for the reviewer.
+32. Open finding, not reproduced: in T8's "refund the next day" case the first Refund tap opened nothing in two runs
+    at 04:18 under heavy load. A second tap was added for one set of runs, then taken out: without it the case
+    passed twice more (and in every final run below). The cause is not found; listed for the reviewer.
+33. Badges not driven by a case: the chef's Store badge for ITEM_LOW, the store keeper's Stock badge for
+    STOCK_NEGATIVE, and PAYMENT_PENDING's climb to the supervisor are [code]: the same `badgeKeyFor` mapping and
+    "Also needs you" card that the live cases prove for STORE_LOW, TO_BUY, REQUEST_WAITING and its climb.
+34. The pending view's "Record the code" button is [code]; "They paid in cash" on the same view is [live].
 
 ## Left out, and which milestone brings it
 
@@ -286,8 +297,11 @@ Each gate names the commit it ran on [live]:
   `offer`; a sold-out tile is tappable (no `aria-disabled`).
 - **Specs changed outside `e2e/t8` (rule 23):** `e2e/t5/{menu,tables}.spec.ts` (choose a sellable tile by
   `data-item-state`), `e2e/t1/reservations.spec.ts` (booking time capped at 23:45). In `e2e/t8`: `till` (supervisor2
-  signs), `store` (no chooser with one store), `chains` (the asked amount; one more Refund tap), `pay` (paid parts),
-  `supervisor` (booking time), `support`, `pin-scan`, `runs.sh`, `web.sh`.
+  signs), `store` (no chooser with one store), `chains` (the asked amount), `pay` (paid parts),
+  `supervisor` (booking time), `support`, `pin-scan`, `runs.sh`, `web.sh`. (The one-more-Refund-tap was taken out again.)
+- **T10/T12's suite was not run here** (its harness uses its own ports): journey 4 opens the table actions sheet,
+  which gained four tiles (Open item, Change a price, On the house or staff meal, Walk-out), and the manager now sees
+  Walk-out there.
 - **Reviewer (owed):** the money-exception sheets (`ExceptionSteps.tsx`, `ChangeMethodSheet.tsx`, the pay pane's
   pending and tip), the badge counting (`lib/alerts/alerts.ts`), and decision 32.
 

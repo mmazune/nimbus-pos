@@ -24,7 +24,7 @@ One row per drawing in `html/` and `png/`. "Built in" is the milestone from `doc
 | `Supervisor-Table` | 1280 × 800 | Supervisor | Supervisor · table actions | `/supervisor/floor?tableId=` | U3 | built · scored 21/24 (T3, independent review); T2's moves and splits added, re-scored 20/24 (T5) |
 | `Supervisor-Void` | 1280 × 800 | Supervisor | Supervisor · void one item | `/supervisor/floor?tableId=` | U3, needs E1 | built · scored 24/24 (T3, independent review) |
 | `Reservations-Supervisor` | 1280 × 800 | Supervisor | Reservations · supervisor | `/supervisor/reservations` | U4 | built, scored 21/24 (T1) |
-| `Supervisor-Approvals` | 1280 × 800 | Supervisor | Approvals · supervisor | `/supervisor/approvals` | U4 | built, scored 20/24 (T1) |
+| `Supervisor-Approvals` | 1280 × 800 | Supervisor | Approvals · supervisor | `/supervisor/approvals` | U4 | built (T1; T11 look round 3), 15/24, below the pass mark (T11 decision 28) |
 | `Cashier-Pay` | 1280 × 800 | Cashier | Cashier · take payment | `/cashier/floor?tableId=` | U3, needs E1 | built · scored 22/24 (T3, independent review) |
 | `Cashier-Receipts` | 1280 × 800 | Cashier | Cashier · receipts | `/cashier/receipts` | U3 | built, scored 21/24 (T1) |
 | `Cashier-Till` | 1280 × 800 | Cashier | Cashier · till | `/cashier/till` | U3 | built, scored 21/24 (T1) |

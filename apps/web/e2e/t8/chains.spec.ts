@@ -322,12 +322,6 @@ test("A refund the next day: the supervisor's refund asks for a manager", async 
   await expect(s.page.locator("[data-order-closed]")).toBeVisible();
   await s.page.locator("[data-order-closed]").getByRole("button", { name: "Refund" }).click();
   const dlg = s.page.getByRole("dialog");
-  // T11 finding (open, in the report): in two runs at 04:18 the first tap opened nothing; a person taps
-  // again, and so does the case, once.
-  if (!(await dlg.getByLabel(/^Amount/).isVisible().catch(() => false))) {
-    await s.page.waitForTimeout(3000);
-    if (!(await dlg.count())) await s.page.locator("[data-order-closed]").getByRole("button", { name: "Refund" }).click();
-  }
   await dlg.getByLabel(/^Amount/).fill("8000");
   await dlg.getByLabel("Why").fill("Cold chips");
   await dlg.getByRole("button", { name: "Ask for the refund" }).click();
