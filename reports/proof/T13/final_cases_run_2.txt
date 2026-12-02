@@ -1,64 +1,50 @@
-loadmaster: #9904 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (3 of 3 in use); running: #9901 `test-e2e` for 3m40s, #9902 `web-e2e` for 16s
-qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
-qrun: queued, 1 ahead, ~4 min (waiting 2m00s)
-qrun: queued, 1 ahead, ~4 min (waiting 3m00s)
-qrun: queued, 0 ahead, ~2 min (waiting 4m00s)
-loadmaster: #9904 `api-e2e` has waited 4m00s; `loadmaster status` says what for
-loadmaster: #9904 `api-e2e` started after waiting 4m42s
-PASS test/rt6-money.e2e-spec.ts (8.454 s)
+loadmaster: #10041 `api-e2e` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #10039 `e2e` for 0.2s, #10040 `verify` for 23s (usually 3m21s)
+qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
+loadmaster: #10041 `api-e2e` started after waiting 1m09s
+PASS test/rt6-money.e2e-spec.ts (8.714 s)
 PASS test/rt6-orders.e2e-spec.ts
 PASS test/rt6-privacy.e2e-spec.ts
-PASS test/rt6-stock.e2e-spec.ts (12.81 s)
-PASS test/rt9-day-close.e2e-spec.ts (5.622 s)
+PASS test/rt6-stock.e2e-spec.ts (13.024 s)
+PASS test/rt9-day-close.e2e-spec.ts
 PASS test/rt9-fixes.e2e-spec.ts
-PASS test/rt9-money.e2e-spec.ts (6.378 s)
-PASS test/rt9-numbers.e2e-spec.ts (5.442 s)
+PASS test/rt9-money.e2e-spec.ts
+PASS test/rt9-numbers.e2e-spec.ts
 PASS test/rt9-reports.e2e-spec.ts
 PASS test/rt9-rights.e2e-spec.ts
 PASS test/rt9-stock-alerts.e2e-spec.ts
-PASS test/rt9-stock.e2e-spec.ts (5.311 s)
+PASS test/rt9-stock.e2e-spec.ts
 PASS test/t13-amina-asks.e2e-spec.ts
-[31m[Nest] 78770  - [39m02/12/2026, 3:52:13 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmx5evanh06t75owz4f666wji: 
-Invalid `prisma.staffAlert.updateMany()` invocation:
-
-
-Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
 PASS test/t13-contract.e2e-spec.ts
 PASS test/t13-followups.e2e-spec.ts
 PASS test/t13-line-drops.e2e-spec.ts
-PASS test/t13-numbers.e2e-spec.ts (5.684 s)
+PASS test/t13-numbers.e2e-spec.ts (7.639 s)
 PASS test/t13-phase1.e2e-spec.ts
 PASS test/t13-printing.e2e-spec.ts
 PASS test/t2-busy-friday.e2e-spec.ts
-PASS test/t2-lamb-chops.e2e-spec.ts
+PASS test/t2-lamb-chops.e2e-spec.ts (5.7 s)
   ● Console
 
     console.log
-      WORKSPACE_MEASURE items=263 bytes=197175 ms=143
+      WORKSPACE_MEASURE items=263 bytes=197175 ms=110
 
       at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
 
-PASS test/t2-starters-mains.e2e-spec.ts (14.352 s)
+PASS test/t2-starters-mains.e2e-spec.ts (14.829 s)
 PASS test/t9-burger-cost.e2e-spec.ts
 PASS test/t9-contract.e2e-spec.ts
-PASS test/t9-day-will-not-close.e2e-spec.ts
-PASS test/t9-everything-that-bends.e2e-spec.ts
+PASS test/t9-day-will-not-close.e2e-spec.ts (6.523 s)
+PASS test/t9-everything-that-bends.e2e-spec.ts (9.732 s)
 PASS test/t9-mince-runs-out.e2e-spec.ts
-[31m[Nest] 78770  - [39m02/12/2026, 3:53:08 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5ewh8d0fm65owzflpummej: 
-Invalid `prisma.inventoryItem.findFirst()` invocation:
-
-
-Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
 PASS test/t9-self-review.e2e-spec.ts
   ● Console
 
     console.log
-      T9 timing: send of 8 tracked lines took 448 ms
+      T9 timing: send of 8 tracked lines took 1245 ms
 
       at Object.<anonymous> (t9-self-review.e2e-spec.ts:253:13)
 
-[31m[Nest] 78770  - [39m02/12/2026, 3:53:11 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5ewjkj0fvu5owzode66xae,cmx5ewjkr0fvz5owz6h349srd,cmx5ewjky0fw45owz5n4wx5rd,cmx5ewjl50fw95owz3y0umd0q,cmx5ewjlc0fwe5owzy925h3ba,cmx5ewjlj0fwj5owz0ldaljcv,cmx5ewjlr0fwo5owzvx1ud8fg,cmx5ewjlx0fwt5owzlpr0xsuo: 
-Invalid `prisma.menuItem.findUnique()` invocation:
+[31m[Nest] 80649  - [39m02/12/2026, 8:59:00 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5ptsqo0fvvtqtzcxr34jp6,cmx5ptsr60fw0tqtzquiy4hsy,cmx5ptsrl0fw5tqtzrvoqbx4k,cmx5ptss20fwatqtzutv2gn6w,cmx5ptssv0fwftqtz50vjxg3x,cmx5ptsto0fwktqtz8t2uzq98,cmx5ptsub0fwptqtzlx2aj00m,cmx5ptsv10fwutqtzukxrvo5z: 
+Invalid `prisma.stationStore.findUnique()` invocation:
 
 
 Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
@@ -67,7 +53,7 @@ PASS test/t9-split-then-new-table.e2e-spec.ts
 Test Suites: 29 passed, 29 total
 Tests:       176 passed, 176 total
 Snapshots:   0 total
-Time:        127.826 s
+Time:        129.692 s
 Ran all test suites matching /t13-|rt9-|t9-|t2-|rt6-/i.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
-loadmaster: #9904 `api-e2e` passed in 2m08s (exit 0; waited 4m42s)
+loadmaster: #10041 `api-e2e` passed in 2m10s (exit 0; waited 1m09s)

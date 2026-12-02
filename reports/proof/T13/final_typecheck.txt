@@ -1,3 +1,2 @@
-loadmaster: #9895 `api-typecheck` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9890 `t12-browser` for 1m16s (usually 1m38s)
-loadmaster: #9895 `api-typecheck` started after waiting 58s
-loadmaster: #9895 `api-typecheck` passed in 11s (exit 0; waited 58s)
+loadmaster: #10029 `api-typecheck` started
+loadmaster: #10029 `api-typecheck` passed in 2.4s (exit 0)

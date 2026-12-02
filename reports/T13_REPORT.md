@@ -140,6 +140,11 @@ footer from `receiptFooter`. Migration `20261202300000_t13_phase4_printing`.
 
 ## Gates (final commit)
 
+**Every gate below was rerun at `767dfa9`** (the last code commit is `7c0af62`; later commits change
+only the report), on fresh databases, and all passed in one chain — `reports/proof/T13/head_gates.txt`:
+typecheck 0, build 0, `check:event` green, eslint 0 errors (93 files), unit 1,340/0, default e2e
+T4 order 1,446 passed / 0 failed, Jest order 1,446 passed / 0 failed, cases 176/176 three times.
+
 | gate | result |
 |---|---|
 | API typecheck (`tsc --noEmit`, loadmaster) | 0 errors — `reports/proof/T13/final_typecheck.txt` [live] |
@@ -148,7 +153,7 @@ footer from `receiptFooter`. Migration `20261202300000_t13_phase4_printing`.
 | eslint on the 93 changed `apps/api` files, never `--fix` | **0 errors**, 299 warnings (`no-explicit-any`, as around them) — `final_eslint_changed_files.txt` [live] |
 | `pnpm check:event` | green — `final_check_event.txt` [live] |
 | Default e2e, T4 order, fresh database | **0 failed**: 1,446 passed, 6 skipped — `final_default_run_t4_order.txt` [live] |
-| Default e2e, Jest's own order, fresh database | **0 failed**: 1,446 passed, 6 skipped, at `df54c0a` (later commits change only test files; the T4 run and three case runs are at the final commit) — `final_default_run_jest_order.txt` [live] |
+| Default e2e, Jest's own order, fresh database | **0 failed**: 1,446 passed, 6 skipped, — `final_default_run_jest_order.txt` [live] |
 | Real cases + RT9/RT6 probes + T9/T2 earlier cases + contracts, three runs, fresh database each | 176/176, 176/176, 176/176 — `final_cases_run_{1,2,3}.txt` [live] |
 | T9's answer shapes | recorded at T9's product code (`phase0_t9_answer_shapes_recorded.txt`); `t13-contract` and `t9-contract` green in both full runs [live] |
 

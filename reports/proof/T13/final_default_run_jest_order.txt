@@ -1,82 +1,5 @@
-loadmaster: #9861 `api-e2e-jest-order` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #9859 `web-verify` for 0.0s (usually 15s)
-qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
-qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
-qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
-qrun: queued, 0 ahead, ~2 min (waiting 4m00s)
-loadmaster: #9861 `api-e2e-jest-order` has waited 4m00s; `loadmaster status` says what for
-qrun: queued, 0 ahead, ~2 min (waiting 5m00s)
-loadmaster: #9861 `api-e2e-jest-order` gave up after waiting 5m00s (next in line) for 2 cores (2 of 3 in use) (exit 75)
-loadmaster: next: run `loadmaster run api-e2e-jest-order -- --forceExit` again from /Users/mosesmazune/Code/nimbus-t9 within 120s: it resumes its place in line
-loadmaster: #9861 `api-e2e-jest-order` resumed its place in line
-loadmaster: #9861 `api-e2e-jest-order` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9860 `t10-proof` for 4m43s (usually 5m44s)
-loadmaster: #9861 `api-e2e-jest-order` started after waiting 56s
-PASS test/t13-followups.e2e-spec.ts (8.571 s)
-PASS test/t2-starters-mains.e2e-spec.ts (14.122 s)
-PASS test/rt6-stock.e2e-spec.ts (12.267 s)
-[31m[Nest] 93635  - [39m02/12/2026, 2:56:22 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
-Invalid `tx.payment.create()` invocation in
-/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
-
-  404 
-  405 const p = dto.payment;
-  406 const isCash = p.method === 'CASH';
-→ 407 const payment = await tx.payment.create(
-Unique constraint failed on the fields: (`terminal_id`)[39m
-PrismaClientKnownRequestError: 
-Invalid `tx.payment.create()` invocation in
-/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
-
-  404 
-  405 const p = dto.payment;
-  406 const isCash = p.method === 'CASH';
-→ 407 const payment = await tx.payment.create(
-Unique constraint failed on the fields: (`terminal_id`)
-    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
-    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
-    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
-    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
-    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
-    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
-    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
-PASS test/quick-sale.h1f.e2e-spec.ts
-  ● Console
-
-    console.log
-      H1F allocator plan: Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read 1; 0.017 ms
-
-      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:237:15)
-
-    console.log
-      H1F allocator run 1: 200 sales, lock hold ms p50 2.3 p95 5.8 max 15.1; non-200 0; load 8.39 10.41 10.67
-
-      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
-
-    console.log
-      H1F allocator run 2: 200 sales, lock hold ms p50 2.0 p95 5.3 max 31.6; non-200 0; load 8.39 10.41 10.67
-
-      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
-
-    console.log
-      H1F allocator run 3: 200 sales, lock hold ms p50 2.2 p95 7.1 max 25.3; non-200 0; load 8.76 10.46 10.68
-
-      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
-
-    console.log
-      H1F allocator run 4: 200 sales, lock hold ms p50 2.0 p95 5.7 max 12.8; non-200 0; load 8.76 10.46 10.68
-
-      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
-
-    console.log
-      H1F allocator run 5: 200 sales, lock hold ms p50 2.0 p95 5.0 max 7.7; non-200 0; load 8.76 10.46 10.68
-
-      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
-
-PASS test/t13-numbers.e2e-spec.ts (5.953 s)
-PASS test/t6-rights-matrix.e2e-spec.ts (5.893 s)
-PASS test/rt9-stock.e2e-spec.ts
-PASS test/t6-approvals.e2e-spec.ts (5.269 s)
-PASS test/t6-private.e2e-spec.ts (5.376 s)
-[31m[Nest] 93635  - [39m02/12/2026, 2:56:51 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+loadmaster: #10035 `api-e2e-jest-order` started
+[31m[Nest] 75587  - [39m02/12/2026, 8:50:27 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `tx.payment.create()` invocation in
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
 
@@ -101,8 +24,8 @@ Unique constraint failed on the fields: (`auth_code`)
     at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
     at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
     at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
-[31m[Nest] 93635  - [39m02/12/2026, 2:56:53 am [31m  ERROR[39m [38;5;3m[QuickSaleService] [39m[31mORDER_QUICK_SALE audit write failed {"orderId":"cmx5cw5lp0f3wdhgyu9bwfife","orderNumber":"ORD-000013","clientSaleId":"r1fail-c14fab","branchId":"cmx5cw2qf0d6adhgydqhw8cm5","tillCode":"DRK-03","error":"PrismaClientUnknownRequestError","reason":"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"P0001\", message: \"h1r probe: audit insert refused\", severity: \"ERROR\", detail: None, column: None, hint"}[39m
-[31m[Nest] 93635  - [39m02/12/2026, 2:56:54 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+[31m[Nest] 75587  - [39m02/12/2026, 8:50:29 am [31m  ERROR[39m [38;5;3m[QuickSaleService] [39m[31mORDER_QUICK_SALE audit write failed {"orderId":"cmx5pivop01xphb82oc92qldq","orderNumber":"ORD-000013","clientSaleId":"r1fail-c00efb","branchId":"cmx5pit7r0003hb829wln92sr","tillCode":"DRK-03","error":"PrismaClientUnknownRequestError","reason":"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"P0001\", message: \"h1r probe: audit insert refused\", severity: \"ERROR\", detail: None, column: None, hint"}[39m
+[31m[Nest] 75587  - [39m02/12/2026, 8:50:29 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `tx.order.create()` invocation in
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:34
 
@@ -129,11 +52,11 @@ ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(Postgr
     at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:19)
     at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
     at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
-PASS test/quick-sale.review.e2e-spec.ts
+PASS test/quick-sale.review.e2e-spec.ts (10.805 s)
   ● Console
 
     console.log
-      h1r e2e database: nimbus_event_t13_g12 port 55432 run c14fab
+      h1r e2e database: nimbus_event_t13_h2 port 5432 run c00efb
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:225:13)
 
@@ -143,22 +66,22 @@ PASS test/quick-sale.review.e2e-spec.ts
       at post (quick-sale.review.e2e-spec.ts:122:15)
 
     console.log
-      R2 allocator plan (real query from order-number.ts): Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read: 1; execution 0.036 ms
+      R2 allocator plan (real query from order-number.ts): Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read: 1; execution 0.031 ms
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:662:15)
 
     console.log
-      R2 fix plan: Result > Limit > Index Scan(h1r_probe_ordnum_idx); order rows read: 1; execution 0.029 ms
+      R2 fix plan: Result > Limit > Index Scan(h1r_probe_ordnum_idx); order rows read: 1; execution 0.03 ms
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:708:15)
 
     console.log
-      R2 lock hold ms over 200 sales: p50 2.2 p95 5.5 max 20.4; non-200: 0; load 9.00 10.39 10.65
+      R2 lock hold ms over 200 sales: p50 2.3 p95 4.3 max 11.7; non-200: 0; load 6.90 5.63 4.17
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:772:15)
 
     console.log
-      C10 quick-sale orders: 1261 (fixture night: 0); amount<>total: 0; not one payment: 0
+      C10 quick-sale orders: 237 (fixture night: 0); amount<>total: 0; not one payment: 0
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:877:15)
 
@@ -183,7 +106,7 @@ PASS test/quick-sale.review.e2e-spec.ts
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1115:17)
 
     console.log
-      R2-1 different-sale race outcomes: 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined
+      R2-1 different-sale race outcomes: 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1168:17)
 
@@ -233,83 +156,73 @@ PASS test/quick-sale.review.e2e-spec.ts
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1607:17)
 
     console.log
-      R2-8 audit failure log: [["ORDER_QUICK_SALE audit write failed {\"orderId\":\"cmx5cw5wi0fe0dhgyyem7xeql\",\"orderNumber\":\"ORD-000016\",\"clientSaleId\":\"r2audit-c14fab\",\"branchId\":\"cmx5cw2qf0d6adhgydqhw8cm5\",\"tillCode\":\"DRK-03\",\"error\":\"PrismaClientUnknownRequestError\",\"reason\":\"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \\\"P0001\\\", message: \\\"h1r2 probe: audit insert refused\\\", severity: \\\"ERROR\\\", detail: None, column: None, hin\"}"]]
+      R2-8 audit failure log: [["ORDER_QUICK_SALE audit write failed {\"orderId\":\"cmx5pivyz027thb8269p96vxh\",\"orderNumber\":\"ORD-000016\",\"clientSaleId\":\"r2audit-c00efb\",\"branchId\":\"cmx5pit7r0003hb829wln92sr\",\"tillCode\":\"DRK-03\",\"error\":\"PrismaClientUnknownRequestError\",\"reason\":\"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \\\"P0001\\\", message: \\\"h1r2 probe: audit insert refused\\\", severity: \\\"ERROR\\\", detail: None, column: None, hin\"}"]]
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1646:17)
 
-PASS test/t9-everything-that-bends.e2e-spec.ts
-PASS test/e1f-review-probes.e2e-spec.ts
-PASS test/t2-lamb-chops.e2e-spec.ts
-  ● Console
-
-    console.log
-      WORKSPACE_MEASURE items=303 bytes=212422 ms=71
-
-      at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
-
-PASS test/quick-pin.e2e-spec.ts
-PASS test/rt9-money.e2e-spec.ts (5.099 s)
+PASS test/accounts-payable.e2e-spec.ts
+PASS test/accounting-branch-scoping.e2e-spec.ts
 PASS test/e1-review.probes.e2e-spec.ts
-PASS test/rt9-day-close.e2e-spec.ts
-PASS test/bg1.1-frontline-pin-admin.e2e-spec.ts (5.666 s)
-PASS test/t9-self-review.e2e-spec.ts
+PASS test/e1f-review-probes.e2e-spec.ts
+[31m[Nest] 75587  - [39m02/12/2026, 8:50:45 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`terminal_id`)[39m
+PrismaClientKnownRequestError: 
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`terminal_id`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+PASS test/quick-sale.h1f.e2e-spec.ts
   ● Console
 
     console.log
-      T9 timing: send of 8 tracked lines took 631 ms
+      H1F allocator plan: Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read 1; 0.015 ms
 
-      at Object.<anonymous> (t9-self-review.e2e-spec.ts:253:13)
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:237:15)
 
-[31m[Nest] 93635  - [39m02/12/2026, 2:57:36 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5cx12b0londhgy7a7nk2rn,cmx5cx12r0losdhgyh0wspvgq,cmx5cx1330loxdhgydh6vtlex,cmx5cx13h0lp2dhgyndzt5vau,cmx5cx1420lp7dhgy2j386rb6,cmx5cx14f0lpcdhgywlovfedi,cmx5cx14t0lphdhgyu3dgrbi8,cmx5cx1590lpmdhgyyeuwg56j: 
-Invalid `prisma.inventoryItem.findFirst()` invocation:
+    console.log
+      H1F allocator run 1: 200 sales, lock hold ms p50 2.3 p95 6.7 max 11.0; non-200 0; load 6.78 5.67 4.21
 
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
-Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
-PASS test/rt9-numbers.e2e-spec.ts (5.716 s)
-PASS test/hr.e2e-spec.ts
-PASS test/bg5-device-printer-terminal-registry.e2e-spec.ts
-PASS test/t6-stores.e2e-spec.ts
-PASS test/t6-stock.e2e-spec.ts
-PASS test/bg1-onboarding.e2e-spec.ts
-PASS test/t2-busy-friday.e2e-spec.ts
-PASS test/t13-amina-asks.e2e-spec.ts
-PASS test/auth.e2e-spec.ts
-PASS test/sync.e2e-spec.ts
-PASS test/t9-burger-cost.e2e-spec.ts
-PASS test/documents.e2e-spec.ts
-PASS test/rt9-stock-alerts.e2e-spec.ts
-PASS test/rt6-money.e2e-spec.ts
-PASS test/t9-mince-runs-out.e2e-spec.ts
-PASS test/rt6-orders.e2e-spec.ts
-PASS test/t9-day-will-not-close.e2e-spec.ts
-PASS test/rt9-fixes.e2e-spec.ts
-PASS test/orders.e2e-spec.ts
-  ● Console
+    console.log
+      H1F allocator run 2: 200 sales, lock hold ms p50 1.9 p95 4.2 max 6.8; non-200 0; load 6.78 5.67 4.21
 
-    console.warn
-      No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
-      111 |   it('POST /api/pos/orders — TAKEAWAY with tableId → 400', async () => {
-      112 |     if (!tableId) {
-    > 113 |       console.warn(
-          |               ^
-      114 |         'No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test',
-      115 |       );
-      116 |       return;
+    console.log
+      H1F allocator run 3: 200 sales, lock hold ms p50 1.9 p95 3.9 max 7.6; non-200 0; load 6.78 5.67 4.21
 
-      at Object.<anonymous> (orders.e2e-spec.ts:113:15)
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
-PASS test/order-truth.e2e-spec.ts
-[31m[Nest] 93635  - [39m02/12/2026, 2:58:35 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5cybvg0rqsdhgy9pyq1or5,cmx5cybvn0rqxdhgyuwo0r0v9: 
-Invalid `prisma.store.findUnique()` invocation:
+    console.log
+      H1F allocator run 4: 200 sales, lock hold ms p50 1.8 p95 3.5 max 5.7; non-200 0; load 6.78 5.67 4.21
 
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
-Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
-PASS test/bg2-approvals-and-audit.e2e-spec.ts
-PASS test/waiter-mvp.e2e-spec.ts
-PASS test/rt9-rights.e2e-spec.ts
-PASS test/t13-phase1.e2e-spec.ts
-[31m[Nest] 93635  - [39m02/12/2026, 2:58:45 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+    console.log
+      H1F allocator run 5: 200 sales, lock hold ms p50 1.9 p95 4.3 max 5.9; non-200 0; load 6.78 5.67 4.21
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+[31m[Nest] 75587  - [39m02/12/2026, 8:50:46 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `tx.payment.create()` invocation in
 /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
 
@@ -340,66 +253,152 @@ PASS test/quick-sale.e2e-spec.ts
   ● Console
 
     console.log
-      e2e database: nimbus_event_t13_g12 port 55432
+      e2e database: nimbus_event_t13_h2 port 5432
 
       at Object.<anonymous> (quick-sale.e2e-spec.ts:151:13)
 
-PASS test/t9-split-then-new-table.e2e-spec.ts
-PASS test/t13-line-drops.e2e-spec.ts
+PASS test/menu.e2e-spec.ts
+PASS test/bg4b-pos-order-handoff.e2e-spec.ts
+PASS test/budget.e2e-spec.ts
+PASS test/bg5-device-printer-terminal-registry.e2e-spec.ts
+PASS test/attendance.e2e-spec.ts
+PASS test/t2-busy-friday.e2e-spec.ts
+PASS test/reports.e2e-spec.ts
+PASS test/accounts-receivable.e2e-spec.ts
+PASS test/bg1.1-frontline-pin-admin.e2e-spec.ts
+PASS test/bg6-exports-and-downloads.e2e-spec.ts
+PASS test/t6-stock.e2e-spec.ts
+PASS test/t6-stores.e2e-spec.ts
+PASS test/hr.e2e-spec.ts
+PASS test/t6-private.e2e-spec.ts
+PASS test/t6-approvals.e2e-spec.ts
+PASS test/workforce.e2e-spec.ts
+PASS test/t2-starters-mains.e2e-spec.ts (14.375 s)
+PASS test/payments.e2e-spec.ts
+PASS test/events.e2e-spec.ts
+PASS test/ledger.e2e-spec.ts
+PASS test/reservations.e2e-spec.ts
+PASS test/bank-rec.e2e-spec.ts
+PASS test/t2-lamb-chops.e2e-spec.ts
+  ● Console
+
+    console.log
+      WORKSPACE_MEASURE items=316 bytes=216270 ms=24
+
+      at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
+
+PASS test/t9-everything-that-bends.e2e-spec.ts
+PASS test/order-truth.e2e-spec.ts
+[31m[Nest] 75587  - [39m02/12/2026, 8:51:44 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5pkhlw0ivihb82fbx58tjx,cmx5pkhm80ivnhb8266zwadys: 
+Invalid `prisma.menuItem.findUnique()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/t9-day-will-not-close.e2e-spec.ts
+PASS test/feedback.e2e-spec.ts
+PASS test/bg4-receipts-surface.e2e-spec.ts
+PASS test/documents.e2e-spec.ts
+PASS test/bg2-approvals-and-audit.e2e-spec.ts
+PASS test/rt6-stock.e2e-spec.ts (12.096 s)
+PASS test/control-plane.e2e-spec.ts
+PASS test/t9-mince-runs-out.e2e-spec.ts
+[31m[Nest] 75587  - [39m02/12/2026, 8:52:07 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5pkzj90js1hb82n9isq5aw: 
+Invalid `prisma.inventoryItem.findFirst()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/staff-insights.e2e-spec.ts
+PASS test/payroll.e2e-spec.ts
+PASS test/shifts-tills.e2e-spec.ts
+PASS test/orders.e2e-spec.ts
+  ● Console
+
+    console.warn
+      No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test
+
+      111 |   it('POST /api/pos/orders — TAKEAWAY with tableId → 400', async () => {
+      112 |     if (!tableId) {
+    > 113 |       console.warn(
+          |               ^
+      114 |         'No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test',
+      115 |       );
+      116 |       return;
+
+      at Object.<anonymous> (orders.e2e-spec.ts:113:15)
+
+PASS test/refunds.e2e-spec.ts
+PASS test/bg3-reliability-rollout.e2e-spec.ts
+PASS test/accounting.e2e-spec.ts
+PASS test/bg1-onboarding.e2e-spec.ts
+PASS test/discounts.e2e-spec.ts
+PASS test/quick-pin.e2e-spec.ts
+PASS test/t13-amina-asks.e2e-spec.ts
+[31m[Nest] 75587  - [39m02/12/2026, 8:52:26 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmx5pldjn0kfnhb82fropnwef: 
+Invalid `prisma.stockMovement.findUniqueOrThrow()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/analytics.e2e-spec.ts
+PASS test/rt6-money.e2e-spec.ts
+PASS test/t9-self-review.e2e-spec.ts
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 677 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:253:13)
+
+[31m[Nest] 75587  - [39m02/12/2026, 8:52:32 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx5plhxy0l0xhb82vp3auxma,cmx5plhyi0l12hb82c9q6nioc,cmx5plhyz0l17hb828v8l2paz,cmx5pli020l1chb82dh90utzb,cmx5pli0c0l1hhb820sksuakh,cmx5pli0m0l1mhb82zetgb4oc,cmx5pli0w0l1rhb82ouiwaxro,cmx5pli150l1whb82m0ja3u0z: 
+Invalid `prisma.stationStore.findUnique()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/t6-rights-matrix.e2e-spec.ts (5.313 s)
+PASS test/waiter-mvp.e2e-spec.ts
 PASS test/t13-printing.e2e-spec.ts
-PASS test/t9-contract.e2e-spec.ts
+PASS test/rt9-fixes.e2e-spec.ts
+PASS test/recipes.e2e-spec.ts
+PASS test/alerts.e2e-spec.ts
+PASS test/rt9-stock-alerts.e2e-spec.ts
+PASS test/rt9-money.e2e-spec.ts
 PASS test/rt6-privacy.e2e-spec.ts
+PASS test/settings.e2e-spec.ts
+PASS test/inventory.e2e-spec.ts
+PASS test/t13-numbers.e2e-spec.ts (5.208 s)
+PASS test/kds.e2e-spec.ts
+PASS test/floor.e2e-spec.ts
+PASS test/tenancy.e2e-spec.ts
+PASS test/dashboards.e2e-spec.ts
+PASS test/rt9-stock.e2e-spec.ts (5.65 s)
+PASS test/rt6-orders.e2e-spec.ts
+PASS test/t13-line-drops.e2e-spec.ts
+PASS test/t13-followups.e2e-spec.ts
+PASS test/sync.e2e-spec.ts
+PASS test/t9-burger-cost.e2e-spec.ts
+PASS test/rt9-rights.e2e-spec.ts
+PASS test/t13-phase1.e2e-spec.ts
+PASS test/auth.e2e-spec.ts
 PASS test/e1f-fixes.e2e-spec.ts
-[31m[Nest] 93635  - [39m02/12/2026, 2:59:01 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmx5cyw4v0vh3dhgyn2tvpwd4: 
+[31m[Nest] 75587  - [39m02/12/2026, 8:53:28 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmx5pmq1x0ta9hb826a6h433r: 
 Invalid `prisma.stockMovement.findMany()` invocation:
 
 
 Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/t9-contract.e2e-spec.ts
+PASS test/rt9-day-close.e2e-spec.ts
+PASS test/t9-split-then-new-table.e2e-spec.ts
 PASS test/t13-contract.e2e-spec.ts
+PASS test/rt9-numbers.e2e-spec.ts (5.502 s)
 PASS test/rt9-reports.e2e-spec.ts
-PASS test/payments.e2e-spec.ts
-PASS test/reservations.e2e-spec.ts
-PASS test/refunds.e2e-spec.ts
-PASS test/accounting-branch-scoping.e2e-spec.ts
-PASS test/budget.e2e-spec.ts
-PASS test/shifts-tills.e2e-spec.ts
-PASS test/feedback.e2e-spec.ts
-PASS test/control-plane.e2e-spec.ts
-PASS test/discounts.e2e-spec.ts
-PASS test/attendance.e2e-spec.ts
-PASS test/bg4b-pos-order-handoff.e2e-spec.ts
-PASS test/workforce.e2e-spec.ts
-PASS test/tenancy.e2e-spec.ts
-PASS test/accounts-payable.e2e-spec.ts
-PASS test/reports.e2e-spec.ts
-PASS test/kds.e2e-spec.ts
-PASS test/accounts-receivable.e2e-spec.ts
-PASS test/ledger.e2e-spec.ts
-PASS test/accounting.e2e-spec.ts
-PASS test/payroll.e2e-spec.ts
-PASS test/settings.e2e-spec.ts
-PASS test/bg3-reliability-rollout.e2e-spec.ts
-PASS test/menu.e2e-spec.ts
-PASS test/alerts.e2e-spec.ts
-PASS test/analytics.e2e-spec.ts
-PASS test/bank-rec.e2e-spec.ts
-PASS test/events.e2e-spec.ts
-PASS test/inventory.e2e-spec.ts
-PASS test/dashboards.e2e-spec.ts
-PASS test/floor.e2e-spec.ts
-PASS test/bg4-receipts-surface.e2e-spec.ts
-PASS test/bg6-exports-and-downloads.e2e-spec.ts
-PASS test/recipes.e2e-spec.ts
-PASS test/staff-insights.e2e-spec.ts
-PASS test/app.e2e-spec.ts
-PASS test/e1-review.writers.e2e-spec.ts
 PASS test/e1f-review-writers.e2e-spec.ts
+PASS test/e1-review.writers.e2e-spec.ts
+PASS test/app.e2e-spec.ts
 PASS test/support/event-db-guard.e2e-spec.ts
 
 Test Suites: 1 skipped, 90 passed, 90 of 91 total
 Tests:       6 skipped, 1446 passed, 1452 total
 Snapshots:   0 total
-Time:        249.588 s, estimated 339 s
+Time:        206.343 s
 Ran all test suites.
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
-loadmaster: #9861 `api-e2e-jest-order` passed in 4m10s (exit 0; waited 56s)
+loadmaster: #10035 `api-e2e-jest-order` passed in 3m27s (exit 0)
