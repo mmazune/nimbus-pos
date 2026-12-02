@@ -95,3 +95,28 @@ test("changed screens, and the date sheet on both sizes", async ({ browser }) =>
   await venue.ok("manager1", "POST", `payments/${pend.id}/confirm-pending`, { reference: "MP-T12-0002" });
   for (const p of [own, ownPh, man, manPh, acc]) await p.context().close();
 });
+
+test("Suspend stops the PIN even when the PIN list has not loaded", async ({ browser }) => {
+  // The waiter's PIN works; the manager opens her record with every PIN-status read held back 3 s,
+  // and presses Suspend at once. The PIN must be refused straight after the screen says so.
+  const w = venue.people.waiter1;
+  const pinLogin = async () =>
+    (await fetch(`${venue.api}/api/auth/quick-pin-login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ branchId: venue.branch, pin: w.pin, platform: "POS_DESKTOP" }) })).status;
+  expect([200, 201]).toContain(await pinLogin());
+  const staff = await venue.ok("manager1", "GET", "hr/employees?take=100");
+  const emp = staff.data.find((e: Json) => e.email === w.email);
+  const man = await signIn(browser, "manager1", LAPTOP);
+  await man.route("**/quick-pin-status", async (route) => {
+    await new Promise((r) => setTimeout(r, 3000));
+    await route.continue();
+  });
+  await man.goto(`/manager/staff/directory/${emp.id}`);
+  await man.getByRole("button", { name: "Suspend" }).click();
+  await expect(man.getByText(/is suspended; their PIN no longer opens a terminal\./)).toBeVisible({ timeout: 30_000 });
+  expect(await pinLogin(), "the PIN is refused at once").toBeGreaterThanOrEqual(400);
+  await man.getByRole("button", { name: "Make active again" }).click();
+  await expect(man.getByText(/is active again\./)).toBeVisible({ timeout: 30_000 });
+  expect([200, 201]).toContain(await pinLogin());
+  await man.context().close();
+});
+

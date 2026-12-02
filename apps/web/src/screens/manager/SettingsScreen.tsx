@@ -81,6 +81,9 @@ export function SettingsScreen() {
   const stores = useBoQuery<{ stores: unknown[] }>(["stock", "stores"], "/api/stores");
   const write = useBoWrite([["settings"]]);
   const [form, setForm] = useState<Record<string, string> | null>(null);
+  // The per-item values as first shown, so a save sends only what the manager changed (the stock answer
+  // gives each item's effective mode and low mark, not its own; an omitted field is left as it is).
+  const [initial, setInitial] = useState<Record<string, string>>({});
   const [said, setSaid] = useState<{ tone: "green" | "red"; text: string } | null>(null);
   const [hh, setHh] = useState({ item: "", price: "", from: "17:00", to: "19:00", days: [1, 2, 3, 4, 5] as number[] });
 
@@ -102,10 +105,14 @@ export function SettingsScreen() {
       f[`amber:${st.station}`] = String(Math.round(st.amberSeconds / 60));
       f[`red:${st.station}`] = String(Math.round(st.redSeconds / 60));
     }
+    const venue = s.stockAvailabilityMode ?? "WARN";
     for (const it of stock.data?.items ?? []) {
-      f[`imode:${it.menuItemId}`] = it.availability.stock?.mode ?? "";
+      const m = it.availability.stock?.mode ?? null;
+      // An effective mode equal to the venue's reads as "As the venue"; a different one is the item's own.
+      f[`imode:${it.menuItemId}`] = m && m !== venue ? m : "";
       f[`ilow:${it.menuItemId}`] = it.availability.stock?.lowServings === null || it.availability.stock?.lowServings === undefined ? "" : String(it.availability.stock.lowServings);
     }
+    setInitial({ ...f });
     setForm(f);
   }, [settings.data, stations.data, stock.data, stock.isError, form]);
 
@@ -140,10 +147,11 @@ export function SettingsScreen() {
           const mk = `imode:${it.menuItemId}`;
           const lk = `ilow:${it.menuItemId}`;
           if (!(mk in form) || !(lk in form)) continue;
-          const mode = form[mk] || null;
-          const low = form[lk] === "" ? null : Number(form[lk]);
-          if (mode !== (it.availability.stock?.mode ?? null) || low !== (it.availability.stock?.lowServings ?? null)) {
-            await write.mutateAsync({ method: "PUT", path: `/api/menu/items/${it.menuItemId}/stock-mode`, body: { mode, lowServings: low } });
+          const body: { mode?: Mode | null; lowServings?: number | null } = {};
+          if (form[mk] !== initial[mk]) body.mode = (form[mk] || null) as Mode | null;
+          if (form[lk] !== initial[lk]) body.lowServings = form[lk] === "" ? null : Number(form[lk]);
+          if (Object.keys(body).length) {
+            await write.mutateAsync({ method: "PUT", path: `/api/menu/items/${it.menuItemId}/stock-mode`, body });
           }
         }
       } else if (page === "money") {
@@ -208,7 +216,7 @@ export function SettingsScreen() {
   );
   const plainField = (k: string, label: string, hint: string, phone: boolean, clean: (v: string) => string = whole) => (
     <div className={phone ? "w-full" : "w-kit-search-w-sm"}>
-      <TextInput label={`${label}`} quiet value={form?.[k] ? `${form[k]} ${hint}` : ""} onChange={(v) => set(k, clean(v.replace(hint, "")))} inputMode="decimal" figures size={phone ? "touch" : "laptop"} />
+      <TextInput label={`${label}`} quiet value={form?.[k] ?? ""} onChange={(v) => set(k, clean(v))} inputMode="decimal" figures size={phone ? "touch" : "laptop"} />
     </div>
   );
   const line = (title: string, sub: string, control: ReactNode, phone: boolean, key?: string) =>
@@ -238,7 +246,7 @@ export function SettingsScreen() {
             {line("Discount without approval", "Up to this amount, UGX; above it a supervisor approves", money("discount", "Discount without approval, UGX", phone), phone)}
             {line("Open item a waiter may enter", "Up to this price, UGX; above it a supervisor's PIN", money("openItem", "Open item cap, UGX", phone), phone)}
             {line("Till over or short", "Above it, UGX, a supervisor signs", money("till", "Till difference limit, UGX", phone), phone)}
-            {line("Unanswered approval goes to you", "After this many minutes, on your phone and laptop", plainField("climb", "Minutes before an approval climbs", "min", phone), phone)}
+            {line("Unanswered approval goes to you, minutes", "After this many minutes, on your phone and laptop", plainField("climb", "Minutes before an approval climbs", "min", phone), phone)}
             {line("Waste entry without a PIN", "A supervisor's PIN above it; fixed for now", <Text variant="body" strong nowrap>{`Up to UGX ${figure(toCents(s.wasteValueLimit ?? "50000"))}`}</Text>, phone)}
             {line("Count difference", "Above it the manager writes a note; fixed for now", <Text variant="body" strong nowrap>{`${Number(s.countVariancePct ?? "2")}% or UGX ${figure(toCents(s.countVarianceValue ?? "20000"))}`}</Text>, phone)}
           </RowGroup>
@@ -305,7 +313,7 @@ export function SettingsScreen() {
       return (
         <Card label="Service charge and tips" size={size}>
           <RowGroup>
-            {line("Service charge", "A share added to every bill; 0 for none", plainField("service", "Service charge, %", "%", phone, pct), phone)}
+            {line("Service charge, %", "A share added to every bill; 0 for none", plainField("service", "Service charge, %", "%", phone, pct), phone)}
             {line("A tip line at payment", "Tips are kept apart from sales", <Segmented label="Tips at payment" value={form.tips} onChange={(k) => set("tips", k)} options={[{ key: "off", label: "Off" }, { key: "on", label: "On" }]} fill={phone} />, phone)}
           </RowGroup>
         </Card>

@@ -131,7 +131,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
       await write.mutateAsync({ method: "PATCH", path: `/api/hr/employees/${e.id}`, body: { status: active ? "ACTIVE" : "SUSPENDED" } });
       // Read the PIN's state now, never from a list that may not have loaded yet: a suspend must stop
       // the PIN whenever one exists (T12: the screen once said so while the PIN still worked).
-      const ps = pinOf(e.id) ?? (await apiRequest<PinStatus>(`/api/hr/frontline-staff/${e.id}/quick-pin-status`, { token: s.token, branchId: s.branchId }));
+      const ps = (await apiRequest<PinStatus>(`/api/hr/frontline-staff/${e.id}/quick-pin-status`, { token: s.token, branchId: s.branchId }));
       if (ps?.eligibleForPin && ps?.pinExists) {
         await write.mutateAsync({ method: "PATCH", path: `/api/hr/frontline-staff/${e.id}/quick-pin/${active ? "enable" : "disable"}`, body: {} });
       }

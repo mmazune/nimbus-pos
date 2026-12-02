@@ -37,7 +37,12 @@ type Form = {
 
 const SERVING_FORMATS = ["SHOT", "SINGLE", "DOUBLE", "GLASS", "BOTTLE", "PINT", "HALF_PINT", "JUG", "CARAFE", "CUP", "FLIGHT", "CUSTOM"].map((v) => ({ value: v, label: v.charAt(0) + v.slice(1).toLowerCase().replace("_", " ") }));
 const UNITS: Record<"COUNT" | "WEIGHT" | "VOLUME", readonly string[]> = { COUNT: ["piece"], WEIGHT: ["g", "kg"], VOLUME: ["ml", "l"] };
-const PER_BASE: Record<string, bigint> = { piece: 1000n, g: 1n, kg: 1000n, ml: 1n, l: 1000n };
+// Every unit the API knows (apps/api units.ts): a recipe line in "pc" or "cl" gets its exact cost too (T12).
+const PER_BASE: Record<string, bigint> = {
+  g: 1n, gram: 1n, grams: 1n, kg: 1000n,
+  ml: 1n, cl: 10n, l: 1000n, litre: 1000n,
+  pc: 1000n, pcs: 1000n, piece: 1000n, pieces: 1000n, each: 1000n, unit: 1000n, slice: 1000n,
+};
 
 /** Digits only: "28,000" → "28000". Money is typed in whole shillings. */
 function digits(v: string) {

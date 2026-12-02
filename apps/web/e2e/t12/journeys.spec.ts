@@ -321,6 +321,14 @@ test("the manager switches stock mode to block and the setting holds", async ({ 
   expect(it?.availability.stock.lowServings, "the item's low mark on the server").toBe(4);
   await lap.reload();
   await expect(lap.getByRole("tablist", { name: "Sold out from stock, for the venue" }).getByRole("tab", { name: "Block" })).toHaveAttribute("aria-selected", "true");
+  // Changing only the low mark did not pin the item's own mode: it follows the venue (Block).
+  expect(it?.availability.stock.mode, "the item follows the venue").toBe("BLOCK");
+  // An item's own mode, chosen on the screen, is kept apart from the venue's.
+  await lap.getByLabel("When it runs out").first().selectOption("OFF");
+  await lap.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(lap.getByText("Saved. Every screen uses the new values now.")).toBeVisible();
+  const st2 = await venue.ok("manager1", "GET", "menu/availability/stock");
+  expect((st2.items as Json[]).find((x) => x.menuItemId === id)?.availability.stock.mode, "the item's own mode on the server").toBe("OFF");
   await lap.context().close();
   const ph = await signIn(browser, "manager1", PHONE);
   await ph.goto("/manager/settings?page=stock");
@@ -364,13 +372,23 @@ test("the other settings save and read back from the server", async ({ browser }
   expect((hh.data as Json[]).some((h) => h.menuItemId === drink!.id), "the happy hour on the server").toBe(true);
   await expect(lap.getByText(drink!.name).first()).toBeVisible();
   await lap.goto("/manager/settings?page=stations");
+  const stations = await venue.ok("manager1", "GET", "kds/stations");
+  const st0 = stations.stations[0];
+  const amber = Math.round(st0.amberSeconds / 60) + 1;
+  const red = Math.max(Math.round(st0.redSeconds / 60), amber + 1) + 1;
+  await lap.getByLabel("Getting late, min").first().fill(String(amber));
+  await lap.getByLabel("Late, min").first().fill(String(red));
   await prove(lap, "Settings-Stations");
+  await lap.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(lap.getByText("Saved. Every screen uses the new values now.")).toBeVisible();
+  const after = (await venue.ok("manager1", "GET", "kds/stations")).stations.find((x: Json) => x.station === st0.station);
+  expect([after.amberSeconds, after.redSeconds], "late times on the server").toEqual([amber * 60, red * 60]);
   await lap.context().close();
   const ph = await signIn(browser, "manager1", PHONE);
-  for (const p of ["limits", "money", "happy", "day"]) {
+  for (const p of ["limits", "money", "happy", "day", "stations"]) {
     await ph.goto(`/manager/settings?page=${p}`);
     await expect(ph.getByRole("button", { name: /^(Save|Add happy hour)$/ })).toBeVisible();
-    await prove(ph, `Settings-${p === "limits" ? "Limits" : p === "money" ? "Money" : p === "happy" ? "Happy-Hours" : "Business-Day"}-Phone`);
+    await prove(ph, `Settings-${p === "limits" ? "Limits" : p === "money" ? "Money" : p === "happy" ? "Happy-Hours" : p === "stations" ? "Stations" : "Business-Day"}-Phone`);
   }
   await ph.context().close();
 });
