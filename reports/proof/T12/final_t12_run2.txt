@@ -1,5 +1,5 @@
-loadmaster: #10014 `t12-browser` started
-t10-stack: database nimbus_event_t12_50fd08ac
+loadmaster: #10024 `t12-browser` started
+t10-stack: database nimbus_event_t12_32b216e0
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
   people             21
@@ -31,20 +31,20 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 45971 on :4200, branch cmx5lftwj000368606vxymkkv
+t10-stack: API pid 55915 on :4200, branch cmx5m7hsy0003g1ijpkpldcub
 
 Running 10 tests using 1 worker
 
   ✓   1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (8.9s)
   ✓   2 [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded (19.7s)
-  ✓   3 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (24.9s)
-  ✓   4 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (884ms)
+  ✓   3 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (24.8s)
+  ✓   4 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (887ms)
   ✓   5 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (2.2s)
-  ✓   6 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (4.3s)
+  ✓   6 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (4.5s)
   ✓   7 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (2.6s)
   ✓   8 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.0s)
-  ✓   9 [t12] › e2e/t12/journeys.spec.ts:340:5 › the other settings save and read back from the server (5.2s)
-  ✓  10 [t12] › e2e/t12/journeys.spec.ts:396:5 › Today and the bars show alerts that clear by themselves (4.8s)
+  ✓   9 [t12] › e2e/t12/journeys.spec.ts:340:5 › the other settings save and read back from the server (5.1s)
+  ✓  10 [t12] › e2e/t12/journeys.spec.ts:396:5 › Today and the bars show alerts that clear by themselves (4.7s)
 
   10 passed (1.3m)
-loadmaster: #10014 `t12-browser` passed in 1m38s (exit 0)
+loadmaster: #10024 `t12-browser` passed in 1m38s (exit 0)

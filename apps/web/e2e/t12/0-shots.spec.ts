@@ -19,11 +19,11 @@ test("changed screens, and the date sheet on both sizes", async ({ browser }) =>
   const branches = await venue.ok("owner1", "GET", "branches");
   const own = await signIn(browser, "owner1", LAPTOP);
   await own.goto(`/owner/branches/${branches[0].id}`);
-  await expect(own.getByText("Paid this week")).toBeVisible();
+  await expect(own.getByRole("heading", { name: "This week, UGX" })).toBeVisible();
   await prove(own, "Owner-Branch");
   const ownPh = await signIn(browser, "owner1", PHONE);
   await ownPh.goto(`/owner/branches/${branches[0].id}`);
-  await expect(ownPh.getByText("Paid this week")).toBeVisible();
+  await expect(ownPh.getByRole("heading", { name: "This week, UGX" })).toBeVisible();
   await prove(ownPh, "Owner-Branch-Phone");
   await ownPh.goto("/owner/alerts");
   await expect(ownPh.getByText("What you are told about")).toBeVisible();

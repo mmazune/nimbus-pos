@@ -1,5 +1,5 @@
-loadmaster: #10015 `t12-browser` started
-t10-stack: database nimbus_event_t12_725316ba
+loadmaster: #10025 `t12-browser` started
+t10-stack: database nimbus_event_t12_2119378f
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
   people             21
@@ -31,20 +31,20 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 46699 on :4200, branch cmx5liauy000321a6zix90y6s
+t10-stack: API pid 57016 on :4200, branch cmx5ma5eq0003r1swvo9qkmwg
 
 Running 10 tests using 1 worker
 
-  ✓   1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (9.0s)
-  ✓   2 [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded (19.7s)
-  ✓   3 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (24.9s)
-  ✓   4 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (886ms)
+  ✓   1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (9.1s)
+  ✓   2 [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded (19.6s)
+  ✓   3 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (24.6s)
+  ✓   4 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (915ms)
   ✓   5 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (2.2s)
-  ✓   6 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (4.5s)
-  ✓   7 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (2.5s)
-  ✓   8 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.0s)
-  ✓   9 [t12] › e2e/t12/journeys.spec.ts:340:5 › the other settings save and read back from the server (5.1s)
+  ✓   6 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (4.4s)
+  ✓   7 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (2.6s)
+  ✓   8 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (1.9s)
+  ✓   9 [t12] › e2e/t12/journeys.spec.ts:340:5 › the other settings save and read back from the server (5.0s)
   ✓  10 [t12] › e2e/t12/journeys.spec.ts:396:5 › Today and the bars show alerts that clear by themselves (4.7s)
 
   10 passed (1.3m)
-loadmaster: #10015 `t12-browser` passed in 1m38s (exit 0)
+loadmaster: #10025 `t12-browser` passed in 1m38s (exit 0)

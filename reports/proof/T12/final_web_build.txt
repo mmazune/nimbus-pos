@@ -1,4 +1,4 @@
-loadmaster: #10012 `web-build` started
+loadmaster: #10020 `web-build` started
   ▲ Next.js 14.2.35
 
    Linting and checking validity of types ...
@@ -91,7 +91,7 @@ Route (pages)                                              Size     First Load J
 ├ ○ /manager/reports                                       1.23 kB         164 kB
 ├ ○ /manager/reports/[key]                                 300 B           167 kB
 ├ ƒ /manager/reports/catalog                               262 B          95.1 kB
-├ ƒ /manager/reports/runs                                  10.5 kB         159 kB
+├ ƒ /manager/reports/runs                                  10.5 kB         160 kB
 ├ ○ /manager/reports/waste                                 1.83 kB         165 kB
 ├ ○ /manager/settings                                      7.45 kB         153 kB
 ├ ○ /manager/settings/floor                                3.62 kB         149 kB
@@ -112,7 +112,7 @@ Route (pages)                                              Size     First Load J
 ├ ƒ /owner                                                 248 B            95 kB
 ├ ○ /owner/alerts                                          287 B           155 kB
 ├ ○ /owner/branches                                        289 B           155 kB
-├ ○ /owner/branches/[id]                                   356 B           155 kB
+├ ○ /owner/branches/[id]                                   356 B           156 kB
 ├ ○ /owner/more                                            295 B           157 kB
 ├ ○ /owner/reports                                         1.24 kB         164 kB
 ├ ○ /owner/reports/[key]                                   298 B           167 kB
@@ -145,10 +145,10 @@ Route (pages)                                              Size     First Load J
   ├ chunks/framework-c6c82aad00023883.js                   44.9 kB
   ├ chunks/main-2fbbb804b44f2ec0.js                        34.1 kB
   ├ chunks/pages/_app-0c617cc878a643ad.js                  15 kB
-  ├ css/18a9219ef2d00cd5.css                               13.9 kB
+  ├ css/a8972060cd04483c.css                               13.9 kB
   └ other shared chunks (total)                            817 B
 
 ○  (Static)   prerendered as static content
 ƒ  (Dynamic)  server-rendered on demand
 
-loadmaster: #10012 `web-build` passed in 19s (exit 0)
+loadmaster: #10020 `web-build` passed in 20s (exit 0)

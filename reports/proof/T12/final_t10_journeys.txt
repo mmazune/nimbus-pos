@@ -1,5 +1,5 @@
-loadmaster: #10016 `t10-journeys` started
-t10-stack: database nimbus_event_t12_98436baf
+loadmaster: #10026 `t10-journeys` started
+t10-stack: database nimbus_event_t12_47f8226a
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
   people             21
@@ -31,19 +31,19 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 47968 on :4200, branch cmx5lknom0003v8104twr2e7o
+t10-stack: API pid 58215 on :4200, branch cmx5mcehp0003yzpo14h1wwu6
 
 Running 9 tests using 1 worker
 
-  ✓  1 [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar (4.6s)
-  ✓  2 [t10] › e2e/t10/journeys.spec.ts:91:5 › journey 1: add a menu item with a recipe and see its cost (4.2s)
-  ✓  3 [t10] › e2e/t10/journeys.spec.ts:141:5 › journey 2: add eight tables to Main hall (13.3s)
+  ✓  1 [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar (4.7s)
+  ✓  2 [t10] › e2e/t10/journeys.spec.ts:91:5 › journey 1: add a menu item with a recipe and see its cost (4.1s)
+  ✓  3 [t10] › e2e/t10/journeys.spec.ts:141:5 › journey 2: add eight tables to Main hall (13.2s)
   ✓  4 [t10] › e2e/t10/journeys.spec.ts:170:5 › journey 3: onboard a waiter and hand her the setup code (3.5s)
-  ✓  5 [t10] › e2e/t10/journeys.spec.ts:211:5 › journey 4: a void, approved by the manager from the phone (1.0s)
+  ✓  5 [t10] › e2e/t10/journeys.spec.ts:211:5 › journey 4: a void, approved by the manager from the phone (1.1s)
   ✓  6 [t10] › e2e/t10/journeys.spec.ts:238:5 › journey 4b: answer a request for approval from the phone (a till difference) (1.0m)
   ✓  7 [t10] › e2e/t10/journeys.spec.ts:268:5 › journey 5: receive a delivery and see the average cost change (11.9s)
-  ✓  8 [t10] › e2e/t10/journeys.spec.ts:305:5 › journey 6: close a count with a note (9.9s)
+  ✓  8 [t10] › e2e/t10/journeys.spec.ts:305:5 › journey 6: close a count with a note (9.8s)
   ✓  9 [t10] › e2e/t10/journeys.spec.ts:341:5 › owner screens across branches (10.7s)
 
   9 passed (2.0m)
-loadmaster: #10016 `t10-journeys` passed in 2m25s (exit 0)
+loadmaster: #10026 `t10-journeys` passed in 2m24s (exit 0)

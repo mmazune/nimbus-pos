@@ -213,8 +213,8 @@ The other 16 reports of `docs/direction/05-reports.md` (sales by hour, sales by 
 |---|---|---|---|---|---|---|
 | `Owner-Branches` | 1440 × 900 | Owner | All branches today: sales, open tables, voids, what needs the owner | `/owner/branches (new)` | U7 | built · scored 19/24 (T12, independent review), below the pass mark (T12 decision D18) |
 | `Owner-Branches-Phone` | 390 × 844 | Owner | All branches on a phone (Today on a phone is the approved Owner-Phone-Today) | `/owner/branches (new)` | U7 | built · scored 20/24 (T12, independent review) |
-| `Owner-Branch` | 1440 × 900 | Owner | One branch: today, this week, who is on, what needs the owner | `/owner/branches/[id] (new)` | U7 | built · scored 17/24 (T12, independent review), below the pass mark (T12 decision D18) |
-| `Owner-Branch-Phone` | 390 × 844 | Owner | One branch on a phone | `/owner/branches/[id] (new)` | U7 | built · scored 19/24 (T12, independent review), below the pass mark (T12 decision D18) |
+| `Owner-Branch` | 1440 × 900 | Owner | One branch: today, this week, who is on, what needs the owner | `/owner/branches/[id] (new)` | U7 | built · scored 21/24 (T12, independent review) |
+| `Owner-Branch-Phone` | 390 × 844 | Owner | One branch on a phone | `/owner/branches/[id] (new)` | U7 | built · scored 20/24 (T12, independent review) |
 | `Accountant-Purchases` | 1440 × 900 | Accountant | Purchases: what was bought, from whom, price changes, shorts | `/accounting/purchases (new)` | U7, needs E7 and E8 | built · scored 22/24 (T10, independent review) |
 | `Accountant-Purchases-Phone` | 390 × 844 | Accountant | Purchases on a phone | `/accounting/purchases (new)` | U7, needs E7 and E8 | built · scored 23/24 (T10, independent review) |
 | `Accountant-Stock-Value` | 1440 × 900 | Accountant | Stock value: by store and group, and how it moved this month | `/accounting/stock-value (new)` | U7, needs E7 and E8 | built · scored 23/24 (T10, independent review) |
