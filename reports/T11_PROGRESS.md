@@ -6,8 +6,8 @@ and `t9/engines-3` (`20044e5`, clean). Mac run (LOCAL-RUN v3): Postgres 127.0.0.
 
 ## Where I am
 
-- Phases 1–4 built; chains pass alone (mince, bends, alerts). Look round 1 fixes in. Full run `look2` going;
-  next: reviewer round on its screenshots, then three final runs.
+- Done. Final runs on `bc57166`: run 1 red once in part A (T5 menu), runs 2–4 green in a row. Look rounds 1–3 done
+  (decision 28 for four screens). Report `reports/T11_REPORT.md` written; branch pushed.
 
 ## Merge conflicts
 
@@ -61,4 +61,9 @@ and `t9/engines-3` (`20044e5`, clean). Mac run (LOCAL-RUN v3): Postgres 127.0.0.
 26. T1's and T8's booking cases cap their time at 23:45 (they booked "now + 90 min", past midnight after 22:30).
 27. The mince case sets the kitchen store to 1,050 g with a manager's spot count when another case left more.
 
+28–32: see `reports/T11_REPORT.md` (look capped at three rounds; refused line stays in the total; reservations'
+UTC day; the router's qrun fault; the lost Refund tap).
+
 ## Left out (and why)
+
+See the report's "Left out" table.

@@ -9,10 +9,10 @@
     "small": [],
     "tinyText": [],
     "filled": [
-      "Done"
+      "Ready"
     ],
-    "checkedText": 114,
-    "checkedTargets": 35
+    "checkedText": 106,
+    "checkedTargets": 31
   },
   "requests": {
     "before": 0,
