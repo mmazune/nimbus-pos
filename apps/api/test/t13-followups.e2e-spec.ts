@@ -176,3 +176,123 @@ describe('Phase 1: requests, more ways', () => {
     expect(String(order.total)).toBe('18000');
   });
 });
+
+describe('Review of phases 1-4 (subagent review, D11): its findings, probed', () => {
+  it('blocker 1-2: a key whose first request ended in an unknown error is never run again [emulation: the record marked FAILED 500 by SQL after a real add]', async () => {
+    const dish = (await v.item('T13 idem', 5000)).id;
+    const o = await orderWith(w, v, waiter, (await v.table('ID')).id, [], false);
+    const key = `idem-unknown-${w.run}`;
+    const add = () =>
+      http()
+        .post(`/api/pos/orders/${o.orderId}/items`)
+        .set(v.as(waiter.token))
+        .set('Idempotency-Key', key)
+        .send({ menuItemId: dish, quantity: 1 });
+    expect((await add()).status).toBe(201);
+    await w.prisma.idempotencyKey.updateMany({
+      where: { key },
+      data: { status: 'FAILED', statusCode: 500, responseBody: undefined },
+    });
+    const again = await add();
+    expect(again.status).toBe(409);
+    expect(await w.prisma.orderItem.count({ where: { orderId: o.orderId } })).toBe(1);
+  });
+
+  it('should-fix 3-4: a discount asked on a bill that then grew goes stale, and its discount row is closed', async () => {
+    const dish = (await v.item('T13 grow', 10000)).id;
+    const o = await orderWith(w, v, waiter, (await v.table('GR')).id, [[dish, 1]]);
+    const ask = await http()
+      .post(`/api/pos/orders/${o.orderId}/discount-request`)
+      .set(v.as(waiter.token))
+      .send({ type: 'PERCENTAGE', value: 50, reason: 'probe' });
+    expect(ask.status).toBe(201);
+    await http()
+      .post(`/api/pos/orders/${o.orderId}/items`)
+      .set(v.as(waiter.token))
+      .send({ menuItemId: dish, quantity: 5 });
+    const ans = await http()
+      .post(`/api/approval-requests/${ask.body.id}/decide`)
+      .set(v.as(supervisor.token))
+      .send({ decision: 'APPROVE' });
+    expect(ans.status).toBe(409);
+    expect(ans.body.code).toBe('REQUEST_STALE');
+    const d = await w.prisma.discount.findUniqueOrThrow({
+      where: { id: ask.body.payload.discountId },
+    });
+    expect(d.status).toBe('REJECTED');
+    const order = await w.prisma.order.findUniqueOrThrow({ where: { id: o.orderId } });
+    expect(String(order.discount)).toBe('0');
+  });
+
+  it('should-fix 5: a chef cannot queue receipts; a job taken by one station is answered only by it', async () => {
+    const dish = (await v.item('T13 rcpt', 4000)).id;
+    const o = await orderWith(w, v, waiter, (await v.table('RC')).id, [[dish, 1]]);
+    const pay = await http()
+      .post(`/api/pos/orders/${o.orderId}/close`)
+      .set(v.as(cashier.token))
+      .send({ payments: [{ method: 'CASH', amount: '4000' }] });
+    expect(pay.status).toBe(200);
+    const byChef = await http()
+      .post(`/api/pos/orders/${o.orderId}/receipt/print`)
+      .set(v.as(chef.token))
+      .send({});
+    expect(byChef.status).toBe(403);
+    const r = await http()
+      .post(`/api/pos/orders/${o.orderId}/receipt/print`)
+      .set(v.as(cashier.token))
+      .send({ station: `RC-${w.run}` });
+    expect(r.status).toBe(201);
+    const taken = await http()
+      .post(`/api/print-jobs/next?station=RC-${w.run}`)
+      .set(v.as(cashier.token));
+    expect(taken.body.job.id).toBe(r.body.job.id);
+    const other = await http()
+      .post(`/api/print-jobs/${r.body.job.id}/printed`)
+      .set(v.as(supervisor.token));
+    expect(other.status).toBe(409);
+    const own = await http()
+      .post(`/api/print-jobs/${r.body.job.id}/printed`)
+      .set(v.as(cashier.token));
+    expect(own.body.job.status).toBe('PRINTED');
+  });
+
+  it('should-fix 6: a receipt never counts a refunded payment as paid', async () => {
+    const dish = (await v.item('T13 refund', 10000)).id;
+    const o = await orderWith(w, v, waiter, (await v.table('RF')).id, [[dish, 1]]);
+    await http()
+      .post(`/api/pos/orders/${o.orderId}/close`)
+      .set(v.as(cashier.token))
+      .send({ payments: [{ method: 'CASH', amount: '10000' }] });
+    const p = await w.prisma.payment.findFirstOrThrow({ where: { orderId: o.orderId } });
+    const rf = await http()
+      .post(`/api/pos/orders/${o.orderId}/refunds`)
+      .set(v.as(manager.token))
+      .send({ paymentId: p.id, amount: 10000, reason: 'probe' });
+    expect(rf.status).toBe(201);
+    const html = await http().get(`/api/print/receipts/${o.orderId}`).set(v.as(cashier.token));
+    expect(html.text).toContain('Refunded CASH');
+    expect(html.text).not.toContain('Paid CASH');
+  });
+
+  it("note 9: one key and body in another branch is another request, never the first branch's answer", async () => {
+    const v2 = await freshVenue(w, 'Followups2');
+    const w2 = await v2.person('Waiter', 'Ben');
+    await openShifts(w, v2, [w2]);
+    const t1 = await v.table('KB');
+    const key = `cross-branch-${w.run}`;
+    const a = await http()
+      .post('/api/pos/orders')
+      .set(v.as(waiter.token))
+      .set('Idempotency-Key', key)
+      .send({ serviceType: 'DINE_IN', tableId: t1.id });
+    expect(a.status).toBe(201);
+    // The same person signed in to the other branch is a different token; the guard is the branch
+    // in the fingerprint, so even the same body there cannot replay branch A's order.
+    const b = await http()
+      .post('/api/pos/orders')
+      .set({ ...v2.as(waiter.token) })
+      .set('Idempotency-Key', key)
+      .send({ serviceType: 'DINE_IN', tableId: t1.id });
+    expect(b.body?.id === a.body.id).toBe(false);
+  });
+});

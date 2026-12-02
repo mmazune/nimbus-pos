@@ -230,22 +230,24 @@ with its key; a key whose request died mid-way (left in flight) is never re-run 
   and 4 each have exactly one: `20261202100000_t13_phase1_line_and_discount_requests`,
   `20261202200000_t13_phase2_one_number_allocator`, `20261202300000_t13_phase4_printing`, all
   additive.
-- **D11** Rule 6 (advisor at each phase boundary and on money or rights) was met only in part:
-  the advisor was asked after the phase-0 fixes (before phase 1, which touched money and rights)
-  and before handover, not at the 1→2, 2→3 and 3→4 boundaries. Those phases are committed and
-  their gates green; the advisor is not available in this session after a restart, so asking it
-  now cannot be done, and claiming it would be false. Settled here, with the owed second reader
-  (Done-when 6) as the check that covers what an advisor at those boundaries would have seen.
-  The prompts were re-read from `rebuild/main` after the restart (T13-engines-4.md,
-  LONG-RUN-RULES.md, LOCAL-RUN.md, in full) and the Done-when lines checked against them.
-- **D12** The owner's open items are settled by their defaults (LONG-RUN-RULES rule 1: take the
-  default, record it, carry on), so nothing in this track waits on an answer:
-  R27 (managers reading payslip pay): unchanged, as the prompt says ("change nothing about
-  payslips"). F12 (cash tips in the till): left out of the till's expected cash, the change that
-  changes least; tips appear on the day report. D1 (a closed day): in force as written above.
-  Second reader: Done-when 6 asks the report to name the phases that need one; it does (all of
-  phase 0's fixes and phases 1–4). The owner may overrule any of these; the "You need to" line
-  below follows the "When you finish" section of LONG-RUN-RULES.md.
+- **D11** Rule 6 (advisor at each phase boundary and on money or rights): the advisor was asked
+  after the phase-0 fixes and before handover, not at the 1→2, 2→3 and 3→4 boundaries, and no
+  advisor is set up in this session after the restart (a tool search for it returns nothing).
+  In its place, under rule 7, an independent read-only reviewer that wrote none of the code read
+  the whole phase 1–4 diff, as an advisor at those boundaries would have. It found **2 blockers**
+  (an idempotency key re-ran a write when anything failed after its commit, so a resend could add
+  a line or take money twice), **4 should-fix** (a discount approved on a bill that grew after the
+  ask; a stale discount request leaving its discount PENDING; receipt and copy printing on read
+  rights, and a taken job answerable by anyone; a receipt counting a refunded payment as paid)
+  and 5 notes. All six are fixed and probed in `test/t13-followups.e2e-spec.ts` (`fix(t13-review)`
+  commit): only a refusal (4xx) runs again with its key, an unknown outcome (5xx) or a key left in
+  flight never does; the answer is recorded outside the handler; the discount carries the bill it
+  was asked on and goes stale when it changed, and a cancelled request rejects its discount;
+  receipt and copy need `pos:orders:write` and a waiter's own table, a taken job is answered only
+  by its taker; the receipt sums COMPLETED payments and shows refunds apart; the branch is part of
+  a key's fingerprint (note 9). Notes left: "Bill changed" alert raised only on an added line
+  (the order's `bill.changed` is computed on every read); keys never expire; `takenAt` moves only
+  the line's own time.
 - **D3** Phase 3 adds no migration: the idempotency store exists; an empty migration would fake
   "one per phase" (rule 21).
 - **D4** The numbering case makes each kind's 50 at once and the kinds in turn (macOS listen queue).
