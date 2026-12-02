@@ -1,15 +1,20 @@
+import { useQueries } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 
+import { apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
+
 import { Button, Card, Row, RowGroup, Text } from "@/components/kit";
-import { DataTable, ShareRow, StatRow } from "@/components/kit/laptop";
+import { BarRow, DataTable, ShareRow, StatRow } from "@/components/kit/laptop";
 import { alertNeed } from "@/lib/backoffice/alerts";
-import { useBoQuery } from "@/lib/backoffice/api";
+import { BO, useBoQuery } from "@/lib/backoffice/api";
+import { addDays, periodRange, type ReportAnswer } from "@/lib/backoffice/reports";
+import { useBackOffice } from "@/lib/backoffice/session";
 import { useBranchesToday, type BranchToday } from "@/lib/backoffice/branches";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
 import { clock, waited } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
-import { Empty, Failed, NeedsYou, Skeleton, type Need } from "@/screens/backoffice/parts";
+import { Empty, Failed, MoneyLine, NeedsYou, Section, Skeleton, type Need } from "@/screens/backoffice/parts";
 
 /** What needs the owner, across branches: approvals waiting and every open alert the engine holds for the owner (each clears itself). */
 function ownerNeeds(rows: readonly BranchToday[], go: (path: string) => void): Need[] {
@@ -247,17 +252,42 @@ export function OwnerBranchesScreen() {
 /** Owner · one branch (drawings Owner-Branch, Owner-Branch-Phone): today, this week from the report book, the last closed day. "Who is on" has no endpoint for the owner yet. */
 export function OwnerBranchScreen({ branchId }: { branchId: string }) {
   const router = useRouter();
+  const bo = useBackOffice();
   const t = useBranchesToday();
   const r = t.rows.find((x) => x.branch.id === branchId);
   const needs = useMemo(() => (r ? ownerNeeds([r], (p) => void router.push(p)).map((n) => ({ ...n, title: n.title.replace(`${r.branch.name}: `, "") })) : []), [r, router]);
   const name = r?.branch.name ?? "Branch";
+  // This week, one business day at a time (drawing Owner-Branch, "This week, UGX"): each day's own day report.
+  const week = t.day ? periodRange("week", t.day) : null;
+  const days: string[] = [];
+  if (week) for (let d = week.from; d <= week.to; d = addDays(d, 1)) days.push(d);
+  const weekly = useQueries({
+    queries: days.map((d) => ({
+      queryKey: [BO, branchId, "owner-week-day", d],
+      enabled: Boolean(bo.token),
+      queryFn: ({ signal }: { signal: AbortSignal }) => apiRequest<ReportAnswer>(`/api/report-book/day?from=${d}&to=${d}`, { token: bo.token, branchId, signal }),
+      retry: shouldRetryApiRequest,
+      staleTime: 30_000,
+    })),
+  });
+  const perDay = days.map((d, i) => ({ d, v: toCents(String(weekly[i]?.data?.totals.paidTotal ?? "0")), ready: Boolean(weekly[i]?.data) }));
+  const most = perDay.reduce((m, x) => (x.v > m ? x.v : m), 0n);
+  const shortDay = (d: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+  const tt = r?.today?.totals;
+  const dayReport = () => void router.push(`/owner/reports/day?branch=${branchId}`);
   return (
     <BackOfficeShell
       role="owner"
       laptopKey="branches"
       phoneKey="branches"
-      panel={{ trail: [{ label: "Branches", onClick: () => void router.push("/owner/branches") }], title: name, meta: r?.dash ? `as at ${clock(r.dash.calculatedAt)}` : undefined }}
+      panel={{
+        trail: [{ label: "Branches", onClick: () => void router.push("/owner/branches") }],
+        title: name,
+        meta: r?.dash ? `as at ${clock(r.dash.calculatedAt)} · read only` : "read only",
+        actions: <Button tone="tonal" size="laptop" onClick={dayReport}>Day report so far</Button>,
+      }}
       phoneTitle={name}
+      phoneSummary={r?.dash ? `as at ${clock(r.dash.calculatedAt)} · read only` : "read only"}
       onPhoneBack={() => void router.push("/owner/branches")}
     >
       {(phone) =>
@@ -273,13 +303,28 @@ export function OwnerBranchScreen({ branchId }: { branchId: string }) {
                 stats={[
                   { key: "sales", label: "Paid today, UGX", value: figure(paidOf(r)), line: "this business day" },
                   { key: "open", label: "Open now", value: `${r.dash?.openOrders ?? 0} bills` },
-                  { key: "voids", label: "Voids today, UGX", value: figure(toCents(String(r.today?.totals.voidValue ?? "0"))), line: `${Number(r.today?.totals.voidLines ?? 0)} lines` },
+                  { key: "voids", label: "Voids today, UGX", value: figure(toCents(String(tt?.voidValue ?? "0"))), line: `${Number(tt?.voidLines ?? 0)} lines` },
                   { key: "week", label: "Paid this week, UGX", value: figure(toCents(String(r.week?.totals.paidTotal ?? "0"))), line: "from Monday" },
-                ]}
+                ].slice(0, phone ? 2 : 4)}
               />
+              <Section label="This week, UGX" phone={phone}>
+                <div className="flex flex-col px-kit-20 pb-kit-12">
+                  {perDay.map((x) => (
+                    <BarRow wide key={x.d} label={`${shortDay(x.d)}${x.d === t.day ? ", so far" : ""}`} value={x.ready ? figure(x.v) : "…"} share={most ? Number((x.v * 100n) / most) : 0} />
+                  ))}
+                </div>
+              </Section>
               <DayReports rows={[r]} phone={phone} go={(p) => void router.push(p)} />
             </div>
-            <NeedsYou needs={needs} phone={phone} quiet="Nothing needs you here." />
+            <div className="flex flex-col gap-kit-14">
+              <NeedsYou needs={needs} phone={phone} quiet="Nothing needs you here." />
+              <Section label="How it was paid, UGX" phone={phone}>
+                <MoneyLine label="Cash" value={figure(toCents(String(tt?.paidCash ?? "0")))} />
+                <MoneyLine label="Mobile money" value={figure(toCents(String(tt?.paidMobileMoney ?? "0")))} />
+                <MoneyLine label="Card" value={figure(toCents(String(tt?.paidCard ?? "0")))} />
+              </Section>
+              {phone ? <div className="flex w-full"><Button tone="tonal" fill onClick={dayReport}>Day report so far</Button></div> : null}
+            </div>
           </div>
         )
       }
