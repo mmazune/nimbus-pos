@@ -90,6 +90,13 @@ export class OrderRequestsService implements OnModuleInit {
         const d = await tx.discount.findUniqueOrThrow({ where: { id: req.subjectId } });
         await this.orders.recalcOrderTotals(d.orderId, tx);
       },
+      // T13 (review should-fix 4): a cancelled request takes its discount with it.
+      cancel: async (tx, req) => {
+        await tx.discount.updateMany({
+          where: { id: req.subjectId, status: 'PENDING' },
+          data: { status: 'REJECTED' },
+        });
+      },
       decline: async (tx, req, approverId) => {
         await tx.discount.updateMany({
           where: { id: req.subjectId, status: 'PENDING' },
@@ -246,6 +253,8 @@ export class OrderRequestsService implements OnModuleInit {
             type: dto.type,
             value: value.toFixed(2),
             amount: off.toDecimalPlaces(2).toFixed(2),
+            // T13 (review should-fix 3): the bill it was asked on; a changed bill makes it stale.
+            subtotal: new Decimal(o.subtotal).toFixed(2),
             reason: dto.reason.trim(),
           } as Prisma.InputJsonValue,
           requestedById: actor.id,
@@ -287,6 +296,10 @@ export class OrderRequestsService implements OnModuleInit {
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${d.orderId} FOR UPDATE`;
     const o = await tx.order.findUnique({ where: { id: d.orderId } });
     if (!o || !OPEN.has(o.status)) return `the bill is ${o?.status ?? 'gone'}`;
+    const askedOn = (req.payload as { subtotal?: string } | null)?.subtotal;
+    if (askedOn && !new Decimal(o.subtotal).eq(askedOn)) {
+      return 'the bill changed after the discount was asked; ask again on the new bill';
+    }
     const paid = await tx.payment.count({
       where: { orderId: d.orderId, status: { in: ['COMPLETED', 'PENDING'] } },
     });

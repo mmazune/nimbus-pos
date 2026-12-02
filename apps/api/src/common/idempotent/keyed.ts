@@ -27,7 +27,9 @@ export function keyed<T>(
       routePath: (req.originalUrl ?? req.url ?? '').split('?')[0],
       category: null,
       idempotencyMode: 'optional',
-      fingerprintSource,
+      // The branch is part of what a key promises: the same key and body in another branch is a
+      // different request (409), never the first branch's answer.
+      fingerprintSource: { branchId: ctx?.branchId ?? null, body: fingerprintSource },
       actorUserId: user?.id ?? null,
       orgId: ctx?.organizationId ?? null,
       branchId: ctx?.branchId ?? null,

@@ -106,10 +106,19 @@ export class IdempotencyService {
           conflictReason: 'Idempotency-Key reused with a different request payload',
         };
       }
-      // T13 phase 3: a request that failed (a refusal, a timeout, a crash) did nothing; the
-      // same key sent again runs it again instead of replaying an empty answer. A key left IN_FLIGHT
-      // (the process died mid-way) is never re-run: its work may have committed; the client sends
-      // a new key.
+      // T13 phase 3 (review of phases 1-4, blockers 1-2): only a REFUSAL (a 4xx, thrown before
+      // anything was written) is run again with its key. A failure whose outcome is unknown (a
+      // 5xx: the write may have committed before something after it failed) is never re-run, and
+      // neither is a key left IN_FLIGHT: the client is told to look and use a new key.
+      if (existing.status === 'FAILED' && (existing.statusCode ?? 500) >= 500) {
+        return {
+          outcome: 'conflict',
+          recordId: existing.id,
+          fingerprint,
+          conflictReason:
+            'The first request with this Idempotency-Key ended in an error after it may have been saved; check the result and send a new key',
+        };
+      }
       if (existing.status === 'FAILED') {
         const retaken = await this.prisma.idempotencyKey.updateMany({
           where: { id: existing.id, status: existing.status },
@@ -231,22 +240,33 @@ export class IdempotencyService {
     if (hit.outcome === 'in_flight') {
       throw new ConflictException('Idempotent request already in flight');
     }
+    let result: { statusCode?: number; body: T; responseRef?: string };
     try {
-      const result = await handler();
+      result = await handler();
+    } catch (err: any) {
+      // A 4xx is a refusal (nothing written): the key may run again. Anything else is recorded
+      // as an unknown outcome (5xx) and is never re-run with this key.
+      const status = typeof err?.status === 'number' ? err.status : 500;
+      await this.complete(hit.recordId, {
+        statusCode: status,
+        failed: true,
+        failureSummary: err?.message ?? String(err),
+      }).catch(() => undefined);
+      throw err;
+    }
+    // T13 (review blocker 1): recording the answer is outside the handler's try. If it fails the
+    // record stays IN_FLIGHT (never re-run), and the caller still gets the answer of the write
+    // that happened.
+    try {
       await this.complete(hit.recordId, {
         statusCode: result.statusCode ?? 200,
         body: result.body,
         responseRef: result.responseRef ?? null,
       });
-      return result.body;
-    } catch (err: any) {
-      await this.complete(hit.recordId, {
-        statusCode: err?.status ?? 500,
-        failed: true,
-        failureSummary: err?.message ?? String(err),
-      });
-      throw err;
+    } catch {
+      /* the write happened; a resend with this key is refused as in flight, never re-run */
     }
+    return result.body;
   }
 
   /**

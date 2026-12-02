@@ -36,9 +36,9 @@ const ctx = (req: Request) => (req as any).branchContext;
 const format = (f?: string) => (f === 'pdf' ? 'pdf' : 'html');
 
 /**
- * T13 phase 4 — printing without a driver. A bill is printed by anyone who writes orders (a
- * waiter prints her own table's bill); a receipt, a station's queue and its jobs by anyone who
- * reads orders in the branch. Documents are 80 mm HTML (`?format=html`, the default) or PDF.
+ * T13 phase 4 — printing without a driver. A bill, a receipt and a copy are printed by anyone who
+ * writes orders (a waiter only her own table's); a station's queue is read, taken and answered
+ * by anyone who reads orders in the branch, and a taken job is answered only by its taker. Documents are 80 mm HTML (`?format=html`, the default) or PDF.
  */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -71,7 +71,7 @@ export class PrintingController {
 
   @Post('pos/orders/:id/receipt/print')
   @HttpCode(201)
-  @Permissions('pos:orders:read')
+  @Permissions('pos:orders:write')
   printReceipt(
     @Param('id') id: string,
     @Body() dto: PrintDto,
@@ -158,7 +158,7 @@ export class PrintingController {
 
   @Post('print-jobs/:id/again')
   @HttpCode(201)
-  @Permissions('pos:orders:read')
+  @Permissions('pos:orders:write')
   again(@Param('id') id: string, @CurrentUser() u: ActorLike, @Req() req: Request) {
     return keyed(this.bg3, req, 'print.again', { id }, () => this.printing.again(ctx(req), u, id));
   }

@@ -252,6 +252,7 @@ export class PrintingService {
       where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
     });
     if (!o) throw new NotFoundException('Order not found');
+    assertWaiterOrderOwnership(actor as any, o);
     if (o.status !== 'CLOSED') {
       throw new ConflictException({
         code: 'NOT_PAID',
@@ -387,10 +388,16 @@ ${body}
       }),
       this.prisma.tip.findMany({ where: { orderId } }),
     ]);
-    const paid = payments.reduce((t, p) => t.add(p.amount), new Decimal(0));
+    // T13 (review should-fix 6): what is paid is the COMPLETED payments; a payment handed back
+    // is shown on its own line, never counted as paid.
+    const paid = payments
+      .filter((p) => p.status === 'COMPLETED')
+      .reduce((t, p) => t.add(p.amount), new Decimal(0));
     const extra = payments.map((p) => {
       const ref = p.externalTransactionId ? ` ...${p.externalTransactionId.slice(-4)}` : '';
-      return row(`Paid ${p.method}${ref}`, ugx(p.amount));
+      return p.status === 'COMPLETED'
+        ? row(`Paid ${p.method}${ref}`, ugx(p.amount))
+        : row(`Refunded ${p.method}${ref}`, `-${ugx(p.amount)}`);
     });
     const change = (o.metadata as { changeDue?: string } | null)?.changeDue;
     if (change && new Decimal(change).gt(0)) extra.push(row('Change', ugx(change)));
@@ -406,6 +413,16 @@ ${body}
     const title = `Receipt ${o.orderNumber}`;
     const lines = this.textLines(await this.header(ctx), 'RECEIPT', meta, snap, extra);
     return format === 'pdf' ? pdf80mm(lines, title) : this.html(title, lines);
+  }
+
+  /** A waiter prints only her own table's papers (as she writes only her own orders). */
+  private async assertMayPrint(ctx: Ctx, actor: ActorLike, orderId: string) {
+    const o = await this.prisma.order.findFirst({
+      where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
+      select: { userId: true },
+    });
+    if (!o) throw new NotFoundException('Order not found');
+    assertWaiterOrderOwnership(actor as any, o);
   }
 
   // ── Jobs ──
@@ -479,11 +496,20 @@ ${body}
     from: string[],
     data: Prisma.PrintJobUpdateManyMutationInput,
     action: string,
+    onlyClaimer = false,
   ) {
     const j = await this.prisma.printJob.findFirst({
       where: { id, branchId: ctx.branchId, orgId: ctx.organizationId },
     });
     if (!j) throw new NotFoundException('Print job not found');
+    // T13 (review should-fix 5): a job taken by one station is said printed or failed only by the
+    // one who took it.
+    if (onlyClaimer && j.claimedById && j.claimedById !== actor.id) {
+      throw new ConflictException({
+        code: 'JOB_TAKEN_BY_ANOTHER',
+        message: 'Another station took this job; it says printed or failed',
+      });
+    }
     const done = await this.prisma.printJob.updateMany({
       where: { id, status: { in: from as any } },
       data,
@@ -514,6 +540,7 @@ ${body}
       ['PRINTING', 'QUEUED'],
       { status: 'PRINTED', printedAt: new Date() },
       'PRINT_JOB_PRINTED',
+      true,
     );
   }
 
@@ -526,6 +553,7 @@ ${body}
       ['PRINTING', 'QUEUED'],
       { status: 'FAILED', lastError: error?.slice(0, 300) || 'failed', attempts: { increment: 1 } },
       'PRINT_JOB_FAILED',
+      true,
     );
   }
 
@@ -547,6 +575,7 @@ ${body}
       where: { id, branchId: ctx.branchId, orgId: ctx.organizationId },
     });
     if (!j) throw new NotFoundException('Print job not found');
+    if (j.orderId) await this.assertMayPrint(ctx, actor, j.orderId);
     const copy = await this.prisma.printJob.create({
       data: {
         orgId: j.orgId,

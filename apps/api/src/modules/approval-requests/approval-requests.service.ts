@@ -46,6 +46,8 @@ export interface ApprovalEffect {
    * cancels the request instead of leaving it waiting and climbing for ever.
    */
   stale?(tx: Tx, req: ApprovalRequest): Promise<string | null>;
+  /** T13 phase 1: when the request is cancelled as stale, inside that transaction. */
+  cancel?(tx: Tx, req: ApprovalRequest): Promise<void>;
   /** T13 phase 1: after the answer commits (events that must follow the write). */
   after?(req: ApprovalRequest, decision: 'APPROVE' | 'DECLINE', approverId: string): Promise<void>;
 }
@@ -466,6 +468,7 @@ export class ApprovalRequestsService {
             decisionNote: `Cancelled: ${e.reason}`,
           },
         });
+        if (c.count === 1 && effect.cancel) await effect.cancel(tx, req);
         if (c.count === 1 && this.alerts) {
           for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
             await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'cancelled');
