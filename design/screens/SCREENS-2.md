@@ -12,12 +12,12 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Lock-PIN-Phone` | 390 × 844 | All touch roles | Lock screen on a phone | `/lock (new)` | U1 | built (T8), 21/24 |
 | `Lock-Wrong-PIN` | 1280 × 800 | All touch roles | Wrong PIN, tries left | `/lock (new)` | U1 | built (T8), 21/24 |
 | `Lock-Wrong-PIN-Phone` | 390 × 844 | All touch roles | Wrong PIN on a phone | `/lock (new)` | U1 | built (T8), 21/24 |
-| `PIN-Set-Own` | 1280 × 800 | All touch roles | Set your own PIN, typed twice by the person | `/pin/set (new)` | U1 | built (T8), 18/24, below the pass mark (decision 34) |
-| `PIN-Set-Own-Phone` | 390 × 844 | All touch roles | Set your own PIN on a phone | `/pin/set (new)` | U1 | built (T8), 18/24, below the pass mark (decision 34) |
+| `PIN-Set-Own` | 1280 × 800 | All touch roles | Set your own PIN, typed twice by the person | `/pin/set (new)` | U1 | built (T11 look rounds), 21/24 |
+| `PIN-Set-Own-Phone` | 390 × 844 | All touch roles | Set your own PIN on a phone | `/pin/set (new)` | U1 | built (T11 look rounds), 21/24 |
 | `Shift-Start` | 1280 × 800 | Waiter | Start my shift, after the PIN | `/shift/start (new)` | U1 | built (T8), 23/24 |
 | `Shift-Start-Phone` | 390 × 844 | Waiter | Start my shift on a phone | `/shift/start (new)` | U1 | built (T8), 23/24 |
-| `Floor-Shift-Not-Started` | 1280 × 800 | Waiter | Floor before the shift starts: look only | `/waiter/floor` | U1 | built (T1, words T8), 17/24, below the pass mark (decision 34) |
-| `Floor-Shift-Not-Started-Phone` | 390 × 844 | Waiter | Floor before the shift starts, phone | `/waiter/floor` | U1 | built (T1, words T8), 17/24, below the pass mark (decision 34) |
+| `Floor-Shift-Not-Started` | 1280 × 800 | Waiter | Floor before the shift starts: look only | `/waiter/floor` | U1 | built (T11 look rounds), 21/24 |
+| `Floor-Shift-Not-Started-Phone` | 390 × 844 | Waiter | Floor before the shift starts, phone | `/waiter/floor` | U1 | built (T11 look rounds), 21/24 |
 | `Cashier-Floor` | 1280 × 800 | Cashier | The cashier’s floor: every table with its waiter, Bill tables marked | `/cashier/floor` | U1 | built (T1), captured (decision 29) |
 | `Cashier-Floor-Phone` | 390 × 844 | Cashier | The cashier’s floor on a phone | `/cashier/floor` | U1 | built (T1), captured (decision 29) |
 | `Floor-Tabs` | 1280 × 800 | Waiter | The Tabs area with New tab | `/waiter/floor?area=tabs` | U1, needs E3 | built (T5), 20/24 |
@@ -53,8 +53,8 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Line-Move-Phone` | 390 × 844 | Waiter | Move a line to the right table, with no void, phone | `/waiter/floor?tableId=#move-line` | U3, needs E3 | built (T5), 23/24 |
 | `Order-Cancel` | 1280 × 800 | Supervisor | Cancel the whole order: every line voided with one reason | `/supervisor/floor?tableId=#cancel` | U3, needs E1 | drawn, awaiting the owner |
 | `Order-Cancel-Phone` | 390 × 844 | Supervisor | Cancel the whole order: every line voided with one reason, phone | `/supervisor/floor?tableId=#cancel` | U3, needs E1 | drawn, awaiting the owner |
-| `Supervisor-PIN-Pad` | 1280 × 800 | Waiter | A supervisor types their PIN on the waiter’s screen to approve | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Supervisor-PIN-Pad-Phone` | 390 × 844 | Waiter | A supervisor types their PIN on the waiter’s screen to approve, phone | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T8), 19/24, below the pass mark (decision 34) |
+| `Supervisor-PIN-Pad` | 1280 × 800 | Waiter | A supervisor types their PIN on the waiter’s screen to approve | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T11 look rounds), 22/24 |
+| `Supervisor-PIN-Pad-Phone` | 390 × 844 | Waiter | A supervisor types their PIN on the waiter’s screen to approve, phone | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T11 look rounds), 22/24 |
 
 ## 3. The order screen’s other states
 
@@ -64,8 +64,8 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Order-Search-Phone` | 390 × 844 | Waiter | Search results on a phone | `/waiter/floor?tableId=&q=` | U2 | drawn, awaiting the owner |
 | `Order-Search-None` | 1280 × 800 | Waiter | Search finds nothing: say so, offer an open item | `/waiter/floor?tableId=&q=` | U2, open item needs E13 | drawn, awaiting the owner |
 | `Order-Search-None-Phone` | 390 × 844 | Waiter | Nothing found on a phone | `/waiter/floor?tableId=&q=` | U2, open item needs E13 | drawn, awaiting the owner |
-| `Order-Line-Sold-Out` | 1280 × 800 | Waiter | A line not yet sent whose item sold out: red, Send skips it | `/waiter/floor?tableId=` | U2, needs E2 and E10 | built (T5), 20/24 |
-| `Order-Line-Sold-Out-Phone` | 390 × 844 | Waiter | A line that sold out, on a phone | `/waiter/floor?tableId=` | U2, needs E2 and E10 | built (T5), 20/24 |
+| `Order-Line-Sold-Out` | 1280 × 800 | Waiter | A line not yet sent whose item sold out: red, Send skips it | `/waiter/floor?tableId=` | U2, needs E2 and E10 | built (T11 look rounds), 21/24 |
+| `Order-Line-Sold-Out-Phone` | 390 × 844 | Waiter | A line that sold out, on a phone | `/waiter/floor?tableId=` | U2, needs E2 and E10 | built (T11 look rounds), 21/24 |
 | `Order-Hold-Fire` | 1280 × 800 | Waiter | Hold and fire: a held main is fired, 3 seconds to undo | `/waiter/floor?tableId=` | U2, needs E5 | built (T5), 22/24 |
 | `Order-Hold-Fire-Phone` | 390 × 844 | Waiter | A held main with Fire, and the undo after firing | `/waiter/floor?tableId=` | U2, needs E5 | built (T5), 22/24 |
 | `Order-Line-Allergy` | 1280 × 800 | Waiter | A line’s options: allergy, takeaway, note | `/waiter/floor?tableId=` | U2, needs E5 | built (T5), 21/24 |
@@ -74,8 +74,8 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Order-Same-Again-Phone` | 390 × 844 | Waiter | Same again on a phone | `/waiter/floor?tableId=` | U2 | drawn, awaiting the owner |
 | `Order-Subgroup` | 1280 × 800 | Waiter | A group with a sub-group filter row | `/waiter/floor?tableId=` | U2, needs E2 | drawn, awaiting the owner |
 | `Order-Subgroup-Phone` | 390 × 844 | Waiter | Sub-group filter on a phone: three chips and More | `/waiter/floor?tableId=` | U2, needs E2 | drawn, awaiting the owner |
-| `Order-Offers` | 1280 × 800 | Waiter | Offers: what applies now, and when the rest come back | `/waiter/floor?tableId=` | U2, happy hour needs E13 | drawn, awaiting the owner |
-| `Order-Offers-Phone` | 390 × 844 | Waiter | Offers on a phone | `/waiter/floor?tableId=` | U2, happy hour needs E13 | drawn, awaiting the owner |
+| `Order-Offers` | 1280 × 800 | Waiter | Offers: what applies now, and when the rest come back | `/waiter/floor?tableId=` | U2, happy hour needs E13 | built (T11 look rounds), 22/24 |
+| `Order-Offers-Phone` | 390 × 844 | Waiter | Offers on a phone | `/waiter/floor?tableId=` | U2, happy hour needs E13 | built (T11 look rounds), 22/24 |
 
 ## 4. Paying
 
@@ -83,27 +83,27 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 |---|---|---|---|---|---|---|
 | `Pay-Mobile-Money` | 1280 × 800 | Cashier | Mobile money by reference: the cashier types the code from the guest’s message | `/cashier/floor?tableId=#pay` | U3, needs E13 | built (T8), 20/24 |
 | `Pay-Mobile-Money-Phone` | 390 × 844 | Cashier | Mobile money by reference, phone | `/cashier/floor?tableId=#pay` | U3, needs E13 | built (T8), 20/24 |
-| `Pay-Mobile-Pending` | 1280 × 800 | Cashier | Mobile money pending: no confirmation yet, the table shows Paying | `/cashier/floor?tableId=#pay` | U3, needs E13 | built (T8), 17/24, below the pass mark (decision 34) |
-| `Pay-Mobile-Pending-Phone` | 390 × 844 | Cashier | Mobile money pending, phone | `/cashier/floor?tableId=#pay` | U3, needs E13 | built (T8), 17/24, below the pass mark (decision 34) |
-| `Pay-Card` | 1280 × 800 | Cashier | Card by reference: run it on the machine, type the approval code | `/cashier/floor?tableId=#pay` | U3 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Pay-Card-Phone` | 390 × 844 | Cashier | Card by reference, phone | `/cashier/floor?tableId=#pay` | U3 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Pay-Split-Part` | 1280 × 800 | Cashier | Split payment part-paid: what is paid, what is left, the next method | `/cashier/floor?tableId=#pay` | U3 | built (T8), 17/24, below the pass mark (decision 34) |
-| `Pay-Split-Part-Phone` | 390 × 844 | Cashier | Split payment part-paid, phone | `/cashier/floor?tableId=#pay` | U3 | built (T8), 17/24, below the pass mark (decision 34) |
-| `Pay-Paid` | 1280 × 800 | Cashier | Paid: change to give, the table is free, the receipt | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Pay-Paid-Phone` | 390 × 844 | Cashier | Paid on a phone | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Pay-Bill-Changed` | 1280 × 800 | Cashier | “Bill changed”: the printed total and the new one side by side | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T8), 18/24, below the pass mark (decision 34) |
-| `Pay-Bill-Changed-Phone` | 390 × 844 | Cashier | “Bill changed” on a phone, phone | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T8), 18/24, below the pass mark (decision 34) |
-| `Refund-Supervisor` | 1280 × 800 | Cashier | Refund from a paid bill: lines, reason, a supervisor’s PIN on the spot | `/cashier/receipts#refund` | U3, needs E9 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Refund-Supervisor-Phone` | 390 × 844 | Cashier | Refund asking for a supervisor on a phone | `/cashier/receipts#refund` | U3, needs E9 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Walk-Out` | 1280 × 800 | Manager | Walk-out: the manager closes an unpaid table with a reason | `/manager/operations/floor?tableId=#walk‑out` | U3, needs E13 | drawn, awaiting the owner |
-| `Walk-Out-Phone` | 390 × 844 | Manager | Walk-out on a phone | `/manager/operations/floor?tableId=#walk‑out` | U3, needs E13 | drawn, awaiting the owner |
+| `Pay-Mobile-Pending` | 1280 × 800 | Cashier | Mobile money pending: no confirmation yet, the table shows Paying | `/cashier/floor?tableId=#pay` | U3, needs E13 | built (T11 look rounds), 21/24 |
+| `Pay-Mobile-Pending-Phone` | 390 × 844 | Cashier | Mobile money pending, phone | `/cashier/floor?tableId=#pay` | U3, needs E13 | built (T11 look rounds), 21/24 |
+| `Pay-Card` | 1280 × 800 | Cashier | Card by reference: run it on the machine, type the approval code | `/cashier/floor?tableId=#pay` | U3 | built (T11 look rounds), 20/24 |
+| `Pay-Card-Phone` | 390 × 844 | Cashier | Card by reference, phone | `/cashier/floor?tableId=#pay` | U3 | built (T11 look rounds), 20/24 |
+| `Pay-Split-Part` | 1280 × 800 | Cashier | Split payment part-paid: what is paid, what is left, the next method | `/cashier/floor?tableId=#pay` | U3 | built (T11 look rounds), 20/24 |
+| `Pay-Split-Part-Phone` | 390 × 844 | Cashier | Split payment part-paid, phone | `/cashier/floor?tableId=#pay` | U3 | built (T11 look rounds), 20/24 |
+| `Pay-Paid` | 1280 × 800 | Cashier | Paid: change to give, the table is free, the receipt | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T11 look rounds), 21/24 |
+| `Pay-Paid-Phone` | 390 × 844 | Cashier | Paid on a phone | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T11 look rounds), 21/24 |
+| `Pay-Bill-Changed` | 1280 × 800 | Cashier | “Bill changed”: the printed total and the new one side by side | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T11 look rounds), 16/24, below the pass mark (T11 decision 28) |
+| `Pay-Bill-Changed-Phone` | 390 × 844 | Cashier | “Bill changed” on a phone, phone | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T11 look rounds), 16/24, below the pass mark (T11 decision 28) |
+| `Refund-Supervisor` | 1280 × 800 | Cashier | Refund from a paid bill: lines, reason, a supervisor’s PIN on the spot | `/cashier/receipts#refund` | U3, needs E9 | built (T11 look rounds), 21/24 |
+| `Refund-Supervisor-Phone` | 390 × 844 | Cashier | Refund asking for a supervisor on a phone | `/cashier/receipts#refund` | U3, needs E9 | built (T11 look rounds), 21/24 |
+| `Walk-Out` | 1280 × 800 | Manager | Walk-out: the manager closes an unpaid table with a reason | `/manager/operations/floor?tableId=#walk‑out` | U3, needs E13 | built (T11 look rounds), 20/24 |
+| `Walk-Out-Phone` | 390 × 844 | Manager | Walk-out on a phone | `/manager/operations/floor?tableId=#walk‑out` | U3, needs E13 | built (T11 look rounds), 20/24 |
 
 ## 5. Supervisor
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Supervisor-Team` | 1280 × 800 | Supervisor | Team: who is on, their tables and sales; move tables between waiters | `/supervisor/team (new)` | U4, needs E3 | built (T8), 17/24, below the pass mark (decision 34) |
-| `Supervisor-Team-Phone` | 390 × 844 | Supervisor | Team on a phone: tap a person to move their tables | `/supervisor/team (new)` | U4, needs E3 | built (T8), 17/24, below the pass mark (decision 34) |
+| `Supervisor-Team` | 1280 × 800 | Supervisor | Team: who is on, their tables and sales; move tables between waiters | `/supervisor/team (new)` | U4, needs E3 | built (T11 look rounds), 20/24 |
+| `Supervisor-Team-Phone` | 390 × 844 | Supervisor | Team on a phone: tap a person to move their tables | `/supervisor/team (new)` | U4, needs E3 | built (T11 look rounds), 20/24 |
 | `Supervisor-Me` | 1280 × 800 | Supervisor | Me: shift, my day as a supervisor, requests, PIN, log out | `/supervisor/me` | U4 | built (T1, day T8), 20/24 |
 | `Supervisor-Me-Phone` | 390 × 844 | Supervisor | Me on a phone | `/supervisor/me` | U4 | built (T1, day T8), 20/24 |
 | `Booking-New` | 1280 × 800 | Supervisor | New booking: name, phone, day, time, guests, table, note | `/supervisor/reservations#new` | U4 | built (T1), not rebuilt (decision 29) |
@@ -127,12 +127,12 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Bar-Phone` | 390 × 844 | Bartender | The bar screen on a phone | `/bar (new)` | U5, needs E5 | built (T5, T8 changed), 21/24 |
 | `Kitchen-Done` | 1920 × 1080 | Chef | Done: tickets already bumped, with bring back | `/kitchen (new)?view=done` | U5, needs E5 | built (T5), 23/24 |
 | `Kitchen-Done-Phone` | 390 × 844 | Chef | Done on a phone | `/kitchen (new)?view=done` | U5, needs E5 | built (T5), 23/24 |
-| `Kitchen-Sold-Out` | 1920 × 1080 | Chef | Sold out: mark, back on, numbers left, stock warnings | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | built (T5), 22/24 |
-| `Kitchen-Sold-Out-Phone` | 390 × 844 | Chef | Sold out on a phone | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | built (T5), 22/24 |
+| `Kitchen-Sold-Out` | 1920 × 1080 | Chef | Sold out: mark, back on, numbers left, stock warnings | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | built (T11 look rounds), 21/24 |
+| `Kitchen-Sold-Out-Phone` | 390 × 844 | Chef | Sold out on a phone | `/kitchen (new)?view=sold-out` | U5, needs E2 and E10 | built (T11 look rounds), 21/24 |
 | `Kitchen-Set-Number` | 1920 × 1080 | Chef | Set a number: “12 goat stews left”, counted down by each send | `/kitchen (new)?view=sold-out#count` | U5, needs E2 | built (T5), 22/24 |
 | `Kitchen-Set-Number-Phone` | 390 × 844 | Chef | Set a number on a phone | `/kitchen (new)?view=sold-out#count` | U5, needs E2 | built (T5), 22/24 |
-| `Kitchen-Low-Stock` | 1920 × 1080 | Chef | Low stock: one banner on Tickets, the request already written | `/kitchen (new)` | U6, needs E7 and E10 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Kitchen-Low-Stock-Phone` | 390 × 844 | Chef | Low-stock banner on a phone | `/kitchen (new)` | U6, needs E7 and E10 | built (T8), 19/24, below the pass mark (decision 34) |
+| `Kitchen-Low-Stock` | 1920 × 1080 | Chef | Low stock: one banner on Tickets, the request already written | `/kitchen (new)` | U6, needs E7 and E10 | built (T11 look rounds), 20/24 |
+| `Kitchen-Low-Stock-Phone` | 390 × 844 | Chef | Low-stock banner on a phone | `/kitchen (new)` | U6, needs E7 and E10 | built (T11 look rounds), 20/24 |
 | `Kitchen-Remake` | 1920 × 1080 | Chef | Remake: stock out again as kitchen error, no second charge | `/kitchen (new)#remake` | U5, needs E6 | built (T8), 22/24 |
 | `Kitchen-Remake-Phone` | 390 × 844 | Chef | Remake on a phone | `/kitchen (new)#remake` | U5, needs E6 | built (T8), 22/24 |
 | `Kitchen-Opening` | 1920 × 1080 | Chef | Opening: yesterday’s sold-out list, “still sold out?”, one tap each | `/kitchen (new)#opening` | U5, needs E2 and E11 | built (T8), 21/24 |
@@ -142,18 +142,18 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Store-Stock` | 1280 × 800 | Store keeper | Stock: each store’s items with minimum and fill-to; one item’s levels | `/store/stock (new)` | U6, needs E7 | built (T8), 18/24, below the pass mark (decision 34) |
-| `Store-Stock-Phone` | 390 × 844 | Store keeper | Stock on a phone | `/store/stock (new)` | U6, needs E7 | built (T8), 18/24, below the pass mark (decision 34) |
+| `Store-Stock` | 1280 × 800 | Store keeper | Stock: each store’s items with minimum and fill-to; one item’s levels | `/store/stock (new)` | U6, needs E7 | built (T11 look rounds), 20/24 |
+| `Store-Stock-Phone` | 390 × 844 | Store keeper | Stock on a phone | `/store/stock (new)` | U6, needs E7 | built (T11 look rounds), 20/24 |
 | `Store-Receive` | 1280 × 800 | Store keeper | Receive a delivery line by line: full, short, dearer | `/store/receive (new)` | U6, needs E7 | built (T8), 20/24 |
 | `Store-Receive-Phone` | 390 × 844 | Store keeper | Receive a delivery on a phone | `/store/receive (new)` | U6, needs E7 | built (T8), 20/24 |
-| `Store-Count` | 1280 × 800 | Store keeper | Count, blind: type what is on the shelf; expected numbers stay hidden | `/store/count (new)` | U6, needs E7 | built (T8), 19/24, below the pass mark (decision 34) |
-| `Store-Count-Phone` | 390 × 844 | Store keeper | Blind count on a phone, one item at a time | `/store/count (new)` | U6, needs E7 | built (T8), 19/24, below the pass mark (decision 34) |
+| `Store-Count` | 1280 × 800 | Store keeper | Count, blind: type what is on the shelf; expected numbers stay hidden | `/store/count (new)` | U6, needs E7 | built (T11 look rounds), 19/24, below the pass mark (T11 decision 28) |
+| `Store-Count-Phone` | 390 × 844 | Store keeper | Blind count on a phone, one item at a time | `/store/count (new)` | U6, needs E7 | built (T11 look rounds), 19/24, below the pass mark (T11 decision 28) |
 | `Take-Out-Terminal` | 1280 × 800 | Store keeper | Take out of stock on a terminal: item, amount, a fixed reason | `/store/stock#take-out` | U6, needs E6 | built (T8), 21/24 |
 | `Take-Out-Terminal-Phone` | 390 × 844 | Store keeper | Take out of stock on a phone | `/store/stock#take-out` | U6, needs E6 | built (T8), 21/24 |
-| `Request-Received-Short` | 1280 × 800 | Chef | A request received short, with the receiver’s PIN; the gap is kept against the trip | `/kitchen/store#receive` | U6, needs E7 | built (T8), 20/24 with a zero (field cut by the sheet foot), below the pass mark (decision 34) |
-| `Request-Received-Short-Phone` | 390 × 844 | Chef | A request received short on a phone | `/kitchen/store#receive` | U6, needs E7 | built (T8), 20/24 with a zero (field cut by the sheet foot), below the pass mark (decision 34) |
-| `To-Buy` | 1280 × 800 | Store keeper | To buy: everything below minimum, suggested to fill-to, turned into an order | `/store/to-buy (new)` | U7, needs E7 | built (T8), 19/24, below the pass mark (decision 34) |
-| `To-Buy-Phone` | 390 × 844 | Store keeper | To buy on a phone | `/store/to-buy (new)` | U7, needs E7 | built (T8), 19/24, below the pass mark (decision 34) |
+| `Request-Received-Short` | 1280 × 800 | Chef | A request received short, with the receiver’s PIN; the gap is kept against the trip | `/kitchen/store#receive` | U6, needs E7 | built (T11 look rounds), 20/24 |
+| `Request-Received-Short-Phone` | 390 × 844 | Chef | A request received short on a phone | `/kitchen/store#receive` | U6, needs E7 | built (T11 look rounds), 20/24 |
+| `To-Buy` | 1280 × 800 | Store keeper | To buy: everything below minimum, suggested to fill-to, turned into an order | `/store/to-buy (new)` | U7, needs E7 | built (T11 look rounds), 21/24 |
+| `To-Buy-Phone` | 390 × 844 | Store keeper | To buy on a phone | `/store/to-buy (new)` | U7, needs E7 | built (T11 look rounds), 21/24 |
 | `Stores-Setup` | 1440 × 900 | Manager | Stores set-up: main, point stores, which stations take from which | `/manager/stock/stores (new)` | U7, needs E7 | built · scored 22/24 (T10, independent review) |
 | `Stores-Setup-Phone` | 390 × 844 | Manager | Stores set-up on a phone | `/manager/stock/stores (new)` | U7, needs E7 | built · scored 21/24 (T10, independent review) |
 

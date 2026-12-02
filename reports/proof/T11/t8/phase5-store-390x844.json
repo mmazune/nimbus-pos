@@ -9,7 +9,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 10,
+    "checkedText": 9,
     "checkedTargets": 5
   },
   "Store-Stock 390x844 · actions off screen": [],
@@ -24,7 +24,7 @@
     "filled": [
       "Save the levels"
     ],
-    "checkedText": 34,
+    "checkedText": 33,
     "checkedTargets": 13
   },
   "Take-Out-Terminal 390x844 · actions off screen": [],
@@ -39,7 +39,7 @@
     "filled": [
       "Take out 0.5 kg"
     ],
-    "checkedText": 35,
+    "checkedText": 34,
     "checkedTargets": 23
   },
   "Store-Receive 390x844 · actions off screen": [],
@@ -54,7 +54,7 @@
     "filled": [
       "Receive 1 line"
     ],
-    "checkedText": 16,
+    "checkedText": 15,
     "checkedTargets": 10
   },
   "tomatoes": 19000,
@@ -70,7 +70,7 @@
     "filled": [
       "Count the Main store"
     ],
-    "checkedText": 14,
+    "checkedText": 13,
     "checkedTargets": 8
   },
   "To-Buy 390x844 · actions off screen": [],
@@ -83,7 +83,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 14,
+    "checkedText": 13,
     "checkedTargets": 6
   }
 }

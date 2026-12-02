@@ -9,14 +9,14 @@
     "small": [],
     "tinyText": [],
     "filled": [
-      "Ready"
+      "Done"
     ],
-    "checkedText": 106,
-    "checkedTargets": 31
+    "checkedText": 114,
+    "checkedTargets": 35
   },
   "requests": {
     "before": 0,
-    "during": 2
+    "during": 1
   },
   "climbMoved": 1,
   "Supervisor also needs you 390x844 · actions off screen": [],

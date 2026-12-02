@@ -29,7 +29,7 @@ One row per drawing in `html/` and `png/`. "Built in" is the milestone from `doc
 | `Cashier-Receipts` | 1280 × 800 | Cashier | Cashier · receipts | `/cashier/receipts` | U3 | built, scored 21/24 (T1) |
 | `Cashier-Till` | 1280 × 800 | Cashier | Cashier · till | `/cashier/till` | U3 | built, scored 21/24 (T1) |
 | `Kitchen` | 1920 × 1080 | Chef | Kitchen screen · 1920 × 1080 | `/kitchen (new)` | U5, needs E5 | built (T5, T8 changed), 20/24 (T8 round 3) |
-| `Store-Requests` | 1280 × 800 | Store keeper | Store keeper · requests | `/store/requests (new)` | U6, needs E7 | built (T8), 18/24, below the pass mark (T8 decision 34) |
+| `Store-Requests` | 1280 × 800 | Store keeper | Store keeper · requests | `/store/requests (new)` | U6, needs E7 | built (T11 look rounds), 20/24 |
 | `Chef-Request-Phone` | 390 × 844 | Chef | Chef · phone · ask the store | `/kitchen/store (new)` | U6, needs E7 | built (T8), 19/24, below the pass mark (T8 decision 34) |
 | `Order-Laptop` | 1440 × 900 | Manager | Manager · laptop · the same table | `/manager/operations/floor?tableId=` | U2 | built · scored 21/24 (T3, independent review) |
 | `Manager-Item` | 1440 × 900 | Manager | Manager · menu item and recipe | `/manager/menu/items/[id] (new)` | U7, needs E2 and E6 | drawn |
@@ -39,7 +39,7 @@ One row per drawing in `html/` and `png/`. "Built in" is the milestone from `doc
 | `Manager-Phone-Approve` | 390 × 844 | Manager | Manager · phone · approve a void | `/manager/approvals/[id] (new)` | U7 | drawn |
 | `Owner-Phone-Today` | 390 × 844 | Owner | Owner · phone · all branches | `/owner/today (new)` | U7 | drawn |
 | `Accountant-Phone-Costs` | 390 × 844 | Accountant | Accountant · phone · no cost yet | `/accounting/costs` | U7, needs E8 | drawn |
-| `Kitchen-Store` | 1280 × 800 | Chef | Kitchen · store running low, request written | `/kitchen/store` (new) | U6, needs E7 and E10 | built (T8), 19/24, below the pass mark (T8 decision 34) |
+| `Kitchen-Store` | 1280 × 800 | Chef | Kitchen · store running low, request written | `/kitchen/store` (new) | U6, needs E7 and E10 | built (T11 look rounds), 18/24, below the pass mark (T11 decision 28) |
 | `Chef-Waste-Phone` | 390 × 844 | Chef | Chef · phone · take out of stock | `/kitchen/store/take-out` (new) | U6, needs E6 | built (T8), 21/24 |
 | `Manager-Waste-Report` | 1440 × 900 | Manager | Manager · waste and sold out report | `/manager/reports/waste` (new) | U9, needs E11 | drawn |
 
