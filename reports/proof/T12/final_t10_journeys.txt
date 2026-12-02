@@ -1,6 +1,9 @@
-loadmaster: #9857 `t10-journeys` is waiting (weight 2, 1 job ahead) for 2 cores (3 of 3 in use); running: #9855 `api-unit` for 16s (usually 25s)
-loadmaster: #9857 `t10-journeys` started after waiting 33s
-t10-stack: database nimbus_event_t12_0763969c
+loadmaster: #9917 `t10-journeys` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use); running: #9908 `api-e2e` for 22s (usually 2m08s)
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 2m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
+loadmaster: #9917 `t10-journeys` started after waiting 3m45s
+t10-stack: database nimbus_event_t12_b997d3aa
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
   people             21
@@ -32,19 +35,19 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 87866 on :4200, branch cmx5cewj00003fo9x8dpjqeef
+t10-stack: API pid 36924 on :4200, branch cmx5fuxq800032hamt0fqwfxu
 
 Running 9 tests using 1 worker
 
-  ✓  1 [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar (5.7s)
-  ✓  2 [t10] › e2e/t10/journeys.spec.ts:91:5 › journey 1: add a menu item with a recipe and see its cost (4.6s)
-  ✓  3 [t10] › e2e/t10/journeys.spec.ts:141:5 › journey 2: add eight tables to Main hall (13.6s)
+  ✓  1 [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar (6.2s)
+  ✓  2 [t10] › e2e/t10/journeys.spec.ts:91:5 › journey 1: add a menu item with a recipe and see its cost (5.3s)
+  ✓  3 [t10] › e2e/t10/journeys.spec.ts:141:5 › journey 2: add eight tables to Main hall (13.8s)
   ✓  4 [t10] › e2e/t10/journeys.spec.ts:170:5 › journey 3: onboard a waiter and hand her the setup code (4.6s)
   ✓  5 [t10] › e2e/t10/journeys.spec.ts:211:5 › journey 4: a void, approved by the manager from the phone (1.2s)
   ✓  6 [t10] › e2e/t10/journeys.spec.ts:238:5 › journey 4b: answer a request for approval from the phone (a till difference) (1.0m)
-  ✓  7 [t10] › e2e/t10/journeys.spec.ts:268:5 › journey 5: receive a delivery and see the average cost change (12.2s)
-  ✓  8 [t10] › e2e/t10/journeys.spec.ts:305:5 › journey 6: close a count with a note (9.9s)
-  ✓  9 [t10] › e2e/t10/journeys.spec.ts:341:5 › owner screens across branches (10.9s)
+  ✓  7 [t10] › e2e/t10/journeys.spec.ts:268:5 › journey 5: receive a delivery and see the average cost change (12.1s)
+  ✓  8 [t10] › e2e/t10/journeys.spec.ts:305:5 › journey 6: close a count with a note (10.0s)
+  ✓  9 [t10] › e2e/t10/journeys.spec.ts:341:5 › owner screens across branches (10.8s)
 
   9 passed (2.1m)
-loadmaster: #9857 `t10-journeys` passed in 2m42s (exit 0; waited 33s)
+loadmaster: #9917 `t10-journeys` passed in 3m02s (exit 0; waited 3m45s)

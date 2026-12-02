@@ -1,46 +1,45 @@
-# T12 extra screens: fresh review scores
+# T12 extra screens: fresh design review
 
-Reviewer: a fresh design reviewer who built none of this. Source: `reports/proof/T12/beside/<name>.png` (drawing left, built right). Scored against `design/screens/README.md`.
-Twelve points, 0–2 each: action · controls apart · nothing cut · type · surfaces · colour · spacing · navigation · lists · numbers · few words · brand finish. Pass = 20/24 with no zero.
-Not counted against a screen: sticky bars overlapping mid-page in full-page captures, sheets pinned to the lower part of a full-page capture, demo figures that differ from the drawing, Paid against Sent, and the dimmed page behind a sheet.
+Reviewer: a separate reviewer who did not build any of this. Each screen is scored from `reports/proof/T12/beside/<name>.png` against `design/screens/README.md`.
+Twelve points, 0–2 each: action · controls · nothing cut · type · surfaces · colour · spacing · navigation · lists · numbers · few words · brand finish. A screen passes at 20/24 with no zero.
+Where the drawing shows a different screen, I scored the built screen against that drawing's layout. The demo data differs from the drawing, and I did not count that against any screen.
 
 | Screen | Score /24 | Lowest points | What would lift it (one line) |
 |---|---|---|---|
-| Owner-Branch | 19 | action 1, colour 1, lists 1, numbers 1, brand 1 | Bring back the drawing's "Day report so far" action and the week and how-it-was-paid cards, and drop "0 voids" from the paid-this-week subline. |
-| Owner-Branch-Phone | 16 | cut 1, type 1, spacing 1, numbers 1, brand 1 | Put "UGX" in the tile label as the drawing does so 402,000 fits on one line, and keep the four tiles the same height. |
-| Owner-Branches-Phone | 21 | colour 1, lists 1, brand 1 | Add the Open or warning chip on the row, and the "Closed yesterday" card once a day has closed. |
-| Owner-Alerts-Phone | 19 | action 1, controls 1, colour 1, lists 1, brand 1 | Show whether the alert-kind rows can be tapped (a chevron or a switch) and say who each kind goes to; ten plain rows look like text. |
-| Manager-Item | 17 | controls 1, cut 1, colour 1, spacing 1, lists 1, numbers 1 | Replace the "…" cost cells with "No cost" chips, and show the choice groups as rows with chevrons (as drawn), not navy and grey buttons whose meaning is unexplained. |
-| Manager-Item-Phone | 16 | controls 1, cut 1, surfaces 1, spacing 1, lists 1, numbers 1 | Make each ingredient one row (name, amount and unit, cost) instead of a three-field card inside a card; the page runs about five screens. Fix the "…" costs and the navy or grey choice buttons too. |
-| Accountant-Today-Phone | 20 | colour 1, nav 1, numbers 1, brand 1 | Do not lead with "Stock value UGX 0" while 142 of 149 items have no cost; say "Not known yet" and put the 142 badge on Costs. |
-| Report-Choose-Dates | 21 | spacing 1, numbers 1, brand 1 | Give the laptop sheet the phone's preset chips and dates with the day named ("Tue 1 Dec"), and close the empty gap above the buttons. |
-| Report-Other-Dates-Phone | 22 | numbers 1, few words 1 | Show the From and To dates as "Tue 1 Dec 2026", not "01/12/2026". |
-| Day-Close-Count | 18 | action 1, colour 1, spacing 1, lists 1, numbers 1, brand 1 | Give the count field a "UGX" prefix and a hint so the greyed button explains itself; group the 27 loose ends by kind so the wall of buttons reads. |
-| Day-Close-Reference | 18 | action 1, colour 1, spacing 1, lists 1, numbers 1, brand 1 | Same as Count: put a placeholder in the field and say why the button is grey. The list needs grouping. |
-| Day-Close-Carry | 20 | colour 1, spacing 1, lists 1, brand 1 | Group the open tables, the unsent lines and the money sections under headings; the sheet itself is right. |
-| Day-Close-Carry-Phone | 21 | colour 1, lists 1, few words 1 | Drop "Take payment or Carry to tomorrow or Walk-out" from all 18 table sublines and say it once in a section header. |
-| Manager-Today | 20 | action 1, colour 1, numbers 1, few words 1 | Make "Close the day" the one obvious action, and shorten the Sent-by-hour footnote so Paid 422,000 and Sent 2,932,000 do not puzzle a reader. |
-| Manager-Today-Phone | 21 | action 1, cut 1, colour 1 | Shorten the sold-out subline so "on" does not sit alone on its own line, and give the two buttons a clear lead. |
-| Owner-Phone-Today | 20 | cut 1, colour 1, numbers 1, few words 1 | Hide the branch bar when there is one branch (a full bar means nothing), stop "on" wrapping alone, and say "Paid", not "Sales", in the day-report line. |
-| Owner-Today-Laptop | 17 | action 1, colour 1, spacing 1, lists 1, numbers 1, brand 1 | Drop "Day report so far" once the day report card says the day closed, hide the full-width single-branch bar, and fill the space with the drawing's branch table. |
-| Owner-Branches | 20 | action 1, colour 1, spacing 1, brand 1 | Add the drawing's Download button and the "Now" status chip column. |
-| Report-Till | 21 | lists 1, numbers 1, brand 1 | Show "Not counted yet" under Difference, not "None", and add the drawing's when, what and who timeline under the till row. |
-| Report-Till-Phone | 21 | colour 1, numbers 1, brand 1 | Same "None" fix for Difference, and name the till and cashier in the header subline as drawn. |
+| Owner-Branch | 19 | brand 0, action 1, colour 1, lists 1 | Put back the week bars, "How it was paid", staff on today and the "Day report so far" button. The built screen has two of the drawing's five blocks. |
+| Owner-Branch-Phone | 20 | action 1, colour 1, lists 1, brand 1 | Add the "This week" day list from the drawing under the four tiles. |
+| Owner-Branches-Phone | 22 | colour 1, brand 1 | Give the branch row its status chip (Open, Till over, voids) and add the "Closed yesterday" card. |
+| Owner-Alerts-Phone | 19 | action 1, controls 1, colour 1, numbers 1, words 1 | Show times as people say them ("7 days", not "168 h") and shorten the repeated "To you straight away, on Today and here". Make it clear whether these rows can be tapped. |
+| Manager-Item | 16 | action 1, controls 1, cut 1, colour 1, spacing 1, lists 1, numbers 1, brand 1 | Show "Choices the guest can make" as rows with chevrons, as drawn, instead of filled navy tiles. Put a real figure or "No cost" where the cost cells show "…". Bring the long right column back to the drawing's height. |
+| Manager-Item-Phone | 15 | cut 1, surfaces 1, spacing 1, lists 1, numbers 1, brand 1 | Make each ingredient a one- or two-line row (name, amount and unit, cost) instead of a three-field form card. Use rows for the 12 choice buttons and remove the "…" costs. |
+| Accountant-Today-Phone | 22 | colour 1, numbers 1 | Put a count badge on Costs, as the drawing does. Drop the bare "UGX 0" headline while 142 items have no cost. |
+| Report-Choose-Dates | 22 | spacing 1, brand 1 | Add the quick ranges (Yesterday / Last week / This month) to the desktop panel, as the phone has, and use the empty space below the date fields. |
+| Report-Other-Dates-Phone | 23 | numbers 1 | Show dates as "Tue 1 Dec", not "01/12/2026", which can be read two ways. |
+| Day-Close-Count | 20 | controls 1, colour 1, spacing 1, lists 1 | Fold the 17 rows of three identical buttons into one way out per group (for example "Carry all open tables"). Shorten the sheet so it doesn't sit mostly empty. |
+| Day-Close-Reference | 20 | controls 1, colour 1, spacing 1, lists 1 | Same as Day-Close-Count: fewer repeated buttons and a shorter sheet. |
+| Day-Close-Carry | 20 | controls 1, colour 1, spacing 1, lists 1 | Same: fewer repeated buttons. The sheet itself reads well. |
+| Day-Close-Carry-Phone | 21 | colour 1, lists 1, words 1 | Add the group headings the desktop has (Open tables · Lines never sent · Tills · Payments) so 31 three-line rows can be scanned. |
+| Day-Close | 23 | colour 1 | Very close to the drawing. Mark a non-zero void total quietly so it stands out. |
+| Day-Close-Phone | 22 | colour 1, spacing 1 | Make the bottom "Close the day" button full width, with even side margins as in the drawing. It currently ends short of the right edge. |
+| Manager-Today | 22 | colour 1, words 1 | Shorten the footnote under the chart ("Lines sent, at their price before a bill discount…"). |
+| Manager-Today-Phone | 22 | colour 1, words 1 | Fix the one-word line break in "…back on". |
+| Owner-Phone-Today | 22 | colour 1, lists 1 | With one branch, the full-width bar carries no meaning. Drop it or compare against yesterday, and give the branch row a chevron. |
+| Owner-Today-Laptop | 19 | colour 1, spacing 1, lists 1, words 1, brand 1 | Fill the empty canvas with the branch table and the closed-yesterday card from the drawing. Rename "Day report so far" after the day has closed. The branch row needs a chevron. |
+| Owner-Branches | 19 | action 1, colour 1, lists 1, brand 1 | Add the "Now" status column, the Download action and "as at" in the header, and show that the row opens the branch. |
+| Report-Till | 21 | lists 1, numbers 1, brand 1 | Add the drawing's When / What / Who timeline of drawer events. Show "Not counted" rather than "—" or "None" for Difference. |
+| Report-Till-Phone | 21 | colour 1, numbers 1, brand 1 | Show "Not counted yet" for Difference, not "None", which reads as "no difference". Mark "Not counted" in a warning tone. |
 
-## Screens under 20 (8)
+## Screens under 20
 
-- Owner-Branch-Phone 16: the money tiles break "UGX / 402,000" over two lines and the subline wraps, so the tiles are uneven and squeezed.
-- Manager-Item-Phone 16: very long page made of nested cards; "…" stands in for missing costs (rule 3 bans "…"); a navy or grey choice button does not say what it means.
-- Manager-Item 17: "…" costs, choice groups drawn as filled or tonal buttons instead of rows, and many navy fills on one screen.
-- Owner-Today-Laptop 17: a "Day report so far" button sits beside a card saying the day is closed, the single-branch bar adds nothing, and most of the screen is empty.
-- Day-Close-Count 18 and Day-Close-Reference 18: sheet fields have no prefix or hint, the greyed button gives no reason, and 27 ungrouped rows each carry two or three buttons.
-- Owner-Branch 19: no action, and most of the drawing's content is missing.
-- Owner-Alerts-Phone 19: the alert-kind rows give no sign that they can be tapped.
-
-No screen has a zero point.
+- **Manager-Item-Phone: 15.** The page is very long (about 10,600 px). Each ingredient is a stacked three-field card, the 12 choices are full-width buttons, and two cost cells show "…".
+- **Manager-Item: 16.** Most of the "Choices the guest can make" are filled navy tiles, and "No offer" is too, so "Save item" is no longer the only filled button. That breaks README rule 3, and filled does not clearly mean selected. Costs show "…", which rule 3 bans and which hides a figure.
+- **Owner-Branch: 19.** It has a zero on brand finish: the week bars, payments, staff and the "Day report so far" button are all missing.
+- **Owner-Alerts-Phone: 19.** It uses "168 h", the same subline repeats on every row, and it is unclear whether the rows can be tapped.
+- **Owner-Today-Laptop: 19.** The page is sparse against the drawing, and "Day report so far" still shows after the day has closed.
+- **Owner-Branches: 19.** It has no status column and no Download, and the row does not show that it opens the branch.
 
 ## Findings that break use
 
-None found that stops a person finishing a task. Two need checking before they mislead someone:
-- **Different "needs you" counts:** Owner-Alerts-Phone says "0 need you", but Owner-Phone-Today lists "Marinated olives is sold out" under Needs you, with a 1 badge on Alerts. Owner-Today-Laptop says "Nothing needs you at any branch". This may be capture timing; if it is not, the owner gets told different things on different screens.
-- **Difference shows "None" before the till is counted** (Report-Till, Report-Till-Phone): this reads as "the drawer matched". It should say "Not counted yet".
+None found. Nothing is clipped, nothing scrolls sideways, and every main action can be reached.
+
+Closest to breaking use: on Manager-Item (desktop and phone), the filled navy choice tiles do not say whether they are selected, attached or a button. Someone editing the item could misread which choices the guest gets. Fix this before calling Manager-Item done.

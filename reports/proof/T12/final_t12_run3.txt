@@ -1,6 +1,47 @@
-loadmaster: #9851 `t12-browser` is waiting (weight 2, 3 jobs ahead) for 2 cores (2 of 3 in use)
-loadmaster: #9851 `t12-browser` started after waiting 2m11s
-t10-stack: database nimbus_event_t12_a087d522
+loadmaster: #9907 `t12-browser` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9904 `api-e2e` for 6.0s (usually 2m13s)
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 2m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 3m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 4m00s)
+loadmaster: #9907 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 5m00s)
+loadmaster: #9907 `t12-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9907 `t12-browser` resumed its place in line
+loadmaster: #9907 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9905 `test` for 2m57s (usually 19m22s)
+qrun: queued, 1 ahead, ~4 min (waiting 6m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 7m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 8m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 9m00s)
+loadmaster: #9907 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 10m00s)
+loadmaster: #9907 `t12-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9907 `t12-browser` resumed its place in line
+loadmaster: #9907 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9905 `test` for 7m57s (usually 19m22s)
+qrun: queued, 1 ahead, ~4 min (waiting 11m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 12m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 13m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 14m00s)
+loadmaster: #9907 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 15m00s)
+loadmaster: #9907 `t12-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9907 `t12-browser` resumed its place in line
+loadmaster: #9907 `t12-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #9905 `test` for 12m57s (usually 19m22s)
+qrun: queued, 1 ahead, ~4 min (waiting 16m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 17m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 18m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 19m00s)
+loadmaster: #9907 `t12-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 0 ahead, ~2 min (waiting 20m00s)
+loadmaster: #9907 `t12-browser` gave up after waiting 5m00s (next in line) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run t12-browser` again from /Users/mosesmazune/Code/nimbus-t10 within 120s: it resumes its place in line
+loadmaster: #9907 `t12-browser` resumed its place in line
+loadmaster: #9907 `t12-browser` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9906 `web-e2e` for 59s
+qrun: queued, 0 ahead, ~2 min (waiting 21m00s)
+loadmaster: #9907 `t12-browser` started after waiting 1m50s
+t10-stack: database nimbus_event_t12_49c41bb6
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
   people             21
@@ -32,19 +73,19 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 85816 on :4200, branch cmx5cbqui00034zgj9o9bl66g
+t10-stack: API pid 31433 on :4200, branch cmx5fms4i000313daix84roow
 
 Running 9 tests using 1 worker
 
-  ✓  1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (10.3s)
-  ✓  2 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (25.6s)
-  ✓  3 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (1.0s)
+  ✓  1 [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes (10.9s)
+  ✓  2 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (26.1s)
+  ✓  3 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (1.1s)
   ✓  4 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (2.6s)
-  ✓  5 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (4.7s)
-  ✓  6 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (2.8s)
-  ✓  7 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.2s)
-  ✓  8 [t12] › e2e/t12/journeys.spec.ts:332:5 › the other settings save and read back from the server (4.9s)
-  ✓  9 [t12] › e2e/t12/journeys.spec.ts:378:5 › Today and the bars show alerts that clear by themselves (5.6s)
+  ✓  5 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (4.9s)
+  ✓  6 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (2.7s)
+  ✓  7 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.1s)
+  ✓  8 [t12] › e2e/t12/journeys.spec.ts:332:5 › the other settings save and read back from the server (4.8s)
+  ✓  9 [t12] › e2e/t12/journeys.spec.ts:378:5 › Today and the bars show alerts that clear by themselves (25.6s)
 
-  9 passed (1.0m)
-loadmaster: #9851 `t12-browser` passed in 1m42s (exit 0; waited 2m11s)
+  9 passed (1.4m)
+loadmaster: #9907 `t12-browser` passed in 2m03s (exit 0; waited 1m50s)

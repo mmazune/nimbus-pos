@@ -384,7 +384,8 @@ test("Today and the bars show alerts that clear by themselves", async ({ browser
   await lap.goto("/manager/overview");
   const need = lap.getByRole("button", { name: new RegExp(`${item!.name} is sold out`) });
   await expect(need).toBeVisible({ timeout: 30_000 });
-  await expect(lap.getByRole("link", { name: /^Alerts, \d+/ }).or(lap.getByRole("button", { name: /^Alerts, \d+/ }))).toBeVisible();
+  // The bell's count is polled every 20 s, like Needs you: the same 30 s wait.
+  await expect(lap.getByRole("link", { name: /^Alerts, \d+/ }).or(lap.getByRole("button", { name: /^Alerts, \d+/ }))).toBeVisible({ timeout: 30_000 });
   await prove(lap, "Manager-Today");
   const ph = await signIn(browser, "manager1", PHONE);
   await ph.goto("/manager/overview");
