@@ -40,4 +40,10 @@ read ([code]); "?" is unknown until a probe or a reading rules it.
 
 | # | how bad | what happens | evidence | fixed where | state |
 |---|---|---|---|---|---|
-| (filled as findings are proven; see `docs/reviews/final-review.md`) | | | | | |
+| B1 | blocker | a MoMo callback with no sign-in pays a voided bill; an intent can ask more than the balance; one delivery repeated pays two or three times | `rf-momo` [live], red 3 of 3 (race: 2 of 3) | T15, `payments.service.ts:642-813` | open |
+| B2 | blocker | a seating part-move then a "not made" void returns served stock | `rf-stock` [live] 1,000 g, expected 850 | T15, `seating.service.ts:808` | open |
+| B3 | blocker | two cancels of one booking free its seats twice | `rf-stock` [live] sold −2 | T15, `events.service.ts:575-616` | open |
+| B4 | blocker | the drawer's expected cash counts a cash refund twice and subtracts card refunds | `rf-money` [live] 20,000 for 50,000; 60,000 for 80,000 | T15, `tills.service.ts:505-588`, `shifts.service.ts:293-362` | open |
+| R1, R2 | blocker if proven | rights from another branch or organisation apply here | [code], probes to write | T15 | open |
+| S1–S22 | should-fix | listed in the review, ten of them [live] | `docs/reviews/final-review.md` | T15 / T14 by row | open |
+| N1–N8 | note | listed in the review | [code] | T15 / T14 | open |

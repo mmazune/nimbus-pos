@@ -1,0 +1,19 @@
+loadmaster: #20928 `db-generate` is waiting (weight 1, 5 jobs ahead) for 1 core (3 of 3 in use); running: #20914 `test` for 5m28s (usually 9m19s), #20923 `db-generate` for 6.5s
+loadmaster: #20928 `db-generate` started after waiting 3m58s
+
+> nimbus-pos@0.0.0 db:generate /Users/mosesmazune/Code/nimbus-rf
+> pnpm --filter @nimbus-pos/db db:generate
+
+
+> @nimbus-pos/db@0.1.0 db:generate /Users/mosesmazune/Code/nimbus-rf/packages/db
+> prisma generate
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 11.56s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+
+loadmaster: #20928 `db-generate` passed in 16s (exit 0; waited 3m58s)

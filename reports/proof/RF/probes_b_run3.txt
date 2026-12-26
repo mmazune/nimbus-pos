@@ -1,0 +1,4 @@
+loadmaster: #20948 `api-e2e` resumed its place in line
+loadmaster: #20948 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #20940 `test` for 11m31s (usually 15m51s)
+loadmaster: #20948 `api-e2e` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #20948 `api-e2e` left the line without running (exit 143; waited 6m10s)

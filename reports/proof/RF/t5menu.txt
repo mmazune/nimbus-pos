@@ -1,0 +1,1161 @@
+loadmaster: #21116 `rf-browser` is waiting (weight 2, 3 jobs ahead) for 2 cores (2 of 3 in use)
+loadmaster: #21116 `rf-browser` started after waiting 1m54s
+rf-stack: database nimbus_event_rf_cae6697e
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-rf/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+rf-stack: API pid 28887 on :4200, branch cmy4n0duh0003p6897zl8edf9
+
+Running 80 tests using 1 worker
+
+[1/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  1) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[3/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  2) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat1/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat1/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[5/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  3) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat2/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat2/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[6/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[7/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  4) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat3/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat3/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[9/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  5) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat4/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat4/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[11/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  6) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat5/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat5/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[13/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  7) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat6/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat6/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[14/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[15/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  8) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat7/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat7/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[16/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[17/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  9) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat8/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[18/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[19/80] [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  10) [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat9/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1024x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[20/80] [vp-1024x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[21/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  11) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[22/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[23/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  12) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat1/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat1/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[24/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[25/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  13) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat2/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat2/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[26/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[27/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  14) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat3/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat3/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[28/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[29/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  15) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat4/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat4/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[30/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[31/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  16) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat5/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat5/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[32/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[33/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  17) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat6/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat6/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[34/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[35/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  18) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat7/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat7/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[36/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[37/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  19) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat8/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[38/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[39/80] [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  20) [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat9/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1366x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[40/80] [vp-1366x768] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[41/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  21) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[42/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[43/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  22) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat1/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat1/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[44/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[45/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  23) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat2/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat2/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[46/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[47/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  24) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat3/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat3/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[48/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[49/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  25) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat4/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat4/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[50/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[51/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  26) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat5/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat5/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[52/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[53/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  27) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat6/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat6/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[54/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[55/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  28) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat7/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat7/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[56/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[57/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  29) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat8/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[58/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[59/80] [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  30) [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat9/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[60/80] [vp-1440x900] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[61/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  31) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[62/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[63/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  32) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat1/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat1/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[64/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[65/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  33) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat2/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat2/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[66/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[67/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  34) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat3/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat3/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[68/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[69/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  35) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat4/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat4/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[70/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[71/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  36) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat5/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat5/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[72/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[73/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  37) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat6/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat6/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[74/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[75/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  38) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat7/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat7/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[76/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[77/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  39) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat8/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[78/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[79/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  40) [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat9/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1920x1080-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[80/80] [vp-1920x1080] › e2e/t5/menu.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+  40 failed
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1024x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1366x768] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1920x1080] › e2e/t5/menu.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+  40 did not run
+loadmaster: #21116 `rf-browser` failed in 1m08s (exit 1; waited 1m54s)

@@ -1,0 +1,11 @@
+== db_generate 17:01:40
+   exit 0  loadmaster: #20925 `db-generate` passed in 12s (exit 0; waited 8m02s)
+== db_migrate 17:09:55
+   exit 0  loadmaster: #20933 `db-migrate-deploy` passed in 4.0s (exit 0; waited 7m37s)
+== db_seed 17:17:37
+   exit 0  loadmaster: #20941 `db-seed` passed in 14s (exit 0; waited 1m16s)
+== api_typecheck 17:19:07
+   exit 75  loadmaster: #20947 `api-typecheck` gave up after waiting 10m00s (2 jobs ahead) for 2 cores (4 of 3 in use) (exit 75)
+== api_build 17:29:08
+   exit 75  loadmaster: #20972 `api-build` gave up after waiting 10m00s (7 jobs ahead) for 2 cores (2 of 3 in use) (exit 75)
+== check_event 17:39:08

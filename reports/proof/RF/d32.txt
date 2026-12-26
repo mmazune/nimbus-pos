@@ -1,0 +1,2041 @@
+loadmaster: #21089 `rf-browser` resumed its place in line
+loadmaster: #21089 `rf-browser` is waiting (weight 2, 3 jobs ahead) for 2 cores (2 of 3 in use); running: #21064 `test` for 7m50s (usually 9m19s)
+loadmaster: #21089 `rf-browser` started after waiting 3m36s
+rf-stack: database nimbus_event_rf_8474954c
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-rf/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+rf-stack: API pid 48201 on :4200, branch cmy4mbqsa0003esrfxce9b33s
+
+Running 80 tests using 1 worker
+
+[1/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  1) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  2) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  3) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  4) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  5) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[6/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  6) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[7/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  7) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  8) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[9/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  9) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  10) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[11/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  11) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  12) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  13) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[14/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  14) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[15/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  15) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[16/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  16) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[17/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  17) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[18/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  18) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[19/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  19) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[20/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  20) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1024x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[21/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  21) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[22/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  22) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[23/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  23) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[24/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  24) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[25/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  25) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[26/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  26) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[27/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  27) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[28/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  28) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[29/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  29) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[30/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  30) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[31/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  31) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[32/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  32) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[33/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  33) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[34/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  34) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[35/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  35) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[36/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  36) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[37/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  37) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[38/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  38) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[39/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  39) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1366x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[40/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  40) [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1366x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[41/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  41) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[42/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  42) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[43/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  43) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[44/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  44) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[45/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  45) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[46/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  46) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[47/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  47) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[48/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  48) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[49/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  49) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[50/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  50) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[51/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  51) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[52/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  52) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[53/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  53) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[54/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  54) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[55/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  55) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[56/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  56) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[57/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  57) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[58/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  58) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[59/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  59) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1440x900-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[60/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  60) [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1440x900-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[61/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  61) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[62/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  62) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[63/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  63) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[64/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  64) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[65/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  65) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[66/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  66) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[67/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  67) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[68/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  68) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[69/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  69) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[70/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  70) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[71/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  71) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[72/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  72) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[73/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  73) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[74/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  74) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[75/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  75) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[76/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  76) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[77/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  77) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[78/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  78) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[79/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+  79) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1920x1080-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[80/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+  80) [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--cb80d-on-the-first-tap-stays-open-vp-1920x1080-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  80 failed
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+    [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open 
+loadmaster: #21089 `rf-browser` failed in 2m16s (exit 1; waited 3m36s)

@@ -3,3 +3,31 @@
 == api_build 18:23:19
    exit 0 (75-retries 1) loadmaster: #21016 `api-build` started after waiting 5m10s loadmaster: #21016 `api-build` passed in 16s (exit 0; waited 5m10s) 
 == web_rebuild 18:38:46
+   exit 0 (75-retries 1) loadmaster: #21024 `rf-web-rebuild` started after waiting 1m41s loadmaster: #21024 `rf-web-rebuild` passed in 1m13s (exit 0; waited 1m41s) 
+== d35 18:51:42
+   exit 1 (75-retries 0)   40 failed loadmaster: #21062 `rf-browser` failed in 1m36s (exit 1; waited 4m57s) 
+== d32 18:58:16
+   exit 1 (75-retries 1)   80 failed loadmaster: #21089 `rf-browser` failed in 2m16s (exit 1; waited 3m36s) 
+== probes_run2 19:14:09
+   exit 1 (75-retries 1) Tests:       16 failed, 4 passed, 20 total loadmaster: #21104 `api-e2e` failed in 36s (exit 1; waited 4m45s) 
+== t5menu 19:29:31
+   exit 1 (75-retries 0)   40 failed loadmaster: #21116 `rf-browser` failed in 1m08s (exit 1; waited 1m54s) 
+== web_stop 19:32:35
+   exit 0 (75-retries 0) loadmaster: #21120 `rf-web-stop` started loadmaster: #21120 `rf-web-stop` passed in 2.1s (exit 0) 
+== probes_run3 19:32:37
+   exit 1 (75-retries 0) Tests:       16 failed, 4 passed, 20 total loadmaster: #21121 `api-e2e` failed in 40s (exit 1; waited 11s) 
+== baseline_api_typecheck 19:33:29
+   exit 0 (75-retries 0) loadmaster: #21126 `api-typecheck` started loadmaster: #21126 `api-typecheck` passed in 20s (exit 0) 
+== baseline_check_event 19:33:49
+   exit 0 (75-retries 0) loadmaster: #21128 `check-event` started loadmaster: #21128 `check-event` passed in 1.1s (exit 0) 
+== baseline_check_ui 19:33:50
+   exit 0 (75-retries 0) loadmaster: #21129 `check-ui` started loadmaster: #21129 `check-ui` passed in 0.7s (exit 0) 
+== baseline_web_typecheck 19:33:51
+   exit 0 (75-retries 1) loadmaster: #21130 `web-typecheck` started after waiting 1m31s loadmaster: #21130 `web-typecheck` passed in 17s (exit 0; waited 1m31s) 
+== baseline_api_unit 19:45:39
+   exit 0 (75-retries 2) Tests:       1340 passed, 1340 total loadmaster: #21138 `api-unit` passed in 1m19s (exit 0; waited 6m19s) 
+== baseline_db_seed 20:13:19
+   exit 0 (75-retries 0) loadmaster: #21143 `db-seed` started loadmaster: #21143 `db-seed` passed in 13s (exit 0) 
+== baseline_api_e2e 20:13:32
+   exit 1 (75-retries 1) Tests:       17 failed, 6 skipped, 1454 passed, 1477 total loadmaster: #21144 `api-e2e` failed in 6m18s (exit 1; waited 9m58s) 
+== done 20:39:49

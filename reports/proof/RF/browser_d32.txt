@@ -1,0 +1,3 @@
+loadmaster: #20999 `rf-browser` is waiting (weight 2, 10 jobs ahead) for 2 cores (2 of 3 in use) and `rf-api-4200` in its checkout (1 of 1 could be in use when #20959 `test-files` starts, with jobs ahead that could run beside it); running: #20940 `test` for 10m07s (usually 15m51s)
+loadmaster: #20999 `rf-browser` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #20999 `rf-browser` left the line without running (exit 143; waited 7m34s)

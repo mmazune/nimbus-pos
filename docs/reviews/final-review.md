@@ -31,17 +31,16 @@ before each of your phases; it is updated after each RF step.
 | # | owner | where | what goes wrong | probe | smallest fix |
 |---|---|---|---|---|---|
 | B1 | T15 | `apps/api/src/modules/payments/payments.controller.ts:206-224`, `payments.service.ts:642-813` | The MTN/Airtel callback has no sign-in and no signature check. It runs with no order lock and no order-status check. It does not cap the amount at the balance. It takes the amount from the body (`confirmedAmount = payload.amount`). It turns a CANCELLED intent into SUCCEEDED. It dedupes by find-then-create with no unique index. **[live]**:
-- a callback after the bill was voided wrote a COMPLETED 20,000 MOMO payment on the VOIDED bill;
-- an intent of 50,000 on a 20,000 bill was accepted (201, not 409).
+- a callback after the bill was voided wrote a COMPLETED 20,000 MOMO payment on the VOIDED bill (red in 3 runs of 3);
+- an intent of 50,000 on a 20,000 bill was accepted (201, not 409; red in 3 of 3);
+- four identical deliveries at once wrote **3 payments in run 2 and 2 in run 3** (one in run 1): the find-then-create race is real, red in 2 runs of 3.
 
-**Withdrawn after the probe:**
-- a callback claiming 2,000,000 recorded no more than the intent's 20,000;
-- four identical deliveries at once wrote one payment (green in run 1).
+**Withdrawn after the probe:** a callback claiming 2,000,000 recorded no more than the intent's 20,000 (green in 3 of 3).
 
-What stands: anyone holding an intent's `externalId` can close that bill as paid, with no sign-in. | `rf-momo` (2 red, 2 green) | Verify the provider's signature, or fetch the status server to server (data-money rule 5). Process under the order lock: refuse VOIDED/CLOSED, cap at the intent's own amount, accept the change only from REQUIRES_ACTION/PENDING. Add a unique partial index on MOMO `(order_id, transaction_id)`. Cap `createPaymentIntent` at the balance. |
+What stands: anyone holding an intent's `externalId` can close that bill as paid, with no sign-in, and one delivery repeated by the provider can pay the bill two or three times. | `rf-momo` (3 red, 1 green) | Verify the provider's signature, or fetch the status server to server (data-money rule 5). Process under the order lock: refuse VOIDED/CLOSED, cap at the intent's own amount, accept the change only from REQUIRES_ACTION/PENDING. Add a unique partial index on MOMO `(order_id, transaction_id)`. Cap `createPaymentIntent` at the balance. |
 | B2 | T15 | `apps/api/src/modules/seating/seating.service.ts:808` (`moveLine`) | A part-move of a sent line copies `line.metadata` as it is, not `partMetadata(line)`, so the copy is outside the stock lineage (F9's fix `7305607` touched only `pos-handoff`). Voiding the rest "not made" then gives back the whole sale, including the portion still served on the other table. | `rf-stock`: 3 sent, 1 moved, 2 voided not made. The shelf should read 850 g and read **1,000 g [live]** | `metadata: partMetadata(line)` at `seating.service.ts:808` |
 | B3 | T15 | `apps/api/src/modules/events/events.service.ts:575-616` (`cancelBooking`), `:671` (`issueTickets`) | `cancelBooking` reads the status outside its transaction and decrements `soldCount` with no guard. Two cancels at once free the seats twice, and the event can then over-sell (F22's guarded UPDATE is defeated). Separately, `issueTickets` checks CONFIRMED before its lock and never re-reads it, so tickets can be issued on a booking cancelled meanwhile. | `rf-stock` "one booking cancelled twice at once": `soldCount` **−2 [live]**, expected 0 | Cancel in one transaction: `FOR UPDATE`, then `updateMany where status = CONFIRMED`, then decrement only if one row changed. Re-read the status in `issueTickets` after the lock. |
-| B4 | T15 | `apps/api/src/modules/tills/tills.service.ts:505-512, 564-588` (`computeExpectedCash`); `shifts.service.ts:293-362` repeats it | Expected cash subtracts every COMPLETED refund in the branch during the till's window, whatever its method and whichever till took the sale. It also counts only COMPLETED cash payments, so a cash payment refunded in full (now REFUNDED) leaves the sales and its refund is still subtracted: counted twice. A MoMo or card refund takes cash out of the drawer that never left it. The cashier's count then shows a shortage that does not exist. | `rf-money`, a full cash refund: float 50,000, then a 30,000 sale refunded in full. Expected cash should be 50,000 and reads **20,000 [live]**. The card-refund probe is re-run in run 2: run 1 failed in its own set-up, because a MOMO close needs an intent. | Sum CASH payments COMPLETED or REFUNDED; subtract only refunds whose payment is CASH on this till. Do the same in the shift summary. |
+| B4 | T15 | `apps/api/src/modules/tills/tills.service.ts:505-512, 564-588` (`computeExpectedCash`); `shifts.service.ts:293-362` repeats it | Expected cash subtracts every COMPLETED refund in the branch during the till's window, whatever its method and whichever till took the sale. It also counts only COMPLETED cash payments, so a cash payment refunded in full (now REFUNDED) leaves the sales and its refund is still subtracted: counted twice. A MoMo or card refund takes cash out of the drawer that never left it. The cashier's count then shows a shortage that does not exist. | `rf-money`, a full cash refund: float 50,000, then a 30,000 sale refunded in full. Expected cash should be 50,000 and reads **20,000 [live]**. A card refund: a 20,000 card sale refunded takes cash out of the drawer, expected cash should stay 80,000 and reads **60,000 [live]** (runs 2 and 3; run 1 failed in its own set-up, because a MOMO close needs an intent, so the probe uses a card). | Sum CASH payments COMPLETED or REFUNDED; subtract only refunds whose payment is CASH on this till. Do the same in the shift summary. |
 
 ### Rights read as blockers, not yet probed [code]
 
@@ -77,6 +76,7 @@ listed for T15 to write before the fix. RF grades them [code] and does not count
 | S19 | T15 | `discounts/discounts.controller.ts:56-84`, `discounts.service.ts:141` | A discount asked on the device is still a PENDING `Discount` that the old `POST /pos/discounts/:id/approve` applies. That route has no stale check, no own-request check and no payment check, so the "bill changed, the request goes stale" fix (`68ca8f56`) can be gone round. | `rf-rights`: 50% asked on a 10,000 bill, the bill grew to 60,000, the old route approved it, and the bill's discount is **30,000 [live]** | Refuse `askedOnDevice` discounts on the old route (409 `ANSWER_THE_REQUEST`), or route them through `ApprovalRequestsService.answer`; leave them out of `/discounts/pending` |
 | S20 | T15 | `reliability/idempotency.service.ts:113-139, 223-270`, `bg3-reliability.service.ts:203-207` | A key whose first request ended in an unknown error is never re-run, which is correct. But the answer is a bare 409 with no code, so a device cannot tell it from any other refusal. T13's report tells the screens to "send a new key", which adds a line twice. A key left in flight past its expiry did answer with a code (green). | `rf-rights` [emulation: FAILED 500 set by SQL]: `body.code` **undefined [live]** | Give the 5xx case a code (`IDEMPOTENCY_OUTCOME_UNKNOWN`, with the order id); change the advice to "read again, then decide" |
 | S21 | T15 | `printing/printing.service.ts:573-600` (`again`) | "Print again" of a BILL job copies its `documentId`, so the guest gets the old version after the bill changed, with no new version and no warning. | `rf-rights`: bill v1 printed at 10,000, a line added (20,000), "again" printed **"Bill … v1 … UGX 10,000" [live]** | For BILL jobs call `printBill`, which makes a new version when the bill changed |
+| S22 | T15 | `docs/direction/rights-matrix.json` (no row), `packages/db/prisma/seed.ts:156, 705, 981, 1360, 1585, 1672`, `menu/menu-availability.controller.ts:67-87` | `pos:menu:availability:write` is seeded to Owner, Manager, Supervisor, Bartender and Chef and guards four routes, but the matrix file has no row for it, on any of the four branches. T6's rights walk therefore expects every role refused and is red on the merged tree: 20 mismatches. Its sibling check, "the seed matches the matrix", stays green because it walks only the keys the file lists, so a key missing from the file is never compared. | the full API e2e on `a19bc170`+RF: `t6-rights-matrix` "the permission guard refuses exactly…" **red, 20 mismatches [live]** (`reports/proof/RF/baseline_api_e2e.txt`); the only red test outside RF's probes | Add the key to `rights-matrix.json` with the holders the drawings mean; make the seed check also walk every seeded key that is missing from the file |
 | S18 | T15 | `stock/stores.service.ts:539-553`, `report-book.service.ts:1057` | Stock lost between stores writes no movement. Waste, used-against-sold and the day never see it, and a later count shows no difference because the kitchen's book never held the goods. | — | A `TRANSIT_LOSS` movement, or the shortfall booked as waste |
 
 ## Notes
@@ -110,35 +110,47 @@ listed for T15 to write before the fix. RF grades them [code] and does not count
 - **35, the menu case fails 2 runs in 10 (Grill button missing):** `apps/web/e2e/t1/approvals.spec.ts:30-31` opens an order on a random Terrace table (`terrace[Date.now() % terrace.length]`) and leaves it open. T5's case later opens T03 on terminal B as another waiter. When the random pick was T03 (1 in 16), the screen shows "This is Sanyu's table" and no group tiles, so Grill is never there. At 1/16 a run, two or more failures in ten runs happen about 13% of the time. T8 fixed the same pattern in two other specs (`24978dc4`). Ruled out: parallel workers (`workers: 1`), demo bookings on T5's tables, V06 in the chains, the shift, the Food tab role. Owner: T14, test-only (exclude `T5_TABLES` as T8 did).
 - **32, a lost Refund tap under load:** S11 above. The Refund tap sets local state only; a remount between the card's showing and the tap throws it away. Ruled out: the sheet returning null, a double-tap guard, an idempotency replay or a 409 (no request is sent on the tap), pointer interception.
 
-## Probes (step 3): run 1, 26 Dec 18:22, on `nimbus_event_rf_b`, 20 tests, 15 red, 5 green
+## Probes (step 3): three runs on `nimbus_event_rf_b`, 26 Dec 18:22, 19:14 and 19:32 [live]
 
-Each green probe has an in-test control, so it is known to have reached the path it checks.
+20 tests a run. Run 1: 15 red, 5 green (the card-refund probe broke in its own set-up and was fixed before run 2).
+Runs 2 and 3: 16 red, 4 green each, the same tests. Each green probe has an in-test control, so it is known to have
+reached the path it checks. Output: `reports/proof/RF/probes_run1_kept.txt`, `probes_run2.txt`, `probes_run3.txt`.
 
-| spec | test | run 1 | finding |
-|---|---|---|---|
-| `rf-momo` | a callback claiming 2,000,000 | green | withdrawn from B1 |
-| `rf-momo` | four identical callbacks at once | green (one payment) | withdrawn from B1 |
-| `rf-momo` | a callback on a bill voided meanwhile | red: a COMPLETED payment on a VOIDED bill | B1 |
-| `rf-momo` | an intent above the balance | red: 201 | B1 |
-| `rf-money` | one figure, one meaning (sales-by-waiter) | red: 20,000 against 40,000 / 15,000 | S3 |
-| `rf-money` | a card refund and expected cash | set-up error (a MOMO close needs an intent); changed to card, runs 2 and 3 | B4 (method part) |
-| `rf-money` | a full cash refund and expected cash | red: 20,000, expected 50,000 | B4 |
-| `rf-money` | a pending payment's way out | red: confirm 409 after the void | S1 |
-| `rf-money` | a post-close void in the day | red: 10,000 left over | S2 |
-| `rf-rights` | a chef marks a queued job PRINTED | red: 200 | S7 |
-| `rf-rights` | "again" on an old bill version | red: v1 at 10,000 printed | S21 |
-| `rf-rights` | 30 bills opened and 10 bills printed at once | green: every number once | allocator fine |
-| `rf-rights` | a key left in flight past expiry [emulation] | green: 409 with a code, nothing added | — |
-| `rf-rights` | a key that ended in a 5xx [emulation] | red: no code | S20 |
-| `rf-rights` | an old-route approval of a device discount | red: discount 30,000 applied | S19 |
-| `rf-rights` | a void request on a line moved away | green: 409 and closed | R-A4 of the read pass withdrawn |
-| `rf-stock` | seating move, then not made | red: 1,000 g | B2 |
-| `rf-stock` | two open counts | red: 800 g | S4 |
-| `rf-stock` | one PO received twice | red: 10,000 g | S5 |
-| `rf-stock` | one booking cancelled twice at once | red: sold −2 | B3 |
+| spec | test | run 1 | runs 2, 3 | finding |
+|---|---|---|---|---|
+| `rf-momo` | a callback claiming 2,000,000 | green | green, green | withdrawn from B1 |
+| `rf-momo` | four identical callbacks at once | green (1 payment) | **red (3), red (2)** | B1: a race, 2 runs in 3 |
+| `rf-momo` | a callback on a bill voided meanwhile | red: a COMPLETED payment on a VOIDED bill | red, red | B1 |
+| `rf-momo` | an intent above the balance | red: 201 | red, red | B1 |
+| `rf-money` | one figure, one meaning (sales-by-waiter) | red: 20,000 against 40,000 / 15,000 | red, red | S3 |
+| `rf-money` | a card refund and expected cash | set-up error (a MOMO close needs an intent) | red: 60,000, expected 80,000 | B4 (method part) |
+| `rf-money` | a full cash refund and expected cash | red: 20,000, expected 50,000 | red, red | B4 |
+| `rf-money` | a pending payment's way out | red: confirm 409 after the void | red, red | S1 |
+| `rf-money` | a post-close void in the day | red: 10,000 left over | red, red | S2 |
+| `rf-rights` | a chef marks a queued job PRINTED | red: 200 | red, red | S7 |
+| `rf-rights` | "again" on an old bill version | red: v1 at 10,000 printed | red, red | S21 |
+| `rf-rights` | 30 bills opened and 10 bills printed at once | green: every number once | green, green | allocator fine |
+| `rf-rights` | a key left in flight past expiry [emulation] | green: 409 with a code, nothing added | green, green | — |
+| `rf-rights` | a key that ended in a 5xx [emulation] | red: no code | red, red | S20 |
+| `rf-rights` | an old-route approval of a device discount | red: discount 30,000 applied | red, red | S19 |
+| `rf-rights` | a void request on a line moved away | green: 409 and closed | green, green | R-A4 of the read pass withdrawn |
+| `rf-stock` | seating move, then not made | red: 1,000 g | red, red | B2 |
+| `rf-stock` | two open counts | red: 800 g | red, red | S4 |
+| `rf-stock` | one PO received twice | red: 10,000 g | red, red | S5 |
+| `rf-stock` | one booking cancelled twice at once | red: sold −2 | red, red | B3 |
 
-Runs 2 and 3 (rule 26, three runs for anything that races): results in `reports/proof/RF/probes_run2.txt` and
-`probes_run3.txt`, summarised in `reports/RF_REPORT.md`.
+Only one probe changed colour between runs: the four callbacks at once, the only one whose result depends on timing.
+
+### The rest of the tree, on `nimbus_event_rf_a` (26 Dec 19:33–20:20) [live]
+
+| check | result |
+|---|---|
+| `api-typecheck`, `web-typecheck` | exit 0 |
+| `check-event`, `check-ui`, `check-repo` | exit 0 |
+| `api-build` | exit 0 |
+| `api-unit` | 1,340 passed of 1,340 |
+| `db-seed` | exit 0 |
+| `api-e2e`, every spec | 1,454 passed, 6 skipped, 17 failed: the 16 red RF probes, plus T6's rights walk (S22) |
 
 ## Fix commits of T9 and T13 checked against what they claim to close (step 2)
 
