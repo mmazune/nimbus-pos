@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
 
-import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Text } from "@/components/kit";
+import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Segmented, Text } from "@/components/kit";
 import { DataTable, Fact, SidePanel, TextInput } from "@/components/kit/laptop";
 import { boCode, boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { figure, toCents, ugx } from "@/lib/backoffice/money";
@@ -10,23 +10,29 @@ import { clock, dateLabel } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
 import { Empty, Failed, Skeleton } from "@/screens/backoffice/parts";
 
-type View = "all" | "no-cost" | "changed";
+type View = "all" | "no-cost" | "changed" | "low-margin" | "dishes";
+type CostRow = { inventoryItemId: string; name: string; amount: number; displayUnit: string; costPerBase: string; value: string };
+type CostDish = { menuItemId: string; name: string; servingId: string | null; servingLabel: string | null; price: string; soldAs: string; cost: string | null; margin: string | null; marginPercent: string | null; noCostItems: Array<{ inventoryItemId: string; name?: string }>; rows: CostRow[] };
+const SOLD_WORD: Record<string, string> = { RECIPE: "Ingredient", AS_BOUGHT: "As bought", MEASURE: "Measure" };
+const dishName = (d: CostDish) => `${d.name}${d.servingLabel ? `, ${d.servingLabel}` : ""}`;
 const KIND_WORD = { COUNT: "Counted in pieces", WEIGHT: "Weighed", VOLUME: "Measured by volume" } as const;
 
 /**
  * Item costs (drawings Accountant-Costs, Accountant-Phone-Costs) on T6's cost
- * routes: the same stock items the manager set up; only the accountant sets
- * what they cost. "No cost yet" and "Cost changed" (from deliveries) are views.
- * What each item sells for and its margin need the menu, which the accountant's
- * role does not read today: left out and listed.
+ * routes and T9's cost per serving (`/api/cost/items`): the same stock items the
+ * manager set up; only the accountant sets what they cost. For each, what it
+ * sells for and its margin (an item sold as bought or by measure), the dishes it
+ * goes into, and "No cost yet", "Cost changed", "Margin under 30%" as views;
+ * "Dishes" lists each dish and serving with its cost and margin.
  */
 export function CostsScreen() {
   const router = useRouter();
   const items = useStockItems();
   const changes = useCostChanges();
   const levels = useLevels();
-  const write = useBoWrite([["stock"]]);
-  const view = (["all", "no-cost", "changed"].includes(String(router.query.view)) ? router.query.view : "all") as View;
+  const write = useBoWrite([["stock"], ["cost"], ["report"]]);
+  const dishes = useBoQuery<{ data: CostDish[]; total: number }>(["cost", "items"], "/api/cost/items");
+  const view = (["all", "no-cost", "changed", "low-margin", "dishes"].includes(String(router.query.view)) ? router.query.view : "all") as View;
   const itemId = typeof router.query.item === "string" ? router.query.item : undefined;
   const q = typeof router.query.q === "string" ? router.query.q.toLowerCase() : "";
   const moves = useBoQuery<{ data: Movement[] }>(["stock", "moves", itemId, "receive"], itemId ? `/api/stock/movements?inventoryItemId=${itemId}&type=RECEIVE&take=5` : null);
@@ -37,7 +43,19 @@ export function CostsScreen() {
   const changedIds = useMemo(() => new Set((changes.data?.data ?? []).map((c) => c.inventoryItemId)), [changes.data]);
   const all = useMemo(() => [...items.items].sort((a, b) => a.name.localeCompare(b.name)), [items.items]);
   const noCost = all.filter((i) => !hasCost(i));
-  const fullList = (view === "no-cost" ? noCost : view === "changed" ? all.filter((i) => changedIds.has(i.id)) : all).filter((i) => !q || i.name.toLowerCase().includes(q));
+  // Where each stock item goes (T9 cost per serving), and the dish it is sold as when it is sold as bought or by measure.
+  const usage = useMemo(() => {
+    const m = new Map<string, Array<{ dish: CostDish; row: CostRow }>>();
+    for (const d of dishes.data?.data ?? []) for (const r of d.rows) m.set(r.inventoryItemId, [...(m.get(r.inventoryItemId) ?? []), { dish: d, row: r }]);
+    return m;
+  }, [dishes.data]);
+  const soldAsIs = (id: string) => (usage.get(id) ?? []).find((u) => u.dish.soldAs !== "RECIPE" && u.dish.rows.length === 1)?.dish;
+  const lowMargin = all.filter((i) => {
+    const d = soldAsIs(i.id);
+    return d?.marginPercent !== null && d?.marginPercent !== undefined && Number(d.marginPercent) < 30;
+  });
+  const fullList = (view === "no-cost" ? noCost : view === "changed" ? all.filter((i) => changedIds.has(i.id)) : view === "low-margin" ? lowMargin : all).filter((i) => !q || i.name.toLowerCase().includes(q));
+  const dishList = (dishes.data?.data ?? []).filter((d) => !q || d.name.toLowerCase().includes(q));
   const list = fullList.slice(0, shownCount);
   const more = fullList.length > list.length ? <Button tone="tonal" onClick={() => setShownCount(shownCount + 15)}>{`Show ${Math.min(15, fullList.length - list.length)} more`}</Button> : null;
   const item = itemId ? items.byId.get(itemId) : undefined;
@@ -78,7 +96,7 @@ export function CostsScreen() {
     const onHand = here.reduce((a, l) => a + l.onHand, 0);
     const worth = here.reduce((a, l) => a + toCents(l.value), 0n);
     return (
-      <SidePanel title={item.name} line={k ? KIND_WORD[k] : "Not yet set as pieces, weight or volume"} onClose={() => go({ item: undefined })}>
+      <SidePanel title={item.name} line={k ? KIND_WORD[k] : "Not yet set as pieces, weight or volume"} onClose={phone ? undefined : () => go({ item: undefined })}>
         <div className="flex flex-col">
           <Text variant="cap" tone="muted">Cost now</Text>
           {hasCost(item) ? <Text variant="titleLg" as="p">{ugx(costPerDisplayCents(item))}</Text> : <Pill tone="amber">No cost yet</Pill>}
@@ -88,20 +106,45 @@ export function CostsScreen() {
         {(moves.data?.data ?? []).map((m) => (
           <Fact key={m.id} label={`Bought ${dateLabel(m.createdAt)}`} value={`${withUnit(m.amount, unit)}${m.unitCost ? ` at ${figure(perBaseToDisplayCents(m.unitCost))} a ${unit}` : ""}`} />
         ))}
+        {(() => {
+          const uses = usage.get(item.id) ?? [];
+          if (!uses.length) return <Text variant="sup" tone="muted">{"Not in any dish's recipe yet."}</Text>;
+          return (
+            <div className="flex flex-col">
+              <Text variant="cap" tone="muted">Where it goes</Text>
+              {uses.slice(0, 4).map((u) => (
+                <Fact key={`${u.dish.menuItemId}-${u.dish.servingId}`} label={dishName(u.dish)} value={`${withUnit(u.row.amount, unit)} · UGX ${figure(toCents(u.row.value))}${u.dish.marginPercent !== null ? ` · ${Math.round(Number(u.dish.marginPercent))}% margin` : ""}`} />
+              ))}
+              {uses.length > 4 ? <Text variant="sup" tone="muted">{`and ${uses.length - 4} more`}</Text> : null}
+            </div>
+          );
+        })()}
         {changedIds.has(item.id) ? <Banner tone="amber" title="Cost changed on a recent delivery" detail="More than 10% from the order or the average." /> : null}
         <TextInput label={`Set the cost yourself, a ${unit}`} value={cost ? `UGX ${figure(BigInt(cost.replace(/[^\d]/g, "") || "0") * 100n)}` : ""} placeholder={hasCost(item) ? `UGX ${costText(item)}` : "UGX"} onChange={(v) => setCost(v.replace(/[^\d]/g, ""))} inputMode="numeric" size={phone ? "touch" : "laptop"} />
         {said ? <Banner tone={said.tone} title={said.text} /> : null}
         <Button tone="filled" size={phone ? "touch" : "laptop"} disabled={!cost || write.isPending} onClick={() => void save()}>{write.isPending ? "Saving…" : "Save cost"}</Button>
-        {phone ? <Button tone="text" onClick={() => go({ item: undefined })}>Back to the list</Button> : null}
       </SidePanel>
     );
   };
 
+  // A phone shows three views (the drawing's segmented control); the cost-changed and low-margin
+  // views open from Today's alerts and the laptop's chips.
+  const phoneViews = (
+    <Segmented
+      label="View"
+      value={view === "no-cost" || view === "dishes" ? view : "all"}
+      onChange={(k) => go({ view: k === "all" ? undefined : k, item: undefined })}
+      options={[{ key: "all", label: "Items" }, { key: "no-cost", label: "No cost" }, { key: "dishes", label: "Dishes" }]}
+      fill
+    />
+  );
   const chips = (
     <div className="flex flex-wrap gap-kit-8">
       <Chip label="All" count={all.length} current={view === "all"} onClick={() => go({ view: undefined, item: undefined })} />
       <Chip label="No cost yet" count={noCost.length} current={view === "no-cost"} onClick={() => go({ view: "no-cost", item: undefined })} />
       <Chip label="Cost changed" count={changedIds.size} current={view === "changed"} onClick={() => go({ view: "changed", item: undefined })} />
+      <Chip label="Margin under 30%" count={lowMargin.length} current={view === "low-margin"} onClick={() => go({ view: "low-margin", item: undefined })} />
+      <Chip label="Dishes" count={dishes.data?.total ?? 0} current={view === "dishes"} onClick={() => go({ view: "dishes", item: undefined })} />
     </div>
   );
   const search = (phone: boolean) => (
@@ -117,18 +160,57 @@ export function CostsScreen() {
       laptopKey="costs"
       phoneKey="costs"
       panel={{ title: "Item costs", meta: `${all.length} items · as at ${dateLabel(new Date())}, ${clock(new Date())}`, actions: search(false) }}
-      phoneTitle="Costs"
-      phoneSummary={`${noCost.length} with no cost yet`}
+      phoneTitle={item ? item.name : "Costs"}
+      phoneSummary={item ? "Item cost" : `${noCost.length} with no cost yet`}
+      onPhoneBack={item ? () => go({ item: undefined }) : undefined}
     >
       {(phone) => {
         if (items.query.isError) return <Failed what="Item costs" onRetry={() => void items.query.refetch()} />;
         if (!items.query.data) return <Skeleton rows={6} />;
         if (phone && item) return panel(true);
+        if (view === "dishes") {
+          const dishCost = (d: CostDish) => (d.cost === null ? <Pill tone="amber">No cost yet</Pill> : figure(toCents(d.cost)));
+          return (
+            <div className="flex flex-col gap-kit-12">
+              {phone ? search(true) : null}
+              {phone ? phoneViews : chips}
+              {phone ? (
+                <Card label="Dishes">
+                  {dishList.length === 0 ? <Empty icon="revenue" line="No dish is sold by recipe, as bought or by measure yet." /> : (
+                    <RowGroup>
+                      {dishList.map((d) => (
+                        <Row key={`${d.menuItemId}-${d.servingId}`} chevron onClick={() => d.rows[0] && go({ view: undefined, item: d.rows[0].inventoryItemId })} title={dishName(d)} line={d.cost === null ? `Sells for ${figure(toCents(d.price))} · no cost yet` : `Sells for ${figure(toCents(d.price))} · costs ${figure(toCents(d.cost))}`} trailing={<Text variant="body" strong nowrap>{d.marginPercent === null ? "—" : `${Math.round(Number(d.marginPercent))}%`}</Text>} />
+                      ))}
+                    </RowGroup>
+                  )}
+                </Card>
+              ) : (
+                <DataTable
+                  label="Dishes"
+                  empty={<Empty icon="revenue" line="No dish is sold by recipe, as bought or by measure yet." />}
+                  columns={[
+                    { key: "name", label: "Dish or serving", span: 4, strong: true },
+                    { key: "price", label: "Sells for, UGX", span: 2, align: "end" },
+                    { key: "cost", label: "Costs, UGX", span: 2, align: "end" },
+                    { key: "left", label: "Left over, UGX", span: 2, align: "end" },
+                    { key: "pct", label: "Margin", span: 2, align: "end" },
+                  ]}
+                  rows={dishList.map((d) => ({
+                    id: `${d.menuItemId}-${d.servingId ?? ""}`,
+                    label: dishName(d),
+                    cells: { name: dishName(d), price: figure(toCents(d.price)), cost: dishCost(d), left: d.margin === null ? "—" : figure(toCents(d.margin)), pct: d.marginPercent === null ? "—" : `${Math.round(Number(d.marginPercent))}%` },
+                  }))}
+                />
+              )}
+              <Text variant="sup" tone="muted">Cost per serving comes from each recipe at the average cost of what is in the store; a dish with an ingredient that has no cost shows no margin until it is set.</Text>
+            </div>
+          );
+        }
         if (phone) {
           return (
             <>
               {search(true)}
-              {chips}
+              {phoneViews}
               <Card label="Items">
                 {list.length === 0 ? empty : (
                   <RowGroup>
@@ -136,7 +218,7 @@ export function CostsScreen() {
                       <Row
                         key={i.id}
                         title={i.name}
-                        line={`a ${displayUnit(i)}${changedIds.has(i.id) ? " · cost changed" : ""}`}
+                        line={`a ${displayUnit(i)}${changedIds.has(i.id) ? " · cost changed" : ""}${(usage.get(i.id) ?? []).length ? ` · used in ${(usage.get(i.id) ?? []).length}` : ""}`}
                         trailing={hasCost(i) ? <Text variant="body" strong nowrap>{costText(i)}</Text> : <Pill tone="amber">No cost yet</Pill>}
                         chevron
                         onClick={() => go({ item: i.id })}
@@ -159,21 +241,26 @@ export function CostsScreen() {
                 onOpen={(id) => go({ item: id })}
                 empty={empty}
                 columns={[
-                  { key: "name", label: "Item", span: 4, strong: true },
-                  { key: "kind", label: "How it is counted", span: 3 },
-                  { key: "unit", label: "Unit", span: 2 },
-                  { key: "cost", label: "Cost, UGX", span: 3, align: "end" },
+                  { key: "name", label: "Item", span: 3, strong: true },
+                  { key: "kind", label: "How it is sold", span: 2 },
+                  { key: "unit", label: "Unit", span: 1 },
+                  { key: "cost", label: "Cost, UGX", span: 2, align: "end" },
+                  { key: "sells", label: "Sells for", span: 2, align: "end" },
+                  { key: "margin", label: "Margin", span: 2, align: "end" },
                 ]}
                 rows={list.map((i) => {
-                  const k = kindOf(i);
+                  const d = soldAsIs(i.id);
+                  const uses = (usage.get(i.id) ?? []).length;
                   return {
                     id: i.id,
                     label: i.name,
                     cells: {
                       name: i.name,
-                      kind: k ? KIND_WORD[k] : "Not set",
+                      kind: d ? `${SOLD_WORD[d.soldAs] ?? "As bought"}${d.servingLabel ? ` · ${d.servingLabel}` : ""}` : uses ? "Ingredient" : "Not in a dish",
                       unit: displayUnit(i),
                       cost: hasCost(i) ? (changedIds.has(i.id) ? <Pill tone="amber">{`${costText(i)} · changed`}</Pill> : costText(i)) : <Pill tone="amber">No cost yet</Pill>,
+                      sells: d ? figure(toCents(d.price)) : uses ? `Used in ${uses} item${uses === 1 ? "" : "s"}` : "—",
+                      margin: d?.marginPercent !== null && d?.marginPercent !== undefined ? `${Math.round(Number(d.marginPercent))}%` : "",
                     },
                   };
                 })}

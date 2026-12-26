@@ -39,7 +39,7 @@ export const MORE_PATH: Record<BackOfficeRole, string> = {
 };
 
 export const ALERTS_PATH: Record<BackOfficeRole, string> = {
-  manager: "/manager/approvals",
+  manager: "/manager/overview",
   owner: "/owner/alerts",
   accountant: "/accounting/today",
 };

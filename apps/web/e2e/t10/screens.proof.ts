@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 // @ts-expect-error — plain ESM helper shared with the driver
 import * as venue from "./venue.mjs";
 // @ts-expect-error — plain ESM helper shared with the driver
-import { findBanned, ROUTES } from "./words.mjs";
+import { findBanned, REPORT_KEYS, ROUTES } from "./words.mjs";
 
 /**
  * T10 phase 7: the back office driven as a manager, an owner and an accountant on the demo
@@ -12,7 +12,8 @@ import { findBanned, ROUTES } from "./words.mjs";
  */
 const LAPTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const PROOF = `${__dirname}/../../../../reports/proof/T10/`;
+// T12 reruns name their own folder (T10_PROOF_DIR) so T10's record stays as it was proven.
+const PROOF = process.env.T10_PROOF_DIR || `${__dirname}/../../../../reports/proof/T10/`;
 
 async function signIn(browser: Browser, key: string, viewport = LAPTOP): Promise<Page> {
   const ctx = await browser.newContext({ viewport });
@@ -89,9 +90,9 @@ test("Done-when 4: no developer words on any back-office page, three roles, both
 
 test("every kept page is reachable from a bar or More", async ({ browser }) => {
   const fromScreens: Record<string, string[]> = {
-    manager: ["/manager/menu/items/new", "/manager/settings", "/manager/reports/runs", "/manager/reports/waste", "/manager/stock/count", "/manager/stock/receive", "/manager/stock/to-buy", "/manager/me", "/manager/settings/general"],
-    owner: [],
-    accountant: [],
+    manager: ["/manager/menu/items/new", "/manager/settings", "/manager/reports/runs", "/manager/reports/waste", "/manager/stock/count", "/manager/stock/receive", "/manager/stock/to-buy", "/manager/me", "/manager/settings/general", "/manager/overview/close", ...(REPORT_KEYS as string[]).map((k: string) => `/manager/reports/${k}`)],
+    owner: (REPORT_KEYS as string[]).map((k: string) => `/owner/reports/${k}`),
+    accountant: (REPORT_KEYS as string[]).map((k: string) => `/accounting/reports/${k}`),
   };
   for (const [key, role, more] of [["manager1", "manager", "/manager/more"], ["owner1", "owner", "/owner/more"], ["accountant1", "accountant", "/accounting/more"]] as const) {
     const page = await signIn(browser, key, LAPTOP);
@@ -159,9 +160,10 @@ test("writes from the screens reach the server", async ({ browser }) => {
   await expect(lap.getByText(/Order to Lakeview Butchery saved with 1 lines?\./)).toBeVisible();
 
   // A report download.
-  await lap.goto("/manager/reports");
+  // T12: the list no longer downloads; each report has its own Download (rule 23).
+  await lap.goto("/manager/reports/voids");
   const download = lap.waitForEvent("download");
-  await lap.getByRole("button", { name: "Download" }).first().click();
+  await lap.getByRole("button", { name: "Download", exact: true }).click();
   expect((await download).suggestedFilename()).toMatch(/\.csv$/);
 
   // Sold out and back, from the item screen.
