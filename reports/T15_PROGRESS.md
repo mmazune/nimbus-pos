@@ -21,7 +21,9 @@ RF review (`rf/final-review:docs/reviews/final-review.md`):
 | 1 four gaps + R29 | done: `t15-phase1` 41 cases, plus 11 related specs green under TZ=UTC | `9e264158` |
 | RF fixes | probes red first (15 of 20 red), then green: the 4 rf-* specs plus t6-stores, t13-numbers, t13-printing, t13-followups, t15-rf-fixes (61 cases); fixed: B1–B4, S1–S9, S15, S18, and three rf-rights probes with no row; S16 answered (D-S16); S9/S15 race test running | `b43a4f89` |
 | 2 reach register | done: nothing removed | `08c60851` |
-| 2b secrets and reset tokens | (d) and (e) red then green (`d86549d2`); (a)(b)(c) and RF R1/R2 red first (12 of 13 red on their own assertion), applied, green run going | `d86549d2` |
+| 3 image, stack, restore, RUNBOOK | done: 78 migrations in the image, health 200/503/200, production refusals, restore counts equal | `b6ff8077`, `1815c6fc` |
+| 4 both orders, real cases x3, contract | done: 1,533/0 in both orders on fresh databases, real cases 387/387 third run, contract green; the fire/undo fault found and fixed | `e77153be`, `8a2cd5f2` |
+| 2b secrets and reset tokens (see also e599d2df, cbfa0af6) | (d) and (e) red then green (`d86549d2`); (a)(b)(c) and RF R1/R2 red first (12 of 13 red on their own assertion), applied, green run going | `d86549d2` |
 | 3 ready to deploy | todo | |
 | 4 final engine run | todo | |
 
@@ -59,6 +61,8 @@ RF review (`rf/final-review:docs/reviews/final-review.md`):
 - D18 The contract test's baseline was recorded on the pre-T15 code: an export of `d21d847f` (`git archive`, not a worktree) in the scratchpad, on its own database `nimbus_event_t15_base`, with the T15 spec copied in. Every question must answer 2xx in both runs.
 - D20 "eslint clean on changed files" is read as T13 read it: 0 errors, warnings allowed (`no-explicit-any`, as around them). The 435 prettier errors in the changed files, most older than T15, were fixed by running the repository's own prettier on exactly those files; no lint script with `--fix`.
 - D21 The reviewer's four probe files (`rf-momo`, `rf-money`, `rf-rights`, `rf-stock`) are kept byte-identical to `rf/final-review` and left out of formatting and of the eslint set, so that what passes is the reviewer's own probe.
+- D22 Phase 4's first attempt is void for the Jest-order run: it reused the database run 1 had written (a manual reference already used, a posting already posted, a pay run already built), where T13 ran each order on a fresh database. The second attempt gives each run its own fresh database. The first attempt's default-order run did find one real fault, the fire/undo race, fixed in `e77153be` and passed alone ten times.
+- D23 The time limit in `t9-self-review` (a send under 2.5 s) and the 50-at-once case in `t13-numbers` fail when the Mac's load is high (load 23-35 from other sessions). An A/B under the same load shows the code before T15 failing the same limit (`phase4_timing_ab.txt`), so it is not a T15 regression. It is not loosened; it is listed for the owner as load-sensitive.
 - D19 `main.ts` runs the start-up guard and reads the key ring before it loads the application module, so a refused production start opens no database and no listener.
 
 ## Left out (and which milestone brings it)

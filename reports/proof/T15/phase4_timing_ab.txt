@@ -1,0 +1,27 @@
+T15 phase 4: is the 2.5 s send case slower because of T15? A/B under the same load, 2026-12-26.
+Script: scratchpad ab.sh. "base" is an export of d21d847f (the code before T15), "head" this tree
+after e77153be's parent; each on its own fresh database; t9-self-review + t13-numbers; alternated.
+
+== base 1 load { 32.65 27.41 23.18 }
+PASS test/t13-numbers.e2e-spec.ts (14.162 s)
+PASS test/t9-self-review.e2e-spec.ts (5.736 s)
+Tests:       14 passed, 14 total
+== head 1 load { 4.53 7.84 14.62 }
+PASS test/t13-numbers.e2e-spec.ts (17.387 s)
+PASS test/t9-self-review.e2e-spec.ts (6.45 s)
+Tests:       14 passed, 14 total
+== base 2 load { 3.61 7.17 14.07 }
+PASS test/t13-numbers.e2e-spec.ts (21.388 s)
+FAIL test/t9-self-review.e2e-spec.ts (14.215 s)
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+    Received:   2882
+Tests:       1 failed, 13 passed, 14 total
+== head 2 load { 9.59 8.15 13.88 }
+PASS test/t13-numbers.e2e-spec.ts (36.94 s)
+PASS test/t9-self-review.e2e-spec.ts (10.2 s)
+Tests:       14 passed, 14 total
+
+Reading: the code before T15 fails the same 2.5 s case under load (2,882 ms); HEAD passed both of
+its runs. t13-numbers passed on both trees. The time limit is load-sensitive and older than T15.
+Before this, alone on a fresh database at load 23-35: t9 4,814 ms (fail) and t13-numbers failed
+with "Unable to start a transaction in the given time" (pool wait under that load).
