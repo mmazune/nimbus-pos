@@ -92,7 +92,7 @@ export type SheetState =
  */
 export function changedWords(printedAt: string | null, printedTotal: string | null, lines: readonly OrderLineModel[]): string {
   const at = printedAt ? new Date(printedAt).getTime() : null;
-  const head = `Printed${printedAt ? ` at ${timeOf(printedAt)}` : ""}${printedTotal ? ` for ${formatMoney(toMinor(printedTotal))}` : ""}.`;
+  const head = `Printed${printedAt ? ` at ${timeOf(printedAt)}` : ""}${printedTotal && toMinor(printedTotal) !== null ? ` for ${formatMoney(toMinor(printedTotal) as number)}` : ""}.`;
   if (at === null) return head;
   const added = lines.filter((l) => l.state !== "voided" && l.sentAt && new Date(l.sentAt).getTime() > at);
   if (!added.length) return `${head} Something was taken off since.`;

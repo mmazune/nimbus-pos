@@ -70,6 +70,9 @@ export function HeldBar() {
   const running = useRef(false);
   const waiting = held.filter((p) => !p.refusal);
   const refused = held.filter((p) => p.refusal);
+  // The latest list, read inside the effect without making each new array re-run it.
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
 
   // The line is back: send each held order once, oldest first.
   useEffect(() => {
@@ -78,7 +81,7 @@ export function HeldBar() {
     setSending(true);
     void (async () => {
       let sent = 0;
-      for (const p of [...waiting].sort((a, b) => a.since.localeCompare(b.since))) {
+      for (const p of [...waitingRef.current].sort((a, b) => a.since.localeCompare(b.since))) {
         const r = await replayPlan(ctx, p);
         if (r.done) sent += 1;
         else if (r.dropped) break;

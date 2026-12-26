@@ -11,7 +11,7 @@ import { api, as, itemByName, openTable, pinSignIn, REPO, rule10, terminal, venu
  * laptop at 1440 × 900, the owner's phone. Each step is checked on the server. Run on a fresh venue
  * (T8's stack), three runs in a row; the day is closed last.
  */
-type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Json = Record<string, any>;
 const PROOF = join(REPO, "reports", "proof", "T14", "night");
 mkdirSync(PROOF, { recursive: true });
 const TERMINAL = { width: 1280, height: 800 };

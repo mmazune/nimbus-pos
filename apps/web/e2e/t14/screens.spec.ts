@@ -16,7 +16,7 @@ import { api, as, itemByName, openTable, pinSignIn, REPO, rule10, terminal, venu
  *      once when the line is back; a payment whose answer was lost is asked again and taken once
  * Screenshots go to reports/proof/T14/<Drawing>[-Phone].png, beside each drawing (beside.mjs).
  */
-type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Json = Record<string, any>;
 const PROOF = join(REPO, "reports", "proof", "T14");
 mkdirSync(PROOF, { recursive: true });
 const SIZES = [

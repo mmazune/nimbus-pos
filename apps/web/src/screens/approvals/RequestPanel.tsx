@@ -34,7 +34,7 @@ export const REQUEST_ICON: Record<string, OperationalIconName> = {
   VOID_LINE: "soldOut",
   DISCOUNT: "revenue",
   REFUND: "revenue",
-  TILL_VARIANCE: "till",
+  TILL_VARIANCE: "cashierTill",
 };
 
 function ugx(v: unknown): string | null {
@@ -82,7 +82,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-h-kit-row-s items-center justify-between gap-kit-12 shadow-kit-line-top first:shadow-none">
       <Text variant="sup" tone="muted">{label}</Text>
-      <Text variant="body" strong align="right">{value}</Text>
+      <Text variant="body" strong align="end">{value}</Text>
     </div>
   );
 }
