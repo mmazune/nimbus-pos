@@ -1,0 +1,329 @@
+loadmaster: #21001 `check-secrets-test` resumed its place in line
+loadmaster: #21001 `check-secrets-test` is waiting (weight 1, 7 jobs ahead) for 1 core (3 of 3 could be in use when #20943 `t14-suites` starts, beside #20959 `test-files`)
+qrun: queued, 7 ahead, ~16 min (waiting 1m00s)
+qrun: queued, 7 ahead, ~16 min (waiting 2m00s)
+qrun: queued, 7 ahead, ~16 min (waiting 3m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 4m00s)
+loadmaster: #21001 `check-secrets-test` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 6 ahead, ~14 min (waiting 5m00s)
+loadmaster: #21001 `check-secrets-test` gave up after waiting 5m00s (6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts) (exit 75)
+loadmaster: next: run `loadmaster run check-secrets-test -- /private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs` again from /Users/mosesmazune/Code/nimbus-t15 within 120s: it resumes its place in line
+loadmaster: #21001 `check-secrets-test` resumed its place in line
+loadmaster: #21001 `check-secrets-test` is waiting (weight 1, 6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts)
+qrun: queued, 6 ahead, ~14 min (waiting 6m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 7m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 8m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 9m00s)
+loadmaster: #21001 `check-secrets-test` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 6 ahead, ~14 min (waiting 10m00s)
+loadmaster: #21001 `check-secrets-test` gave up after waiting 5m00s (6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts) (exit 75)
+loadmaster: next: run `loadmaster run check-secrets-test -- /private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs` again from /Users/mosesmazune/Code/nimbus-t15 within 120s: it resumes its place in line
+loadmaster: #21001 `check-secrets-test` resumed its place in line
+loadmaster: #21001 `check-secrets-test` is waiting (weight 1, 6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts)
+qrun: queued, 6 ahead, ~14 min (waiting 11m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 12m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 13m01s)
+qrun: queued, 6 ahead, ~14 min (waiting 14m00s)
+loadmaster: #21001 `check-secrets-test` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 6 ahead, ~14 min (waiting 15m00s)
+loadmaster: #21001 `check-secrets-test` gave up after waiting 5m00s (6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts) (exit 75)
+loadmaster: next: run `loadmaster run check-secrets-test -- /private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs` again from /Users/mosesmazune/Code/nimbus-t15 within 120s: it resumes its place in line
+loadmaster: #21001 `check-secrets-test` resumed its place in line
+loadmaster: #21001 `check-secrets-test` is waiting (weight 1, 6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts)
+qrun: queued, 6 ahead, ~14 min (waiting 16m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 17m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 18m00s)
+qrun: queued, 6 ahead, ~14 min (waiting 19m00s)
+loadmaster: #21001 `check-secrets-test` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 6 ahead, ~14 min (waiting 20m00s)
+loadmaster: #21001 `check-secrets-test` gave up after waiting 5m00s (6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts) (exit 75)
+loadmaster: next: run `loadmaster run check-secrets-test -- /private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs` again from /Users/mosesmazune/Code/nimbus-t15 within 120s: it resumes its place in line
+loadmaster: #21001 `check-secrets-test` resumed its place in line
+loadmaster: #21001 `check-secrets-test` is waiting (weight 1, 6 jobs ahead) for 1 core (3 of 3 could be in use when #20954 `api-unit` starts)
+qrun: queued, 5 ahead, ~12 min (waiting 21m01s)
+qrun: queued, 2 ahead, ~6 min (waiting 22m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 23m01s)
+loadmaster: #21001 `check-secrets-test` started after waiting 3m12s
+TAP version 13
+# Subtest: private-key: a planted fake goes red, and the value is never printed
+not ok 1 - private-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 1.538833
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'private-key not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: aws-key: a planted fake goes red, and the value is never printed
+not ok 2 - aws-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.092875
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'aws-key not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: github-token: a planted fake goes red, and the value is never printed
+not ok 3 - github-token: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.111625
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'github-token not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: slack-token: a planted fake goes red, and the value is never printed
+not ok 4 - slack-token: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.064375
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'slack-token not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stripe-key: a planted fake goes red, and the value is never printed
+not ok 5 - stripe-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.060833
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'stripe-key not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: google-key: a planted fake goes red, and the value is never printed
+not ok 6 - google-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.059
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'google-key not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: jwt: a planted fake goes red, and the value is never printed
+not ok 7 - jwt: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.0545
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'jwt not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: db-url-password: a planted fake goes red, and the value is never printed
+not ok 8 - db-url-password: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.046667
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'db-url-password not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: assigned-secret: a planted fake goes red, and the value is never printed
+not ok 9 - assigned-secret: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.506833
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:28:3'
+  failureType: 'testCodeFailure'
+  error: 'assigned-secret not caught: []'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the placeholders this repository uses pass
+ok 10 - the placeholders this repository uses pass
+  ---
+  duration_ms: 1.193791
+  type: 'test'
+  ...
+# Subtest: a line marked as a deliberate fake is allowed; the next line is not
+not ok 11 - a line marked as a deliberate fake is allowed; the next line is not
+  ---
+  duration_ms: 1.255875
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:51:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   2
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 2
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:53:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: scanFiles reads files from disk and counts what it scanned
+not ok 12 - scanFiles reads files from disk and counts what it scanned
+  ---
+  duration_ms: 1.860583
+  type: 'test'
+  location: '/private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   {
+    -     file: 'dirty.env',
+    -     line: 1,
+    -     rule: 'assigned-secret'
+    -   }
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      file: 'dirty.env'
+      line: 1
+      rule: 'assigned-secret'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/787171450075/scratchpad/secrets-red/check-secrets.test.mjs:65:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 1
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125.029209
+loadmaster: #21001 `check-secrets-test` failed in 0.2s (exit 1; waited 3m12s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t15/20261226T151401Z-check-secrets-test.log

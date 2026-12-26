@@ -1,0 +1,100 @@
+loadmaster: #21108 `check-secrets-test` gave up after waiting 5m00s (2 jobs ahead) for 1 core (3 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run check-secrets-test` again from /Users/mosesmazune/Code/nimbus-t15 within 120s: it resumes its place in line
+loadmaster: #21108 `check-secrets-test` gave up after waiting 5m00s (2 jobs ahead) for 1 core (3 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run check-secrets-test` again from /Users/mosesmazune/Code/nimbus-t15 within 120s: it resumes its place in line
+loadmaster: #21108 `check-secrets-test` started after waiting 9.6s
+TAP version 13
+# Subtest: private-key: a planted fake goes red, and the value is never printed
+ok 1 - private-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 3.059625
+  type: 'test'
+  ...
+# Subtest: aws-key: a planted fake goes red, and the value is never printed
+ok 2 - aws-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.195458
+  type: 'test'
+  ...
+# Subtest: github-token: a planted fake goes red, and the value is never printed
+ok 3 - github-token: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.07975
+  type: 'test'
+  ...
+# Subtest: slack-token: a planted fake goes red, and the value is never printed
+ok 4 - slack-token: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.066917
+  type: 'test'
+  ...
+# Subtest: stripe-key: a planted fake goes red, and the value is never printed
+ok 5 - stripe-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.170792
+  type: 'test'
+  ...
+# Subtest: google-key: a planted fake goes red, and the value is never printed
+ok 6 - google-key: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.071958
+  type: 'test'
+  ...
+# Subtest: jwt: a planted fake goes red, and the value is never printed
+ok 7 - jwt: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.131167
+  type: 'test'
+  ...
+# Subtest: db-url-password: a planted fake goes red, and the value is never printed
+ok 8 - db-url-password: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.542041
+  type: 'test'
+  ...
+# Subtest: assigned-secret: a planted fake goes red, and the value is never printed
+ok 9 - assigned-secret: a planted fake goes red, and the value is never printed
+  ---
+  duration_ms: 0.670125
+  type: 'test'
+  ...
+# Subtest: the placeholders this repository uses pass
+ok 10 - the placeholders this repository uses pass
+  ---
+  duration_ms: 0.633625
+  type: 'test'
+  ...
+# Subtest: a value that starts with / is a secret unless the setting names a file, path or folder
+ok 11 - a value that starts with / is a secret unless the setting names a file, path or folder
+  ---
+  duration_ms: 0.215625
+  type: 'test'
+  ...
+# Subtest: a compose or shell reference to the environment is not a value; a value beside it still is
+ok 12 - a compose or shell reference to the environment is not a value; a value beside it still is
+  ---
+  duration_ms: 0.087875
+  type: 'test'
+  ...
+# Subtest: a line marked as a deliberate fake is allowed; the next line is not
+ok 13 - a line marked as a deliberate fake is allowed; the next line is not
+  ---
+  duration_ms: 0.069458
+  type: 'test'
+  ...
+# Subtest: scanFiles reads files from disk and counts what it scanned
+ok 14 - scanFiles reads files from disk and counts what it scanned
+  ---
+  duration_ms: 2.382958
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.241667
+loadmaster: #21108 `check-secrets-test` passed in 0.3s (exit 0; waited 9.6s)

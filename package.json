@@ -25,7 +25,9 @@
         "db:studio": "pnpm --filter @nimbus-pos/db db:studio",
         "check:event": "node tools/check-event.mjs",
         "check:ui": "node tools/check-ui.mjs",
-        "check:repo": "node tools/check-repo.mjs"
+        "check:repo": "node tools/check-repo.mjs",
+        "check:secrets": "node tools/check-secrets.mjs",
+        "verify": "node tools/check-secrets.mjs && node tools/check-repo.mjs && node tools/check-event.mjs"
     },
     "devDependencies": {
         "prettier": "^3.2.5",

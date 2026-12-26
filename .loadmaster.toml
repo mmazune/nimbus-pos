@@ -40,6 +40,24 @@ cmd = ["corepack", "pnpm@8.15.0", "check:event"]
 # Note: api-e2e-jest-order above names test/jest-e2e.jest-order.json, which arrives with t13; on a
 # tree without that file the task cannot find its config. Use api-e2e here.
 
+# T15 (26 Dec 2026): the secret scan (phase 2b (e)) and its test.
+[tasks.check-secrets]
+description = "pnpm check:secrets (no credential in anything git would commit)"
+weight = 1
+cmd = ["node", "tools/check-secrets.mjs"]
+
+[tasks.check-secrets-test]
+description = "node --test for check:secrets; pass another test file after -- to run that instead"
+weight = 1
+cmd = ["sh", "-c", "exec node --test \"${1:-tools/check-secrets.test.mjs}\"", "check-secrets-test"]
+
+# T15 phase 3: the production API image (deploy/api.Dockerfile), built for this machine's
+# architecture (arm64 here and on the Hetzner CAX21). The tag after -- (default nimbus-api:t15).
+[tasks.api-image]
+description = "docker build of deploy/api.Dockerfile (the production API image)"
+weight = 3
+cmd = ["sh", "-c", "exec docker build -f deploy/api.Dockerfile -t \"${1:-nimbus-api:t15}\" .", "api-image"]
+
 [tasks.web-typecheck]
 description = "Web typecheck (tsc --noEmit)"
 weight = 2

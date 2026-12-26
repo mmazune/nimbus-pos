@@ -1,0 +1,3 @@
+lint-fix  apps/api/package.json  (script "lint" rewrites files: eslint "{src,test}/**/*.ts" --fix)
+check:repo red: 1 problem(s) in 2112 files
+exit 1
