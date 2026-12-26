@@ -1,0 +1,36 @@
+# T14 phase 5 — brief for the fresh reviewer
+
+You built none of this. Score each screen against its drawing with the rubric in
+`~/.claude-x5/skills/slow-qa/references/rubric.md`: twelve points 0–2, pass at 20 of 24 with no zero.
+Look at each picture yourself (Read the PNG). Write one row per screen:
+`| Screen | Score /24 | Lowest points | What would lift it (one line) |`.
+
+Allowances (as T12's reviewer had): demo figures and row counts may differ from the drawing; two
+screens captured at different moments may show different figures; on full-page phone captures the
+bottom bar sits over content mid-page. A screen with no drawing of its own scores 1 on brand finish
+unless it follows the pattern named for it.
+
+## The screens
+
+1. The four touch screens of T11 decision 28 — drawings in `design/screens/png/`:
+   Pay-Bill-Changed, Supervisor-Approvals, Kitchen-Store, Store-Count.
+2. The 25 back-office screens of T12 decision D18 (list in `reports/T12_REPORT.md`, D18) — drawings in
+   `design/screens/png/`, report screens follow the shared report layout.
+3. The new screens of T14 phases 2–4: Supervisor-Void (ask), the PIN pad on the asking device,
+   Discount (ask), Supervisor-Approvals with a request open, Supervisor-Team (on shift now), Bill and
+   Bill printed, Pay-Bill-Changed, Cashier-Receipts (Print receipt), Print-Queue (drawing in
+   `reports/T14-drawings/Print-Queue.html`, T14 decision 10, not yet approved by the owner),
+   Offline-Held (Order held, Floor not connected).
+
+Side-by-side pictures, where a drawing exists: `reports/proof/T14/beside/` (drawing left, built right).
+
+## Where each built picture is (all taken on the final build, on a fresh demo venue)
+
+- T14 screens (group 3) and Pay-Bill-Changed, Supervisor-Approvals: `reports/proof/T14/<Screen>[-Phone].png`; the pairs in `beside/`.
+- Kitchen-Store, Store-Count: `reports/proof/T14/t8/phase5-Kitchen-Store-1280x800.png`, `phase5-Store-Count-{1280x800,390x844}.png`.
+- The 25 of D18: `reports/proof/T14/t12-rerun/<Screen>.png`, by the names in T12's D18 list (Owner-Today-Laptop, Accountant-Phone-Costs, Owner-Alerts-Phone, Owner-Branches, Report-<key>[-Phone], Day-Close-*, Manager-Item[-Phone], Manager-Waste-Report). Report-<key> screens with no drawing of their own follow `Report-Day` / `Report-Day-Phone`.
+- The whole night, for context only (not scored): `reports/proof/T14/night/`.
+
+## What to write
+
+Return (do not write files): one row per screen as above, then the two lowest named, then any Blocker (a Floor item from the slow-qa skill) on its own line. The builder saves it, unchanged, as `reports/proof/T14/SCORES-round<N>.md`.

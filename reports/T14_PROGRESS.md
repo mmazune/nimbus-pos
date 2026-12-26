@@ -9,14 +9,14 @@ Ports: web 3100, API 4100, Redis 6300 (not started unless needed). Databases `ni
 
 | Phase | Status | Last commit |
 |---|---|---|
-| 1 One branch that works | first pass on the old build: part A green (86 passed, 12 skipped); B, C red only where the specs already expect the new screens; final 3 runs wait for the new build | 6a77cef1 |
-| 2 Asking for permission | written: void and discount asks, PIN on the asking device, Approvals master-detail, stale said, the asker told, Team on shift now | c901cfef |
-| 3 Printing | written: bill versions, Bill changed in the pay workspace, receipt, print queue per station, the bill as a page with no printer | c901cfef |
-| 4 A dropped connection | written: line signal, Held tiles and bar, plans replayed once, Idempotency-Key on every keyed write, lost pay answer retried with its key | c901cfef |
-| 5 Every screen to the mark | D18 copy and layout fixes and T11 D28 lifts written; the fresh review waits for the new build's pictures | c901cfef |
-| 6 A whole night at Tapas Downtown | `e2e/t14/whole-night.spec.ts` written (8 steps), not yet run | c901cfef |
+| 1 One branch that works | probe 2 on the new build: A, C, D green; B and E one red each, fixed (a spec read the till badge too soon, run 10/10 alone; T12's day close follows "Other ways"). Final 3 runs running on e24b9202 | e24b9202 |
+| 2 Asking for permission | screens spec 8/8 [live]: void ask + PIN at 1280 and 390, discount via Approvals, stale said, Team on shift | d355cd87 |
+| 3 Printing | screens spec [live]: Print bill v1, Bill changed v2, Print receipt, print queue with Print again | c901cfef |
+| 4 A dropped connection | screens spec [live]: held order sent once; a held order for a table opened meanwhile refused (decision 46); lost pay answer taken once | d355cd87 |
+| 5 Every screen to the mark | beside pairs 28/28; the fresh review waits for the final run's pictures | e24b9202 |
+| 6 A whole night at Tapas Downtown | 8/8 once on d355cd87; 3 in a row in the final chain | 69a695c1 |
 
-Next: web typecheck (queued), check-ui, check-event, eslint on changed files; web rebuild; e2e/t14 specs; every earlier suite 3 runs on the new build; the review; the whole night 3 runs.
+Next: the final chain (suites ×3, screens, night ×3, beside); the fresh review; gates (verify:web, web build, check-event); report; push.
 
 ## RF findings for T14 (`rf/final-review`, v1 provisional, 26 Dec ~17:50)
 

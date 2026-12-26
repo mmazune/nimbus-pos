@@ -66,15 +66,22 @@ for (const s of SIZES) {
     const stamp = String(Date.now()).slice(-5);
     await page.goto("/supervisor/reservations");
     await expect(page.getByRole("tab", { name: /^Arriving/ })).toBeVisible();
-    // T11: never past midnight (the form books today), as T1's floor fixture does.
-  const later = new Date(Math.min(Date.now() + 90 * 60_000, new Date().setHours(23, 45, 0, 0)));
+    // T14: 90 minutes ahead, its own calendar day typed in (T11 capped it at 23:45 of today, which was
+    // already past between 23:45 and midnight). Today is the business day, so a booking past midnight
+    // still lists under Today.
+    const dayEnd = new Date();
+    dayEnd.setHours(4, 45, 0, 0); // the demo venue's day ends at 05:00
+    if (dayEnd.getTime() <= Date.now()) dayEnd.setDate(dayEnd.getDate() + 1);
+    const later = new Date(Math.min(Date.now() + 90 * 60_000, dayEnd.getTime()));
     const hh = String(later.getHours()).padStart(2, "0");
     const mm = String(later.getMinutes()).padStart(2, "0");
+    const dayOfLater = `${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, "0")}-${String(later.getDate()).padStart(2, "0")}`;
     await page.getByRole("button", { name: "New reservation" }).click();
     const sheet = page.getByRole("dialog", { name: "New reservation" });
     await sheet.getByLabel("Guest's name").fill(`Ruth Atim ${stamp}`);
     await sheet.getByLabel("Phone").fill("+256 700 000 131");
     await sheet.getByLabel("Guests").fill("4");
+    await sheet.getByLabel("Day").fill(dayOfLater);
     await sheet.getByLabel("Time").fill(`${hh}:${mm}`);
     await shot8(page, `phase6-Booking-New-${s.tag}.png`);
     await rule10(page, `Booking-New ${s.tag}`, log);

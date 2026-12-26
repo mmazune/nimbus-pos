@@ -19,6 +19,7 @@ import {
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { ApiError, apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { businessDay, businessDayWindow } from "@/lib/backoffice/reports";
 import {
   assignSupervisorReservationTable,
   cancelSupervisorReservation,
@@ -118,7 +119,17 @@ export function ReservationsScreen({ role }: { role: Role }) {
   const ready = Boolean(accessToken && branchId);
   const token = accessToken as string;
   const branch = branchId as string;
-  const today = isoDay();
+  // T14: "Today" is the venue's business day (Kampala time, it ends at the settings' hour), as the
+  // server counts the night: after midnight tonight's bookings stay on Today. The list asks for that
+  // window by from/to: the API's `date` is a UTC day (03:00 to 03:00 here), which lost them 00:00–03:00.
+  const settingsQ = useQuery({
+    queryKey: ["settings", "day-ends", branchId],
+    enabled: ready,
+    queryFn: () => apiRequest<{ businessDayEndsHour?: number | null }>("/api/settings", { token: accessToken as string, branchId: branchId as string }).catch(() => null),
+    staleTime: 10 * 60_000,
+  });
+  const endsHour = settingsQ.data?.businessDayEndsHour ?? 5;
+  const today = businessDay(endsHour);
   const now = new Date();
   const dateParam = typeof router.query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(router.query.date) ? router.query.date : today;
   const day = role === "supervisor" ? dateParam : today;
@@ -134,9 +145,9 @@ export function ReservationsScreen({ role }: { role: Role }) {
   const [noShowOutcome, setNoShowOutcome] = useState<"FORFEIT" | "REFUND">("FORFEIT");
 
   const todayQ = useQuery({
-    queryKey: [...KEY, "today", branch, day],
-    enabled: ready,
-    queryFn: () => allPages((page) => fetchSupervisorActiveReservations(token, branch, { date: day, page, pageSize: 100 })),
+    queryKey: [...KEY, "today", branch, day, endsHour],
+    enabled: ready && !settingsQ.isPending,
+    queryFn: () => allPages((page) => fetchSupervisorActiveReservations(token, branch, { ...businessDayWindow(day, endsHour), page, pageSize: 100 })),
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
     refetchInterval: 30_000,
@@ -540,7 +551,7 @@ export function ReservationsScreen({ role }: { role: Role }) {
     sheetNode = (
       <CreateSheet
         place={sheetPlace}
-        today={today}
+        today={isoDay()}
         busy={act.isPending}
         failure={failure}
         onClose={() => setSheet(null)}
@@ -550,7 +561,7 @@ export function ReservationsScreen({ role }: { role: Role }) {
               setSheet(null);
               setNotice("Booking made.");
               const r = made as SupervisorReservation;
-              if (r?.id) go({ view: "arriving", id: r.id, date: r.reservationAt ? isoDay(new Date(r.reservationAt)) : null });
+              if (r?.id) go({ view: "arriving", id: r.id, date: r.reservationAt ? businessDay(endsHour, new Date(r.reservationAt)) : null });
             },
           })
         }

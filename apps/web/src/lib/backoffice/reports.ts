@@ -45,6 +45,12 @@ export function businessDay(endsHour: number, now: Date = new Date()): string {
   return iso(new Date(now.getTime() + KAMPALA_MS - endsHour * 3600_000));
 }
 
+/** A business day's window as instants: from `day` at `endsHour` Kampala time to the next day's, less 1 ms. */
+export function businessDayWindow(day: string, endsHour: number): { from: string; to: string } {
+  const start = Date.parse(`${day}T00:00:00.000Z`) - KAMPALA_MS + endsHour * 3600_000;
+  return { from: new Date(start).toISOString(), to: new Date(start + DAY_MS - 1).toISOString() };
+}
+
 export type PeriodKey = "today" | "yesterday" | "week" | "last-week" | "month" | "dates";
 export const PERIODS: ReadonlyArray<{ key: Exclude<PeriodKey, "dates">; label: string }> = [
   { key: "today", label: "Today" },
