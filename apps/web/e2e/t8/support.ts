@@ -55,8 +55,11 @@ export function expectNoPin(text: string, pins: string[], where: string) {
  * footer marked `data-keep-in-view` are inside the viewport (not below the fold or cut by its edge).
  * Returns what lies outside.
  */
+/** How many controls the last offScreenActions call hit-tested (logged per screen by rule10). */
+let lastHitTested = 0;
+
 export async function offScreenActions(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+  const res = await page.evaluate(() => {
     const primary = getComputedStyle(document.documentElement).getPropertyValue("--kit-color-primary").trim();
     const probe = document.createElement("i");
     probe.style.color = primary;
@@ -83,6 +86,7 @@ export async function offScreenActions(page: Page): Promise<string[]> {
     // above missed a filled button cut by its card under the tab bar and a keypad row under the pay
     // bar. The filled button and every keypad key must answer at their top and bottom; any other
     // control at its centre, unless it is only scrolled out of a pane that scrolls.
+    let checked = 0;
     const answers = (el: HTMLElement, x: number, y: number) => {
       const h = document.elementFromPoint(x, y);
       return Boolean(h && el.contains(h));
@@ -104,6 +108,7 @@ export async function offScreenActions(page: Page): Promise<string[]> {
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       if (cx < 0 || cx >= window.innerWidth || cy < 0 || cy >= window.innerHeight) continue;
+      checked += 1;
       // A chosen chip or tile is filled too, but it is a choice, not the action: it may scroll in its pane.
       const chosen = el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true";
       // Keypad keys are held whole on a laptop, where the drawings fit the keypad on one screen. On a
@@ -150,13 +155,17 @@ export async function offScreenActions(page: Page): Promise<string[]> {
         if (partBelow || partAbove) out.push(`field cut ${f.getAttribute("name") ?? f.id} ${Math.round(r.top)}..${Math.round(r.bottom)} in ${Math.round(b.top)}..${Math.round(b.bottom)}`);
       }
     }
-    return out;
+    return { out, checked };
   });
+  lastHitTested = res.checked;
+  return res.out;
 }
 
 export async function rule10(page: Page, label: string, log: Record<string, unknown>) {
   const off = await offScreenActions(page);
   log[`${label} · actions off screen`] = off;
+  log[`${label} · controls hit-tested`] = lastHitTested;
+  expect(lastHitTested, `${label}: controls hit-tested`).toBeGreaterThan(0);
   expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
   if (await page.locator("[data-order-screen]").count()) {
     await settle(page);

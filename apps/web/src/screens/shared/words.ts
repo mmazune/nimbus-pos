@@ -22,3 +22,11 @@ export function errorWords(e: unknown, fallback = "That did not go through. Try 
   }
   return e instanceof Error && e.message ? e.message : fallback;
 }
+
+/**
+ * T14 (review round 2): a bill or receipt number as a person says it. The server numbers them
+ * "BIL-000002" and "ORD-000027"; the screen shows "2" and "27". The paper keeps the full number.
+ */
+export function shortNumber(n: string | null | undefined): string {
+  return (n ?? "").replace(/^[A-Z]+-0*(?=\d)/, "");
+}

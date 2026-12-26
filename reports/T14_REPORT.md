@@ -55,7 +55,7 @@ Specs of other tracks T14 changed (rule 23), each because T14 changed what the s
 - **Bill.** "Print bill" opens the bill (Bill): its lines and total, then "Print bill · UGX …". The server queues the 80 mm job and answers with the bill number and version. The sheet then shows the venue, the lines and the total, and the job's state from its station queue (Bill-Printed). "Print here" opens the server's HTML in the print dialog (decision 9), and "Save as PDF" downloads the server's PDF.
 - **Bill changed.** A round sent after printing marks the bill changed. Take payment opens with one banner: "Bill changed: version 1 said UGX …", with "Print version 2" (Pay-Bill-Changed). The spec prints version 2 and reads `version: 2` back from the API.
 - **Receipt.** On the paid screen, "Print receipt" queues it (Pay-Paid-Receipt, drawing Pay-Paid).
-- **Print queue** (decision 10). Route `/supervisor/printing` (and `/cashier/printing`). Each station is a chip. Each job names its table, bill number and total. A failed job is retried, a printed one printed again (marked as a copy), and "Print the next one here" makes this screen the printer (decision 11).
+- **Print queue** (decision 10). Route `/supervisor/printing` (and `/cashier/printing`). Each station is a chip. Each job names its table and, when the same bill was printed more than once, which print it is ("print 2 of 2"). The job holds no bill number, version or total, and the order's total now may not be what that paper said, so none is shown (for T15). A failed job is retried, a printed one printed again (marked as a copy), and "Print the next one here" makes this screen the printer (decision 11).
 
 ## Phase 4: a dropped connection
 
@@ -139,7 +139,7 @@ Each item is left out because the data or the API cannot do it yet. None is fake
   - A reservation's `date` is read as a UTC day; the web asks with `from`/`to` (decision 27).
   - `CreateRefundDto.amount` is `@IsNumber` (N5).
   - Split, seating moves and refunds take no Idempotency-Key.
-  - A print job carries only `orderId`: the queue reads each order for its table, number and total. A summary on the job would save those reads.
+  - A print job carries only `orderId`. The queue reads each order for its table, but cannot show which bill number, version or total that paper had: the job should carry them.
   - "Used against sold" answers 0 kg of mince for burgers that sold: the demo recipes or the report (decision 24).
 - **Any track that changes a touch screen:** `e2e/t8/support.ts` `offScreenActions` now hit-tests every control in view. A filled action and every keypad key (`data-key`) must answer a tap at their top and bottom; any other control must answer at its centre, unless it is scrolled out of its pane or passes under a fixed bar on a page that scrolls. Seen red first: `reports/proof/T14/suites/seen-red-hit-test.txt`.
 - **T1, T3, T5, T8, T10, T11, T12:** their specs changed by T14 are in the phase 1 table, each with the reason.

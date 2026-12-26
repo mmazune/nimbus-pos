@@ -91,6 +91,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; request: ApprovalRequest; mine: boolean; onDecided: (words: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // T14 (review round 2): a stale request is cancelled by the server; nothing is left to answer.
+  const [over, setOver] = useState(false);
   const d = describeRequest(r);
   const p = (r.payload ?? {}) as Record<string, unknown>;
   const kind = REQUEST_WORD[r.kind] ?? "Request";
@@ -124,7 +126,9 @@ export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; r
     } catch (e) {
       const status = e && typeof e === "object" && "status" in e ? Number((e as { status: unknown }).status) : 0;
       const code = e && typeof e === "object" && "details" in e ? ((e as { details?: { code?: string } }).details?.code ?? null) : null;
-      setFailure(staleWords(e) ?? decideRefusal(code, status));
+      const stale = staleWords(e);
+      setOver(Boolean(stale));
+      setFailure(stale ?? decideRefusal(code, status));
     } finally {
       setBusy(false);
     }
@@ -139,15 +143,15 @@ export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; r
       </div>
       {/* T14 (review round 1): the facts scroll inside the panel; the answer stays at its foot. */}
       <div className="flex min-h-0 flex-1 flex-col gap-kit-12 overflow-y-auto">
-        {failure ? <Banner tone="red" title={failure} /> : null}
+        {failure ? (over ? <Banner tone="amber" title="Out of date: nothing was changed" detail={failure} /> : <Banner tone="red" title={failure} />) : null}
         <div className="flex flex-col">
           {facts.map(([l, v]) => (
             <Fact key={l} label={l} value={v} />
           ))}
         </div>
-        <Text variant="sup" tone="muted">Or type your PIN on the waiter&apos;s terminal.</Text>
+        {over ? null : <Text variant="sup" tone="muted">Or type your PIN on the waiter&apos;s terminal.</Text>}
       </div>
-      {mine ? (
+      {over ? null : mine ? (
         <Text variant="sup" tone="muted">You asked. Another person answers it.</Text>
       ) : (
         // The answer stays in view (the review's Blocker of round 1); the probe holds it to the screen.

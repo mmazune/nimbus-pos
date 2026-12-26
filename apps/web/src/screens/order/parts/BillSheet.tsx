@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 
 import { Banner, Button, Row, RowGroup, Sheet, Text, type SheetPlacement } from "@/components/kit";
 import { useAttemptKey } from "@/screens/shared/attempt-key";
+import { shortNumber } from "@/screens/shared/words";
 
 import { formatMoney, groupShillings, toMinor } from "../data/money";
 import { choicesText, type OrderLineModel } from "../data/order";
@@ -142,27 +143,29 @@ export function BillSheet({ placement, ctx, orderId, title, meta, lines, totalMi
     const header = rule > 0 ? shown.slice(0, rule) : [];
     const printedLines = lines.filter((l) => l.state === "sent");
     const phone = placement === "bottom";
+    const savePdfButton = (
+      <Button tone="text" disabled={!ctx} onClick={() => void readDocument(ctx as Ctx, job.pdf, "pdf").then((blob) => savePdf(blob, `${b.billNumber}-v${b.version}.pdf`)).catch(() => setError("The PDF could not be read. Try again."))}>
+        Save as PDF
+      </Button>
+    );
     return (
       <Sheet
         placement={placement}
-        title={`Bill ${b.billNumber}`}
+        title={`Bill ${shortNumber(b.billNumber)}`}
         summary={`${title} · ${head} · ${formatMoney(toMinor(b.total) ?? totalMinor)}`}
         onClose={onClose}
         footer={
           <>
-            <Button tone="text" disabled={!ctx} onClick={() => void readDocument(ctx as Ctx, job.pdf, "pdf").then((blob) => savePdf(blob, `${b.billNumber}-v${b.version}.pdf`)).catch(() => setError("The PDF could not be read. Try again."))}>
-              Save as PDF
-            </Button>
+            {/* T14 (review round 2): the bill is already sent, so Done is the one filled action at every
+                size; on a phone "Save as PDF" moves into the sheet's body, so two buttons fit the foot. */}
+            {phone ? null : savePdfButton}
             <span className="flex-1" />
-            <Button tone={phone ? "filled" : "tonal"} disabled={!paper} onClick={() => paper && printHere(paper)}>
+            <Button tone="tonal" disabled={!paper} onClick={() => paper && printHere(paper)}>
               Print here
             </Button>
-            {/* On a phone the sheet's close button is the way back; two actions fit its foot. */}
-            {phone ? null : (
-              <Button tone="filled" onClick={onClose}>
-                Done
-              </Button>
-            )}
+            <Button tone="filled" onClick={onClose}>
+              Done
+            </Button>
           </>
         }
       >
@@ -184,6 +187,7 @@ export function BillSheet({ placement, ctx, orderId, title, meta, lines, totalMi
             </div>
           </div>
           <Text variant="small" tone="muted">This is a bill, not a receipt. The cashier gives the receipt when it is paid.</Text>
+          {phone ? <div>{savePdfButton}</div> : null}
           {error ? <Text variant="sup" tone="red">{error}</Text> : null}
         </div>
       </Sheet>

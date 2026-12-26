@@ -36,7 +36,7 @@ export const PAIRS = [
   ["Order-Held-Phone", "Offline-Held-Phone"],
   ["Offline-Held", "Offline-Held"],
   ["Offline-Held-Phone", "Offline-Held-Phone"],
-  ["Pay-Lost-Answer", "Cashier-Pay"],
+  ["Pay-Lost-Answer", "Pay-Paid"],
 ];
 
 const drawingOf = (name) => drawn.map((d) => `${d}${name}.png`).find((p) => existsSync(p));

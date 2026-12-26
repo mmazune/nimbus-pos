@@ -38,6 +38,15 @@ Round 2 scores only the screens whose built picture was taken again on a changed
 - Group 2: Report-sales-by-hour[-Phone], Report-sales-by-waiter[-Phone], Report-to-buy[-Phone], Manager-Waste-Report, Report-stock-movements.
 - Group 3: every screen in `reports/proof/T14/` (laptop and phone), Pay-Paid-Receipt included. Held-Table-Taken has no drawing: not scored.
 
+## Round 3: the screens to score (the last round)
+
+Round 3 scores only the screens whose picture was taken again on a changed build after round 2. Score each one fresh, from its picture and drawing alone.
+- Bill-Printed, Bill-Printed-Phone (drawing Bill-Phone, as paired in `beside/`).
+- Pay-Paid-Receipt, Pay-Paid-Receipt-Phone (drawing Pay-Paid / Pay-Paid-Phone).
+- Pay-Lost-Answer (drawing Pay-Paid: the shot is the paid screen after the lost answer).
+- Approvals-Stale (drawing Supervisor-Approvals).
+- Print-Queue, Print-Queue-Phone (drawing `reports/T14-drawings/Print-Queue.html`, picture `reports/T14-drawings/Print-Queue.png`).
+
 ## What to write
 
 Return (do not write files): one row per screen as above, then the two lowest named, then any Blocker (a Floor item from the slow-qa skill) on its own line. The builder saves it, unchanged, as `reports/proof/T14/SCORES-round<N>.md`.

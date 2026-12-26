@@ -19,6 +19,7 @@
 import { useEffect, useState } from "react";
 
 import { Banner, Button, Field, Key, KitIcon, OptionTile, Pill, Text } from "@/components/kit";
+import { shortNumber } from "@/screens/shared/words";
 
 import { formatMoney, groupShillings, shillingsToMinor, type Minor } from "../data/money";
 import type { PayMethod, PayResult, ReceiptView, ReferencePayResult } from "../data/order";
@@ -201,7 +202,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
         <Text variant="sup" tone="muted">{`${title} is free again.`}</Text>
         {receipt ? (
           <div className="flex w-full flex-col gap-kit-4 rounded-kit-card bg-kit-card px-kit-20 py-kit-16 text-left shadow-kit-small md:w-kit-sheet-side" data-order-receipt>
-            <Text variant="cap" tone="muted">{receipt.number ? `Receipt ${receipt.number}` : "Receipt"}</Text>
+            <Text variant="cap" tone="muted">{receipt.number ? `Receipt · bill ${shortNumber(receipt.number)}` : "Receipt"}</Text>
             {receipt.lines.map((l, i) => (
               <div key={`${l.name}-${i}`} className="flex justify-between gap-kit-12">
                 <Text variant="sup">{`${l.quantity} ${l.name}`}</Text>

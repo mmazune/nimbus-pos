@@ -19,7 +19,6 @@ import { apiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { useWide } from "../floor/useWide";
-import { formatMoney, toMinor } from "../order/data/money";
 import { printHere } from "../order/parts/BillSheet";
 import { listPrintJobs, markPrinted, printAgain, printKey, readDocument, retryJob, takeNext, type PrintJob } from "../order/data/printing";
 import { errorWords } from "../shared/words";
@@ -65,22 +64,31 @@ export function PrintQueueScreen() {
   const waiting = rows.filter((j) => j.status === "QUEUED").length;
   const failed = rows.filter((j) => j.status === "FAILED").length;
   const chosen = all.find((j) => j.id === open) ?? null;
-  // T14 (review round 1: four rows read the same): each job names its table, bill number and total,
-  // read from its order (one cached read per order).
+  // T14 (review rounds 1 and 2): each job names its table, read from its order (one cached read per
+  // order), and which print of that order's document it is. The job does not hold the bill's number,
+  // version or total, and the order's total now may not be what that paper said: none is shown.
   const orderIds = Array.from(new Set(rows.map((j) => j.orderId).filter((x): x is string => Boolean(x))));
   const orders = useQueries({
     queries: orderIds.map((id) => ({
       queryKey: ["print-queue", "order", id],
       enabled: Boolean(ctx),
       staleTime: 60_000,
-      queryFn: () => apiRequest<{ number?: string | null; total?: string | number | null; table?: { label?: string | null } | null }>(`/api/pos/orders/${encodeURIComponent(id)}`, ctx!).catch(() => null),
+      queryFn: () => apiRequest<{ table?: { label?: string | null } | null }>(`/api/pos/orders/${encodeURIComponent(id)}`, ctx!).catch(() => null),
     })),
   });
   const orderOf = new Map(orderIds.map((id, i) => [id, orders[i]?.data ?? null]));
+  // Oldest first (the server's order), per order and kind: the first print, the second, … copies included.
+  const printNo = new Map<string, number>();
+  const prints = new Map<string, number>();
+  for (const j of all.filter((x) => x.station === station)) {
+    const k = `${j.orderId ?? j.id}:${j.kind}`;
+    prints.set(k, (prints.get(k) ?? 0) + 1);
+    printNo.set(j.id, prints.get(k) ?? 1);
+  }
   const jobWhat = (j: PrintJob) => {
-    const o = j.orderId ? orderOf.get(j.orderId) : null;
-    if (!o) return null;
-    return [o.table?.label ?? null, o.number ? `bill ${o.number.replace(/^[A-Z]+-0*/, "")}` : null, o.total != null ? formatMoney(toMinor(String(o.total)) ?? 0) : null].filter(Boolean).join(" · ");
+    const table = j.orderId ? (orderOf.get(j.orderId)?.table?.label ?? null) : null;
+    const of = prints.get(`${j.orderId ?? j.id}:${j.kind}`) ?? 1;
+    return [table, of > 1 ? `print ${printNo.get(j.id)} of ${of}` : null].filter(Boolean).join(" · ") || null;
   };
 
   useTouchHeader({ title: "Print queue", summary: q.data ? `${STATION_WORD[station] ?? station} · ${waiting} waiting${failed ? ` · ${failed} failed` : ""}` : undefined, asAt: q.dataUpdatedAt || undefined });
