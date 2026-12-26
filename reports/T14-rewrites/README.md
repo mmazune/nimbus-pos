@@ -11,6 +11,6 @@ These are drafts for the planner. They are not in `docs/prompts/` (not T14's fol
 | `RW3-asking.md` | Ask-Void-Pin 19, Ask-Void-Pin-Phone 18, Discount 17, Discount-Phone 18, Approvals-Stale 19 | Named discounts and a one-line discount in the API (T15) for Discount's full lift |
 | `RW4-team-and-held.md` | Supervisor-Team 17, Supervisor-Team-Phone 17, Offline-Held 19, Offline-Held-Phone 18 | "Later today" needs a rota route (T15) |
 | `RW5-store.md` | Kitchen-Store 18, Store-Count 18, Store-Count-Phone 17 | none |
-| `RW6-back-office.md` | Manager-Item-Phone 16, Owner-Today-Laptop 17, Manager-Item 18, Report-used-against-sold 18, -Phone 18, Day-Close-Count 19, Day-Close-Reference 19, Owner-Branches 19, Manager-Waste-Report 19, Report-stock-movements 19 | Owner-Branches' download needs an export route (T15) |
+| `RW6-back-office.md` | Manager-Item-Phone 16, Owner-Today-Laptop 17, Manager-Item 18, Report-used-against-sold 18, Report-used-against-sold-Phone 18, Day-Close-Count 19, Day-Close-Reference 19, Owner-Branches 19, Manager-Waste-Report 19, Report-stock-movements 19 | Owner-Branches' download needs an export route (T15) |
 
 The two lowest of the last round are Print-Queue (18) and Approvals-Stale (19). Over all rounds, the lowest are Manager-Item-Phone (16) and Supervisor-Team, Supervisor-Team-Phone, Store-Count-Phone, Discount and Owner-Today-Laptop (17).

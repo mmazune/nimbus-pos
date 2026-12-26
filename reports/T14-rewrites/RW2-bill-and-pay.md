@@ -17,11 +17,12 @@ T14's fresh reviewers, rounds 2 and 3 (27 Dec 2026):
 - Bill-Printed 19: "Put table, waiter and date/time back in the bill head like Bill-Phone, take away the grey box inside the white sheet, and drop 'Version 1' and the explaining sentence."
 - Bill-Printed-Phone 19: "Same as the laptop. Also put 'Save as PDF' on the action row."
 - Pay-Bill-Changed-Phone 18: "The 'Change to give' card is clipped under the take-payment bar. 'Notes and coins' and 'Mobile money' wrap. Banner is three lines plus a button where the drawing has two. Split is missing."
-Drawings: design/screens/png/Bill-Phone.png, Pay-Bill-Changed-Phone.png.
+- Carried Highs (round 3), on screens that scored 20 and 21: Pay-Paid-Receipt and Pay-Lost-Answer: "The back button should say 'Floor' (it says 'M10', a table now free). Remove the right-hand Bill pane that repeats the receipt, and give the receipt card venue, time and cashier as in Pay-Paid." Pay-Paid-Receipt-Phone: "Dock 'Print receipt' and 'Back to the floor' in a bottom bar as in Pay-Paid-Phone."
+Drawings: design/screens/png/Bill-Phone.png, Pay-Bill-Changed-Phone.png, Pay-Paid.png, Pay-Paid-Phone.png.
 
 PARTS
 a. BillSheet (apps/web/src/screens/order/parts/BillSheet.tsx): the head and lines of Bill-Phone, before and after printing. Checkpoint.
-b. PayPane on a phone: the drawing's printed / to-pay pair, two-line banner, the method tiles in two rows of two with Split. Checkpoint.
+b. PayPane on a phone: the drawing's printed / to-pay pair, two-line banner, the method tiles in two rows of two with Split. Once paid (Pay-Paid): Back says "Floor", no second Bill pane, the receipt head with venue, time and cashier, the phone's actions in the bottom bar. Checkpoint.
 c. slow-qa: shots at 1280 × 800 and 390 × 844, rule 10 with the hit-test, a fresh reviewer. Checkpoint.
 
 DONE WHEN

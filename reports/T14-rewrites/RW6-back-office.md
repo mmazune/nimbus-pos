@@ -16,7 +16,7 @@ T14's fresh reviewers (round 1, or round 2 where re-shot), 27 Dec 2026, in their
 - Manager-Item-Phone 16: "Each ingredient still a five-part card; 'As saved, with each line's waste' runs into 'UGX 11,184 ·'."
 - Owner-Today-Laptop 17: "Day report 'closed 00:00' but the button still 'Day report so far'; canvas mostly empty: add the branch table and closed-yesterday card."
 - Manager-Item 18: "Recipe rows always fields; no 'Cost, UGX' header; 'Pick one · N choices · tap to …' repeats; right column twice the left."
-- Report-used-against-sold 18 and -Phone 18: "'Recipes say 0 kg' for beef mince though burgers sold; 'Biggest gaps' repeats the only row."
+- Report-used-against-sold 18 and Report-used-against-sold-Phone 18: "'Recipes say 0 kg' for beef mince though burgers sold; 'Biggest gaps' repeats the only row."
 - Day-Close-Count 19, Day-Close-Reference 19: "8 never-sent rows still repeat Send/Remove; sheet mostly empty."
 - Owner-Branches 19: "Download missing; rows give no sign they open; page repeats Today."
 - Manager-Waste-Report 19 (round 2): "'Guest changed mind' still wraps in Why (two rows). Cost '13,254' butts against 'Daudi M.' with no gap."

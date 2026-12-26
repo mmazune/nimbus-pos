@@ -13,7 +13,7 @@ Ports: web 3100, API 4100, Redis 6300 (not started unless needed). Databases `ni
 | 2 Asking for permission | screens spec 8/8 [live]: void ask + PIN at 1280 and 390, discount via Approvals, stale said, Team on shift | d355cd87 |
 | 3 Printing | screens spec [live]: Print bill v1, Bill changed v2, Print receipt, print queue with Print again | c901cfef |
 | 4 A dropped connection | screens spec [live]: held order sent once; a held order for a table opened meanwhile refused (decision 14); lost pay answer taken once | d355cd87 |
-| 5 Every screen to the mark | 3 rounds (59, 37, 8 scored); no Blocker left; 28 at 20 or more, 28 under 20 settled by decision 32 with rewrite prompts RW1–RW6 | 62fb8a5f |
+| 5 Every screen to the mark | 3 rounds (56, 39, 8 scored); no Blocker left; 28 at 20 or more, 28 under 20 settled by decision 32 with rewrite prompts RW1–RW6 | 62fb8a5f |
 | 6 A whole night at Tapas Downtown | 3 in a row on 62fb8a5f, 8 passed each (#21314–#21316) | 62fb8a5f |
 
 Next: nothing in T14. The report is written and the branch pushed. For Moses: the report's "You need to" (the drawings awaiting him, the print-queue drawing, which rewrite prompts to queue, the merge).

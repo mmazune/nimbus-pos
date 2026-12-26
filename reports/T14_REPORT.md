@@ -24,7 +24,7 @@ Grades: [live] driven in the browser on the demo venue against this branch's API
 | 3 | Requests, Team, printing and held orders work as drawn, beside their drawings | done [live] | 28 of 28 pairs in `reports/proof/T14/beside/` (on disk), made on 62fb8a5f; the screens spec, 8 passed (`suites/final-screens.txt`) |
 | 4 | Every phase-5 screen scores 20 or more, or is settled by a numbered decision | done, 28 by decision 32 | `reports/proof/T14/SCORES-round{1,2,3}.md`, `reports/T14-rewrites/` |
 | 5 | The whole night passes three runs in a row | done [live] | `suites/final-night-{1,2,3}.txt` (8 passed each), `night/night-run-final{1,2,3}.json` (the same figures each time) |
-| 6 | Rule 10 at every size; `pnpm verify:web` and the web build green | done [live] | Rule 10 at 1280 × 800 and 390 × 844 on every measured screen, 1440 × 900 for T1's specs; Gates below |
+| 6 | Rule 10 at every size; `pnpm verify:web` and the web build green | done [live] | Rule 10 at the two sizes the drawings and the roles use, 1280 × 800 (terminal) and 390 × 844 (phone), on every measured screen; Gates below |
 | 7 | `git diff --stat` from the last merge stays inside what T14 owns | done [code] | Phase 1, "Scope" |
 
 ## Phase 1: one branch that works
@@ -43,7 +43,7 @@ Results on the final HEAD, 62fb8a5f [live]: three runs, one after the other, eac
 | D: T10 journeys + proof | 9 + 4 passed | 9 + 4 passed | 9 + 4 passed |
 | E: T12 | 10 passed | 10 passed | 10 passed |
 
-Each part ends with T8's PIN scan: "17 PINs, 132 files scanned, 0 found". Earlier triple runs on older commits (`final-run*`, `probe*`, `r2-run1-*`, `p1first-*`) stay in the folder as history. `r2-run1-C` shows the two hit-test failures that led to the phone keypad and wholly-scrolled-out rules (phase 5). The suites were not re-run to pass (rule 22). Each red run was followed by a change to code or to the probe, and the reason is written here.
+Each part ends with T8's PIN scan: "17 PINs, 132 files scanned, 0 found" (it reads `reports/proof/T8`, `T11`, the test output and the API log). The logs committed under `reports/proof/T14/suites/` are the same runs' Playwright lines. The stack holds the PINs in a shell variable only and never writes them (`e2e/t8/stack.sh` line 10). A search of those logs for a PIN after a role or the word PIN finds none [code]. Earlier triple runs on older commits (`final-run*`, `probe*`, `r2-run1-*`, `p1first-*`) stay in the folder as history. `r2-run1-C` shows the two hit-test failures that led to the phone keypad and wholly-scrolled-out rules (phase 5). The suites were not re-run to pass (rule 22). Each red run was followed by a change to code or to the probe, and the reason is written here.
 
 Flaky test (rule 26): T11's "mobile money pending: on the cashier's Till until the code is entered" failed once in a full run. Its "before" count was read before the bar had loaded. The fix waits for the count to hold. The test then passed 10 runs alone (`suites/flaky-till-pending-x10.txt`, #21254).
 
@@ -51,7 +51,7 @@ Flaky test (rule 26): T11's "mobile money pending: on the cashier's Till until t
 - `git diff --name-only ddba18a9 HEAD` names nothing outside `apps/web/**` and `reports/**` but `.loadmaster.toml` (T14's own tasks).
 - No file under `apps/api`, `packages/db`, `docs/reviews` or `design/screens/html|png|kit.css` is touched.
 - The 852 pictures 1c50faaa took out of the index are decision 2. The 9 that `rebuild/main` itself tracks (U0) were put back in the last commit, so a merge deletes nothing of `rebuild/main`'s.
-- The Status cells of `design/screens/SCREENS.md` and `SCREENS-2.md` were changed in the last commit, as T14 owns them; nothing else in those files changed.
+- The Status cells of `design/screens/SCREENS.md` and `SCREENS-2.md` were changed in the last commits, as T14 owns them; nothing else in those files changed. 23 rows carry a T14 score. Screens shot after a pattern drawing (the reports by hour, by waiter, to buy, refunds, sold out and the like) have no row of their own; their scores are in phase 5.
 
 Specs of other tracks T14 changed (rule 23), each because T14 changed what the screen does, never to loosen a check:
 
@@ -59,17 +59,16 @@ Specs of other tracks T14 changed (rule 23), each because T14 changed what the s
 |---|---|
 | `e2e/order/evening.spec.ts` | A waiter's tap on a sent line now opens the ask sheet (REQUEST_VOID_LINE); she still cannot void herself (the API's 403 is still checked). |
 | `e2e/t1/approvals.spec.ts` | RF decision 35: never opens T5's tables. |
-| `e2e/t8/pay.spec.ts` | "Print bill" opens the bill first; its own button prints version 1 (then the bill can change). |
+| `e2e/t8/pay.spec.ts` | "Print bill" opens the bill first; its own button prints version 1, then Escape closes the sheet and the spec checks it is gone. The changed bill is a banner over the payment workspace (drawing Pay-Bill-Changed), with no step to pass. |
 | `e2e/t8/rights.spec.ts` | Where the server returns DISCOUNT and REQUEST_DISCOUNT, the one Discount button asks: the check reads REQUEST_DISCOUNT for it. |
-| `e2e/t8/till.spec.ts`, `e2e/t8/chains.spec.ts` | (from c901cfef) the till and chain steps follow T14's screens. |
+| `e2e/t8/till.spec.ts` | (from c901cfef) A request is a row of the Approvals list; Decline is in its panel (drawing Supervisor-Approvals). |
 | `e2e/t10/stack.sh` | (6a77cef1) takes `STACK_TRACK` and `STACK_API_PORT`, so T14 runs T10's stack on its own database names and port 4100. |
 | `e2e/t10/screens.proof.ts` | T10's journeys put mince in the main store on the same venue first; the minimum is set above what the server says is there, so the to-buy step still proves "below its minimum turns into an order". |
 | `e2e/t12/journeys.spec.ts` | "To buy" is a list of now (a D18 lift): no date chips, straight to its download. |
 | `e2e/t8/support.ts` | The hit-test (phase 5): `rule10` now also checks that every control in view is the one under its own point, and logs how many it checked. Stricter, not looser. |
 | `e2e/t8/supervisor.spec.ts` | T11 capped the booking at 23:45 of today, which was in the past between 23:45 and midnight. It is now 90 minutes ahead within the business day, with its day typed in: Reservations' Today is the business day. |
 | `e2e/t8/t11-alerts-chain.spec.ts` | The flaky "before" count above: read once it holds. |
-| `e2e/t8/chains.spec.ts` | Same as `supervisor.spec.ts` for its booking. The chain also follows the bill sheet's printed view: Escape closes it, as Done does. |
-| `e2e/t8/pay.spec.ts` (again) | After printing, the bill sheet is closed with Escape and checked gone. The receipt's label is read as "Receipt · bill N". |
+| `e2e/t8/chains.spec.ts` | The kitchen asks with the drawing's words ("Ask for 1 item", the Kitchen-Store lift), and the count goes through the keypad pane ("Save 35 and next", the Store-Count lift). The manager's PIN words are matched by a pattern. |
 
 ## Phase 2: asking for permission
 
@@ -98,9 +97,11 @@ Three rounds, each by a different fresh reviewer (an Opus subagent that built no
 
 | Round | Build | Scored | 20 or more | Blockers |
 |---|---|---|---|---|
-| 1 | e24b9202 | 59 | 17 | 6 (keypad under the pay bar, Approve under the tab bar, PIN keys under the sheet foot, Approvals-Stale overflow, the printed bill's cut preview ×2) |
-| 2 | 09ee85a9 | 37 | 9 | 5, all one fault: BIL-/ORD- codes on screen |
+| 1 | e24b9202 | 56 | 13 | 6 (keypad under the pay bar, Approve under the tab bar, PIN keys under the sheet foot, Approvals-Stale overflow, the printed bill's cut preview ×2) |
+| 2 | 09ee85a9 | 39 | 15 | 5, all one fault: BIL-/ORD- codes on screen |
 | 3 | 7b361f30 | 8 | 4 | none |
+
+Counted from the score tables by script (`latest score per screen`: 56 screens, 28 and 28). The reviewers' own first lines say 59 and 17 (round 1) and 37 and 9 (round 2): round 1's miscounts its tables, and round 2's 9 leaves out the screens at 20 or more that had a Blocker then.
 
 Every Blocker was fixed, never settled. Each fix was checked on a fresh venue with the specs and the new hit-test (below).
 
@@ -184,7 +185,7 @@ All on 62fb8a5f, the last commit with code; the commits after it touch reports, 
 | Beside its drawing | `beside.mjs` | 28 of 28 pairs |
 | Hit-test, controls checked | `count-controls` on the run JSONs | screens 18 screens, 299 controls; T8 suites 93 screens, 1,433 controls; night 2 screens, 24 controls; 0 findings |
 
-Rule 10 is measured by `rule10` on every screen these specs shoot: no sideways scroll, no clipped text, targets ≥ 44 px, text ≥ 12 px, at most one filled button, and the hit-test. The sizes are 1280 × 800 and 390 × 844, plus 1440 × 900 in T1's project. Each gate's planted fault is in phase 5 (hit-test) and in the earlier tracks' reports.
+Rule 10 is measured by `rule10` on every screen these specs shoot: no sideways scroll, no clipped text, targets ≥ 44 px, text ≥ 12 px, at most one filled button, and the hit-test. The sizes are 1280 × 800 and 390 × 844, the terminal and the phone of the drawings; the prompt names no other. Each gate's planted fault is in phase 5 (hit-test) and in the earlier tracks' reports.
 
 Pictures (`reports/proof/T14/*.png`, `beside/`, `night/`, `t8/`) are on disk in this folder, not in git (decision 2).
 
@@ -221,7 +222,7 @@ Pictures (`reports/proof/T14/*.png`, `beside/`, `night/`, `t8/`) are on disk in 
 29. **Rule-23 specs** are listed in the phase 1 table.
 30. **The night's fixtures are made through the API** (sign-ins, stock, the day's open), never by writing to the database.
 31. **The read-back was written late.** `reports/T14_READ_BACK.md` was written after phase 1 started; it says so in its first line.
-32. **28 screen sizes stay under 20 after three review rounds** (phase 5 lists them with their scores). None has a zero or an open Blocker. Each is named, with the reviewer's line for what would lift it, in a rewrite prompt: `reports/T14-rewrites/RW1`–`RW6`. More rounds across all screens were not run: the skill's rule is a rewrite for the lowest, not more rounds, and each round-2 fix risked a regression (round 2 found two that round 1's fixes made). Several lifts need the API first: named discounts, the rota, the print job's number, version and total, an export route (T15). After round 3, one High was fixed because it was a fault of behaviour, not of look. A stale request stayed counted as waiting; it now closes as an answer does and leaves the list. Approvals-Stale keeps its round-3 score.
+32. **28 screen sizes stay under 20 after three review rounds** (phase 5 lists them with their scores). None has a zero or an open Blocker. Each is named, with the reviewer's line for what would lift it, in a rewrite prompt: `reports/T14-rewrites/RW1`–`RW6`. More rounds across all screens were not run: the skill's rule is a rewrite for the lowest, not more rounds, and each round-2 fix risked a regression (round 2 found two that round 1's fixes made). Several lifts need the API first: named discounts, the rota, the print job's number, version and total, an export route (T15). After round 3, one High was fixed because it was a fault of behaviour, not of look. A stale request stayed counted as waiting; it now closes as an answer does and leaves the list. The re-shot picture on 62fb8a5f shows "Waiting · 0", no badge on Approvals, and the amber notice [live]; the spec checks the panel closes and the server says CANCELLED. Approvals-Stale keeps its round-3 score.
 33. **Bill and receipt numbers are said short on screen** ("Bill 2", "Receipt · bill 27"): `shortNumber`. The paper and the PDF keep the server's full number.
 34. **The print queue shows no amount or bill number.** The job holds neither, and the order's total now may differ from what that paper said (round 2 caught UGX 12,000 on a version-1 bill of UGX 8,000). "print 2 of 2" tells two prints of one bill apart.
 35. **The hit-test's exceptions** (phase 5) follow the shell rules: a sheet scrolls its body under a fixed foot, and reach below the fold is the viewport check's job. Keys and PIN pads are never let off on a laptop or in a sheet.

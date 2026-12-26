@@ -196,7 +196,7 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Report-Voids-Phone` | 390 × 844 | Manager | Voids: what, who asked, who approved, made or not, why, value, phone | `/manager/reports/voids (new)` | U9, needs E1 | drawn, awaiting the owner |
 | `Report-Sales-By-Item` | 1440 × 900 | Manager | Sales by item and group: what sells, what does not | `/manager/reports/sales-by-item (new)` | U9 | drawn, awaiting the owner |
 | `Report-Sales-By-Item-Phone` | 390 × 844 | Manager | Sales by item and group: what sells, what does not, phone | `/manager/reports/sales-by-item (new)` | U9 | drawn, awaiting the owner |
-| `Report-Ticket-Times` | 1440 × 900 | Manager, chef | Ticket times: how long by station and hour, how many late | `/manager/reports/ticket-times (new)` | U9, needs E5 | drawn, awaiting the owner |
+| `Report-Ticket-Times` | 1440 × 900 | Manager, chef | Ticket times: how long by station and hour, how many late | `/manager/reports/ticket-times (new)` | U9, needs E5 | drawn, awaiting the owner; T14: scored 20/24 (rounds 1–3) |
 | `Report-Ticket-Times-Phone` | 390 × 844 | Manager, chef | Ticket times: how long by station and hour, how many late, phone | `/manager/reports/ticket-times (new)` | U9, needs E5 | drawn, awaiting the owner |
 | `Report-Stock-On-Hand` | 1440 × 900 | Store keeper, manager, accountant | Stock on hand: what is in each store and what it is worth | `/manager/reports/stock-on-hand (new)` | U9, needs E7 and E8 | drawn, awaiting the owner |
 | `Report-Stock-On-Hand-Phone` | 390 × 844 | Store keeper, manager, accountant | Stock on hand: what is in each store and what it is worth, phone | `/manager/reports/stock-on-hand (new)` | U9, needs E7 and E8 | drawn, awaiting the owner |
@@ -211,7 +211,7 @@ The other 16 reports of `docs/direction/05-reports.md` (sales by hour, sales by 
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Owner-Branches` | 1440 × 900 | Owner | All branches today: sales, open tables, voids, what needs the owner | `/owner/branches (new)` | U7 | built · scored 23/24 (T10, independent review) |
+| `Owner-Branches` | 1440 × 900 | Owner | All branches today: sales, open tables, voids, what needs the owner | `/owner/branches (new)` | U7 | built · scored 23/24 (T10, independent review); T14: scored 19/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 | `Owner-Branches-Phone` | 390 × 844 | Owner | All branches on a phone (Today on a phone is the approved Owner-Phone-Today) | `/owner/branches (new)` | U7 | built · scored 22/24 (T10, independent review) |
 | `Owner-Branch` | 1440 × 900 | Owner | One branch: today, this week, who is on, what needs the owner | `/owner/branches/[id] (new)` | U7 | built · scored 22/24 (T10, independent review) |
 | `Owner-Branch-Phone` | 390 × 844 | Owner | One branch on a phone | `/owner/branches/[id] (new)` | U7 | drawn, awaiting the owner |
