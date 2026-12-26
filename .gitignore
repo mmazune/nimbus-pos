@@ -53,6 +53,7 @@ _qa-logs/
 *.zip
 *.tsbuildinfo
 reports/proof/**/*.png
+.claude/qa/
 
 # File upload storage (local dev)
 uploads/

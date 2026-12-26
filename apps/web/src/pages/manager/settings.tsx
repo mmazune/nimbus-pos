@@ -11,8 +11,8 @@ export const getServerSideProps: GetServerSideProps = async () => ({
  * Manager Settings — Track B6. Replaces the M-P1 honest foundation page with the
  * real org-settings editor: Currency, Tax & VAT, Rounding, Approval thresholds,
  * Reservations & receipts, Attendance & inventory, Exchange rates. Deliberately
- * not built here: (device/printer/
- * terminal registry, Platform access, Booking policies).
+ * not built here: device/printer/
+ * terminal registry, Platform access, Booking policies.
  */
 export default function ManagerSettingsPage() {
   return (
