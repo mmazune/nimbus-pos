@@ -20,6 +20,7 @@ import { errorWords } from "../shared/words";
 import { PinSheet } from "../shared/PinSheet";
 import { listApprovalRequests } from "../shared/approval-requests";
 import { noSale } from "../order/data/exceptions";
+import { formatMoney, toMinor } from "../order/data/money";
 import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
 
 /**
@@ -292,7 +293,8 @@ export function TillScreen() {
   const pendingAlerts = alertsOf(myAlerts.data, "PAYMENT_PENDING");
   const pendingCard = pendingAlerts.length ? (
     <div data-till-pending={pendingAlerts.length}>
-      <Banner tone="amber" title={`Mobile money not confirmed · ${pendingAlerts.length}`} detail={pendingAlerts.map((a) => a.summary).join(" · ") + ". Settle it on the bill: the code, or cash."} />
+      {/* T14: the API's summary carries a bare figure ("of 5000"); the screen says it with its currency. */}
+      <Banner tone="amber" title={`Mobile money not confirmed · ${pendingAlerts.length}`} detail={pendingAlerts.map((a) => a.summary.replace(/ of (\d+)\b/, (_, n: string) => ` of ${formatMoney(toMinor(n) ?? 0)}`)).join(" · ") + ". Settle it on the bill: the code, or cash."} />
     </div>
   ) : null;
   const noSaleSheet =

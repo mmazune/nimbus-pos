@@ -106,14 +106,21 @@ export async function offScreenActions(page: Page): Promise<string[]> {
       if (cx < 0 || cx >= window.innerWidth || cy < 0 || cy >= window.innerHeight) continue;
       // A chosen chip or tile is filled too, but it is a choice, not the action: it may scroll in its pane.
       const chosen = el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true";
-      const strict = (cs.backgroundColor === primaryRgb && !chosen && !el.closest("header, nav")) || el.hasAttribute("data-key");
+      // Keypad keys are held whole on a laptop, where the drawings fit the keypad on one screen. On a
+      // phone the pay pane scrolls its keypad under the fixed foot (the drawings show none there); a
+      // PIN pad in a sheet is held whole at every size.
+      const strict = (cs.backgroundColor === primaryRgb && !chosen && !el.closest("header, nav")) || (el.hasAttribute("data-key") && (window.innerWidth >= 640 || Boolean(el.closest('[role="dialog"]'))));
       const points = strict ? [r.top + Math.min(6, r.height / 4), r.bottom - Math.min(6, r.height / 4)] : [cy];
+      // A filled action wholly scrolled out of its pane is a question of reach (the viewport check above),
+      // not of a cover; a key is never let off.
+      if (strict && !el.hasAttribute("data-key") && scrolledOut(el, r.top + 1) && scrolledOut(el, r.bottom - 1)) continue;
       for (const y of points) {
         if (y < 0 || y >= window.innerHeight) {
           if (strict) out.push(`cut by the screen edge: ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)} ${Math.round(r.top)}..${Math.round(r.bottom)}`);
           break;
         }
         if (answers(el, cx, y)) continue;
+        // Any other control scrolled out of its pane at its centre.
         if (!strict && scrolledOut(el, y)) continue;
         const over = document.elementFromPoint(cx, y);
         // A page that scrolls as a whole (phones): content passes under the fixed bars on its way.

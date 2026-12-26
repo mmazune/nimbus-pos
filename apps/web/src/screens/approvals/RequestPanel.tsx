@@ -150,7 +150,8 @@ export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; r
       {mine ? (
         <Text variant="sup" tone="muted">You asked. Another person answers it.</Text>
       ) : (
-        <>
+        // The answer stays in view (the review's Blocker of round 1); the probe holds it to the screen.
+        <div className="flex flex-none flex-col gap-kit-12" data-keep-in-view>
           <div className="flex justify-center">
             <Button tone="danger" disabled={busy} onClick={() => void answer("DECLINE")}>
               Decline
@@ -159,7 +160,7 @@ export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; r
           <Button tone="filled" disabled={busy} onClick={() => void answer("APPROVE")}>
             {busy ? "Answering…" : approveWord}
           </Button>
-        </>
+        </div>
       )}
     </div>
   );

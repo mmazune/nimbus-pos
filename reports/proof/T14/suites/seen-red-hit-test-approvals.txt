@@ -1,0 +1,90 @@
+loadmaster: #21286 `t14-browser` started
+t8-stack: database nimbus_event_t8_3829bd58
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 2359 on :4100, branch cmy4z2y710003u2gwli1h6xyr
+
+Running 10 tests using 1 worker
+
+[1/10] [vp-1440x900] › e2e/t14/screens.spec.ts:86:5 › phase 2: a waiter asks to void a sent line; the supervisor types a PIN on the waiter's terminal
+[2/10] [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive
+  1) [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive 
+
+    Error: Approvals request 1280: the filled button or a sheet's footer is off screen, or a field is cut
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Approve the discount 1056..1108",
+    + ]
+
+       at t8/support.ts:158
+
+      156 |   const off = await offScreenActions(page);
+      157 |   log[`${label} · actions off screen`] = off;
+    > 158 |   expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
+          |                                                                                                   ^
+      159 |   if (await page.locator("[data-order-screen]").count()) {
+      160 |     await settle(page);
+      161 |     const m = await measurePage(page);
+        at rule10 (/Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t8/support.ts:158:99)
+        at /Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t14/screens.spec.ts:149:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/error-context.md
+
+
+[3/10] [vp-1440x900] › e2e/t14/screens.spec.ts:163:5 › phase 2: a request whose bill changed after it was asked says so, and nothing changes
+[4/10] [vp-1440x900] › e2e/t14/screens.spec.ts:188:5 › phase 2: Team shows who is on shift now
+[5/10] [vp-1440x900] › e2e/t14/screens.spec.ts:205:5 › phase 3: Print bill, Bill changed and version 2, Print receipt; the print queue shows each, with Print again
+[6/10] [vp-1440x900] › e2e/t14/screens.spec.ts:291:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[7/10] [vp-1440x900] › e2e/t14/screens.spec.ts:344:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[8/10] [vp-1440x900] › e2e/t14/screens.spec.ts:372:5 › phase 4: a payment whose answer was lost is asked again with the same key and taken once
+[9/10] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 1280x800: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+[10/10] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 390x844: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+  1 failed
+    [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive 
+  9 passed (59.3s)
+loadmaster: #21286 `t14-browser` failed in 1m22s (exit 1)

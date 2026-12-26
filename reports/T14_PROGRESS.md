@@ -9,14 +9,14 @@ Ports: web 3100, API 4100, Redis 6300 (not started unless needed). Databases `ni
 
 | Phase | Status | Last commit |
 |---|---|---|
-| 1 One branch that works | probe 2 on the new build: A, C, D green; B and E one red each, fixed (a spec read the till badge too soon, run 10/10 alone; T12's day close follows "Other ways"). Final 3 runs running on e24b9202 | e24b9202 |
+| 1 One branch that works | final run 1 on e24b9202 all green; runs 2–3 hit the 23:45 booking and the midnight fault, both fixed (decisions 27, 28); the 3 final runs go on the final HEAD | f5cd4012 |
 | 2 Asking for permission | screens spec 8/8 [live]: void ask + PIN at 1280 and 390, discount via Approvals, stale said, Team on shift | d355cd87 |
 | 3 Printing | screens spec [live]: Print bill v1, Bill changed v2, Print receipt, print queue with Print again | c901cfef |
 | 4 A dropped connection | screens spec [live]: held order sent once; a held order for a table opened meanwhile refused (decision 14); lost pay answer taken once | d355cd87 |
-| 5 Every screen to the mark | beside pairs 28/28; the fresh review waits for the final run's pictures | e24b9202 |
+| 5 Every screen to the mark | round 1: 59 scored, 17 pass, 6 Blockers; all Blockers and the cheap lifts fixed (f5cd4012), screens + pay + chains 13/13 with the new hit-test; round 2 re-shoot running | f5cd4012 |
 | 6 A whole night at Tapas Downtown | 8/8 once on d355cd87; 3 in a row in the final chain | 69a695c1 |
 
-Next: the final chain (suites ×3, screens, night ×3, beside); the fresh review; gates (verify:web, web build, check-event); report; push.
+Next: review round 2 (a new reviewer), decisions for any screen under 20, the final chain (suites ×3 one run each, screens, night ×3, beside), gates, report, push.
 
 ## RF findings for T14 (`rf/final-review`, v1 provisional, 26 Dec ~17:50)
 

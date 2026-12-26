@@ -31,6 +31,13 @@ Side-by-side pictures, where a drawing exists: `reports/proof/T14/beside/` (draw
 - The 25 of D18: `reports/proof/T14/t12-rerun/<Screen>.png`, by the names in T12's D18 list (Owner-Today-Laptop, Accountant-Phone-Costs, Owner-Alerts-Phone, Owner-Branches, Report-<key>[-Phone], Day-Close-*, Manager-Item[-Phone], Manager-Waste-Report). Report-<key> screens with no drawing of their own follow `Report-Day` / `Report-Day-Phone`.
 - The whole night, for context only (not scored): `reports/proof/T14/night/`.
 
+## Round 2: the screens to score
+
+Round 2 scores only the screens whose built picture was taken again on a changed build (commit f5cd4012 or later). Score each one fresh, from its picture and drawing alone. The other D18 screens keep their round-1 score.
+- Group 1: Pay-Bill-Changed (laptop and phone), Supervisor-Approvals (laptop and phone), Kitchen-Store, Store-Count (laptop and phone).
+- Group 2: Report-sales-by-hour[-Phone], Report-sales-by-waiter[-Phone], Report-to-buy[-Phone], Manager-Waste-Report, Report-stock-movements.
+- Group 3: every screen in `reports/proof/T14/` (laptop and phone), Pay-Paid-Receipt included. Held-Table-Taken has no drawing: not scored.
+
 ## What to write
 
 Return (do not write files): one row per screen as above, then the two lowest named, then any Blocker (a Floor item from the slow-qa skill) on its own line. The builder saves it, unchanged, as `reports/proof/T14/SCORES-round<N>.md`.

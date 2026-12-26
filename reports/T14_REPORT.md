@@ -124,8 +124,22 @@ Specs of other tracks T14 changed (rule 23), each because T14 changed what the s
 
 ## Left out
 
-(pending)
+Each item is left out because the data or the API cannot do it yet. None is faked on screen.
+- Named discounts and a discount on one line: the API takes a percentage of the whole bill (decision 4).
+- Team's "Later today" and "Off": no route says who comes on later (decision 7).
+- Signing in while offline: a PIN is checked by the server (decision 12).
+- The Branches table's download: no export route (decision 22).
+- An idempotency key on split, seating moves and refunds: the API does not key them (decision 16).
+- A printer that reports paper out: the job's state is what the station's queue says (decision 11).
 
 ## For other tracks
 
-(pending)
+- **T15, API:**
+  - A second open order on an occupied table is not refused; the web guards it for held orders only (decision 14).
+  - A reservation's `date` is read as a UTC day; the web asks with `from`/`to` (decision 27).
+  - `CreateRefundDto.amount` is `@IsNumber` (N5).
+  - Split, seating moves and refunds take no Idempotency-Key.
+  - A print job carries only `orderId`: the queue reads each order for its table, number and total. A summary on the job would save those reads.
+  - "Used against sold" answers 0 kg of mince for burgers that sold: the demo recipes or the report (decision 24).
+- **Any track that changes a touch screen:** `e2e/t8/support.ts` `offScreenActions` now hit-tests every control in view. A filled action and every keypad key (`data-key`) must answer a tap at their top and bottom; any other control must answer at its centre, unless it is scrolled out of its pane or passes under a fixed bar on a page that scrolls. Seen red first: `reports/proof/T14/suites/seen-red-hit-test.txt`.
+- **T1, T3, T5, T8, T10, T11, T12:** their specs changed by T14 are in the phase 1 table, each with the reason.
