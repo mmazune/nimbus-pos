@@ -125,4 +125,65 @@ describe('RF money: the till expected cash', () => {
     // the guest's 20,000 went back to their phone, not out of the drawer
     expect(await expected(till, cashier)).toBe(before);
   });
+
+  it('a cash sale refunded in full leaves the drawer at the float: the sale and its refund cancel once', async () => {
+    const till = await openTill(cashier, 'RF-C');
+    const s = await paid('CASH', 30000);
+    expect(Number(await expected(till, cashier))).toBe(80000); // control
+    const r = await http()
+      .post(`/api/pos/orders/${s.orderId}/refunds`)
+      .set(v.as(manager.token))
+      .send({ paymentId: s.paymentId, amount: 30000, reason: 'RF: guest changed their mind' });
+    expect(r.status).toBe(201);
+    const p = await w.prisma.payment.findUniqueOrThrow({ where: { id: s.paymentId } });
+    expect(p.status).toBe('REFUNDED'); // control: the full refund flipped the payment
+    // 50,000 float + 30,000 sale − 30,000 handed back = 50,000 (never 20,000)
+    expect(Number(await expected(till, cashier))).toBe(50000);
+  });
+});
+
+describe('RF money: a pending mobile-money payment always has a way out', () => {
+  it('a line cannot be voided below what a pending payment already asks of the bill', async () => {
+    const supervisor = await v.person('Supervisor', 'Nakato');
+    const o = await orderWith(w, v, waiter, await table(), [[dish, 2]]);
+    const pend = await http()
+      .post(`/api/pos/orders/${o.orderId}/payments/pending`)
+      .set(v.as(cashier.token))
+      .send({ amount: '20000' });
+    expect(pend.status).toBe(201); // control
+    const vd = await http()
+      .post(`/api/pos/orders/${o.orderId}/items/${o.lineIds[0]}/void`)
+      .set(v.as(supervisor.token))
+      .send({ reason: 'WRONG_ITEM', wasMade: false, quantity: 1 });
+    // either the void is refused while 20,000 is pending, or the pending payment can still be settled
+    if (vd.status < 300) {
+      const pid = pend.body.id ?? pend.body.payment?.id;
+      const conf = await http()
+        .post(`/api/payments/${pid}/confirm-pending`)
+        .set(v.as(cashier.token))
+        .send({ reference: `RF-MP-${w.run}` });
+      expect(conf.status).toBeLessThan(300);
+    } else {
+      expect(vd.status).toBe(409);
+    }
+  });
+});
+
+describe('RF money: a post-close void shows in the day', () => {
+  it('a bill voided after it was paid is handed back in the day figures', async () => {
+    const before = (await report('day')).totals;
+    const s = await paid('CASH', 10000);
+    const pin = await v.pinFor(manager, manager);
+    const pv = await http()
+      .post(`/api/pos/orders/${s.orderId}/post-close-void`)
+      .set(v.as(manager.token))
+      .send({ reason: 'RF: rung on the wrong bill', managerPin: pin });
+    expect(pv.status).toBeLessThan(300); // control
+    const after = (await report('day')).totals;
+    const taken = Number(after.paidTotal) - Number(before.paidTotal);
+    const back = Number(after.refunded) - Number(before.refunded);
+    const voided = Number(after.voidValue) - Number(before.voidValue);
+    // what the day took less what it handed back or voided is 0 for this bill
+    expect(taken - back - voided).toBe(0);
+  });
 });
