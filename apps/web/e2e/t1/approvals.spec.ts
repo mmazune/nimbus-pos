@@ -26,8 +26,10 @@ function isoDay(offsetDays: number) {
 test.beforeAll(async () => {
   await ensureFloorFixture();
   await makePins();
-  const tables = await apiCall<Array<{ id: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
-  const terrace = tables.filter((t) => t.floorPlan?.name === "Terrace");
+  const tables = await apiCall<Array<{ id: string; label?: string; name?: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
+  // RF decision 35: never one of the tables T5's cases open later as another waiter (T8 did the same in 24978dc4).
+  const T5_TABLES = ["T03", "V06", "M03", "M08", "M14"];
+  const terrace = tables.filter((t) => t.floorPlan?.name === "Terrace" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
   const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: terrace[Date.now() % terrace.length].id });
   await apiCall("waiter", `/pos/orders/${order.id}/items`, "POST", { menuItemId: await mainItemId(), quantity: 5 });
   await apiCall("waiter", `/pos/orders/${order.id}/send`, "POST", {});
