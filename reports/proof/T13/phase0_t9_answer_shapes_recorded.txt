@@ -1,0 +1,11 @@
+loadmaster: #9650 `api-e2e` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #9648 `web-rebuild` for 14s (usually 45s), #9649 `typecheck` for 3.8s (usually 58s)
+loadmaster: #9650 `api-e2e` started after waiting 30s
+PASS test/t13-contract.e2e-spec.ts (8.504 s)
+  ✓ T9's answers keep every field they had at T9's head (227 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        8.664 s
+Ran all test suites matching /t13-contract/i.
+loadmaster: #9650 `api-e2e` passed in 9.5s (exit 0; waited 30s)

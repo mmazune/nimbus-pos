@@ -1,0 +1,2206 @@
+loadmaster: #9618 `api-unit` is waiting (weight 3, 3 jobs ahead) for all 3 cores (2 in use); running: #9613 `build` for 0.1s (usually 20s)
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 2m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 3m00s)
+loadmaster: #9618 `api-unit` started after waiting 3m55s
+PASS src/modules/reports/reports.service.spec.ts (129.582 s)
+PASS src/modules/ledger/ledger.service.spec.ts (129.703 s)
+PASS src/modules/attendance/attendance.service.spec.ts (129.745 s)
+PASS src/modules/accounts-receivable/accounts-receivable.service.spec.ts (130.376 s)
+PASS src/modules/accounts-payable/accounts-payable.service.spec.ts (131.771 s)
+PASS src/modules/auth/auth.service.spec.ts (133.993 s)
+FAIL src/modules/client-onboarding/client-onboarding.service.spec.ts (59.784 s)
+  ● ClientOnboardingService › createInvitations › creates User + Membership + UserRole and never returns a password for a new invitee (T6)
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      244 |     }
+      245 |
+    > 246 |     it('creates User + Membership + UserRole and never returns a password for a new invitee (T6)', async () => {
+          |     ^
+      247 |       setupInviteMocks();
+      248 |
+      249 |       const result = await service.createInvitations(
+
+      at modules/client-onboarding/client-onboarding.service.spec.ts:246:5
+      at modules/client-onboarding/client-onboarding.service.spec.ts:219:3
+      at Object.<anonymous> (modules/client-onboarding/client-onboarding.service.spec.ts:63:1)
+
+PASS src/modules/menu/menu.service.spec.ts (59.658 s)
+FAIL src/modules/reservations/reservations.service.spec.ts (196.474 s)
+  ● ReservationsService › should create order when seating with createOrder=true
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at modules/reservations/reservations.service.ts:256:9
+      at ReservationsService.seat (modules/reservations/reservations.service.ts:252:40)
+      at Object.<anonymous> (modules/reservations/reservations.service.spec.ts:299:20)
+
+PASS src/modules/discounts/discounts.service.spec.ts (65.019 s)
+PASS src/modules/events/events.service.spec.ts (13.106 s)
+PASS src/modules/accounting/accounting.service.spec.ts (21.067 s)
+PASS src/modules/bank-rec/bank-rec.service.spec.ts (18.174 s)
+PASS src/modules/auth/quick-pin.service.spec.ts (102.476 s)
+PASS src/modules/budget/budget.service.spec.ts (17.73 s)
+FAIL src/modules/payments/payments.service.spec.ts (122.582 s)
+  ● PaymentsService › should close a SERVED order with a single cash payment
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:120:20)
+
+  ● PaymentsService › should allow cash overpayment and compute changeDue
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:152:20)
+
+  ● PaymentsService › E1 pay with change › 100,000 cash on a 98,000 bill stores 98,000 applied, 100,000 tendered, 2,000 change
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:184:17)
+
+  ● PaymentsService › E1 pay with change › accepts payment in SENT, IN_KITCHEN, READY and SERVED
+
+    expect(received).resolves.toBeDefined()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [TypeError: tx.$executeRaw is not a function]
+
+      202 |       for (const status of ['SENT', 'IN_KITCHEN', 'READY', 'SERVED']) {
+      203 |         prisma.order.findFirst.mockResolvedValue(openOrder(50, status));
+    > 204 |         await expect(
+          |               ^
+      205 |           service.closeOrderWithPayment(
+      206 |             'u',
+      207 |             ctx,
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:204:15)
+
+  ● PaymentsService › E1 pay with change › a card payment must equal what is owed: over is refused, under is refused
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: BadRequestException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:218:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:226:17)
+
+  ● PaymentsService › E1 pay with change › split card + cash: change comes out of the cash row only
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:240:17)
+
+  ● PaymentsService › E1 pay with change › refuses a payment while a line is unsent (409, Send or remove the unsent items first)
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Send or remove the unsent items first"
+    Received message:   "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:263:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:271:17)
+
+  ● PaymentsService › E1 pay with change › refuses an order with no live line
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:278:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:286:17)
+
+  ● PaymentsService › E1 pay with change › closes through the one door and emits order.closed once
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:291:7)
+
+  ● PaymentsService › should accept split payment across methods
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:339:20)
+
+  ● PaymentsService › should reject insufficient payment total
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: BadRequestException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:367:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:375:15)
+
+  ● PaymentsService › should reject overpayment without cash
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: BadRequestException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:389:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:397:15)
+
+  ● PaymentsService › should reject close on a NEW order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:410:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:418:15)
+
+  ● PaymentsService › should reject close on a VOIDED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:431:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:439:15)
+
+  ● PaymentsService › should allow MOMO payment with a succeeded intent
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:499:20)
+
+  ● PaymentsService › should account for already-paid amounts when closing
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:550:20)
+
+  ● PaymentsService › should create a manual reference payment
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:998:34)
+
+  ● PaymentsService › should reject duplicate manual reference by externalTransactionId
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1032:15)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1043:15)
+
+  ● PaymentsService › should reject manual reference on VOIDED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1055:15)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1066:15)
+
+  ● PaymentsService › should throw NotFoundException for non-existent order on manual reference
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: NotFoundException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1073:15)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1084:15)
+
+  ● PaymentsService › should auto-settle order when manual reference covers remaining balance
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1142:34)
+
+  ● PaymentsService › should call audit.log on successful close
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1223:5)
+
+  ● PaymentsService › should emit SSE events on close
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1259:5)
+
+PASS src/modules/tills/tills.service.spec.ts (122.933 s)
+PASS src/modules/accounts-payable/dto/query-dtos.spec.ts
+PASS src/app.controller.spec.ts (5.623 s)
+PASS src/common/guards/permission.guard.spec.ts
+PASS src/common/guards/branch-context.guard.spec.ts (6.488 s)
+PASS src/modules/menu/availability-engine.spec.ts (43.07 s)
+FAIL src/modules/quick-sale/quick-sale.service.spec.ts (62.387 s)
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › writes one closed order (8,000, tax 0) and one completed VISA payment
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:128:19)
+
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › prices all lines with one menu query, outside the transaction
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:152:7)
+
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › takes the advisory lock before allocating the number, inside the transaction
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:164:7)
+
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › runs the transaction with the agreed timeouts
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:174:7)
+
+  ● QuickSaleService › replay › scopes the replay lookup by org and clientSaleId
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:191:7)
+
+  ● QuickSaleService › order_number collisions › retries and succeeds on the second attempt
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:230:19)
+
+  ● QuickSaleService › money › cash: absent tendered means exact, change 0
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:321:19)
+
+  ● QuickSaleService › money › cash: changeDue is tendered minus total, Decimal-exact
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:335:19)
+
+  ● QuickSaleService › money › uses the serving price when a serving is chosen, and sums mixed lines
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:350:7)
+
+  ● QuickSaleService › money › card and mobile money are UNVERIFIED manual references
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:366:7)
+
+  ● QuickSaleService › atomicity and audit › a payment failure rejects the whole call (the transaction callback throws)
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "payment insert failed"
+    Received message:   "Cannot read properties of undefined (reading 'findUnique')"
+
+          25 | ) {
+          26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+        > 27 |   const s = await tx.orgSettings.findUnique({
+             |                                  ^
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+          30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:382:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:382:75)
+
+  ● QuickSaleService › atomicity and audit › writes one ORDER_QUICK_SALE audit entry with branchId, after the commit
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:389:7)
+
+  ● QuickSaleService › atomicity and audit › does not fail a committed sale when the audit write fails
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:402:19)
+
+  ● QuickSaleService › H1F: a replay must be the same sale › stores the fingerprint and the normalised till code on a new sale
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:514:7)
+
+  ● QuickSaleService › H1F: a failed audit write after the commit › leaves the sale in place and logs order, sale, branch and till but no card data
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:558:21)
+
+PASS src/modules/analytics/dto/list-anomalies-query.dto.spec.ts
+PASS src/modules/attendance/dto/list-shift-swaps-query.dto.spec.ts
+FAIL src/modules/refunds/refunds.service.spec.ts (262.039 s)
+  ● RefundsService › a supervisor refunds at once on the day the bill was paid
+
+    TypeError: tx.order.findUniqueOrThrow is not a function
+
+      150 |       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      151 |       const [nowOrder, nowPayment] = await Promise.all([
+    > 152 |         tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } }),
+          |                  ^
+      153 |         tx.payment.findUniqueOrThrow({ where: { id: dto.paymentId }, select: { status: true } }),
+      154 |       ]);
+      155 |       if (nowOrder.status === OrderStatus.VOIDED || nowPayment.status !== PaymentStatus.COMPLETED) {
+
+      at modules/refunds/refunds.service.ts:152:18
+      at RefundsService.createRefund (modules/refunds/refunds.service.ts:144:33)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:102:25)
+
+  ● RefundsService › a supervisor refund on an earlier day waits for a manager
+
+    TypeError: tx.order.findUniqueOrThrow is not a function
+
+      150 |       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      151 |       const [nowOrder, nowPayment] = await Promise.all([
+    > 152 |         tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } }),
+          |                  ^
+      153 |         tx.payment.findUniqueOrThrow({ where: { id: dto.paymentId }, select: { status: true } }),
+      154 |       ]);
+      155 |       if (nowOrder.status === OrderStatus.VOIDED || nowPayment.status !== PaymentStatus.COMPLETED) {
+
+      at modules/refunds/refunds.service.ts:152:18
+      at RefundsService.createRefund (modules/refunds/refunds.service.ts:144:33)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:124:25)
+
+  ● RefundsService › a manager refunds at once on any day
+
+    TypeError: tx.order.findUniqueOrThrow is not a function
+
+      150 |       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      151 |       const [nowOrder, nowPayment] = await Promise.all([
+    > 152 |         tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } }),
+          |                  ^
+      153 |         tx.payment.findUniqueOrThrow({ where: { id: dto.paymentId }, select: { status: true } }),
+      154 |       ]);
+      155 |       if (nowOrder.status === OrderStatus.VOIDED || nowPayment.status !== PaymentStatus.COMPLETED) {
+
+      at modules/refunds/refunds.service.ts:152:18
+      at RefundsService.createRefund (modules/refunds/refunds.service.ts:144:33)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:148:25)
+
+  ● RefundsService › should void a recently-closed order with valid PIN
+
+    TypeError: tx.$queryRaw is not a function
+
+      331 |       // closed and carry no refund: a void hands back the whole payment, so it cannot follow
+      332 |       // a refund that already handed back part of it.
+    > 333 |       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
+          |                         ^
+      334 |       const now = await tx.order.findUniqueOrThrow({
+      335 |         where: { id: orderId },
+      336 |         select: { status: true },
+
+      at modules/refunds/refunds.service.ts:333:25
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:313:14)
+      at RefundsService.postCloseVoid (modules/refunds/refunds.service.ts:329:39)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:316:20)
+
+PASS src/common/guards/platform-access.guard.spec.ts
+PASS src/modules/stock/units.spec.ts
+PASS src/modules/recipes/recipes.service.spec.ts (7.994 s)
+PASS src/modules/hr/employee-credential-reset.service.spec.ts (61.26 s)
+PASS src/modules/inventory/inventory.service.spec.ts (10.051 s)
+PASS src/modules/documents/documents.service.spec.ts (6.057 s)
+PASS src/modules/kds/kds.service.spec.ts (7.685 s)
+PASS src/modules/dashboards/dashboards.service.spec.ts (8.969 s)
+PASS src/modules/franchise-analytics/franchise-analytics.service.spec.ts (14.047 s)
+PASS src/modules/public-commerce/public-commerce.m393.spec.ts (6.646 s)
+PASS src/modules/billing-pesapal/billing-pesapal.service.spec.ts (9.489 s)
+FAIL src/modules/orders/orders.service.spec.ts (281.494 s)
+  ● OrdersService › createOrder › should create a dine-in order with table
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:179:7
+      at OrdersService.createOrder (modules/orders/orders.service.ts:178:19)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:121:22)
+
+  ● OrdersService › createOrder › should create a takeaway order without table
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:179:7
+      at OrdersService.createOrder (modules/orders/orders.service.ts:178:19)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:145:22)
+
+  ● OrdersService › addOrderItem › should add an item and recalculate totals
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:579:7
+      at OrdersService.addOrderItem (modules/orders/orders.service.ts:578:31)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:258:22)
+
+  ● OrdersService › addOrderItem › should reject adding items to CLOSED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:579:7
+      at OrdersService.addOrderItem (modules/orders/orders.service.ts:578:31)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:278:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:288:17)
+
+  ● OrdersService › addOrderItem › should reject adding items to VOIDED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:579:7
+      at OrdersService.addOrderItem (modules/orders/orders.service.ts:578:31)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:294:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:304:17)
+
+  ● OrdersService › sendOrder (E1 — send by line) › moves NEW → SENT the first time, stamps the lines and tickets exactly those lines
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:371:22)
+
+  ● OrdersService › sendOrder (E1 — send by line) › a later send leaves the status alone
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:410:7)
+
+  ● OrdersService › sendOrder (E1 — send by line) › answers 409 when there is nothing to send
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:418:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:418:91)
+
+  ● OrdersService › sendOrder (E1 — send by line) › rejects a CLOSED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:429:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:429:91)
+
+  ● OrdersService › sendOrder (E1 — send by line) › emits order.lines.sent with ids only, after the transaction
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:435:7)
+
+PASS src/modules/stock/stores.service.spec.ts (67.797 s)
+PASS src/modules/discounts/dto/list-order-discounts-query.dto.spec.ts (20.428 s)
+PASS src/modules/payroll/payroll.service.spec.ts
+PASS src/common/audit/audit-branchid-guard.spec.ts (9.457 s)
+PASS src/modules/franchise/franchise.service.spec.ts
+PASS src/modules/staff-insights/staff-insights.service.spec.ts (47.294 s)
+PASS src/modules/approval-requests/approval-requests.spec.ts (50.354 s)
+PASS src/modules/hr/hr.service.spec.ts (55.685 s)
+PASS src/modules/ledger/dto/query-dtos.spec.ts (55.085 s)
+PASS src/modules/analytics/analytics.service.spec.ts (52.621 s)
+PASS src/modules/public-commerce/public-commerce.service.spec.ts (55.753 s)
+PASS src/modules/auth/me-membership-context.spec.ts (59.193 s)
+PASS src/modules/budget/demand-calendar.service.spec.ts (15.413 s)
+PASS src/modules/auth/password-lifecycle.service.spec.ts (13.929 s)
+PASS src/modules/attendance/dto/list-leave-query.dto.spec.ts (11.667 s)
+PASS src/modules/orders/order-number.spec.ts
+FAIL src/modules/floor/floor.service.spec.ts (65.734 s)
+  ● FloorService › should create a table
+
+    TypeError: this.prisma.$transaction is not a function
+
+      143 |     // T13 (RT9 F28): under the branch's tables lock (as bulk add and put-away), and only into an
+      144 |     // area that is not put away.
+    > 145 |     const table = await this.prisma.$transaction(async (tx) => {
+          |                                     ^
+      146 |       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;
+      147 |       let areaId = dto.areaId ?? null;
+      148 |       if (areaId) {
+
+      at FloorService.createTable (modules/floor/floor.service.ts:145:37)
+      at Object.<anonymous> (modules/floor/floor.service.spec.ts:115:20)
+
+PASS src/modules/alerts/owner-live.service.spec.ts (6.229 s)
+PASS src/modules/workforce/workforce.service.spec.ts (24.056 s)
+PASS src/modules/tenancy/tenancy.service.spec.ts (8.134 s)
+PASS src/modules/shifts/shifts.service.spec.ts (7.892 s)
+PASS src/modules/billing/billing.service.spec.ts (69.533 s)
+PASS src/modules/alerts/digest.service.spec.ts (7.858 s)
+PASS src/modules/budget/forecast.service.spec.ts (10.727 s)
+PASS src/modules/feedback/feedback.service.spec.ts (19.479 s)
+PASS src/modules/audit-timeline/audit-timeline.service.spec.ts (11.338 s)
+PASS src/common/pagination/list-bounds.spec.ts (5.32 s)
+PASS src/modules/public-commerce-payments/public-commerce-payments.service.spec.ts (20.48 s)
+PASS src/modules/merchant-payments/merchant-payments.service.spec.ts (20.646 s)
+PASS src/modules/settings/settings.service.spec.ts (22.415 s)
+PASS src/modules/accounts-receivable/dto/query-dtos.spec.ts (12.585 s)
+PASS src/modules/orders/allowed-actions.spec.ts
+PASS src/modules/quick-sale/dto/payment-reference.spec.ts (27.007 s)
+PASS src/modules/alerts/alerts.service.spec.ts (23.012 s)
+PASS src/modules/accounting/dto/query-dtos.spec.ts (14.464 s)
+PASS src/modules/budget/dto/query-dtos.spec.ts
+PASS src/modules/orders/order-close.spec.ts (7.504 s)
+PASS src/modules/ops-portal/ops-portal.service.spec.ts (19.298 s)
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Summary of all failing tests
+FAIL modules/client-onboarding/client-onboarding.service.spec.ts (59.784 s)
+  ● ClientOnboardingService › createInvitations › creates User + Membership + UserRole and never returns a password for a new invitee (T6)
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      244 |     }
+      245 |
+    > 246 |     it('creates User + Membership + UserRole and never returns a password for a new invitee (T6)', async () => {
+          |     ^
+      247 |       setupInviteMocks();
+      248 |
+      249 |       const result = await service.createInvitations(
+
+      at modules/client-onboarding/client-onboarding.service.spec.ts:246:5
+      at modules/client-onboarding/client-onboarding.service.spec.ts:219:3
+      at Object.<anonymous> (modules/client-onboarding/client-onboarding.service.spec.ts:63:1)
+
+FAIL modules/reservations/reservations.service.spec.ts (196.474 s)
+  ● ReservationsService › should create order when seating with createOrder=true
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at modules/reservations/reservations.service.ts:256:9
+      at ReservationsService.seat (modules/reservations/reservations.service.ts:252:40)
+      at Object.<anonymous> (modules/reservations/reservations.service.spec.ts:299:20)
+
+FAIL modules/payments/payments.service.spec.ts (122.582 s)
+  ● PaymentsService › should close a SERVED order with a single cash payment
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:120:20)
+
+  ● PaymentsService › should allow cash overpayment and compute changeDue
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:152:20)
+
+  ● PaymentsService › E1 pay with change › 100,000 cash on a 98,000 bill stores 98,000 applied, 100,000 tendered, 2,000 change
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:184:17)
+
+  ● PaymentsService › E1 pay with change › accepts payment in SENT, IN_KITCHEN, READY and SERVED
+
+    expect(received).resolves.toBeDefined()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [TypeError: tx.$executeRaw is not a function]
+
+      202 |       for (const status of ['SENT', 'IN_KITCHEN', 'READY', 'SERVED']) {
+      203 |         prisma.order.findFirst.mockResolvedValue(openOrder(50, status));
+    > 204 |         await expect(
+          |               ^
+      205 |           service.closeOrderWithPayment(
+      206 |             'u',
+      207 |             ctx,
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:204:15)
+
+  ● PaymentsService › E1 pay with change › a card payment must equal what is owed: over is refused, under is refused
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: BadRequestException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:218:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:226:17)
+
+  ● PaymentsService › E1 pay with change › split card + cash: change comes out of the cash row only
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:240:17)
+
+  ● PaymentsService › E1 pay with change › refuses a payment while a line is unsent (409, Send or remove the unsent items first)
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Send or remove the unsent items first"
+    Received message:   "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:263:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:271:17)
+
+  ● PaymentsService › E1 pay with change › refuses an order with no live line
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:278:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:286:17)
+
+  ● PaymentsService › E1 pay with change › closes through the one door and emits order.closed once
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:291:7)
+
+  ● PaymentsService › should accept split payment across methods
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:339:20)
+
+  ● PaymentsService › should reject insufficient payment total
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: BadRequestException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:367:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:375:15)
+
+  ● PaymentsService › should reject overpayment without cash
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: BadRequestException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:389:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:397:15)
+
+  ● PaymentsService › should reject close on a NEW order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:410:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:418:15)
+
+  ● PaymentsService › should reject close on a VOIDED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:431:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:439:15)
+
+  ● PaymentsService › should allow MOMO payment with a succeeded intent
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:499:20)
+
+  ● PaymentsService › should account for already-paid amounts when closing
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:550:20)
+
+  ● PaymentsService › should create a manual reference payment
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:998:34)
+
+  ● PaymentsService › should reject duplicate manual reference by externalTransactionId
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1032:15)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1043:15)
+
+  ● PaymentsService › should reject manual reference on VOIDED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1055:15)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1066:15)
+
+  ● PaymentsService › should throw NotFoundException for non-existent order on manual reference
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: NotFoundException
+    Received constructor: TypeError
+
+    Received message: "tx.$executeRaw is not a function"
+
+          24 |   at = new Date(),
+          25 | ) {
+        > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+             |                       ^
+          27 |   const s = await tx.orgSettings.findUnique({
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1073:15)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1084:15)
+
+  ● PaymentsService › should auto-settle order when manual reference covers remaining balance
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:871:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.createManualReferencePayment (modules/payments/payments.service.ts:870:39)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1142:34)
+
+  ● PaymentsService › should call audit.log on successful close
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1223:5)
+
+  ● PaymentsService › should emit SSE events on close
+
+    TypeError: tx.$executeRaw is not a function
+
+      24 |   at = new Date(),
+      25 | ) {
+    > 26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+         |                       ^
+      27 |   const s = await tx.orgSettings.findUnique({
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+
+      at assertDayOpen (common/day/day-open.ts:26:23)
+      at modules/payments/payments.service.ts:251:26
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:74:58)
+      at PaymentsService.closeOrderWithPayment (modules/payments/payments.service.ts:250:38)
+      at Object.<anonymous> (modules/payments/payments.service.spec.ts:1259:5)
+
+FAIL modules/quick-sale/quick-sale.service.spec.ts (62.387 s)
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › writes one closed order (8,000, tax 0) and one completed VISA payment
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:128:19)
+
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › prices all lines with one menu query, outside the transaction
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:152:7)
+
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › takes the advisory lock before allocating the number, inside the transaction
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:164:7)
+
+  ● QuickSaleService › the real case: two beers at 4,000 by Visa at DRK-03 › runs the transaction with the agreed timeouts
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:174:7)
+
+  ● QuickSaleService › replay › scopes the replay lookup by org and clientSaleId
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:191:7)
+
+  ● QuickSaleService › order_number collisions › retries and succeeds on the second attempt
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:230:19)
+
+  ● QuickSaleService › money › cash: absent tendered means exact, change 0
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:321:19)
+
+  ● QuickSaleService › money › cash: changeDue is tendered minus total, Decimal-exact
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:335:19)
+
+  ● QuickSaleService › money › uses the serving price when a serving is chosen, and sums mixed lines
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:350:7)
+
+  ● QuickSaleService › money › card and mobile money are UNVERIFIED manual references
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:366:7)
+
+  ● QuickSaleService › atomicity and audit › a payment failure rejects the whole call (the transaction callback throws)
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "payment insert failed"
+    Received message:   "Cannot read properties of undefined (reading 'findUnique')"
+
+          25 | ) {
+          26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+        > 27 |   const s = await tx.orgSettings.findUnique({
+             |                                  ^
+          28 |     where: { orgId: ctx.organizationId },
+          29 |     select: { businessDayEndsHour: true },
+          30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:382:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:382:75)
+
+  ● QuickSaleService › atomicity and audit › writes one ORDER_QUICK_SALE audit entry with branchId, after the commit
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:389:7)
+
+  ● QuickSaleService › atomicity and audit › does not fail a committed sale when the audit write fails
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:402:19)
+
+  ● QuickSaleService › H1F: a replay must be the same sale › stores the fingerprint and the normalised till code on a new sale
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:514:7)
+
+  ● QuickSaleService › H1F: a failed audit write after the commit › leaves the sale in place and logs order, sale, branch and till but no card data
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      25 | ) {
+      26 |   await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${dayLockKey(ctx.branchId)}))`;
+    > 27 |   const s = await tx.orgSettings.findUnique({
+         |                                  ^
+      28 |     where: { orgId: ctx.organizationId },
+      29 |     select: { businessDayEndsHour: true },
+      30 |   });
+
+      at assertDayOpen (common/day/day-open.ts:27:34)
+      at QuickSaleService.write (modules/quick-sale/quick-sale.service.ts:365:5)
+      at QuickSaleService.quickSale (modules/quick-sale/quick-sale.service.ts:111:23)
+      at Object.<anonymous> (modules/quick-sale/quick-sale.service.spec.ts:558:21)
+
+FAIL modules/refunds/refunds.service.spec.ts (262.039 s)
+  ● RefundsService › a supervisor refunds at once on the day the bill was paid
+
+    TypeError: tx.order.findUniqueOrThrow is not a function
+
+      150 |       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      151 |       const [nowOrder, nowPayment] = await Promise.all([
+    > 152 |         tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } }),
+          |                  ^
+      153 |         tx.payment.findUniqueOrThrow({ where: { id: dto.paymentId }, select: { status: true } }),
+      154 |       ]);
+      155 |       if (nowOrder.status === OrderStatus.VOIDED || nowPayment.status !== PaymentStatus.COMPLETED) {
+
+      at modules/refunds/refunds.service.ts:152:18
+      at RefundsService.createRefund (modules/refunds/refunds.service.ts:144:33)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:102:25)
+
+  ● RefundsService › a supervisor refund on an earlier day waits for a manager
+
+    TypeError: tx.order.findUniqueOrThrow is not a function
+
+      150 |       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      151 |       const [nowOrder, nowPayment] = await Promise.all([
+    > 152 |         tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } }),
+          |                  ^
+      153 |         tx.payment.findUniqueOrThrow({ where: { id: dto.paymentId }, select: { status: true } }),
+      154 |       ]);
+      155 |       if (nowOrder.status === OrderStatus.VOIDED || nowPayment.status !== PaymentStatus.COMPLETED) {
+
+      at modules/refunds/refunds.service.ts:152:18
+      at RefundsService.createRefund (modules/refunds/refunds.service.ts:144:33)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:124:25)
+
+  ● RefundsService › a manager refunds at once on any day
+
+    TypeError: tx.order.findUniqueOrThrow is not a function
+
+      150 |       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      151 |       const [nowOrder, nowPayment] = await Promise.all([
+    > 152 |         tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } }),
+          |                  ^
+      153 |         tx.payment.findUniqueOrThrow({ where: { id: dto.paymentId }, select: { status: true } }),
+      154 |       ]);
+      155 |       if (nowOrder.status === OrderStatus.VOIDED || nowPayment.status !== PaymentStatus.COMPLETED) {
+
+      at modules/refunds/refunds.service.ts:152:18
+      at RefundsService.createRefund (modules/refunds/refunds.service.ts:144:33)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:148:25)
+
+  ● RefundsService › should void a recently-closed order with valid PIN
+
+    TypeError: tx.$queryRaw is not a function
+
+      331 |       // closed and carry no refund: a void hands back the whole payment, so it cannot follow
+      332 |       // a refund that already handed back part of it.
+    > 333 |       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
+          |                         ^
+      334 |       const now = await tx.order.findUniqueOrThrow({
+      335 |         where: { id: orderId },
+      336 |         select: { status: true },
+
+      at modules/refunds/refunds.service.ts:333:25
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:313:14)
+      at RefundsService.postCloseVoid (modules/refunds/refunds.service.ts:329:39)
+      at Object.<anonymous> (modules/refunds/refunds.service.spec.ts:316:20)
+
+FAIL modules/orders/orders.service.spec.ts (281.494 s)
+  ● OrdersService › createOrder › should create a dine-in order with table
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:179:7
+      at OrdersService.createOrder (modules/orders/orders.service.ts:178:19)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:121:22)
+
+  ● OrdersService › createOrder › should create a takeaway order without table
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:179:7
+      at OrdersService.createOrder (modules/orders/orders.service.ts:178:19)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:145:22)
+
+  ● OrdersService › addOrderItem › should add an item and recalculate totals
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:579:7
+      at OrdersService.addOrderItem (modules/orders/orders.service.ts:578:31)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:258:22)
+
+  ● OrdersService › addOrderItem › should reject adding items to CLOSED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:579:7
+      at OrdersService.addOrderItem (modules/orders/orders.service.ts:578:31)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:278:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:288:17)
+
+  ● OrdersService › addOrderItem › should reject adding items to VOIDED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at modules/orders/orders.service.ts:579:7
+      at OrdersService.addOrderItem (modules/orders/orders.service.ts:578:31)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:294:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:304:17)
+
+  ● OrdersService › sendOrder (E1 — send by line) › moves NEW → SENT the first time, stamps the lines and tickets exactly those lines
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:371:22)
+
+  ● OrdersService › sendOrder (E1 — send by line) › a later send leaves the status alone
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:410:7)
+
+  ● OrdersService › sendOrder (E1 — send by line) › answers 409 when there is nothing to send
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:418:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:418:91)
+
+  ● OrdersService › sendOrder (E1 — send by line) › rejects a CLOSED order
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected constructor: ConflictException
+    Received constructor: TypeError
+
+    Received message: "Cannot read properties of undefined (reading 'findUnique')"
+
+          31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+          32 |   const day = businessDayOf(at, endsHour);
+        > 33 |   const closed = await tx.businessDay.findUnique({
+             |                                       ^
+          34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+          35 |     select: { closedAt: true },
+          36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:429:7)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:429:91)
+
+  ● OrdersService › sendOrder (E1 — send by line) › emits order.lines.sent with ids only, after the transaction
+
+    TypeError: Cannot read properties of undefined (reading 'findUnique')
+
+      31 |   const endsHour = s?.businessDayEndsHour ?? 5;
+      32 |   const day = businessDayOf(at, endsHour);
+    > 33 |   const closed = await tx.businessDay.findUnique({
+         |                                       ^
+      34 |     where: { branchId_day: { branchId: ctx.branchId, day } },
+      35 |     select: { closedAt: true },
+      36 |   });
+
+      at assertDayOpen (common/day/day-open.ts:33:39)
+      at OrdersService.sendInTx (modules/orders/orders.service.ts:1066:31)
+      at OrdersService.sendOrder (modules/orders/orders.service.ts:1040:18)
+      at Object.<anonymous> (modules/orders/orders.service.spec.ts:435:7)
+
+FAIL modules/floor/floor.service.spec.ts (65.734 s)
+  ● FloorService › should create a table
+
+    TypeError: this.prisma.$transaction is not a function
+
+      143 |     // T13 (RT9 F28): under the branch's tables lock (as bulk add and put-away), and only into an
+      144 |     // area that is not put away.
+    > 145 |     const table = await this.prisma.$transaction(async (tx) => {
+          |                                     ^
+      146 |       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;
+      147 |       let areaId = dto.areaId ?? null;
+      148 |       if (areaId) {
+
+      at FloorService.createTable (modules/floor/floor.service.ts:145:37)
+      at Object.<anonymous> (modules/floor/floor.service.spec.ts:115:20)
+
+
+Test Suites: 7 failed, 69 passed, 76 total
+Tests:       55 failed, 1284 passed, 1339 total
+Snapshots:   0 total
+Time:        380.114 s
+Ran all test suites.
+loadmaster: #9618 `api-unit` failed in 6m22s (exit 1; waited 3m55s)

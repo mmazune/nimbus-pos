@@ -62,7 +62,18 @@ export class TillsService implements OnModuleInit {
       },
       // Declined: the count is not accepted; the till is open again to be counted once more.
       // What was counted stays in the audit trail and on the request.
-      decline: async (tx, req) => {
+      decline: async (tx, req, approverId) => {
+        // T13 (RT9 F17): nor declines it (a decline wipes the count and reopens the till).
+        const own = await tx.tillSession.findUnique({
+          where: { id: req.subjectId },
+          select: { operatorUserId: true, openedById: true },
+        });
+        if (own && (own.operatorUserId === approverId || own.openedById === approverId)) {
+          throw new ForbiddenException({
+            code: 'OWN_TILL',
+            message: 'Someone other than the till’s own cashier answers its difference',
+          });
+        }
         await tx.tillSession.updateMany({
           where: {
             id: req.subjectId,

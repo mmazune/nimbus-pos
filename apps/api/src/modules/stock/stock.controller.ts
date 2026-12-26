@@ -1,3 +1,5 @@
+import { keyed } from '../../common/idempotent/keyed';
+import { Bg3ReliabilityService } from '../bg3-reliability';
 import {
   Body,
   Controller,
@@ -117,6 +119,8 @@ type Me = { id: string; permissions?: string[] };
 export class StockController {
   constructor(
     private readonly stock: StockService,
+    // T13 phase 1: a remake takes an Idempotency-Key (a double tap is one remake, RT6 R19).
+    private readonly bg3: Bg3ReliabilityService,
     @Optional() private readonly availability?: StockAvailabilityService,
   ) {}
 
@@ -244,6 +248,8 @@ export class StockController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return this.stock.remake((req as any).branchContext, u.id, orderId, itemId, dto.note);
+    return keyed(this.bg3, req, 'pos.remake', { orderId, itemId, dto }, () =>
+      this.stock.remake((req as any).branchContext, u.id, orderId, itemId, dto.note),
+    );
   }
 }

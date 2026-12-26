@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import { Injectable, NotFoundException, ConflictException, Logger } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
 import { ShiftStatus, TillSessionStatus, PaymentMethod, OrderStatus } from '@prisma/client';
@@ -38,19 +39,8 @@ export class ShiftsService {
       throw new ConflictException('User already has an active shift in this branch');
     }
 
-    // Generate shift number: SHF-XXXXXX
-    const lastShift = await this.prisma.shift.findFirst({
-      where: { branchId: ctx.branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { shiftNumber: true },
-    });
-
-    let nextNum = 1;
-    if (lastShift?.shiftNumber) {
-      const match = lastShift.shiftNumber.match(/SHF-(\d+)/);
-      if (match) nextNum = parseInt(match[1], 10) + 1;
-    }
-    const shiftNumber = `SHF-${String(nextNum).padStart(6, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    const shiftNumber = await allocateNumber(this.prisma, 'shift', ctx.branchId);
 
     const shift = await this.prisma.shift.create({
       data: {
@@ -171,6 +161,52 @@ export class ShiftsService {
     });
 
     return { ...closedShift, summary };
+  }
+
+  /**
+   * T13 phase 1 — who is on shift now (GET /api/shifts/on-now): every open shift in this branch,
+   * oldest first, with the person's short name (first name and initial), their job roles here and
+   * when they started. Nothing private: no phone, no pay.
+   */
+  async onNow(ctx: BranchContext) {
+    const shifts = await this.prisma.shift.findMany({
+      where: { orgId: ctx.organizationId, branchId: ctx.branchId, status: 'OPEN' },
+      orderBy: { openedAt: 'asc' },
+      select: { id: true, shiftNumber: true, openedById: true, openedAt: true },
+    });
+    const people = await this.prisma.user.findMany({
+      where: { id: { in: [...new Set(shifts.map((s) => s.openedById))] } },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        userRoles: {
+          where: {
+            AND: [
+              { OR: [{ orgId: null }, { orgId: ctx.organizationId }] },
+              { OR: [{ branchId: null }, { branchId: ctx.branchId }] },
+            ],
+          },
+          select: { role: { select: { name: true, jobRole: true } } },
+        },
+      },
+    });
+    const byId = new Map(people.map((p) => [p.id, p]));
+    const data = shifts.map((s) => {
+      const p = byId.get(s.openedById);
+      return {
+        shiftId: s.id,
+        shiftNumber: s.shiftNumber,
+        userId: s.openedById,
+        name: p ? `${p.firstName} ${p.lastName ? `${p.lastName[0]}.` : ''}`.trim() : null,
+        roles: p ? [...new Set(p.userRoles.map((ur) => ur.role.name))] : [],
+        jobRoles: p
+          ? [...new Set(p.userRoles.map((ur) => ur.role.jobRole).filter((r) => !!r))]
+          : [],
+        since: s.openedAt,
+      };
+    });
+    return { data, total: data.length, at: new Date().toISOString() };
   }
 
   async getActiveShift(userId: string, ctx: BranchContext) {

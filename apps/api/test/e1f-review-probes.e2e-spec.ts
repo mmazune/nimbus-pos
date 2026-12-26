@@ -176,6 +176,10 @@ describe('R-E1 probes (e2e)', () => {
       new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
     );
     await app.init();
+    // T13: listen once on a real port; supertest on a server that is not listening opens a
+    // throwaway listener per request, and on a machine shared with other test runs those
+    // requests were once answered 404 by something else.
+    await app.listen(0, '127.0.0.1');
     prisma = app.get(PrismaService);
 
     owner = await login('owner@demo.local', 'Owner#123');

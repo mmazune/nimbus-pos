@@ -1,0 +1,481 @@
+loadmaster: #9523 `api-e2e` is waiting (weight 2, 2 jobs ahead) for 2 cores (3 of 3 in use); running: #9518 `api-build` for 57s (usually 12s), #9520 `test-e2e` for 5.0s
+qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
+loadmaster: #9523 `api-e2e` started after waiting 2m39s
+FAIL test/rt9-day-close.e2e-spec.ts (19.336 s)
+  ● RT9 day close › a closed day takes no more sales: a new table and a payment after the close are refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 201
+
+      42 |       .set(x.v.as(x.waiter.token))
+      43 |       .send({ serviceType: 'DINE_IN', tableId: (await x.v.table('late')).id });
+    > 44 |     expect(o.status).toBe(409);
+         |                      ^
+      45 |     expect(o.body.code).toBe('DAY_CLOSED');
+      46 |   });
+      47 |
+
+      at Object.<anonymous> (rt9-day-close.e2e-spec.ts:44:22)
+
+  ● RT9 day close › the close racing a new table, ten venues: never a closed day with a sale it did not count
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+    - Array []
+    + Array [
+    +   "venue 1: closed with an open table",
+    +   "venue 2: closed with an open table",
+    +   "venue 3: closed with an open table",
+    +   "venue 4: closed with an open table",
+    +   "venue 5: closed with an open table",
+    +   "venue 6: closed with an open table",
+    +   "venue 7: closed with an open table",
+    +   "venue 8: closed with an open table",
+    +   "venue 9: closed with an open table",
+    + ]
+
+      60 |       if (c.status === 200 && o.status === 201) bad.push(`venue ${i}: closed with an open table`);
+      61 |     }
+    > 62 |     expect(bad).toEqual([]);
+         |                 ^
+      63 |   });
+      64 |
+      65 |   it('the close racing a payment, ten venues: the kept report holds every payment of the day', async () => {
+
+      at Object.<anonymous> (rt9-day-close.e2e-spec.ts:62:17)
+
+  ● RT9 day close › the close racing a payment, ten venues: the kept report holds every payment of the day
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "venue 0: kept 0.00, paid 6000",
+    +   "venue 1: kept 0.00, paid 6000",
+    +   "venue 2: kept 0.00, paid 6000",
+    +   "venue 3: kept 0.00, paid 6000",
+    +   "venue 4: kept 0.00, paid 6000",
+    +   "venue 5: kept 0.00, paid 6000",
+    +   "venue 6: kept 0.00, paid 6000",
+    +   "venue 7: kept 0.00, paid 6000",
+    +   "venue 8: kept 0.00, paid 6000",
+    +   "venue 9: kept 0.00, paid 6000",
+    + ]
+
+      87 |       }
+      88 |     }
+    > 89 |     expect(bad).toEqual([]);
+         |                 ^
+      90 |   });
+      91 |
+      92 |   it("closing yesterday leaves today's sold-out marks alone", async () => {
+
+      at Object.<anonymous> (rt9-day-close.e2e-spec.ts:89:17)
+
+  ● RT9 day close › closing yesterday leaves today's sold-out marks alone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "SOLD_OUT"
+    Received: "AVAILABLE"
+
+      101 |     expect(c.status).toBe(200);
+      102 |     const a = await w.prisma.menuItemAvailability.findUnique({ where: { menuItemId: fish } });
+    > 103 |     expect(a?.state).toBe('SOLD_OUT');
+          |                      ^
+      104 |   });
+      105 | });
+      106 |
+
+      at Object.<anonymous> (rt9-day-close.e2e-spec.ts:103:22)
+
+FAIL test/rt9-money.e2e-spec.ts (8.057 s)
+  ● RT9 money exceptions › a line edit keeps a supervisor-approved price change (does not re-price from the menu)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "5000"
+    Received: "10000"
+
+      55 |     expect(e.status).toBeLessThan(300);
+      56 |     const line = await w.prisma.orderItem.findUniqueOrThrow({ where: { id: o.lineIds[0] } });
+    > 57 |     expect(String(line.price)).toBe('5000');
+         |                                ^
+      58 |   });
+      59 |
+      60 |   it('a quantity edit on an open item keeps its price (never becomes free)', async () => {
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:57:32)
+
+  ● RT9 money exceptions › the open-item cap is on the line value: 99 × 20,000 needs a supervisor PIN
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 201
+
+      80 |       .set(v.as(waiter.token))
+      81 |       .send({ name: 'Bulk cake', price: '20000', quantity: 99 });
+    > 82 |     expect(r.status).toBe(403);
+         |                      ^
+      83 |     expect(r.body.code).toBe('NEEDS_SUPERVISOR_PIN');
+      84 |   });
+      85 |
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:82:22)
+
+  ● RT9 money exceptions › a second give-away on the same line is refused (it would overwrite the first)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 200
+
+      92 |         .send({ kind: 'ON_THE_HOUSE', reason: 'birthday' });
+      93 |     expect((await give()).status).toBeLessThan(300);
+    > 94 |     expect((await give()).status).toBe(409);
+         |                                   ^
+      95 |   });
+      96 |
+      97 |   it('a walk-out with a mobile-money payment waiting: the pending payment cannot then be taken on the voided bill', async () => {
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:94:35)
+
+  ● RT9 money exceptions › a walk-out with a mobile-money payment waiting: the pending payment cannot then be taken on the voided bill
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 200
+
+      111 |         .set(v.as(cashier.token))
+      112 |         .send({ reference: `MP-RT9-${w.run}-1` });
+    > 113 |       expect(c.status).toBe(409);
+          |                        ^
+      114 |     } else {
+      115 |       expect(wo.status).toBe(409);
+      116 |     }
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:113:24)
+
+  ● RT9 money exceptions › two pending payments for the whole bill: the second is refused (no 2× paid)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        201,
+    -   409,
+    +   201,
+      ]
+
+      128 |         .send({ amount: '10000' });
+      129 |     const [a, b] = [await pend(), await pend()];
+    > 130 |     expect([a.status, b.status]).toEqual([201, 409]);
+          |                                  ^
+      131 |   });
+      132 |
+      133 |   it('one mobile-money reference cannot confirm two payments', async () => {
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:130:34)
+
+  ● RT9 money exceptions › one mobile-money reference cannot confirm two payments
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        200,
+    -   409,
+    +   200,
+      ]
+
+      144 |     const c1 = await http().post(`/api/payments/${ids[0]}/confirm-pending`).set(v.as(cashier.token)).send({ reference: ref });
+      145 |     const c2 = await http().post(`/api/payments/${ids[1]}/confirm-pending`).set(v.as(cashier.token)).send({ reference: ref });
+    > 146 |     expect([c1.status, c2.status]).toEqual([200, 409]);
+          |                                    ^
+      147 |   });
+      148 |
+      149 |   it('a pending payment changed to card needs a card reference', async () => {
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:146:36)
+
+  ● RT9 money exceptions › a pending payment changed to card needs a card reference
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      157 |       .set(v.as(cashier.token))
+      158 |       .send({ method: 'CARD', reason: 'paid by card' });
+    > 159 |     expect(r.status).toBe(400);
+          |                      ^
+      160 |   });
+      161 |
+      162 |   it('a tip on a voided bill is refused', async () => {
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:159:22)
+
+  ● RT9 money exceptions › a tip on a voided bill is refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 201
+
+      173 |         .set(v.as(cashier.token))
+      174 |         .send({ amount: '2000', method: 'CASH' });
+    > 175 |       expect(t.status).toBe(409);
+          |                        ^
+      176 |     } finally {
+      177 |       await http().patch('/api/settings').set(v.as(manager.token)).send({ tipsAtPayment: false });
+      178 |     }
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:175:24)
+
+  ● RT9 money exceptions › a colleague's valid PIN that is not a supervisor's counts as a wrong try (no free PIN oracle)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 429
+    Received: 200
+
+      192 |       .set(v.as(waiter.token))
+      193 |       .send({ price: '9000', reason: 'probe', supervisorPin: supPin });
+    > 194 |     expect(r.status).toBe(429);
+          |                      ^
+      195 |   });
+      196 |
+      197 |   it('PIN tries on a device are taken atomically: 12 wrong PINs at once then the right one is refused', async () => {
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:194:22)
+
+  ● RT9 money exceptions › PIN tries on a device are taken atomically: 12 wrong PINs at once then the right one is refused
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 5
+    Received:    12
+
+      210 |       where: { actorUserId: other.userId, action: 'PIN_ON_DEVICE_REFUSED' },
+      211 |     });
+    > 212 |     expect(refused).toBeLessThanOrEqual(5);
+          |                     ^
+      213 |   });
+      214 | });
+      215 |
+
+      at Object.<anonymous> (rt9-money.e2e-spec.ts:212:21)
+
+PASS test/rt9-numbers.e2e-spec.ts (8.562 s)
+FAIL test/rt9-reports.e2e-spec.ts
+  ● RT9 report book sums › a 20,000 bill paid half yesterday, half today: sales-by-waiter over both days is 20,000, not 40,000 [emulation: first payment moved back a day by SQL]
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 20000
+    Received: 40000
+
+      51 |         .body.totals.value;
+      52 |     const both = Number(await get(day(yesterday))) + Number(await get(day(new Date())));
+    > 53 |     expect(both).toBe(20000);
+         |                  ^
+      54 |   });
+      55 |
+      56 |   it('purchases: the stock manager (no pos:cost:read) sees no cost columns', async () => {
+
+      at Object.<anonymous> (rt9-reports.e2e-spec.ts:53:18)
+
+  ● RT9 report book sums › purchases: the stock manager (no pos:cost:read) sees no cost columns
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "value"
+    Received array:     ["at", "supplier", "inventoryItemId", "amount", "costPerBase", "value", "costChanged", "changePct"]
+
+      57 |     const r = await http().get('/api/report-book/purchases').set(v.as(keeper.token));
+      58 |     expect(r.status).toBe(200);
+    > 59 |     expect(r.body.columns).not.toContain('value');
+         |                                ^
+      60 |     expect(r.body.columns).not.toContain('costPerBase');
+      61 |   });
+      62 |
+
+      at Object.<anonymous> (rt9-reports.e2e-spec.ts:59:32)
+
+  ● RT9 report book sums › a whole bill voided after sending: its lines appear in the voids report
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "cmx4yhkca03vf13s50ymnjtk5"
+    Received string:    "[]"
+
+      72 |       .get(`/api/report-book/voids?from=${day(new Date())}&to=${day(new Date())}`)
+      73 |       .set(v.as(manager.token));
+    > 74 |     expect(JSON.stringify(r.body.rows)).toContain(o.lineIds[0]);
+         |                                         ^
+      75 |   });
+      76 | });
+      77 |
+
+      at Object.<anonymous> (rt9-reports.e2e-spec.ts:74:41)
+
+FAIL test/rt9-rights.e2e-spec.ts (6.027 s)
+  ● RT9 the fix(rt6f) commits › R23 across organisations: a second organisation's invitation cannot set the password of an account another made
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 201
+
+      73 |     }
+      74 |     const login = await http().post('/api/auth/login').send({ email, password: chosen });
+    > 75 |     expect(login.status).toBe(401);
+         |                          ^
+      76 |   });
+      77 |
+      78 |   it('R26 across branches: a manager of this branch cannot change the PIN settings of someone only in another branch', async () => {
+
+      at Object.<anonymous> (rt9-rights.e2e-spec.ts:75:26)
+
+  ● RT9 the fix(rt6f) commits › R26 across branches: a manager of this branch cannot change the PIN settings of someone only in another branch
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 404]
+
+       97 |       .set(w.as(manager.token))
+       98 |       .send({ quickPinEnabled: false });
+    >  99 |     expect([403, 404]).toContain(r.status);
+          |                        ^
+      100 |   });
+      101 |
+      102 |   it("R6 on decline: the till's own operator cannot decline the shortage on their own till", async () => {
+
+      at Object.<anonymous> (rt9-rights.e2e-spec.ts:99:24)
+
+  ● RT9 the fix(rt6f) commits › R6 on decline: the till's own operator cannot decline the shortage on their own till
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 200
+
+      115 |       .set(w.as(supervisor.token))
+      116 |       .send({ decision: 'DECLINE' });
+    > 117 |     expect(self.status).toBe(403);
+          |                         ^
+      118 |   });
+      119 |
+      120 |   it('R1 with a post-close void: a refund and a post-close void at once never return more than was paid', async () => {
+
+      at Object.<anonymous> (rt9-rights.e2e-spec.ts:117:25)
+
+  ● RT9 the fix(rt6f) commits › R1 with a post-close void: a refund and a post-close void at once never return more than was paid
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 50000
+    Received:    80000
+
+      144 |     const back =
+      145 |       refunds.reduce((s, x) => s + Number(x.amount), 0) + (order.status === 'VOIDED' ? 50000 : 0);
+    > 146 |     expect(back).toBeLessThanOrEqual(50000);
+          |                  ^
+      147 |   });
+      148 | });
+      149 |
+
+      at Object.<anonymous> (rt9-rights.e2e-spec.ts:146:18)
+
+PASS test/rt9-stock-alerts.e2e-spec.ts (5.499 s)
+FAIL test/rt9-stock.e2e-spec.ts (5.499 s)
+  ● RT9 stock given back by a "not made" void › 3 sent, 1 voided not made, then the other 2 voided not made: exactly what was taken comes back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1000
+    Received: 1150
+
+      103 |     expect((await voidLine(l.orderId, l.lineId, 2, false)).status).toBeLessThan(300);
+      104 |     await settle();
+    > 105 |     expect(await level(inv)).toBe(1000);
+          |                              ^
+      106 |   });
+      107 |
+      108 |   it('4 sent, 2 split onto another bill, the split part voided not made: 2 servings come back', async () => {
+
+      at Object.<anonymous> (rt9-stock.e2e-spec.ts:105:30)
+
+  ● RT9 stock given back by a "not made" void › 4 sent, 2 split onto another bill, the split part voided not made: 2 servings come back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 800
+    Received: 600
+
+      118 |     expect((await voidLine(child.id, childLine.id, 2, false)).status).toBeLessThan(300);
+      119 |     await settle();
+    > 120 |     expect(await level(inv)).toBe(800);
+          |                              ^
+      121 |     // And the 2 left on the first bill, voided not made, bring back exactly the other 200.
+      122 |     expect((await voidLine(l.orderId, l.lineId, 2, false)).status).toBeLessThan(300);
+      123 |     await settle();
+
+      at Object.<anonymous> (rt9-stock.e2e-spec.ts:120:30)
+
+  ● RT9 split-items with the same line twice › a line of 3 split as 2 + 2 is refused; nothing is made from nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      140 |         reason: 'apart',
+      141 |       });
+    > 142 |     expect(r.status).toBe(400);
+          |                      ^
+      143 |     const lines = await w.prisma.orderItem.findMany({
+      144 |       where: { OR: [{ orderId: l.orderId }, { order: { splitFromOrderId: l.orderId } }], voidedAt: null },
+      145 |     });
+
+      at Object.<anonymous> (rt9-stock.e2e-spec.ts:142:22)
+
+  ● RT9 split-items with the same line twice › two move-items of 2 off a line of 3 at once: never more than 3 portions in all
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 5
+
+      168 |       where: { menuItemId: dish, voidedAt: null },
+      169 |     });
+    > 170 |     expect(lines.reduce((t, x) => t + x.quantity, 0)).toBe(3);
+          |                                                       ^
+      171 |   });
+      172 | });
+      173 |
+
+      at Object.<anonymous> (rt9-stock.e2e-spec.ts:170:55)
+
+Test Suites: 5 failed, 2 passed, 7 total
+Tests:       25 failed, 10 passed, 35 total
+Snapshots:   0 total
+Time:        57.36 s
+Ran all test suites matching /rt9-/i.
+loadmaster: #9523 `api-e2e` failed in 1m00s (exit 1; waited 2m39s)

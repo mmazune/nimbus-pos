@@ -796,6 +796,8 @@ model OrgSettings {
     discountApprovalThreshold Decimal  @default(5000) @map("discount_approval_threshold") @db.Decimal(10, 2)
     reservationHoldMinutes    Int      @default(30) @map("reservation_hold_minutes")
     receiptFooter             String?  @map("receipt_footer")
+    /// T13 phase 4: the venue's header on printed bills and receipts (lines, e.g. name, address, TIN).
+    receiptHeader             String?  @map("receipt_header")
     metadata                  Json?
     anomalyThresholds         Json?    @map("anomaly_thresholds")
     platformAccess            Json?    @map("platform_access")
@@ -7279,6 +7281,8 @@ model ApprovalRequest {
     id            String                @id @default(cuid())
     orgId         String                @map("org_id")
     branchId      String                @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     kind          ApprovalKind
     status        ApprovalRequestStatus @default(PENDING)
     level         ApprovalLevel
@@ -7300,12 +7304,16 @@ model ApprovalRequest {
 
     @@index([orgId, branchId, status])
     @@index([subjectType, subjectId])
+    @@unique([branchId, number])
     @@map("approval_requests")
 }
 
 enum ApprovalKind {
     REFUND
     TILL_VARIANCE
+    // T13 phase 1: a waiter or cashier asks; a supervisor answers.
+    VOID_LINE
+    DISCOUNT
 }
 
 enum ApprovalRequestStatus {
@@ -7721,6 +7729,8 @@ model StoreRequest {
     id            String             @id @default(cuid())
     orgId         String             @map("org_id")
     branchId      String             @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     fromStoreId   String             @map("from_store_id")
     toStoreId     String             @map("to_store_id")
     status        StoreRequestStatus @default(REQUESTED)
@@ -7739,6 +7749,7 @@ model StoreRequest {
     lines StoreRequestLine[]
 
     @@index([branchId, status])
+    @@unique([branchId, number])
     @@map("store_requests")
 }
 
@@ -7764,6 +7775,8 @@ model PurchaseOrder {
     id           String   @id @default(cuid())
     orgId        String   @map("org_id")
     branchId     String   @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     supplierName String   @map("supplier_name")
     status       String   @default("OPEN")
     createdById  String   @map("created_by_id")
@@ -7773,6 +7786,7 @@ model PurchaseOrder {
     lines PurchaseOrderLine[]
 
     @@index([branchId])
+    @@unique([branchId, number])
     @@map("purchase_orders")
 }
 
@@ -7795,6 +7809,8 @@ model Delivery {
     id              String   @id @default(cuid())
     orgId           String   @map("org_id")
     branchId        String   @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     storeId         String   @map("store_id")
     purchaseOrderId String?  @map("purchase_order_id")
     supplierName    String?  @map("supplier_name")
@@ -7804,6 +7820,7 @@ model Delivery {
     lines DeliveryLine[]
 
     @@index([branchId])
+    @@unique([branchId, number])
     @@map("deliveries")
 }
 
@@ -7835,6 +7852,8 @@ model StockCount {
     id          String           @id @default(cuid())
     orgId       String           @map("org_id")
     branchId    String           @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
     storeId     String           @map("store_id")
     kind        StockCountKind
     status      StockCountStatus @default(OPEN)
@@ -7850,6 +7869,7 @@ model StockCount {
     lines StockCountLine[]
 
     @@index([branchId, status])
+    @@unique([branchId, number])
     @@map("stock_counts")
 }
 
@@ -7991,4 +8011,70 @@ model Tip {
 
     @@index([branchId, createdAt])
     @@map("tips")
+}
+
+/// T13 phase 2 — one counter per numbered kind and scope (branch or organisation). The next
+/// number is the counter moved by one UPDATE that also takes the highest number already in the
+/// table (common/numbering/allocate.ts).
+model NumberCounter {
+    scopeKey  String   @map("scope_key")
+    kind      String
+    last      BigInt
+    updatedAt DateTime @map("updated_at")
+
+    @@id([scopeKey, kind])
+    @@map("number_counters")
+}
+
+/// T13 phase 4 — a printed bill. The first print of an order's bill takes a number from the
+/// allocator; printing again after lines were added makes the next version under the same
+/// number ("Bill changed"); printing again with nothing changed keeps the version. The snapshot
+/// is what was printed (lines and totals), so a reprint shows the same paper.
+model BillPrint {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    orderId     String   @map("order_id")
+    billNumber  String   @map("bill_number")
+    version     Int
+    total       Decimal  @db.Decimal(12, 2)
+    linesHash   String   @map("lines_hash")
+    snapshot    Json
+    printedById String   @map("printed_by_id")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    @@unique([orderId, version])
+    @@index([branchId, billNumber])
+    @@map("bill_prints")
+}
+
+enum PrintJobStatus {
+    QUEUED
+    PRINTING
+    PRINTED
+    FAILED
+}
+
+/// T13 phase 4 — a print job in a station's queue (no device driver: the station's own screen
+/// or agent takes the next job, prints the HTML or PDF, and says printed or failed).
+model PrintJob {
+    id            String         @id @default(cuid())
+    orgId         String         @map("org_id")
+    branchId      String         @map("branch_id")
+    station       String
+    kind          String
+    documentId    String         @map("document_id")
+    orderId       String?        @map("order_id")
+    status        PrintJobStatus @default(QUEUED)
+    attempts      Int            @default(0)
+    lastError     String?        @map("last_error")
+    copyOfJobId   String?        @map("copy_of_job_id")
+    requestedById String         @map("requested_by_id")
+    claimedById   String?        @map("claimed_by_id")
+    createdAt     DateTime       @default(now()) @map("created_at")
+    updatedAt     DateTime       @updatedAt @map("updated_at")
+    printedAt     DateTime?      @map("printed_at")
+
+    @@index([branchId, station, status])
+    @@map("print_jobs")
 }

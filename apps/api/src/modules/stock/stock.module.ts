@@ -1,3 +1,4 @@
+import { Bg3ReliabilityModule } from '../bg3-reliability';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { StockController } from './stock.controller';
@@ -11,7 +12,7 @@ import { StoresController } from './stores.controller';
 import { StoresService } from './stores.service';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, Bg3ReliabilityModule],
   controllers: [StockController, StoresController, StockAvailabilityController, CostController],
   providers: [
     StockService,

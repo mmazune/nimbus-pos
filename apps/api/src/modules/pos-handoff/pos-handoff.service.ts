@@ -6,6 +6,7 @@ import {
   ConflictException,
   ForbiddenException,
 } from '@nestjs/common';
+import { partMetadata } from '../orders/line-lineage';
 import { Prisma, OrderStatus } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
@@ -100,6 +101,21 @@ const round2 = (d: Decimal): Decimal => d.toDecimalPlaces(2, Decimal.ROUND_HALF_
  * with `category: null` (handoff is operational POS, not billing /
  * accounting / inventory). `idempotencyMode: 'optional'`.
  */
+/** T13 (RT9 F4): a line may be named once per split or move; twice would cut it up twice. */
+function assertEachLineOnce(items: { orderItemId: string }[]) {
+  const seen = new Set<string>();
+  for (const i of items) {
+    if (seen.has(i.orderItemId)) {
+      throw new BadRequestException({
+        code: 'LINE_NAMED_TWICE',
+        message: 'Each line is named once; give its whole quantity in one entry.',
+        orderItemId: i.orderItemId,
+      });
+    }
+    seen.add(i.orderItemId);
+  }
+}
+
 @Injectable()
 export class PosHandoffService {
   private readonly log = new Logger('PosHandoffService');
@@ -350,6 +366,7 @@ export class PosHandoffService {
   }
 
   async splitItems(ctx: BranchContext, orderId: string, dto: SplitItemsDto, actor: ActorMeta) {
+    assertEachLineOnce(dto.items);
     const source = await this.loadOpenOrder(ctx, orderId);
 
     // Validate selection up front
@@ -502,7 +519,8 @@ export class PosHandoffService {
                 allergy: it.allergy ?? null,
                 takeaway: it.takeaway ?? false,
                 heldAt: it.heldAt ?? null,
-                metadata: it.metadata ? (it.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+                // T13 (RT9 F9): the part names the line that was sent, for its stock.
+                metadata: partMetadata(it),
                 costUnit: it.costUnit ?? null,
                 costTotal: it.costUnit
                   ? round2(new Decimal(it.costUnit).mul(moveQty)).toFixed(2)
@@ -914,6 +932,7 @@ export class PosHandoffService {
       throw new BadRequestException('sourceOrderId and targetOrderId must differ');
     }
 
+    assertEachLineOnce(dto.items);
     const source = await this.loadOpenOrder(ctx, sourceOrderId);
     const target = await this.loadOpenOrder(ctx, dto.targetOrderId);
 
@@ -949,6 +968,39 @@ export class PosHandoffService {
 
     await this.prisma.$transaction(
       async (tx) => {
+        // T13 (RT9 F4, the R3 class): both orders locked in id order, then the lines as they
+        // are now, so two moves off one line cannot both read the old quantity.
+        for (const id of [source.id, target.id].sort()) {
+          await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${id} FOR UPDATE`;
+        }
+        const now = await tx.order.findMany({
+          where: { id: { in: [source.id, target.id] } },
+          include: { items: true },
+        });
+        for (const o of now) {
+          if (!HANDOFF_OPEN_STATUSES.has(o.status)) {
+            throw new ConflictException({
+              code: 'ORDER_NOT_OPEN_FOR_HANDOFF',
+              message: `Order is in ${o.status} state`,
+              orderId: o.id,
+              status: o.status,
+            });
+          }
+        }
+        itemMap.clear();
+        for (const i of now.find((o) => o.id === source.id)!.items) itemMap.set(i.id, i);
+        for (const sel of dto.items) {
+          const it = itemMap.get(sel.orderItemId);
+          if (!it || it.voidedAt || sel.quantity > it.quantity) {
+            throw new ConflictException({
+              code: 'MOVE_QUANTITY_EXCEEDS_SOURCE',
+              message: 'The line changed while you were moving it; look again and retry.',
+              orderItemId: sel.orderItemId,
+              requested: sel.quantity,
+              available: it && !it.voidedAt ? it.quantity : 0,
+            });
+          }
+        }
         for (const sel of dto.items) {
           const it = itemMap.get(sel.orderItemId)!;
           const moveQty = sel.quantity;
@@ -990,7 +1042,8 @@ export class PosHandoffService {
                 allergy: it.allergy ?? null,
                 takeaway: it.takeaway ?? false,
                 heldAt: it.heldAt ?? null,
-                metadata: it.metadata ? (it.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+                // T13 (RT9 F9): the part names the line that was sent, for its stock.
+                metadata: partMetadata(it),
                 costUnit: it.costUnit ?? null,
                 costTotal: it.costUnit
                   ? round2(new Decimal(it.costUnit).mul(moveQty)).toFixed(2)

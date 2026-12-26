@@ -4,6 +4,37 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { Decimal } from '@prisma/client/runtime/library';
 import { NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+// T13 phase 2: numbers come from the one allocator (proven against the database by
+// test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
+jest.mock('../../common/numbering/allocate', () => {
+  const seen = new Map<string, number>();
+  const prefixes: Record<string, string> = {
+    journal: 'JNL',
+    invoice: 'INV',
+    arReceipt: 'RCP',
+    arCreditNote: 'AR-CN',
+    apBill: 'BILL',
+    apPayment: 'AP-PAY',
+    apCreditNote: 'CN',
+    shift: 'SHF',
+    employee: 'EMP',
+    contract: 'CTR',
+    transfer: 'TRF',
+    reservation: 'RES',
+    event: 'EVT',
+    booking: 'BKG',
+    ticket: 'TKT',
+  };
+  const width: Record<string, number> = { employee: 5, contract: 5 };
+  return {
+    allocateNumber: jest.fn(async (_db: unknown, kind: string, scope: string, prefix?: string) => {
+      const p = prefix ?? prefixes[kind];
+      const n = (seen.get(`${kind}:${scope}:${p}`) ?? 0) + 1;
+      seen.set(`${kind}:${scope}:${p}`, n);
+      return `${p}-${String(n).padStart(width[kind] ?? 6, '0')}`;
+    }),
+  };
+});
 
 describe('EventsService', () => {
   let service: EventsService;
@@ -253,8 +284,8 @@ describe('EventsService', () => {
       ticketClass: { name: 'General' },
       event: { title: 'Jazz Night' },
     });
-    prisma.eventTicketClass.update.mockResolvedValue({});
-    prisma.event.update.mockResolvedValue({});
+    // T13 (RT9 F22): the sold counts move by one guarded UPDATE each (1 row = within capacity).
+    prisma.$executeRaw = jest.fn().mockResolvedValue(1);
     prisma.eventAuditLog.create.mockResolvedValue({});
 
     const result = await service.createBooking(
@@ -271,11 +302,9 @@ describe('EventsService', () => {
 
     expect(result.bookingNumber).toBe('BKG-000001');
     expect(result.status).toBe('CONFIRMED');
-    expect(prisma.eventTicketClass.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: { soldCount: { increment: 2 } },
-      }),
-    );
+    // T13 (RT9 F22): the ticket class and the event each moved by 2, guarded by capacity.
+    expect(prisma.$executeRaw).toHaveBeenCalledTimes(2);
+    expect(prisma.$executeRaw.mock.calls[0].slice(1)).toEqual([2, 'tc-1', 2]);
   });
 
   it('should reject booking when booking window not open', async () => {

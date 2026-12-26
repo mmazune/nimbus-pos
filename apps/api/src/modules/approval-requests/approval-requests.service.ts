@@ -1,3 +1,6 @@
+import { allocateNumber } from '../../common/numbering/allocate';
+import { PinRefusal, underPinTries } from '../../common/pin/pin-on-device';
+import { rightsHere } from '../../common/auth/rights-here';
 import {
   BadRequestException,
   ConflictException,
@@ -37,6 +40,23 @@ type Ctx = { organizationId: string; branchId: string };
 export interface ApprovalEffect {
   approve(tx: Tx, req: ApprovalRequest, approverId: string): Promise<void>;
   decline(tx: Tx, req: ApprovalRequest, approverId: string): Promise<void>;
+  /**
+   * T13 phase 1: why the thing asked about can no longer be done (the line was voided or
+   * paid, the bill closed), checked under the same transaction before an approval. A reason
+   * cancels the request instead of leaving it waiting and climbing for ever.
+   */
+  stale?(tx: Tx, req: ApprovalRequest): Promise<string | null>;
+  /** T13 phase 1: when the request is cancelled as stale, inside that transaction. */
+  cancel?(tx: Tx, req: ApprovalRequest): Promise<void>;
+  /** T13 phase 1: after the answer commits (events that must follow the write). */
+  after?(req: ApprovalRequest, decision: 'APPROVE' | 'DECLINE', approverId: string): Promise<void>;
+}
+
+/** Thrown inside the answer's transaction when the request went stale; it rolls back the claim. */
+class StaleRequest extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
 }
 
 export function mayAnswer(permissions: string[], level: ApprovalLevel): boolean {
@@ -96,6 +116,7 @@ export class ApprovalRequestsService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
+        number: await allocateNumber(tx, 'approvalRequest', ctx.branchId), // T13 phase 2
         kind: args.kind,
         level: args.level,
         subjectType: args.subjectType,
@@ -188,6 +209,8 @@ export class ApprovalRequestsService {
     user: { id: string; permissions: string[] },
     scope: 'waiting' | 'mine' | 'all' = 'waiting',
   ) {
+    // T13 (RT9 F25): who may answer is judged on the roles of this branch.
+    user = { id: user.id, permissions: (await rightsHere(this.prisma, user.id, ctx)).permissions };
     await this.sweepClimbs(ctx);
     const base: Prisma.ApprovalRequestWhereInput = {
       orgId: ctx.organizationId,
@@ -221,6 +244,12 @@ export class ApprovalRequestsService {
   }
 
   async get(ctx: Ctx, id: string, viewer?: { id: string; permissions: string[] }) {
+    if (viewer) {
+      viewer = {
+        id: viewer.id,
+        permissions: (await rightsHere(this.prisma, viewer.id, ctx)).permissions,
+      };
+    }
     await this.sweepClimbs(ctx);
     const r = await this.prisma.approvalRequest.findFirst({
       where: { id, orgId: ctx.organizationId, branchId: ctx.branchId },
@@ -253,7 +282,9 @@ export class ApprovalRequestsService {
     decision: 'APPROVE' | 'DECLINE',
     note?: string,
   ) {
-    return this.answer(ctx, id, approver.id, approver.permissions, decision, 'APPROVALS', note);
+    // T13 (RT9 F25): the approver's rights in this branch, not every role in the token.
+    const here = await rightsHere(this.prisma, approver.id, ctx);
+    return this.answer(ctx, id, approver.id, here.permissions, decision, 'APPROVALS', note);
   }
 
   /**
@@ -296,36 +327,54 @@ export class ApprovalRequestsService {
     }
     const tries = taken[0].tries;
 
-    const approver = await this.prisma.user.findUnique({
-      where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
-      include: {
-        userRoles: {
-          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
-        },
-        memberships: { where: { branchId: ctx.branchId, status: 'ACTIVE' }, select: { id: true } },
+    // T13 (RT9 F15): the device's own limit too (five wrong PINs in fifteen minutes, one check
+    // at a time), so a waiter who may now ask freely cannot try five PINs per request.
+    const approver = await underPinTries(
+      this.prisma,
+      requester.id,
+      ctx.branchId,
+      'approval',
+      async (tx) => {
+        const u = await tx.user.findUnique({
+          where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+          include: {
+            userRoles: {
+              include: {
+                role: { include: { rolePermissions: { include: { permission: true } } } },
+              },
+            },
+            memberships: {
+              where: { branchId: ctx.branchId, status: 'ACTIVE' },
+              select: { id: true },
+            },
+          },
+        });
+        const ok =
+          !!u &&
+          u.isActive &&
+          u.quickPinEnabled &&
+          !!u.quickPinHash &&
+          u.memberships.length > 0 &&
+          !(u.pinLockedUntil && u.pinLockedUntil > new Date()) &&
+          (await bcrypt.compare(String(pin), u.quickPinHash));
+        if (!ok) {
+          await this.audit.log({
+            actorUserId: requester.id,
+            action: 'APPROVAL_PIN_REFUSED',
+            entityType: 'ApprovalRequest',
+            entityId: req.id,
+            metadata: { branchId: ctx.branchId, tries },
+          });
+          return new PinRefusal(
+            new UnauthorizedException({
+              code: 'PIN_NOT_RECOGNISED',
+              message: 'PIN not recognised',
+            }),
+          );
+        }
+        return u!;
       },
-    });
-    const pinOk =
-      !!approver &&
-      approver.isActive &&
-      approver.quickPinEnabled &&
-      !!approver.quickPinHash &&
-      approver.memberships.length > 0 &&
-      !(approver.pinLockedUntil && approver.pinLockedUntil > new Date()) &&
-      (await bcrypt.compare(String(pin), approver.quickPinHash));
-    if (!pinOk) {
-      await this.audit.log({
-        actorUserId: requester.id,
-        action: 'APPROVAL_PIN_REFUSED',
-        entityType: 'ApprovalRequest',
-        entityId: req.id,
-        metadata: { branchId: ctx.branchId, tries },
-      });
-      throw new UnauthorizedException({
-        code: 'PIN_NOT_RECOGNISED',
-        message: 'PIN not recognised',
-      });
-    }
+    );
     const perms = [
       ...new Set(
         approver!.userRoles
@@ -377,28 +426,69 @@ export class ApprovalRequestsService {
 
     const now = new Date();
     const status = decision === 'APPROVE' ? 'APPROVED' : 'DECLINED';
-    const done = await this.prisma.$transaction(async (tx) => {
-      const claimed = await tx.approvalRequest.updateMany({
-        where: { id: req.id, status: 'PENDING' },
-        data: {
-          status,
-          decidedById: approverId,
-          decidedAt: now,
-          decidedVia: via,
-          decisionNote: note ?? null,
-        },
-      });
-      if (claimed.count !== 1) throw new ConflictException('Request already answered');
-      if (this.alerts) {
-        for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
-          await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+    let done: ApprovalRequest;
+    try {
+      done = await this.prisma.$transaction(async (tx) => {
+        const claimed = await tx.approvalRequest.updateMany({
+          where: { id: req.id, status: 'PENDING' },
+          data: {
+            status,
+            decidedById: approverId,
+            decidedAt: now,
+            decidedVia: via,
+            decisionNote: note ?? null,
+          },
+        });
+        if (claimed.count !== 1) throw new ConflictException('Request already answered');
+        if (this.alerts) {
+          for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
+            await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+          }
         }
-      }
-      const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
-      if (decision === 'APPROVE') await effect.approve(tx, fresh, approverId);
-      else await effect.decline(tx, fresh, approverId);
-      return fresh;
-    });
+        const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
+        if (decision === 'APPROVE') {
+          const why = effect.stale ? await effect.stale(tx, fresh) : null;
+          if (why) throw new StaleRequest(why);
+          await effect.approve(tx, fresh, approverId);
+        } else await effect.decline(tx, fresh, approverId);
+        return fresh;
+      });
+    } catch (e) {
+      if (!(e instanceof StaleRequest)) throw e;
+      // T13 phase 1: the thing asked about changed meanwhile; the request is cancelled with the
+      // reason (never left PENDING and climbing), its alert cleared, and the answer says why.
+      await this.prisma.$transaction(async (tx) => {
+        const c = await tx.approvalRequest.updateMany({
+          where: { id: req.id, status: 'PENDING' },
+          data: {
+            status: 'CANCELLED',
+            decidedById: approverId,
+            decidedAt: now,
+            decidedVia: via,
+            decisionNote: `Cancelled: ${e.reason}`,
+          },
+        });
+        if (c.count === 1 && effect.cancel) await effect.cancel(tx, req);
+        if (c.count === 1 && this.alerts) {
+          for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
+            await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'cancelled');
+          }
+        }
+      });
+      await this.audit.log({
+        actorUserId: approverId,
+        action: 'APPROVAL_CANCELLED',
+        entityType: 'ApprovalRequest',
+        entityId: req.id,
+        metadata: { branchId: ctx.branchId, kind: req.kind, reason: e.reason },
+      });
+      throw new ConflictException({
+        code: 'REQUEST_STALE',
+        message: `This request can no longer be done: ${e.reason}`,
+        reason: e.reason,
+      });
+    }
+    if (effect.after) await effect.after(done, decision, approverId);
 
     await this.audit.log({
       actorUserId: approverId,

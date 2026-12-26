@@ -6,6 +6,37 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { LedgerService } from '../ledger/ledger.service';
 import { VendorBillSourceTypeDto } from './dto/create-vendor-bill.dto';
+// T13 phase 2: numbers come from the one allocator (proven against the database by
+// test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
+jest.mock('../../common/numbering/allocate', () => {
+  const seen = new Map<string, number>();
+  const prefixes: Record<string, string> = {
+    journal: 'JNL',
+    invoice: 'INV',
+    arReceipt: 'RCP',
+    arCreditNote: 'AR-CN',
+    apBill: 'BILL',
+    apPayment: 'AP-PAY',
+    apCreditNote: 'CN',
+    shift: 'SHF',
+    employee: 'EMP',
+    contract: 'CTR',
+    transfer: 'TRF',
+    reservation: 'RES',
+    event: 'EVT',
+    booking: 'BKG',
+    ticket: 'TKT',
+  };
+  const width: Record<string, number> = { employee: 5, contract: 5 };
+  return {
+    allocateNumber: jest.fn(async (_db: unknown, kind: string, scope: string, prefix?: string) => {
+      const p = prefix ?? prefixes[kind];
+      const n = (seen.get(`${kind}:${scope}:${p}`) ?? 0) + 1;
+      seen.set(`${kind}:${scope}:${p}`, n);
+      return `${p}-${String(n).padStart(width[kind] ?? 6, '0')}`;
+    }),
+  };
+});
 
 const _ctx = { branchId: 'branch-1', organizationId: 'org-1' };
 
@@ -350,7 +381,11 @@ describe('AccountsPayableService', () => {
       };
       prisma.vendorBill.findFirst.mockResolvedValue(fullBill);
 
-      const result = await service.getVendorBill({ orgId: 'org-1', branchId: 'branch-1', billId: 'bill-1' });
+      const result = await service.getVendorBill({
+        orgId: 'org-1',
+        branchId: 'branch-1',
+        billId: 'bill-1',
+      });
       expect(result).toEqual(fullBill);
     });
 
@@ -398,7 +433,12 @@ describe('AccountsPayableService', () => {
       prisma.vendorBill.findFirst.mockResolvedValue(mockBillApproved);
 
       await expect(
-        service.approveVendorBill({ orgId: 'org-1', branchId: 'branch-1', billId: 'bill-1', userId: 'user-1' }),
+        service.approveVendorBill({
+          orgId: 'org-1',
+          branchId: 'branch-1',
+          billId: 'bill-1',
+          userId: 'user-1',
+        }),
       ).rejects.toThrow(ConflictException);
     });
 
@@ -406,7 +446,12 @@ describe('AccountsPayableService', () => {
       prisma.vendorBill.findFirst.mockResolvedValue({ ...mockBillApproved, status: 'PAID' });
 
       await expect(
-        service.approveVendorBill({ orgId: 'org-1', branchId: 'branch-1', billId: 'bill-1', userId: 'user-1' }),
+        service.approveVendorBill({
+          orgId: 'org-1',
+          branchId: 'branch-1',
+          billId: 'bill-1',
+          userId: 'user-1',
+        }),
       ).rejects.toThrow(ConflictException);
     });
 
@@ -414,7 +459,12 @@ describe('AccountsPayableService', () => {
       prisma.vendorBill.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.approveVendorBill({ orgId: 'org-1', branchId: 'branch-1', billId: 'ghost', userId: 'user-1' }),
+        service.approveVendorBill({
+          orgId: 'org-1',
+          branchId: 'branch-1',
+          billId: 'ghost',
+          userId: 'user-1',
+        }),
       ).rejects.toThrow(NotFoundException);
     });
   });
@@ -772,7 +822,11 @@ describe('AccountsPayableService', () => {
       prisma.recurringBillProfile.findMany.mockResolvedValue([]);
       prisma.recurringBillProfile.count.mockResolvedValue(0);
 
-      const result = await service.listRecurringProfiles({ orgId: 'org-1', branchId: 'branch-1', query: {} });
+      const result = await service.listRecurringProfiles({
+        orgId: 'org-1',
+        branchId: 'branch-1',
+        query: {},
+      });
       expect(result).toEqual({ data: [], total: 0, skip: 0, take: 50 });
     });
   });
@@ -1044,9 +1098,9 @@ describe('AccountsPayableService', () => {
       await expect(service.listSuppliers({ orgId: 'org-1' } as any)).rejects.toThrow(
         /without a branch id/,
       );
-      await expect(
-        service.listCreditNotes({ orgId: 'org-1' } as any),
-      ).rejects.toThrow(/without a branch id/);
+      await expect(service.listCreditNotes({ orgId: 'org-1' } as any)).rejects.toThrow(
+        /without a branch id/,
+      );
     });
 
     it('narrows suppliers to the acting branch plus org-level rows', async () => {
@@ -1115,7 +1169,11 @@ describe('AccountsPayableService', () => {
       prisma.payableReminder.findMany.mockResolvedValue([]);
       prisma.payableReminder.count.mockResolvedValue(0);
 
-      const result = await service.listReminders({ orgId: 'org-1', branchId: 'branch-1', query: {} });
+      const result = await service.listReminders({
+        orgId: 'org-1',
+        branchId: 'branch-1',
+        query: {},
+      });
       expect(result).toEqual({ data: [], total: 0, skip: 0, take: 50 });
     });
   });
@@ -1142,7 +1200,12 @@ describe('AccountsPayableService', () => {
       prisma.payableReminder.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.dismissReminder({ orgId: 'org-1', branchId: 'branch-1', reminderId: 'nope', userId: 'user-1' }),
+        service.dismissReminder({
+          orgId: 'org-1',
+          branchId: 'branch-1',
+          reminderId: 'nope',
+          userId: 'user-1',
+        }),
       ).rejects.toThrow(NotFoundException);
     });
 
@@ -1154,7 +1217,12 @@ describe('AccountsPayableService', () => {
       });
 
       await expect(
-        service.dismissReminder({ orgId: 'org-1', branchId: 'branch-1', reminderId: 'rem-1', userId: 'user-1' }),
+        service.dismissReminder({
+          orgId: 'org-1',
+          branchId: 'branch-1',
+          reminderId: 'rem-1',
+          userId: 'user-1',
+        }),
       ).rejects.toThrow(ConflictException);
     });
   });

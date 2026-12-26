@@ -87,6 +87,10 @@ beforeAll(async () => {
 
   const stores = await http().get('/api/stores').set(w.as(manager.token));
   mainId = stores.body.stores.find((s: any) => s.kind === 'MAIN').id;
+  // T13: remember the kitchen's store link to hand it back after (the specs after this one
+  // send sales from the same default branch; a link left on this spec's store moved their stock).
+  kitchenLinkBefore =
+    stores.body.stations?.find((x: any) => x.station === 'KITCHEN')?.storeId ?? mainId;
   const k = await http()
     .post('/api/stores')
     .set(w.as(manager.token))
@@ -142,7 +146,16 @@ beforeAll(async () => {
     ).status,
   ).toBe(200);
 });
-afterAll(async () => w?.app.close());
+let kitchenLinkBefore: string | null = null;
+afterAll(async () => {
+  if (kitchenLinkBefore) {
+    await http()
+      .put('/api/stores/stations/KITCHEN')
+      .set(w.as(manager.token))
+      .send({ storeId: kitchenLinkBefore });
+  }
+  await w?.app.close();
+});
 
 describe('Twelve buns short (T6 phase 5)', () => {
   it('two buns sold at the kitchen: they leave the kitchen store, which falls below its minimum of 12', async () => {

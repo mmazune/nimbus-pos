@@ -16,7 +16,18 @@ const waiter = {
 
 describe('allowedActions (T6)', () => {
   it('a waiter on her own sent order: add and print, nothing about money', () => {
-    expect(allowedActions(order(), waiter)).toEqual(['ADD_ITEMS', 'PRINT_BILL', 'MARK_SERVED']);
+    // T13 phase 1: and she may ASK for a void or a discount (a supervisor answers).
+    expect(allowedActions(order(), waiter)).toEqual([
+      'ADD_ITEMS',
+      'PRINT_BILL',
+      'MARK_SERVED',
+      'REQUEST_VOID_LINE',
+      'REQUEST_DISCOUNT',
+    ]);
+  });
+  it('T13: a waiter may not ask on a bill that has money on it', () => {
+    expect(allowedActions(order({ paidCount: 1 }), waiter)).not.toContain('REQUEST_VOID_LINE');
+    expect(allowedActions(order({ paidCount: 1 }), waiter)).not.toContain('REQUEST_DISCOUNT');
   });
   it("a waiter on another waiter's order gets nothing to write", () => {
     expect(allowedActions(order({ userId: 'waiter-2' }), waiter)).toEqual([]);

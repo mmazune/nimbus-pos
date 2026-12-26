@@ -6,6 +6,16 @@ import { MtnAdapter } from './adapters/mtn.adapter';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Decimal } from '@prisma/client/runtime/library';
 import { NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+// T13: the day lock (RT9 F5) and the payment guards (F8) are proven against the database in
+// test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
+jest.mock('../../common/day/day-open', () => ({
+  assertDayOpen: jest.fn().mockResolvedValue(undefined),
+  lockDayExclusive: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../common/pay/payment-guards', () => ({
+  assertNoPendingPayment: jest.fn().mockResolvedValue(undefined),
+  assertReferenceFree: jest.fn().mockResolvedValue(undefined),
+}));
 
 describe('PaymentsService', () => {
   let service: PaymentsService;

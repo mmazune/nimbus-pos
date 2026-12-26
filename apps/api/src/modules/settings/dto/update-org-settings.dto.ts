@@ -81,6 +81,12 @@ export class UpdateOrgSettingsDto {
   @MaxLength(500)
   receiptFooter?: string;
 
+  /** T13 phase 4: the venue's header on printed bills and receipts (one line per line). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  receiptHeader?: string;
+
   @IsOptional()
   @IsObject()
   metadata?: Record<string, unknown>;

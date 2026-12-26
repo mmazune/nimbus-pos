@@ -144,7 +144,20 @@ export class RefundsService implements OnModuleInit {
     const { refund, request } = await this.prisma.$transaction(async (tx) => {
       // RT6 R1: the check above is a fast answer only. Under the payment's row lock the
       // refunds already made are summed again, so two refunds at once cannot both pass.
+      // T13 (RT9 F3): the order first (a post-close void takes the same lock), then the
+      // payment; both re-read here, so a refund never lands on a payment already handed back.
+      await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
+      const [nowOrder, nowPayment] = await Promise.all([
+        tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } }),
+        tx.payment.findUniqueOrThrow({ where: { id: dto.paymentId }, select: { status: true } }),
+      ]);
+      if (nowOrder.status === OrderStatus.VOIDED || nowPayment.status !== PaymentStatus.COMPLETED) {
+        throw new ConflictException({
+          code: 'PAYMENT_NOT_REFUNDABLE',
+          message: 'This payment has already been handed back or voided.',
+        });
+      }
       const locked = await tx.refund.findMany({
         where: {
           paymentId: dto.paymentId,
@@ -314,6 +327,29 @@ export class RefundsService implements OnModuleInit {
 
     // Void the order and mark all completed payments as REFUNDED
     const updated = await this.prisma.$transaction(async (tx) => {
+      // T13 (RT9 F3): under the order lock (refunds take it too), the order must still be
+      // closed and carry no refund: a void hands back the whole payment, so it cannot follow
+      // a refund that already handed back part of it.
+      await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
+      const now = await tx.order.findUniqueOrThrow({
+        where: { id: orderId },
+        select: { status: true },
+      });
+      if (now.status !== 'CLOSED') {
+        throw new ConflictException('Post-close void is only allowed on CLOSED orders');
+      }
+      const refunds = await tx.refund.count({
+        where: {
+          orderId,
+          status: { in: [RefundStatus.PENDING, RefundStatus.APPROVED, RefundStatus.COMPLETED] },
+        },
+      });
+      if (refunds > 0) {
+        throw new ConflictException({
+          code: 'REFUNDS_EXIST',
+          message: 'This bill already has a refund; refund the rest instead of voiding it.',
+        });
+      }
       const voidedOrder = await tx.order.update({
         where: { id: orderId },
         data: { status: OrderStatus.VOIDED },

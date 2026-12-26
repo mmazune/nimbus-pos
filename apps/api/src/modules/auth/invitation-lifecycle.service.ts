@@ -76,7 +76,13 @@ export class InvitationLifecycleService {
     const madeByAnInvitation =
       wasNewUser ||
       (await this.prisma.invitation.count({
-        where: { userId: user.id, metadata: { path: ['wasNewUser'], equals: true } },
+        // T13 (RT9 F2): only an invitation of THIS organisation that made the account; another
+        // organisation's invitation to it must never set its password (the R23 takeover).
+        where: {
+          userId: user.id,
+          organizationId: invitation.organizationId,
+          metadata: { path: ['wasNewUser'], equals: true },
+        },
       })) > 0;
     const setsPassword = madeByAnInvitation && !signedInBefore;
     const passwordHash = setsPassword

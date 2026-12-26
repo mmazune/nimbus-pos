@@ -161,8 +161,7 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     climbsTo: [],
     climbAfterMin: null,
     section: 'Till',
-    wired: false,
-    waitsFor: 'a "bill printed" event (E4 receipts)',
+    wired: true,
   },
   PAYMENT_PENDING: {
     firstTold: ['CASHIER'],

@@ -1,4 +1,8 @@
+import { billFingerprint } from '../printing/bill-hash';
+import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
+import { assertDayOpen } from '../../common/day/day-open';
 import { allocateOrderNumber } from './order-number';
+import { partMetadata } from './line-lineage';
 import { StockService } from '../stock/stock.service';
 import { happyHourPrice } from '../money-exceptions/happy-hour';
 import { StockAvailabilityService } from '../stock/stock-availability.service';
@@ -105,6 +109,8 @@ export class OrdersService {
     // that build OrdersService alone still can.
     @Optional() private readonly stock?: StockService,
     @Optional() private readonly stockAvailability?: StockAvailabilityService,
+    // T13 phase 4: "Bill changed" (global module; optional for unit tests built alone).
+    @Optional() private readonly alerts?: StaffAlertsService,
   ) {}
 
   // ── Order Number Generation ──
@@ -173,8 +179,9 @@ export class OrdersService {
       if (!table) throw new NotFoundException('Table not found in this branch');
     }
 
-    const order = await this.prisma.$transaction(async (tx) =>
-      tx.order.create({
+    const order = await this.prisma.$transaction(async (tx) => {
+      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+      return tx.order.create({
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
@@ -185,8 +192,8 @@ export class OrdersService {
           notes: dto.notes ?? null,
           metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
         },
-      }),
-    );
+      });
+    });
     const orderNumber = order.orderNumber;
 
     await this.audit.log({
@@ -243,8 +250,24 @@ export class OrdersService {
     const paidCount = await this.prisma.payment.count({
       where: { orderId: order.id, status: 'COMPLETED' },
     });
+    // T13 phase 4 (additive): the printed bill's number and version, and whether it changed since.
+    const lastBill = await this.prisma.billPrint.findFirst({
+      where: { orderId: order.id },
+      orderBy: { version: 'desc' },
+      select: { id: true, billNumber: true, version: true, linesHash: true, createdAt: true },
+    });
+    const bill = lastBill
+      ? {
+          billPrintId: lastBill.id,
+          billNumber: lastBill.billNumber,
+          version: lastBill.version,
+          printedAt: lastBill.createdAt,
+          changed: lastBill.linesHash !== billFingerprint(order.items, order.total),
+        }
+      : null;
     return {
       ...order,
+      bill,
       allowedActions: actor
         ? allowedActions(
             {
@@ -568,11 +591,24 @@ export class OrdersService {
     await this.assertWaiterShiftOpen(meta.actor, ctx);
 
     const quantity = dto.quantity ?? 1;
+    // T13 phase 3: a line taken on the device while the connection was down keeps its own time.
+    let takenAt: Date | null = null;
+    if (dto.takenAt) {
+      takenAt = new Date(dto.takenAt);
+      const now = Date.now();
+      if (takenAt.getTime() > now + 60_000 || takenAt.getTime() < now - 12 * 3600_000) {
+        throw new BadRequestException({
+          code: 'TAKEN_AT_OUT_OF_RANGE',
+          message: 'takenAt must be within the last 12 hours and not in the future',
+        });
+      }
+    }
 
     // E1F (B2): the status is judged under the order's row lock, and the line and the new
     // totals are written in the same transaction, so a line cannot land on an order that a
     // payment is closing at that moment.
     const { item, pricing } = await this.prisma.$transaction(async (tx) => {
+      await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5): a closed day takes no more sales
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const locked = await tx.order.findFirst({
         where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -607,6 +643,7 @@ export class OrdersService {
 
       const created = await tx.orderItem.create({
         data: {
+          ...(takenAt ? { createdAt: takenAt } : {}),
           orderId,
           menuItemId: dto.menuItemId,
           menuItemServingId: dto.menuItemServingId ?? null,
@@ -638,6 +675,17 @@ export class OrdersService {
       }
       return { item: created, pricing: linePricing };
     });
+
+    // T13 phase 4: a line added after the bill was printed — the tile says "Bill changed".
+    if (this.alerts && (await this.prisma.billPrint.count({ where: { orderId } })) > 0) {
+      await this.alerts.raise(this.prisma, ctx, {
+        kind: 'BILL_CHANGED',
+        subjectType: 'Order',
+        subjectId: orderId,
+        summary: `${order.orderNumber}: ordered after the bill was printed`,
+        payload: { orderId },
+      });
+    }
 
     await this.audit.log({
       actorUserId: userId,
@@ -728,20 +776,55 @@ export class OrdersService {
     }
 
     const quantity = dto.quantity ?? existingItem.quantity;
+    // T13 (RT9 F6): a price set by an exception (a supervisor's price change, an on-the-house or
+    // staff-meal line, an open item) is the line's price; an edit never re-prices it from the
+    // menu, and the edit's metadata never drops the record of it.
+    const before = (existingItem.metadata as Record<string, unknown> | null) ?? {};
+    const KEPT = ['priceChange', 'given', 'openItem'] as const;
+    const exception = KEPT.some((k) => before[k] !== undefined);
+    // Its quantity is part of what was approved (an open item's cap, a supervisor's price): a
+    // different quantity is a new line, added the way the first one was.
+    if (exception && quantity !== existingItem.quantity) {
+      throw new ConflictException({
+        code: 'EXCEPTION_LINE_QUANTITY',
+        message: 'This line was priced as an exception; add the extra as a new line instead.',
+      });
+    }
     const metadata =
       dto.metadata !== undefined
-        ? dto.metadata
+        ? {
+            ...((dto.metadata as Record<string, unknown> | null) ?? {}),
+            ...Object.fromEntries(
+              KEPT.filter((k) => before[k] !== undefined).map((k) => [k, before[k]]),
+            ),
+          }
         : (existingItem.metadata as Record<string, unknown> | null);
 
-    const pricing = await this.computeLinePricing(
-      ctx,
-      existingItem.menuItemId,
-      existingItem.menuItemServingId,
-      quantity,
-      metadata as Record<string, unknown> | undefined,
-      undefined,
-      existingItem.offerBasePrice,
-    );
+    const pricing = exception
+      ? {
+          ...(await this.computeLinePricing(
+            ctx,
+            existingItem.menuItemId,
+            existingItem.menuItemServingId,
+            quantity,
+            metadata as Record<string, unknown> | undefined,
+            undefined,
+            existingItem.offerBasePrice,
+          )),
+          price: new Decimal(existingItem.price),
+          subtotal: new Decimal(existingItem.price).mul(quantity).toDecimalPlaces(2),
+          normalPrice: existingItem.normalPrice,
+          offerBasePrice: existingItem.offerBasePrice,
+        }
+      : await this.computeLinePricing(
+          ctx,
+          existingItem.menuItemId,
+          existingItem.menuItemServingId,
+          quantity,
+          metadata as Record<string, unknown> | undefined,
+          undefined,
+          existingItem.offerBasePrice,
+        );
 
     const updated = await this.prisma.orderItem.update({
       where: { id: itemId },
@@ -750,7 +833,7 @@ export class OrdersService {
         notes: dto.notes !== undefined ? dto.notes : existingItem.notes,
         metadata:
           dto.metadata !== undefined
-            ? ((dto.metadata as Prisma.InputJsonValue) ?? Prisma.JsonNull)
+            ? ((metadata as Prisma.InputJsonValue) ?? Prisma.JsonNull)
             : undefined,
         price: pricing.price,
         subtotal: pricing.subtotal,
@@ -1022,6 +1105,9 @@ export class OrdersService {
     mode: { kind: 'send'; reason: string | null } | { kind: 'fire'; now: Date },
     meta: RequestMeta,
   ) {
+    // T13 (RT9 F5): a closed day takes no more sends. A held line firing on its own clock is
+    // not refused here: the day close lists unsent lines as loose ends, so none is left.
+    if (mode.kind === 'send') await assertDayOpen(tx, ctx, { orderId });
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const locked = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
     if (!SENDABLE_STATES.includes(locked.status)) {
@@ -1520,6 +1606,14 @@ export class OrdersService {
           message: 'This order already has a payment, so it cannot be voided.',
         });
       }
+      // T13 (RT9 F7): a mobile-money payment still waiting would be taken on a voided bill.
+      const waiting = await tx.payment.count({ where: { orderId: orderId, status: 'PENDING' } });
+      if (waiting > 0) {
+        throw new ConflictException({
+          code: 'PAYMENT_PENDING',
+          message: 'A payment is waiting on this bill. Confirm it or change its method first.',
+        });
+      }
 
       const claimed = await tx.order.updateMany({
         where: { id: orderId, status: locked.status },
@@ -1589,161 +1683,191 @@ export class OrdersService {
       throw new BadRequestException('A note is required when the reason is OTHER');
     }
 
-    const result = await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
-      const order = await tx.order.findFirst({
-        where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    const result = await this.prisma.$transaction((tx) =>
+      this.voidOrderItemInTx(tx, userId, ctx, orderId, itemId, dto, meta),
+    );
+    return this.afterLineVoid(ctx, orderId, result);
+  }
+
+  /**
+   * T13 phase 1: the void itself, in the caller's transaction (a void approved on a request runs
+   * inside the approval's transaction, so it applies exactly once). `asked` names the asker and
+   * the request on the audit row. The caller emits the events after commit (afterLineVoid).
+   */
+  async voidOrderItemInTx(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    ctx: BranchContext,
+    orderId: string,
+    itemId: string,
+    dto: VoidOrderItemDto,
+    meta: RequestMeta,
+    asked?: { requestedById: string; approvalRequestId: string },
+  ) {
+    await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
+    const order = await tx.order.findFirst({
+      where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    if (order.status === OrderStatus.CLOSED || order.status === OrderStatus.VOIDED) {
+      throw new ConflictException(`Cannot void items on a ${order.status} order`);
+    }
+
+    const item = await tx.orderItem.findFirst({ where: { id: itemId, orderId } });
+    if (!item) throw new NotFoundException('Order item not found');
+    if (item.voidedAt) return { item, unchanged: true, event: null as string | null };
+    if (!item.sentAt) {
+      throw new BadRequestException({
+        code: 'ITEM_NOT_SENT',
+        message: 'This item was never sent. Remove it instead.',
       });
-      if (!order) throw new NotFoundException('Order not found');
-      if (order.status === OrderStatus.CLOSED || order.status === OrderStatus.VOIDED) {
-        throw new ConflictException(`Cannot void items on a ${order.status} order`);
-      }
+    }
 
-      const item = await tx.orderItem.findFirst({ where: { id: itemId, orderId } });
-      if (!item) throw new NotFoundException('Order item not found');
-      if (item.voidedAt) return { item, unchanged: true, event: null as string | null };
-      if (!item.sentAt) {
-        throw new BadRequestException({
-          code: 'ITEM_NOT_SENT',
-          message: 'This item was never sent. Remove it instead.',
-        });
-      }
-
-      const posted = await tx.payment.count({ where: { orderId, status: 'COMPLETED' } });
-      if (posted > 0) {
-        throw new ConflictException({
-          code: 'ORDER_HAS_PAYMENT',
-          message: 'This order already has a payment, so a line cannot be voided.',
-        });
-      }
-      // E1F (S11): a payment already asked of the guest's phone would settle the old total.
-      const pendingIntents = await tx.paymentIntent.count({
-        where: { orderId, status: { in: ['PENDING', 'REQUIRES_ACTION'] } },
+    const posted = await tx.payment.count({ where: { orderId, status: 'COMPLETED' } });
+    if (posted > 0) {
+      throw new ConflictException({
+        code: 'ORDER_HAS_PAYMENT',
+        message: 'This order already has a payment, so a line cannot be voided.',
       });
-      if (pendingIntents > 0) {
-        throw new ConflictException({
-          code: 'PAYMENT_PENDING',
-          message:
-            'A mobile-money payment is waiting on this order. Cancel it before voiding a line.',
-        });
-      }
+    }
+    // E1F (S11): a payment already asked of the guest's phone would settle the old total.
+    const pendingIntents = await tx.paymentIntent.count({
+      where: { orderId, status: { in: ['PENDING', 'REQUIRES_ACTION'] } },
+    });
+    if (pendingIntents > 0) {
+      throw new ConflictException({
+        code: 'PAYMENT_PENDING',
+        message:
+          'A mobile-money payment is waiting on this order. Cancel it before voiding a line.',
+      });
+    }
 
-      const voidQty = dto.quantity ?? item.quantity;
-      if (voidQty > item.quantity) {
-        throw new BadRequestException(`Quantity cannot be more than ${item.quantity}`);
-      }
+    const voidQty = dto.quantity ?? item.quantity;
+    if (voidQty > item.quantity) {
+      throw new BadRequestException(`Quantity cannot be more than ${item.quantity}`);
+    }
 
-      const now = new Date();
-      const voidFields = {
-        voidedAt: now,
-        voidedById: userId,
-        voidReason: dto.reason,
-        voidNote: dto.note?.trim() || null,
-        wasMade: dto.wasMade,
-      };
+    const now = new Date();
+    const voidFields = {
+      voidedAt: now,
+      voidedById: userId,
+      voidReason: dto.reason,
+      voidNote: dto.note?.trim() || null,
+      wasMade: dto.wasMade,
+    };
 
-      let voided = item;
-      if (voidQty === item.quantity) {
-        voided = await tx.orderItem.update({ where: { id: itemId }, data: voidFields });
-        await tx.kdsTicketItem.updateMany({
-          where: { orderItemId: itemId },
-          data: { voidedAt: now, voidReason: dto.reason, wasMade: dto.wasMade },
-        });
-      } else {
-        // Split: the original keeps what is still wanted; a new line carries the voided part.
-        const remaining = item.quantity - voidQty;
-        const unit = new Decimal(item.price);
-        await tx.orderItem.update({
-          where: { id: itemId },
-          data: {
-            quantity: remaining,
-            subtotal: unit.mul(remaining).toDecimalPlaces(2),
-            costTotal: item.costUnit
-              ? new Decimal(item.costUnit).mul(remaining).toDecimalPlaces(2)
-              : null,
-          },
-        });
-        voided = await tx.orderItem.create({
-          data: {
-            orderId,
-            menuItemId: item.menuItemId,
-            menuItemServingId: item.menuItemServingId,
-            quantity: voidQty,
-            price: item.price,
-            subtotal: unit.mul(voidQty).toDecimalPlaces(2),
-            normalPrice: item.normalPrice,
-            offerBasePrice: item.offerBasePrice,
-            guest: item.guest,
-            allergy: item.allergy,
-            takeaway: item.takeaway,
-            notes: item.notes,
-            // RT6 R14: the voided part names the line it came from, so its stock is given
-            // back as its share of that line's own sale rows.
-            metadata: {
-              ...((item.metadata as Prisma.JsonObject | null) ?? {}),
-              voidedFrom: item.id,
-            } as Prisma.InputJsonValue,
-            costUnit: item.costUnit,
-            costTotal: item.costUnit
-              ? new Decimal(item.costUnit).mul(voidQty).toDecimalPlaces(2)
-              : null,
-            sentAt: item.sentAt,
-            ...voidFields,
-          },
-        });
-        // The voided part shows on the same ticket as the line it came from.
-        const ticketItem = await tx.kdsTicketItem.findFirst({ where: { orderItemId: itemId } });
-        if (ticketItem) {
-          await tx.kdsTicketItem.create({
-            data: {
-              ticketId: ticketItem.ticketId,
-              orderItemId: voided.id,
-              voidedAt: now,
-              voidReason: dto.reason,
-              wasMade: dto.wasMade,
-            },
-          });
-        }
-      }
-
-      await this.recalcOrderTotals(orderId, tx);
-
-      // T2 phase 1 (E2): "not made" gives the portions back to the number, if there is one.
-      const gaveBack =
-        dto.wasMade === false
-          ? await giveBackForVoid(tx, ctx, item.menuItemId, voidQty, userId, orderId, voided.id)
-          : false;
-
-      await tx.auditLog.create({
+    let voided = item;
+    if (voidQty === item.quantity) {
+      voided = await tx.orderItem.update({ where: { id: itemId }, data: voidFields });
+      await tx.kdsTicketItem.updateMany({
+        where: { orderItemId: itemId },
+        data: { voidedAt: now, voidReason: dto.reason, wasMade: dto.wasMade },
+      });
+    } else {
+      // Split: the original keeps what is still wanted; a new line carries the voided part.
+      const remaining = item.quantity - voidQty;
+      const unit = new Decimal(item.price);
+      await tx.orderItem.update({
+        where: { id: itemId },
         data: {
-          actorUserId: userId,
-          action: 'ORDER_ITEM_VOIDED',
-          entityType: 'orderItem',
-          entityId: voided.id,
-          metadata: {
-            orderId,
-            orgId: ctx.organizationId,
-            branchId: ctx.branchId,
-            sourceItemId: itemId,
-            menuItemId: item.menuItemId,
-            quantityVoided: voidQty,
-            quantityBefore: item.quantity,
-            reason: dto.reason,
-            note: dto.note?.trim() || null,
-            wasMade: dto.wasMade,
-            amountRemoved: new Decimal(item.price).mul(voidQty).toDecimalPlaces(2).toString(),
-          },
-          ipAddress: meta.ipAddress ?? null,
-          userAgent: meta.userAgent ?? null,
+          quantity: remaining,
+          subtotal: unit.mul(remaining).toDecimalPlaces(2),
+          costTotal: item.costUnit
+            ? new Decimal(item.costUnit).mul(remaining).toDecimalPlaces(2)
+            : null,
         },
       });
-      return {
-        item: voided,
-        unchanged: false,
-        event: voided.id as string | null,
-        gaveBack: gaveBack ? item.menuItemId : null,
-      };
+      voided = await tx.orderItem.create({
+        data: {
+          orderId,
+          menuItemId: item.menuItemId,
+          menuItemServingId: item.menuItemServingId,
+          quantity: voidQty,
+          price: item.price,
+          subtotal: unit.mul(voidQty).toDecimalPlaces(2),
+          normalPrice: item.normalPrice,
+          offerBasePrice: item.offerBasePrice,
+          guest: item.guest,
+          allergy: item.allergy,
+          takeaway: item.takeaway,
+          notes: item.notes,
+          // RT6 R14: the voided part names the line it came from, so its stock is given
+          // back as its share of that line's own sale rows.
+          // T13 (RT9 F9): and names the line that was sent (its stock root).
+          metadata: {
+            ...(partMetadata(item) as Prisma.JsonObject),
+            voidedFrom: item.id,
+          } as Prisma.InputJsonValue,
+          costUnit: item.costUnit,
+          costTotal: item.costUnit
+            ? new Decimal(item.costUnit).mul(voidQty).toDecimalPlaces(2)
+            : null,
+          sentAt: item.sentAt,
+          ...voidFields,
+        },
+      });
+      // The voided part shows on the same ticket as the line it came from.
+      const ticketItem = await tx.kdsTicketItem.findFirst({ where: { orderItemId: itemId } });
+      if (ticketItem) {
+        await tx.kdsTicketItem.create({
+          data: {
+            ticketId: ticketItem.ticketId,
+            orderItemId: voided.id,
+            voidedAt: now,
+            voidReason: dto.reason,
+            wasMade: dto.wasMade,
+          },
+        });
+      }
+    }
+
+    await this.recalcOrderTotals(orderId, tx);
+
+    // T2 phase 1 (E2): "not made" gives the portions back to the number, if there is one.
+    const gaveBack =
+      dto.wasMade === false
+        ? await giveBackForVoid(tx, ctx, item.menuItemId, voidQty, userId, orderId, voided.id)
+        : false;
+
+    await tx.auditLog.create({
+      data: {
+        actorUserId: userId,
+        action: 'ORDER_ITEM_VOIDED',
+        entityType: 'orderItem',
+        entityId: voided.id,
+        metadata: {
+          // T13 phase 1: a void approved on a request names who asked and the request.
+          ...(asked ?? {}),
+          orderId,
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          sourceItemId: itemId,
+          menuItemId: item.menuItemId,
+          quantityVoided: voidQty,
+          quantityBefore: item.quantity,
+          reason: dto.reason,
+          note: dto.note?.trim() || null,
+          wasMade: dto.wasMade,
+          amountRemoved: new Decimal(item.price).mul(voidQty).toDecimalPlaces(2).toString(),
+        },
+        ipAddress: meta.ipAddress ?? null,
+        userAgent: meta.userAgent ?? null,
+      },
     });
+    return {
+      item: voided,
+      unchanged: false,
+      event: voided.id as string | null,
+      gaveBack: gaveBack ? item.menuItemId : null,
+    };
+  }
+
+  /** After a line void commits: stock given back and screens told (never inside the write). */
+  async afterLineVoid(
+    ctx: BranchContext,
+    orderId: string,
+    result: { item: any; unchanged: boolean; event: string | null; gaveBack?: string | null },
+  ) {
     if ('gaveBack' in result && result.gaveBack) {
       this.eventEmitter.emit(MENU_AVAILABILITY_CHANGED, {
         orgId: ctx.organizationId,

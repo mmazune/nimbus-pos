@@ -79,6 +79,8 @@ export class SettingsService {
     if (dto.reservationHoldMinutes !== undefined)
       data.reservationHoldMinutes = dto.reservationHoldMinutes;
     if (dto.receiptFooter !== undefined) data.receiptFooter = dto.receiptFooter;
+    // T13 phase 4
+    if (dto.receiptHeader !== undefined) data.receiptHeader = dto.receiptHeader;
     if (dto.approvalClimbMinutes !== undefined)
       data.approvalClimbMinutes = dto.approvalClimbMinutes;
     if (dto.tillVarianceLimit !== undefined)

@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
   Injectable,
@@ -69,10 +70,6 @@ export class EventsService {
 
   private async generateBookingNumber(branchId: string): Promise<string> {
     return nextNumber(this.prisma, 'event_bookings', branchId, 'BKG');
-  }
-
-  private async generateTicketNumber(branchId: string): Promise<string> {
-    return nextNumber(this.prisma, 'event_tickets', branchId, 'TKT');
   }
 
   private generateQrToken(): string {
@@ -524,16 +521,20 @@ export class EventsService {
           include: { ticketClass: true, event: true },
         });
 
-        // Update sold counts atomically
-        await tx.eventTicketClass.update({
-          where: { id: dto.ticketClassId },
-          data: { soldCount: { increment: dto.quantity } },
-        });
-
-        await tx.event.update({
-          where: { id: eventId },
-          data: { soldCount: { increment: dto.quantity } },
-        });
+        // T13 (RT9 F22): the sold counts move only while they stay within capacity (one guarded
+        // UPDATE each), so two bookings for the last seat cannot both pass the check above.
+        const tc = await tx.$executeRaw`
+          UPDATE "event_ticket_classes" SET "sold_count" = "sold_count" + ${dto.quantity}
+           WHERE "id" = ${dto.ticketClassId} AND "sold_count" + ${dto.quantity} <= "capacity"`;
+        const ev = await tx.$executeRaw`
+          UPDATE "events" SET "sold_count" = "sold_count" + ${dto.quantity}
+           WHERE "id" = ${eventId} AND "sold_count" + ${dto.quantity} <= "capacity"`;
+        if (tc !== 1 || ev !== 1) {
+          throw new ConflictException({
+            code: 'SOLD_OUT',
+            message: 'Not enough tickets left for this booking',
+          });
+        }
 
         return b;
       });
@@ -673,39 +674,40 @@ export class EventsService {
       throw new BadRequestException('Tickets can only be issued for confirmed bookings');
     }
 
-    // Check if tickets already issued
-    const existingCount = await this.prisma.eventTicket.count({
-      where: { bookingId, status: { not: TicketStatus.CANCELLED } },
-    });
-    if (existingCount >= booking.quantity) {
-      throw new ConflictException('All tickets have already been issued for this booking');
-    }
-
-    const remaining = booking.quantity - existingCount;
-    const tickets = [];
-
-    for (let i = 0; i < remaining; i++) {
-      // T9: two tickets made in the same millisecond used to read the same "newest" number.
-      const ticket = await retryOnUnique(async () => {
-        const ticketNumber = await this.generateTicketNumber(ctx.branchId);
-        const qrToken = this.generateQrToken();
-        return this.prisma.eventTicket.create({
-          data: {
-            orgId: ctx.organizationId,
-            branchId: ctx.branchId,
-            eventId: booking.eventId,
-            bookingId,
-            ticketClassId: booking.ticketClassId,
-            ticketNumber,
-            holderName: dto.holderName || booking.customerName,
-            holderPhone: dto.holderPhone || booking.customerPhone,
-            status: TicketStatus.ISSUED,
-            qrToken,
-          },
+    // T13 (RT9 F22): counted and issued under the booking's row lock, in one transaction, so
+    // two issue calls at once cannot both see none issued and issue twice.
+    const tickets = await this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "event_bookings" WHERE "id" = ${bookingId} FOR UPDATE`;
+        const existingCount = await tx.eventTicket.count({
+          where: { bookingId, status: { not: TicketStatus.CANCELLED } },
         });
-      });
-      tickets.push(ticket);
-    }
+        if (existingCount >= booking.quantity) {
+          throw new ConflictException('All tickets have already been issued for this booking');
+        }
+        const made = [];
+        for (let i = 0; i < booking.quantity - existingCount; i++) {
+          made.push(
+            await tx.eventTicket.create({
+              data: {
+                orgId: ctx.organizationId,
+                branchId: ctx.branchId,
+                eventId: booking.eventId,
+                bookingId,
+                ticketClassId: booking.ticketClassId,
+                ticketNumber: await allocateNumber(tx, 'ticket', ctx.branchId, 'TKT'),
+                holderName: dto.holderName || booking.customerName,
+                holderPhone: dto.holderPhone || booking.customerPhone,
+                status: TicketStatus.ISSUED,
+                qrToken: this.generateQrToken(),
+              },
+            }),
+          );
+        }
+        return made;
+      },
+      { timeout: 20_000, maxWait: 20_000 },
+    );
 
     await this.logEventAudit(
       ctx,
@@ -714,7 +716,7 @@ export class EventsService {
       null,
       'TICKETS_ISSUED',
       userId,
-      `${remaining} ticket(s) issued for booking ${booking.bookingNumber}`,
+      `${tickets.length} ticket(s) issued for booking ${booking.bookingNumber}`,
     );
 
     await this.audit.log({
@@ -728,7 +730,7 @@ export class EventsService {
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
         eventId: booking.eventId,
-        count: remaining,
+        count: tickets.length,
         ticketIds: tickets.map((t) => t.id),
       },
       ipAddress: meta.ipAddress,

@@ -31,10 +31,13 @@ describe('RefundsService', () => {
         findFirst: jest.fn(),
         findUnique: jest.fn(),
         update: jest.fn(),
+        // T13 (RT9 F3): re-read under the order lock
+        findUniqueOrThrow: jest.fn().mockResolvedValue({ status: 'CLOSED' }),
       },
       payment: {
         findFirst: jest.fn(),
         findUnique: jest.fn(),
+        findUniqueOrThrow: jest.fn().mockResolvedValue({ status: 'COMPLETED' }),
         update: jest.fn(),
         updateMany: jest.fn(),
       },
@@ -43,6 +46,7 @@ describe('RefundsService', () => {
         findFirst: jest.fn(),
         findMany: jest.fn(),
         update: jest.fn(),
+        count: jest.fn().mockResolvedValue(0),
       },
       orgSettings: {
         findUnique: jest.fn(),
@@ -307,7 +311,13 @@ describe('RefundsService', () => {
     });
     prisma.$transaction.mockImplementation(async (cb: any) => {
       const tx = {
-        order: { update: jest.fn().mockResolvedValue({ id: 'order-1', status: 'VOIDED' }) },
+        // T13 (RT9 F3): the void locks the order and re-reads it, and finds no refund.
+        $queryRaw: jest.fn().mockResolvedValue([]),
+        order: {
+          update: jest.fn().mockResolvedValue({ id: 'order-1', status: 'VOIDED' }),
+          findUniqueOrThrow: jest.fn().mockResolvedValue({ status: 'CLOSED' }),
+        },
+        refund: { count: jest.fn().mockResolvedValue(0) },
         payment: { updateMany: jest.fn().mockResolvedValue({ count: 2 }) },
       };
       return cb(tx);

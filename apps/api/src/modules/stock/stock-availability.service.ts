@@ -1,3 +1,4 @@
+import { rightsHere } from '../../common/auth/rights-here';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { JobRole, PrepStation, Prisma, StockAvailabilityMode } from '@prisma/client';
 import { OnEvent } from '@nestjs/event-emitter';
@@ -71,7 +72,14 @@ export class StockAvailabilityService {
       const link = await db.stationStore.findUnique({
         where: { branchId_station: { branchId: ctx.branchId, station } },
       });
-      if (link) return link.storeId;
+      // T13 (RT9 F24): as the sale resolves it — a put-away store is skipped for the main one.
+      if (link) {
+        const store = await db.store.findUnique({
+          where: { id: link.storeId },
+          select: { isActive: true },
+        });
+        if (store?.isActive) return link.storeId;
+      }
     }
     const main = await db.store.findFirst({
       where: { branchId: ctx.branchId, kind: 'MAIN', isActive: true },
@@ -267,7 +275,9 @@ export class StockAvailabilityService {
 
   /** "We have it": clears a stock block on this item until day close and opens a count task. */
   async weHaveIt(ctx: Ctx, me: { id: string; roles: JobRole[] }, menuItemId: string) {
-    if (!me.roles.some((r) => WE_HAVE_IT_ROLES.has(r))) {
+    // T13 (RT9 F30): the job roles that apply in this branch, not every role the person holds.
+    const here = (await rightsHere(this.prisma, me.id, ctx)).jobRoles;
+    if (!here.some((r) => WE_HAVE_IT_ROLES.has(r))) {
       throw new ForbiddenException({
         code: 'WE_HAVE_IT_ROLES',
         message: 'A chef, bartender, supervisor or manager says "We have it".',
