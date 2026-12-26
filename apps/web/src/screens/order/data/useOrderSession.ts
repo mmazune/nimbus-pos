@@ -14,6 +14,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { refusalSentence } from "@/lib/api/refusals";
+
 import {
   linesFromKitchen,
   paidOn,
@@ -169,6 +171,9 @@ export type OrderSession = {
 };
 
 function errorText(e: unknown): string {
+  // RF S13: T13's refusals in plain words, with the way forward.
+  const said = refusalSentence(e);
+  if (said) return said;
   if (e && typeof e === "object" && "message" in e && typeof (e as { message: unknown }).message === "string") {
     return (e as { message: string }).message;
   }

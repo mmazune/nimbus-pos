@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 
 import { ApiError, apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
+import { refusalSentence } from "@/lib/api/refusals";
 
 import { useBackOffice } from "./session";
 
@@ -40,6 +41,8 @@ export function useBoWrite<T = unknown>(refresh: QueryKey[] = []) {
 
 /** The server's own words for a refusal, in plain language; never a code or a route. */
 export function boError(error: unknown, fallback = "That did not save. Nothing was changed."): string {
+  const said = refusalSentence(error);
+  if (said) return said;
   if (error instanceof ApiError) {
     if (error.status === 403) return "You are not allowed to do this.";
     if (error.status === 404) return "This is no longer here. Refresh and try again.";

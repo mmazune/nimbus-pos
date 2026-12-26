@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ActionTile, Button, Chip, Field, OptionTile, OrderLine, Row, RowGroup, Sheet, Text, type SheetPlacement } from "@/components/kit";
+import { refusalSentence } from "@/lib/api/refusals";
 
 import { groupShillings } from "../data/money";
 import { formatMoney } from "../data/money";
@@ -149,7 +150,7 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
       const r = await fn();
       onDone({ leave: outcome.leave, message: typeof outcome.message === "function" ? outcome.message(r) : outcome.message });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "That did not go through. Nothing changed.");
+      setError(refusalSentence(e) ?? (e instanceof Error ? e.message : "That did not go through. Nothing changed."));
     } finally {
       setBusy(false);
     }
@@ -194,7 +195,7 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
         askAttempt.done();
         onAsked?.(r);
       } catch (e) {
-        setError(e instanceof Error && e.message ? `${e.message}. Nothing was asked.` : "That did not go through. Nothing was asked. Try again.");
+        setError(refusalSentence(e) ?? (e instanceof Error && e.message ? `${e.message}. Nothing was asked.` : "That did not go through. Nothing was asked. Try again."));
       } finally {
         setBusy(false);
       }

@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ActionTile, Banner, Button, Card, KitIcon, OrderHeader, Pill, Sheet, SquareAction, Text } from "@/components/kit";
+import { refusalSentence } from "@/lib/api/refusals";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { loadItemChoices, soldSince, type MenuChoiceGroup, type MenuItem, type MenuServing } from "./data/menu";
@@ -571,7 +572,7 @@ export function OrderScreen(props: OrderScreenProps) {
               askAttempt.done();
               openAsked(r, title);
             } catch (e) {
-              setAskError(e instanceof Error && e.message ? `${e.message}. Nothing was asked.` : "That did not go through. Nothing was asked. Try again.");
+              setAskError(refusalSentence(e) ?? (e instanceof Error && e.message ? `${e.message}. Nothing was asked.` : "That did not go through. Nothing was asked. Try again."));
             } finally {
               setAskBusy(false);
             }
