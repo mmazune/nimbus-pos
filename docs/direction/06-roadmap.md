@@ -1,5 +1,7 @@
 # Roadmap to deployment (version 2, 26 Nov 2026)
 
+> Replaced on 26 Dec 2026: `v3/10_MILESTONES_AND_PROMPTS.md` is the roadmap now; this file is kept for its history.
+
 Version 2 adds what the owner asked for after the first push: stores as a chain, running low and sold out, waste, counts, alerts, reports, the day close, and working through a dropped connection. Read `02-life-cycles.md` before any milestone.
 
 Base: branch `rebuild/main`. Two tracks that never touch the same folders: **U** is screens (`apps/web`, Opus), **E** is engines (`apps/api`, `packages/db`, Sonnet). **R** is a review by a fresh Opus session that built nothing; every engine that touches money, rights or stock gets one. One prompt is one milestone is one session. Only one E session runs at a time (they share the schema); only one U session runs at a time (they share the shell). A session's branch is merged into `rebuild/main` by the owner after its report (and its review, where one is listed) passes. No screen is built before its drawing is in `design/screens/`.

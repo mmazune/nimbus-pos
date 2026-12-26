@@ -39,7 +39,7 @@ Owner, 26 Nov 2026: "If lamb chops are done, they'll… be grayed out in the men
 | R19 | A menu item's availability has three sources, strongest first: by hand, a counted-down number, stock. Stock-driven sold-out has three modes per venue: off, warn (default), block. "We have it" overrides a block for the day and opens a count. |
 | R20 | Sold-out marks and counts reset at day close and are shown to the chef at the next opening. A venue may switch the reset off. |
 | R21 | "Take out of stock" has fixed reasons: spoiled or expired; burnt, dropped or broken; staff meal; missing; returned to supplier; plus "we found more". Staff meals and on-the-house are never counted as waste. "Stolen" is not a button; the manager may mark an entry as theft afterwards. |
-| R22 | Alerts are raised once per crossing, clear themselves when the cause is gone, and climb to the next person after a set wait (`04-alerts.md`). On screen only until go-live. |
+| R22 | Alerts are raised once per crossing, clear themselves when the cause is gone, and climb to the next person after a set wait (`04-alerts.md`). On screen only until go-live. Widened by v3: push and email, V3-12 and O18. |
 | R23 | Counts are blind by default and never stop selling. A difference above the venue's limit needs the manager's note before the count closes. |
 | R24 | The day closes only with no loose ends; each loose end has a named way out. A business day ends at the hour the venue sets. |
 | R25 | A report shows only what events hold. An estimate is labelled as one. The 24 reports in `05-reports.md` are the list; a new one is added there first. |
