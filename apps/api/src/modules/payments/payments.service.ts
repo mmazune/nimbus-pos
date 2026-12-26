@@ -425,6 +425,16 @@ export class PaymentsService {
       if (existing) return existing;
     }
 
+    // RF B1: a phone is never asked for more than is left on the bill.
+    const left = await this.getOutstandingBalance(order.id, ctx.branchId);
+    if (new Decimal(dto.amount).gt(left)) {
+      throw new ConflictException({
+        code: 'INTENT_ABOVE_BALANCE',
+        message: `Only ${left.toFixed(2)} is left on this bill`,
+        remainingBalance: left.toFixed(2),
+      });
+    }
+
     const msisdn = dto.phoneNumber.replace(/^\+/, '');
     const externalId = randomUUID();
 
@@ -682,6 +692,7 @@ export class PaymentsService {
     let intentUpdated = false;
     let paymentCreated = false;
     let autoSettled = false;
+    let verifiedWithProvider = false;
     let processingError: string | null = null;
 
     try {
@@ -699,100 +710,180 @@ export class PaymentsService {
         }
 
         if (intent) {
-          const normalizedStatus = this.mtnAdapter.normalizeStatus(status);
+          // RF B1: the callback has no sign-in, so its body only says WHICH intent to look at.
+          // The money is never read from it: the amount is the intent's own, capped at what is
+          // left on the bill. With the adapter on, the status itself is fetched from the provider,
+          // server to server (data-money rule 5); with it off (a venue confirming on the till)
+          // the body's status is taken, never its amount.
+          let claimedStatus = status;
+          let txnId = providerTransactionId;
+          let msisdn: string | null = (payload.payer as Record<string, string>)?.partyId ?? null;
+          if (provider === 'MTN' && this.mtnAdapter.isEnabled() && intent.externalId) {
+            const live = await this.mtnAdapter.getPaymentStatus(intent.externalId);
+            claimedStatus = live.providerStatus;
+            txnId = live.financialTransactionId ?? txnId;
+            msisdn = live.payerMsisdn ?? null;
+            verifiedWithProvider = true;
+          }
+          const normalizedStatus = this.mtnAdapter.normalizeStatus(claimedStatus);
+          const intentId = intent.id;
 
           if (normalizedStatus) {
-            await this.prisma.paymentIntent.update({
-              where: { id: intent.id },
-              data: {
-                status: normalizedStatus as PaymentIntentStatus,
-                providerRef: externalId ?? intent.providerRef,
-                providerTransactionId: providerTransactionId ?? intent.providerTransactionId,
-                confirmedAmount: payload.amount ? new Decimal(String(payload.amount)) : null,
-                confirmedMsisdn: (payload.payer as Record<string, string>)?.partyId ?? null,
-                webhookEventIdLast: webhookEvent.id,
-                failureReason:
-                  normalizedStatus === 'FAILED'
-                    ? ((payload.reason as Record<string, string>)?.message ??
-                      (payload.reason as string) ??
-                      null)
-                    : null,
-              },
-            });
-            intentUpdated = true;
-
-            await this.audit.log({
-              action: 'PAYMENT_WEBHOOK_VERIFIED',
-              entityType: 'paymentIntent',
-              entityId: intent.id,
-              metadata: {
-                // C-28: this used to omit branchId entirely, making the event structurally
-                // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
-                // ANDs `metadata.branchId = X-Branch-Id`).
-                branchId: intent.branchId,
-                provider,
-                normalizedStatus,
-                externalId,
-                providerTransactionId,
-              },
-            });
-
-            if (normalizedStatus === 'SUCCEEDED') {
-              const existingPayment = await this.prisma.payment.findFirst({
-                where: { orderId: intent.orderId, method: 'MOMO', transactionId: externalId },
-              });
-
-              if (!existingPayment) {
-                const payment = await this.prisma.payment.create({
+            // Under the order lock, then the intent's: one delivery at a time per bill. An intent
+            // changes only from PENDING / REQUIRES_ACTION; a second delivery finds it settled.
+            const outcome = await this.prisma.$transaction(
+              async (tx) => {
+                await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${intent!.orderId} FOR UPDATE`;
+                await tx.$queryRaw`SELECT "id" FROM "payment_intents" WHERE "id" = ${intentId} FOR UPDATE`;
+                const cur = await tx.paymentIntent.findUniqueOrThrow({ where: { id: intentId } });
+                const open: PaymentIntentStatus[] = [
+                  PaymentIntentStatus.PENDING,
+                  PaymentIntentStatus.REQUIRES_ACTION,
+                ];
+                if (!open.includes(cur.status)) {
+                  return { changed: false as const, intent: cur, settledAs: cur.status };
+                }
+                const updated = await tx.paymentIntent.update({
+                  where: { id: cur.id },
                   data: {
-                    orgId: intent.orgId,
-                    branchId: intent.branchId,
-                    orderId: intent.orderId,
-                    amount: intent.confirmedAmount ?? intent.amount,
+                    status: normalizedStatus as PaymentIntentStatus,
+                    providerRef: externalId ?? cur.providerRef,
+                    providerTransactionId: txnId ?? cur.providerTransactionId,
+                    // what the guest's phone was asked for, never a figure from the body
+                    confirmedAmount: normalizedStatus === 'SUCCEEDED' ? cur.amount : null,
+                    confirmedMsisdn: msisdn,
+                    webhookEventIdLast: webhookEvent.id,
+                    failureReason:
+                      normalizedStatus === 'FAILED'
+                        ? ((payload.reason as Record<string, string>)?.message ??
+                          (payload.reason as string) ??
+                          null)
+                        : null,
+                  },
+                });
+                if (normalizedStatus !== 'SUCCEEDED') {
+                  return { changed: true as const, intent: updated, payment: null };
+                }
+                const order = await tx.order.findUnique({ where: { id: cur.orderId } });
+                if (!order || order.status === 'VOIDED' || order.status === 'CLOSED') {
+                  // The phone paid, but the bill is gone: no money goes on it. The intent keeps
+                  // SUCCEEDED and the audit row below asks a manager to hand the money back.
+                  return {
+                    changed: true as const,
+                    intent: updated,
+                    payment: null,
+                    unapplied: order?.status ?? 'MISSING',
+                  };
+                }
+                const left = await this.getOutstandingBalance(cur.orderId, cur.branchId, tx);
+                const amount = Decimal.min(new Decimal(cur.amount), left);
+                if (amount.lte(0)) {
+                  return {
+                    changed: true as const,
+                    intent: updated,
+                    payment: null,
+                    unapplied: 'NOTHING_LEFT',
+                  };
+                }
+                const payment = await tx.payment.create({
+                  data: {
+                    orgId: cur.orgId,
+                    branchId: cur.branchId,
+                    orderId: cur.orderId,
+                    amount,
                     method: 'MOMO',
                     status: PaymentStatus.COMPLETED,
                     captureMode: 'ONLINE_PROVIDER',
-                    verificationStatus: 'NOT_REQUIRED',
-                    transactionId: externalId,
-                    externalTransactionId: providerTransactionId,
-                    payerPhone: intent.customerPhone,
+                    verificationStatus: verifiedWithProvider ? 'VERIFIED' : 'NOT_REQUIRED',
+                    transactionId: cur.externalId ?? externalId,
+                    externalTransactionId: txnId,
+                    payerPhone: cur.customerPhone,
                     postedAt: new Date(),
-                    metadata: { paymentIntentId: intent.id, provider },
+                    metadata: { paymentIntentId: cur.id, provider, verifiedWithProvider },
                   },
                 });
-                paymentCreated = true;
+                return {
+                  changed: true as const,
+                  intent: updated,
+                  payment,
+                  overAsked: new Decimal(cur.amount).sub(amount),
+                };
+              },
+              { timeout: 20_000, maxWait: 20_000 },
+            );
+            intentUpdated = outcome.changed;
 
-                await this.audit.log({
-                  action: 'PAYMENT_RECORDED',
-                  entityType: 'payment',
-                  entityId: payment.id,
-                  metadata: {
-                    orderId: intent.orderId,
-                    // C-28: this used to omit branchId entirely, making the event structurally
-                    // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
-                    // ANDs `metadata.branchId = X-Branch-Id`).
-                    branchId: intent.branchId,
-                    method: 'MOMO',
-                    amount: payment.amount.toString(),
-                    trigger: 'webhook',
-                  },
-                });
-
-                this.emitEvent({
-                  eventType: 'PAYMENT_SUCCEEDED',
-                  orderId: intent.orderId,
-                  paymentIntentId: intent.id,
-                  paymentId: payment.id,
-                  provider,
-                  status: 'COMPLETED',
-                  amount: payment.amount.toString(),
-                  at: new Date().toISOString(),
+            if (outcome.changed) {
+              await this.audit.log({
+                action: 'PAYMENT_WEBHOOK_VERIFIED',
+                entityType: 'paymentIntent',
+                entityId: intentId,
+                metadata: {
+                  // C-28: this used to omit branchId entirely, making the event structurally
+                  // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
+                  // ANDs `metadata.branchId = X-Branch-Id`).
                   branchId: intent.branchId,
-                });
+                  provider,
+                  normalizedStatus,
+                  externalId,
+                  providerTransactionId: txnId,
+                  verifiedWithProvider,
+                },
+              });
+            }
 
-                autoSettled = await this.autoSettleIfFullyPaid(intent.orderId, intent.branchId);
-              }
-            } else if (normalizedStatus === 'FAILED' || normalizedStatus === 'CANCELLED') {
+            if (outcome.changed && 'unapplied' in outcome && outcome.unapplied) {
+              await this.audit.log({
+                action: 'PAYMENT_UNAPPLIED',
+                entityType: 'paymentIntent',
+                entityId: intentId,
+                metadata: {
+                  branchId: intent.branchId,
+                  orderId: intent.orderId,
+                  provider,
+                  amount: new Decimal(intent.amount).toString(),
+                  why: outcome.unapplied,
+                  action: 'The phone paid but the bill was gone: hand the money back to the guest',
+                },
+              });
+            }
+
+            if (outcome.changed && outcome.payment) {
+              const payment = outcome.payment;
+              paymentCreated = true;
+              await this.audit.log({
+                action: 'PAYMENT_RECORDED',
+                entityType: 'payment',
+                entityId: payment.id,
+                metadata: {
+                  orderId: intent.orderId,
+                  // C-28: this used to omit branchId entirely, making the event structurally
+                  // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
+                  // ANDs `metadata.branchId = X-Branch-Id`).
+                  branchId: intent.branchId,
+                  method: 'MOMO',
+                  amount: payment.amount.toString(),
+                  trigger: 'webhook',
+                },
+              });
+
+              this.emitEvent({
+                eventType: 'PAYMENT_SUCCEEDED',
+                orderId: intent.orderId,
+                paymentIntentId: intent.id,
+                paymentId: payment.id,
+                provider,
+                status: 'COMPLETED',
+                amount: payment.amount.toString(),
+                at: new Date().toISOString(),
+                branchId: intent.branchId,
+              });
+
+              autoSettled = await this.autoSettleIfFullyPaid(intent.orderId, intent.branchId);
+            } else if (
+              outcome.changed &&
+              (normalizedStatus === 'FAILED' || normalizedStatus === 'CANCELLED')
+            ) {
               this.emitEvent({
                 eventType: normalizedStatus === 'FAILED' ? 'PAYMENT_FAILED' : 'PAYMENT_CANCELLED',
                 orderId: intent.orderId,
@@ -817,7 +908,7 @@ export class PaymentsService {
         verified: intentUpdated,
         processedAt: new Date(),
         processingError,
-        metadata: { intentUpdated, paymentCreated, autoSettled, externalId },
+        metadata: { intentUpdated, paymentCreated, autoSettled, externalId, verifiedWithProvider },
       },
     });
 
