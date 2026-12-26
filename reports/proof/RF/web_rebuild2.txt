@@ -1,2 +1,6 @@
 loadmaster: #21157 `rf-web-rebuild` is waiting (weight 2, 1 job ahead) for 2 cores (4 of 3 in use); running: #21154 `test` for 15s, #21156 `api-e2e` for 9.1s
 loadmaster: #21157 `rf-web-rebuild` started after waiting 1m30s
+rf web.sh: :3200 answers 200
+rf web.sh: pids 77307 77315 
+loadmaster: warning: `rf-web-rebuild` exited, but processes it started outside its process group are still running (77307 `node` and 77315 `node`); nothing holds a slot for them, and they may hold ports or files that a later run needs
+loadmaster: #21157 `rf-web-rebuild` passed in 1m12s (exit 0; waited 1m30s)

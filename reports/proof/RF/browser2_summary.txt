@@ -1,1 +1,11 @@
 == web_rebuild2 20:40:38
+   exit 0 (75-retries 0) loadmaster: #21157 `rf-web-rebuild` is waiting (weight 2, 1 job ahead) for 2 cores (4 of 3 in use); running: #21154 `test` for 15s, #21156 `api-e2e` for 9.1s loadmaster: #21157 `rf-web-rebuild` started after waiting 1m30s loadmaster: #21157 `rf-web-rebuild` passed in 1m12s (exit 0; waited 1m30s) 
+== d35_2 20:43:21
+   exit 0 (75-retries 1) loadmaster: #21162 `rf-browser` started after waiting 4m07s   40 passed (1.8m) loadmaster: #21162 `rf-browser` passed in 2m10s (exit 0; waited 4m07s) 
+== d32_2 20:59:39
+   exit 1 (75-retries 1)   1 failed   79 passed (9.5m) loadmaster: #21181 `rf-browser` failed in 9m54s (exit 1; waited 6m30s) 
+== t5menu_2 21:26:04
+   exit 1 (75-retries 0)   38 failed   4 passed (17.0m) loadmaster: #21186 `rf-browser` failed in 17m35s (exit 1; waited 9m57s) 
+== web_stop2 21:53:37
+   exit 0 (75-retries 0) loadmaster: #21218 `rf-web-stop` started loadmaster: #21218 `rf-web-stop` passed in 2.0s (exit 0) 
+== done 21:53:39

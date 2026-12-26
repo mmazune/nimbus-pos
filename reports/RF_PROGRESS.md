@@ -23,8 +23,8 @@ Folder `~/Code/nimbus-rf`. Ports: web 3200, API 4200, Redis 6302 (`redis-rf`). D
 | 1. first review pushed within 90 min | done: v0 pushed 16:59 |
 | 2. second read of T9 and T13 | done: five read passes; 22 fix commits checked |
 | 3. probes | done: three runs [live] |
-| 4. screens' money work, decisions 32 and 35 | browser runs (RF-D7), results in the review |
-| 5. findings written with owner track | done: B1–B4, R1–R2, S1–S22, N1–N8 |
+| 4. screens' money work, decisions 32 and 35 | done: 35 shown 40 of 40, 32 shown (two mounts 80 of 80, a lost tap 1 of 80), S23 [emulation] |
+| 5. findings written with owner track | done: B1–B4, R1–R2, S1–S23, N1–N8 |
 
 ## Decisions taken
 

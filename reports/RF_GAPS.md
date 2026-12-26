@@ -45,5 +45,5 @@ read ([code]); "?" is unknown until a probe or a reading rules it.
 | B3 | blocker | two cancels of one booking free its seats twice | `rf-stock` [live] sold −2 | T15, `events.service.ts:575-616` | open |
 | B4 | blocker | the drawer's expected cash counts a cash refund twice and subtracts card refunds | `rf-money` [live] 20,000 for 50,000; 60,000 for 80,000 | T15, `tills.service.ts:505-588`, `shifts.service.ts:293-362` | open |
 | R1, R2 | blocker if proven | rights from another branch or organisation apply here | [code], probes to write | T15 | open |
-| S1–S22 | should-fix | listed in the review, ten of them [live] | `docs/reviews/final-review.md` | T15 / T14 by row | open |
+| S1–S23 | should-fix | listed in the review, ten [live], S11 and S23 [emulation] | `docs/reviews/final-review.md` | T15 / T14 by row | open |
 | N1–N8 | note | listed in the review | [code] | T15 / T14 | open |

@@ -24,7 +24,15 @@ The whole tree beside the probes, on `nimbus_event_rf_a` [live]: `api-typecheck`
 
 ### 3. Decisions 32 and 35 each have a cause, or an account of what was ruled out
 
-BROWSER-RESULTS
+The browser runs used a local production build on :3200 with RF's API on :4200, on the demo venue. They read Chromium 1234 from T14's cache (RF-D7). The first try (19:00–19:30) launched no browser at all: `reports/proof/RF/d35.txt`, `d32.txt` and `t5menu.txt` all say "Executable doesn't exist". So those runs test nothing and count for nothing.
+
+- **Decision 35. Cause: another waiter's open order on T03.** T1's approvals spec opens a random Terrace table and leaves it open; T5's case later needs T03 as a different waiter, and then sees "This is …'s table" with no group tiles, so Grill is missing. `e2e/rf/decision35.spec.ts`: 40 of 40 passed, ten runs at four viewports (`d35_2.txt`) [emulation]. Every run showed the control (T03 free: Grill shown) and the fault (T03 held: the other-waiter card, no Grill). Ruled out: parallel workers, demo bookings, V06, the shift, the Food tab role.
+  - T5's own case run ten times on one database failed 38 of 42 for a different reason: it leaves its order open, so the round count climbs (S23). Grill was never missing.
+- **Decision 32. Cause: the supervisor's order screen mounts twice when opened with `?orderId=`, and the Refund sheet is local state of the first mount (S11).** `e2e/rf/decision32.spec.ts` (`d32_2.txt`) [emulation]:
+  - two mounts in 80 of 80 runs;
+  - the tap was lost in 1 of 80: the first run on the cold server, with no sheet even 4 s later;
+  - with the floor's data slowed by 3 s, none of 40 was lost, so slow data is ruled out as the trigger.
+  - Also ruled out: the sheet returning null, a double-tap guard, a replay or 409 (no request is sent on the tap), pointer interception.
 
 ### 4. No product file changed
 
@@ -52,7 +60,7 @@ RF-D1 to RF-D7 are in `reports/RF_PROGRESS.md`.
 
 - Acceptance tests: the probes are the acceptance tests for T15/T14's fixes, and each was seen red. Green probes have in-test controls.
 - Lint, typecheck, test and build on HEAD: typecheck and build green; unit 1,340/1,340; e2e red only on probes and S22 (above). Lint: RF changed only test files; `api-eslint` was not run on them (not a gate for test specs here).
-- Driven end to end as the real role: the API probes sign in as the fictional cast's roles (waiter, cashier, chef, manager) [live]. The browser runs are described under decisions 32 and 35.
+- Driven end to end as the real role: the API probes sign in as the fictional cast's roles (waiter, cashier, chef, manager) [live]. In the browser, a supervisor and two waiters signed in by PIN on the demo venue (decisions 32 and 35) [emulation].
 - Screenshots of every screen at every width, the fresh look review and `last-run.json`: **not done; out of scope.** RF changes no screen. The slow-qa finish gate is answered with `.claude/qa/blocked.md` rather than a false pass (reported to the router as `re57cdfa2`).
 - Every claim is graded in the review.
 
@@ -63,9 +71,13 @@ RF-D1 to RF-D7 are in `reports/RF_PROGRESS.md`.
 
 ## Final state
 
-FINAL-STATE
+Checked 26 Dec 21:55 [live]:
+- `nimbus_event_rf_a` and `nimbus_event_rf_b` are dropped. `pg_database` now holds no name like `nimbus_event_rf%`, so none of `stack.sh`'s `nimbus_event_rf_<hex>` databases is left either.
+- `lsof` finds no listener on :3200 or :4200, and no `redis-rf` container is running.
+- `rf-web-stop` passed at 21:53 (`reports/proof/RF/web_stop2.txt`).
+- `check:repo` was run on the final HEAD before the push; its result is in `reports/proof/RF/check_repo_final.txt`.
 
 ## You need to
 
-- Read the verdict and the four blockers in `docs/reviews/final-review.md`, and hand B1–B4, S1–S9, S15, S16, S18–S22 to T15 and S10–S14, S17 to T14.
+- Read the verdict and the four blockers in `docs/reviews/final-review.md`, and hand B1–B4, S1–S9, S15, S16, S18–S22 to T15 and S10–S14, S17, S23 to T14.
 - Merge nothing from t13/t11/t12 until B1–B4 are fixed and their probes turn green.
