@@ -1,0 +1,14 @@
+# Look review 4 — fresh reviewer, six screens
+
+A fresh look at six touch screens, scored against their drawings in `design/screens/png/` on the twelve-point rubric (0–2 each, pass = 20/24 with no zero). Main size and phone were scored together, and the lower one counts. I ignored names and figures that differ from the drawings by design, and the kit rules (filled navy for a chosen option, link-coloured text buttons, the shared header, grey disabled buttons, white PIN keys on a grey pad ground).
+
+| Screen | Score /24 | Pass/fail | Points that lost marks |
+| --- | --- | --- | --- |
+| Lock-PIN | 23 | Pass | (7) Main size: the date/clock block on the left sits small and alone in a large empty half, so the two columns look unbalanced. Phone is clean. |
+| Lock-Wrong-PIN | 22 | Pass | (7) The same empty left half as Lock-PIN. (10) The error line says "Type it again" but gives no count of tries left before the wait. The drawing has one, and a person locked out without warning has no number to go on. |
+| Take-Out-Terminal | 21 | Pass | (3) Phone: "Burnt, dropped or broken" wraps onto two lines inside its chip. (7) With five reasons, "Returned to supplier" sits alone on the last row next to an empty cell. (10) No on-hand amount, no worth in UGX and no "left after this". The person takes stock out without seeing what it costs or what remains. The quantity also sits left-aligned in its field, not right-aligned like a number. |
+| Chef-Waste-Phone | 21 | Pass | Same sheet as Take-Out-Terminal. (3) The reason chip wraps onto two lines. (7) The orphan last reason row. (10) No "in the kitchen now", no worth in UGX and no "left in the kitchen" after the take-out. The chef can't see the result before confirming. |
+| Request-Received-Short (incl. PIN step) | 20 | Pass | (3) Main-size PIN sheet: "Brioche burger / buns" and "24 pieces of 36 / pieces" both wrap in a narrow left column. (7) Below that, the left half of the sheet is empty white beside the pad. (6) The shortfall is in alarm red, though the drawing gives an expected short delivery an amber "12 short" tag. (10) The gap is never stated as a number ("12 short"). "Received short" and "24 pieces of 36 pieces" make the reader do the sum. |
+| Kitchen-Low-Stock (1920, 1280, phone) | 20 | Pass | (3) Phone: the station chips wrap, so "Cold kitchen" drops onto its own row. (4) The ticket timer chips ("68 min") use very small type, hard to read from across a kitchen. (8) The Store tab has no count while the banner says a request is ready. The drawing badges it. (12) "Rib-eye" renders with a spaced-out hyphen ("Rib - eye") on the 1920 and 1280 sizes. |
+
+**Summary:** all six pass (20–23 of 24, no zeros, no finding that blocks use). The weakest point across the set is (10) numbers: the take-out sheets show no worth, on-hand or after amounts, and the short delivery never states the gap. Request-Received-Short and Kitchen-Low-Stock sit right on the pass line.

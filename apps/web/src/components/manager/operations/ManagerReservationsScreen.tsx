@@ -143,7 +143,7 @@ export function ManagerReservationsScreen() {
           </div>
         }
         search={{
-          emptyHint: "This endpoint has no text search — filter by status.",
+          emptyHint: "Filter by status.",
           filterChips: status ? (
             <ManagerFilterChip
               label={titleCaseManagerStatus(status)}

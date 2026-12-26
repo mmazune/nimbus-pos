@@ -244,13 +244,11 @@ export function FiscalPeriodsScreen() {
 
       <p className="text-xs leading-5 text-text-muted">
         <AccountingUnpaginatedNote label={unpaginatedCountLabel(count, "fiscal periods")} /> Fiscal periods are
-        organisation-wide on this backend — the model has no branch column, so this list (and every action
-        below) is identical under every branch. Locked is final: this backend has no unlock route.
+        organisation-wide in the system — the model has no branch column, so this list (and every action
+        below) is identical under every branch. Locked is final: a locked period cannot be unlocked.
       </p>
       <p className="text-xs leading-5 text-text-muted" data-accounting-finding="C-27">
-        Create builds on the C-27 grant (<code className="font-mono">pos:accounting:periods:create</code>) —
-        a pre-existing permission Track B5.5 disclosed but deliberately did not build a control for. PERMS-2
-        made it, and Open/Close/Lock, deliberate for Manager; Track B5.7 built the controls on top of it.
+        A manager may create, open, close and lock periods.
       </p>
 
       <ActionConfirmDialog
@@ -303,7 +301,7 @@ export function FiscalPeriodsScreen() {
             ? `Opens "${transition.period.name}" (DRAFT → OPEN). Postings can then land in this period.`
             : transition?.kind === "close"
               ? `Closes "${transition?.period.name}" (OPEN → CLOSED) and creates a period-close run computing retained earnings.`
-              : `Locks "${transition?.period.name}" (CLOSED → LOCKED). This cannot be undone — there is no unlock route in this API.`
+              : `Locks "${transition?.period.name}" (closed → locked). This cannot be undone — a locked period cannot be unlocked.`
         }
         tone={transition?.kind === "lock" ? "danger" : "warning"}
         confirmLabel={transition?.kind === "open" ? "Open" : transition?.kind === "close" ? "Close" : "Lock permanently"}

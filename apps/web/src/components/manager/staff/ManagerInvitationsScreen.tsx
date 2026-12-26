@@ -27,7 +27,7 @@ function formatDate(value: string | null) {
 }
 
 /**
- * Manager Invitations (Track B6) — invite Manager/Accountant-tier staff by
+ * Manager Invitations — invite Manager/Accountant-tier staff by
  * email + temporary password, then resend/revoke pending invitations.
  *
  * 🔴 There is no branch picker here, and that is deliberate: `POST
@@ -83,7 +83,7 @@ export function ManagerInvitationsScreen() {
         </p>
         <p className="mt-2 text-sm leading-6 text-text-secondary">
           A new invitee is always assigned to the organization&apos;s original branch, not necessarily the branch you
-          are currently viewing — the backend does not offer a choice here.
+          are currently viewing — the system does not offer a choice here.
         </p>
       </Card>
 

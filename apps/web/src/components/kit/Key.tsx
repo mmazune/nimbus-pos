@@ -8,10 +8,12 @@ export type KeyProps = {
   disabled?: boolean;
   onPress?: () => void;
   demo?: KitDemo;
+  /** "pin": the 76 px key of the PIN pads (T7 drawings); default the 100 px Cashier-Pay key. */
+  size?: "pay" | "pin";
 };
 
 /** A 100 px keypad key (Cashier-Pay). */
-export function Key({ label, name, disabled, onPress, demo }: KeyProps) {
+export function Key({ label, name, disabled, onPress, demo, size = "pay" }: KeyProps) {
   return (
     <button
       type="button"
@@ -19,7 +21,9 @@ export function Key({ label, name, disabled, onPress, demo }: KeyProps) {
       disabled={disabled}
       onClick={onPress}
       className={[
-        "flex h-kit-key w-full min-w-0 items-center justify-center rounded-kit-control text-center text-kit-key font-kit",
+        "flex w-full min-w-0 items-center justify-center rounded-kit-control text-center font-kit",
+        /^\d+$/.test(label) || label === "⌫" ? "text-kit-key" : "text-kit-option",
+        size === "pin" ? "h-kit-key-pin" : "h-kit-key",
         disabled
           ? "bg-kit-neutral-t text-kit-muted cursor-not-allowed"
           : demo === "pressed"

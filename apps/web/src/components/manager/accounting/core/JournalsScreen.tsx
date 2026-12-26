@@ -148,7 +148,7 @@ export function JournalsScreen() {
       title="Journal entries"
       routeKey="accounting.journals"
       search={{
-        emptyHint: "This endpoint has no text search — filter by status.",
+        emptyHint: "Filter by status.",
         filterChips: status ? (
           <ManagerFilterChip label={titleCaseAccountingStatus(status)} onClear={() => patchQuery({ status: null })} />
         ) : null,
@@ -270,7 +270,7 @@ function JournalDetailPanel({
         <div className="flex flex-col items-start gap-3">
           <ErrorState
             title="Journal unavailable"
-            description="This journal entry belongs to a different branch than the one currently selected (C-25: the backend read has no branch filter of its own on this route — the frontend refuses to display a cross-branch result rather than trust it)."
+            description="This journal entry belongs to a different branch than the one currently selected (the frontend refuses to display a cross-branch result rather than trust it)."
           />
           <AccountingBackLink href={ACCOUNTING_ROUTES.journals} label="Back to journal entries" />
         </div>
@@ -352,7 +352,7 @@ function JournalDetailPanel({
                 <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-text-muted">Balance tie-out</h3>
                 <p className="mt-1 text-xs leading-5 text-text-secondary">
                   Two independently computed figures: the journal&apos;s own stored totals, and a fresh sum over its
-                  lines. The API refuses to persist a mismatch, so these should always agree.
+                  lines. The system refuses to save a mismatch, so these should always agree.
                 </p>
                 <dl className="mt-3">
                   <AccountingFieldRow label="Header total debit">{formatAccountingMoney(journal.totalDebit, currencyCode)}</AccountingFieldRow>

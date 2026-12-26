@@ -67,7 +67,7 @@ export function ManagerReportParameterForm({
 
   const validationError = useMemo(() => {
     if (isCustom && (!dateFrom || !dateTo)) {
-      return "A custom range needs both a start and an end date — the API rejects it otherwise.";
+      return "A custom range needs both a start and an end date — both are needed.";
     }
     if (entry.supportsLimit && limit.trim()) {
       const parsed = Number(limit);

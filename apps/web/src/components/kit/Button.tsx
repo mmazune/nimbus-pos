@@ -29,10 +29,12 @@ export type ButtonProps = Base & {
   /** Stretch to share the row (kit.css `flex: 1 1 0`). */
   fill?: boolean;
   children: ReactNode;
+  /** The server action this button stands for (`allowedActions`), for the rights test. */
+  "data-action"?: string;
 };
 
 /** Filled, tonal, text and danger text. No outlined button exists. */
-export function Button({ tone, size = "touch", icon, fill = false, disabled, onClick, type = "button", demo, children }: ButtonProps) {
+export function Button({ tone, size = "touch", icon, fill = false, disabled, onClick, type = "button", demo, children, "data-action": action }: ButtonProps) {
   const t = BUTTON_TONE[tone];
   const plain = tone === "text" || tone === "danger";
   return (
@@ -40,6 +42,7 @@ export function Button({ tone, size = "touch", icon, fill = false, disabled, onC
       type={type}
       disabled={disabled}
       onClick={onClick}
+      data-action={action}
       className={[
         "inline-flex items-center justify-center gap-kit-8 rounded-kit-control whitespace-nowrap text-center text-kit-button font-kit",
         size === "touch" ? "h-kit-button" : "h-kit-button-sm",

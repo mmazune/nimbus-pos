@@ -217,7 +217,7 @@ export function BudgetsScreen() {
 
       <p className="text-xs leading-5 text-text-muted">
         <AccountingUnpaginatedNote label={`Showing all ${count ?? "?"} budgets`} /> There is no edit or
-        delete route for a budget once created — only Create and Refresh actuals exist at the API layer.
+        delete route for a budget once created — only Create and Refresh actuals exist.
       </p>
 
       <ActionConfirmDialog

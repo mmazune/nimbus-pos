@@ -1,0 +1,143 @@
+{
+  "waiter.own": {
+    "allowed": [
+      "ADD_ITEMS",
+      "DISCOUNT",
+      "MARK_SERVED",
+      "PRINT_BILL"
+    ],
+    "shown": [
+      "ADD_ITEMS",
+      "DISCOUNT",
+      "PRINT_BILL"
+    ],
+    "wrong": []
+  },
+  "waiter.other": {
+    "allowed": [],
+    "shown": [],
+    "wrong": []
+  },
+  "waiter.paid": {
+    "note": "this role's Floor does not open a paid bill by id",
+    "allowed": null
+  },
+  "cashier.own": {
+    "allowed": [
+      "ADD_ITEMS",
+      "CLOSE",
+      "DISCOUNT",
+      "MARK_SERVED",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TAKE_PAYMENT",
+      "TRANSFER_TABLE"
+    ],
+    "shown": [
+      "ADD_ITEMS",
+      "DISCOUNT",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TAKE_PAYMENT",
+      "TRANSFER_TABLE"
+    ],
+    "wrong": []
+  },
+  "cashier.other": {
+    "allowed": [
+      "ADD_ITEMS",
+      "CLOSE",
+      "DISCOUNT",
+      "MARK_SERVED",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TAKE_PAYMENT",
+      "TRANSFER_TABLE"
+    ],
+    "shown": [
+      "ADD_ITEMS",
+      "DISCOUNT",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TAKE_PAYMENT",
+      "TRANSFER_TABLE"
+    ],
+    "wrong": []
+  },
+  "cashier.paid": {
+    "allowed": [],
+    "shown": [],
+    "wrong": []
+  },
+  "supervisor.own": {
+    "allowed": [
+      "ADD_ITEMS",
+      "APPROVE_DISCOUNT",
+      "DISCOUNT",
+      "MARK_SERVED",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TRANSFER_TABLE",
+      "VOID_LINE",
+      "VOID_ORDER"
+    ],
+    "shown": [
+      "ADD_ITEMS",
+      "DISCOUNT",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TRANSFER_TABLE",
+      "VOID_LINE",
+      "VOID_ORDER"
+    ],
+    "wrong": []
+  },
+  "supervisor.other": {
+    "allowed": [
+      "ADD_ITEMS",
+      "APPROVE_DISCOUNT",
+      "DISCOUNT",
+      "MARK_SERVED",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TRANSFER_TABLE",
+      "VOID_LINE",
+      "VOID_ORDER"
+    ],
+    "shown": [
+      "ADD_ITEMS",
+      "DISCOUNT",
+      "MERGE",
+      "MOVE_ITEMS",
+      "PRINT_BILL",
+      "SPLIT",
+      "TRANSFER_TABLE",
+      "VOID_LINE",
+      "VOID_ORDER"
+    ],
+    "wrong": []
+  },
+  "supervisor.paid": {
+    "allowed": [
+      "REFUND"
+    ],
+    "shown": [
+      "REFUND"
+    ],
+    "wrong": []
+  }
+}

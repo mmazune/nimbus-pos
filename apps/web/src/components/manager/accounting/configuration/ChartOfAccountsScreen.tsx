@@ -142,7 +142,7 @@ export function ChartOfAccountsScreen() {
 
       <p className="text-xs leading-5 text-text-muted">
         {total !== null ? `${total} accounts on file for this organisation.` : "Account count unavailable."} There is no
-        edit or archive route for an account once created — every account created through this API stays
+        edit or archive route for an account once created — every account created here stays
         ACTIVE.
       </p>
 

@@ -1,0 +1,163 @@
+=== look1 run 1 part B on 2f1d490 2026-12-01T19:40:29Z: e2e/t8/
+t8-stack: database nimbus_event_t8_8e093622
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t8/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 21204 on :4100, branch cmx53qzsz0003au51sgomfv5r
+Running 20 tests using 1 worker
+[1/20] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+[2/20] [vp-1440x900] › e2e/t8/chains.spec.ts:195:5 › A burger takes 150 g of mince, through the screens
+[3/20] [vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[4/20] [vp-1440x900] › e2e/t8/kitchen.spec.ts:18:5 › kitchen and bar screens: bar, Done with bring back, Sold out with set a number, the opening list
+[5/20] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 1280x800: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+[6/20] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 390x844: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+[7/20] [vp-1440x900] › e2e/t8/rights.spec.ts:59:5 › Done-when 2: every touch role sees exactly the order buttons the server allows it
+[8/20] [vp-1440x900] › e2e/t8/shift.spec.ts:49:5 › A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shift started, a table opened
+[9/20] [vp-1440x900] › e2e/t8/shift.spec.ts:163:5 › phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the Floor before the shift, the cashier's Floor, a named tab
+[10/20] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 1280x800: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[11/20] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 390x844: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[12/20] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 1280x800: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+  1) [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 1280x800: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention 
+    Error: expect(locator).toHaveCount(expected) failed
+    Locator:  getByRole('dialog', { name: 'New reservation' })
+    Expected: 0
+    Received: 1
+    Timeout:  15000ms
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for getByRole('dialog', { name: 'New reservation' })
+        34 × locator resolved to 1 element
+           - unexpected value "1"
+      79 |     await rule10(page, `Booking-New ${s.tag}`, log);
+      80 |     await sheet.getByRole("button", { name: "Create booking" }).click();
+    > 81 |     await expect(sheet).toHaveCount(0);
+         |                         ^
+      82 |     const row = page.getByRole("button", { name: new RegExp(`R\\. Atim ${stamp}`) });
+      83 |     await row.first().click();
+      84 |     await shot8(page, `phase6-Booking-Edit-${s.tag}.png`);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-supervisor-supervisor-a-7009e-l-no-show-History-Attention-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-supervisor-supervisor-a-7009e-l-no-show-History-Attention-vp-1440x900/error-context.md
+[13/20] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 390x844: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+  2) [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 390x844: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention 
+    Error: expect(locator).toHaveCount(expected) failed
+    Locator:  getByRole('dialog', { name: 'New reservation' })
+    Expected: 0
+    Received: 1
+    Timeout:  15000ms
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for getByRole('dialog', { name: 'New reservation' })
+        34 × locator resolved to 1 element
+           - unexpected value "1"
+      79 |     await rule10(page, `Booking-New ${s.tag}`, log);
+      80 |     await sheet.getByRole("button", { name: "Create booking" }).click();
+    > 81 |     await expect(sheet).toHaveCount(0);
+         |                         ^
+      82 |     const row = page.getByRole("button", { name: new RegExp(`R\\. Atim ${stamp}`) });
+      83 |     await row.first().click();
+      84 |     await shot8(page, `phase6-Booking-Edit-${s.tag}.png`);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-supervisor-supervisor-a-c209a-l-no-show-History-Attention-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-supervisor-supervisor-a-c209a-l-no-show-History-Attention-vp-1440x900/error-context.md
+[14/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:57:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+  3) [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:57:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 0
+    Received: 1
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+      94 |   const dbUrl = process.env.T8_DB_URL;
+      95 |   if (!dbUrl) throw new Error("T8_DB_URL is not set: run through e2e/t8/stack.sh");
+    > 96 |   execFileSync("psql", [dbUrl, "-X", "-q", "-c", `update staff_alerts set climbs_at = now() - interval '1 minute' where kind = 'REQUEST_WAITING' and subject_id = '${asked.id}' and state = 'OPEN'`]);
+         |                                                                            ^
+      97 |   const sup = await terminal(browser, WIDE);
+      98 |   await pinSignIn(sup.page, "supervisor1");
+      99 |   await sup.page.goto("/supervisor/approvals");
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/error-context.md
+[15/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:107:5 › mobile money pending: on the cashier's Till until the code is entered
+[16/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:139:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
+[17/20] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:90:5 › Everything that bends, from the touch screens
+  4) [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:90:5 › Everything that bends, from the touch screens 
+    TimeoutError: locator.fill: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('[data-exception-step="walkOut"]').getByLabel('Last seen')
+      227 |     await mg.page.getByRole("dialog").getByRole("button", { name: /^Walk-out/ }).click();
+      228 |     const wo = mg.page.locator('[data-exception-step="walkOut"]');
+    > 229 |     await wo.getByLabel("Last seen").fill("About 21:40, by the door");
+          |                                      ^
+      230 |     await wo.getByLabel("Note").fill("Left during the power cut");
+      231 |     await shot11(mg.page, `phase4-Walk-out-${TAG}.png`);
+      232 |     await rule10(mg.page, `Walk-out ${TAG}`, log);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/error-context.md
+[18/20] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once
+  5) [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once 
+    Error: the kitchen store holds 1,050 g
+    expect(received).toBe(expected) // Object.is equality
+    Expected: 1050
+    Received: 9700
+      110 |   // Levels are whole base units: grams for a weight.
+      111 |   if (have < 1050) await api(await m(), "POST", "/stock/opening", { inventoryItemId: mince, amount: String(1050 - have), unit: "g", storeId: kitchenId });
+    > 112 |   expect(await level(kitchenId, mince), "the kitchen store holds 1,050 g").toBe(1050);
+          |                                                                            ^
+      113 |   await api(await m(), "POST", "/stock/opening", { inventoryItemId: bun, amount: "40", unit: "piece", storeId: kitchenId });
+      114 |   const burger = await plainBurger();
+      115 |   await api(await m(), "POST", `/inventory/recipes/${burger.id}`, { ingredients: [{ inventoryItemId: mince, qtyPerUnit: "150", unit: "g" }, { inventoryItemId: bun, qtyPerUnit: "1", unit: "piece" }] });
+    Error Context: e2e/.evidence/test-output/t8-t11-mince-chain-Mince-r-a6caf-ns-on-two-terminals-at-once-vp-1440x900/error-context.md
+[19/20] [vp-1440x900] › e2e/t8/till.spec.ts:27:5 › a till UGX 20,000 short waits; after a reload it still waits; the supervisor signs with a PIN on the cashier's terminal
+[20/20] [vp-1440x900] › e2e/t8/till.spec.ts:68:5 › a second short count waits in Approvals; the supervisor declines it there and the till opens again
+  5 failed
+    [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 1280x800: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention 
+    [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 390x844: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention 
+    [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:57:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:90:5 › Everything that bends, from the touch screens 
+    [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once 
+  15 passed (2.7m)
+pin-scan: 17 PINs, 85 files scanned, 0 found
+exit 1

@@ -154,7 +154,7 @@ export function ReconciliationScreen() {
           </>
         }
         search={{
-          emptyHint: "This endpoint has no text search — filter by status.",
+          emptyHint: "Filter by status.",
           filterChips: status ? (
             <ManagerFilterChip label={titleCaseAccountingStatus(status)} onClear={() => patchQuery({ status: null })} />
           ) : null,
@@ -186,7 +186,7 @@ export function ReconciliationScreen() {
       <p className="text-xs leading-5 text-text-muted">
         <AccountingUnpaginatedNote label={unpaginatedCountLabel(totalCount, "reconciliations")} />{" "}
         {status
-          ? "The status filter is applied in the browser over the complete branch result — this endpoint accepts no server-side status parameter."
+          ? "The status filter is applied in the browser over the complete branch result — the list is filtered on this screen."
           : null}
       </p>
 
@@ -437,7 +437,7 @@ function ReconciliationDetailPanel({
                 </dl>
                 {balanced === false ? (
                   <p className="mt-3 text-xs leading-5 text-text-secondary">
-                    Completion requires this difference to be exactly zero — a non-zero difference is the endpoint
+                    Completion requires this difference to be exactly zero — a non-zero difference is the system
                     working as designed, not a defect, until every line is matched or skipped.
                   </p>
                 ) : null}

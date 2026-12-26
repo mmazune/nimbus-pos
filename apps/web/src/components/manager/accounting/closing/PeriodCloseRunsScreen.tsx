@@ -17,7 +17,7 @@ import { useManagerBranch } from "@/lib/manager/branch-context";
  *
  * ⚠️ **ORGANISATION DATA.** `PeriodCloseRun.branchId` is a real, non-null
  * column on the Prisma model, but `closeFiscalPeriod()` (`bank-rec.service.ts`)
- * never sets it on the row it creates — every close run this backend has ever
+ * never sets it on the row it creates — every close run the system has ever
  * produced carries `branchId: null`. Batch 2 ruled this org-level BY DESIGN
  * because the column is never stamped, not because it does not exist; the
  * scope badge and footnote say so.
@@ -116,11 +116,11 @@ export function PeriodCloseRunsScreen() {
 
       <p className="text-xs leading-5 text-text-muted">
         <AccountingUnpaginatedNote label={unpaginatedCountLabel(count, "close runs")} /> Period close runs are
-        organisation-wide on this backend — the close path never records which branch triggered a
+        organisation-wide in the system — the close path never records which branch triggered a
         close, so this list is identical under every branch. Every row here reads Completed: the
         close endpoint either succeeds and creates a Completed run, or refuses the request outright
-        with no run created at all — this backend has no code path that ever writes a Failed or
-        Pending row (B5.5-F1).{" "}
+        with no run created at all — the system has no code path that ever writes a Failed or
+        Pending row.{" "}
         <AccountingReadOnlyNote actions={["Closing a fiscal period"]} />
       </p>
     </ManagerContentShell>

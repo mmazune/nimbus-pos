@@ -54,10 +54,10 @@ export function AccountingReceivableCard({ snapshot }: { snapshot: AccountingDas
    * screenshot during B5.1 QA.
    */
   const footnote = arAgingQuery.isError
-    ? "Aged from open ISSUED and PARTIALLY_PAID invoices. This read failed, so no balance is shown at all."
+    ? "Aged from open issued and part-paid invoices. This read failed, so no balance is shown at all."
     : complete
-      ? `Open ISSUED and PARTIALLY_PAID invoices with a balance, aged against their due date. Requested ${AR_AGING_PAGE_SIZE} accounts and the branch fits inside that page, so these are branch totals.`
-      : `The aging endpoint totals only the page it returns, and this branch has more open invoices than the ${AR_AGING_PAGE_SIZE}-account page requested. No balance is shown rather than an understated one.`;
+      ? `Open issued and part-paid invoices with a balance, aged against their due date. Requested ${AR_AGING_PAGE_SIZE} accounts and the branch fits inside that page, so these are branch totals.`
+      : `The aging report totals only the page it returns, and this branch has more open invoices than the ${AR_AGING_PAGE_SIZE}-account page requested. No balance is shown rather than an understated one.`;
 
   return (
     <ManagerDashboardCard

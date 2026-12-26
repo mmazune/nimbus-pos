@@ -1,0 +1,54 @@
+=== final run 3 part B on 1a2fad8 2026-12-01T13:13:08Z: e2e/t8
+t8-stack: database nimbus_event_t8_108c9d17
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t8/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 60645 on :4100, branch cmx4pwope00037e886pcxfzg5
+Running 15 tests using 1 worker
+[1/15] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+[2/15] [vp-1440x900] › e2e/t8/chains.spec.ts:195:5 › A burger takes 150 g of mince, through the screens
+[3/15] [vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[4/15] [vp-1440x900] › e2e/t8/kitchen.spec.ts:18:5 › kitchen and bar screens: bar, Done with bring back, Sold out with set a number, the opening list
+[5/15] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 1280x800: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+[6/15] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 390x844: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+[7/15] [vp-1440x900] › e2e/t8/rights.spec.ts:59:5 › Done-when 2: every touch role sees exactly the order buttons the server allows it
+[8/15] [vp-1440x900] › e2e/t8/shift.spec.ts:49:5 › A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shift started, a table opened
+[9/15] [vp-1440x900] › e2e/t8/shift.spec.ts:163:5 › phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the Floor before the shift, the cashier's Floor, a named tab
+[10/15] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 1280x800: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[11/15] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 390x844: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[12/15] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 1280x800: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+[13/15] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 390x844: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+[14/15] [vp-1440x900] › e2e/t8/till.spec.ts:27:5 › a till UGX 20,000 short waits; after a reload it still waits; the supervisor signs with a PIN on the cashier's terminal
+[15/15] [vp-1440x900] › e2e/t8/till.spec.ts:66:5 › a second short count waits in Approvals; the supervisor declines it there and the till opens again
+  15 passed (59.6s)
+pin-scan: 17 PINs, 37 files scanned, 0 found
+exit 0

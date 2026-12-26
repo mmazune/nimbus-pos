@@ -1,0 +1,195 @@
+{
+  "table": "14",
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/shifts/active",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/tables",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/areas",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/handovers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations?pageSize=200",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/alerts/mine",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/floor/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/kds/ready?scope=mine",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/workspace",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/availability?since=2026-12-02T03%3A01%3A22.195Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/availability/stock",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/happy-hours",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/send",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/tables",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/areas",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations?pageSize=200",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/floor/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/items",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm/send",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders/cmx5jiop900qu3yuctp7z00sm",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/tables",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations?pageSize=200",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/areas",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/floor/state",
+      "status": 200
+    }
+  ]
+}

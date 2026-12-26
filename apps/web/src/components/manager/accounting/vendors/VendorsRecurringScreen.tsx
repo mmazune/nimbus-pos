@@ -77,7 +77,7 @@ export function VendorsRecurringScreen() {
       title="Recurring profiles"
       routeKey="ap.recurringProfiles"
       search={{
-        emptyHint: "This endpoint has no text search — filter by active state.",
+        emptyHint: "Filter by active state.",
         filterChips: activeParam ? (
           <ManagerFilterChip
             label={activeParam === "true" ? "Active" : "Inactive"}
@@ -103,7 +103,7 @@ export function VendorsRecurringScreen() {
       emptyMessage="No recurring vendor bill profiles exist for this branch yet."
       pager={{ ...pager, onPrevious: () => patchQuery({ page: Math.max(1, page - 1) }), onNext: () => patchQuery({ page: page + 1 }) }}
       totalsLabel="This page"
-      footnote={`The amount total sums the ${rows.length} profiles on this page only — this endpoint returns no branch aggregate.`}
+      footnote={`The amount total sums the ${rows.length} profiles on this page only; there is no branch total here.`}
     />
   );
 }

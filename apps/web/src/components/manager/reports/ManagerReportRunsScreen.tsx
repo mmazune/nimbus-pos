@@ -178,12 +178,12 @@ export function ManagerReportRunsScreen() {
     <ManagerContentShell>
       <ManagerControlPanel
         title="Report runs"
-        badge={<Badge variant="neutral">Saved by the API</Badge>}
+        badge={<Badge variant="neutral">Saved</Badge>}
         search={{
           // `/api/reports` accepts `reportType` and `status` only — it has no
           // text-search parameter, so the box hosts chips and the filter menu
           // and omits the input rather than greying one out.
-          emptyHint: "This endpoint has no text search — filter by report or status.",
+          emptyHint: "Filter by report or status.",
           filterChips: (
             <>
               {reportType ? (
@@ -231,7 +231,7 @@ export function ManagerReportRunsScreen() {
       />
 
       <p className="text-xs leading-5 text-text-muted">
-        Report runs are stored by the API, so this history survives sign-out and is shared with
+        Report runs are stored by the system, so this history survives sign-out and is shared with
         anyone who can read this branch&apos;s reports. Exports are CSV only.
       </p>
     </ManagerContentShell>

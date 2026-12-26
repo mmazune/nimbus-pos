@@ -55,6 +55,8 @@ export const operationalIconNames = {
   store: "store",
   tickets: "tickets",
   today: "today",
+  card: "card",
+  mobileMoney: "mobileMoney",
 } as const;
 
 export type OperationalIconName = (typeof operationalIconNames)[keyof typeof operationalIconNames];

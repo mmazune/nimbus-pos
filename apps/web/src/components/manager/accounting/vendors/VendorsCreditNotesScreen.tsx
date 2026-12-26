@@ -83,7 +83,7 @@ export function VendorsCreditNotesScreen() {
       title="Credit notes"
       routeKey="ap.creditNotes"
       search={{
-        emptyHint: "This endpoint has no text search — filter by status.",
+        emptyHint: "Filter by status.",
         filterChips: status ? (
           <ManagerFilterChip label={titleCaseAccountingStatus(status)} onClear={() => patchQuery({ status: null })} />
         ) : null,
@@ -106,7 +106,7 @@ export function VendorsCreditNotesScreen() {
       emptyMessage="No AP credit notes exist for this branch yet."
       pager={{ ...pager, onPrevious: () => patchQuery({ page: Math.max(1, page - 1) }), onNext: () => patchQuery({ page: page + 1 }) }}
       totalsLabel="This page"
-      footnote={`The remaining total sums the ${rows.length} credit notes on this page only — this endpoint returns no branch aggregate.`}
+      footnote={`The remaining total sums the ${rows.length} credit notes on this page only; there is no branch total here.`}
     />
   );
 }

@@ -1,0 +1,21 @@
+{
+  "Till pending 390x844 · actions off screen": [],
+  "Till pending 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Count and close"
+    ],
+    "checkedText": 23,
+    "checkedTargets": 8
+  },
+  "till": {
+    "before": 0,
+    "after": 0
+  }
+}
