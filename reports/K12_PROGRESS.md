@@ -1,4 +1,4 @@
-Skills loaded first: build-start (the house standards on this machine; `moses-build-standards` is not listed here, build-start carries its rules and Definition of Done). Of the four the next runs need, this machine lists only `ui-sources`; `anticipate-gaps`, `connected-systems` and `dashboard-craft` are not listed. Not listed here: moses-build-standards, anticipate-gaps, connected-systems, dashboard-craft.
+Skills loaded first: build-start. Not listed here: moses-build-standards (build-start, the house entry skill on this machine, was loaded in its place), anticipate-gaps, connected-systems, dashboard-craft. Listed: ui-sources (not needed: no outside part is taken).
 
 # K12 progress
 
@@ -6,18 +6,20 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `k12/deep-clean-1`, cut from `rebuild/
 
 | Part | State | Last commit |
 |---|---|---|
-| 0 Tag + loadmaster | in progress | — |
-| Read-back + baseline | not started | — |
-| 1 Junk | not started | — |
-| 2 check:repo | not started | — |
+| 0 Tag + loadmaster | done | 495be245 |
+| 1 Junk (1.1 to 1.5) | done | c68a1fd4 |
+| Read-back + baseline | done | (this commit) |
+| 2 check:repo | written, green proof after part 3 | — |
 | 3 Memory | not started | — |
-| Report + push | not started | — |
+| Gates, report, push | not started | — |
 
 ## Next
-Commit `.loadmaster.toml`, install, take the baseline, write `reports/K12_READ_BACK.md`.
+Commit check:repo (part 2), then part 3: move the Odoo pictures, remove ai/ postman/ docs/event, packs, guides, prompts; new CLAUDE.md; README/ROADMAP; direction pointers; comment sweep once the baseline e2e is done (it is).
 
 ## Decisions taken
-- D1. "The default e2e run" is the API e2e suite (`apps/api/test/jest-e2e.json`, loadmaster task `api-e2e`) on a throwaway database `k12_e2e` on 127.0.0.1:55432. The Playwright suites need a full web + API stack with demo logins and are not the default run.
+- D1. "The default e2e run" is the API e2e suite (`apps/api/test/jest-e2e.json`, loadmaster `api-e2e`) on a throwaway database. Playwright needs a full stack with demo logins and is not the default run.
+- D2. `nimbus-pg` did not exist on this Mac (LOCAL-RUN says `docker start nimbus-pg`). Created it as described there: `postgres:16-alpine`, `127.0.0.1:55432`, trust auth. Left running for the other sessions; only `k12_*` databases are dropped at the end.
+- D3. One push at the end, of `k12/deep-clean-1` only (the prompt's ship policy; the router caps a branch at one push an hour). The tag stays local.
 
 ## Left out and why
 (none yet)
