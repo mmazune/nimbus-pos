@@ -45,6 +45,12 @@ before each of your phases; it is updated after each RF step.
 | S12 | T14 | `apps/web/src/components/touch/TouchShell.tsx:119`, `lib/alerts/alerts.ts:83` | The supervisor's Approvals badge counts one discount request twice: once as the PENDING discount, once as its `APPROVAL_WAITING` alert. | to drive | Count one source for Approvals |
 | S13 | T14 | `apps/web/src/screens/order/data/order.ts:457`, all screens | The screens do not use T13's routes (`void-request`, `bill/print`, `receipt/print`, `print-jobs`, `takenAt`; the touch Discount button uses the older `/discounts`). No screen names T13's refusals (`DAY_CLOSED`, `REQUEST_STALE`, `OVER_BALANCE`, `REFERENCE_USED`, `BILL_ALREADY_PAID`, `ALREADY_GIVEN`, `NO_TIP_ON_THIS_BILL`, `REFUNDS_EXIST`, `PAYMENT_NOT_REFUNDABLE`, `TILL_COUNTED`, …). | step 4 | Map each code to a sentence and a way forward |
 
+| S14 | T14 | `apps/web/src/screens/order/data/order.ts:409`; no caller of `…/void-request` in `apps/web/src` | A waiter cannot void a sent line from the screen. The screen posts the direct void, `POST /api/orders/:id/items/:itemId/void`, which needs `pos:order:item:void` and answers a waiter 403. T13's `void-request` (ask, then a PIN on the device or a supervisor's answer) has no caller. The waiter's only way out is to fetch a supervisor to their own device. | walk, act 1; RF checked the route's guard (`orders.controller.ts:275-278`) | Map `REQUEST_VOID_LINE` from `allowedActions` to the VoidSheet, post `void-request`, then the PinSheet |
+| S15 | T15 | `stock/stock.service.ts:217-224`, `orders.service.ts:1826` | The "not made" give-back runs after commit, in an event whose error is only logged. A failure there loses the give-back without anyone knowing. | — | Call `reverseIfNotMade` inside `voidOrderItemInTx` |
+| S16 | T15 | `refunds/refunds.service.ts:142-192` | A mobile-money refund is marked COMPLETED with no send to the phone, no queued send and no reference. No cash refund writes the `REFUND_PAYOUT` row that the till and report read. | — | Hold a MoMo refund PENDING until a reference is entered; write the cash movement tied to the till |
+| S17 | T14 | `apps/web/src/screens/receipts/ReceiptsScreen.tsx:169-173, 238` | On a full refund, "Kept after refunds" goes negative: paid already leaves out the refunded payment, and the refund is subtracted again. | — | Base it on COMPLETED + REFUNDED payments |
+| S18 | T15 | `stock/stores.service.ts:539-553`, `report-book.service.ts:1057` | Stock lost between stores writes no movement. Waste, used-against-sold and the day never see it, and a later count shows no difference because the kitchen's book never held the goods. | — | A `TRANSIT_LOSS` movement, or the shortfall booked as waste |
+
 ## Notes
 
 - N1 (T15): tips sit apart from expected cash (D12). A cash tip left in the drawer therefore shows as an overage, the till report has no tips column, and no tip pay-out exists. `tip()` takes no day lock and no order lock.
@@ -53,7 +59,23 @@ before each of your phases; it is updated after each RF step.
 - N4 (T15): the discounts report recomputes `amount` from the current subtotal for every row, rejected ones included.
 - N5 (T14): `ReceiptsScreen.tsx:478` sends the refund amount as a JS number (every other money write sends a string). `PayPane.tsx:268` handles only the first pending payment.
 - N6 (T15): the "not made" give-back runs after commit with no lineage lock, and rounds down (1 g of 1,000 g left behind over three parts).
+- N7 (T15): the day report's `wasteValue` leaves out the made voids that the waste report counts (`report-book.service.ts:1177`).
+- N8 (T15): refunds, voids and stock issues skip the closed-day check (D1, by design). The post-close void checks the caller's own PIN with no try limit, and times its 15 minutes from `updatedAt`. One person may issue and receive the same store request.
 - Fine on reading: the allocator (two first calls, rollback, no collision); order numbers; HTML/PDF escaping; `next` with SKIP LOCKED; refund and void ordering (`13cc0fb7`); two refunds at once (`9e3e659a`); the till row lock (`dcf2ae3`).
+
+## Three acts walked (connected-systems), full tables in `reports/RF_WALKS.md`
+
+- **A void** reaches the line, audit, kitchen ticket, stock, voids, waste and approvals reports. It fails in four places:
+  - the waiter has no way to ask on the screen (S14, no exit);
+  - the asker is never told the answer;
+  - the supervisor's badge counts no void request;
+  - the day's `wasteValue` differs from the waste report (N7).
+- **A refund** reaches its row, audit and the refunds report. It is wrong or missing in five places:
+  - the drawer and the shift (B4);
+  - the receipt (S8) and the Receipts screen (S17);
+  - no money goes back to a phone (S16);
+  - the post-close void is missing from voids and the day (S2), and a later-day approval is dated the day it was asked (N2).
+- **A stock issue** reaches movements, on hand, the requests report and the day close. A loss on the way reaches no stock figure at all (S18).
 
 ## Decisions 32 and 35 (step 4), causes read, to be shown in the browser
 
