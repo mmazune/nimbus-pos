@@ -27,6 +27,8 @@ import { PrepStation, StockCountKind, StoreKind } from '@prisma/client';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { StoresService } from './stores.service';
+import { keyed } from '../../common/idempotent/keyed';
+import { Bg3ReliabilityService } from '../bg3-reliability';
 
 const AMOUNT = /^\d{1,9}(\.\d{1,3})?$/;
 const MONEY = /^\d{1,10}(\.\d{1,6})?$/;
@@ -212,7 +214,10 @@ const ctx = (req: Request) => (req as any).branchContext;
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class StoresController {
-  constructor(private readonly stores: StoresService) {}
+  constructor(
+    private readonly stores: StoresService,
+    private readonly bg3: Bg3ReliabilityService,
+  ) {}
 
   @Get('stores')
   @Permissions('pos:stock:read')
@@ -324,7 +329,10 @@ export class StoresController {
   @Post('deliveries')
   @Permissions('pos:delivery:receive')
   delivery(@Body() dto: DeliveryDto, @CurrentUser() u: Me, @Req() req: Request) {
-    return this.stores.receiveDelivery(ctx(req), me(u), dto);
+    // RF S5: a resend with the same Idempotency-Key answers as the first and adds nothing
+    return keyed(this.bg3, req, 'stock.delivery.receive', dto, () =>
+      this.stores.receiveDelivery(ctx(req), me(u), dto),
+    );
   }
 
   @Get('to-buy')

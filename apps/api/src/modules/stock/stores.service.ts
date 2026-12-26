@@ -440,6 +440,51 @@ export class StoresService {
     });
   }
 
+  /**
+   * RF S18: what was issued arrives in the receiving store's book, and what did not arrive
+   * leaves it again as a MISSING movement (reason TRANSIT_LOSS). The shelf reads the same as
+   * before, but the loss is now a movement the waste report and the day see.
+   */
+  private async bookArrival(
+    tx: Prisma.TransactionClient,
+    ctx: Ctx,
+    requestId: string,
+    toStoreId: string,
+    line: { id: string; inventoryItemId: string },
+    issued: number,
+    shortBy: number,
+    receiverId: string,
+    unitCost: Decimal,
+  ) {
+    if (issued <= 0) return;
+    await this.stock.move(tx, ctx, {
+      storeId: toStoreId,
+      inventoryItemId: line.inventoryItemId,
+      amount: issued,
+      type: 'ISSUE_IN',
+      refType: 'StoreRequest',
+      refId: requestId,
+      userId: receiverId,
+      unitCost,
+      dedupeKey: `ISSUE_IN:${line.id}`,
+    });
+    if (shortBy > 0) {
+      await this.stock.move(tx, ctx, {
+        storeId: toStoreId,
+        inventoryItemId: line.inventoryItemId,
+        amount: -shortBy,
+        type: 'MISSING',
+        reason: 'TRANSIT_LOSS',
+        note: 'Issued and did not arrive',
+        refType: 'StoreRequest',
+        refId: requestId,
+        userId: receiverId,
+        unitCost,
+        dedupeKey: `TRANSIT_LOSS:${line.id}`,
+      });
+    }
+  }
+
   async receive(
     ctx: Ctx,
     me: Me,
@@ -477,19 +522,7 @@ export class StoresService {
             shortValue: shortBy > 0 ? unitCost.mul(shortBy).toDecimalPlaces(2) : null,
           },
         });
-        if (received > 0) {
-          await this.stock.move(tx, ctx, {
-            storeId: req.toStoreId,
-            inventoryItemId: line.inventoryItemId,
-            amount: received,
-            type: 'ISSUE_IN',
-            refType: 'StoreRequest',
-            refId: req.id,
-            userId: receiverId,
-            unitCost,
-            dedupeKey: `ISSUE_IN:${line.id}`,
-          });
-        }
+        await this.bookArrival(tx, ctx, req.id, req.toStoreId, line, issued, shortBy, receiverId, unitCost);
       }
       const claimed = await tx.storeRequest.updateMany({
         where: { id: req.id, status: 'ISSUED' },
@@ -538,6 +571,18 @@ export class StoresService {
     await this.prisma.$transaction(async (tx) => {
       for (const l of req.lines) {
         const shortBy = l.issued ?? 0;
+        const item = await tx.inventoryItem.findUniqueOrThrow({ where: { id: l.inventoryItemId } });
+        await this.bookArrival(
+          tx,
+          ctx,
+          req.id,
+          req.toStoreId,
+          l,
+          shortBy,
+          shortBy,
+          receiverId,
+          new Decimal(l.unitCost ?? item.costPerBase),
+        );
         await tx.storeRequestLine.update({
           where: { id: l.id },
           data: {
@@ -664,6 +709,22 @@ export class StoresService {
     const changeLimit = new Decimal(settings?.costChangePct ?? 10);
 
     const delivery = await this.prisma.$transaction(async (tx) => {
+      // RF S5: a purchase order is received once. Under its row lock, a second Receive (a
+      // double tap, a retry) finds it RECEIVED and adds nothing. A later part of a short
+      // delivery is received as a delivery without the order.
+      if (po) {
+        await tx.$queryRaw`SELECT "id" FROM "purchase_orders" WHERE "id" = ${po.id} FOR UPDATE`;
+        const now = await tx.purchaseOrder.findUniqueOrThrow({
+          where: { id: po.id },
+          select: { status: true },
+        });
+        if (now.status === 'RECEIVED') {
+          throw new ConflictException({
+            code: 'PO_ALREADY_RECEIVED',
+            message: 'This purchase order was already received',
+          });
+        }
+      }
       const d = await tx.delivery.create({
         data: {
           orgId: ctx.organizationId,
@@ -839,18 +900,42 @@ export class StoresService {
         );
     if (itemIds.length === 0) throw new BadRequestException('Nothing to count in this store');
     for (const id of itemIds) await this.item(ctx, id);
-    const c = await this.prisma.stockCount.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        number: await allocateNumber(this.prisma, 'stockCount', ctx.branchId), // T13 phase 2
-        storeId: dto.storeId,
-        kind: dto.kind,
-        blind: dto.blind ?? true,
-        openedById: me.id,
-        lines: { create: [...new Set(itemIds)].map((inventoryItemId) => ({ inventoryItemId })) },
-      },
-      include: { lines: true },
+    // RF S4: an item is on at most one open count per store, or each count's close posts its own
+    // difference (1,000 g counted at 900 twice would end at 800). Checked and created under the
+    // store's lock, so two opens at once cannot both pass.
+    const c = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`stock-count-open:${dto.storeId}`}))`;
+      const busy = await tx.stockCountLine.findMany({
+        where: {
+          inventoryItemId: { in: [...new Set(itemIds)] },
+          count: { storeId: dto.storeId, status: 'OPEN' },
+        },
+        select: { inventoryItemId: true, count: { select: { id: true, number: true } } },
+      });
+      if (busy.length > 0) {
+        throw new ConflictException({
+          code: 'ITEM_ON_OPEN_COUNT',
+          message: 'Some of these items are already on an open count in this store: close it first',
+          items: busy.map((b) => ({
+            inventoryItemId: b.inventoryItemId,
+            countId: b.count.id,
+            countNumber: b.count.number,
+          })),
+        });
+      }
+      return tx.stockCount.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          number: await allocateNumber(tx, 'stockCount', ctx.branchId), // T13 phase 2
+          storeId: dto.storeId,
+          kind: dto.kind,
+          blind: dto.blind ?? true,
+          openedById: me.id,
+          lines: { create: [...new Set(itemIds)].map((inventoryItemId) => ({ inventoryItemId })) },
+        },
+        include: { lines: true },
+      });
     });
     await this.audit.log({
       actorUserId: me.id,
@@ -1049,6 +1134,39 @@ export class StoresService {
       });
       if (claimed.count !== 1) throw new ConflictException('The count is closed');
       const freshLines = await tx.stockCountLine.findMany({ where: { countId: c.id } });
+      // RF S6: the limit and the note are checked again on the lines as they are under the lock;
+      // a line saved after the first check never posts without its note.
+      const locked = await tx.stockCount.findUniqueOrThrow({
+        where: { id: c.id },
+        select: { managerNote: true, managerNoteById: true },
+      });
+      if (freshLines.some((l) => l.savedAt === null)) {
+        throw new ConflictException({
+          code: 'NOT_COUNTED',
+          message: 'Count every line first',
+          lines: freshLines.filter((l) => l.savedAt === null).map((l) => l.inventoryItemId),
+        });
+      }
+      const overNow: { inventoryItemId: string; value: string; limit: string }[] = [];
+      for (const l of freshLines) {
+        const item = await tx.inventoryItem.findUniqueOrThrow({ where: { id: l.inventoryItemId } });
+        const limit = await this.lineLimit(c.storeId, l.inventoryItemId, item.costPerBase, pct, fixed);
+        if (new Decimal(l.value ?? 0).abs().gt(limit)) {
+          overNow.push({
+            inventoryItemId: l.inventoryItemId,
+            value: new Decimal(l.value ?? 0).toFixed(2),
+            limit: limit.toFixed(2),
+          });
+        }
+      }
+      if (overNow.length && !locked.managerNote) {
+        throw new ConflictException({
+          code: 'NEEDS_MANAGER_NOTE',
+          message:
+            'A difference is above the limit; the manager writes a note before the count closes',
+          lines: overNow,
+        });
+      }
       await this.availability?.afterCountClosed(
         tx,
         ctx,
@@ -1065,9 +1183,9 @@ export class StoresService {
           type: 'COUNT_ADJUST',
           refType: 'StockCount',
           refId: c.id,
-          note: c.managerNote,
+          note: locked.managerNote,
           userId: me.id,
-          approvedById: c.managerNoteById,
+          approvedById: locked.managerNoteById,
           dedupeKey: `COUNT:${c.id}:${l.inventoryItemId}`,
         });
       }
