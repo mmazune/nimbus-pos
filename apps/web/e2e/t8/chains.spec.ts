@@ -328,7 +328,7 @@ test("A refund the next day: the supervisor's refund asks for a manager", async 
   await dlg.getByLabel(/^Amount/).fill("8000");
   await dlg.getByLabel("Why").fill("Cold chips");
   await dlg.getByRole("button", { name: "Ask for the refund" }).click();
-  await expect(s.page.getByText("A manager’s PIN is needed")).toBeVisible();
+  await expect(s.page.getByText(/manager’s PIN/).first()).toBeVisible();
   await shot8(s.page, `phase3-Refund-Supervisor${PHONE ? "-again" : ""}-1280x800.png`);
   await rule10(s.page, "Refund-Supervisor 1280", log);
   // The manager types their own PIN on the supervisor's device.

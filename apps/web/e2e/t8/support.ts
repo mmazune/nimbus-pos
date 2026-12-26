@@ -79,6 +79,54 @@ export async function offScreenActions(page: Page): Promise<string[]> {
       if (!mustShow) continue;
       if (r.bottom > window.innerHeight + 1 || r.top < -1 || r.right > window.innerWidth + 1) out.push(`${(el.textContent ?? "").trim().slice(0, 40)} ${Math.round(r.top)}..${Math.round(r.bottom)}`);
     }
+    // T14 (review round 1): a control in view must answer a tap where it is drawn. The viewport test
+    // above missed a filled button cut by its card under the tab bar and a keypad row under the pay
+    // bar. The filled button and every keypad key must answer at their top and bottom; any other
+    // control at its centre, unless it is only scrolled out of a pane that scrolls.
+    const answers = (el: HTMLElement, x: number, y: number) => {
+      const h = document.elementFromPoint(x, y);
+      return Boolean(h && el.contains(h));
+    };
+    const scrolledOut = (el: HTMLElement, y: number) => {
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const ps = getComputedStyle(p);
+        if (!/(auto|scroll)/.test(ps.overflowY) || p.scrollHeight <= p.clientHeight + 1) continue;
+        const pr = p.getBoundingClientRect();
+        if (y < pr.top || y > pr.bottom) return true;
+      }
+      return false;
+    };
+    for (const el of Array.from(scope.querySelectorAll<HTMLElement>("button, a[href], [role='button'], [role='tab'], input, select, textarea"))) {
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || el.closest("[aria-hidden='true'], [inert]")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      if (cx < 0 || cx >= window.innerWidth || cy < 0 || cy >= window.innerHeight) continue;
+      // A chosen chip or tile is filled too, but it is a choice, not the action: it may scroll in its pane.
+      const chosen = el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true";
+      const strict = (cs.backgroundColor === primaryRgb && !chosen && !el.closest("header, nav")) || el.hasAttribute("data-key");
+      const points = strict ? [r.top + Math.min(6, r.height / 4), r.bottom - Math.min(6, r.height / 4)] : [cy];
+      for (const y of points) {
+        if (y < 0 || y >= window.innerHeight) {
+          if (strict) out.push(`cut by the screen edge: ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)} ${Math.round(r.top)}..${Math.round(r.bottom)}`);
+          break;
+        }
+        if (answers(el, cx, y)) continue;
+        if (!strict && scrolledOut(el, y)) continue;
+        const over = document.elementFromPoint(cx, y);
+        // A page that scrolls as a whole (phones): content passes under the fixed bars on its way.
+        const pageScrolls = (document.scrollingElement?.scrollHeight ?? 0) > window.innerHeight + 1;
+        if (pageScrolls && over && /^(fixed|sticky)$/.test(getComputedStyle(over.closest("nav, header, footer, [data-touch-bar]") ?? over).position)) continue;
+        // A whole-screen layer (the pay workspace over the floor) hides the screen under it on purpose.
+        let layer: Element | null = over;
+        while (layer && !(getComputedStyle(layer).position === "fixed" && layer.getBoundingClientRect().width >= window.innerWidth * 0.9 && layer.getBoundingClientRect().height >= window.innerHeight * 0.9)) layer = layer.parentElement;
+        if (layer && !layer.contains(el)) continue;
+        out.push(`covered: ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)} at y ${Math.round(y)} by ${over ? over.tagName.toLowerCase() + (over.getAttribute("data-kit") ? `[${over.getAttribute("data-kit")}]` : "") : "nothing"}`);
+        break;
+      }
+    }
     // A field inside a sheet must not be half hidden by the sheet's scrolling body (T8 round 3:
     // the Arrived field's lower edge sat under the footer; reachable by scrolling, but cut as drawn).
     if (modal) {

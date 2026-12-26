@@ -184,7 +184,12 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
         </span>
         <Text variant="h" as="h2" tone="green">Paid</Text>
         <span className="text-kit-big text-kit-text">{formatMoney(billTotalMinor ?? due)}</span>
-        {result.method === "CASH" ? (
+        {result.method === "CASH" && result.changeMinor <= 0 ? (
+          // T14 (review round 1): no big green "UGX 0" when there is nothing to give.
+          <div data-order-change-after>
+            <Text variant="body">{`No change to give · cash ${formatMoney(result.givenMinor)}`}</Text>
+          </div>
+        ) : result.method === "CASH" ? (
           <div className="flex flex-col items-center gap-kit-4 rounded-kit-card bg-kit-green-t px-kit-32 py-kit-20" data-order-change-after>
             <Text variant="row" tone="green">{result.changeMinor > 0 ? "Give this change" : "No change to give"}</Text>
             <span className="text-kit-big text-kit-green">{formatMoney(result.changeMinor)}</span>
@@ -246,23 +251,15 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   // T14 (drawing Pay-Bill-Changed, T11 decision 28's lift): the whole payment workspace, under a banner
   // that names what changed since the bill was printed; the printed total struck beside the new one.
   const changedBlock = changed ? (
-    <div className="flex flex-col gap-kit-12" data-order-bill-changed>
+    // T14 (review round 1): one banner, the printed total in its title and the next version as its
+    // action, so the keypad below it fits a 1280 × 800 terminal (its last row was under the pay bar).
+    <div className="flex flex-col" data-order-bill-changed>
       <Banner
         tone="amber"
-        title={`The bill changed after ${printedVersion ? `version ${printedVersion}` : "it"} was printed`}
-        detail={`${changedWords ?? "Something was added or taken off since."} Tell the guest the new total before taking payment.`}
+        title={`Bill changed: ${printedVersion ? `version ${printedVersion}` : "the printed bill"} said ${formatMoney(printedMinor ?? 0)}`}
+        detail={`${changedWords ?? "Something was added or taken off since."} Tell the guest the new total.`}
+        action={onPrintAgain ? { label: printedVersion ? `Print version ${printedVersion + 1}` : "Print the new bill", onClick: onPrintAgain } : undefined}
       />
-      <div className="flex flex-wrap items-center gap-kit-12" data-order-bill-totals>
-        <div className="flex min-w-kit-0 flex-1 flex-col rounded-kit-card bg-kit-card px-kit-20 py-kit-12 shadow-kit-small">
-          <Text variant="cap" tone="muted">{printedVersion ? `Printed bill · version ${printedVersion}` : "Printed bill"}</Text>
-          <s className="text-kit-h text-kit-muted">{formatMoney(printedMinor ?? 0)}</s>
-        </div>
-        {onPrintAgain ? (
-          <Button tone="tonal" onClick={onPrintAgain}>
-            {printedVersion ? `Print version ${printedVersion + 1}` : "Print the new bill"}
-          </Button>
-        ) : null}
-      </div>
     </div>
   ) : null;
 

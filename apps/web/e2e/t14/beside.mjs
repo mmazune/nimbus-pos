@@ -28,15 +28,15 @@ export const PAIRS = [
   ["Bill-Printed-Phone", "Bill-Phone"],
   ["Pay-Bill-Changed", "Pay-Bill-Changed"],
   ["Pay-Bill-Changed-Phone", "Pay-Bill-Changed-Phone"],
-  ["Cashier-Receipts", "Cashier-Receipts"],
-  ["Cashier-Receipts-Phone", "Cashier-Receipts"],
+  ["Pay-Paid-Receipt", "Pay-Paid"],
+  ["Pay-Paid-Receipt-Phone", "Pay-Paid-Phone"],
   ["Print-Queue", "Print-Queue"],
   ["Print-Queue-Phone", "Print-Queue"],
   ["Order-Held", "Offline-Held"],
   ["Order-Held-Phone", "Offline-Held-Phone"],
   ["Offline-Held", "Offline-Held"],
   ["Offline-Held-Phone", "Offline-Held-Phone"],
-  ["Pay-Lost-Answer", "Pay-Bill-Changed"],
+  ["Pay-Lost-Answer", "Cashier-Pay"],
 ];
 
 const drawingOf = (name) => drawn.map((d) => `${d}${name}.png`).find((p) => existsSync(p));

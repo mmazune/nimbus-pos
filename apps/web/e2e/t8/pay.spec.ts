@@ -63,8 +63,8 @@ for (const s of SIZES) {
     // T14: "Print bill" opens the bill first; its own button prints it (version 1).
     await page.getByRole("dialog").getByRole("button", { name: /^Print bill · / }).click();
     await expect(page.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "1");
-    const done = page.getByRole("button", { name: "Done" });
-    if (await done.count()) await done.first().click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-order-bill-printed]")).toHaveCount(0);
 
     // The waiter adds a drink after the print and sends it: the bill changes.
     const drink = await itemByName("Chips");

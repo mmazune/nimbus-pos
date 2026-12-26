@@ -20,6 +20,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { useWide } from "../floor/useWide";
 import { changeWaiter, listStaff } from "../order/data/order";
 import { formatMoney, toMinor } from "../order/data/money";
+import { useBusinessDay } from "../shared/useBusinessDay";
 import { errorWords } from "../shared/words";
 
 type Ord = { id: string; status: string; userId: string | null; tableId: string | null; table?: { label?: string | null } | null; total?: string | number | null; createdAt?: string | null };
@@ -36,16 +37,11 @@ function hhmm(iso: string) {
   return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kampala" });
 }
 
-function startOfToday() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
-
 export function TeamScreen() {
   const { accessToken, branchId } = useAuth();
   const qc = useQueryClient();
   const wide = useWide();
+  const bday = useBusinessDay();
   const ctx = useMemo(() => (accessToken && branchId ? { token: accessToken, branchId } : null), [accessToken, branchId]);
   const [view, setView] = useState<"tables" | "everyone">("tables");
   const [person, setPerson] = useState<string | null>(null);
@@ -81,7 +77,7 @@ export function TeamScreen() {
   const d = q.data;
   const people = useMemo(() => {
     if (!d) return [];
-    const today = startOfToday();
+    const today = bday.startMs;
     const by = new Map<string, { userId: string; name: string; tables: Ord[]; soldMinor: number }>();
     const nameOf = (id: string) => d.staff.find((s) => s.userId === id)?.name ?? "A colleague";
     for (const o of d.open) {
@@ -98,7 +94,7 @@ export function TeamScreen() {
     }
     for (const s of d.staff) if (!by.has(s.userId)) by.set(s.userId, { userId: s.userId, name: s.name, tables: [], soldMinor: 0 });
     return [...by.values()].sort((a, b) => b.tables.length - a.tables.length || a.name.localeCompare(b.name));
-  }, [d]);
+  }, [d, bday.startMs]);
   const holding = people.filter((p) => p.tables.length > 0);
   const shiftOf = (userId: string) => onNow?.find((s) => s.userId === userId) ?? null;
   // On now: everyone with an open shift (and anyone holding a table without one, so no table is hidden).

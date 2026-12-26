@@ -12,7 +12,7 @@ Ports: web 3100, API 4100, Redis 6300 (not started unless needed). Databases `ni
 | 1 One branch that works | probe 2 on the new build: A, C, D green; B and E one red each, fixed (a spec read the till badge too soon, run 10/10 alone; T12's day close follows "Other ways"). Final 3 runs running on e24b9202 | e24b9202 |
 | 2 Asking for permission | screens spec 8/8 [live]: void ask + PIN at 1280 and 390, discount via Approvals, stale said, Team on shift | d355cd87 |
 | 3 Printing | screens spec [live]: Print bill v1, Bill changed v2, Print receipt, print queue with Print again | c901cfef |
-| 4 A dropped connection | screens spec [live]: held order sent once; a held order for a table opened meanwhile refused (decision 46); lost pay answer taken once | d355cd87 |
+| 4 A dropped connection | screens spec [live]: held order sent once; a held order for a table opened meanwhile refused (decision 14); lost pay answer taken once | d355cd87 |
 | 5 Every screen to the mark | beside pairs 28/28; the fresh review waits for the final run's pictures | e24b9202 |
 | 6 A whole night at Tapas Downtown | 8/8 once on d355cd87; 3 in a row in the final chain | 69a695c1 |
 

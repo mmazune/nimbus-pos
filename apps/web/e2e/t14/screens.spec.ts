@@ -101,7 +101,7 @@ test("phase 2: a waiter asks to void a sent line; the supervisor types a PIN on 
     await page.getByRole("button", { name: /^Ask to void 1 / }).click();
     // The PIN pad on the asking device, with what was asked.
     await expect(page.locator("[data-pin-pad]")).toBeVisible();
-    await expect(page.locator("[data-pin-facts]")).toContainText("Guest changed their mind");
+    await expect(page.getByRole("dialog")).toContainText("Guest changed their mind");
     await shot(page, `Ask-Void-Pin${s.tag}`);
     await rule10(page, `Ask PIN ${s.w}`, log);
     await typePin(page, "supervisor1");
@@ -132,7 +132,7 @@ test("phase 2: a discount asked waits in Approvals; the supervisor approves it t
     await rule10(w.page, `Ask discount ${s.w}`, log);
     await w.page.getByRole("button", { name: /^Ask for 10% · / }).click();
     await expect(w.page.locator("[data-pin-pad]")).toBeVisible();
-    await w.page.getByRole("button", { name: "Send to Approvals instead" }).click();
+    await w.page.getByRole("button", { name: /^(Send to Approvals instead|Later, in Approvals)$/ }).click();
     await expect(w.page.getByText(/Waiting for a supervisor/)).toBeVisible();
     await shot(w.page, `Ask-Waiting${s.tag}`);
 
@@ -227,7 +227,8 @@ test("phase 3: Print bill, Bill changed and version 2, Print receipt; the print 
     await expect(printed).toHaveAttribute("data-bill-version", "1");
     await shot(w.page, `Bill-Printed${s.tag}`);
     await rule10(w.page, `Bill printed ${s.w}`, log);
-    await w.page.getByRole("button", { name: "Done" }).click();
+    await w.page.keyboard.press("Escape");
+    await expect(w.page.locator("[data-order-bill-printed]")).toHaveCount(0);
     // A new round after the bill was printed: the bill changes, version 2.
     await api((await as("waiter1")).token, "POST", `/pos/orders/${orderId}/items`, { menuItemId: (await itemByName("Cola")).id, quantity: 1 });
     await api((await as("waiter1")).token, "POST", `/pos/orders/${orderId}/send`, {});
@@ -247,7 +248,8 @@ test("phase 3: Print bill, Bill changed and version 2, Print receipt; the print 
     // The bill sheet shows the new bill first; its button prints version 2.
     await c.page.getByRole("dialog").getByRole("button", { name: /^Print version 2 · / }).click();
     await expect(c.page.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "2");
-    await c.page.getByRole("button", { name: "Done" }).click();
+    await c.page.keyboard.press("Escape");
+    await expect(c.page.locator("[data-order-bill-printed]")).toHaveCount(0);
     const bill = await api<Json>(m, "GET", `/pos/orders/${orderId}/bill`);
     expect(bill.version).toBe(2);
     expect(bill.changed).toBe(false);
@@ -258,7 +260,7 @@ test("phase 3: Print bill, Bill changed and version 2, Print receipt; the print 
     await c.page.getByRole("button", { name: /in cash$/ }).click();
     await c.page.getByRole("button", { name: "Print receipt" }).click();
     await expect(c.page.getByText(/Receipt (sent to the printer|queued|printed)|receipt/i).first()).toBeVisible();
-    await shot(c.page, `Cashier-Receipts${s.tag}`);
+    await shot(c.page, `Pay-Paid-Receipt${s.tag}`);
     await c.ctx.close();
 
     // The queue: the bill's two versions and the receipt, with Print again on a printed one.
@@ -310,7 +312,7 @@ test("phase 4: the line drops; the order is held on the terminal, the tile says 
     if (await addSheet.count()) await addSheet.first().click();
     // The phone's foot carries Send beside "Order · n"; the laptop's order panel has its own.
     await page.locator(phone ? "[data-order-foot]" : "[data-order-panel]").getByRole("button", { name: /^Send/ }).first().click();
-    await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Not connected · held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
     await shot(page, `Order-Held${s.tag}`);
     // Back to the Floor: Not connected, and the tile marked Held.
     // In the app (a reload would need the API): the bar's Floor.
@@ -353,7 +355,7 @@ test("phase 4: a held order for a free table that another terminal opened meanwh
   await page.getByPlaceholder("Name or first letters").fill("Cola");
   await page.getByRole("button", { name: /^Cola,/ }).first().click();
   await page.locator("[data-order-panel]").getByRole("button", { name: /^Send/ }).first().click();
-  await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Not connected · held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
   // Meanwhile another waiter opens the table on their own terminal.
   const other = await api<Json>((await as("waiter3")).token, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: table.id });
   down = false;

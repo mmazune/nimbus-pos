@@ -18,6 +18,7 @@ export function Key({ label, name, disabled, onPress, demo, size = "pay" }: KeyP
     <button
       type="button"
       aria-label={name}
+      data-key
       disabled={disabled}
       onClick={onPress}
       className={[

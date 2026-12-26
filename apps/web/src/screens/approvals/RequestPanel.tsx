@@ -8,6 +8,7 @@
  * after it was asked answers 409 REQUEST_STALE: the panel says so in words. A request that has
  * climbed shows that a manager is asked too.
  */
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Banner, Button, Text } from "@/components/kit";
@@ -15,7 +16,7 @@ import type { OperationalIconName } from "@/components/pos-shell/role-icons";
 
 import { groupCents, toCents } from "../floor/floor-model";
 import { VOID_REASON_WORD } from "../order/parts/VoidSheet";
-import { decideApprovalRequest, personShort, staleWords, type ApprovalRequest } from "../shared/approval-requests";
+import { decideApprovalRequest, getApprovalRequest, personShort, staleWords, type ApprovalRequest } from "../shared/approval-requests";
 import { decideRefusal } from "./RequestsCard";
 
 type Ctx = { token: string; branchId: string };
@@ -93,8 +94,11 @@ export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; r
   const d = describeRequest(r);
   const p = (r.payload ?? {}) as Record<string, unknown>;
   const kind = REQUEST_WORD[r.kind] ?? "Request";
+  // The waiting list carries no asker; the request itself does (review round 1: "Asked by 00:10").
+  const one = useQuery({ queryKey: ["approval-request", r.id], queryFn: () => getApprovalRequest(ctx, r.id), enabled: !personShort(r.requestedBy), staleTime: 60_000 });
+  const asker = personShort(r.requestedBy) ?? personShort(one.data?.requestedBy);
   const facts: Array<[string, string]> = [];
-  facts.push(["Asked by", [personShort(r.requestedBy), hhmm(r.requestedAt)].filter(Boolean).join(" · ") || "—"]);
+  facts.push(["Asked by", [asker, hhmm(r.requestedAt)].filter(Boolean).join(" · ") || "—"]);
   if (r.kind === "VOID_LINE") {
     facts.push(["Value", ugx(p.value) ?? "—"]);
     facts.push(["Reason", VOID_REASON_WORD[String(p.reason)] ?? "Something else"]);
@@ -109,7 +113,6 @@ export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; r
     facts.push(["What", r.summary]);
   }
   facts.push(["Asked of", (r.askedOf ?? ["Supervisor"]).join(" and ")]);
-  if (r.number) facts.push(["Request", r.number]);
 
   const answer = async (decision: "APPROVE" | "DECLINE") => {
     if (busy) return;
@@ -134,14 +137,16 @@ export function RequestPanel({ ctx, request: r, mine, onDecided }: { ctx: Ctx; r
         <Text variant="h" as="h2">{d.heading}</Text>
         <Text variant="sup" tone="muted">{[d.title, requestSince(r) ? `waiting ${requestSince(r)}` : null].filter(Boolean).join(" · ")}</Text>
       </div>
-      {failure ? <Banner tone="red" title={failure} /> : null}
-      <div className="flex flex-col">
-        {facts.map(([l, v]) => (
-          <Fact key={l} label={l} value={v} />
-        ))}
+      {/* T14 (review round 1): the facts scroll inside the panel; the answer stays at its foot. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-kit-12 overflow-y-auto">
+        {failure ? <Banner tone="red" title={failure} /> : null}
+        <div className="flex flex-col">
+          {facts.map(([l, v]) => (
+            <Fact key={l} label={l} value={v} />
+          ))}
+        </div>
+        <Text variant="sup" tone="muted">Or type your PIN on the waiter&apos;s terminal.</Text>
       </div>
-      <Text variant="sup" tone="muted">A waiter can also hand you the terminal: you type your PIN on their screen and it is approved on the spot.</Text>
-      <span className="flex-1" />
       {mine ? (
         <Text variant="sup" tone="muted">You asked. Another person answers it.</Text>
       ) : (

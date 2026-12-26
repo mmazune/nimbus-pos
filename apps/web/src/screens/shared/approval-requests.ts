@@ -77,7 +77,9 @@ export function staleWords(e: unknown): string | null {
   const d = e && typeof e === "object" && "details" in e ? (e as { details?: unknown }).details : null;
   if (!d || typeof d !== "object" || (d as { code?: unknown }).code !== "REQUEST_STALE") return null;
   const reason = (d as { reason?: unknown }).reason;
-  return `This request is out of date${typeof reason === "string" && reason ? `: ${reason}` : ""}. Nothing was changed. Ask again if it is still needed.`;
+  const why = typeof reason === "string" && reason ? reason.trim().replace(/\.$/, "") : "";
+  // The API's reason may already say "ask again"; say it once (review round 1).
+  return `This request is out of date${why ? `: ${why}` : ""}. Nothing was changed.${/ask again/i.test(why) ? "" : " Ask again if it is still needed."}`;
 }
 
 export function pinRefusalWords(code: string | null, status: number, triesLeft: number): string {

@@ -18,7 +18,7 @@ unless it follows the pattern named for it.
    `design/screens/png/`, report screens follow the shared report layout.
 3. The new screens of T14 phases 2–4: Supervisor-Void (ask), the PIN pad on the asking device,
    Discount (ask), Supervisor-Approvals with a request open, Supervisor-Team (on shift now), Bill and
-   Bill printed, Pay-Bill-Changed, Cashier-Receipts (Print receipt), Print-Queue (drawing in
+   Bill printed, Pay-Bill-Changed, Pay-Paid-Receipt (the paid screen with Print receipt, drawing Pay-Paid), Print-Queue (drawing in
    `reports/T14-drawings/Print-Queue.html`, T14 decision 10, not yet approved by the owner),
    Offline-Held (Order held, Floor not connected).
 

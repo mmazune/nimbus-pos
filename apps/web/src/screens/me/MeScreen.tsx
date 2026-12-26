@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Banner, Button, Card, Field, OptionTile, Pill, Row, RowGroup, Sheet, Text, type PillTone } from "@/components/kit";
 import { useStationTerminalLabel } from "@/components/pos-shell/station";
 import { listApprovalRequests } from "../shared/approval-requests";
+import { useBusinessDay } from "../shared/useBusinessDay";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { ApiError, shouldRetryApiRequest } from "@/lib/api/client";
 import { getActiveShiftRequest } from "@/lib/auth/auth-api";
@@ -61,15 +62,8 @@ function hhmm(iso?: string | null) {
   return Number.isNaN(d.getTime()) ? "" : new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
 }
 
-function startOfToday() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-/** This person's orders since midnight (the list has no date filter: read theirs, keep today's). */
-async function loadMyOrdersToday(token: string, branchId: string, userId: string): Promise<Order[]> {
-  const since = startOfToday().getTime();
+/** This person's orders since the business day began (the list has no date filter: read theirs, keep today's). */
+async function loadMyOrdersToday(token: string, branchId: string, userId: string, since: number): Promise<Order[]> {
   const rows = await loadOrders<Order>(token, branchId, `userId=${encodeURIComponent(userId)}`);
   return rows.filter((o) => (o.createdAt ? new Date(o.createdAt).getTime() : 0) >= since);
 }
@@ -135,6 +129,7 @@ export function MeScreen({ role }: { role: Role }) {
   const router = useRouter();
   const station = useStationTerminalLabel();
   const { accessToken, branchId, branchName, displayName, logout, user } = useAuth();
+  const bday = useBusinessDay();
   const token = accessToken as string;
   const branch = branchId as string;
   const ready = Boolean(accessToken && branchId && user?.id);
@@ -162,15 +157,14 @@ export function MeScreen({ role }: { role: Role }) {
     staleTime: 30_000,
   });
   const supDay = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = new Date(bday.startMs);
     const mine = (supQ.data ?? []).filter((r) => r.decidedById === user?.id && r.decidedAt && new Date(r.decidedAt) >= today);
     return { answered: String(mine.length), approved: String(mine.filter((r) => r.status === "APPROVED").length), declined: String(mine.filter((r) => r.status === "DECLINED").length) };
-  }, [supQ.data, user?.id]);
+  }, [supQ.data, user?.id, bday.startMs]);
   const dayQ = useQuery({
-    queryKey: [...KEY, "day", branch, user?.id],
+    queryKey: [...KEY, "day", branch, user?.id, bday.startMs],
     enabled: ready,
-    queryFn: () => loadMyOrdersToday(token, branch, user?.id as string),
+    queryFn: () => loadMyOrdersToday(token, branch, user?.id as string, bday.startMs),
     retry: shouldRetryApiRequest,
     staleTime: 30_000,
   });

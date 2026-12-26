@@ -34,6 +34,7 @@ import { useMyAsks } from "./data/useMyAsks";
 import { PinSheet, type PinFact } from "../shared/PinSheet";
 import { personShort, type ApprovalRequest } from "../shared/approval-requests";
 import { useAttemptKey } from "../shared/attempt-key";
+import { useLine } from "../shared/useLine";
 import { PayPane } from "./parts/PayPane";
 import { PhoneOrderScreen } from "./phone/PhoneOrderScreen";
 import { useIsPhone } from "./useIsPhone";
@@ -217,6 +218,7 @@ export function OrderScreen(props: OrderScreenProps) {
   const mayOnlyAsk = !(user?.permissions ?? []).includes("pos:order:item:void") || !(user?.permissions ?? []).includes("pos:discount:approve");
   const asks = useMyAsks(ctx, session.order?.id ?? null, mayOnlyAsk);
   const askAttempt = useAttemptKey();
+  const conn = useLine();
   const [askBusy, setAskBusy] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   useEffect(() => {
@@ -235,7 +237,7 @@ export function OrderScreen(props: OrderScreenProps) {
     setSheet({
       kind: "askPin",
       requestId: r.id,
-      summary: [r.kind === "VOID_LINE" ? "Void after it was sent" : "Discount", where, r.number ?? null].filter(Boolean).join(" · "),
+      summary: [r.kind === "VOID_LINE" ? "Void after it was sent" : "Discount", where].filter(Boolean).join(" · "),
       facts: askFacts(r as ApprovalRequest),
     });
   };
@@ -702,12 +704,13 @@ export function OrderScreen(props: OrderScreenProps) {
 
   const notices = (
     <>
-      {toast ? <Banner tone="amber" title={toast} /> : null}
+      {toast && !(asks.waiting.length && toast.startsWith("Sent to Approvals")) ? <Banner tone="amber" title={toast} /> : null}
       {session.heldPlan && !session.heldPlan.refusal ? (
+        // T14 (review round 1): the same tone as the Floor's "Not connected" while the line is down.
         <Banner
-          tone="amber"
-          title="Held on this terminal"
-          detail="Not connected. These lines send themselves once, never twice, when the line is back. Keep taking orders."
+          tone={conn.up ? "amber" : "red"}
+          title={conn.up ? "Sending the held lines…" : "Not connected · held on this terminal"}
+          detail="They send once when the line is back. Keep taking orders."
         />
       ) : null}
       {session.heldPlan?.refusal ? (
@@ -724,7 +727,7 @@ export function OrderScreen(props: OrderScreenProps) {
                 key={r.id}
                 tone="amber"
                 title={`Waiting for ${r.askedOf?.includes("Manager") ? "a supervisor or a manager" : "a supervisor"}: ${f[0]?.label === "Void" ? `void ${f[0].value}` : `discount ${f[0]?.value ?? ""}`}`}
-                detail={[r.number, mins < 1 ? "asked just now" : `asked ${mins} min ago`, "in Approvals"].filter(Boolean).join(" · ")}
+                detail={[mins < 1 ? "asked just now" : `asked ${mins} min ago`, "in Approvals"].filter(Boolean).join(" · ")}
                 action={{ label: "PIN here", onClick: () => openAsked(r, title) }}
               />
             );
@@ -1034,8 +1037,9 @@ export function OrderScreen(props: OrderScreenProps) {
       onFire={readOnly || !rights.canOrder ? undefined : () => void doFire()}
       onSend={doSend}
       onPrintBill={printBill}
-      // T11: a paid bill offers no Print bill (Pay-Paid finding); the receipt is on the pay pane.
-      printAllowed={rights.canRequestBill && !paidDone}
+      // T11: a paid bill offers no Print bill (Pay-Paid finding); the receipt is on the pay pane. T14: nor
+      // does a changed bill while paying: the banner prints its next version (one print button).
+      printAllowed={rights.canRequestBill && !paidDone && !(paying && billQ.data?.changed)}
       onTakePayment={() => setPaying(true)}
       onMore={showActions && !readOnly && !paying && frame !== "laptop" ? () => setSheet({ kind: "actions" }) : undefined}
       onSameAgain={sameAgain}

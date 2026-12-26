@@ -20,6 +20,7 @@ import { apiRequest } from "@/lib/api/client";
 import { groupCents, shortName, toCents } from "../floor/floor-model";
 import { useAttemptKey } from "../shared/attempt-key";
 import { useWide } from "../floor/useWide";
+import { useBusinessDay } from "../shared/useBusinessDay";
 import { errorWords } from "../shared/words";
 import { PinSheet } from "../shared/PinSheet";
 
@@ -93,6 +94,7 @@ export function ReceiptsScreen() {
   const qc = useQueryClient();
   const wide = useWide();
   const { accessToken, branchId, user } = useAuth();
+  const bday = useBusinessDay();
   const token = accessToken as string;
   const branch = branchId as string;
   const ready = Boolean(accessToken && branchId);
@@ -136,8 +138,7 @@ export function ReceiptsScreen() {
     retry: shouldRetryApiRequest,
   });
 
-  const since = new Date();
-  since.setHours(0, 0, 0, 0);
+  const since = new Date(bday.startMs);
   const newest = useMemo(() => (closedQ.data?.data ?? []).slice().sort((a, b) => openedAt(b) - openedAt(a)), [closedQ.data]);
   const today = newest.filter((o) => openedAt(o) >= since.getTime());
   const todayCut = (closedQ.data?.data?.length ?? 0) >= TODAY_READ && today.length === newest.length;

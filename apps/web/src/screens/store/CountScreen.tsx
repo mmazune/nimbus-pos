@@ -132,7 +132,7 @@ export function CountScreen() {
           {wide.phone ? null : (
             <div className="min-w-kit-0 flex-1"><Card padding="regular" label="Items to count">
               <div className="flex min-h-0 flex-col gap-kit-8">
-                <Text variant="sup" tone="muted">You do not see what the books say. Selling carries on; each line is compared at the second you save it.</Text>
+                <Text variant="sup" tone="muted">Selling carries on while you count.</Text>
                 <RowGroup>
                   {lineIds.map((id) => {
                     const it = items.find((i) => i.inventoryItemId === id);
@@ -165,13 +165,13 @@ export function CountScreen() {
                   <div className="flex min-h-kit-row items-center justify-end rounded-kit-control bg-kit-field px-kit-16" aria-live="polite" data-count-typed>
                     <span className="text-kit-big text-kit-text">{curTyped || "0"}</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-kit-8 rounded-kit-control bg-kit-canvas p-kit-8" data-count-keys>
+                  <div className="grid grid-cols-3 gap-kit-8" data-count-keys>
                     {["1", "2", "3", "4", "5", "6", "7", "8", "9", cur?.kind === "COUNT" || !cur?.kind ? "clear" : ".", "0", "back"].map((k) => (
                       <Key key={k} size="pin" label={k === "back" ? "⌫" : k === "clear" ? "Clear" : k} name={k === "back" ? "Delete one digit" : k === "clear" ? "Clear the number" : k === "." ? "Point" : undefined} disabled={busy === current} onPress={() => press(k)} />
                     ))}
                   </div>
                   <Button tone="filled" disabled={busy === current || !curTyped.length} onClick={() => void saveAndNext()}>
-                    {busy === current ? "Saving…" : `Save ${curTyped || "0"} and next`}
+                    {busy === current ? "Saving…" : curTyped.length ? `Save ${curTyped} and next` : "Type the count to save"}
                   </Button>
                 </>
               ) : (

@@ -75,16 +75,19 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin]);
 
+  // T14 (review round 1): on a phone the facts read as one line and the explanation goes, so the
+  // whole keypad sits above the foot (its last row was under it).
+  const phone = placement === "bottom";
   return (
     <Sheet
       placement={placement}
-      title={title ?? (who === "manager" ? "A manager’s PIN is needed" : "A supervisor’s PIN is needed")}
-      summary={summary}
+      title={title ?? (who === "manager" ? (phone ? "Manager’s PIN" : "A manager’s PIN is needed") : phone ? "Supervisor’s PIN" : "A supervisor’s PIN is needed")}
+      summary={phone ? [summary, facts.map((f) => f.value).join(" · ")].filter(Boolean).join(" · ") : summary}
       onClose={onLater}
       footer={
         <>
           <Button tone="text" onClick={onLater}>
-            Send to Approvals instead
+            {phone ? "Later, in Approvals" : "Send to Approvals instead"}
           </Button>
           <span className="flex-1" />
           <Button tone="filled" disabled={busy || locked || pin.length !== pinLength} onClick={() => void submit(pin, "APPROVE")}>
@@ -95,7 +98,7 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
       }
     >
       <div className="grid grid-cols-1 gap-kit-16 sm:grid-cols-2 sm:gap-kit-24">
-        <div className="flex flex-col gap-kit-8">
+        {phone ? null : <div className="flex flex-col gap-kit-8">
           {/* T11: the facts sit in their own grey block, so the PIN pad is not alone on a white sheet. */}
           <div className="flex flex-col rounded-kit-control bg-kit-canvas px-kit-16 py-kit-8" data-pin-facts>
             {facts.map((f) => (
@@ -110,7 +113,7 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
               ? `A manager types their own PIN here. Their name goes on it with ${asker}’s.`
               : `Any supervisor on shift types their own PIN here. Their name goes on it with ${asker}’s.`}
           </Text>
-        </div>
+        </div>}
         <div className="flex flex-col gap-kit-12 pb-kit-8" data-pin-pad aria-live="polite">
           <PinDots length={pinLength} filled={error && !pin && !locked ? pinLength : pin.length} bad={Boolean(error) && !pin && !locked} />
           {error ? <Text variant="sup" tone="red" align="center">{error}</Text> : null}

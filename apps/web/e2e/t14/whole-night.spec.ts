@@ -214,7 +214,8 @@ test("4. the bill is printed, a round is added, the bill is printed again (versi
   await w.getByRole("button", { name: "Print bill" }).first().click();
   await w.getByRole("button", { name: /^Print bill · / }).click();
   await expect(w.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "1");
-  await w.getByRole("button", { name: "Done" }).click();
+  await w.keyboard.press("Escape");
+  await expect(w.locator("[data-order-bill-printed]")).toHaveCount(0);
   const wt = (await as("waiter1")).token;
   await api(wt, "POST", `/pos/orders/${night.orderId}/items`, { menuItemId: (await itemByName("Cola")).id, quantity: 2 });
   await api(wt, "POST", `/pos/orders/${night.orderId}/send`, {});
@@ -226,7 +227,8 @@ test("4. the bill is printed, a round is added, the bill is printed again (versi
   await w.getByRole("button", { name: /^Print version 2 · / }).click();
   await expect(w.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "2");
   await shot(w, "04-bill-version-2");
-  await w.getByRole("button", { name: "Done" }).click();
+  await w.keyboard.press("Escape");
+  await expect(w.locator("[data-order-bill-printed]")).toHaveCount(0);
   const bill = await api<Json>(wt, "GET", `/pos/orders/${night.orderId}/bill`);
   expect(bill.version).toBe(2);
   expect(bill.changed).toBe(false);
@@ -276,7 +278,7 @@ test("6. the line drops during a send; the order is held, and sent once when the
   await addItem(page, dish.group, dish.name);
   // The phone's foot carries Send beside "Order · n".
   await page.locator("[data-order-foot]").getByRole("button", { name: /^Send/ }).first().click();
-  await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Not connected · held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
   await shot(page, "06-held");
   down = false;
   // One order opened by the held plan, with its line sent once.

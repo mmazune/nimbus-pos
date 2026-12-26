@@ -129,7 +129,7 @@ export function KitchenStoreScreen() {
       <div className="flex flex-col gap-kit-8" data-kitchen-store-suggestion>
         <Text variant="h" as="h2">{`Ask the ${d.feeder?.name ?? "store"}`}</Text>
         <Text variant="sup" tone="muted">
-          {askedRows.length ? "Filled up to your usual level, in whole packs. Change an amount with − and +; tap an item in the list to add or take it off." : "Every item is at or above its minimum. Tap an item in the list to ask for it."}
+          {askedRows.length ? "Up to your usual level, in whole packs." : "Every item is at or above its minimum. Tap an item to ask for it."}
         </Text>
         {askedRows.length ? (
           <RowGroup>

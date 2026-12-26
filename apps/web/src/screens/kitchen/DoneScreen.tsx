@@ -15,11 +15,13 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { isBartender } from "@/lib/auth/role";
 
 import { useWide } from "../floor/useWide";
+import { useBusinessDay } from "../shared/useBusinessDay";
 import { errorWords } from "../shared/words";
 import { bringBack, hhmm, loadTickets, tableWord, type KitchenTicket } from "./kitchen-data";
 
 export function DoneScreen() {
   const { accessToken, branchId, user } = useAuth();
+  const bday = useBusinessDay();
   const qc = useQueryClient();
   const wide = useWide();
   const stations = useStations();
@@ -34,7 +36,7 @@ export function DoneScreen() {
     queryFn: () => loadTickets(ctx!, stations, "READY"),
     refetchInterval: 8_000,
   });
-  const since = span === "hour" ? Date.now() - 3600_000 : new Date().setHours(0, 0, 0, 0);
+  const since = span === "hour" ? Date.now() - 3600_000 : bday.startMs;
   const done = (q.data ?? [])
     .filter((t) => t.readyAt && new Date(t.readyAt).getTime() >= since)
     .sort((a, b) => String(b.readyAt).localeCompare(String(a.readyAt)));

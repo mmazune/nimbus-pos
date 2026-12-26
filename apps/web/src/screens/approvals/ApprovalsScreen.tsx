@@ -30,6 +30,7 @@ import { fetchSupervisorOrderPayments, getPaymentState, type SupervisorOrderUser
 
 import { formatMinutes, groupCents, shortName, toCents } from "../floor/floor-model";
 import { useWide } from "../floor/useWide";
+import { useBusinessDay } from "../shared/useBusinessDay";
 import { errorWords } from "../shared/words";
 import { useMyAlerts } from "@/lib/alerts/alerts";
 
@@ -165,6 +166,7 @@ export function ApprovalsScreen() {
   const qc = useQueryClient();
   const wide = useWide();
   const { accessToken, branchId, user } = useAuth();
+  const bday = useBusinessDay();
   const token = accessToken as string;
   const branch = branchId as string;
   const ready = Boolean(accessToken && branchId);
@@ -192,8 +194,7 @@ export function ApprovalsScreen() {
       refetchInterval: 30_000,
     })),
   });
-  const midnight = new Date();
-  midnight.setHours(0, 0, 0, 0);
+  const midnight = new Date(bday.startMs);
   const dayFrom = midnight.toISOString();
   const doneQs = useQueries({
     queries: DONE_DOMAINS.map((d) => ({
@@ -656,7 +657,7 @@ export function ApprovalsScreen() {
         <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
         {historyPager}
       </section>
-      <aside className="box-content flex w-kit-sheet-wide-gap flex-none flex-col rounded-kit-card bg-kit-card px-kit-24 py-kit-20 shadow-kit-raised" data-panel-width="420" aria-label="Request">
+      <aside className="box-content flex min-h-0 w-kit-sheet-wide-gap flex-none flex-col overflow-hidden rounded-kit-card bg-kit-card px-kit-24 py-kit-20 shadow-kit-raised" data-panel-width="420" aria-label="Request">
         {reqPanel ?? (selected ? (
           panel(selected)
         ) : (

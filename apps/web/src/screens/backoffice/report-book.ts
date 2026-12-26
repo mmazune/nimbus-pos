@@ -256,7 +256,8 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         }),
         phone: (r) => ({ title: hourRange(r.hour), line: `${intCell(r.quantity)} items`, value: moneyCell(r.value) }),
         // T14 (T12 D18): not the table again in another order — the quietest hour with a sale, beside the busiest tile.
-        side: [{ label: "Quiet hours, UGX", lines: [...busiest].reverse().slice(0, 3).map((r) => ({ key: String(r.hour), label: hourRange(r.hour), value: moneyCell(r.value) })), quiet: "No sales." }],
+        // T14 (review round 1): no side panel; any order of these hours repeats the table.
+        side: [],
         note: "Each line counts in the hour it was sent, Kampala time.",
         empty: "Nothing was sent in this period.",
       };
@@ -269,7 +270,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     line: "Who sold what; tables and the usual bill",
     view: (a) => ({
       tiles: [
-        { key: "value", label: "Sales, UGX", value: moneyCell(a.totals.value), line: plural(n(a.totals.bills), "bill") },
+        { key: "value", label: "Paid, UGX", value: moneyCell(a.totals.value), line: plural(n(a.totals.bills), "bill") },
         { key: "people", label: "Waiters", value: String(a.rows.length), line: "with a paid bill" },
         { key: "avg", label: "Usual bill, UGX", value: n(a.totals.bills) ? figure(cents(a.totals.value) / BigInt(n(a.totals.bills))) : "—", line: "average" },
       ],
@@ -282,8 +283,8 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       ],
       rows: a.rows,
       phone: (r) => ({ title: String(r.waiter ?? "Someone"), line: `${plural(n(r.bills), "bill")} · usual ${moneyCell(r.averageBill)}`, value: moneyCell(r.value) }),
-      // T14 (T12 D18): the usual bill, highest first — not the table's paid column repeated.
-      side: [{ label: "Highest usual bill, UGX", lines: [...a.rows].sort((x, y) => (cents(y.averageBill) > cents(x.averageBill) ? 1 : -1)).slice(0, 5).map((r) => ({ key: String(r.waiter), label: String(r.waiter ?? "Someone"), value: moneyCell(r.averageBill) })), quiet: "No bills." }],
+      // T14 (review round 1): no side panel; it repeated a column of the table.
+      side: [],
       note: "Paid bills, counted to the waiter who opened them. A waiter sees their own figures on Me.",
       empty: "No bill was paid in this period.",
     }),
@@ -569,7 +570,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       rows: a.rows,
       phone: (r) => ({ title: String(r.item ?? ""), line: `${r.store ?? ""} · ${amount(r.onHand, l.itemByName(r.item))} of ${amount(r.minimum, l.itemByName(r.item))}`, value: amount(r.need, l.itemByName(r.item)) }),
       side: [{ label: "To fill, by store", lines: groupSum(a.rows, (r) => String(r.store ?? ""), () => 0n).map(([k, e]) => ({ key: k, label: k, value: plural(e.k, "item") })), quiet: "Nothing is below its minimum." }],
-      note: "On hand is as at now. To fill is what brings each item back up to its usual level.",
+      note: "On hand is as at now.",
       empty: "Nothing is below its minimum.",
     }),
   },
@@ -586,7 +587,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       return {
         tiles: [
           { key: "in", label: "In", value: amount(ins.reduce((s, r) => s + n(r.amount), 0), item), line: plural(ins.length, "movement") },
-          { key: "out", label: "Out", value: amount(outs.reduce((s, r) => s + n(r.amount), 0), item), line: plural(outs.length, "movement") },
+          { key: "out", label: "Out", value: amount(Math.abs(outs.reduce((s, r) => s + n(r.amount), 0)), item), line: plural(outs.length, "movement") },
         ],
         columns: [
           { key: "at", label: "When", span: 2, cell: (r) => when(r.at, l.multiDay) },
@@ -658,7 +659,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       rows: [...a.rows].sort((x, y) => (abs(cents(y.value)) > abs(cents(x.value)) ? 1 : -1)),
       phone: (r) => ({ title: String(r.item ?? ""), line: `${wasteAmount(r, l)} · ${r.reason ? word("stockReason", r.reason) : word("moveType", r.type)} · ${when(r.at, l.multiDay)}`, value: figure(abs(cents(r.value))) }),
       side: [{ label: "By reason", lines: groupSum(a.rows, (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)), (r) => abs(cents(r.value))).map(([k, e]) => ({ key: k, label: k, value: ugxLine(e.v) })), quiet: "Nothing thrown away." }],
-      note: "The sales a waste would have made are left out: a stock item has no selling price to say it.",
+      note: "Cost is what the wasted stock cost the venue.",
       empty: "Nothing was thrown away in this period.",
     }),
   },

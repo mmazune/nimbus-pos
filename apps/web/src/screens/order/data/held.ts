@@ -168,7 +168,7 @@ export async function replayPlan(
   };
   try {
     if (!plan.orderId) {
-      // T14 (decision 46): the screen had no order for this table. If one is open on it now, the API would
+      // T14 (decision 14): the screen had no order for this table. If one is open on it now, the API would
       // open a second. Decided by who holds it, never by comparing this terminal's clock with the server's:
       // one open order held by this person is theirs (a lost answer to their own open, or a table the
       // screen had not read yet) and the lines go there; anyone else's stops the plan with words, so no

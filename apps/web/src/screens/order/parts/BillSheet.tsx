@@ -140,6 +140,8 @@ export function BillSheet({ placement, ctx, orderId, title, meta, lines, totalMi
     const shown = paper ? paperLines(paper) : [];
     const rule = shown.findIndex((l) => /^-{8,}$/.test(l.text));
     const header = rule > 0 ? shown.slice(0, rule) : [];
+    const printedLines = lines.filter((l) => l.state === "sent");
+    const phone = placement === "bottom";
     return (
       <Sheet
         placement={placement}
@@ -152,19 +154,34 @@ export function BillSheet({ placement, ctx, orderId, title, meta, lines, totalMi
               Save as PDF
             </Button>
             <span className="flex-1" />
-            <Button tone="tonal" disabled={!paper} onClick={() => paper && printHere(paper)}>
+            <Button tone={phone ? "filled" : "tonal"} disabled={!paper} onClick={() => paper && printHere(paper)}>
               Print here
             </Button>
-            <Button tone="filled" onClick={onClose}>
-              Done
-            </Button>
+            {/* On a phone the sheet's close button is the way back; two actions fit its foot. */}
+            {phone ? null : (
+              <Button tone="filled" onClick={onClose}>
+                Done
+              </Button>
+            )}
           </>
         }
       >
         <div className="flex flex-col gap-kit-12" data-order-bill-printed data-bill-number={b.billNumber} data-bill-version={b.version} data-job-status={job.status}>
           <Banner tone={words.tone} title={words.title} detail={words.detail} />
-          <div className="flex flex-col items-center rounded-kit-control bg-kit-canvas px-kit-16 py-kit-12" data-bill-paper-head>
-            {header.length ? header.map((l, i) => <Text key={i} variant={l.bold ? "row" : "sup"} align="center">{l.text}</Text>) : <Text variant="sup" tone="muted">Reading the printed bill…</Text>}
+          {/* T14 (review round 1): the venue once, then what the bill lists and its total. The paper's
+              own header lines are cut at 80 mm by the API (a long address), so they are not repeated here. */}
+          <div className="flex flex-col rounded-kit-control bg-kit-canvas px-kit-16 py-kit-12" data-bill-paper-head>
+            {header.length ? <Text variant="row" align="center">{header[0].text}</Text> : <Text variant="sup" tone="muted" align="center">Reading the printed bill…</Text>}
+            {printedLines.map((l) => (
+              <div key={l.key} className="flex min-h-kit-row-s items-center justify-between gap-kit-12">
+                <Text variant="sup">{`${l.quantity} ${l.name}`}</Text>
+                <Text variant="sup">{groupShillings(l.lineMinor)}</Text>
+              </div>
+            ))}
+            <div className="flex min-h-kit-row items-center justify-between gap-kit-12 shadow-kit-line-top">
+              <Text variant="row">Total</Text>
+              <Text variant="row">{formatMoney(toMinor(b.total) ?? totalMinor)}</Text>
+            </div>
           </div>
           <Text variant="small" tone="muted">This is a bill, not a receipt. The cashier gives the receipt when it is paid.</Text>
           {error ? <Text variant="sup" tone="red">{error}</Text> : null}
@@ -207,10 +224,11 @@ export function BillSheet({ placement, ctx, orderId, title, meta, lines, totalMi
           </div>
         </div>
         <Text variant="small" tone="muted">This is a bill, not a receipt. The cashier gives the receipt when it is paid.</Text>
-        <RowGroup>
-          <Row title="Printer" line="The bill printer’s queue" size="settings" />
-          {onSplit ? <Row title="Split this bill" line="By guest, by item or by amount" size="settings" chevron onClick={onSplit} /> : null}
-        </RowGroup>
+        {onSplit ? (
+          <RowGroup>
+            <Row title="Split this bill" line="By guest, by item or by amount" size="settings" chevron onClick={onSplit} />
+          </RowGroup>
+        ) : null}
         {error ? <Text variant="sup" tone="red">{error}</Text> : null}
       </div>
     </Sheet>
