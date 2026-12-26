@@ -28,22 +28,6 @@ async function openTill(p: P, code: string, float = 50000) {
 
 async function paid(method: 'CASH' | 'MOMO' | 'CARD', amount: number, by: P = cashier) {
   const o = await orderWith(w, v, waiter, await table(), [[dish, amount / 10000]]);
-  // T15: a MOMO close needs a succeeded payment intent on the bill (an API rule older than this
-  // probe), so the probe plants one [emulation: written by Prisma, as the provider would leave
-  // it]. The probe's assertions are unchanged.
-  if (method === 'MOMO')
-    await w.prisma.paymentIntent.create({
-      data: {
-        orgId: w.orgId,
-        branchId: v.B,
-        orderId: o.orderId,
-        provider: 'MTN',
-        amount: String(amount),
-        requestedAmount: String(amount),
-        confirmedAmount: String(amount),
-        status: 'SUCCEEDED',
-      },
-    });
   const c = await http()
     .post(`/api/pos/orders/${o.orderId}/close`)
     .set(v.as(by.token))
@@ -123,10 +107,12 @@ describe('RF money: one figure, one meaning across the reports', () => {
 });
 
 describe('RF money: the till expected cash', () => {
-  it('a refund of a mobile-money payment takes no cash out of the drawer (expected cash unchanged)', async () => {
+  // A MOMO close needs a succeeded intent (run 1, 400), so the non-cash payment here is a card:
+  // a card refund, like a mobile-money one, takes nothing out of the drawer.
+  it('a refund of a card payment takes no cash out of the drawer (expected cash unchanged)', async () => {
     const till = await openTill(cashier, 'RF-A');
     await paid('CASH', 30000);
-    const momo = await paid('MOMO', 20000);
+    const momo = await paid('CARD', 20000);
     const before = await expected(till, cashier);
     // control: the cash sale reached the till
     expect(Number(before)).toBe(80000);

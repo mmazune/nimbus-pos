@@ -304,23 +304,34 @@ export class PaymentsService {
         const handed = new Decimal(p.amount);
         const changeHere = changeByIndex.get(i) ?? new Decimal(0);
         const applied = handed.sub(changeHere);
-        const payment = await tx.payment.create({
-          data: {
-            orgId: ctx.organizationId,
-            branchId: ctx.branchId,
-            orderId,
-            amount: applied,
-            tendered: p.method === 'CASH' ? handed : null,
-            changeGiven: p.method === 'CASH' ? changeHere : null,
-            method: p.method,
-            status: PaymentStatus.COMPLETED,
-            captureMode: 'ONLINE_PROVIDER',
-            verificationStatus: 'NOT_REQUIRED',
-            transactionId: p.transactionId ?? null,
-            postedAt: new Date(),
-            metadata: p.metadata ? (p.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
-          },
-        });
+        const payment = await tx.payment
+          .create({
+            data: {
+              orgId: ctx.organizationId,
+              branchId: ctx.branchId,
+              orderId,
+              amount: applied,
+              tendered: p.method === 'CASH' ? handed : null,
+              changeGiven: p.method === 'CASH' ? changeHere : null,
+              method: p.method,
+              status: PaymentStatus.COMPLETED,
+              captureMode: 'ONLINE_PROVIDER',
+              verificationStatus: 'NOT_REQUIRED',
+              transactionId: p.transactionId ?? null,
+              postedAt: new Date(),
+              metadata: p.metadata ? (p.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+            },
+          })
+          .catch((e: unknown) => {
+            // T15 (RF B1 index): one MOMO payment per bill and provider reference
+            if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+              throw new ConflictException({
+                code: 'MOMO_REFERENCE_USED',
+                message: 'This mobile-money reference is already recorded on this bill',
+              });
+            }
+            throw e;
+          });
         paymentRecords.push(payment);
       }
 

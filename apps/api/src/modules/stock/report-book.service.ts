@@ -26,6 +26,15 @@ export interface ReportAnswer {
 const KAMPALA_MS = 3 * 3600_000;
 /** RF S3: money taken, in every report: a payment later refunded was still taken. */
 const TAKEN_STATUSES: ('COMPLETED' | 'REFUNDED')[] = ['COMPLETED', 'REFUNDED'];
+/**
+ * RF S18: waste is WASTE and REMAKE as before, plus stock lost between stores (a MISSING movement
+ * with reason TRANSIT_LOSS). A MISSING take-out by hand stays out, as it was before T15: it opens
+ * a count task and an alert, and is not called waste until the count says so.
+ */
+const WASTE_WHERE: Prisma.StockMovementWhereInput[] = [
+  { type: { in: ['WASTE', 'REMAKE'] } },
+  { type: 'MISSING', reason: 'TRANSIT_LOSS' },
+];
 const money = (d: Decimal | number | string | null | undefined) =>
   new Decimal(d ?? 0).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
 const sum = (xs: (Decimal | number | string | null | undefined)[]) =>
@@ -907,18 +916,18 @@ export class ReportBookService {
       case 'waste':
       case 'staff-meals': {
         const types =
-          key === 'waste'
-            ? ['WASTE', 'REMAKE', 'MISSING'] // RF S18: stock lost between stores is a loss too
-            : key === 'staff-meals'
-              ? ['STAFF_MEAL']
-              : undefined;
+          key === 'waste' ? ['WASTE', 'REMAKE'] : key === 'staff-meals' ? ['STAFF_MEAL'] : undefined;
         if (key === 'stock-movements' && !q.inventoryItemId)
           throw new BadRequestException('Name the item: ?inventoryItemId=');
         const mv = await this.prisma.stockMovement.findMany({
           where: {
             ...b,
             createdAt: range,
-            ...(types ? { type: { in: types as any } } : {}),
+            ...(key === 'waste'
+              ? { OR: WASTE_WHERE }
+              : types
+                ? { type: { in: types as any } }
+                : {}),
             ...(q.inventoryItemId ? { inventoryItemId: q.inventoryItemId } : {}),
           },
           orderBy: { createdAt: 'asc' },
@@ -1195,7 +1204,7 @@ export class ReportBookService {
         db.orderItem.findMany({ where: { voidedAt: range, order: b } }),
         db.refund.findMany({ where: { ...b, createdAt: range, status: 'COMPLETED' } }),
         db.stockMovement.findMany({
-          where: { ...b, createdAt: range, type: { in: ['WASTE', 'REMAKE', 'MISSING'] } },
+          where: { ...b, createdAt: range, OR: WASTE_WHERE },
         }),
         db.tillSession.findMany({ where: { ...b, openedAt: range } }),
         db.discount.findMany({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
