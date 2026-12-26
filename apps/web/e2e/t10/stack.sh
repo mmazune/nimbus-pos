@@ -52,18 +52,24 @@ no_area="$(q "select count(*) from tables where branch_id='$branch' and area_id 
 [ "$no_area" = "0" ] || { echo "t10-stack: $no_area venue tables have no area" >&2; exit 1; }
 
 export JWT_ACCESS_SECRET="$(openssl rand -hex 32)" JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
-export API_PORT=4200 API_CORS_ORIGINS="${PW_BASE_URL:-http://localhost:3200}"
+# T14: STACK_API_PORT chooses the API's port (T14 runs on :4100; :4200 now belongs to the RF session).
+port="${STACK_API_PORT:-4200}"
+if curl -s -o /dev/null "http://localhost:$port/api/health"; then
+  echo "t10-stack: something already answers on :$port; refusing (a stale API would run on the wrong database)" >&2
+  exit 1
+fi
+export API_PORT="$port" API_CORS_ORIGINS="${PW_BASE_URL:-http://localhost:3200}"
 (cd apps/api && exec node dist/main.js) > "${T10_API_LOG:-/dev/null}" 2>&1 &
 api_pid=$!
 for _ in $(seq 1 90); do
-  curl -sf http://localhost:4200/api/health >/dev/null 2>&1 && break
+  curl -sf "http://localhost:$port/api/health" >/dev/null 2>&1 && break
   sleep 1
 done
-curl -sf http://localhost:4200/api/health >/dev/null || { echo "t10-stack: the API did not come up" >&2; exit 1; }
+curl -sf "http://localhost:$port/api/health" >/dev/null || { echo "t10-stack: the API did not come up" >&2; exit 1; }
 unset JWT_ACCESS_SECRET JWT_REFRESH_SECRET DATABASE_URL DIRECT_DATABASE_URL
-echo "t10-stack: API pid $api_pid on :4200, branch $branch" >&2
+echo "t10-stack: API pid $api_pid on :$port, branch $branch" >&2
 
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$root/node_modules/.pw-browsers}"
-export PW_API_URL=http://localhost:4200 PW_BASE_URL="${PW_BASE_URL:-http://localhost:3200}" PW_BRANCH_ID="$branch" T10_SIGNIN T10_DB="$db"
+export PW_API_URL="http://localhost:$port" PW_BASE_URL="${PW_BASE_URL:-http://localhost:3200}" PW_BRANCH_ID="$branch" T10_SIGNIN T10_DB="$db"
 cd "$root/apps/web"
 "$@"

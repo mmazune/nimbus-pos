@@ -141,3 +141,38 @@ cmd = ["corepack", "pnpm@8.15.0", "db:migrate:deploy"]
 description = "seed the throwaway database named in the shell"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "db:seed"]
+
+# T14 (26 Dec 2026): screens final. Web :3100, API :4100 (LOCAL-RUN version 6). Every stack task below holds
+# t14-api-4100, so two venues never share :4100. web.sh keeps its PIDs in T14's own state folder.
+[resources.t14-api-4100]
+per_checkout = 1
+
+[tasks.t14-web-rebuild]
+description = "T14: stop T14's web server (recorded PIDs), next build (API :4100), next start on :3100"
+weight = 2
+cmd = ["sh", "-c", "T8_STATE=${TMPDIR:-/tmp}/t14-web exec apps/web/e2e/t8/web.sh rebuild"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-web-stop]
+description = "T14: stop T14's web server on :3100 (recorded PIDs only)"
+weight = 1
+cmd = ["sh", "-c", "T8_STATE=${TMPDIR:-/tmp}/t14-web exec apps/web/e2e/t8/web.sh stop"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-suites]
+description = "T14: every earlier browser suite (T1-T12), N runs in a row on fresh venues; args: N label [parts]"
+weight = 2
+cmd = ["sh", "-c", "exec apps/web/e2e/t14/suites.sh \"$@\"", "t14-suites"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-browser]
+description = "T14: Playwright -c e2e/t14/playwright.config.ts on a fresh demo venue (API :4100, web :3100); args after --"
+weight = 2
+cmd = ["sh", "-c", "STACK_TRACK=t14 STACK_API_PORT=4100 PW_BASE_URL=http://localhost:3100 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 exec apps/web/e2e/t10/stack.sh npx playwright test -c e2e/t14/playwright.config.ts \"$@\"", "t14-browser"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-probe]
+description = "T14: a node script against a fresh demo venue (API :4100); pass the script path after --"
+weight = 1
+cmd = ["sh", "-c", "STACK_TRACK=t14 STACK_API_PORT=4100 PW_BASE_URL=http://localhost:3100 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 exec apps/web/e2e/t10/stack.sh node \"$@\"", "t14-probe"]
+uses = { t14-api-4100 = 1 }
