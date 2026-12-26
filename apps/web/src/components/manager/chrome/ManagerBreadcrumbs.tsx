@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ReactNode } from "react";
 
 /**
- * Breadcrumb + record pager (Track B1(f), `ai/ODOO_REFERENCE_RESEARCH.md`
- * §1.6, screenshot 06): a two-line title area on a RECORD — the parent list
+ * Breadcrumb + record pager (Track B1(f), Odoo reference
+ * screenshot 06 in `docs/direction/v3/reference/odoo/`): a two-line title area on a RECORD — the parent list
  * as a link on line 1, the record identity + cog on line 2, and a record
  * pager (`1 / 5 ‹ ›`) that walks the underlying list.
  *

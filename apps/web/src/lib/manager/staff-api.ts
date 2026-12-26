@@ -373,7 +373,7 @@ export async function updateManagerEmployeeStatus(
 }
 
 // ── Credential (password) reset — Track B6.7 ────────────────────────────────
-// See docs/manager-settings-docs/CREDENTIAL_RESET.md. Never a Manager-set
+// Never a Manager-set
 // secret — the server generates a one-time token and never returns it to this
 // caller. `_devOnlyDeliveryPreview` (a QA-only field, gated by the API's own
 // NIMBUS_EXPOSE_RESET_TOKENS + non-production check) is deliberately never

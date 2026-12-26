@@ -10,7 +10,7 @@ import { useManagerReadiness } from "@/lib/manager/context";
 
 /**
  * Branch readiness — the Odoo **Tax Returns** card pattern: a checklist instead of
- * a chart (`ai/ODOO_REFERENCE_RESEARCH.md` §2.2).
+ * a chart.
  *
  * Odoo's version is a setup checklist. Nimbus's honest analogue, named by the
  * roadmap itself, is the branch readiness check built from the **three chips M-P0

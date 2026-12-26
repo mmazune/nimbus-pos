@@ -7,7 +7,7 @@ import { PrismaService } from '../src/common/prisma';
 /**
  * PC-03 — cross-branch isolation across the accounting block.
  *
- * Track B0 (`ai/ACCOUNTING_API_VERIFICATION_REPORT.md` §6) proved live that
+ * Track B0 proved live that
  * `ap/suppliers`, `ap/credit-notes`, `ar/credit-notes` and `bank-statements`
  * returned another branch's rows regardless of `X-Branch-Id`, and that several
  * list/detail pairs disagreed about scope. This suite is the executable form of
@@ -20,8 +20,8 @@ import { PrismaService } from '../src/common/prisma';
  * memberships are ASSERTED in `beforeAll`; if the dataset cannot support the
  * test, the suite fails loudly instead of passing vacuously.
  *
- * ⚠️ `take=100` (not the original `take=500`): backend gap batch 3 (B5-F3,
- * `ai/BACKEND_GAP_BATCH3_COMPLETION_REPORT.md`) added a genuine server-side
+ * ⚠️ `take=100` (not the original `take=500`): backend gap batch 3 (B5-F3)
+ * added a genuine server-side
  * maximum of 100 to every paginated accounting/finance list route — `take=500`
  * now correctly 400s. This suite's fixtures are 1-3 rows per branch, so 100 is
  * still "all of it" for these assertions.

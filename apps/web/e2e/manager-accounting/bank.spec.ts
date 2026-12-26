@@ -36,7 +36,7 @@ import {
  * ever expected to carry `?status=`.
  *
  * Runs against the isolated local Docker stack only (never shared Neon). The
- * demo dataset carries zero bank rows out of the box (`ai/ENTERPRISE_UI_ROADMAP.md`
+ * demo dataset carries zero bank rows out of the box (the roadmap's
  * B5.3 row: "needs a fixture … before it can be designed") — every row-
  * dependent assertion below tolerates an honest empty state via `test.skip`,
  * matching the pattern `customers.spec.ts` already uses for AR credit notes.

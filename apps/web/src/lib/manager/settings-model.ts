@@ -6,8 +6,7 @@ import type { ManagerExchangeRateDraft, ManagerTaxCategory } from "@/lib/manager
  * ## What is deliberately NOT in this UI, and why
  *
  * - **Platform access** (`useRoleDefaults`/`overrides`) — stored, but has ZERO
- *   consumers anywhere in `apps/api/src` (repo-wide grep, confirmed in
- *   `docs/manager-settings-docs/MANAGER_SETTINGS_API_MATRIX.md` §1). Building a
+ *   consumers anywhere in `apps/api/src` (repo-wide grep). Building a
  *   toggle for it would visually imply a permission-override capability that does
  *   not exist.
  * - **Booking policies** — the DTO accepts an arbitrary object; nothing in the

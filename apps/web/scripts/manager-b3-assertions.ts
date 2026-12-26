@@ -224,8 +224,8 @@ const FORBIDDEN_IN_CODE = [
  * Track B5 (2026-08-21) added Accounting as a sibling domain with its own
  * verified AP `Supplier` fields — `taxId` (a business Tax ID) and
  * `bankName`/`bankAccountNo` (where to pay a supplier) — that are legitimate,
- * non-PII, non-employee data (see `ai/ACCOUNTING_API_VERIFICATION_REPORT.md`
- * and `lib/accounting/types.ts`'s `ApSupplierDetail`), not a leak of this
+ * non-PII, non-employee data (see
+ * `lib/accounting/types.ts`'s `ApSupplierDetail`), not a leak of this
  * check's real target: an EMPLOYEE's `taxId`/`bankAccount` from
  * `pos:hr:compensation:read`. The accounting tree has its own read-only guard
  * (`scripts/manager-b5-assertions.ts`) and is excluded from this HR-specific
@@ -333,8 +333,7 @@ assert(
 // ⚠️ INVERTED A SECOND TIME (Track B6.7, 2026-08-22): B6.7 adds
 // `GET/POST hr/employees/:id/credential-reset` — a distinct sub-route, a
 // distinct permission (`auth:credential-reset:read|write`, never
-// `pos:hr:employees:update`), and a distinct purpose (see
-// docs/manager-settings-docs/CREDENTIAL_RESET.md). The bare-URL PATTERN below
+// `pos:hr:employees:update`), and a distinct purpose. The bare-URL PATTERN below
 // is matched with a negative lookahead so it still counts ONLY the literal
 // bare `hr/employees/${id}` occurrence (the B6 status PATCH); the
 // `/credential-reset` sub-route is asserted separately, below, so this guard
@@ -475,9 +474,6 @@ assert(
  *   10. `PATCH /api/hr/employees/:id` (status only)       — staff-api.ts
  *   11-13. `POST/PATCH /api/onboarding/invitations...` (create, resend, revoke) — invitations-api.ts
  *   14-19. `PUT/PATCH/POST /api/settings*`, `/api/thresholds` (6 routes) — settings-api.ts
- *
- * See `docs/manager-settings-docs/MANAGER_SETTINGS_API_MATRIX.md` for the full
- * per-route census and live-verified status codes.
  *
  * **Track B6.7 (2026-08-22) added exactly one more**:
  *

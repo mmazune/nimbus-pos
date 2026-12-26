@@ -614,8 +614,7 @@ assert(
  * ⚠️ Updated a second time (Track B6.7, 2026-08-22): B6.7 adds exactly 1 more —
  *
  *   20. `POST /api/hr/employees/:id/credential-reset` — trigger a one-time
- *       credential-reset token (never a Manager-chosen secret; see
- *       docs/manager-settings-docs/CREDENTIAL_RESET.md). The status read is a
+ *       credential-reset token (never a Manager-chosen secret). The status read is a
  *       GET and is not counted here.
  */
 const ALLOWED_MUTATION_PATHS = [

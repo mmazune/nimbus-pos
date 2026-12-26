@@ -20,8 +20,7 @@ import { ForgotPasswordDto, ResetPasswordDto, ForcePasswordChangeDto } from './d
  *  - forcePasswordChange (auth) → for must_change_password=true users on first login
  *
  * B6.7 — adminForceReset / getForceResetStatus (auth) → Manager/Owner-triggered
- * credential reset. See docs/manager-settings-docs/CREDENTIAL_RESET.md for the
- * full design rationale (reuse of PasswordResetToken/FORCE_RESET_BY_ADMIN, the
+ * credential reset. Design rationale: (reuse of PasswordResetToken/FORCE_RESET_BY_ADMIN, the
  * delivery-channel gap, rate limits, session-invalidation timing).
  */
 @Injectable()

@@ -200,8 +200,7 @@ test.describe("Manager Staff — directory", () => {
     // ANY `/api/hr/employees/<anything>` URL, which incidentally also caught
     // B6.7's new, different, separately-authorised
     // `GET /api/hr/employees/:id/credential-reset` status read (a distinct
-    // route, distinct permission, distinct purpose — see
-    // docs/manager-settings-docs/CREDENTIAL_RESET.md). The pattern now
+    // route, distinct permission, distinct purpose). The pattern now
     // requires the id to be the LAST path segment (no `/` after it), so it
     // still proves the bare detail route (`GET /hr/employees/:id`) is never
     // called, without being blind to a URL just because it starts the same.

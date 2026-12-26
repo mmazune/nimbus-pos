@@ -8,8 +8,8 @@ import type {
 /**
  * Manager Settings — request layer (Track B6).
  *
- * Every route here is verified in `docs/manager-settings-docs/MANAGER_SETTINGS_API_MATRIX.md`
- * §1 against a live isolated stack. `platformAccess` is read (so it round-trips
+ * Every route here was verified
+ * against a live isolated stack. `platformAccess` is read (so it round-trips
  * untouched on a general PATCH) but never rendered or written by any form in this
  * module — see `settings-model.ts` for why.
  */

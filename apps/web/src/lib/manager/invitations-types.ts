@@ -1,6 +1,5 @@
 /**
  * Manager Invitations — types (Track B6, Path B / office staff onboarding).
- * See docs/manager-settings-docs/STAFF_LIFECYCLE.md for the full lifecycle.
  */
 
 export type ManagerInvitationRow = {
