@@ -179,7 +179,7 @@ export function OwnerBranchesScreen() {
   const q = typeof router.query.q === "string" ? router.query.q.toLowerCase() : "";
   const rows = t.rows.filter((r) => !q || r.branch.name.toLowerCase().includes(q));
   return (
-    <BackOfficeShell role="owner" laptopKey="branches" phoneKey="branches" panel={{ title: "Branches", meta: `${rows.length} branch${rows.length === 1 ? "" : "es"} today` }} phoneSummary={`${rows.length} branch${rows.length === 1 ? "" : "es"}`}>
+    <BackOfficeShell role="owner" laptopKey="branches" phoneKey="branches" panel={{ title: "Branches", meta: `${rows.length} branch${rows.length === 1 ? "" : "es"} today${clock(t.rows.find((r) => r.dash)?.dash?.calculatedAt) ? ` · as at ${clock(t.rows.find((r) => r.dash)?.dash?.calculatedAt)}` : ""}` }} phoneSummary={`${rows.length} branch${rows.length === 1 ? "" : "es"}`}>
       {(phone) =>
         t.list.isError ? (
           <Failed what="Your branches" onRetry={t.refetch} />
@@ -221,7 +221,7 @@ export function OwnerBranchesScreen() {
             columns={[
               { key: "name", label: "Branch", span: 3, strong: true },
               { key: "sales", label: "Paid today, UGX", span: 3, align: "end" },
-              { key: "open", label: "Open now", span: 4, align: "end" },
+              { key: "open", label: "Now", span: 4, align: "end" },
               { key: "voids", label: "Voids, UGX", span: 2, align: "end" },
             ]}
             rows={rows.map((r) => {
@@ -231,7 +231,7 @@ export function OwnerBranchesScreen() {
                 cells: {
                   name: r.branch.name,
                   sales: r.today ? figure(paidOf(r)) : "…",
-                  open: String(r.dash?.openOrders ?? "…"),
+                  open: r.dash ? `${r.dash.openOrders ?? 0} open · ${r.waiting?.total ?? 0} waiting` : "…",
                   voids: r.today ? figure(toCents(String(r.today.totals.voidValue ?? "0"))) : "…",
                 },
               };

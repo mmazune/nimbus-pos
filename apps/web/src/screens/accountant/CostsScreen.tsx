@@ -112,8 +112,12 @@ export function CostsScreen() {
           return (
             <div className="flex flex-col">
               <Text variant="cap" tone="muted">Where it goes</Text>
+              {/* T14 (T12 D18): the dish's name on its own full line, its amount, cost and margin under it. */}
               {uses.slice(0, 4).map((u) => (
-                <Fact key={`${u.dish.menuItemId}-${u.dish.servingId}`} label={dishName(u.dish)} value={`${withUnit(u.row.amount, unit)} · UGX ${figure(toCents(u.row.value))}${u.dish.marginPercent !== null ? ` · ${Math.round(Number(u.dish.marginPercent))}% margin` : ""}`} />
+                <div key={`${u.dish.menuItemId}-${u.dish.servingId}`} className="flex flex-col py-kit-8">
+                  <Text variant="body" strong>{dishName(u.dish)}</Text>
+                  <Text variant="sup" tone="muted">{`${withUnit(u.row.amount, unit)} · UGX ${figure(toCents(u.row.value))}${u.dish.marginPercent !== null ? ` · ${Math.round(Number(u.dish.marginPercent))}% margin` : ""}`}</Text>
+                </div>
               ))}
               {uses.length > 4 ? <Text variant="sup" tone="muted">{`and ${uses.length - 4} more`}</Text> : null}
             </div>

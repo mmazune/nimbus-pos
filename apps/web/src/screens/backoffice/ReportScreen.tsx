@@ -422,6 +422,8 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
         if (allowed === false) return <NotYours role={role} />;
         return (
           <>
+            {/* T14 (T12 D18): the download's word first; the item picker then sits right on what it filters. */}
+            {download.said ? <Banner tone={download.said.tone} title={download.said.text} /> : null}
             {phone ? (
               <div className="flex flex-col gap-kit-12">
                 {itemPick?.(true)}
@@ -430,7 +432,6 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
             ) : itemPick ? (
               <div className="flex items-end gap-kit-12">{itemPick(false)}</div>
             ) : null}
-            {download.said ? <Banner tone={download.said.tone} title={download.said.text} /> : null}
             {answer.isError || frame.settingsFailed ? (
               <Failed what={title} onRetry={() => void answer.refetch()} />
             ) : !view ? (
