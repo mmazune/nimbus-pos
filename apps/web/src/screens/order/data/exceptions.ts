@@ -19,19 +19,19 @@ export function stableKey(what: string, id: string, ref: string) {
 }
 
 export function openItem(ctx: Ctx, orderId: string, body: { name: string; price: string; quantity?: number; station?: "KITCHEN" | "BAR"; supervisorPin?: string }) {
-  return apiRequest(`/api/pos/orders/${orderId}/open-item`, { ...ctx, method: "POST", body });
+  return apiRequest(`/api/pos/orders/${orderId}/open-item`, { ...ctx, method: "POST", body, headers: { "Idempotency-Key": oneKey("open-item") } });
 }
 
 export function changeLinePrice(ctx: Ctx, orderId: string, itemId: string, body: { price: string; reason: string; supervisorPin: string }) {
-  return apiRequest(`/api/pos/orders/${orderId}/lines/${itemId}/price`, { ...ctx, method: "POST", body });
+  return apiRequest(`/api/pos/orders/${orderId}/lines/${itemId}/price`, { ...ctx, method: "POST", body, headers: { "Idempotency-Key": oneKey("price") } });
 }
 
 export function giveLine(ctx: Ctx, orderId: string, itemId: string, body: { kind: "ON_THE_HOUSE" | "STAFF_MEAL"; reason: string; forWhom?: string }) {
-  return apiRequest(`/api/pos/orders/${orderId}/lines/${itemId}/give`, { ...ctx, method: "POST", body });
+  return apiRequest(`/api/pos/orders/${orderId}/lines/${itemId}/give`, { ...ctx, method: "POST", body, headers: { "Idempotency-Key": stableKey("give", itemId, body.kind) } });
 }
 
 export function walkOut(ctx: Ctx, orderId: string, reason: string) {
-  return apiRequest<{ orderId: string; status: string; walkOut?: { reason: string; value: string } }>(`/api/pos/orders/${orderId}/walk-out`, { ...ctx, method: "POST", body: { reason } });
+  return apiRequest<{ orderId: string; status: string; walkOut?: { reason: string; value: string } }>(`/api/pos/orders/${orderId}/walk-out`, { ...ctx, method: "POST", body: { reason }, headers: { "Idempotency-Key": oneKey("walk-out") } });
 }
 
 export function addTip(ctx: Ctx, orderId: string, body: { amount: string; method: "CASH" | "CARD" | "MOMO" | "BANK_TRANSFER" }) {
@@ -54,7 +54,7 @@ export function changeMethod(ctx: Ctx, paymentId: string, body: { method: "CASH"
 }
 
 export function noSale(ctx: Ctx, tillId: string, reason: string) {
-  return apiRequest(`/api/tills/${tillId}/no-sale`, { ...ctx, method: "POST", body: { reason } });
+  return apiRequest(`/api/tills/${tillId}/no-sale`, { ...ctx, method: "POST", body: { reason }, headers: { "Idempotency-Key": oneKey("no-sale") } });
 }
 
 export type HappyHour = { id: string; menuItemId: string; price: string; days: number[]; startMinute: number; endMinute: number };
