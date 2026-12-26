@@ -861,9 +861,9 @@ describe('PaymentsService', () => {
       branchId: 'branch-1',
     });
     // RF B1: first the balance under the lock (nothing paid yet), then the settle check
-    prisma.payment.findMany.mockResolvedValueOnce([]).mockResolvedValue([
-      { id: 'pay-momo-1', status: 'COMPLETED', amount: new Decimal(50000) },
-    ]);
+    prisma.payment.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ id: 'pay-momo-1', status: 'COMPLETED', amount: new Decimal(50000) }]);
     prisma.order.update.mockResolvedValue({ id: 'order-1', status: 'CLOSED' });
     prisma.webhookEvent.update.mockResolvedValue({});
 
@@ -902,17 +902,26 @@ describe('PaymentsService', () => {
     });
     mtnAdapter.normalizeStatus.mockReturnValue('SUCCEEDED');
     prisma.paymentIntent.update.mockResolvedValue({ id: 'intent-1', status: 'SUCCEEDED' });
-    prisma.order.findFirst.mockResolvedValue({ id: 'order-1', status: 'VOIDED', total: new Decimal(50000) });
+    prisma.order.findFirst.mockResolvedValue({
+      id: 'order-1',
+      status: 'VOIDED',
+      total: new Decimal(50000),
+    });
     prisma.webhookEvent.update.mockResolvedValue({});
 
-    const result = await service.processWebhook('MTN', { externalId: 'EXT-001', status: 'SUCCESSFUL' });
+    const result = await service.processWebhook('MTN', {
+      externalId: 'EXT-001',
+      status: 'SUCCESSFUL',
+    });
 
     expect(result.paymentCreated).toBe(false);
     expect(prisma.payment.create).not.toHaveBeenCalled();
-    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ action: 'PAYMENT_UNAPPLIED' }));
+    expect(audit.log).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'PAYMENT_UNAPPLIED' }),
+    );
   });
 
-  it('RF B1: with the adapter on, the status is the provider\'s, not the body\'s', async () => {
+  it("RF B1: with the adapter on, the status is the provider's, not the body's", async () => {
     mtnAdapter.isEnabled.mockReturnValue(true);
     mtnAdapter.getPaymentStatus = jest.fn().mockResolvedValue({ providerStatus: 'FAILED' });
     prisma.webhookEvent.create.mockResolvedValue({ id: 'wh-p', eventType: 'payment.success' });
@@ -926,11 +935,16 @@ describe('PaymentsService', () => {
       amount: new Decimal(50000),
       status: 'REQUIRES_ACTION',
     });
-    mtnAdapter.normalizeStatus.mockImplementation((s: string) => (s === 'FAILED' ? 'FAILED' : 'SUCCEEDED'));
+    mtnAdapter.normalizeStatus.mockImplementation((s: string) =>
+      s === 'FAILED' ? 'FAILED' : 'SUCCEEDED',
+    );
     prisma.paymentIntent.update.mockResolvedValue({ id: 'intent-1', status: 'FAILED' });
     prisma.webhookEvent.update.mockResolvedValue({});
 
-    const result = await service.processWebhook('MTN', { externalId: 'EXT-001', status: 'SUCCESSFUL' });
+    const result = await service.processWebhook('MTN', {
+      externalId: 'EXT-001',
+      status: 'SUCCESSFUL',
+    });
 
     expect(mtnAdapter.getPaymentStatus).toHaveBeenCalledWith('EXT-001');
     expect(mtnAdapter.normalizeStatus).toHaveBeenCalledWith('FAILED');

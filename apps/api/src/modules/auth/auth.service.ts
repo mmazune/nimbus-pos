@@ -392,12 +392,12 @@ export class AuthService {
 
     let session:
       | {
-        id: string;
-        platform: string;
-        source: string;
-        lastActivityAt: Date;
-        createdAt: Date;
-      }
+          id: string;
+          platform: string;
+          source: string;
+          lastActivityAt: Date;
+          createdAt: Date;
+        }
       | null
       | undefined = currentUser?.session;
 
@@ -442,21 +442,21 @@ export class AuthService {
     const roles = currentUser?.roles?.length
       ? currentUser.roles
       : (user.userRoles ?? []).map((ur) => ({
-        id: ur.role.id,
-        name: ur.role.name,
-        level: ur.role.level,
-        jobRole: ur.role.jobRole,
-      }));
+          id: ur.role.id,
+          name: ur.role.name,
+          level: ur.role.level,
+          jobRole: ur.role.jobRole,
+        }));
 
     const permissions = currentUser?.permissions
       ? currentUser.permissions
       : [
-        ...new Set(
-          (user.userRoles ?? []).flatMap((ur) =>
-            ur.role.rolePermissions.map((rp) => rp.permission.action),
+          ...new Set(
+            (user.userRoles ?? []).flatMap((ur) =>
+              ur.role.rolePermissions.map((rp) => rp.permission.action),
+            ),
           ),
-        ),
-      ];
+        ];
 
     // ── M39.2 — Membership Context Resolution ──
     // After a global Nimbus login, the frontend does NOT show an "org login"
@@ -468,7 +468,9 @@ export class AuthService {
         where: { userId, status: 'ACTIVE' },
         include: {
           organization: { select: { id: true, name: true, slug: true, status: true } },
-          branch: { select: { id: true, name: true, slug: true, status: true, currencyCode: true } },
+          branch: {
+            select: { id: true, name: true, slug: true, status: true, currencyCode: true },
+          },
           role: { select: { id: true, name: true, level: true, jobRole: true } },
         },
         orderBy: [{ isDefaultBranch: 'desc' }, { createdAt: 'asc' }],
@@ -553,12 +555,12 @@ export class AuthService {
       employee: employeeDto,
       session: session
         ? {
-          id: session.id,
-          platform: session.platform,
-          source: session.source,
-          lastActivityAt: session.lastActivityAt,
-          createdAt: session.createdAt,
-        }
+            id: session.id,
+            platform: session.platform,
+            source: session.source,
+            lastActivityAt: session.lastActivityAt,
+            createdAt: session.createdAt,
+          }
         : null,
     };
   }

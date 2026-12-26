@@ -261,7 +261,10 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
       expect(res.body.quickPin.pin).toBeUndefined();
       expect(res.body.quickPin.pinSetup.setupToken).toMatch(/^pst_/);
       // T15 2b(c): the password is set on a venue till with the person there; no token shown
-      expect(res.body.passwordLogin.passwordSetup).toMatchObject({ pending: true, acceptOn: 'TILL' });
+      expect(res.body.passwordLogin.passwordSetup).toMatchObject({
+        pending: true,
+        acceptOn: 'TILL',
+      });
       expect(JSON.stringify(res.body)).not.toMatch(/prt_/);
       await request(app.getHttpServer())
         .post(`/api/hr/employees/${res.body.employee.id}/credential-reset/complete-on-till`)

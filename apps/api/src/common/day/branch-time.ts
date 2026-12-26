@@ -70,8 +70,7 @@ export function localDayOf(at: Date, zone: string): string {
  * date-time is first turned into the day it falls on there.
  */
 export function localDayRange(day: string, zone: string): { gte: Date; lte: Date } {
-  const m =
-    DATE_ONLY.exec(day) ?? DATE_ONLY.exec(localDayOf(parseBranchDateTime(day, zone), zone));
+  const m = DATE_ONLY.exec(day) ?? DATE_ONLY.exec(localDayOf(parseBranchDateTime(day, zone), zone));
   if (!m) throw new RangeError(`Not a day: ${day}`);
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const gte = wallClockToInstant(zone, y, mo, d);

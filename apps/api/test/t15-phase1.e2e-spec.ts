@@ -471,15 +471,12 @@ describe('R29: payslip amounts only for the owner and the payroll right, as ever
         where: { userId: ppl.Waiter.userId },
       });
       if (role === 'Owner') {
-        const c = await http()
-          .post('/api/payroll/adjustments')
-          .set(v.as(ppl.Owner.token))
-          .send({
-            employeeId: emp.id,
-            adjustmentType: 'ADVANCE',
-            amount: 50000,
-            effectiveDate: '2027-01-10',
-          });
+        const c = await http().post('/api/payroll/adjustments').set(v.as(ppl.Owner.token)).send({
+          employeeId: emp.id,
+          adjustmentType: 'ADVANCE',
+          amount: 50000,
+          effectiveDate: '2027-01-10',
+        });
         expect(c.status).toBe(201);
       }
       const list = await http()

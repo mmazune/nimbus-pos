@@ -484,7 +484,7 @@ export class ReportBookService {
           net: money(value.sub(refunded)),
         };
         notes.push(
-          'Value is what was taken in the range (the day report\'s paidTotal); refunds made in the range are apart, and net is value less refunds.',
+          "Value is what was taken in the range (the day report's paidTotal); refunds made in the range are apart, and net is value less refunds.",
         );
         break;
       }
@@ -916,7 +916,11 @@ export class ReportBookService {
       case 'waste':
       case 'staff-meals': {
         const types =
-          key === 'waste' ? ['WASTE', 'REMAKE'] : key === 'staff-meals' ? ['STAFF_MEAL'] : undefined;
+          key === 'waste'
+            ? ['WASTE', 'REMAKE']
+            : key === 'staff-meals'
+              ? ['STAFF_MEAL']
+              : undefined;
         if (key === 'stock-movements' && !q.inventoryItemId)
           throw new BadRequestException('Name the item: ?inventoryItemId=');
         const mv = await this.prisma.stockMovement.findMany({

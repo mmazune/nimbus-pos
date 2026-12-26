@@ -146,7 +146,8 @@ describe('RF S7: a job whose taker went quiet is a waiting job again', () => {
       .post(`/api/print-jobs/next?station=${station}`)
       .set(v.as(supervisor.token));
     expect(early.body.job).toBeNull();
-    await w.prisma.$executeRaw`UPDATE "print_jobs" SET "updated_at" = (now() AT TIME ZONE 'UTC') - interval '3 minutes' WHERE "id" = ${pr.body.job.id}`;
+    await w.prisma
+      .$executeRaw`UPDATE "print_jobs" SET "updated_at" = (now() AT TIME ZONE 'UTC') - interval '3 minutes' WHERE "id" = ${pr.body.job.id}`;
     const late = await http()
       .post(`/api/print-jobs/next?station=${station}`)
       .set(v.as(supervisor.token));
@@ -167,7 +168,9 @@ describe('RF S7: a job whose taker went quiet is a waiting job again', () => {
       .post(`/api/pos/orders/${o.orderId}/bill/print`)
       .set(v.as(waiter.token))
       .send({ station: `T15-OWN-${w.run}` });
-    const r = await http().post(`/api/print-jobs/${pr.body.job.id}/printed`).set(v.as(waiter.token));
+    const r = await http()
+      .post(`/api/print-jobs/${pr.body.job.id}/printed`)
+      .set(v.as(waiter.token));
     expect(r.body.job?.status).toBe('PRINTED');
   });
 });

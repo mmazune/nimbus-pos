@@ -5,7 +5,13 @@
 //  (c) no answer carries an invitation or reset token, even with the old switch on; both are
 //      spent on a venue device by a signed-in manager with the person present.
 // Keys are made here, in memory, for this run; nothing is written anywhere.
-import { generateKeyPairSync, createHmac, sign as cryptoSign, KeyObject, randomBytes } from 'crypto';
+import {
+  generateKeyPairSync,
+  createHmac,
+  sign as cryptoSign,
+  KeyObject,
+  randomBytes,
+} from 'crypto';
 import { spawn } from 'child_process';
 import * as path from 'path';
 import { bootWorld, T2World } from './support/t2-helpers';
@@ -22,18 +28,30 @@ const ec = () => generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const privPem = (k: KeyObject) => k.export({ type: 'pkcs8', format: 'pem' }).toString();
 const pubPem = (k: KeyObject) => k.export({ type: 'spki', format: 'pem' }).toString();
 const b64u = (b: Buffer | string) => Buffer.from(b).toString('base64url');
-const part = (t: string, i: number) => JSON.parse(Buffer.from(t.split('.')[i], 'base64url').toString());
+const part = (t: string, i: number) =>
+  JSON.parse(Buffer.from(t.split('.')[i], 'base64url').toString());
 
-function jwt(header: Record<string, unknown>, payload: Record<string, unknown>, key?: KeyObject | string) {
+function jwt(
+  header: Record<string, unknown>,
+  payload: Record<string, unknown>,
+  key?: KeyObject | string,
+) {
   const data = `${b64u(JSON.stringify(header))}.${b64u(JSON.stringify(payload))}`;
   let sig = Buffer.alloc(0);
-  if (header.alg === 'HS256') sig = createHmac('sha256', key as string).update(data).digest();
+  if (header.alg === 'HS256')
+    sig = createHmac('sha256', key as string)
+      .update(data)
+      .digest();
   if (header.alg === 'ES256')
-    sig = cryptoSign('sha256', Buffer.from(data), { key: key as KeyObject, dsaEncoding: 'ieee-p1363' });
+    sig = cryptoSign('sha256', Buffer.from(data), {
+      key: key as KeyObject,
+      dsaEncoding: 'ieee-p1363',
+    });
   return `${data}.${b64u(sig)}`;
 }
 // any invitation token (inv_…) or password token (prt_…) anywhere in an answer
-const tokensIn = (body: unknown) => JSON.stringify(body ?? null).match(/\b(?:inv|prt)_[0-9a-f]{16,}/g) ?? [];
+const tokensIn = (body: unknown) =>
+  JSON.stringify(body ?? null).match(/\b(?:inv|prt)_[0-9a-f]{16,}/g) ?? [];
 const strong = () => `T15-${randomBytes(9).toString('base64url')}#9a`;
 
 describe('T15 phase 2b: tokens', () => {
@@ -66,7 +84,8 @@ describe('T15 phase 2b: tokens', () => {
     }
   });
 
-  const me = (token: string) => w.http().get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+  const me = (token: string) =>
+    w.http().get('/api/auth/me').set('Authorization', `Bearer ${token}`);
 
   describe('(a) key pair and key id', () => {
     it('a signed-in token names its key and is ES256', async () => {
@@ -76,8 +95,14 @@ describe('T15 phase 2b: tokens', () => {
     });
 
     it('a refreshed token is signed the same way', async () => {
-      const login = await w.http().post('/api/auth/login').send({ email: 'owner@demo.local', password: 'Owner#123' });
-      const r = await w.http().post('/api/auth/refresh').send({ refreshToken: login.body.refreshToken });
+      const login = await w
+        .http()
+        .post('/api/auth/login')
+        .send({ email: 'owner@demo.local', password: 'Owner#123' });
+      const r = await w
+        .http()
+        .post('/api/auth/refresh')
+        .send({ refreshToken: login.body.refreshToken });
       expect(r.status).toBeLessThan(300);
       expect(part(r.body.accessToken, 0)).toMatchObject({ alg: 'ES256', kid: 't15-current' });
     });
@@ -91,7 +116,9 @@ describe('T15 phase 2b: tokens', () => {
     it('a key still listed for rotation is accepted; a retired one is refused', async () => {
       const p = part(w.tokens.owner, 1);
       expect((await me(jwt({ alg: 'ES256', kid: 't15-old' }, p, old.privateKey))).status).toBe(200);
-      expect((await me(jwt({ alg: 'ES256', kid: 't15-retired' }, p, retired.privateKey))).status).toBe(401);
+      expect(
+        (await me(jwt({ alg: 'ES256', kid: 't15-retired' }, p, retired.privateKey))).status,
+      ).toBe(401);
     });
 
     it('an unknown key, a missing key id, a wrong algorithm and no signature are refused', async () => {
@@ -128,10 +155,14 @@ describe('T15 phase 2b: tokens', () => {
           QUICK_PIN_PEPPER: randomBytes(24).toString('hex'),
           ...extra,
         };
-        const child = spawn(process.execPath, ['-r', 'ts-node/register/transpile-only', 'src/main.ts'], {
-          cwd: apiDir,
-          env,
-        });
+        const child = spawn(
+          process.execPath,
+          ['-r', 'ts-node/register/transpile-only', 'src/main.ts'],
+          {
+            cwd: apiDir,
+            env,
+          },
+        );
         let out = '';
         let started = false;
         const done = (code: number | null) => {
@@ -174,7 +205,10 @@ describe('T15 phase 2b: tokens', () => {
     const uniq = Date.now().toString(36);
 
     it('forgot-password answers no token, with the old switch on', async () => {
-      const r = await w.http().post('/api/auth/forgot-password').send({ email: 'waiter@demo.local' });
+      const r = await w
+        .http()
+        .post('/api/auth/forgot-password')
+        .send({ email: 'waiter@demo.local' });
       expect(r.status).toBeLessThan(300);
       expect(r.body.resetToken).toBeUndefined();
       expect(tokensIn(r.body)).toEqual([]);
@@ -188,11 +222,16 @@ describe('T15 phase 2b: tokens', () => {
         .set(w.as(w.tokens.owner))
         // onboarding invites the core team only (Manager, Accountant…): frontline staff are added
         // from inside the app
-        .send({ invitations: [{ email, roleName: 'Accountant', firstName: 'Tendo', lastName: 'Till' }] });
+        .send({
+          invitations: [{ email, roleName: 'Accountant', firstName: 'Tendo', lastName: 'Till' }],
+        });
       expect(made.status).toBe(201);
       expect(tokensIn(made.body)).toEqual([]);
       const id = made.body.invitations[0].invitationId as string;
-      const again = await w.http().post(`/api/onboarding/invitations/${id}/resend`).set(w.as(w.tokens.owner));
+      const again = await w
+        .http()
+        .post(`/api/onboarding/invitations/${id}/resend`)
+        .set(w.as(w.tokens.owner));
       expect(again.status).toBeLessThan(300);
       expect(tokensIn(again.body)).toEqual([]);
 
@@ -212,7 +251,9 @@ describe('T15 phase 2b: tokens', () => {
       expect(ok.status).toBe(201);
       expect(ok.body).toMatchObject({ ok: true, invitationId: id, passwordSet: true });
       expect(tokensIn(ok.body)).toEqual([]);
-      expect((await w.http().post('/api/auth/login').send({ email, password: chosen })).status).toBe(201);
+      expect(
+        (await w.http().post('/api/auth/login').send({ email, password: chosen })).status,
+      ).toBe(201);
       const twice = await w
         .http()
         .post(`/api/onboarding/invitations/${id}/accept-on-till`)
@@ -239,7 +280,10 @@ describe('T15 phase 2b: tokens', () => {
           phone: `+256700000${String(900 + (Date.now() % 100))}`,
           roleName: 'Cashier',
           enablePasswordLogin: true,
-          employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: 'PERMANENT' },
+          employee: {
+            hireDate: new Date().toISOString().slice(0, 10),
+            employmentType: 'PERMANENT',
+          },
         });
       expect(made.status).toBe(201);
       expect(tokensIn(made.body)).toEqual([]);
@@ -254,7 +298,9 @@ describe('T15 phase 2b: tokens', () => {
         .send({ newPassword: first });
       expect(set.status).toBe(200);
       expect(tokensIn(set.body)).toEqual([]);
-      expect((await w.http().post('/api/auth/login').send({ email, password: first })).status).toBe(201);
+      expect((await w.http().post('/api/auth/login').send({ email, password: first })).status).toBe(
+        201,
+      );
 
       // nothing live to spend now: a reset must be started first
       const none = await w
@@ -285,8 +331,12 @@ describe('T15 phase 2b: tokens', () => {
         .set(w.as(w.tokens.owner))
         .send({ newPassword: second });
       expect(done.status).toBe(200);
-      expect((await w.http().post('/api/auth/login').send({ email, password: first })).status).toBe(401);
-      expect((await w.http().post('/api/auth/login').send({ email, password: second })).status).toBe(201);
+      expect((await w.http().post('/api/auth/login').send({ email, password: first })).status).toBe(
+        401,
+      );
+      expect(
+        (await w.http().post('/api/auth/login').send({ email, password: second })).status,
+      ).toBe(201);
       const audit = await w.prisma.auditLog.findFirst({
         where: { action: 'PASSWORD_RESET_COMPLETED', entityId: made.body.user.id },
         orderBy: { createdAt: 'desc' },
@@ -311,7 +361,10 @@ describe('T15 phase 2b: tokens', () => {
       expect(byManager.status).toBe(403);
       expect(byManager.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
       const acctUser = await w.prisma.user.findUniqueOrThrow({ where: { id: acct.userId } });
-      expect((await w.http().post('/api/auth/login').send({ email: acctUser.email, password: taken })).status).toBe(401);
+      expect(
+        (await w.http().post('/api/auth/login').send({ email: acctUser.email, password: taken }))
+          .status,
+      ).toBe(401);
       // control: the Owner, who holds every right, opens it on the till
       const byOwner = await w
         .http()
@@ -338,7 +391,9 @@ describe('T15 phase 2b: tokens', () => {
         .send({ newPassword: taken });
       expect(byManager.status).toBe(403);
       expect(byManager.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
-      expect((await w.http().post('/api/auth/login').send({ email, password: taken })).status).toBe(401);
+      expect((await w.http().post('/api/auth/login').send({ email, password: taken })).status).toBe(
+        401,
+      );
       // control: the Owner accepts it on the till, with the person there
       const own = strong();
       const byOwner = await w
@@ -347,7 +402,9 @@ describe('T15 phase 2b: tokens', () => {
         .set(w.as(w.tokens.owner))
         .send({ newPassword: own });
       expect(byOwner.status).toBeLessThan(300);
-      expect((await w.http().post('/api/auth/login').send({ email, password: own })).status).toBe(201);
+      expect((await w.http().post('/api/auth/login').send({ email, password: own })).status).toBe(
+        201,
+      );
     });
   });
 });

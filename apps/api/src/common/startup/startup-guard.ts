@@ -5,7 +5,8 @@
  */
 type Env = Record<string, string | undefined>;
 
-const on = (v: string | undefined) => !!v && !['', '0', 'false', 'no', 'off'].includes(v.trim().toLowerCase());
+const on = (v: string | undefined) =>
+  !!v && !['', '0', 'false', 'no', 'off'].includes(v.trim().toLowerCase());
 const SANDBOX_URL = /sandbox|cybqa|demo\.|\.test\b|staging|uat/i;
 
 export function startupProblems(env: Env = process.env): string[] {
@@ -16,17 +17,22 @@ export function startupProblems(env: Env = process.env): string[] {
   // A sandbox payment key or address: money would look taken and never arrive.
   if (on(env.PAY_MTN_ENABLED)) {
     const target = (env.PAY_MTN_TARGET_ENV ?? 'sandbox').trim().toLowerCase();
-    if (target === 'sandbox') p.push('PAY_MTN_TARGET_ENV is sandbox (or unset, which means sandbox)');
+    if (target === 'sandbox')
+      p.push('PAY_MTN_TARGET_ENV is sandbox (or unset, which means sandbox)');
     const base = env.PAY_MTN_BASE_URL ?? 'https://sandbox.momodeveloper.mtn.com';
-    if (SANDBOX_URL.test(base)) p.push('PAY_MTN_BASE_URL is a sandbox address (or unset, which means sandbox)');
+    if (SANDBOX_URL.test(base))
+      p.push('PAY_MTN_BASE_URL is a sandbox address (or unset, which means sandbox)');
   }
   if (env.PESAPAL_BASE_URL && SANDBOX_URL.test(env.PESAPAL_BASE_URL))
     p.push('PESAPAL_BASE_URL is a sandbox address');
   for (const k of ['PAY_MTN_API_KEY', 'PAY_MTN_ACTIVE_SUBSCRIPTION_KEY', 'PESAPAL_CONSUMER_KEY'])
-    if (env[k] && /sandbox|test|demo/i.test(env[k] as string)) p.push(`${k} looks like a sandbox key`);
+    if (env[k] && /sandbox|test|demo/i.test(env[k] as string))
+      p.push(`${k} looks like a sandbox key`);
   // Tokens are signed by the key pair (phase 2b (a)); no key, no start.
   if (!env.JWT_SIGNING_KEY || !env.JWT_SIGNING_KID)
-    p.push('JWT_SIGNING_KEY and JWT_SIGNING_KID must be set (access tokens are signed by a key pair)');
+    p.push(
+      'JWT_SIGNING_KEY and JWT_SIGNING_KID must be set (access tokens are signed by a key pair)',
+    );
   // Without it PIN look-ups fall back to the pepper written in the code (quick-pin.service.ts).
   if (!env.QUICK_PIN_PEPPER) p.push('QUICK_PIN_PEPPER must be set (the code default is public)');
   return p;

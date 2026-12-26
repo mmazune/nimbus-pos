@@ -33,11 +33,6 @@ import { JwtStrategy } from './jwt.strategy';
     PasswordLifecycleService,
     JwtStrategy,
   ],
-  exports: [
-    AuthService,
-    QuickPinService,
-    InvitationLifecycleService,
-    PasswordLifecycleService,
-  ],
+  exports: [AuthService, QuickPinService, InvitationLifecycleService, PasswordLifecycleService],
 })
-export class AuthModule { }
+export class AuthModule {}

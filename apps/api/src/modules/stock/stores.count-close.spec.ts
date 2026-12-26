@@ -27,11 +27,15 @@ describe('count close, limit checked under the lock (RF S6)', () => {
       $queryRaw: jest.fn().mockResolvedValue([]),
       stockCount: {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
-        findUniqueOrThrow: jest.fn().mockResolvedValue({ managerNote: note, managerNoteById: null }),
+        findUniqueOrThrow: jest
+          .fn()
+          .mockResolvedValue({ managerNote: note, managerNoteById: null }),
       },
       stockCountLine: { findMany: jest.fn().mockResolvedValue(after) },
       inventoryItem: {
-        findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'item-1', costPerBase: new Decimal(10) }),
+        findUniqueOrThrow: jest
+          .fn()
+          .mockResolvedValue({ id: 'item-1', costPerBase: new Decimal(10) }),
       },
       storeRequest: { findMany: jest.fn().mockResolvedValue([]), updateMany: jest.fn() },
     };
@@ -48,7 +52,9 @@ describe('count close, limit checked under the lock (RF S6)', () => {
       },
       orgSettings: { findUnique: jest.fn().mockResolvedValue(null) },
       inventoryItem: {
-        findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'item-1', costPerBase: new Decimal(10) }),
+        findUniqueOrThrow: jest
+          .fn()
+          .mockResolvedValue({ id: 'item-1', costPerBase: new Decimal(10) }),
       },
       stockMovement: { aggregate: jest.fn().mockResolvedValue({ _sum: { amount: 0 } }) },
       $transaction: jest.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
@@ -74,7 +80,11 @@ describe('count close, limit checked under the lock (RF S6)', () => {
     expect(stock.move).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
-      expect.objectContaining({ amount: -5000, type: 'COUNT_ADJUST', note: 'Counted twice, rice spilt' }),
+      expect.objectContaining({
+        amount: -5000,
+        type: 'COUNT_ADJUST',
+        note: 'Counted twice, rice spilt',
+      }),
     );
   });
 });

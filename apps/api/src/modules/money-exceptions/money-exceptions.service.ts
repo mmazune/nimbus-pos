@@ -577,7 +577,11 @@ export class MoneyExceptionsService {
           status: 'FAILED',
           metadata: {
             ...((p.metadata as Prisma.JsonObject | null) ?? {}),
-            cancelledPending: { reason: reason.trim(), byUserId: me.id, at: new Date().toISOString() },
+            cancelledPending: {
+              reason: reason.trim(),
+              byUserId: me.id,
+              at: new Date().toISOString(),
+            },
           } as Prisma.InputJsonValue,
         },
       });

@@ -38,7 +38,11 @@ async function dishOf(name: string, ingredients: string[], grams: number) {
     .post(`/api/inventory/recipes/${d}`)
     .set(w.as(manager.token))
     .send({
-      ingredients: ingredients.map((id) => ({ inventoryItemId: id, qtyPerUnit: String(grams), unit: 'g' })),
+      ingredients: ingredients.map((id) => ({
+        inventoryItemId: id,
+        qtyPerUnit: String(grams),
+        unit: 'g',
+      })),
     });
   expect(r.status).toBeLessThan(300);
   await http()
@@ -108,9 +112,24 @@ describe('RF S9: sends at once never take the shelves in opposite orders', () =>
     const a = await dishOf('T15 rice and beans', [rice, beans], 100);
     const b = await dishOf('T15 beans and rice', [beans, rice], 100);
     const orders = [];
-    for (let i = 0; i < 10; i++) orders.push(await openOrder(i % 2 ? [[a, 1], [b, 1]] : [[b, 1], [a, 1]]));
+    for (let i = 0; i < 10; i++)
+      orders.push(
+        await openOrder(
+          i % 2
+            ? [
+                [a, 1],
+                [b, 1],
+              ]
+            : [
+                [b, 1],
+                [a, 1],
+              ],
+        ),
+      );
     const sends = await Promise.all(
-      orders.map((o) => http().post(`/api/pos/orders/${o.orderId}/send`).set(w.as(waiter.token)).send({})),
+      orders.map((o) =>
+        http().post(`/api/pos/orders/${o.orderId}/send`).set(w.as(waiter.token)).send({}),
+      ),
     );
     expect(sends.map((s) => s.status).filter((s) => s >= 300)).toEqual([]);
     // read at once, no waiting for the after-commit listener: the send wrote its own stock
@@ -127,7 +146,10 @@ describe('RF S15: the "not made" give-back is part of the void', () => {
     const maize = await stockItem('T15 maize flour', 2000);
     const dish = await dishOf('T15 posho', [maize], 250);
     const o = await openOrder([[dish, 2]]);
-    const s = await http().post(`/api/pos/orders/${o.orderId}/send`).set(w.as(waiter.token)).send({});
+    const s = await http()
+      .post(`/api/pos/orders/${o.orderId}/send`)
+      .set(w.as(waiter.token))
+      .send({});
     expect(s.status).toBeLessThan(300);
     expect(await level(maize)).toBe(1500); // control: the send took 2 × 250 g
     const v = await http()

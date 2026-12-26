@@ -35,7 +35,7 @@ beforeAll(async () => {
 afterAll(async () => w?.app.close());
 
 describe('RF R1: rights are the ones held in the branch the request is for', () => {
-  it('a Waiter in branch A who is a Supervisor in branch B cannot, in A, void another waiter\'s line', async () => {
+  it("a Waiter in branch A who is a Supervisor in branch B cannot, in A, void another waiter's line", async () => {
     const kato = await vA.person('Waiter', 'Kato');
     const lule = await vA.person('Waiter', 'Lule');
     const sup = await vA.person('Supervisor', 'Nakato');
@@ -68,7 +68,7 @@ describe('RF R1: rights are the ones held in the branch the request is for', () 
 });
 
 describe('RF R2: an owner of another organisation is not an owner here', () => {
-  it('the Owner of venue B, a Waiter in venue A, cannot reset the PIN of A\'s supervisor', async () => {
+  it("the Owner of venue B, a Waiter in venue A, cannot reset the PIN of A's supervisor", async () => {
     const org2 = await w.prisma.organization.create({
       data: { name: `T15 Far Venue ${w.run}`, slug: `t15-far-${w.run}` } as any,
     });

@@ -27,7 +27,8 @@ function blank<T extends Obj>(o: T, keys: readonly string[]): T {
 export function withholdSlip<T extends Obj>(slip: T): T {
   const out = blank(slip, SLIP_AMOUNT_KEYS) as Obj;
   // The slip's own run carries the run's totals: a run of one person IS that person's pay.
-  if (out.payRun && typeof out.payRun === 'object') out.payRun = blank(out.payRun as Obj, RUN_AMOUNT_KEYS);
+  if (out.payRun && typeof out.payRun === 'object')
+    out.payRun = blank(out.payRun as Obj, RUN_AMOUNT_KEYS);
   return out as T;
 }
 
@@ -49,8 +50,7 @@ export function withholdPay<T>(
   seesPay: boolean,
 ): T {
   if (seesPay || answer === null || typeof answer !== 'object') return answer;
-  const one =
-    kind === 'slip' ? withholdSlip : kind === 'run' ? withholdRun : withholdAdjustment;
+  const one = kind === 'slip' ? withholdSlip : kind === 'run' ? withholdRun : withholdAdjustment;
   const a = answer as unknown as Obj;
   if (Array.isArray(a.data)) return { ...a, data: (a.data as Obj[]).map(one) } as unknown as T;
   return one(a) as unknown as T;

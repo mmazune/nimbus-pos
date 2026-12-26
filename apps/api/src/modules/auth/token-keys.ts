@@ -1,4 +1,10 @@
-import { createPrivateKey, createPublicKey, generateKeyPairSync, KeyObject, randomBytes } from 'crypto';
+import {
+  createPrivateKey,
+  createPublicKey,
+  generateKeyPairSync,
+  KeyObject,
+  randomBytes,
+} from 'crypto';
 
 /**
  * T15 phase 2b (a): access tokens are signed by a key pair with a key id, never by a shared
@@ -99,7 +105,8 @@ export function keyForHeader(
   if (ring.retired.has(kid)) return { refused: `key ${kid} is retired` };
   const k = ring.verify.get(kid);
   if (!k) return { refused: `key ${kid} is not trusted` };
-  if (header?.alg !== k.alg) return { refused: `key ${kid} signs ${k.alg}, not ${String(header?.alg)}` };
+  if (header?.alg !== k.alg)
+    return { refused: `key ${kid} signs ${k.alg}, not ${String(header?.alg)}` };
   return k;
 }
 

@@ -282,7 +282,10 @@ describe('BG1.1 Frontline PIN-first + Quick PIN admin (e2e)', () => {
       expect(res.body.mustChangePassword).toBe(false);
       expect(res.body.passwordLogin.enabled).toBe(true);
       // T15 2b(c): no token in the answer; the person sets the password on a venue till
-      expect(res.body.passwordLogin.passwordSetup).toMatchObject({ pending: true, acceptOn: 'TILL' });
+      expect(res.body.passwordLogin.passwordSetup).toMatchObject({
+        pending: true,
+        acceptOn: 'TILL',
+      });
       expect(JSON.stringify(res.body)).not.toMatch(/prt_/);
       expect(res.body.quickPin.setupPending).toBe(true);
       await request(app.getHttpServer())

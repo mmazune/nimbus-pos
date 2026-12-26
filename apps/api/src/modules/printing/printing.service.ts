@@ -410,7 +410,8 @@ ${body}
       extra.push(row(`Paid ${p.method}${ref}`, ugx(p.amount)));
       for (const r of back) extra.push(row(`Refunded ${p.method}${ref}`, `-${ugx(r.amount)}`));
     }
-    if (handedBack.gt(0)) extra.push(row('Kept after refunds', ugx(Decimal.max(taken.sub(handedBack), 0))));
+    if (handedBack.gt(0))
+      extra.push(row('Kept after refunds', ugx(Decimal.max(taken.sub(handedBack), 0))));
     const change = (o.metadata as { changeDue?: string } | null)?.changeDue;
     if (change && new Decimal(change).gt(0)) extra.push(row('Change', ugx(change)));
     for (const t of tips) extra.push(row(`Tip ${t.method}`, ugx(t.amount)));
@@ -545,7 +546,8 @@ ${body}
     if (done.count !== 1 && onlyClaimer && ['PRINTING', 'QUEUED'].includes(j.status)) {
       throw new ConflictException({
         code: 'JOB_TAKEN_BY_ANOTHER',
-        message: 'Only the station that took this job, or the device that asked for it, says it printed',
+        message:
+          'Only the station that took this job, or the device that asked for it, says it printed',
         status: j.status,
       });
     }

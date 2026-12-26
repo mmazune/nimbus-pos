@@ -83,7 +83,6 @@ export class InvitationLifecycleService {
     meta: { ipAddress?: string; userAgent?: string },
     extra: Record<string, unknown>,
   ) {
-
     if (invitation.status === 'ACCEPTED') {
       throw new ConflictException('Invitation already accepted');
     }

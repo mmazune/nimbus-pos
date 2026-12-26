@@ -10,7 +10,10 @@ const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex'
 /** The invitation's token, replaced by one this test knows. */
 export async function plantInvitationToken(prisma: PrismaClient, invitationId: string) {
   const token = `inv_${crypto.randomBytes(16).toString('hex')}`;
-  await prisma.invitation.update({ where: { id: invitationId }, data: { tokenHash: sha256(token) } });
+  await prisma.invitation.update({
+    where: { id: invitationId },
+    data: { tokenHash: sha256(token) },
+  });
   return token;
 }
 
@@ -26,6 +29,9 @@ export async function plantResetToken(
   });
   if (!live) throw new Error(`no live ${purpose} token for ${userId}`);
   const token = `prt_${crypto.randomBytes(24).toString('hex')}`;
-  await prisma.passwordResetToken.update({ where: { id: live.id }, data: { tokenHash: sha256(token) } });
+  await prisma.passwordResetToken.update({
+    where: { id: live.id },
+    data: { tokenHash: sha256(token) },
+  });
   return token;
 }

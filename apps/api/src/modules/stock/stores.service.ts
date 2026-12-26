@@ -522,7 +522,17 @@ export class StoresService {
             shortValue: shortBy > 0 ? unitCost.mul(shortBy).toDecimalPlaces(2) : null,
           },
         });
-        await this.bookArrival(tx, ctx, req.id, req.toStoreId, line, issued, shortBy, receiverId, unitCost);
+        await this.bookArrival(
+          tx,
+          ctx,
+          req.id,
+          req.toStoreId,
+          line,
+          issued,
+          shortBy,
+          receiverId,
+          unitCost,
+        );
       }
       const claimed = await tx.storeRequest.updateMany({
         where: { id: req.id, status: 'ISSUED' },
@@ -1150,7 +1160,13 @@ export class StoresService {
       const overNow: { inventoryItemId: string; value: string; limit: string }[] = [];
       for (const l of freshLines) {
         const item = await tx.inventoryItem.findUniqueOrThrow({ where: { id: l.inventoryItemId } });
-        const limit = await this.lineLimit(c.storeId, l.inventoryItemId, item.costPerBase, pct, fixed);
+        const limit = await this.lineLimit(
+          c.storeId,
+          l.inventoryItemId,
+          item.costPerBase,
+          pct,
+          fixed,
+        );
         if (new Decimal(l.value ?? 0).abs().gt(limit)) {
           overNow.push({
             inventoryItemId: l.inventoryItemId,

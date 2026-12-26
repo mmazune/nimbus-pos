@@ -346,7 +346,11 @@ describe('RefundsService', () => {
     expect(refundCreate).toHaveBeenCalledTimes(2);
     expect(refundCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ paymentId: 'pay-1', status: 'COMPLETED', provider: 'CASH' }),
+        data: expect.objectContaining({
+          paymentId: 'pay-1',
+          status: 'COMPLETED',
+          provider: 'CASH',
+        }),
       }),
     );
   });
