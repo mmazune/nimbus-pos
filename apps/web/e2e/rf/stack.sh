@@ -63,7 +63,7 @@ export T8_DB_URL="$DATABASE_URL"
 unset DATABASE_URL DIRECT_DATABASE_URL
 echo "rf-stack: API pid $api_pid on :4200, branch $branch" >&2
 
-export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright-rf}"
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright}"
 export PW_API_URL=http://localhost:4200 PW_BRANCH_ID="$branch" T5_SIGNIN T5_DB="$db"
 export PW_BASE_URL="${PW_BASE_URL:-http://localhost:3200}"
 cd "$root/apps/web"
