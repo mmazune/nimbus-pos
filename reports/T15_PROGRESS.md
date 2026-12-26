@@ -18,10 +18,10 @@ RF review (`rf/final-review:docs/reviews/final-review.md`):
 | phase | state | last commit |
 |---|---|---|
 | 0 merge rebuild/main, proof pictures out of git | done; `.loadmaster.toml` conflict kept both sides; check:repo green (2097 files) | `625c851c` |
-| 1 four gaps + R29 | built: `t15-phase1` 37 → 45 cases, plus 11 related specs green under TZ=UTC (194/194) | (this commit) |
-| RF fixes | next: run the probes untouched (red first), then one `fix(rf)` commit per finding | |
-| 2 reach register | todo | |
-| 2b secrets and reset tokens | todo | |
+| 1 four gaps + R29 | done: `t15-phase1` 41 cases, plus 11 related specs green under TZ=UTC | `9e264158` |
+| RF fixes | probes red first (15 of 20 red), then green: the 4 rf-* specs plus t6-stores, t13-numbers, t13-printing, t13-followups, t15-rf-fixes (61 cases); fixed: B1–B4, S1–S9, S15, S18, and three rf-rights probes with no row; S16 answered (D-S16); S9/S15 race test running | `b43a4f89` |
+| 2 reach register | done: nothing removed | `08c60851` |
+| 2b secrets and reset tokens | (d) and (e) red then green; (a)(b)(c) written in scratch, waiting for the red run of t15-tokens before they go in | |
 | 3 ready to deploy | todo | |
 | 4 final engine run | todo | |
 
@@ -45,6 +45,12 @@ RF review (`rf/final-review:docs/reviews/final-review.md`):
 - D6 R29 gates on the existing `pos:hr:compensation:read` (Owner and Accountant), not a new right. Rule 18 (Manager has every right but that one) then holds as it is.
 - D7 R29 covers payroll adjustments (bonus, advance, penalty, deduction): a named person's amount is pay.
 - D8 The venue's mode event is sent whenever the field is sent, even unchanged. With two managers switching at once, the last evaluation, run under the lock, then always reads the winning mode. The cost is one re-read of the tracked items on each save of the settings form (6 items in the seeded venue).
+
+- D9 RF findings that share a file are one commit naming each finding and its probe (`git add -p` is not available here); every other finding is its own `fix(rf)` commit.
+- D10 Three rf-rights probes had no row in the review's table (print-again of an old bill, the replay code after a 500, the old discount route). They are in `apps/api`, so they were fixed, not left red.
+- D11 The PIN setup token (`pst_`) stays in the issue-quick-pin answer: it is spent on the same device by the person, 15-minute TTL, single use. Recorded as the weakest link in `reports/T15_GAPS.md`.
+- D-S16 A mobile-money refund is not held PENDING: the reviewer's own B4 probe and the touch screens make one with no reference and expect COMPLETED. It keeps a `reference` when one is sent and otherwise records `awaitingReference: true`. The refund sheet (T14) must ask for the reference. Cash: the Refund row of a cash payment on this till is the drawer movement (B4); `REFUND_PAYOUT` stays for manual payouts, so nothing is subtracted twice.
+- D12 The reviewer's rf-money probe closed a bill with MOMO with no succeeded intent, which an older API rule refuses (400), so the probe could not reach its assertion. Its setup plants the intent [emulation]; the assertions are unchanged.
 
 ## Left out (and which milestone brings it)
 - `Branch.timezone` defaults to `UTC` in the schema and in tenancy (branch create). A venue made outside the demo loader starts as UTC until set. A default change touches the currency default too: owner ruling.
