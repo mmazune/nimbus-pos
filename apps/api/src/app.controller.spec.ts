@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -35,12 +36,12 @@ describe('AppController', () => {
       expect(result.timestamp).toBeDefined();
     });
 
-    it('should return db error when database is unreachable', async () => {
+    it('T15: answers 503 with db error when the database is unreachable', async () => {
       mockPrismaService.$queryRaw.mockRejectedValueOnce(new Error('Connection failed'));
-      const result = await controller.getHealth();
-      expect(result.status).toBe('error');
-      expect(result.db).toBe('error');
-      expect(result.timestamp).toBeDefined();
+      const err = await controller.getHealth().catch((e) => e);
+      expect(err).toBeInstanceOf(ServiceUnavailableException);
+      expect(err.getStatus()).toBe(503);
+      expect(err.getResponse()).toMatchObject({ status: 'error', db: 'error' });
     });
   });
 });
