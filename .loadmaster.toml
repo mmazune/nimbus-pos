@@ -137,3 +137,24 @@ cmd = ["corepack", "pnpm@8.15.0", "db:migrate:deploy"]
 description = "seed the throwaway database named in the shell"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "db:seed"]
+
+# RF (26 Dec 2026): the second reader's tasks, on RF's own ports only (web 3200, API 4200). The
+# inherited web-rebuild / web-e2e / web-runs use T14's :3100/:4100 and must not be run from this folder.
+[resources.rf-api-4200]
+per_checkout = 1
+
+[tasks.rf-web-rebuild]
+description = "RF: stop RF's web server, next build (API :4200), next start on :3200"
+weight = 2
+cmd = ["apps/web/e2e/rf/web.sh", "rebuild"]
+
+[tasks.rf-web-stop]
+description = "RF: stop the web server rf-web-rebuild started (by recorded PIDs)"
+weight = 1
+cmd = ["apps/web/e2e/rf/web.sh", "stop"]
+
+[tasks.rf-browser]
+description = "RF: Playwright on a fresh demo venue (API :4200, web :3200); pass playwright args after --"
+weight = 2
+cmd = ["sh", "-c", "T1_FLOOR_FIXTURE=1 exec apps/web/e2e/rf/stack.sh npx playwright test --reporter=line \"$@\"", "rf-browser"]
+uses = { rf-api-4200 = 1 }
