@@ -12,15 +12,20 @@ export function kampalaClock(at: Date) {
 /**
  * T9 phase 5 — the happy-hour price of an item at a moment, or null. A window may cross
  * midnight (start > end): then it runs from start on the listed day into the next morning.
+ *
+ * T15 phase 1 (b): a line with a serving takes only a window set for that serving (its own
+ * price: a double is never charged the single's happy price); a line without a serving takes
+ * only a window set without one. Omitting the serving keeps T9's meaning.
  */
 export async function happyHourPrice(
   db: Prisma.TransactionClient | { happyHour: Prisma.TransactionClient['happyHour'] },
   branchId: string,
   menuItemId: string,
   at: Date,
+  menuItemServingId: string | null = null,
 ): Promise<{ id: string; price: Decimal } | null> {
   const rows = await db.happyHour.findMany({
-    where: { branchId, menuItemId, isActive: true },
+    where: { branchId, menuItemId, menuItemServingId, isActive: true },
     orderBy: { createdAt: 'desc' },
   });
   const { day, minute } = kampalaClock(at);

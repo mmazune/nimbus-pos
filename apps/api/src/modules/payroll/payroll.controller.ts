@@ -12,6 +12,7 @@ import {
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
+import { withholdPay } from './pay-privacy';
 
 @Controller('payroll')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -67,14 +68,17 @@ export class PayrollController {
     @Query('employeeId') employeeId: string,
     @Query('skip') skip: string,
     @Query('take') take: string,
+    @CurrentUser() user: { id: string },
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.payrollService.listPayrollAdjustments(ctx, {
+    const list = await this.payrollService.listPayrollAdjustments(ctx, {
       employeeId,
       skip: skip ? Number(skip) : undefined,
       take: take ? Number(take) : undefined,
     });
+    // R29: who had an adjustment and of what kind, yes; how much, only with the payroll right.
+    return withholdPay(list, 'adjustment', await this.payrollService.seesPay(ctx, user.id));
   }
 
   // ── Pay Runs ──
@@ -87,10 +91,11 @@ export class PayrollController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.payrollService.buildPayRun(user.id, ctx, dto, {
+    const run = await this.payrollService.buildPayRun(user.id, ctx, dto, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
     });
+    return withholdPay(run, 'run', await this.payrollService.seesPay(ctx, user.id));
   }
 
   @Patch('runs/:id/approve')
@@ -102,10 +107,11 @@ export class PayrollController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.payrollService.approvePayRun(user.id, ctx, id, dto, {
+    const run = await this.payrollService.approvePayRun(user.id, ctx, id, dto, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
     });
+    return withholdPay(run, 'run', await this.payrollService.seesPay(ctx, user.id));
   }
 
   @Patch('runs/:id/pay')
@@ -117,7 +123,7 @@ export class PayrollController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    const answer = await this.bg3.guard(
       {
         req,
         scope: 'payroll.runs.pay',
@@ -136,20 +142,32 @@ export class PayrollController {
           userAgent: req.headers['user-agent'],
         }),
     );
+    // R29: withheld on the way out, so a replayed answer is withheld for its reader too.
+    return withholdPay(answer, 'run', await this.payrollService.seesPay(ctx, user.id));
   }
 
   @Get('runs')
   @Permissions('pos:payroll:runs:read')
-  async listPayRuns(@Query() query: ListPayRunsQueryDto, @Req() req: Request) {
+  async listPayRuns(
+    @Query() query: ListPayRunsQueryDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     const ctx = (req as any).branchContext;
-    return this.payrollService.listPayRuns(ctx, query);
+    const runs = await this.payrollService.listPayRuns(ctx, query);
+    return withholdPay(runs, 'run', await this.payrollService.seesPay(ctx, user.id));
   }
 
   @Get('runs/:id')
   @Permissions('pos:payroll:runs:read')
-  async getPayRun(@Param('id') id: string, @Req() req: Request) {
+  async getPayRun(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     const ctx = (req as any).branchContext;
-    return this.payrollService.getPayRun(ctx, id);
+    const run = await this.payrollService.getPayRun(ctx, id);
+    return withholdPay(run, 'run', await this.payrollService.seesPay(ctx, user.id));
   }
 
   // ── Own pay slips (T6): any signed-in person, own slips only ──
@@ -187,22 +205,29 @@ export class PayrollController {
     @Query('employeeId') employeeId: string,
     @Query('skip') skip: string,
     @Query('take') take: string,
+    @CurrentUser() user: { id: string },
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.payrollService.listPaySlips(ctx, {
+    const slips = await this.payrollService.listPaySlips(ctx, {
       payRunId,
       employeeId,
       skip: skip ? Number(skip) : undefined,
       take: take ? Number(take) : undefined,
     });
+    return withholdPay(slips, 'slip', await this.payrollService.seesPay(ctx, user.id));
   }
 
   @Get('slips/:id')
   @Permissions('pos:payroll:slips:read')
-  async getPaySlip(@Param('id') id: string, @Req() req: Request) {
+  async getPaySlip(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     const ctx = (req as any).branchContext;
-    return this.payrollService.getPaySlip(ctx, id);
+    const slip = await this.payrollService.getPaySlip(ctx, id);
+    return withholdPay(slip, 'slip', await this.payrollService.seesPay(ctx, user.id));
   }
 
   // ── Pay Slips (ROADMAP M30 canonical path aliases) ──
@@ -214,21 +239,19 @@ export class PayrollController {
     @Query('employeeId') employeeId: string,
     @Query('skip') skip: string,
     @Query('take') take: string,
+    @CurrentUser() user: { id: string },
     @Req() req: Request,
   ) {
-    const ctx = (req as any).branchContext;
-    return this.payrollService.listPaySlips(ctx, {
-      payRunId,
-      employeeId,
-      skip: skip ? Number(skip) : undefined,
-      take: take ? Number(take) : undefined,
-    });
+    return this.listPaySlips(payRunId, employeeId, skip, take, user, req);
   }
 
   @Get('payslips/:id')
   @Permissions('pos:payroll:slips:read')
-  async getPaySlipAlias(@Param('id') id: string, @Req() req: Request) {
-    const ctx = (req as any).branchContext;
-    return this.payrollService.getPaySlip(ctx, id);
+  async getPaySlipAlias(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    return this.getPaySlip(id, user, req);
   }
 }

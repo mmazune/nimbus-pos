@@ -1,4 +1,5 @@
 import { allocateNumber } from '../../common/numbering/allocate';
+import { localDayRange, parseBranchDateTime, resolveZone } from '../../common/day/branch-time';
 import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
   Injectable,
@@ -82,7 +83,18 @@ export class EventsService {
 
   // ── Create Event ──
 
+  /** T15 phase 1 (d): a time typed without an offset is the branch's own wall-clock time. */
+  private async branchTime(ctx: BranchContext) {
+    const b = await this.prisma.branch.findUnique({
+      where: { id: ctx.branchId },
+      select: { timezone: true },
+    });
+    const zone = resolveZone(b?.timezone);
+    return (v: string) => parseBranchDateTime(v, zone);
+  }
+
   async createEvent(userId: string, ctx: BranchContext, dto: CreateEventDto, meta: RequestMeta) {
+    const at = await this.branchTime(ctx);
     if (dto.venueTableId) {
       const table = await this.prisma.table.findFirst({
         where: { id: dto.venueTableId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -100,10 +112,10 @@ export class EventsService {
           eventNumber,
           title: dto.title,
           description: dto.description || null,
-          startsAt: new Date(dto.startsAt),
-          endsAt: dto.endsAt ? new Date(dto.endsAt) : null,
-          bookingOpensAt: dto.bookingOpensAt ? new Date(dto.bookingOpensAt) : null,
-          bookingClosesAt: dto.bookingClosesAt ? new Date(dto.bookingClosesAt) : null,
+          startsAt: at(dto.startsAt),
+          endsAt: dto.endsAt ? at(dto.endsAt) : null,
+          bookingOpensAt: dto.bookingOpensAt ? at(dto.bookingOpensAt) : null,
+          bookingClosesAt: dto.bookingClosesAt ? at(dto.bookingClosesAt) : null,
           capacity: dto.capacity,
           status: EventStatus.DRAFT,
           venueTableId: dto.venueTableId || null,
@@ -155,6 +167,7 @@ export class EventsService {
     meta: RequestMeta,
   ) {
     const event = await this.findEventOrFail(id, ctx);
+    const at = await this.branchTime(ctx);
 
     if (event.status !== EventStatus.DRAFT) {
       throw new BadRequestException('Only DRAFT events can be edited');
@@ -172,10 +185,10 @@ export class EventsService {
       data: {
         title: dto.title,
         description: dto.description,
-        startsAt: dto.startsAt ? new Date(dto.startsAt) : undefined,
-        endsAt: dto.endsAt ? new Date(dto.endsAt) : undefined,
-        bookingOpensAt: dto.bookingOpensAt ? new Date(dto.bookingOpensAt) : undefined,
-        bookingClosesAt: dto.bookingClosesAt ? new Date(dto.bookingClosesAt) : undefined,
+        startsAt: dto.startsAt ? at(dto.startsAt) : undefined,
+        endsAt: dto.endsAt ? at(dto.endsAt) : undefined,
+        bookingOpensAt: dto.bookingOpensAt ? at(dto.bookingOpensAt) : undefined,
+        bookingClosesAt: dto.bookingClosesAt ? at(dto.bookingClosesAt) : undefined,
         capacity: dto.capacity,
         venueTableId: dto.venueTableId,
         venueNotes: dto.venueNotes,
@@ -887,11 +900,12 @@ export class EventsService {
     if (query.status) where.status = query.status;
 
     if (query.date) {
-      const dayStart = new Date(query.date);
-      dayStart.setUTCHours(0, 0, 0, 0);
-      const dayEnd = new Date(query.date);
-      dayEnd.setUTCHours(23, 59, 59, 999);
-      where.startsAt = { gte: dayStart, lte: dayEnd };
+      // T15 phase 1 (d): the day's edges are the branch's own midnights, as for reservations.
+      const b = await this.prisma.branch.findUnique({
+        where: { id: ctx.branchId },
+        select: { timezone: true },
+      });
+      where.startsAt = localDayRange(query.date, resolveZone(b?.timezone));
     }
 
     if (query.search) {

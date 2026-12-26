@@ -51,6 +51,8 @@ describe('EventsService', () => {
     prisma = {
       // T9: numbers are the numeric MAX of their shape (none yet: the first is 000001).
       $queryRaw: jest.fn().mockResolvedValue([{ max: null }]),
+      // T15 phase 1 (d): times are read in the branch's own zone.
+      branch: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Kampala' }) },
       event: {
         findFirst: jest.fn(),
         findMany: jest.fn(),

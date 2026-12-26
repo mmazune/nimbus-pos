@@ -381,10 +381,12 @@ export class OrdersService {
     // T2 phase 1 (E2): offers. The offer replaces the item's own price; a chosen serving keeps
     // its serving price. The normal price is kept beside the line.
     let offerBase: Decimal | null = null;
-    if (!menuItemServingId) {
-      if (lockedOfferBase !== undefined && lockedOfferBase !== null) {
-        offerBase = new Decimal(lockedOfferBase);
-      } else if (menuItem.isOffer && menuItem.offerPrice !== null) {
+    if (lockedOfferBase !== undefined && lockedOfferBase !== null) {
+      // A price agreed when the line was added stays (T15: with or without a serving; before
+      // T15 a serving line never had one, so nothing that existed changes).
+      offerBase = new Decimal(lockedOfferBase);
+    } else if (!menuItemServingId) {
+      if (menuItem.isOffer && menuItem.offerPrice !== null) {
         offerBase = new Decimal(menuItem.offerPrice);
       } else {
         // T9 phase 5: a happy-hour price for this item now is an offer like any other; the
@@ -392,6 +394,12 @@ export class OrdersService {
         const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date());
         if (hh) offerBase = hh.price;
       }
+    } else {
+      // T15 phase 1 (b): a serving takes the happy price set for that serving, never the
+      // item's (a double is not charged the single's happy price). The serving's own price
+      // stays beside the line as its normal price.
+      const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date(), menuItemServingId);
+      if (hh) offerBase = hh.price;
     }
 
     if (menuItemServingId) {
@@ -709,7 +717,13 @@ export class OrdersService {
 
     // T9 phase 5: a line priced by a happy hour is written down (Exceptions report).
     if (pricing.offerBasePrice && pricing.normalPrice) {
-      const hh = await happyHourPrice(this.prisma, ctx.branchId, dto.menuItemId, new Date());
+      const hh = await happyHourPrice(
+        this.prisma,
+        ctx.branchId,
+        dto.menuItemId,
+        new Date(),
+        dto.menuItemServingId ?? null,
+      );
       if (hh && hh.price.eq(pricing.offerBasePrice)) {
         await this.audit.log({
           actorUserId: userId,
@@ -726,6 +740,7 @@ export class OrdersService {
               .toFixed(2),
             detail: {
               happyHourId: hh.id,
+              menuItemServingId: dto.menuItemServingId ?? null,
               normal: pricing.normalPrice.toString(),
               happy: hh.price.toFixed(2),
             },

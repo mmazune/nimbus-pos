@@ -1,5 +1,5 @@
 import { rightsHere } from '../../common/auth/rights-here';
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { JobRole, PrepStation, Prisma, StockAvailabilityMode } from '@prisma/client';
 import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma';
@@ -11,6 +11,7 @@ import {
   MENU_AVAILABILITY_CHANGED,
   MenuAvailabilityChangedEvent,
 } from '../menu/availability-engine';
+import { VENUE_STOCK_MODE_CHANGED, VenueStockModeChangedEvent } from './venue-stock-mode.event';
 
 type Db = Prisma.TransactionClient | PrismaService;
 type Tx = Prisma.TransactionClient;
@@ -52,6 +53,8 @@ export interface StockSkip {
  */
 @Injectable()
 export class StockAvailabilityService {
+  private readonly logger = new Logger(StockAvailabilityService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
@@ -403,6 +406,52 @@ export class StockAvailabilityService {
         await this.evaluateItem(this.prisma, ctx, id);
       } catch {
         /* an alert never breaks the change that caused it */
+      }
+    }
+  }
+
+  /**
+   * T15 phase 1 (a): the venue's mode changed (PATCH /api/settings). Every tracked item in every
+   * branch that follows the venue's mode (its own mode is null) is evaluated again, so a switch to
+   * BLOCK raises ITEM_SOLD_OUT for each item at zero and a switch away clears it. Items with their
+   * own mode are untouched. One organisation's evaluations run one at a time (an advisory lock),
+   * so with two switches at once the last evaluation reads the mode that won.
+   */
+  @OnEvent(VENUE_STOCK_MODE_CHANGED, { async: true, promisify: true })
+  async onVenueModeChanged(e: VenueStockModeChangedEvent) {
+    // One short transaction per branch, so one busy branch never holds the others' alerts.
+    const branches = await this.prisma.menuItem.groupBy({
+      by: ['branchId'],
+      where: { orgId: e.orgId, stockAvailabilityMode: null, soldAs: { not: 'NOT_TRACKED' } },
+    });
+    for (const { branchId } of branches) {
+      try {
+        await this.prisma.$transaction(
+          async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`venue-stock-mode:${branchId}`}))`;
+            const items = await tx.menuItem.findMany({
+              where: {
+                orgId: e.orgId,
+                branchId,
+                stockAvailabilityMode: null,
+                soldAs: { not: 'NOT_TRACKED' },
+              },
+              select: { id: true },
+              orderBy: { id: 'asc' },
+            });
+            for (const it of items) {
+              await this.evaluateItem(tx, { organizationId: e.orgId, branchId }, it.id);
+            }
+          },
+          { timeout: 60_000, maxWait: 15_000 },
+        );
+      } catch (err) {
+        // An alert never breaks the change that caused it, but it is never lost in silence.
+        this.logger.error(
+          `venue stock mode ${e.from ?? '-'}→${e.to}: alerts for branch ${branchId} not re-read: ${
+            err instanceof Error ? err.message : String(err)
+          }`,
+        );
       }
     }
   }

@@ -29,6 +29,8 @@ export class OpenItemDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) quantity?: number;
   @IsOptional() @IsIn(['KITCHEN', 'BAR', 'COLD_KITCHEN', 'DESSERT']) station?: PrepStation;
   @IsOptional() @IsString() @MaxLength(12) supervisorPin?: string;
+  /** T15 phase 1 (c): the seat, 1 to 50, as `guest` on any other line. */
+  @IsOptional() @IsInt() @Min(1) @Max(50) guest?: number;
 }
 export class PriceChangeDto {
   @Matches(MONEY) price!: string;
@@ -66,6 +68,8 @@ export class HappyHourDto {
   @IsArray() @ArrayMinSize(1) @IsInt({ each: true }) days!: number[];
   @Matches(/^\d{2}:\d{2}$/) from!: string;
   @Matches(/^\d{2}:\d{2}$/) to!: string;
+  /** T15 phase 1 (b): set = this serving only, at this price; omitted = the item without one. */
+  @IsOptional() @IsString() menuItemServingId?: string;
 }
 
 type Me = {

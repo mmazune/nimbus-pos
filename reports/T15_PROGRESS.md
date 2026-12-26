@@ -7,21 +7,51 @@ Folder `~/Code/nimbus-t15`. API port 4300, Redis `redis-t15` on 6301 (only if ne
 Rules: `rebuild/main:docs/prompts/{T15-engines-final,LONG-RUN-RULES,LOCAL-RUN}.md`.
 
 Preflight [live, 26 Dec 2026]: `t11/touch-2` 53d4bf6d, `t12/back-office-2` 96326de2, `t13/engines-4` a94ea307 — all match.
-RF review (`rf/final-review:docs/reviews/final-review.md`): not there yet at phase 1 start.
+
+RF review (`rf/final-review:docs/reviews/final-review.md`):
+- Not there at phase 1 start.
+- Read after phase 1 was built: v1 at `6eb52494`, the local, unpushed ref of RF's own worktree. The pushed `origin/rf/final-review` (`1e890085`) is still v0 ("none yet").
+- v1 gives T15 blockers B1-B4, should-fix S1-S9, S15, S16 and S18, and notes N1-N4 and N6-N8. Every finding is graded [code].
+- Probes `apps/api/test/rf-{momo,money,stock,rights}.e2e-spec.ts` were copied in unchanged.
+- Re-read the review before each phase.
 
 | phase | state | last commit |
 |---|---|---|
 | 0 merge rebuild/main, proof pictures out of git | done; `.loadmaster.toml` conflict kept both sides; check:repo green (2097 files) | `625c851c` |
-| 1 four gaps + R29 | in progress | |
+| 1 four gaps + R29 | built: `t15-phase1` 37 → 45 cases, plus 11 related specs green under TZ=UTC (194/194) | (this commit) |
+| RF fixes | next: run the probes untouched (red first), then one `fix(rf)` commit per finding | |
 | 2 reach register | todo | |
 | 2b secrets and reset tokens | todo | |
 | 3 ready to deploy | todo | |
 | 4 final engine run | todo | |
 
-## Next
-Phase 1.
+## Phase 1 in short
+- **(a)** `PATCH /api/settings` with `stockAvailabilityMode` sends `stock.venue-mode.changed`. The stock service re-reads ITEM_SOLD_OUT and ITEM_LOW for every tracked item that follows the venue's mode. It does this one branch at a time, under an advisory lock, before the answer returns.
+- **(b)** A happy-hour window may name one serving (`menuItemServingId`, new column). A serving line takes its own serving's happy price.
+- **(c)** `POST /api/pos/orders/:id/open-item` takes `guest` (1-50). Split by seat carries the open item.
+- **(d)** Reservations and events read and write times in the branch's zone (`common/day/branch-time.ts`). A time with no offset is read as the branch's wall clock. Lists by `date` use the branch's day. Reservation rows gain `localDay`.
+- **R29**:
+  - Slip, run and adjustment amounts are withheld (null, plus `payWithheld: true`) from anyone without `pos:hr:compensation:read`, which means everyone but Owner and Accountant. This includes the slip's nested run.
+  - `/my-slips` stays whole.
+  - People in payroll answers are reduced to the colleague projection.
+  - Pay amounts are out of new audit rows.
 
 ## Decisions taken
-- D1 Throwaway databases are `nimbus_event_t15_<x>` (`tools/t15-fresh-db.sh`, a copy of T13's with `--empty` for restore drills).
+- D1 Throwaway databases are named `nimbus_event_t15_<x>` (`tools/t15-fresh-db.sh`, a copy of T13's, with `--empty` for restore drills).
+- D2 The router allows one push an hour and three a day on this branch. The branch is pushed at phase ends, not per commit.
+- D3 Happy hour per serving: a window is for the item (no serving) or for one serving, each with its own price. An item-level window does not price a serving line: a bottle and a jug cannot share one happy price. A serving with no window of its own keeps its normal price. The price is fixed when the line is added (the locked offer base), and an edit keeps it.
+- D4 Reservations and events use the calendar day in the branch's own zone; an unknown zone falls back to Africa/Kampala. `Branch.timezone`'s schema default of `UTC` and the tenancy default are left alone; that is listed under Left out.
+- D5 The phase-0 baseline e2e (`reports/proof/T15/phase0_baseline_e2e.log`) is void: source was edited while it ran, so ts-jest compiled half-made files and 21 suites did not compile. T13's 0 failed at `a94ea307` (1,451 passed) is the pre-merge baseline. Rule kept since: no source edit while a run is in this folder.
+- D6 R29 gates on the existing `pos:hr:compensation:read` (Owner and Accountant), not a new right. Rule 18 (Manager has every right but that one) then holds as it is.
+- D7 R29 covers payroll adjustments (bonus, advance, penalty, deduction): a named person's amount is pay.
+- D8 The venue's mode event is sent whenever the field is sent, even unchanged. With two managers switching at once, the last evaluation, run under the lock, then always reads the winning mode. The cost is one re-read of the tracked items on each save of the settings form (6 items in the seeded venue).
 
-## Left out
+## Left out (and which milestone brings it)
+- `Branch.timezone` defaults to `UTC` in the schema and in tenancy (branch create). A venue made outside the demo loader starts as UTC until set. A default change touches the currency default too: owner ruling.
+- Staff bank details: no such field exists in the schema, so none is stored or shown.
+
+## Screens must change (Done-when 6)
+- Happy hour: a serving picker when setting a window (`menuItemServingId`).
+- Payroll (manager): show "withheld" where `payWithheld` is true, never 0.
+- Open item: a seat picker (`guest`).
+- Reservations: may show `localDay`; the date sent is already the local day, so nothing breaks.
