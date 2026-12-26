@@ -30,5 +30,8 @@ export const BG3_ERROR_CODES = {
     IDEMPOTENCY_CONFLICT: 'IDEMPOTENCY_KEY_PAYLOAD_MISMATCH',
     IDEMPOTENCY_IN_FLIGHT: 'IDEMPOTENCY_IN_FLIGHT',
     IDEMPOTENCY_BAD_KEY: 'IDEMPOTENCY_KEY_INVALID',
+    // T15 (RF probe "a key whose outcome is unknown"): the first request ended in a 5xx; the
+    // device looks at the result and sends a new key.
+    IDEMPOTENCY_OUTCOME_UNKNOWN: 'IDEMPOTENCY_OUTCOME_UNKNOWN',
     MAINTENANCE_BLOCKED: 'MAINTENANCE_WINDOW_BLOCKED',
 } as const;

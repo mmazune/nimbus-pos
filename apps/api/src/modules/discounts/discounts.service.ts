@@ -138,6 +138,29 @@ export class DiscountsService {
 
   // ── Approve Discount ──
 
+  /**
+   * T15 (RF probe "an answer always goes through the request"): a discount asked on the device
+   * is answered on its request, where the stale-bill check lives; the old routes refuse it.
+   */
+  private async refuseIfAskedOnRequest(ctx: BranchContext, discountId: string) {
+    const open = await this.prisma.approvalRequest.findFirst({
+      where: {
+        branchId: ctx.branchId,
+        subjectType: 'Discount',
+        subjectId: discountId,
+        status: 'PENDING',
+      },
+      select: { id: true },
+    });
+    if (open) {
+      throw new ConflictException({
+        code: 'ANSWER_THE_REQUEST',
+        message: 'This discount was asked on a request: answer it there',
+        approvalRequestId: open.id,
+      });
+    }
+  }
+
   async approveDiscount(
     userId: string,
     ctx: BranchContext,
@@ -153,6 +176,7 @@ export class DiscountsService {
     if (discount.status !== 'PENDING') {
       throw new ConflictException(`Cannot approve a discount in ${discount.status} status`);
     }
+    await this.refuseIfAskedOnRequest(ctx, discountId);
 
     // Verify order is still in a discountable state
     const order = await this.prisma.order.findUnique({
@@ -245,6 +269,7 @@ export class DiscountsService {
     if (discount.status !== 'PENDING') {
       throw new ConflictException(`Cannot reject a discount in ${discount.status} status`);
     }
+    await this.refuseIfAskedOnRequest(ctx, discountId);
 
     // Concurrency-safe claim (see approveDiscount).
     const rejectedAt = new Date();

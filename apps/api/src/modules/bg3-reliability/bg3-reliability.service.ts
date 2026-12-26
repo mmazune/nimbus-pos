@@ -204,14 +204,18 @@ export class Bg3ReliabilityService {
                 (/^idempotency conflict$/i.test(msg) ||
                     /Idempotency-Key reused/i.test(msg) ||
                     /different request payload/i.test(msg) ||
-                    /^Idempotent request already in flight$/i.test(msg));
+                    /^Idempotent request already in flight$/i.test(msg) ||
+                    /ended in an error after it may have been saved/i.test(msg));
             if (isIdempotencyConflict) {
                 const inFlight = /in.?flight/i.test(msg);
+                const unknown = /may have been saved/i.test(msg);
                 throw new HttpException(
                     {
-                        code: inFlight
-                            ? BG3_ERROR_CODES.IDEMPOTENCY_IN_FLIGHT
-                            : BG3_ERROR_CODES.IDEMPOTENCY_CONFLICT,
+                        code: unknown
+                            ? BG3_ERROR_CODES.IDEMPOTENCY_OUTCOME_UNKNOWN
+                            : inFlight
+                              ? BG3_ERROR_CODES.IDEMPOTENCY_IN_FLIGHT
+                              : BG3_ERROR_CODES.IDEMPOTENCY_CONFLICT,
                         message: msg,
                         scope,
                     },
