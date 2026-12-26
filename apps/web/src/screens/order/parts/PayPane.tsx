@@ -292,7 +292,8 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
       <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay data-order-pending={waiting.id}>
         <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-12">
           <div className="flex items-center justify-between gap-kit-12">
-            <Text variant="cap" tone="muted">Mobile money</Text>
+            {/* RF N5: more than one waiting is settled one after the other; the count says so. */}
+            <Text variant="cap" tone="muted">{pending.length > 1 ? `Mobile money · 1 of ${pending.length} waiting` : "Mobile money"}</Text>
             <Pill tone="amber">{since ? `Pending since ${since}` : "Pending"}</Pill>
           </div>
           <span className="text-kit-big text-kit-text">{formatMoney(waiting.amountMinor)}</span>
