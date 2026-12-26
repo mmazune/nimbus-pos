@@ -45,6 +45,12 @@ export const RIGHTS_RULINGS: Record<string, RightsRuling> = {
     why: "07 Money: a refund after the day is a manager's; a climbed request reaches managers.",
   },
 
+  // ── RF S22 (T15): a seeded key the matrix file has no row for ──
+  'pos:menu:availability:write': {
+    holders: ['Owner', 'Manager', 'Supervisor', 'Chef', 'Bartender'],
+    why: 'T2 phase 1 / E2: the station that runs out (chef, bartender) marks an item sold out or back on, the supervisor and manager may too. The holders the seed has given since T2; the matrix file (outside T15) still needs the row.',
+  },
+
   // ── Phase 4: stock that moves (new keys; 03-stock-stores-availability.md section 11) ──
   'pos:stock:read': {
     holders: ['Owner', 'Manager', 'Supervisor', 'Chef', 'Bartender', 'Stock Manager', 'Accountant'],

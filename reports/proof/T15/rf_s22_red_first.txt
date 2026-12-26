@@ -1,0 +1,10 @@
+loadmaster: #21195 `api-e2e` started
+    ✕ every key the seed grants to a matrix role is in the matrix, a ruling or the deferred list (3 ms)
+    - Expected  - 1
+    + Received  + 3
+    - Array []
+    + Array [
+    +   "pos:menu:availability:write: seeded [Bartender, Chef, Manager, Owner, Supervisor]",
+    + ]
+Tests:       1 failed, 5 skipped, 6 total
+loadmaster: #21195 `api-e2e` failed in 9.2s (exit 1)

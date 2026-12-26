@@ -1,0 +1,9 @@
+loadmaster: #21198 `api-e2e` started
+    ✓ every key in the matrix has exactly its holders among the matrix roles (2 ms)
+    ✓ every key the seed grants to a matrix role is in the matrix, a ruling or the deferred list
+    ✓ the deferred keys have no row and no holder (decision D8) (2 ms)
+    ✓ R14 line 1: the manager holds every right except pos:hr:compensation:read (1 ms)
+    ✓ R14 line 2: waiter, cashier and supervisor hold no accounting, finance, procurement or payroll right (1 ms)
+    ✓ the permission guard refuses exactly the roles the matrix says lack the keys (21313 ms)
+Tests:       6 passed, 6 total
+loadmaster: #21198 `api-e2e` passed in 30s (exit 0)
