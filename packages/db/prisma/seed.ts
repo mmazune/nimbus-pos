@@ -8155,6 +8155,15 @@ async function main(): Promise<void> {
       '\n',
   );
 
+  // T15 phase 3: SEED_SCOPE=rights stops here — AppConfig, roles, rights and the rulings, and
+  // nothing invented (no demo organisation, people, PINs or menu). This is the only part of the
+  // seed a real venue's database gets; the venue itself is loaded the demo-venue loader's way
+  // (docs/deploy/RUNBOOK.md).
+  if (process.env.SEED_SCOPE === 'rights') {
+    console.log('🌱 Rights only (SEED_SCOPE=rights): no demo data written.\n');
+    return;
+  }
+
   // 5) Seed Demo Users
   console.log('── Users ──');
   const usersResult = await seedUsers();

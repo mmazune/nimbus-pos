@@ -21,7 +21,7 @@ RF review (`rf/final-review:docs/reviews/final-review.md`):
 | 1 four gaps + R29 | done: `t15-phase1` 41 cases, plus 11 related specs green under TZ=UTC | `9e264158` |
 | RF fixes | probes red first (15 of 20 red), then green: the 4 rf-* specs plus t6-stores, t13-numbers, t13-printing, t13-followups, t15-rf-fixes (61 cases); fixed: B1–B4, S1–S9, S15, S18, and three rf-rights probes with no row; S16 answered (D-S16); S9/S15 race test running | `b43a4f89` |
 | 2 reach register | done: nothing removed | `08c60851` |
-| 2b secrets and reset tokens | (d) and (e) red then green; (a)(b)(c) written in scratch, waiting for the red run of t15-tokens before they go in | |
+| 2b secrets and reset tokens | (d) and (e) red then green (`d86549d2`); (a)(b)(c) and RF R1/R2 red first (12 of 13 red on their own assertion), applied, green run going | `d86549d2` |
 | 3 ready to deploy | todo | |
 | 4 final engine run | todo | |
 
@@ -50,7 +50,16 @@ RF review (`rf/final-review:docs/reviews/final-review.md`):
 - D10 Three rf-rights probes had no row in the review's table (print-again of an old bill, the replay code after a 500, the old discount route). They are in `apps/api`, so they were fixed, not left red.
 - D11 The PIN setup token (`pst_`) stays in the issue-quick-pin answer: it is spent on the same device by the person, 15-minute TTL, single use. Recorded as the weakest link in `reports/T15_GAPS.md`.
 - D-S16 A mobile-money refund is not held PENDING: the reviewer's own B4 probe and the touch screens make one with no reference and expect COMPLETED. It keeps a `reference` when one is sent and otherwise records `awaitingReference: true`. The refund sheet (T14) must ask for the reference. Cash: the Refund row of a cash payment on this till is the drawer movement (B4); `REFUND_PAYOUT` stays for manual payouts, so nothing is subtracted twice.
-- D12 The reviewer's rf-money probe closed a bill with MOMO with no succeeded intent, which an older API rule refuses (400), so the probe could not reach its assertion. Its setup plants the intent [emulation]; the assertions are unchanged.
+- D12 The reviewer's rf-money probe closed a bill with MOMO with no succeeded intent, which an older API rule refuses (400). Superseded: review v2 (`f98992c2`) changed that probe to a card refund itself, and the tree now carries the reviewer's v2 file unchanged.
+- D13 "Every real case from E1 onwards" is read as the engine-track specs: `e1*`, `e1f*`, `t2*`, `t6*`, `t9*`, `t13*`, `rt6*`, `rt9*`, `rf-*`, `t15-*`. They run three times in a row in phase 4.
+- D14 The root `package.json` (outside T15's folders) gains `check:secrets` and `verify`. 2b (e) asks for a scan on every change, and the router's `ccr ci` runs `pnpm verify` before every push; there is no other door with Actions off. Additive; listed for the owner.
+- D15 A password set on a till is opened only by someone who already holds every right the account will have in that branch (`assertActorCoversTarget`). Without it, the in-person path would let a Manager set the Owner's or the Accountant's password, and so read pay (rule 18, R29). So t6-private and t9-self-review, which had a Manager accept an Accountant's invitation, now have the Owner open it.
+- D16 Waste counts `MISSING` movements only when the reason is `TRANSIT_LOSS` (S18). A `MISSING` take-out by hand opens a count task and an alert, as before T15, and is not called waste until the count says so.
+- D17 Review v2 arrived mid-run (`f98992c2`) with R1 and R2 for T15, graded [code], "probe to write before the fix". Both probes were written and run red first (`t15-rf-r1r2`), then fixed. v2's S19, S20 and S21 are the three probes D10 called rowless.
+- D18 The contract test's baseline was recorded on the pre-T15 code: an export of `d21d847f` (`git archive`, not a worktree) in the scratchpad, on its own database `nimbus_event_t15_base`, with the T15 spec copied in. Every question must answer 2xx in both runs.
+- D20 "eslint clean on changed files" is read as T13 read it: 0 errors, warnings allowed (`no-explicit-any`, as around them). The 435 prettier errors in the changed files, most older than T15, were fixed by running the repository's own prettier on exactly those files; no lint script with `--fix`.
+- D21 The reviewer's four probe files (`rf-momo`, `rf-money`, `rf-rights`, `rf-stock`) are kept byte-identical to `rf/final-review` and left out of formatting and of the eslint set, so that what passes is the reviewer's own probe.
+- D19 `main.ts` runs the start-up guard and reads the key ring before it loads the application module, so a refused production start opens no database and no listener.
 
 ## Left out (and which milestone brings it)
 - `Branch.timezone` defaults to `UTC` in the schema and in tenancy (branch create). A venue made outside the demo loader starts as UTC until set. A default change touches the currency default too: owner ruling.
