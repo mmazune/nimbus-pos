@@ -70,6 +70,78 @@ describe('RF print jobs: only the station that took a job says it printed', () =
   });
 });
 
+describe('RF numbers under load', () => {
+  it('30 bills opened at once and 10 bills printed at once: every number once, none refused', async () => {
+    const tables = [];
+    for (let i = 0; i < 30; i++) tables.push(await table());
+    const opened = await Promise.all(
+      tables.map((t) =>
+        http()
+          .post('/api/pos/orders')
+          .set(v.as(waiter.token))
+          .send({ serviceType: 'DINE_IN', tableId: t }),
+      ),
+    );
+    expect(opened.map((r) => r.status).filter((s) => s !== 201)).toEqual([]);
+    const numbers = opened.map((r) => r.body.orderNumber);
+    expect(new Set(numbers).size).toBe(30);
+    const ten = opened.slice(0, 10).map((r) => r.body.id as string);
+    for (const id of ten)
+      await http()
+        .post(`/api/pos/orders/${id}/items`)
+        .set(v.as(waiter.token))
+        .send({ menuItemId: dish, quantity: 1 });
+    const prints = await Promise.all(
+      ten.map((id) => http().post(`/api/pos/orders/${id}/bill/print`).set(v.as(waiter.token)).send({})),
+    );
+    expect(prints.map((r) => r.status).filter((s) => s !== 201)).toEqual([]);
+    expect(new Set(prints.map((r) => r.body.bill.billNumber)).size).toBe(10);
+  });
+});
+
+describe('RF replay: a key whose outcome is unknown tells the device what to do', () => {
+  it('a key left in flight past its expiry [emulation: set by SQL after a real add] answers with a code, and adds nothing', async () => {
+    const o = await orderWith(w, v, waiter, await table(), [], false);
+    const key = `rf-inflight-${w.run}`;
+    const add = () =>
+      http()
+        .post(`/api/pos/orders/${o.orderId}/items`)
+        .set(v.as(waiter.token))
+        .set('Idempotency-Key', key)
+        .send({ menuItemId: dish, quantity: 1 });
+    expect((await add()).status).toBe(201); // control
+    const marked = await w.prisma.idempotencyKey.updateMany({
+      where: { key },
+      data: { status: 'IN_FLIGHT', completedAt: null, expiresAt: new Date(Date.now() - 60_000) },
+    });
+    expect(marked.count).toBe(1); // control: the key was recorded
+    const again = await add();
+    expect(again.status).toBe(409);
+    // the device must be told what happened (a code it can act on), not a bare refusal
+    expect(typeof again.body.code).toBe('string');
+    expect(await w.prisma.orderItem.count({ where: { orderId: o.orderId } })).toBe(1);
+  });
+
+  it('a key whose first request ended in an unknown error [emulation: FAILED 500 by SQL] answers with a code', async () => {
+    const o = await orderWith(w, v, waiter, await table(), [], false);
+    const key = `rf-unknown-${w.run}`;
+    const add = () =>
+      http()
+        .post(`/api/pos/orders/${o.orderId}/items`)
+        .set(v.as(waiter.token))
+        .set('Idempotency-Key', key)
+        .send({ menuItemId: dish, quantity: 1 });
+    expect((await add()).status).toBe(201);
+    await w.prisma.idempotencyKey.updateMany({
+      where: { key },
+      data: { status: 'FAILED', statusCode: 500 },
+    });
+    const again = await add();
+    expect(again.status).toBe(409);
+    expect(typeof again.body.code).toBe('string');
+  });
+});
+
 describe('RF requests: an answer always goes through the request', () => {
   it('a discount asked on the device, on a bill that then grew, cannot be approved by the old discount route', async () => {
     const o = await orderWith(w, v, waiter, await table(), [[dish, 1]]);
