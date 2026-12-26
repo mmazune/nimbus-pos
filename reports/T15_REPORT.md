@@ -4,22 +4,31 @@ Skills loaded first: build-start, data-money, pipeline, slow-qa. `docs/skills/an
 
 Branch `t15/engines-final`, cut from `t13/engines-4` (`a94ea307`), with `rebuild/main` merged in. Folder `~/Code/nimbus-t15`. Every claim is graded [live] (run here, on this Mac, against a throwaway database or container), [emulation] (run, with one condition set by hand), [code] (read, or proved by a unit test) or [asserted] (not checked in this run).
 
-Review read: `rf/final-review` at `f98992c2`, review **v2** (26 Dec 18:55 EAT). It gives T15 the blockers B1–B4, the rights findings R1 and R2, and the should-fix S1–S9, S15, S16 and S18–S21.
+Review read: `rf/final-review`, review **v2** at `f98992c2` (26 Dec 18:55 EAT), then **v3** at `71d33c66`, read again before the push. It gives T15:
+- the blockers B1–B4;
+- the rights findings R1 and R2;
+- the should-fix S1–S9, S15, S16 and S18–S22.
 
-**Verdict: done.** Every Done-when line is proven below or settled by a numbered decision. Every gate is green at `e77153be` [live]. The owner's items are in the closing block.
+v3 adds S22. It also shows B1's four-identical-callbacks race red in 2 runs of 3. T15's fix covers that race (the order lock and the unique index), and `rf-momo` is green in every run here.
 
-| Gate (at `e77153be`) | Result | Proof |
-|---|---|---|
-| API typecheck | 0 errors | `loadmaster run api-typecheck` #21174 [live] |
-| API build | 0 | #21188 [live] |
-| API unit | 78 suites, 1,353 passed, 0 failed | `gate_unit_head.log`, #21185 [live] |
-| Default e2e, T4 order, fresh database | 100 suites, 1,533 passed, 0 failed, 6 skipped | `phase4_e2e_default.txt` [live] |
-| Default e2e, Jest's order, fresh database | 1,533 passed, 0 failed, 6 skipped | `phase4_e2e_jest_order.txt` [live] |
-| Real cases from E1 onwards (D13), third run, fresh database | 49 suites, 387 passed | `phase4_e2e_real_cases_run3.txt` [live] |
-| eslint on the 71 changed `apps/api` files (no `--fix`) | 0 errors, 210 warnings (`no-explicit-any`) | `eslint_changed_files.txt` [live] |
-| `pnpm check:event` | green | #21189 [live] |
-| `check:secrets` / `check:repo` | green, 2,083 / 2,153 files | #21190, #21191 [live] |
-| Image, stack, health 200/503, refusals | passed | `phase3_stack_health.txt` [live] |
+**Verdict: done.** Every Done-when line is proven below or settled by a numbered decision. Every gate is green [live]. The owner's items are in the closing block.
+
+| Gate | At | Result | Proof |
+|---|---|---|---|
+| API typecheck | `e5c36dbe` | 0 errors | #21236 [live] |
+| API build | `e5c36dbe` | 0 | #21239 [live] |
+| API unit | `e5c36dbe` | 78 suites, 1,353 passed, 0 failed | #21237 [live] |
+| Default e2e, T4 order, fresh database | `e77153be` | 100 suites, 1,533 passed, 0 failed, 6 skipped | `phase4_e2e_default.txt` [live] |
+| Default e2e, Jest's order, fresh database | `e77153be` | 1,533 passed, 0 failed, 6 skipped | `phase4_e2e_jest_order.txt` [live] |
+| Real cases from E1 onwards (D13), runs 3, 4, 5, fresh database each | `e77153be`, `e5c36dbe`, `e5c36dbe` | 387/387, 388/388, 388/388 (S22 added one) | `phase4_e2e_real_cases_run{3,4,5}.txt` [live] |
+| eslint on the changed `apps/api` files (no `--fix`) | `4abbceeb`, then `orders.service.ts` and `t6-rights-matrix` after it | 0 errors (warnings `no-explicit-any` only) | `eslint_changed_files.txt`, #21175, #21199 [live] |
+| `pnpm check:event` | `e77153be` | green | #21189 [live] |
+| `check:secrets` / `check:repo` | `e77153be` | green, 2,083 / 2,153 files | #21190, #21191 [live] |
+| Image, stack, health 200/503/200, production refusals | `e5c36dbe` | passed; image `9c7578ba…` | `phase3_stack_health.txt` [live] |
+
+`e5c36dbe` (S22) changed one e2e check and the rights rulings, nothing under `apps/api/src`. The two full runs are at `e77153be`, and the three real-case runs cover the T6 rights suite on both commits.
+
+
 
 ## Done when, line by line
 
@@ -48,6 +57,7 @@ Review read: `rf/final-review` at `f98992c2`, review **v2** (26 Dec 18:55 EAT). 
 | S19 | the old discount route went round the stale check | 409 `ANSWER_THE_REQUEST` on approve and reject (also from the unified inbox, which calls the same methods) | `rf-rights` | yes | yes |
 | S20 | a key that ended in a 5xx answered 409 with no code | `IDEMPOTENCY_OUTCOME_UNKNOWN` | `rf-rights` | yes | yes |
 | S21 | "print again" of an old bill gave the old version | a changed bill printed again is a new version | `rf-rights` | yes | yes |
+| S22 (review v3, `71d33c66`) | `pos:menu:availability:write` is seeded but has no matrix row, so T6's rights walk is red once a screen calls those routes; the seed check only walked the file's keys | a new T6 check: every key the seed grants to a matrix role has expected holders. The key gets a ruling with the five holders the seed already gives, so nobody's rights change. The matrix row itself is outside T15 (Left out) | `t6-rights-matrix` (the reviewer's evidence is that suite red on the merged tree) | yes, on exactly that key (`rf_s22_red_first.txt`) | yes, 6/6 (`rf_s22_green.txt`) |
 
 Proofs: `reports/proof/T15/rf_probes_red_first.txt` (15 of 20 red, v1 probes), `rf_probes_green.txt`, `rf_probes_green_2.txt`, `rf_races.txt`, `rf_s6_red_then_green.txt`, `phase2b_abc_rf_r1r2_red_first.txt`, `phase2b_abc_rf_r1r2_green.txt` (19 suites, 142 passed).
 
@@ -76,7 +86,7 @@ The gaps register for 2b is `reports/T15_GAPS.md` (the anticipate-gaps small mod
 
 ### 4. Image, stack, health 200/503, restore; the RUNBOOK names every variable and no value
 
-- Image: `deploy/api.Dockerfile` builds `nimbus-api:t15` for linux/arm64 with 2b in it (`loadmaster run api-image`, passed; digest `ee8b4955…` in the proof) [live].
+- Image: `deploy/api.Dockerfile` builds `nimbus-api:t15` for linux/arm64 built again at HEAD `e5c36dbe` (`loadmaster run api-image`, passed; image `9c7578ba…` in the proof) [live]. The proof below is from that image; the earlier run on `ee8b4955…` gave the same results.
 - Stack: `reports/proof/T15/phase3_stack_health.txt` [live]. From `deploy/compose.yml`, every value made in the shell for the run and never written: postgres and redis up; `migrate` (prisma migrate deploy in the image) applied all 78 migrations, the T15 one included; the API answered `GET /api/health` **200** `{"status":"ok","db":"ok"}`, then **503** `{"status":"error","db":"error"}` with postgres stopped, then **200** again after it started. The same image in production refused to start with `NIMBUS_EXPOSE_RESET_TOKENS=true` and with a sandbox MTN target (exit 1, `refusing to start: …`, the setting named, never its value). The stack and its volumes were taken down after.
 - A missing `QUICK_PIN_PEPPER` also stops a production start; the first stack run found that compose did not pass it, so `compose.yml` now requires it.
 - Restore: `reports/proof/T15/phase3_restore_counts.txt` [live]: `deploy/backup.sh` dumped a migrated, seeded database, restored it into an empty one, and every table's count matched (193 tables, 4,018 rows). Restoring into a database that has tables is refused (exit 65).
@@ -87,13 +97,13 @@ The gaps register for 2b is `reports/T15_GAPS.md` (the anticipate-gaps small mod
 - **0 failed in both orders** [live]. Each run had its own fresh database, migrated and seeded:
   - T4 order: 1,533 passed, 6 skipped (`phase4_e2e_default.txt`).
   - Jest's order: 1,533 passed, 6 skipped (`phase4_e2e_jest_order.txt`).
-- **Every real case from E1 onwards (D13), three runs in a row, all green** [live]. Runs 1 and 2 are the two full runs. Run 3 is the 49 real-case suites alone, 387 of 387 (`phase4_e2e_real_cases_run3.txt`).
+- **Every real case from E1 onwards (D13), three runs in a row, all green** [live]. The 49 real-case suites ran alone three times in a row, each on a fresh database: run 3 387/387 at `e77153be`, runs 4 and 5 388/388 at `e5c36dbe` (`phase4_e2e_real_cases_run{3,4,5}.txt`). They are also inside both full runs, so five runs green in all. The flaky rule: `t13-numbers` and `t9-self-review` ten of ten alone each (`phase4_flaky_x10.txt`, D23).
 - **Contract test** `t15-contract` [live]:
   - Green in all three runs.
   - 21 answers are compared with their shapes recorded on the code before T15 (`test/fixtures/t13-answer-shapes.json`, D18). No answer lost a field, except where a finding required it: the three token fields 2b (c) removes (`invitations[].invitationToken`, resend `invitationToken`, frontline `passwordSetup.setupToken`).
   - Controls: the same set of answers on both sides, and no empty shape.
 - **First attempt, and what it found** (D22):
-  - The default-order run failed T2's fire/undo race: the undo answered "gone to the kitchen" before the fire had gone. That was a real fault, fixed in `e77153be`. The race then passed alone ten times in a row (`phase4_fire_undo_race_x10.txt`).
+  - The default-order run failed T2's fire/undo race: the undo answered "gone to the kitchen" before the fire had gone. That was a real fault, fixed in `e77153be`. The race then passed alone ten times in a row (`phase4_fire_undo_race_x10.txt`). The red evidence is that first run only. Its log was overwritten by the second attempt, and the failure text is quoted here as it was read then: `Expected [409, true, 1]`, `Received [409, false, 0]` at `t2-starters-mains.e2e-spec.ts:306` [asserted: read in this session, file gone].
   - The Jest-order run had reused run 1's database and is void.
   - Two load-sensitive cases (`t9-self-review` 2.5 s, `t13-numbers` 50 at once) also fail on the code before T15 at high load (D23, `phase4_timing_ab.txt`). Both passed in all three final runs.
 - Engines and races: each of T15's engines has its real case plus a race test. These are `t15-phase1` (with the (a) race), `t15-rf-races` (S9, S15) and `rf-*`, all inside the three runs above.
@@ -144,7 +154,13 @@ Phase 1's own screen notes are in `reports/T15_PROGRESS.md` (happy hour per serv
 - D20 "eslint clean on changed files" is read as T13 read it: 0 errors, warnings allowed (`no-explicit-any`, as around them). The 435 prettier errors in the changed files, most older than T15, were fixed by running the repository's own prettier on exactly those files; no lint script with `--fix`.
 - D21 The reviewer's four probe files (`rf-momo`, `rf-money`, `rf-rights`, `rf-stock`) are kept byte-identical to `rf/final-review` and left out of formatting and of the eslint set, so that what passes is the reviewer's own probe.
 - D22 Phase 4's first attempt is void for the Jest-order run: it reused the database run 1 had written, where T13 ran each order on a fresh database. The second attempt gives each run its own. The first attempt's default-order run found one real fault, the fire/undo race, fixed in `e77153be` and passed alone ten times (`phase4_fire_undo_race_x10.txt`).
-- D23 The 2.5 s limit in `t9-self-review` and the 50-at-once case in `t13-numbers` fail when the Mac's load is high (23-35, other sessions). An A/B under the same load shows the code before T15 failing the same limit (`phase4_timing_ab.txt`): not a T15 regression; not loosened.
+- D23 Two cases failed only at high load (23-35, from other sessions). Neither is loosened. Per suite, what was shown:
+  - `t9-self-review`, a send under 2.5 s: the code before T15 fails the same limit under load (2,882 ms, `phase4_timing_ab.txt`). HEAD then passed ten of ten alone at load 8-20 (`phase4_flaky_x10.txt`). Older than T15.
+  - `t13-numbers`, 50 deliveries at once: it failed on HEAD twice. Once was in the void reused-database run. Once was alone at load 23-35, with "Unable to start a transaction in the given time" in `receiveDelivery` (a pool wait). It then passed ten of ten alone on HEAD at load 9-14. Base against HEAD, alternated, passed three of three each at load 14-19.
+  - The code before T15 was never run at load 23-35, so it is **not shown** that this failure is older than T15.
+  - The T15 change that adds pool pressure there is R1: a request naming a branch makes one more query, to read that branch's roles.
+  - These deliveries name no purchase order, so S5's lock is not on their path.
+  - Listed for the owner as a load risk.
 - D19 `main.ts` runs the start-up guard and reads the key ring before it loads the application module, so a refused production start opens no database and no listener.
 
 ## Left out, and which milestone brings it
@@ -155,6 +171,7 @@ Phase 1's own screen notes are in `reports/T15_PROGRESS.md` (happy hour per serv
 | The PIN setup token (`pst_`) in `issue-quick-pin`'s answer | the PIN is typed on the till by its owner in the same visit; the token never leaves the device that asked (D11, GAPS weakest link) | T20 (sign-in and devices: a device-bound setup) |
 | A branch time zone default other than Africa/Kampala for a new branch | needs the owner's ruling for venues outside Uganda | T16 (the company behind each branch) |
 | Staff bank details for the payroll file | no field exists; nothing was invented | T17 or the payroll run that follows it |
+| The `rights-matrix.json` row for `pos:menu:availability:write` (S22) | the file is not in T15's folders; the ruling in `packages/db/prisma/rights-rulings.ts` holds its holders until then | owner or K4 |
 | Rights-matrix rows for the two new till routes | the matrix document is not in T15's folders; the routes are guarded by existing rights (`onboarding:invitation:write`, `auth:credential-reset:write`) | K4 (every right guards something) |
 | Print-queue read routes are wider than the matrix (minor, in the review) | not a blocker; widening or narrowing is a rights decision | K4 / T19 |
 | `docs/ARCHITECTURE.md:100` still says access tokens are HS256 with `JWT_ACCESS_SECRET`; `CLAUDE.md`'s lint line names the old `--fix` script | outside T15's folders | owner, or K3 |
@@ -168,5 +185,5 @@ Phase 1's own screen notes are in `reports/T15_PROGRESS.md` (happy hour per serv
 - **Every e2e:** `JWT_SIGNING_KEY`/`JWT_SIGNING_KID` are made in memory when unset outside production; nothing to set for tests. Production refuses to start without them, without `QUICK_PIN_PEPPER`, with `NIMBUS_EXPOSE_RESET_TOKENS` on, or with a sandbox payment target.
 - **Migrations:** one new migration, `20261226120000_t15_rf_momo_one_payment` (a partial unique index). Before it is deployed, run the duplicate check in RUNBOOK §3: it fails on a database that already holds two MOMO payments with one reference on one bill.
 - **Root `package.json`** gains `check:secrets` and `verify` (D14); `ccr ci` runs it before every push.
-- **Tests outside T15's own new specs that T15 updated** (they read tokens T15 removed, or had a Manager open an Accountant's account): `bg1-onboarding`, `bg1.1-frontline-pin-admin`, `rt6-privacy`, `rt9-rights`, `t6-private`, `t9-self-review`, `t6-stores`, `t13-numbers`, `app.e2e-spec`; unit specs `client-onboarding.service`, `password-lifecycle.service`, `quick-pin.service`, `app.controller`, `branch-time`, `discounts.service`, `events.service`, `payments.service`, `refunds.service`, `reservations.service`, `stores.count-close` (each changed beside the code it tests).
+- **Tests outside T15's own new specs that T15 updated** (they read tokens T15 removed, or had a Manager open an Accountant's account): `bg1-onboarding`, `bg1.1-frontline-pin-admin`, `rt6-privacy`, `rt9-rights`, `t6-private`, `t9-self-review`, `t6-stores`, `t6-rights-matrix` (S22), `t13-numbers`, `app.e2e-spec`; unit specs `client-onboarding.service`, `password-lifecycle.service`, `quick-pin.service`, `app.controller`, `branch-time`, `discounts.service`, `events.service`, `payments.service`, `refunds.service`, `reservations.service`, `stores.count-close` (each changed beside the code it tests).
 - **The reviewer's four probes** (`rf-momo`, `rf-money`, `rf-rights`, `rf-stock`) are byte-identical to `rf/final-review` and are not formatted (D21).

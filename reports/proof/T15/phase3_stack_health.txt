@@ -1,5 +1,5 @@
-== 2026-12-26T16:37:02Z image
-sha256:ee8b4955c69326054edb2652615b49f2e79958acb2ca827e6ed4dc44aec92407 arm64 linux 2026-12-26T16:31:25.727290337Z
+== 2026-12-26T19:03:38Z image
+sha256:9c7578bad4ce8ec202d27ff378ef699b1e34f05cb1290c9043c83f24e09fe7cc arm64 linux 2026-12-26T19:03:26.677774628Z
 == up postgres, redis
  Network nimbus-t15_internal Creating 
  Network nimbus-t15_internal Created 
@@ -9,14 +9,14 @@ sha256:ee8b4955c69326054edb2652615b49f2e79958acb2ca827e6ed4dc44aec92407 arm64 li
  Volume nimbus-t15_pgdata Created 
  Container nimbus-t15-redis-1 Creating 
  Container nimbus-t15-postgres-1 Creating 
- Container nimbus-t15-redis-1 Created 
  Container nimbus-t15-postgres-1 Created 
- Container nimbus-t15-redis-1 Starting 
+ Container nimbus-t15-redis-1 Created 
  Container nimbus-t15-postgres-1 Starting 
- Container nimbus-t15-redis-1 Started 
+ Container nimbus-t15-redis-1 Starting 
  Container nimbus-t15-postgres-1 Started 
- Container nimbus-t15-postgres-1 Waiting 
+ Container nimbus-t15-redis-1 Started 
  Container nimbus-t15-redis-1 Waiting 
+ Container nimbus-t15-postgres-1 Waiting 
  Container nimbus-t15-redis-1 Healthy 
  Container nimbus-t15-postgres-1 Healthy 
 == migrate (prisma migrate deploy, in the image)
@@ -28,24 +28,24 @@ sha256:ee8b4955c69326054edb2652615b49f2e79958acb2ca827e6ed4dc44aec92407 arm64 li
 All migrations have been successfully applied.
 migrations recorded: 78
 == up api
- Container nimbus-t15-postgres-1 Running 
  Container nimbus-t15-redis-1 Running 
+ Container nimbus-t15-postgres-1 Running 
  Container nimbus-t15-api-1 Creating 
  Container nimbus-t15-api-1 Created 
  Container nimbus-t15-postgres-1 Waiting 
  Container nimbus-t15-redis-1 Waiting 
- Container nimbus-t15-postgres-1 Healthy 
  Container nimbus-t15-redis-1 Healthy 
+ Container nimbus-t15-postgres-1 Healthy 
  Container nimbus-t15-api-1 Starting 
  Container nimbus-t15-api-1 Started 
 == 1. health with the database up (expect 200)
-after 3s: 200 {"status":"ok","db":"ok","timestamp":"2026-12-26T16:37:23.169Z"}
+after 2s: 200 {"status":"ok","db":"ok","timestamp":"2026-12-26T19:03:52.007Z"}
 == 2. postgres stopped (expect 503)
  Container nimbus-t15-postgres-1 Stopped 
-after 1s: 503 {"status":"error","db":"error","timestamp":"2026-12-26T16:37:23.829Z"}
+after 1s: 503 {"status":"error","db":"error","timestamp":"2026-12-26T19:03:52.342Z"}
 == 3. postgres started again (expect 200)
  Container nimbus-t15-postgres-1 Started 
-after 2s: 200 {"status":"ok","db":"ok","timestamp":"2026-12-26T16:37:25.529Z"}
+after 1s: 200 {"status":"ok","db":"ok","timestamp":"2026-12-26T19:03:52.599Z"}
 == 4. production refuses NIMBUS_EXPOSE_RESET_TOKENS=true (expect exit 1, 'refusing to start')
 refusing to start: NIMBUS_EXPOSE_RESET_TOKENS is on: reset and invitation tokens would be shown
 exit 1
@@ -54,4 +54,4 @@ refusing to start: PAY_MTN_TARGET_ENV is sandbox (or unset, which means sandbox)
 exit 1
 == api log lines (no values)
 api-1  | Nimbus POS API running on http://localhost:3001
-== done 2026-12-26T16:37:28Z
+== done 2026-12-26T19:03:54Z
