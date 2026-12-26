@@ -172,6 +172,12 @@ export function ReceiptsScreen() {
     .filter((r) => ["APPROVED", "COMPLETED"].includes(deriveRefundStatus(r.status).status))
     .reduce((n, r) => n + toCents(r.amount ?? 0), 0n);
   const lastPaid = paid.map((p) => p.postedAt).filter(Boolean).sort().pop();
+  // RF S17: what was taken counts every payment the guest made, a refunded one too (its status
+  // leaves COMPLETED once refunded); the money given back comes off that once.
+  const taken = (receipt?.payments ?? [])
+    .filter((p) => ["COMPLETED", "REFUNDED", "PARTIALLY_REFUNDED"].includes(String(p.status ?? "").toUpperCase()))
+    .reduce((n, p) => n + toCents((p as { amount?: string | number | null }).amount ?? 0), 0n);
+  const kept = taken > givenBack ? taken - givenBack : 0n;
 
   const panel: ReactNode = !selectedId ? (
     <Text variant="body" tone="muted">
@@ -236,7 +242,7 @@ export function ReceiptsScreen() {
           <Text variant="sup" tone="muted">
             Kept after refunds given back
           </Text>
-          <Text variant="body" strong>{`UGX ${groupCents(toCents(receipt.totals?.paid ?? receipt.totals?.total) - givenBack)}`}</Text>
+          <Text variant="body" strong>{`UGX ${groupCents(kept)}`}</Text>
         </div>
       ) : null}
       {changedWords ? <Text variant="sup" tone="green">{changedWords}</Text> : null}
