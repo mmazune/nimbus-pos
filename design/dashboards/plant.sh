@@ -12,5 +12,7 @@ try "a picture that was never uploaded" '<main class="page" id="page">' '<img sr
 try "a card that refuses to narrow" '.states .card{' '.states .card{min-width:460px;' states
 try "one line of text on top of another" '.chline{display:flex;' '.chline{margin-top:-16px;display:flex;' home
 try "a money column too wide for a phone" '.t .num{text-align:right;' '.t .num{min-width:150px;text-align:right;' console
+try "a phone chart as tall as the laptop's" "h: by(142, 200, 210)" "h: by(260, 200, 210)" home
+try "a hole in a card" '.note{display:flex;gap:4px;min-height:112px;flex:1 1 auto;' '.note{display:flex;gap:4px;height:40px;' home
 try "one bill left out of the total" 'A.net += b.net;' 'if (b.no % 997) A.net += b.net;' home
 rm -f planted.html

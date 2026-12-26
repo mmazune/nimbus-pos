@@ -2,8 +2,8 @@
 For one venue: one Branch of a Business. Several branches are in `03_COMMAND_CENTRE.md`. Written 26 Dec 2026; nothing here is built. Rules in this document are numbered OM-1 onwards.
 
 ## In short
-1. The owner's home is seven blocks, as drawn: net sales before VAT against a usual same weekday, sales by hour, Needs you, where today's money is, sales by section, gross profit with stock loss, and items. Every number opens its bills in place and carries its definition and an "as at" time.
-2. No number reaches a screen except through a **measure registry**: one definition, one function for the figure, one for its rows. The first version needs 40 measures; W3 defines 173.
+1. The owner's home answers first ("A strong Saturday, UGX 1.5M ahead. The kitchen is slow"), then shows one lead card, what needs him, and fourteen more cards in five named parts: Main, Floor, Stock, Money, Menu. It shows where tonight will end against his target, not only what has happened. Every number opens its own rows in place.
+2. No number reaches a screen except through a **measure registry**: one definition, one function for the figure, one for its rows. The first version needs 52 measures (40, and the 12 added with the evening's drawings); W3 defines 173.
 3. Six facts must be captured at the sale or no report can recover them: covers, two section ids, cost frozen at Send, the business day, a fixed reason code, and removals before Send.
 4. Money is proved, not assumed. A **Money now** screen lists every place money sits as Proved, Expected or Unproved, ends with a **Not yours** line, and rests on ten reconciliations. Mobile money is proved in three steps (decision V3-15).
 5. Loss control is one exceptions engine with fair scoring: peers in the same role, the person's own 12-week level, at least 30 bills and 5 shifts, the approver scored too, an outcome on every flag.
@@ -17,7 +17,7 @@ For one venue: one Branch of a Business. Several branches are in `03_COMMAND_CEN
 |---|---|---|
 | A1 | "all those statistics… how much he has been spending… how much he has made… top dish… how much the bar section made" | Design 2 (measures), 5 (home), 6 (pages). "Made" shows first as gross profit at recipe cost; "spending" starts on day one as a monthly staff-cost number and the five largest recurring bills (V3-35); full profit needs the expense ledger and labour of phase P6 and reads "not set up" until then |
 | A2 | LoanDisk's portfolio: "the level of details, the analytics… is what we want" | Design 6, last paragraph: seen signed in; what is taken and what is left |
-| A3 | "very clean… well informed, yet not too cluttered… really, really premium" | Seven blocks on the home, nine at most on a page; the skill `dashboard-craft`; the 9 of 10 gate in Checks |
+| A3 | "very clean… well informed, yet not too cluttered… really, really premium" | The parts on the home, nine at most on a page; the skill `dashboard-craft`; the 9 of 10 gate in Checks |
 | A6 | "He has super rights… from within the admin dashboard" | Design 5, "What the owner can do from here" |
 | A7 | "well interconnected: you can see the menu items, you can see accounting… the action an owner would like to perform" | One drill path (number, breakdown, record); Connection table; Money page |
 | A8 | "better than Simphony, better than Toast" | Design 12 |
@@ -100,8 +100,18 @@ For one venue: one Branch of a Business. Several branches are in `03_COMMAND_CEN
 | `loss.voids_printed` (H5) | Voids after the bill was printed | Count and value where the void is later than the bill print | UGX | No | Zero expected; usual shown | Each void on its bill timeline | `report:discounts_voids` |
 | `loss.at_risk` | Money at risk today | Open exceptions at their value: unmatched mobile money + till shortages + voids after print awaiting review + today's count variance at selling price | UGX | No | Usual weekday | The exceptions | `loss:review` |
 | `kitchen.ticket_time` (I1) | Ticket time | Median and 90th percentile of ready − sent, by station | Minutes | No | Usual weekday, same hours | Tickets over target | `report:kitchen:times` |
+| `kitchen.order_to_plate` | Order to plate | Average of (ready − sent) over the lines finished in the hour; the day's figure is the average over all lines | Minutes | No | Usual weekday, same hour | Slowest orders | `report:kitchen:times` |
+| `guests.in_room` | Guests in the room | Guest count on tables and tabs open now | Guests | Yes | Seats | Open tables | `report:sales:summary` |
+| `floor.table_takings`, `floor.turns` | What a table earned; times used | Net sales by table; bills opened ÷ tables | UGX; times | Yes | Room average | The table's bills | `report:sales:summary` |
+| `sales.forecast_close` | Where tonight, the week or the month should end | Sold so far + (usual remaining hours × how today compares so far, held between 0.7 and 1.3) [P] | UGX | Yes | Target if set, else usual | How it is worked out | `report:sales:summary` |
+| `target.day`, `target.branch_week` | Target | Set by the owner; the day's share comes from weekday weights | UGX | n/a | n/a | Targets | `pos:target:write` to change |
+| `stock.runs_out_at` | Runs out at | Now + (on hand at the station ÷ units sold an hour at tonight's pace); "none in the store" when the main store is at zero | Time | No | Closing time | The item | `stock:levels:read` |
+| `profit.per_1000` | Each 1,000 shillings | VAT, recipe cost, wages and the rest, each ÷ billed with VAT × 1,000; the four add to 1,000 | Of 1,000 | The rest: yes | Usual of the last 4 same weekdays | Each part | `report:profit:read` |
+| `money.clean_night` | Clean nights | A closed day with every till within UGX 5,000 and no unmatched mobile money; the run counts back from the last closed day | Nights | Yes | Best run | The night | `pos:money:now:read` |
+| `ahead.due` | Coming up | Amounts due in 7 and 30 days, by source; deposits held shown apart and never subtracted | UGX | No | n/a | The bill or booking | `pos:money:now:read` |
+| `sales.by_bill_size` | How big a bill is | Bills and money by size band, VAT in | Bills; UGX | Yes | Period before | Bills | `report:sales:summary` |
 
-The other 133 measures are in W3 §1, rows A to N; each joins the registry with the same fields when its page is built. Twelve data-health checks (W3 §1N) are not counted in the 40; four ship first because they drive the stamp and the Partial pill: lines with no section, bills with no covers, sales with no cost, devices not synced. Labour %, prime cost, spend by category, profit and the cash bridge (W3 rows F and K; GA §3.4, §5) join in P6. **Ruling on the base:** W3 rows H1 and H3 divide by gross sales and the drawing's Needs-you row says "of gross"; V3-3 binds, so loss rates use net sales before VAT and the drawing's wording changes.
+The other 133 measures are in W3 §1, rows A to N; each joins the registry with the same fields when its page is built. Twelve data-health checks (W3 §1N) are not counted in the 52; four ship first because they drive the stamp and the Partial pill: lines with no section, bills with no covers, sales with no cost, devices not synced. Labour %, prime cost, spend by category, profit and the cash bridge (W3 rows F and K; GA §3.4, §5) join in P6. **Ruling on the base:** W3 rows H1 and H3 divide by gross sales and the drawing's Needs-you row says "of gross"; V3-3 binds, so loss rates use net sales before VAT and the drawing's wording changes.
 
 ### 3. What must be recorded at the sale (V3-7; field names only, full list in W3 §6)
 | Moment | Must be recorded | Today | Unlocks |
@@ -131,23 +141,45 @@ The other 133 measures are in W3 §1, rows A to N; each joins the registry with 
 | `fiscal_document` | bill_id, kind, state, fdn, verification_code, qr_payload, original_fdn, attempts, last_error, issued_offline, manual | To issue → Sending → Fiscalised; or Queued → Sending; or Rejected → fixed → To issue; a manual receipt: Issued by hand → Uploaded. After Fiscalised only a credit note can follow (GC §14.2 [P]) |
 | `digest`, `note` | kind, business_day, recipients, lines as sent, sent_at, opened_at · record link, from, to, text | Digest: Built → Sent → Opened; or Held (day not closed); or Skipped. Note: Asked → Answered → Closed |
 
-### 5. The owner home, block by block
-Reader and question: "Owner: how is today going, where is the money, and what needs me?" Type: glance. Seven blocks, matching the working prototype in `design/dashboards/` (one page, any width); sizes, colours, motion and states are the skill's. The history of its scores is in `design/`. A third fresh review passed Sales and both console homes at 9.0 and gave the owner's home 8.5 on both widths, the compare view 8.5 and the group's phone 8.0; its fixes were applied, and those four are scored once more before P5 (`design/LOOK_REVIEW_3.md`, `REVIEW_3.md`).
+### 5. The owner home, part by part
+*Rewritten on the evening of 26 Dec 2026, after Moses rated the first prototype 7 ("this information is boring… I don't like that black stick… the graphs look weird on phone"). The working page is `design/dashboards/index.html`; its look, colours, motion and phone rules are the skill's.*
 
-| No. | Block | What it shows | Measures | A tap opens | Phone |
-|---|---|---|---|---|---|
-| 0 | Control row and range line | Today, Yesterday, Week, Month, Custom; section filter; the day-state pill ("Open day, figures may change"); "as at"; range and comparison in words; day-flag chip | none | "Can I trust this?" from the stamp | Segment of Today, Week, Month; Yesterday is the first row behind it |
-| 1 | Hero | Net sales so far before VAT, with change in % and UGX against the usual weekday to the same time; tiles for covers, spend per cover, bills | `sales.net`, `guests.covers`, `guests.spend`, `sales.bills` | Explain, then bills | Hero card with a small line; a card of three tiles |
-| 2 | Net sales by hour | Today's line against the usual line; the open hour hollow and "so far"; a computed reading ("Busiest hour so far 20:00 to 21:00"); View as table | `sales.by_hour` | The bills of that hour | Fourth card; the reading sits above the plot |
-| 3 | Needs you | "8 open, largest first": kind pill, title, the measure against its usual, UGX; See all | `exception`, approvals, `loss.at_risk` | The item's panel with its one action | Third card, 3 rows, above the trend |
-| 4 | Where today's money is | Paid of billed (VAT in) as one bar; then cash expected in drawers, mobile money received with "61 of 63 matched" (as drawn; before the pay prompt nothing is matched on the night, scenario 24), card awaiting settlement with its due date, on open tabs with the usual by now, deposits held "not sales yet" | `money.collected`, `money.cash_expected`, `money.momo_received`, `money.momo_unmatched`, `money.card_unsettled`, `sales.open_tabs`, `money.held` | Money now, at that line | Five rows; full figures, because a drawer is checked against them |
-| 5 | Net sales by section | A switch: "Who made it" (default) or "Where it was sold"; a bar for each section with a mark at its usual; value, share, change | `sales.by_section` | The Section page | Two-line rows |
-| 6 | Gross profit so far, and stock loss this week | Left: the estimate, its % of net sales, cost of sales by section against usual in points. Right: loss at cost, % of net sales, change on last week; bar count differences, kitchen waste, marked missing | `profit.gross_est`, `cost.recipe_pct`, `stock.loss` and its three parts | Menu page (left); Stock page (right) | Two tiles and two rows |
-| 7 | Items today | Selling most and selling least: made by, sold, usual by now, net sales; "131 of 148 items have sold"; See all | `menu.units` | The item, then its bills | Three and three rows |
+Reader and question: "Owner: how is today going, what needs me, and is it all there?" **The title is the answer**, worked out from the figures: "A strong Saturday, UGX 1.5M ahead. The kitchen is slow." The part that is wrong is red and opens that problem.
+
+| Part | Card | What it shows | Measures | Opens |
+|---|---|---|---|---|
+| Top | **Lead card** (navy) | Net sales so far against the usual same weekday to the same minute; bars by hour with what is above usual as a bright tip and what is missing hatched; this hour in orange; the rest of the night dim, at our forecast; one road to tonight's target; best hour, tables taken, not paid yet | `sales.net`, `sales.by_hour`, `sales.forecast_close`, `target.day`, `guests.in_room`, `sales.open_tabs` | The hour's bills; how the forecast is made; the open tabs |
+| Top | **Needs you** | What cannot wait first (by the clock), then the largest. The first is open with one black button that names the person: "Ask the kitchen". After asking, it waits in view | `exception`, approvals, `loss.at_risk` | The item, with its one action |
+| Main | Four tiles, each with its own small picture | Guests, and how many are in the room; spend per guest by room; what is left after food and drink; order to plate this hour against usual | `guests.covers`, `guests.in_room`, `guests.spend`, `profit.gross_est`, `kitchen.order_to_plate` | Rows of each |
+| Main (phone) | Just now | The last five things that happened | The bill timeline | The bill |
+| Floor | The floor tonight | Each table shaded by what it has earned, a dot if it is taken; each room's takings, spend and times used | `floor.table_takings`, `floor.turns` | The table's bills |
+| Floor | Who sold it | One block for each UGX 200K, by waiter, with guests and spend | `sales.by_waiter` | That person's bills |
+| Stock | Running out | One line of time from now to closing; a bar a thing, ending when it runs out at tonight's pace; red only if there is none in the store | `stock.runs_out_at` | The item: here, in the store, sold an hour |
+| Stock | Lost this week | At cost, against last week: count differences, kitchen waste, marked missing | `stock.loss` and its three parts | The entries |
+| Money | **Each 1,000 shillings** | Of every 1,000 guests pay: VAT for URA, food and drink, wages, and what is left before rent and power, each against its usual | `profit.per_1000` and its parts | What each part is made of |
+| Money | Where tonight's money is | A hundred squares, 1% each: mobile money (and how many are not matched), cash (drawers, safe), card, open tabs | `money.*` as in Design 9 | Money now, at that line |
+| Money | **Clean nights** | A night is clean when every till is right and every mobile-money payment is matched. The run, the best run, and the nights that broke it, by how much | `money.clean_night` | The night: which till, who, how much |
+| Money | Coming up | To pay in the next 7 days, and beyond: deliveries, supplier accounts, rent, VAT so far; deposits held for coming bookings | `ahead.due` | The bill or booking |
+| Menu | Items | Earning most, Least, Not sold; the last eight same weekdays as small bars; sold against usual; net sales | `menu.units`, `sales.net` by item | The item, then its bills |
+| Menu | Sections | Made by, or Sold in: takings, share, cost, change | `sales.by_section`, `cost.recipe_pct` | The Section page |
+
+**Periods.** Today, Yesterday, Week, 4 weeks; the comparison beside it is the usual day or the same day last week. **The laptop** shows every part on one page with the names pinned; **the phone** shows the answer, the period, the lead card and the names on its first screen, and a name swaps what is under it.
+
+**What each new card needs before it can be true.** The build leaves a card out, and lists it, until its source exists.
+
+| Card | Needs | From |
+|---|---|---|
+| Guests, spend per guest, tables taken, floor | The guest count when a table opens; seats per table | T16 |
+| Order to plate | Sent and ready times on every line | T16 |
+| Tonight's forecast and target | 4 usual days of data; a target he sets, or none is shown (OM-O2) | T17, T26 |
+| Running out | Recipes, a stock count, and transfers between stores | Built engines; shown per item only when it has a count under 14 days old |
+| Each 1,000 shillings | Cost frozen at the sale; wages from the monthly staff-cost number (V3-35) until the rota exists | T16, T27, then T39 |
+| Clean nights | Blind till count and the statement match; until the match exists it counts tills only and says so | T23, T25 |
+| Coming up | The five recurring bills (V3-35) and VAT so far first; supplier bills and deliveries with purchasing; deposits with events | T27, then T41, T45 |
 
 **What the owner can do from here (A6).** OM-11: the owner holds every right, and each act runs through the same record, reason and log as anyone's. Nobody below the owner approves an act they asked for themselves (V3-24, V3-31). The owner's own money acts go through, marked "owner acted alone" on the audit trail and the Loss screen (V3-31), and are listed in the morning message [P for the message].
 
-| Act | Where | Taps from Today | Rule |
+| Act | Where | Taps from Home | Rule |
 |---|---|---|---|
 | Approve or decline: a write-off, a void, discount or refund over a limit, a till difference, a Request | Needs you row → panel → Approve (the one filled button) | 2 | Rights are checked live at the tap (V3-9). The panel shows the bill, the reason and the asker's rate this week (W11 §6). The next item then opens (W9 §2.6) |
 | Sign off a day | Yesterday → Day report → Sign | 2 on a laptop, 3 on a phone | Closed → Signed. The signer is not the person who closed. OM-27 must hold |
@@ -157,14 +189,14 @@ Reader and question: "Owner: how is today going, where is the money, and what ne
 | Accept or write off unproven mobile money | Needs you → the payment | 2 | "Accepted unverified" or "Written off", in his name, with a reason (OM-33) |
 | Give an exception its outcome, or snooze it | Needs you, or Loss → the item | 2 | An outcome is required; "Not a problem" asks for a reason (OM-44) |
 | Mark an item sold out or back; add a day flag; set a target or an alert threshold | Items row; Explain; More → Settings | 2 to 3 | Each is logged. Targets and thresholds apply from the next business day |
-| Close the day, or force-close it | Today → Close the day | 2 | A forced close needs a second person and records every open gate (GG row 14) |
+| Close the day, or force-close it | Home → Close the day | 2 | A forced close needs a second person and records every open gate (GG row 14) |
 
 ### 6. A dashboard for each subject and each section (B3)
-One skeleton for all: a hero with three tiles, a trend, two or three breakdowns, exceptions, records; nine blocks at most (the skill's section pattern). Six subject pages sit under Reports. One page for each Section sits under Sections; a Section of type bar or kitchen adds its own blocks, and other Sections (restaurant floor, garden, takeaway) use the report card of W3 §7 item 5. Every page has the same control row, Export and in-place drill, and each block opens as a table, which is that page's report. The second table gives each role the page it lands on, made of the same parts.
+One skeleton for all: a hero with three tiles, a trend, two or three breakdowns, exceptions, records; as many cards as there are questions, in named parts; each page opens on a lead picture of its own (the skill's "Lead pictures"). Six subject pages sit under Reports. One page for each Section sits under Sections; a Section of type bar or kitchen adds its own blocks, and other Sections (restaurant floor, garden, takeaway) use the report card of W3 §7 item 5. Every page has the same control row, Export and in-place drill, and each block opens as a table, which is that page's report. The second table gives each role the page it lands on, made of the same parts.
 
 | Page | Reader and question | Blocks | Phase |
 |---|---|---|---|
-| Sales (drawn) | Owner, manager: what drives sales, and when? | 1 hero: net sales, bills, average bill, spend per cover · 2 trend: 28 days against the 28 before (missing from the drawing, REVIEW §5 rule R16) · 3 when sales happen: weekday by hour · 4 net sales by category · 5 sells against earns, food or drinks · 6 bills, with a totals row | P5, first venue |
+| Sales (drawn, evening of 26 Dec) | Owner, manager: what drives sales, and when? | The title says how the period went and names the day that was weak. Lead card: a bar a day, food and drinks, with tips and hatching; on a phone a month calendar shaded in equal steps of money. Beside it the chosen day by hour. Then bills, average bill by way of paying, guests by weekday, spend split into drinks and food · what guests buy, as blocks to scale · how big a bill is · when it is busy, and that hour's bills · every bill as a dot · keep, promote, raise the price, rethink, with "Try this" · **Every number**: each measure for yesterday, 7, 14 and 28 days and the month, each with its change | P5, first venue |
 | Menu | Owner, head chef, bar manager: which items earn, and which to reprice or drop? | 1 hero: total earned after recipe cost; tiles: items sold of items listed, items with no sale in 28 days, items with no cost · 2 trend: earned per week · 3 keep, promote, reprice, rethink, per category · 4 top and bottom 10 by total earned · 5 sold-out timeline with lost sales · 6 cost movers: items now under their target margin · 7 items table | P5 |
 | Stock | Owner, store keeper, accountant: what are we losing, and what will run out? | 1 hero: stock loss this week; tiles: stock value, days of cover, counts done of counts due · 2 trend: loss per week, 12 weeks · 3 loss by kind and reason · 4 by store, along the chain of stores · 5 at risk before the next delivery; items below zero · 6 used against sold, worst first · 7 movements table | P5, first venue |
 | Bar (Section of type bar) | Owner, bar manager: is the bar earning, and is it leaking? | 1 hero: bar net sales; tiles: pour cost at recipe, variance at selling price, on the house · 2 trend: by hour against usual · 3 pour variance by brand, with the shift counts · 4 brand share inside each category · 5 bar ticket time and sold-out · 6 tabs: open value, oldest, covered and not covered · 7 bar bills and counts | P5 |
@@ -175,14 +207,14 @@ One skeleton for all: a hero with three tiles, a trend, two or three breakdowns,
 
 | Role | Lands on | Its numbers | Never sees |
 |---|---|---|---|
-| Manager | Today, the same seven blocks | As the owner | Any person's pay (O5); the review of their own approvals |
+| Manager | Home, the same parts | As the owner | Any person's pay (O5); the review of their own approvals |
 | Supervisor | Floor, with a shift strip | Open tables and the oldest, late tickets, approvals waiting, unproved mobile money on the shift | Cost, margin, pay |
 | Bar manager, head chef | Their Section page | As in the table above | Another Section's margin unless granted |
 | Store keeper | Stock | Loss, days of cover, counts due, requests | Margin on selling prices |
 | Accountant | Money | Reconciliations due, mobile-money leftovers, EFRIS queue, VAT owed | Staff discipline notes (W11 §7.3) |
 | Cashier; any staff member | Till; Me | Own till session with a blind count; own sales, own rates against the peer middle, own exceptions and outcomes | Expected cash before the count; anyone else's numbers (W11 §2.4 rule 12; GE §4.6) |
 
-**A2, the LoanDisk benchmark.** Seen signed in on 26 Dec 2026 (`research/L1_loandisk_first_hand.md` [V]). Its home opens with a stamp ("Snapshot, not live, worked out at…"), then Needs attention (six counts that open their lists), Coming up (7 and 30 days), three bars of collected against due with "behind target" in words, one large total split into its parts, an activity grid of measures by week, month, year and all time, top 3 lists, a call list of the ten worst cases, then more than thirty charts and a build-your-own chart. The design already has the stamp, Needs you, the split total and the ranked worst cases. It takes three more [P]: **Coming up** (supplier bills, rent and licences, events, bookings with deposits, stock that will run out, in 7 and 30 days), a row under Needs you from P6; **sales against the owner's own target** for week and month, in words, hidden until he sets one (OM-O2); and the **activity grid** as the front page of Reports, every cell opening its rows. It leaves the thirty charts: seven blocks and a drill carry the same depth.
+**A2, the LoanDisk benchmark.** Seen signed in on 26 Dec 2026 (`research/L1_loandisk_first_hand.md` [V]). Its home opens with a stamp ("Snapshot, not live, worked out at…"), then Needs attention (six counts that open their lists), Coming up (7 and 30 days), three bars of collected against due with "behind target" in words, one large total split into its parts, an activity grid of measures by week, month, year and all time, top 3 lists, a call list of the ten worst cases, then more than thirty charts and a build-your-own chart. The design already has the stamp, Needs you, the split total and the ranked worst cases. It takes three more [P]: **Coming up** (a card on the home), **the road to the owner's own target** for tonight and for each branch's week, hidden until he sets one (OM-O2); and the **activity grid**, now "Every number" on Sales, on Branches and in Reports, every cell opening its rows. All three are drawn. It leaves the build-your-own chart: thirty-odd statistics that each open their rows carry the same depth.
 
 ### 7. The morning message
 1. OM-12: the job runner sends it 30 minutes after the day is Closed (W3 §10.6 [P]); Toast's daily email comes within 5 hours of cut-off at a time that cannot be changed [V W1 §1.1]. If the day is not closed 1 hour after the cut-off, the owner gets "Day not closed" and the message waits.
@@ -280,7 +312,7 @@ Two measures. (a) The table: each row can be checked on our build. (b) A tap tes
 
 | Point | What they show | What we show | Source |
 |---|---|---|---|
-| Numbers on the home | Toast web home: net sales, hourly labour cost %, discounts. Simphony has no fixed home; its Daily Operations page leads with net sales, margin %, cost of goods %, labour %, guests, checks | Seven blocks: sales against usual, by hour, Needs you, where the money is, sections, gross profit with stock loss, items | [V W1 §1.1] |
+| Numbers on the home | Toast web home: net sales, hourly labour cost %, discounts. Simphony has no fixed home; its Daily Operations page leads with net sales, margin %, cost of goods %, labour %, guests, checks | The parts: sales against usual, by hour, Needs you, where the money is, sections, gross profit with stock loss, items | [V W1 §1.1] |
 | Opening a number | Toast: each Weekly Overview number opens one named report. Simphony: counts and amounts drill to the checks | Every number opens its own rows in place, then the bill; a test proves the figure equals its rows | [V W1 §1.1; W3 §3] |
 | Cash on the home | Neither puts cash expected against counted on its home | The money line, and Money now with Not yours | [P reading of W1 §1.1] |
 | Stock loss | Toast uses xtraCHEF and Simphony uses Inventory Management, both separate products | Loss from the same ledger as the sale, on the home | [2H W1 §8A item 5] |
@@ -296,8 +328,8 @@ Two measures. (a) The table: each row can be checked on our build. (b) A tap tes
 ### 13. Screens
 | Screen | Who | On it | One main action | Path from the role's home | Phone and laptop |
 |---|---|---|---|---|---|
-| Today | Owner, manager | The seven blocks of Design 5 | None filled; the filled button lives in a panel | Home | Phone: hero, tiles, Needs you, trend, money, sections, profit and loss, items. Laptop: 8 + 4 columns; hero and trend visible at 1440 × 770 |
-| Drill panel | Any dashboard reader | Number, comparison, small trend, rows; three levels (total, breakdown, record) under a breadcrumb | Open full page | 1 tap on any number | Laptop: a 420 px panel, the page stays. Phone: a full screen over the page, with back |
+| Home (called Today until 26 Dec 2026) | Owner, manager | The parts of Design 5 | The first item in Needs you: "Ask …" | Home | Phone: answer, period, lead card and part names on the first screen; Main, Floor, Stock, Money, Menu swap what is below. Laptop: lead card 8, Needs you 4, then every part in order |
+| Drill panel | Any dashboard reader | Number, comparison, small trend, rows; three levels (total, breakdown, record) under a breadcrumb | Open full page | 1 tap on any number | Laptop: a 440 px panel, the page stays. Phone: a sheet as tall as its content, with back |
 | Bill | Owner, manager, accountant | Lines, VAT split, covers, who served and who took payment, payments with proof state, fiscal number, history | Reprint receipt | Search, or number → rows → bill: 2 to 3 | A panel; a full page for a long bill |
 | Explain | Owner, manager | A change split into covers × spend, then section, day-part and order type, largest first; day flags, sold-out items, outages | Add a day flag | The hero's change: 1 | Same on both |
 | Needs you | Owner; each role sees its own | List, then detail: what happened, the number against its usual, the rows behind it; Snooze; "Not a problem" | The item's own action | Alerts, or See all: 1 | Laptop: list and detail side by side. Phone: list, then detail |
@@ -313,7 +345,7 @@ Right keys this document adds, in the house form [P; final spelling in the P3 ke
 ## Connection table
 | Record | Born where | Stored where | Changes what else | Shows where | Counted where | Who is told | Who may see and do | How corrected | How it leaves |
 |---|---|---|---|---|---|---|---|---|---|
-| Sale line | At Send, on the order screen | Order lines, with frozen section ids, cost and business day | Stock ledger, kitchen or bar ticket, daily totals | Bill, Today, Sales, Menu, Section pages | `sales.*`, `menu.*`, `cost.*` | Nobody, unless an alert crosses | The waiter sees own; readers by report right | A void with reason and approval; after a fiscal receipt, a credit note. Never deleted | Kept at least 5 years after the tax period [V GC §4.1]; in every export |
+| Sale line | At Send, on the order screen | Order lines, with frozen section ids, cost and business day | Stock ledger, kitchen or bar ticket, daily totals | Bill, Home, Sales, Menu, Section pages | `sales.*`, `menu.*`, `cost.*` | Nobody, unless an alert crosses | The waiter sees own; readers by report right | A void with reason and approval; after a fiscal receipt, a credit note. Never deleted | Kept at least 5 years after the tax period [V GC §4.1]; in every export |
 | Payment | At the till, or by pay prompt | Payments, `mm_payment` | Closes the bill; till expected cash; Money now; fiscal document | Bill panel, money line, Money now | `money.*` | Supervisor at 15 minutes unproved; owner and accountant on Unmatched | Cashier takes; manager and owner resolve | A refund to the source, or a reversing entry | As the sale line |
 | Statement line | Imported by the accountant, or read by a status call | Statement tables (the `bank-rec` models exist) | Matches payments; wallet balance; fees to expenses (P6) | Mobile-money match, Money now | `money.momo_unmatched` | Accountant | Accountant, owner | A re-import replaces nothing; duplicates are refused | Kept with tax records |
 | Till session and drop | Till open and close; drop sent and received | Till tables | Expected cash, safe book balance, day-close gates | Till report, Money now, Loss | `money.cash_expected`, `money.till_diff` | Supervisor above tolerance; owner above UGX 20,000 | Cashier counts blind; supervisor signs | A new dated count with a reason | Stays |
@@ -417,4 +449,4 @@ The first venue takes OM-B1 to B8, B10, and from P5 nine prompts: kit 2, home 2,
 3. MTN and Airtel statement formats, API fees, limits, the prompt time-out, and whether one wallet serves both the code and the API (GC §6.4 to §6.6, questions P1 to P4). Airtel's own pages were not read. How Kampala venues really take mobile money (code, till phone or personal number) and share service charge: no survey found (W11 §4.1; GA §0 item 9).
 4. How EFRIS treats deposits, vouchers, service charge, tips and comps; its rounding rule; which offline clock applies to our design (GC §15, questions T1 to T12).
 5. No East African benchmark exists for any ratio (W3 §11 item 1); every threshold here is a starting default, to be replaced by the venue's own first 8 weeks.
-6. The first drawings are withdrawn. A fresh reviewer had passed three of the seven from screenshots, but they were drawn at two fixed widths and broke when Moses opened them on 26 Dec 2026. The working prototype that replaced them passes `check.js` at 15 widths and has not been scored by a fresh reviewer.
+6. The first drawings are withdrawn. A fresh reviewer had passed three of the seven from screenshots, but they were drawn at two fixed widths and broke when Moses opened them on 26 Dec 2026. The working prototype that replaced them was rated 7 by Moses, then went through ten rounds the same evening. Nine fresh readers opened the page itself: 7.5, 8, 8.3, 8, 8.5, 8.5, 8.5, 8.5, 8.5 for the whole set; the ninth reader's 32 marks average 8.7, the lowest 7.5. All faults found were fixed; the last fixes have been read by nobody. No reader gave 9, so the gate for T26 is Moses's own word.
