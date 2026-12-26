@@ -77,7 +77,7 @@ Running `pnpm dev:api` showed that turbo drops `API_PORT` and `DATABASE_URL`: th
 
 **5. Size before and after, and what loads by itself.** [emulation] Same method both times: `git ls-files`, `cat | wc -l`, `stat`.
 
-| | Tag `c499b5c2` | HEAD | Gone |
+| | Tag `c499b5c2` | `6929cb39` (before this report and its four proof files: 1,829 files after) | Gone |
 |---|---|---|---|
 | Tracked files | 2,352 | 1,824 | 528 |
 | Lines | 1,112,990 | 299,101 | 813,889 |
