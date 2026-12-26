@@ -5,7 +5,7 @@
  * Decline; the server refuses one's own request and a level one cannot answer, and says so.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Banner, Button, Card, Pill, RowGroup, Text } from "@/components/kit";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -46,6 +46,24 @@ export function decideRefusal(code: string | null, status: number) {
 }
 
 export const REQUESTS_KEY = ["approval-requests", "waiting"] as const;
+
+/**
+ * T14: when a request leaves the waiting list (answered here or by PIN on the device, cancelled, stale),
+ * the approvals queue is read again. A discount asked on a device is also in the queue, hidden only while
+ * its request waits; this way the queue's old copy is never shown as waiting, and nothing else is hidden.
+ */
+export function useRequestsLeft(reqs: ApprovalRequest[] | undefined, branchId: string | null | undefined) {
+  const qc = useQueryClient();
+  const seen = useRef<Set<string> | null>(null);
+  const ids = reqs ? reqs.map((r) => r.id).sort().join(",") : null;
+  useEffect(() => {
+    if (ids === null) return;
+    const now = new Set(ids ? ids.split(",") : []);
+    const before = seen.current;
+    seen.current = now;
+    if (branchId && before && [...before].some((id) => !now.has(id))) void qc.invalidateQueries({ queryKey: ["supervisor", "approvals", branchId] });
+  }, [ids, branchId, qc]);
+}
 
 export function RequestsCard() {
   const { accessToken, branchId, user } = useAuth();

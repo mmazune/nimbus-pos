@@ -15,7 +15,7 @@
  */
 import { ApiError } from "@/lib/api/client";
 
-import { addLine, createOrder, sendOrder, serverCode, type OrderLineModel, type SendReport } from "./order";
+import { addLine, createOrder, findOpenOrders, sendOrder, serverCode, type OrderLineModel, type SendReport } from "./order";
 
 type Ctx = { token: string; branchId: string };
 
@@ -167,6 +167,26 @@ export async function replayPlan(
     if (opts.persist !== false) savePlan(p);
   };
   try {
+    if (!plan.orderId) {
+      // T14 (decision 46): the screen had no order for this table. If one is open on it now, the API would
+      // open a second. Decided by who holds it, never by comparing this terminal's clock with the server's:
+      // one open order held by this person is theirs (a lost answer to their own open, or a table the
+      // screen had not read yet) and the lines go there; anyone else's stops the plan with words, so no
+      // line lands on another person's bill.
+      const open = await findOpenOrders(ctx, plan.tableId);
+      if (open.length) {
+        const mine = open.length === 1 && open[0].waiterId === plan.userId ? open[0] : null;
+        if (!mine) {
+          const who = open.length === 1 && open[0].waiterName ? `${open[0].waiterName} opened ${plan.tableLabel || "this table"}` : `${plan.tableLabel || "This table"} was opened`;
+          plan = { ...plan, refusal: `${who} on another terminal while this order was held. Open the table and take these lines there.` };
+          savePlan(plan);
+          return { done: false, dropped: false, plan, refusal: plan.refusal as string };
+        }
+        plan = { ...plan, orderId: mine.id };
+        opts.onOrder?.(mine.id);
+        keep(plan);
+      }
+    }
     if (!plan.orderId) {
       const created = await createOrder(ctx, plan.tableId, plan.openKey);
       plan = { ...plan, orderId: created.id };

@@ -46,6 +46,7 @@ import {
 } from "./order";
 import { dropPlan, heldFor, lineDropped, onHeldChange, planFor, replayPlan, savePlan, type HeldPlan } from "./held";
 import { useAttemptKey } from "@/screens/shared/attempt-key";
+import { useLine } from "@/screens/shared/HeldBar";
 
 function newWriteKey(what: string) {
   const r = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -466,6 +467,16 @@ export function useOrderSession(args: {
       setBusy(null);
     }
   }, [ctx, heldPlan, local, onChanged, order?.id, order?.lines, qc, refresh, tableId, tableLabel, userId]);
+
+  // T14 phase 4: the Floor's bar sends held orders when the line is back; a waiter who stays on this
+  // table's order gets the same: the health is asked while the line is down, and when it answers the
+  // held plan is sent once, with its own keys (a refused plan waits for the person).
+  const line = useLine();
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    if (line.up && heldPlan && !heldPlan.refusal && !lockRef.current) void sendRef.current();
+  }, [line.up, heldPlan]);
 
   const fire = useCallback(async () => {
     if (!ctx || !order) return null;

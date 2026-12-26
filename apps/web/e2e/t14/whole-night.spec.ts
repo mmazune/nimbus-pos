@@ -125,10 +125,10 @@ test("A whole night at Tapas Downtown — 1. the doors open: PINs, shifts, a boo
   const sup = await station(browser, "supervisor1");
   const stamp = Date.now().toString().slice(-5);
   const booked = await freeTable(/^M\d/);
-  const r = await api<Json>((await as("supervisor1")).token, "POST", "/reservations", { customerName: `Grace Akello ${stamp}`, partySize: 4, reservationAt: new Date(Date.now() + 10 * 60_000).toISOString(), source: "PHONE", tableId: booked.id });
+  const r = await api<Json>((await as("supervisor1")).token, "POST", "/reservations", { customerName: `Demo Guest ${stamp}`, partySize: 4, reservationAt: new Date(Date.now() + 10 * 60_000).toISOString(), source: "PHONE", tableId: booked.id });
   await api((await as("supervisor1")).token, "PATCH", `/reservations/${r.id}/confirm`, {});
   await sup.goto("/supervisor/reservations");
-  await sup.getByRole("button", { name: new RegExp(`G\\. Akello ${stamp}`) }).first().click();
+  await sup.getByRole("button", { name: new RegExp(`Guest ${stamp}`) }).first().click();
   const panel = sup.locator("[data-res-panel]");
   await panel.getByRole("button", { name: "Change table" }).click();
   const move = sup.getByRole("dialog", { name: "Change table" });
@@ -192,7 +192,7 @@ test("3. a waiter asks to void a sent line; the supervisor answers by PIN on the
   await openTable(w, "waiter", night.table!.id);
   const before = ((await order(night.orderId!)).items as Json[]).filter((i) => !i.voidedAt && i.sentAt);
   const line = before[0];
-  await w.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: new RegExp(line.menuItem?.name ?? line.name ?? "") }).first().click();
+  await w.locator("[data-order-panel]").getByRole("button", { name: new RegExp(line.menuItem?.name ?? line.name ?? "") }).first().click();
   const sheet = w.locator("[data-order-void-sheet]");
   await expect(sheet).toBeVisible();
   await sheet.getByRole("tab", { name: /^Not made/ }).first().click();
@@ -261,27 +261,28 @@ test("5. the bill split in two: one share by mobile money (not yet checked), the
 test("6. the line drops during a send; the order is held, and sent once when the line is back: one ticket", async ({ browser }) => {
   test.setTimeout(240_000);
   const apiUrl = process.env.PW_API_URL || "http://localhost:4100";
-  const wt = (await as("waiter2")).token;
   const table = await freeTable(/^T\d/);
   night.heldTable = table;
-  const o = await api<Json>(wt, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: table.id });
-  night.heldOrder = o.id;
   const { ctx, page } = await terminal(browser, PHONE);
   contexts.push(ctx);
   await pinSignIn(page, "waiter2");
   await openTable(page, "waiter", table.id);
+  // The screen has read the table (free) before the line drops; the held plan opens it when the line is back.
+  await expect(page.getByText(/^Free · /).first()).toBeVisible({ timeout: 20_000 });
   const dish = await kitchenDish(/^Tapas|Starters/);
   // The line drops as the round is taken: every call to the API fails as a network error.
   let down = true;
   await ctx.route(`${apiUrl}/**`, (route) => (down ? route.abort("internetdisconnected") : route.continue()));
   await addItem(page, dish.group, dish.name);
-  const foot = page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / });
-  if (await foot.count()) await foot.click();
-  await page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: /^Send/ }).first().click();
+  // The phone's foot carries Send beside "Order · n".
+  await page.locator("[data-order-foot]").getByRole("button", { name: /^Send/ }).first().click();
   await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
   await shot(page, "06-held");
   down = false;
-  await expect.poll(async () => ((await order(o.id)).items as Json[]).filter((i) => i.sentAt).length, { timeout: 60_000 }).toBe(1);
+  // One order opened by the held plan, with its line sent once.
+  await expect.poll(async () => { const o = await openOrderOn(table.id); return o ? ((await order(o.id)).items as Json[]).filter((i) => i.sentAt).length : 0; }, { timeout: 60_000 }).toBe(1);
+  const o = (await openOrderOn(table.id)) as Json;
+  night.heldOrder = o.id;
   await expect(page.getByText(/held on this terminal/i)).toHaveCount(0, { timeout: 20_000 });
   const chefT = (await as("chef1")).token;
   const mine: Json[] = [];

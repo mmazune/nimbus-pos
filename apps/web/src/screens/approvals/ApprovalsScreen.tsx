@@ -35,7 +35,7 @@ import { useMyAlerts } from "@/lib/alerts/alerts";
 
 import { listApprovalRequests } from "../shared/approval-requests";
 import { AlertsCard, supervisorAlerts } from "./AlertsCard";
-import { REQUESTS_KEY } from "./RequestsCard";
+import { REQUESTS_KEY, useRequestsLeft } from "./RequestsCard";
 import { describeRequest, REQUEST_ICON, REQUEST_WORD, RequestPanel, requestSince } from "./RequestPanel";
 
 /**
@@ -218,10 +218,12 @@ export function ApprovalsScreen() {
   const historyMore = historyQs.some((q) => (q.data?.total ?? 0) > historyPage * HISTORY_PAGE);
 
   // A discount asked on a device is also a pending discount: it shows once, as its request.
+  // When a request leaves "waiting" (answered here, by PIN on the device, cancelled or stale) the queue is
+  // read again, so its copy of the discount is never shown from an old read; nothing else is hidden.
+  const askedNow = useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: false, queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting") }).data;
+  useRequestsLeft(askedNow, branch);
   const askedDiscounts = new Set(
-    (useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: false, queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting") }).data ?? [])
-      .map((r) => (r.kind === "DISCOUNT" ? String((r.payload as { discountId?: unknown } | null)?.discountId ?? "") : ""))
-      .filter(Boolean),
+    (askedNow ?? []).map((r) => (r.kind === "DISCOUNT" ? String((r.payload as { discountId?: unknown } | null)?.discountId ?? "") : "")).filter(Boolean),
   );
   const waiting = waitingQs
     .flatMap((q) => q.data?.items ?? [])
@@ -569,7 +571,11 @@ export function ApprovalsScreen() {
         setNotice(words);
         setSheet(null);
         go({ id: null });
+        // T14: a discount asked on a device is also a pending discount in the queue, hidden while its request
+        // waits. Refresh both, or the queue's old copy shows as waiting once the request is answered.
         void qc.invalidateQueries({ queryKey: REQUESTS_KEY });
+        void qc.invalidateQueries({ queryKey: ["supervisor", "approvals"] });
+        void Promise.all([...waitingQs, ...doneQs].map((q) => q.refetch()));
       }}
     />
   ) : null;
@@ -631,6 +637,12 @@ export function ApprovalsScreen() {
     return (
       <div className="flex flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14">
         {segmented}
+        {/* T14: on a phone the panel closes after an answer; the answer is said here (role=status). */}
+        {notice && !sheetNode ? (
+          <div role="status">
+            <Text variant="body" tone="green" strong>{notice}</Text>
+          </div>
+        ) : null}
         {list}
         {historyPager}
         {sheetNode}

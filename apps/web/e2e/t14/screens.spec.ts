@@ -122,7 +122,7 @@ test("phase 2: a discount asked waits in Approvals; the supervisor approves it t
     await pinSignIn(w.page, "waiter2");
     await openTable(w.page, "waiter", table.id);
     // The table's actions: Discount (asks, for a waiter).
-    if (phone) await w.page.getByRole("button", { name: "More for this table" }).click();
+    await w.page.getByRole("button", { name: "More for this table" }).first().click();
     await w.page.locator('[data-action="REQUEST_DISCOUNT"]').first().click();
     const ask = w.page.locator("[data-order-discount-ask]");
     await expect(ask).toBeVisible();
@@ -295,28 +295,33 @@ test("phase 4: the line drops; the order is held on the terminal, the tile says 
     const { ctx, page } = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(page, "waiter4");
     await openTable(page, "waiter", table.id);
+    // The order on the table is on screen before the line drops (its head says "open N min").
+    await expect(page.getByText(/^open \d+ min/).first()).toBeVisible({ timeout: 20_000 });
     // The line drops: every call to the API fails as a network error.
     let down = true;
     await ctx.route(`${api4100}/**`, (route) => (down ? route.abort("internetdisconnected") : route.continue()));
     const add = page.getByRole("button", { name: /^Cola,/ }).first();
-    if (!(await add.isVisible())) { await page.getByRole("button", { name: "Search the whole menu" }).click(); await page.getByPlaceholder("Name or first letters").fill("Cola"); }
+    if (!(await add.isVisible())) {
+      if (phone) await page.getByPlaceholder("Name or initials").fill("Cola");
+      else { await page.getByRole("button", { name: "Search the whole menu" }).click(); await page.getByPlaceholder("Name or first letters").fill("Cola"); }
+    }
     await page.getByRole("button", { name: /^Cola,/ }).first().click();
     const addSheet = page.getByRole("dialog").getByRole("button", { name: /^Add/ });
     if (await addSheet.count()) await addSheet.first().click();
-    if (phone) {
-      const foot = page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / });
-      if (await foot.count()) await foot.click();
-    }
-    await page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: /^Send/ }).first().click();
+    // The phone's foot carries Send beside "Order · n"; the laptop's order panel has its own.
+    await page.locator(phone ? "[data-order-foot]" : "[data-order-panel]").getByRole("button", { name: /^Send/ }).first().click();
     await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
     await shot(page, `Order-Held${s.tag}`);
     // Back to the Floor: Not connected, and the tile marked Held.
     // In the app (a reload would need the API): the bar's Floor.
-    await page.getByRole("button", { name: "Floor", exact: true }).or(page.getByRole("link", { name: "Floor", exact: true })).first().click();
+    if (phone) await page.getByRole("button", { name: "Back to the floor" }).click();
+    else await page.getByRole("button", { name: "Floor", exact: true }).or(page.getByRole("link", { name: "Floor", exact: true })).first().click();
     const leave = page.getByRole("dialog").getByRole("button", { name: /^Leave/ });
     if (await leave.count()) await leave.first().click();
     await expect(page.locator("[data-held-bar][data-line=down]")).toBeVisible({ timeout: 30_000 });
     const tile = page.locator(`[data-floor-table-id="${table.id}"]`).first();
+    const zone = ({ B: "Bar", M: "Main hall", T: "Terrace", V: "VIP" } as Record<string, string>)[table.label.charAt(0)];
+    if (zone) await page.getByRole("button", { name: new RegExp(`^${zone}`) }).first().click();
     const allTab = page.getByRole("tab", { name: /^All tables$/ });
     if (await allTab.count()) await allTab.first().click();
     await expect(tile).toContainText("Held");
@@ -328,10 +333,40 @@ test("phase 4: the line drops; the order is held on the terminal, the tile says 
     await expect(page.locator("[data-held-bar][data-line=up]")).toBeAttached();
     const l = await lines(orderId);
     expect(l.filter((x) => /^Cola$/.test(x.name)).length, "the held drink arrived once").toBe(1);
+    const onTable = await api<{ data: Json[] }>((await as("manager1")).token, "GET", `/pos/orders?tableId=${table.id}&excludeStatus=CLOSED,VOIDED`);
+    expect(onTable.data.length, "still one open order on the table").toBe(1);
     log[`held ${s.w}`] = l;
     await ctx.unroute(`${api4100}/**`);
     await ctx.close();
   }
+});
+
+test("phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const api4100 = process.env.PW_API_URL || "http://localhost:4100";
+  const table = await freeTable();
+  const { ctx, page } = await terminal(browser);
+  await pinSignIn(page, "waiter4");
+  await openTable(page, "waiter", table.id);
+  await expect(page.getByText(/^Free · /).first()).toBeVisible({ timeout: 20_000 });
+  let down = true;
+  await ctx.route(`${api4100}/**`, (route) => (down ? route.abort("internetdisconnected") : route.continue()));
+  await page.getByRole("button", { name: "Search the whole menu" }).click();
+  await page.getByPlaceholder("Name or first letters").fill("Cola");
+  await page.getByRole("button", { name: /^Cola,/ }).first().click();
+  await page.locator("[data-order-panel]").getByRole("button", { name: /^Send/ }).first().click();
+  await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
+  // Meanwhile another waiter opens the table on their own terminal.
+  const other = await api<Json>((await as("waiter3")).token, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: table.id });
+  down = false;
+  await expect(page.getByText(/on another terminal while this order was held/)).toBeVisible({ timeout: 40_000 });
+  await shot(page, "Held-Table-Taken");
+  const onTable = await api<{ data: Json[] }>((await as("manager1")).token, "GET", `/pos/orders?tableId=${table.id}&excludeStatus=CLOSED,VOIDED`);
+  expect(onTable.data.map((o) => o.id), "only the other waiter's order is open on the table").toEqual([other.id]);
+  expect(((await lines(other.id)) as Json[]).length, "nothing landed on the other waiter's bill").toBe(0);
+  log.heldTableTaken = { table: table.label, openOrders: onTable.data.length };
+  await ctx.unroute(`${api4100}/**`);
+  await ctx.close();
 });
 
 test("phase 4: a payment whose answer was lost is asked again with the same key and taken once", async ({ browser }) => {
