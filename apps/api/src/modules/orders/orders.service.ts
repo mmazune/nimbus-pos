@@ -1470,15 +1470,17 @@ export class OrdersService {
     });
     if (!order) throw new NotFoundException('Order not found');
     if (meta.actor) assertWaiterOrderOwnership(meta.actor, order);
-    return this.prisma.$transaction(async (tx) => {
+    const tooLate = () =>
+      new ConflictException({
+        code: 'FIRE_TOO_LATE',
+        message: 'Too late to undo: the fire has gone to the kitchen.',
+      });
+    const res = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const lines = await tx.orderItem.findMany({ where: { orderId, fireId, sentAt: null } });
       const now = new Date();
       if (lines.length === 0 || lines.some((l) => !l.fireAt || l.fireAt <= now)) {
-        throw new ConflictException({
-          code: 'FIRE_TOO_LATE',
-          message: 'Too late to undo: the fire has gone to the kitchen.',
-        });
+        return null;
       }
       await tx.orderItem.updateMany({
         where: { id: { in: lines.map((l) => l.id) }, fireId, sentAt: null },
@@ -1502,6 +1504,12 @@ export class OrdersService {
       });
       return { undone: true, fireId, itemIds: lines.map((l) => l.id) };
     });
+    if (res) return res;
+    // T15 phase 4: the window has passed. "Gone to the kitchen" must be true when it is said,
+    // so what is due on this order is sent out before the answer, not by the timer or the
+    // next read of the queue a moment later.
+    await this.releaseDueFires(ctx.branchId, orderId);
+    throw tooLate();
   }
 
   /** The kitchen queue is about to be read: send out the fires that are due first. */
