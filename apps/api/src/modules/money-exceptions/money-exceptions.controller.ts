@@ -53,6 +53,10 @@ export class PendingDto {
 export class ConfirmDto {
   @IsString() @MinLength(4) @MaxLength(60) reference!: string;
 }
+/** RF S1: a pending payment the guest never made is cancelled, with why. */
+export class CancelPendingDto {
+  @IsString() @MinLength(3) @MaxLength(300) reason!: string;
+}
 export class ChangeMethodDto {
   @IsIn(METHODS) method!: PaymentMethod;
   @IsString() @MinLength(3) @MaxLength(300) reason!: string;
@@ -160,6 +164,22 @@ export class MoneyExceptionsController {
   ) {
     return keyed(this.bg3, req, 'pos.payment.confirm-pending', { id, dto }, () =>
       this.svc.confirmPending(ctx(req), me(u), id, dto.reference),
+    );
+  }
+
+  // RF S1: the way out for a pending payment that will never arrive (the guest's phone never
+  // paid): it becomes FAILED with the reason, and the bill can change, be paid or close again.
+  @Post('payments/:id/cancel-pending')
+  @HttpCode(200)
+  @Permissions('pos:payment:cancel')
+  cancelPending(
+    @Param('id') id: string,
+    @Body() dto: CancelPendingDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
+    return keyed(this.bg3, req, 'pos.payment.cancel-pending', { id, dto }, () =>
+      this.svc.cancelPending(ctx(req), me(u), id, dto.reason),
     );
   }
 

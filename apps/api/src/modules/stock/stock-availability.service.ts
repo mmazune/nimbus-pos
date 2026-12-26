@@ -206,42 +206,42 @@ export class StockAvailabilityService {
     tx: Tx,
     ctx: Ctx,
     lines: (LineForStock & { name: string })[],
-  ): Promise<{ sendIds: string[]; skipped: StockSkip[] }> {
+  ): Promise<{ sendIds: string[]; skipped: StockSkip[]; checkedIds: string[] }> {
     const venue = await this.venueMode(tx, ctx);
     const plan: {
       line: (typeof lines)[number];
       storeId: string;
       needs: { id: string; amount: number }[];
     }[] = [];
+    // RF S9: every level this send will write, checked or not, so all are locked in one sorted
+    // pass before any write (two sends never take them in opposite orders).
+    const touched: string[] = [];
     const sendIds: string[] = [];
     for (const line of lines) {
       const item = await tx.menuItem.findUnique({
         where: { id: line.menuItemId },
         select: { station: true, soldAs: true, stockAvailabilityMode: true },
       });
-      const mode = item?.stockAvailabilityMode ?? venue;
-      if (!item || item.soldAs === 'NOT_TRACKED' || mode !== 'BLOCK') {
+      if (!item || item.soldAs === 'NOT_TRACKED') {
         sendIds.push(line.id);
         continue;
       }
-      if (await this.overriddenToday(tx, ctx, line.menuItemId)) {
-        sendIds.push(line.id);
-        continue;
-      }
+      const mode = item.stockAvailabilityMode ?? venue;
       const storeId = await this.storeIdFor(tx, ctx, item.station);
-      if (!storeId) {
+      const needs = storeId
+        ? (await ingredientsForLine(tx, ctx.branchId, line)).map((i) => ({
+            id: i.inventoryItemId,
+            amount: i.amount,
+          }))
+        : [];
+      for (const n of needs) touched.push(`${storeId}|${n.id}`);
+      if (mode !== 'BLOCK' || !storeId || (await this.overriddenToday(tx, ctx, line.menuItemId))) {
         sendIds.push(line.id);
         continue;
       }
-      const needs = (await ingredientsForLine(tx, ctx.branchId, line)).map((i) => ({
-        id: i.inventoryItemId,
-        amount: i.amount,
-      }));
       plan.push({ line, storeId, needs });
     }
-    const keys = [
-      ...new Set(plan.flatMap((p) => p.needs.map((n) => `${p.storeId}|${n.id}`))),
-    ].sort();
+    const keys = [...new Set(touched)].sort();
     const left = new Map<string, number>();
     for (const k of keys) {
       const [storeId, itemId] = k.split('|');
@@ -273,7 +273,7 @@ export class StockAvailabilityService {
         });
       }
     }
-    return { sendIds, skipped };
+    return { sendIds, skipped, checkedIds: plan.map((p) => p.line.id) };
   }
 
   /** "We have it": clears a stock block on this item until day close and opens a count task. */

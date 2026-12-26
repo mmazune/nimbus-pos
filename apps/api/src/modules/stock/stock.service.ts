@@ -224,7 +224,16 @@ export class StockService {
   }
 
   async reverseIfNotMade(ctx: Ctx, voidedLineId: string) {
-    return this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction((tx) => this.reverseIfNotMadeInTx(tx, ctx, voidedLineId));
+  }
+
+  /**
+   * RF S15: the void's own transaction gives the stock back (OrdersService.voidOrderItemInTx),
+   * so a fault there undoes the void instead of being only logged after commit. The listener
+   * above hears the void again and writes nothing (one row per line and ingredient).
+   */
+  async reverseIfNotMadeInTx(tx: Prisma.TransactionClient, ctx: Ctx, voidedLineId: string) {
+    {
       const line = await tx.orderItem.findUnique({ where: { id: voidedLineId } });
       // Only a sent line took stock; only "not made" gives it back. Made-and-voided stays used.
       if (!line || !line.sentAt || line.wasMade !== false) return 0;
@@ -287,7 +296,7 @@ export class StockService {
         if (row) n++;
       }
       return n;
-    });
+    }
   }
 
   // ── Remake: the chef makes a dish again ──

@@ -1,6 +1,7 @@
 import { billFingerprint } from '../printing/bill-hash';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { assertDayOpen } from '../../common/day/day-open';
+import { assertNoPendingPayment } from '../../common/pay/payment-guards';
 import { allocateOrderNumber } from './order-number';
 import { partMetadata } from './line-lineage';
 import { StockService } from '../stock/stock.service';
@@ -1178,6 +1179,7 @@ export class OrdersService {
     // station's store is refused — only that line — before any counted portion is taken.
     let candidates = unsent;
     let stockSkipped: SkippedLine[] = [];
+    let blockChecked = new Set<string>();
     if (this.stockAvailability) {
       const b = await this.stockAvailability.blockForSend(
         tx,
@@ -1192,6 +1194,7 @@ export class OrdersService {
         })),
       );
       stockSkipped = b.skipped;
+      blockChecked = new Set(b.checkedIds);
       const ok = new Set(b.sendIds);
       candidates = unsent.filter((l) => ok.has(l.id));
     }
@@ -1259,6 +1262,15 @@ export class OrdersService {
           await this.stock.recordSaleInTx(tx, ctx, lineIds);
           await tx.$executeRawUnsafe('RELEASE SAVEPOINT stock_on_send');
         } catch (err) {
+          // RF S9: a line checked against the shelf (BLOCK) never goes without its stock: the
+          // send is refused and nothing of it is written. Other lines keep R18 (the dish goes,
+          // the listener writes the stock after).
+          if (lineIds.some((id) => blockChecked.has(id))) {
+            throw new ConflictException({
+              code: 'STOCK_NOT_WRITTEN',
+              message: 'The stock for this send could not be written; send again',
+            });
+          }
           await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT stock_on_send');
           this.logger.warn(`stock on send ${orderId}: ${(err as Error).message}`);
         }
@@ -1745,6 +1757,9 @@ export class OrdersService {
         message: 'This order already has a payment, so a line cannot be voided.',
       });
     }
+    // RF S1: a payment marked pending asks the old total; lowering the bill under it would leave
+    // it with no way to settle. Confirm it, change its method or cancel it first.
+    await assertNoPendingPayment(tx, orderId);
     // E1F (S11): a payment already asked of the guest's phone would settle the old total.
     const pendingIntents = await tx.paymentIntent.count({
       where: { orderId, status: { in: ['PENDING', 'REQUIRES_ACTION'] } },
@@ -1843,6 +1858,11 @@ export class OrdersService {
       dto.wasMade === false
         ? await giveBackForVoid(tx, ctx, item.menuItemId, voidQty, userId, orderId, voided.id)
         : false;
+    // RF S15: the stock a "not made" line took comes back in this same transaction; if it cannot,
+    // the void does not happen (before, a fault after commit was only logged).
+    if (dto.wasMade === false && this.stock) {
+      await this.stock.reverseIfNotMadeInTx(tx, ctx, voided.id);
+    }
 
     await tx.auditLog.create({
       data: {

@@ -1,5 +1,5 @@
 import { rightsHere } from '../../common/auth/rights-here';
-import { assertReferenceFree } from '../../common/pay/payment-guards';
+import { assertNoPendingPayment, assertReferenceFree } from '../../common/pay/payment-guards';
 import { assertDayOpen } from '../../common/day/day-open';
 import {
   BadRequestException,
@@ -137,6 +137,8 @@ export class MoneyExceptionsService {
         message: 'This bill already has a payment',
       });
     }
+    // RF S1: a pending payment asks the bill's present total; no change to the bill under it.
+    await assertNoPendingPayment(tx, orderId);
     return o;
   }
 
@@ -558,6 +560,37 @@ export class MoneyExceptionsService {
     });
     await this.orders.settleIfPaid(me.id, ctx, p.orderId, {});
     return { paymentId: p.id, status: 'COMPLETED', settled: done.count === 1 };
+  }
+
+  /**
+   * RF S1: a pending payment the guest never made is cancelled (FAILED, with the reason), under
+   * the order lock; nothing is deleted. The bill can then be changed, paid another way or voided.
+   */
+  async cancelPending(ctx: Ctx, me: Me, paymentId: string, reason: string) {
+    if (!reason?.trim()) throw new BadRequestException('Give a reason');
+    const p = await this.payment(ctx, paymentId);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${p.orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
+      const c = await tx.payment.updateMany({
+        where: { id: p.id, status: 'PENDING' },
+        data: {
+          status: 'FAILED',
+          metadata: {
+            ...((p.metadata as Prisma.JsonObject | null) ?? {}),
+            cancelledPending: { reason: reason.trim(), byUserId: me.id, at: new Date().toISOString() },
+          } as Prisma.InputJsonValue,
+        },
+      });
+      if (c.count !== 1) throw new ConflictException('This payment is not pending');
+      await this.alerts.clear(tx, ctx, 'PAYMENT_PENDING', 'Payment', p.id, 'cancelled');
+    });
+    await this.log(me, 'PAYMENT_PENDING_CANCELLED', ctx, 'Payment', p.id, {
+      orderId: p.orderId,
+      value: p.amount.toString(),
+      reason: reason.trim(),
+      detail: { method: p.method },
+    });
+    return { paymentId: p.id, status: 'FAILED' };
   }
 
   /**
