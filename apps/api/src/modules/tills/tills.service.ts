@@ -14,6 +14,7 @@ import {
   CashMovementType,
   VarianceStatus,
   PaymentMethod,
+  Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
@@ -502,25 +503,30 @@ export class TillsService implements OnModuleInit {
     const timeStart = till.openedAt;
     const timeEnd = till.closedAt || new Date();
 
-    // Cash payments in this branch during till window
+    // EV-20: with several tills in one branch, each till counts its own cash. A payment
+    // with no till code (the restaurant flow) is still counted, exactly as before.
+    // H1F: quick sales store the till code trimmed and upper-cased, so the session's code
+    // is matched in that form too (the code as opened still matches, as before).
+    const onThisTill: Prisma.PaymentWhereInput = {
+      branchId: ctx.branchId,
+      orgId: ctx.organizationId,
+      method: PaymentMethod.CASH,
+      OR: [
+        {
+          tillCode: {
+            in: Array.from(new Set([till.tillCode, normalizeTillCode(till.tillCode)])),
+          },
+        },
+        { tillCode: null },
+      ],
+    };
+
+    // Cash taken on this till during its window. RF B4: a cash payment refunded since (now
+    // REFUNDED) was still taken into the drawer; its refund is subtracted below, once.
     const cashPayments = await this.prisma.payment.findMany({
       where: {
-        branchId: ctx.branchId,
-        orgId: ctx.organizationId,
-        method: PaymentMethod.CASH,
-        status: 'COMPLETED',
-        // EV-20: with several tills in one branch, each till counts its own cash. A payment
-        // with no till code (the restaurant flow) is still counted, exactly as before.
-        // H1F: quick sales store the till code trimmed and upper-cased, so the session's code
-        // is matched in that form too (the code as opened still matches, as before).
-        OR: [
-          {
-            tillCode: {
-              in: Array.from(new Set([till.tillCode, normalizeTillCode(till.tillCode)])),
-            },
-          },
-          { tillCode: null },
-        ],
+        ...onThisTill,
+        status: { in: ['COMPLETED', 'REFUNDED'] },
         createdAt: { gte: timeStart, lte: timeEnd },
       },
     });
@@ -561,14 +567,16 @@ export class TillsService implements OnModuleInit {
       }
     }
 
-    // Completed refunds in this branch during the till period
-    // Note: This counts all refund amounts. In a future milestone, filter by cash-method refunds only.
+    // Completed refunds during the till period that took cash out of THIS drawer: refunds of
+    // cash payments taken on this till (RF B4). A mobile-money or card refund never leaves
+    // the drawer, and another till's cash refund is that till's.
     const refunds = await this.prisma.refund.findMany({
       where: {
         branchId: ctx.branchId,
         orgId: ctx.organizationId,
         status: 'COMPLETED',
         createdAt: { gte: timeStart, lte: timeEnd },
+        payment: onThisTill,
       },
     });
 
