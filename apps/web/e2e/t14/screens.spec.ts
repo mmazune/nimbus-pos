@@ -175,7 +175,9 @@ test("phase 2: a request whose bill changed after it was asked says so, and noth
   const panel = sup.page.locator("[data-approval-request-panel=DISCOUNT]");
   await expect(panel).toBeVisible({ timeout: 20_000 });
   await panel.getByRole("button", { name: "Approve the discount" }).click();
-  await expect(panel.getByText(/This request is out of date: the bill changed/)).toBeVisible();
+  // The server cancels a stale request: the panel closes as an answer does and the page says why.
+  await expect(sup.page.getByText(/This request is out of date: the bill changed/)).toBeVisible();
+  await expect(panel).toHaveCount(0);
   await shot(sup.page, "Approvals-Stale");
   const after = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${orderId}`);
   expect(after.total, "the bill is unchanged").toBe(before.total);

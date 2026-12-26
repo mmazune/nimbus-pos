@@ -180,7 +180,10 @@ export function ApprovalsScreen() {
         : undefined;
   const [historyPage, setHistoryPage] = useState(1);
   const [sheet, setSheet] = useState<null | "decline" | "resolve" | "detail">(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // T14 (review round 3): a stale answer is said in amber; every other answer in green.
+  const [noticeOf, setNoticeOf] = useState<{ text: string; tone: "green" | "amber" } | null>(null);
+  const setNotice = (text: string | null, tone: "green" | "amber" = "green") => setNoticeOf(text ? { text, tone } : null);
+  const notice = noticeOf?.text ?? null;
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -427,7 +430,7 @@ export function ApprovalsScreen() {
           </div>
         </div>
         {notice ? (
-          <Text variant="body" tone="green" strong>
+          <Text variant="body" tone={noticeOf?.tone ?? "green"} strong>
             {notice}
           </Text>
         ) : null}
@@ -568,8 +571,8 @@ export function ApprovalsScreen() {
       ctx={{ token, branchId: branch }}
       request={selectedReq}
       mine={selectedReq.requestedById === user?.id}
-      onDecided={(words) => {
-        setNotice(words);
+      onDecided={(words, tone) => {
+        setNotice(words, tone);
         setSheet(null);
         go({ id: null });
         // T14: a discount asked on a device is also a pending discount in the queue, hidden while its request
@@ -641,7 +644,7 @@ export function ApprovalsScreen() {
         {/* T14: on a phone the panel closes after an answer; the answer is said here (role=status). */}
         {notice && !sheetNode ? (
           <div role="status">
-            <Text variant="body" tone="green" strong>{notice}</Text>
+            <Text variant="body" tone={noticeOf?.tone ?? "green"} strong>{notice}</Text>
           </div>
         ) : null}
         {list}
@@ -662,7 +665,7 @@ export function ApprovalsScreen() {
           panel(selected)
         ) : (
           <div className="flex flex-col gap-kit-8">
-            {notice ? <Text variant="body" tone="green" strong>{notice}</Text> : null}
+            {notice ? <Text variant="body" tone={noticeOf?.tone ?? "green"} strong>{notice}</Text> : null}
             <Text variant="body" tone="muted">
               Choose a request to see it here.
             </Text>
