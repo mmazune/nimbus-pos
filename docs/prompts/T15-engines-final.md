@@ -1,12 +1,12 @@
 # T15 — Engines final: the second reader's fixes, the last API gaps, clean-up, and ready to deploy
 
 Read `LONG-RUN-RULES.md` and `LOCAL-RUN.md` first (`git show rebuild/main:docs/prompts/<file>`). They bind you.
-Skills: `moses-build-standards`, `connected-systems`, `anticipate-gaps` (small mode, for the secrets and reset-token phase). Load them before you open any code (rule 8).
+Skills: `build-start`, `data-money`, `pipeline` (for phase 3), `slow-qa`. Load them before you open any code (rule 8). Then read `docs/skills/connected-systems/SKILL.md` and `docs/skills/anticipate-gaps/SKILL.md` as files (`git show rebuild/main:<path>` before your merge): they are not installed on this Mac. Use the small mode of the second one for the secrets and reset-token phase.
 Folder: `~/Code/nimbus-t15`. Branch: `git switch -c t15/engines-final` from `t13/engines-4`.
 You own: `apps/api/**` with every test file, `packages/db/**`, `tools/**`, `.loadmaster.toml`, new `deploy/**`, `docs/deploy/**`, `docs/reviews/c1-cleanup-plan.md`, `reports/**`. Every change to an existing answer is additive unless a review finding requires otherwise; say so when it does.
 You never touch: `apps/web/**`, `design/**`, `docs/reviews/final-review.md`.
 
-**Before anything else (added 26 Dec 2026):** if the folder is missing, or `git rev-parse` does not give `53d4bf6d` for `t11/touch-2`, `96326de2` for `t12/back-office-2` and `a94ea307` for `t13/engines-4`, write that in your report and stop. Then, once your branch exists, merge the clean-up: `git merge --no-edit rebuild/main` if it already holds K12, else `git merge --no-edit k12/deep-clean-1`. `docs/direction/keep-park-remove.md` says what must stay; it replaces `docs/reviews/c1-cleanup-plan.md`. The direction is `docs/direction/v3/00_DIRECTION.md`.
+**Before anything else (added 26 Dec 2026):** if the folder is missing, or `git rev-parse` does not give `53d4bf6d` for `t11/touch-2`, `96326de2` for `t12/back-office-2` and `a94ea307` for `t13/engines-4`, write that in your report and stop. Then, once your branch exists, merge the clean-up, which is on `rebuild/main` since 26 Dec: `git merge --no-edit rebuild/main`. A trial on 26 Dec gave one conflict, in `.loadmaster.toml`: keep every task from both sides. After that merge, take the old proof pictures out of git and keep them on disk: `git rm -rq --cached -- ':(glob)reports/proof/**/*.png'`, then `git rm -q reports/proof/T13/phase0_baseline_default_e2e_jest_order.txt` (2.1 MB; it stays readable on `t13/engines-4`), commit, and see `pnpm check:repo` green. Your own pictures stay on disk only; the clean-up ignores them. `docs/direction/keep-park-remove.md` says what must stay; it replaces `docs/reviews/c1-cleanup-plan.md`. The direction is `docs/direction/v3/00_DIRECTION.md`.
 
 ## Why
 

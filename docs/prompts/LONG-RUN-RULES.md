@@ -17,7 +17,8 @@ These rules bind every track prompt (`T1` onwards). Where a milestone file a tra
 ## How you prove things
 
 8. **Skills first, before you open any code** (rewritten 26 Dec 2026). In your first turn load the skills your prompt's `Skills:` line names, house standards first. The first line of your progress file is then: `Skills loaded first: …. Not listed here: ….` Three of five earlier runs loaded the house standards late, after they had written code; that is a miss, not a detail. If a skill is not listed on this machine, say so in that line and carry on: this project's own rules are in `docs/direction/v3/`. What each one is for:
-   - `moses-build-standards`: every run. Its Definition of Done is answered line by line in your report.
+   - `build-start`: every run, first. On this Mac the house standards (`moses-build-standards`) are split into it, `prompt-frame`, `draw-first`, `app-shell`, `app-kit`, `interaction-details`, `data-money`, `slow-qa` and `pipeline`. The Definition of Done is answered line by line in your report.
+   - `anticipate-gaps` and `connected-systems` are files here, in `docs/skills/`: read them, there is nothing to load.
    - `anticipate-gaps`, small mode: before the first code of anything new. Fill the grid of states by actors, the word check and the four closing questions, and put them in `reports/<TRACK>_GAPS.md`.
    - `connected-systems`: when you add or change a record, an action, an alert or a link. Your report holds one connection row for each, and the connected score.
    - `dashboard-craft`, with `dataviz`: when a number, a chart or a report reaches a screen. Start from `design/dashboards/`, and hold the screen to its section N: it fits any width, and you open the page itself, never only a screenshot.

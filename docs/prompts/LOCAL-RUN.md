@@ -1,4 +1,4 @@
-# Running a long run in a terminal on the owner's Mac (version 5, 26 Dec 2026)
+# Running a long run in a terminal on the owner's Mac (version 6, 26 Dec 2026)
 
 The owner runs the long runs as three Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
@@ -6,7 +6,7 @@ The owner runs the long runs as three Claude Code sessions in a terminal on his 
 
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
-| K12 clean-up, first | `~/Code/nimbus-k12` | `K12-deep-clean-1.md` | `k12/deep-clean-1` | — / 4310 | `k12_…` | 6303 |
+| K12 clean-up, finished and merged | `~/Code/nimbus-k12` | `K12-deep-clean-1.md` | `k12/deep-clean-1` | — / 4310 | `k12_…` | 6303 |
 | T14 screens | `~/Code/nimbus-t14` | `T14-screens-final.md` | `t14/screens-final` | 3100 / 4100 | `t14_…` | 6300 |
 | T15 engines | `~/Code/nimbus-t15` | `T15-engines-final.md` | `t15/engines-final` | — / 4300 | `t15_…` | 6301 |
 | RF review | `~/Code/nimbus-rf` | `RF-final-review.md` | `rf/final-review` | 3200 / 4200 | `rf_…` | 6302 |
