@@ -5,7 +5,7 @@ import type { AuthMeResponse } from "@/lib/auth/types";
  *
  * ⚠️ WHY THIS IS NOT A PERMISSION CHECK ⚠️
  *
- * M-P0 (`ai/MANAGER_P0_REPO_VERIFICATION_REPORT.md` §12) verified the seeded Manager
+ * M-P0 verified the seeded Manager
  * JWT against the live API: it carries **214 permissions** and **61/61** of the
  * documented Manager API-matrix permission strings are HELD. Crucially it ALSO holds
  * strings the approved MVP explicitly forbids the UI from exposing:
@@ -48,7 +48,7 @@ export type ManagerSurface = {
    * The phase that puts live data behind this surface.
    *
    * Track B2 (2026-08-20) re-tagged the not-yet surfaces from the superseded
-   * M-P* numbering to the canonical `ai/ENTERPRISE_UI_ROADMAP.md` Track B phases,
+   * M-P* numbering to the enterprise UI roadmap's Track B phases,
    * so the on-screen badge names the phase that will actually build them — the
    * same phase labels the B1 top-nav tree already shows. `"live"` marks a surface
    * whose data has shipped.

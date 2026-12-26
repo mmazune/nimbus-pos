@@ -259,7 +259,7 @@ export class HrController {
   }
 
   // ── B6.7: Manager-facing credential (password) reset ──
-  // See docs/manager-settings-docs/CREDENTIAL_RESET.md. Password-login accounts
+  // Password-login accounts
   // only (Manager/Accountant, or any staff with a real email login) — PIN-only
   // staff are rejected with a 400 pointing at Quick-PIN reset above.
 

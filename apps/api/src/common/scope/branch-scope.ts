@@ -3,7 +3,7 @@
  *
  * ## Why this exists
  *
- * Track B0 (`ai/ACCOUNTING_API_VERIFICATION_REPORT.md` §6) proved live that four
+ * Track B0 proved live that four
  * accounting reads returned another branch's rows regardless of `X-Branch-Id`,
  * and that several list/detail pairs disagreed about scope. The cause was not a
  * missing feature — every affected Prisma model already carries `branch_id` —
@@ -38,8 +38,8 @@
  *
  * A model with **no** `branchId` column at all (`FiscalPeriod`,
  * `PostingSourceMap`, `Account`, `TaxLedgerConfig`) is org-level by design.
- * Neither helper applies to it, and no `branchId` may be invented for it — see
- * the per-entity rulings in `ai/BACKEND_GAP_BATCH2_COMPLETION_REPORT.md` §3.
+ * Neither helper applies to it, and no `branchId` may be invented for it (the
+ * per-entity rulings of backend gap batch 2).
  *
  * ## Fail-closed
  *

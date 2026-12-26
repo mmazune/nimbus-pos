@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils/cn";
  * - **Tokens only.** Series fills come from the `chart-series-*` ramp; severity
  *   fills come from the `status-*` ink tokens. No hard-coded hex.
  * - **Never colour alone.** Every series renders a text label and its value
- *   alongside the mark (docs/UI_SYSTEM.md §7).
+ *   alongside the mark.
  * - **Accessible.** Each mark is `role="img"` with a real `<title>` and `<desc>`,
  *   and the underlying numbers are also present as text, so a screen reader never
  *   depends on the graphic.

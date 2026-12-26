@@ -6,7 +6,7 @@ import { getAccountingRoute } from "./route-registry";
  *
  * Odoo's Accounting module carries **58 leaf items** across
  * `Dashboard · Customers · Vendors · Accounting · Review · Reporting ·
- * Configuration` (`ai/ODOO_REFERENCE_RESEARCH.md` §1.4, screenshots 02/03/04).
+ * Configuration` (Odoo reference screenshots 02/03/04).
  * Nimbus can honestly back a **subset**, and the rule the roadmap sets is
  * absolute: *items Nimbus cannot back are ABSENT, not greyed out.*
  *
@@ -31,7 +31,7 @@ import { getAccountingRoute } from "./route-registry";
 /**
  * ⚠️ SUB-PHASE RENUMBER, recorded here because the tags below depend on it.
  *
- * `ai/ENTERPRISE_UI_ROADMAP.md` originally scheduled the dashboard LAST
+ * The enterprise UI roadmap originally scheduled the dashboard LAST
  * (B5.6, "depends on B5.1–B5.5") and the Customers/Vendors lists first. The
  * owner's 2026-08-21 B5.1 brief inverts that: the module shell, menu tree and
  * dashboard ship first so the module has a landing page and a menu before any

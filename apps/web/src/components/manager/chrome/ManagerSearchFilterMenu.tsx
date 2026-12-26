@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils/cn";
 
 /**
  * The three-column Filters / Group By / Favorites dropdown (Track B1(e),
- * `ai/ODOO_REFERENCE_RESEARCH.md` screenshot 15). Built as a complete
+ * Odoo reference screenshot 15). Built as a complete
  * primitive in B1 but NOT mounted on any B1 page — every current Manager
  * surface is the honest M-P1 foundation screen with no list to filter or
  * group, and rendering a live-looking search/filter box over no data would

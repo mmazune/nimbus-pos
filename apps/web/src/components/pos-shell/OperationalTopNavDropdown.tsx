@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils/cn";
 
 /**
  * Generic click-to-open dropdown for the Manager top-nav module bar
- * (Track B1, D-MGRTOPNAV). Odoo's reference (`ai/ODOO_REFERENCE_RESEARCH.md`
- * §1.3) is the LAYOUT reference only — the interaction contract below (full
+ * (Track B1, D-MGRTOPNAV). Odoo's reference
+ * is the LAYOUT reference only — the interaction contract below (full
  * keyboard operation, focus return, route-change close) is our own, since the
  * roadmap explicitly requires it regardless of what Odoo itself does.
  *

@@ -16,7 +16,7 @@ import {
  * Track B3 — frontline onboarding and Quick-PIN administration.
  *
  * ⚠️ These specs CREATE REAL RECORDS. They run only against the isolated
- * disposable stack described in `docs/TESTING_AND_QA.md` — never shared Neon —
+ * disposable stack — never shared Neon —
  * and every record they create is tagged `ZZQA` so it is identifiable afterwards.
  */
 test.describe("Manager Staff — frontline onboarding", () => {

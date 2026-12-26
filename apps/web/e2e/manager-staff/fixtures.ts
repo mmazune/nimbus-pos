@@ -21,8 +21,7 @@ export {
 /**
  * Every QA record this suite creates is tagged so it is identifiable in the
  * disposable database afterwards and can never be mistaken for demo data.
- * Destructive/creating specs run ONLY against an isolated stack (see
- * docs/TESTING_AND_QA.md) — never shared Neon.
+ * Destructive/creating specs run ONLY against an isolated stack — never shared Neon.
  */
 export const QA_TAG = "ZZQA";
 

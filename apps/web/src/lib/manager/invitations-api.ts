@@ -5,8 +5,7 @@ import type { ManagerInvitationCreateResult, ManagerInvitationRow } from "@/lib/
  * Manager Invitations — request layer (Track B6, C-31/C-22 closure).
  *
  * `POST /onboarding/invitations` (create) is gated `onboarding:write`, seeded to
- * Owner + Manager only this phase (`docs/manager-settings-docs/
- * MANAGER_SETTINGS_API_MATRIX.md` §6). `GET /onboarding/invitations` is a NEW
+ * Owner + Manager only this phase. `GET /onboarding/invitations` is a NEW
  * route this phase added (§4). Resend/revoke pre-existed, gated
  * `onboarding:invitation:write`.
  *

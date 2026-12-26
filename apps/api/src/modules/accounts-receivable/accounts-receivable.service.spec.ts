@@ -558,8 +558,7 @@ describe('AccountsReceivableService', () => {
 
     // B5-F1 (backend gap batch 3): `summary.*` used to be reduced from the
     // PAGINATED `openInvoices` fetch, so a bounded read understated the
-    // branch total. Live repro cited in
-    // ai/ENTERPRISE_B5_1_ACCOUNTING_SHELL_COMPLETION_REPORT.md: on Tapas
+    // branch total. Live repro from Track B5.1: on Tapas
     // Downtown, `?take=1` returned `summary.totalOutstanding: 599,800`
     // against a true branch figure of `9,106,400`. This test builds a
     // five-invoice dataset that sums to the identical 9,106,400 and proves

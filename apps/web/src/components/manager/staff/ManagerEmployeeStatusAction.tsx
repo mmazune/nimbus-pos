@@ -15,8 +15,8 @@ import type { ManagerEmployeeRow } from "@/lib/manager/staff-types";
  *
  * Every action is confirmed first, naming the person by name (standing rule for
  * destructive/irreversible staff actions), and the confirm copy states plainly
- * what this does and does NOT do — see `managerEmployeeStatusConsequence` and
- * `docs/manager-settings-docs/STAFF_LIFECYCLE.md` §5: `Employee.status` has no
+ * what this does and does NOT do — see `managerEmployeeStatusConsequence`:
+ * `Employee.status` has no
  * cascade to login, sessions, PIN, or open orders/shifts on this backend, and
  * `TERMINATED → ACTIVE` is not actually a terminal transition (200, no guard) —
  * so "Offboard" is never described as irreversible, because it is not.

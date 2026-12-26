@@ -45,7 +45,7 @@
      rung navy -> silver ramp stepped down from the canonical navy #000033, so
      series separate by LIGHTNESS as well as hue and stay legible to colour-blind
      viewers. Colour is never the only carrier of meaning — every series also
-     renders its own text label and value (docs/UI_SYSTEM.md §7). Severity ramps
+     renders its own text label and value. Severity ramps
      (open-order aging) deliberately do NOT use these; they reuse the existing
      status ink tokens, because there the colour IS the semantic. */
   --color-chart-series-1: #000033;
@@ -95,7 +95,7 @@
      viewport-scaled root font size defined on `html` below. At the 16px root
      ceiling every value resolves to EXACTLY its former pixel size; below that
      the whole app scales down proportionally instead of overflowing the
-     viewport. See docs/UI_SYSTEM.md §1c. */
+     viewport. */
   --space-1: 0.25rem;  /* 4px @ 16px root */
   --space-2: 0.5rem;   /* 8px */
   --space-3: 0.75rem;  /* 12px */

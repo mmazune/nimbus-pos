@@ -4,7 +4,7 @@ import { Button, Card } from "@/components/ui";
 
 /**
  * The shared Settings section shell (Track B6) — Odoo's grouped-category card with
- * an explicit save bar (`ai/ODOO_REFERENCE_RESEARCH.md` screenshots 07-11): a
+ * an explicit save bar (Odoo reference screenshots 07-11): a
  * title, a short description, the fields (composed by the caller), and a save/
  * discard row that appears ONLY once the draft has diverged from the loaded
  * server value (`isDirty`). This is a presentation shell only — every section
