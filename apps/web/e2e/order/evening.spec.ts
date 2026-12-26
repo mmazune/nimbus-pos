@@ -102,9 +102,14 @@ test("Table 12's evening", async ({ browser }) => {
   await wPanel.getByRole("button", { name: "Send 4 items" }).click();
   await expect(wPanel.locator("[data-order-round]")).toHaveCount(2);
 
-  // The waiter cannot void: a sent line does nothing on tap, and the API refuses her.
+  // The waiter cannot void a sent line herself (the API refuses her); since T13/T14 a tap opens the
+  // sheet to ask a supervisor instead (REQUEST_VOID_LINE), and closing it changes nothing.
   await wPanel.locator("[data-order-round]").last().getByRole("button", { name: /Chicken wings/ }).click();
-  await expect(waiter.locator("[data-order-void-sheet]")).toHaveCount(0);
+  const ask = waiter.locator("[data-order-void-sheet]");
+  await expect(ask).toBeVisible();
+  await expect(waiter.getByRole("button", { name: /^Ask to void / })).toBeVisible();
+  await waiter.getByRole("button", { name: "Keep the item" }).click();
+  await expect(ask).toHaveCount(0);
   const detail = (await api(v.managerToken, "GET", `/api/pos/orders/${order.id}`)).json;
   const wings = detail.items.find((i: { menuItem: { name: string } }) => i.menuItem.name === "Chicken wings");
   const waiterToken = await pinToken(v.people.waiter.pin);

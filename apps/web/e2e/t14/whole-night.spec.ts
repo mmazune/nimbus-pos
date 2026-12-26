@@ -195,7 +195,7 @@ test("3. a waiter asks to void a sent line; the supervisor answers by PIN on the
   await w.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: new RegExp(line.menuItem?.name ?? line.name ?? "") }).first().click();
   const sheet = w.locator("[data-order-void-sheet]");
   await expect(sheet).toBeVisible();
-  await sheet.getByRole("radio", { name: /^Not made/ }).or(sheet.getByRole("button", { name: /^Not made/ })).first().click();
+  await sheet.getByRole("tab", { name: /^Not made/ }).first().click();
   await sheet.getByRole("button", { name: "Wrong item entered" }).click();
   await w.getByRole("button", { name: /^Ask to void 1 / }).click();
   await expect(w.locator("[data-pin-pad]")).toBeVisible();
@@ -216,7 +216,7 @@ test("4. the bill is printed, a round is added, the bill is printed again (versi
   await expect(w.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "1");
   await w.getByRole("button", { name: "Done" }).click();
   const wt = (await as("waiter1")).token;
-  await api(wt, "POST", `/pos/orders/${night.orderId}/items`, { menuItemId: (await itemByName("Coca-Cola")).id, quantity: 2 });
+  await api(wt, "POST", `/pos/orders/${night.orderId}/items`, { menuItemId: (await itemByName("Cola")).id, quantity: 2 });
   await api(wt, "POST", `/pos/orders/${night.orderId}/send`, {});
   await expect.poll(async () => (await api<Json>(wt, "GET", `/pos/orders/${night.orderId}/bill`)).changed, { timeout: 10_000 }).toBe(true);
   await w.reload();
@@ -278,11 +278,11 @@ test("6. the line drops during a send; the order is held, and sent once when the
   const foot = page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / });
   if (await foot.count()) await foot.click();
   await page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: /^Send/ }).first().click();
-  await expect(page.getByText("Held on this terminal")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
   await shot(page, "06-held");
   down = false;
   await expect.poll(async () => ((await order(o.id)).items as Json[]).filter((i) => i.sentAt).length, { timeout: 60_000 }).toBe(1);
-  await expect(page.getByText("Held on this terminal")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.getByText(/held on this terminal/i)).toHaveCount(0, { timeout: 20_000 });
   const chefT = (await as("chef1")).token;
   const mine: Json[] = [];
   for (const st of ["KITCHEN", "COLD_KITCHEN", "DESSERT"]) {
@@ -341,7 +341,7 @@ test("7. the kitchen store asks the main store and receives short; a staff meal 
   const list: Json[] = Array.isArray(reqs) ? reqs : reqs.data ?? reqs.requests ?? [];
   const short = list.find((r) => (r.lines ?? []).some((l: Json) => Number(l.shortBy) > 0));
   expect(short, "a trip that came short").toBeTruthy();
-  log.short = { shortBy: short.lines.find((l: Json) => Number(l.shortBy) > 0).shortBy };
+  log.short = { shortBy: short?.lines.find((l: Json) => Number(l.shortBy) > 0)?.shortBy };
 
   // A staff meal and a spoiled kilo, taken out on the kitchen screen; a supervisor's PIN where the value needs it.
   async function takeOut(item: string, amount: string, reason: string, forWhom?: string) {

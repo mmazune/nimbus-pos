@@ -71,13 +71,15 @@ async function lines(orderId: string) {
 
 async function openLine(page: Page, name: string, phone: boolean) {
   if (phone) {
-    const foot = page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / });
-    if (await foot.count()) await foot.click();
+    // The phone keeps the order behind its foot button; it opens in a sheet.
+    await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
+    await page.getByRole("dialog").getByRole("button", { name: new RegExp(name) }).first().click();
+    return;
   }
-  await page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: new RegExp(name) }).first().click();
+  await page.locator("[data-order-panel]").getByRole("button", { name: new RegExp(name) }).first().click();
 }
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.afterAll(() => save());
 
@@ -85,14 +87,14 @@ test("phase 2: a waiter asks to void a sent line; the supervisor types a PIN on 
   test.setTimeout(300_000);
   for (const s of SIZES) {
     const phone = s.w < 640;
-    const { table, orderId } = await sentOrder("waiter1", [["Chips", 2]]);
+    const { table, orderId } = await sentOrder("waiter1", [["Chips", 1]]);
     const { ctx, page } = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(page, "waiter1");
     await openTable(page, "waiter", table.id);
     await openLine(page, "Chips", phone);
     const sheet = page.locator("[data-order-void-sheet]");
     await expect(sheet).toBeVisible();
-    await sheet.getByRole("radio", { name: /^Made/ }).or(sheet.getByRole("button", { name: /^Made/ })).first().click();
+    await sheet.getByRole("tab", { name: /^Made/ }).first().click();
     await sheet.getByRole("button", { name: "Guest changed their mind" }).click();
     await shot(page, `Supervisor-Void${s.tag}`);
     await rule10(page, `Ask to void ${s.w}`, log);
@@ -115,13 +117,12 @@ test("phase 2: a discount asked waits in Approvals; the supervisor approves it t
   test.setTimeout(300_000);
   for (const s of SIZES) {
     const phone = s.w < 640;
-    const { table, orderId } = await sentOrder("waiter2", [["Chips", 1], ["Coca-Cola", 2]]);
+    const { table, orderId } = await sentOrder("waiter2", [["Chips", 1], ["Cola", 2]]);
     const w = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(w.page, "waiter2");
     await openTable(w.page, "waiter", table.id);
     // The table's actions: Discount (asks, for a waiter).
-    const discount = w.page.locator('[data-action="REQUEST_DISCOUNT"]').first();
-    if (!(await discount.isVisible())) await w.page.getByRole("button", { name: /^More|Table actions|⋯/ }).first().click();
+    if (phone) await w.page.getByRole("button", { name: "More for this table" }).click();
     await w.page.locator('[data-action="REQUEST_DISCOUNT"]').first().click();
     const ask = w.page.locator("[data-order-discount-ask]");
     await expect(ask).toBeVisible();
@@ -152,8 +153,8 @@ test("phase 2: a discount asked waits in Approvals; the supervisor approves it t
     await expect(w.page.getByText(/approved the discount|approved .*10%/)).toBeVisible({ timeout: 20_000 });
     const o = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${orderId}`);
     log[`discount ${s.w}`] = { discount: o.discountAmount ?? o.discount, total: o.total };
-    expect(Number(o.discountAmount ?? 0), "the discount is on the bill").toBeGreaterThan(0);
-    void phone;
+    expect(Number(o.discount ?? o.discountAmount ?? 0), "the discount is on the bill").toBeGreaterThan(0);
+
     await w.ctx.close();
     await sup.ctx.close();
   }
@@ -163,9 +164,9 @@ test("phase 2: a request whose bill changed after it was asked says so, and noth
   test.setTimeout(180_000);
   const { orderId } = await sentOrder("waiter3", [["Chips", 1]]);
   const wt = (await as("waiter3")).token;
-  const req = await api<Json>(wt, "POST", `/pos/orders/${orderId}/discount-request`, { type: "PERCENTAGE", value: "10", reason: "Regular guest" });
+  const req = await api<Json>(wt, "POST", `/pos/orders/${orderId}/discount-request`, { type: "PERCENTAGE", value: 10, reason: "Regular guest" });
   // The bill changes after the ask: a drink is added and sent.
-  await api(wt, "POST", `/pos/orders/${orderId}/items`, { menuItemId: (await itemByName("Coca-Cola")).id, quantity: 1 });
+  await api(wt, "POST", `/pos/orders/${orderId}/items`, { menuItemId: (await itemByName("Cola")).id, quantity: 1 });
   await api(wt, "POST", `/pos/orders/${orderId}/send`, {});
   const before = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${orderId}`);
   const sup = await terminal(browser);
@@ -192,8 +193,8 @@ test("phase 2: Team shows who is on shift now", async ({ browser }) => {
     const { ctx, page } = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(page, "supervisor1");
     await page.goto("/supervisor/team");
-    await expect(page.getByText(new RegExp(`On shift now · ${now.total} (person|people)`))).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/on since \d\d:\d\d/).first()).toBeVisible();
+    await expect(page.getByText(new RegExp(`On shift now · ${now.total} (person|people)`)).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/on since \d\d:\d\d/).filter({ visible: true }).first()).toBeVisible();
     await shot(page, `Supervisor-Team${s.tag}`);
     await rule10(page, `Team ${s.w}`, log);
     await ctx.close();
@@ -228,7 +229,7 @@ test("phase 3: Print bill, Bill changed and version 2, Print receipt; the print 
     await rule10(w.page, `Bill printed ${s.w}`, log);
     await w.page.getByRole("button", { name: "Done" }).click();
     // A new round after the bill was printed: the bill changes, version 2.
-    await api((await as("waiter1")).token, "POST", `/pos/orders/${orderId}/items`, { menuItemId: (await itemByName("Coca-Cola")).id, quantity: 1 });
+    await api((await as("waiter1")).token, "POST", `/pos/orders/${orderId}/items`, { menuItemId: (await itemByName("Cola")).id, quantity: 1 });
     await api((await as("waiter1")).token, "POST", `/pos/orders/${orderId}/send`, {});
     const st = await api<Json>(m, "GET", `/pos/orders/${orderId}/bill`);
     expect(st.changed, "the bill changed after printing").toBe(true);
@@ -243,6 +244,8 @@ test("phase 3: Print bill, Bill changed and version 2, Print receipt; the print 
     await shot(c.page, `Pay-Bill-Changed${s.tag}`);
     await rule10(c.page, `Bill changed ${s.w}`, log);
     await c.page.locator("[data-order-bill-changed]").getByRole("button", { name: /^Print version 2/ }).click();
+    // The bill sheet shows the new bill first; its button prints version 2.
+    await c.page.getByRole("dialog").getByRole("button", { name: /^Print version 2 · / }).click();
     await expect(c.page.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "2");
     await c.page.getByRole("button", { name: "Done" }).click();
     const bill = await api<Json>(m, "GET", `/pos/orders/${orderId}/bill`);
@@ -295,9 +298,9 @@ test("phase 4: the line drops; the order is held on the terminal, the tile says 
     // The line drops: every call to the API fails as a network error.
     let down = true;
     await ctx.route(`${api4100}/**`, (route) => (down ? route.abort("internetdisconnected") : route.continue()));
-    const add = page.getByRole("button", { name: /^Coca-Cola/ }).first();
-    if (!(await add.isVisible())) await page.getByRole("searchbox").or(page.getByPlaceholder(/Search/)).first().fill("Coca");
-    await page.getByRole("button", { name: /^Coca-Cola/ }).first().click();
+    const add = page.getByRole("button", { name: /^Cola,/ }).first();
+    if (!(await add.isVisible())) { await page.getByRole("button", { name: "Search the whole menu" }).click(); await page.getByPlaceholder("Name or first letters").fill("Cola"); }
+    await page.getByRole("button", { name: /^Cola,/ }).first().click();
     const addSheet = page.getByRole("dialog").getByRole("button", { name: /^Add/ });
     if (await addSheet.count()) await addSheet.first().click();
     if (phone) {
@@ -305,7 +308,7 @@ test("phase 4: the line drops; the order is held on the terminal, the tile says 
       if (await foot.count()) await foot.click();
     }
     await page.locator("[data-order-panel], [data-order-phone]").getByRole("button", { name: /^Send/ }).first().click();
-    await expect(page.getByText("Held on this terminal")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Held on this terminal", { exact: true })).toBeVisible({ timeout: 20_000 });
     await shot(page, `Order-Held${s.tag}`);
     // Back to the Floor: Not connected, and the tile marked Held.
     // In the app (a reload would need the API): the bar's Floor.
@@ -324,7 +327,7 @@ test("phase 4: the line drops; the order is held on the terminal, the tile says 
     await expect(page.locator("[data-held-bar][data-held-count='0']")).toBeAttached({ timeout: 40_000 });
     await expect(page.locator("[data-held-bar][data-line=up]")).toBeAttached();
     const l = await lines(orderId);
-    expect(l.filter((x) => /Coca-Cola/.test(x.name)).length, "the held drink arrived once").toBe(1);
+    expect(l.filter((x) => /^Cola$/.test(x.name)).length, "the held drink arrived once").toBe(1);
     log[`held ${s.w}`] = l;
     await ctx.unroute(`${api4100}/**`);
     await ctx.close();
@@ -361,8 +364,8 @@ test("phase 4: a payment whose answer was lost is asked again with the same key 
   await expect(page.getByText(/Checking the payment/)).toBeVisible({ timeout: 10_000 }).catch(() => undefined);
   await expect(page.getByRole("button", { name: "Print receipt" })).toBeVisible({ timeout: 40_000 });
   await shot(page, "Pay-Lost-Answer");
-  const pays = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${orderId}`);
-  const payments = ((pays.payments ?? []) as Json[]).filter((p) => p.status !== "VOIDED");
+  const pays = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${orderId}/payments`);
+  const payments = ((Array.isArray(pays) ? pays : pays.payments ?? pays.data ?? []) as Json[]).filter((p) => p.status === "COMPLETED");
   expect(keys.length, "the close was sent again").toBeGreaterThanOrEqual(2);
   expect(new Set(keys).size, "with the same key").toBe(1);
   expect(payments.length, "one payment taken").toBe(1);

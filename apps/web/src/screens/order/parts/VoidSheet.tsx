@@ -57,12 +57,18 @@ export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, 
       onClose={onClose}
       footer={
         <>
-          <span className="flex-1" />
-          <Button tone="text" onClick={onClose}>
-            Keep the item
-          </Button>
+          {/* T14: on a phone the round close keeps the item; the one filled button takes the width so its words fit. */}
+          {placement === "bottom" ? null : (
+            <>
+              <span className="flex-1" />
+              <Button tone="text" onClick={onClose}>
+                Keep the item
+              </Button>
+            </>
+          )}
           <Button
             tone="filled"
+            fill={placement === "bottom"}
             disabled={!ready}
             onClick={() =>
               onVoid({
@@ -96,16 +102,19 @@ export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, 
             <OptionTile key={r.key} label={r.label} current={reason === r.key} onClick={() => setReason(r.key)} />
           ))}
         </div>
-        <div className="flex flex-wrap items-end gap-kit-16">
-          <div className="flex flex-col gap-kit-8">
-            <Text variant="sup" strong>How many</Text>
-            <Stepper
-              value={`${quantity} of ${line.quantity}`}
-              noun="items"
-              onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
-              onIncrease={() => setQuantity((q) => Math.min(line.quantity, q + 1))}
-            />
-          </div>
+        <div className={placement === "bottom" ? "flex flex-col gap-kit-12" : "flex flex-wrap items-end gap-kit-16"}>
+          {/* T14: a line of one has nothing to choose; the stepper shows only when there are more. */}
+          {line.quantity > 1 ? (
+            <div className="flex flex-col gap-kit-8">
+              <Text variant="sup" strong>How many</Text>
+              <Stepper
+                value={`${quantity} of ${line.quantity}`}
+                noun="items"
+                onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
+                onIncrease={() => setQuantity((q) => Math.min(line.quantity, q + 1))}
+              />
+            </div>
+          ) : null}
           <div className="min-w-kit-0 flex-1">
             <Field
               label={reason === "OTHER" ? "Note (needed for “Something else”)" : "Note"}

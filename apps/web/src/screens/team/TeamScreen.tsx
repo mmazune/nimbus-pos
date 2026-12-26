@@ -141,8 +141,9 @@ export function TeamScreen() {
           label="Who"
           options={[
             ...(onNow ? [{ key: "now", label: `On now · ${onNow.length}` }] : []),
-            { key: "tables", label: `Holding tables · ${holding.length}` },
-            { key: "everyone", label: "Everyone" },
+            // T14: three segments fit a phone: the short words there (the third was cut at 390).
+            { key: "tables", label: wide.phone ? `Tables · ${holding.length}` : `Holding tables · ${holding.length}` },
+            { key: "everyone", label: wide.phone ? "All" : "Everyone" },
           ]}
           value={shownView}
           onChange={(k) => {
