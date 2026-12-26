@@ -13,21 +13,18 @@ Folder `~/Code/nimbus-rf`. Ports: web 3200, API 4200, Redis 6302 (`redis-rf`). D
   - rebuild/main (`a19bc170`): deleted files stay deleted, three back-office files are ours, package.json keeps both scripts, loadmaster keeps every task.
 - Proof pictures taken out of git in `63f7fa41`. `check:repo` green (2,871 files) [live].
 - **Last merge commit: `a19bc170`**, the base for Done-when 4's `git diff --stat`.
-- v0 pushed 16:59. v1 committed (`c9b98a7b`); its push is allowed from 17:59 (1 push an hour).
-- Probes are written: `rf-money`, `rf-momo`, `rf-stock` and `rf-rights` (API), plus `e2e/rf/decision32` and `decision35` (browser). They are queued:
-  - `rf-probes.sh b 3` runs the API probes three times on `nimbus_event_rf_b`;
-  - `rf-browser-steps.sh` runs the browser probes ten times each on the demo venue;
-  - the baseline runs on `nimbus_event_rf_a`.
+- Pushes: v0 at 16:59 (`1e890085`), then 18:45 (`6eb52494`). The final push is the third and last of the day.
+- Probes: `rf-money`, `rf-momo`, `rf-stock` and `rf-rights` were run three times on `nimbus_event_rf_b` (15/16/16 red). The baseline on `nimbus_event_rf_a` came out green except the red probes and S22. The browser runs of decisions 32 and 35 were done again after RF-D7.
 
 ## Steps
 
 | step | state |
 |---|---|
-| 1. first review pushed within 90 min | v0 pushed 16:59; v1 committed, to push at 17:59 |
-| 2. second read of T9 and T13 | four read passes done; 22 fix commits checked (19 by the reviewers, 3 by RF) |
-| 3. probes | written; queued behind the machine's queue |
-| 4. screens' money work, decisions 32 and 35 | causes read; browser probes queued |
-| 5. findings written with owner track | in the review (v1) |
+| 1. first review pushed within 90 min | done: v0 pushed 16:59 |
+| 2. second read of T9 and T13 | done: five read passes; 22 fix commits checked |
+| 3. probes | done: three runs [live] |
+| 4. screens' money work, decisions 32 and 35 | browser runs (RF-D7), results in the review |
+| 5. findings written with owner track | done: B1–B4, R1–R2, S1–S22, N1–N8 |
 
 ## Decisions taken
 
@@ -36,8 +33,9 @@ Folder `~/Code/nimbus-rf`. Ports: web 3200, API 4200, Redis 6302 (`redis-rf`). D
 - RF-D3. `SCREENS-2.md`: in the two conflicting blocks, every row was in both sides. T11's status ("built (T11 look rounds)", 19–21/24) is further along than T12's ("built (T8)", 18–20/24), so T11's rows were kept.
 - RF-D4. A probe states the correct behaviour, so a red probe is a finding, not a broken test (as T13 did). Rule 12's "own e2e green" is settled by this decision: each red probe is listed with its output under `reports/proof/RF/` and its finding, and stays red for T15/T14 to turn green.
 - RF-D5. The browser probes read Playwright's shared Chromium cache (`~/Library/Caches/ms-playwright`) read-only rather than install a new one: no download, no new dependency. The owner's Chrome is never used.
+- RF-D7. The first browser runs (19:00–19:30) all failed at launch: Playwright 1.62 asks for Chromium build 1234, and the shared cache holds only 1248 and 1255. So nothing was tested in them. The re-run reads build 1234 from T14's cache (`~/Library/Caches/ms-playwright-t14`), read-only, with downloads switched off. This settles RF-D5 by the truth: there is still no install and no new dependency.
 - RF-D6. Decision 35's browser probe shows the mechanism directly: another waiter's open bill on T03, and then T5's terminal B. A random pick that lands once in 16 runs would need hundreds of runs to show. The T1 spec it points at is not RF's file, so it is not changed.
 
 ## Next
 
-Read the probe results and turn the findings [live] or withdraw them, then write v2. Push v1 at 17:59. Write the three walks, `RF_GAPS.md`, `RF_REPORT.md`, and the Done-when 4 diff.
+Read the browser results into the review and the report, drop the RF databases, make the final push.
