@@ -37,7 +37,12 @@ type Form = {
 
 const SERVING_FORMATS = ["SHOT", "SINGLE", "DOUBLE", "GLASS", "BOTTLE", "PINT", "HALF_PINT", "JUG", "CARAFE", "CUP", "FLIGHT", "CUSTOM"].map((v) => ({ value: v, label: v.charAt(0) + v.slice(1).toLowerCase().replace("_", " ") }));
 const UNITS: Record<"COUNT" | "WEIGHT" | "VOLUME", readonly string[]> = { COUNT: ["piece"], WEIGHT: ["g", "kg"], VOLUME: ["ml", "l"] };
-const PER_BASE: Record<string, bigint> = { piece: 1000n, g: 1n, kg: 1000n, ml: 1n, l: 1000n };
+// Every unit the API knows (apps/api units.ts): a recipe line in "pc" or "cl" gets its exact cost too (T12).
+const PER_BASE: Record<string, bigint> = {
+  g: 1n, gram: 1n, grams: 1n, kg: 1000n,
+  ml: 1n, cl: 10n, l: 1000n, litre: 1000n,
+  pc: 1000n, pcs: 1000n, piece: 1000n, pieces: 1000n, each: 1000n, unit: 1000n, slice: 1000n,
+};
 
 /** Digits only: "28,000" → "28000". Money is typed in whole shillings. */
 function digits(v: string) {
@@ -73,8 +78,10 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   const row = m.byId.get(itemId);
   const ws = m.wsById.get(itemId);
   const recipe = useBoQuery<Recipe>(["menu", "recipe", itemId], isNew ? null : `/api/inventory/recipes/${itemId}`);
+  // T9's cost per serving for the saved item: the recipe at each ingredient's moving average, waste included.
+  const served = useBoQuery<{ servings: Array<{ servingId: string | null; servingLabel: string | null; cost: string | null; margin: string | null; marginPercent: string | null }> }>(["cost", "item", itemId], isNew ? null : `/api/cost/items/${itemId}`);
   const stores = useBoQuery<{ stores: Array<{ id: string; name: string; kind: string }>; stations: Array<{ station: string; storeId: string }> }>(["stock", "stores"], "/api/stores");
-  const write = useBoWrite([["menu"]]);
+  const write = useBoWrite([["menu"], ["cost"]]);
   const [form, setForm] = useState<Form | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [said, setSaid] = useState<{ tone: "amber" | "red"; text: string } | null>(null);
@@ -366,10 +373,20 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         })}
         {linesWithCost.length ? (
           <div className="flex items-center justify-between px-kit-4 pt-kit-8">
-            <Text variant="body" strong>Cost to make one</Text>
+            <Text variant="body" strong>Cost to make one, as typed</Text>
             <Text variant="body" strong>{figure(estimate)}</Text>
           </div>
         ) : null}
+        {(() => {
+          const base = served.data?.servings.find((x) => x.servingId === null) ?? served.data?.servings[0];
+          if (!base || base.cost === null) return null;
+          return (
+            <div className="flex items-center justify-between px-kit-4 pt-kit-4" data-served-cost>
+              <Text variant="sup" tone="muted">{"As saved, with each line's waste allowed, and its margin"}</Text>
+              <Text variant="sup" strong>{`UGX ${figure(toCents(base.cost))}${base.marginPercent !== null ? ` · ${Math.round(Number(base.marginPercent))}% margin` : ""}`}</Text>
+            </div>
+          );
+        })()}
       </div>
     );
 
@@ -448,21 +465,26 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         </div>
       </Section>
       <Section label="Choices the guest can make" phone={phone}>
-        <div className="flex flex-col gap-kit-8 px-kit-20 pb-kit-8 pt-kit-8">
-          {(allGroups.data ?? []).filter((g) => g.isActive).length === 0 ? <Text variant="sup" tone="muted">No choice groups are set up yet.</Text> : null}
-          {(allGroups.data ?? []).filter((g) => g.isActive).map((g) => {
-            const on = (choiceIds ?? []).includes(g.id);
-            return (
-              <OptionTile
-                key={g.id}
-                label={g.name}
-                second={`${g.max === 1 ? "Pick one" : "Any"} · ${g.options.length} choices`}
-                current={on}
-                onClick={() => setChoiceIds(on ? (choiceIds ?? []).filter((x) => x !== g.id) : [...(choiceIds ?? []), g.id])}
-              />
-            );
-          })}
-        </div>
+        {/* T12: one row per group with a plain word for whether the guest gets it on this item; a tap
+            switches it (the filled tiles read as buttons and broke the one-filled-button rule). */}
+        {(allGroups.data ?? []).filter((g) => g.isActive).length === 0 ? (
+          <div className="px-kit-20 pb-kit-8 pt-kit-8"><Text variant="sup" tone="muted">No choice groups are set up yet.</Text></div>
+        ) : (
+          <RowGroup>
+            {(allGroups.data ?? []).filter((g) => g.isActive).map((g) => {
+              const on = (choiceIds ?? []).includes(g.id);
+              return (
+                <Row
+                  key={g.id}
+                  title={g.name}
+                  line={`${g.max === 1 ? "Pick one" : "Any"} · ${g.options.length} choices · tap to ${on ? "take off" : "add"}`}
+                  trailing={<Pill tone={on ? "green" : "neutral"}>{on ? "On this item" : "Not on it"}</Pill>}
+                  onClick={() => setChoiceIds(on ? (choiceIds ?? []).filter((x) => x !== g.id) : [...(choiceIds ?? []), g.id])}
+                />
+              );
+            })}
+          </RowGroup>
+        )}
       </Section>
       {!isNew ? (
         <Section label="Today" phone={phone} action={<Pill tone={today.tone}>{today.word}</Pill>}>

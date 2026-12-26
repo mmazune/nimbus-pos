@@ -12,7 +12,8 @@ import { findBanned } from "./words.mjs";
  */
 const LAPTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const PROOF = `${__dirname}/../../../../reports/proof/T10/`;
+// T12 reruns name their own folder (T10_PROOF_DIR) so T10's record stays as it was proven.
+const PROOF = process.env.T10_PROOF_DIR || `${__dirname}/../../../../reports/proof/T10/`;
 
 async function signIn(browser: Browser, key: string, viewport = LAPTOP): Promise<Page> {
   const ctx = await browser.newContext({ viewport });
@@ -346,7 +347,7 @@ test("owner screens across branches", async ({ browser }) => {
   }
   await lap.getByRole("link", { name: "Branches" }).click();
   await lap.getByRole("button", { name: /Tapas Downtown/ }).click();
-  await lap.waitForSelector("text=Average bill");
+  await lap.waitForSelector("text=This week"); // T12: the branch tiles are sales, open, voids today and this week (rule 23)
   await prove(lap, "Owner-Branch");
   const ph = await signIn(browser, "owner1", PHONE);
   for (const [path, name] of [["/owner/branches", "Owner-Branches-Phone"]] as const) {

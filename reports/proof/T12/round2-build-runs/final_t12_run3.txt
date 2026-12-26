@@ -1,0 +1,50 @@
+loadmaster: #9795 `t12-browser` resumed its place in line
+loadmaster: #9795 `t12-browser` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9793 `test` for 18m46s (usually 17m12s)
+loadmaster: #9795 `t12-browser` started after waiting 6.4s
+t10-stack: database nimbus_event_t12_a5b7549a
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t10-stack: API pid 65534 on :4200, branch cmx5889dn0003ifmadlwdf6o1
+
+Running 8 tests using 1 worker
+
+  ✓  1 [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV (27.2s)
+  ✓  2 [t12] › e2e/t12/journeys.spec.ts:108:5 › the manager downloads the voids CSV and its rows match the screen (1.1s)
+  ✓  3 [t12] › e2e/t12/journeys.spec.ts:134:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method (3.4s)
+  ✓  4 [t12] › e2e/t12/journeys.spec.ts:180:5 › a day that will not close: three loose ends, each cleared its own way, then the close (5.5s)
+  ✓  5 [t12] › e2e/t12/journeys.spec.ts:277:5 › the accountant changes a cost and sees the margin move (3.1s)
+  ✓  6 [t12] › e2e/t12/journeys.spec.ts:308:5 › the manager switches stock mode to block and the setting holds (2.6s)
+  ✓  7 [t12] › e2e/t12/journeys.spec.ts:332:5 › the other settings save and read back from the server (5.5s)
+  ✓  8 [t12] › e2e/t12/journeys.spec.ts:378:5 › Today and the bars show alerts that clear by themselves (6.2s)
+
+  8 passed (55.3s)
+loadmaster: #9795 `t12-browser` passed in 1m29s (exit 0; waited 6.4s)

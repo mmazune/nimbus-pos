@@ -1,0 +1,50 @@
+loadmaster: #9483 `t10-journeys` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use); running: #9479 `build` for 7.0s (usually 24s)
+loadmaster: #9483 `t10-journeys` started after waiting 1m30s
+t10-stack: database nimbus_event_t10_39a75f8f
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t10/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t10-stack: API pid 41447 on :4200, branch cmx4xpi5z0003at1bb4n15196
+
+Running 9 tests using 1 worker
+
+  ✓  1 [t10] › e2e/t10/journeys.spec.ts:67:5 › each role lands on its own Today, with its drawn bar (6.0s)
+  ✓  2 [t10] › e2e/t10/journeys.spec.ts:90:5 › journey 1: add a menu item with a recipe and see its cost (4.5s)
+  ✓  3 [t10] › e2e/t10/journeys.spec.ts:140:5 › journey 2: add eight tables to Main hall (13.5s)
+  ✓  4 [t10] › e2e/t10/journeys.spec.ts:169:5 › journey 3: onboard a waiter and hand her the setup code (6.9s)
+  ✓  5 [t10] › e2e/t10/journeys.spec.ts:210:5 › journey 4: a void, approved by the manager from the phone (2.5s)
+  ✓  6 [t10] › e2e/t10/journeys.spec.ts:237:5 › journey 4b: answer a request for approval from the phone (a till difference) (1.1m)
+  ✓  7 [t10] › e2e/t10/journeys.spec.ts:267:5 › journey 5: receive a delivery and see the average cost change (12.1s)
+  ✓  8 [t10] › e2e/t10/journeys.spec.ts:304:5 › journey 6: close a count with a note (9.9s)
+  ✓  9 [t10] › e2e/t10/journeys.spec.ts:340:5 › owner screens across branches (10.7s)
+
+  9 passed (2.2m)
+loadmaster: #9483 `t10-journeys` passed in 2m47s (exit 0; waited 1m30s)

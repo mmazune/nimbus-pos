@@ -35,7 +35,7 @@ function described(id: string, hint?: string, error?: string) {
 export type TextInputProps = Common & {
   value: string;
   onChange: (value: string) => void;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "date";
   inputMode?: "text" | "numeric" | "decimal" | "tel" | "email";
   placeholder?: string;
   autoComplete?: string;
