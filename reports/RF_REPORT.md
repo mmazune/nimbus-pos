@@ -75,7 +75,7 @@ Checked 26 Dec 21:55 [live]:
 - `nimbus_event_rf_a` and `nimbus_event_rf_b` are dropped. `pg_database` now holds no name like `nimbus_event_rf%`, so none of `stack.sh`'s `nimbus_event_rf_<hex>` databases is left either.
 - `lsof` finds no listener on :3200 or :4200, and no `redis-rf` container is running.
 - `rf-web-stop` passed at 21:53 (`reports/proof/RF/web_stop2.txt`).
-- `check:repo` was run on the final HEAD before the push; its result is in `reports/proof/RF/check_repo_final.txt`.
+- `check:repo` on `56d52194`: green, 2,925 files, exit 0 (`reports/proof/RF/check_repo_final.txt`). The only commit after it changes this report and adds that file.
 
 ## You need to
 
