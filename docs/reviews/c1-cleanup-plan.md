@@ -1,5 +1,7 @@
 # C1 cleanup plan: API modules nothing reaches (T13, 2 Dec 2026)
 
+> **Superseded, not to be carried out (T15, 26 Dec 2026).** Direction v3 needs most of the modules this plan would remove. The keep, park or remove decision and the reach measured again on today's code are in `docs/direction/keep-park-remove.md` (script: `tools/reach-register.mjs`). This file is kept as the record of the first measurement.
+
 **Delete nothing yet.** This is a plan with proof, for the owner and the next engines track.
 Method [code]: a read-only pass over all 61 modules in `apps/api/src/modules` (routes from the
 controllers; callers from imports between modules; screen callers from `/api/…` literals in
