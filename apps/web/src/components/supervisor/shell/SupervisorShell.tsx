@@ -1,4 +1,4 @@
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { ReactNode } from "react";
 
 import { OperationalIdleLogoutHandler } from "@/components/pos-shell/OperationalIdleLogoutHandler";
@@ -8,6 +8,8 @@ import { shouldRetryApiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { approvalKeys, type ApprovalWorkspaceDomain } from "@/lib/supervisor/approvals-contract";
 import { fetchNeedsAction } from "@/lib/supervisor/approvals-workspace";
+import { REQUESTS_KEY } from "@/screens/approvals/RequestsCard";
+import { listApprovalRequests } from "@/screens/shared/approval-requests";
 
 type SupervisorShellProps = {
   children: ReactNode;
@@ -34,8 +36,20 @@ function useWaitingApprovals(): number | undefined {
       refetchInterval: 60_000,
     })),
   });
+  // T14 / RF S12: the void and discount requests asked on a device, read with the Approvals screen's
+  // own key (one read). A discount asked on a device is also a pending discount: it counts once.
+  const reqQ = useQuery({
+    queryKey: [...REQUESTS_KEY, branchId as string],
+    enabled: ready,
+    queryFn: () => listApprovalRequests({ token: accessToken as string, branchId: branchId as string }, "waiting"),
+    retry: shouldRetryApiRequest,
+    refetchInterval: 15_000,
+  });
   if (!qs.every((q) => q.data)) return undefined;
-  return qs.reduce((n, q) => n + (q.data?.items.length ?? 0), 0);
+  const reqs = reqQ.data ?? [];
+  const asked = new Set(reqs.map((r) => (r.kind === "DISCOUNT" ? String((r.payload as { discountId?: unknown } | null)?.discountId ?? "") : "")).filter(Boolean));
+  const queue = qs.reduce((n, q, i) => n + (q.data?.items ?? []).filter((it) => !(DOMAINS[i] === "discount" && asked.has(it.id))).length, 0);
+  return queue + reqs.length;
 }
 
 function Body({ children, bare }: SupervisorShellProps) {

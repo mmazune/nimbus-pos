@@ -80,6 +80,9 @@ export function badgeKeyFor(role: BadgeRole, a: Pick<StaffAlert, "kind" | "secti
       return a.section === "Till" ? "till" : a.section === "Floor" ? "floor" : null;
     case "supervisor":
       // A request or a payment passed up to the supervisor is listed in Approvals ("Also needs you").
+      // RF S12: an approval waiting is already counted from the Approvals list itself (the shell's
+      // own count): its alert is not counted a second time.
+      if (a.kind === "APPROVAL_WAITING" || a.kind === "TILL_DIFFERENCE") return null;
       return a.section === "Approvals" || a.section === "Store" || a.section === "Till" ? "approvals" : a.section === "Floor" ? "floor" : null;
     case "kitchen":
       if (a.kind === "ITEM_SOLD_OUT") return "sold-out";
