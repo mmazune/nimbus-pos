@@ -73,6 +73,9 @@ describe('EventsService', () => {
         findMany: jest.fn(),
         create: jest.fn(),
         update: jest.fn(),
+        // RF B3: cancel moves the status with a guarded updateMany; issue re-reads it locked
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findUnique: jest.fn().mockResolvedValue({ status: 'CONFIRMED' }),
       },
       eventTicket: {
         findFirst: jest.fn(),

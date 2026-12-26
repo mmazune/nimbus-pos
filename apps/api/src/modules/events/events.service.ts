@@ -601,15 +601,27 @@ export class EventsService {
       throw new BadRequestException('Cannot cancel a checked-in booking');
     }
 
-    // Reverse capacity in transaction
+    // Reverse capacity in transaction. RF B3: under the booking's row lock, and only if this
+    // call is the one that moves it to CANCELLED, so two cancels at once free the seats once.
     await this.prisma.$transaction(async (tx) => {
-      await tx.eventBooking.update({
-        where: { id: bookingId },
+      await tx.$queryRaw`SELECT "id" FROM "event_bookings" WHERE "id" = ${bookingId} FOR UPDATE`;
+      const moved = await tx.eventBooking.updateMany({
+        where: {
+          id: bookingId,
+          status: { notIn: [EventBookingStatus.CANCELLED, EventBookingStatus.CHECKED_IN] },
+        },
         data: {
           status: EventBookingStatus.CANCELLED,
           cancelledAt: new Date(),
         },
       });
+      if (moved.count !== 1) {
+        const now = await tx.eventBooking.findUnique({ where: { id: bookingId } });
+        if (now?.status === EventBookingStatus.CHECKED_IN) {
+          throw new BadRequestException('Cannot cancel a checked-in booking');
+        }
+        throw new ConflictException('Booking is already cancelled');
+      }
 
       await tx.eventTicketClass.update({
         where: { id: booking.ticketClassId },
@@ -692,6 +704,14 @@ export class EventsService {
     const tickets = await this.prisma.$transaction(
       async (tx) => {
         await tx.$queryRaw`SELECT "id" FROM "event_bookings" WHERE "id" = ${bookingId} FOR UPDATE`;
+        // RF B3: the status read before the lock may be stale (a cancel may have won meanwhile).
+        const locked = await tx.eventBooking.findUnique({
+          where: { id: bookingId },
+          select: { status: true },
+        });
+        if (locked?.status !== EventBookingStatus.CONFIRMED) {
+          throw new BadRequestException('Tickets can only be issued for confirmed bookings');
+        }
         const existingCount = await tx.eventTicket.count({
           where: { bookingId, status: { not: TicketStatus.CANCELLED } },
         });
