@@ -1,0 +1,81 @@
+# T9 (1 Dec 2026): the machine's checks for this checkout. Each task runs from the repo root and
+# reads DATABASE_URL / DIRECT_DATABASE_URL from the calling shell (a throwaway local database).
+[tasks.api-e2e]
+description = "API e2e (T4 order); pass spec name fragments after --"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx jest --config ./test/jest-e2e.json \"$@\"", "api-e2e"]
+
+[tasks.api-e2e-jest-order]
+description = "API e2e in Jest's own file order"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx jest --config ./test/jest-e2e.jest-order.json \"$@\"", "api-e2e-jest-order"]
+
+[tasks.api-unit]
+description = "API unit tests (jest); pass test names after --"
+weight = 3
+cmd = ["sh", "-c", "cd apps/api && exec npx jest \"$@\"", "api-unit"]
+
+[tasks.api-typecheck]
+description = "API typecheck (tsc --noEmit)"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx tsc --noEmit -p tsconfig.json"]
+
+[tasks.api-build]
+description = "API build (nest build)"
+weight = 2
+cmd = ["sh", "-c", "cd apps/api && exec npx nest build"]
+
+[tasks.api-eslint]
+description = "eslint on given files (never --fix); pass paths relative to apps/api after --"
+weight = 1
+cmd = ["sh", "-c", "cd apps/api && exec npx eslint \"$@\"", "api-eslint"]
+
+[tasks.check-event]
+description = "pnpm check:event"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "check:event"]
+
+# K12 (26 Dec 2026): tasks the deep clean needs on top of T9's. Same rules: run from the repo root,
+# database variables come from the calling shell (a throwaway local database), never from a file.
+# Note: api-e2e-jest-order above names test/jest-e2e.jest-order.json, which arrives with t13; on a
+# tree without that file the task cannot find its config. Use api-e2e here.
+
+[tasks.web-typecheck]
+description = "Web typecheck (tsc --noEmit)"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && exec npx tsc --noEmit"]
+
+[tasks.web-build]
+description = "Web build (next build); never beside a running dev server in this folder"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && exec npx next build"]
+
+[tasks.web-lint]
+description = "Web lint (next lint, no --fix)"
+weight = 1
+cmd = ["sh", "-c", "cd apps/web && exec npx next lint"]
+
+[tasks.check-ui]
+description = "pnpm check:ui"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "check:ui"]
+
+[tasks.check-repo]
+description = "pnpm check:repo"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "check:repo"]
+
+[tasks.db-generate]
+description = "prisma generate"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "db:generate"]
+
+[tasks.db-migrate-deploy]
+description = "prisma migrate deploy on the throwaway database named in the shell"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "db:migrate:deploy"]
+
+[tasks.db-seed]
+description = "seed the throwaway database named in the shell"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "db:seed"]
