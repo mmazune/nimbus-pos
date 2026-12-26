@@ -65,16 +65,18 @@ loadmaster run db-seed              # idempotent seed
 loadmaster run api-e2e
 ```
 
-Drop your databases when you are done. Never Neon, never a `.env*` file.
+Drop your databases when you are done: `psql -h 127.0.0.1 -p 55432 -U postgres -c "DROP DATABASE <track>_e2e"`. If the container `nimbus-pg` does not exist at all, create it once: `docker run -d --name nimbus-pg -p 127.0.0.1:55432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine`. Never Neon, never a `.env*` file. `<track>` is the ID of the prompt you are running (`k12`, `t14`, …).
+
+The browser suites in `apps/web/e2e/` (Playwright, `apps/web/playwright.config.ts`) need a whole stack: API and web on your ports, seed and demo import, base URLs in `PW_BASE_URL` and `PW_API_URL`. They have no loadmaster task in this tree and are not the default e2e run; a prompt that needs them says so.
 
 ## Running the apps
 
 ```bash
-corepack pnpm@8.15.0 dev:api                                  # API on API_PORT (default 3001), routes under /api
+corepack pnpm@8.15.0 --filter @nimbus-pos/api dev             # API on API_PORT (default 3001), routes under /api
 corepack pnpm@8.15.0 --filter @nimbus-pos/web exec next dev -p <your web port>
 ```
 
-Health: `GET http://localhost:<api port>/api/health`. Use the ports your prompt gives you; another session may be using the defaults.
+Health: `GET http://localhost:<api port>/api/health`. Not `pnpm dev:api`: it goes through turbo, which drops `API_PORT` and `DATABASE_URL` from the shell. Use the ports your prompt gives you; another session may be using the defaults.
 
 ## Rules that never bend
 
