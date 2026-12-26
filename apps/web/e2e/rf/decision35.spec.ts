@@ -52,4 +52,6 @@ test("decision 35: the Grill button is missing exactly when T03 belongs to anoth
   console.log("rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill");
   await B.page.screenshot({ path: "../../reports/proof/RF/decision35-T03-held.png" });
   await B.ctx.close();
+  // free T03 again so a repeat starts from the same state (the bill is voided, never deleted)
+  await api(manager.token, "POST", `/pos/orders/${order.id}/void`, { reason: "RF probe: table freed for the next run" });
 });
