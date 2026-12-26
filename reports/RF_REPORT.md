@@ -27,10 +27,10 @@ The whole tree beside the probes, on `nimbus_event_rf_a` [live]: `api-typecheck`
 The browser runs used a local production build on :3200 with RF's API on :4200, on the demo venue. They read Chromium 1234 from T14's cache (RF-D7). The first try (19:00–19:30) launched no browser at all: `reports/proof/RF/d35.txt`, `d32.txt` and `t5menu.txt` all say "Executable doesn't exist". So those runs test nothing and count for nothing.
 
 - **Decision 35. Cause: another waiter's open order on T03.** T1's approvals spec opens a random Terrace table and leaves it open; T5's case later needs T03 as a different waiter, and then sees "This is …'s table" with no group tiles, so Grill is missing. `e2e/rf/decision35.spec.ts`: 40 of 40 passed, ten runs at four viewports (`d35_2.txt`) [emulation]. Every run showed the control (T03 free: Grill shown) and the fault (T03 held: the other-waiter card, no Grill). Ruled out: parallel workers, demo bookings, V06, the shift, the Food tab role.
-  - T5's own case run ten times on one database failed 38 of 42 for a different reason: it leaves its order open, so the round count climbs (S23). Grill was never missing.
+  - T5's own case run ten times on one database ran 42 of its 80 tests (it is serial): 4 passed, 38 failed and 38 did not run, for a different reason: it leaves its order open, so the round count climbs (S23). Grill was never missing.
 - **Decision 32. Cause: the supervisor's order screen mounts twice when opened with `?orderId=`, and the Refund sheet is local state of the first mount (S11).** `e2e/rf/decision32.spec.ts` (`d32_2.txt`) [emulation]:
   - two mounts in 80 of 80 runs;
-  - the tap was lost in 1 of 80: the first run on the cold server, with no sheet even 4 s later;
+  - the tap was lost in 1 of 80: the first run on the cold server, with no sheet even 4 s later. That the second mount threw the tap away is read in the code [code], not caught in the run;
   - with the floor's data slowed by 3 s, none of 40 was lost, so slow data is ruled out as the trigger.
   - Also ruled out: the sheet returning null, a double-tap guard, a replay or 409 (no request is sent on the tap), pointer interception.
 
@@ -46,7 +46,7 @@ The browser runs used a local production build on :3200 with RF's API on :4200, 
 
 The 853 deletions under `reports/proof/` (commit `63f7fa41`) are the proof pictures and T13's baseline text taken out of git to keep `check:repo` light. They fall under `reports/**`, which RF owns.
 
-The test runs rewrote two proof files of other tracks (`reports/proof/T5/phase2-menu-measured.json`, `reports/proof/T6/phase2_rights_walk.txt`). Both were put back with `git checkout` before commit, so they are not in the diff.
+The test runs rewrote two proof files of other tracks (`reports/proof/T5/phase2-menu-measured.json`, `reports/proof/T6/phase2_rights_walk.txt`). Both were put back with `git checkout`. The T5 file was rewritten a second time by the later browser run and slipped into `56d52194`; the next commit restores it from `a19bc170`. `git diff a19bc170..HEAD -- reports/proof/T5/phase2-menu-measured.json reports/proof/T6/phase2_rights_walk.txt` is empty [live].
 
 ## Red probes (RF-D4)
 
@@ -54,7 +54,7 @@ A probe states the correct behaviour. A red probe is therefore a finding, not a 
 
 ## Decisions taken
 
-RF-D1 to RF-D7 are in `reports/RF_PROGRESS.md`.
+RF-D1 to RF-D8 are in `reports/RF_PROGRESS.md`. RF-D8: T11's sheets and badges were read, not driven, so S10, S12–S14 and S17 are [code]. Step 4's probes are the browser runs for decisions 32 and 35 and T5's case.
 
 ## Definition of Done (slow-qa), answered for a review track
 
