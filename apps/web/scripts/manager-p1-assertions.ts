@@ -376,8 +376,7 @@ for (const token of ["UGX ", "0.00", "Sample", "Lorem", "placeholder data", "TOD
 // Track B5.1 (2026-08-21) added Accounting to the built list.
 // ⚠️ INVERTED, not deleted (Track B6, 2026-08-22): Settings graduated off the
 // foundation screen into the real ManagerSettingsScreen — see
-// `pages/manager/settings.tsx` and `docs/manager-settings-docs/
-// MANAGER_SETTINGS_API_MATRIX.md`. Zero Manager top-level surfaces still render
+// `pages/manager/settings.tsx`. Zero Manager top-level surfaces still render
 // the foundation screen; the loop below is kept (not deleted) so a future
 // surface added without a real screen is caught the same way this one was.
 const BUILT_MANAGER_SURFACES = [

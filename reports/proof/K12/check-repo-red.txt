@@ -1,0 +1,10 @@
+loadmaster: #20848 `check-repo` started
+> nimbus-pos@0.0.0 check:repo /Users/mosesmazune/Code/nimbus-k12
+> node tools/check-repo.mjs
+memory-file  docs/AGENTS.md  (a second agent memory file; the root CLAUDE.md is the only one)
+big-file  docs/big-k12.bin  (2.1 MB, over 1 MB)
+root-file  stray-k12.txt  (not on the root allow-list)
+claude-length  CLAUDE.md  (228 lines, over 200)
+check:repo red: 4 problem(s) in 1827 files
+ ELIFECYCLE  Command failed with exit code 1.
+loadmaster: #20848 `check-repo` failed in 0.3s (exit 1)

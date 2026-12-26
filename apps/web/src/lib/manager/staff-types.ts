@@ -120,7 +120,7 @@ export type ManagerOnboardResult = {
 /**
  * Credential (password) reset — Track B6.7. Never carries a token value; the
  * plaintext exists for exactly one instant server-side and is never returned
- * to any Manager-facing response. See docs/manager-settings-docs/CREDENTIAL_RESET.md.
+ * to any Manager-facing response.
  */
 export type ManagerCredentialResetStatus = {
   userId: string | null;

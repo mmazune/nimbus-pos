@@ -3,7 +3,6 @@ import { join } from "path";
 
 /**
  * Track B6.7 — Manager-initiated credential (password) reset.
- * See docs/manager-settings-docs/CREDENTIAL_RESET.md for the full design.
  *
  * Encodes the SECURITY BOUNDARY from the B6.7 brief as executable checks:
  *

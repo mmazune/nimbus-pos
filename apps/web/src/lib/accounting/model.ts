@@ -82,7 +82,7 @@ export type AccountingAgingBucketKey = "current" | "d1_30" | "d31_60" | "d61_90"
 export type AccountingAgingBucket = {
   key: AccountingAgingBucketKey;
   label: string;
-  /** Screen-reader wording — status is never colour alone (docs/UI_SYSTEM.md §7). */
+  /** Screen-reader wording — status is never colour alone. */
   description: string;
   amount: number | null;
   tone: "neutral" | "info" | "warning" | "danger";

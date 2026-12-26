@@ -50,7 +50,7 @@ const ACCOUNTING_TOP_NAV_GROUPS: readonly OperationalTopNavGroup[] = ACCOUNTING_
 
 /**
  * Grouped dropdown submenus per top-level Manager menu (Track B1,
- * `ai/ENTERPRISE_UI_ROADMAP.md` B1(c)). Overview and Me stay direct-action
+ * B1(c)). Overview and Me stay direct-action
  * menus with no dropdown, exactly as the roadmap table specifies. Every
  * `available: false` row is an HONEST not-yet state — B1 ships the menu TREE
  * (the labels the roadmap names), not the surfaces themselves; each later
@@ -172,7 +172,7 @@ const MANAGER_MENU_GROUPS: ManagerMenuGroupsByKey = {
         // The roadmap gates them on C-03 and requires that the UI "does not
         // advertise them" — a menu row tagged with a phase would advertise them,
         // because Nimbus has no row payload to pivot over and nothing is
-        // scheduled to add one. See ai/ENTERPRISE_B4_REPORTS_COMPLETION_REPORT.md.
+        // scheduled to add one.
       ],
     },
   ],
@@ -187,8 +187,8 @@ const MANAGER_MENU_GROUPS: ManagerMenuGroupsByKey = {
       // inside the one "Settings dashboard" row above — it did not add separate
       // menu rows for them, matching the section-rail pattern
       // ManagerSettingsScreen uses. The six rows below were the REST of the
-      // original roadmap's B6 scope, redirected to B6.6 — see the B6
-      // supersession note in ai/ENTERPRISE_UI_ROADMAP.md.
+      // original roadmap's B6 scope, redirected to B6.6 (the B6
+      // supersession note).
       heading: "Configuration",
       items: [
         {

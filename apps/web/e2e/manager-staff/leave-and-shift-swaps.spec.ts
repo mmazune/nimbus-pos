@@ -15,7 +15,7 @@ import {
  * Track B3 — leave review and shift-swap review.
  *
  * ⚠️ The decision specs MUTATE REAL RECORDS. They run only against the isolated
- * disposable stack described in `docs/TESTING_AND_QA.md` — never shared Neon.
+ * disposable stack — never shared Neon.
  */
 test.describe("Manager Staff — leave review", () => {
   test("renders the queue, and the nested employee PII never lands", async ({ page }) => {

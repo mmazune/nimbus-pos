@@ -354,11 +354,9 @@ send/bill/receipt controls. Waiters do not collect payment or close orders.
 
 ## Waiter Docs Source
 
-The requested `docs/waiter-ui-docs` path is not present in this checkout. The active waiter docs used for this foundation are under:
-
-```txt
-Front End/waiter-ui-docs/waiter-ui-docs/
-```
+The old waiter docs packs (`Front End/` and `docs/waiter-ui-docs/`) were removed in K12 (26 Dec 2026).
+They stay readable at the tag: `git show archive/pre-cleanup-2026-12:"Front End/waiter-ui-docs/waiter-ui-docs/README.md"`.
+Screens are now built to the drawings in `design/screens/`.
 
 ## Intentionally Deferred
 

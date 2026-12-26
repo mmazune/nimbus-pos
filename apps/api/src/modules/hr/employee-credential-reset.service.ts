@@ -10,7 +10,6 @@ interface RequestMeta {
 
 /**
  * B6.7 — Manager-facing credential reset over the employee detail panel.
- * See docs/manager-settings-docs/CREDENTIAL_RESET.md for the full design.
  *
  * Sits on top of PasswordLifecycleService the same way
  * FrontlineStaffQuickPinService sits on top of QuickPinService: resolves

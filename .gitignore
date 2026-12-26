@@ -47,6 +47,14 @@ _*.txt
 seed_*.txt
 packages/db/_*.cjs
 
+# K12 (26 Dec 2026): saved runs, QA logs, archives, build info and proof pictures stay out of git
+_newman*
+_qa-logs/
+*.zip
+*.tsbuildinfo
+reports/proof/**/*.png
+.claude/qa/
+
 # File upload storage (local dev)
 uploads/
 

@@ -13,7 +13,7 @@ import type {
  * The backend already publishes a truthful availability signal, so B4 does not
  * invent one. `GET /api/reports/catalog` tags every entry `IMPLEMENTED` (24),
  * `CONDITIONAL` (1) or `PENDING_LATER` (12) — the exact 24-of-37 split
- * `ai/MANAGER_P0_REPO_VERIFICATION_REPORT.md` verified. The UI maps that field
+ * M-P0 verified. The UI maps that field
  * straight through, and the 13 non-implemented entries have **no generator
  * route at all**, so an unavailable report cannot be generated even by
  * accident: `generatorPath` is `null` and there is nothing to call.

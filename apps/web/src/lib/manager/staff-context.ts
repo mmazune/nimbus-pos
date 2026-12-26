@@ -152,7 +152,7 @@ export function useManagerEmployeeStatus(): ManagerEmployeeStatusSnapshot {
 }
 
 // ── Credential (password) reset — Track B6.7 ────────────────────────────────
-// See docs/manager-settings-docs/CREDENTIAL_RESET.md. The trigger mutation's
+// The trigger mutation's
 // result is read for `expiresAt` ONLY — its raw response may carry a QA-only
 // `_devOnlyDeliveryPreview` field on a non-production API, and
 // `triggerManagerCredentialReset` in staff-api.ts already drops it before it

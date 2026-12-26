@@ -1,5 +1,7 @@
 # For the session that runs this build after 26 Nov 2026
 
+> Replaced on 26 Dec 2026: start from `v3/00_DIRECTION.md`; the roadmap is `v3/10_MILESTONES_AND_PROMPTS.md` and what runs next is `v3/11_RUN_ORDER.md`. This file is kept for its history.
+
 You are the architect. You write prompts and check reports; you do not write product code. Everything you need is in this folder. Read in this order: `01-decisions.md`, `02-life-cycles.md`, `06-roadmap.md`, then the file for the milestone in hand (`03` stock, `04` alerts, `05` reports, `07` scenarios). The drawings are in `design/screens/` and they win over any older document. `08` is for the owner's pitches. `research/` holds the evidence, with a mark on every claim.
 
 ## The loop
