@@ -1,0 +1,48 @@
+loadmaster: #21083 `api-unit` started after waiting 4m20s
+PASS src/modules/stock/stores.count-close.spec.ts (6.67 s)
+FAIL src/modules/stock/stores-head-t15-red.spec.ts (6.685 s)
+  ● RED-FIRST against HEAD: count close (RF S6) › a line that grew past the limit after the first check is refused for its note
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"$queryRaw": [Function mockConstructor], "inventoryItem": {"findUniqueOrThrow": [Function mockConstructor]}, "stockCount": {"findUniqueOrThrow": [Function mockConstructor], "updateMany": [Function mockConstructor]}, "stockCountLine": {"findMany": [Function mockConstructor]}, "storeRequest": {"findMany": [Function mockConstructor], "updateMany": [Function mockConstructor]}}, {"branchId": "branch-1", "organizationId": "org-1"}, {"amount": -5000, "approvedById": null, "dedupeKey": "COUNT:c-1:item-1", "inventoryItemId": "item-1", "note": null, "refId": "c-1", "refType": "StockCount", "storeId": "s-1", "type": "COUNT_ADJUST", "userId": "u-1"}
+
+      64 |     const err = await svc.closeCount(ctx as any, me as any, 'c-1').catch((e) => e);
+      65 |     // first: nothing was posted without its note (the code before the fix posts it here)
+    > 66 |     expect(stock.move).not.toHaveBeenCalled();
+         |                            ^
+      67 |     expect(err).toBeInstanceOf(ConflictException);
+      68 |     expect(err.getResponse()).toMatchObject({ code: 'NEEDS_MANAGER_NOTE' });
+      69 |   });
+
+      at Object.<anonymous> (modules/stock/stores-head-t15-red.spec.ts:66:28)
+
+  ● RED-FIRST against HEAD: count close (RF S6) › control: with the note written, the same lines post their difference
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: Anything, Anything, ObjectContaining {"amount": -5000, "note": "Counted twice, rice spilt", "type": "COUNT_ADJUST"}
+    Received: {"$queryRaw": [Function mockConstructor], "inventoryItem": {"findUniqueOrThrow": [Function mockConstructor]}, "stockCount": {"findUniqueOrThrow": [Function mockConstructor], "updateMany": [Function mockConstructor]}, "stockCountLine": {"findMany": [Function mockConstructor]}, "storeRequest": {"findMany": [Function mockConstructor], "updateMany": [Function mockConstructor]}}, {"branchId": "branch-1", "organizationId": "org-1"}, {"amount": -5000, "approvedById": null, "dedupeKey": "COUNT:c-1:item-1", "inventoryItemId": "item-1", "note": null, "refId": "c-1", "refType": "StockCount", "storeId": "s-1", "type": "COUNT_ADJUST", "userId": "u-1"}
+
+    Number of calls: 1
+
+      72 |     const { svc, stock } = build('Counted twice, rice spilt');
+      73 |     await svc.closeCount(ctx as any, me as any, 'c-1').catch(() => undefined);
+    > 74 |     expect(stock.move).toHaveBeenCalledWith(
+         |                        ^
+      75 |       expect.anything(),
+      76 |       expect.anything(),
+      77 |       expect.objectContaining({ amount: -5000, type: 'COUNT_ADJUST', note: 'Counted twice, rice spilt' }),
+
+      at Object.<anonymous> (modules/stock/stores-head-t15-red.spec.ts:74:24)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        7.316 s, estimated 12 s
+Ran all test suites matching /stores-head-t15-red|stores.count-close/i.
+loadmaster: #21083 `api-unit` failed in 8.4s (exit 1; waited 4m20s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t15/20261226T161153Z-api-unit.log

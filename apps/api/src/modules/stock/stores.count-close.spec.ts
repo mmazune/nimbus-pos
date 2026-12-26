@@ -62,9 +62,10 @@ describe('count close, limit checked under the lock (RF S6)', () => {
   it('a line that grew past the limit after the first check is refused for its note', async () => {
     const { svc, stock } = build(null);
     const err = await svc.closeCount(ctx as any, me as any, 'c-1').catch((e) => e);
+    // first: nothing was posted without its note (the code before the fix posts it here)
+    expect(stock.move).not.toHaveBeenCalled();
     expect(err).toBeInstanceOf(ConflictException);
     expect(err.getResponse()).toMatchObject({ code: 'NEEDS_MANAGER_NOTE' });
-    expect(stock.move).not.toHaveBeenCalled();
   });
 
   it('control: with the note written, the same lines post their difference', async () => {
