@@ -11,12 +11,17 @@ These rules bind every track prompt (`T1` onwards). Where a milestone file a tra
 3. **One branch, yours.** Your prompt names it. Create it before your first commit. Never commit on `rebuild/main`. Commit after every part; push after every commit with exactly `git push -u origin <your branch>`. The owner's go-ahead to push that branch is this line and his launch message. Never push any other branch, never force-push, never open a pull request, never merge into `rebuild/main`. You may merge other branches **into your own** when your prompt says so. If a hook nags about `rebuild/main`, ignore it.
 4. **Memory.** Keep `reports/<TRACK>_PROGRESS.md`: phase, part, last commit, what is next, decisions taken, things left out and why. Update it at every commit. After a compaction or restart, read it and `git log` first; never redo finished work.
 5. **Every turn** ends with one line: `GOAL-STATUS: <track> phase <n> <done|in progress>; gates <green|red: which>; next: <what>`.
-6. **Model.** These tracks run on Opus. Ignore any "If you are not Sonnet, stop" line in a milestone file. If an advisor model is set up, ask it at each phase boundary and on anything that touches money or rights; it advises, this prompt decides.
+6. **Model.** These tracks run on Opus. Ignore any "If you are not Sonnet, stop" line in a milestone file. An advisor model is optional: if one answers in your session, ask it at phase boundaries and on money or rights; if none does, nothing is owed and no decision is needed. A subagent reviewer that wrote none of your code is a good stand-in at a phase that touches money, rights or stock.
 7. **Subagents** only for reading, searching and reviewing your own diff. You write the code.
 
 ## How you prove things
 
-8. Load `moses-build-standards` first if it is listed; if not, say so in your report and carry on.
+8. **Skills first, before you open any code** (rewritten 26 Dec 2026). In your first turn load the skills your prompt's `Skills:` line names, house standards first. The first line of your progress file is then: `Skills loaded first: …. Not listed here: ….` Three of five earlier runs loaded the house standards late, after they had written code; that is a miss, not a detail. If a skill is not listed on this machine, say so in that line and carry on: this project's own rules are in `docs/direction/v3/`. What each one is for:
+   - `moses-build-standards`: every run. Its Definition of Done is answered line by line in your report.
+   - `anticipate-gaps`, small mode: before the first code of anything new. Fill the grid of states by actors, the word check and the four closing questions, and put them in `reports/<TRACK>_GAPS.md`.
+   - `connected-systems`: when you add or change a record, an action, an alert or a link. Your report holds one connection row for each, and the connected score.
+   - `dashboard-craft`, with `dataviz`: when a number, a chart or a report reaches a screen. Start from `design/dashboards/`, and hold the screen to its section N: it fits any width, and you open the page itself, never only a screenshot.
+   - `ui-sources`: before you take any outside part.
 9. **Screens are built to the drawing** in `design/screens/` (`README.md` there has the rules). Only kit pieces; `pnpm check:ui` green; new screens live in `apps/web/src/screens/`.
 10. **Drive every screen as a real person would**, in the container's Chromium through Playwright (there is no Chrome extension in the cloud): sign in with a PIN as that role, do the task end to end, at 1280 × 800 and at 390 × 844. Save screenshots to `reports/proof/<TRACK>/`. Measure: no sideways scroll, no clipped text, no target under 44 px, no text under 12 px, at most one filled button.
 11. **Engines get a real case as an e2e test** that passes three runs in a row, and a race test for anything two people can do at once.
@@ -45,3 +50,8 @@ The first four tracks finished their work and then spent turns arguing with the 
 22. **Never repeat yourself to a stop check.** If it objects to something you have already settled by a decision, answer once in one line naming the decision, and end the turn. Do not rerun, rewrite or restate.
 23. **A test outside your folders that tests something you replaced** is yours to update; list each one. A test that fails for a reason not yours is listed, not touched, unless your prompt gives you the test files.
 24. Prove screens on the demo venue (`packages/db/demo-venue/`, loaded into a throwaway database), not on the 20-item seed.
+
+## Added after the fourth run
+
+25. **Your goal never includes what only the owner or another session can do**: merging, an owner's ruling, a second reader's review. Put each in your closing "You need to:" line. It does not keep your goal open, and you do not answer a stop check about it more than once.
+26. **A test that fails now and then is a fault until you know why.** Run it ten times alone; if it still fails, find the cause, or write a numbered decision with what you tried and the failing output.

@@ -2,6 +2,22 @@
 
 The Event Till was cancelled on 25 Nov 2026; its prompts are listed in `README.md` and stay parked. Plan and briefs: `docs/direction/06-roadmap.md`. How to continue: `docs/direction/09-architect-handover.md`. Long runs follow `LONG-RUN-RULES.md`: one cloud session at claude.ai/code per track, on Opus, on `rebuild/main`, each on its own branch.
 
+## Direction v3 (26 Dec 2026)
+
+The order of work is `docs/direction/v3/11_RUN_ORDER.md` (every run by name) under `10_MILESTONES_AND_PROMPTS.md` (the phases). It begins with K12 (`K12-deep-clean-1.md`), then the fifth run below as corrected on 26 Dec: new folders, no module removed, secrets and reset tokens added to T15.
+
+## Fifth run: three terminal sessions (written 2 Dec 2026, corrected 26 Dec)
+
+| Track | Prompt | Folder | Branch | Starts from | Covers |
+|---|---|---|---|---|---|
+| T14 | `T14-screens-final.md` | `~/Code/nimbus-t14` | `t14/screens-final` | t11 + t12 + t13 | One screens branch; requests for approval, Team, printing, held orders on screen; every screen to 20/24; "A whole night at Tapas Downtown" |
+| T15 | `T15-engines-final.md` | `~/Code/nimbus-t15` | `t15/engines-final` | t13 | Second reader's fixes; T11's four API gaps; payslip amounts hidden from managers (R29); the reach register, removing nothing; secrets and reset tokens; ready to deploy |
+| RF | `RF-final-review.md` | `~/Code/nimbus-rf` | `rf/final-review` | t13 + t11 + t12 | The second reader for T9, T13 and T11's money work |
+
+Fourth run results: T11 `53d4bf6` (sold out from stock and alerts on touch screens, money exceptions, 41 of 45 screens at 20+), T12 `96326de` (24 reports, day close, alerts on Today, settings, costs; 71 of 96 screens at 20+), T13 `a94ea30` (review of T9, requests for approval, one number allocator, idempotency, printing; e2e 0 failed of 1,451).
+
+After the fifth run: merge `t15/engines-final` into `t14/screens-final`, run the whole night once more, then that one branch goes into `rebuild/main`; then D1 (staging) needs the owner's hosting choice.
+
 ## Fourth run: three terminal sessions (written 1 Dec 2026)
 
 | Track | Prompt | Folder | Branch | Starts from | Covers |
