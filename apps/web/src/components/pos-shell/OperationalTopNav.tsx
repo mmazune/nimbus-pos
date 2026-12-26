@@ -12,9 +12,8 @@ import { operationalIcons, operationalIconSizes, operationalIconWeights } from "
 
 /**
  * Module top-bar (Track B1, D-MGRTOPNAV) — the additive top-nav variant of the
- * shared operational shell. See `docs/UI_SYSTEM.md` §3b and
- * `ai/ENTERPRISE_UI_ROADMAP.md` B1. Odoo's module bar
- * (`ai/ODOO_REFERENCE_RESEARCH.md` §1.2/§1.3, screenshots 03/04/17) is the
+ * shared operational shell (Track B1). Odoo's module bar
+ * (Odoo reference screenshots 03/04/17) is the
  * LAYOUT reference only — colours stay Nimbus navy/silver/graphite tokens.
  *
  * This component is shared (not Manager-scoped) so a later Owner variant (B7)

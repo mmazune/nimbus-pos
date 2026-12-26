@@ -16,7 +16,7 @@
  * local Docker stack (Postgres `:55435`, API `:4031`, from-scratch
  * `migrate deploy` → `db:seed` → `db:demo:import`) with a real Manager token,
  * against **two** branches, at commit `43e1cf1` — i.e. AFTER backend gap batch 2.
- * The B0 report (`ai/ACCOUNTING_API_VERIFICATION_REPORT.md`) is the reference;
+ * The B0 report is the reference;
  * where this pass measured something different, the `note` says so.
  *
  * NO WRITES (B5.1–B5.5 ONLY). Manager held 15 accounting read strings and zero
@@ -640,7 +640,7 @@ export const ACCOUNTING_DENIED_WRITES: readonly {
 // here instead, named plainly as a write.
 //
 // All nine entries were live-verified reachable for a Manager token on the
-// isolated B5.6 QA stack (see `ai/ENTERPRISE_B5_6_COMPLETION_REPORT.md`) —
+// isolated B5.6 QA stack —
 // PERMS-2 (2026-08-21) already put every one of these permission strings on
 // Manager's token; B5.6 is the first phase to build a UI that calls them.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -748,7 +748,7 @@ export const ACCOUNTING_WRITE_ROUTE_REGISTRY: readonly AccountingWriteRouteEntry
   // surfaces. Every string below was already on Manager's token as of
   // PERMS-2 (2026-08-21); B5.7 is the first phase authorised to build UI on
   // top of these specific eight. Live-verified reachable on the isolated
-  // B5.7 QA stack — see `ai/ENTERPRISE_B5_7_COMPLETION_REPORT.md`.
+  // B5.7 QA stack.
   // ═══════════════════════════════════════════════════════════════════════
   {
     key: "accounting.postingError.resolve",

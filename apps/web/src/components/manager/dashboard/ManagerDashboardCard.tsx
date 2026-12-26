@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils/cn";
 
 /**
  * Manager dashboard card (Track B2) — the Odoo **C10 journal-card** skeleton
- * (`ai/ODOO_REFERENCE_RESEARCH.md` §2.2, screenshots `02` / `16`), rebuilt
+ * (Odoo reference screenshots `02` / `16`), rebuilt
  * natively in Nimbus tokens. Observed skeleton, cloned faithfully:
  *
  *     ▌ Title                                       [action] [action]

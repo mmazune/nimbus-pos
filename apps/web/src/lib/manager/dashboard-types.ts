@@ -2,7 +2,7 @@
  * Manager Overview dashboard — response types (Track B2).
  *
  * Every type below mirrors a response shape that was **live-verified** by M-P0
- * (`ai/MANAGER_P0_REPO_VERIFICATION_REPORT.md`) and re-read from the controller +
+ * and re-read from the controller +
  * service source before this phase was written
  * (`apps/api/src/modules/dashboards/dashboards.service.ts`).
  *

@@ -4,7 +4,7 @@
  *
  * ## Why this exists
  *
- * Track B5.1 (`ai/ENTERPRISE_B5_1_ACCOUNTING_SHELL_COMPLETION_REPORT.md`
+ * Track B5.1 (finding
  * B5-F3) found that B0's "pagination bound" column was an artefact of a
  * combined `take`+`pageSize`+`limit` probe — `limit` isn't a field on these
  * DTOs, so the whitelist 400'd and the route was wrongly recorded as

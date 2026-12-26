@@ -1,0 +1,69 @@
+307 / 
+307 /cashier 
+200 /cashier/floor <title>Nimbus POS</title>
+200 /cashier/me <title>Nimbus POS</title>
+200 /cashier/queue <title>Nimbus POS</title>
+200 /cashier/receipts <title>Nimbus POS</title>
+200 /cashier/till <title>Nimbus POS</title>
+404 /kit <title>404: This page could not be found</title>
+200 /login <title>Nimbus POS</title>
+307 /manager 
+307 /manager/accounting 
+200 /manager/accounting/bank/accounts <title>Nimbus POS</title>
+200 /manager/accounting/bank/reconciliation <title>Nimbus POS</title>
+200 /manager/accounting/bank/statements <title>Nimbus POS</title>
+200 /manager/accounting/closing/fiscal-periods <title>Nimbus POS</title>
+200 /manager/accounting/closing/period-close-runs <title>Nimbus POS</title>
+200 /manager/accounting/configuration/chart-of-accounts <title>Nimbus POS</title>
+200 /manager/accounting/configuration/cost-centres <title>Nimbus POS</title>
+200 /manager/accounting/configuration/posting-source-maps <title>Nimbus POS</title>
+200 /manager/accounting/configuration/tax-config <title>Nimbus POS</title>
+200 /manager/accounting/customers/accounts <title>Nimbus POS</title>
+200 /manager/accounting/customers/credit-notes <title>Nimbus POS</title>
+200 /manager/accounting/customers/invoices <title>Nimbus POS</title>
+200 /manager/accounting/dashboard <title>Nimbus POS</title>
+200 /manager/accounting/journals <title>Nimbus POS</title>
+200 /manager/accounting/reporting/aged-payable <title>Nimbus POS</title>
+200 /manager/accounting/reporting/aged-receivable <title>Nimbus POS</title>
+200 /manager/accounting/reporting/budgets <title>Nimbus POS</title>
+200 /manager/accounting/reporting/demand-calendar <title>Nimbus POS</title>
+200 /manager/accounting/reporting/forecast <title>Nimbus POS</title>
+200 /manager/accounting/review/audit-trail <title>Nimbus POS</title>
+200 /manager/accounting/review/posting-errors <title>Nimbus POS</title>
+200 /manager/accounting/review/posting-runs <title>Nimbus POS</title>
+200 /manager/accounting/vendors/bills <title>Nimbus POS</title>
+200 /manager/accounting/vendors/credit-notes <title>Nimbus POS</title>
+200 /manager/accounting/vendors/payments <title>Nimbus POS</title>
+200 /manager/accounting/vendors/recurring <title>Nimbus POS</title>
+200 /manager/accounting/vendors/reminders <title>Nimbus POS</title>
+200 /manager/accounting/vendors/suppliers <title>Nimbus POS</title>
+200 /manager/me <title>Nimbus POS</title>
+307 /manager/operations 
+200 /manager/operations/orders <title>Nimbus POS</title>
+200 /manager/operations/reservations <title>Nimbus POS</title>
+200 /manager/operations/tables <title>Nimbus POS</title>
+200 /manager/overview <title>Nimbus POS</title>
+307 /manager/reports 
+200 /manager/reports/catalog <title>Nimbus POS</title>
+200 /manager/reports/runs <title>Nimbus POS</title>
+200 /manager/settings <title>Nimbus POS</title>
+307 /manager/staff 
+200 /manager/staff/directory <title>Nimbus POS</title>
+200 /manager/staff/invitations <title>Nimbus POS</title>
+200 /manager/staff/leave <title>Nimbus POS</title>
+200 /manager/staff/onboarding <title>Nimbus POS</title>
+200 /manager/staff/quick-pin <title>Nimbus POS</title>
+200 /manager/staff/shift-swaps <title>Nimbus POS</title>
+200 /supervisor/approvals <title>Nimbus POS</title>
+200 /supervisor/floor <title>Nimbus POS</title>
+200 /supervisor/me <title>Nimbus POS</title>
+200 /supervisor/orders <title>Nimbus POS</title>
+200 /supervisor/reservations <title>Nimbus POS</title>
+307 /waiter 
+200 /waiter/floor <title>Nimbus POS</title>
+200 /waiter/me <title>Nimbus POS</title>
+307 /waiter/orders 
+200 /waiter/orders/sample-order <title>Nimbus POS</title>
+307 /waiter/orders/new 
+200 /waiter/reservations <title>Nimbus POS</title>
+routes_ok=68 routes_bad=0

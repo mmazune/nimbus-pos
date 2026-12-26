@@ -349,7 +349,7 @@ export function managerLeaveDayCount(startsAt: string | null, endsAt: string | n
 /**
  * `PATCH /hr/employees/:id {status}` has NO state machine at the API layer —
  * live-proven on an isolated stack: `TERMINATED → ACTIVE` returns 200 with no
- * guard (`docs/manager-settings-docs/STAFF_LIFECYCLE.md` §5). This UI still
+ * guard. This UI still
  * offers a curated, sensible set of NEXT actions per current status — not
  * because the backend enforces them, but so the action list reads as a real
  * workflow rather than "any status from any status."

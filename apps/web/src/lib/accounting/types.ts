@@ -202,7 +202,7 @@ export type FiscalPeriodRow = {
 };
 
 /** `PeriodCloseRunStatus` (Prisma enum). `FAILED` and `PENDING` are unreachable through the live
- * API — see B5.5-F1 in `ai/ENTERPRISE_B5_5_CLOSING_COMPLETION_REPORT.md`: `closeFiscalPeriod()`
+ * API — finding B5.5-F1: `closeFiscalPeriod()`
  * always creates the run as `COMPLETED` inside its own transaction, or throws BEFORE any run row
  * is created at all — there is no code path that persists `PENDING` or `FAILED`. */
 export const PERIOD_CLOSE_RUN_STATUSES = ["PENDING", "COMPLETED", "FAILED"] as const;

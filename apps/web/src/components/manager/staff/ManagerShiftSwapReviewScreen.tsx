@@ -49,8 +49,7 @@ import type { ManagerShiftSwapRow } from "@/lib/manager/staff-types";
  * would reasonably believe the roster had changed.
  *
  * Supervisor reached this conclusion first (SUP-RG-036/042) and shipped
- * reject-only with an honest notice (`docs/supervisor-ui-docs/
- * SUPERVISOR_APPROVAL_LIFECYCLE.md`). Manager follows that precedent exactly.
+ * reject-only with an honest notice. Manager follows that precedent exactly.
  * Rejecting is truthful — it writes a real decision and changes no roster row,
  * which is precisely what it claims.
  *

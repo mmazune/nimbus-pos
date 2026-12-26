@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils/cn";
 
 /**
  * The control-panel row (Track B1(d)) — the single most reusable primitive in
- * the whole Odoo reference (`ai/ODOO_REFERENCE_RESEARCH.md` §1.5, screenshots
+ * the whole Odoo reference (`docs/direction/v3/reference/odoo/`, screenshots
  * 05/12/17): `[New] [secondary]  Title ⚙   [search]   1-25/312 ‹ ›   [views]`.
  *
  * Every slot is OPTIONAL and omitted (not disabled/greyed) when the surface

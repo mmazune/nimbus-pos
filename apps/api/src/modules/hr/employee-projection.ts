@@ -29,8 +29,7 @@ import { Prisma } from '@prisma/client';
  * compensation and no personal PII for anybody, regardless of role or grant.
  * ⚠️ Separately, and NOT fixed by source or by this comment: the shared-Neon database
  * has never had the FU-1 revocation re-seeded, so a Manager token there still holds
- * `pos:hr:compensation:read` and can reach `?view=full` today — see finding C-30 in
- * `docs/manager-settings-docs/MANAGER_SETTINGS_API_MATRIX.md` §5.
+ * `pos:hr:compensation:read` and can reach `?view=full` today — finding C-30.
  */
 
 export const COMPENSATION_READ_PERMISSION = 'pos:hr:compensation:read';

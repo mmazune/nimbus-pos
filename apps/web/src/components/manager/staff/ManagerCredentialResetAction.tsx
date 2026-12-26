@@ -10,7 +10,6 @@ import type { ManagerEmployeeRow } from "@/lib/manager/staff-types";
 
 /**
  * Credential (password) reset — Track B6.7.
- * See docs/manager-settings-docs/CREDENTIAL_RESET.md for the full design.
  *
  * Token-based only: this control sends the staff member a one-time reset
  * token and they set their own new password. The Manager triggering it never

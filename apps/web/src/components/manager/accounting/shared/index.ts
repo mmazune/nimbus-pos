@@ -3,7 +3,7 @@
  *
  * Every later B5 sub-phase composes its surfaces from these rather than
  * re-deriving money formatting, bucket geometry, scope labelling or the
- * read-only disclosure. The pattern is documented in `docs/UI_SYSTEM.md` §3e.
+ * read-only disclosure.
  */
 export { AccountingAgingBars } from "./AccountingAgingBars";
 export { AccountingBackLink, AccountingFieldRow, AccountingReadOnlyCard } from "./AccountingDetailPrimitives";
