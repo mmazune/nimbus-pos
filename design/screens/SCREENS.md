@@ -20,11 +20,11 @@ One row per drawing in `html/` and `png/`. "Built in" is the milestone from `doc
 | `Order-Phone` | 390 × 844 | Waiter | Order · phone | `/waiter/floor?tableId=` | U2 | built · scored 21/24 (T3, independent review) |
 | `Order-Phone-Check` | 390 × 844 | Waiter | Order · phone · the order | `/waiter/floor?tableId=` | U2 | built · scored 22/24 (T3, independent review) |
 | `Order-Phone-Item` | 390 × 844 | Waiter | Order · phone · an item with choices | `/waiter/floor?tableId=` | U2, needs E2 | built · scored 22/24 (T3, independent review) |
-| `Bill-Phone` | 390 × 844 | Waiter | Bill · phone | `/waiter/floor?tableId=` | U3, needs E4 | drawn |
+| `Bill-Phone` | 390 × 844 | Waiter | Bill · phone | `/waiter/floor?tableId=` | U3, needs E4 | drawn; T14: scored 18/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 | `Supervisor-Table` | 1280 × 800 | Supervisor | Supervisor · table actions | `/supervisor/floor?tableId=` | U3 | built · scored 21/24 (T3, independent review); T2's moves and splits added, re-scored 20/24 (T5) |
-| `Supervisor-Void` | 1280 × 800 | Supervisor | Supervisor · void one item | `/supervisor/floor?tableId=` | U3, needs E1 | built · scored 24/24 (T3, independent review) |
+| `Supervisor-Void` | 1280 × 800 | Supervisor | Supervisor · void one item | `/supervisor/floor?tableId=` | U3, needs E1 | built · scored 24/24 (T3, independent review); T14: scored 21/24 (rounds 1–3) |
 | `Reservations-Supervisor` | 1280 × 800 | Supervisor | Reservations · supervisor | `/supervisor/reservations` | U4 | built, scored 21/24 (T1) |
-| `Supervisor-Approvals` | 1280 × 800 | Supervisor | Approvals · supervisor | `/supervisor/approvals` | U4 | built (T1; T11 look round 3), 15/24, below the pass mark (T11 decision 28) |
+| `Supervisor-Approvals` | 1280 × 800 | Supervisor | Approvals · supervisor | `/supervisor/approvals` | U4 | built (T1; T11 look round 3), 15/24, below the pass mark (T11 decision 28); T14: scored 21/24 (rounds 1–3) |
 | `Cashier-Pay` | 1280 × 800 | Cashier | Cashier · take payment | `/cashier/floor?tableId=` | U3, needs E1 | built · scored 22/24 (T3, independent review) |
 | `Cashier-Receipts` | 1280 × 800 | Cashier | Cashier · receipts | `/cashier/receipts` | U3 | built, scored 21/24 (T1) |
 | `Cashier-Till` | 1280 × 800 | Cashier | Cashier · till | `/cashier/till` | U3 | built, scored 21/24 (T1) |
@@ -39,7 +39,7 @@ One row per drawing in `html/` and `png/`. "Built in" is the milestone from `doc
 | `Manager-Phone-Approve` | 390 × 844 | Manager | Manager · phone · approve a void | `/manager/approvals/[id] (new)` | U7 | drawn |
 | `Owner-Phone-Today` | 390 × 844 | Owner | Owner · phone · all branches | `/owner/today (new)` | U7 | drawn |
 | `Accountant-Phone-Costs` | 390 × 844 | Accountant | Accountant · phone · no cost yet | `/accounting/costs` | U7, needs E8 | drawn |
-| `Kitchen-Store` | 1280 × 800 | Chef | Kitchen · store running low, request written | `/kitchen/store` (new) | U6, needs E7 and E10 | built (T11 look rounds), 18/24, below the pass mark (T11 decision 28) |
+| `Kitchen-Store` | 1280 × 800 | Chef | Kitchen · store running low, request written | `/kitchen/store` (new) | U6, needs E7 and E10 | built (T11 look rounds), 18/24, below the pass mark (T11 decision 28); T14: scored 18/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 | `Chef-Waste-Phone` | 390 × 844 | Chef | Chef · phone · take out of stock | `/kitchen/store/take-out` (new) | U6, needs E6 | built (T8), 21/24 |
 | `Manager-Waste-Report` | 1440 × 900 | Manager | Manager · waste and sold out report | `/manager/reports/waste` (new) | U9, needs E11 | drawn |
 

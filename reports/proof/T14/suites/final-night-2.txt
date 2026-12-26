@@ -1,0 +1,47 @@
+loadmaster: #21315 `t14-browser` started
+t8-stack: database nimbus_event_t8_aa82cde4
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 49771 on :4100, branch cmy523zy2000310xwteuojdld
+
+Running 8 tests using 1 worker
+
+[1/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:119:5 › A whole night at Tapas Downtown — 1. the doors open: PINs, shifts, a booking seated at another table
+[2/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[3/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:189:5 › 3. a waiter asks to void a sent line; the supervisor answers by PIN on the waiter's terminal
+[4/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:210:5 › 4. the bill is printed, a round is added, the bill is printed again (version 2)
+[5/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:237:5 › 5. the bill split in two: one share by mobile money (not yet checked), the rest in cash
+[6/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[7/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:300:5 › 7. the kitchen store asks the main store and receives short; a staff meal and a spoiled kilo go out
+[8/8] [vp-1440x900] › e2e/t14/whole-night.spec.ts:384:5 › 8. the till is counted, the day closes with its loose ends, the owner reads the day report on a phone
+  8 passed (29.8s)
+loadmaster: #21315 `t14-browser` passed in 51s (exit 0)

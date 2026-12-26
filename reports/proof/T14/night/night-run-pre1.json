@@ -1,0 +1,63 @@
+{
+  "onShift": 7,
+  "booking": {
+    "status": "SEATED",
+    "moved": true
+  },
+  "rounds": {
+    "starter": "Garlic prawns",
+    "main": "Grilled king prawns",
+    "soldOut": "Patatas bravas"
+  },
+  "night void PIN · actions off screen": [],
+  "night void PIN": {
+    "sideways": 0,
+    "clipped": [],
+    "smallTargets": [],
+    "smallText": [],
+    "filled": 0,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "split": [
+    {
+      "method": "MOMO",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "method": "CASH",
+      "verification": "NOT_REQUIRED"
+    }
+  ],
+  "held": {
+    "lines": 1,
+    "tickets": 1
+  },
+  "short": {
+    "shortBy": 12000
+  },
+  "takeOuts": [
+    "STAFF_MEAL",
+    "SPOILED_OR_EXPIRED"
+  ],
+  "looseEndsLeft": [],
+  "owner day report phone · actions off screen": [],
+  "owner day report phone": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 41,
+    "checkedTargets": 10
+  },
+  "dayReport": {
+    "day": "2026-12-26",
+    "paid": "506000.00"
+  }
+}

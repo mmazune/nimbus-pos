@@ -1,0 +1,69 @@
+=== probe2 run 1 part E on 69a695c1 2026-12-26T20:18:20Z
+specs: e2e/t12
+t10-stack: database nimbus_event_t14_ac61c3fb
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t10-stack: API pid 28601 on :4100, branch cmy4v3rn40003x89jcq9f3mmj
+Running 10 tests using 1 worker
+[1/10] [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes
+[2/10] [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded
+[3/10] [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV
+[4/10] [t12] › e2e/t12/journeys.spec.ts:114:5 › the manager downloads the voids CSV and its rows match the screen
+[5/10] [t12] › e2e/t12/journeys.spec.ts:140:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method
+[6/10] [t12] › e2e/t12/journeys.spec.ts:186:5 › a day that will not close: three loose ends, each cleared its own way, then the close
+  1) [t12] › e2e/t12/journeys.spec.ts:186:5 › a day that will not close: three loose ends, each cleared its own way, then the close 
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for locator('[data-loose-end="OPEN_TABLE"]').getByRole('button', { name: 'Walk-out' })
+      225 |
+      226 |   // 1. The open table: a walk-out, with what happened.
+    > 227 |   await lap.locator('[data-loose-end="OPEN_TABLE"]').getByRole("button", { name: "Walk-out" }).click();
+          |                                                                                                ^
+      228 |   await lap.getByRole("dialog").getByLabel("What happened").fill("Left without paying after the band");
+      229 |   await prove(lap, "Day-Close-Walk-Out");
+      230 |   await lap.getByRole("dialog").getByRole("button", { name: "Walk-out" }).click();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t12/.out/journeys-a-day-that-will-n-a903d--its-own-way-then-the-close-t12/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t12/.out/journeys-a-day-that-will-n-a903d--its-own-way-then-the-close-t12/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/t12/.out/journeys-a-day-that-will-n-a903d--its-own-way-then-the-close-t12/error-context.md
+[7/10] [t12] › e2e/t12/journeys.spec.ts:283:5 › the accountant changes a cost and sees the margin move
+[8/10] [t12] › e2e/t12/journeys.spec.ts:314:5 › the manager switches stock mode to block and the setting holds
+[9/10] [t12] › e2e/t12/journeys.spec.ts:346:5 › the other settings save and read back from the server
+[10/10] [t12] › e2e/t12/journeys.spec.ts:402:5 › Today and the bars show alerts that clear by themselves
+  1 failed
+    [t12] › e2e/t12/journeys.spec.ts:186:5 › a day that will not close: three loose ends, each cleared its own way, then the close 
+  4 did not run
+  5 passed (1.3m)
+exit 1

@@ -41,8 +41,8 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Split-Amount-Phone` | 390 × 844 | Waiter | Split by amount: the first bill takes a sum, the rest stays, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 22/24 |
 | `Split-Even` | 1280 × 800 | Waiter | Split evenly: tap the number of people | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 22/24 |
 | `Split-Even-Phone` | 390 × 844 | Waiter | Split evenly: tap the number of people, phone | `/waiter/floor?tableId=#split` | U3, needs E3 | built (T5), 22/24 |
-| `Discount` | 1280 × 800 | Waiter | Discount: named ones for staff, any other amount needs a supervisor’s PIN | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner |
-| `Discount-Phone` | 390 × 844 | Waiter | Discount: named ones for staff, any other amount needs a supervisor’s PIN, phone | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner |
+| `Discount` | 1280 × 800 | Waiter | Discount: named ones for staff, any other amount needs a supervisor’s PIN | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner; T14: scored 17/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
+| `Discount-Phone` | 390 × 844 | Waiter | Discount: named ones for staff, any other amount needs a supervisor’s PIN, phone | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner; T14: scored 18/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 | `Change-Waiter` | 1280 × 800 | Supervisor | Change waiter: a supervisor gives a table to another waiter on shift | `/supervisor/floor?tableId=#waiter` | U3, needs E3 | built (T5), 22/24 |
 | `Change-Waiter-Phone` | 390 × 844 | Supervisor | Change waiter: a supervisor gives a table to another waiter on shift, phone | `/supervisor/floor?tableId=#waiter` | U3, needs E3 | built (T5), 22/24 |
 | `Handover-Offer` | 1280 × 800 | Waiter | Hand over: offer tables to a named colleague before going home | `/waiter/me#hand-over` | U4, needs E3 | built (T5), 21/24 |
@@ -53,8 +53,8 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Line-Move-Phone` | 390 × 844 | Waiter | Move a line to the right table, with no void, phone | `/waiter/floor?tableId=#move-line` | U3, needs E3 | built (T5), 23/24 |
 | `Order-Cancel` | 1280 × 800 | Supervisor | Cancel the whole order: every line voided with one reason | `/supervisor/floor?tableId=#cancel` | U3, needs E1 | drawn, awaiting the owner |
 | `Order-Cancel-Phone` | 390 × 844 | Supervisor | Cancel the whole order: every line voided with one reason, phone | `/supervisor/floor?tableId=#cancel` | U3, needs E1 | drawn, awaiting the owner |
-| `Supervisor-PIN-Pad` | 1280 × 800 | Waiter | A supervisor types their PIN on the waiter’s screen to approve | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T11 look rounds), 22/24 |
-| `Supervisor-PIN-Pad-Phone` | 390 × 844 | Waiter | A supervisor types their PIN on the waiter’s screen to approve, phone | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T11 look rounds), 22/24 |
+| `Supervisor-PIN-Pad` | 1280 × 800 | Waiter | A supervisor types their PIN on the waiter’s screen to approve | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T11 look rounds), 22/24; T14: scored 19/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
+| `Supervisor-PIN-Pad-Phone` | 390 × 844 | Waiter | A supervisor types their PIN on the waiter’s screen to approve, phone | `/waiter/floor?tableId=#approve` | U3, needs E9 | built (T11 look rounds), 22/24; T14: scored 18/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 
 ## 3. The order screen’s other states
 
@@ -89,10 +89,10 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Pay-Card-Phone` | 390 × 844 | Cashier | Card by reference, phone | `/cashier/floor?tableId=#pay` | U3 | built (T11 look rounds), 20/24 |
 | `Pay-Split-Part` | 1280 × 800 | Cashier | Split payment part-paid: what is paid, what is left, the next method | `/cashier/floor?tableId=#pay` | U3 | built (T11 look rounds), 20/24 |
 | `Pay-Split-Part-Phone` | 390 × 844 | Cashier | Split payment part-paid, phone | `/cashier/floor?tableId=#pay` | U3 | built (T11 look rounds), 20/24 |
-| `Pay-Paid` | 1280 × 800 | Cashier | Paid: change to give, the table is free, the receipt | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T11 look rounds), 21/24 |
-| `Pay-Paid-Phone` | 390 × 844 | Cashier | Paid on a phone | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T11 look rounds), 21/24 |
-| `Pay-Bill-Changed` | 1280 × 800 | Cashier | “Bill changed”: the printed total and the new one side by side | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T11 look rounds), 16/24, below the pass mark (T11 decision 28) |
-| `Pay-Bill-Changed-Phone` | 390 × 844 | Cashier | “Bill changed” on a phone, phone | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T11 look rounds), 16/24, below the pass mark (T11 decision 28) |
+| `Pay-Paid` | 1280 × 800 | Cashier | Paid: change to give, the table is free, the receipt | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T11 look rounds), 21/24; T14: scored 20/24 (rounds 1–3) |
+| `Pay-Paid-Phone` | 390 × 844 | Cashier | Paid on a phone | `/cashier/floor?tableId=#paid` | U3, needs E1 | built (T11 look rounds), 21/24; T14: scored 20/24 (rounds 1–3) |
+| `Pay-Bill-Changed` | 1280 × 800 | Cashier | “Bill changed”: the printed total and the new one side by side | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T11 look rounds), 16/24, below the pass mark (T11 decision 28); T14: scored 20/24 (rounds 1–3) |
+| `Pay-Bill-Changed-Phone` | 390 × 844 | Cashier | “Bill changed” on a phone, phone | `/cashier/floor?tableId=#pay` | U3, needs E4 and E10 | built (T11 look rounds), 16/24, below the pass mark (T11 decision 28); T14: scored 18/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 | `Refund-Supervisor` | 1280 × 800 | Cashier | Refund from a paid bill: lines, reason, a supervisor’s PIN on the spot | `/cashier/receipts#refund` | U3, needs E9 | built (T11 look rounds), 21/24 |
 | `Refund-Supervisor-Phone` | 390 × 844 | Cashier | Refund asking for a supervisor on a phone | `/cashier/receipts#refund` | U3, needs E9 | built (T11 look rounds), 21/24 |
 | `Walk-Out` | 1280 × 800 | Manager | Walk-out: the manager closes an unpaid table with a reason | `/manager/operations/floor?tableId=#walk‑out` | U3, needs E13 | built (T11 look rounds), 20/24 |
@@ -102,8 +102,8 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 
 | Drawing | Size | Role | What it shows | Route | Built in | Status |
 |---|---|---|---|---|---|---|
-| `Supervisor-Team` | 1280 × 800 | Supervisor | Team: who is on, their tables and sales; move tables between waiters | `/supervisor/team (new)` | U4, needs E3 | built (T11 look rounds), 20/24 |
-| `Supervisor-Team-Phone` | 390 × 844 | Supervisor | Team on a phone: tap a person to move their tables | `/supervisor/team (new)` | U4, needs E3 | built (T11 look rounds), 20/24 |
+| `Supervisor-Team` | 1280 × 800 | Supervisor | Team: who is on, their tables and sales; move tables between waiters | `/supervisor/team (new)` | U4, needs E3 | built (T11 look rounds), 20/24; T14: scored 17/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
+| `Supervisor-Team-Phone` | 390 × 844 | Supervisor | Team on a phone: tap a person to move their tables | `/supervisor/team (new)` | U4, needs E3 | built (T11 look rounds), 20/24; T14: scored 17/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 | `Supervisor-Me` | 1280 × 800 | Supervisor | Me: shift, my day as a supervisor, requests, PIN, log out | `/supervisor/me` | U4 | built (T1, day T8), 20/24 |
 | `Supervisor-Me-Phone` | 390 × 844 | Supervisor | Me on a phone | `/supervisor/me` | U4 | built (T1, day T8), 20/24 |
 | `Booking-New` | 1280 × 800 | Supervisor | New booking: name, phone, day, time, guests, table, note | `/supervisor/reservations#new` | U4 | built (T1), not rebuilt (decision 29) |
@@ -146,8 +146,8 @@ Drawn by track T7 on 26 Nov 2026 for the screens `docs/direction/06-roadmap.md` 
 | `Store-Stock-Phone` | 390 × 844 | Store keeper | Stock on a phone | `/store/stock (new)` | U6, needs E7 | built (T11 look rounds), 20/24 |
 | `Store-Receive` | 1280 × 800 | Store keeper | Receive a delivery line by line: full, short, dearer | `/store/receive (new)` | U6, needs E7 | built (T8), 20/24 |
 | `Store-Receive-Phone` | 390 × 844 | Store keeper | Receive a delivery on a phone | `/store/receive (new)` | U6, needs E7 | built (T8), 20/24 |
-| `Store-Count` | 1280 × 800 | Store keeper | Count, blind: type what is on the shelf; expected numbers stay hidden | `/store/count (new)` | U6, needs E7 | built (T11 look rounds), 19/24, below the pass mark (T11 decision 28) |
-| `Store-Count-Phone` | 390 × 844 | Store keeper | Blind count on a phone, one item at a time | `/store/count (new)` | U6, needs E7 | built (T11 look rounds), 19/24, below the pass mark (T11 decision 28) |
+| `Store-Count` | 1280 × 800 | Store keeper | Count, blind: type what is on the shelf; expected numbers stay hidden | `/store/count (new)` | U6, needs E7 | built (T11 look rounds), 19/24, below the pass mark (T11 decision 28); T14: scored 18/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
+| `Store-Count-Phone` | 390 × 844 | Store keeper | Blind count on a phone, one item at a time | `/store/count (new)` | U6, needs E7 | built (T11 look rounds), 19/24, below the pass mark (T11 decision 28); T14: scored 17/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 | `Take-Out-Terminal` | 1280 × 800 | Store keeper | Take out of stock on a terminal: item, amount, a fixed reason | `/store/stock#take-out` | U6, needs E6 | built (T8), 21/24 |
 | `Take-Out-Terminal-Phone` | 390 × 844 | Store keeper | Take out of stock on a phone | `/store/stock#take-out` | U6, needs E6 | built (T8), 21/24 |
 | `Request-Received-Short` | 1280 × 800 | Chef | A request received short, with the receiver’s PIN; the gap is kept against the trip | `/kitchen/store#receive` | U6, needs E7 | built (T11 look rounds), 20/24 |
@@ -242,8 +242,8 @@ The other 16 reports of `docs/direction/05-reports.md` (sales by hour, sales by 
 | `State-Sheet-Loading-Phone` | 390 × 844 | Waiter | Loading sheet on a phone | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner |
 | `State-Sheet-Error` | 1280 × 800 | Waiter | Error in a sheet: nothing was given, Try again | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner |
 | `State-Sheet-Error-Phone` | 390 × 844 | Waiter | Error in a sheet, phone | `/waiter/floor?tableId=#discount` | U3, needs E9 | drawn, awaiting the owner |
-| `Offline-Held` | 1280 × 800 | Waiter | “Not connected”: orders held on the terminal, tiles marked Held | `/waiter/floor` | U1, needs E12 | drawn, awaiting the owner |
-| `Offline-Held-Phone` | 390 × 844 | Waiter | “Not connected” on a phone | `/waiter/floor` | U1, needs E12 | drawn, awaiting the owner |
+| `Offline-Held` | 1280 × 800 | Waiter | “Not connected”: orders held on the terminal, tiles marked Held | `/waiter/floor` | U1, needs E12 | drawn, awaiting the owner; T14: scored 19/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
+| `Offline-Held-Phone` | 390 × 844 | Waiter | “Not connected” on a phone | `/waiter/floor` | U1, needs E12 | drawn, awaiting the owner; T14: scored 18/24 (rounds 1–3), below the pass mark (T14 decision 32, reports/T14-rewrites) |
 
 Every other list, detail and sheet follows these three patterns: grey shapes in the final places while loading, a 72 px tinted circle with one line and one way forward when empty, what happened, what is safe and Try again on an error.
 
