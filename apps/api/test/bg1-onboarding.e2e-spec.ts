@@ -4,6 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 import * as bcrypt from 'bcrypt';
+import { plantInvitationToken, plantResetToken } from './support/t15-tokens';
 
 /**
  * BG1 — Invitation Acceptance + Password Lifecycle + Frontline Staff Onboarding e2e.
@@ -79,9 +80,11 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
 
       const inv = res.body.invitations[0];
       expect(inv.invitationId).toBeDefined();
-      expect(inv.invitationToken).toMatch(/^inv_/);
+      // T15 2b(c): the answer never carries the token (it is accepted on a till, or by a link
+      // a mailer sends); the test plants one it knows [emulation: the mailer's delivery].
+      expect(JSON.stringify(res.body)).not.toMatch(/inv_[0-9a-f]/);
       invitationId = inv.invitationId;
-      invitationToken = inv.invitationToken;
+      invitationToken = await plantInvitationToken(prisma as any, invitationId);
 
       const dbRow = await prisma.invitation.findUnique({ where: { id: invitationId } });
       expect(dbRow?.status).toBe('PENDING');
@@ -95,10 +98,14 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
         .send({})
         .expect(201);
 
-      expect(res.body.invitationToken).toMatch(/^inv_/);
-      expect(res.body.invitationToken).not.toBe(invitationToken);
+      // T15 2b(c): the new token is not shown; the old one stops working.
+      expect(JSON.stringify(res.body)).not.toMatch(/inv_[0-9a-f]/);
       expect(res.body.resendCount).toBeGreaterThanOrEqual(1);
-      invitationToken = res.body.invitationToken;
+      const old = await request(app.getHttpServer())
+        .post('/api/auth/invitations/accept')
+        .send({ invitationToken, newPassword: 'BG1-Manager#Strong2026' });
+      expect(old.status).toBe(404);
+      invitationToken = await plantInvitationToken(prisma as any, invitationId);
     }, 30000);
 
     it('POST /api/auth/invitations/accept — completes invitation + sets password', async () => {
@@ -187,14 +194,17 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
       expect(res.body.ok).toBe(true);
     });
 
-    it('POST /api/auth/forgot-password — issues reset token for known user (dev exposure)', async () => {
+    it('POST /api/auth/forgot-password — issues a reset token for a known user, never in the answer (T15 2b(c))', async () => {
+      // the switch is on: before T15 it showed the token here
       const res = await request(app.getHttpServer())
         .post('/api/auth/forgot-password')
         .send({ email: targetEmail })
         .expect(200);
       expect(res.body.ok).toBe(true);
-      expect(res.body.resetToken).toMatch(/^prt_/);
-      resetToken = res.body.resetToken;
+      expect(res.body.resetToken).toBeUndefined();
+      expect(JSON.stringify(res.body)).not.toMatch(/prt_/);
+      const user = await prisma.user.findUniqueOrThrow({ where: { email: targetEmail } });
+      resetToken = await plantResetToken(prisma as any, user.id, 'FORGOT_PASSWORD');
     });
 
     it('POST /api/auth/reset-password — consumes token + lets user log in with new password', async () => {
@@ -250,11 +260,14 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
       expect(res.body.membership.id).toBeDefined();
       expect(res.body.quickPin.pin).toBeUndefined();
       expect(res.body.quickPin.pinSetup.setupToken).toMatch(/^pst_/);
-      const prt = res.body.passwordLogin.passwordSetup.setupToken;
-      expect(prt).toMatch(/^prt_/);
+      // T15 2b(c): the password is set on a venue till with the person there; no token shown
+      expect(res.body.passwordLogin.passwordSetup).toMatchObject({ pending: true, acceptOn: 'TILL' });
+      expect(JSON.stringify(res.body)).not.toMatch(/prt_/);
       await request(app.getHttpServer())
-        .post('/api/auth/reset-password')
-        .send({ resetToken: prt, newPassword: staffPwd })
+        .post(`/api/hr/employees/${res.body.employee.id}/credential-reset/complete-on-till`)
+        .set('Authorization', `Bearer ${ownerAccessToken}`)
+        .set('x-branch-id', ownerBranchId)
+        .send({ newPassword: staffPwd })
         .expect(200);
     }, 30000);
 

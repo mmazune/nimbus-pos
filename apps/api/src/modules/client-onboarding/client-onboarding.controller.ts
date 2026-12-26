@@ -5,9 +5,31 @@ import {
     Patch,
     Body,
     Param,
+    Req,
     UseGuards,
 } from '@nestjs/common';
+import type { Request } from 'express';
+import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { JwtAuthGuard, PermissionGuard } from '../../common/guards';
+import { InvitationLifecycleService } from '../auth/invitation-lifecycle.service';
+
+/** T15 2b(c): what the invited person types on the till. */
+class AcceptOnTillDto {
+    @IsString()
+    @MinLength(8)
+    @MaxLength(128)
+    newPassword!: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(80)
+    firstName?: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(80)
+    lastName?: string;
+}
 import { Permissions, CurrentUser } from '../../common/decorators';
 import { ClientOnboardingService } from './client-onboarding.service';
 import {
@@ -22,7 +44,10 @@ import {
 @Controller('onboarding')
 @UseGuards(JwtAuthGuard, PermissionGuard)
 export class ClientOnboardingController {
-    constructor(private readonly onboardingService: ClientOnboardingService) { }
+    constructor(
+        private readonly onboardingService: ClientOnboardingService,
+        private readonly invitations: InvitationLifecycleService,
+    ) { }
 
     @Get('status')
     @Permissions('onboarding:read')
@@ -104,6 +129,31 @@ export class ClientOnboardingController {
             ctx.organizationId,
             invitationId,
             user.id,
+        );
+    }
+
+    /**
+     * T15 2b(c): the invitation accepted on a venue till, with the invited person there typing
+     * their own password. No answer of this API carries an invitation token until a mailer exists.
+     */
+    @Post('invitations/:id/accept-on-till')
+    @Permissions('onboarding:invitation:write')
+    async acceptOnTill(
+        @Param('id') invitationId: string,
+        @CurrentUser() user: { id: string },
+        @Body() dto: AcceptOnTillDto,
+        @Req() req: Request,
+    ) {
+        const ctx = await this.onboardingService.resolveOrgContext(user.id);
+        return this.invitations.acceptOnTill(
+            invitationId,
+            { id: user.id, organizationId: ctx.organizationId },
+            dto,
+            {
+                ipAddress: req.ip,
+                userAgent: req.headers['user-agent'] as string | undefined,
+                deviceSessionId: (req.headers['x-device-session-id'] as string | undefined) ?? null,
+            },
         );
     }
 

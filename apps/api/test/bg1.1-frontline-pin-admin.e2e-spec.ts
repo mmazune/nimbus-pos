@@ -281,14 +281,15 @@ describe('BG1.1 Frontline PIN-first + Quick PIN admin (e2e)', () => {
       // T6: the manager sets no password; the person sets it with the setup token.
       expect(res.body.mustChangePassword).toBe(false);
       expect(res.body.passwordLogin.enabled).toBe(true);
-      expect(res.body.passwordLogin.passwordSetup.setupToken).toMatch(/^prt_/);
+      // T15 2b(c): no token in the answer; the person sets the password on a venue till
+      expect(res.body.passwordLogin.passwordSetup).toMatchObject({ pending: true, acceptOn: 'TILL' });
+      expect(JSON.stringify(res.body)).not.toMatch(/prt_/);
       expect(res.body.quickPin.setupPending).toBe(true);
       await request(app.getHttpServer())
-        .post('/api/auth/reset-password')
-        .send({
-          resetToken: res.body.passwordLogin.passwordSetup.setupToken,
-          newPassword: password,
-        })
+        .post(`/api/hr/employees/${res.body.employee.id}/credential-reset/complete-on-till`)
+        .set('Authorization', `Bearer ${ownerAccessToken}`)
+        .set('x-branch-id', ownerBranchId)
+        .send({ newPassword: password })
         .expect((r) => expect(r.status).toBeLessThan(300));
       await request(app.getHttpServer())
         .post('/api/auth/login')

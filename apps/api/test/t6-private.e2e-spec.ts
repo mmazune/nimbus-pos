@@ -435,15 +435,19 @@ describe('A new waiter sets her own PIN (T6 phase 1b)', () => {
     );
     expect(ok.status).toBe(201);
     userIds.push(ok.body.user.id);
-    const prt: string = ok.body.passwordLogin.passwordSetup.setupToken;
-    expect(prt).toMatch(/^prt_/);
+    // T15 2b(c): no setup token in the answer; Faith types her password on the venue till.
+    expect(ok.body.passwordLogin.passwordSetup).toMatchObject({ pending: true, acceptOn: 'TILL' });
     const own = 'Faith-Owns-This-7';
     typed.push(own);
     expect(
       (
         await rec.keep(
           'set password',
-          w.http().post('/api/auth/reset-password').send({ resetToken: prt, newPassword: own }),
+          w
+            .http()
+            .post(`/api/hr/employees/${ok.body.employee.id}/credential-reset/complete-on-till`)
+            .set(w.as(manager))
+            .send({ newPassword: own }),
         )
       ).status,
     ).toBeLessThan(300);
@@ -475,10 +479,13 @@ describe('A new waiter sets her own PIN (T6 phase 1b)', () => {
       (
         await rec.keep(
           'accept',
+          // T15 2b(c): accepted on the venue till, Grace typing her own password; opened by the
+          // Owner, since an Accountant holds a right the Manager does not (pay)
           w
             .http()
-            .post('/api/auth/invitations/accept')
-            .send({ invitationToken: row.invitationToken, newPassword: own }),
+            .post(`/api/onboarding/invitations/${row.invitationId}/accept-on-till`)
+            .set(w.as(w.tokens.owner))
+            .send({ newPassword: own }),
         )
       ).status,
     ).toBeLessThan(300);

@@ -260,7 +260,10 @@ describe('ClientOnboardingService', () => {
       expect(result.invitations[0].roleName).toBe('Manager');
       expect(result.invitations[0].wasNewUser).toBe(true);
       expect(result.invitations[0].tempPassword).toBeNull();
-      expect(result.invitations[0].invitationToken).toMatch(/^inv_/);
+      // T15 2b(c): the answer carries no token; the invitation is accepted on the venue till
+      expect((result.invitations[0] as any).invitationToken).toBeUndefined();
+      expect(result.invitations[0].acceptOn).toBe('TILL');
+      expect(JSON.stringify(result)).not.toMatch(/inv_/);
       expect(prisma.user.create).toHaveBeenCalled();
       expect(prisma.userRole.create).toHaveBeenCalled();
       expect(prisma.membership.create).toHaveBeenCalledWith(

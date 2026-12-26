@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { bootWorld, T2World } from './support/t2-helpers';
 import { makeEmployee, findSecrets } from './support/t6-helpers';
+import { plantInvitationToken } from './support/t15-tokens';
 
 jest.setTimeout(240000);
 
@@ -57,13 +58,21 @@ describe('Credentials (step 3)', () => {
       .post('/api/onboarding/invitations')
       .set(w.as(manager.token))
       .send({ invitations: [{ email: owner.email, roleName: 'Accountant' }] });
-    const token = inv.body?.invitations?.[0]?.invitationToken;
+    // T15 2b(c): the answer carries no token; the test plants one the inviter could have
+    // [emulation], and tries both doors: the link and the till.
+    const invitationId = inv.body?.invitations?.[0]?.invitationId;
     const chosen = `Taken-${randomBytes(6).toString('hex')}-9a`;
-    if (token) {
+    if (invitationId) {
+      const token = await plantInvitationToken(w.prisma as any, invitationId);
       await w
         .http()
         .post('/api/auth/invitations/accept')
         .send({ invitationToken: token, newPassword: chosen });
+      await w
+        .http()
+        .post(`/api/onboarding/invitations/${invitationId}/accept-on-till`)
+        .set(w.as(manager.token))
+        .send({ newPassword: chosen });
     }
     const login = await w
       .http()

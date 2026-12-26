@@ -1,0 +1,236 @@
+qrun: `api-e2e` is a short task (usually 24s): starting at once, alongside what is running.
+loadmaster: #21107 `api-e2e` started
+FAIL test/t15-rf-r1r2.e2e-spec.ts (14.663 s)
+  ● RF R1: rights are the ones held in the branch the request is for › a Waiter in branch A who is a Supervisor in branch B cannot, in A, void another waiter's line
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 200
+
+      56 |       .set(vA.as(katoNow.token))
+      57 |       .send({ reason: 'WRONG_ITEM', wasMade: true, quantity: 1 });
+    > 58 |     expect(byKato.status).toBe(403);
+         |                           ^
+      59 |     const line = await w.prisma.orderItem.findUniqueOrThrow({ where: { id: o.lineIds[0] } });
+      60 |     expect(line.voidedAt).toBeNull();
+      61 |     // control: branch A's own supervisor may void it
+
+      at Object.<anonymous> (t15-rf-r1r2.e2e-spec.ts:58:27)
+
+  ● RF R2: an owner of another organisation is not an owner here › the Owner of venue B, a Waiter in venue A, cannot reset the PIN of A's supervisor
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 201
+    Received array: [403, 404]
+
+      120 |       .set({ Authorization: `Bearer ${token}` })
+      121 |       .send({ branchId: vA.B });
+    > 122 |     expect([403, 404]).toContain(withBranch.status);
+          |                        ^
+      123 |     expect([403, 404]).toContain(noBranch.status);
+      124 |     expect(JSON.stringify([withBranch.body, noBranch.body])).not.toMatch(/pst_/);
+      125 |     // no PIN setup was started for A's supervisor by the stranger, and her PIN still stands
+
+      at Object.<anonymous> (t15-rf-r1r2.e2e-spec.ts:122:24)
+
+FAIL test/t15-tokens.e2e-spec.ts (21.269 s)
+  ● T15 phase 2b: tokens › (a) key pair and key id › a signed-in token names its key and is ES256
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "alg": "ES256",
+    -   "kid": "t15-current",
+    +   "alg": "HS256",
+      }
+
+      72 |     it('a signed-in token names its key and is ES256', async () => {
+      73 |       const h = part(w.tokens.owner, 0);
+    > 74 |       expect(h).toMatchObject({ alg: 'ES256', kid: 't15-current' });
+         |                 ^
+      75 |       expect((await me(w.tokens.owner)).status).toBe(200);
+      76 |     });
+      77 |
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:74:17)
+
+  ● T15 phase 2b: tokens › (a) key pair and key id › a refreshed token is signed the same way
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "alg": "ES256",
+    -   "kid": "t15-current",
+    +   "alg": "HS256",
+      }
+
+      80 |       const r = await w.http().post('/api/auth/refresh').send({ refreshToken: login.body.refreshToken });
+      81 |       expect(r.status).toBeLessThan(300);
+    > 82 |       expect(part(r.body.accessToken, 0)).toMatchObject({ alg: 'ES256', kid: 't15-current' });
+         |                                           ^
+      83 |     });
+      84 |
+      85 |     it('the same claims signed with the old shared secret are refused', async () => {
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:82:43)
+
+  ● T15 phase 2b: tokens › (a) key pair and key id › the same claims signed with the old shared secret are refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+      86 |       const p = part(w.tokens.owner, 1);
+      87 |       const forged = jwt({ alg: 'HS256', typ: 'JWT' }, p, 'nimbus-dev-access-secret');
+    > 88 |       expect((await me(forged)).status).toBe(401);
+         |                                         ^
+      89 |     });
+      90 |
+      91 |     it('a key still listed for rotation is accepted; a retired one is refused', async () => {
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:88:41)
+
+  ● T15 phase 2b: tokens › (a) key pair and key id › a key still listed for rotation is accepted; a retired one is refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 401
+
+      91 |     it('a key still listed for rotation is accepted; a retired one is refused', async () => {
+      92 |       const p = part(w.tokens.owner, 1);
+    > 93 |       expect((await me(jwt({ alg: 'ES256', kid: 't15-old' }, p, old.privateKey))).status).toBe(200);
+         |                                                                                           ^
+      94 |       expect((await me(jwt({ alg: 'ES256', kid: 't15-retired' }, p, retired.privateKey))).status).toBe(401);
+      95 |     });
+      96 |
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:93:91)
+
+  ● T15 phase 2b: tokens › (b) production refuses to start unsafe › refuses NIMBUS_EXPOSE_RESET_TOKENS and sandbox MTN; starts when the settings are sound
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      159 |         start({}, 4393),
+      160 |       ]);
+    > 161 |       expect(flag.started).toBe(false);
+          |                            ^
+      162 |       expect(flag.code).toBe(1);
+      163 |       expect(flag.out).toMatch(/refusing to start: NIMBUS_EXPOSE_RESET_TOKENS/);
+      164 |       expect(momo.started).toBe(false);
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:161:28)
+
+  ● T15 phase 2b: tokens › (c) no invitation or reset token in any answer; spent on the till › forgot-password answers no token, with the old switch on
+
+    expect(received).toBeUndefined()
+
+    Received: "prt_057aad67bcb6b9b7be7b0bc710e31a4d5af1e8efcfab689b"
+
+      177 |       const r = await w.http().post('/api/auth/forgot-password').send({ email: 'waiter@demo.local' });
+      178 |       expect(r.status).toBeLessThan(300);
+    > 179 |       expect(r.body.resetToken).toBeUndefined();
+          |                                 ^
+      180 |       expect(tokensIn(r.body)).toEqual([]);
+      181 |     });
+      182 |
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:179:33)
+
+  ● T15 phase 2b: tokens › (c) no invitation or reset token in any answer; spent on the till › an invitation is accepted on the till by id; its answers never carry the token
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "inv_59bf17cd6301455f9b224ddc20925e1d",
+    + ]
+
+      191 |         .send({ invitations: [{ email, roleName: 'Accountant', firstName: 'Tendo', lastName: 'Till' }] });
+      192 |       expect(made.status).toBe(201);
+    > 193 |       expect(tokensIn(made.body)).toEqual([]);
+          |                                   ^
+      194 |       const id = made.body.invitations[0].invitationId as string;
+      195 |       const again = await w.http().post(`/api/onboarding/invitations/${id}/resend`).set(w.as(w.tokens.owner));
+      196 |       expect(again.status).toBeLessThan(300);
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:193:35)
+
+  ● T15 phase 2b: tokens › (c) no invitation or reset token in any answer; spent on the till › a password is set on the till after the reset is started; no answer carries the token
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "prt_e8b12d19c284e65865aa52753595c556b6935918e5ee63a1",
+    + ]
+
+      243 |         });
+      244 |       expect(made.status).toBe(201);
+    > 245 |       expect(tokensIn(made.body)).toEqual([]);
+          |                                   ^
+      246 |       const employeeId = made.body.employee.id as string;
+      247 |
+      248 |       // the first password, from onboarding, set by the person on the till
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:245:35)
+
+  ● T15 phase 2b: tokens › (c) no invitation or reset token in any answer; spent on the till › a manager cannot set the password of an account that holds more rights than he does (rule 18)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      309 |         .set(w.as(w.tokens.manager))
+      310 |         .send({ newPassword: taken });
+    > 311 |       expect(byManager.status).toBe(403);
+          |                                ^
+      312 |       expect(byManager.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
+      313 |       const acctUser = await w.prisma.user.findUniqueOrThrow({ where: { id: acct.userId } });
+      314 |       expect((await w.http().post('/api/auth/login').send({ email: acctUser.email, password: taken })).status).toBe(401);
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:311:32)
+
+  ● T15 phase 2b: tokens › (c) no invitation or reset token in any answer; spent on the till › a manager who invites an Accountant cannot accept that invitation on the till himself
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      337 |         .set(w.as(w.tokens.manager))
+      338 |         .send({ newPassword: taken });
+    > 339 |       expect(byManager.status).toBe(403);
+          |                                ^
+      340 |       expect(byManager.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
+      341 |       expect((await w.http().post('/api/auth/login').send({ email, password: taken })).status).toBe(401);
+      342 |       // control: the Owner accepts it on the till, with the person there
+
+      at Object.<anonymous> (t15-tokens.e2e-spec.ts:339:32)
+
+Test Suites: 2 failed, 2 total
+Tests:       12 failed, 1 passed, 13 total
+Snapshots:   0 total
+Time:        36.384 s
+Ran all test suites matching /t15-tokens|t15-rf-r1r2/i.
+loadmaster: #21107 `api-e2e` failed in 39s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t15/20261226T161544Z-api-e2e.log
