@@ -13,8 +13,12 @@ import { groupShillings } from "../data/money";
 import { formatMoney } from "../data/money";
 import { loadAreas } from "@/screens/floor/floor-data";
 
+import { useAttemptKey } from "@/screens/shared/attempt-key";
 import {
   askForDiscount,
+  askForDiscountApproval,
+  askKey,
+  type AskedRequest,
   cancelOrder,
   changeWaiter,
   choicesText,
@@ -65,13 +69,16 @@ type Props = {
   permissions?: readonly string[];
   /** After a change on the server: the screen re-reads; `leave` when the table no longer holds this order. */
   onDone: (outcome: { leave: boolean; message: string }) => void;
+  /** T14 phase 2: a discount was asked of a supervisor (REQUEST_DISCOUNT); the PIN pad opens next. */
+  onAsked?: (request: AskedRequest) => void;
   onClose: () => void;
 };
 
 const PERCENTS = [5, 10, 15, 20, 50];
 const DISCOUNT_REASONS = ["Regular guest", "Slow service", "Kitchen error", "Manager’s offer"];
 
-export function TableActionsSheet({ placement, title, summary, rights, ctx, orderId, tableId, totalMinor, canSameAgain, onSameAgain, sentLines, onVoidItem, lines, userId, waiterId = null, hasPayment, initialStep = "menu", permissions = [], onDone, onClose }: Props) {
+export function TableActionsSheet({ placement, title, summary, rights, ctx, orderId, tableId, totalMinor, canSameAgain, onSameAgain, sentLines, onVoidItem, lines, userId, waiterId = null, hasPayment, initialStep = "menu", permissions = [], onDone, onAsked, onClose }: Props) {
+  const askAttempt = useAttemptKey();
   const [step, setStep] = useState<Step>(initialStep);
   const [target, setTarget] = useState<string | null>(null);
   const [percent, setPercent] = useState<number | null>(null);
@@ -168,6 +175,53 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
         </div>
         {tablesQ.data && tablesQ.data.length === 0 ? <Text variant="sup" tone="muted">No table is free right now.</Text> : null}
         {error ? <Text variant="sup" tone="red">{error}</Text> : null}
+      </Sheet>
+    );
+  }
+
+  if (step === "discount" && rights.canAskDiscount) {
+    // T14 phase 2 (drawing Discount, "Other amount · Needs a PIN"): a waiter or cashier asks; a
+    // supervisor types their PIN on this screen or answers in Approvals. The drawing's named
+    // discounts and "Your limit" are left out: the API holds no named discounts (T14_REPORT).
+    const offMinor = percent ? Math.floor((totalMinor * percent) / 100) : 0;
+    const ask = async () => {
+      if (!ctx || !orderId || !percent || !reason.trim() || busy) return;
+      setBusy(true);
+      setError(null);
+      const body = { type: "PERCENTAGE" as const, value: percent, reason: reason.trim() };
+      try {
+        const r = await askForDiscountApproval(ctx, orderId, body, askAttempt.for(JSON.stringify([orderId, body]), () => askKey("discount")));
+        askAttempt.done();
+        onAsked?.(r);
+      } catch (e) {
+        setError(e instanceof Error && e.message ? `${e.message}. Nothing was asked.` : "That did not go through. Nothing was asked. Try again.");
+      } finally {
+        setBusy(false);
+      }
+    };
+    return (
+      <Sheet placement={placement} title={`Discount on ${title}`} summary={`${formatMoney(totalMinor)} · a supervisor approves it`} onClose={onClose}
+        footer={<>{back}<span className="flex-1" /><Button tone="filled" disabled={!percent || !reason.trim() || busy} onClick={() => void ask()}>{busy ? "Asking…" : percent ? `Ask for ${percent}% · ${formatMoney(offMinor)} off` : "Choose how much"}</Button></>}>
+        <div className="flex flex-col gap-kit-12" data-order-discount-ask>
+          <Text variant="sup" strong>How much</Text>
+          <div className="grid grid-cols-5 gap-kit-8">
+            {PERCENTS.map((p) => <OptionTile key={p} label={`${p}%`} current={percent === p} onClick={() => setPercent(p)} />)}
+          </div>
+          <Text variant="sup" strong>Why</Text>
+          <div className="grid grid-cols-2 gap-kit-8">
+            {DISCOUNT_REASONS.map((r) => <OptionTile key={r} label={r} current={reason === r} onClick={() => setReason(r)} />)}
+          </div>
+          <Field label="Or write the reason" value={DISCOUNT_REASONS.includes(reason) ? "" : reason} placeholder="Why this table gets a discount" onChange={setReason} />
+          {percent ? (
+            <div className="flex flex-col rounded-kit-control bg-kit-canvas px-kit-16 py-kit-8" data-order-discount-sum>
+              <div className="flex min-h-kit-row-s items-center justify-between gap-kit-12"><Text variant="sup" tone="muted">Bill</Text><Text variant="body">{formatMoney(totalMinor)}</Text></div>
+              <div className="flex min-h-kit-row-s items-center justify-between gap-kit-12"><Text variant="sup" tone="muted">{`Discount ${percent}%`}</Text><Text variant="body">{`− ${groupShillings(offMinor)}`}</Text></div>
+              <div className="flex min-h-kit-row-s items-center justify-between gap-kit-12"><Text variant="sup" strong>New bill</Text><Text variant="body" strong>{formatMoney(totalMinor - offMinor)}</Text></div>
+            </div>
+          ) : null}
+          <Text variant="small" tone="muted">A supervisor types their PIN on this screen, or answers in Approvals. Your name and the reason go on the discounts report.</Text>
+          {error ? <Text variant="sup" tone="red">{error}</Text> : null}
+        </div>
       </Sheet>
     );
   }
@@ -320,7 +374,7 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
 
   if (step === "voidPick") {
     return (
-      <Sheet placement={placement} title="Void an item" summary="Tap the line to void." onClose={onClose} footer={<>{back}</>}>
+      <Sheet placement={placement} title={rights.canVoidLine ? "Void an item" : "Ask to void an item"} summary={rights.canVoidLine ? "Tap the line to void." : "Tap the line. A supervisor approves the void."} onClose={onClose} footer={<>{back}</>}>
         <div className="flex flex-col" data-order-void-pick>
           {sentLines.map((l) => (
             <OrderLine key={l.key} flush quantity={l.quantity} name={l.name} choices={choicesText(l) || undefined} price={groupShillings(l.lineMinor)} state="sent" onClick={() => onVoidItem(l)} />
@@ -351,8 +405,9 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
         {rights.canSplit ? <ActionTile action="SPLIT" icon="count" title="Split bill" line="By guest, by item, by amount or evenly" onClick={() => setStep("split")} /> : null}
         {rights.canChangeWaiter ? <ActionTile action="TRANSFER_TABLE" icon="staff" title="Change waiter" line="Give this table to someone else" onClick={() => { setTarget(null); setStep("waiter"); }} /> : null}
         {tableId && orderId && rights.canHandover ? <ActionTile action="ADD_ITEMS" icon="staff" title="Hand over this table" line="A colleague accepts it on their screen" onClick={() => { setTarget(null); setStep("handover"); }} /> : null}
-        {rights.canDiscount && !hasPayment ? <ActionTile action="DISCOUNT" icon="revenue" title="Discount" line="A reason is saved with your name" onClick={() => { setReason(""); setStep("discount"); }} /> : null}
+        {rights.canAskDiscount && !hasPayment ? <ActionTile action="REQUEST_DISCOUNT" icon="revenue" title="Discount" line="A supervisor approves it with a PIN" onClick={() => { setReason(""); setStep("discount"); }} /> : rights.canDiscount && !hasPayment ? <ActionTile action="DISCOUNT" icon="revenue" title="Discount" line="A reason is saved with your name" onClick={() => { setReason(""); setStep("discount"); }} /> : null}
         {rights.canVoidLine ? <ActionTile action="VOID_LINE" icon="soldOut" title="Void an item" line="Pick the line, say why" onClick={() => setStep("voidPick")} /> : null}
+        {!rights.canVoidLine && rights.canAskVoidLine ? <ActionTile action="REQUEST_VOID_LINE" icon="soldOut" title="Ask to void an item" line="A supervisor approves it with a PIN" onClick={() => setStep("voidPick")} /> : null}
         {orderId && rights.canOrder ? <ActionTile action="ADD_ITEMS" icon="plus" title="Open item" line="Not on the menu: a name and a price" onClick={() => setStep("openItem")} /> : null}
         {orderId && rights.canOrder && savedLines > 0 ? <ActionTile action="ADD_ITEMS" icon="revenue" title="Change a price" line="One line, with a supervisor’s PIN" onClick={() => setStep("price")} /> : null}
         {orderId && rights.canOrder && savedLines > 0 && canGive ? <ActionTile action="ADD_ITEMS" icon="done" title="On the house or staff meal" line="Not charged, with a reason" onClick={() => setStep("give")} /> : null}

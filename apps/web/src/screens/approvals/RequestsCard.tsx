@@ -10,7 +10,7 @@ import { useMemo, useState } from "react";
 import { Banner, Button, Card, Pill, RowGroup, Text } from "@/components/kit";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
-import { decideApprovalRequest, listApprovalRequests, personShort, type ApprovalRequest } from "../shared/approval-requests";
+import { decideApprovalRequest, listApprovalRequests, personShort, staleWords, type ApprovalRequest } from "../shared/approval-requests";
 import { groupCents, toCents } from "../floor/floor-model";
 
 const KIND_WORD: Record<string, string> = {
@@ -19,6 +19,8 @@ const KIND_WORD: Record<string, string> = {
   STOCK_TAKE_OUT: "Take out of stock",
   WASTE: "Take out of stock",
   COUNT_NOTE: "Count difference",
+  VOID_LINE: "Void after it was sent",
+  DISCOUNT: "Discount",
 };
 
 function waited(sec: number | null) {
@@ -34,7 +36,7 @@ function codeOf(e: unknown) {
 }
 
 /** Why Approve or Decline was refused, in words (no PIN is typed here). */
-function decideRefusal(code: string | null, status: number) {
+export function decideRefusal(code: string | null, status: number) {
   if (code === "OWN_REQUEST") return "You cannot answer your own request.";
   if (code === "NEEDS_MANAGER") return "This needs a manager.";
   if (code === "NEEDS_SUPERVISOR") return "This needs a supervisor.";
@@ -70,7 +72,7 @@ export function RequestsCard() {
       setNote({ tone: "green", text: `${KIND_WORD[r.kind] ?? "Request"} ${decision === "APPROVE" ? "approved" : "declined"}.` });
     } catch (e) {
       const { status, code } = codeOf(e);
-      setNote({ tone: "red", text: decideRefusal(code, status) });
+      setNote({ tone: "red", text: staleWords(e) ?? decideRefusal(code, status) });
     } finally {
       setBusy(null);
       void qc.invalidateQueries({ queryKey: REQUESTS_KEY });

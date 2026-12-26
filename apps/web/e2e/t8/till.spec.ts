@@ -79,7 +79,9 @@ test("a second short count waits in Approvals; the supervisor declines it there 
   const card = page.locator(`[data-approval-request="${r.signOff.approvalRequestId}"]`);
   await expect(card).toContainText("Till difference");
   await shot8(page, "phase1-Approvals-requests-1280x800.png");
-  await card.getByRole("button", { name: "Decline" }).click();
+  // T14: a request is a row of the list; Approve and Decline are in its panel (drawing Supervisor-Approvals).
+  await card.getByRole("button").first().click();
+  await page.locator(`[data-approval="request:${r.signOff.approvalRequestId}"]`).getByRole("button", { name: "Decline" }).click();
   await expect(page.getByText("Till difference declined.")).toBeVisible();
   const after = await api<Json>((await as("manager1")).token, "GET", `/tills/${tillId}`);
   expect(after.status).toBe("OPEN");

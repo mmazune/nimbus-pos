@@ -330,6 +330,9 @@ export function tileWords(t: FloorTile) {
       return { detail: booked ?? seats, short: t.bookedAt ?? seats };
     case "notSent":
       return { detail: items ? `${items} not sent` : t.minutes, short: items ?? t.minutes };
+    case "held":
+      // T14 phase 4 (drawing Offline-Held): "1 item held".
+      return { detail: items ? `${items} held` : "Held here", short: items ?? "Held" };
     default:
       return { detail: t.minutes, short: t.minutes };
   }

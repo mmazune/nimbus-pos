@@ -12,7 +12,7 @@
  * and are changed or removed on the server.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   linesFromKitchen,
@@ -42,6 +42,13 @@ import {
   type PayResult,
   type VoidReason,
 } from "./order";
+import { dropPlan, heldFor, lineDropped, onHeldChange, planFor, replayPlan, savePlan, type HeldPlan } from "./held";
+import { useAttemptKey } from "@/screens/shared/attempt-key";
+
+function newWriteKey(what: string) {
+  const r = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+  return `t14:${what}:${r}`;
+}
 import type { MenuItem, MenuServing } from "./menu";
 import type { Minor } from "./money";
 
@@ -154,6 +161,11 @@ export type OrderSession = {
   refusedIds: ReadonlySet<string>;
   clearSendReport: () => void;
   refresh: () => Promise<void>;
+  /** T14 phase 4: the order of this table held on this terminal (the line dropped), or null. */
+  heldPlan: HeldPlan | null;
+  discardHeld: () => void;
+  /** A payment whose answer was lost is being checked (asked again with its own key). */
+  checkingPayment: boolean;
 };
 
 function errorText(e: unknown): string {
@@ -173,10 +185,12 @@ export function useOrderSession(args: {
   /** Read posted payments (cashier, supervisor, manager): "to pay" and the payment safety gate. */
   canReadPayments: boolean;
   userId: string | null;
+  /** T14: the table's name, kept with an order held on this terminal. */
+  tableLabel?: string | null;
   /** Called after a change that the floor should see (send, void, pay). */
   onChanged?: () => void;
 }): OrderSession {
-  const { ctx, tableId, orderId, canReadOthers, canReadPayments, userId, onChanged } = args;
+  const { ctx, tableId, orderId, canReadOthers, canReadPayments, userId, onChanged, tableLabel = null } = args;
   const qc = useQueryClient();
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [local, setLocal] = useState<OrderLineModel[]>([]);
@@ -187,6 +201,15 @@ export function useOrderSession(args: {
   /** The id of an order this device created whose first Send has not finished. */
   const createdIdRef = useRef<string | null>(null);
   const lockRef = useRef(false);
+  // T14 phase 4: the plan of this table held on this terminal (the line dropped during a Send).
+  const [heldPlan, setHeldPlan] = useState<HeldPlan | null>(null);
+  const heldRef = useRef<HeldPlan | null>(null);
+  heldRef.current = heldPlan;
+  // One key per void and per payment attempt (T13 Idempotency-Key); a retry of the same input resends it.
+  const voidKey = useAttemptKey();
+  const payKey = useAttemptKey();
+  /** A payment whose answer was lost is being asked again with its own key. */
+  const [checking, setChecking] = useState(false);
 
   const openQ = useQuery({
     queryKey: ["order-screen", "open", ctx?.branchId, tableId],
@@ -234,6 +257,49 @@ export function useOrderSession(args: {
     await qc.invalidateQueries({ queryKey: ["order-screen", "paid", ctx?.branchId] });
     await qc.invalidateQueries({ queryKey: ["order-screen", "kitchen", ctx?.branchId] });
   }, [ctx?.branchId, qc, tableId]);
+
+  // T14 phase 4: a table with an order held on this terminal shows its lines again (marked held),
+  // and follows the plan as the background sender finishes it.
+  useEffect(() => {
+    if (!ctx || !userId || !tableId) return;
+    const sync = () => {
+      const p = heldFor(ctx.branchId, userId, tableId);
+      setHeldPlan(p);
+      if (!p) return;
+      if (p.orderId) createdIdRef.current = p.orderId;
+      setLocal((cur) => {
+        const have = new Set(cur.map((l) => l.key));
+        const back = p.lines.filter((l) => !l.savedId && !l.soldOut && !have.has(l.localKey)).map((l) => l.line);
+        return back.length ? [...cur, ...back] : cur;
+      });
+    };
+    sync();
+    return onHeldChange(() => {
+      const before = heldFor(ctx.branchId, userId, tableId);
+      if (!before) {
+        // Sent by the background sender: what is on the server is the truth now.
+        const was = heldRef.current;
+        if (was) {
+          const sentKeys = new Set(was.lines.map((l) => l.localKey));
+          setLocal((cur) => cur.filter((l) => !sentKeys.has(l.key)));
+          void refresh();
+        }
+        setHeldPlan(null);
+        return;
+      }
+      sync();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx?.branchId, userId, tableId]);
+
+  /** Remove the order held on this terminal (it was refused, or the person takes it again). */
+  const discardHeld = useCallback(() => {
+    if (!heldPlan) return;
+    dropPlan(heldPlan);
+    const keys = new Set(heldPlan.lines.map((l) => l.localKey));
+    setLocal((cur) => cur.filter((l) => !keys.has(l.key)));
+    setHeldPlan(null);
+  }, [heldPlan]);
 
   const add = useCallback((input: NewLine) => {
     const line = draftLine(input);
@@ -318,36 +384,59 @@ export function useOrderSession(args: {
     lockRef.current = true;
     setBusy("send");
     setLastError(null);
+    // T14 phase 4: one plan per Send (open, each line, send), each step with its own key and the
+    // same body on a resend. If the line drops, the plan is kept on this terminal and sent once
+    // when the line is back; the screen keeps the lines, marked held.
+    let plan: HeldPlan | null = null;
     try {
-      let targetOrderId = order?.id ?? createdIdRef.current;
-      if (!targetOrderId) {
-        if (!tableId) throw new Error("This order has no table; open it from its table to add items.");
-        const created = await createOrder(ctx, tableId);
-        targetOrderId = created.id;
-        createdIdRef.current = targetOrderId;
-        setChosenId(targetOrderId);
-      }
+      const targetOrderId = order?.id ?? createdIdRef.current;
+      if (!targetOrderId && !tableId) throw new Error("This order has no table; open it from its table to add items.");
       // Save each line not yet saved, one at a time; a saved line keeps its server id.
       // Lines added while this Send runs are not in `pending` and stay for the next Send.
       // A line whose item sold out since it was tapped is refused here (ITEM_SOLD_OUT): it stays on
       // this device, red, and the rest still go (T2: never all or nothing).
-      const pending = local.filter((l) => !l.serverId);
+      const pending = local.filter((l) => !l.serverId && !l.unsendable);
+      const existing = heldPlan ?? (userId ? heldFor(ctx.branchId, userId, tableId) : null);
+      plan = planFor({ existing, userId: userId ?? "-", branchId: ctx.branchId, tableId: tableId ?? "-", tableLabel: tableLabel ?? "", orderId: targetOrderId, lines: pending });
+      const serverUnsent = (order?.lines ?? []).some((l) => l.state === "unsent" && !l.held);
       const savedKeys = new Set<string>();
       const refused: SendReport["skipped"] = [];
-      for (const line of pending) {
-        try {
-          const saved = await addLine(ctx, targetOrderId, line);
-          savedKeys.add(line.key);
-          setLocal((cur) => cur.map((l) => (l.key === line.key ? { ...l, serverId: saved.serverId } : l)));
-        } catch (e) {
-          if (serverCode(e) !== "ITEM_SOLD_OUT") throw e;
-          refused.push({ name: line.name, quantity: line.quantity, reason: "SOLD_OUT" });
-          setLocal((cur) => cur.map((l) => (l.key === line.key ? { ...l, unsendable: true } : l)));
+      const r = await replayPlan(
+        ctx,
+        plan,
+        (localKey, serverId) => {
+          if (serverId) {
+            savedKeys.add(localKey);
+            setLocal((cur) => cur.map((l) => (l.key === localKey ? { ...l, serverId } : l)));
+          } else {
+            const line = pending.find((l) => l.key === localKey);
+            if (line) refused.push({ name: line.name, quantity: line.quantity, reason: "SOLD_OUT" });
+            setLocal((cur) => cur.map((l) => (l.key === localKey ? { ...l, unsendable: true } : l)));
+          }
+        },
+        {
+          persist: Boolean(existing),
+          alsoSend: serverUnsent,
+          onOrder: (id) => {
+            createdIdRef.current = id;
+            setChosenId(id);
+          },
+        },
+      );
+      if (!r.done) {
+        if (r.dropped) {
+          // Kept on this terminal: the lines stay on screen, marked held.
+          savePlan(r.plan);
+          setHeldPlan(r.plan);
+          if (r.plan.orderId) createdIdRef.current = r.plan.orderId;
+          return false;
         }
+        setHeldPlan(existing ? r.plan : null);
+        if (!existing) dropPlan(r.plan);
+        throw new Error(r.refusal);
       }
-      const serverUnsent = (order?.lines ?? []).some((l) => l.state === "unsent" && !l.held);
-      const report: SendReport =
-        savedKeys.size > 0 || serverUnsent ? await sendOrder(ctx, targetOrderId) : { skipped: [], held: 0, sent: 0 };
+      setHeldPlan(null);
+      const report: SendReport = r.report ?? { skipped: [], held: 0, sent: 0 };
       report.skipped = [...refused, ...report.skipped];
       setLocal((cur) => cur.filter((l) => !savedKeys.has(l.key)));
       createdIdRef.current = null;
@@ -371,7 +460,7 @@ export function useOrderSession(args: {
       lockRef.current = false;
       setBusy(null);
     }
-  }, [ctx, local, onChanged, order?.id, order?.lines, qc, refresh, tableId]);
+  }, [ctx, heldPlan, local, onChanged, order?.id, order?.lines, qc, refresh, tableId, tableLabel, userId]);
 
   const fire = useCallback(async () => {
     if (!ctx || !order) return null;
@@ -402,11 +491,15 @@ export function useOrderSession(args: {
   const voidOne = useCallback(
     async (line: OrderLineModel, body: { reason: VoidReason; wasMade: boolean; quantity?: number; note?: string }) => {
       if (!ctx || !order || !line.serverId) return false;
-      const ok = await runServer("void", () => voidLine(ctx, order.id, line.serverId as string, body));
-      if (ok) onChanged?.();
+      const key = voidKey.for(JSON.stringify([order.id, line.serverId, body]), () => newWriteKey("void"));
+      const ok = await runServer("void", () => voidLine(ctx, order.id, line.serverId as string, body, key));
+      if (ok) {
+        voidKey.done();
+        onChanged?.();
+      }
       return ok;
     },
-    [ctx, onChanged, order, runServer],
+    [ctx, onChanged, order, runServer, voidKey],
   );
 
   const askForBill = useCallback(async () => {
@@ -420,19 +513,34 @@ export function useOrderSession(args: {
       lockRef.current = true;
       setBusy("pay");
       setLastError(null);
+      // T14 phase 4: one key per payment attempt. If the answer is lost, the same payment is
+      // asked again with the same key until an answer comes: T13 answers as it did the first
+      // time, so the money is taken once, never twice.
+      const key = payKey.for(JSON.stringify([order.id, payments]), () => newWriteKey("pay"));
       try {
-        const result = await payAndClose(ctx, order.id, payments);
-        onChanged?.();
-        return result;
+        for (let tries = 0; ; tries += 1) {
+          try {
+            const result = await payAndClose(ctx, order.id, payments, key);
+            payKey.done();
+            setChecking(false);
+            onChanged?.();
+            return result;
+          } catch (e) {
+            if (!lineDropped(e) || tries >= 20) throw e;
+            setChecking(true);
+            await new Promise((r) => setTimeout(r, 3_000));
+          }
+        }
       } catch (e) {
-        setLastError(errorText(e));
+        setChecking(false);
+        setLastError(lineDropped(e) ? "The answer was lost and the line is still down. Nothing is taken twice: try again when the line is back." : errorText(e));
         return null;
       } finally {
         lockRef.current = false;
         setBusy(null);
       }
     },
-    [ctx, onChanged, order],
+    [ctx, onChanged, order, payKey],
   );
 
   const status: SessionStatus =
@@ -467,6 +575,9 @@ export function useOrderSession(args: {
     voidOne,
     askForBill,
     pay,
+    heldPlan,
+    discardHeld,
+    checkingPayment: checking,
     lastError,
     clearError: () => setLastError(null),
     sendReport,

@@ -340,6 +340,13 @@ const KIND_WORD: Record<string, string> = {
   TILL_DIFFERENCE: "A till over or short", PAYMENT_PENDING: "Mobile money not confirmed", DAY_NOT_CLOSED: "A day not closed",
 };
 
+/** T14 (T12 D18): "7 days", "2 h", "30 min" — never "168 h". */
+function waitWords(min: number): string {
+  if (min >= 1440 && min % 1440 === 0) return min === 1440 ? "1 day" : `${min / 1440} days`;
+  if (min >= 60) return `${Math.round(min / 60)} h`;
+  return `${min} min`;
+}
+
 export function OwnerAlertsScreen() {
   const router = useRouter();
   const t = useBranchesToday();
@@ -360,9 +367,15 @@ export function OwnerAlertsScreen() {
               <div className="px-kit-20 pt-kit-16">
                 <Text variant="cap" tone="muted" as="h2">What you are told about</Text>
               </div>
+              {/* T14 (T12 D18): "straight away" said once for the group, not on every row; waits in days or hours. */}
+              {mine.some((k) => k.firstTold.includes("OWNER")) ? (
+                <div className="px-kit-20 pb-kit-4">
+                  <Text variant="sup" tone="muted">Without a wait time: to you straight away, on Today and here.</Text>
+                </div>
+              ) : null}
               <RowGroup>
                 {mine.map((k) => (
-                  <Row key={k.kind} title={KIND_WORD[k.kind]} line={k.firstTold.includes("OWNER") ? "To you straight away, on Today and here" : k.climbAfterMin ? `To you if nobody acts in ${k.climbAfterMin >= 60 ? `${Math.round(k.climbAfterMin / 60)} h` : `${k.climbAfterMin} min`}` : "To you when it climbs"} />
+                  <Row key={k.kind} title={KIND_WORD[k.kind]} line={k.firstTold.includes("OWNER") ? undefined : k.climbAfterMin ? `To you if nobody acts in ${waitWords(k.climbAfterMin)}` : "To you when it climbs"} />
                 ))}
               </RowGroup>
             </Card>

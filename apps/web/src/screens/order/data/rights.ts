@@ -13,6 +13,10 @@ export type OrderRights = {
   canOrder: boolean;
   /** Void one sent line (`pos:order:item:void`, E1). */
   canVoidLine: boolean;
+  /** T14: ask a supervisor to void one sent line (`REQUEST_VOID_LINE`, T13 phase 1). Never beside canVoidLine. */
+  canAskVoidLine: boolean;
+  /** T14: ask a supervisor for a discount (`REQUEST_DISCOUNT`). Where both come back, the button asks. */
+  canAskDiscount: boolean;
   /** Take payment (R5: cashier and manager). */
   canPay: boolean;
   /** Ask for the bill (`request-bill`). */
@@ -45,6 +49,9 @@ export function rightsFor(role: OrderRole, permissions: readonly string[]): Orde
     role,
     canOrder: has("pos:orders:write"),
     canVoidLine: has("pos:order:item:void"),
+    // Asking follows the server's list for each order (allowedActions); before an order there is nothing to ask.
+    canAskVoidLine: false,
+    canAskDiscount: false,
     canPay: (role === "cashier" || role === "manager") && has("pos:orders:close"),
     canRequestBill: has("pos:orders:write"),
     canReadOthers: role !== "waiter",
@@ -65,7 +72,8 @@ export function rightsFor(role: OrderRole, permissions: readonly string[]): Orde
 /** The order actions the server answers on `GET /api/pos/orders/:id` (T6 `allowedActions`). */
 export type OrderAction =
   | "ADD_ITEMS" | "SEND" | "PRINT_BILL" | "MARK_SERVED" | "TAKE_PAYMENT" | "CLOSE" | "VOID_ORDER" | "VOID_LINE"
-  | "DISCOUNT" | "APPROVE_DISCOUNT" | "SPLIT" | "MERGE" | "MOVE_ITEMS" | "TRANSFER_TABLE" | "REFUND";
+  | "DISCOUNT" | "APPROVE_DISCOUNT" | "SPLIT" | "MERGE" | "MOVE_ITEMS" | "TRANSFER_TABLE" | "REFUND"
+  | "REQUEST_VOID_LINE" | "REQUEST_DISCOUNT";
 
 /**
  * T8: once an order exists, every order button takes its shown or hidden state from the server's
@@ -86,6 +94,8 @@ export function withAllowedActions(rights: OrderRights, actions: readonly string
       canPay: false,
       canRequestBill: false,
       canDiscount: false,
+      canAskVoidLine: false,
+      canAskDiscount: false,
       canVoidOrder: false,
       canMoveTable: false,
       canJoin: false,
@@ -103,7 +113,11 @@ export function withAllowedActions(rights: OrderRights, actions: readonly string
     canVoidLine: has("VOID_LINE"),
     canPay: has("TAKE_PAYMENT") && has("CLOSE"),
     canRequestBill: has("PRINT_BILL"),
-    canDiscount: has("DISCOUNT"),
+    // T14: a waiter or cashier may hold both DISCOUNT (the older direct request) and REQUEST_DISCOUNT;
+    // T13's note says one Discount button that asks, so REQUEST_DISCOUNT wins.
+    canDiscount: has("DISCOUNT") && !has("REQUEST_DISCOUNT"),
+    canAskDiscount: has("REQUEST_DISCOUNT"),
+    canAskVoidLine: has("REQUEST_VOID_LINE") && !has("VOID_LINE"),
     canVoidOrder: has("VOID_ORDER"),
     canMoveTable: has("TRANSFER_TABLE"),
     canJoin: has("MERGE"),
@@ -125,6 +139,8 @@ export const BUTTON_ACTION = {
   handover: "ADD_ITEMS",
   discount: "DISCOUNT",
   voidLine: "VOID_LINE",
+  askVoidLine: "REQUEST_VOID_LINE",
+  askDiscount: "REQUEST_DISCOUNT",
   voidOrder: "VOID_ORDER",
   pay: "TAKE_PAYMENT",
   printBill: "PRINT_BILL",

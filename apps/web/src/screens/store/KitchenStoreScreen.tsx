@@ -1,5 +1,5 @@
 /**
- * T8 phase 5 — the chef's and bartender's Store (drawings Kitchen-Store, Chef-Request-Phone,
+ * T8 phase 5, T14 lift — the chef's and bartender's Store (drawings Kitchen-Store, Chef-Request-Phone,
  * Request-Received-Short, Chef-Waste-Phone; the kitchen's bar gains Store).
  *
  * The station's own store: what is below its minimum, with the suggested request ready (T6:
@@ -10,7 +10,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-import { Banner, Button, Card, Pill, Row, RowGroup, Text } from "@/components/kit";
+import { Banner, Button, Card, Pill, Row, RowGroup, Segmented, Stepper, Text } from "@/components/kit";
 import { useStations } from "@/components/kitchen/KitchenShell";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
 import { ReceiveSheet, TakeOutSheet } from "./StockSheets";
-import { amountWords, askFromSuggestion, listRequests, loadLevels, loadStores, loadSuggestion, storeForStations, type StoreRequest } from "./stock-data";
+import { amountWords, askForLines, askFromSuggestion, askStep, listRequests, loadLevels, loadStores, loadSuggestion, storeForStations, type StockKind, type StoreRequest } from "./stock-data";
 
 const STATUS: Record<string, { word: string; tone: "brand" | "amber" | "green" | "red" | "neutral" }> = {
   REQUESTED: { word: "Waiting for the store", tone: "brand" },
@@ -65,16 +65,39 @@ export function KitchenStoreScreen() {
   const lowIds = new Set((d?.suggestion ?? []).map((l) => l.inventoryItemId));
   const open = (d?.requests ?? []).filter((r) => r.status === "REQUESTED" || r.status === "ISSUED");
   const recent = (d?.requests ?? []).filter((r) => r.status !== "REQUESTED" && r.status !== "ISSUED").slice(0, 5);
+  // T14 (T11 decision 28's lift): one list of the whole store, low and out first; the ask holds the
+  // suggested items at their suggested amounts, each changed with − and +, and any other item tapped in.
+  const lowOrOut = (l: { inventoryItemId: string; onHand: number }) => lowIds.has(l.inventoryItemId) || l.onHand <= 0;
+  const sorted = [...mine].sort((a, b) => Number(lowOrOut(b)) - Number(lowOrOut(a)) || a.name.localeCompare(b.name));
+  const [view, setView] = useState<"low" | "all">("low");
+  const shown = view === "low" ? sorted.filter(lowOrOut) : sorted;
+  const [edits, setEdits] = useState<Record<string, number>>({});
+  const suggested = new Map((d?.suggestion ?? []).map((l) => [l.inventoryItemId, l]));
+  const asked = new Map<string, number>();
+  for (const l of d?.suggestion ?? []) asked.set(l.inventoryItemId, l.amount);
+  for (const [id, base] of Object.entries(edits)) {
+    if (base > 0) asked.set(id, base);
+    else asked.delete(id);
+  }
+  const askedRows = [...asked.entries()].map(([id, base]) => ({ id, base, name: names.get(id)?.name ?? suggested.get(id)?.name ?? "An item", kind: names.get(id)?.kind ?? null, pack: suggested.get(id)?.packSize ?? null }));
+  const stepOf = (r: { kind: StockKind | null; pack: number | null }) => (r.pack && r.pack > 0 ? r.pack : askStep(r.kind));
+  const toggle = (id: string, kind: StockKind | null) => {
+    if (!canAsk) return;
+    setEdits((e) => ({ ...e, [id]: asked.has(id) ? 0 : suggested.get(id)?.amount ?? askStep(kind) }));
+  };
 
   useTouchHeader({ title: "Store", summary: d?.store ? `${d.store.name}${d.suggestion.length ? ` · ${d.suggestion.length} low` : ""}` : undefined, asAt: q.dataUpdatedAt || undefined });
 
   async function ask() {
-    if (!ctx || !d?.store) return;
+    if (!ctx || !d?.store || !askedRows.length) return;
     setBusy(true);
     setFailure(null);
     try {
-      await askFromSuggestion(ctx, d.store.id);
-      setNotice(`Asked the ${d.feeder?.name ?? "store"} for ${d.suggestion.length === 1 ? "1 item" : `${d.suggestion.length} items`}.`);
+      const untouched = Object.keys(edits).length === 0;
+      if (untouched) await askFromSuggestion(ctx, d.store.id);
+      else await askForLines(ctx, d.store.id, askedRows.map((r) => ({ inventoryItemId: r.id, base: r.base, kind: r.kind })));
+      setNotice(`Asked the ${d.feeder?.name ?? "store"} for ${askedRows.length === 1 ? "1 item" : `${askedRows.length} items`}.`);
+      setEdits({});
       await qc.invalidateQueries({ queryKey: ["kitchen", "store"] });
       await qc.invalidateQueries({ queryKey: ["kitchen", "low-stock"] });
     } catch (e) {
@@ -102,27 +125,48 @@ export function KitchenStoreScreen() {
   if (!d) return <div className="p-kit-24"><Text variant="body" tone="muted">Reading the store…</Text></div>;
 
   const ready = (
-    <Card padding="regular" label="Running low">
+    <Card padding="regular" label={`Ask the ${d.feeder?.name ?? "store"}`}>
       <div className="flex flex-col gap-kit-8" data-kitchen-store-suggestion>
-        <Text variant="h" as="h2">{d.suggestion.length ? `Running low · ${d.suggestion.length}` : "Nothing is low"}</Text>
-        {d.suggestion.length ? (
-          <>
-            <RowGroup>
-              {d.suggestion.map((l) => {
-                const kind = names.get(l.inventoryItemId)?.kind;
-                return <Row key={l.inventoryItemId} title={l.name ?? "An item"} line={`${amountWords(l.onHand, kind)} here · minimum ${amountWords(l.minimum, kind)}${l.onItsWay ? ` · ${amountWords(l.onItsWay, kind)} on its way` : ""}`} trailing={<Text variant="body" tone="muted">{amountWords(l.amount, kind)}</Text>} />;
-              })}
-            </RowGroup>
-            <Text variant="sup" tone="muted">The amount on the right is asked for: up to the item’s full level, in whole packs.</Text>
-            {canAsk ? (
-              <Button tone="filled" disabled={busy} onClick={() => void ask()}>
-                {busy ? "Asking…" : `Ask the ${d.feeder?.name ?? "store"}`}
-              </Button>
-            ) : null}
-          </>
-        ) : (
-          <Text variant="sup" tone="muted">Every item is at or above its minimum.</Text>
-        )}
+        <Text variant="h" as="h2">{`Ask the ${d.feeder?.name ?? "store"}`}</Text>
+        <Text variant="sup" tone="muted">
+          {askedRows.length ? "Filled up to your usual level, in whole packs. Change an amount with − and +; tap an item in the list to add or take it off." : "Every item is at or above its minimum. Tap an item in the list to ask for it."}
+        </Text>
+        {askedRows.length ? (
+          <RowGroup>
+            {askedRows.map((r) => {
+              const s = suggested.get(r.id);
+              const step = stepOf(r);
+              return (
+                <Row
+                  key={r.id}
+                  title={r.name}
+                  line={s ? `${amountWords(s.onHand, r.kind)} here · minimum ${amountWords(s.minimum, r.kind)}${s.onItsWay ? ` · ${amountWords(s.onItsWay, r.kind)} on its way` : ""}` : "Added by hand"}
+                  trailing={
+                    canAsk ? (
+                      <Stepper
+                        value={amountWords(r.base, r.kind)}
+                        noun={r.name}
+                        onDecrease={() => setEdits((e) => ({ ...e, [r.id]: Math.max(0, r.base - step) }))}
+                        onIncrease={() => setEdits((e) => ({ ...e, [r.id]: r.base + step }))}
+                      />
+                    ) : (
+                      <Text variant="body" tone="muted">{amountWords(r.base, r.kind)}</Text>
+                    )
+                  }
+                />
+              );
+            })}
+          </RowGroup>
+        ) : null}
+        {canAsk ? (
+          <div className="flex flex-wrap gap-kit-8">
+            {canTakeOut ? <Button tone="tonal" onClick={() => { setNotice(null); setTakingOut(true); }}>Take out of stock</Button> : null}
+            <span className="flex-1" />
+            <Button tone="filled" disabled={busy || !askedRows.length} onClick={() => void ask()}>
+              {busy ? "Asking…" : `Ask for ${askedRows.length === 1 ? "1 item" : `${askedRows.length} items`}`}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </Card>
   );
@@ -150,24 +194,37 @@ export function KitchenStoreScreen() {
     </Card>
   );
 
+  const lowCount = sorted.filter(lowOrOut).length;
   const stock = (
-    <Card padding="regular" label="In this store">
-      <div className="flex flex-col gap-kit-8" data-kitchen-store-stock>
-        <div className="flex flex-col gap-kit-8 sm:flex-row sm:items-center sm:justify-between">
-          <Text variant="h" as="h2">{`In the ${d.store?.name ?? "store"}`}</Text>
-          {canTakeOut ? <Button tone="tonal" size="laptop" onClick={() => { setNotice(null); setTakingOut(true); }}>Take out of stock</Button> : null}
-        </div>
+    <Card padding="regular" label={`In the ${d.store?.name ?? "store"} now`}>
+      <div className="flex min-h-0 flex-col gap-kit-8" data-kitchen-store-stock>
+        <Text variant="h" as="h2">{`In the ${d.store?.name ?? "store"} now · low first`}</Text>
+        <Segmented
+          label="Which items"
+          fill={wide.phone}
+          value={view}
+          onChange={(k) => setView(k as "low" | "all")}
+          options={[
+            { key: "low", label: `Low and out · ${lowCount}` },
+            { key: "all", label: `Everything · ${sorted.length}` },
+          ]}
+        />
         <RowGroup>
-          {mine.slice(0, 12).map((l) => (
-            <Row
-              key={l.inventoryItemId}
-              title={l.name}
-              line={lowIds.has(l.inventoryItemId) ? `${amountWords(l.onHand, l.kind)} · below its minimum` : amountWords(l.onHand, l.kind)}
-              trailing={l.onHand < 0 ? <Pill tone="red">Below zero</Pill> : lowIds.has(l.inventoryItemId) ? <Pill tone="amber">Low</Pill> : <Pill tone="green">In stock</Pill>}
-            />
-          ))}
+          {shown.map((l) => {
+            const min = l.minimum ?? suggested.get(l.inventoryItemId)?.minimum ?? null;
+            return (
+              <Row
+                key={l.inventoryItemId}
+                title={l.name}
+                line={[min !== null && min !== undefined ? `minimum ${amountWords(min, l.kind)}` : null, amountWords(l.onHand, l.kind), asked.has(l.inventoryItemId) ? "asked for" : null].filter(Boolean).join(" · ")}
+                current={asked.has(l.inventoryItemId)}
+                onClick={canAsk ? () => toggle(l.inventoryItemId, l.kind) : undefined}
+                trailing={l.onHand < 0 ? <Pill tone="red">Below zero</Pill> : l.onHand === 0 ? <Pill tone="red">Out</Pill> : lowIds.has(l.inventoryItemId) ? <Pill tone="amber">Low</Pill> : <Pill tone="green">OK</Pill>}
+              />
+            );
+          })}
         </RowGroup>
-        {mine.length === 0 ? <Text variant="sup" tone="muted">Nothing is kept in this store yet.</Text> : null}
+        {shown.length === 0 ? <Text variant="sup" tone="muted">{mine.length ? "Nothing is low or out." : "Nothing is kept in this store yet."}</Text> : null}
       </div>
     </Card>
   );
@@ -181,16 +238,16 @@ export function KitchenStoreScreen() {
       ) : wide.phone ? (
         <>
           {ready}
-          {trips}
           {stock}
+          {trips}
         </>
       ) : (
-        <div className="grid min-h-0 grid-cols-2 gap-kit-16">
-          <div className="flex flex-col gap-kit-16">
+        <div className="grid min-h-0 flex-1 grid-cols-2 gap-kit-16">
+          <div className="flex min-h-0 flex-col overflow-y-auto">{stock}</div>
+          <div className="flex min-h-0 flex-col gap-kit-16 overflow-y-auto">
             {ready}
             {trips}
           </div>
-          {stock}
         </div>
       )}
       {receiving && ctx ? (

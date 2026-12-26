@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { Banner, Button, Card, Field, OptionTile, Pill, Row, RowGroup, Sheet, Text, type PillTone } from "@/components/kit";
@@ -131,6 +132,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 export function MeScreen({ role }: { role: Role }) {
   const qc = useQueryClient();
   const wide = useWide();
+  const router = useRouter();
   const station = useStationTerminalLabel();
   const { accessToken, branchId, branchName, displayName, logout, user } = useAuth();
   const token = accessToken as string;
@@ -417,6 +419,12 @@ export function MeScreen({ role }: { role: Role }) {
 
   const actions = (
     <div className="flex flex-col gap-kit-16">
+      {/* T14 phase 3: the stations' print queues (status, retry, print again, print here). */}
+      {role === "cashier" || role === "supervisor" ? (
+        <Button tone="tonal" data-me-print-queue onClick={() => void router.push(`/${role}/printing`)}>
+          Print queue
+        </Button>
+      ) : null}
       <Button tone="filled" disabled={leavingOut} onClick={() => void doLogout()}>
         Log out
       </Button>

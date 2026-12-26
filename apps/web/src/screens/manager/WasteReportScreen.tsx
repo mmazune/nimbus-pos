@@ -34,7 +34,7 @@ const out = (v: unknown) => { const x = c(v); return x < 0n ? -x : x; };
  * Waste and sold out (drawing Manager-Waste-Report; report 18 with 13, 19 and 20 beside it):
  * what was thrown away in the period, biggest first, why, how much and what it cost; staff meals
  * counted apart (never waste, R21); what went missing; the count differences; and what sold out,
- * with the drawn "sales it probably cost" left as the estimate the server does not make yet.
+ * with the drawn "sales it probably cost" left as the estimate the server does not make yet (its card says only when each ran out).
  */
 export function WasteReportScreen() {
   const s = useBackOffice();
@@ -115,7 +115,7 @@ export function WasteReportScreen() {
                 onMore={() => setShown(shown + 25)}
                 extraSide={
                   <>
-                    <SideCard label="Sold out · sales it probably cost" lines={outs} quiet="Nothing sold out." phone={phone} />
+                    <SideCard label="Sold out · when it ran out" lines={outs} quiet="Nothing sold out." phone={phone} />
                     {view.side.map((sd) => <SideCard key={sd.label} label={sd.label} lines={sd.lines} quiet={sd.quiet} phone={phone} />)}
                   </>
                 }

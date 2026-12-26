@@ -128,7 +128,7 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   await expect(sug).toContainText("36 pieces"); // T11: the amount stands alone (it read as a button)
   await shot8(chef.page, PHONE ? "phase5-Chef-Request-Phone-390x844.png" : "phase5-Kitchen-Store-1280x800.png");
   await rule10(chef.page, `Kitchen-Store ${TAG}`, log);
-  await sug.getByRole("button", { name: /^Ask the / }).click();
+  await sug.getByRole("button", { name: /^Ask for 1 item/ }).click(); // T14: the drawing's words (Kitchen-Store lift)
   await expect(chef.page.getByText(/Asked the .* for 1 item/)).toBeVisible();
 
   // The store keeper signs in with a PIN and lands on Requests; issues 36.
@@ -179,9 +179,12 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   await expect(sk.page.locator("[data-store-counting]")).not.toContainText("35");
   await shot8(sk.page, `phase5-Store-Count-${TAG}.png`);
   await rule10(sk.page, `Store-Count ${TAG}`, log);
-  await line.getByLabel(/^On the shelf/).fill("35");
-  await line.getByRole("button", { name: "Save" }).click();
-  await expect(line.getByText("Saved")).toBeVisible();
+  // T14: the list beside one entry pane with the kit's keypad (Store-Count lift).
+  await line.getByRole("button").first().click();
+  await expect(sk.page.locator("[data-count-pane]")).toHaveAttribute("data-count-item-now", "Brioche burger buns");
+  await typeKeys(sk.page, "[data-count-keys]", "35");
+  await sk.page.getByRole("button", { name: "Save 35 and next" }).click();
+  await expect(line.getByText(/Counted/)).toBeVisible();
   await sk.page.getByRole("button", { name: "Close the count" }).click();
   await expect(sk.page.getByText(/1 trip that came short is closed/)).toBeVisible();
   const after = (await api<{ data: Json[] }>(await m(), "GET", "/store-requests?losses=open")).data;

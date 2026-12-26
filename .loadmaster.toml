@@ -166,9 +166,9 @@ cmd = ["sh", "-c", "exec apps/web/e2e/t14/suites.sh \"$@\"", "t14-suites"]
 uses = { t14-api-4100 = 1 }
 
 [tasks.t14-browser]
-description = "T14: Playwright -c e2e/t14/playwright.config.ts on a fresh demo venue (API :4100, web :3100); args after --"
+description = "T14: Playwright on e2e/t14 (touch screens, PIN sign-in) on a fresh demo venue through T8's stack (API :4100, web :3100); spec names after --"
 weight = 2
-cmd = ["sh", "-c", "STACK_TRACK=t14 STACK_API_PORT=4100 PW_BASE_URL=http://localhost:3100 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 exec apps/web/e2e/t10/stack.sh npx playwright test -c e2e/t14/playwright.config.ts \"$@\"", "t14-browser"]
+cmd = ["sh", "-c", "cd apps/web && PW_BASE_URL=http://localhost:3100 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 T8_PROOF_DIR=../../reports/proof/T14/t8 exec ./e2e/t8/stack.sh npx playwright test ${@:-e2e/t14/} --project=vp-1440x900 --reporter=line --trace=off", "t14-browser"]
 uses = { t14-api-4100 = 1 }
 
 [tasks.t14-probe]

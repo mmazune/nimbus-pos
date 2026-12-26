@@ -31,6 +31,7 @@ import {
   type FloorViewer,
 } from "./floor-model";
 import { useWide } from "./useWide";
+import { HeldBar, useHeldPlans } from "../shared/HeldBar";
 
 /** Static so Tailwind keeps every one; the grid never needs an arbitrary value. */
 const COLS = [
@@ -50,7 +51,7 @@ const COLS = [
 ] as const;
 
 const ALL_AREAS = "__all";
-const OPEN_STATES = new Set(["open", "notSent"]);
+const OPEN_STATES = new Set(["open", "notSent", "held"]);
 
 export type FloorScreenProps = {
   role: "waiter" | "cashier" | "supervisor";
@@ -121,7 +122,18 @@ function Grid({ tiles, layout, phone, onOpen }: { tiles: readonly FloorTile[]; l
 
 export function FloorScreen({ role, source, readAt, viewer, isLoading, error, onRetry, onOpenTable, extraAction, onNewTab }: FloorScreenProps) {
   const wide = useWide();
-  const tiles = useMemo(() => (source ? buildFloorTiles(source, viewer) : []), [source, viewer]);
+  // T14 phase 4: tables with an order held on this terminal are marked Held, with their items.
+  const held = useHeldPlans();
+  const tiles = useMemo(() => {
+    const built = source ? buildFloorTiles(source, viewer) : [];
+    if (!held.length) return built;
+    return built.map((t) => {
+      const p = held.find((h) => h.tableId === t.id);
+      if (!p) return t;
+      const waiting = p.lines.filter((l) => !l.savedId && !l.soldOut).reduce((s, l) => s + l.line.quantity, 0);
+      return { ...t, state: "held" as const, mine: true, others: false, who: t.who ?? "You", waiting: waiting || undefined };
+    });
+  }, [source, viewer, held]);
   const areas = useMemo(() => floorAreas(tiles, source?.areas), [tiles, source?.areas]);
   const mineCount = useMemo(() => tiles.filter((t) => t.mine).length, [tiles]);
   const allAreasOffered = role === "supervisor" && wide.allAreas && areas.length > 1;
@@ -379,6 +391,7 @@ export function FloorScreen({ role, source, readAt, viewer, isLoading, error, on
       data-floor-layout={terminal ? layout.density : "phone"}
       data-floor-fits={terminal ? String(layout.fits) : undefined}
     >
+      <HeldBar />
       {terminal && source && tiles.length ? (
         <div className="flex flex-wrap items-center justify-between gap-kit-12">
           <div className="flex flex-wrap items-center gap-kit-8" role="group" aria-label="Areas">

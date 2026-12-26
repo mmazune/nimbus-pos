@@ -13,7 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button, PinDots, PinKeys, Sheet, Text, type SheetPlacement } from "@/components/kit";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
-import { answerWithPin, PIN_TRIES_PER_REQUEST, pinRefusalWords, type ApprovalRequest } from "./approval-requests";
+import { answerWithPin, PIN_TRIES_PER_REQUEST, pinRefusalWords, staleWords, type ApprovalRequest } from "./approval-requests";
 
 export type PinFact = { label: string; value: string; tone?: "red" | "amber" | "green" };
 
@@ -62,7 +62,7 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
       const used = refusals + (wrong ? 1 : 0);
       if (wrong) setRefusals(used);
       if (status === 429 || code === "PIN_TRIES_USED" || status === 409) setLocked(true);
-      setError(pinRefusalWords(code, status, Math.max(0, PIN_TRIES_PER_REQUEST - used)));
+      setError(staleWords(e) ?? pinRefusalWords(code, status, Math.max(0, PIN_TRIES_PER_REQUEST - used)));
     } finally {
       setPin("");
       setBusy(false);

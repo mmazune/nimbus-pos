@@ -34,6 +34,10 @@ export type ApprovalRequest = {
   decidedVia?: string | null;
   decidedById?: string | null;
   decidedAt?: string | null;
+  /** T13: REQ-… number, and what was asked (VOID_LINE: orderId, item, quantity, reason, wasMade, value; DISCOUNT: orderId, type, value, amount, reason). */
+  number?: string | null;
+  payload?: Record<string, unknown> | null;
+  decisionNote?: string | null;
 };
 
 export async function listApprovalRequests(ctx: Ctx, scope: "waiting" | "mine" | "all" = "waiting") {
@@ -65,6 +69,17 @@ export function personShort(p: { firstName?: string | null; lastName?: string | 
 }
 
 /** What a refusal of a PIN means, in words (never the code). */
+/**
+ * T14 phase 2: T13 answers 409 REQUEST_STALE { reason } when the bill or the line changed after
+ * the ask (the request is cancelled). Said as it is, never as "someone already answered".
+ */
+export function staleWords(e: unknown): string | null {
+  const d = e && typeof e === "object" && "details" in e ? (e as { details?: unknown }).details : null;
+  if (!d || typeof d !== "object" || (d as { code?: unknown }).code !== "REQUEST_STALE") return null;
+  const reason = (d as { reason?: unknown }).reason;
+  return `This request is out of date${typeof reason === "string" && reason ? `: ${reason}` : ""}. Nothing was changed. Ask again if it is still needed.`;
+}
+
 export function pinRefusalWords(code: string | null, status: number, triesLeft: number): string {
   if (status === 429 || code === "PIN_TRIES_USED") return "Too many wrong PINs. It waits in Approvals now.";
   if (code === "OWN_REQUEST") return "You cannot approve your own request. Another supervisor types their PIN.";

@@ -20,6 +20,9 @@ const REASONS: Array<{ key: VoidReason; label: string }> = [
   { key: "OTHER", label: "Something else" },
 ];
 
+/** The reason in words (the PIN pad and Approvals show what was asked). */
+export const VOID_REASON_WORD: Record<string, string> = Object.fromEntries(REASONS.map((r) => [r.key, r.label]));
+
 type Props = {
   placement: SheetPlacement;
   line: OrderLineModel;
@@ -29,10 +32,12 @@ type Props = {
   busy: boolean;
   error: string | null;
   onVoid: (body: { reason: VoidReason; wasMade: boolean; quantity?: number; note?: string }) => void;
+  /** T14: the person may only ask (REQUEST_VOID_LINE); the button asks a supervisor instead of voiding. */
+  asking?: boolean;
   onClose: () => void;
 };
 
-export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, busy, error, onVoid, onClose }: Props) {
+export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, busy, error, onVoid, asking = false, onClose }: Props) {
   const [made, setMade] = useState<"made" | "notMade" | "">("");
   const [reason, setReason] = useState<VoidReason | null>(null);
   const [quantity, setQuantity] = useState(line.quantity);
@@ -68,7 +73,7 @@ export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, 
               })
             }
           >
-            {busy ? "Voiding…" : `Void ${quantity} ${word} · ${formatMoney(voidMinor)}`}
+            {busy ? (asking ? "Asking…" : "Voiding…") : asking ? `Ask to void ${quantity} ${word} · ${formatMoney(voidMinor)}` : `Void ${quantity} ${word} · ${formatMoney(voidMinor)}`}
           </Button>
         </>
       }
@@ -112,7 +117,9 @@ export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, 
           </div>
         </div>
         <Text variant="small" tone="muted">
-          {`Your name, the time and the reason are saved. The kitchen screen shows the item struck through. The bill becomes ${formatMoney(Math.max(0, after))}.`}
+          {asking
+            ? `A supervisor answers: here with their own PIN, or in Approvals. Until then the item stays on the bill (${formatMoney(billMinor)}).`
+            : `Your name, the time and the reason are saved. The kitchen screen shows the item struck through. The bill becomes ${formatMoney(Math.max(0, after))}.`}
         </Text>
         {error ? <Text variant="sup" tone="red">{error}</Text> : null}
       </div>

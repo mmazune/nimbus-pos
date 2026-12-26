@@ -62,6 +62,12 @@ type Props = {
   paidParts?: Array<{ id: string; method: string; amountMinor: Minor; checked: boolean }>;
   /** T11: print the bill again when it changed after printing (Pay-Bill-Changed). */
   onPrintAgain?: () => void;
+  /** T14: the version of the bill the server printed last ("Bill changed after version 1"). */
+  printedVersion?: number | null;
+  /** T14: what changed since the print, in words ("Printed at 20:47 for UGX 98,000. 1 Chocolate cake was added at 20:55."). */
+  changedWords?: string | null;
+  /** T14 phase 3: print the receipt of the paid bill (T13 receipt/print); resolves to words for the person. */
+  onPrintReceipt?: () => Promise<string>;
 };
 
 /** "Exact", then the next round notes up: 98,000 → 100,000, 150,000, 200,000. */
@@ -89,7 +95,9 @@ const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "rev
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 const METHOD_WORD: Record<string, string> = { CASH: "Cash", CARD: "Card", MOMO: "Mobile money", MOBILE_MONEY: "Mobile money", BANK_TRANSFER: "Bank" };
 
-export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash, paidParts = [], onPrintAgain }: Props) {
+export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash, paidParts = [], onPrintAgain, printedVersion = null, onPrintReceipt, changedWords = null }: Props) {
+  const [receiptWords, setReceiptWords] = useState<string | null>(null);
+  const [receiptBusy, setReceiptBusy] = useState(false);
   const [chosen, setMethod] = useState<PayMethod | null>(null);
   const method: PayMethod = chosen ?? (tillOpen === false ? "CARD" : "CASH");
   const [typed, setTyped] = useState("");
@@ -102,7 +110,6 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   const [part, setPart] = useState<{ method: "CARD" | "MOMO"; amountMinor: Minor; leftMinor: Minor; unverified: boolean } | null>(null);
   const [result, setResult] = useState<{ changeMinor: Minor; method: PayMethod; givenMinor: Minor; unverified: boolean } | null>(null);
   const [receipt, setReceipt] = useState<ReceiptView | null>(null);
-  const [changedSeen, setChangedSeen] = useState(false);
   const [tip, setTip] = useState("");
   const [tipOpen, setTipOpen] = useState(false);
   const [tipDone, setTipDone] = useState<string | null>(null);
@@ -208,7 +215,26 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             ))}
           </div>
         ) : null}
-        <div className="flex w-full md:w-kit-sheet-side">
+        {receiptWords ? <Text variant="sup" tone="muted">{receiptWords}</Text> : null}
+        <div className="flex w-full gap-kit-8 md:w-kit-sheet-side">
+          {onPrintReceipt ? (
+            <Button
+              tone="tonal"
+              fill
+              disabled={receiptBusy}
+              data-action="PRINT_RECEIPT"
+              onClick={async () => {
+                setReceiptBusy(true);
+                try {
+                  setReceiptWords(await onPrintReceipt());
+                } finally {
+                  setReceiptBusy(false);
+                }
+              }}
+            >
+              {receiptBusy ? "Printing…" : "Print receipt"}
+            </Button>
+          ) : null}
           <Button tone="filled" fill onClick={onDone}>
             Back to the floor
           </Button>
@@ -217,35 +243,28 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
     );
   }
 
-  if (changed && !changedSeen) {
-    return (
-      <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col items-center justify-center gap-kit-16 p-kit-24" data-order-bill-changed>
-        <div className="w-full md:w-kit-sheet-side">
-          <Banner tone="amber" title="Bill changed" detail="Something was added or taken off after it was printed. Show the guest the new total." />
+  // T14 (drawing Pay-Bill-Changed, T11 decision 28's lift): the whole payment workspace, under a banner
+  // that names what changed since the bill was printed; the printed total struck beside the new one.
+  const changedBlock = changed ? (
+    <div className="flex flex-col gap-kit-12" data-order-bill-changed>
+      <Banner
+        tone="amber"
+        title={`The bill changed after ${printedVersion ? `version ${printedVersion}` : "it"} was printed`}
+        detail={`${changedWords ?? "Something was added or taken off since."} Tell the guest the new total before taking payment.`}
+      />
+      <div className="flex flex-wrap items-center gap-kit-12" data-order-bill-totals>
+        <div className="flex min-w-kit-0 flex-1 flex-col rounded-kit-card bg-kit-card px-kit-20 py-kit-12 shadow-kit-small">
+          <Text variant="cap" tone="muted">{printedVersion ? `Printed bill · version ${printedVersion}` : "Printed bill"}</Text>
+          <s className="text-kit-h text-kit-muted">{formatMoney(printedMinor ?? 0)}</s>
         </div>
-        <div className="flex w-full flex-col rounded-kit-card bg-kit-card px-kit-20 py-kit-8 shadow-kit-small md:w-kit-sheet-side" data-order-bill-totals>
-          <div className="flex min-h-kit-row items-center justify-between gap-kit-12">
-            <Text variant="body" tone="muted">On the printed bill</Text>
-            <s className="text-kit-h text-kit-muted">{formatMoney(printedMinor ?? 0)}</s>
-          </div>
-          <div className="flex min-h-kit-row items-center justify-between gap-kit-12 shadow-kit-line-top">
-            <Text variant="row">Now</Text>
-            <span className="text-kit-h text-kit-text">{formatMoney(billTotalMinor ?? 0)}</span>
-          </div>
-        </div>
-        <div className="flex w-full gap-kit-8 md:w-kit-sheet-side">
-          {onPrintAgain ? (
-            <Button tone="tonal" fill onClick={onPrintAgain}>
-              Print the new bill
-            </Button>
-          ) : null}
-          <Button tone="filled" fill onClick={() => setChangedSeen(true)}>
-            {`Take ${formatMoney(due)}`}
+        {onPrintAgain ? (
+          <Button tone="tonal" onClick={onPrintAgain}>
+            {printedVersion ? `Print version ${printedVersion + 1}` : "Print the new bill"}
           </Button>
-        </div>
+        ) : null}
       </div>
-    );
-  }
+    </div>
+  ) : null;
 
   const reference_ok = reference.trim().length >= 4;
 
@@ -309,6 +328,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   return (
     <div className="flex min-h-kit-0 min-w-kit-0 flex-1 flex-col" data-order-pay>
       <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto p-kit-24 pb-kit-32">
+      {changedBlock}
       {part && !paidParts.length ? (
         <div data-order-part data-order-momo-pending={part.method === "MOMO" && part.unverified ? "" : undefined}>
           <Banner

@@ -135,6 +135,7 @@ export function ReportControls({
   busy,
   showBranch,
   part = "all",
+  noPeriod = false,
 }: {
   frame: ReportFrame;
   phone: boolean;
@@ -143,6 +144,8 @@ export function ReportControls({
   showBranch?: boolean;
   /** On a phone the period sits at the top and Download at the foot (drawing Report-Day-Phone). */
   part?: "all" | "period" | "download";
+  /** T14 (T12 D18): a list of what is true now (to buy) has no period to choose. */
+  noPeriod?: boolean;
 }) {
   const [dates, setDates] = useState<{ from: string; to: string } | null>(null);
   const size = phone ? "touch" : "laptop";
@@ -214,11 +217,16 @@ export function ReportControls({
   return (
     <>
       {branch}
-      {chips}
+      {noPeriod ? null : chips}
       {part === "all" ? download : null}
       {sheet}
     </>
   );
+}
+
+/** T14: "As at 19:42" for a list of what is true now. */
+function asAtWords(at: number | undefined): string {
+  return at ? `As at ${new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kampala" })}` : "As at now";
 }
 
 /** "Thu 26 Nov · to 19:42", "Mon 16 to Sun 22 Nov". */
@@ -402,11 +410,11 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
       panel={{
         trail: [{ label: "Reports", onClick: back }],
         title,
-        meta: [periodMeta(frame), frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · "),
-        actions: <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run(title)} showBranch />,
+        meta: [spec?.now ? asAtWords(answer.dataUpdatedAt) : periodMeta(frame), frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · "),
+        actions: <ReportControls frame={frame} phone={false} busy={download.busy} onDownload={() => void download.run(title)} showBranch noPeriod={spec?.now} />,
       }}
       phoneTitle={SHORT[spec?.key ?? ""] ?? title}
-      phoneSummary={[periodMeta(frame, true), frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · ")}
+      phoneSummary={[spec?.now ? asAtWords(answer.dataUpdatedAt) : periodMeta(frame, true), frame.branchList.length > 1 ? frame.branchName : null].filter(Boolean).join(" · ")}
       onPhoneBack={back}
     >
       {(phone) => {
@@ -417,7 +425,7 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
             {phone ? (
               <div className="flex flex-col gap-kit-12">
                 {itemPick?.(true)}
-                <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run(title)} showBranch part="period" />
+                <ReportControls frame={frame} phone busy={download.busy} onDownload={() => void download.run(title)} showBranch part="period" noPeriod={spec?.now} />
               </div>
             ) : itemPick ? (
               <div className="flex items-end gap-kit-12">{itemPick(false)}</div>

@@ -12,20 +12,27 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { loadItemChoices, soldSince, type MenuChoiceGroup, type MenuItem, type MenuServing } from "./data/menu";
 import { useMenu } from "./data/useMenu";
-import { formatMoney } from "./data/money";
+import { formatMoney, toMinor } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
-import { addTip, changeMethod, confirmPending, listHappyHours, loadPayExtras, payPending, withHappyHours } from "./data/exceptions";
+import { addTip, changeMethod, confirmPending, listHappyHours, loadPayExtras, payPending, stableKey, withHappyHours } from "./data/exceptions";
 import { SoldOutItemSheet } from "./parts/SoldOutItemSheet";
 import { RefundSheet } from "../receipts/ReceiptsScreen";
-import { orderRaw, payByReference, printedBills, receiptOf, sharesOf } from "./data/order";
+import { orderRaw, payByReference, receiptOf, sharesOf } from "./data/order";
+import { billState, printKey, printReceiptOnServer } from "./data/printing";
+import { BillSheet } from "./parts/BillSheet";
 import { filledAction, rightsFor, withAllowedActions, type OrderRole } from "./data/rights";
 import { unitPriceOf, useOrderSession } from "./data/useOrderSession";
 import { ItemSheet, type ItemSheetResult } from "./parts/ItemSheet";
 import { firstNav, MenuPane, type MenuNav, type MixerOffer } from "./parts/MenuPane";
-import { OrderPanel, sendLabel } from "./parts/OrderPanel";
+import { OrderPanel, sendLabel, timeOf } from "./parts/OrderPanel";
 import { TableActionsSheet, type Step as ActionStep } from "./parts/TableActionsSheet";
-import { VoidSheet } from "./parts/VoidSheet";
+import { VOID_REASON_WORD, VoidSheet } from "./parts/VoidSheet";
+import { askKey, askToVoidLine, type AskedRequest } from "./data/order";
+import { useMyAsks } from "./data/useMyAsks";
+import { PinSheet, type PinFact } from "../shared/PinSheet";
+import { personShort, type ApprovalRequest } from "../shared/approval-requests";
+import { useAttemptKey } from "../shared/attempt-key";
 import { PayPane } from "./parts/PayPane";
 import { PhoneOrderScreen } from "./phone/PhoneOrderScreen";
 import { useIsPhone } from "./useIsPhone";
@@ -74,7 +81,57 @@ export type SheetState =
   | { kind: "orders" }
   | { kind: "takeover" }
   | { kind: "soldOut"; item: MenuItem }
+  /** T14 phase 2: a supervisor's PIN on this device, for what this person just asked. */
+  | { kind: "askPin"; requestId: string; summary: string; facts: PinFact[] }
   | null;
+
+/**
+ * T14 (drawing Pay-Bill-Changed): "Printed at 20:47 for UGX 98,000. 1 Chocolate cake was added at 20:55."
+ * The lines sent after the print time, in words.
+ */
+export function changedWords(printedAt: string | null, printedTotal: string | null, lines: readonly OrderLineModel[]): string {
+  const at = printedAt ? new Date(printedAt).getTime() : null;
+  const head = `Printed${printedAt ? ` at ${timeOf(printedAt)}` : ""}${printedTotal ? ` for ${formatMoney(toMinor(printedTotal))}` : ""}.`;
+  if (at === null) return head;
+  const added = lines.filter((l) => l.state !== "voided" && l.sentAt && new Date(l.sentAt).getTime() > at);
+  if (!added.length) return `${head} Something was taken off since.`;
+  const said = added.slice(0, 3).map((l) => `${l.quantity} ${l.name}`);
+  const last = added.map((l) => l.sentAt as string).sort().slice(-1)[0];
+  const one = added.length === 1 && added[0].quantity === 1;
+  return `${head} ${said.join(", ")}${added.length > 3 ? ` and ${added.length - 3} more` : ""} ${one ? "was" : "were"} added at ${timeOf(last)}.`;
+}
+
+/** T14: the facts the PIN pad shows for a void or discount request (drawing Supervisor-PIN-Pad). */
+export function askFacts(r: Pick<ApprovalRequest, "kind" | "payload" | "amount">): PinFact[] {
+  const p = (r.payload ?? {}) as Record<string, unknown>;
+  const ugx = (v: unknown) => {
+    const m = toMinor(v);
+    return m === null ? null : formatMoney(m);
+  };
+  if (r.kind === "VOID_LINE") {
+    return [
+      { label: "Void", value: `${p.quantity ?? 1} ${String(p.item ?? "item")}` },
+      { label: "Value", value: ugx(p.value) ?? "—" },
+      { label: "Reason", value: VOID_REASON_WORD[String(p.reason)] ?? "Something else" },
+      { label: "Was it made", value: p.wasMade ? "Made, it is waste" : "Not made, back to stock" },
+    ];
+  }
+  return [
+    { label: "Discount", value: p.type === "PERCENTAGE" ? `${Number(p.value)}%` : ugx(p.value) ?? "—" },
+    { label: "Off the bill", value: ugx(p.amount ?? r.amount) ?? "—" },
+    { label: "Reason", value: String(p.reason ?? "") || "—" },
+  ];
+}
+
+/** The line the asker reads when a supervisor has answered. */
+function answeredWords(r: ApprovalRequest): string {
+  const who = personShort(r.decidedBy) ?? "A supervisor";
+  const p = (r.payload ?? {}) as Record<string, unknown>;
+  const what = r.kind === "VOID_LINE" ? `the void of ${p.quantity ?? 1} ${String(p.item ?? "item")}` : "the discount";
+  if (r.status === "APPROVED") return `${who} approved ${what}`;
+  if (r.status === "DECLINED") return `${who} declined ${what}${r.decisionNote ? `: ${r.decisionNote}` : ""}`;
+  return `The request for ${what} is out of date: the bill changed. Nothing was changed.`;
+}
 
 export function OrderScreen(props: OrderScreenProps) {
   const { role, tableId, tableLabel, orderId, seats, frame = "touch", trail, onClose, onChanged, reservation, orderingBlocked } = props;
@@ -97,6 +154,7 @@ export function OrderScreen(props: OrderScreenProps) {
     canReadOthers: baseRights.canReadOthers,
     canReadPayments: baseRights.canReadPayments,
     userId: user?.id ?? null,
+    tableLabel: tableLabel ? tableTitle(tableLabel) : null,
     onChanged,
   });
   const serverActions = session.order?.allowedActions ?? null;
@@ -144,8 +202,42 @@ export function OrderScreen(props: OrderScreenProps) {
   });
   const shares = useMemo(() => sharesOf(rawQ.data), [rawQ.data]);
   const [billAsked, setBillAsked] = useState(false);
+  // T14 phase 3: the server's printed bill (number, version, "changed") for this order.
+  const billQ = useQuery({
+    queryKey: ["order-screen", "bill-state", branchId, session.order?.id],
+    enabled: Boolean(ctx && session.order?.id),
+    queryFn: () => billState(ctx!, session.order!.id),
+    refetchInterval: 15_000,
+    retry: false,
+  });
   const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
+  // T14 phase 2: what this person asked a supervisor for on this order, and the answer arriving.
+  const mayOnlyAsk = !(user?.permissions ?? []).includes("pos:order:item:void") || !(user?.permissions ?? []).includes("pos:discount:approve");
+  const asks = useMyAsks(ctx, session.order?.id ?? null, mayOnlyAsk);
+  const askAttempt = useAttemptKey();
+  const [askBusy, setAskBusy] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
+  useEffect(() => {
+    const r = asks.answered;
+    if (!r) return;
+    asks.clearAnswered();
+    setToast(answeredWords(r));
+    if (sheet?.kind === "askPin" && sheet.requestId === r.id) setSheet(null);
+    void session.refresh();
+    onChanged?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asks.answered]);
+  /** After the ask was saved: the PIN pad opens on this device (drawing Supervisor-PIN-Pad). */
+  const openAsked = (r: AskedRequest | ApprovalRequest, where: string) => {
+    asks.watch(r.id);
+    setSheet({
+      kind: "askPin",
+      requestId: r.id,
+      summary: [r.kind === "VOID_LINE" ? "Void after it was sent" : "Discount", where, r.number ?? null].filter(Boolean).join(" · "),
+      facts: askFacts(r as ApprovalRequest),
+    });
+  };
   // A fire in its 3-second undo window (drawing Order-Hold-Fire): names, the server's deadline, Undo.
   const [firing, setFiring] = useState<{ fireId: string; until: number; names: string } | null>(null);
   const [tick, setTick] = useState(0);
@@ -298,7 +390,12 @@ export function OrderScreen(props: OrderScreenProps) {
 
   const openLine = async (line: OrderLineModel) => {
     if (line.state === "sent") {
-      if (rights.canVoidLine) setSheet({ kind: "void", line });
+      if (rights.canVoidLine || rights.canAskVoidLine) {
+        // A line already waiting for an answer reopens its PIN pad, never a second request.
+        const waiting = asks.waiting.find((r) => r.kind === "VOID_LINE" && (r.payload as { itemId?: string } | null)?.itemId === line.serverId);
+        if (waiting && !rights.canVoidLine) openAsked(waiting, title);
+        else setSheet({ kind: "void", line });
+      }
       return;
     }
     if (readOnly || !rights.canOrder || !menu) return;
@@ -346,18 +443,11 @@ export function OrderScreen(props: OrderScreenProps) {
   // Print bill: the terminal's own print dialog prints the order as shown. On the waiter's
   // own table the bill request is also recorded; on another waiter's table the API refuses
   // that request to a waiter, so only the print happens (nothing is recorded, and the sheet says so).
+  // T14 phase 3: the bill sheet prints through T13 (a numbered, versioned bill on the station's
+  // queue); on the waiter's own table the bill request is recorded too, as before.
   const printBill = async () => {
-    if (readOnly) {
-      setBillAsked(false);
-      setSheet({ kind: "bill" });
-      window.setTimeout(() => window.print(), 50);
-      return;
-    }
-    const ok = await session.askForBill();
-    if (ok) setBillAsked(true);
-    if (ok && order) printedBills.remember(order.id, session.totalMinor);
+    if (!order) return;
     setSheet({ kind: "bill" });
-    if (ok) window.setTimeout(() => window.print(), 50);
   };
 
   const personName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Signed in";
@@ -458,15 +548,52 @@ export function OrderScreen(props: OrderScreenProps) {
           tableTitle={title}
           waiterName={waiterName}
           billMinor={session.totalMinor}
-          busy={session.busy === "void"}
-          error={session.lastError}
+          asking={!rights.canVoidLine && rights.canAskVoidLine}
+          busy={session.busy === "void" || askBusy}
+          error={askError ?? session.lastError}
           onClose={() => {
             session.clearError();
+            setAskError(null);
             setSheet(null);
           }}
           onVoid={async (body) => {
-            const ok = await session.voidOne(sheet.line, body);
-            if (ok) setSheet(null);
+            if (rights.canVoidLine) {
+              const ok = await session.voidOne(sheet.line, body);
+              if (ok) setSheet(null);
+              return;
+            }
+            if (!ctx || !sheet.line.serverId || askBusy) return;
+            setAskBusy(true);
+            setAskError(null);
+            const sig = JSON.stringify([order.id, sheet.line.serverId, body]);
+            try {
+              const r = await askToVoidLine(ctx, order.id, sheet.line.serverId, body, askAttempt.for(sig, () => askKey("void")));
+              askAttempt.done();
+              openAsked(r, title);
+            } catch (e) {
+              setAskError(e instanceof Error && e.message ? `${e.message}. Nothing was asked.` : "That did not go through. Nothing was asked. Try again.");
+            } finally {
+              setAskBusy(false);
+            }
+          }}
+        />
+      ) : null}
+      {sheet?.kind === "askPin" ? (
+        <PinSheet
+          placement={phone ? "bottom" : "wide"}
+          requestId={sheet.requestId}
+          summary={sheet.summary}
+          facts={sheet.facts}
+          onAnswered={(r) => {
+            setSheet(null);
+            setToast(answeredWords(r));
+            asks.refetch();
+            void session.refresh();
+            onChanged?.();
+          }}
+          onLater={() => {
+            setSheet(null);
+            setToast("Sent to Approvals. Any supervisor can answer it there; the answer shows here.");
           }}
         />
       ) : null}
@@ -485,8 +612,9 @@ export function OrderScreen(props: OrderScreenProps) {
             sameAgain();
             setSheet(null);
           }}
-          sentLines={rights.canVoidLine ? session.lines.filter((l) => l.state === "sent" && l.serverId) : []}
-          onVoidItem={(line) => setSheet({ kind: "void", line })}
+          sentLines={rights.canVoidLine || rights.canAskVoidLine ? session.lines.filter((l) => l.state === "sent" && l.serverId) : []}
+          onAsked={(r) => openAsked(r, title)}
+          onVoidItem={(line) => void openLine(line)}
           lines={session.lines}
           permissions={user?.permissions ?? []}
           userId={user?.id ?? null}
@@ -503,26 +631,24 @@ export function OrderScreen(props: OrderScreenProps) {
           onClose={() => setSheet(null)}
         />
       ) : null}
-      {sheet?.kind === "bill" ? (
-        <Sheet
+      {sheet?.kind === "bill" && order ? (
+        <BillSheet
           placement={phone ? "bottom" : "middle"}
-          title={readOnly ? "Bill sent to print" : billAsked ? "Bill asked for" : "Bill not recorded"}
-          summary={`${title} · ${formatMoney(session.totalMinor)}`}
+          ctx={ctx}
+          orderId={order.id}
+          title={title}
+          meta={[waiterName, `${session.lines.filter((l) => l.state === "unsent").length ? "some items not sent" : "everything sent"}`].filter(Boolean).join(" · ")}
+          lines={session.lines}
+          totalMinor={session.totalMinor}
+          changed={Boolean(billQ.data?.changed)}
+          lastVersion={billQ.data?.version ?? null}
+          onSplit={rights.canSplit ? () => setSheet({ kind: "actions", step: "split" }) : undefined}
+          onPrinted={() => {
+            void billQ.refetch();
+            if (!readOnly && !billAsked) void session.askForBill().then((ok) => ok && setBillAsked(true));
+          }}
           onClose={() => setSheet(null)}
-          footer={
-            <Button tone="filled" fill onClick={() => setSheet(null)}>
-              Done
-            </Button>
-          }
-        >
-          <Text variant="sup" tone="muted">
-            {readOnly
-              ? `The bill went to this terminal’s print dialog. The bill request stays with ${waiterName ?? "the table’s waiter"}.`
-              : billAsked
-                ? "The bill request is saved on the order, and the bill went to this terminal’s print dialog."
-                : session.lastError ?? "The bill request did not go through. Try again."}
-          </Text>
-        </Sheet>
+        />
       ) : null}
       {sheet?.kind === "soldOut" ? (
         <SoldOutItemSheet
@@ -576,6 +702,34 @@ export function OrderScreen(props: OrderScreenProps) {
   const notices = (
     <>
       {toast ? <Banner tone="amber" title={toast} /> : null}
+      {session.heldPlan && !session.heldPlan.refusal ? (
+        <Banner
+          tone="amber"
+          title="Held on this terminal"
+          detail="Not connected. These lines send themselves once, never twice, when the line is back. Keep taking orders."
+        />
+      ) : null}
+      {session.heldPlan?.refusal ? (
+        <Banner tone="red" title="This held order was not sent" detail={session.heldPlan.refusal} action={{ label: "Remove it", onClick: session.discardHeld }} />
+      ) : null}
+      {session.checkingPayment ? <Banner tone="amber" title="Checking the payment…" detail="The answer was lost. It is asked again with the same key, so nothing is taken twice." /> : null}
+      {asks.waiting.length && sheet?.kind !== "askPin" ? (
+        <div data-order-asks-waiting className="flex flex-col gap-kit-8">
+          {asks.waiting.map((r) => {
+            const f = askFacts(r);
+            const mins = Math.floor((r.waitingSeconds ?? 0) / 60);
+            return (
+              <Banner
+                key={r.id}
+                tone="amber"
+                title={`Waiting for ${r.askedOf?.includes("Manager") ? "a supervisor or a manager" : "a supervisor"}: ${f[0]?.label === "Void" ? `void ${f[0].value}` : `discount ${f[0]?.value ?? ""}`}`}
+                detail={[r.number, mins < 1 ? "asked just now" : `asked ${mins} min ago`, "in Approvals"].filter(Boolean).join(" · ")}
+                action={{ label: "PIN here", onClick: () => openAsked(r, title) }}
+              />
+            );
+          })}
+        </div>
+      ) : null}
       {orderingBlocked ? <Banner tone="amber" title={orderingBlocked.title} detail={orderingBlocked.detail} /> : null}
       {session.lastError && !sheet ? (
         <Banner tone="red" title="That did not go through" detail={session.lastError} action={{ label: "Close", onClick: session.clearError }} />
@@ -647,7 +801,8 @@ export function OrderScreen(props: OrderScreenProps) {
         }}
         onReference={async (p) => {
           if (!ctx) return null;
-          const r = await payByReference(ctx, order.id, p);
+          // One code is one payment: the key follows the order and the code, so a resend is answered as the first.
+          const r = await payByReference(ctx, order.id, p, stableKey("ref", order.id, p.reference));
           // The last part settles the bill: keep the pay pane on screen for the paid state (a refresh
           // would drop the now-closed order from the session); refresh after a part payment only.
           if (!r.autoSettled) await Promise.all([session.refresh(), payExtrasQ.refetch()]);
@@ -656,7 +811,22 @@ export function OrderScreen(props: OrderScreenProps) {
         }}
         shares={shares}
         billTotalMinor={session.totalMinor}
-        printedMinor={printedBills.read(order.id)}
+        printedMinor={billQ.data?.printed && billQ.data.changed ? toMinor(billQ.data.printedTotal) : null}
+        printedVersion={billQ.data?.printed ? billQ.data.version : null}
+        changedWords={billQ.data?.printed && billQ.data.changed ? changedWords(billQ.data.printedAt ?? null, billQ.data.printedTotal ?? null, session.lines) : null}
+        onPrintReceipt={
+          ctx
+            ? async () => {
+                try {
+                  await printReceiptOnServer(ctx, order.id, printKey("receipt", order.id));
+                  return "The receipt went to the receipt printer’s queue.";
+                } catch (e) {
+                  const code = e && typeof e === "object" && "details" in e ? (e as { details?: { code?: string } }).details?.code : null;
+                  return code === "NOT_PAID" ? "This bill is not paid yet, so there is no receipt." : e instanceof Error && e.message ? `${e.message}. Nothing was printed.` : "That did not go through. Nothing was printed.";
+                }
+              }
+            : undefined
+        }
         loadReceipt={() => (ctx ? receiptOf(ctx, order.id).catch(() => null) : Promise.resolve(null))}
         onPaid={() => setPaidDone(true)}
         serviceChargeMinor={payExtrasQ.data?.serviceChargeMinor ?? 0}
@@ -869,7 +1039,7 @@ export function OrderScreen(props: OrderScreenProps) {
       onMore={showActions && !readOnly && !paying && frame !== "laptop" ? () => setSheet({ kind: "actions" }) : undefined}
       onSameAgain={sameAgain}
       canSameAgain={canSameAgain && !paying}
-      sentTappable={rights.canVoidLine && !paying}
+      sentTappable={(rights.canVoidLine || rights.canAskVoidLine) && !paying}
       billMode={paying}
     />
   );
@@ -903,8 +1073,8 @@ export function OrderScreen(props: OrderScreenProps) {
                   Split bill
                 </Button>
               ) : null}
-              {rights.canDiscount && session.paidKnown && session.paidMinor === 0 ? (
-                <Button tone="tonal" size="laptop" data-action="DISCOUNT" onClick={() => setSheet({ kind: "actions", step: "discount" })}>
+              {(rights.canDiscount || rights.canAskDiscount) && session.paidKnown && session.paidMinor === 0 ? (
+                <Button tone="tonal" size="laptop" data-action={rights.canAskDiscount ? "REQUEST_DISCOUNT" : "DISCOUNT"} onClick={() => setSheet({ kind: "actions", step: "discount" })}>
                   Discount
                 </Button>
               ) : null}

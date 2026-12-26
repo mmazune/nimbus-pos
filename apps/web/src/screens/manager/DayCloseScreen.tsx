@@ -178,6 +178,23 @@ export function DayCloseScreen() {
     }
   }
 
+  /** T14 (T12 D18): carry every open table to tomorrow, one after the other; stops at the first refusal. */
+  async function carryAll(list: typeof ends) {
+    setSaid(null);
+    let n = 0;
+    try {
+      for (const e of list) {
+        await write.mutateAsync({ method: "POST", path: `/api/pos/orders/${e.subjectId}/carry-over`, body: {} });
+        n += 1;
+      }
+      await refresh();
+      setSaid({ tone: "green", text: `${n === 1 ? "1 open table" : `${n} open tables`} carried to tomorrow.` });
+    } catch (err) {
+      await refresh();
+      setSaid({ tone: "red", text: `${n ? `${n} carried; then: ` : ""}${boError(err)}` });
+    }
+  }
+
   async function close() {
     if (!day) return;
     setClosing(true);
@@ -324,9 +341,16 @@ export function DayCloseScreen() {
                       {ends.map((e, i) => {
                         const d = describe(e);
                         // A small heading before each kind, so a long list reads by kind.
+                        const ofKind = ends.filter((x) => x.kind === e.kind);
+                        // T14 (T12 D18): one way out for the whole group of open tables, not three buttons on every row.
                         const head = i === 0 || ends[i - 1].kind !== e.kind ? (
-                          <div className="px-kit-16 pb-kit-4 pt-kit-12">
-                            <Text variant="cap" tone="muted" as="h3">{`${KIND_HEAD[e.kind] ?? "Other"} · ${ends.filter((x) => x.kind === e.kind).length}`}</Text>
+                          <div className="flex items-center justify-between gap-kit-12 px-kit-16 pb-kit-4 pt-kit-12">
+                            <Text variant="cap" tone="muted" as="h3">{`${KIND_HEAD[e.kind] ?? "Other"} · ${ofKind.length}`}</Text>
+                            {e.kind === "OPEN_TABLE" && ofKind.length > 1 ? (
+                              <Button tone="text" size="laptop" disabled={write.isPending} onClick={() => void carryAll(ofKind)}>
+                                {`Carry all ${ofKind.length} to tomorrow`}
+                              </Button>
+                            ) : null}
                           </div>
                         ) : null;
                         return (
@@ -338,11 +362,23 @@ export function DayCloseScreen() {
                               <Text variant="sup" tone="muted">{d.line}</Text>
                             </div>
                             <div className="flex flex-none flex-wrap justify-end gap-kit-8">
-                              {d.ways.map((w) => (
-                                <Button key={w} tone="tonal" size="laptop" disabled={write.isPending} onClick={() => (w === "pay" || w === "answer" || w === "send" || w === "remove" ? void run(e, w) : setSheet({ end: e, way: w }))}>
-                                  {WAY_WORD[w]}
-                                </Button>
-                              ))}
+                              {e.kind === "OPEN_TABLE" && d.ways.length > 2 ? (
+                                // T14 (T12 D18): the usual way out on the row; the rarer ones one tap away.
+                                <>
+                                  <Button tone="text" size="laptop" disabled={write.isPending} onClick={() => setSheet({ end: e, way: "choose" })}>
+                                    Other ways
+                                  </Button>
+                                  <Button tone="tonal" size="laptop" disabled={write.isPending} onClick={() => setSheet({ end: e, way: "carry" })}>
+                                    {WAY_WORD.carry}
+                                  </Button>
+                                </>
+                              ) : (
+                                d.ways.map((w) => (
+                                  <Button key={w} tone="tonal" size="laptop" disabled={write.isPending} onClick={() => (w === "pay" || w === "answer" || w === "send" || w === "remove" ? void run(e, w) : setSheet({ end: e, way: w }))}>
+                                    {WAY_WORD[w]}
+                                  </Button>
+                                ))
+                              )}
                             </div>
                           </div>
                           </div>
@@ -358,7 +394,7 @@ export function DayCloseScreen() {
                     ["Sales", `UGX ${figure(c(t.paidTotal))}`],
                     ["Voids", `UGX ${figure(c(t.voidValue))} · ${Number(t.voidLines ?? 0)}`],
                     ["Walk-outs", `UGX ${figure(c(t.walkOutValue))} · ${Number(t.walkOuts ?? 0)}`],
-                    ["Tills", `${Number(t.tills ?? 0)} · difference UGX ${figure(c(t.tillDifference))}`],
+                    ["Tills", `${Number(t.tills ?? 0)}${tillIds.length ? ` · ${tillIds.length} not counted` : ""} · difference so far UGX ${figure(c(t.tillDifference))}`],
                   ].map(([k, v]) => (
                     <div key={k} className="flex items-start justify-between gap-kit-12 py-kit-8">
                       <Text variant="sup" tone="muted">{k}</Text>

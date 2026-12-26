@@ -35,7 +35,8 @@ import { useMyAlerts } from "@/lib/alerts/alerts";
 
 import { listApprovalRequests } from "../shared/approval-requests";
 import { AlertsCard, supervisorAlerts } from "./AlertsCard";
-import { REQUESTS_KEY, RequestsCard } from "./RequestsCard";
+import { REQUESTS_KEY } from "./RequestsCard";
+import { describeRequest, REQUEST_ICON, REQUEST_WORD, RequestPanel, requestSince } from "./RequestPanel";
 
 /**
  * Approvals (T1 phase 5, drawing Supervisor-Approvals) on the approval routes
@@ -216,7 +217,16 @@ export function ApprovalsScreen() {
   const history = historyQs.flatMap((q) => q.data?.items ?? []).sort((a, b) => b.sortTimeMs - a.sortTimeMs);
   const historyMore = historyQs.some((q) => (q.data?.total ?? 0) > historyPage * HISTORY_PAGE);
 
-  const waiting = waitingQs.flatMap((q) => q.data?.items ?? []).sort((a, b) => a.sortTimeMs - b.sortTimeMs);
+  // A discount asked on a device is also a pending discount: it shows once, as its request.
+  const askedDiscounts = new Set(
+    (useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: false, queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting") }).data ?? [])
+      .map((r) => (r.kind === "DISCOUNT" ? String((r.payload as { discountId?: unknown } | null)?.discountId ?? "") : ""))
+      .filter(Boolean),
+  );
+  const waiting = waitingQs
+    .flatMap((q) => q.data?.items ?? [])
+    .filter((i) => !(i.domain === "discount" && askedDiscounts.has(i.id)))
+    .sort((a, b) => a.sortTimeMs - b.sortTimeMs);
   const done = doneQs
     .flatMap((q) => q.data?.items ?? [])
     .filter((i) => i.sortTimeMs >= midnight.getTime())
@@ -233,7 +243,11 @@ export function ApprovalsScreen() {
 
   // T11: the requests asked on a device and the alerts passed up count too, so the header, the tab and
   // the bar's badge say the same number.
-  const asked = (useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: Boolean(token && branch), queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting"), refetchInterval: 5_000 }).data ?? []).length;
+  // T14: the requests asked on a device are rows of this list (and the panel answers them).
+  const reqQ = useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: Boolean(token && branch), queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting"), refetchInterval: 5_000 });
+  const reqs = reqQ.data ?? [];
+  const asked = reqs.length;
+  const selectedReq = view === "waiting" ? reqs.find((r) => `request:${r.id}` === selectedKey) ?? null : null;
   const passedUp = supervisorAlerts(useMyAlerts().data).length;
   const allWaiting = waiting.length + asked + passedUp;
   useTouchHeader({
@@ -443,14 +457,38 @@ export function ApprovalsScreen() {
             Try again
           </Button>
         </div>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && (view !== "waiting" || reqs.length === 0) ? (
         <div className="p-kit-16">
           <Text variant="body" tone="muted">
-            {view === "waiting" ? (asked + passedUp ? "Nothing else is waiting." : "Nothing is waiting for you.") : view === "done" ? "Nothing decided today yet." : "No decisions on this page."}
+            {view === "waiting" ? (passedUp ? "Nothing else is waiting." : "Nothing is waiting for you.") : view === "done" ? "Nothing decided today yet." : "No decisions on this page."}
           </Text>
         </div>
       ) : (
         <RowGroup>
+          {view === "waiting"
+            ? reqs.map((r) => {
+                const d = describeRequest(r);
+                return (
+                  <div key={`request:${r.id}`} data-approval-request={r.id} data-approval-kind={r.kind}>
+                    <Row
+                      size="tall"
+                      icon={REQUEST_ICON[r.kind] ?? "warning"}
+                      title={d.title}
+                      line={d.line}
+                      trailing={<Text variant="sup" tone="muted">{requestSince(r)}</Text>}
+                      chevron
+                      current={`request:${r.id}` === selectedKey}
+                      onClick={() => {
+                        setNotice(null);
+                        setFailure(null);
+                        go({ id: `request:${r.id}` });
+                        if (wide.phone) setSheet("detail");
+                      }}
+                    />
+                  </div>
+                );
+              })
+            : null}
           {rows.map((i) => {
             const d = describe(i);
             return (
@@ -487,7 +525,6 @@ export function ApprovalsScreen() {
   // T8: T6's requests for approval (asked on a device) sit above the older domains.
   const list = (
     <div className="flex flex-col gap-kit-14">
-      {view === "waiting" ? <RequestsCard /> : null}
       {view === "waiting" ? <AlertsCard /> : null}
       {listCard}
     </div>
@@ -522,7 +559,27 @@ export function ApprovalsScreen() {
 
   const place = wide.phone ? "bottom" : "middle";
   let sheetNode: ReactNode = null;
-  if (sheet === "detail" && selected && wide.phone) {
+  const reqPanel = selectedReq ? (
+    <RequestPanel
+      key={selectedReq.id}
+      ctx={{ token, branchId: branch }}
+      request={selectedReq}
+      mine={selectedReq.requestedById === user?.id}
+      onDecided={(words) => {
+        setNotice(words);
+        setSheet(null);
+        go({ id: null });
+        void qc.invalidateQueries({ queryKey: REQUESTS_KEY });
+      }}
+    />
+  ) : null;
+  if (sheet === "detail" && selectedReq && wide.phone) {
+    sheetNode = (
+      <Sheet placement="bottom" title={REQUEST_WORD[selectedReq.kind] ?? "Request"} onClose={() => setSheet(null)}>
+        {reqPanel}
+      </Sheet>
+    );
+  } else if (sheet === "detail" && selected && wide.phone) {
     sheetNode = (
       <Sheet placement="bottom" title={WORD[selected.domain]} onClose={() => setSheet(null)}>
         {panel(selected)}
@@ -588,13 +645,16 @@ export function ApprovalsScreen() {
         {historyPager}
       </section>
       <aside className="box-content flex w-kit-sheet-wide-gap flex-none flex-col rounded-kit-card bg-kit-card px-kit-24 py-kit-20 shadow-kit-raised" data-panel-width="420" aria-label="Request">
-        {selected ? (
+        {reqPanel ?? (selected ? (
           panel(selected)
         ) : (
-          <Text variant="body" tone="muted">
-            Choose a request to see it here.
-          </Text>
-        )}
+          <div className="flex flex-col gap-kit-8">
+            {notice ? <Text variant="body" tone="green" strong>{notice}</Text> : null}
+            <Text variant="body" tone="muted">
+              Choose a request to see it here.
+            </Text>
+          </div>
+        ))}
       </aside>
       {sheetNode}
     </div>

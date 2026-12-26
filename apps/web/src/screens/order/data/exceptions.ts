@@ -8,6 +8,16 @@ import { toMinor } from "./money";
 
 type Ctx = { token: string; branchId: string };
 
+/** T14 phase 4: every money write carries an Idempotency-Key (T13); a double tap is also stopped by the busy button. */
+function oneKey(what: string) {
+  const r = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+  return `t14:${what}:${r}`;
+}
+
+export function stableKey(what: string, id: string, ref: string) {
+  return `t14:${what}:${id}:${ref.replace(/[^A-Za-z0-9._-]/g, "")}`.slice(0, 128);
+}
+
 export function openItem(ctx: Ctx, orderId: string, body: { name: string; price: string; quantity?: number; station?: "KITCHEN" | "BAR"; supervisorPin?: string }) {
   return apiRequest(`/api/pos/orders/${orderId}/open-item`, { ...ctx, method: "POST", body });
 }
@@ -25,21 +35,22 @@ export function walkOut(ctx: Ctx, orderId: string, reason: string) {
 }
 
 export function addTip(ctx: Ctx, orderId: string, body: { amount: string; method: "CASH" | "CARD" | "MOMO" | "BANK_TRANSFER" }) {
-  return apiRequest(`/api/pos/orders/${orderId}/tip`, { ...ctx, method: "POST", body });
+  return apiRequest(`/api/pos/orders/${orderId}/tip`, { ...ctx, method: "POST", body, headers: { "Idempotency-Key": oneKey("tip") } });
 }
 
 export type PendingPayment = { id: string; amount: string; method: string; status: string; createdAt?: string };
 
 export function payPending(ctx: Ctx, orderId: string, body: { amount: string; payerPhone?: string }) {
-  return apiRequest<PendingPayment>(`/api/pos/orders/${orderId}/payments/pending`, { ...ctx, method: "POST", body });
+  return apiRequest<PendingPayment>(`/api/pos/orders/${orderId}/payments/pending`, { ...ctx, method: "POST", body, headers: { "Idempotency-Key": oneKey("pending") } });
 }
 
 export function confirmPending(ctx: Ctx, paymentId: string, reference: string) {
-  return apiRequest(`/api/payments/${paymentId}/confirm-pending`, { ...ctx, method: "POST", body: { reference } });
+  // The same payment confirmed with the same code is one intent: a resend is answered as the first.
+  return apiRequest(`/api/payments/${paymentId}/confirm-pending`, { ...ctx, method: "POST", body: { reference }, headers: { "Idempotency-Key": stableKey("confirm", paymentId, reference) } });
 }
 
 export function changeMethod(ctx: Ctx, paymentId: string, body: { method: "CASH" | "CARD" | "MOMO" | "BANK_TRANSFER"; reason: string; supervisorPin?: string; reference?: string }) {
-  return apiRequest(`/api/payments/${paymentId}/change-method`, { ...ctx, method: "POST", body });
+  return apiRequest(`/api/payments/${paymentId}/change-method`, { ...ctx, method: "POST", body, headers: { "Idempotency-Key": oneKey("method") } });
 }
 
 export function noSale(ctx: Ctx, tillId: string, reason: string) {

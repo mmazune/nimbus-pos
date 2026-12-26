@@ -78,7 +78,7 @@ for (const s of SIZES) {
     await expect(page.locator("[data-order-bill-changed]")).toBeVisible();
     await shot8(page, `phase3-Pay-Bill-Changed-${s.tag}.png`);
     await rule10(page, `Pay-Bill-Changed ${s.tag}`, log);
-    await page.locator("[data-order-bill-changed]").getByRole("button", { name: /^Take UGX/ }).click();
+    // T14: the changed bill is a banner over the payment workspace (drawing Pay-Bill-Changed), no step to pass.
 
     // Share 1 by mobile money, by the code from the guest's message.
     await page.getByRole("button", { name: /^Mobile money/ }).click();

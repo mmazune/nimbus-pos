@@ -300,31 +300,36 @@ export async function getOrder(ctx: Ctx, orderId: string): Promise<OrderModel> {
   return mapOrder(await apiRequest<ApiOrder>(`/api/pos/orders/${orderId}`, ctx));
 }
 
-export async function createOrder(ctx: Ctx, tableId: string): Promise<OrderModel> {
+/** T14 phase 4: the Idempotency-Key header, when the write has one (T13 accepts it on every order write). */
+export function keyed(key?: string | null): Record<string, string> | undefined {
+  return key ? { "Idempotency-Key": key } : undefined;
+}
+
+export async function createOrder(ctx: Ctx, tableId: string, key?: string | null): Promise<OrderModel> {
   return mapOrder(
-    await apiRequest<ApiOrder>("/api/pos/orders", { ...ctx, method: "POST", body: { serviceType: "DINE_IN", tableId } }),
+    await apiRequest<ApiOrder>("/api/pos/orders", { ...ctx, method: "POST", body: { serviceType: "DINE_IN", tableId }, headers: keyed(key) }),
   );
 }
 
-export async function addLine(ctx: Ctx, orderId: string, line: OrderLineModel): Promise<OrderLineModel> {
+/** T14: the body of an added line, the same bytes on every resend (a held line keeps its `takenAt`). */
+export function addLineBody(line: OrderLineModel, takenAt?: string | null) {
   const meta = choicesMeta(line);
-  return mapLine(
-    await apiRequest<ApiLine>(`/api/pos/orders/${orderId}/items`, {
-      ...ctx,
-      method: "POST",
-      body: {
-        menuItemId: line.menuItemId,
-        ...(line.servingId ? { menuItemServingId: line.servingId } : {}),
-        quantity: line.quantity,
-        ...(line.note.trim() ? { notes: line.note.trim() } : {}),
-        ...(meta ? { metadata: meta } : {}),
-        ...(typeof line.guest === "number" ? { guest: line.guest } : {}),
-        ...(line.held ? { hold: true } : {}),
-        ...(line.allergy ? { allergy: line.allergy } : {}),
-        ...(line.takeaway ? { takeaway: true } : {}),
-      },
-    }),
-  );
+  return {
+    menuItemId: line.menuItemId,
+    ...(line.servingId ? { menuItemServingId: line.servingId } : {}),
+    quantity: line.quantity,
+    ...(line.note.trim() ? { notes: line.note.trim() } : {}),
+    ...(meta ? { metadata: meta } : {}),
+    ...(typeof line.guest === "number" ? { guest: line.guest } : {}),
+    ...(line.held ? { hold: true } : {}),
+    ...(line.allergy ? { allergy: line.allergy } : {}),
+    ...(line.takeaway ? { takeaway: true } : {}),
+    ...(takenAt ? { takenAt } : {}),
+  };
+}
+
+export async function addLine(ctx: Ctx, orderId: string, line: OrderLineModel, key?: string | null, takenAt?: string | null): Promise<OrderLineModel> {
+  return mapLine(await apiRequest<ApiLine>(`/api/pos/orders/${orderId}/items`, { ...ctx, method: "POST", body: addLineBody(line, takenAt), headers: keyed(key) }));
 }
 
 export async function patchLine(ctx: Ctx, orderId: string, line: OrderLineModel): Promise<OrderLineModel> {
@@ -374,12 +379,13 @@ function skippedOf(raw: unknown): SkippedLine[] {
 }
 
 /** Send: the server sends what it can, skips what sold out and says which (never all or nothing). */
-export async function sendOrder(ctx: Ctx, orderId: string): Promise<SendReport> {
+export async function sendOrder(ctx: Ctx, orderId: string, key?: string | null): Promise<SendReport> {
   try {
     const res = await apiRequest<{ sent?: unknown[]; skipped?: unknown; held?: unknown[] }>(`/api/pos/orders/${orderId}/send`, {
       ...ctx,
       method: "POST",
       body: {},
+      headers: keyed(key),
     });
     return { skipped: skippedOf(res?.skipped), held: res?.held?.length ?? 0, sent: res?.sent?.length ?? 0 };
   } catch (e) {
@@ -405,8 +411,9 @@ export async function voidLine(
   orderId: string,
   serverId: string,
   body: { reason: VoidReason; wasMade: boolean; quantity?: number; note?: string },
+  key?: string | null,
 ): Promise<void> {
-  await apiRequest(`/api/orders/${orderId}/items/${serverId}/void`, { ...ctx, method: "POST", body });
+  await apiRequest(`/api/orders/${orderId}/items/${serverId}/void`, { ...ctx, method: "POST", body, headers: keyed(key) });
 }
 
 export async function requestBill(ctx: Ctx, orderId: string): Promise<void> {
@@ -421,10 +428,11 @@ export async function payAndClose(
   ctx: Ctx,
   orderId: string,
   payments: Array<{ method: PayMethod; amountMinor: Minor }>,
+  key?: string | null,
 ): Promise<PayResult> {
   const res = await apiRequest<{ change?: string | number | null; changeDue?: string | number | null; payments?: Array<{ changeGiven?: string | number | null }> }>(
     `/api/pos/orders/${orderId}/close`,
-    { ...ctx, method: "POST", body: { payments: payments.map((p) => ({ method: p.method, amount: toApiAmount(p.amountMinor) })) } },
+    { ...ctx, method: "POST", body: { payments: payments.map((p) => ({ method: p.method, amount: toApiAmount(p.amountMinor) })) }, headers: keyed(key) },
   );
   const fromRows = (res.payments ?? []).reduce<Minor | null>((sum, p) => {
     const c = toMinor(p.changeGiven);
@@ -462,8 +470,56 @@ export async function askForDiscount(ctx: Ctx, orderId: string, percent: number,
   return res?.status ?? "PENDING";
 }
 
-export async function cancelOrder(ctx: Ctx, orderId: string, reason: string): Promise<void> {
-  await apiRequest(`/api/pos/orders/${orderId}/void`, { ...ctx, method: "POST", body: { reason } });
+/** T14 phase 2: what T13's void-request and discount-request answer (an approval request). */
+export type AskedRequest = {
+  id: string;
+  number?: string | null;
+  kind: "VOID_LINE" | "DISCOUNT";
+  status: "PENDING" | "APPROVED" | "DECLINED" | "CANCELLED" | string;
+  askedOf?: string[];
+  alreadyAsked?: boolean;
+  amount?: string | null;
+};
+
+/** A fresh key for one ask (T13 accepts Idempotency-Key, 8 to 128 characters). */
+export function askKey(what: string): string {
+  const r = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+  return `t14:${what}:${r}`;
+}
+
+/** Ask a supervisor to void one sent line (REQUEST_VOID_LINE). The same line asked again returns the waiting request. */
+export async function askToVoidLine(
+  ctx: Ctx,
+  orderId: string,
+  serverId: string,
+  body: { reason: VoidReason; wasMade: boolean; quantity?: number; note?: string },
+  key: string,
+): Promise<AskedRequest> {
+  return apiRequest<AskedRequest>(`/api/pos/orders/${orderId}/items/${serverId}/void-request`, {
+    ...ctx,
+    method: "POST",
+    body,
+    headers: { "Idempotency-Key": key },
+  });
+}
+
+/** Ask a supervisor for a discount (REQUEST_DISCOUNT); one waiting discount request per order. */
+export async function askForDiscountApproval(
+  ctx: Ctx,
+  orderId: string,
+  body: { type: "PERCENTAGE" | "FIXED"; value: number; reason: string },
+  key: string,
+): Promise<AskedRequest> {
+  return apiRequest<AskedRequest>(`/api/pos/orders/${orderId}/discount-request`, {
+    ...ctx,
+    method: "POST",
+    body,
+    headers: { "Idempotency-Key": key },
+  });
+}
+
+export async function cancelOrder(ctx: Ctx, orderId: string, reason: string, key?: string | null): Promise<void> {
+  await apiRequest(`/api/pos/orders/${orderId}/void`, { ...ctx, method: "POST", body: { reason }, headers: keyed(key ?? askKey("cancel")) });
 }
 
 /** Completed payments already posted on the order (the API sums them as `totalPaid`). */
@@ -648,12 +704,14 @@ export async function payByReference(
   ctx: Ctx,
   orderId: string,
   p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null },
+  key?: string | null,
 ): Promise<ReferencePayResult> {
   const res = await apiRequest<{ remainingBalance?: string | number | null; autoSettled?: unknown; verificationStatus?: string | null; payment?: { verificationStatus?: string | null } }>(
     "/api/payments/manual-reference",
     {
       ...ctx,
       method: "POST",
+      headers: keyed(key),
       body: {
         orderId,
         method: p.method,

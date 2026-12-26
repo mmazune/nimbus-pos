@@ -45,6 +45,8 @@ export type ReportSpec = {
   line: string;
   /** Needs one stock item (report 16). */
   needsItem?: boolean;
+  /** T14 (T12 D18): what is true now, with no period (the to-buy list). */
+  now?: boolean;
   view: (a: ReportAnswer, l: Lookups) => View;
 };
 
@@ -253,7 +255,8 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
           return h(x) - h(y);
         }),
         phone: (r) => ({ title: hourRange(r.hour), line: `${intCell(r.quantity)} items`, value: moneyCell(r.value) }),
-        side: [{ label: "Busiest hours, UGX", lines: busiest.slice(0, 4).map((r) => ({ key: String(r.hour), label: hourRange(r.hour), value: moneyCell(r.value) })) }],
+        // T14 (T12 D18): not the table again in another order — the quietest hour with a sale, beside the busiest tile.
+        side: [{ label: "Quiet hours, UGX", lines: [...busiest].reverse().slice(0, 3).map((r) => ({ key: String(r.hour), label: hourRange(r.hour), value: moneyCell(r.value) })), quiet: "No sales." }],
         note: "Each line counts in the hour it was sent, Kampala time.",
         empty: "Nothing was sent in this period.",
       };
@@ -274,12 +277,13 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         { key: "waiter", label: "Waiter", span: 4, strong: true, cell: (r) => String(r.waiter ?? "Someone") },
         { key: "bills", label: "Bills", span: 2, align: "end", cell: (r) => intCell(r.bills) },
         { key: "tables", label: "Tables", span: 2, align: "end", cell: (r) => intCell(r.tables) },
-        { key: "value", label: "UGX", span: 2, align: "end", cell: (r) => moneyCell(r.value) },
+        { key: "value", label: "Paid, UGX", span: 2, align: "end", cell: (r) => moneyCell(r.value) },
         { key: "avg", label: "Usual bill", span: 2, align: "end", cell: (r) => moneyCell(r.averageBill) },
       ],
       rows: a.rows,
       phone: (r) => ({ title: String(r.waiter ?? "Someone"), line: `${plural(n(r.bills), "bill")} · usual ${moneyCell(r.averageBill)}`, value: moneyCell(r.value) }),
-      side: [{ label: "Most sold, UGX", lines: a.rows.slice(0, 5).map((r) => ({ key: String(r.waiter), label: String(r.waiter ?? "Someone"), value: moneyCell(r.value) })) }],
+      // T14 (T12 D18): the usual bill, highest first — not the table's paid column repeated.
+      side: [{ label: "Highest usual bill, UGX", lines: [...a.rows].sort((x, y) => (cents(y.averageBill) > cents(x.averageBill) ? 1 : -1)).slice(0, 5).map((r) => ({ key: String(r.waiter), label: String(r.waiter ?? "Someone"), value: moneyCell(r.averageBill) })), quiet: "No bills." }],
       note: "Paid bills, counted to the waiter who opened them. A waiter sees their own figures on Me.",
       empty: "No bill was paid in this period.",
     }),
@@ -395,7 +399,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       rows: a.rows,
       phone: (r) => ({ title: String(r.reason ?? "Refund"), line: `${word("refundStatus", r.status)} · ${l.staff(r.byUserId)}`, value: moneyCell(r.amount) }),
       side: [{ label: "By state", lines: groupSum(a.rows, (r) => word("refundStatus", r.status), (r) => cents(r.amount)).map(([k, e]) => ({ key: k, label: k, value: `${e.k} · UGX ${figure(e.v)}` })), quiet: "No refunds." }],
-      note: "Reopened bills are left out: there is no way to reopen a paid bill yet, so none can appear.",
+      note: "Every refund in the period: what it was for, who asked, who approved it and the money that went back.",
       empty: "No money went back in this period.",
     }),
   },
@@ -421,7 +425,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       rows: a.rows,
       phone: (r) => ({ title: word("exception", r.what), line: `${r.who ?? "Someone"}${r.why ? ` · ${r.why}` : ""}`, value: moneyCell(r.value) }),
       side: [{ label: "By kind", lines: groupSum(a.rows, (r) => word("exception", r.what), () => 0n).map(([k, e]) => ({ key: k, label: k, value: String(e.k) })), quiet: "Nothing out of the ordinary." }],
-      note: "Bills printed again and bills changed after printing are left out until printing is recorded.",
+      note: "Everything out of the ordinary in the period, with who did it and why.",
       empty: "Nothing out of the ordinary in this period.",
     }),
   },
@@ -487,7 +491,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         rows: a.rows,
         phone: (r) => ({ title: `${word("station", r.station)} · ${hourRange(r.hour)}`, line: `${plural(n(r.tickets), "ticket")} · ${n(r.late)} late`, value: minutes(r.averageMinutes) }),
         side: [{ label: "By station, sent to ready", lines: [...byStation.entries()].map(([k, e]) => ({ key: k, label: k, value: `${e.t ? Math.round(e.m / e.t) : 0} min · ${e.late} late` })), quiet: "No tickets." }],
-        note: "Late means more than 15 minutes from sent to ready; a red time per station comes later. Slowest dishes and the wait at the pass are left out until those times are kept.",
+        note: "Late means more than 15 minutes from sent to ready.",
         empty: "No ticket was sent in this period.",
       };
     },
@@ -512,7 +516,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       rows: a.rows,
       phone: (r) => ({ title: String(r.item ?? ""), line: `${when(r.from, l.multiDay)} to ${r.to ? when(r.to, l.multiDay) : "still out"}`, value: r.salesProbablyLost === null || r.salesProbablyLost === undefined ? "No estimate" : `about ${moneyCell(r.salesProbablyLost)}` }),
       side: [{ label: "Most often out", lines: groupSum(a.rows, (r) => String(r.item ?? ""), () => 0n).slice(0, 5).map(([k, e]) => ({ key: k, label: k, value: plural(e.k, "time") })), quiet: "Nothing ran out." }],
-      note: "The sales it probably cost is an estimate, from what the dish usually sells at that hour. It is shown once four weeks of sales exist.",
+      note: "When each dish ran out and when it came back on.",
       empty: "Nothing ran out in this period.",
     }),
   },
@@ -547,6 +551,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
   {
     key: "to-buy",
     drawing: "shared layout",
+    now: true,
     title: "Low stock and to buy",
     line: "What to order now",
     view: (a, l) => ({
@@ -564,7 +569,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       rows: a.rows,
       phone: (r) => ({ title: String(r.item ?? ""), line: `${r.store ?? ""} · ${amount(r.onHand, l.itemByName(r.item))} of ${amount(r.minimum, l.itemByName(r.item))}`, value: amount(r.need, l.itemByName(r.item)) }),
       side: [{ label: "To fill, by store", lines: groupSum(a.rows, (r) => String(r.store ?? ""), () => 0n).map(([k, e]) => ({ key: k, label: k, value: plural(e.k, "item") })), quiet: "Nothing is below its minimum." }],
-      note: "On hand is now. To fill brings each item back to its fill-to level, or its minimum where it has none.",
+      note: "On hand is as at now. To fill is what brings each item back up to its usual level.",
       empty: "Nothing is below its minimum.",
     }),
   },
@@ -592,7 +597,12 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         ],
         rows: a.rows,
         phone: (r) => ({ title: word("moveType", r.type), line: `${when(r.at, l.multiDay)} · ${l.staff(r.byUserId)}`, value: signedAmount(r.amount, l.itemByName(r.item)) }),
-        side: [{ label: "By what happened", lines: groupSum(a.rows, (r) => word("moveType", r.type), () => 0n).map(([k, e]) => ({ key: k, label: k, value: plural(e.k, "movement") })), quiet: "Nothing moved." }],
+        // T14 (T12 D18): how much each kind of movement came to, not "1 movement" on every line.
+        side: [{
+          label: "By what happened",
+          lines: [...a.rows.reduce((m, r) => m.set(word("moveType", r.type), (m.get(word("moveType", r.type)) ?? 0) + n(r.amount)), new Map<string, number>()).entries()].map(([k, v]) => ({ key: k, label: k, value: signedAmount(v, item) })),
+          quiet: "Nothing moved.",
+        }],
         note: "Every movement of the item in every store, from the stock book.",
         empty: "This item did not move in this period.",
       };
@@ -639,9 +649,9 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
       ],
       columns: [
         { key: "item", label: "Thrown away, biggest first", span: 3, strong: true, cell: (r) => String(r.item ?? "") },
-        { key: "why", label: "Why", span: 3, cell: (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)) },
+        { key: "why", label: "Why", span: 2, cell: (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)) },
         { key: "amount", label: "How much", span: 2, align: "end", cell: (r) => wasteAmount(r, l) },
-        { key: "value", label: "Cost, UGX", span: 1, align: "end", cell: (r) => figure(abs(cents(r.value))) },
+        { key: "value", label: "Cost, UGX", span: 2, align: "end", cell: (r) => figure(abs(cents(r.value))) },
         { key: "who", label: "Who", span: 2, cell: (r) => l.staff(r.byUserId) },
         { key: "at", label: "When", span: 1, cell: (r) => when(r.at, l.multiDay) },
       ],
@@ -730,7 +740,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         rows: [...a.rows].sort((x, y) => Math.abs(n(y.gap)) - Math.abs(n(x.gap))),
         phone: (r) => ({ title: String(r.item ?? ""), line: `Recipes ${amount(r.recipesSay, l.itemByName(r.item))} · left ${amount(r.leftTheStore, l.itemByName(r.item))}`, value: signedAmount(r.gap, l.itemByName(r.item)) }),
         side: [{ label: "Biggest gaps", lines: [...gaps].sort((x, y) => Math.abs(n(y.gap)) - Math.abs(n(x.gap))).slice(0, 5).map((r) => ({ key: String(r.item), label: String(r.item ?? ""), value: signedAmount(r.gap, l.itemByName(r.item)) })), quiet: "No gaps." }],
-        note: "Left the store is every way out except moves between stores, after count corrections.",
+        note: "Left the store counts every way stock went out, moves between stores apart.",
         empty: "No recipe used stock in this period.",
       };
     },

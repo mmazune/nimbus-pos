@@ -2,7 +2,7 @@ import { KitIcon } from "./KitIcon";
 import { Pill, type PillTone } from "./Pill";
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
 
-export type TableState = "free" | "open" | "notSent" | "ready" | "late" | "bill" | "joined" | "reserved" | "cleaning";
+export type TableState = "free" | "open" | "notSent" | "ready" | "late" | "bill" | "joined" | "reserved" | "cleaning" | "held";
 
 const STATE: Record<TableState, { word: string; tone: PillTone }> = {
   free: { word: "Free", tone: "green" },
@@ -14,6 +14,8 @@ const STATE: Record<TableState, { word: string; tone: PillTone }> = {
   reserved: { word: "Reserved", tone: "neutral" },
   cleaning: { word: "Cleaning", tone: "neutral" },
   joined: { word: "Joined", tone: "neutral" },
+  // T14 phase 4 (drawing Offline-Held): an order kept on this terminal while the line is down.
+  held: { word: "Held", tone: "amber" },
 };
 
 /** States with nobody on them: a white tile with the small shadow. */

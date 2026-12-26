@@ -288,7 +288,7 @@ export function PhoneOrderScreen(p: Props) {
                 </div>
                 <div>
                   {r.lines.map((l) => (
-                    <OrderLine key={l.key} flush quantity={l.quantity} name={l.name} choices={[choicesText(l), l.state === "voided" ? "Voided" : ""].filter(Boolean).join(" · ") || undefined} price={groupShillings(l.lineMinor)} state={l.state === "voided" ? "voided" : "sent"} onClick={p.rights.canVoidLine && l.state === "sent" ? () => { setOrderOpen(false); p.onLine(l); } : undefined} />
+                    <OrderLine key={l.key} flush quantity={l.quantity} name={l.name} choices={[choicesText(l), l.state === "voided" ? "Voided" : ""].filter(Boolean).join(" · ") || undefined} price={groupShillings(l.lineMinor)} state={l.state === "voided" ? "voided" : "sent"} onClick={(p.rights.canVoidLine || p.rights.canAskVoidLine) && l.state === "sent" ? () => { setOrderOpen(false); p.onLine(l); } : undefined} />
                   ))}
                 </div>
               </section>

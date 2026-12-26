@@ -99,6 +99,28 @@ export async function askFromSuggestion(ctx: Ctx, toStoreId: string, note?: stri
   return apiRequest<StoreRequest>(`/api/store-requests`, { ...ctx, method: "POST", body: { toStoreId, fromSuggestion: true, ...(note ? { note } : {}) } });
 }
 
+/**
+ * T14 (Kitchen-Store lift, T11 decision 28): a request of chosen items, each amount set by hand.
+ * Amounts go in base units (g, ml) or pieces, as the API reads them.
+ */
+export async function askForLines(ctx: Ctx, toStoreId: string, lines: Array<{ inventoryItemId: string; base: number; kind: StockKind | null | undefined }>) {
+  return apiRequest<StoreRequest>(`/api/store-requests`, {
+    ...ctx,
+    method: "POST",
+    body: {
+      toStoreId,
+      lines: lines.map((l) =>
+        l.kind === "WEIGHT" ? { inventoryItemId: l.inventoryItemId, amount: String(l.base), unit: "g" } : l.kind === "VOLUME" ? { inventoryItemId: l.inventoryItemId, amount: String(l.base), unit: "ml" } : { inventoryItemId: l.inventoryItemId, amount: String(l.base / 1000), unit: "piece" },
+      ),
+    },
+  });
+}
+
+/** One −/+ step on an asked amount: a piece, or half a kilo or litre. */
+export function askStep(kind: StockKind | null | undefined) {
+  return kind === "WEIGHT" || kind === "VOLUME" ? 500 : 1000;
+}
+
 export async function issueRequest(ctx: Ctx, id: string, lines?: Array<{ lineId: string; amount: string; unit: string }>) {
   return apiRequest<StoreRequest>(`/api/store-requests/${id}/issue`, { ...ctx, method: "POST", body: lines ? { lines } : {} });
 }

@@ -1,5 +1,5 @@
 /**
- * T8 phase 5 — Count, blind (drawings Store-Count, Store-Count-Phone): pick the store, start the
+ * T8 phase 5, T14 lift — Count, blind (drawings Store-Count, Store-Count-Phone): pick the store, start the
  * count; each item is typed as it is on the shelf and saved against the books at that second
  * (selling goes on). The counter sees no expected number while the count is open. Closing it posts
  * the differences and closes any trip that came short into that store. A difference over the
@@ -8,13 +8,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-import { Banner, Button, Card, Chip, Field, Pill, Row, RowGroup, Text } from "@/components/kit";
+import { Banner, Button, Card, Chip, Key, Pill, Row, RowGroup, Text } from "@/components/kit";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
-import { closeCount, codeOf, countLine, getCount, loadLevels, openCount, typedAmount, type Count } from "./stock-data";
+import { amountWords, closeCount, codeOf, countLine, getCount, loadLevels, openCount, typedAmount, type Count } from "./stock-data";
 
 export function CountScreen() {
   const { accessToken, branchId } = useAuth();
@@ -24,6 +24,7 @@ export function CountScreen() {
   const [storeId, setStoreId] = useState<string | null>(null);
   const [count, setCount] = useState<Count | null>(null);
   const [typed, setTyped] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "green" | "amber" | "red"; text: string } | null>(null);
   const q = useQuery({ queryKey: ["store", "levels", branchId], enabled: Boolean(ctx), queryFn: () => loadLevels(ctx!) });
@@ -49,16 +50,18 @@ export function CountScreen() {
     }
   }
 
-  async function save(itemId: string) {
-    if (!ctx || !count) return;
+  async function save(itemId: string): Promise<boolean> {
+    if (!ctx || !count) return false;
     const it = items.find((i) => i.inventoryItemId === itemId);
     setBusy(itemId);
     try {
       const t = typedAmount(typed[itemId] ?? "0", it?.kind);
       await countLine(ctx, count.id, itemId, t.amount, t.unit);
       setCount(await getCount(ctx, count.id));
+      return true;
     } catch (e) {
       setNotice({ tone: "red", text: errorWords(e, "Not saved. Try again.") });
+      return false;
     } finally {
       setBusy(null);
     }
@@ -84,6 +87,30 @@ export function CountScreen() {
 
   const lineIds = count ? (count.lines.length ? count.lines.map((l) => l.inventoryItemId) : items.map((i) => i.inventoryItemId)) : [];
   const unitOf = (k: string | null) => (k === "WEIGHT" ? "kg" : k === "VOLUME" ? "L" : "pieces");
+  // T14 (T11 decision 28's lift): the list beside one entry pane, "Item n of N", the kit's keypad.
+  const firstOpen = lineIds.find((id) => !saved.has(id)) ?? null;
+  const current = picked && lineIds.includes(picked) ? picked : firstOpen;
+  const at = current ? lineIds.indexOf(current) + 1 : 0;
+  const cur = current ? items.find((i) => i.inventoryItemId === current) : undefined;
+  const curTyped = current ? typed[current] ?? "" : "";
+  const press = (k: string) => {
+    if (!current) return;
+    setTyped((t) => {
+      const v = t[current] ?? "";
+      const next = k === "back" ? v.slice(0, -1) : k === "clear" ? "" : k === "." ? (v.includes(".") ? v : `${v || "0"}.`) : `${v}${k}`.replace(/^0(\d)/, "$1");
+      return { ...t, [current]: next.slice(0, 9) };
+    });
+  };
+  const countedWords = (id: string) => {
+    const l = count?.lines.find((x) => x.inventoryItemId === id);
+    const it = items.find((i) => i.inventoryItemId === id);
+    return l && l.counted !== null && l.counted !== undefined ? amountWords(Number(l.counted), it?.kind ?? null) : null;
+  };
+  async function saveAndNext() {
+    if (!current) return;
+    const ok = await save(current);
+    if (ok) setPicked(lineIds.find((id) => id !== current && !saved.has(id)) ?? null);
+  }
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-kit-14 overflow-y-auto px-kit-16 pb-kit-16 pt-kit-14 sm:px-kit-32 sm:pt-kit-16" data-store-count>
       {notice ? <Banner tone={notice.tone} title={notice.text} /> : null}
@@ -101,32 +128,77 @@ export function CountScreen() {
           </div>
         </Card>
       ) : (
-        <Card padding="regular" label="Counting">
-          <div className="flex flex-col gap-kit-8" data-store-counting={count.id}>
-            <RowGroup>
-              {lineIds.map((id) => {
-                const it = items.find((i) => i.inventoryItemId === id);
-                const done = saved.has(id);
-                return (
-                  <div key={id} className="grid grid-cols-1 items-end gap-kit-8 py-kit-8 md:grid-cols-3" data-count-item={it?.name}>
-                    <div className="flex items-center gap-kit-8">
-                      <Text variant="row">{it?.name ?? "An item"}</Text>
-                      {done ? <Pill tone="green">Saved</Pill> : null}
-                    </div>
-                    <Field label={`On the shelf, ${unitOf(it?.kind ?? null)}`} value={typed[id] ?? ""} onChange={(v) => setTyped((t) => ({ ...t, [id]: v.replace(/[^\d.]/g, "") }))} inputMode="decimal" />
-                    <Button tone="tonal" disabled={busy === id || !(typed[id] ?? "").length} onClick={() => void save(id)}>{done ? "Save again" : "Save"}</Button>
+        <div className={wide.phone ? "flex flex-col gap-kit-14" : "flex min-h-0 flex-1 items-start gap-kit-20"} data-store-counting={count.id}>
+          {wide.phone ? null : (
+            <div className="min-w-kit-0 flex-1"><Card padding="regular" label="Items to count">
+              <div className="flex min-h-0 flex-col gap-kit-8">
+                <Text variant="sup" tone="muted">You do not see what the books say. Selling carries on; each line is compared at the second you save it.</Text>
+                <RowGroup>
+                  {lineIds.map((id) => {
+                    const it = items.find((i) => i.inventoryItemId === id);
+                    const done = saved.has(id);
+                    return (
+                      <div key={id} data-count-item={it?.name}>
+                        <Row
+                          title={it?.name ?? "An item"}
+                          line={unitOf(it?.kind ?? null)}
+                          current={id === current}
+                          onClick={() => setPicked(id)}
+                          trailing={done ? <Pill tone="green">{`${countedWords(id) ?? ""} · Counted`.replace(/^ · /, "")}</Pill> : id === current ? <Pill tone="brand">Now</Pill> : undefined}
+                        />
+                      </div>
+                    );
+                  })}
+                </RowGroup>
+              </div>
+            </Card></div>
+          )}
+          <div className={wide.phone ? undefined : "w-kit-sheet-side flex-none"}><Card padding="regular" label="Count this item">
+            <div className="flex flex-col gap-kit-12" data-count-pane data-count-item-now={cur?.name}>
+              {current ? (
+                <>
+                  <Text variant="cap" tone="muted">{`Item ${at} of ${lineIds.length} · ${saved.size} counted`}</Text>
+                  <div className="flex items-baseline justify-between gap-kit-12">
+                    <Text variant="h" as="h2">{cur?.name ?? "An item"}</Text>
+                    <Text variant="sup" tone="muted">{unitOf(cur?.kind ?? null)}</Text>
                   </div>
-                );
-              })}
-            </RowGroup>
-            {/* Close is the one filled action only once every line is counted. */}
-            <Button tone={saved.size >= lineIds.length ? "filled" : "text"} disabled={busy === "close"} onClick={() => void close()}>
-              {saved.size >= lineIds.length ? "Close the count" : `Close the count · ${lineIds.length - saved.size} not counted`}
-            </Button>
-          </div>
-        </Card>
+                  <div className="flex min-h-kit-row items-center justify-end rounded-kit-control bg-kit-field px-kit-16" aria-live="polite" data-count-typed>
+                    <span className="text-kit-big text-kit-text">{curTyped || "0"}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-kit-8 rounded-kit-control bg-kit-canvas p-kit-8" data-count-keys>
+                    {["1", "2", "3", "4", "5", "6", "7", "8", "9", cur?.kind === "COUNT" || !cur?.kind ? "clear" : ".", "0", "back"].map((k) => (
+                      <Key key={k} size="pin" label={k === "back" ? "⌫" : k === "clear" ? "Clear" : k} name={k === "back" ? "Delete one digit" : k === "clear" ? "Clear the number" : k === "." ? "Point" : undefined} disabled={busy === current} onPress={() => press(k)} />
+                    ))}
+                  </div>
+                  <Button tone="filled" disabled={busy === current || !curTyped.length} onClick={() => void saveAndNext()}>
+                    {busy === current ? "Saving…" : `Save ${curTyped || "0"} and next`}
+                  </Button>
+                </>
+              ) : (
+                <Text variant="body" tone="muted">Every item is counted. Close the count to post the differences.</Text>
+              )}
+              {/* Close is the one filled action only once every line is counted. */}
+              <Button tone={current ? "text" : "filled"} disabled={busy === "close"} onClick={() => void close()}>
+                {saved.size >= lineIds.length ? "Close the count" : `Close the count · ${lineIds.length - saved.size} not counted`}
+              </Button>
+            </div>
+          </Card></div>
+          {wide.phone ? (
+            <Card padding="regular" label="Items to count">
+              <RowGroup>
+                {lineIds.map((id) => {
+                  const it = items.find((i) => i.inventoryItemId === id);
+                  return (
+                    <div key={id} data-count-item={it?.name}>
+                      <Row title={it?.name ?? "An item"} line={unitOf(it?.kind ?? null)} current={id === current} onClick={() => setPicked(id)} trailing={saved.has(id) ? <Pill tone="green">Counted</Pill> : undefined} />
+                    </div>
+                  );
+                })}
+              </RowGroup>
+            </Card>
+          ) : null}
+        </div>
       )}
-      {wide.phone ? null : <Row title="Selling goes on while you count" line="Each line is compared with the books at the second it is saved." />}
     </div>
   );
 }

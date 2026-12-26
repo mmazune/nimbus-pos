@@ -3,9 +3,9 @@
  * they hold now and what they sold today; tap a person to see their tables, pick the ones to move,
  * pick who takes them, and move them (T2's transfer-server for each bill, as Change waiter does).
  *
- * Differences from the drawing (T8 decision 23): there is no route that lists who is on shift, so
- * "On now / Later today / Off" and "On since 16:02" are left out (listed for T9); the people shown
- * are those holding tables now, then everyone else on the staff list. "Sold today" adds the bills
+ * T14 phase 2: "On now" and "on since 16:02" come from T13's GET /api/shifts/on-now; tables move
+ * only to someone on shift. "Later today" and "Off" are still left out (there is no rota: T14
+ * report). Without pos:shift:read the screen falls back to who holds tables. "Sold today" adds the bills
  * each person opened today among the newest 200 of the branch (the order list has no date filter),
  * and says so when the list was cut.
  */
@@ -23,6 +23,18 @@ import { formatMoney, toMinor } from "../order/data/money";
 import { errorWords } from "../shared/words";
 
 type Ord = { id: string; status: string; userId: string | null; tableId: string | null; table?: { label?: string | null } | null; total?: string | number | null; createdAt?: string | null };
+
+type OnNow = { shiftId: string; userId: string; name: string | null; roles: string[]; jobRoles: string[]; since: string };
+
+function roleWord(p: OnNow) {
+  const raw = p.jobRoles[0] ?? p.roles[0] ?? "";
+  const w = raw.replace(/_/g, " ").toLowerCase();
+  return w ? w.charAt(0).toUpperCase() + w.slice(1) : "On shift";
+}
+
+function hhmm(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kampala" });
+}
 
 function startOfToday() {
   const d = new Date();
@@ -43,6 +55,16 @@ export function TeamScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
+  // T14 phase 2: who is on shift now (T13's GET /api/shifts/on-now). A person without
+  // pos:shift:read gets 403: the screen falls back to who holds tables, as before.
+  const onNowQ = useQuery({
+    queryKey: ["supervisor", "team", "on-now", branchId],
+    enabled: Boolean(ctx),
+    refetchInterval: 20_000,
+    retry: false,
+    queryFn: () => apiRequest<{ data: OnNow[]; total: number; at: string }>("/api/shifts/on-now", ctx!),
+  });
+  const onNow = onNowQ.data?.data ?? null;
   const q = useQuery({
     queryKey: ["supervisor", "team", branchId],
     enabled: Boolean(ctx),
@@ -78,11 +100,21 @@ export function TeamScreen() {
     return [...by.values()].sort((a, b) => b.tables.length - a.tables.length || a.name.localeCompare(b.name));
   }, [d]);
   const holding = people.filter((p) => p.tables.length > 0);
-  const shown = view === "tables" ? holding : people;
+  const shiftOf = (userId: string) => onNow?.find((s) => s.userId === userId) ?? null;
+  // On now: everyone with an open shift (and anyone holding a table without one, so no table is hidden).
+  const onShift = onNow ? people.filter((p) => shiftOf(p.userId) || p.tables.length > 0) : [];
+  const [viewPicked, setViewPicked] = useState(false);
+  const shownView = onNow && !viewPicked && view === "tables" ? "now" : view;
+  const shown = shownView === "now" ? onShift : shownView === "tables" ? holding : people;
   const chosen = people.find((p) => p.userId === person) ?? null;
-  const targets = people.filter((p) => p.userId !== chosen?.userId && (p.tables.length > 0 || d?.staff.some((s) => s.userId === p.userId)));
+  // Tables go to someone on shift when the shift list is known; otherwise to anyone on the staff list.
+  const targets = people.filter((p) => p.userId !== chosen?.userId && (onNow ? Boolean(shiftOf(p.userId)) : p.tables.length > 0 || d?.staff.some((s) => s.userId === p.userId)));
 
-  useTouchHeader({ title: "Team", summary: d ? `${holding.length === 1 ? "1 person holds" : `${holding.length} people hold`} tables` : undefined, asAt: q.dataUpdatedAt || undefined });
+  useTouchHeader({
+    title: "Team",
+    summary: onNow ? `On shift now · ${onNow.length === 1 ? "1 person" : `${onNow.length} people`}` : d ? `${holding.length === 1 ? "1 person holds" : `${holding.length} people hold`} tables` : undefined,
+    asAt: q.dataUpdatedAt || undefined,
+  });
 
   async function move() {
     if (!ctx || !chosen || !to || picked.length === 0) return;
@@ -108,20 +140,24 @@ export function TeamScreen() {
         <Segmented
           label="Who"
           options={[
+            ...(onNow ? [{ key: "now", label: `On now · ${onNow.length}` }] : []),
             { key: "tables", label: `Holding tables · ${holding.length}` },
             { key: "everyone", label: "Everyone" },
           ]}
-          value={view}
-          onChange={(k) => setView(k as "tables" | "everyone")}
+          value={shownView}
+          onChange={(k) => {
+            setViewPicked(k !== "now");
+            setView(k === "now" ? "tables" : (k as "tables" | "everyone"));
+          }}
         />
-        {!d ? <Text variant="body" tone="muted">Reading the team…</Text> : shown.length === 0 ? <Text variant="body" tone="muted">Nobody holds a table now.</Text> : null}
+        {!d ? <Text variant="body" tone="muted">Reading the team…</Text> : shown.length === 0 ? <Text variant="body" tone="muted">{shownView === "now" ? "Nobody has started a shift yet." : "Nobody holds a table now."}</Text> : null}
         <RowGroup>
           {shown.map((p) => (
             <Row
               key={p.userId}
               initials={p.name.split(" ").map((w) => w.charAt(0)).join("").slice(0, 2)}
               title={p.name}
-              line={`${p.tables.length === 1 ? "1 table" : `${p.tables.length} tables`} open · sold ${formatMoney(p.soldMinor).replace(" ", "\u00a0")} today`}
+              line={`${shiftOf(p.userId) ? `${roleWord(shiftOf(p.userId) as OnNow)} · on since ${hhmm((shiftOf(p.userId) as OnNow).since)} · ` : ""}${p.tables.length === 1 ? "1 table" : `${p.tables.length} tables`} open · sold ${formatMoney(p.soldMinor).replace(" ", "\u00a0")} today`}
               current={p.userId === person}
               chevron
               onClick={() => { setPerson(p.userId); setPicked([]); setTo(null); setNotice(null); }}
