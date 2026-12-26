@@ -311,6 +311,8 @@ test("7. the kitchen store asks the main store and receives short; a staff meal 
   if (!k) k = await api<Json>(m, "POST", "/stores", { name: "Kitchen store", kind: "POINT", feedsFromStoreId: main.id });
   for (const st of ["KITCHEN", "COLD_KITCHEN", "DESSERT"]) await api(m, "PUT", `/stores/stations/${st}`, { storeId: k!.id });
   for (const [storeId, amount] of [[main.id, "100"], [k!.id, "11"]] as const) await api(m, "POST", "/stock/opening", { inventoryItemId: bun, amount, unit: "piece", storeId }, [200, 201, 409]);
+  // The kitchen store holds the mince the chef works from (the take-out lists only this store's items).
+  await api(m, "POST", "/stock/opening", { inventoryItemId: mince, amount: "5", unit: "kg", storeId: k!.id }, [200, 201, 409]);
   const keeper = (await as("store1")).token;
   await api(keeper, "PUT", `/stores/${k!.id}/levels/${bun}`, { minimum: "12", fillTo: "36", unit: "piece" });
 

@@ -320,10 +320,8 @@ test("phase 4: the line drops; the order is held on the terminal, the tile says 
     if (await leave.count()) await leave.first().click();
     await expect(page.locator("[data-held-bar][data-line=down]")).toBeVisible({ timeout: 30_000 });
     const tile = page.locator(`[data-floor-table-id="${table.id}"]`).first();
-    const zone = ({ B: "Bar", M: "Main hall", T: "Terrace", V: "VIP" } as Record<string, string>)[table.label.charAt(0)];
-    if (zone) await page.getByRole("button", { name: new RegExp(`^${zone}`) }).first().click();
-    const allTab = page.getByRole("tab", { name: /^All tables$/ });
-    if (await allTab.count()) await allTab.first().click();
+    // The held order is this waiter's own: "My tables" shows it whatever area the floor opened on.
+    await page.getByRole("tab", { name: /^My tables/ }).first().click();
     await expect(tile).toContainText("Held");
     await shot(page, `Offline-Held${s.tag}`);
     await rule10(page, `Offline held ${s.w}`, log);
