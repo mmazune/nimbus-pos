@@ -60,6 +60,9 @@ for (const s of SIZES) {
     if (s.w < 640) await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
     const print = page.getByRole("button", { name: "Print bill" }).first();
     await print.click();
+    // T14: "Print bill" opens the bill first; its own button prints it (version 1).
+    await page.getByRole("dialog").getByRole("button", { name: /^Print bill · / }).click();
+    await expect(page.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "1");
     const done = page.getByRole("button", { name: "Done" });
     if (await done.count()) await done.first().click();
 

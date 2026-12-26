@@ -16,7 +16,7 @@ import { LAPTOP, PHONE, businessDay, costTheBurger, parseCsv, prove, signIn, sto
  */
 test.describe.configure({ mode: "serial" });
 
-type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Json = Record<string, any>;
 
 /** Drawn report screens (SCREENS-2 group 9 and Manager-Waste-Report), by key. */
 const DRAWN: Record<string, string> = {
@@ -64,15 +64,21 @@ test("every report opens on its answer, filters by date and downloads its CSV", 
     const url = r.key === "waste" ? "/manager/reports/waste" : `/manager/reports/${r.key}`;
     await lap.goto(url);
     await answered(lap);
+    // T14 (a T12 D18 lift): "to buy" is a list of now; it has no period, so no date chips.
+    if (r.key === "to-buy") {
+      await expect(lap.getByRole("button", { name: "Yesterday", exact: true })).toHaveCount(0);
+    }
     // Filter by date: Yesterday, and the request carries yesterday's business day.
-    const asked = lap.waitForRequest((q) => q.url().includes(`/api/report-book/${r.key}?`) && /from=\d{4}-\d{2}-\d{2}/.test(q.url()) && !q.url().includes("format=csv"));
-    await lap.getByRole("button", { name: "Yesterday", exact: true }).click();
-    const req = await asked;
-    const from = new URL(req.url()).searchParams.get("from");
-    expect(lap.url(), `${r.key}: the period is in the address`).toContain(`from=${from}`);
-    await expect(lap.getByRole("button", { name: "Yesterday", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await lap.getByRole("button", { name: "Today", exact: true }).click();
-    await answered(lap);
+    if (r.key !== "to-buy") {
+      const asked = lap.waitForRequest((q) => q.url().includes(`/api/report-book/${r.key}?`) && /from=\d{4}-\d{2}-\d{2}/.test(q.url()) && !q.url().includes("format=csv"));
+      await lap.getByRole("button", { name: "Yesterday", exact: true }).click();
+      const req = await asked;
+      const from = new URL(req.url()).searchParams.get("from");
+      expect(lap.url(), `${r.key}: the period is in the address`).toContain(`from=${from}`);
+      await expect(lap.getByRole("button", { name: "Yesterday", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await lap.getByRole("button", { name: "Today", exact: true }).click();
+      await answered(lap);
+    }
     // Download the CSV: the server's file, with a header row.
     const dl = lap.waitForEvent("download");
     await lap.getByRole("button", { name: "Download", exact: true }).click();
@@ -218,7 +224,9 @@ test("a day that will not close: three loose ends, each cleared its own way, the
   expect(refused.status, "close refused with loose ends").toBe(409);
 
   // 1. The open table: a walk-out, with what happened.
-  await lap.locator('[data-loose-end="OPEN_TABLE"]').getByRole("button", { name: "Walk-out" }).click();
+  // T14 (a T12 D18 lift): the row keeps its usual way out; Walk-out is under "Other ways".
+  await lap.locator('[data-loose-end="OPEN_TABLE"]').getByRole("button", { name: "Other ways" }).click();
+  await lap.getByRole("dialog").getByRole("button", { name: "Walk-out" }).click();
   await lap.getByRole("dialog").getByLabel("What happened").fill("Left without paying after the band");
   await prove(lap, "Day-Close-Walk-Out");
   await lap.getByRole("dialog").getByRole("button", { name: "Walk-out" }).click();

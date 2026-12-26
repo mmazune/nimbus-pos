@@ -146,14 +146,22 @@ test("writes from the screens reach the server", async ({ browser }) => {
   await lap.getByLabel("Hot kitchen").selectOption({ label: "Kitchen store" });
   await expect(lap.getByText("Hot kitchen now takes from Kitchen store.")).toBeVisible();
   expect((await venue.ok("manager1", "GET", "stores")).stations.find((l: { station: string }) => l.station === "KITCHEN")?.storeId).toBe(kitchen.id);
+  // T14: the journeys before this spec put mince in the main store on the same venue (an opening and a
+  // delivery), so the minimum is set above what the server says is there: mince is then below it.
+  const lv = await venue.ok("manager1", "GET", "stock/levels");
+  const inMain = ((lv.levels ?? []) as Array<{ inventoryItemId: string; storeId?: string; onHand: number | string }>)
+    .filter((l) => l.inventoryItemId === mince.id && (!l.storeId || l.storeId === stores.stores.find((x: { kind: string }) => x.kind === "MAIN")?.id))
+    .reduce((a, l) => a + Number(l.onHand), 0);
+  const minKg = Math.ceil(inMain / 1000) + 5;
+  const fillKg = minKg + 15;
   await lap.getByRole("button", { name: /^Main store/ }).click();
   await lap.getByLabel("Item").selectOption({ label: `${mince.name} · kg` });
-  await lap.getByLabel("Minimum, kg", { exact: true }).fill("5");
-  await lap.getByLabel("Fill to, kg", { exact: true }).fill("20");
+  await lap.getByLabel("Minimum, kg", { exact: true }).fill(String(minKg));
+  await lap.getByLabel("Fill to, kg", { exact: true }).fill(String(fillKg));
   await lap.getByRole("button", { name: "Save minimum and fill-to" }).click();
-  await expect(lap.getByText(/goes on the list, filled to 20 kg/)).toBeVisible();
+  await expect(lap.getByText(new RegExp(`goes on the list, filled to ${fillKg} kg`))).toBeVisible();
 
-  // To buy: mince is below its minimum (nothing in store), so it turns into an order.
+  // To buy: mince is below its minimum, so it turns into an order.
   await lap.goto("/manager/stock/to-buy");
   await lap.getByLabel("Supplier").fill("Lakeview Butchery");
   await lap.getByRole("button", { name: /^Order 1 item/ }).click();

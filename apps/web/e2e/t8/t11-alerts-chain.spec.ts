@@ -158,7 +158,16 @@ test("mobile money pending: on the cashier's Till until the code is entered", as
   const c = await terminal(browser, WIDE);
   await pinSignIn(c.page, "cashier1");
   await c.page.goto("/cashier/till");
-  const before = await badge(c.page, "till");
+  // T14: read the count once the bar has loaded it and it holds (earlier specs on this venue may leave
+  // pending payments; read too soon, "before" was 0 while the bar then showed them).
+  await c.page.waitForLoadState("networkidle");
+  let before = await badge(c.page, "till");
+  for (let i = 0; i < 10; i++) {
+    await c.page.waitForTimeout(1_000);
+    const again = await badge(c.page, "till");
+    if (again === before) break;
+    before = again;
+  }
   const cashier = (await as("cashier1")).token;
   const p = await api<Json>(cashier, "POST", `/pos/orders/${o.id}/payments/pending`, { amount: "5000" });
   await expect.poll(() => badge(c.page, "till"), { timeout: 15_000 }).toBe(before + 1);
