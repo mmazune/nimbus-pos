@@ -6,6 +6,7 @@ import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { LoginDto, PinLoginDto, RefreshDto } from './dto';
+import { accessSignOptions } from './token-keys';
 import { SessionPlatform, SessionSource } from '@prisma/client';
 
 interface RequestMeta {
@@ -40,7 +41,6 @@ export interface AuthMeCurrentUser {
 
 @Injectable()
 export class AuthService {
-  private readonly accessSecret: string;
   private readonly refreshSecret: string;
   private readonly accessTtl: string;
   private readonly refreshTtl: string;
@@ -52,7 +52,6 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly audit: AuditService,
   ) {
-    this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET', 'nimbus-dev-access-secret');
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET', 'nimbus-dev-refresh-secret');
     this.accessTtl = this.config.get<string>('JWT_ACCESS_TTL', '15m');
     this.refreshTtl = this.config.get<string>('JWT_REFRESH_TTL', '7d');
@@ -670,10 +669,11 @@ export class AuthService {
     roles: AuthRoleClaim[] = [],
     permissions: string[] = [],
   ): string {
-    return this.jwt.sign({ sub: userId, email, jti, roles, permissions }, {
-      secret: this.accessSecret,
-      expiresIn: this.accessTtl,
-    } as any);
+    // T15 2b(a): signed by the key ring's private key, with its kid in the header.
+    return this.jwt.sign(
+      { sub: userId, email, jti, roles, permissions },
+      accessSignOptions(this.accessTtl),
+    );
   }
 
   private extractAuthClaims(user: {

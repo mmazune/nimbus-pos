@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { accessSignOptions } from './token-keys';
+import { rightsHere } from '../../common/auth/rights-here';
 import * as crypto from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
@@ -33,7 +35,6 @@ const SALT_ROUNDS = 12;
 @Injectable()
 export class QuickPinService {
   private readonly pinPepper: string;
-  private readonly accessSecret: string;
   private readonly accessTtl: string;
   private readonly refreshTtlMs: number;
 
@@ -44,7 +45,6 @@ export class QuickPinService {
     private readonly audit: AuditService,
   ) {
     this.pinPepper = this.config.get<string>('QUICK_PIN_PEPPER', 'nimbus-dev-pin-pepper');
-    this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET', 'nimbus-dev-access-secret');
     this.accessTtl = this.config.get<string>('JWT_ACCESS_TTL', '15m');
     const refreshTtl = this.config.get<string>('JWT_REFRESH_TTL', '7d');
     this.refreshTtlMs = this.parseTtlToMs(refreshTtl);
@@ -364,6 +364,12 @@ export class QuickPinService {
       if (!actorMember) {
         throw new NotFoundException('User not found');
       }
+      // T15 (RF R2): and hold the right to manage people in that branch, by the roles that apply
+      // there (a role held in another organisation or branch does not count).
+      const here = await rightsHere(this.prisma, actorUserId, { organizationId: orgId, branchId });
+      if (!here.permissions.includes('identity:user:write')) {
+        throw new NotFoundException('User not found');
+      }
     }
 
     const now = new Date();
@@ -581,21 +587,32 @@ export class QuickPinService {
       where: { userId: actorUserId, status: 'ACTIVE' },
       select: { organizationId: true, branchId: true },
     });
-    const owner = await this.prisma.userRole.findFirst({
+    // T15 (RF R2): an owner acts across the organisations where the Owner role applies: an
+    // ACTIVE membership held as Owner there, or an Owner role scoped to it. An Owner role with no
+    // organisation applies in every organisation the owner works in, as before (RT6 R10). An
+    // owner of venue B who is a Waiter in venue A is a Waiter in A.
+    const ownerRoles = await this.prisma.userRole.findMany({
       where: { userId: actorUserId, role: { name: 'Owner' } },
-      select: { id: true },
+      select: { orgId: true },
     });
+    const ownerMemberships = await this.prisma.membership.findMany({
+      where: { userId: actorUserId, status: 'ACTIVE', role: { name: 'Owner' } },
+      select: { organizationId: true },
+    });
+    const myOrgs = new Set(mine.map((m) => m.organizationId));
+    const ownerOrgs = new Set<string>([
+      ...ownerMemberships.map((m) => m.organizationId),
+      ...ownerRoles.map((r) => r.orgId).filter((o): o is string => !!o),
+      ...(ownerRoles.some((r) => r.orgId === null) ? [...myOrgs] : []),
+    ]);
     const shared = await this.prisma.membership.findFirst({
-      where: owner
-        ? {
-            userId: targetUserId,
-            organizationId: { in: [...new Set(mine.map((m) => m.organizationId))] },
-          }
-        : {
-            userId: targetUserId,
-            status: 'ACTIVE',
-            branchId: { in: [...new Set(mine.map((m) => m.branchId))] },
-          },
+      where: {
+        userId: targetUserId,
+        OR: [
+          { organizationId: { in: [...ownerOrgs].filter((o) => myOrgs.has(o)) } },
+          { status: 'ACTIVE', branchId: { in: [...new Set(mine.map((m) => m.branchId))] } },
+        ],
+      },
       select: { id: true },
     });
     if (!shared) throw new NotFoundException('User not found');
@@ -779,12 +796,10 @@ export class QuickPinService {
 
     // Create access token with short-lived auth claims so every protected
     // request does not reload the full role-permission graph.
+    // T15 2b(a): signed by the key ring's private key, with its kid in the header.
     const accessToken = this.jwt.sign(
       { sub: user.id, email: user.email, jti, roles, permissions },
-      {
-        secret: this.accessSecret,
-        expiresIn: this.accessTtl,
-      } as any,
+      accessSignOptions(this.accessTtl),
     );
 
     // Create refresh token

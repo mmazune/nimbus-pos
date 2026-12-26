@@ -15,8 +15,9 @@ import { JwtStrategy } from './jwt.strategy';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
+      // T15 2b(a): no shared secret; every access token is signed with the key ring
+      // (token-keys.ts) and checked by the key its kid names (jwt.strategy.ts).
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_ACCESS_SECRET', 'nimbus-dev-access-secret'),
         signOptions: {
           expiresIn: config.get<string>('JWT_ACCESS_TTL', '15m'),
         } as any,
