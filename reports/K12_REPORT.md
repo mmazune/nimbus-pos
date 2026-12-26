@@ -35,7 +35,7 @@ Done. Every Done-when line is proven below or settled by a numbered decision. Al
 - `packages/db/prisma/seed.ts` (8 comments) and `apps/web/src/lib/accounting/route-registry.ts:829` (a string value, not a comment): left alone, see D4.
 Nothing reads, imports or runs a removed path.
 
-**2. Gates green; e2e no worse than the baseline.** [emulation] All of these ran through loadmaster on `22ba0dc8`. `6929cb39` changes only `CLAUDE.md`, and check:repo was green again after it.
+**2. Gates green; e2e no worse than the baseline.** [emulation] All of these ran through loadmaster on `22ba0dc8`. Everything except e2e and install ran again on the final commit (see "Final run on HEAD" below). Since `22ba0dc8`, the only code-file change is two comment lines (one API, one web), from the fresh review.
 
 | Check | Baseline | HEAD |
 |---|---|---|
@@ -55,17 +55,26 @@ The e2e failing test names were diffed against the baseline (`reports/proof/K12/
 
 `api-eslint` on the eight API files touched by 3.5 reports 426 hits: 367 `prettier/prettier`, 57 `no-explicit-any`, 2 `no-unused-vars`. None of them sits on a line K12 changed: each hit's line was checked against the diff hunks, and the count is 0 (D10).
 
-**3. `src` shows comment lines only, apart from the empty packages.** [emulation] `git diff --stat archive/pre-cleanup-2026-12 HEAD` over `apps/api/src`, `apps/web/src`, `packages/shared`, `apps/desktop` and `apps/mobile` shows 47 files changed, 56 insertions and 102 deletions. Of those:
-- 42 files are in `apps/api/src` and `apps/web/src`: +56 and −69 lines. Every added or removed line was filtered for comment form. The only two lines that do not start with a comment marker sit inside a CSS `/* */` block in `globals.css`.
+**Final run on HEAD** [emulation], after the last code-file change (`609c69a5`):
+- passed: api-typecheck, api-build, web-typecheck, web-build, web-lint;
+- api-unit: 1,288 of 1,288 passed;
+- check:event, check:ui and check:repo green;
+- api-eslint: the same 426 hits, none on a changed line;
+- the production crawl again gave 57 × 200, 10 × 307 and the `/kit` 404, with no 5xx.
+
+The API e2e ran on `22ba0dc8`. Since then, one API comment line has changed.
+
+**3. `src` shows comment lines only, apart from the empty packages.** [emulation] `git diff --stat archive/pre-cleanup-2026-12 HEAD -- 'apps/*/src/*' 'packages/*/src/*'` shows 45 files changed, 58 insertions and 78 deletions. Of those:
+- 42 files are in `apps/api/src` and `apps/web/src`: 53 hunks, +58 and −71 lines. Every added or removed line was filtered for comment form. The only two lines that do not start with a comment marker sit inside a CSS `/* */` block in `globals.css`.
 - The rest are the three empty packages removed whole (`apps/desktop`, `apps/mobile`, `packages/shared`; only `packages/shared/src/index.ts` had code, 5 lines) and two empty `.gitkeep` files under `apps/api/src`.
 Proof that no screen changed:
-- The web production build on HEAD matches the baseline build. All 113 static files and all 71 server pages are identical, apart from the build-id folder name and the key order of two manifests, which are equal once the keys are sorted.
+- The web production build matches the baseline build. All 113 static files, which are everything the browser loads, are byte-identical apart from the build-id folder name. On the server side, two manifests are equal once their keys are sorted. On the final commit, four server page files differ only in webpack's numeric module ids, and are equal once the digits are normalised.
 - A fresh reviewer read every hunk on its own (see QA).
-The glob pathspec `'apps/*/src'` written in the prompt matches nothing in git without `:(glob)`, so the stat used explicit paths.
+Written as `'apps/*/src'`, the pathspec matches nothing, because a git wildcard must match the whole file path. `'apps/*/src/*'` gives the stat above.
 
 **4. A fresh reader with only `CLAUDE.md` answers correctly.** [emulation] A subagent was given a copy of `CLAUDE.md` and told to read nothing else. It answered all three questions with the commands:
 - Tests: `loadmaster run api-unit`; for e2e, the `psql … CREATE DATABASE`, the two exports, `db-migrate-deploy`, `db-seed`, `api-e2e`.
-- Never: 25 prohibitions, all correct.
+- Never: every rule in "Rules that never bend", plus the loadmaster-only, no `--fix` and no `migrate dev` rules, all correct.
 - What to build next: `docs/direction/v3/11_RUN_ORDER.md`, with `10_MILESTONES`, `01-decisions.md` and `00_DIRECTION.md`.
 It named four gaps, all now closed in `6929cb39`: the DROP command, the create line for `nimbus-pg`, what `<track>` means, and how the Playwright suites run.
 Every command in `CLAUDE.md` was also run once:
@@ -106,14 +115,14 @@ The only screen-file change is comment text. A full screenshot and scoring round
    - `/kit` returned 404, as designed (the kit gallery is dev-only);
    - none returned a 5xx;
    - the server log shows no errors.
-   The list is in `reports/proof/K12/web-prod-routes.txt`.
+   The list is in `reports/proof/K12/web-prod-routes.txt`. The crawl was also seen red: with the server stopped, all 68 routes came back 000 (`web-prod-routes-red-server-down.txt`).
 3. A fresh reviewer subagent read the src diff hunk by hunk. Its verdict is recorded in `.claude/qa/last-run.json`.
 
 ## Decisions taken
 
 - D1. "The default e2e run" is the API e2e suite (`apps/api/test/jest-e2e.json`, loadmaster `api-e2e`) on a throwaway database. Playwright needs a whole stack with demo logins, and no prompt asked for it.
 - D2. `nimbus-pg` did not exist. I created it as LOCAL-RUN describes (`postgres:16-alpine`, `127.0.0.1:55432`, trust) and left it running for other sessions. Only the `k12_*` databases are dropped.
-- D3. One push at the end, of `k12/deep-clean-1` only. The tag stays local.
+- D3. Push `k12/deep-clean-1` only; the tag stays local. Amended: there are two pushes, the first at `6e6b6b76` and a second after the final review fixes.
 - D4. The eight citation comments in `packages/db/prisma/seed.ts` stay, because that folder is forbidden to this prompt. The `observed` string at `route-registry.ts:829` stays, because it is a value, not a comment. Both name the B5.7 report or a manager-settings doc and read nothing. A prompt that may touch them can drop them.
 - D5. The sweep in 3.5 went beyond `ai/*.md`. It also took out citations of the other removed documents (`docs/manager-settings-docs`, `docs/supervisor-ui-docs`, `docs/UI_SYSTEM.md`, `docs/TESTING_AND_QA.md`), so Done-when 1 holds. Odoo picture citations now point to `docs/direction/v3/reference/odoo/`.
 - D6. `CLAUDE.md` runs the API with `corepack pnpm@8.15.0 --filter @nimbus-pos/api dev`, not `pnpm dev:api`. Turbo's strict env mode drops the shell's `API_PORT` and `DATABASE_URL`.
@@ -126,7 +135,7 @@ The only screen-file change is comment text. A full screenshot and scoring round
 ## Left out and why
 
 - Nothing in the prompt's scope is left out.
-- I could not stop process 46289, a `nest start --watch` that my first `pnpm dev:api` started: the router's kill guard refused it, because it cannot see the parent link. It listens on no port. Moses can stop it with `kill 46289`.
+- I could not stop process 46289, a `nest start --watch` that my first `pnpm dev:api` started: the router's kill guard refused it, because it cannot see the parent link. When an API file changed, it started the API again on port 3001. I stopped that listener (pid 83939). The watcher will start it again on the next API file change in this folder. Moses can stop it with `kill 46289`.
 
 ## Skill updates proposed
 
@@ -138,7 +147,16 @@ The only screen-file change is comment text. A full screenshot and scoring round
 | Date | Project | Symptom | Cause | Rule | Check | Skill |
 |---|---|---|---|---|---|---|
 | 26 Dec 2026 | Nimbus POS | `pnpm dev:api` started on 3001 with no database | turbo strict env mode drops shell variables | Run app servers with `pnpm --filter <pkg> dev` when the env comes from the shell | Run every command the memory file names once, and curl the health route | build-start |
-| 26 Dec 2026 | Nimbus POS | `git diff --stat tag -- 'apps/*/src'` printed nothing | git pathspecs do not glob `*` across directories without `:(glob)` | Name the paths, or use `':(glob)apps/*/src/**'` | Count the files in the stat, never trust an empty one | slow-qa |
+| 26 Dec 2026 | Nimbus POS | `git diff --stat tag -- 'apps/*/src'` printed nothing | a git wildcard pathspec must match the whole file path | Write `'apps/*/src/*'`, or name the paths | Count the files in the stat, never trust an empty one | slow-qa |
+| 26 Dec 2026 | Nimbus POS | a stopped dev API came back on 3001 later | its `nest --watch` parent outlived the kill and restarted it on a file change | Stop the whole process tree you start, watcher first, by the pids recorded at start | `lsof -iTCP:<port> -sTCP:LISTEN` after every stop and before the report | build-start |
+
+## You need to
+
+1. **Rotate the tokens** that were in the newman dumps, `_qa-logs`, the Postman environment and the demo credentials file. They are gone from HEAD but are still in git history and at the tag. They were deleted unread, so I cannot say which.
+2. **Push the tag** when you agree: `git push origin archive/pre-cleanup-2026-12`. The `apps/web/README.md` pointer and the rollback both rely on it.
+3. **Merge** `k12/deep-clean-1` into `rebuild/main` on your word.
+4. **Stop the stray watcher**: `kill 46289`.
+5. **Note:** the `nimbus-pg` container was created by this run and left running for the other sessions (D2).
 
 ## Rollback
 
