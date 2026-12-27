@@ -65,6 +65,14 @@ const MORE: Record<BackOfficeRole, readonly Group[]> = {
         { title: "Reports", line: "Sales and stock", href: "/owner/reports", icon: "reportsChart" },
       ],
     },
+    {
+      // J1 (D22): what only the Owner may open on a till, an accountant's password, starts here.
+      label: "People",
+      places: [
+        { title: "Staff", line: "People, roles, PINs and password resets", href: "/manager/staff/directory", icon: "staff" },
+        { title: "Invite a manager or accountant", line: "By email; opened on the till", href: "/manager/staff/invitations", icon: "plus" },
+      ],
+    },
   ],
   accountant: [
     {

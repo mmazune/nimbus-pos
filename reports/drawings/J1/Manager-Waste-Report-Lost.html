@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manager, waste report, lost between stores</title>
+<link rel="stylesheet" href="../../../design/screens/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- J1 drawing (D21), from Manager-Waste-Report: "Lost between stores" joins the four tiles; staff meals,
+     never waste, move to their own card at the side with the same figure. A reading screen: no filled
+     button. Fictional cast; figures are samples. Awaiting the owner. -->
+<div class="ab" style="width: 1440px; height: 900px">
+  <header class="bar">
+    <a class="mark" href="#"><i></i>Nimbus POS</a>
+    <nav aria-label="Main"><a href="#">Floor</a><a href="#">Menu</a><a class="on" aria-current="page" href="#">Stock</a><a href="#">Staff</a><a href="#">More</a></nav>
+    <span class="grow"></span>
+    <span class="clock">Tapas Downtown</span>
+    <button class="who" aria-label="Account">PK</button>
+  </header>
+  <div class="cp"><span class="crumb">Stock › Reports ›</span><h1 class="t-row">Waste and sold out</h1><span class="t-sup muted">Mon 16 to Sun 22 Nov</span><span class="grow"></span><button class="chip">Today</button><button class="chip on">Last week</button><button class="btn sm tonal">Download</button></div>
+  <main class="page" style="flex-direction: row; gap: 20px">
+    <section class="grow vstack g16">
+      <div class="card"><div class="tilerow" style="grid-template-columns: repeat(4, minmax(0, 1fr))"><div class="stat"><span class="t-sup muted">Thrown away, UGX</span><b>411,400</b><span class="t-small muted">7 entries</span></div><div class="stat"><span class="t-sup muted">Lost between stores, UGX</span><b>18,000</b><span class="t-small muted">1 delivery short</span></div><div class="stat"><span class="t-sup muted">Missing, UGX</span><b>31,800</b><span class="t-small muted">2 entries</span></div><div class="stat"><span class="t-sup muted">Count differences, UGX</span><b>−58,200</b><span class="t-small muted">3 with a note</span></div></div></div>
+      <div class="card" style="overflow: hidden"><table class="dt"><thead><tr><th>Thrown away, biggest first</th><th>Why</th><th class="num">How much</th><th class="num">Cost, UGX</th></tr></thead><tbody><tr><td>Chicken wings</td><td class="muted">Spoiled or expired</td><td class="num">6 kg</td><td class="num">84,000</td></tr><tr><td>Beef mince</td><td class="muted">Lost between stores</td><td class="num">1 kg</td><td class="num">18,000</td></tr><tr><td>Cooking oil</td><td class="muted">Burnt or dropped</td><td class="num">8 litres</td><td class="num">72,000</td></tr></tbody></table></div>
+    </section>
+    <aside class="vstack g16" style="width: 420px; flex: none">
+      <div class="card" style="padding: 16px 20px"><p class="cap" style="padding-bottom: 6px">Staff meals · counted apart, never waste</p><div class="hstack" style="justify-content: space-between; min-height: 40px"><span class="t-sup muted">Staff meals, UGX</span><span class="t-body b">96,000</span></div></div>
+      <div class="card" style="padding: 16px 20px"><p class="cap" style="padding-bottom: 6px">Sold out · when it ran out</p><div class="hstack" style="justify-content: space-between; min-height: 40px"><span class="t-sup muted">Lamb chops · 19:20 to close</span><span class="t-body b">no estimate yet</span></div></div>
+    </aside>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

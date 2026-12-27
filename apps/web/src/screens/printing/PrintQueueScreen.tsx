@@ -22,7 +22,7 @@ import { ugx } from "@/lib/backoffice/money";
 import { useWide } from "../floor/useWide";
 import { printHere } from "../order/parts/BillSheet";
 import { listPrintJobs, markPrinted, printAgain, printKey, readDocument, retryJob, takeNext, type PrintJob } from "../order/data/printing";
-import { errorWords } from "../shared/words";
+import { errorWords, shortNumber } from "../shared/words";
 
 const STATUS: Record<string, { word: string; tone: PillTone }> = {
   QUEUED: { word: "Waiting", tone: "amber" },
@@ -89,7 +89,7 @@ export function PrintQueueScreen() {
   const jobWhat = (j: PrintJob) => {
     const table = j.orderId ? (orderOf.get(j.orderId)?.table?.label ?? null) : null;
     const of = prints.get(`${j.orderId ?? j.id}:${j.kind}`) ?? 1;
-    const bill = j.billNumber ? `${j.billNumber}${j.version && j.version > 1 ? `, version ${j.version}` : ""}` : null;
+    const bill = j.billNumber ? `bill ${shortNumber(j.billNumber)}${j.version && j.version > 1 ? `, version ${j.version}` : ""}` : null;
     const total = j.total ? ugx(j.total) : null;
     return [table, bill, total, of > 1 ? `print ${printNo.get(j.id)} of ${of}` : null].filter(Boolean).join(" · ") || null;
   };

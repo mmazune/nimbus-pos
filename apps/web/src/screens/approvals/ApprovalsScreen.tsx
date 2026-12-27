@@ -27,6 +27,7 @@ import {
 } from "@/lib/supervisor/approvals-workspace";
 import type { SupervisorAnomaly, SupervisorLeaveRequest, SupervisorPendingDiscount, SupervisorShiftSwap } from "@/lib/supervisor/approvals";
 import { fetchSupervisorOrderPayments, getPaymentState, type SupervisorOrderUser } from "@/lib/supervisor/orders";
+import { MoneyToSendBack } from "@/screens/receipts/MoneyToSendBack";
 
 import { formatMinutes, groupCents, shortName, toCents } from "../floor/floor-model";
 import { useWide } from "../floor/useWide";
@@ -637,6 +638,10 @@ export function ApprovalsScreen() {
     );
   }
 
+  // J1 (D23): the refunds that wait to be sent from the venue's phone are the supervisor's to finish
+  // (the cashier no longer refunds, T6), so the card sits with what waits, above the requests.
+  const sendBack = view === "waiting" ? <MoneyToSendBack token={token} branch={branch} enabled={ready && (user?.permissions ?? []).includes("pos:refund:create")} /> : null;
+
   if (wide.phone) {
     return (
       <div className="flex flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14">
@@ -647,6 +652,7 @@ export function ApprovalsScreen() {
             <Text variant="body" tone={noticeOf?.tone ?? "green"} strong>{notice}</Text>
           </div>
         ) : null}
+        {sendBack}
         {list}
         {historyPager}
         {sheetNode}
@@ -657,7 +663,10 @@ export function ApprovalsScreen() {
     <div className="flex min-h-0 flex-1 gap-kit-20 px-kit-24 py-kit-16">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-kit-16">
         <div className="flex">{segmented}</div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
+        <div className="flex min-h-0 flex-1 flex-col gap-kit-14 overflow-y-auto">
+          {sendBack}
+          {list}
+        </div>
         {historyPager}
       </section>
       <aside className="box-content flex min-h-0 w-kit-sheet-wide-gap flex-none flex-col overflow-hidden rounded-kit-card bg-kit-card px-kit-24 py-kit-20 shadow-kit-raised" data-panel-width="420" aria-label="Request">

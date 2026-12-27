@@ -133,12 +133,15 @@ test("line 1: an invitation is opened on this till (no token box); one for an ac
     await page.getByRole("button", { name: "Invite someone" }).first().click();
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Manager", exact: true }).click();
-    await page.getByLabel("First name").fill("Grace");
+    // A first name of this run only (letters), so the row is found at either size.
+    const first = `Grace${Array.from({ length: 5 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("")}`;
+    await page.getByLabel("First name").fill(first);
     await page.getByRole("button", { name: "Invite as manager" }).click();
-    await expect(page.getByText(email).first()).toBeVisible({ timeout: 15_000 });
+    const row = page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(`^${first}[ ,]`) });
+    await expect(row.first()).toBeVisible({ timeout: 15_000 });
     await noToken(page);
     await shot(page, `Manager-Invitations${tag}`);
-    await page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(email.replace(/[.]/g, "\\.")) }).first().click();
+    await row.first().click();
     await page.getByRole("button", { name: "Open on this till" }).click();
     const step = page.locator("[data-till-password='invitation']");
     await expect(step).toBeVisible();
@@ -177,9 +180,10 @@ test("line 1: an invitation is opened on this till (no token box); one for an ac
 
 test("line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first", async ({ browser }) => {
   test.setTimeout(240_000);
-  const target = venuePerson("manager2");
+  // A password person (no PIN): an accountant, whose reset is the Owner's (the accountant holds pay rights).
+  const target = venuePerson("accountant2");
   const emp = await employeeByEmail(target.email);
-  const page = await office(browser, "manager1");
+  const page = await office(browser, "owner1");
   // NO_LIVE_RESET: the screen is made to believe a reset waits (the API holds none), and the till refuses.
   await page.route(`**/api/hr/employees/${emp.id}/credential-reset`, async (route) => {
     if (route.request().method() === "GET") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ pending: true, expiresAt: new Date(Date.now() + 3600_000).toISOString() }) });
@@ -210,8 +214,8 @@ test("line 2: a password reset is started, then finished on this till; without a
   await expect(page.locator("[data-till-password-done]")).toBeVisible({ timeout: 15_000 });
   await shot(page, "Staff-Reset-Done");
   expect((await apiRaw(null, "POST", "/auth/login", { email: target.email, password: pw })).status).toBe(201);
-  // Put manager2's password back as the venue gave it, so other suites still sign in.
-  const m1 = (await as("manager1")).token;
+  // Put accountant2's password back as the venue gave it, so other suites still sign in.
+  const m1 = (await as("owner1")).token;
   await api(m1, "POST", `/hr/employees/${emp.id}/credential-reset`, {});
   await api(m1, "POST", `/hr/employees/${emp.id}/credential-reset/complete-on-till`, { newPassword: target.password });
   expect((await apiRaw(null, "POST", "/auth/login", { email: target.email, password: target.password })).status).toBe(201);
@@ -222,8 +226,9 @@ test("line 2 (frontline): a new waiter's PIN step opens on this till; no code on
   test.setTimeout(180_000);
   const page = await office(browser, "manager1");
   const m = (await as("manager1")).token;
-  const made = await api<Json>(m, "POST", "/hr/employees/onboard", { firstName: "Amani", lastName: `J${Date.now().toString().slice(-5)}`, roleName: "Waiter", jobRole: "WAITER" }, [200, 201]);
-  const id = made.employee?.id ?? made.id;
+  const n = Date.now().toString().slice(-3);
+  const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: "Amani", lastName: `J${n}`, phone: `+256700000${n}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
+  const id = made.employee?.id ?? made.employeeId ?? made.id;
   await page.goto(`/manager/staff/directory/${id}`);
   await page.getByRole("button", { name: /a PIN reset$/ }).first().click().catch(() => undefined);
   const card = page.locator("[data-pin-handover]").first();
@@ -257,22 +262,23 @@ test("line 3: forgot password shows the plain message and 'Ask your manager at t
 test("line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed", async ({ browser }) => {
   test.setTimeout(240_000);
   const a = await paidByMomo();
+  // T6: the cashier no longer refunds; the supervisor does, from the paid bill on the floor (D23).
   const page = await station(browser, "supervisor1");
-  await page.goto("/cashier/receipts");
   const money = page.locator("[data-money-to-send-back]");
   // the refund, made on the bill without a reference
-  await page.getByLabel("Find a bill").fill(a.table.label);
-  await page.getByText(new RegExp(a.table.label)).first().click();
-  await page.getByRole("button", { name: /^Refund/ }).first().click();
-  await page.getByLabel("Amount, UGX").fill(String(Math.round(Number(a.total))));
-  await page.getByLabel("Why").fill("Wrong number dialled");
-  await expect(page.getByLabel("Network reference")).toBeVisible();
+  await page.goto(`/supervisor/floor?orderId=${a.orderId}`);
+  await page.locator("[data-order-closed]").getByRole("button", { name: "Refund" }).click();
+  const sheet = page.getByRole("dialog", { name: /^Refund · bill / });
+  await sheet.getByLabel("Amount, UGX").fill(String(Math.round(Number(a.total))));
+  await sheet.getByLabel("Why").fill("Wrong number dialled");
+  await expect(sheet.getByLabel("Network reference")).toBeVisible();
   await shot(page, "Refund-Momo-Reference");
-  await page.getByRole("button", { name: "Ask for the refund" }).click();
-  await expect(page.getByText(/Money to send back/).first()).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: /^Done|^Close/ }).first().click().catch(() => undefined);
+  await sheet.getByRole("button", { name: "Ask for the refund" }).click();
+  await expect(page.getByText(/Money to send back, in Approvals/).first()).toBeVisible({ timeout: 15_000 });
+  // what waits to be sent is on the supervisor's Approvals
+  await page.goto("/supervisor/approvals");
   await expect(money).toBeVisible({ timeout: 15_000 });
-  const row = money.locator("[data-awaiting-refund]").first();
+  const row = money.locator("[data-awaiting-refund]").filter({ hasText: "Wrong number dialled" }).first();
   await expect(row).toBeVisible();
   await shot(page, "Money-To-Send-Back");
   // [live] nothing went back yet
@@ -280,7 +286,7 @@ test("line 4: a mobile-money refund asks for the network's reference; without it
   expect(pending.length).toBeGreaterThan(0);
   await row.getByLabel("Network reference").fill(`MP${Date.now().toString().slice(-8)}`);
   await row.getByRole("button", { name: "Save the reference" }).click();
-  await expect(money.locator("[data-awaiting-refund]")).toHaveCount(0, { timeout: 15_000 });
+  await expect(money.locator("[data-awaiting-refund]").filter({ hasText: "Wrong number dialled" })).toHaveCount(0, { timeout: 15_000 });
   const after = await api<Json[]>((await as("supervisor1")).token, "GET", `/pos/orders/${a.orderId}/refunds`);
   const rows: Json[] = Array.isArray(after) ? after : (after as Json).data ?? [];
   expect(rows.map((r) => r.status)).toContain("COMPLETED");
@@ -293,8 +299,10 @@ test("line 10: a pending payment gets 'Stop waiting for this payment', with a re
   const { orderId, table } = await sentOrder("waiter2", [["Chips", 1]]);
   const o = await api<Json>((await as("cashier1")).token, "GET", `/pos/orders/${orderId}`);
   await api((await as("cashier1")).token, "POST", `/pos/orders/${orderId}/payments/pending`, { amount: String(o.total) });
-  const page = await station(browser, "supervisor1");
-  await openTable(page, "supervisor", table.id);
+  // D13: the manager, on the back office's Floor (the order screen with Take payment), on a laptop.
+  const page = await office(browser, "manager1");
+  await page.goto(`/manager/operations/floor?tableId=${table.id}`);
+  await expect(page.locator("[data-order-screen]").first()).toBeVisible({ timeout: 15_000 });
   await page.locator("[data-order-panel]").getByRole("button", { name: "Take payment" }).first().click();
   await expect(page.getByText(/Pending/).first()).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Stop waiting for this payment" }).click();
@@ -313,11 +321,10 @@ test("line 8: what a screen offers follows /api/auth/me for the branch in use (X
   test.setTimeout(240_000);
   const bill = await paidByMomo();
   const refundOn = async (page: Page) => {
-    await page.goto("/cashier/receipts");
-    await page.getByLabel("Find a bill").fill(bill.table.label);
-    await page.getByText(new RegExp(bill.table.label)).first().click();
+    await page.goto(`/supervisor/floor?orderId=${bill.orderId}`);
+    await expect(page.locator("[data-order-closed]")).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(800);
-    return page.getByRole("button", { name: /^Refund/ }).count();
+    return page.locator("[data-order-closed]").getByRole("button", { name: "Refund" }).count();
   };
   // control: the supervisor's rights in this branch hold the refund
   const a = await station(browser, "supervisor1");
@@ -336,6 +343,8 @@ test("line 8: what a screen offers follows /api/auth/me for the branch in use (X
   });
   await pinSignIn(t.page, "supervisor1");
   expect(await refundOn(t.page), "no Refund once the branch's rights lack it").toBe(0);
+  await t.page.goto("/supervisor/approvals");
+  await expect(t.page.getByText(/^Waiting/).first()).toBeVisible({ timeout: 15_000 });
   await expect(t.page.locator("[data-money-to-send-back]")).toHaveCount(0);
   expect(asked.filter(Boolean), "asked with the branch in use").toContain(BRANCH());
   await shot(t.page, "Rights-By-Branch");
@@ -378,12 +387,12 @@ test("lines 9, 11 to 14: the seven codes are said in plain words on a screen, ne
   const { orderId, table } = await sentOrder("waiter3", [["Chips", 1]]);
   const o = await api<Json>((await as("cashier1")).token, "GET", `/pos/orders/${orderId}`);
   await api((await as("cashier1")).token, "POST", `/pos/orders/${orderId}/payments/pending`, { amount: String(o.total) });
-  const page = await station(browser, "supervisor1");
+  const page = await station(browser, "cashier1");
   let answer = codes[0];
   await page.route("**/api/payments/*/cancel-pending", (route) =>
     route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ statusCode: 409, code: answer, message: answer }) }),
   );
-  await openTable(page, "supervisor", table.id);
+  await openTable(page, "cashier", table.id);
   await page.locator("[data-order-panel]").getByRole("button", { name: "Take payment" }).first().click();
   const shown: Record<string, boolean> = {};
   for (const code of codes) {

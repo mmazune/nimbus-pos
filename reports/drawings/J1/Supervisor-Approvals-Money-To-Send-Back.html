@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Supervisor, approvals, money to send back</title>
+<link rel="stylesheet" href="../../../design/screens/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- J1 drawing (D23), from Supervisor-Approvals: what waits to be sent from the venue's phone sits above
+     the requests in Waiting. The approve button stays the one filled button. Fictional cast; figures are
+     samples. Awaiting the owner. -->
+<div class="ab" style="width: 1280px; height: 800px">
+  <header class="bar tall">
+    <a class="mark solo" href="#" aria-label="Nimbus POS"><i></i></a>
+    <h1 class="t-h">Approvals</h1>
+    <span class="clock">2 waiting · as at 19:56</span>
+    <span class="grow"></span>
+    <span class="name"><b>Grace N.</b> · Supervisor · Front desk</span>
+  </header>
+  <main class="page" style="padding: 16px 24px; flex-direction: row; gap: 20px">
+    <section class="grow vstack g14">
+      <div class="hstack"><div class="seg"><button class="on">Waiting · 2</button><button>Done today · 11</button></div></div>
+      <div class="card vstack g8" style="padding: 16px">
+        <div class="hstack"><h2 class="t-row grow">Money to send back</h2><span class="t-sup muted">1 mobile money</span></div>
+        <p class="t-sup muted">Send it from the venue’s phone, then type the reference the network sends back. Until then it is not a refund given.</p>
+        <div class="hstack"><b class="t-body grow">Bill 0412 · Sent back cold</b><b class="t-body">UGX 24,000</b></div>
+        <div class="hstack g8" style="align-items: end"><div class="grow vstack g8"><label class="lab">Network reference</label><div class="field ph">From the network's message</div></div><button class="btn tonal">Save the reference</button></div>
+        <button class="btn textbtn" style="align-self: start">It was not sent</button>
+      </div>
+      <div class="card" style="overflow: hidden"><button class="row" style="width: 100%; min-height: 76px; background: var(--canvas);"><span class="grow"><span class="t-row">Void · Table 12</span><br><span class="t-sup muted">1 Chicken wings · UGX 24,000 · Amina K.</span></span><span class="t-sup muted">2 min</span></button><button class="row" style="width: 100%; min-height: 76px;"><span class="grow"><span class="t-row">Discount · Table 19</span><br><span class="t-sup muted">10% · UGX 6,600 · David S.</span></span><span class="t-sup muted">5 min</span></button></div>
+    </section>
+    <aside class="card vstack g8" style="width: 420px; flex: none; padding: 20px">
+      <h2 class="t-h">Void 1 Chicken wings</h2><p class="t-sup muted">Table 12 · UGX 24,000 · bill becomes UGX 74,000</p>
+      <div class="hstack" style="justify-content: space-between; min-height: 40px"><span class="t-sup muted">Asked by</span><span class="t-body b">Amina K. · 19:54</span></div>
+      <div class="hstack" style="justify-content: space-between; min-height: 40px"><span class="t-sup muted">Reason</span><span class="t-body b">Guest changed their mind</span></div>
+      <span class="grow"></span>
+      <button class="btn textbtn danger">Decline</button>
+      <button class="btn filled">Approve the void</button>
+    </aside>
+  </main>
+  <nav class="navbar" aria-label="Main">
+    <a href="#">Floor</a><a href="#">Reservations</a><a class="on" aria-current="page" href="#">Approvals<span class="nb">2</span></a><a href="#">Team</a><a href="#">Me</a>
+  </nav>
+</div>
+</x-dc>
+</body>
+</html>

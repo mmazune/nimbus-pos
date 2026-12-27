@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manager, waste report, lost between stores, phone</title>
+<link rel="stylesheet" href="../../../design/screens/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- J1 drawing (D21), phone: the first two tiles are Thrown away and Lost between stores. A reading screen:
+     no filled button. Fictional cast; figures are samples. Awaiting the owner. -->
+<div class="ab" style="width: 390px; height: 844px">
+  <header class="band" style="padding-bottom: 16px">
+    <h1 class="t-h">Waste and sold out</h1>
+    <p class="t-sup" style="color: var(--on-primary-muted)">Last week · Mon 16 to Sun 22 Nov</p>
+  </header>
+  <main class="body" style="gap: 14px">
+    <div class="card"><div class="tilerow" style="grid-template-columns: repeat(2, minmax(0, 1fr))"><div class="stat"><span class="t-sup muted">Thrown away, UGX</span><b>411,400</b><span class="t-small muted">7 entries</span></div><div class="stat"><span class="t-sup muted">Lost between stores, UGX</span><b>18,000</b><span class="t-small muted">1 delivery short</span></div></div></div>
+    <div class="card vstack" style="padding: 8px 16px">
+      <div class="hstack" style="justify-content: space-between; min-height: 48px"><span class="t-body">Chicken wings · 6 kg</span><b class="t-body">84,000</b></div>
+      <div class="hstack" style="justify-content: space-between; min-height: 48px"><span class="t-body">Beef mince · lost between stores</span><b class="t-body">18,000</b></div>
+    </div>
+    <div class="card" style="padding: 16px"><p class="cap" style="padding-bottom: 6px">Staff meals · never waste</p><div class="hstack" style="justify-content: space-between; min-height: 40px"><span class="t-sup muted">Staff meals, UGX</span><b class="t-body">96,000</b></div></div>
+    <button class="btn tonal">Download</button>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

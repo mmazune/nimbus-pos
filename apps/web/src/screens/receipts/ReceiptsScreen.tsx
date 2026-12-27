@@ -503,7 +503,7 @@ export function RefundSheet({
       const needs = (created as { needs?: string | null; approvalRequestId?: string | null }).needs ?? null;
       const requestId = (created as { approvalRequestId?: string | null }).approvalRequestId ?? null;
       if (needs === "REFERENCE") {
-        setDone("Saved. Send the money from the venue’s phone, then type the network’s reference under Money to send back. Until then it is not given back.");
+        setDone("Saved. Send the money from the venue’s phone, then type the network’s reference under Money to send back, in Approvals. Until then it is not given back.");
       } else if (needs === "MANAGER" && requestId) {
         setWaiting({ requestId, amount: amount.replace(/,/g, "") });
         setDone("This bill was paid on an earlier day, so the refund needs a manager. Nothing goes back until a manager approves.");
@@ -538,7 +538,7 @@ export function RefundSheet({
             r.status !== "APPROVED"
               ? "A manager declined the refund. Nothing went back."
               : mobile && !reference.trim()
-                ? "A manager approved it. Send it from the venue’s phone, then type the reference under Money to send back."
+                ? "A manager approved it. Send it from the venue’s phone, then type the reference under Money to send back, in Approvals."
                 : "A manager approved it. Refund recorded.",
           );
           onDone();
@@ -614,7 +614,7 @@ export function RefundSheet({
               name="refund-reference"
               autoComplete="off"
               placeholder="From the network's message"
-              hint="If you have not sent it yet, leave it empty: it waits under Money to send back."
+              hint="If you have not sent it yet, leave it empty: it waits under Money to send back, in Approvals."
             />
           ) : null}
           <Text variant="small" tone="muted" data-refund-rule>

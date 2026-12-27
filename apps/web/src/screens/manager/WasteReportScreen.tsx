@@ -54,7 +54,7 @@ export function WasteReportScreen() {
   const download = useDownload("waste", frame);
   const [shown, setShown] = useState(25);
 
-  const view = useMemo<View | null>(() => {
+  const view = useMemo<(View & { mealsLine: { key: string; label: string; value: string } }) | null>(() => {
     const w = waste.data as ReportAnswer | undefined;
     if (!w) return null;
     const base = specOf("waste")!.view(w, lookups);
@@ -66,9 +66,11 @@ export function WasteReportScreen() {
     const mealsT = (meals.data as ReportAnswer | undefined)?.totals;
     return {
       ...base,
+      // J1 (RF S18, D21): the book's "Lost between stores" tile is kept beside "Thrown away"; four
+      // tiles at most, so staff meals (never waste, R21) move to their own card at the side.
+      mealsLine: { key: "meals", label: "Staff meals, UGX", value: figure(out(mealsT?.value)) },
       tiles: [
-        base.tiles[0],
-        { key: "meals", label: "Staff meals, UGX", value: figure(out(mealsT?.value)), line: "counted apart" },
+        ...base.tiles.slice(0, 2),
         { key: "missing", label: "Missing, UGX", value: figure(goneValue), line: `${gone.length} entr${gone.length === 1 ? "y" : "ies"}` },
         { key: "counts", label: "Count differences, UGX", value: cdValue > 0n ? `+${figure(cdValue)}` : figure(cdValue), line: `${cd.filter((r) => r.managerNote).length} with a note` },
       ],
@@ -115,6 +117,7 @@ export function WasteReportScreen() {
                 onMore={() => setShown(shown + 25)}
                 extraSide={
                   <>
+                    <SideCard label="Staff meals · counted apart, never waste" lines={[view.mealsLine]} quiet="No staff meals." phone={phone} />
                     <SideCard label="Sold out · when it ran out" lines={outs} quiet="Nothing sold out." phone={phone} />
                     {view.side.map((sd) => <SideCard key={sd.label} label={sd.label} lines={sd.lines} quiet={sd.quiet} phone={phone} />)}
                   </>

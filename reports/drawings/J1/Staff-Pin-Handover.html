@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Staff, PIN hand-over</title>
+<link rel="stylesheet" href="../../../design/screens/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- J1 drawing, from the pattern Manager-Staff: the person's record on a laptop, with the card that
+     replaced the setup code. No code on screen. Fictional cast; times are samples. Awaiting the owner. -->
+<div class="ab" style="width: 1440px; height: 900px">
+  <header class="bar tall">
+    <a class="mark solo" href="#" aria-label="Nimbus POS"><i></i></a>
+    <h1 class="t-h">Staff</h1>
+    <span class="grow"></span>
+    <span class="name"><b>Ruth A.</b> · Manager</span>
+  </header>
+  <main class="page" style="padding: 24px 32px; flex-direction: row; gap: 20px">
+    <section class="card grow vstack" style="padding: 8px 0">
+      <div class="hstack" style="padding: 14px 16px"><b class="t-body grow">Amina K.</b><span class="t-sup muted">Waiter · new today</span></div>
+      <div class="hr" style="margin: 0 16px"></div>
+      <div class="hstack" style="padding: 14px 16px"><b class="t-body grow">Brian O.</b><span class="t-sup muted">Waiter</span></div>
+      <div class="hr" style="margin: 0 16px"></div>
+      <div class="hstack" style="padding: 14px 16px"><b class="t-body grow">Sarah M.</b><span class="t-sup muted">Cashier</span></div>
+    </section>
+    <aside class="card vstack g14" style="width: 420px; flex: none; padding: 20px 16px">
+      <div><h2 class="t-h">Amina K.</h2><p class="t-sup muted">Waiter · Tapas Downtown</p></div>
+      <section class="vstack g8" style="padding: 16px; background: var(--tonal); border-radius: 14px">
+        <p class="cap muted">Amina K. chooses a PIN</p>
+        <p class="t-sup">Open it on this till and hand the screen to Amina K. They type their own PIN twice; you never see it. It works once, until 17:40.</p>
+      </section>
+      <span class="grow"></span>
+      <button class="btn filled">Open on this till</button>
+      <button class="btn textbtn" style="align-self: center">Later</button>
+    </aside>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

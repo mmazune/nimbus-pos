@@ -1,0 +1,7 @@
+/Users/mosesmazune/Code/nimbus-j1/apps/web/src/screens/lock/SetPinScreen.tsx:57:      const r = await apiRequest<Check>("/api/auth/pin-setup/check", { method: "POST", body: { setupToken: t.trim() } });
+/Users/mosesmazune/Code/nimbus-j1/apps/web/src/screens/lock/SetPinScreen.tsx:87:      await apiRequest("/api/auth/pin-setup", { method: "POST", body: { setupToken: token.trim(), pin: first, pinConfirm } });
+/Users/mosesmazune/Code/nimbus-j1/apps/web/src/screens/manager/StaffScreen.tsx:174:      })) as { employee: { id: string }; quickPin?: { pinSetup?: { setupToken: string; expiresAt: string } } };
+/Users/mosesmazune/Code/nimbus-j1/apps/web/src/screens/manager/StaffScreen.tsx:178:      if (setup) setCode({ who: shortName(draft.firstName, draft.lastName), token: setup.setupToken, expiresAt: setup.expiresAt });
+/Users/mosesmazune/Code/nimbus-j1/apps/web/src/screens/manager/StaffScreen.tsx:189:        pinSetup?: { setupToken: string; expiresAt: string };
+/Users/mosesmazune/Code/nimbus-j1/apps/web/src/screens/manager/StaffScreen.tsx:190:        quickPin?: { pinSetup?: { setupToken: string; expiresAt: string } };
+/Users/mosesmazune/Code/nimbus-j1/apps/web/src/screens/manager/StaffScreen.tsx:193:      if (setup) setCode({ who: shortName(e.firstName, e.lastName), token: setup.setupToken, expiresAt: setup.expiresAt });

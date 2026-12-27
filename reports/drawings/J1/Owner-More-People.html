@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owner, more, people</title>
+<link rel="stylesheet" href="../../../design/screens/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- J1 drawing (D22): the Owner's More gains "People": Staff and Invitations, where an accountant's
+     password is opened on the till with the Owner there. A list screen: no filled button. Fictional cast.
+     Awaiting the owner. -->
+<div class="ab" style="width: 1440px; height: 900px">
+  <header class="bar">
+    <a class="mark" href="#"><i></i>Nimbus POS</a>
+    <nav aria-label="Main"><a href="#">Today</a><a href="#">Branches</a><a href="#">Reports</a><a href="#">Alerts</a><a class="on" aria-current="page" href="#">More</a></nav>
+    <span class="grow"></span>
+    <button class="who" aria-label="Account">JO</button>
+  </header>
+  <div class="cp"><h1 class="t-row">More</h1><span class="t-sup muted">Joan O.</span></div>
+  <main class="page" style="flex-direction: row; gap: 20px; align-items: start">
+    <section class="card grow" style="overflow: hidden"><p class="cap muted" style="padding: 16px 16px 6px">Owner</p>
+      <button class="row" style="width: 100%"><span class="grow"><span class="t-row">Today</span><br><span class="t-sup muted">Every branch so far today</span></span></button>
+      <button class="row" style="width: 100%"><span class="grow"><span class="t-row">Branches</span><br><span class="t-sup muted">One branch at a time</span></span></button>
+      <button class="row" style="width: 100%"><span class="grow"><span class="t-row">Alerts</span><br><span class="t-sup muted">What needs the owner</span></span></button>
+      <button class="row" style="width: 100%"><span class="grow"><span class="t-row">Reports</span><br><span class="t-sup muted">Sales and stock</span></span></button>
+    </section>
+    <section class="card grow" style="overflow: hidden"><p class="cap muted" style="padding: 16px 16px 6px">People</p>
+      <button class="row" style="width: 100%"><span class="grow"><span class="t-row">Staff</span><br><span class="t-sup muted">People, roles, PINs and password resets</span></span></button>
+      <button class="row" style="width: 100%"><span class="grow"><span class="t-row">Invite a manager or accountant</span><br><span class="t-sup muted">By email; opened on the till</span></span></button>
+    </section>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

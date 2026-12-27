@@ -197,13 +197,13 @@ export function InvitationsScreen() {
 
   return (
     <BackOfficeShell
-      role="manager"
-      laptopKey="staff"
+      role={["manager", "owner"]}
+      laptopKey={s.role === "owner" ? "more" : "staff"}
       phoneKey="more"
       panel={{ trail: [{ label: "Staff", onClick: () => void router.push("/manager/staff/directory") }], title: "Invitations", meta: `${waiting.length} waiting`, actions: addButton(false) }}
       phoneTitle="Invitations"
       phoneSummary={`${waiting.length} waiting`}
-      onPhoneBack={() => void router.push("/manager/more")}
+      onPhoneBack={() => void router.push(s.role === "owner" ? "/owner/more" : "/manager/more")}
     >
       {(phone) => (
         <>

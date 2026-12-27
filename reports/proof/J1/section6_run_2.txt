@@ -1,0 +1,322 @@
+loadmaster: #21511 `j1-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21507 `api-e2e` for 46s
+qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 2m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 3m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 4m00s)
+loadmaster: #21511 `j1-browser` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 5m00s)
+loadmaster: #21511 `j1-browser` gave up after waiting 5m00s (1 job ahead) for 2 cores (4 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run j1-browser -- e2e/j1/section6.spec.ts` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
+loadmaster: #21511 `j1-browser` resumed its place in line
+loadmaster: #21511 `j1-browser` is waiting (weight 2, 1 job ahead) for 2 cores (4 of 3 in use); running: #21507 `api-e2e` for 5m46s, #21513 `api-e2e` for 4.2s
+qrun: queued, 1 ahead, ~4 min (waiting 6m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 7m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 8m00s)
+loadmaster: #21511 `j1-browser` started after waiting 3m52s
+t8-stack: database nimbus_event_j1_edcd1f58
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 90168 on :4400, branch cmy58dupt0003zwype9sh4zua
+
+Running 16 tests using 1 worker
+
+[1/16] [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open
+  1) [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('j1-my58enc8-k987@demo.local').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 15000ms
+      - waiting for getByText('j1-my58enc8-k987@demo.local').first()
+
+
+      136 |     await page.getByLabel("First name").fill("Grace");
+      137 |     await page.getByRole("button", { name: "Invite as manager" }).click();
+    > 138 |     await expect(page.getByText(email).first()).toBeVisible({ timeout: 15_000 });
+          |                                                 ^
+      139 |     await noToken(page);
+      140 |     await shot(page, `Manager-Invitations${tag}`);
+      141 |     await page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(email.replace(/[.]/g, "\\.")) }).first().click();
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:138:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/error-context.md
+
+
+[2/16] [vp-1440x900] › e2e/j1/section6.spec.ts:178:5 › line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first
+  2) [vp-1440x900] › e2e/j1/section6.spec.ts:178:5 › line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[data-till-password-refused=\'NO_LIVE_RESET\']')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 15000ms
+      - waiting for locator('[data-till-password-refused=\'NO_LIVE_RESET\']')
+
+
+      193 |   await step.getByLabel("Type it again").fill(pw0);
+      194 |   await step.getByRole("button", { name: "Save my password" }).click();
+    > 195 |   await expect(page.locator("[data-till-password-refused='NO_LIVE_RESET']")).toBeVisible({ timeout: 15_000 });
+          |                                                                              ^
+      196 |   await expect(page.getByText("Start a reset first").first()).toBeVisible();
+      197 |   await shot(page, "Staff-Reset-Refused");
+      198 |   await page.unroute(`**/api/hr/employees/${emp.id}/credential-reset`);
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:195:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-2-a-passw-9bd55-e-till-says-start-one-first-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-2-a-passw-9bd55-e-till-says-start-one-first-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-2-a-passw-9bd55-e-till-says-start-one-first-vp-1440x900/error-context.md
+
+
+[3/16] [vp-1440x900] › e2e/j1/section6.spec.ts:221:5 › line 2 (frontline): a new waiter's PIN step opens on this till; no code on the screen
+  3) [vp-1440x900] › e2e/j1/section6.spec.ts:221:5 › line 2 (frontline): a new waiter's PIN step opens on this till; no code on the screen 
+
+    Error: POST /hr/employees/onboard → 404 {"message":"Cannot POST /api/hr/employees/onboard","error":"Not Found","statusCode":404}
+
+       at t5/support.ts:39
+
+      37 |   });
+      38 |   const text = await res.text();
+    > 39 |   if (!ok.includes(res.status)) throw new Error(`${method} ${path} → ${res.status} ${text.slice(0, 240)}`);
+         |                                       ^
+      40 |   return (text ? JSON.parse(text) : undefined) as T;
+      41 | }
+      42 |
+        at api (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/support.ts:39:39)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:225:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-2-frontli-b11fb--till-no-code-on-the-screen-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-2-frontli-b11fb--till-no-code-on-the-screen-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-2-frontli-b11fb--till-no-code-on-the-screen-vp-1440x900/error-context.md
+
+
+[4/16] [vp-1440x900] › e2e/j1/section6.spec.ts:239:5 › line 3: forgot password shows the plain message and 'Ask your manager at the till'
+[5/16] [vp-1440x900] › e2e/j1/section6.spec.ts:257:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+[vp-1440x900] › e2e/j1/section6.spec.ts:257:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+
+
+  4) [vp-1440x900] › e2e/j1/section6.spec.ts:257:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed 
+
+    TimeoutError: locator.fill: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Find a bill')
+
+
+      262 |   const money = page.locator("[data-money-to-send-back]");
+      263 |   // the refund, made on the bill without a reference
+    > 264 |   await page.getByLabel("Find a bill").fill(a.table.label);
+          |                                        ^
+      265 |   await page.getByText(new RegExp(a.table.label)).first().click();
+      266 |   await page.getByRole("button", { name: /^Refund/ }).first().click();
+      267 |   await page.getByLabel("Amount, UGX").fill(String(Math.round(Number(a.total))));
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:264:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-4-a-mobil-0314e-ntil-the-reference-is-typed-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-4-a-mobil-0314e-ntil-the-reference-is-typed-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-4-a-mobil-0314e-ntil-the-reference-is-typed-vp-1440x900/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-4-a-mobil-0314e-ntil-the-reference-is-typed-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-4-a-mobil-0314e-ntil-the-reference-is-typed-vp-1440x900/error-context.md
+
+
+[6/16] [vp-1440x900] › e2e/j1/section6.spec.ts:290:5 › line 10: a pending payment gets 'Stop waiting for this payment', with a reason
+  5) [vp-1440x900] › e2e/j1/section6.spec.ts:290:5 › line 10: a pending payment gets 'Stop waiting for this payment', with a reason 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('[data-order-panel]').getByRole('button', { name: 'Take payment' }).first()
+
+
+      296 |   const page = await station(browser, "supervisor1");
+      297 |   await openTable(page, "supervisor", table.id);
+    > 298 |   await page.locator("[data-order-panel]").getByRole("button", { name: "Take payment" }).first().click();
+          |                                                                                                  ^
+      299 |   await expect(page.getByText(/Pending/).first()).toBeVisible({ timeout: 15_000 });
+      300 |   await page.getByRole("button", { name: "Stop waiting for this payment" }).click();
+      301 |   const box = page.locator("[data-order-stop-waiting]");
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:298:98
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-10-a-pend-6fbc7--this-payment-with-a-reason-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-10-a-pend-6fbc7--this-payment-with-a-reason-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-10-a-pend-6fbc7--this-payment-with-a-reason-vp-1440x900/error-context.md
+
+
+[7/16] [vp-1440x900] › e2e/j1/section6.spec.ts:312:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+[vp-1440x900] › e2e/j1/section6.spec.ts:312:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+
+
+  6) [vp-1440x900] › e2e/j1/section6.spec.ts:312:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id) 
+
+    TimeoutError: locator.fill: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Find a bill')
+
+
+      315 |   const refundOn = async (page: Page) => {
+      316 |     await page.goto("/cashier/receipts");
+    > 317 |     await page.getByLabel("Find a bill").fill(bill.table.label);
+          |                                          ^
+      318 |     await page.getByText(new RegExp(bill.table.label)).first().click();
+      319 |     await page.waitForTimeout(800);
+      320 |     return page.getByRole("button", { name: /^Refund/ }).count();
+        at refundOn (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:317:42)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:324:10
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/error-context.md
+
+
+[8/16] [vp-1440x900] › e2e/j1/section6.spec.ts:345:5 › lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores
+  7) [vp-1440x900] › e2e/j1/section6.spec.ts:345:5 › lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Lost between stores').first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 20000ms
+      - waiting for getByText('Lost between stores').first()
+
+
+      350 |   await shot(page, "Report-Sales-By-Waiter");
+      351 |   await page.goto("/manager/reports/waste");
+    > 352 |   await expect(page.getByText("Lost between stores").first()).toBeVisible({ timeout: 20_000 });
+          |                                                               ^
+      353 |   await shot(page, "Report-Waste");
+      354 | });
+      355 |
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:352:63
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-lines-5-and-6--bb812-hat-was-lost-between-stores-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-lines-5-and-6--bb812-hat-was-lost-between-stores-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-lines-5-and-6--bb812-hat-was-lost-between-stores-vp-1440x900/error-context.md
+
+
+[9/16] [vp-1440x900] › e2e/j1/section6.spec.ts:356:5 › line 7: a receipt prints its refunds and what was kept
+[vp-1440x900] › e2e/j1/section6.spec.ts:356:5 › line 7: a receipt prints its refunds and what was kept
+
+
+[10/16] [vp-1440x900] › e2e/j1/section6.spec.ts:366:5 › lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code
+  8) [vp-1440x900] › e2e/j1/section6.spec.ts:366:5 › lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('[data-order-panel]').getByRole('button', { name: 'Take payment' }).first()
+
+
+      385 |   );
+      386 |   await openTable(page, "supervisor", table.id);
+    > 387 |   await page.locator("[data-order-panel]").getByRole("button", { name: "Take payment" }).first().click();
+          |                                                                                                  ^
+      388 |   const shown: Record<string, boolean> = {};
+      389 |   for (const code of codes) {
+      390 |     answer = code;
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:387:98
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-lines-9-11-to--7f51a--a-screen-never-as-the-code-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-lines-9-11-to--7f51a--a-screen-never-as-the-code-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-lines-9-11-to--7f51a--a-screen-never-as-the-code-vp-1440x900/error-context.md
+
+
+[11/16] [vp-1440x900] › e2e/j1/section6.spec.ts:420:5 › line 11: a count of an item already on an open count is refused in words on the store's Count screen
+[12/16] [vp-1440x900] › e2e/j1/section6.spec.ts:428:5 › line 12: a delivery already received is refused in words on the manager's Receive screen
+[13/16] [vp-1440x900] › e2e/j1/section6.spec.ts:440:5 › line 13: an old discount answered from the wrong door is refused in words in Approvals
+[14/16] [vp-1440x900] › e2e/j1/section6.spec.ts:452:5 › line 14: a print job another station took is refused in words on the print queue
+[15/16] [vp-1440x900] › e2e/j1/section6.spec.ts:466:5 › phase 3: a table move whose answer was lost is sent again with the same Idempotency-Key, and moves once
+[16/16] [vp-1440x900] › e2e/j1/section6.spec.ts:500:5 › the token search: apps/web/src names no invitation token, no delivery preview; setupToken only as the PIN path's own field
+  8 failed
+    [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:178:5 › line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:221:5 › line 2 (frontline): a new waiter's PIN step opens on this till; no code on the screen 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:257:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:290:5 › line 10: a pending payment gets 'Stop waiting for this payment', with a reason 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:312:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id) 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:345:5 › lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:366:5 › lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code 
+  8 passed (3.7m)
+loadmaster: #21511 `j1-browser` failed in 5m18s (exit 1; waited 3m52s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T023434Z-j1-browser.log

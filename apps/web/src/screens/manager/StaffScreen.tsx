@@ -294,8 +294,11 @@ export function StaffScreen({ personId }: { personId?: string }) {
                     {`Send ${person.firstName} a PIN reset`}
                   </Button>
                 </>
-              ) : (
+              ) : pin ? (
+                // J1: only once the PIN facts are read, so a PIN person never flashes the password step
                 <PasswordAccess person={person} role={roleOf(person.userId)} phone={phone} />
+              ) : (
+                <Text variant="sup" tone="muted">Reading how this person signs in…</Text>
               )}
             </div>
           </Card>
@@ -354,9 +357,11 @@ export function StaffScreen({ personId }: { personId?: string }) {
 
   if (personId) {
     return (
+      // J1 (D22): the Owner opens this page too: a password for a person who holds more than the
+      // manager (an accountant) is set on the till only with the Owner there.
       <BackOfficeShell
-        role="manager"
-        laptopKey="staff"
+        role={["manager", "owner"]}
+        laptopKey={s.role === "owner" ? "more" : "staff"}
         phoneKey="more"
         panel={{
           trail: [{ label: "Staff", onClick: () => void router.push("/manager/staff/directory") }],
@@ -380,13 +385,13 @@ export function StaffScreen({ personId }: { personId?: string }) {
 
   return (
     <BackOfficeShell
-      role="manager"
-      laptopKey="staff"
+      role={["manager", "owner"]}
+      laptopKey={s.role === "owner" ? "more" : "staff"}
       phoneKey="more"
       panel={{ trail: [{ label: "Staff" }], title: "People", meta: `${shown.length} in this branch`, actions: addButton(false) }}
       phoneTitle="Staff"
       phoneSummary={`${shown.length} people`}
-      onPhoneBack={() => void router.push("/manager/more")}
+      onPhoneBack={() => void router.push(s.role === "owner" ? "/owner/more" : "/manager/more")}
     >
       {(phone) => (
         <>

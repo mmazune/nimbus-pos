@@ -778,7 +778,8 @@ export function OrderScreen(props: OrderScreenProps) {
             <div className="flex flex-col gap-kit-8">
               <Text variant="h" as="h2">{order.status === "CLOSED" ? "This bill is paid" : "This order was cancelled"}</Text>
               <Text variant="body" tone="muted">{order.status === "CLOSED" ? "Nothing more can be added. Its receipt is under Receipts." : "Nothing more can be added. Who cancelled it and why are saved."}</Text>
-              {serverActions?.includes("REFUND") ? (
+              {/* J1 (line 8): the server lists REFUND for this order, and /api/auth/me holds the right in this branch. */}
+              {serverActions?.includes("REFUND") && (user?.permissions ?? []).includes("pos:refund:create") ? (
                 <Button tone="tonal" icon="lock" data-action="REFUND" onClick={() => setRefundOpen(true)}>
                   Refund
                 </Button>

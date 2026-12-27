@@ -213,6 +213,27 @@ describe('S1 way out (J1): stopping a pending payment says why it cannot when it
   });
 });
 
+describe('Letting a person in (J1 phase 4): a new person without their job part is refused, not a crash', () => {
+  it('POST /hr/frontline-staff/onboard without `employee` answers 400; with it, 201', async () => {
+    const body = {
+      firstName: 'Halima',
+      lastName: `J1${w.run}`,
+      phone: '+256700000431',
+      roleName: 'Waiter',
+    };
+    const bare = await http()
+      .post('/api/hr/frontline-staff/onboard')
+      .set(v.as(manager.token))
+      .send(body);
+    expect(bare.status).toBe(400);
+    const whole = await http()
+      .post('/api/hr/frontline-staff/onboard')
+      .set(v.as(manager.token))
+      .send({ ...body, employee: { hireDate: '2026-12-27', employmentType: 'CASUAL' } });
+    expect(whole.status).toBe(201);
+  });
+});
+
 describe('T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string', () => {
   it('a refund of "2500" (a decimal string) is taken as 2,500 exactly', async () => {
     const c = await paid('CASH', 10000);
