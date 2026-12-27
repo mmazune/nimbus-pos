@@ -1,6 +1,6 @@
 {
   "Supervisor-Team 390x844 · actions off screen": [],
-  "Supervisor-Team 390x844 · controls hit-tested": 7,
+  "Supervisor-Team 390x844 · controls hit-tested": 15,
   "Supervisor-Team 390x844": {
     "viewport": "390x844",
     "sideways": 0,
@@ -10,8 +10,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 11,
-    "checkedTargets": 8
+    "checkedText": 37,
+    "checkedTargets": 17
   },
   "Supervisor-Team move 390x844 · actions off screen": [],
   "Supervisor-Team move 390x844 · controls hit-tested": 21,
@@ -62,8 +62,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 26,
-    "checkedTargets": 22
+    "checkedText": 50,
+    "checkedTargets": 28
   },
   "Booking-Edit 390x844 · actions off screen": [],
   "Booking-Edit 390x844 · controls hit-tested": 4,
@@ -111,22 +111,7 @@
     "checkedText": 23,
     "checkedTargets": 13
   },
-  "Booking-No-Show 390x844 · actions off screen": [],
-  "Booking-No-Show 390x844 · controls hit-tested": 3,
-  "Booking-No-Show 390x844": {
-    "viewport": "390x844",
-    "sideways": 0,
-    "offEdge": [],
-    "wrappedMoney": [],
-    "clipped": [],
-    "small": [],
-    "tinyText": [],
-    "filled": [
-      "Mark as no-show"
-    ],
-    "checkedText": 28,
-    "checkedTargets": 16
-  },
+  "Booking-No-Show 390x844": "no late booking on the venue at this hour",
   "Booking-History 390x844 · actions off screen": [],
   "Booking-History 390x844 · controls hit-tested": 13,
   "Booking-History 390x844": {

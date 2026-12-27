@@ -23,27 +23,22 @@
     },
     {
       "method": "GET",
-      "path": "/api/handovers",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/floor/state",
-      "status": 200
-    },
-    {
-      "method": "GET",
       "path": "/api/areas",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/menu/workspace",
+      "path": "/api/handovers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations?pageSize=200",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
       "status": 200
     },
     {
@@ -53,7 +48,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/reservations?pageSize=200",
+      "path": "/api/floor/state",
       "status": 200
     },
     {
@@ -63,12 +58,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability/stock",
+      "path": "/api/menu/workspace",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy65emo4004mlxars40idve2&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/pos/orders?tableId=cmy6c441d004mrf1943edvkut&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -78,12 +73,17 @@
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-27T17%3A54%3A56.357Z",
+      "path": "/api/menu/availability/stock",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy65emo4004mlxars40idve2&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/menu/availability?since=2026-12-27T21%3A02%3A14.806Z",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmy6c441d004mrf1943edvkut&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -93,27 +93,27 @@
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/items",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/items",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/items",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/send",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/send",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy65emo4004mlxars40idve2&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/pos/orders?tableId=cmy6c441d004mrf1943edvkut&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -123,12 +123,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "path": "/api/areas",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/areas",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
       "status": 200
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d",
       "status": 200
     },
     {
@@ -148,7 +148,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/bill",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/bill",
       "status": 200
     },
     {
@@ -158,32 +158,32 @@
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/items",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/items",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/items",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/items",
       "status": 201
     },
     {
       "method": "POST",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi/send",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d/send",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy65emo4004mlxars40idve2&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/pos/orders?tableId=cmy6c441d004mrf1943edvkut&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders/cmy65g4f500smlxar8wk8vesi",
+      "path": "/api/pos/orders/cmy6c4zz300ssrf19ip0ts76d",
       "status": 200
     },
     {
@@ -193,12 +193,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "path": "/api/areas",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/areas",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
       "status": 200
     },
     {
