@@ -15,11 +15,15 @@
 # (apps/web/e2e/t8/web.sh rebuild). Each stack stops the API it started by its PID and drops its database.
 set -uo pipefail
 web="$(cd "$(dirname "$0")/../.." && pwd)"
-out="$web/../../reports/proof/T14/suites"
+# J1: SUITES_PROOF (the proof folder), STACK_API_PORT, STACK_WEB_PORT and STACK_TRACK choose where the
+# results go, the ports and the databases' track name. The defaults are T14's own.
+proof="${SUITES_PROOF:-$web/../../reports/proof/T14}"
+export STACK_API_PORT="${STACK_API_PORT:-4100}" STACK_WEB_PORT="${STACK_WEB_PORT:-3100}" STACK_TRACK="${STACK_TRACK:-t14}"
+out="$proof/suites"
 mkdir -p "$out"
 n="${1:-3}"; label="${2:-run}"; parts="${3:-A B C D E}"
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright-t14}"
-export PW_BASE_URL=http://localhost:3100
+export PW_BASE_URL="http://localhost:$STACK_WEB_PORT"
 cd "$web"
 red=0
 for i in $(seq 1 "$n"); do
@@ -35,19 +39,19 @@ for i in $(seq 1 "$n"); do
         elif [ "$part" = B ]; then specs="e2e/t8/"
         else specs="e2e/t8/chains.spec.ts $(ls e2e/t8/t11-*chain*.spec.ts | tr '\n' ' ')"; phone=1; fi
         echo "specs: $specs" >> "$f"
-        T8_PROOF_DIR="$web/../../reports/proof/T14/t8" T8_PHONE="$phone" T8_API_LOG="$log" T1_FLOOR_FIXTURE=1 \
+        T8_PROOF_DIR="$proof/t8" T8_PHONE="$phone" T8_API_LOG="$log" T1_FLOOR_FIXTURE=1 \
           ./e2e/t8/stack.sh bash -c "npx playwright test $specs --project=vp-1440x900 --reporter=line --trace=off; s=\$?; node e2e/t8/pin-scan.mjs; p=\$?; [ \$s -eq 0 ] && [ \$p -eq 0 ]" 2>&1 \
           | grep -vE "^\s+at |^\s*$" >> "$f"
         code=${PIPESTATUS[0]} ;;
       D)
         echo "specs: e2e/t10 journeys + proof" >> "$f"
-        STACK_TRACK=t14 STACK_API_PORT=4100 T10_API_LOG="$log" T10_PROOF_DIR="$web/../../reports/proof/T14/t10-rerun/" \
+        T10_API_LOG="$log" T10_PROOF_DIR="$proof/t10-rerun/" \
           ./e2e/t10/stack.sh bash -c "npx playwright test -c e2e/t10/playwright.config.ts --reporter=line; s=\$?; npx playwright test -c e2e/t10/proof.config.ts --reporter=line; p=\$?; [ \$s -eq 0 ] && [ \$p -eq 0 ]" 2>&1 \
           | grep -vE "^\s+at |^\s*$" >> "$f"
         code=${PIPESTATUS[0]} ;;
       E)
         echo "specs: e2e/t12" >> "$f"
-        STACK_TRACK=t14 STACK_API_PORT=4100 T10_API_LOG="$log" T12_PROOF_DIR="$web/../../reports/proof/T14/t12-rerun/" \
+        T10_API_LOG="$log" T12_PROOF_DIR="$proof/t12-rerun/" \
           ./e2e/t10/stack.sh npx playwright test -c e2e/t12/playwright.config.ts --reporter=line 2>&1 \
           | grep -vE "^\s+at |^\s*$" >> "$f"
         code=${PIPESTATUS[0]} ;;

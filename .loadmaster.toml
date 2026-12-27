@@ -127,6 +127,11 @@ weight = 2
 cmd = ["sh", "-c", "cd apps/web && exec npx tsc --noEmit"]
 
 # (RF merge: K12's web-build duplicated T12's above, which points the build at API :4200; kept T12's.)
+# J1 merge: T14 had renamed T12's to web-build-4200, so both are kept; K12's plain web-build is back.
+[tasks.web-build]
+description = "Web build (next build); never beside a running dev server in this folder"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && exec npx next build"]
 
 [tasks.web-lint]
 description = "Web lint (next lint, no --fix)"
@@ -213,3 +218,39 @@ description = "RF: Playwright on a fresh demo venue (API :4200, web :3200); pass
 weight = 2
 cmd = ["sh", "-c", "T1_FLOOR_FIXTURE=1 exec apps/web/e2e/rf/stack.sh npx playwright test --reporter=line \"$@\"", "rf-browser"]
 uses = { rf-api-4200 = 1 }
+
+# J1 (27 Dec 2026): the join. Web :3400, API :4400, databases nimbus_event_j1_* (LOCAL-RUN version 7).
+# T8's stack.sh / web.sh and T14's suites.sh read STACK_API_PORT, STACK_WEB_PORT and STACK_TRACK.
+# Every stack task holds j1-api-4400, so two venues never share :4400. The API reads no Redis, so
+# none is started. Database variables come from the calling shell or the stack, never from a file.
+[resources.j1-api-4400]
+per_checkout = 1
+
+[tasks.j1-web-rebuild]
+description = "J1: stop J1's web server (recorded PIDs), next build (API :4400), next start on :3400"
+weight = 2
+cmd = ["sh", "-c", "STACK_API_PORT=4400 STACK_WEB_PORT=3400 T8_STATE=${TMPDIR:-/tmp}/j1-web exec apps/web/e2e/t8/web.sh rebuild"]
+uses = { j1-api-4400 = 1 }
+
+[tasks.j1-web-stop]
+description = "J1: stop J1's web server on :3400 (recorded PIDs only)"
+weight = 1
+cmd = ["sh", "-c", "STACK_API_PORT=4400 STACK_WEB_PORT=3400 T8_STATE=${TMPDIR:-/tmp}/j1-web exec apps/web/e2e/t8/web.sh stop"]
+
+[tasks.j1-suites]
+description = "J1: every browser suite (T1-T12 parts A-E), N runs in a row on fresh venues (API :4400, web :3400); args: N label [parts]"
+weight = 2
+cmd = ["sh", "-c", "SUITES_PROOF=$PWD/reports/proof/J1 STACK_API_PORT=4400 STACK_WEB_PORT=3400 STACK_TRACK=j1 exec apps/web/e2e/t14/suites.sh \"$@\"", "j1-suites"]
+uses = { j1-api-4400 = 1 }
+
+[tasks.j1-browser]
+description = "J1: Playwright specs on a fresh demo venue through T8's stack (API :4400, web :3400); spec paths (from apps/web) after --, default e2e/t14/ e2e/j1/"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && STACK_API_PORT=4400 STACK_WEB_PORT=3400 STACK_TRACK=j1 PW_BASE_URL=http://localhost:3400 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 T8_PROOF_DIR=../../reports/proof/J1/t8 exec ./e2e/t8/stack.sh npx playwright test ${@:-e2e/t14/ e2e/j1/} --project=vp-1440x900 --reporter=line --trace=off", "j1-browser"]
+uses = { j1-api-4400 = 1 }
+
+[tasks.j1-probe]
+description = "J1: a node script against a fresh demo venue through T8's stack (API :4400); pass the script path after --"
+weight = 1
+cmd = ["sh", "-c", "STACK_API_PORT=4400 STACK_WEB_PORT=3400 STACK_TRACK=j1 PW_BASE_URL=http://localhost:3400 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 exec apps/web/e2e/t8/stack.sh node \"$@\"", "j1-probe"]
+uses = { j1-api-4400 = 1 }

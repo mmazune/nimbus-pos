@@ -21,11 +21,15 @@ root="$(cd "$(dirname "$0")/../../../.." && pwd)"
 cd "$root"
 
 PG="postgresql://postgres@127.0.0.1:55432"
-if curl -s -o /dev/null http://localhost:4100/api/health; then
-  echo "t8-stack: something already answers on :4100; refusing (a stale API would run on the wrong database)" >&2
+# J1: STACK_API_PORT, STACK_WEB_PORT and STACK_TRACK choose the ports and the database's track name
+# (J1 runs on API :4400, web :3400, databases nimbus_event_j1_*). The defaults are T8's own.
+ap="${STACK_API_PORT:-4100}"; wp="${STACK_WEB_PORT:-3100}"; trk="${STACK_TRACK:-t8}"
+case "$trk" in *[!a-z0-9]*) echo "t8-stack: STACK_TRACK a-z 0-9 only" >&2; exit 1 ;; esac
+if curl -s -o /dev/null "http://localhost:$ap/api/health"; then
+  echo "t8-stack: something already answers on :$ap; refusing (a stale API would run on the wrong database)" >&2
   exit 1
 fi
-db="nimbus_event_t8_$(openssl rand -hex 4)"
+db="nimbus_event_${trk}_$(openssl rand -hex 4)"
 psql "$PG/postgres" -X -q -tA -c "create database $db" >/dev/null
 echo "t8-stack: database $db" >&2
 export DATABASE_URL="$PG/$db" DIRECT_DATABASE_URL="$PG/$db"
@@ -47,7 +51,7 @@ no_area="$(q "select count(*) from tables where branch_id='$branch' and area_id 
 [ "$no_area" = "0" ] || { echo "t8-stack: $no_area venue tables have no area" >&2; exit 1; }
 
 export JWT_ACCESS_SECRET="$(openssl rand -hex 32)" JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
-export API_PORT=4100 API_CORS_ORIGINS="${PW_BASE_URL:-http://localhost:3100}"
+export API_PORT="$ap" API_CORS_ORIGINS="${PW_BASE_URL:-http://localhost:$wp}"
 (cd apps/api && exec node dist/main.js) > "${T8_API_LOG:-/dev/null}" 2>&1 &
 api_pid=$!
 cleanup() {
@@ -56,19 +60,19 @@ cleanup() {
 }
 trap cleanup EXIT
 for _ in $(seq 1 90); do
-  curl -sf http://localhost:4100/api/health >/dev/null 2>&1 && break
+  curl -sf "http://localhost:$ap/api/health" >/dev/null 2>&1 && break
   sleep 1
 done
-curl -sf http://localhost:4100/api/health >/dev/null || { echo "t8-stack: the API did not come up" >&2; exit 1; }
+curl -sf "http://localhost:$ap/api/health" >/dev/null || { echo "t8-stack: the API did not come up" >&2; exit 1; }
 unset JWT_ACCESS_SECRET JWT_REFRESH_SECRET
 export T8_DB_URL="$DATABASE_URL"
 unset DATABASE_URL DIRECT_DATABASE_URL
-echo "t8-stack: API pid $api_pid on :4100, branch $branch" >&2
+echo "t8-stack: API pid $api_pid on :$ap, branch $branch" >&2
 
 # T8 decision 3: a Chromium of T8's own. Another session's `playwright install` removed the shared
 # copy mid-run, so the browser lives where no other session's install will tidy it away.
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright-t8}"
-export PW_API_URL=http://localhost:4100 PW_BRANCH_ID="$branch" T5_SIGNIN T5_DB="$db"
-export PW_BASE_URL="${PW_BASE_URL:-http://localhost:3100}"
+export PW_API_URL="http://localhost:$ap" PW_BRANCH_ID="$branch" T5_SIGNIN T5_DB="$db"
+export PW_BASE_URL="${PW_BASE_URL:-http://localhost:$wp}"
 cd "$root/apps/web"
 "$@"

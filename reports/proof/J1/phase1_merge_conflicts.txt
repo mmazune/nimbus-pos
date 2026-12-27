@@ -1,0 +1,28 @@
+J1 phase 1: the join, 27 Dec 2026. Branch j1/join from t14/screens-final (854764f9).
+
+Merge 1: t15/engines-final (317d42b7) -> commit 782063f7 (merge(j1): t15/engines-final into j1/join)
+  CONFLICT .loadmaster.toml, hunk 1: T14 added T11's web tasks (web-verify, web-eslint, web-rebuild, web-e2e,
+           web-runs) and T12's (web-build-4200, t12-browser, t12-probe, t10-journeys, t10-proof, resource
+           t12-api-4200); T15's side of the hunk was empty. Kept: all of T14's.
+  CONFLICT .loadmaster.toml, hunk 2: T14 added t14-* tasks and resource t14-api-4100; T15's side empty. Kept: all.
+           T15's own new tasks (check-secrets, check-secrets-test, api-image, web-typecheck, web-build) merged
+           without a conflict and are kept.
+  CONFLICT package.json: T14 had verify:web and check:repo; T15 had check:repo, check:secrets and verify.
+           Kept: verify:web, check:repo, check:secrets, verify (no name on both sides with different commands).
+
+Merge 2: rf/final-review (411db22d) -> commit 61da1e23 (merge(j1): rf/final-review into j1/join)
+  CONFLICT .loadmaster.toml, hunk 1: RF called T12's :4200 build `web-build`; T14 had renamed it
+           `web-build-4200` so that K12's plain `web-build` keeps its name. Kept: T14's name.
+  CONFLICT .loadmaster.toml, hunk 2: T14's t14-* tasks against RF's rf-* tasks (resource rf-api-4200,
+           rf-web-rebuild, rf-web-stop, rf-browser). Kept: both.
+  CONFLICT package.json: T15's check:secrets and verify against RF's check:repo only. Kept: all four scripts.
+  Found after the merge (no conflict marker): the auto-merge took RF's removal of K12's plain `web-build`
+  task (RF had kept T12's under that name). Restored in J1's first fix commit (D5).
+
+Merge 3: rebuild/main (aedd9747) -> commit 81c8e98f. No conflict; 34 files, all under docs/ and design/.
+
+Ancestors of the joined tree:
+  t14/screens-final 854764f9 is an ancestor of 81c8e98f (git merge-base --is-ancestor: exit 0)
+  t15/engines-final 317d42b7 is an ancestor of 81c8e98f (git merge-base --is-ancestor: exit 0)
+  rf/final-review 411db22d is an ancestor of 81c8e98f (git merge-base --is-ancestor: exit 0)
+  rebuild/main aedd9747 is an ancestor of 81c8e98f (git merge-base --is-ancestor: exit 0)
