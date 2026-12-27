@@ -84,6 +84,9 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     await b.page.goto("/kitchen");
     await expect(b.page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
     await expect(b.page.getByRole("heading", { name: "Bar" }).first()).toBeVisible();
+    // J1 (rule 26, D40): "Reading" can be checked gone before it first shows; wait for the list (or
+    // its empty card) itself, or the list lands while it is being hit-tested (1 in 4 runs at 390).
+    await expect(b.page.locator("[data-kitchen-tickets]").or(b.page.getByText("No tickets waiting"))).toBeVisible({ timeout: 20_000 });
     await shot8(b.page, `phase4-Bar-${s.tag}.png`);
     await rule10(b.page, `Bar ${s.tag}`, log);
     await b.ctx.close();

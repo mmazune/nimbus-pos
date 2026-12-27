@@ -1,6 +1,6 @@
 # J1 report: the join, the screens T15 changed, what T14 asked, and the proof
 
-Branch `j1/join`, from `t14/screens-final` (854764f9). Web :3400, API :4400, databases `nimbus_event_j1_*` (all dropped at the end). Decisions D1 to D33 are in `reports/J1_PROGRESS.md`; each is referred to here by number. The tests outside J1's own that J1 updated (rule 23) are listed there too.
+Branch `j1/join`, from `t14/screens-final` (854764f9). Web :3400, API :4400, databases `nimbus_event_j1_*` (all dropped at the end). Decisions D1 to D40 are in `reports/J1_PROGRESS.md`; each is referred to here by number. The tests outside J1's own that J1 updated (rule 23) are listed there too.
 
 Evidence grades: [live] driven on the running stack as the real person; [emulation] driven on the running stack with one outside party stood in for (the mobile-money network); [code] read in the code or proved by a unit test; [asserted] said without a check in this session.
 
@@ -8,7 +8,28 @@ Evidence grades: [live] driven on the running stack as the real person; [emulati
 
 ## Done when, line by line
 
-COUNTED-RESULTS
+| # | Done when | Result | Proof |
+|---|---|---|---|
+| 1 | The four branches are ancestors, every conflict listed | **done**. 854764f9, 317d42b7, 411db22d and aedd9747 are ancestors of the last commit (`git merge-base --is-ancestor`, run on HEAD at the end, `final_gates.txt`); 28 lines of conflicts, hunk by hunk, with how each was settled | `phase1_merge_conflicts.txt` [code] |
+| 2 | Every phase-1 gate green on the last commit | **done**. api-typecheck, api-build, api-unit (1,358 passed), web-typecheck, check-event, check-repo, check-secrets, check-ui on d4daabe1; web-build, verify:web and `ccr ci` at the end | `final_gates.txt` [code] |
+| 3 | All 14 lines on screen, each with a browser test; the token search finds nothing | **done**. `e2e/j1/section6.spec.ts` with the screens and night acts: 23/23 (`j1_specs_run_12.txt`), and in every counted suite run. The token search (`invitationToken`, `_devOnlyDeliveryPreview`) finds nothing in `apps/web/src`; the API keeps them as its own internals (D6) | PROGRESS "Section 6, read as 14 lines" [live] |
+| 4 | Every phase-3 line red first or settled by a numbered decision | **done**. The table below: 11 lines red then green; three settled by D17, D30, D32 | below [live]/[code] |
+| 5a | Both API orders 0 failed | **done**. Order A (`api-e2e`) and order B (`api-e2e-jest-order`), each on its own fresh database: 101 suites passed, 1 skipped; 1,547 tests passed, 6 skipped, **0 failed** | `phase4_api_e2e_order_a.txt`, `_b.txt` [live] |
+| 5b | Probes 20/20 in three runs | **done**. rf-momo, rf-money, rf-rights, rf-stock: 20 passed of 20, three runs, three databases | `phase4_probes_three.txt` [live] |
+| 5c | Browser suites three runs | **done; one flake settled by D40**. On d4daabe1, three runs, each its own call (a call over 45 minutes is cancelled, D38): runs 1 and 2 all green, 137 passed each (A 86, B 20, C 8, D 13, E 10); run 3, 136 of 137. The one failure was T8's Bar at 390, hit-tested while its list was still loading; J1 changed no kitchen screen. That case passed 10/10 alone, and 10/10 again with a wait for the list. The earlier runs on 268f0227 are in D39 | `phase4_suites_final_run1..3.txt`, `suites/final4r*`, `t8_kitchen_ten*.txt` [live] |
+| 5d | The night three runs | **done**. Whole night and J1's night acts: 11 passed, three runs | `phase4_night_run1..3.txt` [emulation] |
+| 5e | The two D23 load cases ten runs alone and once beside a web build | **not held alone: settled by D37**. Beside a web build: 14/14, and the build passed. Alone: 3 of 10 runs passed, on a machine where 2.7 to 7.3 of 10 cores were busy with other sessions' jobs (500s from Prisma's "Unable to start a transaction in the given time", and an 8-line send of 3.1 to 5.0 s). The rights read the prompt asks about is `jwt.strategy.ts:128`: it runs in the guard, before any transaction is open, so there is no open transaction to read it in. J1 changed nothing there; an A/B on a quiet machine is on the owner's list | `phase4_d23_alone.txt`, `phase4_d23_beside_build.txt` [live] |
+| 5f | A fresh reader scores each changed screen 20/24 or more | **not met for 8 of 23 screens: settled by the rewrite prompts R1 to R8** (slow-qa: three rounds, then a rewrite, never a fourth round). No Blocker is open | below; `J1_REWRITE_PROMPTS.md` |
+| 6 | Connection rows for a MoMo refund and for letting a person in | **done** | below |
+| 7 | `pnpm verify`, `pnpm verify:web`, the web build green | BUILD-LINE | `final_gates.txt` |
+
+Rule 26, the flakes met on the way (each in PROGRESS):
+
+- T14 held case, strict mode: fixed in the test (D34a), ten runs.
+- T14 print at phone size: scoped to the Order sheet (D34b).
+- The waiter race "1 sent, 0 told": a real fault, fixed in the screen (D35); 28/28.
+- T8 store keeper, and T8 kitchen Done and Sold out: hit-tested before the page was drawn. Fixed in the tests (D38, D39); the kitchen case passed ten runs alone (`t8_kitchen_ten.txt`).
+- T12 "carry to tomorrow": one cause fixed (D36), still about 3 in 10 alone. On the owner's list.
 
 ## Phase 3: each line red first, then green
 

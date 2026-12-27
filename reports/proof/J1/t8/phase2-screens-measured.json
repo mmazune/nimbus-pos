@@ -203,8 +203,10 @@
     "clipped": [],
     "small": [],
     "tinyText": [],
-    "filled": [],
-    "checkedText": 8,
+    "filled": [
+      "Start my shift"
+    ],
+    "checkedText": 10,
     "checkedTargets": 2
   },
   "Cashier-Floor 390x844 · actions off screen": [],
