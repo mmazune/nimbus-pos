@@ -431,9 +431,19 @@ describe('ClientOnboardingService', () => {
   // ── B6: List invitations ──
   describe('listInvitations', () => {
     it('queries by organizationId, orders by createdAt desc, and never returns tokenHash', async () => {
-      const rows = [{ id: 'inv-1', organizationId: ORG, email: 'a@b.com', status: 'PENDING', roleId: 'role-acc' }];
+      const rows = [
+        {
+          id: 'inv-1',
+          organizationId: ORG,
+          email: 'a@b.com',
+          status: 'PENDING',
+          roleId: 'role-acc',
+        },
+      ];
       prisma.invitation.findMany.mockResolvedValue(rows);
-      (prisma.role as any).findMany = jest.fn().mockResolvedValue([{ id: 'role-acc', name: 'Accountant' }]);
+      (prisma.role as any).findMany = jest
+        .fn()
+        .mockResolvedValue([{ id: 'role-acc', name: 'Accountant' }]);
 
       const result = await service.listInvitations(ORG);
 

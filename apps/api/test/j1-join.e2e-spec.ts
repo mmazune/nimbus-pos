@@ -51,7 +51,13 @@ async function paid(method: 'CASH' | 'MOMO', amount: number) {
   return { orderId: o.orderId, paymentId: p.id };
 }
 
-const refund = (orderId: string, paymentId: string, amount: number | string, extra = {}, by = supervisor) =>
+const refund = (
+  orderId: string,
+  paymentId: string,
+  amount: number | string,
+  extra = {},
+  by = supervisor,
+) =>
   http()
     .post(`/api/pos/orders/${orderId}/refunds`)
     .set(v.as(by.token))
@@ -81,12 +87,18 @@ describe('RF S16 strict (J1): a mobile-money refund is done only when its refere
     expect(r.status).toBe(201);
     expect([r.body.status, r.body.needs]).toEqual(['PENDING', 'REFERENCE']);
     // nothing has gone back yet: the payment is still COMPLETED, not REFUNDED
-    expect((await w.prisma.payment.findUniqueOrThrow({ where: { id: a.paymentId } })).status).toBe('COMPLETED');
-    const list = await http().get('/api/pos/refunds/awaiting-reference').set(v.as(supervisor.token));
+    expect((await w.prisma.payment.findUniqueOrThrow({ where: { id: a.paymentId } })).status).toBe(
+      'COMPLETED',
+    );
+    const list = await http()
+      .get('/api/pos/refunds/awaiting-reference')
+      .set(v.as(supervisor.token));
     expect(list.status).toBe(200);
     expect(list.body.map((x: { id: string }) => x.id)).toContain(r.body.id);
     // a waiter may not read it (no refund right)
-    expect((await http().get('/api/pos/refunds/awaiting-reference').set(v.as(waiter.token))).status).toBe(403);
+    expect(
+      (await http().get('/api/pos/refunds/awaiting-reference').set(v.as(waiter.token))).status,
+    ).toBe(403);
 
     const done = await http()
       .post(`/api/pos/refunds/${r.body.id}/reference`)
@@ -95,9 +107,15 @@ describe('RF S16 strict (J1): a mobile-money refund is done only when its refere
     expect(done.status).toBe(200);
     expect(done.body.status).toBe('COMPLETED');
     const row = await w.prisma.refund.findUniqueOrThrow({ where: { id: r.body.id } });
-    expect(row.metadata).toEqual(expect.objectContaining({ reference: 'MM-J1-0001', awaitingReference: false }));
-    expect((await w.prisma.payment.findUniqueOrThrow({ where: { id: a.paymentId } })).status).toBe('REFUNDED');
-    const after = await http().get('/api/pos/refunds/awaiting-reference').set(v.as(supervisor.token));
+    expect(row.metadata).toEqual(
+      expect.objectContaining({ reference: 'MM-J1-0001', awaitingReference: false }),
+    );
+    expect((await w.prisma.payment.findUniqueOrThrow({ where: { id: a.paymentId } })).status).toBe(
+      'REFUNDED',
+    );
+    const after = await http()
+      .get('/api/pos/refunds/awaiting-reference')
+      .set(v.as(supervisor.token));
     expect(after.body.map((x: { id: string }) => x.id)).not.toContain(r.body.id);
     // typed again: refused in plain words, nothing changes
     const again = await http()
@@ -107,7 +125,9 @@ describe('RF S16 strict (J1): a mobile-money refund is done only when its refere
     expect([again.status, again.body.code]).toEqual([409, 'REFUND_NOT_AWAITING_REFERENCE']);
     // a reference over 64 characters is refused
     const b = await paid('MOMO', 10000);
-    expect((await refund(b.orderId, b.paymentId, 1000, { reference: 'x'.repeat(65) })).status).toBe(400);
+    expect((await refund(b.orderId, b.paymentId, 1000, { reference: 'x'.repeat(65) })).status).toBe(
+      400,
+    );
   });
 
   it('with its reference a mobile-money refund is COMPLETED at once; a cash refund is unchanged', async () => {
@@ -157,12 +177,18 @@ describe('T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string', () =
 describe('T14 asked (J1 phase 3): a print job carries its bill number, version and total', () => {
   it('the queue shows which bill the paper was, its version and its total', async () => {
     const o = await orderWith(w, v, waiter, await table(), [[dish, 2]]);
-    const p1 = await http().post(`/api/pos/orders/${o.orderId}/bill/print`).set(v.as(waiter.token)).send({});
+    const p1 = await http()
+      .post(`/api/pos/orders/${o.orderId}/bill/print`)
+      .set(v.as(waiter.token))
+      .send({});
     expect(p1.status).toBe(201);
     const q = await http().get('/api/print-jobs?station=BILL').set(v.as(waiter.token));
     expect(q.status).toBe(200);
     const job = q.body.data.find((j: { orderId: string }) => j.orderId === o.orderId);
-    const bill = await w.prisma.billPrint.findFirstOrThrow({ where: { orderId: o.orderId }, orderBy: { version: 'desc' } });
+    const bill = await w.prisma.billPrint.findFirstOrThrow({
+      where: { orderId: o.orderId },
+      orderBy: { version: 'desc' },
+    });
     expect({ billNumber: job.billNumber, version: job.version, total: job.total }).toEqual({
       billNumber: bill.billNumber,
       version: 1,
@@ -174,20 +200,59 @@ describe('T14 asked (J1 phase 3): a print job carries its bill number, version a
 describe('T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill', () => {
   it('a new order on a table with an open bill answers 409 TABLE_HAS_OPEN_ORDER; a split onto a second bill still works', async () => {
     const t = await table();
-    const first = await orderWith(w, v, waiter, t, [[dish, 1], [dish, 1]], false);
-    const again = await http().post('/api/pos/orders').set(v.as(waiter.token)).send({ serviceType: 'DINE_IN', tableId: t });
+    const first = await orderWith(
+      w,
+      v,
+      waiter,
+      t,
+      [
+        [dish, 1],
+        [dish, 1],
+      ],
+      false,
+    );
+    const again = await http()
+      .post('/api/pos/orders')
+      .set(v.as(waiter.token))
+      .send({ serviceType: 'DINE_IN', tableId: t });
     expect([again.status, again.body.code]).toEqual([409, 'TABLE_HAS_OPEN_ORDER']);
-    expect(await w.prisma.order.count({ where: { tableId: t, status: { notIn: ['CLOSED', 'VOIDED'] } } })).toBe(1);
+    expect(
+      await w.prisma.order.count({
+        where: { tableId: t, status: { notIn: ['CLOSED', 'VOIDED'] } },
+      }),
+    ).toBe(1);
     // the second bill: lines split onto their own order on the same table (the supervisor's)
     const split = await http()
       .post(`/api/pos/orders/${first.orderId}/split-items`)
       .set(v.as(supervisor.token))
       .send({ items: [{ orderItemId: first.lineIds[1], quantity: 1 }] });
     expect(split.status).toBe(200);
-    expect(await w.prisma.order.count({ where: { tableId: t, status: { notIn: ['CLOSED', 'VOIDED'] } } })).toBe(2);
+    expect(
+      await w.prisma.order.count({
+        where: { tableId: t, status: { notIn: ['CLOSED', 'VOIDED'] } },
+      }),
+    ).toBe(2);
+    // the person says it is a second bill: a new order opens beside the open ones
+    const said = await http()
+      .post('/api/pos/orders')
+      .set(v.as(waiter.token))
+      .send({ serviceType: 'DINE_IN', tableId: t, secondBill: true });
+    expect(said.status).toBe(201);
+    expect(
+      await w.prisma.order.count({
+        where: { tableId: t, status: { notIn: ['CLOSED', 'VOIDED'] } },
+      }),
+    ).toBe(3);
     // control: once the table is free again, a new order opens
     const free = await table();
-    expect((await http().post('/api/pos/orders').set(v.as(waiter.token)).send({ serviceType: 'DINE_IN', tableId: free })).status).toBe(201);
+    expect(
+      (
+        await http()
+          .post('/api/pos/orders')
+          .set(v.as(waiter.token))
+          .send({ serviceType: 'DINE_IN', tableId: free })
+      ).status,
+    ).toBe(201);
   });
 });
 
@@ -195,7 +260,9 @@ describe("T14 asked (J1 phase 3): a reservation's day is the branch's business d
   it('a booking at 01:30 belongs to the business day before (the day ends at 05:00)', async () => {
     await w.prisma.branch.update({ where: { id: v.B }, data: { timezone: 'Africa/Kampala' } });
     const day = new Date(Date.now() + 10 * 24 * 3600_000).toISOString().slice(0, 10);
-    const next = new Date(Date.parse(`${day}T00:00:00Z`) + 24 * 3600_000).toISOString().slice(0, 10);
+    const next = new Date(Date.parse(`${day}T00:00:00Z`) + 24 * 3600_000)
+      .toISOString()
+      .slice(0, 10);
     const r = await http()
       .post('/api/reservations')
       .set(v.as(manager.token))
@@ -203,8 +270,12 @@ describe("T14 asked (J1 phase 3): a reservation's day is the branch's business d
     expect(r.status).toBe(201);
     const onDay = await http().get(`/api/reservations?date=${day}`).set(v.as(manager.token));
     const onNext = await http().get(`/api/reservations?date=${next}`).set(v.as(manager.token));
-    const ids = (b: any) => (Array.isArray(b) ? b : b.data ?? []).map((x: { id: string }) => x.id);
-    expect([ids(onDay.body).includes(r.body.id), ids(onNext.body).includes(r.body.id)]).toEqual([true, false]);
+    const ids = (b: any) =>
+      (Array.isArray(b) ? b : (b.data ?? [])).map((x: { id: string }) => x.id);
+    expect([ids(onDay.body).includes(r.body.id), ids(onNext.body).includes(r.body.id)]).toEqual([
+      true,
+      false,
+    ]);
     // control: a booking at 19:00 on the next day is on the next day
     const evening = await http()
       .post('/api/reservations')
@@ -223,14 +294,26 @@ describe('T14 asked (J1 phase 3): the seating moves and split take an Idempotenc
     await orderWith(w, v, waiter, from, [[dish, 1]]);
     const key = `j1-move-${w.run}`;
     // moving a table is the supervisor's (pos:order:transfer)
-    const first = await http().post(`/api/tables/${from}/move`).set(v.as(supervisor.token)).set('Idempotency-Key', key).send({ toTableId: to });
-    const second = await http().post(`/api/tables/${from}/move`).set(v.as(supervisor.token)).set('Idempotency-Key', key).send({ toTableId: to });
+    const first = await http()
+      .post(`/api/tables/${from}/move`)
+      .set(v.as(supervisor.token))
+      .set('Idempotency-Key', key)
+      .send({ toTableId: to });
+    const second = await http()
+      .post(`/api/tables/${from}/move`)
+      .set(v.as(supervisor.token))
+      .set('Idempotency-Key', key)
+      .send({ toTableId: to });
     expect(first.status).toBe(200);
     // without a key the second move would be refused (nothing is left on the first table)
     expect(second.status).toBe(200);
     expect(second.body).toEqual(first.body);
     // control: a new key really runs again, and is refused
-    const third = await http().post(`/api/tables/${from}/move`).set(v.as(supervisor.token)).set('Idempotency-Key', `${key}-b`).send({ toTableId: to });
+    const third = await http()
+      .post(`/api/tables/${from}/move`)
+      .set(v.as(supervisor.token))
+      .set('Idempotency-Key', `${key}-b`)
+      .send({ toTableId: to });
     expect(third.status).toBeGreaterThanOrEqual(400);
   });
 
@@ -239,12 +322,23 @@ describe('T14 asked (J1 phase 3): the seating moves and split take an Idempotenc
     const o = await orderWith(w, v, waiter, t, [], false);
     // two guests on the bill
     for (const guest of [1, 2]) {
-      const add = await http().post(`/api/pos/orders/${o.orderId}/items`).set(v.as(waiter.token)).send({ menuItemId: dish, quantity: 1, guest });
+      const add = await http()
+        .post(`/api/pos/orders/${o.orderId}/items`)
+        .set(v.as(waiter.token))
+        .send({ menuItemId: dish, quantity: 1, guest });
       expect(add.status).toBe(201);
     }
     const key = `j1-split-${w.run}`;
-    const first = await http().post(`/api/pos/orders/${o.orderId}/split-by-guest`).set(v.as(supervisor.token)).set('Idempotency-Key', key).send({});
-    const second = await http().post(`/api/pos/orders/${o.orderId}/split-by-guest`).set(v.as(supervisor.token)).set('Idempotency-Key', key).send({});
+    const first = await http()
+      .post(`/api/pos/orders/${o.orderId}/split-by-guest`)
+      .set(v.as(supervisor.token))
+      .set('Idempotency-Key', key)
+      .send({});
+    const second = await http()
+      .post(`/api/pos/orders/${o.orderId}/split-by-guest`)
+      .set(v.as(supervisor.token))
+      .set('Idempotency-Key', key)
+      .send({});
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
     expect(second.body).toEqual(first.body);
@@ -257,8 +351,16 @@ describe('T14 asked (J1 phase 3): the seating moves and split take an Idempotenc
     const c = await paid('CASH', 10000);
     const key = `j1-refund-${w.run}`;
     const body = { paymentId: c.paymentId, amount: 1000, reason: 'J1 double tap' };
-    const first = await http().post(`/api/pos/orders/${c.orderId}/refunds`).set(v.as(supervisor.token)).set('Idempotency-Key', key).send(body);
-    const second = await http().post(`/api/pos/orders/${c.orderId}/refunds`).set(v.as(supervisor.token)).set('Idempotency-Key', key).send(body);
+    const first = await http()
+      .post(`/api/pos/orders/${c.orderId}/refunds`)
+      .set(v.as(supervisor.token))
+      .set('Idempotency-Key', key)
+      .send(body);
+    const second = await http()
+      .post(`/api/pos/orders/${c.orderId}/refunds`)
+      .set(v.as(supervisor.token))
+      .set('Idempotency-Key', key)
+      .send(body);
     expect([first.status, second.status]).toEqual([201, 201]);
     expect(second.body.id).toBe(first.body.id);
     expect(await w.prisma.refund.count({ where: { paymentId: c.paymentId } })).toBe(1);

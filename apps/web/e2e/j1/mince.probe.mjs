@@ -46,9 +46,32 @@ const day = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
 const r = await call(manager, "GET", `/report-book/used-against-sold?from=${day}&to=${day}`);
 const mince = (r.rows ?? []).find((x) => /mince/i.test(String(x.item)));
 console.log(`used-against-sold on ${day}: mince recipesSay=${mince?.recipesSay ?? "(no row)"} leftTheStore=${mince?.leftTheStore ?? "(no row)"} (base units, g)`);
-// Two burgers at 0.18 kg each, 5 % waste: the recipes say about 378 g.
-if (!mince || !(Number(mince.recipesSay) > 0)) {
-  console.log("RED: the recipes say 0 mince for burgers that sold");
+// The demo venue loads its dishes NOT_TRACKED (J1 D13): a send writes no stock movement, so the
+// report has no mince row at all. That is the finding; the report and the recipe are right.
+const found = { burgerSoldAs: burger.soldAs ?? null, minceRowBefore: mince ?? null };
+console.log(`finding: the burger is ${found.burgerSoldAs ?? "not tracked (soldAs not set)"}; the report's mince row before: ${mince ? "present" : "none"}`);
+
+// The control: the manager tracks the burger as a venue would (sold by its recipe, the mince
+// weighed, an opening level), two more burgers sell, and the report counts what they used.
+// No route lists stock items by SKU; the stack's own throwaway database is asked for the id.
+const { execFileSync } = await import("node:child_process");
+const minceId = execFileSync("psql", [process.env.T8_DB_URL, "-X", "-tA", "-c", `select id from inventory_items where branch_id = '${BRANCH}' and sku = 'MEAT-MINCE'`], { encoding: "utf8" }).trim();
+if (!minceId) throw new Error("no mince stock item");
+const minceItem = { id: minceId };
+await call(manager, "PATCH", `/stock/items/${minceItem.id}`, { stockKind: "WEIGHT" }).catch(() => undefined);
+await call(manager, "POST", "/stock/opening", { inventoryItemId: minceItem.id, amount: "5", unit: "kg" });
+await call(manager, "PATCH", `/menu/items/${burger.id}/sold-as`, { soldAs: "RECIPE" });
+const second = (Array.isArray(tables) ? tables : tables.data ?? []).find((t) => t.status === "AVAILABLE" && !t.isTab && !busy.has(t.id) && t.id !== free.id);
+if (!second) throw new Error("no second free table");
+const o2 = await call(waiter, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: second.id });
+await call(waiter, "POST", `/pos/orders/${o2.id}/items`, { menuItemId: burger.id, quantity: 2 });
+await call(waiter, "POST", `/pos/orders/${o2.id}/send`, {});
+const r2 = await call(manager, "GET", `/report-book/used-against-sold?from=${day}&to=${day}`);
+const mince2 = (r2.rows ?? []).find((x) => /mince/i.test(String(x.item)));
+console.log(`after tracking: mince recipesSay=${mince2?.recipesSay ?? "(no row)"} leftTheStore=${mince2?.leftTheStore ?? "(no row)"} (g)`);
+// Two burgers at 0.18 kg each with 5 % waste: 2 × 180 × 1.05 = 378 g.
+if (Number(mince2?.recipesSay) !== 378) {
+  console.log("RED: tracked, the recipes still do not say 378 g");
   process.exit(1);
 }
-console.log("GREEN: the recipes count the mince the burgers used");
+console.log(mince ? "GREEN" : "FINDING PROVEN: untracked on the demo venue (0, no row); tracked, the recipe and the report say 378 g");

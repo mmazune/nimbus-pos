@@ -594,7 +594,10 @@ export class ClientOnboardingService {
     // J1: each row names its role, so the invitations screen says "Accountant", not an id.
     const roleIds = [...new Set(rows.map((r) => r.roleId))];
     const roles = roleIds.length
-      ? await this.prisma.role.findMany({ where: { id: { in: roleIds } }, select: { id: true, name: true } })
+      ? await this.prisma.role.findMany({
+          where: { id: { in: roleIds } },
+          select: { id: true, name: true },
+        })
       : [];
     const roleName = new Map(roles.map((r) => [r.id, r.name]));
     return rows.map((r) => ({ ...r, roleName: roleName.get(r.roleId) ?? null }));

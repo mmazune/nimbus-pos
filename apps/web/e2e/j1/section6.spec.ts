@@ -308,17 +308,37 @@ test("line 10: a pending payment gets 'Stop waiting for this payment', with a re
   log.line10 = rows.map((p) => ({ method: p.method, status: p.status }));
 });
 
-test("line 8: the menu follows /api/auth/me for the branch in use (X-Branch-Id)", async ({ browser }) => {
-  const page = await office(browser, "manager1");
-  const seen: string[] = [];
-  page.on("request", (r) => {
-    if (r.url().includes("/api/auth/me")) seen.push(r.headers()["x-branch-id"] ?? "");
+test("line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const bill = await paidByMomo();
+  const refundOn = async (page: Page) => {
+    await page.goto("/cashier/receipts");
+    await page.getByLabel("Find a bill").fill(bill.table.label);
+    await page.getByText(new RegExp(bill.table.label)).first().click();
+    await page.waitForTimeout(800);
+    return page.getByRole("button", { name: /^Refund/ }).count();
+  };
+  // control: the supervisor's rights in this branch hold the refund
+  const a = await station(browser, "supervisor1");
+  expect(await refundOn(a), "Refund offered with the right").toBeGreaterThan(0);
+  // the branch's answer without the refund right: the screen no longer offers it
+  const t = await terminal(browser, LAPTOP);
+  contexts.push(t.ctx);
+  const asked: string[] = [];
+  await t.page.route("**/api/auth/me", async (route) => {
+    const branch = route.request().headers()["x-branch-id"] ?? "";
+    asked.push(branch);
+    const res = await route.fetch();
+    const body = await res.json();
+    if (branch) body.permissions = (body.permissions ?? []).filter((p: string) => p !== "pos:refund:create");
+    await route.fulfill({ response: res, json: body });
   });
-  await page.goto("/manager");
-  await page.waitForTimeout(1500);
-  expect(seen.length, "the screen asked /auth/me").toBeGreaterThan(0);
-  expect(seen.filter(Boolean), "with the branch in use").toContain(BRANCH());
-  log.line8 = { asked: seen.length };
+  await pinSignIn(t.page, "supervisor1");
+  expect(await refundOn(t.page), "no Refund once the branch's rights lack it").toBe(0);
+  await expect(t.page.locator("[data-money-to-send-back]")).toHaveCount(0);
+  expect(asked.filter(Boolean), "asked with the branch in use").toContain(BRANCH());
+  await shot(t.page, "Rights-By-Branch");
+  log.line8 = { asked: asked.length, withBranch: asked.filter(Boolean).length };
 });
 
 test("lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores", async ({ browser }) => {
@@ -342,23 +362,41 @@ test("line 7: a receipt prints its refunds and what was kept", async () => {
   expect(html).toContain("Kept after refunds");
 });
 
-test("lines 9, 11 to 14: the seven codes are said in plain words, never as the code", async ({ browser }) => {
-  const codes = ["INTENT_ABOVE_BALANCE", "MOMO_REFERENCE_USED", "ITEM_ON_OPEN_COUNT", "PO_ALREADY_RECEIVED", "ANSWER_THE_REQUEST", "JOB_TAKEN_BY_ANOTHER", "IDEMPOTENCY_OUTCOME_UNKNOWN"];
+test("lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const codes = ["INTENT_ABOVE_BALANCE", "MOMO_REFERENCE_USED", "ITEM_ON_OPEN_COUNT", "PO_ALREADY_RECEIVED", "ANSWER_THE_REQUEST", "JOB_TAKEN_BY_ANOTHER", "IDEMPOTENCY_OUTCOME_UNKNOWN", "PAYMENT_NOT_PENDING"];
+  // [code] the one function every screen says a refusal with (errorWords, boError, the pay pane, the till step)
   for (const code of codes) {
-    const said = refusalSentence(new ApiError(code, 409, code, { code }));
+    const said = refusalSentence(new ApiError({ status: 409, code: code as never, message: code, details: { code } }));
     expect(said, code).toBe(REFUSAL_WORDS[code]);
     expect(said, code).not.toMatch(/[A-Z]{2,}_[A-Z]/);
   }
-  // [emulation] one of them on a screen: the pay pane refuses an intent above the balance in words.
+  // [emulation] on a real screen: the server's answer to "Stop waiting" is each code in turn, and
+  // the pay pane says its sentence, never the code. Nothing is written (the answer is made here).
   await ensureTill("cashier1");
-  const { table } = await sentOrder("waiter3", [["Chips", 1]]);
-  const page = await station(browser, "cashier1");
-  await page.route("**/api/**/payment-intents**", (route) =>
-    route.request().method() === "POST" ? route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ statusCode: 409, code: "INTENT_ABOVE_BALANCE", message: "INTENT_ABOVE_BALANCE" }) }) : route.continue(),
+  const { orderId, table } = await sentOrder("waiter3", [["Chips", 1]]);
+  const o = await api<Json>((await as("cashier1")).token, "GET", `/pos/orders/${orderId}`);
+  await api((await as("cashier1")).token, "POST", `/pos/orders/${orderId}/payments/pending`, { amount: String(o.total) });
+  const page = await station(browser, "supervisor1");
+  let answer = codes[0];
+  await page.route("**/api/payments/*/cancel-pending", (route) =>
+    route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ statusCode: 409, code: answer, message: answer }) }),
   );
-  await openTable(page, "cashier", table.id);
+  await openTable(page, "supervisor", table.id);
   await page.locator("[data-order-panel]").getByRole("button", { name: "Take payment" }).first().click();
-  log.words = codes.map((c) => ({ code: c, said: REFUSAL_WORDS[c] }));
+  const shown: Record<string, boolean> = {};
+  for (const code of codes) {
+    answer = code;
+    if (!(await page.locator("[data-order-stop-waiting]").count())) await page.getByRole("button", { name: "Stop waiting for this payment" }).click();
+    const box = page.locator("[data-order-stop-waiting]");
+    await box.getByLabel("Why stop waiting").fill(`Words for ${code.toLowerCase().replace(/_/g, " ")}`);
+    await box.getByRole("button", { name: /^Stop waiting for UGX/ }).click();
+    await expect(page.getByText(REFUSAL_WORDS[code]).first()).toBeVisible({ timeout: 10_000 });
+    expect(await page.locator("body").innerText(), code).not.toContain(code);
+    shown[code] = true;
+  }
+  await shot(page, "Pay-Refusal-Words");
+  log.words = shown;
 });
 
 test("the token search: apps/web/src names no invitation token, no delivery preview; setupToken only as the PIN path's own field", async () => {

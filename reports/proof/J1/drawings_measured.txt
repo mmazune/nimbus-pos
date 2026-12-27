@@ -1,0 +1,10 @@
+Forgot-Password-Phone.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":1}
+Forgot-Password.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":1}
+Manager-Invitations-Phone.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":0}
+Manager-Invitations.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":1}
+Pay-Stop-Waiting-Phone.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":0}
+Receipts-Money-To-Send-Back.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":1}
+Staff-Pin-Handover-Phone.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":1}
+Till-Password-Phone.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":1}
+Till-Password-Refused.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":0}
+Till-Password.html {"issues":[],"font":"Inter","pageOverflow":false,"filled":1}

@@ -47,7 +47,7 @@ async function order(lines: [string, number][]) {
   const o = await http()
     .post('/api/pos/orders')
     .set(w.as(waiter.token))
-    .send({ serviceType: 'DINE_IN', tableId });
+    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: one table, many bills, said
   expect(o.status).toBe(201);
   for (const [menuItemId, quantity] of lines) {
     const a = await http()

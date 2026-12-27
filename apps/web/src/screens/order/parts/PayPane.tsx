@@ -319,8 +319,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             stopping ? (
               <div className="flex flex-col gap-kit-8" data-order-stop-waiting>
                 <Field label="Why stop waiting" value={stopReason} onChange={setStopReason} name="stop-waiting-reason" placeholder="The guest's phone never paid" />
-                <div className="flex gap-kit-8">
-                  <Button tone="text" onClick={() => { setStopping(false); setStopReason(""); }}>Keep waiting</Button>
+                <div className="flex flex-col gap-kit-8">
                   <Button tone="tonal" fill disabled={extraBusy || stopReason.trim().length < 3} onClick={() => void extra(async () => {
                     const ok = await onCancelPending(waiting.id, stopReason.trim());
                     if (ok) { setStopping(false); setStopReason(""); setPendingCode(""); }
@@ -328,6 +327,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                   }, "It was not stopped. Try again.")}>
                     {`Stop waiting for ${formatMoney(waiting.amountMinor)}`}
                   </Button>
+                  <Button tone="text" onClick={() => { setStopping(false); setStopReason(""); }}>Keep waiting</Button>
                 </div>
                 <Text variant="sup" tone="muted">Nothing was taken. The bill stays open for another way to pay; your name and the reason are saved.</Text>
               </div>

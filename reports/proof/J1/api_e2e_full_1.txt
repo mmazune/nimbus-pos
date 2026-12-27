@@ -1,0 +1,3163 @@
+loadmaster: #21461 `db-migrate-deploy` started
+
+> nimbus-pos@0.0.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-j1
+> pnpm --filter @nimbus-pos/db db:migrate:deploy
+
+
+> @nimbus-pos/db@0.1.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-j1/packages/db
+> prisma migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "nimbus_event_j1_full", schema "public" at "127.0.0.1:55432"
+
+78 migrations found in prisma/migrations
+
+Applying migration `20260320000000_m1_baseline`
+Applying migration `20260320065959_m2_auth_rbac_sessions`
+Applying migration `20260320073537_m3_tenancy_org_branch_membership`
+Applying migration `20260320100000_m3_1_quick_pin_login`
+Applying migration `20260320120000_m4_org_settings`
+Applying migration `20260320140000_m5_floor_plans_tables`
+Applying migration `20260321000000_m6_menu_catalog`
+Applying migration `20260321100000_m6_1_menu_taxonomy_serving_formats`
+Applying migration `20260321200000_m7_modifier_groups_options`
+Applying migration `20260321300000_m8_recipes_costing`
+Applying migration `20260323000000_m9_inventory_stock_batches`
+Applying migration `20260323100000_m10_pos_orders`
+Applying migration `20260323200000_m11_kds_station_routing`
+Applying migration `20260323300000_m12_discounts_approval`
+Applying migration `20260324000000_m13_payments`
+Applying migration `20260325000000_m13_1_mtn_native_manual_reference`
+Applying migration `20260325100000_m14_refunds_voids`
+Applying migration `20260326000000_m15_shifts_tills_reconciliation`
+Applying migration `20260326000001_m15_fix_till_unique_partial`
+Applying migration `20260326100000_m16_reservations_deposits_seating`
+Applying migration `20260326200000_m17_events_booking_ticketing`
+Applying migration `20260327000000_m18_anomaly_anti_theft`
+Applying migration `20260327100000_m19_dashboards_kpi_streams`
+Applying migration `20260327200000_m20_reporting_exports`
+Applying migration `20260328000000_m20_1_reporting_depth`
+Applying migration `20260329000000_m21_feedback_nps_qr_followup`
+Applying migration `20260330000000_m22_documents_uploads_attachments`
+Applying migration `20260330100000_m23_employees_contracts_hr_core`
+Applying migration `20260330110000_m23_fix_employee_status_on_leave`
+Applying migration `20260330200000_m24_attendance_leave_shift_swaps`
+Applying migration `20260331000000_m25_scheduling_templates_duty_roster`
+Applying migration `20260401000000_m26_payroll_engine_pay_runs_payslips`
+Applying migration `20260401100000_m27_staff_insights_awards_promotions`
+Applying migration `20260402000000_m28_accounting_foundation_coa_cost_centers_periods`
+Applying migration `20260402100000_m29_general_ledger_journals_posting`
+Applying migration `20260406000000_m34_accounts_payable`
+Applying migration `20260407000000_m35_accounts_receivable`
+Applying migration `20260408000000_m36_bank_rec_period_close`
+Applying migration `20260409000000_m37_budgets_forecasts_procurement`
+Applying migration `20260412000000_m34_expanded_ap`
+Applying migration `20260412000001_m34_enum_source_types`
+Applying migration `20260412000002_m34_fix_source_type_column`
+Applying migration `20260412000003_m34_expected_amount_required`
+Applying migration `20260412100000_m36_simplified_bank_rec`
+Applying migration `20260413000000_m37_demand_calendar_forecast_refactor`
+Applying migration `20260413000000_m38_franchise_multi_branch`
+Applying migration `20260414000000_m38_1_franchise_analytics_consolidation`
+Applying migration `20260415000000_m39_billing_subscriptions_dev_portal`
+Applying migration `20260415100000_m39_reconstruction_saas_billing_onboarding`
+Applying migration `20260416000000_m40_alerts_digests_owner_live`
+Applying migration `20260427000000_m40_alert_category_channel_intent`
+Applying migration `20260428000000_m41_reliability_layer`
+Applying migration `20260429000000_m42_feature_flags_maintenance_training`
+Applying migration `20260430000000_bg1_invitation_password_lifecycle`
+Applying migration `20260501000000_bg4b_pos_order_handoff`
+Applying migration `20260502000000_bg5_device_printer_terminal_registry`
+Applying migration `20260508000000_bg7_hms_integration`
+Applying migration `20260518000000_prompt4a_reservation_completed_event`
+Applying migration `20260821200636_b5_4_d1_posting_error_resolution`
+Applying migration `20261121000000_event_till_quick_sale`
+Applying migration `20261121100000_event_order_number_index`
+Applying migration `20261126000000_e1_order_truth`
+Applying migration `20261126100000_t2_menu_availability`
+Applying migration `20261126200000_t2_areas_tabs`
+Applying migration `20261126300000_t2_tickets`
+Applying migration `20261127100000_t6_pin_setup_tokens`
+Applying migration `20261127200000_t6_approvals`
+Applying migration `20261127300000_t6_stock_ledger`
+Applying migration `20261127400000_t6_stores`
+Applying migration `20261201100000_t9_phase1_numbers_and_rt6f`
+Applying migration `20261201200000_t9_phase2_stock_availability_alerts`
+Applying migration `20261201300000_t9_phase4_business_days`
+Applying migration `20261201400000_t9_phase5_money_exceptions`
+Applying migration `20261202100000_t13_phase1_line_and_discount_requests`
+Applying migration `20261202200000_t13_phase2_one_number_allocator`
+Applying migration `20261202300000_t13_phase4_printing`
+Applying migration `20261226100000_t15_phase1_happy_hour_serving`
+Applying migration `20261226120000_t15_rf_momo_one_payment`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260320000000_m1_baseline/
+    └─ migration.sql
+  └─ 20260320065959_m2_auth_rbac_sessions/
+    └─ migration.sql
+  └─ 20260320073537_m3_tenancy_org_branch_membership/
+    └─ migration.sql
+  └─ 20260320100000_m3_1_quick_pin_login/
+    └─ migration.sql
+  └─ 20260320120000_m4_org_settings/
+    └─ migration.sql
+  └─ 20260320140000_m5_floor_plans_tables/
+    └─ migration.sql
+  └─ 20260321000000_m6_menu_catalog/
+    └─ migration.sql
+  └─ 20260321100000_m6_1_menu_taxonomy_serving_formats/
+    └─ migration.sql
+  └─ 20260321200000_m7_modifier_groups_options/
+    └─ migration.sql
+  └─ 20260321300000_m8_recipes_costing/
+    └─ migration.sql
+  └─ 20260323000000_m9_inventory_stock_batches/
+    └─ migration.sql
+  └─ 20260323100000_m10_pos_orders/
+    └─ migration.sql
+  └─ 20260323200000_m11_kds_station_routing/
+    └─ migration.sql
+  └─ 20260323300000_m12_discounts_approval/
+    └─ migration.sql
+  └─ 20260324000000_m13_payments/
+    └─ migration.sql
+  └─ 20260325000000_m13_1_mtn_native_manual_reference/
+    └─ migration.sql
+  └─ 20260325100000_m14_refunds_voids/
+    └─ migration.sql
+  └─ 20260326000000_m15_shifts_tills_reconciliation/
+    └─ migration.sql
+  └─ 20260326000001_m15_fix_till_unique_partial/
+    └─ migration.sql
+  └─ 20260326100000_m16_reservations_deposits_seating/
+    └─ migration.sql
+  └─ 20260326200000_m17_events_booking_ticketing/
+    └─ migration.sql
+  └─ 20260327000000_m18_anomaly_anti_theft/
+    └─ migration.sql
+  └─ 20260327100000_m19_dashboards_kpi_streams/
+    └─ migration.sql
+  └─ 20260327200000_m20_reporting_exports/
+    └─ migration.sql
+  └─ 20260328000000_m20_1_reporting_depth/
+    └─ migration.sql
+  └─ 20260329000000_m21_feedback_nps_qr_followup/
+    └─ migration.sql
+  └─ 20260330000000_m22_documents_uploads_attachments/
+    └─ migration.sql
+  └─ 20260330100000_m23_employees_contracts_hr_core/
+    └─ migration.sql
+  └─ 20260330110000_m23_fix_employee_status_on_leave/
+    └─ migration.sql
+  └─ 20260330200000_m24_attendance_leave_shift_swaps/
+    └─ migration.sql
+  └─ 20260331000000_m25_scheduling_templates_duty_roster/
+    └─ migration.sql
+  └─ 20260401000000_m26_payroll_engine_pay_runs_payslips/
+    └─ migration.sql
+  └─ 20260401100000_m27_staff_insights_awards_promotions/
+    └─ migration.sql
+  └─ 20260402000000_m28_accounting_foundation_coa_cost_centers_periods/
+    └─ migration.sql
+  └─ 20260402100000_m29_general_ledger_journals_posting/
+    └─ migration.sql
+  └─ 20260406000000_m34_accounts_payable/
+    └─ migration.sql
+  └─ 20260407000000_m35_accounts_receivable/
+    └─ migration.sql
+  └─ 20260408000000_m36_bank_rec_period_close/
+    └─ migration.sql
+  └─ 20260409000000_m37_budgets_forecasts_procurement/
+    └─ migration.sql
+  └─ 20260412000000_m34_expanded_ap/
+    └─ migration.sql
+  └─ 20260412000001_m34_enum_source_types/
+    └─ migration.sql
+  └─ 20260412000002_m34_fix_source_type_column/
+    └─ migration.sql
+  └─ 20260412000003_m34_expected_amount_required/
+    └─ migration.sql
+  └─ 20260412100000_m36_simplified_bank_rec/
+    └─ migration.sql
+  └─ 20260413000000_m37_demand_calendar_forecast_refactor/
+    └─ migration.sql
+  └─ 20260413000000_m38_franchise_multi_branch/
+    └─ migration.sql
+  └─ 20260414000000_m38_1_franchise_analytics_consolidation/
+    └─ migration.sql
+  └─ 20260415000000_m39_billing_subscriptions_dev_portal/
+    └─ migration.sql
+  └─ 20260415100000_m39_reconstruction_saas_billing_onboarding/
+    └─ migration.sql
+  └─ 20260416000000_m40_alerts_digests_owner_live/
+    └─ migration.sql
+  └─ 20260427000000_m40_alert_category_channel_intent/
+    └─ migration.sql
+  └─ 20260428000000_m41_reliability_layer/
+    └─ migration.sql
+  └─ 20260429000000_m42_feature_flags_maintenance_training/
+    └─ migration.sql
+  └─ 20260430000000_bg1_invitation_password_lifecycle/
+    └─ migration.sql
+  └─ 20260501000000_bg4b_pos_order_handoff/
+    └─ migration.sql
+  └─ 20260502000000_bg5_device_printer_terminal_registry/
+    └─ migration.sql
+  └─ 20260508000000_bg7_hms_integration/
+    └─ migration.sql
+  └─ 20260518000000_prompt4a_reservation_completed_event/
+    └─ migration.sql
+  └─ 20260821200636_b5_4_d1_posting_error_resolution/
+    └─ migration.sql
+  └─ 20261121000000_event_till_quick_sale/
+    └─ migration.sql
+  └─ 20261121100000_event_order_number_index/
+    └─ migration.sql
+  └─ 20261126000000_e1_order_truth/
+    └─ migration.sql
+  └─ 20261126100000_t2_menu_availability/
+    └─ migration.sql
+  └─ 20261126200000_t2_areas_tabs/
+    └─ migration.sql
+  └─ 20261126300000_t2_tickets/
+    └─ migration.sql
+  └─ 20261127100000_t6_pin_setup_tokens/
+    └─ migration.sql
+  └─ 20261127200000_t6_approvals/
+    └─ migration.sql
+  └─ 20261127300000_t6_stock_ledger/
+    └─ migration.sql
+  └─ 20261127400000_t6_stores/
+    └─ migration.sql
+  └─ 20261201100000_t9_phase1_numbers_and_rt6f/
+    └─ migration.sql
+  └─ 20261201200000_t9_phase2_stock_availability_alerts/
+    └─ migration.sql
+  └─ 20261201300000_t9_phase4_business_days/
+    └─ migration.sql
+  └─ 20261201400000_t9_phase5_money_exceptions/
+    └─ migration.sql
+  └─ 20261202100000_t13_phase1_line_and_discount_requests/
+    └─ migration.sql
+  └─ 20261202200000_t13_phase2_one_number_allocator/
+    └─ migration.sql
+  └─ 20261202300000_t13_phase4_printing/
+    └─ migration.sql
+  └─ 20261226100000_t15_phase1_happy_hour_serving/
+    └─ migration.sql
+  └─ 20261226120000_t15_rf_momo_one_payment/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+loadmaster: #21461 `db-migrate-deploy` passed in 3.5s (exit 0)
+loadmaster: #21462 `db-seed` started
+
+> nimbus-pos@0.0.0 db:seed /Users/mosesmazune/Code/nimbus-j1
+> pnpm --filter @nimbus-pos/db db:seed
+
+
+> @nimbus-pos/db@0.1.0 db:seed /Users/mosesmazune/Code/nimbus-j1/packages/db
+> ts-node --project tsconfig.seed.json prisma/seed.ts
+
+
+🌱 Nimbus POS — Seed Runner
+
+── AppConfig ──
+  ✅ AppConfig "app.name" created
+  ✅ AppConfig "app.version" created
+  ✅ AppConfig "app.milestone" created
+   Created: 3, Skipped: 0
+
+── Roles ──
+  ✅ Role "Owner" created
+  ✅ Role "Manager" created
+  ✅ Role "Accountant" created
+  ✅ Role "Supervisor" created
+  ✅ Role "Cashier" created
+  ✅ Role "Chef" created
+  ✅ Role "Waiter" created
+  ✅ Role "Bartender" created
+  ✅ Role "Procurement" created
+  ✅ Role "Stock Manager" created
+  ✅ Role "Event Manager" created
+   Created: 11, Skipped: 0
+
+── Permissions ──
+  ✅ Permission "identity:user:read" created
+  ✅ Permission "identity:user:write" created
+  ✅ Permission "identity:session:read" created
+  ✅ Permission "identity:session:revoke" created
+  ✅ Permission "identity:access-matrix:read" created
+  ✅ Permission "identity:access-matrix:write" created
+  ✅ Permission "tenancy:org:read" created
+  ✅ Permission "tenancy:org:write" created
+  ✅ Permission "tenancy:branch:read" created
+  ✅ Permission "tenancy:branch:write" created
+  ✅ Permission "tenancy:membership:manage" created
+  ✅ Permission "tenancy:settings:manage" created
+  ✅ Permission "pos:floor:read" created
+  ✅ Permission "pos:floor:write" created
+  ✅ Permission "pos:table:read" created
+  ✅ Permission "pos:table:write" created
+  ✅ Permission "pos:menu:read" created
+  ✅ Permission "pos:menu:write" created
+  ✅ Permission "pos:menu:availability:write" created
+  ✅ Permission "pos:tax:read" created
+  ✅ Permission "pos:tax:write" created
+  ✅ Permission "pos:recipe:read" created
+  ✅ Permission "pos:recipe:write" created
+  ✅ Permission "pos:cost:read" created
+  ✅ Permission "pos:inventory:read" created
+  ✅ Permission "pos:inventory:write" created
+  ✅ Permission "pos:inventory:adjust" created
+  ✅ Permission "pos:orders:read" created
+  ✅ Permission "pos:orders:write" created
+  ✅ Permission "pos:orders:close" created
+  ✅ Permission "pos:orders:void" created
+  ✅ Permission "pos:kds:read" created
+  ✅ Permission "pos:kds:write" created
+  ✅ Permission "pos:kds:sla:write" created
+  ✅ Permission "pos:discount:request" created
+  ✅ Permission "pos:discount:approve" created
+  ✅ Permission "pos:discount:read" created
+  ✅ Permission "pos:payment:create" created
+  ✅ Permission "pos:payment:close" created
+  ✅ Permission "pos:payment:intent" created
+  ✅ Permission "pos:payment:read" created
+  ✅ Permission "pos:payment:manual-reference" created
+  ✅ Permission "pos:payment:cancel" created
+  ✅ Permission "pos:payment:override" created
+  ✅ Permission "pos:refund:create" created
+  ✅ Permission "pos:refund:approve" created
+  ✅ Permission "pos:refund:read" created
+  ✅ Permission "pos:void:postclose" created
+  ✅ Permission "pos:shift:open" created
+  ✅ Permission "pos:shift:close" created
+  ✅ Permission "pos:shift:read" created
+  ✅ Permission "pos:till:open" created
+  ✅ Permission "pos:till:reconcile" created
+  ✅ Permission "pos:till:safe-drop" created
+  ✅ Permission "pos:till:read" created
+  ✅ Permission "pos:reservation:create" created
+  ✅ Permission "pos:reservation:read" created
+  ✅ Permission "pos:reservation:confirm" created
+  ✅ Permission "pos:reservation:seat" created
+  ✅ Permission "pos:reservation:cancel" created
+  ✅ Permission "pos:reservation:no-show" created
+  ✅ Permission "pos:reservation:deposit:record" created
+  ✅ Permission "pos:reservation:deposit:read" created
+  ✅ Permission "pos:reservation:update" created
+  ✅ Permission "pos:reservation:table:assign" created
+  ✅ Permission "pos:event:create" created
+  ✅ Permission "pos:event:read" created
+  ✅ Permission "pos:event:update" created
+  ✅ Permission "pos:event:publish" created
+  ✅ Permission "pos:event:close" created
+  ✅ Permission "pos:event:booking:create" created
+  ✅ Permission "pos:event:booking:read" created
+  ✅ Permission "pos:event:booking:cancel" created
+  ✅ Permission "pos:event:ticket:issue" created
+  ✅ Permission "pos:event:ticket:read" created
+  ✅ Permission "pos:event:checkin" created
+  ✅ Permission "pos:event:portal:read" created
+  ✅ Permission "pos:analytics:anomalies:read" created
+  ✅ Permission "pos:analytics:anomaly-rules:create" created
+  ✅ Permission "pos:analytics:anomaly-rules:update" created
+  ✅ Permission "pos:analytics:anomalies:acknowledge" created
+  ✅ Permission "pos:analytics:risk-dashboard:read" created
+  ✅ Permission "pos:analytics:anomalies:recalculate" created
+  ✅ Permission "pos:analytics:thresholds:read" created
+  ✅ Permission "pos:analytics:thresholds:update" created
+  ✅ Permission "pos:dash:owner:read" created
+  ✅ Permission "pos:dash:manager:read" created
+  ✅ Permission "pos:dash:today-summary:read" created
+  ✅ Permission "pos:dash:stream:read" created
+  ✅ Permission "pos:dash:kpi:refresh" created
+  ✅ Permission "pos:reports:shift-end:generate" created
+  ✅ Permission "pos:reports:daily-sales:generate" created
+  ✅ Permission "pos:reports:payment-mix:generate" created
+  ✅ Permission "pos:reports:top-items:generate" created
+  ✅ Permission "pos:reports:stock-variance:generate" created
+  ✅ Permission "pos:reports:anomaly-summary:generate" created
+  ✅ Permission "pos:reports:reservation-summary:generate" created
+  ✅ Permission "pos:reports:event-summary:generate" created
+  ✅ Permission "pos:reports:exports:read" created
+  ✅ Permission "pos:reports:exports:download" created
+  ✅ Permission "pos:reports:history:read" created
+  ✅ Permission "pos:reports:sales-by-category:generate" created
+  ✅ Permission "pos:reports:sales-by-hour:generate" created
+  ✅ Permission "pos:reports:discounts:generate" created
+  ✅ Permission "pos:reports:voids:generate" created
+  ✅ Permission "pos:reports:refunds:generate" created
+  ✅ Permission "pos:reports:cash-variance:generate" created
+  ✅ Permission "pos:reports:cash-movements:generate" created
+  ✅ Permission "pos:reports:wastage:generate" created
+  ✅ Permission "pos:reports:low-stock:generate" created
+  ✅ Permission "pos:reports:reservations:generate" created
+  ✅ Permission "pos:reports:events:generate" created
+  ✅ Permission "pos:reports:staff-operations:generate" created
+  ✅ Permission "pos:reports:catalog:read" created
+  ✅ Permission "pos:feedback:read" created
+  ✅ Permission "pos:feedback:request:create" created
+  ✅ Permission "pos:feedback:tag" created
+  ✅ Permission "pos:feedback:acknowledge" created
+  ✅ Permission "pos:feedback:resolve" created
+  ✅ Permission "pos:feedback:nps:read" created
+  ✅ Permission "pos:feedback:request:cancel" created
+  ✅ Permission "pos:feedback:public:token:read" created
+  ✅ Permission "pos:feedback:analytics:read" created
+  ✅ Permission "pos:documents:upload" created
+  ✅ Permission "pos:documents:read" created
+  ✅ Permission "pos:documents:download" created
+  ✅ Permission "pos:documents:delete" created
+  ✅ Permission "pos:documents:link" created
+  ✅ Permission "pos:documents:metadata:update" created
+  ✅ Permission "pos:documents:storage-config:read" created
+  ✅ Permission "pos:documents:storage-config:update" created
+  ✅ Permission "pos:hr:employees:read" created
+  ✅ Permission "pos:hr:employees:create" created
+  ✅ Permission "pos:hr:employees:update" created
+  ✅ Permission "pos:hr:contracts:read" created
+  ✅ Permission "pos:hr:contracts:create" created
+  ✅ Permission "pos:hr:positions:read" created
+  ✅ Permission "pos:hr:positions:create" created
+  ✅ Permission "pos:hr:compensation:read" created
+  ✅ Permission "pos:hr:compensation:create" created
+  ✅ Permission "pos:hr:attendance:clock" created
+  ✅ Permission "pos:hr:attendance:read" created
+  ✅ Permission "pos:hr:leave:create" created
+  ✅ Permission "pos:hr:leave:read" created
+  ✅ Permission "pos:hr:leave:review" created
+  ✅ Permission "pos:hr:shift-swaps:create" created
+  ✅ Permission "pos:hr:shift-swaps:read" created
+  ✅ Permission "pos:hr:shift-swaps:approve" created
+  ✅ Permission "pos:hr:attendance-policy:read" created
+  ✅ Permission "pos:hr:attendance-policy:create" created
+  ✅ Permission "pos:hr:attendance-policy:update" created
+  ✅ Permission "pos:workforce:templates:read" created
+  ✅ Permission "pos:workforce:templates:create" created
+  ✅ Permission "pos:workforce:schedules:read" created
+  ✅ Permission "pos:workforce:schedules:create" created
+  ✅ Permission "pos:workforce:schedules:publish" created
+  ✅ Permission "pos:workforce:coverage-rules:read" created
+  ✅ Permission "pos:workforce:coverage-rules:create" created
+  ✅ Permission "pos:payroll:components:read" created
+  ✅ Permission "pos:payroll:components:create" created
+  ✅ Permission "pos:payroll:adjustments:read" created
+  ✅ Permission "pos:payroll:adjustments:create" created
+  ✅ Permission "pos:payroll:runs:read" created
+  ✅ Permission "pos:payroll:runs:build" created
+  ✅ Permission "pos:payroll:runs:approve" created
+  ✅ Permission "pos:payroll:runs:pay" created
+  ✅ Permission "pos:payroll:slips:read" created
+  ✅ Permission "pos:approvals:answer" created
+  ✅ Permission "pos:approvals:answer-manager" created
+  ✅ Permission "pos:stock:read" created
+  ✅ Permission "pos:stock:take-out" created
+  ✅ Permission "pos:stock:remake" created
+  ✅ Permission "pos:cost:write" created
+  ✅ Permission "pos:store:setup" created
+  ✅ Permission "pos:store:levels:write" created
+  ✅ Permission "pos:store:request" created
+  ✅ Permission "pos:store:issue" created
+  ✅ Permission "pos:stock:count" created
+  ✅ Permission "pos:purchasing:read" created
+  ✅ Permission "pos:purchasing:write" created
+  ✅ Permission "pos:delivery:receive" created
+  ✅ Permission "pos:staff:insights:read" created
+  ✅ Permission "pos:staff:awards:create" created
+  ✅ Permission "pos:staff:awards:read" created
+  ✅ Permission "pos:staff:promotions:generate" created
+  ✅ Permission "pos:staff:promotions:decide" created
+  ✅ Permission "pos:staff:weights:read" created
+  ✅ Permission "pos:staff:weights:update" created
+  ✅ Permission "pos:accounting:accounts:read" created
+  ✅ Permission "pos:accounting:accounts:create" created
+  ✅ Permission "pos:accounting:cost-centers:read" created
+  ✅ Permission "pos:accounting:cost-centers:create" created
+  ✅ Permission "pos:accounting:periods:read" created
+  ✅ Permission "pos:accounting:periods:create" created
+  ✅ Permission "pos:accounting:periods:open" created
+  ✅ Permission "pos:accounting:posting-source-maps:read" created
+  ✅ Permission "pos:accounting:posting-source-maps:update" created
+  ✅ Permission "pos:accounting:tax-config:read" created
+  ✅ Permission "pos:accounting:tax-config:update" created
+  ✅ Permission "pos:accounting:journals:read" created
+  ✅ Permission "pos:accounting:journals:create" created
+  ✅ Permission "pos:accounting:journals:reverse" created
+  ✅ Permission "pos:accounting:posting:replay" created
+  ✅ Permission "pos:accounting:posting-runs:read" created
+  ✅ Permission "pos:accounting:posting-errors:read" created
+  ✅ Permission "pos:accounting:posting-errors:resolve" created
+  ✅ Permission "alerts:read" created
+  ✅ Permission "alerts:rule:write" created
+  ✅ Permission "alerts:channel:read" created
+  ✅ Permission "alerts:channel:write" created
+  ✅ Permission "alerts:test" created
+  ✅ Permission "alerts:delivery:read" created
+  ✅ Permission "alerts:delivery:retry" created
+  ✅ Permission "alerts:digest:read" created
+  ✅ Permission "alerts:digest:write" created
+  ✅ Permission "owner:live:read" created
+  ✅ Permission "sync:jobs:read" created
+  ✅ Permission "sync:jobs:write" created
+  ✅ Permission "sync:jobs:retry" created
+  ✅ Permission "sync:conflicts:read" created
+  ✅ Permission "sync:conflicts:resolve" created
+  ✅ Permission "idempotency:inspect" created
+  ✅ Permission "flags:read" created
+  ✅ Permission "flags:write" created
+  ✅ Permission "flags:audit:read" created
+  ✅ Permission "maintenance:read" created
+  ✅ Permission "maintenance:write" created
+  ✅ Permission "training:session:start" created
+  ✅ Permission "training:session:read" created
+  ✅ Permission "training:session:end" created
+  ✅ Permission "onboarding:read" created
+  ✅ Permission "onboarding:write" created
+  ✅ Permission "onboarding:invitation:write" created
+  ✅ Permission "hr:frontline-staff:create" created
+  ✅ Permission "auth:quick-pin:read" created
+  ✅ Permission "auth:quick-pin:write" created
+  ✅ Permission "auth:credential-reset:read" created
+  ✅ Permission "auth:credential-reset:write" created
+  ✅ Permission "approvals:read" created
+  ✅ Permission "approvals:decide" created
+  ✅ Permission "audit:read" created
+  ✅ Permission "pos:receipt:read" created
+  ✅ Permission "pos:receipt:reprint" created
+  ✅ Permission "pos:receipt:send" created
+  ✅ Permission "pos:order:split" created
+  ✅ Permission "pos:order:merge" created
+  ✅ Permission "pos:order:transfer" created
+  ✅ Permission "pos:order:move-items" created
+  ✅ Permission "pos:order:item:void" created
+  ✅ Permission "devices:read" created
+  ✅ Permission "devices:write" created
+  ✅ Permission "devices:status:write" created
+  ✅ Permission "devices:routes:write" created
+  ✅ Permission "devices:terminals:write" created
+  ✅ Permission "exports:read" created
+  ✅ Permission "exports:write" created
+  ✅ Permission "exports:download" created
+  ✅ Permission "hms:read:*" created
+  ✅ Permission "accounting:ap:bill:read" created
+  ✅ Permission "accounting:ap:bill:write" created
+  ✅ Permission "accounting:ap:bill:approve" created
+  ✅ Permission "accounting:ap:payment:write" created
+  ✅ Permission "accounting:ap:credit-note:read" created
+  ✅ Permission "accounting:ap:credit-note:write" created
+  ✅ Permission "accounting:ap:recurring:read" created
+  ✅ Permission "accounting:ap:recurring:write" created
+  ✅ Permission "accounting:ap:reminder:read" created
+  ✅ Permission "accounting:ap:reminder:write" created
+  ✅ Permission "accounting:ar:account:read" created
+  ✅ Permission "accounting:ar:account:write" created
+  ✅ Permission "accounting:ar:invoice:read" created
+  ✅ Permission "accounting:ar:invoice:write" created
+  ✅ Permission "accounting:ar:receipt:write" created
+  ✅ Permission "accounting:ar:credit-note:read" created
+  ✅ Permission "accounting:ar:credit-note:write" created
+  ✅ Permission "accounting:ar:aging:read" created
+  ✅ Permission "pos:accounting:bank-accounts:read" created
+  ✅ Permission "pos:accounting:bank-accounts:create" created
+  ✅ Permission "pos:accounting:bank-statements:read" created
+  ✅ Permission "pos:accounting:bank-statements:import" created
+  ✅ Permission "pos:accounting:bank-entry:create" created
+  ✅ Permission "pos:accounting:reconciliation:read" created
+  ✅ Permission "pos:accounting:reconciliation:create" created
+  ✅ Permission "pos:accounting:reconciliation:match" created
+  ✅ Permission "pos:accounting:period-close-runs:read" created
+  ✅ Permission "pos:accounting:periods:close" created
+  ✅ Permission "pos:accounting:periods:lock" created
+  ✅ Permission "finance:budget:read" created
+  ✅ Permission "finance:budget:write" created
+  ✅ Permission "finance:budget:update-actuals" created
+  ✅ Permission "finance:demand-calendar:read" created
+  ✅ Permission "finance:demand-calendar:write" created
+  ✅ Permission "franchise:forecast:read" created
+  ✅ Permission "procurement:advisory:read" created
+   Created: 294, Skipped: 0
+
+── RolePermissions ──
+  ✅ RolePermission "Owner" → "pos:menu:availability:write"
+  ✅ RolePermission "Owner" → "identity:user:read"
+  ✅ RolePermission "Owner" → "identity:user:write"
+  ✅ RolePermission "Owner" → "identity:session:read"
+  ✅ RolePermission "Owner" → "identity:session:revoke"
+  ✅ RolePermission "Owner" → "identity:access-matrix:read"
+  ✅ RolePermission "Owner" → "identity:access-matrix:write"
+  ✅ RolePermission "Owner" → "tenancy:org:read"
+  ✅ RolePermission "Owner" → "tenancy:org:write"
+  ✅ RolePermission "Owner" → "tenancy:branch:read"
+  ✅ RolePermission "Owner" → "tenancy:branch:write"
+  ✅ RolePermission "Owner" → "tenancy:membership:manage"
+  ✅ RolePermission "Owner" → "tenancy:settings:manage"
+  ✅ RolePermission "Owner" → "pos:floor:read"
+  ✅ RolePermission "Owner" → "pos:floor:write"
+  ✅ RolePermission "Owner" → "pos:table:read"
+  ✅ RolePermission "Owner" → "pos:table:write"
+  ✅ RolePermission "Owner" → "pos:menu:read"
+  ✅ RolePermission "Owner" → "pos:menu:write"
+  ✅ RolePermission "Owner" → "pos:tax:read"
+  ✅ RolePermission "Owner" → "pos:tax:write"
+  ✅ RolePermission "Owner" → "pos:recipe:read"
+  ✅ RolePermission "Owner" → "pos:recipe:write"
+  ✅ RolePermission "Owner" → "pos:cost:read"
+  ✅ RolePermission "Owner" → "pos:inventory:read"
+  ✅ RolePermission "Owner" → "pos:inventory:write"
+  ✅ RolePermission "Owner" → "pos:inventory:adjust"
+  ✅ RolePermission "Owner" → "pos:orders:read"
+  ✅ RolePermission "Owner" → "pos:orders:write"
+  ✅ RolePermission "Owner" → "pos:orders:close"
+  ✅ RolePermission "Owner" → "pos:orders:void"
+  ✅ RolePermission "Owner" → "pos:kds:read"
+  ✅ RolePermission "Owner" → "pos:kds:write"
+  ✅ RolePermission "Owner" → "pos:kds:sla:write"
+  ✅ RolePermission "Owner" → "pos:discount:request"
+  ✅ RolePermission "Owner" → "pos:discount:approve"
+  ✅ RolePermission "Owner" → "pos:discount:read"
+  ✅ RolePermission "Owner" → "pos:payment:create"
+  ✅ RolePermission "Owner" → "pos:payment:close"
+  ✅ RolePermission "Owner" → "pos:payment:intent"
+  ✅ RolePermission "Owner" → "pos:payment:read"
+  ✅ RolePermission "Owner" → "pos:payment:manual-reference"
+  ✅ RolePermission "Owner" → "pos:payment:cancel"
+  ✅ RolePermission "Owner" → "pos:payment:override"
+  ✅ RolePermission "Owner" → "pos:refund:create"
+  ✅ RolePermission "Owner" → "pos:refund:approve"
+  ✅ RolePermission "Owner" → "pos:refund:read"
+  ✅ RolePermission "Owner" → "pos:void:postclose"
+  ✅ RolePermission "Owner" → "pos:shift:open"
+  ✅ RolePermission "Owner" → "pos:shift:close"
+  ✅ RolePermission "Owner" → "pos:shift:read"
+  ✅ RolePermission "Owner" → "pos:till:open"
+  ✅ RolePermission "Owner" → "pos:till:reconcile"
+  ✅ RolePermission "Owner" → "pos:till:safe-drop"
+  ✅ RolePermission "Owner" → "pos:till:read"
+  ✅ RolePermission "Owner" → "pos:reservation:create"
+  ✅ RolePermission "Owner" → "pos:reservation:read"
+  ✅ RolePermission "Owner" → "pos:reservation:confirm"
+  ✅ RolePermission "Owner" → "pos:reservation:seat"
+  ✅ RolePermission "Owner" → "pos:reservation:cancel"
+  ✅ RolePermission "Owner" → "pos:reservation:no-show"
+  ✅ RolePermission "Owner" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Owner" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Owner" → "pos:reservation:update"
+  ✅ RolePermission "Owner" → "pos:reservation:table:assign"
+  ✅ RolePermission "Owner" → "pos:event:create"
+  ✅ RolePermission "Owner" → "pos:event:read"
+  ✅ RolePermission "Owner" → "pos:event:update"
+  ✅ RolePermission "Owner" → "pos:event:publish"
+  ✅ RolePermission "Owner" → "pos:event:close"
+  ✅ RolePermission "Owner" → "pos:event:booking:create"
+  ✅ RolePermission "Owner" → "pos:event:booking:read"
+  ✅ RolePermission "Owner" → "pos:event:booking:cancel"
+  ✅ RolePermission "Owner" → "pos:event:ticket:issue"
+  ✅ RolePermission "Owner" → "pos:event:ticket:read"
+  ✅ RolePermission "Owner" → "pos:event:checkin"
+  ✅ RolePermission "Owner" → "pos:event:portal:read"
+  ✅ RolePermission "Owner" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Owner" → "pos:analytics:anomaly-rules:create"
+  ✅ RolePermission "Owner" → "pos:analytics:anomaly-rules:update"
+  ✅ RolePermission "Owner" → "pos:analytics:anomalies:acknowledge"
+  ✅ RolePermission "Owner" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Owner" → "pos:analytics:anomalies:recalculate"
+  ✅ RolePermission "Owner" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Owner" → "pos:analytics:thresholds:update"
+  ✅ RolePermission "Owner" → "pos:dash:owner:read"
+  ✅ RolePermission "Owner" → "pos:dash:manager:read"
+  ✅ RolePermission "Owner" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Owner" → "pos:dash:stream:read"
+  ✅ RolePermission "Owner" → "pos:dash:kpi:refresh"
+  ✅ RolePermission "Owner" → "pos:reports:shift-end:generate"
+  ✅ RolePermission "Owner" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Owner" → "pos:reports:payment-mix:generate"
+  ✅ RolePermission "Owner" → "pos:reports:top-items:generate"
+  ✅ RolePermission "Owner" → "pos:reports:stock-variance:generate"
+  ✅ RolePermission "Owner" → "pos:reports:anomaly-summary:generate"
+  ✅ RolePermission "Owner" → "pos:reports:reservation-summary:generate"
+  ✅ RolePermission "Owner" → "pos:reports:event-summary:generate"
+  ✅ RolePermission "Owner" → "pos:reports:exports:read"
+  ✅ RolePermission "Owner" → "pos:reports:exports:download"
+  ✅ RolePermission "Owner" → "pos:reports:history:read"
+  ✅ RolePermission "Owner" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Owner" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Owner" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Owner" → "pos:reports:voids:generate"
+  ✅ RolePermission "Owner" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Owner" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Owner" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Owner" → "pos:reports:wastage:generate"
+  ✅ RolePermission "Owner" → "pos:reports:low-stock:generate"
+  ✅ RolePermission "Owner" → "pos:reports:reservations:generate"
+  ✅ RolePermission "Owner" → "pos:reports:events:generate"
+  ✅ RolePermission "Owner" → "pos:reports:staff-operations:generate"
+  ✅ RolePermission "Owner" → "pos:reports:catalog:read"
+  ✅ RolePermission "Owner" → "pos:feedback:read"
+  ✅ RolePermission "Owner" → "pos:feedback:request:create"
+  ✅ RolePermission "Owner" → "pos:feedback:tag"
+  ✅ RolePermission "Owner" → "pos:feedback:acknowledge"
+  ✅ RolePermission "Owner" → "pos:feedback:resolve"
+  ✅ RolePermission "Owner" → "pos:feedback:nps:read"
+  ✅ RolePermission "Owner" → "pos:feedback:request:cancel"
+  ✅ RolePermission "Owner" → "pos:feedback:analytics:read"
+  ✅ RolePermission "Owner" → "pos:documents:upload"
+  ✅ RolePermission "Owner" → "pos:documents:read"
+  ✅ RolePermission "Owner" → "pos:documents:download"
+  ✅ RolePermission "Owner" → "pos:documents:delete"
+  ✅ RolePermission "Owner" → "pos:documents:link"
+  ✅ RolePermission "Owner" → "pos:documents:metadata:update"
+  ✅ RolePermission "Owner" → "pos:documents:storage-config:read"
+  ✅ RolePermission "Owner" → "pos:documents:storage-config:update"
+  ✅ RolePermission "Owner" → "pos:hr:employees:read"
+  ✅ RolePermission "Owner" → "pos:hr:employees:create"
+  ✅ RolePermission "Owner" → "pos:hr:employees:update"
+  ✅ RolePermission "Owner" → "pos:hr:contracts:read"
+  ✅ RolePermission "Owner" → "pos:hr:contracts:create"
+  ✅ RolePermission "Owner" → "pos:hr:positions:read"
+  ✅ RolePermission "Owner" → "pos:hr:positions:create"
+  ✅ RolePermission "Owner" → "pos:hr:compensation:read"
+  ✅ RolePermission "Owner" → "pos:hr:compensation:create"
+  ✅ RolePermission "Owner" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Owner" → "pos:hr:attendance:read"
+  ✅ RolePermission "Owner" → "pos:hr:leave:create"
+  ✅ RolePermission "Owner" → "pos:hr:leave:read"
+  ✅ RolePermission "Owner" → "pos:hr:leave:review"
+  ✅ RolePermission "Owner" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Owner" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Owner" → "pos:hr:shift-swaps:approve"
+  ✅ RolePermission "Owner" → "pos:hr:attendance-policy:read"
+  ✅ RolePermission "Owner" → "pos:hr:attendance-policy:create"
+  ✅ RolePermission "Owner" → "pos:hr:attendance-policy:update"
+  ✅ RolePermission "Owner" → "pos:workforce:templates:read"
+  ✅ RolePermission "Owner" → "pos:workforce:templates:create"
+  ✅ RolePermission "Owner" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Owner" → "pos:workforce:schedules:create"
+  ✅ RolePermission "Owner" → "pos:workforce:schedules:publish"
+  ✅ RolePermission "Owner" → "pos:workforce:coverage-rules:read"
+  ✅ RolePermission "Owner" → "pos:workforce:coverage-rules:create"
+  ✅ RolePermission "Owner" → "pos:payroll:components:read"
+  ✅ RolePermission "Owner" → "pos:payroll:components:create"
+  ✅ RolePermission "Owner" → "pos:payroll:adjustments:read"
+  ✅ RolePermission "Owner" → "pos:payroll:adjustments:create"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:read"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:build"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:approve"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:pay"
+  ✅ RolePermission "Owner" → "pos:payroll:slips:read"
+  ✅ RolePermission "Owner" → "pos:staff:insights:read"
+  ✅ RolePermission "Owner" → "pos:staff:awards:create"
+  ✅ RolePermission "Owner" → "pos:staff:awards:read"
+  ✅ RolePermission "Owner" → "pos:staff:promotions:generate"
+  ✅ RolePermission "Owner" → "pos:staff:promotions:decide"
+  ✅ RolePermission "Owner" → "pos:staff:weights:read"
+  ✅ RolePermission "Owner" → "pos:staff:weights:update"
+  ✅ RolePermission "Owner" → "pos:accounting:accounts:read"
+  ✅ RolePermission "Owner" → "pos:accounting:accounts:create"
+  ✅ RolePermission "Owner" → "pos:accounting:cost-centers:read"
+  ✅ RolePermission "Owner" → "pos:accounting:cost-centers:create"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:read"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:create"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:open"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-source-maps:read"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-source-maps:update"
+  ✅ RolePermission "Owner" → "pos:accounting:tax-config:read"
+  ✅ RolePermission "Owner" → "pos:accounting:tax-config:update"
+  ✅ RolePermission "Owner" → "pos:accounting:journals:read"
+  ✅ RolePermission "Owner" → "pos:accounting:journals:create"
+  ✅ RolePermission "Owner" → "pos:accounting:journals:reverse"
+  ✅ RolePermission "Owner" → "pos:accounting:posting:replay"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-runs:read"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-errors:read"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-errors:resolve"
+  ✅ RolePermission "Owner" → "alerts:read"
+  ✅ RolePermission "Owner" → "alerts:rule:write"
+  ✅ RolePermission "Owner" → "alerts:channel:read"
+  ✅ RolePermission "Owner" → "alerts:channel:write"
+  ✅ RolePermission "Owner" → "alerts:test"
+  ✅ RolePermission "Owner" → "alerts:delivery:read"
+  ✅ RolePermission "Owner" → "alerts:delivery:retry"
+  ✅ RolePermission "Owner" → "alerts:digest:read"
+  ✅ RolePermission "Owner" → "alerts:digest:write"
+  ✅ RolePermission "Owner" → "owner:live:read"
+  ✅ RolePermission "Owner" → "sync:jobs:read"
+  ✅ RolePermission "Owner" → "sync:jobs:write"
+  ✅ RolePermission "Owner" → "sync:jobs:retry"
+  ✅ RolePermission "Owner" → "sync:conflicts:read"
+  ✅ RolePermission "Owner" → "sync:conflicts:resolve"
+  ✅ RolePermission "Owner" → "idempotency:inspect"
+  ✅ RolePermission "Owner" → "flags:read"
+  ✅ RolePermission "Owner" → "flags:write"
+  ✅ RolePermission "Owner" → "flags:audit:read"
+  ✅ RolePermission "Owner" → "maintenance:read"
+  ✅ RolePermission "Owner" → "maintenance:write"
+  ✅ RolePermission "Owner" → "training:session:start"
+  ✅ RolePermission "Owner" → "training:session:read"
+  ✅ RolePermission "Owner" → "training:session:end"
+  ✅ RolePermission "Owner" → "onboarding:read"
+  ✅ RolePermission "Owner" → "onboarding:write"
+  ✅ RolePermission "Owner" → "onboarding:invitation:write"
+  ✅ RolePermission "Owner" → "hr:frontline-staff:create"
+  ✅ RolePermission "Owner" → "auth:quick-pin:read"
+  ✅ RolePermission "Owner" → "auth:quick-pin:write"
+  ✅ RolePermission "Owner" → "auth:credential-reset:read"
+  ✅ RolePermission "Owner" → "auth:credential-reset:write"
+  ✅ RolePermission "Owner" → "approvals:read"
+  ✅ RolePermission "Owner" → "approvals:decide"
+  ✅ RolePermission "Owner" → "audit:read"
+  ✅ RolePermission "Owner" → "pos:receipt:read"
+  ✅ RolePermission "Owner" → "pos:receipt:reprint"
+  ✅ RolePermission "Owner" → "pos:receipt:send"
+  ✅ RolePermission "Owner" → "pos:order:split"
+  ✅ RolePermission "Owner" → "pos:order:merge"
+  ✅ RolePermission "Owner" → "pos:order:transfer"
+  ✅ RolePermission "Owner" → "pos:order:item:void"
+  ✅ RolePermission "Owner" → "pos:order:move-items"
+  ✅ RolePermission "Owner" → "devices:read"
+  ✅ RolePermission "Owner" → "devices:write"
+  ✅ RolePermission "Owner" → "devices:status:write"
+  ✅ RolePermission "Owner" → "devices:routes:write"
+  ✅ RolePermission "Owner" → "devices:terminals:write"
+  ✅ RolePermission "Owner" → "exports:read"
+  ✅ RolePermission "Owner" → "exports:write"
+  ✅ RolePermission "Owner" → "exports:download"
+  ✅ RolePermission "Owner" → "accounting:ap:bill:read"
+  ✅ RolePermission "Owner" → "accounting:ap:bill:write"
+  ✅ RolePermission "Owner" → "accounting:ap:bill:approve"
+  ✅ RolePermission "Owner" → "accounting:ap:payment:write"
+  ✅ RolePermission "Owner" → "accounting:ap:credit-note:read"
+  ✅ RolePermission "Owner" → "accounting:ap:credit-note:write"
+  ✅ RolePermission "Owner" → "accounting:ap:recurring:read"
+  ✅ RolePermission "Owner" → "accounting:ap:recurring:write"
+  ✅ RolePermission "Owner" → "accounting:ap:reminder:read"
+  ✅ RolePermission "Owner" → "accounting:ap:reminder:write"
+  ✅ RolePermission "Owner" → "accounting:ar:account:read"
+  ✅ RolePermission "Owner" → "accounting:ar:account:write"
+  ✅ RolePermission "Owner" → "accounting:ar:invoice:read"
+  ✅ RolePermission "Owner" → "accounting:ar:invoice:write"
+  ✅ RolePermission "Owner" → "accounting:ar:receipt:write"
+  ✅ RolePermission "Owner" → "accounting:ar:credit-note:read"
+  ✅ RolePermission "Owner" → "accounting:ar:credit-note:write"
+  ✅ RolePermission "Owner" → "accounting:ar:aging:read"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-accounts:read"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-accounts:create"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-statements:read"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-statements:import"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-entry:create"
+  ✅ RolePermission "Owner" → "pos:accounting:reconciliation:read"
+  ✅ RolePermission "Owner" → "pos:accounting:reconciliation:create"
+  ✅ RolePermission "Owner" → "pos:accounting:reconciliation:match"
+  ✅ RolePermission "Owner" → "pos:accounting:period-close-runs:read"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:close"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:lock"
+  ✅ RolePermission "Owner" → "finance:budget:read"
+  ✅ RolePermission "Owner" → "finance:budget:write"
+  ✅ RolePermission "Owner" → "finance:budget:update-actuals"
+  ✅ RolePermission "Owner" → "finance:demand-calendar:read"
+  ✅ RolePermission "Owner" → "finance:demand-calendar:write"
+  ✅ RolePermission "Owner" → "franchise:forecast:read"
+  ✅ RolePermission "Owner" → "procurement:advisory:read"
+  ✅ RolePermission "Manager" → "pos:menu:availability:write"
+  ✅ RolePermission "Manager" → "identity:user:read"
+  ✅ RolePermission "Manager" → "identity:user:write"
+  ✅ RolePermission "Manager" → "identity:session:read"
+  ✅ RolePermission "Manager" → "identity:session:revoke"
+  ✅ RolePermission "Manager" → "identity:access-matrix:read"
+  ✅ RolePermission "Manager" → "tenancy:org:read"
+  ✅ RolePermission "Manager" → "tenancy:branch:read"
+  ✅ RolePermission "Manager" → "tenancy:branch:write"
+  ✅ RolePermission "Manager" → "tenancy:membership:manage"
+  ✅ RolePermission "Manager" → "tenancy:settings:manage"
+  ✅ RolePermission "Manager" → "pos:floor:read"
+  ✅ RolePermission "Manager" → "pos:floor:write"
+  ✅ RolePermission "Manager" → "pos:table:read"
+  ✅ RolePermission "Manager" → "pos:table:write"
+  ✅ RolePermission "Manager" → "pos:menu:read"
+  ✅ RolePermission "Manager" → "pos:menu:write"
+  ✅ RolePermission "Manager" → "pos:tax:read"
+  ✅ RolePermission "Manager" → "pos:tax:write"
+  ✅ RolePermission "Manager" → "pos:recipe:read"
+  ✅ RolePermission "Manager" → "pos:recipe:write"
+  ✅ RolePermission "Manager" → "pos:cost:read"
+  ✅ RolePermission "Manager" → "pos:inventory:read"
+  ✅ RolePermission "Manager" → "pos:inventory:write"
+  ✅ RolePermission "Manager" → "pos:inventory:adjust"
+  ✅ RolePermission "Manager" → "pos:orders:read"
+  ✅ RolePermission "Manager" → "pos:orders:write"
+  ✅ RolePermission "Manager" → "pos:orders:close"
+  ✅ RolePermission "Manager" → "pos:orders:void"
+  ✅ RolePermission "Manager" → "pos:kds:read"
+  ✅ RolePermission "Manager" → "pos:kds:write"
+  ✅ RolePermission "Manager" → "pos:kds:sla:write"
+  ✅ RolePermission "Manager" → "pos:discount:request"
+  ✅ RolePermission "Manager" → "pos:discount:approve"
+  ✅ RolePermission "Manager" → "pos:discount:read"
+  ✅ RolePermission "Manager" → "pos:payment:create"
+  ✅ RolePermission "Manager" → "pos:payment:close"
+  ✅ RolePermission "Manager" → "pos:payment:intent"
+  ✅ RolePermission "Manager" → "pos:payment:read"
+  ✅ RolePermission "Manager" → "pos:payment:manual-reference"
+  ✅ RolePermission "Manager" → "pos:payment:cancel"
+  ✅ RolePermission "Manager" → "pos:payment:override"
+  ✅ RolePermission "Manager" → "pos:refund:create"
+  ✅ RolePermission "Manager" → "pos:refund:approve"
+  ✅ RolePermission "Manager" → "pos:refund:read"
+  ✅ RolePermission "Manager" → "pos:void:postclose"
+  ✅ RolePermission "Manager" → "pos:shift:open"
+  ✅ RolePermission "Manager" → "pos:shift:close"
+  ✅ RolePermission "Manager" → "pos:shift:read"
+  ✅ RolePermission "Manager" → "pos:till:open"
+  ✅ RolePermission "Manager" → "pos:till:reconcile"
+  ✅ RolePermission "Manager" → "pos:till:safe-drop"
+  ✅ RolePermission "Manager" → "pos:till:read"
+  ✅ RolePermission "Manager" → "pos:reservation:create"
+  ✅ RolePermission "Manager" → "pos:reservation:read"
+  ✅ RolePermission "Manager" → "pos:reservation:confirm"
+  ✅ RolePermission "Manager" → "pos:reservation:seat"
+  ✅ RolePermission "Manager" → "pos:reservation:cancel"
+  ✅ RolePermission "Manager" → "pos:reservation:no-show"
+  ✅ RolePermission "Manager" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Manager" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Manager" → "pos:reservation:update"
+  ✅ RolePermission "Manager" → "pos:reservation:table:assign"
+  ✅ RolePermission "Manager" → "pos:event:create"
+  ✅ RolePermission "Manager" → "pos:event:read"
+  ✅ RolePermission "Manager" → "pos:event:update"
+  ✅ RolePermission "Manager" → "pos:event:publish"
+  ✅ RolePermission "Manager" → "pos:event:close"
+  ✅ RolePermission "Manager" → "pos:event:booking:create"
+  ✅ RolePermission "Manager" → "pos:event:booking:read"
+  ✅ RolePermission "Manager" → "pos:event:booking:cancel"
+  ✅ RolePermission "Manager" → "pos:event:ticket:issue"
+  ✅ RolePermission "Manager" → "pos:event:ticket:read"
+  ✅ RolePermission "Manager" → "pos:event:checkin"
+  ✅ RolePermission "Manager" → "pos:event:portal:read"
+  ✅ RolePermission "Manager" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Manager" → "pos:analytics:anomaly-rules:create"
+  ✅ RolePermission "Manager" → "pos:analytics:anomaly-rules:update"
+  ✅ RolePermission "Manager" → "pos:analytics:anomalies:acknowledge"
+  ✅ RolePermission "Manager" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Manager" → "pos:analytics:anomalies:recalculate"
+  ✅ RolePermission "Manager" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Manager" → "pos:analytics:thresholds:update"
+  ✅ RolePermission "Manager" → "pos:dash:manager:read"
+  ✅ RolePermission "Manager" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Manager" → "pos:dash:stream:read"
+  ✅ RolePermission "Manager" → "pos:dash:kpi:refresh"
+  ✅ RolePermission "Manager" → "pos:reports:shift-end:generate"
+  ✅ RolePermission "Manager" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Manager" → "pos:reports:payment-mix:generate"
+  ✅ RolePermission "Manager" → "pos:reports:top-items:generate"
+  ✅ RolePermission "Manager" → "pos:reports:stock-variance:generate"
+  ✅ RolePermission "Manager" → "pos:reports:anomaly-summary:generate"
+  ✅ RolePermission "Manager" → "pos:reports:reservation-summary:generate"
+  ✅ RolePermission "Manager" → "pos:reports:event-summary:generate"
+  ✅ RolePermission "Manager" → "pos:reports:exports:read"
+  ✅ RolePermission "Manager" → "pos:reports:exports:download"
+  ✅ RolePermission "Manager" → "pos:reports:history:read"
+  ✅ RolePermission "Manager" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Manager" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Manager" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Manager" → "pos:reports:voids:generate"
+  ✅ RolePermission "Manager" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Manager" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Manager" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Manager" → "pos:reports:wastage:generate"
+  ✅ RolePermission "Manager" → "pos:reports:low-stock:generate"
+  ✅ RolePermission "Manager" → "pos:reports:reservations:generate"
+  ✅ RolePermission "Manager" → "pos:reports:events:generate"
+  ✅ RolePermission "Manager" → "pos:reports:staff-operations:generate"
+  ✅ RolePermission "Manager" → "pos:reports:catalog:read"
+  ✅ RolePermission "Manager" → "pos:feedback:read"
+  ✅ RolePermission "Manager" → "pos:feedback:request:create"
+  ✅ RolePermission "Manager" → "pos:feedback:tag"
+  ✅ RolePermission "Manager" → "pos:feedback:acknowledge"
+  ✅ RolePermission "Manager" → "pos:feedback:resolve"
+  ✅ RolePermission "Manager" → "pos:feedback:nps:read"
+  ✅ RolePermission "Manager" → "pos:feedback:request:cancel"
+  ✅ RolePermission "Manager" → "pos:feedback:analytics:read"
+  ✅ RolePermission "Manager" → "pos:documents:upload"
+  ✅ RolePermission "Manager" → "pos:documents:read"
+  ✅ RolePermission "Manager" → "pos:documents:download"
+  ✅ RolePermission "Manager" → "pos:documents:delete"
+  ✅ RolePermission "Manager" → "pos:documents:link"
+  ✅ RolePermission "Manager" → "pos:documents:metadata:update"
+  ✅ RolePermission "Manager" → "pos:documents:storage-config:read"
+  ✅ RolePermission "Manager" → "pos:hr:employees:read"
+  ✅ RolePermission "Manager" → "pos:hr:employees:create"
+  ✅ RolePermission "Manager" → "pos:hr:employees:update"
+  ✅ RolePermission "Manager" → "pos:hr:contracts:read"
+  ✅ RolePermission "Manager" → "pos:hr:contracts:create"
+  ✅ RolePermission "Manager" → "pos:hr:positions:read"
+  ✅ RolePermission "Manager" → "pos:hr:positions:create"
+  ✅ RolePermission "Manager" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Manager" → "pos:hr:attendance:read"
+  ✅ RolePermission "Manager" → "pos:hr:leave:create"
+  ✅ RolePermission "Manager" → "pos:hr:leave:read"
+  ✅ RolePermission "Manager" → "pos:hr:leave:review"
+  ✅ RolePermission "Manager" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Manager" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Manager" → "pos:hr:shift-swaps:approve"
+  ✅ RolePermission "Manager" → "pos:hr:attendance-policy:read"
+  ✅ RolePermission "Manager" → "pos:workforce:templates:read"
+  ✅ RolePermission "Manager" → "pos:workforce:templates:create"
+  ✅ RolePermission "Manager" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Manager" → "pos:workforce:schedules:create"
+  ✅ RolePermission "Manager" → "pos:workforce:schedules:publish"
+  ✅ RolePermission "Manager" → "pos:workforce:coverage-rules:read"
+  ✅ RolePermission "Manager" → "pos:workforce:coverage-rules:create"
+  ✅ RolePermission "Manager" → "pos:payroll:components:read"
+  ✅ RolePermission "Manager" → "pos:payroll:components:create"
+  ✅ RolePermission "Manager" → "pos:payroll:adjustments:read"
+  ✅ RolePermission "Manager" → "pos:payroll:adjustments:create"
+  ✅ RolePermission "Manager" → "pos:payroll:runs:read"
+  ✅ RolePermission "Manager" → "pos:payroll:runs:build"
+  ✅ RolePermission "Manager" → "pos:payroll:runs:approve"
+  ✅ RolePermission "Manager" → "pos:payroll:slips:read"
+  ✅ RolePermission "Manager" → "pos:staff:insights:read"
+  ✅ RolePermission "Manager" → "pos:staff:awards:create"
+  ✅ RolePermission "Manager" → "pos:staff:awards:read"
+  ✅ RolePermission "Manager" → "pos:staff:promotions:generate"
+  ✅ RolePermission "Manager" → "pos:staff:promotions:decide"
+  ✅ RolePermission "Manager" → "pos:staff:weights:read"
+  ✅ RolePermission "Manager" → "pos:accounting:accounts:read"
+  ✅ RolePermission "Manager" → "pos:accounting:accounts:create"
+  ✅ RolePermission "Manager" → "pos:accounting:cost-centers:read"
+  ✅ RolePermission "Manager" → "pos:accounting:cost-centers:create"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:read"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:create"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:open"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-source-maps:read"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-source-maps:update"
+  ✅ RolePermission "Manager" → "pos:accounting:tax-config:read"
+  ✅ RolePermission "Manager" → "pos:accounting:tax-config:update"
+  ✅ RolePermission "Manager" → "pos:accounting:journals:read"
+  ✅ RolePermission "Manager" → "pos:accounting:journals:create"
+  ✅ RolePermission "Manager" → "pos:accounting:journals:reverse"
+  ✅ RolePermission "Manager" → "pos:accounting:posting:replay"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-runs:read"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-errors:read"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-errors:resolve"
+  ✅ RolePermission "Manager" → "alerts:read"
+  ✅ RolePermission "Manager" → "alerts:rule:write"
+  ✅ RolePermission "Manager" → "alerts:channel:read"
+  ✅ RolePermission "Manager" → "alerts:test"
+  ✅ RolePermission "Manager" → "alerts:delivery:read"
+  ✅ RolePermission "Manager" → "alerts:delivery:retry"
+  ✅ RolePermission "Manager" → "alerts:digest:read"
+  ✅ RolePermission "Manager" → "alerts:digest:write"
+  ✅ RolePermission "Manager" → "sync:jobs:read"
+  ✅ RolePermission "Manager" → "sync:jobs:write"
+  ✅ RolePermission "Manager" → "sync:jobs:retry"
+  ✅ RolePermission "Manager" → "sync:conflicts:read"
+  ✅ RolePermission "Manager" → "sync:conflicts:resolve"
+  ✅ RolePermission "Manager" → "flags:read"
+  ✅ RolePermission "Manager" → "maintenance:read"
+  ✅ RolePermission "Manager" → "training:session:start"
+  ✅ RolePermission "Manager" → "training:session:read"
+  ✅ RolePermission "Manager" → "training:session:end"
+  ✅ RolePermission "Manager" → "onboarding:read"
+  ✅ RolePermission "Manager" → "onboarding:write"
+  ✅ RolePermission "Manager" → "onboarding:invitation:write"
+  ✅ RolePermission "Manager" → "hr:frontline-staff:create"
+  ✅ RolePermission "Manager" → "auth:quick-pin:read"
+  ✅ RolePermission "Manager" → "auth:quick-pin:write"
+  ✅ RolePermission "Manager" → "auth:credential-reset:read"
+  ✅ RolePermission "Manager" → "auth:credential-reset:write"
+  ✅ RolePermission "Manager" → "approvals:read"
+  ✅ RolePermission "Manager" → "approvals:decide"
+  ✅ RolePermission "Manager" → "audit:read"
+  ✅ RolePermission "Manager" → "pos:receipt:read"
+  ✅ RolePermission "Manager" → "pos:receipt:reprint"
+  ✅ RolePermission "Manager" → "pos:receipt:send"
+  ✅ RolePermission "Manager" → "pos:order:split"
+  ✅ RolePermission "Manager" → "pos:order:merge"
+  ✅ RolePermission "Manager" → "pos:order:transfer"
+  ✅ RolePermission "Manager" → "pos:order:item:void"
+  ✅ RolePermission "Manager" → "pos:order:move-items"
+  ✅ RolePermission "Manager" → "devices:read"
+  ✅ RolePermission "Manager" → "devices:write"
+  ✅ RolePermission "Manager" → "devices:status:write"
+  ✅ RolePermission "Manager" → "devices:routes:write"
+  ✅ RolePermission "Manager" → "devices:terminals:write"
+  ✅ RolePermission "Manager" → "exports:read"
+  ✅ RolePermission "Manager" → "exports:write"
+  ✅ RolePermission "Manager" → "exports:download"
+  ✅ RolePermission "Manager" → "accounting:ap:bill:read"
+  ✅ RolePermission "Manager" → "accounting:ap:bill:write"
+  ✅ RolePermission "Manager" → "accounting:ap:bill:approve"
+  ✅ RolePermission "Manager" → "accounting:ap:payment:write"
+  ✅ RolePermission "Manager" → "accounting:ap:credit-note:read"
+  ✅ RolePermission "Manager" → "accounting:ap:credit-note:write"
+  ✅ RolePermission "Manager" → "accounting:ap:recurring:read"
+  ✅ RolePermission "Manager" → "accounting:ap:recurring:write"
+  ✅ RolePermission "Manager" → "accounting:ap:reminder:read"
+  ✅ RolePermission "Manager" → "accounting:ap:reminder:write"
+  ✅ RolePermission "Manager" → "accounting:ar:account:read"
+  ✅ RolePermission "Manager" → "accounting:ar:account:write"
+  ✅ RolePermission "Manager" → "accounting:ar:invoice:read"
+  ✅ RolePermission "Manager" → "accounting:ar:invoice:write"
+  ✅ RolePermission "Manager" → "accounting:ar:receipt:write"
+  ✅ RolePermission "Manager" → "accounting:ar:credit-note:read"
+  ✅ RolePermission "Manager" → "accounting:ar:credit-note:write"
+  ✅ RolePermission "Manager" → "accounting:ar:aging:read"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-accounts:read"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-accounts:create"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-statements:read"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-statements:import"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-entry:create"
+  ✅ RolePermission "Manager" → "pos:accounting:reconciliation:read"
+  ✅ RolePermission "Manager" → "pos:accounting:reconciliation:create"
+  ✅ RolePermission "Manager" → "pos:accounting:reconciliation:match"
+  ✅ RolePermission "Manager" → "pos:accounting:period-close-runs:read"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:close"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:lock"
+  ✅ RolePermission "Manager" → "finance:budget:read"
+  ✅ RolePermission "Manager" → "finance:budget:write"
+  ✅ RolePermission "Manager" → "finance:budget:update-actuals"
+  ✅ RolePermission "Manager" → "finance:demand-calendar:read"
+  ✅ RolePermission "Manager" → "finance:demand-calendar:write"
+  ✅ RolePermission "Manager" → "franchise:forecast:read"
+  ✅ RolePermission "Manager" → "procurement:advisory:read"
+  ✅ RolePermission "Accountant" → "identity:user:read"
+  ✅ RolePermission "Accountant" → "identity:session:read"
+  ✅ RolePermission "Accountant" → "identity:access-matrix:read"
+  ✅ RolePermission "Accountant" → "tenancy:org:read"
+  ✅ RolePermission "Accountant" → "tenancy:branch:read"
+  ✅ RolePermission "Accountant" → "pos:discount:read"
+  ✅ RolePermission "Accountant" → "pos:payment:read"
+  ✅ RolePermission "Accountant" → "pos:refund:read"
+  ✅ RolePermission "Accountant" → "pos:shift:read"
+  ✅ RolePermission "Accountant" → "pos:till:read"
+  ✅ RolePermission "Accountant" → "pos:reservation:read"
+  ✅ RolePermission "Accountant" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Accountant" → "pos:event:read"
+  ✅ RolePermission "Accountant" → "pos:event:booking:read"
+  ✅ RolePermission "Accountant" → "pos:event:ticket:read"
+  ✅ RolePermission "Accountant" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Accountant" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Accountant" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Accountant" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Accountant" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:payment-mix:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:exports:read"
+  ✅ RolePermission "Accountant" → "pos:reports:exports:download"
+  ✅ RolePermission "Accountant" → "pos:reports:history:read"
+  ✅ RolePermission "Accountant" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:stock-variance:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:catalog:read"
+  ✅ RolePermission "Accountant" → "pos:feedback:read"
+  ✅ RolePermission "Accountant" → "pos:feedback:nps:read"
+  ✅ RolePermission "Accountant" → "pos:documents:upload"
+  ✅ RolePermission "Accountant" → "pos:documents:read"
+  ✅ RolePermission "Accountant" → "pos:documents:download"
+  ✅ RolePermission "Accountant" → "pos:documents:link"
+  ✅ RolePermission "Accountant" → "pos:hr:employees:read"
+  ✅ RolePermission "Accountant" → "pos:hr:contracts:read"
+  ✅ RolePermission "Accountant" → "pos:hr:compensation:read"
+  ✅ RolePermission "Accountant" → "pos:hr:attendance:read"
+  ✅ RolePermission "Accountant" → "pos:hr:leave:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:components:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:adjustments:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:runs:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:slips:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:accounts:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:accounts:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:cost-centers:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:cost-centers:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:open"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-source-maps:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-source-maps:update"
+  ✅ RolePermission "Accountant" → "pos:accounting:tax-config:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:tax-config:update"
+  ✅ RolePermission "Accountant" → "pos:accounting:journals:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:journals:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:journals:reverse"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting:replay"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-runs:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-errors:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-errors:resolve"
+  ✅ RolePermission "Accountant" → "alerts:read"
+  ✅ RolePermission "Accountant" → "alerts:channel:read"
+  ✅ RolePermission "Accountant" → "alerts:delivery:read"
+  ✅ RolePermission "Accountant" → "alerts:digest:read"
+  ✅ RolePermission "Accountant" → "sync:jobs:read"
+  ✅ RolePermission "Accountant" → "sync:conflicts:read"
+  ✅ RolePermission "Accountant" → "flags:read"
+  ✅ RolePermission "Accountant" → "maintenance:read"
+  ✅ RolePermission "Accountant" → "training:session:read"
+  ✅ RolePermission "Accountant" → "exports:read"
+  ✅ RolePermission "Accountant" → "exports:write"
+  ✅ RolePermission "Accountant" → "exports:download"
+  ✅ RolePermission "Accountant" → "accounting:ap:bill:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:bill:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:bill:approve"
+  ✅ RolePermission "Accountant" → "accounting:ap:payment:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:credit-note:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:credit-note:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:recurring:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:recurring:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:reminder:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:reminder:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:account:read"
+  ✅ RolePermission "Accountant" → "accounting:ar:account:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:invoice:read"
+  ✅ RolePermission "Accountant" → "accounting:ar:invoice:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:receipt:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:credit-note:read"
+  ✅ RolePermission "Accountant" → "accounting:ar:credit-note:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:aging:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-accounts:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-accounts:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-statements:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-statements:import"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-entry:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:reconciliation:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:reconciliation:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:reconciliation:match"
+  ✅ RolePermission "Accountant" → "pos:accounting:period-close-runs:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:close"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:lock"
+  ✅ RolePermission "Accountant" → "finance:budget:read"
+  ✅ RolePermission "Accountant" → "finance:budget:write"
+  ✅ RolePermission "Accountant" → "finance:budget:update-actuals"
+  ✅ RolePermission "Accountant" → "finance:demand-calendar:read"
+  ✅ RolePermission "Accountant" → "finance:demand-calendar:write"
+  ✅ RolePermission "Accountant" → "franchise:forecast:read"
+  ✅ RolePermission "Accountant" → "procurement:advisory:read"
+  ✅ RolePermission "Supervisor" → "pos:menu:availability:write"
+  ✅ RolePermission "Supervisor" → "identity:user:read"
+  ✅ RolePermission "Supervisor" → "identity:session:read"
+  ✅ RolePermission "Supervisor" → "identity:access-matrix:read"
+  ✅ RolePermission "Supervisor" → "tenancy:org:read"
+  ✅ RolePermission "Supervisor" → "tenancy:branch:read"
+  ✅ RolePermission "Supervisor" → "pos:floor:read"
+  ✅ RolePermission "Supervisor" → "pos:floor:write"
+  ✅ RolePermission "Supervisor" → "pos:table:read"
+  ✅ RolePermission "Supervisor" → "pos:table:write"
+  ✅ RolePermission "Supervisor" → "pos:menu:read"
+  ✅ RolePermission "Supervisor" → "pos:menu:write"
+  ✅ RolePermission "Supervisor" → "pos:tax:read"
+  ✅ RolePermission "Supervisor" → "pos:tax:write"
+  ✅ RolePermission "Supervisor" → "pos:recipe:read"
+  ✅ RolePermission "Supervisor" → "pos:recipe:write"
+  ✅ RolePermission "Supervisor" → "pos:cost:read"
+  ✅ RolePermission "Supervisor" → "pos:inventory:read"
+  ✅ RolePermission "Supervisor" → "pos:inventory:write"
+  ✅ RolePermission "Supervisor" → "pos:inventory:adjust"
+  ✅ RolePermission "Supervisor" → "pos:orders:read"
+  ✅ RolePermission "Supervisor" → "pos:orders:write"
+  ✅ RolePermission "Supervisor" → "pos:orders:close"
+  ✅ RolePermission "Supervisor" → "pos:orders:void"
+  ✅ RolePermission "Supervisor" → "pos:order:split"
+  ✅ RolePermission "Supervisor" → "pos:order:merge"
+  ✅ RolePermission "Supervisor" → "pos:order:move-items"
+  ✅ RolePermission "Supervisor" → "pos:order:transfer"
+  ✅ RolePermission "Supervisor" → "pos:order:item:void"
+  ✅ RolePermission "Supervisor" → "pos:kds:read"
+  ✅ RolePermission "Supervisor" → "pos:kds:write"
+  ✅ RolePermission "Supervisor" → "pos:kds:sla:write"
+  ✅ RolePermission "Supervisor" → "pos:discount:request"
+  ✅ RolePermission "Supervisor" → "pos:discount:approve"
+  ✅ RolePermission "Supervisor" → "pos:discount:read"
+  ✅ RolePermission "Supervisor" → "pos:payment:create"
+  ✅ RolePermission "Supervisor" → "pos:payment:close"
+  ✅ RolePermission "Supervisor" → "pos:payment:intent"
+  ✅ RolePermission "Supervisor" → "pos:payment:read"
+  ✅ RolePermission "Supervisor" → "pos:payment:manual-reference"
+  ✅ RolePermission "Supervisor" → "pos:payment:cancel"
+  ✅ RolePermission "Supervisor" → "pos:payment:override"
+  ✅ RolePermission "Supervisor" → "pos:refund:create"
+  ✅ RolePermission "Supervisor" → "pos:refund:approve"
+  ✅ RolePermission "Supervisor" → "pos:refund:read"
+  ✅ RolePermission "Supervisor" → "pos:void:postclose"
+  ✅ RolePermission "Supervisor" → "pos:shift:open"
+  ✅ RolePermission "Supervisor" → "pos:shift:close"
+  ✅ RolePermission "Supervisor" → "pos:shift:read"
+  ✅ RolePermission "Supervisor" → "pos:till:open"
+  ✅ RolePermission "Supervisor" → "pos:till:reconcile"
+  ✅ RolePermission "Supervisor" → "pos:till:safe-drop"
+  ✅ RolePermission "Supervisor" → "pos:till:read"
+  ✅ RolePermission "Supervisor" → "pos:reservation:create"
+  ✅ RolePermission "Supervisor" → "pos:reservation:read"
+  ✅ RolePermission "Supervisor" → "pos:reservation:confirm"
+  ✅ RolePermission "Supervisor" → "pos:reservation:seat"
+  ✅ RolePermission "Supervisor" → "pos:reservation:cancel"
+  ✅ RolePermission "Supervisor" → "pos:reservation:no-show"
+  ✅ RolePermission "Supervisor" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Supervisor" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Supervisor" → "pos:reservation:update"
+  ✅ RolePermission "Supervisor" → "pos:reservation:table:assign"
+  ✅ RolePermission "Supervisor" → "pos:event:create"
+  ✅ RolePermission "Supervisor" → "pos:event:read"
+  ✅ RolePermission "Supervisor" → "pos:event:update"
+  ✅ RolePermission "Supervisor" → "pos:event:publish"
+  ✅ RolePermission "Supervisor" → "pos:event:close"
+  ✅ RolePermission "Supervisor" → "pos:event:booking:create"
+  ✅ RolePermission "Supervisor" → "pos:event:booking:read"
+  ✅ RolePermission "Supervisor" → "pos:event:booking:cancel"
+  ✅ RolePermission "Supervisor" → "pos:event:ticket:issue"
+  ✅ RolePermission "Supervisor" → "pos:event:ticket:read"
+  ✅ RolePermission "Supervisor" → "pos:event:checkin"
+  ✅ RolePermission "Supervisor" → "pos:event:portal:read"
+  ✅ RolePermission "Supervisor" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Supervisor" → "pos:analytics:anomalies:acknowledge"
+  ✅ RolePermission "Supervisor" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Supervisor" → "pos:analytics:anomalies:recalculate"
+  ✅ RolePermission "Supervisor" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Supervisor" → "pos:dash:manager:read"
+  ✅ RolePermission "Supervisor" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Supervisor" → "pos:dash:stream:read"
+  ✅ RolePermission "Supervisor" → "pos:reports:shift-end:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:top-items:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:exports:read"
+  ✅ RolePermission "Supervisor" → "pos:reports:exports:download"
+  ✅ RolePermission "Supervisor" → "pos:reports:history:read"
+  ✅ RolePermission "Supervisor" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:voids:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:low-stock:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:staff-operations:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:catalog:read"
+  ✅ RolePermission "Supervisor" → "pos:feedback:read"
+  ✅ RolePermission "Supervisor" → "pos:feedback:request:create"
+  ✅ RolePermission "Supervisor" → "pos:feedback:tag"
+  ✅ RolePermission "Supervisor" → "pos:feedback:acknowledge"
+  ✅ RolePermission "Supervisor" → "pos:feedback:resolve"
+  ✅ RolePermission "Supervisor" → "pos:feedback:nps:read"
+  ✅ RolePermission "Supervisor" → "pos:feedback:request:cancel"
+  ✅ RolePermission "Supervisor" → "pos:feedback:analytics:read"
+  ✅ RolePermission "Supervisor" → "pos:documents:upload"
+  ✅ RolePermission "Supervisor" → "pos:documents:read"
+  ✅ RolePermission "Supervisor" → "pos:documents:download"
+  ✅ RolePermission "Supervisor" → "pos:documents:delete"
+  ✅ RolePermission "Supervisor" → "pos:documents:link"
+  ✅ RolePermission "Supervisor" → "pos:hr:employees:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:contracts:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:positions:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Supervisor" → "pos:hr:attendance:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:leave:create"
+  ✅ RolePermission "Supervisor" → "pos:hr:leave:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:leave:review"
+  ✅ RolePermission "Supervisor" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Supervisor" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:shift-swaps:approve"
+  ✅ RolePermission "Supervisor" → "pos:hr:attendance-policy:read"
+  ✅ RolePermission "Supervisor" → "pos:workforce:templates:read"
+  ✅ RolePermission "Supervisor" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Supervisor" → "pos:workforce:schedules:create"
+  ✅ RolePermission "Supervisor" → "pos:workforce:coverage-rules:read"
+  ✅ RolePermission "Supervisor" → "pos:staff:insights:read"
+  ✅ RolePermission "Supervisor" → "pos:staff:awards:read"
+  ✅ RolePermission "Cashier" → "identity:user:read"
+  ✅ RolePermission "Cashier" → "tenancy:branch:read"
+  ✅ RolePermission "Cashier" → "pos:floor:read"
+  ✅ RolePermission "Cashier" → "pos:table:read"
+  ✅ RolePermission "Cashier" → "pos:menu:read"
+  ✅ RolePermission "Cashier" → "pos:tax:read"
+  ✅ RolePermission "Cashier" → "pos:inventory:read"
+  ✅ RolePermission "Cashier" → "pos:orders:read"
+  ✅ RolePermission "Cashier" → "pos:orders:write"
+  ✅ RolePermission "Cashier" → "pos:kds:read"
+  ✅ RolePermission "Cashier" → "pos:kds:write"
+  ✅ RolePermission "Cashier" → "pos:discount:request"
+  ✅ RolePermission "Cashier" → "pos:discount:read"
+  ✅ RolePermission "Cashier" → "pos:payment:create"
+  ✅ RolePermission "Cashier" → "pos:payment:close"
+  ✅ RolePermission "Cashier" → "pos:orders:close"
+  ✅ RolePermission "Cashier" → "pos:payment:intent"
+  ✅ RolePermission "Cashier" → "pos:payment:read"
+  ✅ RolePermission "Cashier" → "pos:payment:manual-reference"
+  ✅ RolePermission "Cashier" → "pos:payment:cancel"
+  ✅ RolePermission "Cashier" → "pos:refund:create"
+  ✅ RolePermission "Cashier" → "pos:refund:read"
+  ✅ RolePermission "Cashier" → "pos:shift:open"
+  ✅ RolePermission "Cashier" → "pos:shift:close"
+  ✅ RolePermission "Cashier" → "pos:shift:read"
+  ✅ RolePermission "Cashier" → "pos:till:open"
+  ✅ RolePermission "Cashier" → "pos:till:reconcile"
+  ✅ RolePermission "Cashier" → "pos:till:safe-drop"
+  ✅ RolePermission "Cashier" → "pos:till:read"
+  ✅ RolePermission "Cashier" → "pos:reservation:create"
+  ✅ RolePermission "Cashier" → "pos:reservation:read"
+  ✅ RolePermission "Cashier" → "pos:reservation:confirm"
+  ✅ RolePermission "Cashier" → "pos:reservation:seat"
+  ✅ RolePermission "Cashier" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Cashier" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Cashier" → "pos:reservation:table:assign"
+  ✅ RolePermission "Cashier" → "pos:event:read"
+  ✅ RolePermission "Cashier" → "pos:event:booking:create"
+  ✅ RolePermission "Cashier" → "pos:event:booking:read"
+  ✅ RolePermission "Cashier" → "pos:event:ticket:issue"
+  ✅ RolePermission "Cashier" → "pos:event:ticket:read"
+  ✅ RolePermission "Cashier" → "pos:event:checkin"
+  ✅ RolePermission "Cashier" → "pos:event:portal:read"
+  ✅ RolePermission "Cashier" → "pos:feedback:read"
+  ✅ RolePermission "Cashier" → "pos:feedback:request:create"
+  ✅ RolePermission "Cashier" → "pos:documents:read"
+  ✅ RolePermission "Cashier" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Cashier" → "pos:hr:attendance:read"
+  ✅ RolePermission "Cashier" → "pos:hr:leave:create"
+  ✅ RolePermission "Cashier" → "pos:hr:leave:read"
+  ✅ RolePermission "Cashier" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Cashier" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Cashier" → "pos:workforce:templates:read"
+  ✅ RolePermission "Cashier" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Cashier" → "pos:receipt:read"
+  ✅ RolePermission "Cashier" → "pos:receipt:reprint"
+  ✅ RolePermission "Cashier" → "pos:receipt:send"
+  ✅ RolePermission "Cashier" → "pos:order:split"
+  ✅ RolePermission "Cashier" → "pos:order:merge"
+  ✅ RolePermission "Cashier" → "pos:order:transfer"
+  ✅ RolePermission "Cashier" → "pos:order:move-items"
+  ✅ RolePermission "Cashier" → "devices:read"
+  ✅ RolePermission "Chef" → "pos:menu:availability:write"
+  ✅ RolePermission "Chef" → "identity:user:read"
+  ✅ RolePermission "Chef" → "tenancy:branch:read"
+  ✅ RolePermission "Chef" → "pos:floor:read"
+  ✅ RolePermission "Chef" → "pos:table:read"
+  ✅ RolePermission "Chef" → "pos:menu:read"
+  ✅ RolePermission "Chef" → "pos:tax:read"
+  ✅ RolePermission "Chef" → "pos:recipe:read"
+  ✅ RolePermission "Chef" → "pos:cost:read"
+  ✅ RolePermission "Chef" → "pos:inventory:read"
+  ✅ RolePermission "Chef" → "pos:orders:read"
+  ✅ RolePermission "Chef" → "pos:kds:read"
+  ✅ RolePermission "Chef" → "pos:kds:write"
+  ✅ RolePermission "Chef" → "pos:discount:read"
+  ✅ RolePermission "Chef" → "pos:payment:read"
+  ✅ RolePermission "Chef" → "pos:refund:read"
+  ✅ RolePermission "Chef" → "pos:shift:read"
+  ✅ RolePermission "Chef" → "pos:till:read"
+  ✅ RolePermission "Chef" → "pos:reservation:read"
+  ✅ RolePermission "Chef" → "pos:event:read"
+  ✅ RolePermission "Waiter" → "identity:user:read"
+  ✅ RolePermission "Waiter" → "tenancy:branch:read"
+  ✅ RolePermission "Waiter" → "pos:floor:read"
+  ✅ RolePermission "Waiter" → "pos:table:read"
+  ✅ RolePermission "Waiter" → "pos:menu:read"
+  ✅ RolePermission "Waiter" → "pos:tax:read"
+  ✅ RolePermission "Waiter" → "pos:inventory:read"
+  ✅ RolePermission "Waiter" → "pos:orders:read"
+  ✅ RolePermission "Waiter" → "pos:orders:write"
+  ✅ RolePermission "Waiter" → "pos:kds:read"
+  ✅ RolePermission "Waiter" → "pos:kds:write"
+  ✅ RolePermission "Waiter" → "pos:discount:request"
+  ✅ RolePermission "Waiter" → "pos:discount:read"
+  ✅ RolePermission "Waiter" → "pos:payment:create"
+  ✅ RolePermission "Waiter" → "pos:payment:intent"
+  ✅ RolePermission "Waiter" → "pos:payment:manual-reference"
+  ✅ RolePermission "Waiter" → "pos:payment:read"
+  ✅ RolePermission "Waiter" → "pos:refund:create"
+  ✅ RolePermission "Waiter" → "pos:refund:read"
+  ✅ RolePermission "Waiter" → "pos:shift:open"
+  ✅ RolePermission "Waiter" → "pos:shift:close"
+  ✅ RolePermission "Waiter" → "pos:shift:read"
+  ✅ RolePermission "Waiter" → "pos:till:open"
+  ✅ RolePermission "Waiter" → "pos:till:reconcile"
+  ✅ RolePermission "Waiter" → "pos:till:safe-drop"
+  ✅ RolePermission "Waiter" → "pos:till:read"
+  ✅ RolePermission "Waiter" → "pos:reservation:read"
+  ✅ RolePermission "Waiter" → "pos:reservation:seat"
+  ✅ RolePermission "Waiter" → "pos:event:read"
+  ✅ RolePermission "Waiter" → "pos:event:booking:create"
+  ✅ RolePermission "Waiter" → "pos:event:booking:read"
+  ✅ RolePermission "Waiter" → "pos:event:ticket:issue"
+  ✅ RolePermission "Waiter" → "pos:event:ticket:read"
+  ✅ RolePermission "Waiter" → "pos:event:checkin"
+  ✅ RolePermission "Waiter" → "pos:event:portal:read"
+  ✅ RolePermission "Waiter" → "pos:feedback:read"
+  ✅ RolePermission "Waiter" → "pos:feedback:request:create"
+  ✅ RolePermission "Waiter" → "pos:documents:read"
+  ✅ RolePermission "Waiter" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Waiter" → "pos:hr:attendance:read"
+  ✅ RolePermission "Waiter" → "pos:hr:leave:create"
+  ✅ RolePermission "Waiter" → "pos:hr:leave:read"
+  ✅ RolePermission "Waiter" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Waiter" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Waiter" → "pos:workforce:templates:read"
+  ✅ RolePermission "Waiter" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Waiter" → "pos:receipt:read"
+  ✅ RolePermission "Waiter" → "pos:receipt:reprint"
+  ✅ RolePermission "Waiter" → "pos:receipt:send"
+  ✅ RolePermission "Waiter" → "devices:read"
+  ✅ RolePermission "Bartender" → "pos:menu:availability:write"
+  ✅ RolePermission "Bartender" → "identity:user:read"
+  ✅ RolePermission "Bartender" → "tenancy:branch:read"
+  ✅ RolePermission "Bartender" → "pos:floor:read"
+  ✅ RolePermission "Bartender" → "pos:table:read"
+  ✅ RolePermission "Bartender" → "pos:menu:read"
+  ✅ RolePermission "Bartender" → "pos:tax:read"
+  ✅ RolePermission "Bartender" → "pos:inventory:read"
+  ✅ RolePermission "Bartender" → "pos:orders:read"
+  ✅ RolePermission "Bartender" → "pos:kds:read"
+  ✅ RolePermission "Bartender" → "pos:kds:write"
+  ✅ RolePermission "Bartender" → "pos:discount:read"
+  ✅ RolePermission "Bartender" → "pos:payment:read"
+  ✅ RolePermission "Bartender" → "pos:refund:read"
+  ✅ RolePermission "Bartender" → "pos:shift:read"
+  ✅ RolePermission "Bartender" → "pos:till:read"
+  ✅ RolePermission "Bartender" → "pos:reservation:read"
+  ✅ RolePermission "Bartender" → "pos:event:read"
+  ✅ RolePermission "Procurement" → "identity:user:read"
+  ✅ RolePermission "Procurement" → "identity:session:read"
+  ✅ RolePermission "Procurement" → "tenancy:org:read"
+  ✅ RolePermission "Procurement" → "tenancy:branch:read"
+  ✅ RolePermission "Stock Manager" → "identity:user:read"
+  ✅ RolePermission "Stock Manager" → "identity:session:read"
+  ✅ RolePermission "Stock Manager" → "tenancy:org:read"
+  ✅ RolePermission "Stock Manager" → "tenancy:branch:read"
+  ✅ RolePermission "Stock Manager" → "pos:inventory:read"
+  ✅ RolePermission "Stock Manager" → "pos:inventory:write"
+  ✅ RolePermission "Stock Manager" → "pos:inventory:adjust"
+  ✅ RolePermission "Event Manager" → "identity:user:read"
+  ✅ RolePermission "Event Manager" → "identity:session:read"
+  ✅ RolePermission "Event Manager" → "tenancy:org:read"
+  ✅ RolePermission "Event Manager" → "tenancy:branch:read"
+  ✅ RolePermission "Event Manager" → "pos:reservation:create"
+  ✅ RolePermission "Event Manager" → "pos:reservation:read"
+  ✅ RolePermission "Event Manager" → "pos:reservation:confirm"
+  ✅ RolePermission "Event Manager" → "pos:reservation:seat"
+  ✅ RolePermission "Event Manager" → "pos:reservation:cancel"
+  ✅ RolePermission "Event Manager" → "pos:reservation:no-show"
+  ✅ RolePermission "Event Manager" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Event Manager" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Event Manager" → "pos:reservation:update"
+  ✅ RolePermission "Event Manager" → "pos:reservation:table:assign"
+  ✅ RolePermission "Event Manager" → "pos:feedback:read"
+  ✅ RolePermission "Event Manager" → "pos:feedback:request:create"
+  ✅ RolePermission "Event Manager" → "pos:feedback:nps:read"
+   Created: 961, Skipped: 0
+
+── Role scope tightening (revoke stale perms) ──
+  ⛔ RolePermission "Waiter" → "pos:reservation:create" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:confirm" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:deposit:record" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:deposit:read" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:table:assign" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:order:transfer" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:order:move-items" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Manager" → "pos:hr:compensation:read" (revoked if present — FU-1 — compensation excluded from the Manager MVP (permissions cutover))
+   Revoked: 0
+
+── Rights rulings (T6, rights-rulings.ts) ──
+   Granted: 74, Revoked: 18
+
+── Users ──
+  ✅ User "owner@demo.local" created with role "Owner"
+  ✅ User "manager@demo.local" created with role "Manager"
+  ✅ User "accountant@demo.local" created with role "Accountant"
+  ✅ User "supervisor@demo.local" created with role "Supervisor"
+  ✅ User "cashier@demo.local" created with role "Cashier"
+  ✅ User "chef@demo.local" created with role "Chef"
+  ✅ User "waiter@demo.local" created with role "Waiter"
+   Created: 7, Skipped: 0
+
+── Organization (M3) ──
+  ✅ Organization "Nimbus Restaurant Group" created
+   Org ID: cmy57dla1014c12b7dfocikbs, Created: true
+
+── Branches (M3) ──
+  ✅ Branch "Main Branch" created
+  ✅ Branch "Downtown Branch" created
+   Created: 2, Skipped: 0
+
+── Memberships (M3) ──
+  ✅ Membership: "owner@demo.local" → "Main Branch" (Owner) [default]
+  ✅ Membership: "owner@demo.local" → "Downtown Branch" (Owner)
+  ✅ Membership: "manager@demo.local" → "Main Branch" (Manager) [default]
+  ✅ Membership: "manager@demo.local" → "Downtown Branch" (Manager)
+  ✅ Membership: "accountant@demo.local" → "Main Branch" (Accountant) [default]
+  ✅ Membership: "accountant@demo.local" → "Downtown Branch" (Accountant)
+  ✅ Membership: "supervisor@demo.local" → "Main Branch" (Supervisor) [default]
+  ✅ Membership: "supervisor@demo.local" → "Downtown Branch" (Supervisor)
+  ✅ Membership: "cashier@demo.local" → "Main Branch" (Cashier) [default]
+  ✅ Membership: "chef@demo.local" → "Main Branch" (Chef) [default]
+  ✅ Membership: "waiter@demo.local" → "Main Branch" (Waiter) [default]
+   Created: 11, Skipped: 0
+
+── Quick PINs (M3.1) ──
+  ✅ Quick PIN set for "waiter@demo.local" (LOW_6, 6-digit)
+  ✅ Quick PIN set for "cashier@demo.local" (LOW_6, 6-digit)
+  ✅ Quick PIN set for "manager@demo.local" (HIGH_8, 8-digit)
+  ✅ Quick PIN set for "supervisor@demo.local" (HIGH_8, 8-digit)
+   Created: 4, Skipped: 0
+
+── OrgSettings (M4) ──
+  ✅ OrgSettings created for org "cmy57dla1014c12b7dfocikbs"
+   Created: 1
+
+── ExchangeRate (M4) ──
+  ✅ ExchangeRate USD/UGX seeded
+   Created: 1
+
+── Floor Plans (M5) ──
+  ✅ FloorPlan "Main Dining" created
+  ✅ FloorPlan "Patio" created
+   Created: 2, Skipped: 0
+
+── Tables (M5) ──
+  ✅ Table "T1" created (Main Dining, cap=4)
+  ✅ Table "T2" created (Main Dining, cap=4)
+  ✅ Table "T3" created (Main Dining, cap=2)
+  ✅ Table "T4" created (Main Dining, cap=4)
+  ✅ Table "T5" created (Main Dining, cap=6)
+  ✅ Table "T6" created (Main Dining, cap=4)
+  ✅ Table "T7" created (Main Dining, cap=2)
+  ✅ Table "T8" created (Main Dining, cap=4)
+  ✅ Table "T9" created (Main Dining, cap=6)
+  ✅ Table "T10" created (Main Dining, cap=8)
+  ✅ Table "VIP-1" created (Main Dining, cap=6)
+  ✅ Table "VIP-2" created (Main Dining, cap=8)
+  ✅ Table "P1" created (Patio, cap=4)
+  ✅ Table "P2" created (Patio, cap=4)
+  ✅ Table "P3" created (Patio, cap=2)
+   Created: 15, Skipped: 0
+
+  ✅ Tables put into areas: 15
+── Categories (M6) ──
+  ✅ Category "Starters" created
+  ✅ Category "Mains" created
+  ✅ Category "Desserts" created
+  ✅ Category "Drinks" created
+  ✅ Category "Sides" created
+   Created: 5, Skipped: 0
+
+── Tax Categories (M6) ──
+  ✅ TaxCategory "VAT Standard" (18%) created
+  ✅ TaxCategory "VAT Zero" (0%) created
+   Created: 2, Skipped: 0
+
+── Menu Items (M6) ──
+  ✅ MenuItem "Bruschetta" (Starters, UGX 22000) created
+  ✅ MenuItem "Chicken Wings" (Starters, UGX 28000) created
+  ✅ MenuItem "Caesar Salad" (Starters, UGX 26000) created
+  ✅ MenuItem "Garlic Bread" (Starters, UGX 10000) created
+  ✅ MenuItem "Grilled Chicken" (Mains, UGX 42000) created
+  ✅ MenuItem "Beef Burger" (Mains, UGX 40000) created
+  ✅ MenuItem "Pasta Alfredo" (Mains, UGX 36000) created
+  ✅ MenuItem "Grilled Salmon" (Mains, UGX 48000) created
+  ✅ MenuItem "Margherita Pizza" (Mains, UGX 38000) created
+  ✅ MenuItem "Cheesecake" (Desserts, UGX 21000) created
+  ✅ MenuItem "Chocolate Brownie" (Desserts, UGX 24000) created
+  ✅ MenuItem "Tiramisu" (Desserts, UGX 22000) created
+  ✅ MenuItem "Cola" (Drinks, UGX 6000) created
+  ✅ MenuItem "Orange Juice" (Drinks, UGX 14000) created
+  ✅ MenuItem "House Cocktail" (Drinks, UGX 18000) created
+  ✅ MenuItem "Sparkling Water" (Drinks, UGX 5000) created
+  ✅ MenuItem "Espresso" (Drinks, UGX 9000) created
+  ✅ MenuItem "Craft Beer" (Drinks, UGX 15000) created
+  ✅ MenuItem "French Fries" (Sides, UGX 12000) created
+  ✅ MenuItem "Side Salad" (Sides, UGX 15000) created
+   Created: 20, Skipped: 0
+
+── Browse Groups (M6.1) ──
+  ✅ BrowseGroup "Starters" (FOOD) created
+  ✅ BrowseGroup "Mains" (FOOD) created
+  ✅ BrowseGroup "Desserts" (FOOD) created
+  ✅ BrowseGroup "Sides" (FOOD) created
+  ✅ BrowseGroup "Cocktails" (DRINKS) created
+  ✅ BrowseGroup "Beer" (DRINKS) created
+  ✅ BrowseGroup "Soft Drinks" (DRINKS) created
+  ✅ BrowseGroup "Hot Beverages" (DRINKS) created
+   Created: 8, Skipped: 0
+
+── Browse Subgroups (M6.1) ──
+  ✅ BrowseSubgroup "Cold Starters" (→ Starters) created
+  ✅ BrowseSubgroup "Hot Starters" (→ Starters) created
+  ✅ BrowseSubgroup "Grills" (→ Mains) created
+  ✅ BrowseSubgroup "Pasta" (→ Mains) created
+  ✅ BrowseSubgroup "Pizza" (→ Mains) created
+   Created: 5, Skipped: 0
+
+── Browse Assignments (M6.1) ──
+  ✅ "Bruschetta" → group="Starters" / sub="Cold Starters"
+  ✅ "Caesar Salad" → group="Starters" / sub="Cold Starters"
+  ✅ "Chicken Wings" → group="Starters" / sub="Hot Starters"
+  ✅ "Garlic Bread" → group="Starters" / sub="Hot Starters"
+  ✅ "Grilled Chicken" → group="Mains" / sub="Grills"
+  ✅ "Grilled Salmon" → group="Mains" / sub="Grills"
+  ✅ "Pasta Alfredo" → group="Mains" / sub="Pasta"
+  ✅ "Margherita Pizza" → group="Mains" / sub="Pizza"
+  ✅ "Beef Burger" → group="Mains"
+  ✅ "Cheesecake" → group="Desserts"
+  ✅ "Chocolate Brownie" → group="Desserts"
+  ✅ "Tiramisu" → group="Desserts"
+  ✅ "French Fries" → group="Sides"
+  ✅ "Side Salad" → group="Sides"
+  ✅ "House Cocktail" → group="Cocktails"
+  ✅ "Craft Beer" → group="Beer"
+  ✅ "Cola" → group="Soft Drinks"
+  ✅ "Orange Juice" → group="Soft Drinks"
+  ✅ "Sparkling Water" → group="Soft Drinks"
+  ✅ "Espresso" → group="Hot Beverages"
+   Updated: 20, Skipped: 0
+
+── Menu Item Servings (M6.1) ──
+  ✅ Serving "House Cocktail" GLASS at UGX 18000
+  ✅ Serving "House Cocktail" JUG (Large Jug) at UGX 54000
+  ✅ Serving "Craft Beer" PINT at UGX 15000
+  ✅ Serving "Craft Beer" HALF_PINT at UGX 8500
+  ✅ Serving "Cola" GLASS at UGX 6000
+  ✅ Serving "Cola" BOTTLE (500ml) at UGX 8500
+  ✅ Serving "Orange Juice" GLASS at UGX 14000
+  ✅ Serving "Orange Juice" JUG (1L Jug) at UGX 40000
+  ✅ Serving "Espresso" SINGLE at UGX 9000
+  ✅ Serving "Espresso" DOUBLE at UGX 12000
+  ✅ Serving "Sparkling Water" BOTTLE (330ml) at UGX 5000
+  ✅ Serving "Sparkling Water" BOTTLE (750ml) at UGX 9000
+   Created: 12, Skipped: 0
+
+── Modifier Groups (M7) ──
+  ✅ ModifierGroup "Size" created
+  ✅ ModifierGroup "Cooking Temp" created
+  ✅ ModifierGroup "Extra Toppings" created
+  ✅ ModifierGroup "Drink Extras" created
+   Created: 4, Skipped: 0
+
+── Modifier Options (M7) ──
+  ✅ ModifierOption "Size → Small" (UGX 0.00) created
+  ✅ ModifierOption "Size → Medium" (UGX 2500.00) created
+  ✅ ModifierOption "Size → Large" (UGX 5000.00) created
+  ✅ ModifierOption "Cooking Temp → Rare" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Medium Rare" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Medium" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Well Done" (UGX 0.00) created
+  ✅ ModifierOption "Extra Toppings → Extra Cheese" (UGX 3000.00) created
+  ✅ ModifierOption "Extra Toppings → Mushrooms" (UGX 2500.00) created
+  ✅ ModifierOption "Extra Toppings → Pepperoni" (UGX 4000.00) created
+  ✅ ModifierOption "Extra Toppings → Olives" (UGX 2000.00) created
+  ✅ ModifierOption "Drink Extras → Extra Shot" (UGX 2500.00) created
+  ✅ ModifierOption "Drink Extras → Whipped Cream" (UGX 1500.00) created
+  ✅ ModifierOption "Drink Extras → Oat Milk" (UGX 2000.00) created
+   Created: 14, Skipped: 0
+
+── Item Modifier Assignments (M7) ──
+  ✅ "Beef Burger" ↔ "Size" assigned (sort=0)
+  ✅ "Beef Burger" ↔ "Cooking Temp" assigned (sort=1)
+  ✅ "Beef Burger" ↔ "Extra Toppings" assigned (sort=2)
+  ✅ "Grilled Chicken" ↔ "Size" assigned (sort=0)
+  ✅ "Margherita Pizza" ↔ "Size" assigned (sort=0)
+  ✅ "Margherita Pizza" ↔ "Extra Toppings" assigned (sort=1)
+  ✅ "Cola" ↔ "Size" assigned (sort=0)
+  ✅ "Orange Juice" ↔ "Size" assigned (sort=0)
+  ✅ "Espresso" ↔ "Drink Extras" assigned (sort=0)
+  ✅ "House Cocktail" ↔ "Drink Extras" assigned (sort=0)
+   Created: 10, Skipped: 0
+
+── Inventory Items (M8) ──
+  ✅ InventoryItem "Burger Bun" ($0.500/pc) created
+  ✅ InventoryItem "Beef Patty 200g" ($3.500/pc) created
+  ✅ InventoryItem "Iceberg Lettuce" ($0.100/leaf) created
+  ✅ InventoryItem "Tomato Slice" ($0.080/slice) created
+  ✅ InventoryItem "Burger Sauce" ($0.010/ml) created
+  ✅ InventoryItem "Chicken Breast 250g" ($4.000/pc) created
+  ✅ InventoryItem "Cooking Oil" ($0.005/ml) created
+  ✅ InventoryItem "Herb Seasoning" ($0.030/g) created
+  ✅ InventoryItem "Espresso Beans" ($0.040/g) created
+  ✅ InventoryItem "Fresh Milk" ($0.003/ml) created
+  ✅ InventoryItem "Base Spirit (Vodka)" ($0.060/ml) created
+  ✅ InventoryItem "Cocktail Mixer" ($0.015/ml) created
+  ✅ InventoryItem "Cocktail Garnish" ($0.200/pc) created
+  ✅ InventoryItem "Pizza Dough Ball" ($0.800/pc) created
+  ✅ InventoryItem "Mozzarella Cheese" ($0.012/g) created
+  ✅ InventoryItem "Tomato Sauce" ($0.008/ml) created
+  ✅ InventoryItem "Fresh Basil" ($0.050/leaf) created
+  ✅ InventoryItem "Fettuccine Pasta" ($0.006/g) created
+  ✅ InventoryItem "Alfredo Cream Sauce" ($0.020/ml) created
+  ✅ InventoryItem "Parmesan Cheese" ($0.025/g) created
+  ✅ InventoryItem "Cheese Slice" ($0.300/slice) created
+  ✅ InventoryItem "Atlantic Salmon Fillet" ($7.000/pc) created
+  ✅ InventoryItem "Lemon" ($0.150/pc) created
+  ✅ InventoryItem "Butter" ($0.008/g) created
+   Created: 24, Skipped: 0
+
+── Recipes (M8) ──
+  ✅ Recipe for "Beef Burger" created (5 ingredients)
+  ✅ Recipe for "Grilled Chicken" created (3 ingredients)
+  ✅ Recipe for "Espresso" created (1 ingredients)
+  ✅ Recipe for "House Cocktail" created (3 ingredients)
+  ✅ Recipe for "Margherita Pizza" created (4 ingredients)
+  ✅ Recipe for "Pasta Alfredo" created (3 ingredients)
+  ✅ Recipe for "Grilled Salmon" created (4 ingredients)
+  ✅ Recipe for "Caesar Salad" created (2 ingredients)
+  ✅ Recipe for "Garlic Bread" created (3 ingredients)
+  ✅ Recipe for "Chicken Wings" created (3 ingredients)
+  ✅ Modifier recipe "Beef Burger → Extra Cheese" created
+  ✅ Modifier recipe "Margherita Pizza → Extra Cheese" created
+   Created: 12, Skipped: 0
+
+── Stock Batches (M9) ──
+  ✅ StockBatch "CB-2025-001" (Chicken Breast 250g: 20.000 @ $3.800) created
+  ✅ StockBatch "CB-2025-002" (Chicken Breast 250g: 25.000 @ $4.000) created
+  ✅ StockBatch "CB-2025-003" (Chicken Breast 250g: 15.000 @ $4.200) created
+  ✅ StockBatch "FM-2025-001" (Fresh Milk: 5000.000 @ $0.003) created
+  ✅ StockBatch "FM-2025-002" (Fresh Milk: 5000.000 @ $0.003) created
+  ✅ StockBatch "FM-2025-003" (Fresh Milk: 8000.000 @ $0.004) created
+  ✅ StockBatch "VS-2025-001" (Base Spirit (Vodka): 3000.000 @ $0.058) created
+  ✅ StockBatch "VS-2025-002" (Base Spirit (Vodka): 2000.000 @ $0.062) created
+  ✅ StockBatch "BB-2025-001" (Burger Bun: 200.000 @ $0.480) created
+  ✅ StockBatch "BP-2025-001" (Beef Patty 200g: 80.000 @ $3.400) created
+  ✅ StockBatch "IL-2025-001" (Iceberg Lettuce: 150.000 @ $0.090) created
+  ✅ StockBatch "TS-2025-001" (Tomato Slice: 120.000 @ $0.075) created
+  ✅ StockBatch "BS-2025-001" (Burger Sauce: 3000.000 @ $0.009) created
+  ✅ StockBatch "CO-2025-001" (Cooking Oil: 5000.000 @ $0.004) created
+  ✅ StockBatch "HS-2025-001" (Herb Seasoning: 500.000 @ $0.028) created
+  ✅ StockBatch "EB-2025-001" (Espresso Beans: 2000.000 @ $0.038) created
+  ✅ StockBatch "CM-2025-001" (Cocktail Mixer: 5000.000 @ $0.014) created
+  ✅ StockBatch "CG-2025-001" (Cocktail Garnish: 80.000 @ $0.180) created
+  ✅ StockBatch "PD-2025-001" (Pizza Dough Ball: 40.000 @ $0.750) created
+  ✅ StockBatch "MC-2025-001" (Mozzarella Cheese: 3000.000 @ $0.011) created
+  ✅ StockBatch "TSC-2025-001" (Tomato Sauce: 5000.000 @ $0.007) created
+  ✅ StockBatch "FB-2025-001" (Fresh Basil: 80.000 @ $0.045) created
+  ✅ StockBatch "FP-2025-001" (Fettuccine Pasta: 5000.000 @ $0.005) created
+  ✅ StockBatch "AS-2025-001" (Alfredo Cream Sauce: 3000.000 @ $0.018) created
+  ✅ StockBatch "PC-2025-001" (Parmesan Cheese: 1000.000 @ $0.023) created
+  ✅ StockBatch "CS-2025-001" (Cheese Slice: 100.000 @ $0.280) created
+  ✅ StockBatch "SF-2025-001" (Atlantic Salmon Fillet: 15.000 @ $6.800) created
+  ✅ StockBatch "LM-2025-001" (Lemon: 60.000 @ $0.140) created
+  ✅ StockBatch "BT-2025-001" (Butter: 1000.000 @ $0.007) created
+   Created: 29, Skipped: 0
+
+── Orders (M10) ──
+  ⚠️  MenuItem "Grilled Chicken Breast" not found — skipping item
+  ✅ Order "ORD-000001" (DINE_IN, NEW) created with 1 items
+  ⚠️  MenuItem "Lemonade" not found — skipping item
+  ✅ Order "ORD-000002" (TAKEAWAY, SENT) created with 1 items
+  ⚠️  MenuItem "Iced Tea" not found — skipping item
+  ✅ Order "ORD-000003" (DINE_IN, IN_KITCHEN) created with 2 items
+  ⚠️  MenuItem "Tomato Soup" not found — skipping item
+  ✅ Order "ORD-000004" (DINE_IN, SERVED) created with 0 items
+  ⚠️  MenuItem "Pasta Carbonara" not found — skipping item
+  ✅ Order "ORD-000005" (TAKEAWAY, CLOSED) created with 1 items
+  ⚠️  MenuItem "Chocolate Lava Cake" not found — skipping item
+  ✅ Order "ORD-000006" (DINE_IN, VOIDED) created with 0 items
+   Created: 6, Skipped: 0
+
+── KDS Data (M11) ──
+  ✅ KdsSlaConfig "KITCHEN" created
+  ✅ KdsSlaConfig "BAR" created
+  ✅ KdsSlaConfig "COLD_KITCHEN" created
+  ✅ KdsSlaConfig "DESSERT" created
+  ✅ KDS ticket for "ORD-000002" station=KITCHEN created
+   Created: 5, Skipped: 0
+
+── Discounts (M12) ──
+  ✅ Discount FIXED/2000/APPROVED on "ORD-000001" created
+  ✅ Discount PERCENTAGE/25/PENDING on "ORD-000001" created
+  ✅ Discount FIXED/50000/REJECTED on "ORD-000001" created
+   Created: 3, Skipped: 0
+
+── Payments (M13) ──
+  ✅ Payment CASH/8.00/COMPLETED on "ORD-000004" created
+  ✅ Payment CARD/4.00/COMPLETED on "ORD-000004" created
+  ✅ PaymentIntent MTN/SUCCEEDED/12.00 on "ORD-000004" created
+  ✅ Payment MOMO/MANUAL_REFERENCE/5.00/UNVERIFIED on "ORD-000004" created
+   Created: 4, Skipped: 0
+
+── Shifts + Tills (M15) ──
+  ✅ Shift SHF-000001 (CLOSED) created
+  ✅ ShiftCloseSummary for SHF-000001 created
+  ✅ TillSession TILL-01 (RECONCILED) created
+  ✅ CashMovement OPENING_FLOAT/50000 created
+  ✅ CashMovement SAFE_DROP/30000 created
+  ✅ Shift SHF-000002 (OPEN) created
+  ✅ TillSession TILL-01 (OPEN) created
+  ✅ CashMovement OPENING_FLOAT/50000 (current) created
+   Created: 8, Skipped: 0
+
+── Reservations + Deposits (M16) ──
+  ✅ Reservation RES-000001 (PENDING) created
+  ✅ Reservation RES-000002 (CONFIRMED + deposit) created
+  ✅ Reservation RES-000003 (SEATED) created
+  ✅ Reservation RES-000004 (CANCELLED) created
+  ✅ Reservation RES-000005 (NO_SHOW) created
+   Created: 5, Skipped: 0
+
+── Events + Booking Portal + Ticketing (M17) ──
+  ✅ Event EVT-000001 (DRAFT) created
+  ✅ Event EVT-000002 (OPEN + ticket classes + bookings + tickets + check-in) created
+  ✅ Event EVT-000003 (CANCELLED) created
+   Created: 3, Skipped: 0
+
+── Anomaly Detection + Anti-Theft Signals (M18) ──
+  ✅ RiskThreshold "void_rate_pct" created
+  ✅ RiskThreshold "discount_limit_per_hour" created
+  ✅ RiskThreshold "cash_variance_limit" created
+  ✅ RiskThreshold "late_close_hours" created
+  ✅ RiskThreshold "refund_spike_per_hour" created
+  ✅ RiskThreshold "price_override_enabled" created
+  ✅ AnomalyRule "VOID-SPIKE-01" created
+  ✅ AnomalyRule "DISC-ABUSE-01" created
+  ✅ AnomalyRule "CASH-VAR-01" created
+  ✅ AnomalyRule "LATE-CLOSE-01" created
+  ✅ AnomalyRule "REFUND-SPIKE-01" created
+  ✅ Sample AnomalyEvent (VOID_SPIKE, OPEN) created
+   Created: 12, Skipped: 0
+
+── Operational Dashboards + KPI Streams (M19) ──
+  ✅ Sample KpiSnapshot (TODAY, BRANCH) created
+  ✅ Sample KpiSubscription (OWNER, ACTIVE) created
+   Created: 2, Skipped: 0
+
+── Reporting v1 + Exports (M20) ──
+  ✅ Sample ReportRun (DAILY_SALES, COMPLETED) created — cmy57dn5m01jn12b7h516qpgu
+  ✅ Sample ExportArtifact (CSV, READY) created — cmy57dn5o01jp12b7n2jop2c1
+   Created: 2, Skipped: 0
+
+── Documents + Uploads + Attachments (M22) ──
+  ✅ StorageProviderConfig (LOCAL) created
+  ✅ Document "Daily Receipt - 2026-03-30.pdf" created — cmy57dn5x01jt12b787kl9u17
+  ✅ Document "Supplier Invoice INV-2026-0042.pdf" created — cmy57dn6001jv12b74z9ixyof
+  ✅ Document "Service Agreement - Nimbus Ltd.docx" created — cmy57dn6201jx12b73pkiwu31
+   Created: 4, Skipped: 0
+
+── Employees + Contracts + HR Core (M23) ──
+  ✅ Position "HEAD-CHEF" created
+  ✅ Position "SOUS-CHEF" created
+  ✅ Position "LINE-COOK" created
+  ✅ Position "HEAD-WAITER" created
+  ✅ Position "WAITER" created
+  ✅ Position "BARTENDER" created
+  ✅ Position "CASHIER" created
+  ✅ Position "MANAGER" created
+  ✅ CompensationProfile "MONTHLY-SENIOR" created
+  ✅ CompensationProfile "MONTHLY-MID" created
+  ✅ CompensationProfile "MONTHLY-JUNIOR" created
+  ✅ CompensationProfile "DAILY-CASUAL" created
+  ✅ Employee "EMP-00001 — Alice Nakamya" created
+  ✅ Employee "EMP-00002 — Brian Okello" created
+  ✅ Employee "EMP-00003 — Cissy Apio" created
+  ✅ Employee "EMP-00004 — David Ssemakula" created
+  ✅ Contract "CTR-00001" created
+  ✅ Contract "CTR-00002" created
+  ✅ Contract "CTR-00003" created
+   Created: 19, Skipped: 0
+
+── Attendance + Leave + Shift Swaps (M24) ──
+  ✅ AttendancePolicy "Default Shift Policy" created
+  ✅ AttendanceRecord for "EMP-00001" on yesterday created
+  ✅ AttendanceRecord for "EMP-00002" on yesterday created
+  ✅ LeaveRequest (SICK) for "EMP-00003" created
+  ✅ ShiftSwapRequest "EMP-00001" ↔ "EMP-00002" created
+   Created: 5, Skipped: 0
+
+── Scheduling + Templates + Duty Roster (M25) ──
+  ✅ ShiftTemplate "WEEKDAY-AM" created
+  ✅ ShiftTemplate "WEEKDAY-PM" created
+  ✅ ShiftTemplate "WEEKEND-BRU" created
+  ✅ ShiftTemplate "EVENT-NIGHT" created
+  ✅ Schedule "Week 26 Draft" created
+  ✅ Schedule "Week 25 Published" created
+  ✅ CoverageRule "Kitchen Morning Coverage" created
+   Created: 7, Skipped: 0
+
+── Payroll Engine + Pay Runs + Payslips (M26) ──
+  ✅ PayComponent "BASIC-SAL" created
+  ✅ PayComponent "TRANSPORT" created
+  ✅ PayComponent "HOUSING" created
+  ✅ PayComponent "NSSF-EMP" created
+  ✅ PayComponent "PAYE" created
+  ✅ PayComponent "NSSF-ER" created
+  ✅ Demo PayrollAdjustment (BONUS) created
+   Created: 7, Skipped: 0
+
+── Staff Insights + Awards + Promotion Suggestions (M27) ──
+  ✅ StaffInsightSnapshot for EMP-00001 created
+  ✅ StaffAward (EMPLOYEE_OF_MONTH) for EMP-00001 created
+  ✅ PromotionSuggestion for EMP-00001 created
+   Created: 3, Skipped: 0
+
+── Accounting Foundation — COA + Cost Centers + Fiscal Periods (M28) ──
+  ✅ Account 1000 (Cash on Hand) created
+  ✅ Account 1010 (Bank Account) created
+  ✅ Account 1200 (Inventory) created
+  ✅ Account 1300 (Accounts Receivable) created
+  ✅ Account 2000 (Accounts Payable) created
+  ✅ Account 2100 (Deposit Liability) created
+  ✅ Account 2200 (Output Tax Payable) created
+  ✅ Account 2300 (Payroll Payable) created
+  ✅ Account 3000 (Owner Equity) created
+  ✅ Account 4000 (Sales Revenue) created
+  ✅ Account 5000 (Cost of Goods Sold) created
+  ✅ Account 5100 (Discounts Given) created
+  ✅ Account 5200 (Input Tax Recoverable) created
+  ✅ CostCenter CC-KITCHEN created
+  ✅ FiscalPeriod FY2026-Q4 created (OPEN)
+  ✅ PostingSourceMap ORDER_REVENUE created
+  ✅ PostingSourceMap PAYMENT_RECEIVED created
+  ✅ PostingSourceMap REFUND_ISSUED created
+  ✅ PostingSourceMap INVENTORY_PURCHASE created
+  ✅ PostingSourceMap PAYROLL_EXPENSE created
+  ✅ PostingSourceMap DEPOSIT_COLLECTED created
+  ✅ TaxLedgerConfig created
+   Created: 22, Skipped: 0
+
+── General Ledger + Journal Entries + Posting Engine (M29) ──
+  ✅ Journal "JNL-000001" (Opening Balance) created
+  ✅ PostingRun (ORDER_REVENUE / SUCCEEDED) created
+  ✅ PostingError (SEED_UNKNOWN_KEY / OPEN) created
+   Created: 3, Skipped: 0
+
+── Alerts + Digests + Owner Live Views (M40) ──
+  ✅ AlertChannel email-owner (EMAIL) created
+  ✅ AlertChannel sms-manager (SMS) created
+  ✅ AlertChannel slack-ops (SLACK) created
+  ✅ AlertRule low-stock-default (LOW_STOCK) created
+  ✅ AlertRule cash-variance-default (CASH_VARIANCE) created
+  ✅ AlertRule booking-reminder-24h (BOOKING_REMINDER) created
+  ✅ AlertRule billing-payment-failure-saas (BILLING_PAYMENT_FAILURE) created
+  ✅ AlertRule overdue-vendor-bill (OVERDUE_VENDOR_BILL) created
+  ✅ AlertRule shift-not-closed-16h (SHIFT_NOT_CLOSED) created
+  ✅ DigestSchedule daily-owner-summary (DAILY) created
+  ✅ AlertDelivery seed-m40-low-stock-sent (SENT) created
+  ✅ AlertDelivery seed-m40-cash-variance-retry (RETRY_SCHEDULED) created
+  ✅ AlertDelivery seed-m40-billing-failed (RETRY_EXHAUSTED) created
+  ✅ OwnerLiveEvent seed:bootstrap (INFO) created
+  ✅ OwnerLiveEvent seed:low-stock-demo (LOW_STOCK) created
+  ✅ OwnerLiveEvent seed:billing-past-due (BILLING_PAYMENT_FAILURE) created
+   Created: 16, Skipped: 0
+
+── Reliability: Idempotency + Sync Jobs + Conflicts (M41) ──
+  ✅ IdempotencyKey seed-m41-payment-intent-001 (SUCCEEDED) created
+  ✅ SyncJob seed-m41-cmid-success-001 (SUCCEEDED) created
+  ✅ SyncJob seed-m41-cmid-retry-001 (RETRYABLE) created
+  ✅ SyncJob seed-m41-cmid-conflict-001 (CONFLICT) created
+  ✅ SyncConflict for seed-m41-cmid-conflict-001 created
+   Created: 5, Skipped: 0
+
+── Control Plane: Feature Flags + Maintenance Windows + Training Mode (M42) ──
+  ✅ FeatureFlag alerts_owner_live_beta (ENABLED) created
+  ✅ FeatureFlag public_booking_beta (DISABLED) created
+  ✅ FeatureFlag franchise_analytics_beta (ENABLED) created
+  ✅ FeatureFlag training_mode_enabled (ENABLED) created
+  ✅ FeatureFlag maintenance_write_blocking_enabled (ENABLED) created
+  ✅ MaintenanceWindow m42-seed-quarterly-maintenance (SCHEDULED, ANNOUNCEMENT_ONLY) created
+  ✅ TrainingSession (seed COMPLETED) created
+  ✅ FlagAudit FLAG_ENABLED for alerts_owner_live_beta created
+   Created: 8, Skipped: 0
+
+── SeedHistory markers recorded ──
+
+🌱 Seed complete.
+
+loadmaster: #21462 `db-seed` passed in 13s (exit 0)
+loadmaster: #21463 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21425 `test` for 8m23s (usually 9m21s)
+loadmaster: #21463 `api-e2e` started after waiting 51s
+[31m[Nest] 56189  - [39m27/12/2026, 5:03:16 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "poisoned payment", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })[39m
+PrismaClientUnknownRequestError: 
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "poisoned payment", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+PASS test/quick-sale.e2e-spec.ts (11.355 s)
+  ● Console
+
+    console.log
+      e2e database: nimbus_event_j1_full port 5432
+
+      at Object.<anonymous> (quick-sale.e2e-spec.ts:151:13)
+
+[31m[Nest] 56189  - [39m27/12/2026, 5:03:35 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`terminal_id`)[39m
+PrismaClientKnownRequestError: 
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`terminal_id`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+PASS test/quick-sale.h1f.e2e-spec.ts (17.68 s)
+  ● Console
+
+    console.log
+      H1F allocator plan: Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read 1; 0.06 ms
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:237:15)
+
+    console.log
+      H1F allocator run 1: 200 sales, lock hold ms p50 10.1 p95 24.0 max 66.5; non-200 0; load 8.36 6.21 6.38
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 2: 200 sales, lock hold ms p50 11.2 p95 27.3 max 67.8; non-200 0; load 8.36 6.21 6.38
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 3: 200 sales, lock hold ms p50 6.1 p95 12.2 max 23.3; non-200 0; load 8.42 6.26 6.40
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 4: 200 sales, lock hold ms p50 6.5 p95 10.5 max 31.3; non-200 0; load 8.42 6.26 6.40
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 5: 200 sales, lock hold ms p50 7.9 p95 15.3 max 33.4; non-200 0; load 8.30 6.27 6.40
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+[31m[Nest] 56189  - [39m27/12/2026, 5:03:39 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`auth_code`)[39m
+PrismaClientKnownRequestError: 
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`auth_code`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+[31m[Nest] 56189  - [39m27/12/2026, 5:03:47 am [31m  ERROR[39m [38;5;3m[QuickSaleService] [39m[31mORDER_QUICK_SALE audit write failed {"orderId":"cmy57fn150b8d14azui44nt0i","orderNumber":"ORD-000013","clientSaleId":"r1fail-f8d9e2","branchId":"cmy57ffd109ap14azc5p4ayy9","tillCode":"DRK-03","error":"PrismaClientUnknownRequestError","reason":"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"P0001\", message: \"h1r probe: audit insert refused\", severity: \"ERROR\", detail: None, column: None, hint"}[39m
+[31m[Nest] 56189  - [39m27/12/2026, 5:03:48 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:34
+
+  364 ) {
+  365   await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+  366   const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
+→ 367   const order = await tx.order.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "22003", message: "value overflows numeric format", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })[39m
+PrismaClientUnknownRequestError: 
+Invalid `tx.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:34
+
+  364 ) {
+  365   await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+  366   const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
+→ 367   const order = await tx.order.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "22003", message: "value overflows numeric format", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:19)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+PASS test/quick-sale.review.e2e-spec.ts (12.706 s)
+  ● Console
+
+    console.log
+      h1r e2e database: nimbus_event_j1_full port 5432 run f8d9e2
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:225:13)
+
+    console.log
+      quick-sale HTTP 500: {"statusCode":500,"message":"Internal server error"}
+
+      at post (quick-sale.review.e2e-spec.ts:122:15)
+
+    console.log
+      R2 allocator plan (real query from order-number.ts): Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read: 1; execution 0.111 ms
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:662:15)
+
+    console.log
+      R2 fix plan: Result > Limit > Index Scan(h1r_probe_ordnum_idx); order rows read: 1; execution 0.11 ms
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:708:15)
+
+    console.log
+      R2 lock hold ms over 200 sales: p50 8.6 p95 23.1 max 84.1; non-200: 0; load 13.54 7.45 6.82
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:772:15)
+
+    console.log
+      C10 quick-sale orders: 1530 (fixture night: 200); amount<>total: 0; not one payment: 0
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:877:15)
+
+    console.log
+      F13 unknown till: HTTP 200; DRK-03 expected 18000 -> 18000
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:980:15)
+
+    console.log
+      G16 today-summary branch a: closedOrders 10 -> 11; grossSales 4856000 -> 4864000; card "4856000" -> "4864000"
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1017:15)
+
+    console.log
+      H18 PAN in authCode: HTTP 400; stored rows 0; echoed false
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1115:17)
+
+    console.log
+      H18 PAN in terminalId: HTTP 400; stored rows 0; echoed false
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1115:17)
+
+    console.log
+      R2-1 different-sale race outcomes: 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 409/undefined|200/false 200/false|409/undefined 409/undefined|200/false 200/false|409/undefined
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1168:17)
+
+    console.log
+      R2-1 legacy (no fingerprint): identical 200/true; other tender 200/true; other lines 409
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1237:17)
+
+    console.log
+      R2-1 soldAt same instant, other offset: 200 then 409
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1260:17)
+
+    console.log
+      R2-3 inserts: ORD-(4):ok | ORD-abc(7):ok | ORD-1e5(7):ok | ORD-12 34(9):ok | (0):ok | ORD-9999999999(44):ok | ORD-8888888888(404):ok
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1332:17)
+
+    console.log
+      R2-3 long numbers: 2000:ok | 5000:FAIL(unique idx) ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "54000", message: "index row size 5048 exceeds btree version 4 m | 8000:FAIL(unique idx) ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "54000", message: "index row size 8048 exceeds btree version 4 m
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1397:17)
+
+    console.log
+      quick-sale HTTP 500: {"statusCode":500,"message":"Internal server error"}
+
+      at post (quick-sale.review.e2e-spec.ts:122:15)
+
+    console.log
+      R2-3 NUMERIC ceiling: insert 131072 nines ok; insert 131073 nines FAIL 22003 numeric overflow; next quick sale in that branch HTTP 500
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1430:17)
+
+    console.log
+      R2-3 restaurant create: HTTP 201 ORD-000015
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1442:17)
+
+    console.log
+      R2-6 second open as "drk-03": refused (Till "drk-03" already has an active session in this branch); expected cash DRK-03 8000, drk-03 null
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1515:17)
+
+    console.log
+      R2-7 Luhn test digits as MoMo externalTransactionId: HTTP 400; stored rows 0; echoed false
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1607:17)
+
+    console.log
+      R2-8 audit failure log: [["ORDER_QUICK_SALE audit write failed {\"orderId\":\"cmy57fo5o0bih14az4nchqm47\",\"orderNumber\":\"ORD-000016\",\"clientSaleId\":\"r2audit-f8d9e2\",\"branchId\":\"cmy57ffd109ap14azc5p4ayy9\",\"tillCode\":\"DRK-03\",\"error\":\"PrismaClientUnknownRequestError\",\"reason\":\"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \\\"P0001\\\", message: \\\"h1r2 probe: audit insert refused\\\", severity: \\\"ERROR\\\", detail: None, column: None, hin\"}"]]
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1646:17)
+
+PASS test/accounting-branch-scoping.e2e-spec.ts
+PASS test/accounting.e2e-spec.ts
+PASS test/accounts-payable.e2e-spec.ts
+PASS test/accounts-receivable.e2e-spec.ts
+PASS test/alerts.e2e-spec.ts
+PASS test/analytics.e2e-spec.ts
+PASS test/app.e2e-spec.ts
+PASS test/attendance.e2e-spec.ts
+PASS test/auth.e2e-spec.ts
+PASS test/bank-rec.e2e-spec.ts
+PASS test/bg1.1-frontline-pin-admin.e2e-spec.ts (8.097 s)
+PASS test/bg2-approvals-and-audit.e2e-spec.ts (5.187 s)
+PASS test/bg3-reliability-rollout.e2e-spec.ts
+PASS test/bg4-receipts-surface.e2e-spec.ts
+PASS test/bg4b-pos-order-handoff.e2e-spec.ts
+PASS test/bg5-device-printer-terminal-registry.e2e-spec.ts
+PASS test/bg6-exports-and-downloads.e2e-spec.ts
+PASS test/budget.e2e-spec.ts
+PASS test/control-plane.e2e-spec.ts
+PASS test/dashboards.e2e-spec.ts
+PASS test/discounts.e2e-spec.ts
+PASS test/documents.e2e-spec.ts
+FAIL test/e1-review.probes.e2e-spec.ts (11.493 s)
+  ● R-E1 probes (e2e) › P8 closing one order while the other order on the same table is voided frees the table
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      115 |       .set(as(owner))
+      116 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 117 |     expect(o.status).toBe(201);
+          |                      ^
+      118 |     const mi = await menuItem(price);
+      119 |     const itemId = await addLine(o.body.id, mi.id);
+      120 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1-review.probes.e2e-spec.ts:117:22)
+      at Object.<anonymous> (e1-review.probes.e2e-spec.ts:331:28)
+
+  ● R-E1 probes (e2e) › P9 a table with two open orders stays occupied until the second is paid
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      115 |       .set(as(owner))
+      116 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 117 |     expect(o.status).toBe(201);
+          |                      ^
+      118 |     const mi = await menuItem(price);
+      119 |     const itemId = await addLine(o.body.id, mi.id);
+      120 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1-review.probes.e2e-spec.ts:117:22)
+      at Object.<anonymous> (e1-review.probes.e2e-spec.ts:358:28)
+
+PASS test/e1-review.writers.e2e-spec.ts
+PASS test/e1f-fixes.e2e-spec.ts
+[31m[Nest] 56189  - [39m27/12/2026, 5:05:12 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmy57hf1t0dmi14azrvq6o976: 
+Invalid `prisma.stockMovement.findMany()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+FAIL test/e1f-review-probes.e2e-spec.ts (13.933 s)
+  ● R-E1 probes (e2e) › P8 closing one order while the other order on the same table is voided frees the table
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      117 |       .set(as(owner))
+      118 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 119 |     expect(o.status).toBe(201);
+          |                      ^
+      120 |     const mi = await menuItem(price);
+      121 |     const itemId = await addLine(o.body.id, mi.id);
+      122 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1f-review-probes.e2e-spec.ts:119:22)
+      at Object.<anonymous> (e1f-review-probes.e2e-spec.ts:337:28)
+
+  ● R-E1 probes (e2e) › P9 a table with two open orders stays occupied until the second is paid
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      117 |       .set(as(owner))
+      118 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 119 |     expect(o.status).toBe(201);
+          |                      ^
+      120 |     const mi = await menuItem(price);
+      121 |     const itemId = await addLine(o.body.id, mi.id);
+      122 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1f-review-probes.e2e-spec.ts:119:22)
+      at Object.<anonymous> (e1f-review-probes.e2e-spec.ts:364:28)
+
+PASS test/e1f-review-writers.e2e-spec.ts
+PASS test/events.e2e-spec.ts
+PASS test/feedback.e2e-spec.ts
+PASS test/floor.e2e-spec.ts
+PASS test/hr.e2e-spec.ts
+PASS test/inventory.e2e-spec.ts
+PASS test/j1-join.e2e-spec.ts (6.332 s)
+PASS test/kds.e2e-spec.ts
+PASS test/ledger.e2e-spec.ts
+PASS test/menu.e2e-spec.ts
+FAIL test/order-truth.e2e-spec.ts (5.371 s)
+  ● E1 order truth (e2e) › two open orders on one table: closing one leaves the table occupied
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      66 |       .set(as(owner))
+      67 |       .send({ menuItemId, quantity });
+    > 68 |     expect(r.status).toBe(201);
+         |                      ^
+      69 |     return r.body.id as string;
+      70 |   }
+      71 |   const send = (orderId: string) =>
+
+      at addLine (order-truth.e2e-spec.ts:68:22)
+      at Object.<anonymous> (order-truth.e2e-spec.ts:266:7)
+
+[31m[Nest] 56189  - [39m27/12/2026, 5:05:59 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmy57ig1o0ffq14azx758p8gk,cmy57ig3w0ffv14azt9kfd7oq: 
+Invalid `prisma.store.findFirst()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/orders.e2e-spec.ts
+  ● Console
+
+    console.warn
+      No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test
+
+      111 |   it('POST /api/pos/orders — TAKEAWAY with tableId → 400', async () => {
+      112 |     if (!tableId) {
+    > 113 |       console.warn(
+          |               ^
+      114 |         'No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test',
+      115 |       );
+      116 |       return;
+
+      at Object.<anonymous> (orders.e2e-spec.ts:113:15)
+
+PASS test/payments.e2e-spec.ts
+PASS test/payroll.e2e-spec.ts
+PASS test/quick-pin.e2e-spec.ts (8.477 s)
+PASS test/recipes.e2e-spec.ts
+PASS test/refunds.e2e-spec.ts
+PASS test/reports.e2e-spec.ts
+PASS test/reservations.e2e-spec.ts
+PASS test/rf-momo.e2e-spec.ts
+PASS test/rf-money.e2e-spec.ts (5.177 s)
+PASS test/rf-rights.e2e-spec.ts (21.119 s)
+PASS test/rf-stock.e2e-spec.ts (8.465 s)
+PASS test/rt6-money.e2e-spec.ts (10.094 s)
+PASS test/rt6-orders.e2e-spec.ts (9.517 s)
+PASS test/rt6-privacy.e2e-spec.ts (7.294 s)
+FAIL test/rt6-stock.e2e-spec.ts (5.829 s)
+  ● Sends and voids (R13, R14) › R14: a recipe changed between send and a "not made" void gives back what was taken
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      54 |     .set(w.as(waiter.token))
+      55 |     .send({ menuItemId: burger, quantity: 1 });
+    > 56 |   expect(a.status).toBe(201);
+         |                    ^
+      57 |   const s = await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({});
+      58 |   expect(s.status).toBeLessThan(300);
+      59 |   const line = await w.prisma.orderItem.findFirstOrThrow({
+
+      at sentLine (rt6-stock.e2e-spec.ts:56:20)
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:148:33)
+
+  ● Sends and voids (R13, R14) › a void "not made" after a remake gives back the first serving once (the remake stays used)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      54 |     .set(w.as(waiter.token))
+      55 |     .send({ menuItemId: burger, quantity: 1 });
+    > 56 |   expect(a.status).toBe(201);
+         |                    ^
+      57 |   const s = await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({});
+      58 |   expect(s.status).toBeLessThan(300);
+      59 |   const line = await w.prisma.orderItem.findFirstOrThrow({
+
+      at sentLine (rt6-stock.e2e-spec.ts:56:20)
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:173:33)
+
+  ● Sends and voids (R13, R14) › a "not made" void of one of two burgers on a line gives back one portion (150 g)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      199 |       .set(w.as(waiter.token))
+      200 |       .send({ menuItemId: burger, quantity: 2 });
+    > 201 |     expect(a.status).toBe(201);
+          |                      ^
+      202 |     await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({});
+      203 |     const line = await w.prisma.orderItem.findFirstOrThrow({ where: { orderId: o.body.id } });
+      204 |     await new Promise((r) => setTimeout(r, 500));
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:201:22)
+
+PASS test/rt9-day-close.e2e-spec.ts (8.307 s)
+PASS test/rt9-fixes.e2e-spec.ts
+PASS test/rt9-money.e2e-spec.ts (7.696 s)
+PASS test/rt9-numbers.e2e-spec.ts (10.417 s)
+PASS test/rt9-reports.e2e-spec.ts
+PASS test/rt9-rights.e2e-spec.ts
+PASS test/rt9-stock-alerts.e2e-spec.ts (5.943 s)
+PASS test/rt9-stock.e2e-spec.ts (10.986 s)
+PASS test/settings.e2e-spec.ts
+PASS test/shifts-tills.e2e-spec.ts
+PASS test/staff-insights.e2e-spec.ts
+PASS test/support/event-db-guard.e2e-spec.ts
+PASS test/sync.e2e-spec.ts
+PASS test/t13-amina-asks.e2e-spec.ts (5.393 s)
+PASS test/t13-contract.e2e-spec.ts (5.274 s)
+PASS test/t13-followups.e2e-spec.ts (5.642 s)
+PASS test/t13-line-drops.e2e-spec.ts
+PASS test/t13-numbers.e2e-spec.ts (15.599 s)
+PASS test/t13-phase1.e2e-spec.ts
+PASS test/t13-printing.e2e-spec.ts (6.764 s)
+PASS test/t15-contract.e2e-spec.ts (5.057 s)
+PASS test/t15-phase1.e2e-spec.ts (30.301 s)
+PASS test/t15-rf-fixes.e2e-spec.ts (14.293 s)
+PASS test/t15-rf-r1r2.e2e-spec.ts (5.885 s)
+PASS test/t15-rf-races.e2e-spec.ts (8.41 s)
+PASS test/t15-tokens.e2e-spec.ts (13.966 s)
+PASS test/t2-busy-friday.e2e-spec.ts (9.254 s)
+PASS test/t2-lamb-chops.e2e-spec.ts (20.949 s)
+  ● Console
+
+    console.log
+      WORKSPACE_MEASURE items=356 bytes=234698 ms=246
+
+      at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
+
+PASS test/t2-starters-mains.e2e-spec.ts (17.012 s)
+PASS test/t6-approvals.e2e-spec.ts (8.452 s)
+PASS test/t6-private.e2e-spec.ts (7.463 s)
+[31m[Nest] 56189  - [39m27/12/2026, 5:11:59 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy57dlab014e12b7gmk0ggh7",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy57dlab014e12b7gmk0ggh7",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.
+    at wn (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at DayCloseService.report (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:15)
+[31m[Nest] 56189  - [39m27/12/2026, 5:11:59 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy57dlab014e12b7gmk0ggh7",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy57dlab014e12b7gmk0ggh7",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.
+    at wn (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at DayCloseService.report (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:15)
+PASS test/t6-rights-matrix.e2e-spec.ts (36.488 s)
+FAIL test/t6-stock.e2e-spec.ts (7.512 s)
+  ● The servings fault: a double costs and takes what a double does (T6 phase 4) › a double burger line costs UGX 9,000 (300 g of mince, two slices: 5,700 + 2,700 + 600) and takes 300 g; a single costs UGX 5,700
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      164 |       ...(servingId ? { menuItemServingId: servingId } : {}),
+      165 |     });
+    > 166 |   expect(a.status).toBe(201);
+          |                    ^
+      167 |   const s = await http().post(`/api/pos/orders/${id}/send`).set(w.as(waiter.token)).send({});
+      168 |   expect(s.status).toBeLessThan(300);
+      169 |   const lineId =
+
+      at sendBurger (t6-stock.e2e-spec.ts:166:20)
+      at Object.<anonymous> (t6-stock.e2e-spec.ts:410:15)
+
+FAIL test/t6-stores.e2e-spec.ts (7.101 s)
+  ● Twelve buns short (T6 phase 5) › a blind count of the kitchen closes the trip; selling goes on while it is open
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      45 |     .set(w.as(waiter.token))
+      46 |     .send({ menuItemId: basketId, quantity: n });
+    > 47 |   expect(a.status).toBe(201);
+         |                    ^
+      48 |   expect(
+      49 |     (await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({}))
+      50 |       .status,
+
+      at sellBuns (t6-stores.e2e-spec.ts:47:20)
+      at Object.<anonymous> (t6-stores.e2e-spec.ts:307:5)
+
+PASS test/t9-burger-cost.e2e-spec.ts
+FAIL test/t9-contract.e2e-spec.ts
+  ● the documented answers keep every field they had at T6
+
+    order gave 409 {"code":"TABLE_HAS_OPEN_ORDER","message":"This table already has an open bill (ORD-000212)","orderId":"cmy57r8qj0yve14azhtizjlp3"}
+
+      158 |     .set(w.as(waiterToken))
+      159 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 160 |   if (o.status !== 201) throw new Error(`order gave ${o.status} ${JSON.stringify(o.body)}`);
+          |                               ^
+      161 |   const id = o.body.id as string;
+      162 |   const a = await w
+      163 |     .http()
+
+      at paidOrder (support/t6-helpers.ts:160:31)
+      at Object.<anonymous> (t9-contract.e2e-spec.ts:82:34)
+
+PASS test/t9-day-will-not-close.e2e-spec.ts (6.206 s)
+PASS test/t9-everything-that-bends.e2e-spec.ts (6.557 s)
+FAIL test/t9-mince-runs-out.e2e-spec.ts
+  ● Mince runs out (T9 phase 2) › two burgers: two left — ITEM_LOW at the low mark, STORE_LOW below the 400 g minimum
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:190:26)
+
+  ● Mince runs out (T9 phase 2) › a third burger: one left, and still one ITEM_LOW (raised once per crossing)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:203:24)
+
+  ● Mince runs out (T9 phase 2) › the fourth: zero — ITEM_SOLD_OUT (source STOCK) for the waiters and the manager; ITEM_LOW gives way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:212:24)
+
+  ● Mince runs out (T9 phase 2) › a fifth burger with chips: the burger is refused, the chips go to the kitchen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:227:15)
+
+  ● Mince runs out (T9 phase 2) › Queen says "We have it": back on for the day, a count task for the mince, the sold-out alert clears
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "cmy57rl0p0zed14az6pawdjjj",
+    - ]
+    + Array []
+
+      244 |     const r = await http().post(`/api/menu/items/${burger}/we-have-it`).set(w.as(chef.token));
+      245 |     expect(r.status).toBe(200);
+    > 246 |     expect(r.body.countTasks.map((t: any) => t.inventoryItemId)).toEqual([mince]);
+          |                                                                  ^
+      247 |     expect((await servingsLeft()).overriddenToday).toBe(true);
+      248 |     expect(kinds(await alerts(waiter.token), [burger])).not.toContain('ITEM_SOLD_OUT');
+      249 |     const tasks = await http().get('/api/stock/count-tasks?status=OPEN').set(w.as(keeper.token));
+
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:246:66)
+
+  ● Mince runs out (T9 phase 2) › race: two sends at once for the last serving from stock — one goes, one is refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:306:15)
+
+PASS test/t9-self-review.e2e-spec.ts (7.889 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 1362 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+PASS test/t9-split-then-new-table.e2e-spec.ts
+PASS test/tenancy.e2e-spec.ts
+PASS test/waiter-mvp.e2e-spec.ts
+PASS test/workforce.e2e-spec.ts
+PASS test/bg1-onboarding.e2e-spec.ts (5.216 s)
+
+Summary of all failing tests
+FAIL ./e1-review.probes.e2e-spec.ts (11.493 s)
+  ● R-E1 probes (e2e) › P8 closing one order while the other order on the same table is voided frees the table
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      115 |       .set(as(owner))
+      116 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 117 |     expect(o.status).toBe(201);
+          |                      ^
+      118 |     const mi = await menuItem(price);
+      119 |     const itemId = await addLine(o.body.id, mi.id);
+      120 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1-review.probes.e2e-spec.ts:117:22)
+      at Object.<anonymous> (e1-review.probes.e2e-spec.ts:331:28)
+
+  ● R-E1 probes (e2e) › P9 a table with two open orders stays occupied until the second is paid
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      115 |       .set(as(owner))
+      116 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 117 |     expect(o.status).toBe(201);
+          |                      ^
+      118 |     const mi = await menuItem(price);
+      119 |     const itemId = await addLine(o.body.id, mi.id);
+      120 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1-review.probes.e2e-spec.ts:117:22)
+      at Object.<anonymous> (e1-review.probes.e2e-spec.ts:358:28)
+
+FAIL ./e1f-review-probes.e2e-spec.ts (13.933 s)
+  ● R-E1 probes (e2e) › P8 closing one order while the other order on the same table is voided frees the table
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      117 |       .set(as(owner))
+      118 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 119 |     expect(o.status).toBe(201);
+          |                      ^
+      120 |     const mi = await menuItem(price);
+      121 |     const itemId = await addLine(o.body.id, mi.id);
+      122 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1f-review-probes.e2e-spec.ts:119:22)
+      at Object.<anonymous> (e1f-review-probes.e2e-spec.ts:337:28)
+
+  ● R-E1 probes (e2e) › P9 a table with two open orders stays occupied until the second is paid
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      117 |       .set(as(owner))
+      118 |       .send({ serviceType: 'DINE_IN', tableId });
+    > 119 |     expect(o.status).toBe(201);
+          |                      ^
+      120 |     const mi = await menuItem(price);
+      121 |     const itemId = await addLine(o.body.id, mi.id);
+      122 |     expect((await send(o.body.id)).status).toBe(200);
+
+      at plainOrder (e1f-review-probes.e2e-spec.ts:119:22)
+      at Object.<anonymous> (e1f-review-probes.e2e-spec.ts:364:28)
+
+FAIL ./order-truth.e2e-spec.ts (5.371 s)
+  ● E1 order truth (e2e) › two open orders on one table: closing one leaves the table occupied
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      66 |       .set(as(owner))
+      67 |       .send({ menuItemId, quantity });
+    > 68 |     expect(r.status).toBe(201);
+         |                      ^
+      69 |     return r.body.id as string;
+      70 |   }
+      71 |   const send = (orderId: string) =>
+
+      at addLine (order-truth.e2e-spec.ts:68:22)
+      at Object.<anonymous> (order-truth.e2e-spec.ts:266:7)
+
+FAIL ./rt6-stock.e2e-spec.ts (5.829 s)
+  ● Sends and voids (R13, R14) › R14: a recipe changed between send and a "not made" void gives back what was taken
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      54 |     .set(w.as(waiter.token))
+      55 |     .send({ menuItemId: burger, quantity: 1 });
+    > 56 |   expect(a.status).toBe(201);
+         |                    ^
+      57 |   const s = await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({});
+      58 |   expect(s.status).toBeLessThan(300);
+      59 |   const line = await w.prisma.orderItem.findFirstOrThrow({
+
+      at sentLine (rt6-stock.e2e-spec.ts:56:20)
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:148:33)
+
+  ● Sends and voids (R13, R14) › a void "not made" after a remake gives back the first serving once (the remake stays used)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      54 |     .set(w.as(waiter.token))
+      55 |     .send({ menuItemId: burger, quantity: 1 });
+    > 56 |   expect(a.status).toBe(201);
+         |                    ^
+      57 |   const s = await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({});
+      58 |   expect(s.status).toBeLessThan(300);
+      59 |   const line = await w.prisma.orderItem.findFirstOrThrow({
+
+      at sentLine (rt6-stock.e2e-spec.ts:56:20)
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:173:33)
+
+  ● Sends and voids (R13, R14) › a "not made" void of one of two burgers on a line gives back one portion (150 g)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      199 |       .set(w.as(waiter.token))
+      200 |       .send({ menuItemId: burger, quantity: 2 });
+    > 201 |     expect(a.status).toBe(201);
+          |                      ^
+      202 |     await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({});
+      203 |     const line = await w.prisma.orderItem.findFirstOrThrow({ where: { orderId: o.body.id } });
+      204 |     await new Promise((r) => setTimeout(r, 500));
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:201:22)
+
+FAIL ./t6-stock.e2e-spec.ts (7.512 s)
+  ● The servings fault: a double costs and takes what a double does (T6 phase 4) › a double burger line costs UGX 9,000 (300 g of mince, two slices: 5,700 + 2,700 + 600) and takes 300 g; a single costs UGX 5,700
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      164 |       ...(servingId ? { menuItemServingId: servingId } : {}),
+      165 |     });
+    > 166 |   expect(a.status).toBe(201);
+          |                    ^
+      167 |   const s = await http().post(`/api/pos/orders/${id}/send`).set(w.as(waiter.token)).send({});
+      168 |   expect(s.status).toBeLessThan(300);
+      169 |   const lineId =
+
+      at sendBurger (t6-stock.e2e-spec.ts:166:20)
+      at Object.<anonymous> (t6-stock.e2e-spec.ts:410:15)
+
+FAIL ./t6-stores.e2e-spec.ts (7.101 s)
+  ● Twelve buns short (T6 phase 5) › a blind count of the kitchen closes the trip; selling goes on while it is open
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+      45 |     .set(w.as(waiter.token))
+      46 |     .send({ menuItemId: basketId, quantity: n });
+    > 47 |   expect(a.status).toBe(201);
+         |                    ^
+      48 |   expect(
+      49 |     (await http().post(`/api/pos/orders/${o.body.id}/send`).set(w.as(waiter.token)).send({}))
+      50 |       .status,
+
+      at sellBuns (t6-stores.e2e-spec.ts:47:20)
+      at Object.<anonymous> (t6-stores.e2e-spec.ts:307:5)
+
+FAIL ./t9-contract.e2e-spec.ts
+  ● the documented answers keep every field they had at T6
+
+    order gave 409 {"code":"TABLE_HAS_OPEN_ORDER","message":"This table already has an open bill (ORD-000212)","orderId":"cmy57r8qj0yve14azhtizjlp3"}
+
+      158 |     .set(w.as(waiterToken))
+      159 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 160 |   if (o.status !== 201) throw new Error(`order gave ${o.status} ${JSON.stringify(o.body)}`);
+          |                               ^
+      161 |   const id = o.body.id as string;
+      162 |   const a = await w
+      163 |     .http()
+
+      at paidOrder (support/t6-helpers.ts:160:31)
+      at Object.<anonymous> (t9-contract.e2e-spec.ts:82:34)
+
+FAIL ./t9-mince-runs-out.e2e-spec.ts
+  ● Mince runs out (T9 phase 2) › two burgers: two left — ITEM_LOW at the low mark, STORE_LOW below the 400 g minimum
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:190:26)
+
+  ● Mince runs out (T9 phase 2) › a third burger: one left, and still one ITEM_LOW (raised once per crossing)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:203:24)
+
+  ● Mince runs out (T9 phase 2) › the fourth: zero — ITEM_SOLD_OUT (source STOCK) for the waiters and the manager; ITEM_LOW gives way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:212:24)
+
+  ● Mince runs out (T9 phase 2) › a fifth burger with chips: the burger is refused, the chips go to the kitchen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:227:15)
+
+  ● Mince runs out (T9 phase 2) › Queen says "We have it": back on for the day, a count task for the mince, the sold-out alert clears
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "cmy57rl0p0zed14az6pawdjjj",
+    - ]
+    + Array []
+
+      244 |     const r = await http().post(`/api/menu/items/${burger}/we-have-it`).set(w.as(chef.token));
+      245 |     expect(r.status).toBe(200);
+    > 246 |     expect(r.body.countTasks.map((t: any) => t.inventoryItemId)).toEqual([mince]);
+          |                                                                  ^
+      247 |     expect((await servingsLeft()).overriddenToday).toBe(true);
+      248 |     expect(kinds(await alerts(waiter.token), [burger])).not.toContain('ITEM_SOLD_OUT');
+      249 |     const tasks = await http().get('/api/stock/count-tasks?status=OPEN').set(w.as(keeper.token));
+
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:246:66)
+
+  ● Mince runs out (T9 phase 2) › race: two sends at once for the last serving from stock — one goes, one is refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 409
+
+      49 |     .set(w.as(waiter.token))
+      50 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 51 |   expect(o.status).toBe(201);
+         |                    ^
+      52 |   for (const [menuItemId, quantity] of lines) {
+      53 |     const a = await http()
+      54 |       .post(`/api/pos/orders/${o.body.id}/items`)
+
+      at order (t9-mince-runs-out.e2e-spec.ts:51:20)
+      at Object.<anonymous> (t9-mince-runs-out.e2e-spec.ts:306:15)
+
+
+Test Suites: 8 failed, 1 skipped, 93 passed, 101 of 102 total
+Tests:       17 failed, 6 skipped, 1528 passed, 1551 total
+Snapshots:   0 total
+Time:        624.599 s
+Ran all test suites.
+loadmaster: #21463 `api-e2e` failed in 10m26s (exit 1; waited 51s)

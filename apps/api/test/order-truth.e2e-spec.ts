@@ -262,7 +262,7 @@ describe('E1 order truth (e2e)', () => {
       const o = await http()
         .post('/api/pos/orders')
         .set(as(owner))
-        .send({ serviceType: 'DINE_IN', tableId: table.id });
+        .send({ serviceType: 'DINE_IN', tableId: table.id, secondBill: true }); // J1 D12: said
       await addLine(o.body.id, dish.id, 1);
       expect((await send(o.body.id)).status).toBe(200);
       ids.push(o.body.id);

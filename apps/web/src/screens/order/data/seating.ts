@@ -2,68 +2,96 @@
  * Tables and people (T2 E3): move, join and split again, move a line, the four bill splits,
  * change waiter, hand-overs and tabs. Each call is T2's locked route; nothing is decided here.
  */
-import { apiRequest } from "@/lib/api/client";
+import { ApiError, apiRequest } from "@/lib/api/client";
 
 import { toMinor, type Minor } from "./money";
 
 type Ctx = { token: string; branchId: string };
 
 /**
- * J1 (T14 asked): every move, join, split and change of waiter carries an Idempotency-Key, one per
- * tap, so a resend of that tap (a dropped connection) moves people once; a second tap is also
- * stopped by the busy button.
+ * J1 (T14 asked): every move, join, split and change of waiter carries an Idempotency-Key. The key
+ * belongs to the intent (what, and on which tables, lines and amounts), not to the tap: when the
+ * answer is lost (no connection, a time-out) the key is kept, so the tap again sends the same key
+ * and the server answers as it did the first time, moving people once. Once the server answers
+ * (done, or refused in words) the key is dropped; it is kept two minutes at most.
  */
-function keyed(what: string) {
+const held = new Map<string, { key: string; at: number }>();
+const HOLD_MS = 120_000;
+
+function keyFor(intent: string) {
+  const h = held.get(intent);
+  if (h && Date.now() - h.at < HOLD_MS) return h.key;
   const r = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
-  return { "Idempotency-Key": `j1:${what}:${r}` };
+  const key = `j1:${intent.slice(0, 40)}:${r}`.slice(0, 128);
+  held.set(intent, { key, at: Date.now() });
+  return key;
+}
+
+async function once<T>(intent: string, call: (headers: Record<string, string>) => Promise<T>): Promise<T> {
+  try {
+    const out = await call({ "Idempotency-Key": keyFor(intent) });
+    held.delete(intent);
+    return out;
+  } catch (e) {
+    // The server answered (a refusal): the next tap is a new try. No answer: keep the key.
+    if (e instanceof ApiError && e.status >= 400 && e.status < 600) held.delete(intent);
+    throw e;
+  }
 }
 
 export async function moveTable(ctx: Ctx, tableId: string, toTableId: string) {
-  return apiRequest(`/api/tables/${tableId}/move`, { ...ctx, method: "POST", body: { toTableId }, headers: keyed("move") });
+  return once(`move:${tableId}:${toTableId}`, (headers) => apiRequest(`/api/tables/${tableId}/move`, { ...ctx, method: "POST", body: { toTableId }, headers }));
 }
 
 /** `otherId`'s bill joins this table's bill (one bill on `hostId`). */
 export async function joinTables(ctx: Ctx, hostId: string, otherId: string) {
-  return apiRequest(`/api/tables/${hostId}/join`, { ...ctx, method: "POST", body: { tableId: otherId }, headers: keyed("join") });
+  return once(`join:${hostId}:${otherId}`, (headers) => apiRequest(`/api/tables/${hostId}/join`, { ...ctx, method: "POST", body: { tableId: otherId }, headers }));
 }
 
 /** Undo a join: `otherId` gets its own bill back. */
 export async function splitTables(ctx: Ctx, hostId: string, otherId: string) {
-  return apiRequest(`/api/tables/${hostId}/split`, { ...ctx, method: "POST", body: { tableId: otherId }, headers: keyed("unjoin") });
+  return once(`unjoin:${hostId}:${otherId}`, (headers) => apiRequest(`/api/tables/${hostId}/split`, { ...ctx, method: "POST", body: { tableId: otherId }, headers }));
 }
 
 export async function moveLine(ctx: Ctx, orderId: string, itemId: string, toTableId: string, quantity?: number) {
-  return apiRequest<{ toTable?: { label?: string } }>(`/api/pos/orders/${orderId}/lines/${itemId}/move`, {
-    ...ctx,
-    method: "POST",
-    body: { toTableId, ...(quantity ? { quantity } : {}) },
-    headers: keyed("line-move"),
-  });
+  return once(`line:${itemId}:${toTableId}:${quantity ?? "all"}`, (headers) =>
+    apiRequest<{ toTable?: { label?: string } }>(`/api/pos/orders/${orderId}/lines/${itemId}/move`, {
+      ...ctx,
+      method: "POST",
+      body: { toTableId, ...(quantity ? { quantity } : {}) },
+      headers,
+    }),
+  );
 }
 
 /** By guest: one bill per guest, from the guest each line was ordered for. */
 export async function splitByGuest(ctx: Ctx, orderId: string) {
-  return apiRequest<{ children?: Array<{ guest: number; orderId: string; total: string }> }>(`/api/pos/orders/${orderId}/split-by-guest`, {
-    ...ctx,
-    method: "POST",
-    body: {},
-    headers: keyed("split-guest"),
-  });
+  return once(`guest:${orderId}`, (headers) =>
+    apiRequest<{ children?: Array<{ guest: number; orderId: string; total: string }> }>(`/api/pos/orders/${orderId}/split-by-guest`, {
+      ...ctx,
+      method: "POST",
+      body: {},
+      headers,
+    }),
+  );
 }
 
 /** By item: the picked lines become a second bill on the same table. */
 export async function splitByItem(ctx: Ctx, orderId: string, items: Array<{ orderItemId: string; quantity: number }>) {
-  return apiRequest(`/api/pos/orders/${orderId}/split-items`, { ...ctx, method: "POST", body: { items }, headers: keyed("split-items") });
+  const what = items.map((i) => `${i.orderItemId}x${i.quantity}`).join(",");
+  return once(`items:${orderId}:${what}`, (headers) => apiRequest(`/api/pos/orders/${orderId}/split-items`, { ...ctx, method: "POST", body: { items }, headers }));
 }
 
 /** By amount: the shares are recorded for the cashier (the bill stays one bill until paid). */
 export async function splitByAmount(ctx: Ctx, orderId: string, amountsMinor: Minor[]) {
   const groups = amountsMinor.map((m, i) => ({ label: `Bill ${i + 1}`, amount: (m / 100).toFixed(2) }));
-  return apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "CUSTOM", groups }, headers: keyed("split-amount") });
+  return once(`amounts:${orderId}:${amountsMinor.join(",")}`, (headers) =>
+    apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "CUSTOM", groups }, headers }),
+  );
 }
 
 export async function splitEvenly(ctx: Ctx, orderId: string, count: number) {
-  return apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "EQUAL", count }, headers: keyed("split-even") });
+  return once(`even:${orderId}:${count}`, (headers) => apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "EQUAL", count }, headers }));
 }
 
 /** Even shares in whole shillings; the first share takes what does not divide (Split-Even). */
@@ -75,7 +103,7 @@ export function evenShares(totalMinor: Minor, count: number): Minor[] {
 }
 
 export async function changeWaiterAt(ctx: Ctx, tableId: string, toUserId: string) {
-  return apiRequest(`/api/tables/${tableId}/change-waiter`, { ...ctx, method: "POST", body: { toUserId }, headers: keyed("change-waiter") });
+  return once(`waiter:${tableId}:${toUserId}`, (headers) => apiRequest(`/api/tables/${tableId}/change-waiter`, { ...ctx, method: "POST", body: { toUserId }, headers }));
 }
 
 export type Handover = {

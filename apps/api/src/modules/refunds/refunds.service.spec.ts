@@ -169,7 +169,9 @@ describe('RefundsService', () => {
     prisma.payment.findFirst.mockResolvedValue(momoPaid);
     prisma.refund.findMany.mockResolvedValue([]);
     prisma.orgSettings.findUnique.mockResolvedValue({ businessDayEndsHour: 5 });
-    prisma.refund.create.mockImplementation(({ data }: any) => Promise.resolve({ id: 'r-m1', ...data }));
+    prisma.refund.create.mockImplementation(({ data }: any) =>
+      Promise.resolve({ id: 'r-m1', ...data }),
+    );
     const result: any = await service.createRefund(
       'sup-1',
       ctx,
@@ -193,7 +195,9 @@ describe('RefundsService', () => {
     prisma.refund.findMany.mockResolvedValue([]);
     prisma.orgSettings.findUnique.mockResolvedValue({ businessDayEndsHour: 5 });
     prisma.payment.findUnique.mockResolvedValue(momoPaid);
-    prisma.refund.create.mockImplementation(({ data }: any) => Promise.resolve({ id: 'r-m2', ...data }));
+    prisma.refund.create.mockImplementation(({ data }: any) =>
+      Promise.resolve({ id: 'r-m2', ...data }),
+    );
     const result: any = await service.createRefund(
       'sup-1',
       ctx,
@@ -208,11 +212,19 @@ describe('RefundsService', () => {
 
   it('typing the reference completes a refund that waits for it, under the payment lock, and audits it', async () => {
     prisma.refund.findFirst.mockResolvedValue({
-      id: 'r-m1', branchId: 'branch-1', orgId: 'org-1', paymentId: 'pay-1', status: 'PENDING', approvedById: 'sup-1',
-      amount: new Decimal(2000), metadata: { awaitingReference: true },
+      id: 'r-m1',
+      branchId: 'branch-1',
+      orgId: 'org-1',
+      paymentId: 'pay-1',
+      status: 'PENDING',
+      approvedById: 'sup-1',
+      amount: new Decimal(2000),
+      metadata: { awaitingReference: true },
     });
     prisma.refund.updateMany = jest.fn().mockResolvedValue({ count: 1 });
-    prisma.refund.findUniqueOrThrow = jest.fn().mockResolvedValue({ id: 'r-m1', status: 'COMPLETED', paymentId: 'pay-1' });
+    prisma.refund.findUniqueOrThrow = jest
+      .fn()
+      .mockResolvedValue({ id: 'r-m1', status: 'COMPLETED', paymentId: 'pay-1' });
     prisma.payment.findUnique.mockResolvedValue(momoPaid);
     prisma.refund.findMany.mockResolvedValue([{ amount: new Decimal(2000) }]);
     const result: any = await service.recordReference('sup-1', ctx, 'r-m1', ' MP2612WXYZ ', meta);
@@ -220,18 +232,31 @@ describe('RefundsService', () => {
     expect(prisma.refund.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ id: 'r-m1' }),
-        data: expect.objectContaining({ status: 'COMPLETED', metadata: expect.objectContaining({ reference: 'MP2612WXYZ', awaitingReference: false }) }),
+        data: expect.objectContaining({
+          status: 'COMPLETED',
+          metadata: expect.objectContaining({ reference: 'MP2612WXYZ', awaitingReference: false }),
+        }),
       }),
     );
-    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ action: 'REFUND_REFERENCE_RECORDED' }));
+    expect(audit.log).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'REFUND_REFERENCE_RECORDED' }),
+    );
   });
 
   it('a refund that is not waiting for a reference is refused with REFUND_NOT_AWAITING_REFERENCE', async () => {
     prisma.refund.findFirst.mockResolvedValue({
-      id: 'r1', branchId: 'branch-1', orgId: 'org-1', paymentId: 'pay-1', status: 'COMPLETED', approvedById: 'sup-1',
-      amount: new Decimal(2000), metadata: { reference: 'MP1' },
+      id: 'r1',
+      branchId: 'branch-1',
+      orgId: 'org-1',
+      paymentId: 'pay-1',
+      status: 'COMPLETED',
+      approvedById: 'sup-1',
+      amount: new Decimal(2000),
+      metadata: { reference: 'MP1' },
     });
-    await expect(service.recordReference('sup-1', ctx, 'r1', 'MP2612WXYZ', meta)).rejects.toMatchObject({
+    await expect(
+      service.recordReference('sup-1', ctx, 'r1', 'MP2612WXYZ', meta),
+    ).rejects.toMatchObject({
       response: expect.objectContaining({ code: 'REFUND_NOT_AWAITING_REFERENCE' }),
     });
   });
@@ -239,11 +264,18 @@ describe('RefundsService', () => {
   it('a later-day mobile-money refund approved by a manager still waits for its reference', async () => {
     const effect = approvals.registerEffect.mock.calls.find((c: any[]) => c[0] === 'REFUND');
     service.onModuleInit();
-    const registered = approvals.registerEffect.mock.calls.find((c: any[]) => c[0] === 'REFUND')![1];
+    const registered = approvals.registerEffect.mock.calls.find(
+      (c: any[]) => c[0] === 'REFUND',
+    )![1];
     void effect;
     const tx: any = {
       refund: {
-        findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'r-m3', status: 'PENDING', paymentId: 'pay-1', metadata: { awaitingReference: true } }),
+        findUniqueOrThrow: jest.fn().mockResolvedValue({
+          id: 'r-m3',
+          status: 'PENDING',
+          paymentId: 'pay-1',
+          metadata: { awaitingReference: true },
+        }),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         findMany: jest.fn().mockResolvedValue([]),
       },

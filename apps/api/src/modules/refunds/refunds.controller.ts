@@ -11,7 +11,12 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { RefundsService } from './refunds.service';
-import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto, RecordRefundReferenceDto } from './dto';
+import {
+  CreateRefundDto,
+  ApproveRefundDto,
+  PostCloseVoidDto,
+  RecordRefundReferenceDto,
+} from './dto';
 import { keyed } from '../../common/idempotent/keyed';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
@@ -104,10 +109,16 @@ export class RefundsController {
     @Req() req: Request,
   ) {
     return keyed(this.bg3, req, 'refunds.reference', { refundId, dto }, () =>
-      this.refundsService.recordReference(user.id, (req as any).branchContext, refundId, dto.reference, {
-        ipAddress: req.ip,
-        userAgent: req.headers['user-agent'],
-      }),
+      this.refundsService.recordReference(
+        user.id,
+        (req as any).branchContext,
+        refundId,
+        dto.reference,
+        {
+          ipAddress: req.ip,
+          userAgent: req.headers['user-agent'],
+        },
+      ),
     );
   }
 

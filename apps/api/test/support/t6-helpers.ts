@@ -156,7 +156,7 @@ export async function paidOrder(
     .http()
     .post('/api/pos/orders')
     .set(w.as(waiterToken))
-    .send({ serviceType: 'DINE_IN', tableId });
+    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: one table, many bills, said
   if (o.status !== 201) throw new Error(`order gave ${o.status} ${JSON.stringify(o.body)}`);
   const id = o.body.id as string;
   const a = await w

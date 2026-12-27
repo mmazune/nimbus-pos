@@ -115,7 +115,7 @@ describe('R-E1 probes (e2e)', () => {
     const o = await http()
       .post('/api/pos/orders')
       .set(as(owner))
-      .send({ serviceType: 'DINE_IN', tableId });
+      .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: two bills on one table, said
     expect(o.status).toBe(201);
     const mi = await menuItem(price);
     const itemId = await addLine(o.body.id, mi.id);

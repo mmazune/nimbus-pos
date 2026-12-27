@@ -1,0 +1,25 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #21502 `api-e2e` started
+PASS test/e1-review.probes.e2e-spec.ts (18.508 s)
+PASS test/e1-review.writers.e2e-spec.ts
+PASS test/e1f-review-probes.e2e-spec.ts (10.27 s)
+PASS test/e1f-review-writers.e2e-spec.ts
+PASS test/j1-join.e2e-spec.ts (5.338 s)
+PASS test/order-truth.e2e-spec.ts
+[31m[Nest] 73451  - [39m27/12/2026, 5:16:49 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmy57we6f02ljb71ywi7zpa6h,cmy57we7902lob71yx0xiywxp: 
+Invalid `prisma.menuItem.findUnique()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/rt6-stock.e2e-spec.ts (15.44 s)
+PASS test/t6-stock.e2e-spec.ts (7.828 s)
+PASS test/t6-stores.e2e-spec.ts (6.442 s)
+PASS test/t9-contract.e2e-spec.ts
+PASS test/t9-mince-runs-out.e2e-spec.ts (7.906 s)
+
+Test Suites: 11 passed, 11 total
+Tests:       123 passed, 123 total
+Snapshots:   0 total
+Time:        82.132 s
+Ran all test suites matching /j1-join|e1-review|e1f-review|order-truth|rt6-stock|t6-stock|t6-stores|t9-contract|t9-mince-runs-out/i.
+loadmaster: #21502 `api-e2e` passed in 1m23s (exit 0)

@@ -39,7 +39,7 @@ async function sellBuns(n: number) {
   const o = await http()
     .post('/api/pos/orders')
     .set(w.as(waiter.token))
-    .send({ serviceType: 'DINE_IN', tableId });
+    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: one table, many bills, said
   const a = await http()
     .post(`/api/pos/orders/${o.body.id}/items`)
     .set(w.as(waiter.token))
