@@ -6,10 +6,10 @@ Written 26 Dec 2026, after Moses saw the working prototype: "This I can proceed.
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| To the first venue live | 30 | about 9 | about 39 |
+| To the first venue live | 31 | about 9 | about 40 |
 | Everything after it | 32 | about 17 | about 49 |
 
-- **State on 27 Dec 2026:** K12 is merged. RF, T14 and T15 are done and checked by the planner. J1 is written and is the only run to start now. Moses said yes to the dashboards on 27 Dec ("we have no complaints"), so T26's gate is met.
+- **State on 27 Dec 2026:** K12 is merged. RF, T14 and T15 are done and checked by the planner. J1 is running on `j1/join`. Moses said yes to the dashboards on 27 Dec ("we have no complaints"), so T26's gate is met. The reports section is drawn (`12_REPORTS.md`); it adds one run, T28R, and makes T21 larger.
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
 - **Two or three sessions at once at most**, never two on the same files.
 - **A fix run is normal.** The sister product needed about one follow-up for every two prompts. A missed target gets a fix prompt, never a silent pass.
@@ -56,7 +56,7 @@ Size is in normal prompts. "Beside" means the runs that can share the time.
 | 13 | **T19** rights | Hand a right down, with limits and a second person; nobody gives what he does not hold; the one list of what closes a day | `04` steps 2 to 4 | 3 | D2 | T17 merged |
 | 14 | **D2** drawings: stock, needs you, staff cost, morning message | The rest of the first venue's owner screens | `02` | 1 to 2 | T19 | D1 approved |
 | 15 | **T20** sign-in and devices | Face, fingerprint or authenticator for owners; a lost device shut out | `04` steps 6 to 8 | 3 | T21 | T19 merged |
-| 16 | **T21** days | Open to locked; late and back-dated entries; the day report and its sign-off | `04` step 9; OM-B5 | 3 | T20 | T19 merged |
+| 16 | **T21** days | Open to locked; late and back-dated entries; the chain of handed-in reports with its first four: drawer count, shift report, manager's day report, incident | `04` step 9; OM-B5; `12` | 4 to 5 | T20 | T19 merged |
 | 17 | **T22** people and rights screens | The seven screens the first venue needs | `04` step 10 | 1 to 2 | R1 | T20, T21 merged |
 | 18 | **R1** second reader | A review of rights, sign-in and days | `04` step 11 | 1 | T22 | T20, T21 merged |
 | | **4. Proof of money** | | | | | |
@@ -68,6 +68,7 @@ Size is in normal prompts. "Beside" means the runs that can share the time.
 | 23 | **T26** kit and owner's home | The prototype built into the product, on phone and laptop, on real figures: the lead card with tonight's forecast, needs you, the floor, running out, each 1,000 shillings, clean nights | OM-B11, OM-B12 | 5 to 6 | T25 | T17 merged; Moses's yes given on 27 Dec 2026 |
 | 24 | **T27** needs you and the morning message | What needs the owner, the message after close, staff cost and the five biggest bills | OM-B13, OM-B14, V3-35 | 3 | R2 | T26 merged; D2 approved |
 | 25 | **T28** Sales and Stock pages | Both pages, with "Every number", every bill as a dot and "What to keep, and what to change" | OM-B15 | 3 | T29 | T26 merged |
+| 25b | **T28R** reports | The reports section as drawn: 48 to read, the other forms to hand in, PDF, Excel, CSV and till slip, packs, sending | `12`; `design/reports/` | 4 to 5 | T29 | T21, T26 merged |
 | | **6. The catalogue** | | | | | |
 | 26 | **T29** drinks catalogue | The bartender adds, finance prices; nothing without a price can be sold | `06` steps 1 to 4 | 4 to 5 | T28 | A distributor's price list; a bartender's check |
 | | **7. Go live** | | | | | |

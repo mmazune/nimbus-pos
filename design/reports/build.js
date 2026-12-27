@@ -1,0 +1,15 @@
+// node build.js [pos ...] [--out=page.html]: one page that needs nothing outside itself. Each name stands for <name>.js, <name>-hand.js and, if there is one, <name>.css
+const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, f), R = f => fs.readFileSync(at(f), 'utf8'), has = f => fs.existsSync(at(f)), want = process.argv.slice(2).filter(a => !a.startsWith('--')), W = want.length ? want : ['pos'];
+const logos = JSON.parse(R('logos.json')), L = Object.fromEntries(Object.entries(logos).filter(([k]) => W.some(w => k === w || R(w + '.js').includes(`logo: '${k}'`)))), names = W.map(w => (/APPS\.\w+ = \{ id: '\w+', n: '([^']+)'/.exec(R(w + '.js')) || [0, w])[1]), title = `${names.join(', ')} reports`, css = W.filter(w => has(w + '.css')).map(w => R(w + '.css')).join('\n');
+W.forEach(w => { const k = (/logo: '(\w+)'/.exec(R(w + '.js')) || [0, w])[1]; if (!logos[k]) throw new Error(`logos.json has no "${k}". Run: node logos.js ${k}=their-logo.svg`); });
+const js = [`const FONTS=${R('fonts/fonts.json')},LOGOS=${JSON.stringify(L)};`, ...['core.js', ...(W.some(w => R(w + '.js').includes('SIM.')) ? ['sim.js'] : []), 'hand.js', ...W.flatMap(w => [w + '.js', w + '-hand.js']), 'paper.js', 'file.js', 'ui.js', 'hand-ui.js', 'app.js'].map(R)].join('\n');
+new (require('vm').Script)(js, { filename: 'reports' }); // a slip in the code stops here, not on the page
+const html = `<!DOCTYPE html>
+<html lang="en-UG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
+<meta name="claude:search" content="A working prototype of the reports section: find a report by question, read it, sort it, and download it as PDF, Excel, CSV or a till slip. Names and figures are invented.">
+<style>${R('app.css')}${css}</style></head>
+<body><div id="viewer"><div class="tabs" id="tabs" role="tablist" aria-label="System"></div><label class="pick"><span class="sr">System</span><select id="pick" data-chg="app"></select><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label><label class="sel f as"><span class="sr">See it as</span><select id="as" data-chg="as"></select><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label><div class="seg size" id="size" role="group" aria-label="Size"></div></div>
+<div id="stage" data-size="fit"><div id="fit"><div id="frame"><div class="app"><header class="top" id="top"></header><div class="scroll" id="scroll"><main class="page" id="page"></main></div><nav class="tabbar" id="tabbar" aria-label="Main"></nav><div id="side"></div><div id="toast"></div></div></div></div></div>
+<script>${js.replace(/<\/script/g, '<\\/script')}</script></body></html>`;
+if (/src="(?!data:)|url\((?!data:|#)|href="(?!#)/.test(html.replace(/clip-path="url\(#/g, ''))) throw new Error('the page points at something outside itself');
+const out = process.argv.find(a => a.startsWith('--out=')); fs.writeFileSync(path.join(__dirname, out ? out.slice(6) : 'index.html'), html); console.log(out ? out.slice(6) : 'index.html', Math.round(html.length / 1024), 'KB', W.join(' '));

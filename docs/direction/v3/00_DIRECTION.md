@@ -95,6 +95,7 @@ Gap pass 2 (`GAPS.md`) and the eight document writers found places where the fir
 | V3-38 | **From LoanDisk, seen first-hand**: post-dating is controlled as well as back-dating, both by kind of record; a person's entries can be held for approval by kind, with an end date (never a sale); the owner's home gains Coming up from P6 and sales against his own target once he sets one; the front page of Reports is one grid of measures by week, month and year, every cell opening its rows | L1; A2, D1 to D3 |
 | V3-39 | **The dashboards, as redrawn on the evening of 26 Dec 2026, are the drawings to build.** Moses rated the noon version 7. The new one answers in its title, gives each page a lead picture of its own, puts the comparison inside the mark (bright tip above usual, hatching below), shows what is still to come and where the night, the week or the month should end against his target, and arranges the phone for a phone. No rings, no black sticks, no drawings of objects (his words). Colour: one blue ramp, one gold family for the second thing in a pair, orange only for now, red only for a problem; the gold and the ramp are chart tokens beside the brand's colours | `02` Design 5 and 6, `03` S1, `07` §8 and §10, `design/dashboards/`, skill `dashboard-craft` |
 | V3-40 | **Twelve measures join the first version's 40**: order to plate, guests in the room, what a table earned and times used, where tonight, the week or the month should end, targets by day and by branch, when a thing runs out, each 1,000 shillings, clean nights, coming up, and bills by size. A card is left out, and listed, until what it needs is captured | `02` Design 2 and 5 |
+| V3-41 | **Reports have two halves: what the system knows, and what people hand up.** 48 to read and 27 to write, from the waiter’s end of shift to the owner’s answer. Nobody checks their own; what was signed never changes; a count is never replaced; accepted is not settled. The drawing is `design/reports/`, the decisions R-1 to R-10 are in `12`. It changes V3-38 in one point: the front page of Reports is the list of questions, and the grid of measures is one report in it | `12` |
 
 ## Decisions only Moses can make (each has a default that the plan uses until he says otherwise)
 
@@ -155,6 +156,7 @@ Each line is "you asked for X; it is stronger with Y".
 | `09_CLEAN_UP_OFFLINE_AND_DEVICES.md` | Merge, clean-up K1 to K5, offline, hub, devices | Builders of P0, P1, P2 (device outbox), P11 |
 | `10_MILESTONES_AND_PROMPTS.md` | The one order of work and the prompt count | Moses, planner |
 | `11_RUN_ORDER.md` | Every session by name, in the order it runs, with what each one waits for | Moses, planner |
+| `12_REPORTS.md` | Reports to read and reports to hand up: who writes what, the laws, what the code needs, where it is built | Builders of T17, T19, T21, T28R |
 | `GAPS.md` | The gap register, the scenario list, the rating | Planner, every gap pass |
 | `HARMONISE_LOG.md` | Where two documents disagreed and which stands; all 58 smaller owner decisions in one table | Planner, Moses |
 | `REVIEW_PASS_3.md` | The last independent critique, with its scores and corrections | Planner |

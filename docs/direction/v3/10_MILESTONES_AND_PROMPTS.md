@@ -6,7 +6,7 @@ One order of work for everything in direction v3. It replaces the separate build
 
 | | Normal prompts | Long runs |
 |---|---|---|
-| To the first venue live (P0 to P2 whole, the first-venue cut of P3, P4, P5 and P7, then P12) | 95 to 120, plan on 105 | 29 named, about 39 with fixes |
+| To the first venue live (P0 to P2 whole, the first-venue cut of P3, P4, P5 and P7, then P12) | 101 to 126, plan on 111 (six more since 27 Dec, for the reports section) | 31 named, about 40 with fixes |
 | The whole of direction v3 (P0 to P12) | 240 to 300, plan on 270 | 61 named, about 88 with fixes |
 
 The runs by name, in order, are in `11_RUN_ORDER.md`.
