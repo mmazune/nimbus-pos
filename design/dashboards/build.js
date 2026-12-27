@@ -1,6 +1,6 @@
 // node build.js: one self-contained page. Everything it shows is inside it, so nothing can be missing when it is published.
 const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), { icons, logo } = JSON.parse(R('brand.json'));
-const js = [`const ICONS=${JSON.stringify(icons)},LOGO=${JSON.stringify(logo)};`, ...['charts.js', 'ui.js', 'screens.js', 'panels.js', 'app.js'].map(R)].join('\n');
+const js = [`const ICONS=${JSON.stringify(icons)},LOGO=${JSON.stringify(logo)};`, ...['charts.js', 'ui.js', 'home.js', 'screens.js', 'panels.js', 'app.js'].map(R)].join('\n');
 const html = `<!DOCTYPE html>
 <html lang="en-UG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nimbus POS dashboards</title>
 <meta name="claude:search" content="A working prototype of the Nimbus POS dashboards for a restaurant and bar: the owner's home, sales, the command centre for several branches and Nimbus's own console. Every figure opens the bills behind it. Names and figures are invented.">

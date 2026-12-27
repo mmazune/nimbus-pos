@@ -6,10 +6,11 @@ Written 26 Dec 2026, after Moses saw the working prototype: "This I can proceed.
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| To the first venue live | 29 | about 10 | about 39 |
+| To the first venue live | 30 | about 9 | about 39 |
 | Everything after it | 32 | about 17 | about 49 |
 
-- **Written and ready:** 4 (K12, RF, T14, T15). The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
+- **State on 27 Dec 2026:** K12 is merged. RF, T14 and T15 are done and checked by the planner. J1 is written and is the only run to start now. Moses said yes to the dashboards on 27 Dec ("we have no complaints"), so T26's gate is met.
+- The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
 - **Two or three sessions at once at most**, never two on the same files.
 - **A fix run is normal.** The sister product needed about one follow-up for every two prompts. A missed target gets a fix prompt, never a silent pass.
 
@@ -26,9 +27,9 @@ Written 26 Dec 2026, after Moses saw the working prototype: "This I can proceed.
 | `moses-build-standards` | Every run, first | The Definition of Done, answered line by line in the report |
 | `anticipate-gaps` (small mode) | Every run that builds something new | The grid of states by actors, the word check and the four closing questions, before the first code |
 | `connected-systems` | Every run that adds or changes a record, an action, an alert or a link | A connection row for each record, and the connected score |
-| `dashboard-craft`, with `dataviz` | Every run that puts a number, a chart or a report on a screen | `check.js` printing "no faults" on that screen at 15 widths |
+| `dashboard-craft` (the version of 26 Dec, evening), with `dataviz` | Every run that puts a number, a chart or a report on a screen | `check.js` printing "no faults" on that screen at 15 widths, and a side-by-side with the prototype |
 | `ui-sources` | Any run that wants an outside part | A ledger row for the part |
-| A fresh reader | Every screen (9 of 10 from the live page) and every money, rights or stock run | A review by a session that built none of it |
+| A fresh reader | Every screen (opened as a page, every fault closed, the mark reported as given; the gate is 9 or Moses's own yes) and every money, rights or stock run | A review by a session that built none of it |
 
 ## To the first venue
 
@@ -42,11 +43,12 @@ Size is in normal prompts. "Beside" means the runs that can share the time.
 | 3 | **T14** screens final | One screens branch; every touch screen at the mark; a whole night at Tapas Downtown | P0 | 3 to 4 | RF, T15 | K12 merged |
 | 4 | **T15** engines final | The reviewer's faults fixed; secrets and reset tokens safe; ready to deploy | P0 | 3 to 4 | RF, T14 | K12 merged |
 | 5 | **J1** join | One tree with everything built since November; the whole night again | P0 | 1 to 2 | alone | T14, T15 done. Then Moses's word to merge, and he rotates the signing secrets |
-| 6 | **K3** web clean-up | Dead pages gone; every old address leads somewhere; the list of every action and its home | `09` K3 | 1 to 2 | K4 | J1 merged |
-| 7 | **K4** API and rights clean-up | Dead modules parked; every right guards something | `09` K4 | 1 | K3 | J1 merged |
+| 5b | **T14F** screens lift | 22 of the 28 screen sizes that stayed under the mark, from T14's six rewrite notes. The other 6 are reports and owner pages that are being redrawn anyway | T14 decision 32 | 2 | K4 | J1 merged |
+| 6 | **K3** web clean-up | Dead pages gone; every old address leads somewhere; the list of every action and its home | `09` K3 | 1 to 2 | alone | T14F, K4 merged |
+| 7 | **K4** API and rights clean-up | Dead modules parked; every right guards something | `09` K4 | 1 | T14F | J1 merged |
 | 8 | **K5** cheap to read | The database file split by subject, so that two engine runs can work side by side | `09` K5 | 1 | alone | K3, K4 merged |
 | | **2. The truth under the numbers** | | | | | |
-| 9 | **T16** capture | Covers, section sold and section made, cost frozen at the sale, reasons, the business day, day flags, the company behind each branch | OM-B1, OM-B2, `08` S1, V3-28 | 4 to 5 | D1 | K5 merged |
+| 9 | **T16** capture | Guests per table, seats per table, sent and ready times, section sold and section made, cost frozen at the sale, reasons, the business day, day flags, the company behind each branch | OM-B1, OM-B2, `08` S1, V3-28 | 4 to 5 | D1 | K5 merged |
 | 10 | **D1** drawings: people, rights, days, money | The screens of stages 3 and 4 as one working page, for Moses to press | `04` step 10; OM-B6, OM-B8 | 2 | T16 | The prototype as its base |
 | 11 | **T17** measures | One definition for each number, its rows, the nightly check that reports agree; the job runner, email and the audit trail | OM-B3, OM-B4 | 4 to 5 | T18 | T16 merged |
 | 12 | **T18** selling alone | Tills keep selling with no internet; each device is enrolled; tickets still print; the outage drill | `09` P2 rows | 4 | T17 | T16 merged; a printer chosen |
@@ -63,9 +65,9 @@ Size is in normal prompts. "Beside" means the runs that can share the time.
 | 21 | **T25** statement match | Mobile money matched to the wallet statement each morning | OM-B8 | 2 | T26 | One real MTN and one real Airtel statement |
 | 22 | **R2** second reader | A review of the money work | P4 | 1 | T27 | T23 to T25 merged |
 | | **5. The dashboards** | | | | | |
-| 23 | **T26** kit and owner's home | The prototype built into the product, on phone and laptop, on real figures | OM-B11, OM-B12 | 4 | T25 | T17 merged; the prototype scored 9 of 10 by a fresh reader |
+| 23 | **T26** kit and owner's home | The prototype built into the product, on phone and laptop, on real figures: the lead card with tonight's forecast, needs you, the floor, running out, each 1,000 shillings, clean nights | OM-B11, OM-B12 | 5 to 6 | T25 | T17 merged; Moses's yes given on 27 Dec 2026 |
 | 24 | **T27** needs you and the morning message | What needs the owner, the message after close, staff cost and the five biggest bills | OM-B13, OM-B14, V3-35 | 3 | R2 | T26 merged; D2 approved |
-| 25 | **T28** Sales and Stock pages | Both pages, every number opening its rows | OM-B15 | 2 | T29 | T26 merged |
+| 25 | **T28** Sales and Stock pages | Both pages, with "Every number", every bill as a dot and "What to keep, and what to change" | OM-B15 | 3 | T29 | T26 merged |
 | | **6. The catalogue** | | | | | |
 | 26 | **T29** drinks catalogue | The bartender adds, finance prices; nothing without a price can be sold | `06` steps 1 to 4 | 4 to 5 | T28 | A distributor's price list; a bartender's check |
 | | **7. Go live** | | | | | |

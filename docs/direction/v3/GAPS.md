@@ -507,6 +507,12 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-94 | Annoyance | Days that are Closed and never Signed: nobody is told that 30 days wait, and the month cannot lock | `REVIEW_PASS_3` §3 no. 19 | `04` RS37; planner; P3 | Open |
 | G-95 | Annoyance | A guest rings: "I was charged twice on mobile money". Bill search does not take a payer's reference, last four digits or amount | `REVIEW_PASS_3` §3 no. 20 | `02` scenario 37; planner; P4 | Open |
 | G-96 | Annoyance | A card payment charged back by the bank weeks later: "Reversed" is defined for mobile money only | `REVIEW_PASS_3` §3 no. 21 | `02` scenario 37; planner; P4 | Open |
+| G-97 | Annoyance | The first prototype was correct and dull: two thin lines as the first chart, a black tick for "last time", one form for everything, phone charts as tall as a laptop's | Moses, 26 Dec 2026: "a solid 7" | V3-39; `design/dashboards/` | Closed in the drawings; open until T26 matches them |
+| G-98 | Stops money | Twelve new measures need facts nobody captures today: guest count, seats per table, sent and ready times, targets, wages, recurring bills | `02` Design 5, the "needs" table | T16, T17, T27 | Open |
+| G-99 | Annoyance | A forecast on the lead card can be wrong on a rainy or strange night, and he will act on it | [me] | T26: hide it before 18:00 and until four usual days exist; print how it was worked out; log forecast against result and show the average miss | Open |
+| G-100 | Annoyance | "Clean nights" can be gamed by closing late or not at all | [me] | T21, T23: a day not closed by its cut-off breaks the run and is named | Open |
+| G-101 | Annoyance | Sales by waiter on the owner's page can turn into a public league table | V3-24 | T26: owner and manager only; no rank number, no badge; a waiter sees only his own | Open |
+| G-102 | Annoyance | No reader has seen the last round of fixes, and none gave the set 9 | `design/v2/GAPS_VS_THE_BEST.md` | Moses opened it on 27 Dec 2026: "Yes, we have no complaints" | Closed |
 
 ## 7. Claims that decisions rest on and that are still unproven
 

@@ -4,7 +4,7 @@ Direction v3 · written 26 Dec 2026 · for builders of phase P9 · read `00_DIRE
 
 ## In short
 
-1. The command centre is not a second product. It is the same app, opened by a person whose rights cover more than one branch. V3-30 rules the owner's bar: one venue shows Today · Sections · Reports · Alerts · More; from the second branch it reads Today · Branches · Reports · Alerts · More, and Sections live inside a branch.
+1. The command centre is not a second product. It is the same app, opened by a person whose rights cover more than one branch. V3-30 rules the owner's bar: one venue shows Home · Sections · Reports · Alerts · More; from the second branch it reads Home · Branches · Reports · Alerts · More, and Sections live inside a branch. ("Today" became "Home" on 26 Dec 2026, because the page also shows yesterday and the week.)
 2. One spine: Business → Legal entity → Branch → Section → Store. The legal entity is a record from phase P2 (V3-28); P9 adds what several entities do together. Set-up asks "one company or several?" first, because the answer decides tax, receipts, invoices and who owes whom.
 3. One way to share: a Business record plus one override row per branch, shown as a word badge in the branch and a count at the top ("differs in 2 of 3 branches"). Changes go out as named change sets that can be scheduled and rolled back in one tap.
 4. Every Business-wide number says how complete it is ("2 of 3 branches · last seen 14:02") and is Provisional until every branch-day in it is Closed. Rankings use closed days only.
@@ -42,7 +42,7 @@ Direction v3 · written 26 Dec 2026 · for builders of phase P9 · read `00_DIRE
 | Audit log | Half-built | No organisation or branch column, no before and after (D1 §5.10) | P2 adds the columns; P9 adds the one Business-wide stream |
 | Device last-seen | Half-built | `Device.lastSeenAt` exists and is never written (GB §7.1) | P2 heartbeat feeds branch status (CC20) |
 | Plan limit on branches | Built, wrong rule | `checkPlanLimit` blocks creating a branch (D1 §5.9) | Limits bill, they do not block (GG row 43) |
-| Drawings | Prototype, not scored | The command centre in the working prototype (`design/dashboards/`): choose branches, combine or compare, total, per seat or per cover. It replaced the two fixed drawings on 26 Dec 2026 |
+| Drawings | Prototype, rated | The command centre in the working prototype (`design/dashboards/`), redrawn on the evening of 26 Dec 2026: hills by branch, a card a branch, side by side, day-ends, on the road, stock. The set it belongs to was rated 8.5 by the last five fresh readers (`02`, Still unverified 6) | P9 builds to them |
 | Legal entity, transit store, variance case, change sets, override rows, branch-day completeness, like-for-like, supply calendar, consolidation run, inter-company statement, tags, dated branch facts | Missing | none | All new in P9, except the legal-entity record, which P2 makes (V3-28) |
 
 ## The design
@@ -149,13 +149,13 @@ How the owner moves between "all", "compare" and "one branch": one scope chip in
 
 | State | What shows | How to get there | Writing |
 |---|---|---|---|
-| All | Business totals, each with its completeness line, and the branch league | Default on Today | Any create or change first asks "For which branches?" and lists them |
+| All | Business totals, each with its completeness line, the hills and a card a branch | Default on Home | Any create or change first asks "For which branches?" and lists them |
 | Compare | 2 to 4 branches or two tags, same measure, same period, same normalisation | Branches → chip → Compare → tick branches | Read only; the screen says so |
 | One branch | The single-branch owner dashboard of `02`, unchanged, with a "group median" marker and "Back to all" | Tap a branch row anywhere | Acts on that branch |
 
-| No. | Screen | Who | What is on it | One main action | Tap path from Today | Phone and laptop |
+| No. | Screen | Who | What is on it | One main action | Tap path from Home | Phone and laptop |
 |---|---|---|---|---|---|---|
-| S1 | Today, scope All | Owner, area manager | Completeness line; net sales before VAT (the label reads "net sales ex VAT") against the usual same weekday (`02` OM-4); covers; cash by company; Needs you (approvals, overdue transfers, variance cases, late closes); branch league with a status word (Trading, Closed, Offline, Not yet open) | Open the first Needs-you item | 0 taps | Phone: cards. Laptop: 8 + 4 columns |
+| S1 | Home, scope All | Owner, area manager | **The title answers**: "Every branch is up. Entebbe's week is 3.6M short." Lead card: each branch a hill through the week on **one scale**, now and still to come, the branch that is short said in red on its own line; guests, spend, a seat's earnings, branches on course. **Needs you** with one black button ("Ask Peter"). **A card a branch** in its own colour: the week by day, the road to its week's target, seat, guest and guests. **Side by side** with "Best" and "lower is better" in words. **Day-end done** by branch and night. **On the road**: each load on a line of time, late in red. **Stock at cost**, days of sales it covers | Ask the branch that is short | 0 taps | Phone: hills, needs you, the week's targets, day-ends; Main, Compare, Stock swap the rest. Laptop: 8 + 4, then 4 + 4 + 4 |
 | S2 | Branches (league) | Same | Ranked rows; the normalise control (Totals, Per seat, Per cover, Per trading hour, Per labour hour); like-for-like with branch-days used | Compare | 1 tap | Phone: ranked bars, one measure a card |
 | S3 | Compare | Same | As drawn: hero with the completeness cell, small charts on one scale, ranked table with a Business row, stock at cost with transit counted once, transfers on the road (REVIEW §1) | none (read only) | 2 taps | Phone: one measure a card, one bar a branch, no sideways table. Laptop: measures down, branches across, best marked by a tick, not colour alone |
 | S4 | One branch | Same | The owner dashboard of `02` plus the median marker | Back to all | 1 tap (any branch row) | As `02` |
@@ -169,7 +169,7 @@ How the owner moves between "all", "compare" and "one branch": one scope chip in
 | S12 | Audit | Owner, auditor | One stream: who, what, where, when, before and after; filters for price, override, publish, transfer, access, day reopened, changed after close | Filter | More → Audit: 2 taps | Same on both |
 | S13 | Set-up | Owner | Companies, branches, sections, stores, tags, supply calendar, routes, transfer prices | Add a branch (owner-only, O5) | More → Set-up: 2 taps | Laptop first |
 
-To fix before S3 is built (REVIEW §1, §5): the spend-per-cover row becomes one number a branch; the two bases (week so far, closed days only) are split or labelled on the column; the open panel is drawn; widths 1280, 1024 and 768 are drawn; a fresh reviewer scores it.
+Every branch keeps one colour on every screen. The "Branches" word opens the cards and **every number, periods by branch**; "Reports" opens every number and side by side. Targets are set by the owner per branch and week (`target.branch_week` in `02`); without one the road and the "on course" count do not show. Still to draw with P9: S6 to S13, the panel of S2, and widths past three branches (four to eight as smaller hills on the same scale, more than eight as a ranked list).
 
 ### 7. The 20 comparison views of the first version, and like-for-like
 
