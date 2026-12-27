@@ -18,6 +18,16 @@
     },
     {
       "method": "GET",
+      "path": "/api/handovers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/tables",
+      "status": 200
+    },
+    {
+      "method": "GET",
       "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
       "status": 200
     },
@@ -28,27 +38,17 @@
     },
     {
       "method": "GET",
-      "path": "/api/tables",
-      "status": 200
-    },
-    {
-      "method": "GET",
       "path": "/api/reservations?pageSize=200",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/handovers",
+      "path": "/api/floor/state",
       "status": 200
     },
     {
       "method": "GET",
       "path": "/api/alerts/mine",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/floor/state",
       "status": 200
     },
     {
@@ -73,12 +73,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy61co4g004maq16tbk13k1u&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/pos/orders?tableId=cmy65emo4004mlxars40idve2&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-27T16%3A01%3A09.682Z",
+      "path": "/api/menu/availability?since=2026-12-27T17%3A54%3A53.473Z",
       "status": 200
     }
   ],

@@ -10,7 +10,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 9,
+    "checkedText": 7,
     "checkedTargets": 5
   },
   "Store-Stock 390x844 · actions off screen": [],
@@ -63,7 +63,7 @@
   },
   "tomatoes": 19000,
   "Store-Count start 390x844 · actions off screen": [],
-  "Store-Count start 390x844 · controls hit-tested": 8,
+  "Store-Count start 390x844 · controls hit-tested": 6,
   "Store-Count start 390x844": {
     "viewport": "390x844",
     "sideways": 0,
@@ -72,10 +72,8 @@
     "clipped": [],
     "small": [],
     "tinyText": [],
-    "filled": [
-      "Count the Main store"
-    ],
-    "checkedText": 13,
+    "filled": [],
+    "checkedText": 11,
     "checkedTargets": 8
   },
   "To-Buy 390x844 · actions off screen": [],

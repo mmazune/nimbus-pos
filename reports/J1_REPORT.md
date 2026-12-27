@@ -1,3 +1,5 @@
+Model: the work ran on Opus (claude-opus-5-5), as the prompt names.
+
 # J1 report: the join, the screens T15 changed, what T14 asked, and the proof
 
 Branch `j1/join`, from `t14/screens-final` (854764f9). Web :3400, API :4400, databases `nimbus_event_j1_*` (all dropped at the end). Decisions D1 to D40 are in `reports/J1_PROGRESS.md`; each is referred to here by number. The tests outside J1's own that J1 updated (rule 23) are listed there too.
@@ -29,7 +31,7 @@ Rule 26, the flakes met on the way (each in PROGRESS):
 - T14 print at phone size: scoped to the Order sheet (D34b).
 - The waiter race "1 sent, 0 told": a real fault, fixed in the screen (D35); 28/28.
 - T8 store keeper, and T8 kitchen Done and Sold out: hit-tested before the page was drawn. Fixed in the tests (D38, D39); the kitchen case passed ten runs alone (`t8_kitchen_ten.txt`).
-- T12 "carry to tomorrow": one cause fixed (D36), still about 3 in 10 alone. On the owner's list.
+- T12 "carry to tomorrow": two real faults in the day-close screen, both fixed (D36). A refetch threw the open sheet away; a finished "Remove it" closed the next sheet the manager had opened. 10 of 10 runs after the fix (`t12_ten_after_fix.txt`).
 
 ## Phase 3: each line red first, then green
 
@@ -105,7 +107,7 @@ One change came after the last read: the "Your line was not sent" banner on the 
 4. D20: a refund left waiting overnight does not stop the day closing. Confirm.
 5. D13: the manager reaches "Stop waiting" on the Floor.
 6. D37: an A/B of the branch-rights read under load, on a quiet machine.
-7. D36: T12's "carry to tomorrow" still fails about 3 in 10 runs. The first cause (the sheet thrown away by a refetch) is fixed; a second cause is not found.
+7. D36: J1 fixed two faults in the day-close screen that it did not write: a refetch threw the open sheet away, and a finished "Remove it" closed the next one. Look at the day close once more.
 8. A wrong network reference typed by mistake has no undo route.
 9. Bill numbers: Receipts and Approvals still show "000027" where the rest says "27" (D31).
 10. The DTO file's prettier formatting, which predates J1.

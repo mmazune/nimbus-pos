@@ -25,3 +25,10 @@ NOTICE:  database "nimbus_event_j1_e2e_b" does not exist, skipping
 18:36:15 suites run 1 (source d4daabe1): exit 0
 18:56:02 suites run 2 (source d4daabe1): exit 0
 19:20:00 suites run 3 (source d4daabe1): exit 0
+19:47:43 web rebuilt on 7daaa851: exit 0
+20:10:35 suites run 1 (source 7daaa851): exit 0
+20:50:23 suites run 2 (source 7daaa851): exit 0
+21:22:10 suites run 3 (source 7daaa851): exit 0
+22:40:11 web rebuilt on 4dcf858a: exit 0
+22:40:15 T12 ten after the D36 fix (source 4dcf858a): exit 0
+23:04:00 T12 ten after the D36 fix (source 4dcf858a): exit 0

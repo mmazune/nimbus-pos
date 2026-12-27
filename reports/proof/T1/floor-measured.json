@@ -155,7 +155,7 @@
         "small": [],
         "tinyText": [],
         "filled": [],
-        "checkedText": 75,
+        "checkedText": 76,
         "checkedTargets": 26
       },
       {
@@ -281,7 +281,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 81,
+    "checkedText": 80,
     "checkedTargets": 27
   },
   "search-390": {
@@ -293,7 +293,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 91,
+    "checkedText": 90,
     "checkedTargets": 31
   }
 }

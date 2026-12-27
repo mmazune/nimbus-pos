@@ -1,6 +1,6 @@
 {
   "Kitchen-Opening 1920x1080 · actions off screen": [],
-  "Kitchen-Opening 1920x1080 · controls hit-tested": 33,
+  "Kitchen-Opening 1920x1080 · controls hit-tested": 36,
   "Kitchen-Opening 1920x1080": {
     "viewport": "1920x1080",
     "sideways": 0,
@@ -12,11 +12,11 @@
     "filled": [
       "Done"
     ],
-    "checkedText": 126,
-    "checkedTargets": 33
+    "checkedText": 149,
+    "checkedTargets": 38
   },
   "Kitchen 1920x1080 · actions off screen": [],
-  "Kitchen 1920x1080 · controls hit-tested": 29,
+  "Kitchen 1920x1080 · controls hit-tested": 34,
   "Kitchen 1920x1080": {
     "viewport": "1920x1080",
     "sideways": 0,
@@ -28,11 +28,11 @@
     "filled": [
       "Ready"
     ],
-    "checkedText": 118,
-    "checkedTargets": 29
+    "checkedText": 141,
+    "checkedTargets": 34
   },
   "Kitchen-Done 1920x1080 · actions off screen": [],
-  "Kitchen-Done 1920x1080 · controls hit-tested": 11,
+  "Kitchen-Done 1920x1080 · controls hit-tested": 8,
   "Kitchen-Done 1920x1080": {
     "viewport": "1920x1080",
     "sideways": 0,
@@ -88,8 +88,8 @@
     "filled": [
       "Done"
     ],
-    "checkedText": 117,
-    "checkedTargets": 31
+    "checkedText": 142,
+    "checkedTargets": 36
   },
   "Kitchen-Done 1280x800 · actions off screen": [],
   "Kitchen-Done 1280x800 · controls hit-tested": 8,
@@ -102,8 +102,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 21,
-    "checkedTargets": 11
+    "checkedText": 12,
+    "checkedTargets": 8
   },
   "Kitchen-Sold-Out 1280x800 · actions off screen": [],
   "Kitchen-Sold-Out 1280x800 · controls hit-tested": 9,
@@ -148,8 +148,8 @@
     "filled": [
       "Done"
     ],
-    "checkedText": 89,
-    "checkedTargets": 29
+    "checkedText": 110,
+    "checkedTargets": 34
   },
   "Kitchen-Done 390x844 · actions off screen": [],
   "Kitchen-Done 390x844 · controls hit-tested": 6,
@@ -162,7 +162,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 10,
+    "checkedText": 9,
     "checkedTargets": 6
   },
   "Kitchen-Sold-Out 390x844 · actions off screen": [],
@@ -176,7 +176,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 12,
+    "checkedText": 10,
     "checkedTargets": 7
   },
   "Bar 390x844 · actions off screen": [],
