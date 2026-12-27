@@ -183,8 +183,8 @@ test("race: two waiters send on the same free table at once; one bill is made, t
   }
   await Promise.all(pages.map((p) => p.locator("[data-order-panel]").getByRole("button", { name: "Send 1 item" }).click()));
   // The slower waiter is told one of two ways: the refusal's sentence, or (when the screen has already
-  // read the table again) that it is now the other waiter's table, with "Take it over".
-  const told = /This table already has an open bill\. Open that bill|^This is .+[’']s table$/;
+  // read the table again and shows it as the other waiter's) "Your line was not sent" on that card.
+  const told = /This table already has an open bill\. Open that bill|^Your line was not sent$/;
   await expect
     .poll(async () => {
       let sent = 0;

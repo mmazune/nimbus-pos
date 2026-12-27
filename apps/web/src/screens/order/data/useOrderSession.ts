@@ -134,6 +134,8 @@ export type OrderSession = {
   /** All lines to show: server lines then this device's lines. */
   lines: OrderLineModel[];
   unsentCount: number;
+  /** J1: lines tapped on this terminal and never saved, counted even when the table turned out to be another waiter's. */
+  notSentHere: number;
   totalMinor: Minor;
   /** Completed payments on the order (0 until read). */
   paidMinor: Minor;
@@ -572,6 +574,7 @@ export function useOrderSession(args: {
     summary: chosen && !mayRead ? chosen : null,
     lines,
     unsentCount: lines.reduce((s, l) => (l.state === "unsent" ? s + l.quantity : s), 0),
+    notSentHere: local.filter((l) => !l.serverId).length,
     // The server's total (after discounts, without voided lines) plus this device's lines not yet saved.
     totalMinor: order ? order.totalMinor + localMinor : linesTotal(lines),
     paidMinor: paidQ.data ?? 0,

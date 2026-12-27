@@ -477,14 +477,21 @@ test("line 12: a delivery already received is refused in words on the manager's 
 
 test("line 13: an old discount answered from the wrong door is refused in words in Approvals", async ({ browser }) => {
   const { orderId } = await sentOrder("waiter2", [["Beef burger", 2]]);
+  // D33: the server's answer is stood in for here. Approvals hides a discount while its device request
+  // waits (ApprovalsScreen.tsx:226), so the old door is reached only from a stale read between two polls.
   const d = await api<Json>((await as("waiter2")).token, "POST", `/pos/orders/${orderId}/discounts`, { type: "FIXED", value: 6000, reason: "Regular guest, the manager agreed" }, [200, 201]);
   expect(d.status, "the discount waits for an answer").toBe("PENDING");
   const page = await station(browser, "supervisor1");
   await refuseWith(page, `**/api/pos/discounts/${d.id}/approve`, "ANSWER_THE_REQUEST");
   await page.goto("/supervisor/approvals");
-  await page.locator(`[data-approval='discount:${d.id}']`).or(page.getByRole("button", { name: /^Discount · bill/ }).first()).first().click();
+  // This bill's own row (an earlier case may leave another discount waiting).
+  const ord = await api<Json>((await as("waiter2")).token, "GET", `/pos/orders/${orderId}`);
+  const billNo = String(ord.orderNumber ?? "").replace(/^ORD-/, "");
+  await page.getByRole("button", { name: new RegExp(`^Discount · bill ${billNo}\\b`) }).first().click();
   await page.getByRole("button", { name: "Approve the discount" }).click();
   await saidInWords(page, "ANSWER_THE_REQUEST", "Approvals-Discount-Refused");
+  // The door is shut for this discount: its approve button steps down.
+  await expect(page.getByRole("button", { name: "Approve the discount" })).toBeDisabled();
 });
 
 test("line 14: a print job another station took is refused in words on the print queue", async ({ browser }) => {

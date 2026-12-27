@@ -995,6 +995,15 @@ export function OrderScreen(props: OrderScreenProps) {
             </span>
             <Text variant="h" as="h2">{`This is ${waiterName ?? "another waiter"}’s table`}</Text>
             <Text variant="body" tone="muted">You can see the order. To add or change items, the table has to be yours.</Text>
+            {/* J1 (D12): a waiter whose Send was refused because the other waiter opened the table first
+                is told that his tapped lines did not go, not left with an empty order. */}
+            {session.notSentHere ? (
+              <Banner
+                tone="red"
+                title={`Your ${session.notSentHere === 1 ? "line was" : `${session.notSentHere} lines were`} not sent`}
+                detail={`${waiterName ?? "Another waiter"} opened this table first. Take it over, or ask ${waiterName ?? "them"} to add ${session.notSentHere === 1 ? "it" : "them"}.`}
+              />
+            ) : null}
             <ActionTile icon="lock" title="Take it over" line="Needs a supervisor PIN" onClick={() => setSheet({ kind: "takeover" })} />
           </div>
         </Card>

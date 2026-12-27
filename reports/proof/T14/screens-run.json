@@ -81,7 +81,7 @@
     }
   },
   "Approvals request 1280 · actions off screen": [],
-  "Approvals request 1280 · controls hit-tested": 13,
+  "Approvals request 1280 · controls hit-tested": 16,
   "Approvals request 1280": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -93,8 +93,8 @@
     "filled": [
       "Approve the discount"
     ],
-    "checkedText": 33,
-    "checkedTargets": 13
+    "checkedText": 41,
+    "checkedTargets": 16
   },
   "discount 1280": {
     "discount": "1600",
@@ -126,8 +126,8 @@
     "filled": [
       "Approve the discount"
     ],
-    "checkedText": 32,
-    "checkedTargets": 12
+    "checkedText": 40,
+    "checkedTargets": 15
   },
   "discount 390": {
     "discount": "1600",
@@ -138,7 +138,7 @@
     "note": "Cancelled: the bill changed after the discount was asked; ask again on the new bill"
   },
   "Team 1280 · actions off screen": [],
-  "Team 1280 · controls hit-tested": 17,
+  "Team 1280 · controls hit-tested": 19,
   "Team 1280": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -148,8 +148,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 34,
-    "checkedTargets": 17
+    "checkedText": 40,
+    "checkedTargets": 19
   },
   "Team 390 · actions off screen": [],
   "Team 390 · controls hit-tested": 15,
@@ -162,11 +162,11 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 31,
-    "checkedTargets": 15
+    "checkedText": 37,
+    "checkedTargets": 17
   },
   "onNow": {
-    "total": 7
+    "total": 9
   },
   "Bill printed 1280 · actions off screen": [],
   "Bill printed 1280 · controls hit-tested": 4,
@@ -182,7 +182,7 @@
     }
   },
   "Bill changed 1280 · actions off screen": [],
-  "Bill changed 1280 · controls hit-tested": 69,
+  "Bill changed 1280 · controls hit-tested": 70,
   "Bill changed 1280": {
     "sideways": 0,
     "clipped": [],
@@ -212,7 +212,7 @@
     }
   ],
   "Print queue 1280 · actions off screen": [],
-  "Print queue 1280 · controls hit-tested": 11,
+  "Print queue 1280 · controls hit-tested": 12,
   "Print queue 1280": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -224,8 +224,8 @@
     "filled": [
       "Print the next one here · 2 waiting"
     ],
-    "checkedText": 19,
-    "checkedTargets": 11
+    "checkedText": 23,
+    "checkedTargets": 12
   },
   "Bill printed 390 · actions off screen": [],
   "Bill printed 390 · controls hit-tested": 4,
@@ -241,7 +241,7 @@
     }
   },
   "Bill changed 390 · actions off screen": [],
-  "Bill changed 390 · controls hit-tested": 38,
+  "Bill changed 390 · controls hit-tested": 41,
   "Bill changed 390": {
     "sideways": 0,
     "clipped": [],
@@ -271,7 +271,7 @@
     }
   ],
   "Print queue 390 · actions off screen": [],
-  "Print queue 390 · controls hit-tested": 11,
+  "Print queue 390 · controls hit-tested": 12,
   "Print queue 390": {
     "viewport": "390x844",
     "sideways": 0,
@@ -283,11 +283,11 @@
     "filled": [
       "Print the next one here · 3 waiting"
     ],
-    "checkedText": 23,
-    "checkedTargets": 11
+    "checkedText": 27,
+    "checkedTargets": 12
   },
   "Offline held 1280 · actions off screen": [],
-  "Offline held 1280 · controls hit-tested": 14,
+  "Offline held 1280 · controls hit-tested": 15,
   "Offline held 1280": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -297,8 +297,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 27,
-    "checkedTargets": 14
+    "checkedText": 29,
+    "checkedTargets": 15
   },
   "held 1280": [
     {
@@ -343,7 +343,7 @@
     }
   ],
   "heldTableTaken": {
-    "table": "M16",
+    "table": "M23",
     "openOrders": 1
   },
   "lostAnswer": {

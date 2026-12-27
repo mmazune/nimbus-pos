@@ -1,5 +1,5 @@
 {
-  "onShift": 7,
+  "onShift": 9,
   "booking": {
     "status": "SEATED",
     "moved": true
@@ -59,7 +59,7 @@
     "checkedTargets": 10
   },
   "dayReport": {
-    "day": "2026-12-26",
-    "paid": "506000.00"
+    "day": "2026-12-27",
+    "paid": "728000.00"
   }
 }

@@ -217,11 +217,17 @@ test("phase 3: Print bill, Bill changed and version 2, Print receipt; the print 
     const w = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(w.page, "waiter1");
     await openTable(w.page, "waiter", table.id);
+    let printFrom: Page | ReturnType<Page["getByRole"]> = w.page;
     if (phone) {
       const foot = w.page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / });
-      if (await foot.count()) await foot.click();
+      if (await foot.count()) {
+        await foot.click();
+        // J1 (rule 26, 3 of 8 runs): the Order sheet covers the screen's own Print bill, so the
+        // button is the sheet's; `.first()` on the page sometimes found the covered one.
+        printFrom = w.page.getByRole("dialog", { name: "Order" });
+      }
     }
-    await w.page.getByRole("button", { name: "Print bill" }).first().click();
+    await printFrom.getByRole("button", { name: "Print bill" }).first().click();
     await shot(w.page, `Bill${s.tag}`);
     await w.page.getByRole("button", { name: /^Print bill · / }).click();
     const printed = w.page.locator("[data-order-bill-printed]");
@@ -361,7 +367,10 @@ test("phase 4: a held order for a free table that another terminal opened meanwh
   // Meanwhile another waiter opens the table on their own terminal.
   const other = await api<Json>((await as("waiter3")).token, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: table.id });
   down = false;
-  await expect(page.getByText(/on another terminal while this order was held/)).toBeVisible({ timeout: 40_000 });
+  // Two places tell it, by design: the order's own banner ("This held order was not sent") and the
+  // Floor's held bar under it; which are mounted at this moment depends on whether the order screen
+  // has read the table again yet (J1: seen twice in 11 runs as a strict-mode failure).
+  await expect(page.getByText(/on another terminal while this order was held/).filter({ visible: true }).first()).toBeVisible({ timeout: 40_000 });
   await shot(page, "Held-Table-Taken");
   const onTable = await api<{ data: Json[] }>((await as("manager1")).token, "GET", `/pos/orders?tableId=${table.id}&excludeStatus=CLOSED,VOIDED`);
   expect(onTable.data.map((o) => o.id), "only the other waiter's order is open on the table").toEqual([other.id]);
