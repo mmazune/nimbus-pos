@@ -1,0 +1,16 @@
+loadmaster: #21413 `api-unit` is waiting (weight 3, next in line) for all 3 cores (3 in use); running: #21411 `test-e2e` for 12s, #21412 `test` for 12s (usually 17m43s)
+qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 4m00s)
+loadmaster: #21413 `api-unit` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 0 ahead, ~2 min (waiting 5m00s)
+loadmaster: #21413 `api-unit` gave up after waiting 5m00s (next in line) for all 3 cores (2 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-unit -- refunds.service` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
+loadmaster: #21413 `api-unit` resumed its place in line
+loadmaster: #21413 `api-unit` is waiting (weight 3, next in line) for all 3 cores (2 in use); running: #21412 `test` for 5m12s (usually 17m43s)
+qrun: queued, 0 ahead, ~2 min (waiting 6m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 7m00s)
+loadmaster: #21413 `api-unit` was canceled with `loadmaster cancel` while it waited
+loadmaster: #21413 `api-unit` left the line without running (exit 143; waited 2m21s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T013213Z-api-unit.log

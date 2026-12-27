@@ -30,6 +30,16 @@ interface RequestMeta {
 // Post-close void window in minutes
 const POST_CLOSE_VOID_WINDOW_MINUTES = 15;
 
+/** J1 (RF S16 strict): a mobile-money refund agreed with no send reference yet. */
+function isAwaitingReference(metadata: Prisma.JsonValue | null | undefined): boolean {
+  return (
+    !!metadata &&
+    typeof metadata === 'object' &&
+    !Array.isArray(metadata) &&
+    (metadata as Record<string, unknown>).awaitingReference === true
+  );
+}
+
 @Injectable()
 export class RefundsService implements OnModuleInit {
   private readonly logger = new Logger(RefundsService.name);
@@ -44,13 +54,19 @@ export class RefundsService implements OnModuleInit {
   onModuleInit() {
     this.approvals.registerEffect('REFUND', {
       approve: async (tx, req, approverId) => {
+        // J1 (RF S16 strict, D8): a mobile-money refund with no reference yet is agreed by the
+        // manager but stays PENDING, waiting for its reference; nothing has gone back.
+        const before = await tx.refund.findUniqueOrThrow({ where: { id: req.subjectId } });
+        const awaiting = isAwaitingReference(before.metadata);
         const done = await tx.refund.updateMany({
           where: { id: req.subjectId, status: RefundStatus.PENDING },
-          data: { status: RefundStatus.COMPLETED, approvedById: approverId },
+          data: awaiting
+            ? { approvedById: approverId }
+            : { status: RefundStatus.COMPLETED, approvedById: approverId },
         });
         if (done.count !== 1) throw new ConflictException('Refund is no longer pending');
-        const refund = await tx.refund.findUniqueOrThrow({ where: { id: req.subjectId } });
-        await this.markPaymentRefundedIfFull(tx, refund.paymentId);
+        if (awaiting) return;
+        await this.markPaymentRefundedIfFull(tx, before.paymentId);
       },
       decline: async (tx, req) => {
         await tx.refund.updateMany({
@@ -139,7 +155,11 @@ export class RefundsService implements OnModuleInit {
     const isManager = permissions.includes(ANSWER_MANAGER_KEY);
     const sameDay = sameBusinessDay(closedAt, new Date(), endsHour);
     const autoApprove = isManager || sameDay;
-    const status = autoApprove ? RefundStatus.COMPLETED : RefundStatus.PENDING;
+    // J1 (RF S16 strict, D8): a mobile-money refund is given back only when the network's
+    // reference for the send is typed. Agreed without one, it waits (PENDING, approvedById set).
+    const awaitingReference = payment.method === 'MOMO' && !dto.reference?.trim();
+    const status =
+      autoApprove && !awaitingReference ? RefundStatus.COMPLETED : RefundStatus.PENDING;
 
     const { refund, request } = await this.prisma.$transaction(async (tx) => {
       // RT6 R1: the check above is a fast answer only. Under the payment's row lock the
@@ -200,7 +220,7 @@ export class RefundsService implements OnModuleInit {
         },
       });
       if (autoApprove) {
-        await this.markPaymentRefundedIfFull(tx, dto.paymentId);
+        if (!awaitingReference) await this.markPaymentRefundedIfFull(tx, dto.paymentId);
         return { refund, request: null };
       }
       const request = await this.approvals.open(tx, ctx, {
@@ -222,7 +242,11 @@ export class RefundsService implements OnModuleInit {
 
     await this.audit.log({
       actorUserId: userId,
-      action: autoApprove ? 'REFUND_AUTO_COMPLETED' : 'REFUND_REQUESTED',
+      action: !autoApprove
+        ? 'REFUND_REQUESTED'
+        : awaitingReference
+          ? 'REFUND_AWAITING_REFERENCE'
+          : 'REFUND_AUTO_COMPLETED',
       entityType: 'refund',
       entityId: refund.id,
       metadata: {
@@ -240,7 +264,107 @@ export class RefundsService implements OnModuleInit {
       userAgent: meta.userAgent,
     });
 
-    return { ...refund, approvalRequestId: request?.id ?? null, needs: request ? 'MANAGER' : null };
+    return {
+      ...refund,
+      approvalRequestId: request?.id ?? null,
+      needs: request ? 'MANAGER' : awaitingReference ? 'REFERENCE' : null,
+    };
+  }
+
+  // ── J1 (RF S16 strict): the reference of a mobile-money send ──
+
+  /** Refunds agreed but not yet sent back: mobile money waiting for the network's reference. */
+  async listAwaitingReference(ctx: BranchContext) {
+    const rows = await this.prisma.refund.findMany({
+      where: {
+        branchId: ctx.branchId,
+        orgId: ctx.organizationId,
+        status: RefundStatus.PENDING,
+        metadata: { path: ['awaitingReference'], equals: true },
+      },
+      include: { order: { select: { id: true, orderNumber: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      amount: r.amount.toString(),
+      reason: r.reason,
+      createdAt: r.createdAt.toISOString(),
+      orderId: r.orderId,
+      orderNumber: r.order?.orderNumber ?? null,
+      approved: r.approvedById !== null,
+    }));
+  }
+
+  /**
+   * Typing the reference: an agreed refund becomes COMPLETED (and the payment REFUNDED when
+   * nothing is left on it), under the order's and the payment's locks, as a refund is made. One
+   * still waiting for a manager keeps the reference and completes when the manager agrees.
+   */
+  async recordReference(
+    userId: string,
+    ctx: BranchContext,
+    refundId: string,
+    reference: string,
+    meta: RequestMeta,
+  ) {
+    const ref = reference.trim();
+    if (!ref || ref.length > 64) {
+      throw new BadRequestException('Type the network reference, up to 64 characters');
+    }
+    const refund = await this.prisma.refund.findFirst({
+      where: { id: refundId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
+    if (!refund) throw new NotFoundException('Refund not found');
+    const notWaiting = () =>
+      new ConflictException({
+        code: 'REFUND_NOT_AWAITING_REFERENCE',
+        message: 'This refund is not waiting for a reference',
+      });
+    if (refund.status !== RefundStatus.PENDING || !isAwaitingReference(refund.metadata)) {
+      throw notWaiting();
+    }
+    const agreed = refund.approvedById !== null;
+    const metadata = {
+      ...((refund.metadata as Record<string, unknown>) ?? {}),
+      reference: ref,
+      awaitingReference: false,
+    } as Prisma.InputJsonValue;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${refund.orderId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${refund.paymentId} FOR UPDATE`;
+      const done = await tx.refund.updateMany({
+        where: {
+          id: refund.id,
+          status: RefundStatus.PENDING,
+          metadata: { path: ['awaitingReference'], equals: true },
+        },
+        data: agreed ? { status: RefundStatus.COMPLETED, metadata } : { metadata },
+      });
+      if (done.count !== 1) throw notWaiting();
+      if (agreed) await this.markPaymentRefundedIfFull(tx, refund.paymentId);
+      return tx.refund.findUniqueOrThrow({ where: { id: refund.id } });
+    });
+
+    await this.audit.log({
+      actorUserId: userId,
+      action: 'REFUND_REFERENCE_RECORDED',
+      entityType: 'refund',
+      entityId: refund.id,
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        orderId: refund.orderId,
+        paymentId: refund.paymentId,
+        amount: refund.amount.toString(),
+        reference: ref,
+        status: updated.status,
+      },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+    return updated;
   }
 
   // ── Approve Refund ──

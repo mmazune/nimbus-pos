@@ -179,7 +179,7 @@ export function CashierRefundPanel({
 
     const body: CreateCashierRefundInput = {
       paymentId: input.paymentId,
-      amount: input.amount,
+      amount: String(input.amount),
       reason: input.reason,
       metadata: { source: "cashier_refund_panel" },
     };

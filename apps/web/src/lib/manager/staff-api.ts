@@ -374,10 +374,9 @@ export async function updateManagerEmployeeStatus(
 
 // ── Credential (password) reset — Track B6.7 ────────────────────────────────
 // Never a Manager-set
-// secret — the server generates a one-time token and never returns it to this
-// caller. `_devOnlyDeliveryPreview` (a QA-only field, gated by the API's own
-// NIMBUS_EXPOSE_RESET_TOKENS + non-production check) is deliberately never
-// read here — the assertion script greps this whole tree for that field name.
+// secret, and no token reaches this caller: the person types their new password
+// on the till (complete-on-till). Any QA-only preview field the API may add is
+// never read here; J1's search proves no such name is in this tree.
 
 function projectCredentialResetStatus(raw: unknown): ManagerCredentialResetStatus {
   const source = (raw || {}) as Record<string, unknown>;
@@ -417,10 +416,8 @@ export async function getManagerCredentialResetStatus(
 
 /**
  * `POST /api/hr/employees/:id/credential-reset` — `auth:credential-reset:write`.
- * Returns only `{ expiresAt }` — the response's `_devOnlyDeliveryPreview` field
- * (present only against a non-production API started with
- * NIMBUS_EXPOSE_RESET_TOKENS=true) is intentionally dropped here, never
- * threaded into any component state.
+ * Returns only `{ expiresAt }`; anything else in the answer is dropped here,
+ * never threaded into any component state.
  */
 export async function triggerManagerCredentialReset(
   token: string,

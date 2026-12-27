@@ -431,8 +431,9 @@ describe('ClientOnboardingService', () => {
   // ── B6: List invitations ──
   describe('listInvitations', () => {
     it('queries by organizationId, orders by createdAt desc, and never returns tokenHash', async () => {
-      const rows = [{ id: 'inv-1', organizationId: ORG, email: 'a@b.com', status: 'PENDING' }];
+      const rows = [{ id: 'inv-1', organizationId: ORG, email: 'a@b.com', status: 'PENDING', roleId: 'role-acc' }];
       prisma.invitation.findMany.mockResolvedValue(rows);
+      (prisma.role as any).findMany = jest.fn().mockResolvedValue([{ id: 'role-acc', name: 'Accountant' }]);
 
       const result = await service.listInvitations(ORG);
 
@@ -444,7 +445,8 @@ describe('ClientOnboardingService', () => {
       );
       const selectArg = prisma.invitation.findMany.mock.calls[0][0].select;
       expect(selectArg.tokenHash).toBeUndefined();
-      expect(result).toBe(rows);
+      // J1: each row names its role.
+      expect(result).toEqual([{ ...rows[0], roleName: 'Accountant' }]);
     });
 
     it('returns an empty array when no invitations exist', async () => {

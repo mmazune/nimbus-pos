@@ -79,8 +79,14 @@ function writeStoredBranchId(branchId: string) {
 
 export function ManagerBranchProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user, readRightsOf } = useAuth();
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+
+  // J1 (T15 R1): the menus and buttons follow the rights of the branch chosen here, read from
+  // `/api/auth/me` for that branch; never the token's union over every branch.
+  useEffect(() => {
+    if (selectedBranchId) void readRightsOf(selectedBranchId).catch(() => undefined);
+  }, [readRightsOf, selectedBranchId]);
 
   const options = useMemo(() => toManagerBranchOptions(user), [user]);
   const defaultBranchId = user?.context.defaultBranchId || null;

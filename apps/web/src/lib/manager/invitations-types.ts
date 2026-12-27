@@ -25,7 +25,7 @@ export type ManagerInvitationCreateResult = {
   roleName: string | null;
   wasNewUser: boolean;
   status: "INVITED" | "ALREADY_MEMBER";
-  tempPassword: string | null;
-  invitationToken: string | null;
+  // J1 (T15): no token and no temporary password are answered, kept or shown; the person
+  // types their own password on the till (screens/manager/InvitationsScreen).
   expiresAt: string | null;
 };

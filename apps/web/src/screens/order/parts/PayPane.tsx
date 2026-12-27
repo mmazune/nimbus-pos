@@ -19,6 +19,7 @@
 import { useEffect, useState } from "react";
 
 import { Banner, Button, Field, Key, KitIcon, OptionTile, Pill, Text } from "@/components/kit";
+import { refusalSentence } from "@/lib/api/refusals";
 import { shortNumber } from "@/screens/shared/words";
 
 import { formatMoney, groupShillings, shillingsToMinor, type Minor } from "../data/money";
@@ -59,6 +60,8 @@ type Props = {
   onPending?: (p: { amountMinor: Minor; payerPhone: string | null }) => Promise<boolean>;
   onConfirmPending?: (id: string, reference: string) => Promise<boolean>;
   onPendingToCash?: (id: string, reason: string) => Promise<boolean>;
+  /** J1 (RF S1): a manager stops waiting for a payment that will never arrive, with a reason; absent without the right. */
+  onCancelPending?: (id: string, reason: string) => Promise<boolean>;
   /** T11: the parts already paid, listed above what is left (Pay-Split-Part). */
   paidParts?: Array<{ id: string; method: string; amountMinor: Minor; checked: boolean }>;
   /** T11: print the bill again when it changed after printing (Pay-Bill-Changed). */
@@ -96,7 +99,7 @@ const METHODS: Array<{ key: PayMethod; label: string; second: string; icon: "rev
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 const METHOD_WORD: Record<string, string> = { CASH: "Cash", CARD: "Card", MOMO: "Mobile money", MOBILE_MONEY: "Mobile money", BANK_TRANSFER: "Bank" };
 
-export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash, paidParts = [], onPrintAgain, printedVersion = null, onPrintReceipt, changedWords = null }: Props) {
+export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, error, onPay, onDone, onReference, shares = [], billTotalMinor, printedMinor, loadReceipt, onPaid, serviceChargeMinor = 0, serviceChargePct = null, tipsOn = false, onTip, pending = [], onPending, onConfirmPending, onPendingToCash, onCancelPending, paidParts = [], onPrintAgain, printedVersion = null, onPrintReceipt, changedWords = null }: Props) {
   const [receiptWords, setReceiptWords] = useState<string | null>(null);
   const [receiptBusy, setReceiptBusy] = useState(false);
   const [chosen, setMethod] = useState<PayMethod | null>(null);
@@ -117,6 +120,8 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   const [extraBusy, setExtraBusy] = useState(false);
   const [extraError, setExtraError] = useState<string | null>(null);
   const [pendingCode, setPendingCode] = useState("");
+  const [stopping, setStopping] = useState(false);
+  const [stopReason, setStopReason] = useState("");
   const due = totalMinor;
   const given = typed ? shillingsToMinor(typed) : 0;
   const change = method === "CASH" && given > due ? given - due : 0;
@@ -274,8 +279,9 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
       const ok = await fn();
       if (!ok) setExtraError(fail);
       return ok;
-    } catch {
-      setExtraError(fail);
+    } catch (e) {
+      // J1: a refusal the server names is said in its own words (T15's codes among them).
+      setExtraError(refusalSentence(e) ?? fail);
       return false;
     } finally {
       setExtraBusy(false);
@@ -307,6 +313,28 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               {tillOpen === true ? `They paid ${formatMoney(waiting.amountMinor)} in cash` : "Cash needs your till open"}
             </Button>
           </div>
+          {onCancelPending ? (
+            // J1 (RF S1): the manager's way out when the guest's phone never paid. The payment is
+            // marked failed with the reason and the bill can be paid another way, changed or closed.
+            stopping ? (
+              <div className="flex flex-col gap-kit-8" data-order-stop-waiting>
+                <Field label="Why stop waiting" value={stopReason} onChange={setStopReason} name="stop-waiting-reason" placeholder="The guest's phone never paid" />
+                <div className="flex gap-kit-8">
+                  <Button tone="text" onClick={() => { setStopping(false); setStopReason(""); }}>Keep waiting</Button>
+                  <Button tone="tonal" fill disabled={extraBusy || stopReason.trim().length < 3} onClick={() => void extra(async () => {
+                    const ok = await onCancelPending(waiting.id, stopReason.trim());
+                    if (ok) { setStopping(false); setStopReason(""); setPendingCode(""); }
+                    return ok;
+                  }, "It was not stopped. Try again.")}>
+                    {`Stop waiting for ${formatMoney(waiting.amountMinor)}`}
+                  </Button>
+                </div>
+                <Text variant="sup" tone="muted">Nothing was taken. The bill stays open for another way to pay; your name and the reason are saved.</Text>
+              </div>
+            ) : (
+              <Button tone="text" onClick={() => setStopping(true)}>Stop waiting for this payment</Button>
+            )
+          ) : null}
         </div>
         <div className="flex flex-none flex-col gap-kit-8 bg-kit-canvas px-kit-24 pb-kit-16 pt-kit-8" data-order-pay-foot>
           {extraError ? <Text variant="sup" tone="red">{extraError}</Text> : null}

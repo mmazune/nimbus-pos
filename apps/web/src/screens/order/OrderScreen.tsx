@@ -16,7 +16,7 @@ import { useMenu } from "./data/useMenu";
 import { formatMoney, toMinor } from "./data/money";
 import { hasOpenTill, sentRounds, takeOverWithSupervisorPin, type LineChoice, type OrderLineModel } from "./data/order";
 import { TakeOverSheet } from "./parts/TakeOverSheet";
-import { addTip, changeMethod, confirmPending, listHappyHours, loadPayExtras, payPending, stableKey, withHappyHours } from "./data/exceptions";
+import { addTip, cancelPending, changeMethod, confirmPending, listHappyHours, loadPayExtras, payPending, stableKey, withHappyHours } from "./data/exceptions";
 import { SoldOutItemSheet } from "./parts/SoldOutItemSheet";
 import { RefundSheet } from "../receipts/ReceiptsScreen";
 import { orderRaw, payByReference, receiptOf, sharesOf } from "./data/order";
@@ -860,6 +860,13 @@ export function OrderScreen(props: OrderScreenProps) {
           onChanged?.();
           return true;
         }}
+        onCancelPending={(user?.permissions ?? []).includes("pos:payment:cancel") ? async (id, reason) => {
+          if (!ctx) return false;
+          await cancelPending(ctx, id, reason);
+          await Promise.all([payExtrasQ.refetch(), session.refresh()]);
+          onChanged?.();
+          return true;
+        } : undefined}
         onPendingToCash={async (id, reason) => {
           if (!ctx) return false;
           await changeMethod(ctx, id, { method: "CASH", reason });

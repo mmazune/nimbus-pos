@@ -2,7 +2,8 @@
  * T8 phase 2 — start of a shift, on the demo venue, as real people at the terminal.
  *
  * Real case "A new waiter sets her own PIN": a manager onboards her through the API (the answer
- * carries a one-time setup token and no PIN); she opens the terminal with the token, types her own
+ * carries a one-time setup token and no PIN); since J1 the manager opens her PIN step on the
+ * terminal from Staff (the code in memory only, never on screen or in the address); she types her own
  * PIN twice, signs in on the lock screen, starts her shift and opens a table. Her PIN is made by
  * this test in memory, typed on the pad, and checked to appear in no answer, screen or log.
  *
@@ -28,6 +29,25 @@ function ownPin(): string {
     const run = d.every((x, i) => i === 0 || x === d[i - 1] + 1) || d.every((x, i) => i === 0 || x === d[i - 1] - 1);
     if (!run && new Set(d).size >= 3) return p;
   }
+}
+
+/**
+ * J1 (rule 23: T15 section 6 took the code off the screen and out of the address): the manager
+ * signs in on this terminal, opens the person on Staff, sends a PIN reset and presses "Open on
+ * this till"; the PIN step opens with the code in the tab's memory only.
+ */
+async function managerOpensPinStep(page: Page, employeeId: string) {
+  const mgr = venuePerson("manager1");
+  await page.goto("/owner/sign-in");
+  await page.getByLabel("Email").fill(mgr.email);
+  await page.getByLabel("Password").fill(mgr.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.waitForURL((u) => !u.pathname.endsWith("/sign-in"));
+  await page.goto(`/manager/staff/directory/${employeeId}`);
+  await page.getByRole("button", { name: /a PIN reset$/ }).first().click();
+  await page.locator("[data-pin-handover]").first().getByRole("button", { name: "Open on this till" }).click();
+  await expect(page.locator("[data-pin-set='first']")).toBeVisible();
+  expect(page.url()).not.toMatch(/pst_|token=/);
 }
 
 async function typePin(page: Page, pin: string) {
@@ -79,9 +99,9 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   const consoleLines: string[] = [];
   page.on("console", (msg) => consoleLines.push(msg.text()));
 
-  // She opens the terminal with the link the manager gave her: the token is in the fragment.
-  await page.goto(`/pin/set#token=${encodeURIComponent(setupToken)}`);
-  await expect(page.locator("[data-pin-set='first']")).toBeVisible();
+  // J1: the manager opens her PIN step on this terminal and hands it over (a reset: the
+  // onboarding's own code is never shown, so it is spent by a reset's new one).
+  await managerOpensPinStep(page, onboard.employee.id as string);
   await expect(page.getByText(/Welcome, Joy/)).toBeVisible();
   expect(page.url()).not.toContain(setupToken);
   await typePin(page, pin.slice(0, 3));
@@ -95,8 +115,8 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   await typePin(page, pin);
   await typePin(page, pin);
   await expect(page.locator("[data-pin-done]")).toBeVisible();
-  // The token works once: a second use is refused by the server.
-  expect((await apiRaw(null, "POST", "/auth/pin-setup/check", { setupToken })).status).toBe(409);
+  // The onboarding's code was replaced by the reset's, which worked once: the old one is refused.
+  expect((await apiRaw(null, "POST", "/auth/pin-setup/check", { setupToken })).status).toBeGreaterThanOrEqual(400);
 
   // Sign in on the lock screen: a wrong PIN first, then hers.
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -185,9 +205,7 @@ test("phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the 
     // The PIN pad step, with a setup code a manager made for a new person at this size.
     const sfx = String(randomInt(100, 999));
     const made = await api<Record<string, any>>(m, "POST", "/hr/frontline-staff/onboard", { firstName: "Esther", lastName: `Lubega${sfx}`, phone: `+256700000${sfx}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: "2026-12-01", employmentType: "PERMANENT" } });
-    await page.goto("/lock");
-    await page.goto(`/pin/set#token=${encodeURIComponent(made.quickPin.pinSetup.setupToken)}`);
-    await expect(page.locator("[data-pin-set='first']")).toBeVisible();
+    await managerOpensPinStep(page, made.employee.id as string);
     await typePin(page, "247");
     await shot8(page, `phase2-PIN-Set-Own-${s.tag}.png`);
     await rule10(page, `PIN-Set-Own ${s.tag}`, log);

@@ -89,6 +89,8 @@ export type AuthMeResponse = AuthUser & {
     lastActivityAt?: string;
     createdAt?: string;
   } | null;
+  /** J1 (T15 R1): the branch whose rights `roles` and `permissions` hold (asked with `X-Branch-Id`). */
+  rightsBranchId?: string | null;
 };
 
 export type StoredTokens = {

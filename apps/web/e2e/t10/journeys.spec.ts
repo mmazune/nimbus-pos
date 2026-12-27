@@ -178,21 +178,23 @@ test("journey 3: onboard a waiter and hand her the setup code", async ({ browser
   await lap.getByLabel("Last name").fill(`Mukasa${n}`);
   await lap.getByLabel("Phone").fill(`+256 700 000 ${String(600 + (n % 300)).padStart(3, "0")}`);
   await lap.getByRole("button", { name: "Add as waiter" }).click();
-  const card = lap.locator("[data-setup-code]");
+  // J1 (rule 23: T15 section 6 replaced the code card): no code on screen; the manager opens the PIN
+  // step on this till and hands it over, and she chooses her own PIN twice.
+  const card = lap.locator("[data-pin-handover]");
   await expect(card).toBeVisible();
   const text = await card.innerText();
-  const token = (text.match(/pst_[A-Za-z0-9_-]+/) || [])[0];
-  expect(token, "the setup code is shown").toBeTruthy();
+  expect(text, "no setup code on screen").not.toMatch(/pst_/);
   expect(text.replace(/\d{2}:\d{2}/g, ""), "no PIN on screen").not.toMatch(/\b\d{4,8}\b/);
-  // She types the code on a terminal and chooses her own PIN twice (T6's route; T8 builds that screen).
+  await prove(lap, "Manager-Staff-Setup-Code");
+  await card.getByRole("button", { name: "Open on this till" }).click();
+  await expect(lap.locator("[data-pin-set='first']")).toBeVisible();
+  expect(lap.url(), "no code in the address").not.toMatch(/pst_|token=/);
   const pin = "582914";
-  const set = await fetch(`${venue.api}/api/auth/pin-setup`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ setupToken: token, pin, pinConfirm: pin }) });
-  expect(set.status).toBe(200);
+  for (let i = 0; i < 2; i += 1) for (const d of pin) await lap.locator("[data-pin-keys]").getByRole("button", { name: d, exact: true }).click();
+  await expect(lap.locator("[data-pin-done]")).toBeVisible();
   const login = await fetch(`${venue.api}/api/auth/quick-pin-login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ branchId: venue.branch, pin, platform: "POS_DESKTOP" }) });
   expect([200, 201]).toContain(login.status);
-  // The proof shot hides the code (rule 15): it is a working credential for 15 minutes.
-  await card.evaluate((el) => { el.querySelectorAll("p").forEach((p) => { p.textContent = (p.textContent || "").replace(/pst_[A-Za-z0-9_-]+/g, "pst_••••••••"); }); });
-  await prove(lap, "Manager-Staff-Setup-Code");
+  await lap.goto("/manager/staff/directory");
   await lap.reload();
   await lap.getByRole("button", { name: new RegExp(`Joy Mukasa${n}`) }).click();
   await expect(lap.getByText(/^Set by Joy/)).toBeVisible();

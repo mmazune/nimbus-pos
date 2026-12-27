@@ -82,8 +82,6 @@ export async function createManagerInvitation(
     roleName: strOrNull(first.roleName),
     wasNewUser: first.wasNewUser === true,
     status: status === "ALREADY_MEMBER" ? "ALREADY_MEMBER" : "INVITED",
-    tempPassword: strOrNull(first.tempPassword),
-    invitationToken: strOrNull(first.invitationToken),
     expiresAt: strOrNull(first.expiresAt),
   };
 }

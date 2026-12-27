@@ -1,12 +1,13 @@
-import { IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsMoney } from '../../../common/validation/is-money';
 
 export class CreateRefundDto {
   @IsString()
   paymentId!: string;
 
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0.01)
-  amount!: number;
+  /** J1 (T14 asked): a decimal string ("2500", "2500.50"); a JSON number is still taken. */
+  @IsMoney({ min: '0.01', max: '9999999999.99' })
+  amount!: string;
 
   @IsString()
   @MaxLength(500)
@@ -28,4 +29,12 @@ export class CreateRefundDto {
 
   @IsOptional()
   metadata?: Record<string, unknown>;
+}
+
+/** J1 (RF S16 strict): the network's reference for a mobile-money refund that waits for it. */
+export class RecordRefundReferenceDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  reference!: string;
 }

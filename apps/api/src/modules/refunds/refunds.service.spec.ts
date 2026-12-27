@@ -160,6 +160,104 @@ describe('RefundsService', () => {
     expect(result.status).toBe('COMPLETED');
   });
 
+  // ── J1 (RF S16 strict): a mobile-money refund is done only when its send reference is typed ──
+
+  const momoPaid = { ...paidAt(60_000), method: 'MOMO' };
+
+  it('a mobile-money refund with no reference stays PENDING, waiting for its reference, with no approval request', async () => {
+    prisma.order.findFirst.mockResolvedValue(closedOrder);
+    prisma.payment.findFirst.mockResolvedValue(momoPaid);
+    prisma.refund.findMany.mockResolvedValue([]);
+    prisma.orgSettings.findUnique.mockResolvedValue({ businessDayEndsHour: 5 });
+    prisma.refund.create.mockImplementation(({ data }: any) => Promise.resolve({ id: 'r-m1', ...data }));
+    const result: any = await service.createRefund(
+      'sup-1',
+      ctx,
+      'order-1',
+      { paymentId: 'pay-1', amount: 2000, reason: 'cold' } as any,
+      meta,
+      ['pos:refund:create', 'pos:approvals:answer'],
+    );
+    expect(result.status).toBe('PENDING');
+    expect(result.metadata).toEqual(expect.objectContaining({ awaitingReference: true }));
+    expect(result.approvedById).toBe('sup-1');
+    expect(result.needs).toBe('REFERENCE');
+    expect(approvals.open).not.toHaveBeenCalled();
+    // The payment is not marked refunded: nothing has gone back to the phone yet.
+    expect(prisma.payment.update).not.toHaveBeenCalled();
+  });
+
+  it('a mobile-money refund with its reference is COMPLETED at once', async () => {
+    prisma.order.findFirst.mockResolvedValue(closedOrder);
+    prisma.payment.findFirst.mockResolvedValue(momoPaid);
+    prisma.refund.findMany.mockResolvedValue([]);
+    prisma.orgSettings.findUnique.mockResolvedValue({ businessDayEndsHour: 5 });
+    prisma.payment.findUnique.mockResolvedValue(momoPaid);
+    prisma.refund.create.mockImplementation(({ data }: any) => Promise.resolve({ id: 'r-m2', ...data }));
+    const result: any = await service.createRefund(
+      'sup-1',
+      ctx,
+      'order-1',
+      { paymentId: 'pay-1', amount: 2000, reason: 'cold', reference: 'MP2612ABCD' } as any,
+      meta,
+      ['pos:refund:create', 'pos:approvals:answer'],
+    );
+    expect(result.status).toBe('COMPLETED');
+    expect(result.metadata).toEqual(expect.objectContaining({ reference: 'MP2612ABCD' }));
+  });
+
+  it('typing the reference completes a refund that waits for it, under the payment lock, and audits it', async () => {
+    prisma.refund.findFirst.mockResolvedValue({
+      id: 'r-m1', branchId: 'branch-1', orgId: 'org-1', paymentId: 'pay-1', status: 'PENDING', approvedById: 'sup-1',
+      amount: new Decimal(2000), metadata: { awaitingReference: true },
+    });
+    prisma.refund.updateMany = jest.fn().mockResolvedValue({ count: 1 });
+    prisma.refund.findUniqueOrThrow = jest.fn().mockResolvedValue({ id: 'r-m1', status: 'COMPLETED', paymentId: 'pay-1' });
+    prisma.payment.findUnique.mockResolvedValue(momoPaid);
+    prisma.refund.findMany.mockResolvedValue([{ amount: new Decimal(2000) }]);
+    const result: any = await service.recordReference('sup-1', ctx, 'r-m1', ' MP2612WXYZ ', meta);
+    expect(result.status).toBe('COMPLETED');
+    expect(prisma.refund.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: 'r-m1' }),
+        data: expect.objectContaining({ status: 'COMPLETED', metadata: expect.objectContaining({ reference: 'MP2612WXYZ', awaitingReference: false }) }),
+      }),
+    );
+    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ action: 'REFUND_REFERENCE_RECORDED' }));
+  });
+
+  it('a refund that is not waiting for a reference is refused with REFUND_NOT_AWAITING_REFERENCE', async () => {
+    prisma.refund.findFirst.mockResolvedValue({
+      id: 'r1', branchId: 'branch-1', orgId: 'org-1', paymentId: 'pay-1', status: 'COMPLETED', approvedById: 'sup-1',
+      amount: new Decimal(2000), metadata: { reference: 'MP1' },
+    });
+    await expect(service.recordReference('sup-1', ctx, 'r1', 'MP2612WXYZ', meta)).rejects.toMatchObject({
+      response: expect.objectContaining({ code: 'REFUND_NOT_AWAITING_REFERENCE' }),
+    });
+  });
+
+  it('a later-day mobile-money refund approved by a manager still waits for its reference', async () => {
+    const effect = approvals.registerEffect.mock.calls.find((c: any[]) => c[0] === 'REFUND');
+    service.onModuleInit();
+    const registered = approvals.registerEffect.mock.calls.find((c: any[]) => c[0] === 'REFUND')![1];
+    void effect;
+    const tx: any = {
+      refund: {
+        findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'r-m3', status: 'PENDING', paymentId: 'pay-1', metadata: { awaitingReference: true } }),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findMany: jest.fn().mockResolvedValue([]),
+      },
+      payment: { findUnique: jest.fn(), update: jest.fn() },
+      $queryRaw: jest.fn().mockResolvedValue([]),
+    };
+    await registered.approve(tx, { subjectId: 'r-m3' }, 'mgr-1');
+    // D8: agreed but still PENDING (not APPROVED), so nothing counts it as given back yet
+    expect(tx.refund.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { approvedById: 'mgr-1' } }),
+    );
+    expect(tx.payment.update).not.toHaveBeenCalled();
+  });
+
   // ── Create Refund: Order not found ──
 
   it('should throw NotFoundException if order not found', async () => {
@@ -170,7 +268,7 @@ describe('RefundsService', () => {
         'user-1',
         ctx,
         'order-999',
-        { paymentId: 'pay-1', amount: 1000, reason: 'Test' },
+        { paymentId: 'pay-1', amount: '1000', reason: 'Test' },
         meta,
       ),
     ).rejects.toThrow(NotFoundException);
@@ -191,7 +289,7 @@ describe('RefundsService', () => {
         'user-1',
         ctx,
         'order-1',
-        { paymentId: 'pay-1', amount: 1000, reason: 'Test' },
+        { paymentId: 'pay-1', amount: '1000', reason: 'Test' },
         meta,
       ),
     ).rejects.toThrow(ConflictException);
@@ -213,7 +311,7 @@ describe('RefundsService', () => {
         'user-1',
         ctx,
         'order-1',
-        { paymentId: 'pay-999', amount: 1000, reason: 'Test' },
+        { paymentId: 'pay-999', amount: '1000', reason: 'Test' },
         meta,
       ),
     ).rejects.toThrow(NotFoundException);
@@ -243,7 +341,7 @@ describe('RefundsService', () => {
         'user-1',
         ctx,
         'order-1',
-        { paymentId: 'pay-1', amount: 5000, reason: 'Too much' },
+        { paymentId: 'pay-1', amount: '5000', reason: 'Too much' },
         meta,
       ),
     ).rejects.toThrow(BadRequestException);

@@ -1,4 +1,4 @@
-Skills loaded first: build-start, data-money, app-shell, app-kit, interaction-details, slow-qa, pipeline (all from ~/.claude-x5/skills, loaded before any code was opened). `docs/skills/connected-systems/SKILL.md` read as a file. Not listed here: none missing. `draw-first` is not on the prompt's Skills line; it is loaded before the till-password drawing is made (phase 4).
+Skills loaded first: build-start, data-money, app-shell, app-kit, interaction-details, slow-qa, pipeline (all from ~/.claude-x5/skills, loaded before any code was opened). `docs/skills/connected-systems/SKILL.md` read as a file. Not listed here: none missing. `draw-first` is not on the prompt's Skills line; it was loaded before the till-password drawings were made (phase 2).
 
 # J1 progress
 
@@ -9,29 +9,29 @@ Branch `j1/join` from `t14/screens-final` (`854764f9`). Folder `~/Code/nimbus-j1
 | Phase | State | Last commit |
 |---|---|---|
 | 0 preflight | done: 854764f9 / 317d42b7 / 411db22d all match | — |
-| 1 the join | merges done (`81c8e98f`); gates running | 81c8e98f |
-| 2 screens T15 changed | not started | |
-| 3 what T14 asked of the API | not started | |
+| 1 the join | merges done (`81c8e98f`); gates green on the joined tree (`reports/proof/J1/phase1_gates.txt`: typecheck ×2, api-build, api-unit 1353/1353, check-event, check-repo, check-secrets, check-ui, check-secrets-test); web build and the rerun on the last commit come in phase 4 | bc591170 |
+| 2 screens T15 changed | built, browser tests being written | |
+| 3 what T14 asked of the API | red runs saved; fixes under way | |
 | 4 prove it | not started | |
 
 ## Section 6 of T15's report, read as 14 lines (D4)
 
 | # | Line | Screen / file | Test |
 |---|---|---|---|
-| 1 | Invitations: no token box; "Open on this till"; 403 `TARGET_HOLDS_MORE_RIGHTS` | `components/manager/staff/ManagerInvitationsScreen.tsx`, `lib/manager/invitations-*` | `e2e/j1/section6.spec.ts` |
-| 2 | Staff, password login: start reset, then the till step; 409 `NO_LIVE_RESET` | `ManagerCredentialResetAction.tsx`, `staff-api.ts`, `staff-context.ts` | same |
-| 3 | Forgot password: the plain message and "Ask your manager at the till" | `screens/lock/LockScreen.tsx` | same |
-| 4 | Refund sheet asks for the mobile-money reference; S16 strict | Receipts refund sheet; API refunds | same + API e2e |
-| 5 | Sales by waiter: refunded and net | report book | same |
-| 6 | Waste: transit loss | `WasteReportScreen.tsx` | same |
-| 7 | Receipt print: refunds, "Kept after refunds" | Receipts | same |
-| 8 | Rights by branch from `/api/auth/me` | `lib/auth/AuthProvider.tsx` | same |
-| 9 | Payment intent: `INTENT_ABOVE_BALANCE`, `MOMO_REFERENCE_USED` | pay pane | same |
-| 10 | Pending payment: "Stop waiting for this payment" (`cancel-pending`) with a reason | pay pane | same |
-| 11 | Stock count: `ITEM_ON_OPEN_COUNT` | store count | same |
-| 12 | Delivery: `PO_ALREADY_RECEIVED`, an `Idempotency-Key` | store receive | same |
-| 13 | Old discount / inbox: `ANSWER_THE_REQUEST` | approvals | same |
-| 14 | Print station: `JOB_TAKEN_BY_ANOTHER`; the lease | printing | same |
+| 1 | Invitations: no token box; "Open on this till"; 403 `TARGET_HOLDS_MORE_RIGHTS` | `screens/manager/InvitationsScreen.tsx` + `TillPasswordStep.tsx` at `/manager/staff/invitations` | `e2e/j1/section6.spec.ts` |
+| 2 | Staff, password login: start reset, then the till step; 409 `NO_LIVE_RESET`. Frontline PIN: "Open on this till" (no code on screen) | `screens/manager/StaffScreen.tsx` (`PasswordAccess`, the hand-over card), `lib/auth/pin-handover.ts`, `screens/lock/SetPinScreen.tsx` | same |
+| 3 | Forgot password: the plain message and "Ask your manager at the till" | `screens/backoffice/ForgotPasswordScreen.tsx` at `/owner/forgot-password`, linked from Sign-In | same |
+| 4 | Refund sheet asks for the mobile-money reference; S16 strict; Money to send back | Receipts `RefundSheet`, `MoneyToSendBack.tsx`; API refunds | same + `apps/api/test/j1-join.e2e-spec.ts` |
+| 5 | Sales by waiter: refunded and net | `screens/backoffice/report-book.ts` | same |
+| 6 | Waste: lost between stores | `report-book.ts` (tile and "Lost between stores"), `lib/backoffice/reports.ts` | same |
+| 7 | Receipt print: refunds, "Kept after refunds" | Receipts (already shown; T15 S8 prints it) | same |
+| 8 | Rights by branch from `/api/auth/me` | `lib/auth/AuthProvider.tsx` (`withBranchRights`, `readRightsOf`), `lib/manager/branch-context.ts` | same |
+| 9 | Payment intent: `INTENT_ABOVE_BALANCE`, `MOMO_REFERENCE_USED` | `lib/api/refusals.ts`; pay pane says them | same |
+| 10 | Pending payment: "Stop waiting for this payment" (`cancel-pending`) with a reason | `PayPane.tsx`, `OrderScreen.tsx`, `data/exceptions.ts`; API code `PAYMENT_NOT_PENDING` | same + API e2e |
+| 11 | Stock count: `ITEM_ON_OPEN_COUNT` | `lib/api/refusals.ts` | same |
+| 12 | Delivery: `PO_ALREADY_RECEIVED`, an `Idempotency-Key` | `lib/api/refusals.ts` | same |
+| 13 | Old discount / inbox: `ANSWER_THE_REQUEST` | `lib/api/refusals.ts` | same |
+| 14 | Print station: `JOB_TAKEN_BY_ANOTHER`; the lease | `lib/api/refusals.ts` | same |
 
 ## Decisions taken
 
@@ -40,6 +40,23 @@ Branch `j1/join` from `t14/screens-final` (`854764f9`). Folder `~/Code/nimbus-j1
 - D3 No Redis container is started. The API reads no Redis setting (a search of `apps/api/src` for `REDIS` finds nothing), so `redis-j1` on 6304 would serve nothing.
 - D4 T15's section 6 has 13 rows; "Stock count, delivery" holds two refusals on two screens, so it is read as two lines: 14.
 - D5 The RF merge had dropped K12's plain `web-build` task (RF kept T12's :4200 build under that name). T14 had already renamed T12's to `web-build-4200`, so both are kept and K12's `web-build` is back: "every task from every side".
+- D6 (rule 21) The token search. `invitationToken` and `_devOnlyDeliveryPreview` are gone from `apps/web/src`. `setupToken` stays only as the field name of the PIN path's own request and answer (`/api/auth/pin-setup`, `/api/auth/pin-setup/check`, the onboarding and reset answers): T15 D11 keeps the PIN setup code in those answers until T20 makes it device-bound. No screen shows, stores or logs it: it goes from the manager's answer to the person's PIN step in the tab's memory (`lib/auth/pin-handover.ts`), never on screen, in the address bar or in storage; the typed-code box and the `#token=` link are gone. The search output, with each remaining hit, is in `reports/proof/J1/token_search.txt`.
+- D7 Frontline PIN onboarding has no "accept on till" route: T15 left the PIN code in the answer (D11). So "Open on this till" for a PIN hands the screen to the PIN step with the code in memory; the password routes (`accept-on-till`, `complete-on-till`) serve invitations and password resets.
+- D8 A mobile-money refund agreed with no reference stays `PENDING` with `approvedById` set and `metadata.awaitingReference: true`; that is "Money to send back". A later-day one approved by a manager stays in the same state (not `APPROVED`), so the Receipts screen, which counts `APPROVED` and `COMPLETED` as given back, never counts money not yet sent. Typing the reference (`POST /api/pos/refunds/:id/reference`, up to 64 characters) makes it `COMPLETED` under the payment's lock and audits `REFUND_REFERENCE_RECORDED`.
+- D9 The legacy `components/manager/staff/ManagerInvitationsScreen.tsx` is no longer routed (the kit screen replaced it) but is kept: deletions are K3/K4's, not J1's.
+- D10 T15's section 6 names `POST /api/pos/payments/:id/cancel-pending`; the controller has no prefix, so the route is `POST /api/payments/:id/cancel-pending`, and the web calls that.
+- D11 The waste rows of transit loss come from the API already (T15 S18, `MISSING`/`TRANSIT_LOSS`); the web names them "Lost between stores" and totals them in a tile.
+
+## Tests outside J1's own that J1 updated (rule 23)
+
+- `apps/web/e2e/t10/journeys.spec.ts` journey 3: the code card became the hand-over card; she now sets her PIN through "Open on this till".
+- `apps/web/e2e/t10/screens.proof.ts`: the reset shows the hand-over card.
+- `apps/web/e2e/t8/shift.spec.ts`: the `#token=` link is gone; the manager opens the PIN step from Staff (`managerOpensPinStep`).
+- `apps/web/e2e/t5/menu.spec.ts` (S23): an `afterEach` voids the case's orders.
+- `apps/api/src/modules/client-onboarding/client-onboarding.service.spec.ts`: the invitation list names each row's role.
+- `apps/api/src/modules/refunds/refunds.service.spec.ts`: the strict S16 cases.
+- `apps/api/test/t6-rights-matrix.e2e-spec.ts`: the S22 row and the two till routes.
+- The reviewer's B4 probe (`apps/api/test/rf-money.e2e-spec.ts`) refunds a card payment, which S16 does not touch: it needed no change.
 
 ## Left out, and why
 
@@ -47,4 +64,4 @@ Branch `j1/join` from `t14/screens-final` (`854764f9`). Folder `~/Code/nimbus-j1
 
 ## Next
 
-Phase 1 gates on a fresh database; then phase 2.
+Implement S16 strict and the phase-3 fixes after their red runs; browser tests for the 14 lines; then phase 4.

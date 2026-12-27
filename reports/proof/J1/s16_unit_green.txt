@@ -1,0 +1,64 @@
+loadmaster: #21423 `api-unit` is waiting (weight 3, next in line) for all 3 cores (3 in use); running: #21412 `test` for 11m22s (usually 17m43s), #21420 `test-e2e` for 1m15s
+qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 4m00s)
+loadmaster: #21423 `api-unit` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 0 ahead, ~2 min (waiting 5m00s)
+loadmaster: #21423 `api-unit` gave up after waiting 5m00s (next in line) for all 3 cores (3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-unit -- refunds.service` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
+loadmaster: #21423 `api-unit` resumed its place in line
+loadmaster: #21423 `api-unit` is waiting (weight 3, next in line) for all 3 cores (3 in use); running: #21412 `test` for 16m22s (usually 17m43s), #21420 `test-e2e` for 6m14s
+qrun: queued, 0 ahead, ~2 min (waiting 6m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 7m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 8m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 9m00s)
+loadmaster: #21423 `api-unit` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 0 ahead, ~2 min (waiting 10m00s)
+loadmaster: #21423 `api-unit` gave up after waiting 5m00s (next in line) for all 3 cores (4 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-unit -- refunds.service` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
+loadmaster: #21423 `api-unit` resumed its place in line
+loadmaster: #21423 `api-unit` is waiting (weight 3, next in line) for all 3 cores (4 in use); running: #21412 `test` for 21m22s (usually 17m43s), #21447 `test-unit` for 1m44s (usually 2m02s)
+qrun: queued, 0 ahead, ~2 min (waiting 11m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 12m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 13m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 14m00s)
+loadmaster: #21423 `api-unit` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 0 ahead, ~2 min (waiting 15m00s)
+loadmaster: #21423 `api-unit` gave up after waiting 5m00s (next in line) for all 3 cores (2 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-unit -- refunds.service` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
+loadmaster: #21423 `api-unit` resumed its place in line
+loadmaster: #21423 `api-unit` is waiting (weight 3, next in line) for all 3 cores (2 in use); running: #21412 `test` for 26m22s (usually 17m43s)
+qrun: queued, 0 ahead, ~2 min (waiting 16m01s)
+qrun: queued, 0 ahead, ~2 min (waiting 17m01s)
+loadmaster: #21423 `api-unit` started after waiting 2m43s
+PASS src/modules/refunds/refunds.service.spec.ts
+  RefundsService
+    ✓ a supervisor refunds at once on the day the bill was paid (8 ms)
+    ✓ a supervisor refund on an earlier day waits for a manager (2 ms)
+    ✓ a manager refunds at once on any day (2 ms)
+    ✓ a mobile-money refund with no reference stays PENDING, waiting for its reference, with no approval request (1 ms)
+    ✓ a mobile-money refund with its reference is COMPLETED at once (2 ms)
+    ✓ typing the reference completes a refund that waits for it, under the payment lock, and audits it (1 ms)
+    ✓ a refund that is not waiting for a reference is refused with REFUND_NOT_AWAITING_REFERENCE (1 ms)
+    ✓ a later-day mobile-money refund approved by a manager still waits for its reference (1 ms)
+    ✓ should throw NotFoundException if order not found (14 ms)
+    ✓ should reject refund on non-CLOSED order (1 ms)
+    ✓ should throw NotFoundException if payment not found
+    ✓ should reject when refund amount exceeds available balance (1 ms)
+    ✓ approving a pending refund answers its request for approval
+    ✓ should reject approval of non-PENDING refund (1 ms)
+    ✓ should list refunds for an order (1 ms)
+    ✓ should void a recently-closed order with valid PIN (201 ms)
+    ✓ should reject post-close void after 15-minute window (1 ms)
+    ✓ should reject post-close void with invalid PIN (194 ms)
+    ✓ should reject post-close void on non-CLOSED order (1 ms)
+    ✓ should get a single refund by id (1 ms)
+    ✓ should throw NotFoundException for unknown refund (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        4.85 s
+Ran all test suites matching /refunds.service/i.
+loadmaster: #21423 `api-unit` passed in 6.0s (exit 0; waited 2m43s)

@@ -11,7 +11,8 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { RefundsService } from './refunds.service';
-import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto } from './dto';
+import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto, RecordRefundReferenceDto } from './dto';
+import { keyed } from '../../common/idempotent/keyed';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
@@ -82,6 +83,31 @@ export class RefundsController {
       dto,
       { ipAddress: req.ip, userAgent: req.headers['user-agent'] },
       user.permissions ?? [],
+    );
+  }
+
+  // J1 (RF S16 strict): Money to send back, the work list of whoever gives money back (the
+  // refund right, not the wider read right). Declared before `refunds/:id`.
+  @Get('refunds/awaiting-reference')
+  @Permissions('pos:refund:create')
+  async awaitingReference(@Req() req: Request) {
+    return this.refundsService.listAwaitingReference((req as any).branchContext);
+  }
+
+  @Post('refunds/:id/reference')
+  @HttpCode(HttpStatus.OK)
+  @Permissions('pos:refund:create')
+  async recordReference(
+    @Param('id') refundId: string,
+    @Body() dto: RecordRefundReferenceDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    return keyed(this.bg3, req, 'refunds.reference', { refundId, dto }, () =>
+      this.refundsService.recordReference(user.id, (req as any).branchContext, refundId, dto.reference, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      }),
     );
   }
 

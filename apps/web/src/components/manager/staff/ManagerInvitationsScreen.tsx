@@ -16,7 +16,6 @@ import {
 import { useManagerStaffErrorMessage } from "@/lib/manager/staff-context";
 import { titleCaseManagerStatus } from "@/lib/manager/staff-model";
 
-import { ManagerOneTimeSecretPanel } from "./ManagerOneTimeSecretPanel";
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -37,9 +36,11 @@ function formatDate(value: string | null) {
  * below states this rather than implying the current branch is honoured.
  *
  * Only `Manager` and `Accountant` are invitable — other staff use "Onboard
- * frontline staff" (Quick-PIN, already built in B3). The temp password and
- * invitation token are shown ONCE via the same `ManagerOneTimeSecretPanel`
- * pattern B3 established for Quick-PIN.
+ * frontline staff" (Quick-PIN, already built in B3).
+ *
+ * J1: no longer routed. /manager/staff/invitations renders the kit screen
+ * screens/manager/InvitationsScreen, where the person types their own password
+ * on the till; this one is kept for the sweep (K3/K4 deletions are not J1's).
  */
 export function ManagerInvitationsScreen() {
   const {
@@ -54,7 +55,6 @@ export function ManagerInvitationsScreen() {
     resend,
     resendError,
     resendId,
-    resetCreate,
     revoke,
     revokeError,
     revokeId,
@@ -86,21 +86,6 @@ export function ManagerInvitationsScreen() {
           are currently viewing — the system does not offer a choice here.
         </p>
       </Card>
-
-      {createResult?.tempPassword ? (
-        <ManagerOneTimeSecretPanel
-          title="Temporary password issued"
-          subject={createResult.email}
-          secretLabel="temporary password"
-          secret={{
-            value: createResult.tempPassword,
-            length: null,
-            tier: null,
-            note: "Share it securely — the invitee should change it on first login.",
-          }}
-          onDismiss={resetCreate}
-        />
-      ) : null}
 
       <Card className="min-w-0">
         <h2 className="text-lg font-bold text-text-primary">Invite a Manager or Accountant</h2>

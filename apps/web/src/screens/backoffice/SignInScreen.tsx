@@ -58,6 +58,7 @@ export function SignInScreen() {
         <Button tone="filled" type="submit" disabled={busy || !email || !password}>
           {busy ? "Signing in…" : "Sign in"}
         </Button>
+        <Button tone="text" onClick={() => void router.push("/owner/forgot-password")}>Forgot your password?</Button>
         <Button tone="text" onClick={() => void router.push("/login")}>Sign in on a terminal instead</Button>
       </form>
     </main>

@@ -101,6 +101,26 @@ describe('The seed matches rights-matrix.json (T6 phase 2)', () => {
     expect(actual.size).toBeGreaterThan(250);
   });
 
+  // J1 (RF S22, second half): the file itself carries the row, with the five holders the seed
+  // gives, and the two till routes (T15 2b(c)) are named under the keys that guard them.
+  it('the matrix file has a row for pos:menu:availability:write and names the two till routes', () => {
+    const file = matrix.keys as Record<string, { current?: string[]; proposed?: string[]; endpoints?: string[] }>;
+    const row = file['pos:menu:availability:write'];
+    expect(row).toBeDefined();
+    expect([...(row?.proposed ?? row?.current ?? [])].sort()).toEqual(
+      ['Bartender', 'Chef', 'Manager', 'Owner', 'Supervisor'],
+    );
+    expect((actual.get('pos:menu:availability:write') ?? []).filter((r) => matrix.roles.includes(r)).sort()).toEqual(
+      ['Bartender', 'Chef', 'Manager', 'Owner', 'Supervisor'],
+    );
+    expect(file['onboarding:invitation:write']?.endpoints ?? []).toContain(
+      'POST /api/onboarding/invitations/:id/accept-on-till',
+    );
+    expect(file['auth:credential-reset:write']?.endpoints ?? []).toContain(
+      'POST /api/hr/employees/:id/credential-reset/complete-on-till',
+    );
+  });
+
   it('the deferred keys have no row and no holder (decision D8)', () => {
     for (const k of DEFERRED_KEYS) expect([k, rows.has(k)]).toEqual([k, false]);
   });

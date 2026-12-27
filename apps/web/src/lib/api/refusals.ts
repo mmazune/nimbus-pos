@@ -16,6 +16,19 @@ export const REFUSAL_WORDS: Readonly<Record<string, string>> = {
   TILL_COUNTED: "The till was counted meanwhile. A manager writes a correction now.",
   PAYMENT_PENDING: "A payment is waiting on this bill. Confirm it or change its method first.",
   IDEMPOTENCY_KEY_PAYLOAD_MISMATCH: "This was already sent with other details. Look at the bill before trying again.",
+  // J1: T15's refusals (T15 report, section 6), each as a sentence and the way forward.
+  INTENT_ABOVE_BALANCE: "That is more than the bill has left to pay. Ask the guest's phone for the amount left, or less.",
+  MOMO_REFERENCE_USED: "That mobile money reference already paid this bill. Check the code on the guest's message.",
+  ITEM_ON_OPEN_COUNT: "This item is already on a count that is still open. Finish or close that count first.",
+  PO_ALREADY_RECEIVED: "This order was already received. Look at the store's stock before receiving anything again.",
+  ANSWER_THE_REQUEST: "This discount was asked on a terminal. Answer it in Approvals, on its request.",
+  JOB_TAKEN_BY_ANOTHER: "Another printer station took this job. Let that station finish it, or wait two minutes for it to come back.",
+  IDEMPOTENCY_OUTCOME_UNKNOWN: "We are not sure this went through. Look at the bill before you try again.",
+  PAYMENT_NOT_PENDING: "This payment is no longer waiting. Look at the bill: it was settled or stopped already.",
+  NO_LIVE_RESET: "No password reset is waiting for this person. Start a reset first, then finish it on this till.",
+  TARGET_HOLDS_MORE_RIGHTS: "This account will hold rights you do not have. Ask the Owner to open it on the till.",
+  REFUND_NOT_AWAITING_REFERENCE: "This refund is not waiting for a reference. Look at the bill's refunds.",
+  TABLE_HAS_OPEN_ORDER: "This table already has an open bill. Open that bill, or split it if the guests pay apart.",
 };
 
 /** The refusal's code from the server's answer (`details.code`), or null. */

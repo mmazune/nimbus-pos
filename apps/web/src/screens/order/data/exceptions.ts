@@ -49,6 +49,11 @@ export function confirmPending(ctx: Ctx, paymentId: string, reference: string) {
   return apiRequest(`/api/payments/${paymentId}/confirm-pending`, { ...ctx, method: "POST", body: { reference }, headers: { "Idempotency-Key": stableKey("confirm", paymentId, reference) } });
 }
 
+/** J1 (RF S1): a manager's way out of a payment that will never arrive; it becomes FAILED with the reason. */
+export function cancelPending(ctx: Ctx, paymentId: string, reason: string) {
+  return apiRequest<{ paymentId: string; status: string }>(`/api/payments/${paymentId}/cancel-pending`, { ...ctx, method: "POST", body: { reason }, headers: { "Idempotency-Key": stableKey("stop-waiting", paymentId, reason.slice(0, 40)) } });
+}
+
 export function changeMethod(ctx: Ctx, paymentId: string, body: { method: "CASH" | "CARD" | "MOMO" | "BANK_TRANSFER"; reason: string; supervisorPin?: string; reference?: string }) {
   return apiRequest(`/api/payments/${paymentId}/change-method`, { ...ctx, method: "POST", body, headers: { "Idempotency-Key": oneKey("method") } });
 }

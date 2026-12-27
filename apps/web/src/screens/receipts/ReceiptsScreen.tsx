@@ -15,6 +15,7 @@ import { validateRefundInput } from "@/lib/cashier/refund-validation";
 import { createCashierRefund, listCashierOrderRefunds } from "@/lib/cashier/refunds";
 
 import { ChangeMethodSheet } from "./ChangeMethodSheet";
+import { MoneyToSendBack } from "./MoneyToSendBack";
 import { apiRequest } from "@/lib/api/client";
 
 import { groupCents, shortName, toCents } from "../floor/floor-model";
@@ -222,10 +223,13 @@ export function ReceiptsScreen() {
         <div className="flex flex-col gap-kit-4">
           {(billRefundsQ.data ?? []).map((r) => {
             const st = deriveRefundStatus(r.status);
+            // J1 (RF S16): a mobile-money refund agreed but not yet sent back waits for its reference.
+            const awaiting = Boolean((r as { metadata?: { awaitingReference?: boolean } | null }).metadata?.awaitingReference) && st.status === "PENDING";
+            const approved = Boolean((r as { approvedById?: string | null }).approvedById);
             return (
               <div key={r.id} className="flex items-center justify-between gap-kit-12">
-                <Text variant="sup" tone={st.approvalRequired ? "amber" : "muted"}>
-                  {st.approvalRequired ? "Refund waiting for approval" : `Refund ${st.label.toLowerCase()}`}
+                <Text variant="sup" tone={st.approvalRequired || awaiting ? "amber" : "muted"}>
+                  {awaiting && approved ? "Refund waiting for its reference" : st.approvalRequired ? "Refund waiting for approval" : `Refund ${st.label.toLowerCase()}`}
                 </Text>
                 <Text variant="body" strong>{`− ${groupCents(toCents(r.amount ?? 0))}`}</Text>
               </div>
@@ -357,6 +361,7 @@ export function ReceiptsScreen() {
     return (
       <div className="flex flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14">
         {top}
+        <MoneyToSendBack token={token} branch={branch} enabled={ready && canRefund} />
         <Card label="Bills">
           {listed.length ? (
             <RowGroup>
@@ -398,6 +403,7 @@ export function ReceiptsScreen() {
     <div className="flex min-h-0 flex-1 gap-kit-20 px-kit-24 py-kit-16">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-kit-16">
         {top}
+        <MoneyToSendBack token={token} branch={branch} enabled={ready && canRefund} />
         <div className="min-h-0 flex-1 overflow-y-auto">
           <ListTable
             label="Bills"
@@ -459,6 +465,9 @@ export function RefundSheet({
   const chosen = usable.find((p) => p.id === paymentId) ?? usable[0];
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
+  // J1 (RF S16): a mobile-money refund asks for the network's reference of the send.
+  const [reference, setReference] = useState("");
+  const mobile = ["MOMO", "MOBILE_MONEY"].includes(String(chosen?.method ?? "").toUpperCase());
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -481,13 +490,21 @@ export function RefundSheet({
         token,
         branchId: branch,
         orderId,
-        idempotencyKey: keys.for(`${chosen.id}|${amount}|${reason.trim()}`, () => buildCashierIdempotencyKey({ operation: "refund-create", orderId, method: chosen.id })),
-        input: { paymentId: chosen.id, amount: Number(amount.replace(/,/g, "")), reason: reason.trim(), metadata: { source: "t1_receipts" } },
+        idempotencyKey: keys.for(`${chosen.id}|${amount}|${reason.trim()}|${mobile ? reference.trim() : ""}`, () => buildCashierIdempotencyKey({ operation: "refund-create", orderId, method: chosen.id })),
+        input: {
+          paymentId: chosen.id,
+          amount: amount.replace(/,/g, "").trim(),
+          reason: reason.trim(),
+          ...(mobile && reference.trim() ? { reference: reference.trim() } : {}),
+          metadata: { source: "t1_receipts" },
+        },
       });
       keys.done();
       const needs = (created as { needs?: string | null; approvalRequestId?: string | null }).needs ?? null;
       const requestId = (created as { approvalRequestId?: string | null }).approvalRequestId ?? null;
-      if (needs === "MANAGER" && requestId) {
+      if (needs === "REFERENCE") {
+        setDone("Saved. Send the money from the venue’s phone, then type the network’s reference under Money to send back. Until then it is not given back.");
+      } else if (needs === "MANAGER" && requestId) {
         setWaiting({ requestId, amount: amount.replace(/,/g, "") });
         setDone("This bill was paid on an earlier day, so the refund needs a manager. Nothing goes back until a manager approves.");
         setPinOpen(true);
@@ -517,7 +534,13 @@ export function RefundSheet({
         onAnswered={(r) => {
           setPinOpen(false);
           setWaiting(null);
-          setDone(r.status === "APPROVED" ? "A manager approved it. Refund recorded." : "A manager declined the refund. Nothing went back.");
+          setDone(
+            r.status !== "APPROVED"
+              ? "A manager declined the refund. Nothing went back."
+              : mobile && !reference.trim()
+                ? "A manager approved it. Send it from the venue’s phone, then type the reference under Money to send back."
+                : "A manager approved it. Refund recorded.",
+          );
           onDone();
         }}
         onLater={() => setPinOpen(false)}
@@ -583,6 +606,17 @@ export function RefundSheet({
             <Field label="Amount, UGX" value={amount} onChange={setAmount} inputMode="numeric" required error={tried ? check.amountError : undefined} />
             <Field label="Why" value={reason} onChange={setReason} required error={tried ? check.reasonError : undefined} placeholder="Dish sent back" />
           </div>
+          {mobile ? (
+            <Field
+              label="Network reference"
+              value={reference}
+              onChange={(v) => setReference(v.slice(0, 64))}
+              name="refund-reference"
+              autoComplete="off"
+              placeholder="From the network's message"
+              hint="If you have not sent it yet, leave it empty: it waits under Money to send back."
+            />
+          ) : null}
           <Text variant="small" tone="muted" data-refund-rule>
             On the day it was paid a supervisor refunds at once. After that it needs a manager.
           </Text>

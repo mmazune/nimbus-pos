@@ -13,6 +13,19 @@ test.describe.configure({ mode: "serial" });
 const log: Record<string, unknown> = {};
 test.afterAll(() => saveJson("phase2-menu-measured.json", log));
 
+// J1 (RF S23): each case voids the orders it opened (voided, never deleted), as
+// e2e/rf/decision35.spec.ts does, so a second run on the same database starts from the same
+// tables and counts one round, and later suites find these tables free.
+const TABLES = ["M14", "T03", "V06", "M03", "M08"];
+test.afterEach(async () => {
+  const manager = await as("manager1");
+  for (const label of TABLES) {
+    const table = await tableByLabel(label);
+    const open = await api<{ data: Array<{ id: string }> }>(manager.token, "GET", `/pos/orders?tableId=${table.id}&excludeStatus=CLOSED,VOIDED`);
+    for (const o of open.data) await api(manager.token, "POST", `/pos/orders/${o.id}/void`, { reason: "Menu case: table freed for the next run" });
+  }
+});
+
 const lamb = (page: Page) => page.getByRole("button", { name: /^Lamb chops,/ });
 
 async function toGrill(page: Page) {

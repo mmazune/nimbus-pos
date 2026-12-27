@@ -585,7 +585,12 @@ export class MoneyExceptionsService {
           } as Prisma.InputJsonValue,
         },
       });
-      if (c.count !== 1) throw new ConflictException('This payment is not pending');
+      // J1: the refusal carries a code, so the screen can say it in plain words.
+      if (c.count !== 1)
+        throw new ConflictException({
+          code: 'PAYMENT_NOT_PENDING',
+          message: 'This payment is not pending',
+        });
       await this.alerts.clear(tx, ctx, 'PAYMENT_PENDING', 'Payment', p.id, 'cancelled');
     });
     await this.log(me, 'PAYMENT_PENDING_CANCELLED', ctx, 'Payment', p.id, {

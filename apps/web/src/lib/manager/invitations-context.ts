@@ -17,10 +17,8 @@ import type { ManagerInvitationCreateResult, ManagerInvitationRow } from "@/lib/
 /**
  * Manager Invitations — React Query binding (Track B6).
  *
- * The one-time `tempPassword`/`invitationToken` returned from a create mutation
- * live ONLY in the caller's `mutation.data` for the lifetime of this hook —
- * never cached, never part of a query key — same rule `staff-context.ts` follows
- * for the Quick-PIN one-time secret.
+ * J1 (T15): a create answers no secret at all; the person types their own
+ * password on the till (screens/manager/InvitationsScreen, the screen in use).
  */
 
 function useManagerInvitationsSession() {

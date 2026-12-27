@@ -215,7 +215,7 @@ test("writes from the screens reach the server", async ({ browser }) => {
   await expect(lap.getByText(/is active again\./)).toBeVisible();
   expect([200, 201]).toContain(await pinLogin(waiter.pin));
   await lap.getByRole("button", { name: /PIN reset$/ }).click();
-  await expect(lap.locator("[data-setup-code]")).toBeVisible();
+  await expect(lap.locator("[data-pin-handover]")).toBeVisible();
   expect(await pinLogin(waiter.pin)).toBeGreaterThanOrEqual(400);
   await lap.context().close();
 });

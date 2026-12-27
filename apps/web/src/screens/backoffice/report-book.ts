@@ -271,18 +271,22 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     view: (a) => ({
       tiles: [
         { key: "value", label: "Paid, UGX", value: moneyCell(a.totals.value), line: plural(n(a.totals.bills), "bill") },
+        // J1 (RF S3): what went back, and what was kept, beside what was paid.
+        { key: "refunded", label: "Given back, UGX", value: moneyCell(a.totals.refunded ?? 0), line: `kept ${moneyCell(a.totals.net ?? a.totals.value)}` },
         { key: "people", label: "Waiters", value: String(a.rows.length), line: "with a paid bill" },
         { key: "avg", label: "Usual bill, UGX", value: n(a.totals.bills) ? figure(cents(a.totals.value) / BigInt(n(a.totals.bills))) : "—", line: "average" },
       ],
       columns: [
-        { key: "waiter", label: "Waiter", span: 4, strong: true, cell: (r) => String(r.waiter ?? "Someone") },
-        { key: "bills", label: "Bills", span: 2, align: "end", cell: (r) => intCell(r.bills) },
-        { key: "tables", label: "Tables", span: 2, align: "end", cell: (r) => intCell(r.tables) },
+        { key: "waiter", label: "Waiter", span: 2, strong: true, cell: (r) => String(r.waiter ?? "Someone") },
+        { key: "bills", label: "Bills", span: 1, align: "end", cell: (r) => intCell(r.bills) },
+        { key: "tables", label: "Tables", span: 1, align: "end", cell: (r) => intCell(r.tables) },
         { key: "value", label: "Paid, UGX", span: 2, align: "end", cell: (r) => moneyCell(r.value) },
+        { key: "refunded", label: "Given back", span: 2, align: "end", cell: (r) => moneyCell(r.refunded ?? 0) },
+        { key: "net", label: "Kept, UGX", span: 2, align: "end", cell: (r) => moneyCell(r.net ?? r.value) },
         { key: "avg", label: "Usual bill", span: 2, align: "end", cell: (r) => moneyCell(r.averageBill) },
       ],
       rows: a.rows,
-      phone: (r) => ({ title: String(r.waiter ?? "Someone"), line: `${plural(n(r.bills), "bill")} · usual ${moneyCell(r.averageBill)}`, value: moneyCell(r.value) }),
+      phone: (r) => ({ title: String(r.waiter ?? "Someone"), line: `${plural(n(r.bills), "bill")} · given back ${moneyCell(r.refunded ?? 0)} · kept ${moneyCell(r.net ?? r.value)}`, value: moneyCell(r.value) }),
       // T14 (review round 1): no side panel; it repeated a column of the table.
       side: [],
       note: "Paid bills, counted to the waiter who opened them. A waiter sees their own figures on Me.",
@@ -645,9 +649,15 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     title: "Waste by reason",
     line: "What we threw away, why, and what it cost",
     view: (a, l) => ({
-      tiles: [
-        { key: "waste", label: "Thrown away, UGX", value: figure(abs(cents(a.totals.value))), line: plural(a.rows.length, "entry", "entries") },
-      ],
+      tiles: (() => {
+        // J1 (RF S18): stock lost between stores is waste too, and is named apart.
+        const lost = a.rows.filter((r) => r.reason === "TRANSIT_LOSS");
+        const lostSum = lost.reduce((s, r) => s + abs(cents(r.value)), 0n);
+        return [
+          { key: "waste", label: "Thrown away, UGX", value: figure(abs(cents(a.totals.value))), line: plural(a.rows.length, "entry", "entries") },
+          { key: "lost", label: "Lost between stores, UGX", value: figure(lostSum), line: lost.length ? plural(lost.length, "delivery", "deliveries") + " short" : "none short" },
+        ];
+      })(),
       columns: [
         { key: "item", label: "Thrown away, biggest first", span: 3, strong: true, cell: (r) => String(r.item ?? "") },
         { key: "why", label: "Why", span: 2, cell: (r) => (r.reason ? word("stockReason", r.reason) : word("moveType", r.type)) },

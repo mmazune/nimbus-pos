@@ -40,6 +40,8 @@ type AuthContextValue = WaiterSessionState & {
   loginWithPassword: (email: string, password: string) => Promise<AuthMeResponse>;
   loginWithPin: (branchId: string, pin: string) => Promise<AuthMeResponse>;
   loadMe: (tokenOverride?: string, options?: { keepAuthenticated?: boolean }) => Promise<AuthMeResponse>;
+  /** J1: read the rights of another branch the person works in (the manager's branch switch). */
+  readRightsOf: (branchId: string) => Promise<void>;
   logout: () => Promise<void>;
   clearSession: () => void;
 };
@@ -81,6 +83,25 @@ function authMeFromBranchLogin(response: LoginResponse): AuthMeResponse | null {
   };
 }
 
+/**
+ * J1 (T15 R1): the rights of the branch in use. The API narrows `/api/auth/me` to the branch named in
+ * `X-Branch-Id`, so a person who is a Waiter here and a Supervisor in another branch sees a waiter's
+ * menus here. The token's own list (the union over every branch) is never used for a menu or a button.
+ */
+async function withBranchRights(token: string, base: AuthMeResponse, branchId?: string | null): Promise<AuthMeResponse> {
+  const branch = branchId || base.context.defaultBranchId || resolveDefaultMembership(base)?.branchId || null;
+  if (!branch) return { ...base, rightsBranchId: null };
+  const scoped = await getMeRequest(token, branch);
+  return {
+    ...base,
+    roles: scoped.roles,
+    permissions: scoped.permissions,
+    memberships: base.memberships.length ? base.memberships : scoped.memberships,
+    employee: base.employee ?? scoped.employee ?? null,
+    rightsBranchId: branch,
+  };
+}
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient();
   const restoredRef = useRef(false);
@@ -115,7 +136,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setAuthError(null);
 
       try {
-        const me = await getMeRequest(token);
+        const me = await withBranchRights(token, await getMeRequest(token));
         setUser(me);
         setStatus("authenticated");
         return me;
@@ -141,13 +162,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (options?.useBranchSession) {
         const immediateSession = authMeFromBranchLogin(response);
         if (immediateSession) {
-          setUser(immediateSession);
+          // J1: the session's branch is known from the sign-in, so its rights are read before the
+          // first screen draws: no button appears from the token's list and then goes away.
+          const branchSession = await withBranchRights(nextTokens.accessToken, immediateSession, response.session?.branchId);
+          setUser(branchSession);
           setStatus("authenticated");
           setAuthError(null);
-          void loadMe(nextTokens.accessToken, { keepAuthenticated: true }).catch(() => {
-            // The immediate branch session remains usable; auth errors still clear through loadMe.
-          });
-          return immediateSession;
+          return branchSession;
         }
       }
       const me = await loadMe(nextTokens.accessToken);
@@ -186,6 +207,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     },
     [applyLogin, clearSession],
+  );
+
+  const readRightsOf = useCallback(
+    async (branchId: string) => {
+      const token = tokens?.accessToken;
+      if (!token || !user || user.rightsBranchId === branchId) return;
+      const next = await withBranchRights(token, user, branchId);
+      setUser(next);
+    },
+    [tokens, user],
   );
 
   const logout = useCallback(async () => {
@@ -240,6 +271,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       loginWithPassword,
       loginWithPin,
       loadMe,
+      readRightsOf,
       logout,
       clearSession,
     }),
@@ -247,6 +279,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       authError,
       clearSession,
       loadMe,
+      readRightsOf,
       loginWithPassword,
       loginWithPin,
       logout,

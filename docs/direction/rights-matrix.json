@@ -338,7 +338,11 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": true,
-   "description": "Trigger a one-time credential-reset token for a password-login staff member; the token is never returned to the caller"
+   "description": "Trigger a one-time credential-reset token for a password-login staff member; the token is never returned to the caller",
+   "endpoints": [
+    "POST /api/hr/employees/:id/credential-reset",
+    "POST /api/hr/employees/:id/credential-reset/complete-on-till"
+   ]
   },
   "auth:quick-pin:read": {
    "current": [
@@ -1033,7 +1037,12 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": true,
-   "description": "Resend or revoke org invitations"
+   "description": "Resend or revoke org invitations, and open one on the venue till for the person to type their own password",
+   "endpoints": [
+    "POST /api/onboarding/invitations/:id/resend",
+    "POST /api/onboarding/invitations/:id/accept-on-till",
+    "PATCH /api/onboarding/invitations/:id/revoke"
+   ]
   },
   "onboarding:read": {
    "current": [
@@ -2290,6 +2299,25 @@
    "usedByGuard": true,
    "description": "Read menu categories and items"
   },
+  "pos:menu:availability:write": {
+   "current": [
+    "Owner",
+    "Manager",
+    "Supervisor",
+    "Bartender",
+    "Chef"
+   ],
+   "hasPermissionRow": true,
+   "usedByGuard": true,
+   "description": "Mark a menu item sold out or back on, or set a number left (T2 phase 1 / E2)",
+   "ruling": "RF S22 (J1): the holders the seed has given since T2, recorded in packages/db/prisma/rights-rulings.ts by T15; nobody's rights change.",
+   "endpoints": [
+    "POST /api/menu/availability/reset",
+    "POST /api/menu/items/:id/sold-out",
+    "POST /api/menu/items/:id/available",
+    "PUT /api/menu/items/:id/left"
+   ]
+  },
   "pos:menu:write": {
    "current": [
     "Owner",
@@ -2739,7 +2767,12 @@
     "Manager",
     "Supervisor"
    ],
-   "ruling": "07 Money: refund after close: same day supervisor, later manager. Not waiter or cashier."
+   "ruling": "07 Money: refund after close: same day supervisor, later manager. Not waiter or cashier.",
+   "endpoints": [
+    "POST /api/pos/orders/:id/refunds",
+    "GET /api/pos/refunds/awaiting-reference (J1: Money to send back)",
+    "POST /api/pos/refunds/:id/reference (J1: the network's reference completes a mobile-money refund)"
+   ]
   },
   "pos:refund:read": {
    "current": [

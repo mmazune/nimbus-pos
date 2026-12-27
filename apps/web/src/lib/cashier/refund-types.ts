@@ -45,9 +45,12 @@ export type CashierRefundApi = {
 
 export type CreateCashierRefundInput = {
   paymentId: string;
-  amount: number;
+  /** J1 (T14 asked): a decimal string ("2500"), never a float. */
+  amount: string;
   reason: string;
   provider?: string;
+  /** J1 (RF S16): the network's reference for a mobile-money send, up to 64 characters. */
+  reference?: string;
   metadata?: Record<string, unknown>;
 };
 

@@ -7,6 +7,8 @@ import { DataTable, Fact, SheetLayer, TextInput } from "@/components/kit/laptop"
 import { apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
 import { BO, boError, useBoQuery, useBoWrite } from "@/lib/backoffice/api";
 import { shortName, type Employee } from "@/lib/backoffice/people";
+import { handOverPinSetup } from "@/lib/auth/pin-handover";
+import { TillPasswordStep } from "@/screens/manager/TillPasswordStep";
 import { useBackOffice } from "@/lib/backoffice/session";
 import { clock, dateLabel } from "@/lib/backoffice/time";
 import { BackOfficeShell } from "@/screens/backoffice/BackOfficeShell";
@@ -46,9 +48,79 @@ function pinWord(p: PinStatus | undefined): { tone: "green" | "amber" | "neutral
  * Staff (drawings Manager-Staff, Manager-Person and their phone versions) on
  * the safe people list (no private fields, no pay: R14), the branch's
  * memberships for each person's role, and T6's PIN routes. A PIN is only ever
- * set by its owner: adding a person or sending a reset gives a setup code to
- * hand over, never a PIN. Suspend stops the PIN at once; nothing is deleted.
+ * set by its owner: adding a person or sending a reset opens the PIN step on
+ * this till for them (J1: the code itself is never shown), never a PIN. Suspend stops the PIN at once; nothing is deleted.
  */
+type ResetStatus = { userId: string; pending: boolean; expiresAt: string | null; triggeredAt: string | null };
+
+/**
+ * J1 (T15 2b(c), section 6): a password account's way back in. "Start a reset" stops the old
+ * password; "Finish on this till" opens the till step where the person types a new one
+ * (complete-on-till). No token is shown or held: the API answers only when the reset runs out.
+ */
+function PasswordAccess({ person, role, phone }: { person: Employee; role: string; phone: boolean }) {
+  const s = useBackOffice();
+  const can = s.permissions.has("auth:credential-reset:write");
+  const status = useBoQuery<ResetStatus>(["staff", "reset", person.id], can ? `/api/hr/employees/${person.id}/credential-reset` : null);
+  const write = useBoWrite([["staff", "reset", person.id]]);
+  const [said, setSaid] = useState<{ tone: "amber" | "red" | "green"; text: string } | null>(null);
+  const [onTill, setOnTill] = useState(false);
+  const first = person.firstName;
+  const who = shortName(person.firstName, person.lastName).replace(/\.$/, "");
+
+  if (onTill && s.token && s.branchId) {
+    return (
+      <TillPasswordStep
+        target={{ kind: "reset", id: person.id, who, role, email: person.email ?? null, expiresAt: status.data?.expiresAt ?? null }}
+        token={s.token}
+        branchId={s.branchId}
+        venue={s.branchName || "Nimbus POS"}
+        openedBy={s.name}
+        onClose={(saved) => {
+          setOnTill(false);
+          void status.refetch();
+          setSaid(saved ? { tone: "green", text: `${who} has a new password, typed by ${first} alone.` } : null);
+        }}
+      />
+    );
+  }
+
+  async function start() {
+    setSaid(null);
+    try {
+      await write.mutateAsync({ method: "POST", path: `/api/hr/employees/${person.id}/credential-reset`, body: {} });
+      await status.refetch();
+      setSaid({ tone: "amber", text: `${who}’s old password has stopped working. Finish the reset on this till with ${first} here.` });
+    } catch (e) {
+      setSaid({ tone: "red", text: boError(e) });
+    }
+  }
+
+  const pending = Boolean(status.data?.pending);
+  return (
+    <div className="flex flex-col gap-kit-8" data-password-access>
+      <Text variant="sup" tone="muted">This role signs in with an email and a password, not a PIN.</Text>
+      {can ? (
+        <>
+          <Text variant="small" tone="muted">
+            {pending
+              ? `A reset is waiting${status.data?.expiresAt ? `, until ${clock(status.data.expiresAt)}` : ""}. Open it on this till and hand the screen to ${first}; you never see the password.`
+              : `If ${first} forgets the password, start a reset, then finish it on this till with ${first} here.`}
+          </Text>
+          {said ? <Banner tone={said.tone} title={said.text} /> : null}
+          {pending ? (
+            <Button tone="tonal" size={phone ? "touch" : "laptop"} onClick={() => setOnTill(true)}>Finish on this till</Button>
+          ) : (
+            <Button tone="tonal" size={phone ? "touch" : "laptop"} disabled={write.isPending || !status.data || person.status !== "ACTIVE"} onClick={() => void start()}>
+              {write.isPending ? "Starting…" : "Start a password reset"}
+            </Button>
+          )}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 export function StaffScreen({ personId }: { personId?: string }) {
   const router = useRouter();
   const s = useBackOffice();
@@ -154,13 +226,24 @@ export function StaffScreen({ personId }: { personId?: string }) {
   }
 
   const who = code ? code.who.replace(/\.$/, "") : "";
+  // J1 (T15 section 6): no code on screen. The manager opens the PIN step on this till and hands
+  // the screen over; the one-time code goes there in memory only (lib/auth/pin-handover).
   const codeCard = code ? (
-    <Card label="Setup code" padding="roomy">
-      <div className="flex flex-col gap-kit-8" data-setup-code>
-        <Text variant="cap" tone="muted">{`Setup code for ${who}`}</Text>
-        <Text variant="title" as="p">{code.token}</Text>
-        <Text variant="sup">{`Hand this code to ${who}. On a terminal they open “Set my PIN”, type the code, then choose their own PIN twice. It works once, until ${clock(code.expiresAt)}. Nobody else sees their PIN.`}</Text>
-        <Button tone="tonal" onClick={() => setCode(null)}>Done, it is handed over</Button>
+    <Card label="Their PIN" padding="roomy">
+      <div className="flex flex-col gap-kit-8" data-pin-handover>
+        <Text variant="cap" tone="muted">{`${who} chooses a PIN`}</Text>
+        <Text variant="sup">{`Open it on this till and hand the screen to ${who}. They type their own PIN twice; you never see it. It works once, until ${clock(code.expiresAt)}.`}</Text>
+        <Button
+          tone="tonal"
+          onClick={() => {
+            handOverPinSetup(code.token, who);
+            setCode(null);
+            void router.push("/pin/set");
+          }}
+        >
+          Open on this till
+        </Button>
+        <Button tone="text" onClick={() => setCode(null)}>Later</Button>
       </div>
     </Card>
   ) : null;
@@ -212,7 +295,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
                   </Button>
                 </>
               ) : (
-                <Text variant="sup" tone="muted">This role signs in with an email and a password, not a PIN.</Text>
+                <PasswordAccess person={person} role={roleOf(person.userId)} phone={phone} />
               )}
             </div>
           </Card>
@@ -240,7 +323,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
       <Sheet
         placement="side"
         title="Add a person"
-        summary="They set their own PIN with a setup code"
+        summary="They choose their own PIN on this till"
         onClose={() => setAdding(false)}
         footer={
           <>

@@ -1,7 +1,8 @@
 /**
  * T8 phase 2 — "Set your own PIN" (drawings PIN-Set-Own and PIN-Set-Own-Phone), on T6's setup
- * token: a manager's onboarding or reset answers a one-time `pinSetup.setupToken`; it reaches this
- * terminal in the link's fragment (`/pin/set#token=…`, never sent to a server log) or is typed here.
+ * code (T15 D11): a manager's onboarding or reset answers it, and since J1 it reaches this step only
+ * in the tab's memory, when the manager presses "Open on this till" (lib/auth/pin-handover). It is
+ * never shown, typed, put in the address bar or stored.
  * The person types their PIN twice; it goes once to `POST /api/auth/pin-setup` and nowhere else.
  * Nobody else sees it: the manager's screen never had it, and this screen draws only dots.
  *
@@ -11,10 +12,11 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
-import { Button, Card, Field, Pill, PinDots, PinKeys, SlimHeader, Text } from "@/components/kit";
+import { Button, Card, Pill, PinDots, PinKeys, SlimHeader, Text } from "@/components/kit";
 import { useStationTerminalLabel } from "@/components/pos-shell/station";
 import { apiRequest } from "@/lib/api/client";
 import { station } from "@/lib/auth/landing";
+import { takePinSetup } from "@/lib/auth/pin-handover";
 
 type Check = { firstName: string | null; displayName: string | null; pinLength: number; purpose: string; expiresAt: string };
 type Step = "code" | "first" | "again" | "done";
@@ -30,8 +32,8 @@ function refusal(code: string | null, status: number) {
   if (code === "PIN_TAKEN") return "Choose a different PIN.";
   if (code === "PIN_MISMATCH") return "The two did not match. Start again.";
   if (code === "PIN_FORMAT") return "Use numbers only, the length shown.";
-  if (status === 404) return "That setup code is not known. Ask a manager for a new one.";
-  if (status === 409) return "That setup code has been used or has run out. Ask a manager for a new one.";
+  if (status === 404) return "This PIN step is not known. Ask a manager to open it again.";
+  if (status === 409) return "This PIN step was used or has run out. Ask a manager to open it again.";
   return "The terminal could not set the PIN. Try again.";
 }
 
@@ -65,14 +67,14 @@ export function SetPinScreen() {
 
   useEffect(() => {
     setVenue(station.venueName());
-    const m = /(?:^|[#&])token=([^&]+)/.exec(window.location.hash);
-    if (m) {
-      const t = decodeURIComponent(m[1]);
-      setToken(t);
-      // The code leaves the address bar at once; it stays only in this screen's memory.
-      window.history.replaceState(null, "", window.location.pathname);
-      void checkToken(t);
+    // J1: the code comes from the manager's "Open on this till", in memory only; never typed,
+    // shown or carried in the address.
+    const h = takePinSetup();
+    if (h) {
+      setToken(h.code);
+      void checkToken(h.code);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const len = check?.pinLength ?? 6;
@@ -131,13 +133,13 @@ export function SetPinScreen() {
       <Card padding="roomy" label="Set your own PIN">
         <div className="flex flex-col gap-kit-16" data-pin-code>
           <Text variant="h" as="h2">Set your own PIN</Text>
-          <Text variant="body" tone="muted">Type the setup code a manager gave you. It works once; with it you choose your own PIN and nobody else sees it.</Text>
-          <Field label="Setup code" value={token} onChange={setToken} name="setupCode" autoComplete="off" />
+          {busy ? (
+            <Text variant="body" tone="muted">Opening your PIN step…</Text>
+          ) : (
+            <Text variant="body" tone="muted">A manager opens this for you on the till, from Staff. Then you choose your own PIN and nobody else sees it.</Text>
+          )}
           {error ? <Text variant="sup" tone="red">{error}</Text> : null}
-          <Button tone="filled" disabled={busy || !token.trim()} onClick={() => void checkToken(token)}>
-            {busy ? "Checking…" : "Continue"}
-          </Button>
-          <Button tone="text" onClick={() => void router.replace("/lock")}>Back to the lock screen</Button>
+          <Button tone="filled" onClick={() => void router.replace("/lock")}>Back to the lock screen</Button>
         </div>
       </Card>
     );
