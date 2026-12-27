@@ -118,7 +118,7 @@ test("Staff, a new person's PIN hand-over, phone", async ({ browser }) => {
   const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: who.first, lastName: who.last, phone: `+256700000${who.digits}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
   const page = await office(browser, "manager1", PHONE);
   await page.goto(`/manager/staff/directory/${made.employee?.id ?? made.id}`);
-  await page.getByRole("button", { name: /a PIN reset$/ }).first().click();
+  await page.getByRole("button", { name: /(a PIN reset|choose a PIN)$/ }).first().click();
   await expect(page.locator("[data-pin-handover]").first()).toBeVisible({ timeout: 15_000 });
   await shot(page, "Staff-Pin-Handover-Phone");
 });

@@ -148,12 +148,14 @@ export function ReceiveScreen() {
   const [lines, setLines] = useState<RLine[]>([{ key: `r${++seq}`, inventoryItemId: "", amount: "", unitCost: "" }]);
   const [result, setResult] = useState<DeliveryLine[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [receivedAlready, setReceivedAlready] = useState(false);
   const sorted = useMemo(() => [...items.items].sort((a, b) => a.name.localeCompare(b.name)), [items.items]);
   const main = stores.data?.stores.find((s) => s.kind === "MAIN");
   const total = lines.reduce((a, l) => a + (l.amount && l.unitCost ? (toCents(l.amount) * toCents(l.unitCost)) / 100n : 0n), 0n);
 
   async function receive() {
     setError(null);
+    setReceivedAlready(false);
     try {
       const r = (await write.mutateAsync({
         method: "POST",
@@ -173,6 +175,8 @@ export function ReceiveScreen() {
     } catch (e) {
       const code = boCode(e);
       setError(code === "NO_KIND" ? "One item has no kind yet (piece, weight or volume). Set it on the item first." : boError(e));
+      // J1: already received means nothing to type again: the way forward is the store's stock.
+      setReceivedAlready(code === "PO_ALREADY_RECEIVED");
     }
   }
 
@@ -231,8 +235,8 @@ export function ReceiveScreen() {
                 );
               })}
               <Button tone="text" icon="plus" size={phone ? "touch" : "laptop"} onClick={() => setLines([...lines, { key: `r${++seq}`, inventoryItemId: "", amount: "", unitCost: "" }])}>Add a line</Button>
-              {error ? <Banner tone="red" title={error} /> : null}
-              <Button tone="filled" size={phone ? "touch" : "laptop"} disabled={write.isPending || !lines.some((l) => l.inventoryItemId && l.amount && l.unitCost)} onClick={() => void receive()}>
+              {error ? <Banner tone="red" title={error} action={receivedAlready ? { label: "Look at the stock", filled: true, onClick: () => void router.push("/manager/stock") } : undefined} /> : null}
+              <Button tone={receivedAlready ? "tonal" : "filled"} size={phone ? "touch" : "laptop"} disabled={write.isPending || !lines.some((l) => l.inventoryItemId && l.amount && l.unitCost)} onClick={() => void receive()}>
                 {write.isPending ? "Receiving…" : `Receive${total > 0n ? ` · ${ugx(total)}` : ""}`}
               </Button>
             </div>

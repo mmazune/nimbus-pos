@@ -25,7 +25,7 @@ test.beforeAll(async () => {
   // T5's menu case opens T03, V06, M03, M08 and M14 for its own waiters: never take them here (T8 decision 30).
   const vip = tables.filter((t) => t.floorPlan?.name === "VIP" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
   const table = vip[Date.now() % vip.length];
-  const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: table.id });
+  const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: table.id, secondBill: true });
   // 5 × 42,000 = 210,000: room for a refund above the demo org's approval limit (UGX 150,000)
   await apiCall("waiter", `/pos/orders/${order.id}/items`, "POST", { menuItemId: await mainItemId(), quantity: 5 });
   await apiCall("waiter", `/pos/orders/${order.id}/send`, "POST", {});

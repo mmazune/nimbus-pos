@@ -6,7 +6,7 @@
       "status": 200
     }
   ],
-  "twoLeftSeenAfterMs": 18,
+  "twoLeftSeenAfterMs": 34,
   "A-2-left-1280": {
     "sideways": 0,
     "clipped": [],
@@ -18,7 +18,7 @@
       "height": 800
     }
   },
-  "soldOutSeenAfterMs": 4518,
+  "soldOutSeenAfterMs": 4548,
   "C-sold-out-1280": {
     "sideways": 0,
     "clipped": [],

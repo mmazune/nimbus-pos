@@ -1,12 +1,12 @@
 {
   "myDay": {
     "before": {
-      "sales": "UGX 732,600",
-      "served": "13"
+      "sales": "UGX 440,600",
+      "served": "9"
     },
     "after": {
-      "sales": "UGX 774,600",
-      "served": "14"
+      "sales": "UGX 482,600",
+      "served": "10"
     },
     "orderTotal": "42000"
   },
@@ -63,8 +63,8 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 25,
-    "checkedTargets": 10
+    "checkedText": 26,
+    "checkedTargets": 11
   },
   "supervisor-me-1280": {
     "viewport": "1280x800",
@@ -77,8 +77,8 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 29,
-    "checkedTargets": 11
+    "checkedText": 24,
+    "checkedTargets": 12
   },
   "waiter-me-390": {
     "viewport": "390x844",
@@ -91,8 +91,8 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 16,
-    "checkedTargets": 6
+    "checkedText": 17,
+    "checkedTargets": 7
   },
   "cashier-me-390": {
     "viewport": "390x844",
@@ -105,8 +105,8 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 23,
-    "checkedTargets": 8
+    "checkedText": 24,
+    "checkedTargets": 9
   },
   "supervisor-me-390": {
     "viewport": "390x844",
@@ -119,7 +119,7 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 25,
-    "checkedTargets": 8
+    "checkedText": 24,
+    "checkedTargets": 9
   }
 }

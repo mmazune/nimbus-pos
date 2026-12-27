@@ -13,7 +13,7 @@ import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { useWide } from "../floor/useWide";
-import { errorWords } from "../shared/words";
+import { errorWords, shortNumber } from "../shared/words";
 import { amountWords, closeCount, codeOf, countLine, getCount, loadLevels, openCount, typedAmount, type Count } from "./stock-data";
 
 export function CountScreen() {
@@ -137,16 +137,16 @@ export function CountScreen() {
       {!count ? (
         <Card padding="regular" label="Start a count">
           <div className="flex flex-col gap-kit-12">
-            <Text variant="h" as="h2">Start a count</Text>
+            <Text variant="h" as="h2">{openOne ? "A count is still open" : "Start a count"}</Text>
             {stores.length > 1 ? (
               <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stores">
                 {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => setStoreId(s.id)} />)}
               </div>
             ) : null}
-            <Text variant="sup" tone="muted">A blind count: type what is on the shelf. The books stay hidden until it closes.</Text>
+            <Text variant="sup" tone="muted">{openOne ? "Its items cannot go on a second count. Open it, count what is left and close it; then a new count can start." : "A blind count: type what is on the shelf. The books stay hidden until it closes."}</Text>
             {openOne ? (
               // The refused start steps back; the open count is the one action now.
-              <Button tone="filled" disabled={busy === "start"} onClick={() => void openTheOpenOne()}>{openOne.number ? `Open count ${openOne.number}` : "Open the count still open"}</Button>
+              <Button tone="filled" disabled={busy === "start"} onClick={() => void openTheOpenOne()}>{openOne.number ? `Open count ${shortNumber(openOne.number)} and finish it` : "Open the count still open"}</Button>
             ) : (
               <Button tone="filled" disabled={!store || busy === "start"} onClick={() => void start()}>{`Count the ${store?.name ?? "store"}`}</Button>
             )}

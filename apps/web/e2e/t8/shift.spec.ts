@@ -44,7 +44,7 @@ async function managerOpensPinStep(page: Page, employeeId: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL((u) => !u.pathname.endsWith("/sign-in"));
   await page.goto(`/manager/staff/directory/${employeeId}`);
-  await page.getByRole("button", { name: /a PIN reset$/ }).first().click();
+  await page.getByRole("button", { name: /(a PIN reset|choose a PIN)$/ }).first().click();
   await page.locator("[data-pin-handover]").first().getByRole("button", { name: "Open on this till" }).click();
   await expect(page.locator("[data-pin-set='first']")).toBeVisible();
   expect(page.url()).not.toMatch(/pst_|token=/);

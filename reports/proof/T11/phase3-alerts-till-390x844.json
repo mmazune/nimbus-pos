@@ -1,5 +1,6 @@
 {
   "Supervisor approvals badge 390x844 · actions off screen": [],
+  "Supervisor approvals badge 390x844 · controls hit-tested": 9,
   "Supervisor approvals badge 390x844": {
     "viewport": "390x844",
     "sideways": 0,
@@ -9,8 +10,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 17,
-    "checkedTargets": 10
+    "checkedText": 14,
+    "checkedTargets": 9
   },
   "approvals": {
     "before": 0,

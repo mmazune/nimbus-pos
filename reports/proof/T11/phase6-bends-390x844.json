@@ -4,6 +4,7 @@
     "B09"
   ],
   "Happy hour 390x844 · actions off screen": [],
+  "Happy hour 390x844 · controls hit-tested": 31,
   "Happy hour 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -16,6 +17,7 @@
     }
   },
   "Open item PIN 390x844 · actions off screen": [],
+  "Open item PIN 390x844 · controls hit-tested": 16,
   "Open item PIN 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -28,6 +30,7 @@
     }
   },
   "Price change 390x844 · actions off screen": [],
+  "Price change 390x844 · controls hit-tested": 16,
   "Price change 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -40,6 +43,7 @@
     }
   },
   "Seats 390x844 · actions off screen": [],
+  "Seats 390x844 · controls hit-tested": 4,
   "Seats 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -52,6 +56,7 @@
     }
   },
   "On the house 390x844 · actions off screen": [],
+  "On the house 390x844 · controls hit-tested": 6,
   "On the house 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -64,6 +69,7 @@
     }
   },
   "Staff meal 390x844 · actions off screen": [],
+  "Staff meal 390x844 · controls hit-tested": 7,
   "Staff meal 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -76,6 +82,7 @@
     }
   },
   "Split by seat 390x844 · actions off screen": [],
+  "Split by seat 390x844 · controls hit-tested": 9,
   "Split by seat 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -88,6 +95,7 @@
     }
   },
   "Walk-out 390x844 · actions off screen": [],
+  "Walk-out 390x844 · controls hit-tested": 8,
   "Walk-out 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -100,6 +108,7 @@
     }
   },
   "Tip 390x844 · actions off screen": [],
+  "Tip 390x844 · controls hit-tested": 31,
   "Tip 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -112,6 +121,7 @@
     }
   },
   "Pending 390x844 · actions off screen": [],
+  "Pending 390x844 · controls hit-tested": 24,
   "Pending 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -138,6 +148,7 @@
     }
   ],
   "Wrong method PIN 390x844 · actions off screen": [],
+  "Wrong method PIN 390x844 · controls hit-tested": 16,
   "Wrong method PIN 390x844": {
     "viewport": "390x844",
     "sideways": 0,
@@ -149,10 +160,11 @@
     "filled": [
       "Change it to mobile money"
     ],
-    "checkedText": 45,
-    "checkedTargets": 29
+    "checkedText": 33,
+    "checkedTargets": 25
   },
   "No sale 390x844 · actions off screen": [],
+  "No sale 390x844 · controls hit-tested": 4,
   "No sale 390x844": {
     "viewport": "390x844",
     "sideways": 0,

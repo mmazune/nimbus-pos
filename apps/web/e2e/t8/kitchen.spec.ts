@@ -24,7 +24,8 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
   await api(w, "POST", "/shifts/open", {}, [200, 201, 409]);
   const t = await tableByLabel("T09");
   const cola = await itemByName("Chips");
-  const o = await api<Json>(w, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: t.id });
+  // J1 (rule 23, D12): T09 is reused by other cases on this venue on purpose: a second bill, said so.
+  const o = await api<Json>(w, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: t.id, secondBill: true });
   await api(w, "POST", `/pos/orders/${o.id}/items`, { menuItemId: cola.id, quantity: 1 });
   await api(w, "POST", `/pos/orders/${o.id}/send`, {});
 

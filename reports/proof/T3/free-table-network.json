@@ -8,17 +8,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/tables",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/areas",
+      "path": "/api/auth/me",
       "status": 200
     },
     {
@@ -28,7 +18,17 @@
     },
     {
       "method": "GET",
-      "path": "/api/reservations?pageSize=200",
+      "path": "/api/tables",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/areas",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
       "status": 200
     },
     {
@@ -38,12 +38,17 @@
     },
     {
       "method": "GET",
-      "path": "/api/alerts/mine",
+      "path": "/api/reservations?pageSize=200",
       "status": 200
     },
     {
       "method": "GET",
       "path": "/api/floor/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/alerts/mine",
       "status": 200
     },
     {
@@ -58,12 +63,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/happy-hours",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-02T03%3A01%3A20.196Z",
+      "path": "/api/pos/orders?tableId=cmy5bjxx6004mn710vjfq5893&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -73,7 +73,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmx5jhu8s004k3yuch7czsefv&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/happy-hours",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/availability?since=2026-12-27T03%3A58%3A57.844Z",
       "status": 200
     }
   ],

@@ -1,7 +1,7 @@
 {
-  "openChefTickets": 41,
+  "openChefTickets": 38,
   "at1920": {
-    "cards": 41,
+    "cards": 38,
     "fullyVisible": 12,
     "gridScrolls": true,
     "pageScrolls": false
@@ -17,8 +17,8 @@
     "filled": [
       "Ready"
     ],
-    "checkedText": 372,
-    "checkedTargets": 91
+    "checkedText": 351,
+    "checkedTargets": 85
   },
   "kitchen-1280": {
     "viewport": "1280x800",
@@ -31,8 +31,8 @@
     "filled": [
       "Ready"
     ],
-    "checkedText": 372,
-    "checkedTargets": 91
+    "checkedText": 351,
+    "checkedTargets": 85
   },
   "done-sheet-1280": {
     "viewport": "1280x800",

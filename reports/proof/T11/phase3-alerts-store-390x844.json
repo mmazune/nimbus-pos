@@ -1,5 +1,6 @@
 {
   "Kitchen store low 390x844 · actions off screen": [],
+  "Kitchen store low 390x844 · controls hit-tested": 12,
   "Kitchen store low 390x844": {
     "viewport": "390x844",
     "sideways": 0,
@@ -20,6 +21,7 @@
   },
   "climbMoved": 1,
   "Supervisor also needs you 390x844 · actions off screen": [],
+  "Supervisor also needs you 390x844 · controls hit-tested": 8,
   "Supervisor also needs you 390x844": {
     "viewport": "390x844",
     "sideways": 0,

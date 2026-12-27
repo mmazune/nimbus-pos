@@ -231,7 +231,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
   // the screen over; the one-time code goes there in memory only (lib/auth/pin-handover).
   const codeCard = code ? (
     <Card label="Their PIN" padding="roomy">
-      <div className="flex flex-col gap-kit-8" data-pin-handover>
+      <div className="flex flex-col items-start gap-kit-8" data-pin-handover>
         <Text variant="cap" tone="muted">{`${who} chooses a PIN`}</Text>
         <Text variant="sup">{`Open it on this till and hand the screen to ${who}. They type their own PIN twice; you never see it. It works once, until ${clock(code.expiresAt)}.`}</Text>
         <Button
@@ -292,7 +292,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
                   </Text>
                   <Text variant="small" tone="muted">{`Nobody but ${person.firstName} sees or sets the PIN, the manager included. If it is forgotten, send a reset; ${person.firstName} chooses a new one.`}</Text>
                   <Button tone="tonal" size={phone ? "touch" : "laptop"} disabled={write.isPending || person.status !== "ACTIVE"} onClick={() => void resetPin(person, Boolean(pin.pinExists))}>
-                    {`Send ${person.firstName} a PIN reset`}
+                    {pin.pinExists ? `Send ${person.firstName} a PIN reset` : `Let ${person.firstName} choose a PIN`}
                   </Button>
                 </>
               ) : pin ? (
@@ -353,7 +353,8 @@ export function StaffScreen({ personId }: { personId?: string }) {
   ) : null;
 
   const addButton = (phone: boolean) => (
-    <Button tone="filled" size={phone ? "touch" : "laptop"} icon="plus" onClick={() => { setSaid(null); setAdding(true); }}>Add a person</Button>
+    // While a PIN hand-over is open, "Open on this till" is the one filled action on the page.
+    <Button tone={code ? "tonal" : "filled"} size={phone ? "touch" : "laptop"} icon="plus" onClick={() => { setSaid(null); setAdding(true); }}>Add a person</Button>
   );
 
   if (personId) {

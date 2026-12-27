@@ -1,5 +1,6 @@
 {
   "3 left 390x844 · actions off screen": [],
+  "3 left 390x844 · controls hit-tested": 28,
   "3 left 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -12,6 +13,7 @@
     }
   },
   "Check stock 390x844 · actions off screen": [],
+  "Check stock 390x844 · controls hit-tested": 28,
   "Check stock 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -23,8 +25,9 @@
       "height": 844
     }
   },
-  "greyAfterMs": 4835,
+  "greyAfterMs": 2316,
   "Block grey 390x844 · actions off screen": [],
+  "Block grey 390x844 · controls hit-tested": 32,
   "Block grey 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -37,6 +40,7 @@
     }
   },
   "Refused line 390x844 · actions off screen": [],
+  "Refused line 390x844 · controls hit-tested": 7,
   "Refused line 390x844": {
     "sideways": 0,
     "clipped": [],
@@ -62,6 +66,7 @@
   ],
   "chefSoldOutBadge": 1,
   "Sold out with stock 390x844 · actions off screen": [],
+  "Sold out with stock 390x844 · controls hit-tested": 9,
   "Sold out with stock 390x844": {
     "viewport": "390x844",
     "sideways": 0,

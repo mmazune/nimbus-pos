@@ -235,7 +235,7 @@ test("line 2 (frontline): a new waiter's PIN step opens on this till; no code on
   const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: who.first, lastName: who.last, phone: `+256700000${who.digits}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
   const id = made.employee?.id ?? made.employeeId ?? made.id;
   await page.goto(`/manager/staff/directory/${id}`);
-  await page.getByRole("button", { name: /a PIN reset$/ }).first().click().catch(() => undefined);
+  await page.getByRole("button", { name: /(a PIN reset|choose a PIN)$/ }).first().click().catch(() => undefined);
   const card = page.locator("[data-pin-handover]").first();
   await expect(card).toBeVisible({ timeout: 15_000 });
   await noToken(page);

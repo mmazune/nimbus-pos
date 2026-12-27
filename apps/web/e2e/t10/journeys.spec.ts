@@ -189,7 +189,9 @@ test("journey 3: onboard a waiter and hand her the setup code", async ({ browser
   await card.getByRole("button", { name: "Open on this till" }).click();
   await expect(lap.locator("[data-pin-set='first']")).toBeVisible();
   expect(lap.url(), "no code in the address").not.toMatch(/pst_|token=/);
-  const pin = "582914";
+  // Made at run time (never a PIN in a file): six digits, at least four different, not a run.
+  let pin = "";
+  while (!(new Set(pin).size >= 4 && !"0123456789".includes(pin) && !"9876543210".includes(pin))) pin = String(Math.floor(Math.random() * 900000) + 100000);
   for (let i = 0; i < 2; i += 1) for (const d of pin) await lap.locator("[data-pin-keys]").getByRole("button", { name: d, exact: true }).click();
   await expect(lap.locator("[data-pin-done]")).toBeVisible();
   const login = await fetch(`${venue.api}/api/auth/quick-pin-login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ branchId: venue.branch, pin, platform: "POS_DESKTOP" }) });

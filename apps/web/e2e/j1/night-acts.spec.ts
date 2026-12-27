@@ -156,7 +156,7 @@ test("act A — before the doors open: a new cashier is let in on the till and s
   const page = await office(browser, "manager1");
   await page.goto(`/manager/staff/directory/${id}`);
   // The PIN step made when she was added is opened by the manager's tap (its code is never shown).
-  await page.getByRole("button", { name: /a PIN reset$/ }).first().click();
+  await page.getByRole("button", { name: /(a PIN reset|choose a PIN)$/ }).first().click();
   const card = page.locator("[data-pin-handover]").first();
   await expect(card).toBeVisible({ timeout: 15_000 });
   expect(await page.locator("body").innerText(), "no code on the manager's screen").not.toMatch(/pst_|setupToken/);

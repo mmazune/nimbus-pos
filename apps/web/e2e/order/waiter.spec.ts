@@ -165,7 +165,10 @@ test("race: a double tap on Send makes one order and one ticket round", async ({
   await api(cashierToken, "POST", `/api/pos/orders/${open[0].id}/close`, { payments: [{ method: "CASH", amount: 8000 }] });
 });
 
-test("race: two waiters send on the same free table at once; the screen shows both orders", async ({ browser }) => {
+// J1 (rule 23, D12): a second open order on a table is refused unless the person says it is a second
+// bill, under a row lock on the table. Two waiters at once: one order is made; the other waiter is told
+// in words, and the table holds one bill (it used to hold two).
+test("race: two waiters send on the same free table at once; one bill is made, the other waiter is told", async ({ browser }) => {
   const v = await setupVenue();
   const table = await freeTable(v.managerToken);
   const pages: Page[] = [];
@@ -179,14 +182,20 @@ test("race: two waiters send on the same free table at once; the screen shows bo
     pages.push(p);
   }
   await Promise.all(pages.map((p) => p.locator("[data-order-panel]").getByRole("button", { name: "Send 1 item" }).click()));
-  for (const p of pages) await expect(p.locator("[data-order-panel] [data-order-round]")).toHaveCount(1);
+  const told = "This table already has an open bill. Open that bill, or split it if the guests pay apart.";
+  await expect
+    .poll(async () => {
+      let sent = 0;
+      let refused = 0;
+      for (const p of pages) {
+        if (await p.locator("[data-order-panel] [data-order-round]").count()) sent += 1;
+        if (await p.getByText(told).count()) refused += 1;
+      }
+      return `${sent} sent, ${refused} told`;
+    }, { timeout: 20_000 })
+    .toBe("1 sent, 1 told");
   const open = (await ordersOnTable(v.managerToken, table.id)).filter((o) => !["CLOSED", "VOIDED"].includes(o.status));
-  expect(open).toHaveLength(2);
-  // Reopened, the table says it holds two orders instead of silently showing one.
-  await pages[0].getByRole("button", { name: "Floor" }).click();
-  await pages[0].reload();
-  await openTable(pages[0], table.id);
-  await expect(pages[0].getByText("2 open orders on this table")).toBeVisible();
+  expect(open).toHaveLength(1);
   const cashierToken = await pinToken(v.people.cashier.pin);
   for (const o of open) await api(cashierToken, "POST", `/api/pos/orders/${o.id}/close`, { payments: [{ method: "CASH", amount: 8000 }] });
   for (const p of pages) await p.context().close();

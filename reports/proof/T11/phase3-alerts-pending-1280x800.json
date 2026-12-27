@@ -1,5 +1,6 @@
 {
   "Till pending 1280x800 · actions off screen": [],
+  "Till pending 1280x800 · controls hit-tested": 10,
   "Till pending 1280x800": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -15,7 +16,7 @@
     "checkedTargets": 10
   },
   "till": {
-    "before": 0,
-    "after": 0
+    "before": 2,
+    "after": 2
   }
 }

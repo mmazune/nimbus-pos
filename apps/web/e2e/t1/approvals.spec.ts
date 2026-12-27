@@ -30,7 +30,7 @@ test.beforeAll(async () => {
   // RF decision 35: never one of the tables T5's cases open later as another waiter (T8 did the same in 24978dc4).
   const T5_TABLES = ["T03", "V06", "M03", "M08", "M14"];
   const terrace = tables.filter((t) => t.floorPlan?.name === "Terrace" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
-  const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: terrace[Date.now() % terrace.length].id });
+  const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: terrace[Date.now() % terrace.length].id, secondBill: true });
   await apiCall("waiter", `/pos/orders/${order.id}/items`, "POST", { menuItemId: await mainItemId(), quantity: 5 });
   await apiCall("waiter", `/pos/orders/${order.id}/send`, "POST", {});
   await apiCall("manager", `/pos/orders/${order.id}/discounts`, "POST", { type: "FIXED", value: 160000, reason: `Regular guest ${stamp}` });
