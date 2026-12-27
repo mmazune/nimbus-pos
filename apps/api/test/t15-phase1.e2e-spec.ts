@@ -318,25 +318,31 @@ describe("(d) reservations keep the branch's own days (Africa/Kampala)", () => {
     expect(new Date(r.body.reservationAt).toISOString()).toBe('2027-03-09T22:30:00.000Z');
   });
 
-  it("the 01:30 booking lists on the Kampala day it is for, not on UTC's", async () => {
-    const today = await day('2027-03-10');
-    const a = today.body.data.find((x: any) => x.customerName === 'Guest A');
+  // J1 (T14 asked) replaced the calendar day with the business day (it ends at 05:00 when
+  // unset): a booking between midnight and 05:00 lists under the night before. Rule 23: J1
+  // updated these two cases; the instants they create are unchanged.
+  it("the 01:30 booking lists on the Kampala business day it belongs to (the night before), not on UTC's", async () => {
+    const night = await day('2027-03-09');
+    const a = night.body.data.find((x: any) => x.customerName === 'Guest A');
     expect(a).toBeDefined();
-    expect(a.localDay).toBe('2027-03-10');
-    const yesterday = await day('2027-03-09');
-    expect(yesterday.body.data.some((x: any) => x.customerName === 'Guest A')).toBe(false);
+    expect(a.localDay).toBe('2027-03-09');
+    const morning = await day('2027-03-10');
+    expect(morning.body.data.some((x: any) => x.customerName === 'Guest A')).toBe(false);
   });
 
   it('a booking at 23:30 Kampala (20:30 UTC) stays on its own day; an instant with Z is kept as given', async () => {
     expect((await create('2027-03-09T23:30:00+03:00', 'Guest B')).status).toBe(201);
     const z = await create('2027-03-09T21:00:00Z', 'Guest C'); // 00:00 on 10 March in Kampala
     expect(new Date(z.body.reservationAt).toISOString()).toBe('2027-03-09T21:00:00.000Z');
+    // a booking at 06:00 on the 10th opens the 10th's business day
+    expect((await create('2027-03-10T06:00', 'Guest D')).status).toBe(201);
     const ninth = (await day('2027-03-09')).body.data.map((x: any) => x.customerName);
     const tenth = (await day('2027-03-10')).body.data.map((x: any) => x.customerName);
-    expect(ninth).toContain('Guest B');
-    expect(ninth).not.toContain('Guest C');
-    expect(tenth).toEqual(expect.arrayContaining(['Guest A', 'Guest C']));
+    expect(ninth).toEqual(expect.arrayContaining(['Guest A', 'Guest B', 'Guest C']));
+    expect(tenth).toContain('Guest D');
+    expect(tenth).not.toEqual(expect.arrayContaining(['Guest A']));
     expect(tenth).not.toContain('Guest B');
+    expect(tenth).not.toContain('Guest C');
   });
 
   it('an event at 00:30 typed without an offset starts at 00:30 Kampala and lists on that day', async () => {

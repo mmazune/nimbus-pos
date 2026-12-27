@@ -15,6 +15,8 @@ import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { SeatingActor, SeatingService } from './seating.service';
+import { keyed } from '../../common/idempotent/keyed';
+import { Bg3ReliabilityService } from '../bg3-reliability';
 import {
   BulkAddTablesDto,
   ChangeSeatsDto,
@@ -34,7 +36,10 @@ import {
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class SeatingController {
-  constructor(private readonly seating: SeatingService) {}
+  constructor(
+    private readonly seating: SeatingService,
+    private readonly bg3: Bg3ReliabilityService,
+  ) {}
 
   private ctx(req: Request) {
     return (req as any).branchContext;
@@ -132,7 +137,11 @@ export class SeatingController {
     @CurrentUser() u: SeatingActor,
     @Req() req: Request,
   ) {
-    return this.seating.moveTable(this.ctx(req), u, id, dto.toTableId, this.meta(req));
+    // J1 (T14 asked): a moved table, joined, split, line moved or split by guest accepts an
+    // Idempotency-Key, so a double tap or a resend moves people once.
+    return keyed(this.bg3, req, 'pos.tables.move', { id, dto }, () =>
+      this.seating.moveTable(this.ctx(req), u, id, dto.toTableId, this.meta(req)),
+    );
   }
 
   @Post('tables/:id/join')
@@ -144,7 +153,9 @@ export class SeatingController {
     @CurrentUser() u: SeatingActor,
     @Req() req: Request,
   ) {
-    return this.seating.joinTables(this.ctx(req), u, id, dto.tableId, this.meta(req));
+    return keyed(this.bg3, req, 'pos.tables.join', { id, dto }, () =>
+      this.seating.joinTables(this.ctx(req), u, id, dto.tableId, this.meta(req)),
+    );
   }
 
   @Post('tables/:id/split')
@@ -156,7 +167,9 @@ export class SeatingController {
     @CurrentUser() u: SeatingActor,
     @Req() req: Request,
   ) {
-    return this.seating.splitJoin(this.ctx(req), u, id, dto.tableId, this.meta(req));
+    return keyed(this.bg3, req, 'pos.tables.split', { id, dto }, () =>
+      this.seating.splitJoin(this.ctx(req), u, id, dto.tableId, this.meta(req)),
+    );
   }
 
   @Post('pos/orders/:id/lines/:itemId/move')
@@ -169,14 +182,18 @@ export class SeatingController {
     @CurrentUser() u: SeatingActor,
     @Req() req: Request,
   ) {
-    return this.seating.moveLine(this.ctx(req), u, id, itemId, dto, this.meta(req));
+    return keyed(this.bg3, req, 'pos.orders.line-move', { id, itemId, dto }, () =>
+      this.seating.moveLine(this.ctx(req), u, id, itemId, dto, this.meta(req)),
+    );
   }
 
   @Post('pos/orders/:id/split-by-guest')
   @HttpCode(HttpStatus.OK)
   @Permissions('pos:order:split')
   splitByGuest(@Param('id') id: string, @CurrentUser() u: SeatingActor, @Req() req: Request) {
-    return this.seating.splitByGuest(this.ctx(req), u, id, this.meta(req));
+    return keyed(this.bg3, req, 'pos.orders.split-by-guest', { id }, () =>
+      this.seating.splitByGuest(this.ctx(req), u, id, this.meta(req)),
+    );
   }
 
   @Post('tables/:id/change-waiter')
@@ -188,7 +205,9 @@ export class SeatingController {
     @CurrentUser() u: SeatingActor,
     @Req() req: Request,
   ) {
-    return this.seating.changeWaiter(this.ctx(req), u, id, dto.toUserId, this.meta(req));
+    return keyed(this.bg3, req, 'pos.tables.change-waiter', { id, dto }, () =>
+      this.seating.changeWaiter(this.ctx(req), u, id, dto.toUserId, this.meta(req)),
+    );
   }
 
   // Hand-over: any waiter, for their own tables

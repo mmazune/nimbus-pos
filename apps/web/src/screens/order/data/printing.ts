@@ -20,6 +20,10 @@ export type PrintJob = {
   orderId: string | null;
   documentId: string;
   copyOfJobId: string | null;
+  /** J1: the bill this paper was (BILL jobs; null for receipts). */
+  billNumber?: string | null;
+  version?: number | null;
+  total?: string | null;
   html: string;
   pdf: string;
   createdAt: string;

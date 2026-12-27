@@ -1,0 +1,101 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #21421 `api-e2e` started
+FAIL test/j1-join.e2e-spec.ts (9.618 s)
+  RF S16 strict (J1): a mobile-money refund is done only when its reference is typed
+    ○ skipped without a reference it stays PENDING, is listed in Money to send back, and completes when the reference is typed
+    ○ skipped with its reference a mobile-money refund is COMPLETED at once; a cash refund is unchanged
+  S1 way out (J1): stopping a pending payment says why it cannot when it is not pending
+    ○ skipped a second stop is refused with PAYMENT_NOT_PENDING
+  T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string
+    ○ skipped a refund of "2500" (a decimal string) is taken as 2,500 exactly
+  T14 asked (J1 phase 3): a print job carries its bill number, version and total
+    ✕ the queue shows which bill the paper was, its version and its total (171 ms)
+  T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill
+    ✕ a new order on a table with an open bill answers 409 TABLE_HAS_OPEN_ORDER; a split onto a second bill still works (89 ms)
+  T14 asked (J1 phase 3): a reservation's day is the branch's business day
+    ✕ a booking at 01:30 belongs to the business day before (the day ends at 05:00) (70 ms)
+  T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key
+    ○ skipped moving a table twice with one key moves it once and answers the second as the first
+    ○ skipped a split by guest sent twice with one key splits once
+    ○ skipped a refund sent twice with one key refunds once
+
+  ● T14 asked (J1 phase 3): a print job carries its bill number, version and total › the queue shows which bill the paper was, its version and its total
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "billNumber": "BIL-000001",
+    -   "total": "20000.00",
+    -   "version": 1,
+    +   "billNumber": undefined,
+    +   "total": undefined,
+    +   "version": undefined,
+      }
+
+      164 |     const job = q.body.data.find((j: { orderId: string }) => j.orderId === o.orderId);
+      165 |     const bill = await w.prisma.billPrint.findFirstOrThrow({ where: { orderId: o.orderId }, orderBy: { version: 'desc' } });
+    > 166 |     expect({ billNumber: job.billNumber, version: job.version, total: job.total }).toEqual({
+          |                                                                                    ^
+      167 |       billNumber: bill.billNumber,
+      168 |       version: 1,
+      169 |       total: '20000.00',
+
+      at Object.<anonymous> (j1-join.e2e-spec.ts:166:84)
+
+  ● T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill › a new order on a table with an open bill answers 409 TABLE_HAS_OPEN_ORDER; a split onto a second bill still works
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   409,
+    -   "TABLE_HAS_OPEN_ORDER",
+    +   201,
+    +   undefined,
+      ]
+
+      177 |     const first = await orderWith(w, v, waiter, t, [[dish, 1], [dish, 1]], false);
+      178 |     const again = await http().post('/api/pos/orders').set(v.as(waiter.token)).send({ serviceType: 'DINE_IN', tableId: t });
+    > 179 |     expect([again.status, again.body.code]).toEqual([409, 'TABLE_HAS_OPEN_ORDER']);
+          |                                             ^
+      180 |     expect(await w.prisma.order.count({ where: { tableId: t, status: { notIn: ['CLOSED', 'VOIDED'] } } })).toBe(1);
+      181 |     // the second bill: lines split onto their own order on the same table
+      182 |     const split = await http()
+
+      at Object.<anonymous> (j1-join.e2e-spec.ts:179:45)
+
+  ● T14 asked (J1 phase 3): a reservation's day is the branch's business day › a booking at 01:30 belongs to the business day before (the day ends at 05:00)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   true,
+        false,
+    +   true,
+      ]
+
+      205 |     const onNext = await http().get(`/api/reservations?date=${next}`).set(v.as(manager.token));
+      206 |     const ids = (b: any) => (Array.isArray(b) ? b : b.data ?? []).map((x: { id: string }) => x.id);
+    > 207 |     expect([ids(onDay.body).includes(r.body.id), ids(onNext.body).includes(r.body.id)]).toEqual([true, false]);
+          |                                                                                         ^
+      208 |     // control: a booking at 19:00 on the next day is on the next day
+      209 |     const evening = await http()
+      210 |       .post('/api/reservations')
+
+      at Object.<anonymous> (j1-join.e2e-spec.ts:207:89)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 7 skipped, 10 total
+Snapshots:   0 total
+Time:        9.846 s
+Ran all test suites matching /j1-join/i with tests matching "print job|second open order|business day".
+loadmaster: #21421 `api-e2e` failed in 10s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T013356Z-api-e2e.log

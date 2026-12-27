@@ -1,7 +1,7 @@
 import { assertDayOpen } from '../../common/day/day-open';
 import {
-  localDayOf,
-  localDayRange,
+  businessDayAt,
+  businessDayRange,
   parseBranchDateTime,
   resolveZone,
 } from '../../common/day/branch-time';
@@ -108,6 +108,15 @@ export class ReservationsService {
       select: { timezone: true },
     });
     return resolveZone(b?.timezone);
+  }
+
+  /** J1: the hour the venue's business day ends (5 when unset), as `assertDayOpen` reads it. */
+  private async businessDayEndsHour(ctx: BranchContext): Promise<number> {
+    const s = await this.prisma.orgSettings.findUnique({
+      where: { orgId: ctx.organizationId },
+      select: { businessDayEndsHour: true },
+    });
+    return s?.businessDayEndsHour ?? 5;
   }
 
   async create(userId: string, ctx: BranchContext, dto: CreateReservationDto, meta: RequestMeta) {
@@ -790,9 +799,12 @@ export class ReservationsService {
     // explicit range. T15 phase 1 (d): the day's edges are the branch's own midnights
     // (Africa/Kampala), not UTC's, so a booking at 01:30 for today lists under today.
     // A `from`/`to` without an offset is a wall-clock time at the branch.
+    // J1 (T14 asked): `date` is the branch's business day, which ends at the settings'
+    // `businessDayEndsHour` (5 when unset): a booking at 01:30 lists under the night before.
     const zone = await this.branchZone(ctx);
+    const endsHour = await this.businessDayEndsHour(ctx);
     if (query.date) {
-      where.reservationAt = localDayRange(query.date, zone);
+      where.reservationAt = businessDayRange(query.date, zone, endsHour);
     } else if (query.from || query.to) {
       where.reservationAt = {};
       if (query.from) where.reservationAt.gte = parseBranchDateTime(query.from, zone);
@@ -830,11 +842,12 @@ export class ReservationsService {
     // Non-breaking derived Attention signal. `overdue` is derived at read
     // time, never persisted; terminal rows are always overdue:false. Prompt 4B
     // renders the Attention grouping from this without a client-side merge.
-    // T15 phase 1 (d), additive: `localDay` = the branch calendar day the booking falls on.
+    // T15 phase 1 (d), additive: `localDay` = the day the booking lists under. J1: the
+    // business day, the same day `?date=` answers with.
     const data = rows.map((r) => ({
       ...r,
       ...this.computeOverdue(r),
-      localDay: localDayOf(r.reservationAt, zone),
+      localDay: businessDayAt(r.reservationAt, zone, endsHour),
     }));
 
     return {

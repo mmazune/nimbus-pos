@@ -8,18 +8,28 @@ import { toMinor, type Minor } from "./money";
 
 type Ctx = { token: string; branchId: string };
 
+/**
+ * J1 (T14 asked): every move, join, split and change of waiter carries an Idempotency-Key, one per
+ * tap, so a resend of that tap (a dropped connection) moves people once; a second tap is also
+ * stopped by the busy button.
+ */
+function keyed(what: string) {
+  const r = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+  return { "Idempotency-Key": `j1:${what}:${r}` };
+}
+
 export async function moveTable(ctx: Ctx, tableId: string, toTableId: string) {
-  return apiRequest(`/api/tables/${tableId}/move`, { ...ctx, method: "POST", body: { toTableId } });
+  return apiRequest(`/api/tables/${tableId}/move`, { ...ctx, method: "POST", body: { toTableId }, headers: keyed("move") });
 }
 
 /** `otherId`'s bill joins this table's bill (one bill on `hostId`). */
 export async function joinTables(ctx: Ctx, hostId: string, otherId: string) {
-  return apiRequest(`/api/tables/${hostId}/join`, { ...ctx, method: "POST", body: { tableId: otherId } });
+  return apiRequest(`/api/tables/${hostId}/join`, { ...ctx, method: "POST", body: { tableId: otherId }, headers: keyed("join") });
 }
 
 /** Undo a join: `otherId` gets its own bill back. */
 export async function splitTables(ctx: Ctx, hostId: string, otherId: string) {
-  return apiRequest(`/api/tables/${hostId}/split`, { ...ctx, method: "POST", body: { tableId: otherId } });
+  return apiRequest(`/api/tables/${hostId}/split`, { ...ctx, method: "POST", body: { tableId: otherId }, headers: keyed("unjoin") });
 }
 
 export async function moveLine(ctx: Ctx, orderId: string, itemId: string, toTableId: string, quantity?: number) {
@@ -27,6 +37,7 @@ export async function moveLine(ctx: Ctx, orderId: string, itemId: string, toTabl
     ...ctx,
     method: "POST",
     body: { toTableId, ...(quantity ? { quantity } : {}) },
+    headers: keyed("line-move"),
   });
 }
 
@@ -36,22 +47,23 @@ export async function splitByGuest(ctx: Ctx, orderId: string) {
     ...ctx,
     method: "POST",
     body: {},
+    headers: keyed("split-guest"),
   });
 }
 
 /** By item: the picked lines become a second bill on the same table. */
 export async function splitByItem(ctx: Ctx, orderId: string, items: Array<{ orderItemId: string; quantity: number }>) {
-  return apiRequest(`/api/pos/orders/${orderId}/split-items`, { ...ctx, method: "POST", body: { items } });
+  return apiRequest(`/api/pos/orders/${orderId}/split-items`, { ...ctx, method: "POST", body: { items }, headers: keyed("split-items") });
 }
 
 /** By amount: the shares are recorded for the cashier (the bill stays one bill until paid). */
 export async function splitByAmount(ctx: Ctx, orderId: string, amountsMinor: Minor[]) {
   const groups = amountsMinor.map((m, i) => ({ label: `Bill ${i + 1}`, amount: (m / 100).toFixed(2) }));
-  return apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "CUSTOM", groups } });
+  return apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "CUSTOM", groups }, headers: keyed("split-amount") });
 }
 
 export async function splitEvenly(ctx: Ctx, orderId: string, count: number) {
-  return apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "EQUAL", count } });
+  return apiRequest(`/api/pos/orders/${orderId}/split-bill`, { ...ctx, method: "POST", body: { mode: "EQUAL", count }, headers: keyed("split-even") });
 }
 
 /** Even shares in whole shillings; the first share takes what does not divide (Split-Even). */
@@ -63,7 +75,7 @@ export function evenShares(totalMinor: Minor, count: number): Minor[] {
 }
 
 export async function changeWaiterAt(ctx: Ctx, tableId: string, toUserId: string) {
-  return apiRequest(`/api/tables/${tableId}/change-waiter`, { ...ctx, method: "POST", body: { toUserId } });
+  return apiRequest(`/api/tables/${tableId}/change-waiter`, { ...ctx, method: "POST", body: { toUserId }, headers: keyed("change-waiter") });
 }
 
 export type Handover = {

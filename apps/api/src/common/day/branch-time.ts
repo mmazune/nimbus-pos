@@ -85,6 +85,36 @@ export function localDayRange(day: string, zone: string): { gte: Date; lte: Date
 }
 
 /**
+ * J1 (T14 asked): the business day `day` (YYYY-MM-DD) at the branch: from `endsHour` that
+ * morning to just before `endsHour` the next morning (05:00 to 04:59:59.999 when the day ends
+ * at 5). A booking at 01:30 belongs to the night before.
+ */
+export function businessDayRange(
+  day: string,
+  zone: string,
+  endsHour: number,
+): { gte: Date; lte: Date } {
+  const m = DATE_ONLY.exec(day) ?? DATE_ONLY.exec(businessDayAt(parseBranchDateTime(day, zone), zone, endsHour));
+  if (!m) throw new RangeError(`Not a day: ${day}`);
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const gte = wallClockToInstant(zone, y, mo, d, endsHour);
+  const next = new Date(Date.UTC(y, mo - 1, d + 1));
+  const end = wallClockToInstant(
+    zone,
+    next.getUTCFullYear(),
+    next.getUTCMonth() + 1,
+    next.getUTCDate(),
+    endsHour,
+  );
+  return { gte, lte: new Date(end.getTime() - 1) };
+}
+
+/** J1: the business day (YYYY-MM-DD) a moment belongs to at the branch, the day ending at `endsHour`. */
+export function businessDayAt(at: Date, zone: string, endsHour: number): string {
+  return localDayOf(new Date(at.getTime() - endsHour * 3600_000), zone);
+}
+
+/**
  * A date-time from a request. With an offset (`Z`, `+03:00`) it is that instant. Without one it
  * is a wall-clock time at the branch, never the server's local time.
  */

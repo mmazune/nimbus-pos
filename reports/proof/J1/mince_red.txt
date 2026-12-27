@@ -1,0 +1,44 @@
+loadmaster: #21427 `j1-probe` resumed its place in line
+loadmaster: #21427 `j1-probe` is waiting (weight 1, 2 jobs ahead) for 1 core (3 of 3 could be in use when #21423 `api-unit` starts)
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 2m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 3m00s)
+loadmaster: #21427 `j1-probe` started after waiting 3m38s
+t8-stack: database nimbus_event_j1_5eef96a9
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 21256 on :4400, branch cmy573pza0003p3f2in56d5xo
+burger soldAs=(not in the answer)
+used-against-sold on 2026-12-27: mince recipesSay=(no row) leftTheStore=(no row) (base units, g)
+RED: the recipes say 0 mince for burgers that sold
+loadmaster: #21427 `j1-probe` failed in 49s (exit 1; waited 3m38s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T015441Z-j1-probe.log

@@ -16,6 +16,7 @@ import { CHARS_PER_LINE, centre, pdf80mm, row } from './pdf-80mm';
 
 type Ctx = { organizationId: string; branchId: string };
 type Tx = Prisma.TransactionClient;
+type BillFigures = { billNumber: string; version: number; total: string };
 
 const OPEN = new Set(['NEW', 'SENT', 'IN_KITCHEN', 'READY', 'SERVED']);
 const KAMPALA_MS = 3 * 3600_000;
@@ -242,7 +243,11 @@ export class PrintingService {
         replacesVersion: res.bill.version > 1 ? res.bill.version - 1 : null,
         made: res.made,
       },
-      job: this.jobView(res.job),
+      job: this.jobView(res.job, {
+        billNumber: res.bill.billNumber,
+        version: res.bill.version,
+        total: res.bill.total.toFixed(2),
+      }),
     };
   }
 
@@ -440,12 +445,40 @@ ${body}
 
   // ── Jobs ──
 
-  private jobView(j: PrintJob) {
+  /**
+   * J1 (T14 asked): the bill a BILL job printed (its number, version and total), so the queue
+   * says which paper it was. A job's documentId is its BillPrint; an "again" copy points at the
+   * same BillPrint, so its figures stay those of the paper.
+   */
+  private async billsOf(jobs: PrintJob[]) {
+    const ids = jobs.filter((j) => j.kind === 'BILL').map((j) => j.documentId);
+    if (ids.length === 0) return new Map<string, BillFigures>();
+    const rows = await this.prisma.billPrint.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, billNumber: true, version: true, total: true },
+    });
+    return new Map<string, BillFigures>(
+      rows.map((b) => [
+        b.id,
+        { billNumber: b.billNumber, version: b.version, total: b.total.toFixed(2) },
+      ]),
+    );
+  }
+
+  private async jobViews(jobs: PrintJob[]) {
+    const bills = await this.billsOf(jobs);
+    return jobs.map((j) => this.jobView(j, bills.get(j.documentId)));
+  }
+
+  private jobView(j: PrintJob, bill?: BillFigures) {
     const doc =
       j.kind === 'BILL'
         ? `/api/print/bills/${j.documentId}`
         : `/api/print/receipts/${j.documentId}`;
     return {
+      billNumber: bill?.billNumber ?? null,
+      version: bill?.version ?? null,
+      total: bill?.total ?? null,
       id: j.id,
       station: j.station,
       kind: j.kind,
@@ -478,7 +511,7 @@ ${body}
       orderBy: { createdAt: 'asc' },
       take: 200,
     });
-    return { data: rows.map((r) => this.jobView(r)), total: rows.length };
+    return { data: await this.jobViews(rows), total: rows.length };
   }
 
   /** POST /api/print-jobs/next?station= — the station takes its oldest waiting job (or none). */
@@ -500,11 +533,10 @@ ${body}
           LIMIT 1)
       RETURNING "id"`;
     if (rows.length === 0) return { job: null };
-    return {
-      job: this.jobView(
-        await this.prisma.printJob.findUniqueOrThrow({ where: { id: rows[0].id } }),
-      ),
-    };
+    const [job] = await this.jobViews([
+      await this.prisma.printJob.findUniqueOrThrow({ where: { id: rows[0].id } }),
+    ]);
+    return { job };
   }
 
   private async move(

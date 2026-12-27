@@ -88,6 +88,8 @@ describe('ReservationsService', () => {
       },
       // T15 phase 1 (d): the branch's own time zone.
       branch: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Kampala' }) },
+      // J1: the business day ends at the settings' hour (unset here, so 5).
+      orgSettings: { findUnique: jest.fn().mockResolvedValue(null) },
       // T9 phase 1: the seated order is numbered by the allocator, in a transaction.
       $executeRaw: jest.fn().mockResolvedValue(0),
       $queryRaw: jest.fn().mockResolvedValue([{ max: null }]),

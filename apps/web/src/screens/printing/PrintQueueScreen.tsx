@@ -17,6 +17,7 @@ import { Banner, Button, Card, Chip, Pill, Row, RowGroup, Sheet, Text, type Pill
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
 import { apiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { ugx } from "@/lib/backoffice/money";
 
 import { useWide } from "../floor/useWide";
 import { printHere } from "../order/parts/BillSheet";
@@ -65,8 +66,8 @@ export function PrintQueueScreen() {
   const failed = rows.filter((j) => j.status === "FAILED").length;
   const chosen = all.find((j) => j.id === open) ?? null;
   // T14 (review rounds 1 and 2): each job names its table, read from its order (one cached read per
-  // order), and which print of that order's document it is. The job does not hold the bill's number,
-  // version or total, and the order's total now may not be what that paper said: none is shown.
+  // order), and which print of that order's document it is. J1: a bill job also says which bill the
+  // paper was, its version and its total, as the server kept them when it printed.
   const orderIds = Array.from(new Set(rows.map((j) => j.orderId).filter((x): x is string => Boolean(x))));
   const orders = useQueries({
     queries: orderIds.map((id) => ({
@@ -88,7 +89,9 @@ export function PrintQueueScreen() {
   const jobWhat = (j: PrintJob) => {
     const table = j.orderId ? (orderOf.get(j.orderId)?.table?.label ?? null) : null;
     const of = prints.get(`${j.orderId ?? j.id}:${j.kind}`) ?? 1;
-    return [table, of > 1 ? `print ${printNo.get(j.id)} of ${of}` : null].filter(Boolean).join(" · ") || null;
+    const bill = j.billNumber ? `${j.billNumber}${j.version && j.version > 1 ? `, version ${j.version}` : ""}` : null;
+    const total = j.total ? ugx(j.total) : null;
+    return [table, bill, total, of > 1 ? `print ${printNo.get(j.id)} of ${of}` : null].filter(Boolean).join(" · ") || null;
   };
 
   useTouchHeader({ title: "Print queue", summary: q.data ? `${STATION_WORD[station] ?? station} · ${waiting} waiting${failed ? ` · ${failed} failed` : ""}` : undefined, asAt: q.dataUpdatedAt || undefined });

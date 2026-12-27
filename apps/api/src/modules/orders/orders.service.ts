@@ -182,6 +182,28 @@ export class OrdersService {
 
     const order = await this.prisma.$transaction(async (tx) => {
       await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+      // J1 (T14 asked, D12): a table with an open bill takes no second order from here. A second
+      // bill on the same table is a split (split-items, split by guest, splitting a join), which
+      // has its own routes and never comes through here. The table's lock makes two waiters who
+      // open the same table at once get one order and one refusal.
+      if (dto.tableId) {
+        await tx.$queryRaw`SELECT "id" FROM "tables" WHERE "id" = ${dto.tableId} FOR UPDATE`;
+        const open = await tx.order.findFirst({
+          where: {
+            tableId: dto.tableId,
+            branchId: ctx.branchId,
+            status: { notIn: [OrderStatus.CLOSED, OrderStatus.VOIDED] },
+          },
+          select: { id: true, orderNumber: true },
+        });
+        if (open) {
+          throw new ConflictException({
+            code: 'TABLE_HAS_OPEN_ORDER',
+            message: `This table already has an open bill (${open.orderNumber})`,
+            orderId: open.id,
+          });
+        }
+      }
       return tx.order.create({
         data: {
           orgId: ctx.organizationId,
