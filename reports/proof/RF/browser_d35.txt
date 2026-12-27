@@ -1,0 +1,5 @@
+loadmaster: #20964 `rf-browser` is waiting (weight 2, 6 jobs ahead) for 2 cores (3 of 3 in use); running: #20940 `test` for 7.3s (usually 15m51s), #20963 `lint-eslint` for 15s (usually 1m11s)
+loadmaster: #20964 `rf-browser` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #20964 `rf-browser` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #20964 `rf-browser` gave up after waiting 10m00s (4 jobs ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run rf-browser -- e2e/rf/decision35.spec.ts --repeat-each=10` again from /Users/mosesmazune/Code/nimbus-rf within 120s: it resumes its place in line

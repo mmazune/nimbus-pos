@@ -1,0 +1,31 @@
+loadmaster: #20925 `db-generate` is waiting (weight 1, 8 jobs ahead) for 1 core (3 of 3 could be in use when #20914 `test` starts, beside #20915 `test-e2e`)
+loadmaster: #20925 `db-generate` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #20925 `db-generate` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #20925 `db-generate` started after waiting 8m02s
+
+> nimbus-pos@0.0.0 db:generate /Users/mosesmazune/Code/nimbus-rf
+> pnpm --filter @nimbus-pos/db db:generate
+
+
+> @nimbus-pos/db@0.1.0 db:generate /Users/mosesmazune/Code/nimbus-rf/packages/db
+> prisma generate
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 8.57s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.1                       │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+loadmaster: #20925 `db-generate` passed in 12s (exit 0; waited 8m02s)

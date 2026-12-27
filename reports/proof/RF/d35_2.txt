@@ -1,0 +1,282 @@
+loadmaster: #21162 `rf-browser` resumed its place in line
+loadmaster: #21162 `rf-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21177 `api-e2e` for 6m14s
+loadmaster: #21162 `rf-browser` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21162 `rf-browser` started after waiting 4m07s
+rf-stack: database nimbus_event_rf_21c1dae0
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-rf/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+rf-stack: API pid 48642 on :4200, branch cmy4q2o900003wbpjyadmkcsb
+
+Running 40 tests using 1 worker
+
+[1/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[2/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[3/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[4/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[5/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[6/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[7/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[8/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[9/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[10/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[11/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[12/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[13/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[14/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[15/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[16/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[17/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[18/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[19/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[20/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[21/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[22/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[23/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[24/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[25/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[26/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[27/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[28/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[29/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[30/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[31/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[32/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[33/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[34/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[35/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[36/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[37/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[38/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[39/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+[40/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+[vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+rf-35: T1 picks from 16 Terrace tables; T03 is index 2
+
+rf-35: with T03 held by waiter1, terminal B shows the other-waiter card and no Grill
+
+  40 passed (1.8m)
+loadmaster: #21162 `rf-browser` passed in 2m10s (exit 0; waited 4m07s)

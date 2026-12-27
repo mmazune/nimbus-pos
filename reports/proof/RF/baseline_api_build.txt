@@ -1,0 +1,5 @@
+loadmaster: #20972 `api-build` is waiting (weight 2, 9 jobs ahead) for 2 cores (4 of 3 in use); running: #20940 `test` for 1m17s (usually 15m51s), #20963 `lint-eslint` for 1m26s (usually 1m11s), #20971 `typecheck` for 6.4s (usually 8.3s)
+loadmaster: #20972 `api-build` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #20972 `api-build` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #20972 `api-build` gave up after waiting 10m00s (7 jobs ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-build` again from /Users/mosesmazune/Code/nimbus-rf within 120s: it resumes its place in line
