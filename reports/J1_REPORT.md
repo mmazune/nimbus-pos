@@ -93,7 +93,9 @@ The eight screens still under the mark each have a rewrite prompt, R1 to R8 in `
 | Store count, refused | 19 | R6 |
 | Pay pane, stop waiting | 19 | R2 |
 
-The two lowest are the Print queue and the Pay pane (round 3). Drawings made in J1 (21, all measured clean, `drawings_measured.txt`) wait for the owner's look; no reviewer score stands in for that.
+The two lowest are the Print queue (14) and Receive a delivery (15).
+
+One change came after the last read: the "Your line was not sent" banner on the waiter's order screen (D35), the fix for the slower waiter in a race. No reader has scored it; it is on the owner's list. Drawings made in J1 (21, all measured clean, `drawings_measured.txt`) wait for the owner's look; no reviewer score stands in for that.
 
 ## For the owner
 
@@ -107,7 +109,8 @@ The two lowest are the Print queue and the Pay pane (round 3). Drawings made in 
 8. A wrong network reference typed by mistake has no undo route.
 9. Bill numbers: Receipts and Approvals still show "000027" where the rest says "27" (D31).
 10. The DTO file's prettier formatting, which predates J1.
-11. `reports/proof/T14/*-run.json` now hold the latest T14 run on the J1 tree (each run rewrites them).
+11. The waiter's "Your line was not sent" banner (D35) has not been scored by a fresh reader.
+12. `reports/proof/T14/*-run.json` now hold the latest T14 run on the J1 tree (each run rewrites them).
 
 Lessons and skill notes:
 

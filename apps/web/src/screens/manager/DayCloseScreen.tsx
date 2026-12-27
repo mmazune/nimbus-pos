@@ -1,6 +1,6 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { Banner, Button, Card, Row, RowGroup, Segmented, Sheet, Text } from "@/components/kit";
 import { SheetLayer, TextInput } from "@/components/kit/laptop";
@@ -69,6 +69,10 @@ export function DayCloseScreen() {
   const staff = useStaffNames();
   const write = useBoWrite([["day-close"], ["report"], ["floor"]]);
   const [sheet, setSheet] = useState<SheetState | null>(null);
+  // J1 (rule 26, D36): the sheet open now, read when a write finishes, so a finished write closes
+  // only its own sheet, never one the manager opened for the next loose end while it ran.
+  const sheetNow = useRef<SheetState | null>(null);
+  sheetNow.current = sheet;
   const [said, setSaid] = useState<{ tone: "green" | "red"; text: string } | null>(null);
   const [text, setText] = useState("");
   const [method, setMethod] = useState("CASH");
@@ -155,6 +159,10 @@ export function DayCloseScreen() {
     setSaid(null);
     const done = (t: string) => {
       setSaid({ tone: "green", text: t });
+      const open = sheetNow.current;
+      // "Remove it" is not a tracked write, so the next sheet can be open (and typed in) before
+      // this one's refresh ends: leave a sheet that belongs to another loose end as it is.
+      if (open && (open.end.kind !== e.kind || open.end.subjectId !== e.subjectId)) return;
       setSheet(null);
       setText("");
     };
