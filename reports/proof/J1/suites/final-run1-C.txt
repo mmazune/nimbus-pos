@@ -1,6 +1,6 @@
-=== final run 1 part C on 68142a48 2026-12-27T08:08:00Z
+=== final run 1 part C on ee935814 2026-12-27T09:24:46Z
 specs: e2e/t8/chains.spec.ts e2e/t8/t11-alerts-chain.spec.ts e2e/t8/t11-bends-chain.spec.ts e2e/t8/t11-mince-chain.spec.ts 
-t8-stack: database nimbus_event_j1_c7f75cae
+t8-stack: database nimbus_event_j1_a0236703
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
   people             21
@@ -32,7 +32,7 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t8-stack: API pid 46436 on :4400, branch cmy5kguri0003fe0xah1dn38f
+t8-stack: API pid 4839 on :4400, branch cmy5n7ibt0003i019ahj1bcne
 Running 8 tests using 1 worker
 [1/8] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
 [2/8] [vp-1440x900] › e2e/t8/chains.spec.ts:198:5 › A burger takes 150 g of mince, through the screens
@@ -44,6 +44,6 @@ Running 8 tests using 1 worker
 [6/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:185:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
 [7/8] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens
 [8/8] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:114:5 › Mince runs out, through the screens, on two terminals at once
-  8 passed (2.0m)
+  8 passed (1.9m)
 pin-scan: 17 PINs, 132 files scanned, 0 found
 exit 0

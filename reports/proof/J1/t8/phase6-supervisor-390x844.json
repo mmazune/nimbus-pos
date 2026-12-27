@@ -1,6 +1,6 @@
 {
   "Supervisor-Team 390x844 · actions off screen": [],
-  "Supervisor-Team 390x844 · controls hit-tested": 7,
+  "Supervisor-Team 390x844 · controls hit-tested": 15,
   "Supervisor-Team 390x844": {
     "viewport": "390x844",
     "sideways": 0,
@@ -62,8 +62,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 50,
-    "checkedTargets": 28
+    "checkedText": 26,
+    "checkedTargets": 22
   },
   "Booking-Edit 390x844 · actions off screen": [],
   "Booking-Edit 390x844 · controls hit-tested": 4,

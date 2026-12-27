@@ -32,7 +32,7 @@
     "checkedTargets": 34
   },
   "Kitchen-Done 1920x1080 · actions off screen": [],
-  "Kitchen-Done 1920x1080 · controls hit-tested": 11,
+  "Kitchen-Done 1920x1080 · controls hit-tested": 8,
   "Kitchen-Done 1920x1080": {
     "viewport": "1920x1080",
     "sideways": 0,
@@ -42,8 +42,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 21,
-    "checkedTargets": 11
+    "checkedText": 11,
+    "checkedTargets": 8
   },
   "Kitchen-Sold-Out 1920x1080 · actions off screen": [],
   "Kitchen-Sold-Out 1920x1080 · controls hit-tested": 9,
@@ -56,7 +56,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 14,
+    "checkedText": 12,
     "checkedTargets": 9
   },
   "Bar 1920x1080 · actions off screen": [],
@@ -102,7 +102,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 12,
+    "checkedText": 11,
     "checkedTargets": 8
   },
   "Kitchen-Sold-Out 1280x800 · actions off screen": [],
@@ -116,11 +116,11 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 13,
+    "checkedText": 12,
     "checkedTargets": 9
   },
   "Bar 1280x800 · actions off screen": [],
-  "Bar 1280x800 · controls hit-tested": 22,
+  "Bar 1280x800 · controls hit-tested": 6,
   "Bar 1280x800": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -180,7 +180,7 @@
     "checkedTargets": 7
   },
   "Bar 390x844 · actions off screen": [],
-  "Bar 390x844 · controls hit-tested": 10,
+  "Bar 390x844 · controls hit-tested": 4,
   "Bar 390x844": {
     "viewport": "390x844",
     "sideways": 0,

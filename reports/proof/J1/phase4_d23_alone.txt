@@ -1,4 +1,4 @@
-loadmaster: #21508 `db-migrate-deploy` started
+loadmaster: #21992 `db-migrate-deploy` started
 
 > nimbus-pos@0.0.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-j1
 > pnpm --filter @nimbus-pos/db db:migrate:deploy
@@ -252,8 +252,8 @@ migrations/
     └─ migration.sql
       
 All migrations have been successfully applied.
-loadmaster: #21508 `db-migrate-deploy` passed in 7.7s (exit 0)
-loadmaster: #21509 `db-seed` started
+loadmaster: #21992 `db-migrate-deploy` passed in 4.6s (exit 0)
+loadmaster: #21993 `db-seed` started
 
 > nimbus-pos@0.0.0 db:seed /Users/mosesmazune/Code/nimbus-j1
 > pnpm --filter @nimbus-pos/db db:seed
@@ -1572,7 +1572,7 @@ loadmaster: #21509 `db-seed` started
 
 ── Organization (M3) ──
   ✅ Organization "Nimbus Restaurant Group" created
-   Org ID: cmy580q62014c10gfl5buary9, Created: true
+   Org ID: cmy5rlccz014cvzi7ti9j7x2h, Created: true
 
 ── Branches (M3) ──
   ✅ Branch "Main Branch" created
@@ -1601,7 +1601,7 @@ loadmaster: #21509 `db-seed` started
    Created: 4, Skipped: 0
 
 ── OrgSettings (M4) ──
-  ✅ OrgSettings created for org "cmy580q62014c10gfl5buary9"
+  ✅ OrgSettings created for org "cmy5rlccz014cvzi7ti9j7x2h"
    Created: 1
 
 ── ExchangeRate (M4) ──
@@ -1918,15 +1918,15 @@ loadmaster: #21509 `db-seed` started
    Created: 2, Skipped: 0
 
 ── Reporting v1 + Exports (M20) ──
-  ✅ Sample ReportRun (DAILY_SALES, COMPLETED) created — cmy580sv201jn10gfapukkrsa
-  ✅ Sample ExportArtifact (CSV, READY) created — cmy580sv601jp10gftyaopgtq
+  ✅ Sample ReportRun (DAILY_SALES, COMPLETED) created — cmy5rlif001jnvzi74vbgr8vr
+  ✅ Sample ExportArtifact (CSV, READY) created — cmy5rlif401jpvzi7n416uq0d
    Created: 2, Skipped: 0
 
 ── Documents + Uploads + Attachments (M22) ──
   ✅ StorageProviderConfig (LOCAL) created
-  ✅ Document "Daily Receipt - 2026-03-30.pdf" created — cmy580svs01jt10gfr2h2or1b
-  ✅ Document "Supplier Invoice INV-2026-0042.pdf" created — cmy580svz01jv10gfsg6aqpul
-  ✅ Document "Service Agreement - Nimbus Ltd.docx" created — cmy580sw301jx10gf08sjtkpp
+  ✅ Document "Daily Receipt - 2026-03-30.pdf" created — cmy5rlifn01jtvzi73mclynwn
+  ✅ Document "Supplier Invoice INV-2026-0042.pdf" created — cmy5rlifr01jvvzi7chjfjgb5
+  ✅ Document "Service Agreement - Nimbus Ltd.docx" created — cmy5rlifu01jxvzi7whmdhkrk
    Created: 4, Skipped: 0
 
 ── Employees + Contracts + HR Core (M23) ──
@@ -2058,9 +2058,880 @@ loadmaster: #21509 `db-seed` started
 
 🌱 Seed complete.
 
-loadmaster: #21509 `db-seed` passed in 22s (exit 0)
+loadmaster: #21993 `db-seed` passed in 32s (exit 0)
 == run 1 of 10
-loadmaster: #21510 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #21507 `api-e2e` for 39s
-loadmaster: #21510 `api-e2e` has waited 4m00s; `loadmaster status` says what for
-loadmaster: #21510 `api-e2e` has waited 8m00s; `loadmaster status` says what for
-loadmaster: #21510 `api-e2e` left the line without running (exit 143; waited 8m33s)
+-- queue before run 1:
+CPU busy beyond what running jobs got: 7.3 of 10 cores (load outside the queue, or jobs using more than they got: see CORES in `loadmaster report`)
+no jobs of this checkout; 2 jobs of other checkouts (2 running): `loadmaster status --all` lists them
+loadmaster: #21996 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #21994 `hooks-gate` for 1.0s, #21995 `test-load` for 0.5s
+loadmaster: #21996 `api-e2e` started after waiting 3m56s
+PASS test/t13-numbers.e2e-spec.ts (31.862 s)
+PASS test/t9-self-review.e2e-spec.ts (7.069 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 1582 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        39.534 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #21996 `api-e2e` passed in 41s (exit 0; waited 3m57s)
+== run 1 exit 0
+== run 2 of 10
+-- queue before run 2:
+CPU busy beyond what running jobs got: 3.9 of 10 cores
+loadmaster: #21997 `api-e2e` started
+PASS test/t13-numbers.e2e-spec.ts (42.625 s)
+PASS test/t9-self-review.e2e-spec.ts (9.704 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 2225 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        52.683 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #21997 `api-e2e` passed in 54s (exit 0)
+== run 2 exit 0
+== run 3 of 10
+-- queue before run 3:
+CPU busy beyond what running jobs got: 2.7 of 10 cores
+loadmaster: #21998 `api-e2e` started
+PASS test/t13-numbers.e2e-spec.ts (42.383 s)
+FAIL test/t9-self-review.e2e-spec.ts (14.83 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 3129 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 2500
+    Received:   3129
+
+      261 |       await w.prisma.stockMovement.count({ where: { type: 'SALE', orderItemId: { in: lineIds } } }),
+      262 |     ).toBe(24);
+    > 263 |     expect(ms).toBeLessThan(2500);
+          |                ^
+      264 |   });
+      265 | });
+      266 |
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:263:16)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 13 passed, 14 total
+Snapshots:   0 total
+Time:        57.411 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #21998 `api-e2e` failed in 58s (exit 1)
+== run 3 exit 1
+== run 4 of 10
+-- queue before run 4:
+CPU busy beyond what running jobs got: 6.3 of 10 cores
+loadmaster: #21999 `api-e2e` started
+PASS test/t13-numbers.e2e-spec.ts (42.057 s)
+PASS test/t9-self-review.e2e-spec.ts (11.506 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 2431 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        53.921 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #21999 `api-e2e` passed in 55s (exit 0)
+== run 4 exit 0
+== run 5 of 10
+-- queue before run 5:
+CPU busy beyond what running jobs got: 3.6 of 10 cores
+loadmaster: #22001 `api-e2e` started
+PASS test/t13-numbers.e2e-spec.ts (44.536 s)
+[31m[Nest] 13510  - [39m27/12/2026, 2:37:16 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6035 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6035 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.sendInTx (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1297:11)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at OrdersService.sendOrder (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1123:18)
+FAIL test/t9-self-review.e2e-spec.ts (52.312 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 6502 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   500
+
+      254 |     const ms = Date.now() - t0;
+      255 |     console.log(`T9 timing: send of 8 tracked lines took ${ms} ms`);
+    > 256 |     expect(r.status).toBeLessThan(300);
+          |                      ^
+      257 |     const lineIds = (
+      258 |       await w.prisma.orderItem.findMany({ where: { orderId: o }, select: { id: true } })
+      259 |     ).map((l) => l.id);
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:256:22)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 13 passed, 14 total
+Snapshots:   0 total
+Time:        97.198 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #22001 `api-e2e` failed in 1m38s (exit 1)
+== run 5 exit 1
+== run 6 of 10
+-- queue before run 6:
+CPU busy beyond what running jobs got: 6.7 of 10 cores (load outside the queue, or jobs using more than they got: see CORES in `loadmaster report`)
+no jobs of this checkout; 2 jobs of other checkouts (1 running, 1 waiting): `loadmaster status --all` lists them
+loadmaster: #22005 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #22003 `hooks-gate` for 1m04s, #22004 `test-load` for 0.2s
+loadmaster: #22005 `api-e2e` started after waiting 2m59s
+[31m[Nest] 17453  - [39m27/12/2026, 2:41:37 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6300 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6300 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 17453  - [39m27/12/2026, 2:41:37 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6188 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6188 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 17453  - [39m27/12/2026, 2:41:37 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5183 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5183 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 17453  - [39m27/12/2026, 2:41:37 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5185 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5185 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+FAIL test/t13-numbers.e2e-spec.ts (74.59 s)
+  ● No number clashes anywhere (T13 phase 2) › 50 store requests, 50 purchase orders, 50 deliveries and 50 counts, each 50 at once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 18
+
+      Object {
+    -   "bad": Array [],
+    +   "bad": Array [
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +   ],
+        "what": "deliveries",
+      }
+
+      59 |   const res = await Promise.all(Array.from({ length: N }, (_, i) => make(i)));
+      60 |   const bad = res.filter((r) => r.status !== 201).map((r) => [r.status, r.body?.message ?? r.body]);
+    > 61 |   expect({ what, bad }).toEqual({ what, bad: [] });
+         |                         ^
+      62 |   const nums = await Promise.all(res.map((r) => numberOf(r)));
+      63 |   expect({ what, distinct: new Set(nums).size }).toEqual({ what, distinct: N });
+      64 |   const ints = nums.map((n) => Number(String(n).replace(/^.*-/, ''))).sort((a, b) => a - b);
+
+      at fifty (t13-numbers.e2e-spec.ts:61:25)
+      at Object.<anonymous> (t13-numbers.e2e-spec.ts:255:7)
+
+FAIL test/t9-self-review.e2e-spec.ts (19.774 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 5044 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 2500
+    Received:   5044
+
+      261 |       await w.prisma.stockMovement.count({ where: { type: 'SALE', orderItemId: { in: lineIds } } }),
+      262 |     ).toBe(24);
+    > 263 |     expect(ms).toBeLessThan(2500);
+          |                ^
+      264 |   });
+      265 | });
+      266 |
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:263:16)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 12 passed, 14 total
+Snapshots:   0 total
+Time:        94.909 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #22005 `api-e2e` failed in 1m39s (exit 1; waited 2m59s)
+== run 6 exit 1
+== run 7 of 10
+-- queue before run 7:
+CPU busy beyond what running jobs got: 5.2 of 10 cores
+loadmaster: #22006 `api-e2e` started
+PASS test/t13-numbers.e2e-spec.ts (61.187 s)
+[31m[Nest] 18503  - [39m27/12/2026, 2:43:23 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5058 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5058 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.sendInTx (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1297:11)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at OrdersService.sendOrder (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1123:18)
+FAIL test/t9-self-review.e2e-spec.ts (20.854 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 5087 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   500
+
+      254 |     const ms = Date.now() - t0;
+      255 |     console.log(`T9 timing: send of 8 tracked lines took ${ms} ms`);
+    > 256 |     expect(r.status).toBeLessThan(300);
+          |                      ^
+      257 |     const lineIds = (
+      258 |       await w.prisma.orderItem.findMany({ where: { orderId: o }, select: { id: true } })
+      259 |     ).map((l) => l.id);
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:256:22)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 13 passed, 14 total
+Snapshots:   0 total
+Time:        82.659 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #22006 `api-e2e` failed in 1m24s (exit 1)
+== run 7 exit 1
+== run 8 of 10
+-- queue before run 8:
+CPU busy beyond what running jobs got: 5.0 of 10 cores
+loadmaster: #22007 `api-e2e` started
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:48 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:51 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:51 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31mTransaction API error: Unable to start a transaction in the given time.[39m
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at _r.transaction (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:111:12319)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:7924)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5841 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5841 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5819 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5819 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5788 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5788 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6116 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6116 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5848 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5848 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6013 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6013 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6124 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6124 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 19233  - [39m27/12/2026, 2:44:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6533 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6533 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+FAIL test/t13-numbers.e2e-spec.ts (87.269 s)
+  ● No number clashes anywhere (T13 phase 2) › 50 store requests, 50 purchase orders, 50 deliveries and 50 counts, each 50 at once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 78
+
+      Object {
+    -   "bad": Array [],
+    +   "bad": Array [
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +   ],
+        "what": "deliveries",
+      }
+
+      59 |   const res = await Promise.all(Array.from({ length: N }, (_, i) => make(i)));
+      60 |   const bad = res.filter((r) => r.status !== 201).map((r) => [r.status, r.body?.message ?? r.body]);
+    > 61 |   expect({ what, bad }).toEqual({ what, bad: [] });
+         |                         ^
+      62 |   const nums = await Promise.all(res.map((r) => numberOf(r)));
+      63 |   expect({ what, distinct: new Set(nums).size }).toEqual({ what, distinct: N });
+      64 |   const ints = nums.map((n) => Number(String(n).replace(/^.*-/, ''))).sort((a, b) => a - b);
+
+      at fifty (t13-numbers.e2e-spec.ts:61:25)
+      at Object.<anonymous> (t13-numbers.e2e-spec.ts:255:7)
+
+[31m[Nest] 19233  - [39m27/12/2026, 2:45:17 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5062 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5062 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.sendInTx (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1297:11)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at OrdersService.sendOrder (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1123:18)
+FAIL test/t9-self-review.e2e-spec.ts (23.182 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 5093 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   500
+
+      254 |     const ms = Date.now() - t0;
+      255 |     console.log(`T9 timing: send of 8 tracked lines took ${ms} ms`);
+    > 256 |     expect(r.status).toBeLessThan(300);
+          |                      ^
+      257 |     const lineIds = (
+      258 |       await w.prisma.orderItem.findMany({ where: { orderId: o }, select: { id: true } })
+      259 |     ).map((l) => l.id);
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:256:22)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 12 passed, 14 total
+Snapshots:   0 total
+Time:        110.868 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #22007 `api-e2e` failed in 1m52s (exit 1)
+== run 8 exit 1
+== run 9 of 10
+-- queue before run 9:
+CPU busy beyond what running jobs got: 5.2 of 10 cores
+loadmaster: #22008 `api-e2e` started
+[31m[Nest] 20078  - [39m27/12/2026, 2:46:10 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5084 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5084 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+[31m[Nest] 20078  - [39m27/12/2026, 2:46:10 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5049 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5049 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at allocateNumber (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/common/numbering/allocate.ts:170:16)
+    at /Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:742:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at StoresService.receiveDelivery (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/stock/stores.service.ts:721:22)
+FAIL test/t13-numbers.e2e-spec.ts (52.489 s)
+  ● No number clashes anywhere (T13 phase 2) › 50 store requests, 50 purchase orders, 50 deliveries and 50 counts, each 50 at once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+      Object {
+    -   "bad": Array [],
+    +   "bad": Array [
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +     Array [
+    +       500,
+    +       "Internal server error",
+    +     ],
+    +   ],
+        "what": "deliveries",
+      }
+
+      59 |   const res = await Promise.all(Array.from({ length: N }, (_, i) => make(i)));
+      60 |   const bad = res.filter((r) => r.status !== 201).map((r) => [r.status, r.body?.message ?? r.body]);
+    > 61 |   expect({ what, bad }).toEqual({ what, bad: [] });
+         |                         ^
+      62 |   const nums = await Promise.all(res.map((r) => numberOf(r)));
+      63 |   expect({ what, distinct: new Set(nums).size }).toEqual({ what, distinct: N });
+      64 |   const ints = nums.map((n) => Number(String(n).replace(/^.*-/, ''))).sort((a, b) => a - b);
+
+      at fifty (t13-numbers.e2e-spec.ts:61:25)
+      at Object.<anonymous> (t13-numbers.e2e-spec.ts:255:7)
+
+[31m[Nest] 20078  - [39m27/12/2026, 2:46:31 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5118 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Transaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5118 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction.
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.sendInTx (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1297:11)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at OrdersService.sendOrder (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/orders/orders.service.ts:1123:18)
+FAIL test/t9-self-review.e2e-spec.ts (20.317 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 5152 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   500
+
+      254 |     const ms = Date.now() - t0;
+      255 |     console.log(`T9 timing: send of 8 tracked lines took ${ms} ms`);
+    > 256 |     expect(r.status).toBeLessThan(300);
+          |                      ^
+      257 |     const lineIds = (
+      258 |       await w.prisma.orderItem.findMany({ where: { orderId: o }, select: { id: true } })
+      259 |     ).map((l) => l.id);
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:256:22)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 12 passed, 14 total
+Snapshots:   0 total
+Time:        73.266 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #22008 `api-e2e` failed in 1m15s (exit 1)
+== run 9 exit 1
+== run 10 of 10
+-- queue before run 10:
+CPU busy beyond what running jobs got: 6.8 of 10 cores
+loadmaster: #22009 `api-e2e` started
+PASS test/t13-numbers.e2e-spec.ts (48.114 s)
+FAIL test/t9-self-review.e2e-spec.ts (20.165 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 3897 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+  ● A send with shared tracked ingredients stays well inside the transaction limit › 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 2500
+    Received:   3897
+
+      261 |       await w.prisma.stockMovement.count({ where: { type: 'SALE', orderItemId: { in: lineIds } } }),
+      262 |     ).toBe(24);
+    > 263 |     expect(ms).toBeLessThan(2500);
+          |                ^
+      264 |   });
+      265 | });
+      266 |
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:263:16)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 13 passed, 14 total
+Snapshots:   0 total
+Time:        68.713 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #22009 `api-e2e` failed in 1m11s (exit 1)
+== run 10 exit 1

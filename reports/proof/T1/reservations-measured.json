@@ -24,8 +24,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 31,
-    "checkedTargets": 24
+    "checkedText": 51,
+    "checkedTargets": 29
   },
   "supervisor-1280": {
     "viewport": "1280x800",
@@ -102,8 +102,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 26,
-    "checkedTargets": 22
+    "checkedText": 46,
+    "checkedTargets": 27
   },
   "supervisor-cancel-sheet-390": {
     "viewport": "390x844",

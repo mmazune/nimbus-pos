@@ -1,32 +1,34 @@
-loadmaster: #21708 `j1-suites` is waiting (weight 2, 2 jobs ahead) for 2 cores (3 of 3 in use); running: #21692 `test` for 26m58s (usually 18m31s), #21703 `test-e2e` for 7m56s
-loadmaster: #21708 `j1-suites` has waited 4m00s; `loadmaster status` says what for
-loadmaster: #21708 `j1-suites` has waited 8m00s; `loadmaster status` says what for
-loadmaster: #21708 `j1-suites` gave up after waiting 10m00s (next in line) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: #21828 `j1-suites` is waiting (weight 2, 2 jobs ahead) for 2 cores (3 of 3 in use); running: #21824 `test-unit` for 1m10s (usually 2m04s), #21827 `lint-eslint` for 51s (usually 1m12s)
+loadmaster: #21828 `j1-suites` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21828 `j1-suites` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #21828 `j1-suites` gave up after waiting 10m00s (next in line) for 2 cores (2 of 3 in use) (exit 75)
 loadmaster: next: run `loadmaster run j1-suites -- 10 t12-alone E` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
 lm: exit 75 (gave up in the queue), running again (1)
-loadmaster: #21708 `j1-suites` resumed its place in line
-loadmaster: #21708 `j1-suites` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #21698 `test` for 7m50s (usually 9m21s)
-loadmaster: #21708 `j1-suites` started after waiting 1m30s
-t12-alone run 1 E:   10 passed (1.4m)
-t12-alone run 1 E: exit 0
-t12-alone run 2 E:   10 passed (1.5m)
+loadmaster: #21828 `j1-suites` resumed its place in line
+loadmaster: #21828 `j1-suites` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #21823 `test` for 6m04s (usually 9m21s)
+loadmaster: #21828 `j1-suites` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21828 `j1-suites` started after waiting 4m36s
+t12-alone run 1 E:   1 failed
+t12-alone run 1 E:   4 passed (1.5m)
+t12-alone run 1 E: exit 1
+t12-alone run 2 E:   10 passed (1.6m)
 t12-alone run 2 E: exit 0
-t12-alone run 3 E:   1 failed
-t12-alone run 3 E:   4 passed (2.0m)
-t12-alone run 3 E: exit 1
-t12-alone run 4 E:   10 passed (1.7m)
+t12-alone run 3 E:   10 passed (1.6m)
+t12-alone run 3 E: exit 0
+t12-alone run 4 E:   10 passed (1.6m)
 t12-alone run 4 E: exit 0
 t12-alone run 5 E:   10 passed (1.7m)
 t12-alone run 5 E: exit 0
-t12-alone run 6 E:   1 failed
-t12-alone run 6 E:   4 passed (2.0m)
-t12-alone run 6 E: exit 1
-t12-alone run 7 E:   10 passed (2.4m)
-t12-alone run 7 E: exit 0
-t12-alone run 8 E:   10 passed (1.7m)
+t12-alone run 6 E:   10 passed (1.7m)
+t12-alone run 6 E: exit 0
+t12-alone run 7 E:   1 failed
+t12-alone run 7 E:   4 passed (1.5m)
+t12-alone run 7 E: exit 1
+t12-alone run 8 E:   10 passed (1.8m)
 t12-alone run 8 E: exit 0
-t12-alone run 9 E:   10 passed (1.5m)
-t12-alone run 9 E: exit 0
-t12-alone run 10 E:   10 passed (1.5m)
+t12-alone run 9 E:   1 failed
+t12-alone run 9 E:   4 passed (1.5m)
+t12-alone run 9 E: exit 1
+t12-alone run 10 E:   10 passed (1.6m)
 t12-alone run 10 E: exit 0
-loadmaster: #21708 `j1-suites` failed in 25m21s (exit 1; waited 1m30s)
+loadmaster: #21828 `j1-suites` failed in 24m06s (exit 1; waited 4m36s)

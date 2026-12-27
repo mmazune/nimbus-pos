@@ -1,0 +1,2 @@
+=== final run 2 part D on ee935814 2026-12-27T09:51:55Z
+specs: e2e/t10 journeys + proof

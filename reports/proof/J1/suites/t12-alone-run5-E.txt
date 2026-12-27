@@ -1,6 +1,6 @@
-=== t12-alone run 5 part E on 68142a48 2026-12-27T07:22:27Z
+=== t12-alone run 5 part E on ee935814 2026-12-27T08:50:24Z
 specs: e2e/t12
-t10-stack: database nimbus_event_j1_f30ff5ed
+t10-stack: database nimbus_event_j1_45550a2c
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
   people             21
@@ -32,7 +32,7 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 3713 on :4400, branch cmy5itz9b0003osqz995pwrnn
+t10-stack: API pid 53077 on :4400, branch cmy5lzavi00035xxq2factqkn
 Running 10 tests using 1 worker
 [1/10] [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes
 [2/10] [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded

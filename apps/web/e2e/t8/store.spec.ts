@@ -34,6 +34,9 @@ for (const s of SIZES) {
     const { ctx, page } = await terminal(browser, { width: s.w, height: s.h });
     await pinSignIn(page, "store1");
     await page.waitForURL(/\/store\/requests/);
+    // J1 (rule 26, 3 in 4 suite runs on a busy machine): the list must have been read before its
+    // controls are hit-tested; "Reading the requests…" has no control on it.
+    await expect(page.getByText("Reading the requests…")).toHaveCount(0, { timeout: 20_000 });
     await shot8(page, `phase5-Store-Requests-${s.tag}.png`);
     await rule10(page, `Store-Requests ${s.tag}`, log);
 

@@ -1,6 +1,6 @@
-=== final run 1 part A on 68142a48 2026-12-27T07:53:14Z
+=== final run 1 part A on ee935814 2026-12-27T09:14:42Z
 specs: e2e/t1/ e2e/order/ e2e/t5/
-t8-stack: database nimbus_event_j1_1a3f3c91
+t8-stack: database nimbus_event_j1_18ad362f
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
   people             21
@@ -32,7 +32,7 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t8-stack: API pid 32265 on :4400, branch cmy5jyfem0003vcjqno4390jd
+t8-stack: API pid 97857 on :4400, branch cmy5mumje000313h5oeqy0b0z
 Running 98 tests using 1 worker
 [1/98] [vp-1440x900] › e2e/order/actions.spec.ts:61:5 › supervisor: move, change waiter, split, discount, join, cancel
 [2/98] [vp-1440x900] › e2e/order/actions.spec.ts:148:5 › a posted payment hides Discount and Cancel, and To pay is what is left
@@ -122,35 +122,6 @@ Running 98 tests using 1 worker
 [86/98] [vp-1440x900] › e2e/t5/menu-data.spec.ts:47:5 › availability: a number reads N left; sold out says since when; a change is applied once
 [87/98] [vp-1440x900] › e2e/t5/menu-data.spec.ts:59:5 › even shares in whole shillings, the first takes the remainder (Split-Even: 98,000 by 3)
 [88/98] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
-  1) [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
-    Error: expect(locator).toHaveAttribute(expected) failed
-    Locator: getByRole('button', { name: /^Lamb chops,/ })
-    Expected pattern: /1 left/
-    Received string:  "Lamb chops, 45,000, 2 left"
-    Timeout: 10000ms
-    Call log:
-      - Expect "toHaveAttribute" with timeout 10000ms
-      - waiting for getByRole('button', { name: /^Lamb chops,/ })
-        23 × locator resolved to <button type="button" data-item-state="left" aria-label="Lamb chops, 45,000, 2 left" class="flex h-kit-item w-full min-w-0 flex-col justify-between rounded-kit-control px-kit-14 py-kit-12 text-left font-kit bg-kit-card text-kit-text shadow-kit-small active:bg-kit-canvas outline-none focus-visible:shadow-kit-focus  transition-colors duration-kit-press ease-kit select-none touch-manipulation">…</button>
-           - unexpected value "Lamb chops, 45,000, 2 left"
-      72 |   await A.page.getByRole("button", { name: /^Send/ }).click();
-      73 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
-    > 74 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
-         |                                                      ^
-      75 |
-      76 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
-      77 |   await lamb(B.page).click();
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
-    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/test-failed-2.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
-    e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/test-failed-3.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/error-context.md
-    Error Context: e2e/.evidence/test-output/t5-menu-one-menu-call-2-le-58bbe-e-Send-says-what-it-skipped-vp-1440x900/error-context.md
 [89/98] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
 [90/98] [vp-1440x900] › e2e/t5/sweep.spec.ts:40:7 › chef, bartender and the waiter's Ready at 1280: no developer wording
 [91/98] [vp-1440x900] › e2e/t5/sweep.spec.ts:60:7 › the order screen's new sheets at 1280: no developer wording
@@ -161,10 +132,7 @@ Running 98 tests using 1 worker
 [96/98] [vp-1440x900] › e2e/t5/tables.spec.ts:154:5 › hand over a table and all tables: the colleague accepts on their screen; a shift with open tables is refused with the way out
 [97/98] [vp-1440x900] › e2e/t5/tables.spec.ts:208:5 › split the bill four ways from the table actions sheet
 [98/98] [vp-1440x900] › e2e/t5/tables.spec.ts:292:5 › phone, 390 × 844: the Tabs area and the actions sheet fit
-  1 failed
-    [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
   12 skipped
-  1 did not run
-  84 passed (8.8m)
-pin-scan: 17 PINs, 133 files scanned, 0 found
-exit 1
+  86 passed (5.2m)
+pin-scan: 17 PINs, 132 files scanned, 0 found
+exit 0

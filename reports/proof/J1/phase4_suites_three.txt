@@ -1,25 +1,34 @@
-loadmaster: #21748 `j1-suites` is waiting (weight 2, 3 jobs ahead) for 2 cores (3 of 3 could be in use when #21746 `test` starts, beside #21736 `test-e2e`)
-loadmaster: #21748 `j1-suites` has waited 4m00s; `loadmaster status` says what for
-loadmaster: #21748 `j1-suites` has waited 8m00s; `loadmaster status` says what for
-loadmaster: #21748 `j1-suites` gave up after waiting 10m00s (next in line) for 2 cores (2 of 3 in use) (exit 75)
-loadmaster: next: run `loadmaster run j1-suites -- 3 final` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
-lm: exit 75 (gave up in the queue), running again (1)
-loadmaster: #21748 `j1-suites` resumed its place in line
-loadmaster: #21748 `j1-suites` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #21747 `test` for 6m14s (usually 4m54s)
-loadmaster: #21748 `j1-suites` has waited 4m00s; `loadmaster status` says what for
-loadmaster: #21748 `j1-suites` started after waiting 4m44s
-final run 1 A:   1 failed
-final run 1 A:     [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+loadmaster: #21864 `j1-suites` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21863 `build-next` for 2.7s (usually 36s)
+loadmaster: #21864 `j1-suites` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21864 `j1-suites` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #21864 `j1-suites` started after waiting 9m37s
 final run 1 A:   12 skipped
-final run 1 A:   84 passed (8.8m)
-final run 1 A: pin-scan: 17 PINs, 133 files scanned, 0 found
-final run 1 A: exit 1
+final run 1 A:   86 passed (5.2m)
+final run 1 A: pin-scan: 17 PINs, 132 files scanned, 0 found
+final run 1 A: exit 0
 final run 1 B:   1 failed
-final run 1 B:   19 passed (3.3m)
+final run 1 B:   19 passed (3.1m)
 final run 1 B: pin-scan: 17 PINs, 133 files scanned, 0 found
 final run 1 B: exit 1
-final run 1 C:   8 passed (2.0m)
+final run 1 C:   8 passed (1.9m)
 final run 1 C: pin-scan: 17 PINs, 132 files scanned, 0 found
 final run 1 C: exit 0
-loadmaster: `j1-suites` exited, but processes it started are still running in its process group (process group 30875: 48593 `node` and 48637 `node`); its slot stays taken until they exit
-loadmaster: #21748 `j1-suites` was killed by SIGTERM in 20m00s (exit 143; waited 4m44s)
+final run 1 D:   9 passed (2.4m)
+final run 1 D:   4 passed (5.4m)
+final run 1 D: exit 0
+final run 1 E:   10 passed (1.8m)
+final run 1 E: exit 0
+final run 2 A:   12 skipped
+final run 2 A:   86 passed (5.2m)
+final run 2 A: pin-scan: 17 PINs, 132 files scanned, 0 found
+final run 2 A: exit 0
+final run 2 B:   1 failed
+final run 2 B:   19 passed (3.4m)
+final run 2 B: pin-scan: 17 PINs, 133 files scanned, 0 found
+final run 2 B: exit 1
+final run 2 C:   8 passed (1.9m)
+final run 2 C: pin-scan: 17 PINs, 132 files scanned, 0 found
+final run 2 C: exit 0
+loadmaster: #21864 `j1-suites` was canceled with `loadmaster cancel`; sending it SIGTERM
+loadmaster: `j1-suites` exited, but processes it started are still running in its process group (process group 96544: 40078 `bash`, 44195 `node` and 48465 `bash`); its slot stays taken until they exit
+loadmaster: #21864 `j1-suites` was killed by SIGTERM in 45m25s (exit 143; waited 9m37s)

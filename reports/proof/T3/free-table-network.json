@@ -13,11 +13,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/shifts/active",
-      "status": 200
-    },
-    {
-      "method": "GET",
       "path": "/api/tables",
       "status": 200
     },
@@ -28,7 +23,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/handovers",
+      "path": "/api/shifts/active",
       "status": 200
     },
     {
@@ -38,17 +33,12 @@
     },
     {
       "method": "GET",
+      "path": "/api/handovers",
+      "status": 200
+    },
+    {
+      "method": "GET",
       "path": "/api/reservations?pageSize=200",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/kds/ready?scope=mine",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/floor/state",
       "status": 200
     },
     {
@@ -58,7 +48,22 @@
     },
     {
       "method": "GET",
+      "path": "/api/floor/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/kds/ready?scope=mine",
+      "status": 200
+    },
+    {
+      "method": "GET",
       "path": "/api/menu/workspace",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmy5tf1cf004mc1cga7d7fhh4&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -68,17 +73,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy5jz5n7004mlak1xj8v55uq&excludeStatus=CLOSED,VOIDED&pageSize=20",
-      "status": 200
-    },
-    {
-      "method": "GET",
       "path": "/api/happy-hours",
       "status": 200
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-27T07%3A55%3A20.575Z",
+      "path": "/api/menu/availability?since=2026-12-27T12%3A18%3A59.434Z",
       "status": 200
     }
   ],

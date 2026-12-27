@@ -1,6 +1,6 @@
-=== t12-alone run 3 part E on 68142a48 2026-12-27T07:17:12Z
+=== t12-alone run 3 part E on ee935814 2026-12-27T08:45:39Z
 specs: e2e/t12
-t10-stack: database nimbus_event_j1_a6c4a6da
+t10-stack: database nimbus_event_j1_5e65c7b6
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
   people             21
@@ -32,35 +32,17 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 96654 on :4400, branch cmy5inc6g0003749meopw8y7p
+t10-stack: API pid 50192 on :4400, branch cmy5lt7jn0003594klabj4xhv
 Running 10 tests using 1 worker
 [1/10] [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes
 [2/10] [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded
 [3/10] [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV
 [4/10] [t12] › e2e/t12/journeys.spec.ts:114:5 › the manager downloads the voids CSV and its rows match the screen
 [5/10] [t12] › e2e/t12/journeys.spec.ts:140:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method
-  1) [t12] › e2e/t12/journeys.spec.ts:140:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method 
-    TimeoutError: locator.click: Timeout 20000ms exceeded.
-    Call log:
-      - waiting for getByRole('dialog').getByRole('button', { name: 'Carry to tomorrow' })
-      160 |   await lap.locator('[data-loose-end="OPEN_TABLE"]').first().getByRole("button", { name: "Carry to tomorrow" }).click();
-      161 |   await lap.getByRole("dialog").getByLabel("Why, if you want to say").fill("Guests past midnight");
-    > 162 |   await lap.getByRole("dialog").getByRole("button", { name: "Carry to tomorrow" }).click();
-          |                                                                                    ^
-      163 |   await expect(lap.locator('[data-loose-end="OPEN_TABLE"]')).toHaveCount(tables - 1);
-      164 |   // A pending mobile-money payment, settled by changing the method to cash.
-      165 |   const open = (await venue.ok("manager1", "GET", "day-close")).looseEnds.find((e: Json) => e.kind === "OPEN_TABLE");
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    e2e/t12/.out/journeys-the-other-ways-ou-4a5c4-nd-remove-change-the-method-t12/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-    Error Context: e2e/t12/.out/journeys-the-other-ways-ou-4a5c4-nd-remove-change-the-method-t12/error-context.md
 [6/10] [t12] › e2e/t12/journeys.spec.ts:186:5 › a day that will not close: three loose ends, each cleared its own way, then the close
 [7/10] [t12] › e2e/t12/journeys.spec.ts:285:5 › the accountant changes a cost and sees the margin move
 [8/10] [t12] › e2e/t12/journeys.spec.ts:316:5 › the manager switches stock mode to block and the setting holds
 [9/10] [t12] › e2e/t12/journeys.spec.ts:348:5 › the other settings save and read back from the server
 [10/10] [t12] › e2e/t12/journeys.spec.ts:404:5 › Today and the bars show alerts that clear by themselves
-  1 failed
-    [t12] › e2e/t12/journeys.spec.ts:140:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method 
-  5 did not run
-  4 passed (2.0m)
-exit 1
+  10 passed (1.6m)
+exit 0

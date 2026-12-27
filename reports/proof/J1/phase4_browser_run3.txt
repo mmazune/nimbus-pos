@@ -1,0 +1,95 @@
+loadmaster: #21931 `j1-browser` started
+t8-stack: database nimbus_event_j1_3b34e14b
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 98902 on :4400, branch cmy5p5r0k0003jcgqo6ivpckt
+
+Running 39 tests using 1 worker
+
+[1/39] [vp-1440x900] › e2e/j1/night-acts.spec.ts:150:5 › act A — before the doors open: a new cashier is let in on the till and signs in with the PIN they chose
+[2/39] [vp-1440x900] › e2e/j1/night-acts.spec.ts:182:5 › act B — a mobile-money refund waits for the network's reference; another one was never sent
+[vp-1440x900] › e2e/j1/night-acts.spec.ts:182:5 › act B — a mobile-money refund waits for the network's reference; another one was never sent
+
+
+
+
+[3/39] [vp-1440x900] › e2e/j1/night-acts.spec.ts:218:5 › act C — a mobile-money payment never arrives; the manager stops waiting, and the bill is paid in cash
+[4/39] [vp-1440x900] › e2e/j1/screens.spec.ts:85:5 › Owner's More with People, laptop and phone
+[5/39] [vp-1440x900] › e2e/j1/screens.spec.ts:97:5 › Waste with Lost between stores, phone
+[6/39] [vp-1440x900] › e2e/j1/screens.spec.ts:104:5 › Supervisor's Approvals with Money to send back, terminal and phone
+[vp-1440x900] › e2e/j1/screens.spec.ts:104:5 › Supervisor's Approvals with Money to send back, terminal and phone
+
+
+[7/39] [vp-1440x900] › e2e/j1/screens.spec.ts:115:5 › Staff, a new person's PIN hand-over, phone
+[8/39] [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open
+[9/39] [vp-1440x900] › e2e/j1/section6.spec.ts:186:5 › line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first
+[10/39] [vp-1440x900] › e2e/j1/section6.spec.ts:230:5 › line 2 (frontline): a new waiter's PIN step opens on this till; no code on the screen
+[11/39] [vp-1440x900] › e2e/j1/section6.spec.ts:249:5 › line 3: forgot password shows the plain message and 'Ask your manager at the till'
+[12/39] [vp-1440x900] › e2e/j1/section6.spec.ts:267:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+[vp-1440x900] › e2e/j1/section6.spec.ts:267:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+
+
+[13/39] [vp-1440x900] › e2e/j1/section6.spec.ts:301:5 › line 10: a pending payment gets 'Stop waiting for this payment', with a reason
+[14/39] [vp-1440x900] › e2e/j1/section6.spec.ts:325:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+[vp-1440x900] › e2e/j1/section6.spec.ts:325:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+
+
+[15/39] [vp-1440x900] › e2e/j1/section6.spec.ts:359:5 › lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores
+[16/39] [vp-1440x900] › e2e/j1/section6.spec.ts:370:5 › line 7: a receipt prints its refunds and what was kept
+[vp-1440x900] › e2e/j1/section6.spec.ts:370:5 › line 7: a receipt prints its refunds and what was kept
+
+
+[17/39] [vp-1440x900] › e2e/j1/section6.spec.ts:380:5 › lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code
+[18/39] [vp-1440x900] › e2e/j1/section6.spec.ts:434:5 › line 11: a count of an item already on an open count is refused in words on the store's Count screen
+[19/39] [vp-1440x900] › e2e/j1/section6.spec.ts:466:5 › line 12: a delivery already received is refused in words on the manager's Receive screen
+[20/39] [vp-1440x900] › e2e/j1/section6.spec.ts:478:5 › line 13: an old discount answered from the wrong door is refused in words in Approvals
+[21/39] [vp-1440x900] › e2e/j1/section6.spec.ts:497:5 › line 14: a print job another station took is refused in words on the print queue
+[22/39] [vp-1440x900] › e2e/j1/section6.spec.ts:511:5 › phase 3: a table move whose answer was lost is sent again with the same Idempotency-Key, and moves once
+[23/39] [vp-1440x900] › e2e/j1/section6.spec.ts:545:5 › the token search: apps/web/src names no invitation token, no delivery preview; setupToken only as the PIN path's own field
+[24/39] [vp-1440x900] › e2e/t14/screens.spec.ts:86:5 › phase 2: a waiter asks to void a sent line; the supervisor types a PIN on the waiter's terminal
+[25/39] [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive
+[26/39] [vp-1440x900] › e2e/t14/screens.spec.ts:163:5 › phase 2: a request whose bill changed after it was asked says so, and nothing changes
+[27/39] [vp-1440x900] › e2e/t14/screens.spec.ts:190:5 › phase 2: Team shows who is on shift now
+[28/39] [vp-1440x900] › e2e/t14/screens.spec.ts:207:5 › phase 3: Print bill, Bill changed and version 2, Print receipt; the print queue shows each, with Print again
+[29/39] [vp-1440x900] › e2e/t14/screens.spec.ts:299:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[30/39] [vp-1440x900] › e2e/t14/screens.spec.ts:352:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[31/39] [vp-1440x900] › e2e/t14/screens.spec.ts:383:5 › phase 4: a payment whose answer was lost is asked again with the same key and taken once
+[32/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:119:5 › A whole night at Tapas Downtown — 1. the doors open: PINs, shifts, a booking seated at another table
+[33/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[34/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:189:5 › 3. a waiter asks to void a sent line; the supervisor answers by PIN on the waiter's terminal
+[35/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:210:5 › 4. the bill is printed, a round is added, the bill is printed again (version 2)
+[36/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:237:5 › 5. the bill split in two: one share by mobile money (not yet checked), the rest in cash
+[37/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[38/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:300:5 › 7. the kitchen store asks the main store and receives short; a staff meal and a spoiled kilo go out
+[39/39] [vp-1440x900] › e2e/t14/whole-night.spec.ts:384:5 › 8. the till is counted, the day closes with its loose ends, the owner reads the day report on a phone
+  39 passed (3.0m)
+loadmaster: #21931 `j1-browser` passed in 3m50s (exit 0)

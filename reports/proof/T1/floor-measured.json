@@ -130,7 +130,7 @@
       "small": [],
       "tinyText": [],
       "filled": [],
-      "checkedText": 353,
+      "checkedText": 351,
       "checkedTargets": 92
     }
   },
@@ -155,8 +155,8 @@
         "small": [],
         "tinyText": [],
         "filled": [],
-        "checkedText": 76,
-        "checkedTargets": 26
+        "checkedText": 72,
+        "checkedTargets": 25
       },
       {
         "viewport": "390x844",
@@ -281,8 +281,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 81,
-    "checkedTargets": 27
+    "checkedText": 74,
+    "checkedTargets": 26
   },
   "search-390": {
     "viewport": "390x844",
@@ -293,7 +293,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 91,
-    "checkedTargets": 31
+    "checkedText": 85,
+    "checkedTargets": 30
   }
 }

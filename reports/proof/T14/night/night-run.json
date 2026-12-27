@@ -1,5 +1,5 @@
 {
-  "onShift": 9,
+  "onShift": 7,
   "booking": {
     "status": "SEATED",
     "moved": true
@@ -60,6 +60,6 @@
   },
   "dayReport": {
     "day": "2026-12-27",
-    "paid": "728000.00"
+    "paid": "530000.00"
   }
 }

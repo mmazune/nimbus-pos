@@ -1,0 +1,836 @@
+loadmaster: #22018 `db-migrate-deploy` is waiting (weight 1, next in line) for 1 core (4 of 3 in use); running: #22016 `web-build` for 17s (usually 24s), #22017 `test` for 0.1s
+loadmaster: #22018 `db-migrate-deploy` started after waiting 1m01s
+
+> nimbus-pos@0.0.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-j1
+> pnpm --filter @nimbus-pos/db db:migrate:deploy
+
+
+> @nimbus-pos/db@0.1.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-j1/packages/db
+> prisma migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "nimbus_event_j1_d23", schema "public" at "127.0.0.1:55432"
+
+78 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+loadmaster: #22018 `db-migrate-deploy` passed in 2.8s (exit 0; waited 1m02s)
+loadmaster: #22019 `db-seed` started
+
+> nimbus-pos@0.0.0 db:seed /Users/mosesmazune/Code/nimbus-j1
+> pnpm --filter @nimbus-pos/db db:seed
+
+
+> @nimbus-pos/db@0.1.0 db:seed /Users/mosesmazune/Code/nimbus-j1/packages/db
+> ts-node --project tsconfig.seed.json prisma/seed.ts
+
+
+🌱 Nimbus POS — Seed Runner
+
+── AppConfig ──
+  ⏭  AppConfig "app.name" already exists — skipped
+  ⏭  AppConfig "app.version" already exists — skipped
+  ⏭  AppConfig "app.milestone" already exists — skipped
+   Created: 0, Skipped: 3
+
+── Roles ──
+  ⏭  Role "Owner" already exists — skipped
+  ⏭  Role "Manager" already exists — skipped
+  ⏭  Role "Accountant" already exists — skipped
+  ⏭  Role "Supervisor" already exists — skipped
+  ⏭  Role "Cashier" already exists — skipped
+  ⏭  Role "Chef" already exists — skipped
+  ⏭  Role "Waiter" already exists — skipped
+  ⏭  Role "Bartender" already exists — skipped
+  ⏭  Role "Procurement" already exists — skipped
+  ⏭  Role "Stock Manager" already exists — skipped
+  ⏭  Role "Event Manager" already exists — skipped
+   Created: 0, Skipped: 11
+
+── Permissions ──
+  ⏭  Permission "identity:user:read" already exists — skipped
+  ⏭  Permission "identity:user:write" already exists — skipped
+  ⏭  Permission "identity:session:read" already exists — skipped
+  ⏭  Permission "identity:session:revoke" already exists — skipped
+  ⏭  Permission "identity:access-matrix:read" already exists — skipped
+  ⏭  Permission "identity:access-matrix:write" already exists — skipped
+  ⏭  Permission "tenancy:org:read" already exists — skipped
+  ⏭  Permission "tenancy:org:write" already exists — skipped
+  ⏭  Permission "tenancy:branch:read" already exists — skipped
+  ⏭  Permission "tenancy:branch:write" already exists — skipped
+  ⏭  Permission "tenancy:membership:manage" already exists — skipped
+  ⏭  Permission "tenancy:settings:manage" already exists — skipped
+  ⏭  Permission "pos:floor:read" already exists — skipped
+  ⏭  Permission "pos:floor:write" already exists — skipped
+  ⏭  Permission "pos:table:read" already exists — skipped
+  ⏭  Permission "pos:table:write" already exists — skipped
+  ⏭  Permission "pos:menu:read" already exists — skipped
+  ⏭  Permission "pos:menu:write" already exists — skipped
+  ⏭  Permission "pos:menu:availability:write" already exists — skipped
+  ⏭  Permission "pos:tax:read" already exists — skipped
+  ⏭  Permission "pos:tax:write" already exists — skipped
+  ⏭  Permission "pos:recipe:read" already exists — skipped
+  ⏭  Permission "pos:recipe:write" already exists — skipped
+  ⏭  Permission "pos:cost:read" already exists — skipped
+  ⏭  Permission "pos:inventory:read" already exists — skipped
+  ⏭  Permission "pos:inventory:write" already exists — skipped
+  ⏭  Permission "pos:inventory:adjust" already exists — skipped
+  ⏭  Permission "pos:orders:read" already exists — skipped
+  ⏭  Permission "pos:orders:write" already exists — skipped
+  ⏭  Permission "pos:orders:close" already exists — skipped
+  ⏭  Permission "pos:orders:void" already exists — skipped
+  ⏭  Permission "pos:kds:read" already exists — skipped
+  ⏭  Permission "pos:kds:write" already exists — skipped
+  ⏭  Permission "pos:kds:sla:write" already exists — skipped
+  ⏭  Permission "pos:discount:request" already exists — skipped
+  ⏭  Permission "pos:discount:approve" already exists — skipped
+  ⏭  Permission "pos:discount:read" already exists — skipped
+  ⏭  Permission "pos:payment:create" already exists — skipped
+  ⏭  Permission "pos:payment:close" already exists — skipped
+  ⏭  Permission "pos:payment:intent" already exists — skipped
+  ⏭  Permission "pos:payment:read" already exists — skipped
+  ⏭  Permission "pos:payment:manual-reference" already exists — skipped
+  ⏭  Permission "pos:payment:cancel" already exists — skipped
+  ⏭  Permission "pos:payment:override" already exists — skipped
+  ⏭  Permission "pos:refund:create" already exists — skipped
+  ⏭  Permission "pos:refund:approve" already exists — skipped
+  ⏭  Permission "pos:refund:read" already exists — skipped
+  ⏭  Permission "pos:void:postclose" already exists — skipped
+  ⏭  Permission "pos:shift:open" already exists — skipped
+  ⏭  Permission "pos:shift:close" already exists — skipped
+  ⏭  Permission "pos:shift:read" already exists — skipped
+  ⏭  Permission "pos:till:open" already exists — skipped
+  ⏭  Permission "pos:till:reconcile" already exists — skipped
+  ⏭  Permission "pos:till:safe-drop" already exists — skipped
+  ⏭  Permission "pos:till:read" already exists — skipped
+  ⏭  Permission "pos:reservation:create" already exists — skipped
+  ⏭  Permission "pos:reservation:read" already exists — skipped
+  ⏭  Permission "pos:reservation:confirm" already exists — skipped
+  ⏭  Permission "pos:reservation:seat" already exists — skipped
+  ⏭  Permission "pos:reservation:cancel" already exists — skipped
+  ⏭  Permission "pos:reservation:no-show" already exists — skipped
+  ⏭  Permission "pos:reservation:deposit:record" already exists — skipped
+  ⏭  Permission "pos:reservation:deposit:read" already exists — skipped
+  ⏭  Permission "pos:reservation:update" already exists — skipped
+  ⏭  Permission "pos:reservation:table:assign" already exists — skipped
+  ⏭  Permission "pos:event:create" already exists — skipped
+  ⏭  Permission "pos:event:read" already exists — skipped
+  ⏭  Permission "pos:event:update" already exists — skipped
+  ⏭  Permission "pos:event:publish" already exists — skipped
+  ⏭  Permission "pos:event:close" already exists — skipped
+  ⏭  Permission "pos:event:booking:create" already exists — skipped
+  ⏭  Permission "pos:event:booking:read" already exists — skipped
+  ⏭  Permission "pos:event:booking:cancel" already exists — skipped
+  ⏭  Permission "pos:event:ticket:issue" already exists — skipped
+  ⏭  Permission "pos:event:ticket:read" already exists — skipped
+  ⏭  Permission "pos:event:checkin" already exists — skipped
+  ⏭  Permission "pos:event:portal:read" already exists — skipped
+  ⏭  Permission "pos:analytics:anomalies:read" already exists — skipped
+  ⏭  Permission "pos:analytics:anomaly-rules:create" already exists — skipped
+  ⏭  Permission "pos:analytics:anomaly-rules:update" already exists — skipped
+  ⏭  Permission "pos:analytics:anomalies:acknowledge" already exists — skipped
+  ⏭  Permission "pos:analytics:risk-dashboard:read" already exists — skipped
+  ⏭  Permission "pos:analytics:anomalies:recalculate" already exists — skipped
+  ⏭  Permission "pos:analytics:thresholds:read" already exists — skipped
+  ⏭  Permission "pos:analytics:thresholds:update" already exists — skipped
+  ⏭  Permission "pos:dash:owner:read" already exists — skipped
+  ⏭  Permission "pos:dash:manager:read" already exists — skipped
+  ⏭  Permission "pos:dash:today-summary:read" already exists — skipped
+  ⏭  Permission "pos:dash:stream:read" already exists — skipped
+  ⏭  Permission "pos:dash:kpi:refresh" already exists — skipped
+  ⏭  Permission "pos:reports:shift-end:generate" already exists — skipped
+  ⏭  Permission "pos:reports:daily-sales:generate" already exists — skipped
+  ⏭  Permission "pos:reports:payment-mix:generate" already exists — skipped
+  ⏭  Permission "pos:reports:top-items:generate" already exists — skipped
+  ⏭  Permission "pos:reports:stock-variance:generate" already exists — skipped
+  ⏭  Permission "pos:reports:anomaly-summary:generate" already exists — skipped
+  ⏭  Permission "pos:reports:reservation-summary:generate" already exists — skipped
+  ⏭  Permission "pos:reports:event-summary:generate" already exists — skipped
+  ⏭  Permission "pos:reports:exports:read" already exists — skipped
+  ⏭  Permission "pos:reports:exports:download" already exists — skipped
+  ⏭  Permission "pos:reports:history:read" already exists — skipped
+  ⏭  Permission "pos:reports:sales-by-category:generate" already exists — skipped
+  ⏭  Permission "pos:reports:sales-by-hour:generate" already exists — skipped
+  ⏭  Permission "pos:reports:discounts:generate" already exists — skipped
+  ⏭  Permission "pos:reports:voids:generate" already exists — skipped
+  ⏭  Permission "pos:reports:refunds:generate" already exists — skipped
+  ⏭  Permission "pos:reports:cash-variance:generate" already exists — skipped
+  ⏭  Permission "pos:reports:cash-movements:generate" already exists — skipped
+  ⏭  Permission "pos:reports:wastage:generate" already exists — skipped
+  ⏭  Permission "pos:reports:low-stock:generate" already exists — skipped
+  ⏭  Permission "pos:reports:reservations:generate" already exists — skipped
+  ⏭  Permission "pos:reports:events:generate" already exists — skipped
+  ⏭  Permission "pos:reports:staff-operations:generate" already exists — skipped
+  ⏭  Permission "pos:reports:catalog:read" already exists — skipped
+  ⏭  Permission "pos:feedback:read" already exists — skipped
+  ⏭  Permission "pos:feedback:request:create" already exists — skipped
+  ⏭  Permission "pos:feedback:tag" already exists — skipped
+  ⏭  Permission "pos:feedback:acknowledge" already exists — skipped
+  ⏭  Permission "pos:feedback:resolve" already exists — skipped
+  ⏭  Permission "pos:feedback:nps:read" already exists — skipped
+  ⏭  Permission "pos:feedback:request:cancel" already exists — skipped
+  ⏭  Permission "pos:feedback:public:token:read" already exists — skipped
+  ⏭  Permission "pos:feedback:analytics:read" already exists — skipped
+  ⏭  Permission "pos:documents:upload" already exists — skipped
+  ⏭  Permission "pos:documents:read" already exists — skipped
+  ⏭  Permission "pos:documents:download" already exists — skipped
+  ⏭  Permission "pos:documents:delete" already exists — skipped
+  ⏭  Permission "pos:documents:link" already exists — skipped
+  ⏭  Permission "pos:documents:metadata:update" already exists — skipped
+  ⏭  Permission "pos:documents:storage-config:read" already exists — skipped
+  ⏭  Permission "pos:documents:storage-config:update" already exists — skipped
+  ⏭  Permission "pos:hr:employees:read" already exists — skipped
+  ⏭  Permission "pos:hr:employees:create" already exists — skipped
+  ⏭  Permission "pos:hr:employees:update" already exists — skipped
+  ⏭  Permission "pos:hr:contracts:read" already exists — skipped
+  ⏭  Permission "pos:hr:contracts:create" already exists — skipped
+  ⏭  Permission "pos:hr:positions:read" already exists — skipped
+  ⏭  Permission "pos:hr:positions:create" already exists — skipped
+  ⏭  Permission "pos:hr:compensation:read" already exists — skipped
+  ⏭  Permission "pos:hr:compensation:create" already exists — skipped
+  ⏭  Permission "pos:hr:attendance:clock" already exists — skipped
+  ⏭  Permission "pos:hr:attendance:read" already exists — skipped
+  ⏭  Permission "pos:hr:leave:create" already exists — skipped
+  ⏭  Permission "pos:hr:leave:read" already exists — skipped
+  ⏭  Permission "pos:hr:leave:review" already exists — skipped
+  ⏭  Permission "pos:hr:shift-swaps:create" already exists — skipped
+  ⏭  Permission "pos:hr:shift-swaps:read" already exists — skipped
+  ⏭  Permission "pos:hr:shift-swaps:approve" already exists — skipped
+  ⏭  Permission "pos:hr:attendance-policy:read" already exists — skipped
+  ⏭  Permission "pos:hr:attendance-policy:create" already exists — skipped
+  ⏭  Permission "pos:hr:attendance-policy:update" already exists — skipped
+  ⏭  Permission "pos:workforce:templates:read" already exists — skipped
+  ⏭  Permission "pos:workforce:templates:create" already exists — skipped
+  ⏭  Permission "pos:workforce:schedules:read" already exists — skipped
+  ⏭  Permission "pos:workforce:schedules:create" already exists — skipped
+  ⏭  Permission "pos:workforce:schedules:publish" already exists — skipped
+  ⏭  Permission "pos:workforce:coverage-rules:read" already exists — skipped
+  ⏭  Permission "pos:workforce:coverage-rules:create" already exists — skipped
+  ⏭  Permission "pos:payroll:components:read" already exists — skipped
+  ⏭  Permission "pos:payroll:components:create" already exists — skipped
+  ⏭  Permission "pos:payroll:adjustments:read" already exists — skipped
+  ⏭  Permission "pos:payroll:adjustments:create" already exists — skipped
+  ⏭  Permission "pos:payroll:runs:read" already exists — skipped
+  ⏭  Permission "pos:payroll:runs:build" already exists — skipped
+  ⏭  Permission "pos:payroll:runs:approve" already exists — skipped
+  ⏭  Permission "pos:payroll:runs:pay" already exists — skipped
+  ⏭  Permission "pos:payroll:slips:read" already exists — skipped
+  ⏭  Permission "pos:approvals:answer" already exists — skipped
+  ⏭  Permission "pos:approvals:answer-manager" already exists — skipped
+  ⏭  Permission "pos:stock:read" already exists — skipped
+  ⏭  Permission "pos:stock:take-out" already exists — skipped
+  ⏭  Permission "pos:stock:remake" already exists — skipped
+  ⏭  Permission "pos:cost:write" already exists — skipped
+  ⏭  Permission "pos:store:setup" already exists — skipped
+  ⏭  Permission "pos:store:levels:write" already exists — skipped
+  ⏭  Permission "pos:store:request" already exists — skipped
+  ⏭  Permission "pos:store:issue" already exists — skipped
+  ⏭  Permission "pos:stock:count" already exists — skipped
+  ⏭  Permission "pos:purchasing:read" already exists — skipped
+  ⏭  Permission "pos:purchasing:write" already exists — skipped
+  ⏭  Permission "pos:delivery:receive" already exists — skipped
+  ⏭  Permission "pos:staff:insights:read" already exists — skipped
+  ⏭  Permission "pos:staff:awards:create" already exists — skipped
+  ⏭  Permission "pos:staff:awards:read" already exists — skipped
+  ⏭  Permission "pos:staff:promotions:generate" already exists — skipped
+  ⏭  Permission "pos:staff:promotions:decide" already exists — skipped
+  ⏭  Permission "pos:staff:weights:read" already exists — skipped
+  ⏭  Permission "pos:staff:weights:update" already exists — skipped
+  ⏭  Permission "pos:accounting:accounts:read" already exists — skipped
+  ⏭  Permission "pos:accounting:accounts:create" already exists — skipped
+  ⏭  Permission "pos:accounting:cost-centers:read" already exists — skipped
+  ⏭  Permission "pos:accounting:cost-centers:create" already exists — skipped
+  ⏭  Permission "pos:accounting:periods:read" already exists — skipped
+  ⏭  Permission "pos:accounting:periods:create" already exists — skipped
+  ⏭  Permission "pos:accounting:periods:open" already exists — skipped
+  ⏭  Permission "pos:accounting:posting-source-maps:read" already exists — skipped
+  ⏭  Permission "pos:accounting:posting-source-maps:update" already exists — skipped
+  ⏭  Permission "pos:accounting:tax-config:read" already exists — skipped
+  ⏭  Permission "pos:accounting:tax-config:update" already exists — skipped
+  ⏭  Permission "pos:accounting:journals:read" already exists — skipped
+  ⏭  Permission "pos:accounting:journals:create" already exists — skipped
+  ⏭  Permission "pos:accounting:journals:reverse" already exists — skipped
+  ⏭  Permission "pos:accounting:posting:replay" already exists — skipped
+  ⏭  Permission "pos:accounting:posting-runs:read" already exists — skipped
+  ⏭  Permission "pos:accounting:posting-errors:read" already exists — skipped
+  ⏭  Permission "pos:accounting:posting-errors:resolve" already exists — skipped
+  ⏭  Permission "alerts:read" already exists — skipped
+  ⏭  Permission "alerts:rule:write" already exists — skipped
+  ⏭  Permission "alerts:channel:read" already exists — skipped
+  ⏭  Permission "alerts:channel:write" already exists — skipped
+  ⏭  Permission "alerts:test" already exists — skipped
+  ⏭  Permission "alerts:delivery:read" already exists — skipped
+  ⏭  Permission "alerts:delivery:retry" already exists — skipped
+  ⏭  Permission "alerts:digest:read" already exists — skipped
+  ⏭  Permission "alerts:digest:write" already exists — skipped
+  ⏭  Permission "owner:live:read" already exists — skipped
+  ⏭  Permission "sync:jobs:read" already exists — skipped
+  ⏭  Permission "sync:jobs:write" already exists — skipped
+  ⏭  Permission "sync:jobs:retry" already exists — skipped
+  ⏭  Permission "sync:conflicts:read" already exists — skipped
+  ⏭  Permission "sync:conflicts:resolve" already exists — skipped
+  ⏭  Permission "idempotency:inspect" already exists — skipped
+  ⏭  Permission "flags:read" already exists — skipped
+  ⏭  Permission "flags:write" already exists — skipped
+  ⏭  Permission "flags:audit:read" already exists — skipped
+  ⏭  Permission "maintenance:read" already exists — skipped
+  ⏭  Permission "maintenance:write" already exists — skipped
+  ⏭  Permission "training:session:start" already exists — skipped
+  ⏭  Permission "training:session:read" already exists — skipped
+  ⏭  Permission "training:session:end" already exists — skipped
+  ⏭  Permission "onboarding:read" already exists — skipped
+  ⏭  Permission "onboarding:write" already exists — skipped
+  ⏭  Permission "onboarding:invitation:write" already exists — skipped
+  ⏭  Permission "hr:frontline-staff:create" already exists — skipped
+  ⏭  Permission "auth:quick-pin:read" already exists — skipped
+  ⏭  Permission "auth:quick-pin:write" already exists — skipped
+  ⏭  Permission "auth:credential-reset:read" already exists — skipped
+  ⏭  Permission "auth:credential-reset:write" already exists — skipped
+  ⏭  Permission "approvals:read" already exists — skipped
+  ⏭  Permission "approvals:decide" already exists — skipped
+  ⏭  Permission "audit:read" already exists — skipped
+  ⏭  Permission "pos:receipt:read" already exists — skipped
+  ⏭  Permission "pos:receipt:reprint" already exists — skipped
+  ⏭  Permission "pos:receipt:send" already exists — skipped
+  ⏭  Permission "pos:order:split" already exists — skipped
+  ⏭  Permission "pos:order:merge" already exists — skipped
+  ⏭  Permission "pos:order:transfer" already exists — skipped
+  ⏭  Permission "pos:order:move-items" already exists — skipped
+  ⏭  Permission "pos:order:item:void" already exists — skipped
+  ⏭  Permission "devices:read" already exists — skipped
+  ⏭  Permission "devices:write" already exists — skipped
+  ⏭  Permission "devices:status:write" already exists — skipped
+  ⏭  Permission "devices:routes:write" already exists — skipped
+  ⏭  Permission "devices:terminals:write" already exists — skipped
+  ⏭  Permission "exports:read" already exists — skipped
+  ⏭  Permission "exports:write" already exists — skipped
+  ⏭  Permission "exports:download" already exists — skipped
+  ⏭  Permission "hms:read:*" already exists — skipped
+  ⏭  Permission "accounting:ap:bill:read" already exists — skipped
+  ⏭  Permission "accounting:ap:bill:write" already exists — skipped
+  ⏭  Permission "accounting:ap:bill:approve" already exists — skipped
+  ⏭  Permission "accounting:ap:payment:write" already exists — skipped
+  ⏭  Permission "accounting:ap:credit-note:read" already exists — skipped
+  ⏭  Permission "accounting:ap:credit-note:write" already exists — skipped
+  ⏭  Permission "accounting:ap:recurring:read" already exists — skipped
+  ⏭  Permission "accounting:ap:recurring:write" already exists — skipped
+  ⏭  Permission "accounting:ap:reminder:read" already exists — skipped
+  ⏭  Permission "accounting:ap:reminder:write" already exists — skipped
+  ⏭  Permission "accounting:ar:account:read" already exists — skipped
+  ⏭  Permission "accounting:ar:account:write" already exists — skipped
+  ⏭  Permission "accounting:ar:invoice:read" already exists — skipped
+  ⏭  Permission "accounting:ar:invoice:write" already exists — skipped
+  ⏭  Permission "accounting:ar:receipt:write" already exists — skipped
+  ⏭  Permission "accounting:ar:credit-note:read" already exists — skipped
+  ⏭  Permission "accounting:ar:credit-note:write" already exists — skipped
+  ⏭  Permission "accounting:ar:aging:read" already exists — skipped
+  ⏭  Permission "pos:accounting:bank-accounts:read" already exists — skipped
+  ⏭  Permission "pos:accounting:bank-accounts:create" already exists — skipped
+  ⏭  Permission "pos:accounting:bank-statements:read" already exists — skipped
+  ⏭  Permission "pos:accounting:bank-statements:import" already exists — skipped
+  ⏭  Permission "pos:accounting:bank-entry:create" already exists — skipped
+  ⏭  Permission "pos:accounting:reconciliation:read" already exists — skipped
+  ⏭  Permission "pos:accounting:reconciliation:create" already exists — skipped
+  ⏭  Permission "pos:accounting:reconciliation:match" already exists — skipped
+  ⏭  Permission "pos:accounting:period-close-runs:read" already exists — skipped
+  ⏭  Permission "pos:accounting:periods:close" already exists — skipped
+  ⏭  Permission "pos:accounting:periods:lock" already exists — skipped
+  ⏭  Permission "finance:budget:read" already exists — skipped
+  ⏭  Permission "finance:budget:write" already exists — skipped
+  ⏭  Permission "finance:budget:update-actuals" already exists — skipped
+  ⏭  Permission "finance:demand-calendar:read" already exists — skipped
+  ⏭  Permission "finance:demand-calendar:write" already exists — skipped
+  ⏭  Permission "franchise:forecast:read" already exists — skipped
+  ⏭  Permission "procurement:advisory:read" already exists — skipped
+   Created: 0, Skipped: 294
+
+── RolePermissions ──
+  ✅ RolePermission "Supervisor" → "pos:recipe:write"
+  ✅ RolePermission "Supervisor" → "pos:cost:read"
+  ✅ RolePermission "Supervisor" → "pos:inventory:write"
+  ✅ RolePermission "Supervisor" → "pos:orders:close"
+  ✅ RolePermission "Supervisor" → "pos:payment:create"
+  ✅ RolePermission "Supervisor" → "pos:payment:close"
+  ✅ RolePermission "Supervisor" → "pos:payment:intent"
+  ✅ RolePermission "Supervisor" → "pos:payment:manual-reference"
+  ✅ RolePermission "Supervisor" → "pos:payment:cancel"
+  ✅ RolePermission "Cashier" → "pos:refund:create"
+  ✅ RolePermission "Chef" → "pos:cost:read"
+  ✅ RolePermission "Waiter" → "pos:payment:create"
+  ✅ RolePermission "Waiter" → "pos:payment:intent"
+  ✅ RolePermission "Waiter" → "pos:payment:manual-reference"
+  ✅ RolePermission "Waiter" → "pos:refund:create"
+  ✅ RolePermission "Waiter" → "pos:till:open"
+  ✅ RolePermission "Waiter" → "pos:till:reconcile"
+  ✅ RolePermission "Waiter" → "pos:till:safe-drop"
+   Created: 18, Skipped: 943
+
+── Role scope tightening (revoke stale perms) ──
+  ⛔ RolePermission "Waiter" → "pos:reservation:create" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:confirm" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:deposit:record" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:deposit:read" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:table:assign" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:order:transfer" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:order:move-items" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Manager" → "pos:hr:compensation:read" (revoked if present — FU-1 — compensation excluded from the Manager MVP (permissions cutover))
+   Revoked: 0
+
+── Rights rulings (T6, rights-rulings.ts) ──
+   Granted: 0, Revoked: 18
+
+── Users ──
+  ⏭  User "owner@demo.local" already exists — skipped
+  ⏭  User "manager@demo.local" already exists — skipped
+  ⏭  User "accountant@demo.local" already exists — skipped
+  ⏭  User "supervisor@demo.local" already exists — skipped
+  ⏭  User "cashier@demo.local" already exists — skipped
+  ⏭  User "chef@demo.local" already exists — skipped
+  ⏭  User "waiter@demo.local" already exists — skipped
+   Created: 0, Skipped: 7
+
+── Organization (M3) ──
+  ⏭  Organization "Nimbus Restaurant Group" already exists — skipped
+   Org ID: cmy5rlccz014cvzi7ti9j7x2h, Created: false
+
+── Branches (M3) ──
+  ⏭  Branch "Main Branch" already exists — skipped
+  ⏭  Branch "Downtown Branch" already exists — skipped
+   Created: 0, Skipped: 2
+
+── Memberships (M3) ──
+   Created: 0, Skipped: 11
+
+── Quick PINs (M3.1) ──
+  ⏭  User "waiter@demo.local" already has quick PIN — skipped
+  ⏭  User "cashier@demo.local" already has quick PIN — skipped
+  ⏭  User "manager@demo.local" already has quick PIN — skipped
+  ⏭  User "supervisor@demo.local" already has quick PIN — skipped
+   Created: 0, Skipped: 4
+
+── OrgSettings (M4) ──
+  ⏭  OrgSettings for org "cmy5rlccz014cvzi7ti9j7x2h" already exists — skipped
+   Created: 0
+
+── ExchangeRate (M4) ──
+  ⏭  ExchangeRate for org already exists — skipped
+   Created: 0
+
+── Floor Plans (M5) ──
+  ⏭  FloorPlan "Main Dining" already exists — skipped
+  ⏭  FloorPlan "Patio" already exists — skipped
+   Created: 0, Skipped: 2
+
+── Tables (M5) ──
+  ⏭  Table "T1" already exists — skipped
+  ⏭  Table "T2" already exists — skipped
+  ⏭  Table "T3" already exists — skipped
+  ⏭  Table "T4" already exists — skipped
+  ⏭  Table "T5" already exists — skipped
+  ⏭  Table "T6" already exists — skipped
+  ⏭  Table "T7" already exists — skipped
+  ⏭  Table "T8" already exists — skipped
+  ⏭  Table "T9" already exists — skipped
+  ⏭  Table "T10" already exists — skipped
+  ⏭  Table "VIP-1" already exists — skipped
+  ⏭  Table "VIP-2" already exists — skipped
+  ⏭  Table "P1" already exists — skipped
+  ⏭  Table "P2" already exists — skipped
+  ⏭  Table "P3" already exists — skipped
+   Created: 0, Skipped: 15
+
+  ✅ Tables put into areas: 530
+── Categories (M6) ──
+  ⏭  Category "Starters" already exists — skipped
+  ⏭  Category "Mains" already exists — skipped
+  ⏭  Category "Desserts" already exists — skipped
+  ⏭  Category "Drinks" already exists — skipped
+  ⏭  Category "Sides" already exists — skipped
+   Created: 0, Skipped: 5
+
+── Tax Categories (M6) ──
+  ⏭  TaxCategory "VAT Standard" already exists — skipped
+  ⏭  TaxCategory "VAT Zero" already exists — skipped
+   Created: 0, Skipped: 2
+
+── Menu Items (M6) ──
+  ✅ MenuItem "Bruschetta" price/config updated to UGX 22000
+  ✅ MenuItem "Chicken Wings" price/config updated to UGX 28000
+  ✅ MenuItem "Caesar Salad" price/config updated to UGX 26000
+  ✅ MenuItem "Garlic Bread" price/config updated to UGX 10000
+  ✅ MenuItem "Grilled Chicken" price/config updated to UGX 42000
+  ✅ MenuItem "Beef Burger" price/config updated to UGX 40000
+  ✅ MenuItem "Pasta Alfredo" price/config updated to UGX 36000
+  ✅ MenuItem "Grilled Salmon" price/config updated to UGX 48000
+  ✅ MenuItem "Margherita Pizza" price/config updated to UGX 38000
+  ✅ MenuItem "Cheesecake" price/config updated to UGX 21000
+  ✅ MenuItem "Chocolate Brownie" price/config updated to UGX 24000
+  ✅ MenuItem "Tiramisu" price/config updated to UGX 22000
+  ✅ MenuItem "Cola" price/config updated to UGX 6000
+  ✅ MenuItem "Orange Juice" price/config updated to UGX 14000
+  ✅ MenuItem "House Cocktail" price/config updated to UGX 18000
+  ✅ MenuItem "Sparkling Water" price/config updated to UGX 5000
+  ✅ MenuItem "Espresso" price/config updated to UGX 9000
+  ✅ MenuItem "Craft Beer" price/config updated to UGX 15000
+  ✅ MenuItem "French Fries" price/config updated to UGX 12000
+  ✅ MenuItem "Side Salad" price/config updated to UGX 15000
+   Created: 0, Skipped: 20
+
+── Browse Groups (M6.1) ──
+  ⏭  BrowseGroup "Starters" already exists — skipped
+  ⏭  BrowseGroup "Mains" already exists — skipped
+  ⏭  BrowseGroup "Desserts" already exists — skipped
+  ⏭  BrowseGroup "Sides" already exists — skipped
+  ⏭  BrowseGroup "Cocktails" already exists — skipped
+  ⏭  BrowseGroup "Beer" already exists — skipped
+  ⏭  BrowseGroup "Soft Drinks" already exists — skipped
+  ⏭  BrowseGroup "Hot Beverages" already exists — skipped
+   Created: 0, Skipped: 8
+
+── Browse Subgroups (M6.1) ──
+  ⏭  BrowseSubgroup "Cold Starters" already exists — skipped
+  ⏭  BrowseSubgroup "Hot Starters" already exists — skipped
+  ⏭  BrowseSubgroup "Grills" already exists — skipped
+  ⏭  BrowseSubgroup "Pasta" already exists — skipped
+  ⏭  BrowseSubgroup "Pizza" already exists — skipped
+   Created: 0, Skipped: 5
+
+── Browse Assignments (M6.1) ──
+   Updated: 0, Skipped: 20
+
+── Menu Item Servings (M6.1) ──
+  ✅ Serving "House Cocktail" GLASS price/config updated to UGX 18000
+  ✅ Serving "House Cocktail" JUG (Large Jug) price/config updated to UGX 54000
+  ✅ Serving "Craft Beer" PINT price/config updated to UGX 15000
+  ✅ Serving "Craft Beer" HALF_PINT price/config updated to UGX 8500
+  ✅ Serving "Cola" GLASS price/config updated to UGX 6000
+  ✅ Serving "Cola" BOTTLE (500ml) price/config updated to UGX 8500
+  ✅ Serving "Orange Juice" GLASS price/config updated to UGX 14000
+  ✅ Serving "Orange Juice" JUG (1L Jug) price/config updated to UGX 40000
+  ✅ Serving "Espresso" SINGLE price/config updated to UGX 9000
+  ✅ Serving "Espresso" DOUBLE price/config updated to UGX 12000
+  ✅ Serving "Sparkling Water" BOTTLE (330ml) price/config updated to UGX 5000
+  ✅ Serving "Sparkling Water" BOTTLE (750ml) price/config updated to UGX 9000
+   Created: 0, Skipped: 12
+
+── Modifier Groups (M7) ──
+  ⏭  ModifierGroup "Size" already exists — skipped
+  ⏭  ModifierGroup "Cooking Temp" already exists — skipped
+  ⏭  ModifierGroup "Extra Toppings" already exists — skipped
+  ⏭  ModifierGroup "Drink Extras" already exists — skipped
+   Created: 0, Skipped: 4
+
+── Modifier Options (M7) ──
+  ✅ ModifierOption "Size → Small" delta updated to UGX 0.00
+  ✅ ModifierOption "Size → Medium" delta updated to UGX 2500.00
+  ✅ ModifierOption "Size → Large" delta updated to UGX 5000.00
+  ✅ ModifierOption "Cooking Temp → Rare" delta updated to UGX 0.00
+  ✅ ModifierOption "Cooking Temp → Medium Rare" delta updated to UGX 0.00
+  ✅ ModifierOption "Cooking Temp → Medium" delta updated to UGX 0.00
+  ✅ ModifierOption "Cooking Temp → Well Done" delta updated to UGX 0.00
+  ✅ ModifierOption "Extra Toppings → Extra Cheese" delta updated to UGX 3000.00
+  ✅ ModifierOption "Extra Toppings → Mushrooms" delta updated to UGX 2500.00
+  ✅ ModifierOption "Extra Toppings → Pepperoni" delta updated to UGX 4000.00
+  ✅ ModifierOption "Extra Toppings → Olives" delta updated to UGX 2000.00
+  ✅ ModifierOption "Drink Extras → Extra Shot" delta updated to UGX 2500.00
+  ✅ ModifierOption "Drink Extras → Whipped Cream" delta updated to UGX 1500.00
+  ✅ ModifierOption "Drink Extras → Oat Milk" delta updated to UGX 2000.00
+   Created: 0, Skipped: 14
+
+── Item Modifier Assignments (M7) ──
+  ⏭  "Beef Burger" ↔ "Size" already assigned — skipped
+  ⏭  "Beef Burger" ↔ "Cooking Temp" already assigned — skipped
+  ⏭  "Beef Burger" ↔ "Extra Toppings" already assigned — skipped
+  ⏭  "Grilled Chicken" ↔ "Size" already assigned — skipped
+  ⏭  "Margherita Pizza" ↔ "Size" already assigned — skipped
+  ⏭  "Margherita Pizza" ↔ "Extra Toppings" already assigned — skipped
+  ⏭  "Cola" ↔ "Size" already assigned — skipped
+  ⏭  "Orange Juice" ↔ "Size" already assigned — skipped
+  ⏭  "Espresso" ↔ "Drink Extras" already assigned — skipped
+  ⏭  "House Cocktail" ↔ "Drink Extras" already assigned — skipped
+   Created: 0, Skipped: 10
+
+── Inventory Items (M8) ──
+  ⏭  InventoryItem "Burger Bun" already exists — skipped
+  ⏭  InventoryItem "Beef Patty 200g" already exists — skipped
+  ⏭  InventoryItem "Iceberg Lettuce" already exists — skipped
+  ⏭  InventoryItem "Tomato Slice" already exists — skipped
+  ⏭  InventoryItem "Burger Sauce" already exists — skipped
+  ⏭  InventoryItem "Chicken Breast 250g" already exists — skipped
+  ⏭  InventoryItem "Cooking Oil" already exists — skipped
+  ⏭  InventoryItem "Herb Seasoning" already exists — skipped
+  ⏭  InventoryItem "Espresso Beans" already exists — skipped
+  ⏭  InventoryItem "Fresh Milk" already exists — skipped
+  ⏭  InventoryItem "Base Spirit (Vodka)" already exists — skipped
+  ⏭  InventoryItem "Cocktail Mixer" already exists — skipped
+  ⏭  InventoryItem "Cocktail Garnish" already exists — skipped
+  ⏭  InventoryItem "Pizza Dough Ball" already exists — skipped
+  ⏭  InventoryItem "Mozzarella Cheese" already exists — skipped
+  ⏭  InventoryItem "Tomato Sauce" already exists — skipped
+  ⏭  InventoryItem "Fresh Basil" already exists — skipped
+  ⏭  InventoryItem "Fettuccine Pasta" already exists — skipped
+  ⏭  InventoryItem "Alfredo Cream Sauce" already exists — skipped
+  ⏭  InventoryItem "Parmesan Cheese" already exists — skipped
+  ⏭  InventoryItem "Cheese Slice" already exists — skipped
+  ⏭  InventoryItem "Atlantic Salmon Fillet" already exists — skipped
+  ⏭  InventoryItem "Lemon" already exists — skipped
+  ⏭  InventoryItem "Butter" already exists — skipped
+   Created: 0, Skipped: 24
+
+── Recipes (M8) ──
+  ⏭  Recipe for "Beef Burger" already exists (5 rows) — skipped
+  ⏭  Recipe for "Grilled Chicken" already exists (3 rows) — skipped
+  ⏭  Recipe for "Espresso" already exists (1 rows) — skipped
+  ⏭  Recipe for "House Cocktail" already exists (3 rows) — skipped
+  ⏭  Recipe for "Margherita Pizza" already exists (4 rows) — skipped
+  ⏭  Recipe for "Pasta Alfredo" already exists (3 rows) — skipped
+  ⏭  Recipe for "Grilled Salmon" already exists (4 rows) — skipped
+  ⏭  Recipe for "Caesar Salad" already exists (2 rows) — skipped
+  ⏭  Recipe for "Garlic Bread" already exists (3 rows) — skipped
+  ⏭  Recipe for "Chicken Wings" already exists (3 rows) — skipped
+  ⏭  Modifier recipe "Beef Burger → Extra Cheese" already exists — skipped
+  ⏭  Modifier recipe "Margherita Pizza → Extra Cheese" already exists — skipped
+   Created: 0, Skipped: 12
+
+── Stock Batches (M9) ──
+  ⏭  StockBatch "CB-2025-001" already exists — skipped
+  ⏭  StockBatch "CB-2025-002" already exists — skipped
+  ⏭  StockBatch "CB-2025-003" already exists — skipped
+  ⏭  StockBatch "FM-2025-001" already exists — skipped
+  ⏭  StockBatch "FM-2025-002" already exists — skipped
+  ⏭  StockBatch "FM-2025-003" already exists — skipped
+  ⏭  StockBatch "VS-2025-001" already exists — skipped
+  ⏭  StockBatch "VS-2025-002" already exists — skipped
+  ⏭  StockBatch "BB-2025-001" already exists — skipped
+  ⏭  StockBatch "BP-2025-001" already exists — skipped
+  ⏭  StockBatch "IL-2025-001" already exists — skipped
+  ⏭  StockBatch "TS-2025-001" already exists — skipped
+  ⏭  StockBatch "BS-2025-001" already exists — skipped
+  ⏭  StockBatch "CO-2025-001" already exists — skipped
+  ⏭  StockBatch "HS-2025-001" already exists — skipped
+  ⏭  StockBatch "EB-2025-001" already exists — skipped
+  ⏭  StockBatch "CM-2025-001" already exists — skipped
+  ⏭  StockBatch "CG-2025-001" already exists — skipped
+  ⏭  StockBatch "PD-2025-001" already exists — skipped
+  ⏭  StockBatch "MC-2025-001" already exists — skipped
+  ⏭  StockBatch "TSC-2025-001" already exists — skipped
+  ⏭  StockBatch "FB-2025-001" already exists — skipped
+  ⏭  StockBatch "FP-2025-001" already exists — skipped
+  ⏭  StockBatch "AS-2025-001" already exists — skipped
+  ⏭  StockBatch "PC-2025-001" already exists — skipped
+  ⏭  StockBatch "CS-2025-001" already exists — skipped
+  ⏭  StockBatch "SF-2025-001" already exists — skipped
+  ⏭  StockBatch "LM-2025-001" already exists — skipped
+  ⏭  StockBatch "BT-2025-001" already exists — skipped
+   Created: 0, Skipped: 29
+
+── Orders (M10) ──
+  ⏭  Order "ORD-000001" already exists — skipped
+  ⏭  Order "ORD-000002" already exists — skipped
+  ⏭  Order "ORD-000003" already exists — skipped
+  ⏭  Order "ORD-000004" already exists — skipped
+  ⏭  Order "ORD-000005" already exists — skipped
+  ⏭  Order "ORD-000006" already exists — skipped
+   Created: 0, Skipped: 6
+
+── KDS Data (M11) ──
+  ⏭  KdsSlaConfig "KITCHEN" already exists — skipped
+  ⏭  KdsSlaConfig "BAR" already exists — skipped
+  ⏭  KdsSlaConfig "COLD_KITCHEN" already exists — skipped
+  ⏭  KdsSlaConfig "DESSERT" already exists — skipped
+  ⏭  KDS tickets for "ORD-000002" already exist — skipped
+   Created: 0, Skipped: 5
+
+── Discounts (M12) ──
+  ⏭  Discounts for "ORD-000001" already exist — skipped
+   Created: 0, Skipped: 3
+
+── Payments (M13) ──
+  ⏭  Payments for "ORD-000004" already exist — skipped
+   Created: 0, Skipped: 3
+
+── Shifts + Tills (M15) ──
+  ⏭  Shifts for branch "MAIN" already exist — skipped
+   Created: 0, Skipped: 3
+
+── Reservations + Deposits (M16) ──
+  ⏭  Reservations for branch "MAIN" already exist — skipped
+   Created: 0, Skipped: 5
+
+── Events + Booking Portal + Ticketing (M17) ──
+  ⏭  Events for branch "MAIN" already exist — skipped
+   Created: 0, Skipped: 3
+
+── Anomaly Detection + Anti-Theft Signals (M18) ──
+  ⏭  RiskThreshold "void_rate_pct" already exists — skipped
+  ⏭  RiskThreshold "discount_limit_per_hour" already exists — skipped
+  ⏭  RiskThreshold "cash_variance_limit" already exists — skipped
+  ⏭  RiskThreshold "late_close_hours" already exists — skipped
+  ⏭  RiskThreshold "refund_spike_per_hour" already exists — skipped
+  ⏭  RiskThreshold "price_override_enabled" already exists — skipped
+  ⏭  AnomalyRule "VOID-SPIKE-01" already exists — skipped
+  ⏭  AnomalyRule "DISC-ABUSE-01" already exists — skipped
+  ⏭  AnomalyRule "CASH-VAR-01" already exists — skipped
+  ⏭  AnomalyRule "LATE-CLOSE-01" already exists — skipped
+  ⏭  AnomalyRule "REFUND-SPIKE-01" already exists — skipped
+  ⏭  AnomalyEvent for branch "MAIN" already exists — skipped
+   Created: 0, Skipped: 12
+
+── Operational Dashboards + KPI Streams (M19) ──
+  ⏭  KpiSnapshot for branch "MAIN" already exists — skipped
+  ⏭  KpiSubscription for owner already exists — skipped
+   Created: 0, Skipped: 2
+
+── Reporting v1 + Exports (M20) ──
+  ⏭  ReportRun for branch "MAIN" already exists — skipped
+   Created: 0, Skipped: 1
+
+── Documents + Uploads + Attachments (M22) ──
+  ⏭  StorageProviderConfig (LOCAL) already exists — skipped
+  ⏭  Document "Daily Receipt - 2026-03-30.pdf" already exists — skipped
+  ⏭  Document "Supplier Invoice INV-2026-0042.pdf" already exists — skipped
+  ⏭  Document "Service Agreement - Nimbus Ltd.docx" already exists — skipped
+   Created: 0, Skipped: 4
+
+── Employees + Contracts + HR Core (M23) ──
+  ⏭  Position "HEAD-CHEF" already exists — skipped
+  ⏭  Position "SOUS-CHEF" already exists — skipped
+  ⏭  Position "LINE-COOK" already exists — skipped
+  ⏭  Position "HEAD-WAITER" already exists — skipped
+  ⏭  Position "WAITER" already exists — skipped
+  ⏭  Position "BARTENDER" already exists — skipped
+  ⏭  Position "CASHIER" already exists — skipped
+  ⏭  Position "MANAGER" already exists — skipped
+  ⏭  CompensationProfile "MONTHLY-SENIOR" already exists — skipped
+  ⏭  CompensationProfile "MONTHLY-MID" already exists — skipped
+  ⏭  CompensationProfile "MONTHLY-JUNIOR" already exists — skipped
+  ⏭  CompensationProfile "DAILY-CASUAL" already exists — skipped
+  ⏭  Employee "EMP-00001" already exists — skipped
+  ⏭  Employee "EMP-00002" already exists — skipped
+  ⏭  Employee "EMP-00003" already exists — skipped
+  ⏭  Employee "EMP-00004" already exists — skipped
+  ⏭  Contract "CTR-00001" already exists — skipped
+  ⏭  Contract "CTR-00002" already exists — skipped
+  ⏭  Contract "CTR-00003" already exists — skipped
+   Created: 0, Skipped: 19
+
+── Attendance + Leave + Shift Swaps (M24) ──
+  ⏭  AttendancePolicy "Default Shift Policy" already exists — skipped
+  ⏭  AttendanceRecord for "EMP-00001" on yesterday already exists — skipped
+  ⏭  AttendanceRecord for "EMP-00002" on yesterday already exists — skipped
+  ⏭  LeaveRequest (SICK) for "EMP-00003" already exists — skipped
+  ⏭  ShiftSwapRequest "EMP-00001" ↔ "EMP-00002" already exists — skipped
+   Created: 0, Skipped: 5
+
+── Scheduling + Templates + Duty Roster (M25) ──
+  ⏭  ShiftTemplate "WEEKDAY-AM" already exists — skipped
+  ⏭  ShiftTemplate "WEEKDAY-PM" already exists — skipped
+  ⏭  ShiftTemplate "WEEKEND-BRU" already exists — skipped
+  ⏭  ShiftTemplate "EVENT-NIGHT" already exists — skipped
+  ⏭  Schedule "Week 26 Draft" already exists — skipped
+  ⏭  Schedule "Week 25 Published" already exists — skipped
+  ⏭  CoverageRule "Kitchen Morning Coverage" already exists — skipped
+   Created: 0, Skipped: 7
+
+── Payroll Engine + Pay Runs + Payslips (M26) ──
+  ⏭  PayComponent "BASIC-SAL" exists — skipped
+  ⏭  PayComponent "TRANSPORT" exists — skipped
+  ⏭  PayComponent "HOUSING" exists — skipped
+  ⏭  PayComponent "NSSF-EMP" exists — skipped
+  ⏭  PayComponent "PAYE" exists — skipped
+  ⏭  PayComponent "NSSF-ER" exists — skipped
+  ⏭  Demo PayrollAdjustment exists — skipped
+   Created: 0, Skipped: 7
+
+── Staff Insights + Awards + Promotion Suggestions (M27) ──
+  ⏭  StaffInsightSnapshot for EMP-00001 exists — skipped
+  ⏭  StaffAward for EMP-00001 exists — skipped
+  ⏭  PromotionSuggestion for EMP-00001 exists — skipped
+   Created: 0, Skipped: 3
+
+── Accounting Foundation — COA + Cost Centers + Fiscal Periods (M28) ──
+  ⏭  Account 1000 exists — skipped
+  ⏭  Account 1010 exists — skipped
+  ⏭  Account 1200 exists — skipped
+  ⏭  Account 1300 exists — skipped
+  ⏭  Account 2000 exists — skipped
+  ⏭  Account 2100 exists — skipped
+  ⏭  Account 2200 exists — skipped
+  ⏭  Account 2300 exists — skipped
+  ⏭  Account 3000 exists — skipped
+  ⏭  Account 4000 exists — skipped
+  ⏭  Account 5000 exists — skipped
+  ⏭  Account 5100 exists — skipped
+  ⏭  Account 5200 exists — skipped
+  ⏭  CostCenter CC-KITCHEN exists — skipped
+  ⏭  FiscalPeriod FY2026-Q4 exists — skipped
+  ⏭  PostingSourceMap ORDER_REVENUE exists — skipped
+  ⏭  PostingSourceMap PAYMENT_RECEIVED exists — skipped
+  ⏭  PostingSourceMap REFUND_ISSUED exists — skipped
+  ⏭  PostingSourceMap INVENTORY_PURCHASE exists — skipped
+  ⏭  PostingSourceMap PAYROLL_EXPENSE exists — skipped
+  ⏭  PostingSourceMap DEPOSIT_COLLECTED exists — skipped
+  ⏭  TaxLedgerConfig exists — skipped
+   Created: 0, Skipped: 22
+
+── General Ledger + Journal Entries + Posting Engine (M29) ──
+  ⏭  Opening balance journal already exists — skipped
+  ⏭  Demo posting run already exists — skipped
+  ⏭  Demo posting error already exists — skipped
+   Created: 0, Skipped: 3
+
+── Alerts + Digests + Owner Live Views (M40) ──
+  ⏭  AlertChannel email-owner exists — skipped
+  ⏭  AlertChannel sms-manager exists — skipped
+  ⏭  AlertChannel slack-ops exists — skipped
+  ⏭  AlertRule low-stock-default exists — skipped
+  ⏭  AlertRule cash-variance-default exists — skipped
+  ⏭  AlertRule booking-reminder-24h exists — skipped
+  ⏭  AlertRule billing-payment-failure-saas exists — skipped
+  ⏭  AlertRule overdue-vendor-bill exists — skipped
+  ⏭  AlertRule shift-not-closed-16h exists — skipped
+  ⏭  DigestSchedule daily-owner-summary exists — skipped
+  ⏭  AlertDelivery seed-m40-low-stock-sent exists — skipped
+  ⏭  AlertDelivery seed-m40-cash-variance-retry exists — skipped
+  ⏭  AlertDelivery seed-m40-billing-failed exists — skipped
+  ⏭  OwnerLiveEvent seed:bootstrap exists — skipped
+  ⏭  OwnerLiveEvent seed:low-stock-demo exists — skipped
+  ⏭  OwnerLiveEvent seed:billing-past-due exists — skipped
+   Created: 0, Skipped: 16
+
+── Reliability: Idempotency + Sync Jobs + Conflicts (M41) ──
+  ⏭  IdempotencyKey seed-m41-payment-intent-001 already exists — skipped
+   Created: 0, Skipped: 5
+
+── Control Plane: Feature Flags + Maintenance Windows + Training Mode (M42) ──
+   Created: 0, Skipped: 8
+
+── SeedHistory markers recorded ──
+
+🌱 Seed complete.
+
+loadmaster: #22019 `db-seed` passed in 12s (exit 0)
+== run 1 of 1
+-- queue before run 1:
+CPU busy beyond what running jobs got: 0.4 of 10 cores (load outside the queue, or jobs using more than they got: see CORES in `loadmaster report`)
+no jobs of this checkout; 1 job of other checkouts (1 running): `loadmaster status --all` lists them
+loadmaster: #22020 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #22017 `test` for 1m18s
+loadmaster: #22020 `api-e2e` started after waiting 19s
+PASS test/t13-numbers.e2e-spec.ts (27.544 s)
+PASS test/t9-self-review.e2e-spec.ts (11.272 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 2383 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        39.083 s
+Ran all test suites matching /t9-self-review|t13-numbers/i.
+loadmaster: #22020 `api-e2e` passed in 40s (exit 0; waited 19s)
+== run 1 exit 0

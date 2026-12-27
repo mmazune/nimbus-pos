@@ -1,0 +1,33 @@
+loadmaster: #22012 `j1-suites` is waiting (weight 2, next in line) for 2 cores (2 of 2 in use; 8 of 10 cores are busy beyond what running jobs got); running: #22010 `hooks-gate` for 4m11s, #22011 `test-load` for 4m11s
+loadmaster: #22012 `j1-suites` started after waiting 1m23s
+final2 run 1 A:   12 skipped
+final2 run 1 A:   86 passed (5.5m)
+final2 run 1 A: pin-scan: 17 PINs, 132 files scanned, 0 found
+final2 run 1 A: exit 0
+final2 run 1 B:   1 failed
+final2 run 1 B:   19 passed (3.7m)
+final2 run 1 B: pin-scan: 17 PINs, 133 files scanned, 0 found
+final2 run 1 B: exit 1
+final2 run 1 C:   8 passed (1.8m)
+final2 run 1 C: pin-scan: 17 PINs, 132 files scanned, 0 found
+final2 run 1 C: exit 0
+final2 run 1 D:   9 passed (2.3m)
+final2 run 1 D:   4 passed (5.5m)
+final2 run 1 D: exit 0
+final2 run 1 E:   1 failed
+final2 run 1 E:   4 passed (1.4m)
+final2 run 1 E: exit 1
+final2 run 2 A:   12 skipped
+final2 run 2 A:   86 passed (5.4m)
+final2 run 2 A: pin-scan: 17 PINs, 132 files scanned, 0 found
+final2 run 2 A: exit 0
+final2 run 2 B:   1 failed
+final2 run 2 B:   19 passed (3.4m)
+final2 run 2 B: pin-scan: 17 PINs, 133 files scanned, 0 found
+final2 run 2 B: exit 1
+final2 run 2 C:   8 passed (2.1m)
+final2 run 2 C: pin-scan: 17 PINs, 132 files scanned, 0 found
+final2 run 2 C: exit 0
+loadmaster: #22012 `j1-suites` was canceled with `loadmaster cancel`; sending it SIGTERM
+loadmaster: `j1-suites` exited, but processes it started are still running in its process group (process group 33052: 65260 `bash` and 69738 `psql`); its slot stays taken until they exit
+loadmaster: #22012 `j1-suites` was killed by SIGTERM in 45m29s (exit 143; waited 1m23s)

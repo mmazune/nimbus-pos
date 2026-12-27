@@ -1,6 +1,6 @@
-=== t12-alone run 4 part E on 68142a48 2026-12-27T07:19:48Z
+=== t12-alone run 4 part E on ee935814 2026-12-27T08:48:02Z
 specs: e2e/t12
-t10-stack: database nimbus_event_j1_2e362cc2
+t10-stack: database nimbus_event_j1_7324e433
 == validate the data files
 demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
   people             21
@@ -32,7 +32,7 @@ Tapas Downtown loaded:
   paidBills        4
   openTables       17
   bookingsToday    9
-t10-stack: API pid 234 on :4400, branch cmy5ir2pm0003108g7nk9tr5t
+t10-stack: API pid 51811 on :4400, branch cmy5lwa330003t1fegt1tofxl
 Running 10 tests using 1 worker
 [1/10] [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes
 [2/10] [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded
@@ -44,5 +44,5 @@ Running 10 tests using 1 worker
 [8/10] [t12] › e2e/t12/journeys.spec.ts:316:5 › the manager switches stock mode to block and the setting holds
 [9/10] [t12] › e2e/t12/journeys.spec.ts:348:5 › the other settings save and read back from the server
 [10/10] [t12] › e2e/t12/journeys.spec.ts:404:5 › Today and the bars show alerts that clear by themselves
-  10 passed (1.7m)
+  10 passed (1.6m)
 exit 0
