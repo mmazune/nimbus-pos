@@ -5,7 +5,7 @@ import { Banner, Button, Card, Field, Text } from "@/components/kit";
 import { apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
 
 import { groupCents, toCents } from "../floor/floor-model";
-import { errorWords } from "../shared/words";
+import { errorWords, shortNumber } from "../shared/words";
 
 /**
  * J1 (RF S16 strict): mobile-money refunds that are agreed but not yet sent back. Each waits
@@ -26,18 +26,24 @@ export type AwaitingRefund = {
 export const AWAITING_KEY = ["t1", "receipts", "awaiting-reference"] as const;
 
 function billNo(n: string | null, id: string) {
-  return (n ?? "").replace(/^ORD-/, "") || id.slice(-6);
+  // The bill's short number, as the print queue says it (ORD-000025 is bill 25).
+  return shortNumber(n) || id.slice(-6);
 }
 
-export function MoneyToSendBack({ token, branch, enabled }: { token: string; branch: string; enabled: boolean }) {
-  const qc = useQueryClient();
-  const list = useQuery({
+/** The refunds waiting for their network reference: one query, shared by the card and any count of it. */
+export function useAwaitingRefunds(token: string, branch: string, enabled: boolean) {
+  return useQuery({
     queryKey: [...AWAITING_KEY, branch],
     enabled,
     queryFn: () => apiRequest<AwaitingRefund[]>("/api/pos/refunds/awaiting-reference", { token, branchId: branch }),
     retry: shouldRetryApiRequest,
     refetchInterval: 30_000,
   });
+}
+
+export function MoneyToSendBack({ token, branch, enabled }: { token: string; branch: string; enabled: boolean }) {
+  const qc = useQueryClient();
+  const list = useAwaitingRefunds(token, branch, enabled);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [notSent, setNotSent] = useState<{ id: string; why: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -81,7 +87,8 @@ export function MoneyToSendBack({ token, branch, enabled }: { token: string; bra
         token,
         branchId: branch,
         body: { reason },
-        headers: { "Idempotency-Key": `j1:refund-not-sent:${r.id}` },
+        // The server's fingerprint holds the reason: the same words again send the same key; new words a new one.
+        headers: { "Idempotency-Key": `j1:refund-not-sent:${r.id}:${reason.replace(/[^A-Za-z0-9._-]/g, "")}`.slice(0, 128) },
       });
       setNotSent(null);
       setSaid({ id: r.id, tone: "green", text: `UGX ${groupCents(toCents(r.amount))} on bill ${billNo(r.orderNumber, r.orderId)} was not sent; it is off the list.` });

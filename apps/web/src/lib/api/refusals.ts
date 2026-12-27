@@ -19,9 +19,9 @@ export const REFUSAL_WORDS: Readonly<Record<string, string>> = {
   // J1: T15's refusals (T15 report, section 6), each as a sentence and the way forward.
   INTENT_ABOVE_BALANCE: "That is more than the bill has left to pay. Ask the guest's phone for the amount left, or less.",
   MOMO_REFERENCE_USED: "That mobile money reference already paid this bill. Check the code on the guest's message.",
-  ITEM_ON_OPEN_COUNT: "This item is already on a count that is still open. Finish or close that count first.",
-  PO_ALREADY_RECEIVED: "This order was already received. Look at the store's stock before receiving anything again.",
-  ANSWER_THE_REQUEST: "This discount was asked on a terminal. Answer it in Approvals, on its request.",
+  ITEM_ON_OPEN_COUNT: "This store has a count still open with these items on it. Open that count and finish it.",
+  PO_ALREADY_RECEIVED: "These goods were already received on this purchase order, so nothing was added. Check the store's stock before receiving them again.",
+  ANSWER_THE_REQUEST: "This discount was asked by PIN on a terminal, so it waits as a request. Approve it on its request in this list, or on that terminal.",
   JOB_TAKEN_BY_ANOTHER: "Another printer station took this job. Let that station finish it, or wait two minutes for it to come back.",
   IDEMPOTENCY_OUTCOME_UNKNOWN: "We are not sure this went through. Look at the bill before you try again.",
   PAYMENT_NOT_PENDING: "This payment is no longer waiting. Look at the bill: it was settled or stopped already.",

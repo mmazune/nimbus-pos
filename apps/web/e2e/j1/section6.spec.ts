@@ -7,6 +7,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 import { REFUSAL_WORDS, refusalSentence } from "../../src/lib/api/refusals";
 import { ApiError } from "../../src/lib/api/client";
 import { api, apiRaw, as, BRANCH, itemByName, openTable, pinSignIn, REPO, terminal, venuePerson } from "../t8/support";
+import { castPerson } from "./cast";
 
 /**
  * J1 phase 2: the 14 lines of T15's report section 6, each driven on the demo venue (Tapas
@@ -21,7 +22,6 @@ const LAPTOP = { width: 1280, height: 800 };
 const PHONE = { width: 390, height: 844 };
 const log: Record<string, unknown> = {};
 const contexts: BrowserContext[] = [];
-const fresh = () => `J1-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 /** A password chosen on the till: made now, never printed. */
 const newPassword = () => `Till-${Math.random().toString(36).slice(2, 10)}#9`;
 
@@ -129,15 +129,16 @@ test("line 1: an invitation is opened on this till (no token box); one for an ac
     const page = await office(browser, "manager1", size);
     await page.goto("/manager/staff/invitations");
     await noToken(page);
-    const email = `${fresh().toLowerCase()}@demo.local`;
+    // A person from the fictional cast, unique in this run, so the row is found at either size.
+    const who = castPerson();
+    const email = who.email;
     await page.getByRole("button", { name: "Invite someone" }).first().click();
     await page.getByLabel("Email").fill(email);
     await page.getByRole("button", { name: "Manager", exact: true }).click();
-    // A first name of this run only (letters), so the row is found at either size.
-    const first = `Grace${Array.from({ length: 5 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("")}`;
-    await page.getByLabel("First name").fill(first);
+    await page.getByLabel("First name").fill(who.first);
+    await page.getByLabel("Last name").fill(who.last);
     await page.getByRole("button", { name: "Invite as manager" }).click();
-    const row = page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(`^${first}[ ,]`) });
+    const row = page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(`^${who.first} ${who.last[0]}\\.`) });
     await expect(row.first()).toBeVisible({ timeout: 15_000 });
     await noToken(page);
     await shot(page, `Manager-Invitations${tag}`);
@@ -157,13 +158,17 @@ test("line 1: an invitation is opened on this till (no token box); one for an ac
     expect(login.status, "the invited manager signs in").toBe(201);
     await page.getByRole("button", { name: "Give the screen back" }).click();
     // An accountant holds a right the manager does not (pay records): the Owner opens it.
-    const acc = `${fresh().toLowerCase()}@demo.local`;
+    const accWho = castPerson();
+    const acc = accWho.email;
     await page.getByRole("button", { name: "Invite someone" }).first().click();
     await page.getByLabel("Email").fill(acc);
     await page.getByRole("button", { name: "Accountant", exact: true }).click();
+    await page.getByLabel("First name").fill(accWho.first);
+    await page.getByLabel("Last name").fill(accWho.last);
     await page.getByRole("button", { name: "Invite as accountant" }).click();
-    await expect(page.getByText(acc).first()).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(acc.replace(/[.]/g, "\\.")) }).first().click();
+    const accRow = page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(`^${accWho.first} ${accWho.last[0]}\\.`) }).first();
+    await expect(accRow).toBeVisible({ timeout: 15_000 });
+    await accRow.click();
     await page.getByRole("button", { name: "Open on this till" }).click();
     const step2 = page.locator("[data-till-password='invitation']");
     const pw2 = newPassword();
@@ -226,8 +231,8 @@ test("line 2 (frontline): a new waiter's PIN step opens on this till; no code on
   test.setTimeout(180_000);
   const page = await office(browser, "manager1");
   const m = (await as("manager1")).token;
-  const n = Date.now().toString().slice(-3);
-  const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: "Amani", lastName: `J${n}`, phone: `+256700000${n}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
+  const who = castPerson();
+  const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: who.first, lastName: who.last, phone: `+256700000${who.digits}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
   const id = made.employee?.id ?? made.employeeId ?? made.id;
   await page.goto(`/manager/staff/directory/${id}`);
   await page.getByRole("button", { name: /a PIN reset$/ }).first().click().catch(() => undefined);
@@ -427,18 +432,42 @@ async function saidInWords(page: Page, code: string, name: string) {
 }
 
 test("line 11: a count of an item already on an open count is refused in words on the store's Count screen", async ({ browser }) => {
+  // A real refusal: a count of the same store is already open (made through the API first), so the
+  // server answers ITEM_ON_OPEN_COUNT with that count's id, and the screen's way forward opens it.
+  // The demo venue loads no stock lines, so the main store first receives a delivery for real.
+  const mgr = await office(browser, "manager1");
+  await mgr.goto("/manager/stock/receive");
+  await mgr.getByLabel("Supplier").fill("Fresh Fields Produce");
+  await mgr.getByLabel("Item").selectOption({ index: 1 });
+  await mgr.getByLabel(/^Amount/).fill("4");
+  await mgr.getByLabel(/^Price/).fill("1000");
+  const got = mgr.waitForResponse((r) => r.url().includes("/api/deliveries") && r.request().method() === "POST");
+  await mgr.getByRole("button", { name: /^Receive/ }).first().click();
+  expect((await got).status(), "the delivery is received").toBeLessThan(300);
+  const s = (await as("store1")).token;
+  const { stores, levels } = await api<{ stores: Array<{ id: string; name: string }>; levels: Array<{ storeId: string; inventoryItemId: string }> }>(s, "GET", "/stock/levels");
+  // A store that holds stock (the first one listed may hold none), and a spot count of one of its
+  // items holds it (no other browser suite on this venue counts it).
+  const one = levels.find((l) => stores.some((x) => x.id === l.storeId));
+  expect(one, "a store has an item to count").toBeTruthy();
+  const store = stores.find((x) => x.id === one!.storeId)!;
+  const held = await api<Json>(s, "POST", "/stock-counts", { storeId: store.id, kind: "SPOT", blind: true, inventoryItemIds: [one!.inventoryItemId] }, [200, 201, 409]);
   const page = await station(browser, "store1");
-  await refuseWith(page, "**/api/stock-counts", "ITEM_ON_OPEN_COUNT");
   await page.goto("/store/count");
-  await page.getByRole("button", { name: /^Count the / }).first().click();
+  const chip = page.getByRole("group", { name: "Stores" }).getByRole("button", { name: store.name, exact: true });
+  if (await chip.count()) await chip.click();
+  await page.getByRole("button", { name: `Count the ${store.name}` }).click();
   await saidInWords(page, "ITEM_ON_OPEN_COUNT", "Store-Count-Refused");
+  await page.getByRole("button", { name: /^Open (count|the count still open)/ }).click();
+  await expect(page.locator("[data-store-counting]"), "the open count is opened, a way forward").toBeVisible({ timeout: 15_000 });
+  if (held?.id) await expect(page.locator(`[data-store-counting='${held.id}']`)).toBeVisible();
 });
 
 test("line 12: a delivery already received is refused in words on the manager's Receive screen", async ({ browser }) => {
   const page = await office(browser, "manager1");
   await refuseWith(page, "**/api/deliveries", "PO_ALREADY_RECEIVED");
   await page.goto("/manager/stock/receive");
-  await page.getByLabel("Supplier").fill("Demo Supplier");
+  await page.getByLabel("Supplier").fill("Fresh Fields Produce");
   await page.getByLabel("Item").selectOption({ index: 1 });
   await page.getByLabel(/^Amount/).fill("2");
   await page.getByLabel(/^Price/).fill("1000");
@@ -448,7 +477,7 @@ test("line 12: a delivery already received is refused in words on the manager's 
 
 test("line 13: an old discount answered from the wrong door is refused in words in Approvals", async ({ browser }) => {
   const { orderId } = await sentOrder("waiter2", [["Beef burger", 2]]);
-  const d = await api<Json>((await as("waiter2")).token, "POST", `/pos/orders/${orderId}/discounts`, { type: "FIXED", value: 6000, reason: "J1 words check" }, [200, 201]);
+  const d = await api<Json>((await as("waiter2")).token, "POST", `/pos/orders/${orderId}/discounts`, { type: "FIXED", value: 6000, reason: "Regular guest, the manager agreed" }, [200, 201]);
   expect(d.status, "the discount waits for an answer").toBe("PENDING");
   const page = await station(browser, "supervisor1");
   await refuseWith(page, `**/api/pos/discounts/${d.id}/approve`, "ANSWER_THE_REQUEST");

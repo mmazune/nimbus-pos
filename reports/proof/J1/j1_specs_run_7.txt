@@ -1,0 +1,177 @@
+loadmaster: #21594 `j1-browser` started
+t8-stack: database nimbus_event_j1_4f35b309
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 79125 on :4400, branch cmy5b7b4j0003n72hhuj1do29
+
+Running 23 tests using 1 worker
+
+[1/23] [vp-1440x900] › e2e/j1/night-acts.spec.ts:150:5 › act A — before the doors open: a new cashier is let in on the till and signs in with the PIN they chose
+[2/23] [vp-1440x900] › e2e/j1/night-acts.spec.ts:182:5 › act B — a mobile-money refund waits for the network's reference; another one was never sent
+[vp-1440x900] › e2e/j1/night-acts.spec.ts:182:5 › act B — a mobile-money refund waits for the network's reference; another one was never sent
+
+
+
+
+[3/23] [vp-1440x900] › e2e/j1/night-acts.spec.ts:218:5 › act C — a mobile-money payment never arrives; the manager stops waiting, and the bill is paid in cash
+[4/23] [vp-1440x900] › e2e/j1/screens.spec.ts:85:5 › Owner's More with People, laptop and phone
+[5/23] [vp-1440x900] › e2e/j1/screens.spec.ts:97:5 › Waste with Lost between stores, phone
+[6/23] [vp-1440x900] › e2e/j1/screens.spec.ts:104:5 › Supervisor's Approvals with Money to send back, terminal and phone
+[vp-1440x900] › e2e/j1/screens.spec.ts:104:5 › Supervisor's Approvals with Money to send back, terminal and phone
+
+
+[7/23] [vp-1440x900] › e2e/j1/screens.spec.ts:115:5 › Staff, a new person's PIN hand-over, phone
+[8/23] [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open
+  1) [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Invitations' }).getByRole('button', { name: /^Patience Namuli[ ,]/ }).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 15000ms
+      - waiting for getByRole('region', { name: 'Invitations' }).getByRole('button', { name: /^Patience Namuli[ ,]/ }).first()
+
+
+      140 |     await page.getByRole("button", { name: "Invite as manager" }).click();
+      141 |     const row = page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(`^${who.first} ${who.last}[ ,]`) });
+    > 142 |     await expect(row.first()).toBeVisible({ timeout: 15_000 });
+          |                               ^
+      143 |     await noToken(page);
+      144 |     await shot(page, `Manager-Invitations${tag}`);
+      145 |     await row.first().click();
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:142:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/error-context.md
+
+
+[9/23] [vp-1440x900] › e2e/j1/section6.spec.ts:185:5 › line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first
+[10/23] [vp-1440x900] › e2e/j1/section6.spec.ts:229:5 › line 2 (frontline): a new waiter's PIN step opens on this till; no code on the screen
+[11/23] [vp-1440x900] › e2e/j1/section6.spec.ts:248:5 › line 3: forgot password shows the plain message and 'Ask your manager at the till'
+[12/23] [vp-1440x900] › e2e/j1/section6.spec.ts:266:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+[vp-1440x900] › e2e/j1/section6.spec.ts:266:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+
+
+[13/23] [vp-1440x900] › e2e/j1/section6.spec.ts:300:5 › line 10: a pending payment gets 'Stop waiting for this payment', with a reason
+[14/23] [vp-1440x900] › e2e/j1/section6.spec.ts:324:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+[vp-1440x900] › e2e/j1/section6.spec.ts:324:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+
+
+[15/23] [vp-1440x900] › e2e/j1/section6.spec.ts:358:5 › lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores
+[16/23] [vp-1440x900] › e2e/j1/section6.spec.ts:369:5 › line 7: a receipt prints its refunds and what was kept
+[vp-1440x900] › e2e/j1/section6.spec.ts:369:5 › line 7: a receipt prints its refunds and what was kept
+
+
+[17/23] [vp-1440x900] › e2e/j1/section6.spec.ts:379:5 › lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code
+[18/23] [vp-1440x900] › e2e/j1/section6.spec.ts:433:5 › line 11: a count of an item already on an open count is refused in words on the store's Count screen
+  2) [vp-1440x900] › e2e/j1/section6.spec.ts:433:5 › line 11: a count of an item already on an open count is refused in words on the store's Count screen 
+
+    Error: the store has an item to count
+
+    expect(received).toBeTruthy()
+
+    Received: undefined
+
+      439 |   // A spot count of one item holds the store (no other browser suite on this venue counts it).
+      440 |   const one = levels.find((l) => l.storeId === store.id);
+    > 441 |   expect(one, "the store has an item to count").toBeTruthy();
+          |                                                 ^
+      442 |   const held = await api<Json>(s, "POST", "/stock-counts", { storeId: store.id, kind: "SPOT", blind: true, inventoryItemIds: [one!.inventoryItemId] }, [200, 201, 409]);
+      443 |   const page = await station(browser, "store1");
+      444 |   await page.goto("/store/count");
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:441:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-8.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-10.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-6.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-9.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-7.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: screenshot (image/png) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-11-a-coun-9fb12-on-the-store-s-Count-screen-vp-1440x900/error-context.md
+
+
+[19/23] [vp-1440x900] › e2e/j1/section6.spec.ts:452:5 › line 12: a delivery already received is refused in words on the manager's Receive screen
+[20/23] [vp-1440x900] › e2e/j1/section6.spec.ts:464:5 › line 13: an old discount answered from the wrong door is refused in words in Approvals
+[21/23] [vp-1440x900] › e2e/j1/section6.spec.ts:476:5 › line 14: a print job another station took is refused in words on the print queue
+[22/23] [vp-1440x900] › e2e/j1/section6.spec.ts:490:5 › phase 3: a table move whose answer was lost is sent again with the same Idempotency-Key, and moves once
+[23/23] [vp-1440x900] › e2e/j1/section6.spec.ts:524:5 › the token search: apps/web/src names no invitation token, no delivery preview; setupToken only as the PIN path's own field
+  2 failed
+    [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open 
+    [vp-1440x900] › e2e/j1/section6.spec.ts:433:5 › line 11: a count of an item already on an open count is refused in words on the store's Count screen 
+  21 passed (1.2m)
+loadmaster: #21594 `j1-browser` failed in 1m54s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T035037Z-j1-browser.log

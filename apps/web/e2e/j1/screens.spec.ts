@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 import { api, as, BRANCH, itemByName, REPO, terminal, venuePerson } from "../t8/support";
+import { castPerson } from "./cast";
 
 /**
  * J1 phase 4: the screens J1 changed, captured at the sizes the section-6 cases do not cover, for the
@@ -113,8 +114,8 @@ test("Supervisor's Approvals with Money to send back, terminal and phone", async
 
 test("Staff, a new person's PIN hand-over, phone", async ({ browser }) => {
   const m = (await as("manager1")).token;
-  const n = Date.now().toString().slice(-3);
-  const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: "Sanyu", lastName: `S${n}`, phone: `+256700000${n}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
+  const who = castPerson();
+  const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: who.first, lastName: who.last, phone: `+256700000${who.digits}`, roleName: "Waiter", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
   const page = await office(browser, "manager1", PHONE);
   await page.goto(`/manager/staff/directory/${made.employee?.id ?? made.id}`);
   await page.getByRole("button", { name: /a PIN reset$/ }).first().click();

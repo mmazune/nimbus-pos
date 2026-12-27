@@ -27,7 +27,7 @@ import {
 } from "@/lib/supervisor/approvals-workspace";
 import type { SupervisorAnomaly, SupervisorLeaveRequest, SupervisorPendingDiscount, SupervisorShiftSwap } from "@/lib/supervisor/approvals";
 import { fetchSupervisorOrderPayments, getPaymentState, type SupervisorOrderUser } from "@/lib/supervisor/orders";
-import { MoneyToSendBack } from "@/screens/receipts/MoneyToSendBack";
+import { MoneyToSendBack, useAwaitingRefunds } from "@/screens/receipts/MoneyToSendBack";
 
 import { formatMinutes, groupCents, shortName, toCents } from "../floor/floor-model";
 import { useWide } from "../floor/useWide";
@@ -256,7 +256,10 @@ export function ApprovalsScreen() {
   const asked = reqs.length;
   const selectedReq = view === "waiting" ? reqs.find((r) => `request:${r.id}` === selectedKey) ?? null : null;
   const passedUp = supervisorAlerts(useMyAlerts().data).length;
-  const allWaiting = waiting.length + asked + passedUp;
+  // J1 (D23): money to send back waits here too, so the header, the tab and the empty line count it.
+  const mayRefund = (user?.permissions ?? []).includes("pos:refund:create");
+  const toSendBack = useAwaitingRefunds(token, branch, ready && mayRefund).data?.length ?? 0;
+  const allWaiting = waiting.length + asked + passedUp + toSendBack;
   useTouchHeader({
     title: "Approvals",
     summary: waitingQs.every((q) => q.data) ? (allWaiting ? `${allWaiting} waiting${waiting.length ? ` · oldest ${oldest}` : ""}` : "Nothing waiting") : undefined,
@@ -467,7 +470,7 @@ export function ApprovalsScreen() {
       ) : rows.length === 0 && (view !== "waiting" || reqs.length === 0) ? (
         <div className="p-kit-16">
           <Text variant="body" tone="muted">
-            {view === "waiting" ? (passedUp ? "Nothing else is waiting." : "Nothing is waiting for you.") : view === "done" ? "Nothing decided today yet." : "No decisions on this page."}
+            {view === "waiting" ? (passedUp || toSendBack ? "Nothing else is waiting." : "Nothing is waiting for you.") : view === "done" ? "Nothing decided today yet." : "No decisions on this page."}
           </Text>
         </div>
       ) : (

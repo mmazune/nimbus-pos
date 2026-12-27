@@ -304,7 +304,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
           <Text variant="body">{`No message from the network yet. ${title} stays open until it is settled.`}</Text>
           <Field label="Code from the guest’s message" value={pendingCode} onChange={(v) => setPendingCode(v.toUpperCase().replace(/\s+/g, ""))} name="pending-reference" autoComplete="off" />
           <Text variant="sup" tone="muted">If the message never comes and the guest pays cash, change it to cash: the reason is saved with your name.</Text>
-          <div className="flex">
+          <div className="flex flex-none">
             <Button tone="tonal" fill disabled={extraBusy || tillOpen !== true} onClick={() => void extra(async () => {
               const ok = onPendingToCash ? await onPendingToCash(waiting.id, "The message never came; the guest paid cash") : false;
               if (ok && waiting.amountMinor >= due) setResult({ changeMinor: 0, method: "CASH", givenMinor: waiting.amountMinor, unverified: false });
@@ -317,9 +317,10 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             // J1 (RF S1): the manager's way out when the guest's phone never paid. The payment is
             // marked failed with the reason and the bill can be paid another way, changed or closed.
             stopping ? (
-              <div className="flex flex-col gap-kit-8" data-order-stop-waiting>
+              // flex-none: in this scroller a long pane must scroll, never squash the step's buttons.
+              <div className="flex flex-none flex-col gap-kit-8" data-order-stop-waiting>
                 <Field label="Why stop waiting" value={stopReason} onChange={setStopReason} name="stop-waiting-reason" placeholder="The guest's phone never paid" />
-                <div className="flex flex-col gap-kit-8">
+                <div className="flex flex-none flex-col gap-kit-8">
                   <Button tone="tonal" fill disabled={extraBusy || stopReason.trim().length < 3} onClick={() => void extra(async () => {
                     const ok = await onCancelPending(waiting.id, stopReason.trim());
                     if (ok) { setStopping(false); setStopReason(""); setPendingCode(""); }

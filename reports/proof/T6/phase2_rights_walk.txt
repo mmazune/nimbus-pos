@@ -1,8 +1,8 @@
-# T6 rights walk — 2026-12-27T02:12:26.486Z
-screen paths found in apps/web/src: 277
-API routes registered: 688
-routes walked (have a permission key, matched to a screen path): 354
-requests made (routes × 9 roles): 3186
+# T6 rights walk — 2026-12-27T03:29:52.511Z
+screen paths found in apps/web/src: 278
+API routes registered: 689
+routes walked (have a permission key, matched to a screen path): 355
+requests made (routes × 9 roles): 3195
 mismatches: 0
 screen paths with no matching route (3):
   /api/settings/*
@@ -241,6 +241,7 @@ walked:
   POST /api/pos/quick-sale  [pos:orders:write + pos:orders:close]
   GET /api/pos/refunds/awaiting-reference  [pos:refund:create]
   GET /api/pos/refunds/:id  [pos:refund:read]
+  POST /api/pos/refunds/:id/not-sent  [pos:refund:create]
   POST /api/pos/refunds/:id/reference  [pos:refund:create]
   POST /api/print-jobs/:id/again  [pos:orders:write]
   POST /api/print-jobs/:id/printed  [pos:orders:read]

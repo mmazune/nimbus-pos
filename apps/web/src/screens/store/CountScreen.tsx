@@ -27,6 +27,7 @@ export function CountScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "green" | "amber" | "red"; text: string } | null>(null);
+  const [openOne, setOpenOne] = useState<{ id: string; number: string | null } | null>(null);
   const q = useQuery({ queryKey: ["store", "levels", branchId], enabled: Boolean(ctx), queryFn: () => loadLevels(ctx!) });
   const stores = q.data?.stores ?? [];
   const store = stores.find((s) => s.id === (count?.storeId ?? storeId)) ?? stores[0] ?? null;
@@ -45,6 +46,25 @@ export function CountScreen() {
       setTyped({});
     } catch (e) {
       setNotice({ tone: "red", text: errorWords(e, "The count did not start. Try again.") });
+      // J1: the refusal names the open count (RF S4), so the way forward is to open it here.
+      const { code, details } = codeOf(e);
+      const busyOn = code === "ITEM_ON_OPEN_COUNT" ? (details?.items as Array<{ countId?: string; countNumber?: string | number }> | undefined)?.[0] : undefined;
+      setOpenOne(busyOn?.countId ? { id: busyOn.countId, number: busyOn.countNumber != null ? String(busyOn.countNumber) : null } : null);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function openTheOpenOne() {
+    if (!ctx || !openOne) return;
+    setBusy("start");
+    try {
+      setCount(await getCount(ctx, openOne.id));
+      setTyped({});
+      setNotice(null);
+      setOpenOne(null);
+    } catch (e) {
+      setNotice({ tone: "red", text: errorWords(e, "That count did not open. Try again.") });
     } finally {
       setBusy(null);
     }
@@ -124,7 +144,12 @@ export function CountScreen() {
               </div>
             ) : null}
             <Text variant="sup" tone="muted">A blind count: type what is on the shelf. The books stay hidden until it closes.</Text>
-            <Button tone="filled" disabled={!store || busy === "start"} onClick={() => void start()}>{`Count the ${store?.name ?? "store"}`}</Button>
+            {openOne ? (
+              // The refused start steps back; the open count is the one action now.
+              <Button tone="filled" disabled={busy === "start"} onClick={() => void openTheOpenOne()}>{openOne.number ? `Open count ${openOne.number}` : "Open the count still open"}</Button>
+            ) : (
+              <Button tone="filled" disabled={!store || busy === "start"} onClick={() => void start()}>{`Count the ${store?.name ?? "store"}`}</Button>
+            )}
           </div>
         </Card>
       ) : (

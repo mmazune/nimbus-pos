@@ -1,0 +1,103 @@
+loadmaster: #21598 `j1-browser` started
+t8-stack: database nimbus_event_j1_25e19cc5
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 82626 on :4400, branch cmy5belh20003eu3it0pixms4
+
+Running 16 tests using 1 worker
+
+[1/16] [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open
+  1) [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('sarah.namuli196@tapas-downtown.test').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 15000ms
+      - waiting for getByText('sarah.namuli196@tapas-downtown.test').first()
+
+
+      167 |     await page.getByLabel("Last name").fill(accWho.last);
+      168 |     await page.getByRole("button", { name: "Invite as accountant" }).click();
+    > 169 |     await expect(page.getByText(acc).first()).toBeVisible({ timeout: 15_000 });
+          |                                               ^
+      170 |     await page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(acc.replace(/[.]/g, "\\.")) }).first().click();
+      171 |     await page.getByRole("button", { name: "Open on this till" }).click();
+      172 |     const step2 = page.locator("[data-till-password='invitation']");
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:169:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-1-an-invi-dc019-tant-is-the-Owner-s-to-open-vp-1440x900/error-context.md
+
+
+[2/16] [vp-1440x900] › e2e/j1/section6.spec.ts:185:5 › line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first
+[3/16] [vp-1440x900] › e2e/j1/section6.spec.ts:229:5 › line 2 (frontline): a new waiter's PIN step opens on this till; no code on the screen
+[4/16] [vp-1440x900] › e2e/j1/section6.spec.ts:248:5 › line 3: forgot password shows the plain message and 'Ask your manager at the till'
+[5/16] [vp-1440x900] › e2e/j1/section6.spec.ts:266:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+[vp-1440x900] › e2e/j1/section6.spec.ts:266:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+
+
+[6/16] [vp-1440x900] › e2e/j1/section6.spec.ts:300:5 › line 10: a pending payment gets 'Stop waiting for this payment', with a reason
+[7/16] [vp-1440x900] › e2e/j1/section6.spec.ts:324:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+[vp-1440x900] › e2e/j1/section6.spec.ts:324:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+
+
+[8/16] [vp-1440x900] › e2e/j1/section6.spec.ts:358:5 › lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores
+[9/16] [vp-1440x900] › e2e/j1/section6.spec.ts:369:5 › line 7: a receipt prints its refunds and what was kept
+[vp-1440x900] › e2e/j1/section6.spec.ts:369:5 › line 7: a receipt prints its refunds and what was kept
+
+
+[10/16] [vp-1440x900] › e2e/j1/section6.spec.ts:379:5 › lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code
+[11/16] [vp-1440x900] › e2e/j1/section6.spec.ts:433:5 › line 11: a count of an item already on an open count is refused in words on the store's Count screen
+[12/16] [vp-1440x900] › e2e/j1/section6.spec.ts:465:5 › line 12: a delivery already received is refused in words on the manager's Receive screen
+[13/16] [vp-1440x900] › e2e/j1/section6.spec.ts:477:5 › line 13: an old discount answered from the wrong door is refused in words in Approvals
+[14/16] [vp-1440x900] › e2e/j1/section6.spec.ts:489:5 › line 14: a print job another station took is refused in words on the print queue
+[15/16] [vp-1440x900] › e2e/j1/section6.spec.ts:503:5 › phase 3: a table move whose answer was lost is sent again with the same Idempotency-Key, and moves once
+[16/16] [vp-1440x900] › e2e/j1/section6.spec.ts:537:5 › the token search: apps/web/src names no invitation token, no delivery preview; setupToken only as the PIN path's own field
+  1 failed
+    [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open 
+  15 passed (55.9s)
+loadmaster: #21598 `j1-browser` failed in 1m37s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T035600Z-j1-browser.log

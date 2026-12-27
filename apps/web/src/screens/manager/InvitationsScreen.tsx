@@ -260,7 +260,7 @@ export function InvitationsScreen() {
                     role: i.roleName ?? "",
                     until: i.status === "PENDING" && i.expiresAt ? dateLabel(i.expiresAt) : "",
                     state: <Pill tone={st.tone}>{st.word}</Pill>,
-                    act: waiting.some((w) => w.id === i.id) ? <Text variant="sup" tone="muted">Open it to let them in</Text> : "",
+                    act: waiting.some((w) => w.id === i.id) ? <Text variant="sup" tone="link" strong>Open on this till</Text> : "",
                   },
                 };
               })}

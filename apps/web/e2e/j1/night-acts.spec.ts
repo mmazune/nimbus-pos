@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 import { api, as, BRANCH, itemByName, REPO, terminal, venuePerson } from "../t8/support";
+import { castPerson } from "./cast";
 
 /**
  * J1 phase 4: the three acts added to "A whole night at Tapas Downtown" (T14's whole-night.spec runs
@@ -149,8 +150,8 @@ test.afterAll(async () => {
 test("act A — before the doors open: a new cashier is let in on the till and signs in with the PIN they chose", async ({ browser }) => {
   test.setTimeout(240_000);
   const m = (await as("manager1")).token;
-  const n = Date.now().toString().slice(-3);
-  const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: "Halima", lastName: `N${n}`, phone: `+256700000${n}`, roleName: "Cashier", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
+  const who = castPerson();
+  const made = await api<Json>(m, "POST", "/hr/frontline-staff/onboard", { firstName: who.first, lastName: who.last, phone: `+256700000${who.digits}`, roleName: "Cashier", issueQuickPin: true, employee: { hireDate: new Date().toISOString().slice(0, 10), employmentType: "CASUAL" } }, [200, 201]);
   const id = (made.employee?.id ?? made.id) as string;
   const page = await office(browser, "manager1");
   await page.goto(`/manager/staff/directory/${id}`);
@@ -161,7 +162,7 @@ test("act A — before the doors open: a new cashier is let in on the till and s
   expect(await page.locator("body").innerText(), "no code on the manager's screen").not.toMatch(/pst_|setupToken/);
   await shot(page, "A1-Staff-Pin-Handover");
   await card.getByRole("button", { name: "Open on this till" }).click();
-  // The screen is handed to Halima: she types her own six numbers twice; the manager never sees them.
+  // The screen is handed to the new cashier: she types her own six numbers twice; the manager never sees them.
   const pin = chosenPin();
   await expect(page.locator("[data-pin-set='first']")).toBeVisible({ timeout: 15_000 });
   for (const d of pin) await page.locator("[data-pin-set='first']").getByRole("button", { name: d, exact: true }).click();

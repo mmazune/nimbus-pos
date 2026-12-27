@@ -182,7 +182,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
     }
   }
 
-  async function resetPin(e: Employee) {
+  async function resetPin(e: Employee, hadPin: boolean) {
     setSaid(null);
     try {
       const r = (await write.mutateAsync({ method: "POST", path: `/api/hr/frontline-staff/${e.id}/quick-pin/reset`, body: {} })) as {
@@ -191,7 +191,8 @@ export function StaffScreen({ personId }: { personId?: string }) {
       };
       const setup = r.quickPin?.pinSetup ?? r.pinSetup;
       if (setup) setCode({ who: shortName(e.firstName, e.lastName), token: setup.setupToken, expiresAt: setup.expiresAt });
-      setSaid({ tone: "amber", text: `${shortName(e.firstName, e.lastName).replace(/\.$/, "")}’s old PIN has stopped working.` });
+      // Only a PIN that existed can stop working; a person who never set one is simply ready to choose it.
+      if (hadPin) setSaid({ tone: "amber", text: `${shortName(e.firstName, e.lastName).replace(/\.$/, "")}’s old PIN has stopped working.` });
     } catch (err) {
       setSaid({ tone: "red", text: boError(err) });
     }
@@ -234,7 +235,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
         <Text variant="cap" tone="muted">{`${who} chooses a PIN`}</Text>
         <Text variant="sup">{`Open it on this till and hand the screen to ${who}. They type their own PIN twice; you never see it. It works once, until ${clock(code.expiresAt)}.`}</Text>
         <Button
-          tone="tonal"
+          tone="filled"
           onClick={() => {
             handOverPinSetup(code.token, who);
             setCode(null);
@@ -290,7 +291,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
                       : `${person.firstName} has not set a PIN yet.`}
                   </Text>
                   <Text variant="small" tone="muted">{`Nobody but ${person.firstName} sees or sets the PIN, the manager included. If it is forgotten, send a reset; ${person.firstName} chooses a new one.`}</Text>
-                  <Button tone="tonal" size={phone ? "touch" : "laptop"} disabled={write.isPending || person.status !== "ACTIVE"} onClick={() => void resetPin(person)}>
+                  <Button tone="tonal" size={phone ? "touch" : "laptop"} disabled={write.isPending || person.status !== "ACTIVE"} onClick={() => void resetPin(person, Boolean(pin.pinExists))}>
                     {`Send ${person.firstName} a PIN reset`}
                   </Button>
                 </>

@@ -26,7 +26,7 @@ Evidence grades: [live] driven on the running stack as the real person; [emulati
 
 | Step | Where | Proof |
 |---|---|---|
-| Born | A manager or accountant: Invitations (`POST /api/onboarding/invitations`), opened on the till (`accept-on-till`), where the person types their own password. A frontline person: Staff, "Add a person" (`POST /api/hr/frontline-staff/onboard`, now refusing a body without its job part with 400, D24) | section6 lines 1 and 2; night act A [live] |
+| Born | A manager or accountant: Invitations (`POST /api/onboarding/invitations`), opened on the till (`accept-on-till`), where the person types their own password. A frontline person: Staff, "Add a person" (`POST /api/hr/frontline-staff/onboard`, now refusing a body without its job part with 400, D24) | Invitations: section6 line 1, driven on screen [live]. Frontline: night act A and section6's frontline case add the person through the API route itself (the Staff "Add a person" form that calls it is [code], `staff-context.ts:324`), then open the PIN step on Staff and let her choose her PIN on the till, on screen [live] |
 | Shown | The Invitations list (Waiting, In) and Staff (the person's record, PIN or password status); the PIN hand-over card, with no code on screen | section6 lines 1, 2; token search [live] |
 | Counted | The person is on Staff and in the branch's people from the moment they are added; on shift only once they open one (`/shifts/on-now`) | night act A signs the new cashier in [live] |
 | Told | No email is sent (D6, D7). The manager opens the step on this till and hands the screen over; the forgot-password screen says "Ask your manager at the till" | section6 line 3 [live] |

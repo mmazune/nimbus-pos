@@ -105,7 +105,7 @@ export function TillPasswordStep({ target, token, branchId, venue, openedBy, onC
           <Text variant="h" as="h2">{owner ? "The Owner opens this one" : "Start a reset first"}</Text>
           <Text variant="body">
             {owner
-              ? `${target.who} will be ${target.role === "Accountant" ? "an accountant" : `a ${target.role.toLowerCase()}`}, with rights you do not hold. Only someone who holds every right ${firstName} will have can open the account on a till. Ask the Owner to open it here.`
+              ? `${target.who} will be ${target.role === "Accountant" ? "an accountant" : `a ${target.role.toLowerCase()}`}, with rights you do not hold. Only someone who holds every right of that role can open the account on a till. Ask the Owner to open it here.`
               : `No password reset is waiting for ${target.who}. Start a reset on their page, then finish it on this till.`}
           </Text>
           <Text variant="sup" tone="muted">{runsOut && owner ? `Nothing was saved. The invitation still waits, until ${runsOut}.` : "Nothing was saved."}</Text>
