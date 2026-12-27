@@ -256,10 +256,20 @@ describe('Twelve buns short (T6 phase 5)', () => {
       shortValue: '9600',
     });
     expect(await level(kitchenId)).toBe(35 * PIECE);
+    // T15 (RF S18): what was issued arrives in the kitchen's book, and the 12 buns that did not
+    // arrive leave it again as a MISSING movement (TRANSIT_LOSS) the waste report and the day see.
     const inn = await w.prisma.stockMovement.findFirstOrThrow({
       where: { refId: tripId, type: 'ISSUE_IN' },
     });
-    expect([inn.amount, inn.value.toString()]).toEqual([24000, '19200']);
+    expect([inn.amount, inn.value.toString()]).toEqual([36000, '28800']);
+    const lost = await w.prisma.stockMovement.findFirstOrThrow({
+      where: { refId: tripId, type: 'MISSING' },
+    });
+    expect([lost.amount, lost.value.toString(), lost.reason]).toEqual([
+      -12000,
+      '-9600',
+      'TRANSIT_LOSS',
+    ]);
     // Received twice is refused.
     expect(
       (

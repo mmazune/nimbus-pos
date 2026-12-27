@@ -111,16 +111,11 @@ export class PasswordLifecycleService {
       userAgent: meta.userAgent,
     });
 
-    // T6: this answer goes to whoever typed the email, so the token is shown only when a
-    // developer explicitly turns the delivery stub on, and never in production. It was `||`,
-    // which handed a working reset token to any caller on every non-production server.
-    const exposeForDev =
-      process.env.NIMBUS_EXPOSE_RESET_TOKENS === 'true' && process.env.NODE_ENV !== 'production';
-
-    return {
-      ...generic,
-      ...(exposeForDev ? { resetToken: plaintext, expiresAt, _devOnly: true } : {}),
-    };
+    // T15 2b(c): this answer goes to whoever typed the email, so it never carries the token, on
+    // any server, whatever NIMBUS_EXPOSE_RESET_TOKENS says. Until a mailer exists the token is
+    // never delivered at all: a manager resets the password on a venue till with the person
+    // there (completeOnTill below).
+    return generic;
   }
 
   /**
@@ -149,33 +144,44 @@ export class PasswordLifecycleService {
     if (record.expiresAt < new Date()) {
       throw new ConflictException('Reset token has expired');
     }
+    return this.spend(record, dto.newPassword, meta, {});
+  }
 
+  /** One live token spent: the new password set, the token used once, every session revoked. */
+  private async spend(
+    record: { id: string; userId: string; purpose: string },
+    newPassword: string,
+    meta: { ipAddress?: string; userAgent?: string },
+    extra: Record<string, unknown>,
+  ) {
     const user = await this.prisma.user.findUnique({ where: { id: record.userId } });
     if (!user || !user.isActive) {
       throw new UnauthorizedException('User inactive or missing');
     }
 
-    const passwordHash = await bcrypt.hash(dto.newPassword, this.SALT_ROUNDS);
+    const passwordHash = await bcrypt.hash(newPassword, this.SALT_ROUNDS);
 
-    await this.prisma.$transaction([
-      this.prisma.user.update({
+    await this.prisma.$transaction(async (tx) => {
+      // T15: spent once even when two tills (or a till and a link) try at the same moment.
+      const spent = await tx.passwordResetToken.updateMany({
+        where: { id: record.id, consumedAt: null, invalidatedAt: null },
+        data: { consumedAt: new Date() },
+      });
+      if (spent.count !== 1) throw new ConflictException('Reset token already used');
+      await tx.user.update({
         where: { id: user.id },
         data: { passwordHash, mustChangePassword: false },
-      }),
-      this.prisma.passwordResetToken.update({
-        where: { id: record.id },
-        data: { consumedAt: new Date() },
-      }),
+      });
       // Defensive: revoke all active sessions so old tokens can't survive
-      this.prisma.session.updateMany({
+      await tx.session.updateMany({
         where: { userId: user.id, revokedAt: null },
         data: { revokedAt: new Date() },
-      }),
-      this.prisma.refreshToken.updateMany({
+      });
+      await tx.refreshToken.updateMany({
         where: { userId: user.id, revokedAt: null },
         data: { revokedAt: new Date() },
-      }),
-    ]);
+      });
+    });
 
     // C-28-EXEMPT: PASSWORD_RESET_COMPLETED — same reason.
     await this.audit.log({
@@ -183,7 +189,7 @@ export class PasswordLifecycleService {
       action: 'PASSWORD_RESET_COMPLETED',
       entityType: 'User',
       entityId: user.id,
-      metadata: { purpose: record.purpose },
+      metadata: { purpose: record.purpose, ...extra },
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });
@@ -371,15 +377,45 @@ export class PasswordLifecycleService {
       userAgent: meta.userAgent,
     });
 
-    const exposeForDev =
-      process.env.NIMBUS_EXPOSE_RESET_TOKENS === 'true' && process.env.NODE_ENV !== 'production';
+    // T15 2b(c): the token is never in the answer (it was, behind NIMBUS_EXPOSE_RESET_TOKENS).
+    // It is spent on a venue till with the person present: completeOnTill.
+    return { ok: true, userId: subjectUserId, expiresAt };
+  }
 
-    return {
-      ok: true,
-      userId: subjectUserId,
-      expiresAt,
-      ...(exposeForDev ? { _devOnlyDeliveryPreview: plaintext } : {}),
-    };
+  /**
+   * T15 2b(c): the reset finished on a venue till, with the person standing there. The manager
+   * (or owner) opens it on the till and the person types the new password themselves; it spends
+   * the person's live admin-reset or first-login token, never one a caller presents. Same effects
+   * as resetPassword: one use, sessions revoked, audited with who opened it on which till.
+   */
+  async completeOnTill(
+    subjectUserId: string,
+    actor: { id: string; branchId?: string | null },
+    newPassword: string,
+    meta: { ipAddress?: string; userAgent?: string; deviceSessionId?: string | null } = {},
+  ) {
+    const record = await this.prisma.passwordResetToken.findFirst({
+      where: {
+        userId: subjectUserId,
+        purpose: { in: ['FORCE_RESET_BY_ADMIN', 'INVITATION_FIRST_LOGIN'] },
+        consumedAt: null,
+        invalidatedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!record) {
+      throw new ConflictException({
+        code: 'NO_LIVE_RESET',
+        message: 'There is no reset waiting for this person: start one first',
+      });
+    }
+    return this.spend(record, newPassword, meta, {
+      onTill: true,
+      openedBy: actor.id,
+      branchId: actor.branchId ?? null,
+      deviceSessionId: meta.deviceSessionId ?? null,
+    });
   }
 
   /**

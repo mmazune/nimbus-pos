@@ -11,6 +11,7 @@ import { PrismaService } from '../../common/prisma';
 import { OrdersService } from '../orders/orders.service';
 import { releaseTableIfIdleInTx } from '../orders/order-close';
 import { allocateOrderNumber } from '../orders/order-number';
+import { partMetadata } from '../orders/line-lineage';
 
 /**
  * T2 phase 2 (E3) — areas, tabs, and moving people around.
@@ -807,7 +808,9 @@ export class SeatingService {
             takeaway: line.takeaway,
             heldAt: line.heldAt,
             notes: line.notes,
-            metadata: line.metadata ? (line.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+            // RF B2: a part of a sent line stays in its sale's stock lineage (stockFrom), so a
+            // "not made" void of the rest gives back only what the rest held.
+            metadata: partMetadata(line),
             costUnit: line.costUnit,
             costTotal: line.costUnit
               ? new Decimal(line.costUnit).mul(qty).toDecimalPlaces(2)

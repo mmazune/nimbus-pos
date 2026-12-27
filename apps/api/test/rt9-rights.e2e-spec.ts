@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { bootWorld, T2World, makeItem, makeTable, ensureShift } from './support/t2-helpers';
 import { makeEmployee, givePin, paidOrder } from './support/t6-helpers';
+import { plantInvitationToken } from './support/t15-tokens';
 
 jest.setTimeout(240000);
 
@@ -75,12 +76,19 @@ describe('RT9 the fix(rt6f) commits', () => {
       .post('/api/onboarding/invitations')
       .set({ Authorization: `Bearer ${other.token}`, 'X-Branch-Id': other.branchId })
       .send({ invitations: [{ email, roleName: 'Accountant' }] });
-    const token = second.body?.invitations?.[0]?.invitationToken;
+    // T15 2b(c): no token in the answer; plant one the second organisation could have
+    // [emulation], and try both doors: the link and the second organisation's till.
+    const invitationId = second.body?.invitations?.[0]?.invitationId;
     const chosen = `Taken-${randomBytes(6).toString('hex')}-9a`;
-    if (token) {
+    if (invitationId) {
+      const token = await plantInvitationToken(w.prisma as any, invitationId);
       await http()
         .post('/api/auth/invitations/accept')
         .send({ invitationToken: token, newPassword: chosen });
+      await http()
+        .post(`/api/onboarding/invitations/${invitationId}/accept-on-till`)
+        .set({ Authorization: `Bearer ${other.token}`, 'X-Branch-Id': other.branchId })
+        .send({ newPassword: chosen });
     }
     const login = await http().post('/api/auth/login').send({ email, password: chosen });
     expect(login.status).toBe(401);

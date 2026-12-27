@@ -1,4 +1,5 @@
 import { allocateNumber } from '../../common/numbering/allocate';
+import { localDayRange, parseBranchDateTime, resolveZone } from '../../common/day/branch-time';
 import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
   Injectable,
@@ -82,7 +83,18 @@ export class EventsService {
 
   // ── Create Event ──
 
+  /** T15 phase 1 (d): a time typed without an offset is the branch's own wall-clock time. */
+  private async branchTime(ctx: BranchContext) {
+    const b = await this.prisma.branch.findUnique({
+      where: { id: ctx.branchId },
+      select: { timezone: true },
+    });
+    const zone = resolveZone(b?.timezone);
+    return (v: string) => parseBranchDateTime(v, zone);
+  }
+
   async createEvent(userId: string, ctx: BranchContext, dto: CreateEventDto, meta: RequestMeta) {
+    const at = await this.branchTime(ctx);
     if (dto.venueTableId) {
       const table = await this.prisma.table.findFirst({
         where: { id: dto.venueTableId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -100,10 +112,10 @@ export class EventsService {
           eventNumber,
           title: dto.title,
           description: dto.description || null,
-          startsAt: new Date(dto.startsAt),
-          endsAt: dto.endsAt ? new Date(dto.endsAt) : null,
-          bookingOpensAt: dto.bookingOpensAt ? new Date(dto.bookingOpensAt) : null,
-          bookingClosesAt: dto.bookingClosesAt ? new Date(dto.bookingClosesAt) : null,
+          startsAt: at(dto.startsAt),
+          endsAt: dto.endsAt ? at(dto.endsAt) : null,
+          bookingOpensAt: dto.bookingOpensAt ? at(dto.bookingOpensAt) : null,
+          bookingClosesAt: dto.bookingClosesAt ? at(dto.bookingClosesAt) : null,
           capacity: dto.capacity,
           status: EventStatus.DRAFT,
           venueTableId: dto.venueTableId || null,
@@ -155,6 +167,7 @@ export class EventsService {
     meta: RequestMeta,
   ) {
     const event = await this.findEventOrFail(id, ctx);
+    const at = await this.branchTime(ctx);
 
     if (event.status !== EventStatus.DRAFT) {
       throw new BadRequestException('Only DRAFT events can be edited');
@@ -172,10 +185,10 @@ export class EventsService {
       data: {
         title: dto.title,
         description: dto.description,
-        startsAt: dto.startsAt ? new Date(dto.startsAt) : undefined,
-        endsAt: dto.endsAt ? new Date(dto.endsAt) : undefined,
-        bookingOpensAt: dto.bookingOpensAt ? new Date(dto.bookingOpensAt) : undefined,
-        bookingClosesAt: dto.bookingClosesAt ? new Date(dto.bookingClosesAt) : undefined,
+        startsAt: dto.startsAt ? at(dto.startsAt) : undefined,
+        endsAt: dto.endsAt ? at(dto.endsAt) : undefined,
+        bookingOpensAt: dto.bookingOpensAt ? at(dto.bookingOpensAt) : undefined,
+        bookingClosesAt: dto.bookingClosesAt ? at(dto.bookingClosesAt) : undefined,
         capacity: dto.capacity,
         venueTableId: dto.venueTableId,
         venueNotes: dto.venueNotes,
@@ -588,15 +601,27 @@ export class EventsService {
       throw new BadRequestException('Cannot cancel a checked-in booking');
     }
 
-    // Reverse capacity in transaction
+    // Reverse capacity in transaction. RF B3: under the booking's row lock, and only if this
+    // call is the one that moves it to CANCELLED, so two cancels at once free the seats once.
     await this.prisma.$transaction(async (tx) => {
-      await tx.eventBooking.update({
-        where: { id: bookingId },
+      await tx.$queryRaw`SELECT "id" FROM "event_bookings" WHERE "id" = ${bookingId} FOR UPDATE`;
+      const moved = await tx.eventBooking.updateMany({
+        where: {
+          id: bookingId,
+          status: { notIn: [EventBookingStatus.CANCELLED, EventBookingStatus.CHECKED_IN] },
+        },
         data: {
           status: EventBookingStatus.CANCELLED,
           cancelledAt: new Date(),
         },
       });
+      if (moved.count !== 1) {
+        const now = await tx.eventBooking.findUnique({ where: { id: bookingId } });
+        if (now?.status === EventBookingStatus.CHECKED_IN) {
+          throw new BadRequestException('Cannot cancel a checked-in booking');
+        }
+        throw new ConflictException('Booking is already cancelled');
+      }
 
       await tx.eventTicketClass.update({
         where: { id: booking.ticketClassId },
@@ -679,6 +704,14 @@ export class EventsService {
     const tickets = await this.prisma.$transaction(
       async (tx) => {
         await tx.$queryRaw`SELECT "id" FROM "event_bookings" WHERE "id" = ${bookingId} FOR UPDATE`;
+        // RF B3: the status read before the lock may be stale (a cancel may have won meanwhile).
+        const locked = await tx.eventBooking.findUnique({
+          where: { id: bookingId },
+          select: { status: true },
+        });
+        if (locked?.status !== EventBookingStatus.CONFIRMED) {
+          throw new BadRequestException('Tickets can only be issued for confirmed bookings');
+        }
         const existingCount = await tx.eventTicket.count({
           where: { bookingId, status: { not: TicketStatus.CANCELLED } },
         });
@@ -887,11 +920,12 @@ export class EventsService {
     if (query.status) where.status = query.status;
 
     if (query.date) {
-      const dayStart = new Date(query.date);
-      dayStart.setUTCHours(0, 0, 0, 0);
-      const dayEnd = new Date(query.date);
-      dayEnd.setUTCHours(23, 59, 59, 999);
-      where.startsAt = { gte: dayStart, lte: dayEnd };
+      // T15 phase 1 (d): the day's edges are the branch's own midnights, as for reservations.
+      const b = await this.prisma.branch.findUnique({
+        where: { id: ctx.branchId },
+        select: { timezone: true },
+      });
+      where.startsAt = localDayRange(query.date, resolveZone(b?.timezone));
     }
 
     if (query.search) {

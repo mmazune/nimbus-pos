@@ -10,6 +10,8 @@
 //                  GEMINI.md, .cursorrules, copilot-instructions.md, CLAUDE.local.md, or a
 //                  CLAUDE.md anywhere but the root, .claude/CLAUDE.md included)
 //   claude-length  the root CLAUDE.md over 200 lines, or missing
+//   lint-fix       a package.json `lint*` script that rewrites files (`--fix`, `--write`): lint
+//                  reads, it never edits files nobody touched (T15 phase 2b (d))
 // Also fails when git cannot list the files or 0 files were listed.
 // A new root file or a big file is a decision: add it to the list below in the same change,
 // with the reason in the commit message.
@@ -74,6 +76,19 @@ for (const file of files) {
   if (atRoot && !ROOT_ALLOW.has(file)) fail.push({ rule: 'root-file', file, why: 'not on the root allow-list' });
   if (MEMORY_NAMES.has(name) && file !== 'CLAUDE.md') {
     fail.push({ rule: 'memory-file', file, why: 'a second agent memory file; the root CLAUDE.md is the only one' });
+  }
+  if (name === 'package.json' && !file.includes('node_modules/')) {
+    let scripts = {};
+    try {
+      scripts = JSON.parse(readFileSync(join(ROOT, file), 'utf8')).scripts ?? {};
+    } catch {
+      /* an unreadable package.json is someone else's red */
+    }
+    for (const [key, cmd] of Object.entries(scripts)) {
+      if (/^lint/.test(key) && /(^|\s)--(fix|write)\b/.test(String(cmd))) {
+        fail.push({ rule: 'lint-fix', file, why: `script "${key}" rewrites files: ${cmd}` });
+      }
+    }
   }
   if (!BIG_FILE_FREE.some((prefix) => file.startsWith(prefix))) {
     const size = statSync(join(ROOT, file)).size;

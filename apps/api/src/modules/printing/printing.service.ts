@@ -380,29 +380,42 @@ ${body}
       throw new ConflictException({ code: 'NOT_PAID', message: 'This bill is not paid yet' });
     }
     const { snap } = await this.snapshotOf(this.prisma, orderId);
-    const [bill, payments, tips] = await Promise.all([
+    const [bill, payments, tips, refunds] = await Promise.all([
       this.prisma.billPrint.findFirst({ where: { orderId }, orderBy: { version: 'desc' } }),
       this.prisma.payment.findMany({
         where: { orderId, status: { in: ['COMPLETED', 'REFUNDED'] } },
         orderBy: { createdAt: 'asc' },
       }),
       this.prisma.tip.findMany({ where: { orderId } }),
+      this.prisma.refund.findMany({
+        where: { orderId, status: 'COMPLETED' },
+        orderBy: { createdAt: 'asc' },
+      }),
     ]);
-    // T13 (review should-fix 6): what is paid is the COMPLETED payments; a payment handed back
-    // is shown on its own line, never counted as paid.
-    const paid = payments
-      .filter((p) => p.status === 'COMPLETED')
-      .reduce((t, p) => t.add(p.amount), new Decimal(0));
-    const extra = payments.map((p) => {
+    // RF S8 (widens T13 should-fix 6): every payment taken counts toward the bill, and every
+    // completed refund prints as its own line under the payment it came from. A payment handed
+    // back in full shows as refunded, never as paid; a part refund shows both lines. "Still to
+    // pay" is only what was never taken, so a refunded bill never asks for its total again.
+    const taken = payments.reduce((t, p) => t.add(p.amount), new Decimal(0));
+    const handedBack = refunds.reduce((t, r) => t.add(r.amount), new Decimal(0));
+    const extra: string[] = [];
+    for (const p of payments) {
       const ref = p.externalTransactionId ? ` ...${p.externalTransactionId.slice(-4)}` : '';
-      return p.status === 'COMPLETED'
-        ? row(`Paid ${p.method}${ref}`, ugx(p.amount))
-        : row(`Refunded ${p.method}${ref}`, `-${ugx(p.amount)}`);
-    });
+      const back = refunds.filter((r) => r.paymentId === p.id);
+      const backSum = back.reduce((t, r) => t.add(r.amount), new Decimal(0));
+      if (p.status === 'REFUNDED' && (back.length === 0 || backSum.gte(p.amount))) {
+        extra.push(row(`Refunded ${p.method}${ref}`, `-${ugx(p.amount)}`));
+        continue;
+      }
+      extra.push(row(`Paid ${p.method}${ref}`, ugx(p.amount)));
+      for (const r of back) extra.push(row(`Refunded ${p.method}${ref}`, `-${ugx(r.amount)}`));
+    }
+    if (handedBack.gt(0))
+      extra.push(row('Kept after refunds', ugx(Decimal.max(taken.sub(handedBack), 0))));
     const change = (o.metadata as { changeDue?: string } | null)?.changeDue;
     if (change && new Decimal(change).gt(0)) extra.push(row('Change', ugx(change)));
     for (const t of tips) extra.push(row(`Tip ${t.method}`, ugx(t.amount)));
-    if (paid.lt(o.total)) extra.push(row('Still to pay', ugx(new Decimal(o.total).sub(paid))));
+    if (taken.lt(o.total)) extra.push(row('Still to pay', ugx(new Decimal(o.total).sub(taken))));
     const meta = [
       row('Receipt', o.orderNumber),
       ...(bill ? [row('Bill', `${bill.billNumber} v${bill.version}`)] : []),
@@ -476,7 +489,12 @@ ${body}
              "updated_at" = (now() AT TIME ZONE 'UTC')
        WHERE "id" = (
          SELECT "id" FROM "print_jobs"
-          WHERE "branch_id" = ${ctx.branchId} AND "station" = ${station} AND "status" = 'QUEUED'
+          WHERE "branch_id" = ${ctx.branchId} AND "station" = ${station}
+            -- RF S7: a job whose taker went quiet for 2 minutes (a station that died mid-print)
+            -- is a waiting job again: the lease ran out.
+            AND ("status" = 'QUEUED'
+                 OR ("status" = 'PRINTING'
+                     AND "updated_at" < (now() AT TIME ZONE 'UTC') - interval '2 minutes'))
           ORDER BY "created_at" ASC
           FOR UPDATE SKIP LOCKED
           LIMIT 1)
@@ -510,10 +528,29 @@ ${body}
         message: 'Another station took this job; it says printed or failed',
       });
     }
+    // RF S7: who may say printed or failed is part of the guarded write itself: the station that
+    // took the job (PRINTING, claimed by it), or the device that asked for it printing it itself
+    // (still QUEUED, asked by it). Nobody else, whatever they can read.
+    const who: Prisma.PrintJobWhereInput = onlyClaimer
+      ? {
+          OR: [
+            { status: 'PRINTING', claimedById: actor.id },
+            { status: 'QUEUED', requestedById: actor.id },
+          ],
+        }
+      : { status: { in: from as any } };
     const done = await this.prisma.printJob.updateMany({
-      where: { id, status: { in: from as any } },
+      where: { id, ...who },
       data,
     });
+    if (done.count !== 1 && onlyClaimer && ['PRINTING', 'QUEUED'].includes(j.status)) {
+      throw new ConflictException({
+        code: 'JOB_TAKEN_BY_ANOTHER',
+        message:
+          'Only the station that took this job, or the device that asked for it, says it printed',
+        status: j.status,
+      });
+    }
     if (done.count !== 1) {
       throw new ConflictException({
         code: 'JOB_STATE',
@@ -576,6 +613,20 @@ ${body}
     });
     if (!j) throw new NotFoundException('Print job not found');
     if (j.orderId) await this.assertMayPrint(ctx, actor, j.orderId);
+    // T15 (RF probe "print again of an old bill version"): a bill is printed again as it stands
+    // now. If the bill changed since this job, that is a new version (with its own number line),
+    // never the old paper with a lower total.
+    if (j.kind === 'BILL' && j.orderId) {
+      const [{ hash }, printed] = await Promise.all([
+        this.snapshotOf(this.prisma, j.orderId),
+        j.documentId
+          ? this.prisma.billPrint.findUnique({ where: { id: j.documentId } })
+          : Promise.resolve(null),
+      ]);
+      if (!printed || printed.linesHash !== hash) {
+        return this.printBill(ctx, actor, j.orderId, j.station);
+      }
+    }
     const copy = await this.prisma.printJob.create({
       data: {
         orgId: j.orgId,

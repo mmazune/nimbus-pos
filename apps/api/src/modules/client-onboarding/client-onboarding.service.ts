@@ -250,7 +250,7 @@ export class ClientOnboardingService {
       branchId: string;
       wasNewUser: boolean;
       invitationId: string;
-      invitationToken: string;
+      acceptOn: 'TILL';
       tempPassword: string | null;
       status: 'INVITED' | 'ALREADY_MEMBER';
       expiresAt: Date;
@@ -415,7 +415,10 @@ export class ClientOnboardingService {
       branchId,
       wasNewUser,
       invitationId: invitation.id,
-      invitationToken,
+      // T15 2b(c): the token is never in an answer (it went to whoever created the invitation,
+      // not to the person invited). Until a mailer exists it is accepted on a venue till:
+      // POST /api/onboarding/invitations/:id/accept-on-till.
+      acceptOn: 'TILL' as const,
       tempPassword,
       status: membershipStatus,
       expiresAt,
@@ -480,7 +483,8 @@ export class ClientOnboardingService {
       ok: true,
       invitationId,
       email: inv.email,
-      invitationToken: newToken,
+      // T15 2b(c): a new token was made (the old one no longer works), and it is not shown.
+      acceptOn: 'TILL' as const,
       expiresAt,
       resendCount: updated.resendCount,
     };

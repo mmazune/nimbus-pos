@@ -317,11 +317,19 @@ describe('RefundsService', () => {
           update: jest.fn().mockResolvedValue({ id: 'order-1', status: 'VOIDED' }),
           findUniqueOrThrow: jest.fn().mockResolvedValue({ status: 'CLOSED' }),
         },
-        refund: { count: jest.fn().mockResolvedValue(0) },
-        payment: { updateMany: jest.fn().mockResolvedValue({ count: 2 }) },
+        refund: { count: jest.fn().mockResolvedValue(0), create: refundCreate },
+        payment: {
+          // RF S2: each payment handed back gets its COMPLETED Refund row
+          findMany: jest.fn().mockResolvedValue([
+            { id: 'pay-1', method: 'CASH', amount: new Decimal(6000) },
+            { id: 'pay-2', method: 'CARD', amount: new Decimal(4000) },
+          ]),
+          updateMany: jest.fn().mockResolvedValue({ count: 2 }),
+        },
       };
       return cb(tx);
     });
+    const refundCreate = jest.fn().mockResolvedValue({});
 
     const result = await service.postCloseVoid(
       'mgr-1',
@@ -334,6 +342,16 @@ describe('RefundsService', () => {
     expect(result.status).toBe('VOIDED');
     expect(audit.log).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'ORDER_POST_CLOSE_VOIDED' }),
+    );
+    expect(refundCreate).toHaveBeenCalledTimes(2);
+    expect(refundCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          paymentId: 'pay-1',
+          status: 'COMPLETED',
+          provider: 'CASH',
+        }),
+      }),
     );
   });
 

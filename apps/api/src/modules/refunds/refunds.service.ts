@@ -185,7 +185,18 @@ export class RefundsService implements OnModuleInit {
           status,
           createdById: userId,
           approvedById: autoApprove ? userId : null,
-          metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+          // RF S16 (answered by decision): a mobile-money refund keeps its send reference, or
+          // says it is waiting for one, so nobody reads COMPLETED as "the phone got it back".
+          metadata: (() => {
+            const mobile = payment.method === 'MOMO';
+            const extra = mobile
+              ? dto.reference?.trim()
+                ? { reference: dto.reference.trim() }
+                : { awaitingReference: true }
+              : {};
+            const m = { ...((dto.metadata as Record<string, unknown>) ?? {}), ...extra };
+            return Object.keys(m).length ? (m as Prisma.InputJsonValue) : Prisma.JsonNull;
+          })(),
         },
       });
       if (autoApprove) {
@@ -355,6 +366,28 @@ export class RefundsService implements OnModuleInit {
         data: { status: OrderStatus.VOIDED },
       });
 
+      // RF S2: the money handed back is a refund in every figure (the day's `refunded`, the
+      // till's expected cash): one COMPLETED Refund row per payment, in this transaction.
+      const handedBack = await tx.payment.findMany({
+        where: { orderId, branchId: ctx.branchId, status: PaymentStatus.COMPLETED },
+      });
+      for (const p of handedBack) {
+        await tx.refund.create({
+          data: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            orderId,
+            paymentId: p.id,
+            provider: p.method,
+            amount: p.amount,
+            reason: `Post-close void: ${dto.reason}`,
+            status: RefundStatus.COMPLETED,
+            createdById: userId,
+            approvedById: userId,
+            metadata: { postCloseVoid: true },
+          },
+        });
+      }
       await tx.payment.updateMany({
         where: { orderId, branchId: ctx.branchId, status: PaymentStatus.COMPLETED },
         data: { status: PaymentStatus.REFUNDED },

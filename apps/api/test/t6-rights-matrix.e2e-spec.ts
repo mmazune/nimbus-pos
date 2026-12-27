@@ -88,6 +88,19 @@ describe('The seed matches rights-matrix.json (T6 phase 2)', () => {
     expect(expected.size).toBeGreaterThan(300);
   });
 
+  // RF S22 (review v3): the check above walks only the keys the file lists, so a key the seed
+  // grants and the file forgot was never compared (pos:menu:availability:write). Every key the
+  // seed grants to a matrix role must have expected holders: a matrix row, a ruling, or deferred.
+  it('every key the seed grants to a matrix role is in the matrix, a ruling or the deferred list', () => {
+    const unlisted = [...actual.entries()]
+      .filter(([k, roles]) => !expected.has(k) && roles.some((r) => matrix.roles.includes(r)))
+      .map(([k, roles]) => `${k}: seeded [${roles.sort().join(', ')}]`)
+      .sort();
+    expect(unlisted).toEqual([]);
+    // Control: the check saw the seed's grants (292 granted keys at T15).
+    expect(actual.size).toBeGreaterThan(250);
+  });
+
   it('the deferred keys have no row and no holder (decision D8)', () => {
     for (const k of DEFERRED_KEYS) expect([k, rows.has(k)]).toEqual([k, false]);
   });

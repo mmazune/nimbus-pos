@@ -29,6 +29,8 @@ export class OpenItemDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) quantity?: number;
   @IsOptional() @IsIn(['KITCHEN', 'BAR', 'COLD_KITCHEN', 'DESSERT']) station?: PrepStation;
   @IsOptional() @IsString() @MaxLength(12) supervisorPin?: string;
+  /** T15 phase 1 (c): the seat, 1 to 50, as `guest` on any other line. */
+  @IsOptional() @IsInt() @Min(1) @Max(50) guest?: number;
 }
 export class PriceChangeDto {
   @Matches(MONEY) price!: string;
@@ -51,6 +53,10 @@ export class PendingDto {
 export class ConfirmDto {
   @IsString() @MinLength(4) @MaxLength(60) reference!: string;
 }
+/** RF S1: a pending payment the guest never made is cancelled, with why. */
+export class CancelPendingDto {
+  @IsString() @MinLength(3) @MaxLength(300) reason!: string;
+}
 export class ChangeMethodDto {
   @IsIn(METHODS) method!: PaymentMethod;
   @IsString() @MinLength(3) @MaxLength(300) reason!: string;
@@ -66,6 +72,8 @@ export class HappyHourDto {
   @IsArray() @ArrayMinSize(1) @IsInt({ each: true }) days!: number[];
   @Matches(/^\d{2}:\d{2}$/) from!: string;
   @Matches(/^\d{2}:\d{2}$/) to!: string;
+  /** T15 phase 1 (b): set = this serving only, at this price; omitted = the item without one. */
+  @IsOptional() @IsString() menuItemServingId?: string;
 }
 
 type Me = {
@@ -156,6 +164,22 @@ export class MoneyExceptionsController {
   ) {
     return keyed(this.bg3, req, 'pos.payment.confirm-pending', { id, dto }, () =>
       this.svc.confirmPending(ctx(req), me(u), id, dto.reference),
+    );
+  }
+
+  // RF S1: the way out for a pending payment that will never arrive (the guest's phone never
+  // paid): it becomes FAILED with the reason, and the bill can change, be paid or close again.
+  @Post('payments/:id/cancel-pending')
+  @HttpCode(200)
+  @Permissions('pos:payment:cancel')
+  cancelPending(
+    @Param('id') id: string,
+    @Body() dto: CancelPendingDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
+    return keyed(this.bg3, req, 'pos.payment.cancel-pending', { id, dto }, () =>
+      this.svc.cancelPending(ctx(req), me(u), id, dto.reason),
     );
   }
 

@@ -39,6 +39,8 @@ describe('PaymentsService', () => {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         count: jest.fn().mockResolvedValue(0),
         findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'order-1', status: 'CLOSED' }),
+        // RF B1: the callback re-reads the bill under its lock
+        findUnique: jest.fn((...a: any[]) => prisma.order.findFirst(...a)),
       },
       // one sent, live line by default so the E1 payable gate passes
       orderItem: {
@@ -68,12 +70,14 @@ describe('PaymentsService', () => {
       payment: {
         create: jest.fn(),
         findFirst: jest.fn(),
-        findMany: jest.fn(),
+        findMany: jest.fn().mockResolvedValue([]),
       },
       paymentIntent: {
         create: jest.fn(),
         findFirst: jest.fn(),
         findUnique: jest.fn(),
+        // RF B1: the callback re-reads the intent under its lock
+        findUniqueOrThrow: jest.fn((...a: any[]) => prisma.paymentIntent.findUnique(...a)),
         update: jest.fn(),
         findMany: jest.fn().mockResolvedValue([]),
       },
@@ -579,6 +583,7 @@ describe('PaymentsService', () => {
       status: 'SERVED',
       branchId: 'branch-1',
       orgId: 'org-1',
+      total: new Decimal(50000),
     });
     prisma.paymentIntent.create.mockResolvedValue({
       id: 'intent-1',
@@ -689,6 +694,7 @@ describe('PaymentsService', () => {
       status: 'SERVED',
       branchId: 'branch-1',
       orgId: 'org-1',
+      total: new Decimal(50000),
     });
     prisma.paymentIntent.create.mockResolvedValue({
       id: 'intent-1',
@@ -719,6 +725,7 @@ describe('PaymentsService', () => {
       status: 'SERVED',
       branchId: 'branch-1',
       orgId: 'org-1',
+      total: new Decimal(50000),
     });
     prisma.paymentIntent.create.mockResolvedValue({
       id: 'intent-1',
@@ -853,9 +860,10 @@ describe('PaymentsService', () => {
       total: new Decimal(50000),
       branchId: 'branch-1',
     });
-    prisma.payment.findMany.mockResolvedValue([
-      { id: 'pay-momo-1', status: 'COMPLETED', amount: new Decimal(50000) },
-    ]);
+    // RF B1: first the balance under the lock (nothing paid yet), then the settle check
+    prisma.payment.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ id: 'pay-momo-1', status: 'COMPLETED', amount: new Decimal(50000) }]);
     prisma.order.update.mockResolvedValue({ id: 'order-1', status: 'CLOSED' });
     prisma.webhookEvent.update.mockResolvedValue({});
 
@@ -863,12 +871,85 @@ describe('PaymentsService', () => {
       event_type: 'payment.success',
       externalId: 'EXT-001',
       status: 'SUCCESSFUL',
+      // RF B1: a figure in the body is never the amount recorded
+      amount: '2000000',
     });
 
     expect(result.intentUpdated).toBe(true);
     expect(result.paymentCreated).toBe(true);
     expect(result.autoSettled).toBe(true);
     expect(prisma.webhookEvent.create).toHaveBeenCalled();
+    const made = prisma.payment.create.mock.calls[0][0].data;
+    expect(new Decimal(made.amount).toFixed(2)).toBe('50000.00');
+    expect(prisma.paymentIntent.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ confirmedAmount: new Decimal(50000) }),
+      }),
+    );
+  });
+
+  it('RF B1: a callback on a voided bill records no payment and asks for the money back', async () => {
+    prisma.webhookEvent.create.mockResolvedValue({ id: 'wh-v', eventType: 'payment.success' });
+    prisma.paymentIntent.findUnique.mockResolvedValue({
+      id: 'intent-1',
+      provider: 'MTN',
+      externalId: 'EXT-001',
+      orderId: 'order-1',
+      orgId: 'org-1',
+      branchId: 'branch-1',
+      amount: new Decimal(50000),
+      status: 'REQUIRES_ACTION',
+    });
+    mtnAdapter.normalizeStatus.mockReturnValue('SUCCEEDED');
+    prisma.paymentIntent.update.mockResolvedValue({ id: 'intent-1', status: 'SUCCEEDED' });
+    prisma.order.findFirst.mockResolvedValue({
+      id: 'order-1',
+      status: 'VOIDED',
+      total: new Decimal(50000),
+    });
+    prisma.webhookEvent.update.mockResolvedValue({});
+
+    const result = await service.processWebhook('MTN', {
+      externalId: 'EXT-001',
+      status: 'SUCCESSFUL',
+    });
+
+    expect(result.paymentCreated).toBe(false);
+    expect(prisma.payment.create).not.toHaveBeenCalled();
+    expect(audit.log).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'PAYMENT_UNAPPLIED' }),
+    );
+  });
+
+  it("RF B1: with the adapter on, the status is the provider's, not the body's", async () => {
+    mtnAdapter.isEnabled.mockReturnValue(true);
+    mtnAdapter.getPaymentStatus = jest.fn().mockResolvedValue({ providerStatus: 'FAILED' });
+    prisma.webhookEvent.create.mockResolvedValue({ id: 'wh-p', eventType: 'payment.success' });
+    prisma.paymentIntent.findUnique.mockResolvedValue({
+      id: 'intent-1',
+      provider: 'MTN',
+      externalId: 'EXT-001',
+      orderId: 'order-1',
+      orgId: 'org-1',
+      branchId: 'branch-1',
+      amount: new Decimal(50000),
+      status: 'REQUIRES_ACTION',
+    });
+    mtnAdapter.normalizeStatus.mockImplementation((s: string) =>
+      s === 'FAILED' ? 'FAILED' : 'SUCCEEDED',
+    );
+    prisma.paymentIntent.update.mockResolvedValue({ id: 'intent-1', status: 'FAILED' });
+    prisma.webhookEvent.update.mockResolvedValue({});
+
+    const result = await service.processWebhook('MTN', {
+      externalId: 'EXT-001',
+      status: 'SUCCESSFUL',
+    });
+
+    expect(mtnAdapter.getPaymentStatus).toHaveBeenCalledWith('EXT-001');
+    expect(mtnAdapter.normalizeStatus).toHaveBeenCalledWith('FAILED');
+    expect(result.paymentCreated).toBe(false);
+    expect(prisma.payment.create).not.toHaveBeenCalled();
   });
 
   it('should persist webhook even without matching intent', async () => {
@@ -890,6 +971,7 @@ describe('PaymentsService', () => {
 
   it('should not create duplicate payment on repeated webhook', async () => {
     prisma.webhookEvent.create.mockResolvedValue({ id: 'wh-3', eventType: 'payment.success' });
+    // RF B1: the second delivery finds the intent already settled under the lock
     prisma.paymentIntent.findUnique.mockResolvedValue({
       id: 'intent-1',
       provider: 'MTN',
@@ -899,11 +981,9 @@ describe('PaymentsService', () => {
       branchId: 'branch-1',
       amount: new Decimal(50000),
       customerPhone: '256700000000',
-      status: 'REQUIRES_ACTION',
+      status: 'SUCCEEDED',
     });
     mtnAdapter.normalizeStatus.mockReturnValue('SUCCEEDED');
-    prisma.paymentIntent.update.mockResolvedValue({ id: 'intent-1', status: 'SUCCEEDED' });
-    prisma.payment.findFirst.mockResolvedValue({ id: 'pay-existing', method: 'MOMO' });
     prisma.webhookEvent.update.mockResolvedValue({});
 
     const result = await service.processWebhook('MTN', {
@@ -912,9 +992,10 @@ describe('PaymentsService', () => {
       status: 'SUCCESSFUL',
     });
 
-    expect(result.intentUpdated).toBe(true);
+    expect(result.intentUpdated).toBe(false);
     expect(result.paymentCreated).toBe(false);
     expect(prisma.payment.create).not.toHaveBeenCalled();
+    expect(prisma.paymentIntent.update).not.toHaveBeenCalled();
   });
 
   it('should emit PAYMENT_FAILED on webhook with failed status', async () => {

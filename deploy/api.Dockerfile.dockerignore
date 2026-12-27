@@ -1,0 +1,22 @@
+# What the API image's build context never carries (BuildKit reads this file because it sits
+# beside deploy/api.Dockerfile). Secrets first: no environment file, ever.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+.git
+.claude
+reports
+design
+docs
+demo-data
+apps/web
+apps/desktop
+apps/mobile
+apps/api/test
+**/*.spec.ts

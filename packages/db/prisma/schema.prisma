@@ -7985,6 +7985,9 @@ model HappyHour {
     orgId       String   @map("org_id")
     branchId    String   @map("branch_id")
     menuItemId  String   @map("menu_item_id")
+    /// T15 phase 1 (b): null = the item sold without a serving; set = that serving only (a tot,
+    /// a double, a bottle), each with its own happy price.
+    menuItemServingId String? @map("menu_item_serving_id")
     price       Decimal  @db.Decimal(12, 2)
     /// 0 = Sunday … 6 = Saturday.
     days        Int[]

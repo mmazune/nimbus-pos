@@ -24,6 +24,17 @@ export interface ReportAnswer {
 }
 
 const KAMPALA_MS = 3 * 3600_000;
+/** RF S3: money taken, in every report: a payment later refunded was still taken. */
+const TAKEN_STATUSES: ('COMPLETED' | 'REFUNDED')[] = ['COMPLETED', 'REFUNDED'];
+/**
+ * RF S18: waste is WASTE and REMAKE as before, plus stock lost between stores (a MISSING movement
+ * with reason TRANSIT_LOSS). A MISSING take-out by hand stays out, as it was before T15: it opens
+ * a count task and an alert, and is not called waste until the count says so.
+ */
+const WASTE_WHERE: Prisma.StockMovementWhereInput[] = [
+  { type: { in: ['WASTE', 'REMAKE'] } },
+  { type: 'MISSING', reason: 'TRANSIT_LOSS' },
+];
 const money = (d: Decimal | number | string | null | undefined) =>
   new Decimal(d ?? 0).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
 const sum = (xs: (Decimal | number | string | null | undefined)[]) =>
@@ -413,17 +424,24 @@ export class ReportBookService {
         break;
       }
       case 'sales-by-waiter': {
+        // RF S3: "taken" means one thing in every report: payments COMPLETED or REFUNDED in the
+        // range (TAKEN_STATUSES), whatever became of the bill afterwards, as the day's paidTotal
+        // and payments-by-method's taken count it. Refunds made in the range are their own
+        // column, and net = value − refunded.
         const orders = await this.prisma.order.findMany({
           where: {
             ...b,
-            status: 'CLOSED',
-            payments: { some: { status: 'COMPLETED', createdAt: range } },
+            payments: { some: { status: { in: TAKEN_STATUSES }, createdAt: range } },
           },
           include: {
             user: { select: { firstName: true, lastName: true } },
             // T13 (RT9 F18): what was paid in this range, not the whole bill in every range
             // that holds one of its payments.
             payments: {
+              where: { status: { in: TAKEN_STATUSES }, createdAt: range },
+              select: { amount: true },
+            },
+            refunds: {
               where: { status: 'COMPLETED', createdAt: range },
               select: { amount: true },
             },
@@ -431,7 +449,7 @@ export class ReportBookService {
         });
         const by = new Map<
           string,
-          { name: string; bills: number; tables: Set<string>; value: Decimal }
+          { name: string; bills: number; tables: Set<string>; value: Decimal; refunded: Decimal }
         >();
         for (const o of orders) {
           const g = by.get(o.userId) ?? {
@@ -439,24 +457,35 @@ export class ReportBookService {
             bills: 0,
             tables: new Set(),
             value: new Decimal(0),
+            refunded: new Decimal(0),
           };
           g.bills++;
           if (o.tableId) g.tables.add(o.tableId);
           g.value = g.value.add(sum(o.payments.map((p) => p.amount)));
+          g.refunded = g.refunded.add(sum(o.refunds.map((r) => r.amount)));
           by.set(o.userId, g);
         }
-        columns = ['waiter', 'bills', 'tables', 'value', 'averageBill'];
+        columns = ['waiter', 'bills', 'tables', 'value', 'averageBill', 'refunded', 'net'];
         rows = [...by.entries()].map(([, g]) => ({
           waiter: g.name,
           bills: g.bills,
           tables: g.tables.size,
           value: money(g.value),
           averageBill: money(g.value.div(g.bills)),
+          refunded: money(g.refunded),
+          net: money(g.value.sub(g.refunded)),
         }));
+        const value = sum(orders.flatMap((o) => o.payments.map((p) => p.amount)));
+        const refunded = sum(orders.flatMap((o) => o.refunds.map((r) => r.amount)));
         totals = {
           bills: orders.length,
-          value: money(sum(orders.flatMap((o) => o.payments.map((p) => p.amount)))),
+          value: money(value),
+          refunded: money(refunded),
+          net: money(value.sub(refunded)),
         };
+        notes.push(
+          "Value is what was taken in the range (the day report's paidTotal); refunds made in the range are apart, and net is value less refunds.",
+        );
         break;
       }
       case 'payments-by-method': {
@@ -481,7 +510,7 @@ export class ReportBookService {
           taken: money(
             sum(
               pays
-                .filter((p) => p.status === 'COMPLETED' || p.status === 'REFUNDED')
+                .filter((p) => (TAKEN_STATUSES as string[]).includes(p.status))
                 .map((p) => p.amount),
             ),
           ),
@@ -898,7 +927,11 @@ export class ReportBookService {
           where: {
             ...b,
             createdAt: range,
-            ...(types ? { type: { in: types as any } } : {}),
+            ...(key === 'waste'
+              ? { OR: WASTE_WHERE }
+              : types
+                ? { type: { in: types as any } }
+                : {}),
             ...(q.inventoryItemId ? { inventoryItemId: q.inventoryItemId } : {}),
           },
           orderBy: { createdAt: 'asc' },
@@ -1175,7 +1208,7 @@ export class ReportBookService {
         db.orderItem.findMany({ where: { voidedAt: range, order: b } }),
         db.refund.findMany({ where: { ...b, createdAt: range, status: 'COMPLETED' } }),
         db.stockMovement.findMany({
-          where: { ...b, createdAt: range, type: { in: ['WASTE', 'REMAKE'] } },
+          where: { ...b, createdAt: range, OR: WASTE_WHERE },
         }),
         db.tillSession.findMany({ where: { ...b, openedAt: range } }),
         db.discount.findMany({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
@@ -1214,7 +1247,7 @@ export class ReportBookService {
       where: { branchId: ctx.branchId, createdAt: range },
       select: { amount: true, method: true },
     });
-    const done = pays.filter((p) => p.status === 'COMPLETED' || p.status === 'REFUNDED');
+    const done = pays.filter((p) => (TAKEN_STATUSES as string[]).includes(p.status));
     const by = (m: string) => money(sum(done.filter((p) => p.method === m).map((p) => p.amount)));
     return {
       paidTotal: money(sum(done.map((p) => p.amount))),

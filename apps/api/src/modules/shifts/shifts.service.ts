@@ -290,12 +290,13 @@ export class ShiftsService {
     const timeStart = shift!.openedAt;
     const timeEnd = new Date();
 
-    // Get completed payments in this branch during the shift window
+    // Payments taken in this branch during the shift window. RF B4: one refunded since
+    // (REFUNDED) was still taken; its refund is subtracted below, once, if it was cash.
     const payments = await this.prisma.payment.findMany({
       where: {
         branchId: ctx.branchId,
         orgId: ctx.organizationId,
-        status: 'COMPLETED',
+        status: { in: ['COMPLETED', 'REFUNDED'] },
         createdAt: { gte: timeStart, lte: timeEnd },
       },
     });
@@ -312,13 +313,15 @@ export class ShiftsService {
       if (p.method === PaymentMethod.CARD) cardSales = cardSales.add(p.amount);
     }
 
-    // Get refunds during the shift window
+    // Refunds during the shift window that took cash out of a drawer: refunds of cash payments
+    // only (RF B4). A mobile-money or card refund never touches the drawers.
     const refunds = await this.prisma.refund.findMany({
       where: {
         branchId: ctx.branchId,
         orgId: ctx.organizationId,
         status: 'COMPLETED',
         createdAt: { gte: timeStart, lte: timeEnd },
+        payment: { method: PaymentMethod.CASH },
       },
     });
 

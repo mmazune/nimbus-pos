@@ -293,7 +293,14 @@ export class FrontlineStaffOnboardingService {
     }
 
     // Password login: a one-time password-setup token, never a password.
-    let passwordSetup: { setupToken: string; expiresAt: Date; singleUse: true } | null = null;
+    // T15 2b(c): the token is made and kept (hashed) but never answered: the person sets the
+    // password on a venue till, POST /api/hr/employees/:id/credential-reset/complete-on-till.
+    let passwordSetup: {
+      pending: true;
+      acceptOn: 'TILL';
+      expiresAt: Date;
+      singleUse: true;
+    } | null = null;
     if (enablePasswordLogin && !existingUser) {
       const plaintext = `prt_${crypto.randomBytes(24).toString('hex')}`;
       const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000);
@@ -306,7 +313,7 @@ export class FrontlineStaffOnboardingService {
           metadata: { startedByUserId: actorUserId, branchId },
         },
       });
-      passwordSetup = { setupToken: plaintext, expiresAt, singleUse: true };
+      passwordSetup = { pending: true, acceptOn: 'TILL', expiresAt, singleUse: true };
     }
 
     // ── Final auth-mode classification ──

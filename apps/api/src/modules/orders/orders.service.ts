@@ -1,6 +1,7 @@
 import { billFingerprint } from '../printing/bill-hash';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { assertDayOpen } from '../../common/day/day-open';
+import { assertNoPendingPayment } from '../../common/pay/payment-guards';
 import { allocateOrderNumber } from './order-number';
 import { partMetadata } from './line-lineage';
 import { StockService } from '../stock/stock.service';
@@ -381,10 +382,12 @@ export class OrdersService {
     // T2 phase 1 (E2): offers. The offer replaces the item's own price; a chosen serving keeps
     // its serving price. The normal price is kept beside the line.
     let offerBase: Decimal | null = null;
-    if (!menuItemServingId) {
-      if (lockedOfferBase !== undefined && lockedOfferBase !== null) {
-        offerBase = new Decimal(lockedOfferBase);
-      } else if (menuItem.isOffer && menuItem.offerPrice !== null) {
+    if (lockedOfferBase !== undefined && lockedOfferBase !== null) {
+      // A price agreed when the line was added stays (T15: with or without a serving; before
+      // T15 a serving line never had one, so nothing that existed changes).
+      offerBase = new Decimal(lockedOfferBase);
+    } else if (!menuItemServingId) {
+      if (menuItem.isOffer && menuItem.offerPrice !== null) {
         offerBase = new Decimal(menuItem.offerPrice);
       } else {
         // T9 phase 5: a happy-hour price for this item now is an offer like any other; the
@@ -392,6 +395,12 @@ export class OrdersService {
         const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date());
         if (hh) offerBase = hh.price;
       }
+    } else {
+      // T15 phase 1 (b): a serving takes the happy price set for that serving, never the
+      // item's (a double is not charged the single's happy price). The serving's own price
+      // stays beside the line as its normal price.
+      const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date(), menuItemServingId);
+      if (hh) offerBase = hh.price;
     }
 
     if (menuItemServingId) {
@@ -709,7 +718,13 @@ export class OrdersService {
 
     // T9 phase 5: a line priced by a happy hour is written down (Exceptions report).
     if (pricing.offerBasePrice && pricing.normalPrice) {
-      const hh = await happyHourPrice(this.prisma, ctx.branchId, dto.menuItemId, new Date());
+      const hh = await happyHourPrice(
+        this.prisma,
+        ctx.branchId,
+        dto.menuItemId,
+        new Date(),
+        dto.menuItemServingId ?? null,
+      );
       if (hh && hh.price.eq(pricing.offerBasePrice)) {
         await this.audit.log({
           actorUserId: userId,
@@ -726,6 +741,7 @@ export class OrdersService {
               .toFixed(2),
             detail: {
               happyHourId: hh.id,
+              menuItemServingId: dto.menuItemServingId ?? null,
               normal: pricing.normalPrice.toString(),
               happy: hh.price.toFixed(2),
             },
@@ -1163,6 +1179,7 @@ export class OrdersService {
     // station's store is refused — only that line — before any counted portion is taken.
     let candidates = unsent;
     let stockSkipped: SkippedLine[] = [];
+    let blockChecked = new Set<string>();
     if (this.stockAvailability) {
       const b = await this.stockAvailability.blockForSend(
         tx,
@@ -1177,6 +1194,7 @@ export class OrdersService {
         })),
       );
       stockSkipped = b.skipped;
+      blockChecked = new Set(b.checkedIds);
       const ok = new Set(b.sendIds);
       candidates = unsent.filter((l) => ok.has(l.id));
     }
@@ -1244,6 +1262,15 @@ export class OrdersService {
           await this.stock.recordSaleInTx(tx, ctx, lineIds);
           await tx.$executeRawUnsafe('RELEASE SAVEPOINT stock_on_send');
         } catch (err) {
+          // RF S9: a line checked against the shelf (BLOCK) never goes without its stock: the
+          // send is refused and nothing of it is written. Other lines keep R18 (the dish goes,
+          // the listener writes the stock after).
+          if (lineIds.some((id) => blockChecked.has(id))) {
+            throw new ConflictException({
+              code: 'STOCK_NOT_WRITTEN',
+              message: 'The stock for this send could not be written; send again',
+            });
+          }
           await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT stock_on_send');
           this.logger.warn(`stock on send ${orderId}: ${(err as Error).message}`);
         }
@@ -1443,15 +1470,17 @@ export class OrdersService {
     });
     if (!order) throw new NotFoundException('Order not found');
     if (meta.actor) assertWaiterOrderOwnership(meta.actor, order);
-    return this.prisma.$transaction(async (tx) => {
+    const tooLate = () =>
+      new ConflictException({
+        code: 'FIRE_TOO_LATE',
+        message: 'Too late to undo: the fire has gone to the kitchen.',
+      });
+    const res = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const lines = await tx.orderItem.findMany({ where: { orderId, fireId, sentAt: null } });
       const now = new Date();
       if (lines.length === 0 || lines.some((l) => !l.fireAt || l.fireAt <= now)) {
-        throw new ConflictException({
-          code: 'FIRE_TOO_LATE',
-          message: 'Too late to undo: the fire has gone to the kitchen.',
-        });
+        return null;
       }
       await tx.orderItem.updateMany({
         where: { id: { in: lines.map((l) => l.id) }, fireId, sentAt: null },
@@ -1475,6 +1504,12 @@ export class OrdersService {
       });
       return { undone: true, fireId, itemIds: lines.map((l) => l.id) };
     });
+    if (res) return res;
+    // T15 phase 4: the window has passed. "Gone to the kitchen" must be true when it is said,
+    // so what is due on this order is sent out before the answer, not by the timer or the
+    // next read of the queue a moment later.
+    await this.releaseDueFires(ctx.branchId, orderId);
+    throw tooLate();
   }
 
   /** The kitchen queue is about to be read: send out the fires that are due first. */
@@ -1730,6 +1765,9 @@ export class OrdersService {
         message: 'This order already has a payment, so a line cannot be voided.',
       });
     }
+    // RF S1: a payment marked pending asks the old total; lowering the bill under it would leave
+    // it with no way to settle. Confirm it, change its method or cancel it first.
+    await assertNoPendingPayment(tx, orderId);
     // E1F (S11): a payment already asked of the guest's phone would settle the old total.
     const pendingIntents = await tx.paymentIntent.count({
       where: { orderId, status: { in: ['PENDING', 'REQUIRES_ACTION'] } },
@@ -1828,6 +1866,11 @@ export class OrdersService {
       dto.wasMade === false
         ? await giveBackForVoid(tx, ctx, item.menuItemId, voidQty, userId, orderId, voided.id)
         : false;
+    // RF S15: the stock a "not made" line took comes back in this same transaction; if it cannot,
+    // the void does not happen (before, a fault after commit was only logged).
+    if (dto.wasMade === false && this.stock) {
+      await this.stock.reverseIfNotMadeInTx(tx, ctx, voided.id);
+    }
 
     await tx.auditLog.create({
       data: {

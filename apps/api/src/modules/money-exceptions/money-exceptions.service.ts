@@ -1,5 +1,5 @@
 import { rightsHere } from '../../common/auth/rights-here';
-import { assertReferenceFree } from '../../common/pay/payment-guards';
+import { assertNoPendingPayment, assertReferenceFree } from '../../common/pay/payment-guards';
 import { assertDayOpen } from '../../common/day/day-open';
 import {
   BadRequestException,
@@ -137,6 +137,8 @@ export class MoneyExceptionsService {
         message: 'This bill already has a payment',
       });
     }
+    // RF S1: a pending payment asks the bill's present total; no change to the bill under it.
+    await assertNoPendingPayment(tx, orderId);
     return o;
   }
 
@@ -230,6 +232,8 @@ export class MoneyExceptionsService {
       quantity?: number;
       station?: PrepStation;
       supervisorPin?: string;
+      /** T15 phase 1 (c): the seat (guest at the table), as on any line, for a split by seat. */
+      guest?: number;
     },
   ) {
     const price = new Decimal(dto.price);
@@ -262,6 +266,7 @@ export class MoneyExceptionsService {
           price: money(price),
           subtotal: money(price.mul(qty)),
           notes: dto.name.trim(),
+          guest: dto.guest ?? null,
           metadata: { openItem: { name: dto.name.trim(), approvedById } } as Prisma.InputJsonValue,
         },
       });
@@ -286,6 +291,7 @@ export class MoneyExceptionsService {
       price: money(price).toFixed(2),
       quantity: qty,
       approvedById,
+      guest: line.guest,
     };
   }
 
@@ -557,6 +563,41 @@ export class MoneyExceptionsService {
   }
 
   /**
+   * RF S1: a pending payment the guest never made is cancelled (FAILED, with the reason), under
+   * the order lock; nothing is deleted. The bill can then be changed, paid another way or voided.
+   */
+  async cancelPending(ctx: Ctx, me: Me, paymentId: string, reason: string) {
+    if (!reason?.trim()) throw new BadRequestException('Give a reason');
+    const p = await this.payment(ctx, paymentId);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${p.orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
+      const c = await tx.payment.updateMany({
+        where: { id: p.id, status: 'PENDING' },
+        data: {
+          status: 'FAILED',
+          metadata: {
+            ...((p.metadata as Prisma.JsonObject | null) ?? {}),
+            cancelledPending: {
+              reason: reason.trim(),
+              byUserId: me.id,
+              at: new Date().toISOString(),
+            },
+          } as Prisma.InputJsonValue,
+        },
+      });
+      if (c.count !== 1) throw new ConflictException('This payment is not pending');
+      await this.alerts.clear(tx, ctx, 'PAYMENT_PENDING', 'Payment', p.id, 'cancelled');
+    });
+    await this.log(me, 'PAYMENT_PENDING_CANCELLED', ctx, 'Payment', p.id, {
+      orderId: p.orderId,
+      value: p.amount.toString(),
+      reason: reason.trim(),
+      detail: { method: p.method },
+    });
+    return { paymentId: p.id, status: 'FAILED' };
+  }
+
+  /**
    * Change the payment method (07): a pending one is the cashier's; a taken one before the till is
    * counted needs a supervisor's PIN; after the count only a manager writes a correction (the
    * payment row keeps its method; the correction is recorded beside it).
@@ -743,12 +784,27 @@ export class MoneyExceptionsService {
   async setHappyHour(
     ctx: Ctx,
     me: Me,
-    dto: { menuItemId: string; price: string; days: number[]; from: string; to: string },
+    dto: {
+      menuItemId: string;
+      price: string;
+      days: number[];
+      from: string;
+      to: string;
+      /** T15 phase 1 (b): this serving only, at its own happy price. */
+      menuItemServingId?: string;
+    },
   ) {
     const item = await this.prisma.menuItem.findFirst({
       where: { id: dto.menuItemId, branchId: ctx.branchId },
     });
     if (!item) throw new NotFoundException('Menu item not found');
+    if (dto.menuItemServingId) {
+      const serving = await this.prisma.menuItemServing.findFirst({
+        where: { id: dto.menuItemServingId, menuItemId: item.id, isActive: true },
+        select: { id: true },
+      });
+      if (!serving) throw new NotFoundException('Serving not found for this menu item');
+    }
     const mins = (hhmm: string) => {
       const m = /^(\d{2}):(\d{2})$/.exec(hhmm);
       if (!m || Number(m[1]) > 23 || Number(m[2]) > 59)
@@ -762,6 +818,7 @@ export class MoneyExceptionsService {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
         menuItemId: item.id,
+        menuItemServingId: dto.menuItemServingId ?? null,
         price: money(new Decimal(dto.price)),
         days: [...new Set(dto.days)].sort(),
         startMinute: mins(dto.from),
@@ -772,6 +829,7 @@ export class MoneyExceptionsService {
     await this.log(me, 'HAPPY_HOUR_SET', ctx, 'HappyHour', h.id, {
       detail: {
         menuItemId: item.id,
+        menuItemServingId: h.menuItemServingId,
         price: h.price.toString(),
         days: h.days,
         from: dto.from,

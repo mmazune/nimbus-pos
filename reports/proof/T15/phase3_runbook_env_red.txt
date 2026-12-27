@@ -1,0 +1,2 @@
+missing from /private/tmp/claude-501/s/787171450075/scratchpad/runbook-red.md: QUICK_PIN_PEPPER (read in apps/api/src/common/startup/startup-guard.ts)
+exit 1

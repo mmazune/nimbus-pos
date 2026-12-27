@@ -1,5 +1,5 @@
 import { rightsHere } from '../../common/auth/rights-here';
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { JobRole, PrepStation, Prisma, StockAvailabilityMode } from '@prisma/client';
 import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma';
@@ -11,6 +11,7 @@ import {
   MENU_AVAILABILITY_CHANGED,
   MenuAvailabilityChangedEvent,
 } from '../menu/availability-engine';
+import { VENUE_STOCK_MODE_CHANGED, VenueStockModeChangedEvent } from './venue-stock-mode.event';
 
 type Db = Prisma.TransactionClient | PrismaService;
 type Tx = Prisma.TransactionClient;
@@ -52,6 +53,8 @@ export interface StockSkip {
  */
 @Injectable()
 export class StockAvailabilityService {
+  private readonly logger = new Logger(StockAvailabilityService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
@@ -203,42 +206,42 @@ export class StockAvailabilityService {
     tx: Tx,
     ctx: Ctx,
     lines: (LineForStock & { name: string })[],
-  ): Promise<{ sendIds: string[]; skipped: StockSkip[] }> {
+  ): Promise<{ sendIds: string[]; skipped: StockSkip[]; checkedIds: string[] }> {
     const venue = await this.venueMode(tx, ctx);
     const plan: {
       line: (typeof lines)[number];
       storeId: string;
       needs: { id: string; amount: number }[];
     }[] = [];
+    // RF S9: every level this send will write, checked or not, so all are locked in one sorted
+    // pass before any write (two sends never take them in opposite orders).
+    const touched: string[] = [];
     const sendIds: string[] = [];
     for (const line of lines) {
       const item = await tx.menuItem.findUnique({
         where: { id: line.menuItemId },
         select: { station: true, soldAs: true, stockAvailabilityMode: true },
       });
-      const mode = item?.stockAvailabilityMode ?? venue;
-      if (!item || item.soldAs === 'NOT_TRACKED' || mode !== 'BLOCK') {
+      if (!item || item.soldAs === 'NOT_TRACKED') {
         sendIds.push(line.id);
         continue;
       }
-      if (await this.overriddenToday(tx, ctx, line.menuItemId)) {
-        sendIds.push(line.id);
-        continue;
-      }
+      const mode = item.stockAvailabilityMode ?? venue;
       const storeId = await this.storeIdFor(tx, ctx, item.station);
-      if (!storeId) {
+      const needs = storeId
+        ? (await ingredientsForLine(tx, ctx.branchId, line)).map((i) => ({
+            id: i.inventoryItemId,
+            amount: i.amount,
+          }))
+        : [];
+      for (const n of needs) touched.push(`${storeId}|${n.id}`);
+      if (mode !== 'BLOCK' || !storeId || (await this.overriddenToday(tx, ctx, line.menuItemId))) {
         sendIds.push(line.id);
         continue;
       }
-      const needs = (await ingredientsForLine(tx, ctx.branchId, line)).map((i) => ({
-        id: i.inventoryItemId,
-        amount: i.amount,
-      }));
       plan.push({ line, storeId, needs });
     }
-    const keys = [
-      ...new Set(plan.flatMap((p) => p.needs.map((n) => `${p.storeId}|${n.id}`))),
-    ].sort();
+    const keys = [...new Set(touched)].sort();
     const left = new Map<string, number>();
     for (const k of keys) {
       const [storeId, itemId] = k.split('|');
@@ -270,7 +273,7 @@ export class StockAvailabilityService {
         });
       }
     }
-    return { sendIds, skipped };
+    return { sendIds, skipped, checkedIds: plan.map((p) => p.line.id) };
   }
 
   /** "We have it": clears a stock block on this item until day close and opens a count task. */
@@ -403,6 +406,52 @@ export class StockAvailabilityService {
         await this.evaluateItem(this.prisma, ctx, id);
       } catch {
         /* an alert never breaks the change that caused it */
+      }
+    }
+  }
+
+  /**
+   * T15 phase 1 (a): the venue's mode changed (PATCH /api/settings). Every tracked item in every
+   * branch that follows the venue's mode (its own mode is null) is evaluated again, so a switch to
+   * BLOCK raises ITEM_SOLD_OUT for each item at zero and a switch away clears it. Items with their
+   * own mode are untouched. One organisation's evaluations run one at a time (an advisory lock),
+   * so with two switches at once the last evaluation reads the mode that won.
+   */
+  @OnEvent(VENUE_STOCK_MODE_CHANGED, { async: true, promisify: true })
+  async onVenueModeChanged(e: VenueStockModeChangedEvent) {
+    // One short transaction per branch, so one busy branch never holds the others' alerts.
+    const branches = await this.prisma.menuItem.groupBy({
+      by: ['branchId'],
+      where: { orgId: e.orgId, stockAvailabilityMode: null, soldAs: { not: 'NOT_TRACKED' } },
+    });
+    for (const { branchId } of branches) {
+      try {
+        await this.prisma.$transaction(
+          async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`venue-stock-mode:${branchId}`}))`;
+            const items = await tx.menuItem.findMany({
+              where: {
+                orgId: e.orgId,
+                branchId,
+                stockAvailabilityMode: null,
+                soldAs: { not: 'NOT_TRACKED' },
+              },
+              select: { id: true },
+              orderBy: { id: 'asc' },
+            });
+            for (const it of items) {
+              await this.evaluateItem(tx, { organizationId: e.orgId, branchId }, it.id);
+            }
+          },
+          { timeout: 60_000, maxWait: 15_000 },
+        );
+      } catch (err) {
+        // An alert never breaks the change that caused it, but it is never lost in silence.
+        this.logger.error(
+          `venue stock mode ${e.from ?? '-'}→${e.to}: alerts for branch ${branchId} not re-read: ${
+            err instanceof Error ? err.message : String(err)
+          }`,
+        );
       }
     }
   }

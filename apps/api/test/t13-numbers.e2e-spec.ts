@@ -184,6 +184,16 @@ describe('No number clashes anywhere (T13 phase 2)', () => {
   // Each kind's 50 at once; the kinds one after another (macOS accepts 128 waiting connections,
   // so 200 sockets opened at the same instant are reset by the machine, not the API).
   it('50 store requests, 50 purchase orders, 50 deliveries and 50 counts, each 50 at once', async () => {
+    // T15 (RF S4): one item is on at most one open count per store, so each of the 50 counts
+    // counts its own item; what is under test here is still the 50 numbers at once.
+    const countItems: string[] = [];
+    for (let i = 0; i < N; i++) {
+      const c = await http()
+        .post('/api/inventory/items')
+        .set(v.as(manager.token))
+        .send({ name: `Count item ${i} ${w.run}`, unit: 'g', theoreticalUnitCost: '1' });
+      countItems.push(c.body.id);
+    }
     for (const run of [
       () =>
         fifty(
@@ -237,7 +247,7 @@ describe('No number clashes anywhere (T13 phase 2)', () => {
               .send({
                 storeId: i % 2 ? mainStoreId : pointStoreId,
                 kind: 'SPOT',
-                inventoryItemIds: [flour],
+                inventoryItemIds: [countItems[i]],
               }),
           (r) => r.body.number,
         ),

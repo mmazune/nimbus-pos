@@ -1,4 +1,10 @@
 import { assertDayOpen } from '../../common/day/day-open';
+import {
+  localDayOf,
+  localDayRange,
+  parseBranchDateTime,
+  resolveZone,
+} from '../../common/day/branch-time';
 import { allocateOrderNumber } from '../orders/order-number';
 import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
@@ -95,7 +101,19 @@ export class ReservationsService {
 
   // ── Create ──
 
+  /** T15 phase 1 (d): the branch's own time zone (Africa/Kampala), for its calendar days. */
+  private async branchZone(ctx: BranchContext): Promise<string> {
+    const b = await this.prisma.branch.findUnique({
+      where: { id: ctx.branchId },
+      select: { timezone: true },
+    });
+    return resolveZone(b?.timezone);
+  }
+
   async create(userId: string, ctx: BranchContext, dto: CreateReservationDto, meta: RequestMeta) {
+    // T15 phase 1 (d): a time typed without an offset is a time at the branch, not the server's.
+    const zone = await this.branchZone(ctx);
+    const reservationAt = parseBranchDateTime(dto.reservationAt, zone);
     // Validate table if provided
     if (dto.tableId) {
       const table = await this.prisma.table.findFirst({
@@ -107,7 +125,7 @@ export class ReservationsService {
       await this.checkTableConflict(
         ctx.branchId,
         dto.tableId,
-        new Date(dto.reservationAt),
+        reservationAt,
         dto.expectedDurationMinutes,
       );
     }
@@ -124,7 +142,7 @@ export class ReservationsService {
           customerPhone: dto.customerPhone || null,
           customerEmail: dto.customerEmail || null,
           partySize: dto.partySize,
-          reservationAt: new Date(dto.reservationAt),
+          reservationAt,
           expectedDurationMinutes: dto.expectedDurationMinutes || null,
           source: (dto.source as ReservationSource) || ReservationSource.MANUAL,
           status: ReservationStatus.PENDING,
@@ -768,20 +786,17 @@ export class ReservationsService {
 
     if (query.tableId) where.tableId = query.tableId;
 
-    // Date filtering. `date` = single branch operational day; `from`/`to` = an
-    // explicit range. Boundaries are computed server-side (UTC day edges —
-    // see the timezone note in the query DTO / lifecycle docs), never in the
-    // browser and never against an unbounded default window.
+    // Date filtering. `date` = one calendar day at the branch; `from`/`to` = an
+    // explicit range. T15 phase 1 (d): the day's edges are the branch's own midnights
+    // (Africa/Kampala), not UTC's, so a booking at 01:30 for today lists under today.
+    // A `from`/`to` without an offset is a wall-clock time at the branch.
+    const zone = await this.branchZone(ctx);
     if (query.date) {
-      const dayStart = new Date(query.date);
-      dayStart.setUTCHours(0, 0, 0, 0);
-      const dayEnd = new Date(query.date);
-      dayEnd.setUTCHours(23, 59, 59, 999);
-      where.reservationAt = { gte: dayStart, lte: dayEnd };
+      where.reservationAt = localDayRange(query.date, zone);
     } else if (query.from || query.to) {
       where.reservationAt = {};
-      if (query.from) where.reservationAt.gte = new Date(query.from);
-      if (query.to) where.reservationAt.lte = new Date(query.to);
+      if (query.from) where.reservationAt.gte = parseBranchDateTime(query.from, zone);
+      if (query.to) where.reservationAt.lte = parseBranchDateTime(query.to, zone);
     }
 
     // Legacy convenience: `upcoming` forces the future PENDING/CONFIRMED window.
@@ -815,7 +830,12 @@ export class ReservationsService {
     // Non-breaking derived Attention signal. `overdue` is derived at read
     // time, never persisted; terminal rows are always overdue:false. Prompt 4B
     // renders the Attention grouping from this without a client-side merge.
-    const data = rows.map((r) => ({ ...r, ...this.computeOverdue(r) }));
+    // T15 phase 1 (d), additive: `localDay` = the branch calendar day the booking falls on.
+    const data = rows.map((r) => ({
+      ...r,
+      ...this.computeOverdue(r),
+      localDay: localDayOf(r.reservationAt, zone),
+    }));
 
     return {
       data,

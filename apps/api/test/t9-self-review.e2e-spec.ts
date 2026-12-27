@@ -156,11 +156,13 @@ describe('Invitations (R23 follow-up)', () => {
         .send({ invitations: [{ email, roleName: 'Accountant' }] });
     expect((await inv()).status).toBeLessThan(300);
     const second = await inv();
-    const token = second.body.invitations[0].invitationToken;
+    // T15 2b(c): no token in the answer: the second invitation is accepted on the venue till,
+    // opened by the Owner (an Accountant holds a right the Manager does not)
     const chosen = `Own-${randomBytes(6).toString('hex')}-9a`;
     const acc = await http()
-      .post('/api/auth/invitations/accept')
-      .send({ invitationToken: token, newPassword: chosen });
+      .post(`/api/onboarding/invitations/${second.body.invitations[0].invitationId}/accept-on-till`)
+      .set(w.as(w.tokens.owner))
+      .send({ newPassword: chosen });
     expect(acc.status).toBeLessThan(300);
     expect((await http().post('/api/auth/login').send({ email, password: chosen })).status).toBe(
       201,

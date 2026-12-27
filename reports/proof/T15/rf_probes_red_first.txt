@@ -1,0 +1,294 @@
+loadmaster: #20994 `api-e2e` started after waiting 2m06s
+FAIL test/rf-momo.e2e-spec.ts (11.919 s)
+  ● RF mobile money: the provider callback › a callback for a bill voided meanwhile puts no money on the voided bill
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"amount": "20000", "authCode": null, "branchId": "cmy4khnje0016e8umy605si5w", "captureMode": "ONLINE_PROVIDER", "cardLast4": null, "cardScheme": null, "changeGiven": null, "createdAt": 2026-12-26T15:21:31.051Z, "enteredById": null, "externalTransactionId": null, "id": "cmy4kho6i0061e8umfrav9dbv", "metadata": {"paymentIntentId": "cmy4kho4q005pe8umm0yatnmn", "provider": "MTN"}, "method": "MOMO", "momoNetwork": null, "orderId": "cmy4kho0w0057e8umlurs1s5m", "orgId": "cmy4iskr2014712qznms4kea6", "payerPhone": "+256700000123", "postedAt": 2026-12-26T15:21:31.050Z, "status": "COMPLETED", "tendered": null, "terminalId": null, "tillCode": null, "transactionId": "dd1d972f-d6f7-41d0-8004-a4a6b7fbfb9a", "updatedAt": 2026-12-26T15:21:31.051Z, "verificationNote": null, "verificationStatus": "NOT_REQUIRED"}]
+
+      88 |     expect(order.status).toBe('VOIDED'); // control
+      89 |     await callback(i.body.externalId, 20000);
+    > 90 |     expect(await momoRows(o.orderId)).toHaveLength(0);
+         |                                       ^
+      91 |   });
+      92 |
+      93 |   it('a phone is never asked for more than is left on the bill', async () => {
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:90:39)
+
+  ● RF mobile money: the provider callback › a phone is never asked for more than is left on the bill
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 201
+
+      94 |     const o = await bill(20000);
+      95 |     const i = await intent(o.orderId, 50000);
+    > 96 |     expect(i.status).toBe(409);
+         |                      ^
+      97 |   });
+      98 | });
+      99 |
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:96:22)
+
+FAIL test/rf-money.e2e-spec.ts (6.63 s)
+  ● RF money: one figure, one meaning across the reports › a full refund and a part refund: sales-by-waiter tells the same story as the day and payments-by-method
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 20000
+    Received array: [40000, 15000]
+
+      103 |     // third number that counts a part-refunded bill in full and a fully refunded bill as nothing
+      104 |     const waiterValue = Number(byWaiter.totals.value);
+    > 105 |     expect([taken, taken - refunded]).toContain(waiterValue);
+          |                                       ^
+      106 |   });
+      107 | });
+      108 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:105:39)
+
+  ● RF money: the till expected cash › a refund of a mobile-money payment takes no cash out of the drawer (expected cash unchanged)
+
+    close 400 {"message":"MOMO payment requires a succeeded payment intent. Create an intent first.","error":"Bad Request","statusCode":400}
+
+      41 |       ],
+      42 |     });
+    > 43 |   if (c.status !== 200) throw new Error(`close ${c.status} ${JSON.stringify(c.body)}`);
+         |                               ^
+      44 |   const p = await w.prisma.payment.findFirstOrThrow({
+      45 |     where: { orderId: o.orderId, status: 'COMPLETED' },
+      46 |   });
+
+      at paid (rf-money.e2e-spec.ts:43:31)
+      at Object.<anonymous> (rf-money.e2e-spec.ts:113:18)
+
+  ● RF money: the till expected cash › a cash sale refunded in full leaves the drawer at the float: the sale and its refund cancel once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 50000
+    Received: 20000
+
+      139 |     expect(p.status).toBe('REFUNDED'); // control: the full refund flipped the payment
+      140 |     // 50,000 float + 30,000 sale − 30,000 handed back = 50,000 (never 20,000)
+    > 141 |     expect(Number(await expected(till, cashier))).toBe(50000);
+          |                                                   ^
+      142 |   });
+      143 | });
+      144 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:141:51)
+
+  ● RF money: a pending mobile-money payment always has a way out › a line cannot be voided below what a pending payment already asks of the bill
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   409
+
+      163 |         .set(v.as(cashier.token))
+      164 |         .send({ reference: `RF-MP-${w.run}` });
+    > 165 |       expect(conf.status).toBeLessThan(300);
+          |                           ^
+      166 |     } else {
+      167 |       expect(vd.status).toBe(409);
+      168 |     }
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:165:27)
+
+  ● RF money: a post-close void shows in the day › a bill voided after it was paid is handed back in the day figures
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10000
+
+      185 |     const voided = Number(after.voidValue) - Number(before.voidValue);
+      186 |     // what the day took less what it handed back or voided is 0 for this bill
+    > 187 |     expect(taken - back - voided).toBe(0);
+          |                                   ^
+      188 |   });
+      189 | });
+      190 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:187:35)
+
+FAIL test/rf-rights.e2e-spec.ts (21.151 s)
+  ● RF print jobs: only the station that took a job says it printed › a chef cannot mark the cashier’s queued bill job PRINTED
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 409]
+
+      43 |     expect(pr.body.job.status).toBe('QUEUED'); // control
+      44 |     const r = await http().post(`/api/print-jobs/${pr.body.job.id}/printed`).set(v.as(chef.token));
+    > 45 |     expect([403, 409]).toContain(r.status);
+         |                        ^
+      46 |     const job = await w.prisma.printJob.findUniqueOrThrow({ where: { id: pr.body.job.id } });
+      47 |     expect(job.status).toBe('QUEUED');
+      48 |   });
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:45:24)
+
+  ● RF print jobs: only the station that took a job says it printed › "print again" of an old bill version never hands the guest a lower total
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "UGX 20,000"
+    Received string:    "<!doctype html>
+    <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Bill BIL-000002 v1</title>
+    <style>
+    @page { size: 80mm auto; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+    body { width: 80mm; padding: 4mm; box-sizing: border-box; font: 12px/1.3 \"Courier New\", Courier, monospace; }
+    div { white-space: pre; overflow: hidden; }
+    .b { font-weight: 700; }
+    </style></head>
+    <body>
+    <div class=\"b\">    Nimbus Restaurant Group</div>
+    <div class=\"b\">     T13 RF rights my4khw1s</div>
+    <div>--------------------------------</div>
+    <div class=\"b\">              BILL</div>
+    <div>Bill                  BIL-000002</div>
+    <div>Version                        1</div>
+    <div>Order                 ORD-000002</div>
+    <div>Table              RFR2-my4khw1s</div>
+    <div>Served by               Amina T.</div>
+    <div>Printed        26 Dec 2026 18:21</div>
+    <div>--------------------------------</div>
+    <div>1 x RF goat stew my4khw1s 10,000</div>
+    <div>--------------------------------</div>
+    <div>Subtotal              UGX 10,000</div>
+    <div class=\"b\">Total                 UGX 10,000</div>
+    <div>Not a receipt</div>
+    <div>--------------------------------</div>
+    </body></html>
+    "
+
+      67 |     // printed again: the document must be the bill as it stands now (20,000), not version 1
+      68 |     const doc = await http().get(again.body.job.html).set(v.as(cashier.token));
+    > 69 |     expect(doc.text).toContain('UGX 20,000');
+         |                      ^
+      70 |   });
+      71 | });
+      72 |
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:69:22)
+
+  ● RF replay: a key whose outcome is unknown tells the device what to do › a key whose first request ended in an unknown error [emulation: FAILED 500 by SQL] answers with a code
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "string"
+    Received: "undefined"
+
+      139 |     const again = await add();
+      140 |     expect(again.status).toBe(409);
+    > 141 |     expect(typeof again.body.code).toBe('string');
+          |                                    ^
+      142 |   });
+      143 | });
+      144 |
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:141:36)
+
+  ● RF requests: an answer always goes through the request › a discount asked on the device, on a bill that then grew, cannot be approved by the old discount route
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0"
+    Received: "30000"
+
+      162 |     expect([404, 403]).not.toContain(old.status);
+      163 |     const order = await w.prisma.order.findUniqueOrThrow({ where: { id: o.orderId } });
+    > 164 |     expect(String(order.discount)).toBe('0');
+          |                                    ^
+      165 |   });
+      166 |
+      167 |   it('a void asked on a line that was then moved to another table is closed as stale, never left waiting', async () => {
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:164:36)
+
+FAIL test/rf-stock.e2e-spec.ts (7.423 s)
+  ● RF stock: a line moved by seating, then voided "not made" › 3 sent, 1 moved to another table, the other 2 voided not made: only those 2 come back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 850
+    Received: 1000
+
+      126 |     await settle();
+      127 |     // the moved portion is still on the other table's bill and was cooked: 150 g stays used
+    > 128 |     expect(await level(inv)).toBe(850);
+          |                              ^
+      129 |   });
+      130 | });
+      131 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:128:30)
+
+  ● RF stock: counts › two open counts of one item, each saved at 900 g and closed: the shelf reads 900, not 800
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 900
+    Received: 800
+
+      160 |     // control: at least the first close went through
+      161 |     expect(closes[0].status).toBeLessThan(300);
+    > 162 |     expect(await level(inv)).toBe(900);
+          |                              ^
+      163 |   });
+      164 | });
+      165 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:162:30)
+
+  ● RF stock: one purchase order received twice › a double tap on Receive for the same purchase order adds the delivery once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5000
+    Received: 10000
+
+      186 |     expect(first.status).toBe(201); // control
+      187 |     await receive();
+    > 188 |     expect(await levelAll(inv)).toBe(5000);
+          |                                 ^
+      189 |   });
+      190 | });
+      191 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:188:33)
+
+  ● RF events: one booking cancelled twice at once › frees its seats once: the event never sells more than its capacity afterwards
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: -2
+
+      226 |     expect(res.some((r) => r.status === 200)).toBe(true); // control
+      227 |     const ev = await w.prisma.event.findUniqueOrThrow({ where: { id: e.body.id } });
+    > 228 |     expect(ev.soldCount).toBe(0);
+          |                          ^
+      229 |     // a booking for 4 must not fit into an event of 2
+      230 |     expect((await book(4, 'Okello')).status).toBe(409);
+      231 |   });
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:228:26)
+
+Test Suites: 4 failed, 4 total
+Tests:       15 failed, 5 passed, 20 total
+Snapshots:   0 total
+Time:        47.457 s
+Ran all test suites matching /rf-momo|rf-money|rf-stock|rf-rights/i.
+loadmaster: #20994 `api-e2e` failed in 49s (exit 1; waited 2m06s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t15/20261226T152206Z-api-e2e.log

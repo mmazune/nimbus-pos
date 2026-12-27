@@ -6,6 +6,7 @@ import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { LoginDto, PinLoginDto, RefreshDto } from './dto';
+import { accessSignOptions } from './token-keys';
 import { SessionPlatform, SessionSource } from '@prisma/client';
 
 interface RequestMeta {
@@ -40,7 +41,6 @@ export interface AuthMeCurrentUser {
 
 @Injectable()
 export class AuthService {
-  private readonly accessSecret: string;
   private readonly refreshSecret: string;
   private readonly accessTtl: string;
   private readonly refreshTtl: string;
@@ -52,7 +52,6 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly audit: AuditService,
   ) {
-    this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET', 'nimbus-dev-access-secret');
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET', 'nimbus-dev-refresh-secret');
     this.accessTtl = this.config.get<string>('JWT_ACCESS_TTL', '15m');
     this.refreshTtl = this.config.get<string>('JWT_REFRESH_TTL', '7d');
@@ -393,12 +392,12 @@ export class AuthService {
 
     let session:
       | {
-        id: string;
-        platform: string;
-        source: string;
-        lastActivityAt: Date;
-        createdAt: Date;
-      }
+          id: string;
+          platform: string;
+          source: string;
+          lastActivityAt: Date;
+          createdAt: Date;
+        }
       | null
       | undefined = currentUser?.session;
 
@@ -443,21 +442,21 @@ export class AuthService {
     const roles = currentUser?.roles?.length
       ? currentUser.roles
       : (user.userRoles ?? []).map((ur) => ({
-        id: ur.role.id,
-        name: ur.role.name,
-        level: ur.role.level,
-        jobRole: ur.role.jobRole,
-      }));
+          id: ur.role.id,
+          name: ur.role.name,
+          level: ur.role.level,
+          jobRole: ur.role.jobRole,
+        }));
 
     const permissions = currentUser?.permissions
       ? currentUser.permissions
       : [
-        ...new Set(
-          (user.userRoles ?? []).flatMap((ur) =>
-            ur.role.rolePermissions.map((rp) => rp.permission.action),
+          ...new Set(
+            (user.userRoles ?? []).flatMap((ur) =>
+              ur.role.rolePermissions.map((rp) => rp.permission.action),
+            ),
           ),
-        ),
-      ];
+        ];
 
     // ── M39.2 — Membership Context Resolution ──
     // After a global Nimbus login, the frontend does NOT show an "org login"
@@ -469,7 +468,9 @@ export class AuthService {
         where: { userId, status: 'ACTIVE' },
         include: {
           organization: { select: { id: true, name: true, slug: true, status: true } },
-          branch: { select: { id: true, name: true, slug: true, status: true, currencyCode: true } },
+          branch: {
+            select: { id: true, name: true, slug: true, status: true, currencyCode: true },
+          },
           role: { select: { id: true, name: true, level: true, jobRole: true } },
         },
         orderBy: [{ isDefaultBranch: 'desc' }, { createdAt: 'asc' }],
@@ -554,12 +555,12 @@ export class AuthService {
       employee: employeeDto,
       session: session
         ? {
-          id: session.id,
-          platform: session.platform,
-          source: session.source,
-          lastActivityAt: session.lastActivityAt,
-          createdAt: session.createdAt,
-        }
+            id: session.id,
+            platform: session.platform,
+            source: session.source,
+            lastActivityAt: session.lastActivityAt,
+            createdAt: session.createdAt,
+          }
         : null,
     };
   }
@@ -670,10 +671,11 @@ export class AuthService {
     roles: AuthRoleClaim[] = [],
     permissions: string[] = [],
   ): string {
-    return this.jwt.sign({ sub: userId, email, jti, roles, permissions }, {
-      secret: this.accessSecret,
-      expiresIn: this.accessTtl,
-    } as any);
+    // T15 2b(a): signed by the key ring's private key, with its kid in the header.
+    return this.jwt.sign(
+      { sub: userId, email, jti, roles, permissions },
+      accessSignOptions(this.accessTtl),
+    );
   }
 
   private extractAuthClaims(user: {
