@@ -25,7 +25,42 @@ slow-qa: after three review rounds the two lowest screens get a rewrite prompt, 
   - section6 line 10 and night act C pass unchanged;
   - the fresh reader scores the screen 20 or more.
 
-## Also under the mark after round 3 (listed, not rewritten)
+## R3. Staff, the PIN hand-over at 1280 (17)
+
+- Build to the drawing `reports/drawings/J1/Staff-Pin-Handover*.png`: a list with a side panel, not a record page.
+- One button per job: "Open on this till" is the filled action. The reset button is shown only when no hand-over is open.
+- The four paragraphs become one line and the card.
+- Phones are grouped as `+256 700 000 123`.
+
+## R4. The refund sheet with the network reference (17 after round 3b)
+
+- The selected method tile is filled dark, so it reads as a second main action. The kit's option grid fills the chosen option dark; this sheet needs an ADR, or a tonal-selected variant drawn first.
+- Proof: the fresh reader scores 20 or more, and section6 line 4 is unchanged.
+
+## R5. Waste and sold out (18 at 1280)
+
+- Capture the screen filled: record waste in the run (a loss between stores and one spoiled item), then score that.
+- The tile label wraps; shorten it.
+
+## R6. Store count, refused (19)
+
+- The store screen lists its open counts, so the refusal's way forward ("Open count N and finish it") also has a place in the list.
+
+## R7. Receive a delivery, refused (15)
+
+- Build to its drawing: the order table beside a "Delivery check" panel, with a kit select in place of the native one.
+- After `PO_ALREADY_RECEIVED`, the Receive button steps down (J1 made it tonal) and the purchase order is named on screen.
+
+## R8. Approvals, discount refused (16 after round 3b)
+
+- The refusal is stood in for (D33).
+- When the server answers `ANSWER_THE_REQUEST`, Approvals reads its requests again at once, so the request's row is under Waiting before the words say so.
+- The words name the row ("its request, from <waiter>, under Waiting").
+- Proof: a case where the request is opened while the queue's copy is on screen, which needs a hook to delay the requests read. That is why it is a prompt and not a part.
+
+## Pay pane, stop waiting (19 after round 3b): R2 above
+
+## Also under the mark after round 3 (each now has a prompt above)
 
 | Screen | Score | What holds it down |
 |---|---|---|
