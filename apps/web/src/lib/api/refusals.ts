@@ -21,7 +21,7 @@ export const REFUSAL_WORDS: Readonly<Record<string, string>> = {
   MOMO_REFERENCE_USED: "That mobile money reference already paid this bill. Check the code on the guest's message.",
   ITEM_ON_OPEN_COUNT: "Some of this store's items are on a count that is still open. Open that count and finish it.",
   PO_ALREADY_RECEIVED: "These goods were already received on this purchase order, so nothing was added. Check the store's stock before receiving them again.",
-  ANSWER_THE_REQUEST: "This discount was asked by PIN on a terminal and has its own request. Answer that request (its row names the terminal), or answer it on the terminal.",
+  ANSWER_THE_REQUEST: "This discount was asked by PIN on a terminal and has its own request. Answer that request under Waiting, or answer it on the terminal.",
   JOB_TAKEN_BY_ANOTHER: "Another printer station took this job. Let that station finish it, or wait two minutes for it to come back.",
   IDEMPOTENCY_OUTCOME_UNKNOWN: "We are not sure this went through. Look at the bill before you try again.",
   PAYMENT_NOT_PENDING: "This payment is no longer waiting. Look at the bill: it was settled or stopped already.",

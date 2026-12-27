@@ -1,12 +1,12 @@
 {
   "myDay": {
     "before": {
-      "sales": "UGX 440,600",
-      "served": "9"
+      "sales": "UGX 482,600",
+      "served": "11"
     },
     "after": {
-      "sales": "UGX 482,600",
-      "served": "10"
+      "sales": "UGX 524,600",
+      "served": "12"
     },
     "orderTotal": "42000"
   },
@@ -119,7 +119,7 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 24,
-    "checkedTargets": 9
+    "checkedText": 18,
+    "checkedTargets": 8
   }
 }

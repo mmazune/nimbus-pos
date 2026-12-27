@@ -323,7 +323,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                 {/* A row, as the other buttons here: `fill` stretches across, never down to a strip. */}
                 <div className="flex flex-none items-center gap-kit-8">
                   <Button tone="text" onClick={() => { setStopping(false); setStopReason(""); }}>Keep waiting</Button>
-                  <Button tone="tonal" fill disabled={extraBusy || stopReason.trim().length < 3} onClick={() => void extra(async () => {
+                  <Button tone="filled" fill disabled={extraBusy || stopReason.trim().length < 3} onClick={() => void extra(async () => {
                     const ok = await onCancelPending(waiting.id, stopReason.trim());
                     if (ok) { setStopping(false); setStopReason(""); setPendingCode(""); }
                     return ok;
@@ -341,7 +341,8 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
         <div className="flex flex-none flex-col gap-kit-8 bg-kit-canvas px-kit-24 pb-kit-16 pt-kit-8" data-order-pay-foot>
           {extraError ? <Text variant="sup" tone="red">{extraError}</Text> : null}
           <div className="flex">
-            <Button tone="filled" fill disabled={extraBusy || pendingCode.trim().length < 4} onClick={() => void extra(async () => {
+            {/* While "Stop waiting" is open it is the one filled action; the code steps down to tonal. */}
+            <Button tone={stopping ? "tonal" : "filled"} fill disabled={extraBusy || pendingCode.trim().length < 4} onClick={() => void extra(async () => {
               const ok = onConfirmPending ? await onConfirmPending(waiting.id, pendingCode.trim()) : false;
               if (ok && waiting.amountMinor >= due) setResult({ changeMinor: 0, method: "MOMO", givenMinor: waiting.amountMinor, unverified: false });
               return ok;

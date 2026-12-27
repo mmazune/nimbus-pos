@@ -1,6 +1,6 @@
 {
   "Kitchen store low 1280x800 · actions off screen": [],
-  "Kitchen store low 1280x800 · controls hit-tested": 23,
+  "Kitchen store low 1280x800 · controls hit-tested": 21,
   "Kitchen store low 1280x800": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -10,10 +10,10 @@
     "small": [],
     "tinyText": [],
     "filled": [
-      "Ready"
+      "Done"
     ],
-    "checkedText": 212,
-    "checkedTargets": 54
+    "checkedText": 220,
+    "checkedTargets": 58
   },
   "requests": {
     "before": 0,

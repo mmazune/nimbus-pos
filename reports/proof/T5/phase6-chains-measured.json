@@ -19,8 +19,8 @@
     "left": 0,
     "lowAt": 5,
     "source": "COUNT",
-    "since": "2026-12-27T04:01:47.202Z",
-    "byUserId": "cmy5bjqb1005n10jgmg8g3biw"
+    "since": "2026-12-27T04:28:13.335Z",
+    "byUserId": "cmy5chks4005nowe31lgsv77i"
   },
   "lamb-third-1280": {
     "sideways": 0,
@@ -111,16 +111,16 @@
     }
   },
   "lamb-390-sentLamb": [
-    true,
-    false
+    false,
+    true
   ],
   "lamb-390-availability": {
     "state": "SOLD_OUT",
     "left": 0,
     "lowAt": 5,
     "source": "COUNT",
-    "since": "2026-12-27T04:02:24.141Z",
-    "byUserId": "cmy5bjqb1005n10jgmg8g3biw"
+    "since": "2026-12-27T04:28:50.311Z",
+    "byUserId": "cmy5chks9005uowe3d4mow9ah"
   },
   "lamb-third-390": {
     "sideways": 0,

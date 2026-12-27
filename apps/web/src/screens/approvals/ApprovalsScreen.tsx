@@ -186,6 +186,7 @@ export function ApprovalsScreen() {
   const setNotice = (text: string | null, tone: "green" | "amber" = "green") => setNoticeOf(text ? { text, tone } : null);
   const notice = noticeOf?.text ?? null;
   const [failure, setFailure] = useState<string | null>(null);
+  const [shut, setShut] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const waitingQs = useQueries({
@@ -305,6 +306,14 @@ export function ApprovalsScreen() {
       await Promise.all([...waitingQs, ...doneQs].map((q) => q.refetch()));
     } catch (e) {
       setFailure(errorText(e));
+      // J1: "answer it on its request" means this door is shut for this item: the approve button steps
+      // down, and the lists are read again so the request's own row shows.
+      const code = e instanceof ApiError ? String((e.details as { code?: unknown } | undefined)?.code ?? e.code ?? "") : "";
+      if (code === "ANSWER_THE_REQUEST") {
+        setShut(selectedKey ?? null);
+        void qc.invalidateQueries({ queryKey: REQUESTS_KEY });
+        void qc.invalidateQueries({ queryKey: ["supervisor", "approvals"] });
+      }
     } finally {
       setBusy(false);
     }
@@ -348,7 +357,7 @@ export function ApprovalsScreen() {
           </Button>
         );
         primary = (
-          <Button tone="filled" disabled={busy || moneyTaken || paymentsQ.isLoading || unread} onClick={() => void decide(() => approveDiscount(token, branch, item.id), "Discount approved.")}>
+          <Button tone={shut && shut === selectedKey ? "tonal" : "filled"} disabled={busy || moneyTaken || paymentsQ.isLoading || unread || (shut !== null && shut === selectedKey)} onClick={() => void decide(() => approveDiscount(token, branch, item.id), "Discount approved.")}>
             Approve the discount
           </Button>
         );

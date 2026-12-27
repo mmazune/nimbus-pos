@@ -35,6 +35,7 @@ import { PinSheet, type PinFact } from "../shared/PinSheet";
 import { personShort, type ApprovalRequest } from "../shared/approval-requests";
 import { useAttemptKey } from "../shared/attempt-key";
 import { useLine } from "../shared/useLine";
+import { shortNumber } from "../shared/words";
 import { PayPane } from "./parts/PayPane";
 import { PhoneOrderScreen } from "./phone/PhoneOrderScreen";
 import { useIsPhone } from "./useIsPhone";
@@ -472,7 +473,7 @@ export function OrderScreen(props: OrderScreenProps) {
       {refundOpen && order && ctx ? (
         <RefundSheet
           orderId={order.id}
-          bill={order.number ?? order.id.slice(-6)}
+          bill={shortNumber(order.number) || order.id.slice(-6)}
           place={phone ? "bottom" : "middle"}
           token={ctx.token}
           branch={ctx.branchId}

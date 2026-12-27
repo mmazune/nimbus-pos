@@ -25,7 +25,7 @@
       "height": 800
     }
   },
-  "greyAfterMs": 2818,
+  "greyAfterMs": 2822,
   "Block grey 1280x800 · actions off screen": [],
   "Block grey 1280x800 · controls hit-tested": 33,
   "Block grey 1280x800": {
@@ -54,13 +54,13 @@
   },
   "orderB": [
     {
-      "name": "Plain beef burger",
-      "sent": false,
+      "name": "House lager",
+      "sent": true,
       "voided": false
     },
     {
-      "name": "House lager",
-      "sent": true,
+      "name": "Plain beef burger",
+      "sent": false,
       "voided": false
     }
   ],
@@ -80,7 +80,7 @@
     "checkedTargets": 11
   },
   "countTasks": 2,
-  "backOnAfterMs": 3,
+  "backOnAfterMs": 2,
   "storeKeeperBadge": {
     "before": 3,
     "after": 1

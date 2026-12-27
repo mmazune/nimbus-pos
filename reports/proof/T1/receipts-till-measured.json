@@ -1,1 +1,167 @@
-{}
+{
+  "receipts-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 30,
+    "checkedTargets": 11
+  },
+  "refund-sheet-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ask for the refund"
+    ],
+    "checkedText": 92,
+    "checkedTargets": 34
+  },
+  "till-drawer-lines": [
+    "Float at the start\n\n200,000",
+    "Cash payments in the branch, less refunds\n\n+ 913,600",
+    "Should be in the drawer\n\nUGX 1,113,600"
+  ],
+  "till-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Count and close"
+    ],
+    "checkedText": 22,
+    "checkedTargets": 10
+  },
+  "safe-drop-sheet-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Record the drop"
+    ],
+    "checkedText": 30,
+    "checkedTargets": 15
+  },
+  "close-confirm-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Close the till"
+    ],
+    "checkedText": 34,
+    "checkedTargets": 13
+  },
+  "receipts-390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 53,
+    "checkedTargets": 22
+  },
+  "receipts-sheet-390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 13,
+    "checkedTargets": 9
+  },
+  "receipts-earlier-390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 13
+  },
+  "till-390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Count and close"
+    ],
+    "checkedText": 20,
+    "checkedTargets": 8
+  },
+  "safe-drop-sheet-390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Record the drop"
+    ],
+    "checkedText": 28,
+    "checkedTargets": 13
+  },
+  "till-variance-390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Count and close"
+    ],
+    "checkedText": 23,
+    "checkedTargets": 9
+  },
+  "close-confirm-390": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Close the till"
+    ],
+    "checkedText": 33,
+    "checkedTargets": 12
+  }
+}

@@ -182,7 +182,9 @@ test("race: two waiters send on the same free table at once; one bill is made, t
     pages.push(p);
   }
   await Promise.all(pages.map((p) => p.locator("[data-order-panel]").getByRole("button", { name: "Send 1 item" }).click()));
-  const told = "This table already has an open bill. Open that bill, or split it if the guests pay apart.";
+  // The slower waiter is told one of two ways: the refusal's sentence, or (when the screen has already
+  // read the table again) that it is now the other waiter's table, with "Take it over".
+  const told = /This table already has an open bill\. Open that bill|^This is .+[’']s table$/;
   await expect
     .poll(async () => {
       let sent = 0;

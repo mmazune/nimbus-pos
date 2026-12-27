@@ -63,12 +63,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy5bjxx6004mn710vjfq5893&excludeStatus=CLOSED,VOIDED&pageSize=20",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/menu/availability/stock",
+      "path": "/api/pos/orders?tableId=cmy5chs8p004mgogmh2bmc1l9&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -78,7 +73,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-27T03%3A58%3A57.844Z",
+      "path": "/api/menu/availability/stock",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/menu/availability?since=2026-12-27T04%3A25%3A16.929Z",
       "status": 200
     }
   ],
