@@ -39,6 +39,7 @@ export function MoneyToSendBack({ token, branch, enabled }: { token: string; bra
     refetchInterval: 30_000,
   });
   const [typed, setTyped] = useState<Record<string, string>>({});
+  const [notSent, setNotSent] = useState<{ id: string; why: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [said, setSaid] = useState<{ id: string; tone: "red" | "green"; text: string } | null>(null);
   const rows = list.data ?? [];
@@ -67,6 +68,31 @@ export function MoneyToSendBack({ token, branch, enabled }: { token: string; bra
     }
   }
 
+  // J1 (D19): agreed but never sent (the guest left, the number was wrong): it comes off the list
+  // with a reason, nothing went back, and the bill can be refunded again.
+  async function takeOff(r: AwaitingRefund) {
+    const reason = (notSent?.id === r.id ? notSent.why : "").trim();
+    if (reason.length < 3 || busy) return;
+    setBusy(r.id);
+    setSaid(null);
+    try {
+      await apiRequest(`/api/pos/refunds/${r.id}/not-sent`, {
+        method: "POST",
+        token,
+        branchId: branch,
+        body: { reason },
+        headers: { "Idempotency-Key": `j1:refund-not-sent:${r.id}` },
+      });
+      setNotSent(null);
+      setSaid({ id: r.id, tone: "green", text: `UGX ${groupCents(toCents(r.amount))} on bill ${billNo(r.orderNumber, r.orderId)} was not sent; it is off the list.` });
+      await Promise.all([list.refetch(), qc.invalidateQueries({ queryKey: ["t1", "receipts"] })]);
+    } catch (e) {
+      setSaid({ id: r.id, tone: "red", text: errorWords(e) || "Nothing changed. Try again." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <Card label="Money to send back">
       <div className="flex flex-col gap-kit-12 p-kit-16" data-money-to-send-back>
@@ -90,6 +116,19 @@ export function MoneyToSendBack({ token, branch, enabled }: { token: string; bra
                   {busy === r.id ? "Saving…" : "Save the reference"}
                 </Button>
               </div>
+            ) : null}
+            {r.approved && notSent?.id === r.id ? (
+              <div className="flex flex-col gap-kit-8" data-refund-not-sent={r.id}>
+                <Field label="Why it was not sent" value={notSent.why} onChange={(v) => setNotSent({ id: r.id, why: v.slice(0, 300) })} name={`not-sent-${r.id}`} placeholder="The guest left before it was sent" />
+                <div className="flex flex-col gap-kit-8 sm:flex-row">
+                  <Button tone="tonal" disabled={busy === r.id || notSent.why.trim().length < 3} onClick={() => void takeOff(r)}>
+                    {busy === r.id ? "Saving…" : "Take it off the list"}
+                  </Button>
+                  <Button tone="text" onClick={() => setNotSent(null)}>Keep it</Button>
+                </div>
+              </div>
+            ) : r.approved ? (
+              <Button tone="text" onClick={() => setNotSent({ id: r.id, why: "" })}>It was not sent</Button>
             ) : (
               <Text variant="sup" tone="amber">Waits for a manager first; then send it and type the reference.</Text>
             )}

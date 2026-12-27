@@ -1,0 +1,46 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #21512 `api-e2e` started
+FAIL test/j1-join.e2e-spec.ts (15.999 s)
+  RF S16 strict (J1): a mobile-money refund is done only when its reference is typed
+    ✕ money that was never sent comes off the list with a reason, and the bill can be refunded again (678 ms)
+    ○ skipped without a reference it stays PENDING, is listed in Money to send back, and completes when the reference is typed
+    ○ skipped with its reference a mobile-money refund is COMPLETED at once; a cash refund is unchanged
+  S1 way out (J1): stopping a pending payment says why it cannot when it is not pending
+    ○ skipped a second stop is refused with PAYMENT_NOT_PENDING
+  T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string
+    ○ skipped a refund of "2500" (a decimal string) is taken as 2,500 exactly
+  T14 asked (J1 phase 3): a print job carries its bill number, version and total
+    ○ skipped the queue shows which bill the paper was, its version and its total
+  T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill
+    ○ skipped a new order on a table with an open bill answers 409 TABLE_HAS_OPEN_ORDER; a split onto a second bill still works
+  T14 asked (J1 phase 3): a reservation's day is the branch's business day
+    ○ skipped a booking at 01:30 belongs to the business day before (the day ends at 05:00)
+  T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key
+    ○ skipped moving a table twice with one key moves it once and answers the second as the first
+    ○ skipped a split by guest sent twice with one key splits once
+    ○ skipped a refund sent twice with one key refunds once
+
+  ● RF S16 strict (J1): a mobile-money refund is done only when its reference is typed › money that was never sent comes off the list with a reason, and the bill can be refunded again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      154 |           .send({ reason: 'The guest left before it was sent' })
+      155 |       ).status,
+    > 156 |     ).toBe(403);
+          |       ^
+      157 |     // a reason is needed
+      158 |     expect(
+      159 |       (
+
+      at Object.<anonymous> (j1-join.e2e-spec.ts:156:7)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 10 skipped, 11 total
+Snapshots:   0 total
+Time:        16.528 s
+Ran all test suites matching /j1-join/i with tests matching "never sent".
+loadmaster: #21512 `api-e2e` failed in 18s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T022448Z-api-e2e.log

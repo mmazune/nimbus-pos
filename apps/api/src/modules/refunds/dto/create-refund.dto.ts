@@ -31,6 +31,14 @@ export class CreateRefundDto {
   metadata?: Record<string, unknown>;
 }
 
+/** J1 (S16 strict, D19): why money agreed for a guest was never sent. */
+export class RefundNotSentDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(300)
+  reason!: string;
+}
+
 /** J1 (RF S16 strict): the network's reference for a mobile-money refund that waits for it. */
 export class RecordRefundReferenceDto {
   @IsString()

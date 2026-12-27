@@ -2771,7 +2771,8 @@
    "endpoints": [
     "POST /api/pos/orders/:id/refunds",
     "GET /api/pos/refunds/awaiting-reference (J1: Money to send back)",
-    "POST /api/pos/refunds/:id/reference (J1: the network's reference completes a mobile-money refund)"
+    "POST /api/pos/refunds/:id/reference (J1: the network's reference completes a mobile-money refund)",
+    "POST /api/pos/refunds/:id/not-sent (J1 D19: money agreed but never sent comes off the list, with a reason)"
    ]
   },
   "pos:refund:read": {

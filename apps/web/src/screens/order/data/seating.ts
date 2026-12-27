@@ -33,8 +33,17 @@ async function once<T>(intent: string, call: (headers: Record<string, string>) =
     held.delete(intent);
     return out;
   } catch (e) {
-    // The server answered (a refusal): the next tap is a new try. No answer: keep the key.
-    if (e instanceof ApiError && e.status >= 400 && e.status < 600) held.delete(intent);
+    // The server answered with a refusal: the next tap is a new try. No answer (status 0: no
+    // connection or a time-out), a gateway that lost it (502, 503, 504) or "not sure it went
+    // through": keep the key, so the tap again is answered as the first was.
+    const unsure =
+      !(e instanceof ApiError) ||
+      e.status === 0 ||
+      e.status === 502 ||
+      e.status === 503 ||
+      e.status === 504 ||
+      (e.details as { code?: unknown } | undefined)?.code === "IDEMPOTENCY_OUTCOME_UNKNOWN";
+    if (!unsure) held.delete(intent);
     throw e;
   }
 }

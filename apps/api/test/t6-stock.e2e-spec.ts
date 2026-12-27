@@ -153,8 +153,8 @@ async function sendBurger(orderId?: string, servingId?: string) {
       await http()
         .post('/api/pos/orders')
         .set(w.as(waiter.token))
-        .send({ serviceType: 'DINE_IN', tableId, secondBill: true }) // J1 D12: one table, many bills, said
-    ).body.id;
+        .send({ serviceType: 'DINE_IN', tableId, secondBill: true })
+    ).body.id; // J1 D12: one table, many bills, said
   const a = await http()
     .post(`/api/pos/orders/${id}/items`)
     .set(w.as(waiter.token))

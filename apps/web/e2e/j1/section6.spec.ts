@@ -115,7 +115,8 @@ async function employeeByEmail(email: string): Promise<Json> {
   return e;
 }
 
-test.describe.configure({ mode: "serial" });
+// One worker runs these in order; each case stands alone, so one red does not hide the others.
+test.describe.configure({ mode: "default" });
 test.afterAll(async () => {
   writeFileSync(join(PROOF, "section6-run.json"), JSON.stringify(log, null, 2));
   for (const c of contexts) await c.close().catch(() => undefined);
@@ -137,7 +138,7 @@ test("line 1: an invitation is opened on this till (no token box); one for an ac
     await expect(page.getByText(email).first()).toBeVisible({ timeout: 15_000 });
     await noToken(page);
     await shot(page, `Manager-Invitations${tag}`);
-    await page.getByText(email).first().click();
+    await page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(email.replace(/[.]/g, "\\.")) }).first().click();
     await page.getByRole("button", { name: "Open on this till" }).click();
     const step = page.locator("[data-till-password='invitation']");
     await expect(step).toBeVisible();
@@ -159,7 +160,7 @@ test("line 1: an invitation is opened on this till (no token box); one for an ac
     await page.getByRole("button", { name: "Accountant", exact: true }).click();
     await page.getByRole("button", { name: "Invite as accountant" }).click();
     await expect(page.getByText(acc).first()).toBeVisible({ timeout: 15_000 });
-    await page.getByText(acc).first().click();
+    await page.getByRole("region", { name: "Invitations" }).getByRole("button", { name: new RegExp(acc.replace(/[.]/g, "\\.")) }).first().click();
     await page.getByRole("button", { name: "Open on this till" }).click();
     const step2 = page.locator("[data-till-password='invitation']");
     const pw2 = newPassword();
@@ -245,7 +246,7 @@ test("line 3: forgot password shows the plain message and 'Ask your manager at t
     await page.getByRole("button", { name: "Forgot your password?" }).click();
     await expect(page.locator("[data-forgot-password]")).toBeVisible();
     await page.getByLabel("Email").fill(venuePerson("manager2").email);
-    await page.getByRole("button", { name: /^Send|^Ask/ }).first().click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(page.locator("[data-forgot-asked]")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Ask your manager at the till")).toBeVisible();
     await noToken(page);
@@ -397,6 +398,103 @@ test("lines 9, 11 to 14: the seven codes are said in plain words on a screen, ne
   }
   await shot(page, "Pay-Refusal-Words");
   log.words = shown;
+});
+
+/** [emulation] the server's answer to one write is made to be `code`; nothing is written by it. */
+async function refuseWith(page: Page, glob: string, code: string, method = "POST") {
+  await page.route(glob, (route) =>
+    route.request().method() === method
+      ? route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ statusCode: 409, code, message: code }) })
+      : route.continue(),
+  );
+}
+
+async function saidInWords(page: Page, code: string, name: string) {
+  await expect(page.getByText(REFUSAL_WORDS[code]).first(), `${code} in words`).toBeVisible({ timeout: 15_000 });
+  expect(await page.locator("body").innerText(), `${code} never shown`).not.toContain(code);
+  await shot(page, name);
+  (log.screens ??= {} as Record<string, boolean>);
+  (log.screens as Record<string, boolean>)[code] = true;
+}
+
+test("line 11: a count of an item already on an open count is refused in words on the store's Count screen", async ({ browser }) => {
+  const page = await station(browser, "store1");
+  await refuseWith(page, "**/api/stock-counts", "ITEM_ON_OPEN_COUNT");
+  await page.goto("/store/count");
+  await page.getByRole("button", { name: /^Count the / }).first().click();
+  await saidInWords(page, "ITEM_ON_OPEN_COUNT", "Store-Count-Refused");
+});
+
+test("line 12: a delivery already received is refused in words on the manager's Receive screen", async ({ browser }) => {
+  const page = await office(browser, "manager1");
+  await refuseWith(page, "**/api/deliveries", "PO_ALREADY_RECEIVED");
+  await page.goto("/manager/stock/receive");
+  await page.getByLabel("Supplier").fill("Demo Supplier");
+  await page.getByLabel("Item").selectOption({ index: 1 });
+  await page.getByLabel(/^Amount/).fill("2");
+  await page.getByLabel(/^Price/).fill("1000");
+  await page.getByRole("button", { name: /^Receive/ }).first().click();
+  await saidInWords(page, "PO_ALREADY_RECEIVED", "Manager-Receive-Refused");
+});
+
+test("line 13: an old discount answered from the wrong door is refused in words in Approvals", async ({ browser }) => {
+  const { orderId } = await sentOrder("waiter2", [["Beef burger", 2]]);
+  const d = await api<Json>((await as("waiter2")).token, "POST", `/pos/orders/${orderId}/discounts`, { type: "FIXED", value: 6000, reason: "J1 words check" }, [200, 201]);
+  expect(d.status, "the discount waits for an answer").toBe("PENDING");
+  const page = await station(browser, "supervisor1");
+  await refuseWith(page, `**/api/pos/discounts/${d.id}/approve`, "ANSWER_THE_REQUEST");
+  await page.goto("/supervisor/approvals");
+  await page.locator(`[data-approval='discount:${d.id}']`).or(page.getByRole("button", { name: /^Discount · bill/ }).first()).first().click();
+  await page.getByRole("button", { name: "Approve the discount" }).click();
+  await saidInWords(page, "ANSWER_THE_REQUEST", "Approvals-Discount-Refused");
+});
+
+test("line 14: a print job another station took is refused in words on the print queue", async ({ browser }) => {
+  await ensureTill("cashier1");
+  const { orderId } = await sentOrder("waiter3", [["Chips", 1]]);
+  await api((await as("cashier1")).token, "POST", `/pos/orders/${orderId}/bill/print`, {}, [200, 201]);
+  const page = await station(browser, "cashier1");
+  await page.addInitScript(() => {
+    window.print = () => undefined;
+  });
+  await refuseWith(page, "**/api/print-jobs/*/printed", "JOB_TAKEN_BY_ANOTHER");
+  await page.goto("/cashier/printing");
+  await page.getByRole("button", { name: /^Print the next one here/ }).click();
+  await saidInWords(page, "JOB_TAKEN_BY_ANOTHER", "Print-Queue-Refused");
+});
+
+test("phase 3: a table move whose answer was lost is sent again with the same Idempotency-Key, and moves once", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { orderId, table } = await sentOrder("waiter1", [["Chips", 1]]);
+  const to = await freeTable();
+  const page = await station(browser, "supervisor1");
+  const keys: string[] = [];
+  let first = true;
+  await page.route("**/api/tables/*/move", async (route) => {
+    keys.push(route.request().headers()["idempotency-key"] ?? "");
+    if (first) {
+      first = false;
+      // the request reaches the server and moves the order, but the answer is lost on the way back
+      await route.fetch();
+      return route.abort("failed");
+    }
+    return route.continue();
+  });
+  await openTable(page, "supervisor", table.id);
+  await page.getByRole("button", { name: "More for this table" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Move table/ }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: new RegExp(`^${to.label}`) }).first().click();
+  const go = page.getByRole("dialog").getByRole("button", { name: `Move to ${to.label}` });
+  await go.click();
+  await expect.poll(() => keys.length, { timeout: 10_000 }).toBe(1);
+  await expect(go).toBeEnabled({ timeout: 10_000 });
+  await go.click();
+  await expect.poll(() => keys.length, { timeout: 10_000 }).toBe(2);
+  expect(keys[0], "the first try carried a key").toMatch(/^j1:move:/);
+  expect(keys[1], "the tap again carried the same key").toBe(keys[0]);
+  const o = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${orderId}`);
+  expect(o.tableId, "moved once, to the chosen table").toBe(to.id);
+  log.sameKey = { first: keys[0].slice(0, 12), same: keys[1] === keys[0] };
 });
 
 test("the token search: apps/web/src names no invitation token, no delivery preview; setupToken only as the PIN path's own field", async () => {

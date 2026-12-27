@@ -367,6 +367,77 @@ export class RefundsService implements OnModuleInit {
     return updated;
   }
 
+  /**
+   * J1 (S16 strict, D19): money agreed but never sent (the guest left, the number was wrong) comes
+   * off "Money to send back" with a reason. The refund is DECLINED, nothing went back, and the
+   * bill's refundable balance is free again. A refund still waiting for a manager is answered in
+   * Approvals instead (its decline does the same).
+   */
+  async markNotSent(
+    userId: string,
+    ctx: BranchContext,
+    refundId: string,
+    reason: string,
+    meta: RequestMeta,
+  ) {
+    const why = reason.trim();
+    if (why.length < 3) throw new BadRequestException('Say why it was not sent');
+    const refund = await this.prisma.refund.findFirst({
+      where: { id: refundId, branchId: ctx.branchId, orgId: ctx.organizationId },
+    });
+    if (!refund) throw new NotFoundException('Refund not found');
+    const notWaiting = () =>
+      new ConflictException({
+        code: 'REFUND_NOT_AWAITING_REFERENCE',
+        message: 'This refund is not waiting for a reference',
+      });
+    if (
+      refund.status !== RefundStatus.PENDING ||
+      !isAwaitingReference(refund.metadata) ||
+      refund.approvedById === null
+    ) {
+      throw notWaiting();
+    }
+    const metadata = {
+      ...((refund.metadata as Record<string, unknown>) ?? {}),
+      awaitingReference: false,
+      notSent: { reason: why, by: userId },
+    } as Prisma.InputJsonValue;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${refund.orderId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${refund.paymentId} FOR UPDATE`;
+      const done = await tx.refund.updateMany({
+        where: {
+          id: refund.id,
+          status: RefundStatus.PENDING,
+          metadata: { path: ['awaitingReference'], equals: true },
+        },
+        data: { status: RefundStatus.DECLINED, metadata },
+      });
+      if (done.count !== 1) throw notWaiting();
+      return tx.refund.findUniqueOrThrow({ where: { id: refund.id } });
+    });
+
+    await this.audit.log({
+      actorUserId: userId,
+      action: 'REFUND_NOT_SENT',
+      entityType: 'refund',
+      entityId: refund.id,
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        orderId: refund.orderId,
+        paymentId: refund.paymentId,
+        amount: refund.amount.toString(),
+        reason: why,
+      },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+    return updated;
+  }
+
   // ── Approve Refund ──
 
   /**

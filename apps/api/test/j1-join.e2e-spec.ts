@@ -138,6 +138,58 @@ describe('RF S16 strict (J1): a mobile-money refund is done only when its refere
     const rc = await refund(c.orderId, c.paymentId, 1000);
     expect([rc.status, rc.body.status]).toEqual([201, 'COMPLETED']);
   });
+
+  it('money that was never sent comes off the list with a reason, and the bill can be refunded again', async () => {
+    const a = await paid('MOMO', 10000);
+    const r = await refund(a.orderId, a.paymentId, 10000);
+    expect([r.status, r.body.status, r.body.needs]).toEqual([201, 'PENDING', 'REFERENCE']);
+    // the whole bill is held by the waiting refund: a second one is refused
+    expect((await refund(a.orderId, a.paymentId, 1000)).status).toBeGreaterThanOrEqual(400);
+    // a waiter may not take it off
+    expect(
+      (
+        await http()
+          .post(`/api/pos/refunds/${r.body.id}/not-sent`)
+          .set(v.as(waiter.token))
+          .send({ reason: 'The guest left before it was sent' })
+      ).status,
+    ).toBe(403);
+    // a reason is needed
+    expect(
+      (
+        await http()
+          .post(`/api/pos/refunds/${r.body.id}/not-sent`)
+          .set(v.as(supervisor.token))
+          .send({ reason: '' })
+      ).status,
+    ).toBe(400);
+    const off = await http()
+      .post(`/api/pos/refunds/${r.body.id}/not-sent`)
+      .set(v.as(supervisor.token))
+      .send({ reason: 'The guest left before it was sent' });
+    expect([off.status, off.body.status]).toEqual([200, 'DECLINED']);
+    const list = await http()
+      .get('/api/pos/refunds/awaiting-reference')
+      .set(v.as(supervisor.token));
+    expect(list.body.map((x: { id: string }) => x.id)).not.toContain(r.body.id);
+    expect((await w.prisma.payment.findUniqueOrThrow({ where: { id: a.paymentId } })).status).toBe(
+      'COMPLETED',
+    );
+    const audit = await w.prisma.auditLog.findFirst({
+      where: { entityId: r.body.id, action: 'REFUND_NOT_SENT' },
+    });
+    expect(audit).not.toBeNull();
+    // taken off twice: refused in words, nothing changes
+    const again = await http()
+      .post(`/api/pos/refunds/${r.body.id}/not-sent`)
+      .set(v.as(supervisor.token))
+      .send({ reason: 'Again' });
+    expect([again.status, again.body.code]).toEqual([409, 'REFUND_NOT_AWAITING_REFERENCE']);
+    // the bill is free to refund again
+    expect((await refund(a.orderId, a.paymentId, 2000, { reference: 'MM-J1-0004' })).status).toBe(
+      201,
+    );
+  });
 });
 
 describe('S1 way out (J1): stopping a pending payment says why it cannot when it is not pending', () => {

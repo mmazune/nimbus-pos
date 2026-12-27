@@ -16,6 +16,7 @@ import {
   ApproveRefundDto,
   PostCloseVoidDto,
   RecordRefundReferenceDto,
+  RefundNotSentDto,
 } from './dto';
 import { keyed } from '../../common/idempotent/keyed';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
@@ -97,6 +98,24 @@ export class RefundsController {
   @Permissions('pos:refund:create')
   async awaitingReference(@Req() req: Request) {
     return this.refundsService.listAwaitingReference((req as any).branchContext);
+  }
+
+  /** J1 (D19): money agreed but never sent comes off "Money to send back", with a reason. */
+  @Post('refunds/:id/not-sent')
+  @HttpCode(HttpStatus.OK)
+  @Permissions('pos:refund:create')
+  async markNotSent(
+    @Param('id') refundId: string,
+    @Body() dto: RefundNotSentDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    return keyed(this.bg3, req, 'refunds.not-sent', { refundId, dto }, () =>
+      this.refundsService.markNotSent(user.id, (req as any).branchContext, refundId, dto.reason, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      }),
+    );
   }
 
   @Post('refunds/:id/reference')
