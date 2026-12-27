@@ -1,19 +1,18 @@
-# Running a long run in a terminal on the owner's Mac (version 6, 26 Dec 2026)
+# Running a long run in a terminal on the owner's Mac (version 7, 27 Dec 2026)
 
-The owner runs the long runs as three Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
+The owner runs the long runs as Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
-## Fifth run
+## Sixth run: the join
 
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
-| K12 clean-up, finished and merged | `~/Code/nimbus-k12` | `K12-deep-clean-1.md` | `k12/deep-clean-1` | — / 4310 | `k12_…` | 6303 |
-| T14 screens | `~/Code/nimbus-t14` | `T14-screens-final.md` | `t14/screens-final` | 3100 / 4100 | `t14_…` | 6300 |
-| T15 engines | `~/Code/nimbus-t15` | `T15-engines-final.md` | `t15/engines-final` | — / 4300 | `t15_…` | 6301 |
-| RF review | `~/Code/nimbus-rf` | `RF-final-review.md` | `rf/final-review` | 3200 / 4200 | `rf_…` | 6302 |
+| J1 join, alone | `~/Code/nimbus-j1` | `J1-join.md` | `j1/join` | 3400 / 4400 | `nimbus_event_j1_…` | 6304 |
+
+The fifth run is finished: K12 is merged; RF (`411db22d`), T14 (`854764f9`) and T15 (`317d42b7`) are done and pushed. J1 joins them.
 
 **Your prompt is not on your branch.** Read it, this file and `LONG-RUN-RULES.md` with `git show rebuild/main:docs/prompts/<file>`. Never check out or edit `rebuild/main`.
 
-**Everything you build on is already on this Mac**: `t11/touch-2`, `t12/back-office-2`, `t13/engines-4` and every earlier track are local branches in the shared git store. The three sessions read each other's pushed work the same way (`git show rf/final-review:docs/reviews/final-review.md`), with no fetch. Do not run a plain `git fetch origin`.
+**Everything you build on is already on this Mac**: `rf/final-review`, `t14/screens-final`, `t15/engines-final` and every earlier track are local branches in the shared git store. Read them with `git show`, with no fetch. Do not run a plain `git fetch origin`.
 
 ## The Mac
 

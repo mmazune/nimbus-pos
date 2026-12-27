@@ -84,7 +84,7 @@ Three tracks at once (touch and screens, engines, back office) remains the worki
 | P2 | Moses's word on O1 and O2: given on 26 Dec 2026, on the defaults ("this I can proceed; we shall edit as we go") |
 | P3 | Met on 26 Dec 2026: LoanDisk was scanned signed in (`research/L1_loandisk_first_hand.md`) |
 | P4 | The tax adviser has answered the questions that block receipts (GC questions T1, T3, T4, T5: stock in EFRIS, the acceptance steps, offline, deposits); one real MTN and one real Airtel wallet statement are in hand; the tablet-to-printer test has been run on a real tablet |
-| P5 build | Moses has opened the evening version of the prototype where he works and said yes. Nine fresh readers rated it; the last five gave 8.5 of 10 for the set, none gave 9; every fault they found was fixed. `check.js` prints "no faults" |
+| P5 build | Met on 27 Dec 2026: Moses opened the evening version and said "Yes, we have no complaints." Nine fresh readers rated it; the last five gave 8.5 of 10 for the set, none gave 9; every fault they found was fixed. `check.js` prints "no faults" |
 | P7 | One distributor's price list has been used to check the seed; a bartender has checked the recipes |
 | P8 loyalty, P10 data | The lawyer's answers |
 | P9 | A tax adviser on stock moving between two companies of one owner |
@@ -93,4 +93,4 @@ Three tracks at once (touch and screens, engines, back office) remains the worki
 
 ## Not verified
 
-The counts are estimates from the size of each research proposal and the PMS's measured pace. No prompt in P2 to P12 has been written yet. K12 was run, checked and merged on 26 Dec 2026. RF, T14 and T15 were started the same day and are running.
+The counts are estimates from the size of each research proposal and the PMS's measured pace. No prompt in P2 to P12 has been written yet. K12 was run, checked and merged on 26 Dec 2026. RF, T14 and T15 finished on 26 and 27 Dec 2026 and were checked. J1 is written.

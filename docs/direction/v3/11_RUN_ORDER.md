@@ -6,10 +6,10 @@ Written 26 Dec 2026, after Moses saw the working prototype: "This I can proceed.
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| To the first venue live | 29 | about 10 | about 39 |
+| To the first venue live | 30 | about 9 | about 39 |
 | Everything after it | 32 | about 17 | about 49 |
 
-- **State on 26 Dec 2026, evening:** K12 is done, checked and merged. RF, T14 and T15 are running side by side. The evening's dashboards add about 3 normal prompts to T26 and T28; the total to the first venue stays inside 95 to 120.
+- **State on 27 Dec 2026:** K12 is merged. RF, T14 and T15 are done and checked by the planner. J1 is written and is the only run to start now. Moses said yes to the dashboards on 27 Dec ("we have no complaints"), so T26's gate is met.
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
 - **Two or three sessions at once at most**, never two on the same files.
 - **A fix run is normal.** The sister product needed about one follow-up for every two prompts. A missed target gets a fix prompt, never a silent pass.
@@ -43,8 +43,9 @@ Size is in normal prompts. "Beside" means the runs that can share the time.
 | 3 | **T14** screens final | One screens branch; every touch screen at the mark; a whole night at Tapas Downtown | P0 | 3 to 4 | RF, T15 | K12 merged |
 | 4 | **T15** engines final | The reviewer's faults fixed; secrets and reset tokens safe; ready to deploy | P0 | 3 to 4 | RF, T14 | K12 merged |
 | 5 | **J1** join | One tree with everything built since November; the whole night again | P0 | 1 to 2 | alone | T14, T15 done. Then Moses's word to merge, and he rotates the signing secrets |
-| 6 | **K3** web clean-up | Dead pages gone; every old address leads somewhere; the list of every action and its home | `09` K3 | 1 to 2 | K4 | J1 merged |
-| 7 | **K4** API and rights clean-up | Dead modules parked; every right guards something | `09` K4 | 1 | K3 | J1 merged |
+| 5b | **T14F** screens lift | 22 of the 28 screen sizes that stayed under the mark, from T14's six rewrite notes. The other 6 are reports and owner pages that are being redrawn anyway | T14 decision 32 | 2 | K4 | J1 merged |
+| 6 | **K3** web clean-up | Dead pages gone; every old address leads somewhere; the list of every action and its home | `09` K3 | 1 to 2 | alone | T14F, K4 merged |
+| 7 | **K4** API and rights clean-up | Dead modules parked; every right guards something | `09` K4 | 1 | T14F | J1 merged |
 | 8 | **K5** cheap to read | The database file split by subject, so that two engine runs can work side by side | `09` K5 | 1 | alone | K3, K4 merged |
 | | **2. The truth under the numbers** | | | | | |
 | 9 | **T16** capture | Guests per table, seats per table, sent and ready times, section sold and section made, cost frozen at the sale, reasons, the business day, day flags, the company behind each branch | OM-B1, OM-B2, `08` S1, V3-28 | 4 to 5 | D1 | K5 merged |
@@ -64,7 +65,7 @@ Size is in normal prompts. "Beside" means the runs that can share the time.
 | 21 | **T25** statement match | Mobile money matched to the wallet statement each morning | OM-B8 | 2 | T26 | One real MTN and one real Airtel statement |
 | 22 | **R2** second reader | A review of the money work | P4 | 1 | T27 | T23 to T25 merged |
 | | **5. The dashboards** | | | | | |
-| 23 | **T26** kit and owner's home | The prototype built into the product, on phone and laptop, on real figures: the lead card with tonight's forecast, needs you, the floor, running out, each 1,000 shillings, clean nights | OM-B11, OM-B12 | 5 to 6 | T25 | T17 merged; Moses's yes to the evening version of the prototype |
+| 23 | **T26** kit and owner's home | The prototype built into the product, on phone and laptop, on real figures: the lead card with tonight's forecast, needs you, the floor, running out, each 1,000 shillings, clean nights | OM-B11, OM-B12 | 5 to 6 | T25 | T17 merged; Moses's yes given on 27 Dec 2026 |
 | 24 | **T27** needs you and the morning message | What needs the owner, the message after close, staff cost and the five biggest bills | OM-B13, OM-B14, V3-35 | 3 | R2 | T26 merged; D2 approved |
 | 25 | **T28** Sales and Stock pages | Both pages, with "Every number", every bill as a dot and "What to keep, and what to change" | OM-B15 | 3 | T29 | T26 merged |
 | | **6. The catalogue** | | | | | |

@@ -512,7 +512,7 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-99 | Annoyance | A forecast on the lead card can be wrong on a rainy or strange night, and he will act on it | [me] | T26: hide it before 18:00 and until four usual days exist; print how it was worked out; log forecast against result and show the average miss | Open |
 | G-100 | Annoyance | "Clean nights" can be gamed by closing late or not at all | [me] | T21, T23: a day not closed by its cut-off breaks the run and is named | Open |
 | G-101 | Annoyance | Sales by waiter on the owner's page can turn into a public league table | V3-24 | T26: owner and manager only; no rank number, no badge; a waiter sees only his own | Open |
-| G-102 | Annoyance | No reader has seen the last round of fixes, and none gave the set 9 | `design/v2/GAPS_VS_THE_BEST.md` | Moses opens it and says yes or what is wrong, before T26 | Open |
+| G-102 | Annoyance | No reader has seen the last round of fixes, and none gave the set 9 | `design/v2/GAPS_VS_THE_BEST.md` | Moses opened it on 27 Dec 2026: "Yes, we have no complaints" | Closed |
 
 ## 7. Claims that decisions rest on and that are still unproven
 
