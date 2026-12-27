@@ -21,7 +21,7 @@ Evidence grades: [live] driven on the running stack as the real person; [emulati
 | 5e | The two D23 load cases ten runs alone and once beside a web build | **not held alone: settled by D37**. Beside a web build: 14/14, and the build passed. Alone: 3 of 10 runs passed, on a machine where 2.7 to 7.3 of 10 cores were busy with other sessions' jobs (500s from Prisma's "Unable to start a transaction in the given time", and an 8-line send of 3.1 to 5.0 s). The rights read the prompt asks about is `jwt.strategy.ts:128`: it runs in the guard, before any transaction is open, so there is no open transaction to read it in. J1 changed nothing there; an A/B on a quiet machine is on the owner's list | `phase4_d23_alone.txt`, `phase4_d23_beside_build.txt` [live] |
 | 5f | A fresh reader scores each changed screen 20/24 or more | **not met for 8 of 23 screens: settled by the rewrite prompts R1 to R8** (slow-qa: three rounds, then a rewrite, never a fourth round). No Blocker is open | below; `J1_REWRITE_PROMPTS.md` |
 | 6 | Connection rows for a MoMo refund and for letting a person in | **done** | below |
-| 7 | `pnpm verify`, `pnpm verify:web`, the web build green | BUILD-LINE | `final_gates.txt` |
+| 7 | `pnpm verify`, `pnpm verify:web`, the web build green | **done** on 3635beaf: `pnpm verify` through `ccr ci` (check-secrets, check-repo, check-event) passed; `pnpm verify:web` (web-verify #22179: web lint, web typecheck, check-ui) passed; the web build (#22181) passed | `final_gates.txt` [code] |
 
 Rule 26, the flakes met on the way (each in PROGRESS):
 
