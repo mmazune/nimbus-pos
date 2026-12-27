@@ -54,8 +54,41 @@ COUNTED-RESULTS
 
 ## The fresh reader
 
-READER-RESULTS
+Three full rounds and one narrow re-read, each by a reviewer that built nothing (Opus), from production-build screenshots beside the drawings (`fresh-reader-scores.md`, `-2.md`, `-3.md`, `-3b.md`). After round 3, 15 of 23 screens pass (20 or more, no zero, no Blocker). Round 3's two Blockers were fixed and re-read in 3b, which found no Blocker left:
+
+- the refund sheet now says "bill 26";
+- after the refusal on the discount, Approve steps down.
+
+The eight screens still under the mark each have a rewrite prompt, R1 to R8 in `reports/J1_REWRITE_PROMPTS.md`, because slow-qa allows three rounds and then rewrites rather than a fourth:
+
+| Screen | Score | Prompt |
+|---|---|---|
+| Print queue, refused | 14 | R1 (no drawing: draw it first) |
+| Receive a delivery, refused | 15 | R7 |
+| Approvals, discount refused | 16 | R8 |
+| Refund sheet, network reference | 17 | R4 |
+| Staff, PIN hand-over (1280) | 17 | R3 |
+| Waste and sold out (1280) | 18 | R5 |
+| Store count, refused | 19 | R6 |
+| Pay pane, stop waiting | 19 | R2 |
+
+The two lowest are the Print queue and the Pay pane (round 3). Drawings made in J1 (21, all measured clean, `drawings_measured.txt`) wait for the owner's look; no reviewer score stands in for that.
 
 ## For the owner
 
-OWNER-LIST
+1. Approve or change J1's drawings (`reports/drawings/J1/`), and decide on the Receipts card drawings (D27) and the sign-in shape (D28).
+2. Run or reword the rewrite prompts R1 to R8 (`reports/J1_REWRITE_PROMPTS.md`).
+3. D17: whether the demo venue should track its dishes (then mince shows in "Used against sold").
+4. D20: a refund left waiting overnight does not stop the day closing. Confirm.
+5. D13: the manager reaches "Stop waiting" on the Floor.
+6. D37: an A/B of the branch-rights read under load, on a quiet machine.
+7. D36: T12's "carry to tomorrow" still fails about 3 in 10 runs. The first cause (the sheet thrown away by a refetch) is fixed; a second cause is not found.
+8. A wrong network reference typed by mistake has no undo route.
+9. Bill numbers: Receipts and Approvals still show "000027" where the rest says "27" (D31).
+10. The DTO file's prettier formatting, which predates J1.
+11. `reports/proof/T14/*-run.json` now hold the latest T14 run on the J1 tree (each run rewrites them).
+
+Lessons and skill notes:
+
+- A loadmaster call longer than 45 minutes is cancelled from outside. Split long suites into one call per run.
+- A Playwright evidence folder is cleared by the next passing run. Copy it out when a flake shows.

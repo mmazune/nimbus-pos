@@ -10,7 +10,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 9,
+    "checkedText": 8,
     "checkedTargets": 5
   },
   "Store-Stock 390x844 · actions off screen": [],
@@ -72,9 +72,11 @@
     "clipped": [],
     "small": [],
     "tinyText": [],
-    "filled": [],
-    "checkedText": 9,
-    "checkedTargets": 6
+    "filled": [
+      "Count the Main store"
+    ],
+    "checkedText": 13,
+    "checkedTargets": 8
   },
   "To-Buy 390x844 · actions off screen": [],
   "To-Buy 390x844 · controls hit-tested": 6,

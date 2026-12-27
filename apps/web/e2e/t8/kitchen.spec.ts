@@ -53,9 +53,14 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     await rule10(page, `Kitchen ${s.tag}`, log);
     // Ready, then Done with bring back.
     const ticket = page.locator("[data-kitchen-ticket]").filter({ hasText: "T09" }).first();
-    if (await ticket.count()) await ticket.getByRole("button", { name: "Ready" }).click();
+    if (await ticket.count()) {
+      await ticket.getByRole("button", { name: "Ready" }).click();
+      // J1 (rule 26, D38): the Ready is saved before leaving, or Done can be read empty (0 controls).
+      await expect(page.locator("[data-kitchen-ticket]").filter({ hasText: "T09" })).toHaveCount(0, { timeout: 20_000 });
+    }
     await page.goto("/kitchen/done");
     await expect(page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.locator("[data-kitchen-done]")).toBeVisible({ timeout: 20_000 });
     await shot8(page, `phase4-Kitchen-Done-${s.tag}.png`);
     await rule10(page, `Kitchen-Done ${s.tag}`, log);
     const back = page.getByRole("button", { name: /Bring back/ }).first();
@@ -67,6 +72,9 @@ test("kitchen and bar screens: bar, Done with bring back, Sold out with set a nu
     // Sold out: set a number, then mark and back on.
     await page.goto("/kitchen/sold-out");
     await expect(page.getByText(/^Reading/)).toHaveCount(0, { timeout: 15_000 });
+    // J1 (rule 26, D38): the screen itself must be drawn before it is hit-tested (on a busy machine
+    // it was once checked with nothing drawn yet). With nothing out it has tabs and a field, no button.
+    await expect(page.getByRole("tablist", { name: "Which items" })).toBeVisible({ timeout: 20_000 });
     await shot8(page, `phase4-Kitchen-Sold-Out-${s.tag}.png`);
     await rule10(page, `Kitchen-Sold-Out ${s.tag}`, log);
     await ctx.close();

@@ -13,22 +13,22 @@
     },
     {
       "method": "GET",
-      "path": "/api/tables",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/areas",
-      "status": 200
-    },
-    {
-      "method": "GET",
       "path": "/api/shifts/active",
       "status": 200
     },
     {
       "method": "GET",
+      "path": "/api/tables",
+      "status": 200
+    },
+    {
+      "method": "GET",
       "path": "/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=500&page=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/areas",
       "status": 200
     },
     {
@@ -48,11 +48,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/floor/state",
-      "status": 200
-    },
-    {
-      "method": "GET",
       "path": "/api/kds/ready?scope=mine",
       "status": 200
     },
@@ -63,7 +58,12 @@
     },
     {
       "method": "GET",
-      "path": "/api/pos/orders?tableId=cmy5tf1cf004mc1cga7d7fhh4&excludeStatus=CLOSED,VOIDED&pageSize=20",
+      "path": "/api/floor/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/pos/orders?tableId=cmy5xhsn5004m10m4tfzu64am&excludeStatus=CLOSED,VOIDED&pageSize=20",
       "status": 200
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/menu/availability?since=2026-12-27T12%3A18%3A59.434Z",
+      "path": "/api/menu/availability?since=2026-12-27T14%3A13%3A42.179Z",
       "status": 200
     }
   ],
