@@ -63,7 +63,7 @@
   },
   "tomatoes": 9500,
   "Store-Count start 1280x800 · actions off screen": [],
-  "Store-Count start 1280x800 · controls hit-tested": 10,
+  "Store-Count start 1280x800 · controls hit-tested": 8,
   "Store-Count start 1280x800": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -89,7 +89,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 15,
+    "checkedText": 11,
     "checkedTargets": 8
   }
 }

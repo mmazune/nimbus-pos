@@ -307,8 +307,12 @@ export function DayCloseScreen() {
       onPhoneBack={() => void router.push("/manager/overview")}
       phoneFooter={<div className="bg-kit-card px-kit-16 pb-kit-16 pt-kit-12 shadow-kit-foot">{closeButton(true)}</div>}
     >
-      {(phone) =>
-        status.isError ? (
+      {(phone) => (
+        <>
+        {/* J1 (rule 26, D36): the open sheet sits outside the loading branch, so a refetch that
+            briefly empties the status never throws it (and the typed reason) away. */}
+        {sheetEl(phone)}
+        {status.isError ? (
           <Failed what="The day's loose ends" onRetry={() => void status.refetch()} />
         ) : !status.data ? (
           <Skeleton rows={5} />
@@ -407,10 +411,10 @@ export function DayCloseScreen() {
                 </div>
               </Section>
             </div>
-            {sheetEl(phone)}
           </>
-        )
-      }
+        )}
+        </>
+      )}
     </BackOfficeShell>
   );
 }

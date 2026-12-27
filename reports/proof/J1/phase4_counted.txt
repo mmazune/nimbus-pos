@@ -1,0 +1,2 @@
+10:01:38 frozen source: 68142a48
+10:38:30 t12 ten alone: exit 1

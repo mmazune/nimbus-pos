@@ -1,12 +1,12 @@
 {
   "myDay": {
     "before": {
-      "sales": "UGX 482,600",
-      "served": "11"
+      "sales": "UGX 732,600",
+      "served": "13"
     },
     "after": {
-      "sales": "UGX 524,600",
-      "served": "12"
+      "sales": "UGX 774,600",
+      "served": "14"
     },
     "orderTotal": "42000"
   },
@@ -77,8 +77,8 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 24,
-    "checkedTargets": 12
+    "checkedText": 20,
+    "checkedTargets": 10
   },
   "waiter-me-390": {
     "viewport": "390x844",
@@ -91,8 +91,8 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 17,
-    "checkedTargets": 7
+    "checkedText": 16,
+    "checkedTargets": 6
   },
   "cashier-me-390": {
     "viewport": "390x844",
@@ -105,8 +105,8 @@
     "filled": [
       "Log out"
     ],
-    "checkedText": 24,
-    "checkedTargets": 9
+    "checkedText": 20,
+    "checkedTargets": 8
   },
   "supervisor-me-390": {
     "viewport": "390x844",

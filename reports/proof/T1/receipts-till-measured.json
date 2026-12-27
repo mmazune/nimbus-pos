@@ -27,8 +27,8 @@
   },
   "till-drawer-lines": [
     "Float at the start\n\n200,000",
-    "Cash payments in the branch, less refunds\n\n+ 913,600",
-    "Should be in the drawer\n\nUGX 1,113,600"
+    "Cash payments in the branch, less refunds\n\n+ 921,600",
+    "Should be in the drawer\n\nUGX 1,121,600"
   ],
   "till-1280": {
     "viewport": "1280x800",
@@ -81,8 +81,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 53,
-    "checkedTargets": 22
+    "checkedText": 68,
+    "checkedTargets": 27
   },
   "receipts-sheet-390": {
     "viewport": "390x844",
@@ -105,8 +105,8 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 23,
-    "checkedTargets": 13
+    "checkedText": 12,
+    "checkedTargets": 9
   },
   "till-390": {
     "viewport": "390x844",

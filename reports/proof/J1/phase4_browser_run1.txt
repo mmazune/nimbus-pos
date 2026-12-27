@@ -1,0 +1,3 @@
+loadmaster: #21705 `j1-browser` is waiting (weight 2, 2 jobs ahead) for 2 cores (3 of 3 in use) and `j1-api-4400` in its checkout (1 of 1 could be in use when #21701 `j1-suites` starts); running: #21692 `test` for 21m30s (usually 18m31s), #21703 `test-e2e` for 2m28s
+loadmaster: #21705 `j1-browser` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21705 `j1-browser` left the line without running (exit 143; waited 5m14s)

@@ -26,7 +26,7 @@
     "filled": [
       "Open Tab 9"
     ],
-    "checkedText": 63,
+    "checkedText": 62,
     "checkedTargets": 32
   },
   "tabs-area-1280": {
@@ -40,7 +40,7 @@
     "filled": [
       "New tab"
     ],
-    "checkedText": 56,
+    "checkedText": 55,
     "checkedTargets": 25
   },
   "tab": {
@@ -74,7 +74,7 @@
     "filled": [
       "Accept 1 table"
     ],
-    "checkedText": 156,
+    "checkedText": 155,
     "checkedTargets": 39
   },
   "handover-offer-1280": {
@@ -88,7 +88,7 @@
     "filled": [
       "Offer 1 table to Brian O."
     ],
-    "checkedText": 43,
+    "checkedText": 42,
     "checkedTargets": 16
   },
   "split-guest-1280": {
@@ -102,7 +102,7 @@
       "height": 800
     }
   },
-  "splitItemFrom": "cmy5chlih023bowe3kjfohr7k",
+  "splitItemFrom": "cmy5jyj9y023bvcjq3tq1kzwa",
   "t02Splits": 404,
   "phone-tabs-390": {
     "viewport": "390x844",
@@ -115,7 +115,7 @@
     "filled": [
       "New tab"
     ],
-    "checkedText": 40,
+    "checkedText": 39,
     "checkedTargets": 20
   }
 }
