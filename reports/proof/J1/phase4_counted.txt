@@ -35,3 +35,8 @@ NOTICE:  database "nimbus_event_j1_e2e_b" does not exist, skipping
 23:36:04 suites run 1 (source 9e3ff9dc, code 4dcf858a): exit 0
 23:57:44 suites run 2 (source 9e3ff9dc, code 4dcf858a): exit 0
 00:20:50 suites run 3 (source 9e3ff9dc, code 4dcf858a): exit 0
+00:45:35 web rebuilt on cd770b0f: exit 0
+00:47:01 night run 1 (source cd770b0f): exit 0  11 passed (47.8s) 
+00:48:24 night run 2 (source cd770b0f): exit 0  11 passed (44.3s) 
+00:49:41 night run 3 (source cd770b0f): exit 0  11 passed (43.0s) 
+00:50:29 databases nimbus_event_j1_* dropped: 13, left 0

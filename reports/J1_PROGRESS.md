@@ -12,7 +12,7 @@ Branch `j1/join` from `t14/screens-final` (`854764f9`). Folder `~/Code/nimbus-j1
 | 1 the join | merges done (`81c8e98f`); gates green on the joined tree (`reports/proof/J1/phase1_gates.txt`: typecheck ×2, api-build, api-unit 1353/1353, check-event, check-repo, check-secrets, check-ui, check-secrets-test); web build and the rerun on the last commit come in phase 4 | bc591170 |
 | 2 screens T15 changed | done: 14 lines on screen, `e2e/j1/section6.spec.ts` 23/23 with screens and night acts (`j1_specs_run_12.txt`); three reader rounds (D29) | d4f0052e |
 | 3 what T14 asked of the API | done: each line red first or settled (D17 mince, D30 refund key); S23 red 8 failed, green 20/20 | 42b81e2b |
-| 4 prove it | done: API both orders 0 failed; probes 20/20 ×3; browser suites ×3 on d4daabe1 (D40); the night ×3; load cases settled by D37; reader settled by R1 to R8; end gates in `final_gates.txt`. See `reports/J1_REPORT.md` | 3635beaf |
+| 4 prove it | done: API both orders 0 failed; probes 20/20 ×3; browser suites ×3 on the final code, 137 of 137 each (D41); the night ×3 on the final code; load cases settled by D37; reader settled by R1 to R8; end gates on cd770b0f in `final_gates.txt`. See `reports/J1_REPORT.md` | cd770b0f |
 
 ## Section 6 of T15's report, read as 14 lines (D4)
 

@@ -18,3 +18,22 @@ ancestor 411db22d of 3635beaf: yes
 ancestor aedd9747 of 3635beaf: yes
 token search in apps/web/src: 0 hits
 check-secrets-test exit 0: # pass 14, # fail 0; loadmaster: #22189 `check-secrets-test` passed in 0.2s (source 7daaa851)
+=== final end gates, commit cd770b0f (code 4dcf858a), 2026-12-28 00:21
+api-typecheck exit 0: loadmaster: #22310 `api-typecheck` passed in 9.3s (exit 0; waited 6m40s) 
+api-build exit 0: loadmaster: #22313 `api-build` passed in 13s (exit 0; waited 3m55s) 
+api-unit exit 0: Tests:       1358 passed, 1358 total loadmaster: #22315 `api-unit` passed in 34s (exit 0; waited 5.6s) 
+web-typecheck exit 0: loadmaster: #22316 `web-typecheck` passed in 13s (exit 0) 
+check-event exit 0: loadmaster: #22317 `check-event` passed in 0.7s (exit 0) 
+check-repo exit 0: loadmaster: #22318 `check-repo` passed in 0.5s (exit 0) 
+check-secrets exit 0: loadmaster: #22319 `check-secrets` passed in 0.8s (exit 0) 
+check-secrets-test exit 0: # pass 14 # fail 0 loadmaster: #22320 `check-secrets-test` passed in 0.2s (exit 0) 
+check-ui exit 0: loadmaster: #22321 `check-ui` passed in 0.5s (exit 0) 
+web-verify exit 0: loadmaster: #22322 `web-verify` passed in 12s (exit 0) 
+j1-web-stop exit 0
+web-build exit 0: loadmaster: #22324 `web-build` passed in 37s (exit 0)
+ccr ci (pnpm verify) exit 0: check:event green ccr ci: cd770b0 verified (verify, 3 steps, 1s) - uncommitted changes, so not stamped 
+ancestor 854764f9 of cd770b0f: yes
+ancestor 317d42b7 of cd770b0f: yes
+ancestor 411db22d of cd770b0f: yes
+ancestor aedd9747 of cd770b0f: yes
+token search in apps/web/src: 0 hits
