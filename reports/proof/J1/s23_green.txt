@@ -1,0 +1,60 @@
+qrun: `j1-browser` is a short task (usually 2 min): starting at once, alongside what is running.
+loadmaster: #21621 `j1-browser` started
+t8-stack: database nimbus_event_j1_f6ccb9c3
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 21088 on :4400, branch cmy5dpncr0003ci98noafrdlz
+
+Running 20 tests using 1 worker
+
+[1/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[2/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[3/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[4/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[5/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[6/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[7/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[8/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[9/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[10/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[11/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[12/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[13/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[14/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[15/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[16/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[17/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[18/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[19/20] [vp-1440x900] › e2e/t5/menu.spec.ts:37:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[20/20] [vp-1440x900] › e2e/t5/menu.spec.ts:137:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+  20 passed (4.1m)
+loadmaster: #21621 `j1-browser` passed in 4m45s (exit 0)
