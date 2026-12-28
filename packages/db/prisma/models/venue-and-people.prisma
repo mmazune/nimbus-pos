@@ -1,0 +1,854 @@
+// The venue and the people who sign in: organisations, branches and their settings, users,
+// roles and rights, memberships, sessions, invitations, PIN and password set-up, and the audit log.
+
+enum QuickPinTier {
+    LOW_6
+    HIGH_8
+}
+
+/// System user. Supports email/password, optional PIN login, and quick PIN login.
+model User {
+    id           String   @id @default(cuid())
+    email        String   @unique
+    passwordHash String   @map("password_hash")
+    pinHash      String?  @map("pin_hash")
+    firstName    String   @map("first_name")
+    lastName     String   @map("last_name")
+    isActive     Boolean  @default(true) @map("is_active")
+    createdAt    DateTime @default(now()) @map("created_at")
+    updatedAt    DateTime @updatedAt @map("updated_at")
+
+    // M3.1 — Quick PIN Login fields
+    displayName        String?       @map("display_name")
+    employeeCode       String?       @map("employee_code")
+    quickPinHash       String?       @map("quick_pin_hash")
+    pinLookupHash      String?       @unique @map("pin_lookup_hash")
+    pinLength          Int?          @map("pin_length")
+    pinTier            QuickPinTier? @map("pin_tier")
+    quickPinEnabled    Boolean       @default(false) @map("quick_pin_enabled")
+    lastPinChangedAt   DateTime?     @map("last_pin_changed_at")
+    pinLockedUntil     DateTime?     @map("pin_locked_until")
+    failedPinAttempts  Int           @default(0) @map("failed_pin_attempts")
+    avatarUrl          String?       @map("avatar_url")
+    quickPinIssuedAt   DateTime?     @map("quick_pin_issued_at")
+    quickPinIssuedById String?       @map("quick_pin_issued_by_id")
+
+    // BG1 — Invitation Acceptance + Password Lifecycle
+    mustChangePassword Boolean @default(false) @map("must_change_password")
+
+    // Relations
+    userRoles                      UserRole[]
+    sessions                       Session[]
+    refreshTokens                  RefreshToken[]
+    auditLogs                      AuditLog[]                  @relation("AuditActor")
+    memberships                    Membership[]
+    stockAdjustments               StockAdjustment[]
+    orders                         Order[]
+    discountsCreated               Discount[]                  @relation("DiscountCreatedBy")
+    discountsApproved              Discount[]                  @relation("DiscountApprovedBy")
+    discountsRejected              Discount[]                  @relation("DiscountRejectedBy")
+    paymentsEntered                Payment[]                   @relation("PaymentEnteredBy")
+    refundsCreated                 Refund[]                    @relation("RefundCreatedBy")
+    refundsApproved                Refund[]                    @relation("RefundApprovedBy")
+    shiftsOpened                   Shift[]                     @relation("ShiftOpenedBy")
+    shiftsClosed                   Shift[]                     @relation("ShiftClosedBy")
+    tillsOperated                  TillSession[]               @relation("TillOperator")
+    tillsOpened                    TillSession[]               @relation("TillOpenedBy")
+    tillsClosed                    TillSession[]               @relation("TillClosedBy")
+    cashMovementsCreated           CashMovement[]              @relation("CashMovementCreatedBy")
+    cashMovementsApproved          CashMovement[]              @relation("CashMovementApprovedBy")
+    shiftSummariesGenerated        ShiftCloseSummary[]         @relation("ShiftSummaryGeneratedBy")
+    reservationsCreated            Reservation[]               @relation("ReservationCreatedBy")
+    reservationsUpdated            Reservation[]               @relation("ReservationUpdatedBy")
+    depositsRecorded               ReservationDeposit[]        @relation("DepositRecordedBy")
+    reservationEventsActed         ReservationEvent[]          @relation("ReservationEventActor")
+    // M17 — Events + Booking + Ticketing
+    eventsCreated                  Event[]                     @relation("EventCreatedBy")
+    eventsUpdated                  Event[]                     @relation("EventUpdatedBy")
+    eventBookingsBooked            EventBooking[]              @relation("EventBookingBookedBy")
+    eventCheckInsActed             EventCheckIn[]              @relation("EventCheckInActor")
+    eventAuditLogsActed            EventAuditLog[]             @relation("EventAuditLogActor")
+    // M18 — Anomaly Detection
+    anomalyRulesCreated            AnomalyRule[]               @relation("AnomalyRuleCreatedBy")
+    anomalyRulesUpdated            AnomalyRule[]               @relation("AnomalyRuleUpdatedBy")
+    anomalyEventsActed             AnomalyEvent[]              @relation("AnomalyEventActor")
+    anomalyEventsAcked             AnomalyEvent[]              @relation("AnomalyEventAcknowledgedBy")
+    staffRiskSnapshots             StaffRiskSnapshot[]         @relation("StaffRiskSnapshotUser")
+    // M19 — Dashboards + KPI
+    kpiSubscriptions               KpiSubscription[]           @relation("KpiSubscriptionUser")
+    // M20 — Reports + Exports
+    reportRunsRequested            ReportRun[]                 @relation("ReportRunRequestedBy")
+    exportArtifactsGenerated       ExportArtifact[]            @relation("ExportArtifactGeneratedBy")
+    // M21 — Feedback + NPS
+    feedbacksAcknowledged          Feedback[]                  @relation("FeedbackAcknowledgedBy")
+    feedbacksResolved              Feedback[]                  @relation("FeedbackResolvedBy")
+    feedbackTagsCreated            FeedbackTag[]               @relation("FeedbackTagCreatedBy")
+    feedbackRequestsCreated        FeedbackRequest[]           @relation("FeedbackRequestCreatedBy")
+    // M22 — Documents + Uploads
+    documentsUploaded              Document[]                  @relation("DocumentUploadedBy")
+    documentsDeleted               Document[]                  @relation("DocumentDeletedBy")
+    documentLinksCreated           DocumentLink[]              @relation("DocumentLinkCreatedBy")
+    // M23 — HR Core
+    employee                       Employee?                   @relation("EmployeeUser")
+    contractsCreated               EmploymentContract[]        @relation("ContractCreatedBy")
+    contractsUpdated               EmploymentContract[]        @relation("ContractUpdatedBy")
+    // M24 — Attendance + Leave + Shift Swaps
+    attendanceRecords              AttendanceRecord[]          @relation("AttendanceUser")
+    leaveRequestsRequested         LeaveRequest[]              @relation("LeaveRequestedBy")
+    leaveRequestsReviewed          LeaveRequest[]              @relation("LeaveReviewedBy")
+    shiftSwapsApproved             ShiftSwapRequest[]          @relation("ShiftSwapApprovedBy")
+    // M25 — Scheduling + Templates + Duty Roster
+    schedulesPublished             Schedule[]                  @relation("SchedulePublishedBy")
+    // M26 — Payroll Engine + Pay Runs + Payslips
+    payRunsBuilt                   PayRun[]                    @relation("PayRunBuiltBy")
+    payRunsApproved                PayRun[]                    @relation("PayRunApprovedBy")
+    payRunsPaid                    PayRun[]                    @relation("PayRunPaidBy")
+    payrollAdjustmentsCreated      PayrollAdjustment[]         @relation("PayrollAdjustmentCreatedBy")
+    // M27 — Staff Insights + Awards + Promotion Suggestions
+    insightsGenerated              StaffInsightSnapshot[]      @relation("InsightGeneratedBy")
+    awardsCreated                  StaffAward[]                @relation("AwardCreatedBy")
+    promotionsGenerated            PromotionSuggestion[]       @relation("PromotionGeneratedBy")
+    promotionsDecided              PromotionSuggestion[]       @relation("PromotionDecidedBy")
+    // M28 — Accounting Foundation
+    fiscalPeriodsOpened            FiscalPeriod[]              @relation("FiscalPeriodOpenedBy")
+    fiscalPeriodsClosed            FiscalPeriod[]              @relation("FiscalPeriodClosedBy")
+    fiscalPeriodsLocked            FiscalPeriod[]              @relation("FiscalPeriodLockedBy")
+    // M29 — General Ledger + Journal Entries + Posting Engine
+    journalEntriesPosted           JournalEntry[]              @relation("JournalPostedBy")
+    // Backend gap batch 4 — B5.4-D1: posting-error resolve/dismiss
+    postingErrorsResolved          PostingError[]              @relation("PostingErrorResolvedBy")
+    // M34 — Accounts Payable
+    vendorBillsApproved            VendorBill[]                @relation("VendorBillApprovedBy")
+    vendorPaymentsMade             VendorPayment[]             @relation("VendorPaymentPaidBy")
+    remindersDismissed             PayableReminder[]           @relation("ReminderDismissedBy")
+    // M35 — Accounts Receivable
+    customerAccountsCreated        CustomerAccount[]           @relation("CustomerAccountCreatedBy")
+    invoicesIssued                 Invoice[]                   @relation("InvoiceIssuedBy")
+    invoicesCreated                Invoice[]                   @relation("InvoiceCreatedBy")
+    arReceiptsReceived             ArReceipt[]                 @relation("ArReceiptReceivedBy")
+    arCreditNotesIssued            ArCreditNote[]              @relation("ArCreditNoteIssuedBy")
+    // M36 — Bank Reconciliation + Period Close
+    bankStatementsImported         BankStatement[]             @relation("BankStatementImportedBy")
+    bankReconciliationsStarted     BankReconciliation[]        @relation("BankRecMatchedBy")
+    bankReconciliationsCompleted   BankReconciliation[]        @relation("BankRecCompletedBy")
+    periodCloseRunsCreated         PeriodCloseRun[]            @relation("PeriodCloseRunCreatedBy")
+    bankStatementLinesMatched      BankStatementLine[]         @relation("BankStatementLineMatchedBy")
+    manualBankEntriesCreated       ManualBankEntry[]           @relation("ManualBankEntryCreatedBy")
+    // M37 — Budgets + Forecasts + Procurement Advisory
+    budgetsCreated                 Budget[]                    @relation("BudgetCreatedBy")
+    budgetsUpdated                 Budget[]                    @relation("BudgetUpdatedBy")
+    forecastRunsCreated            ForecastRun[]               @relation("ForecastRunCreatedBy")
+    procurementSuggestionsReviewed ProcurementSuggestion[]     @relation("ProcurementSuggestionReviewedBy")
+    demandCalendarEntriesCreated   DemandCalendarEntry[]       @relation("DemandCalendarCreatedBy")
+    demandCalendarEntriesUpdated   DemandCalendarEntry[]       @relation("DemandCalendarUpdatedBy")
+    // M38 — Franchise + Multi-Branch Suite
+    branchBudgetRollupsGenerated   BranchBudgetRollup[]        @relation("BranchBudgetRollupGeneratedBy")
+    transfersRequested             InterBranchTransfer[]       @relation("TransferRequestedBy")
+    transfersApproved              InterBranchTransfer[]       @relation("TransferApprovedBy")
+    hqDigestSubscriptions          HqDigestSubscription[]      @relation("HqDigestSubscriptionUser")
+    // M38.1 — Franchise Analytics + Consolidation
+    consolidationRunsGenerated     FranchiseConsolidationRun[] @relation("ConsolidationRunGeneratedBy")
+    // M39 — Billing + Subscription Plans + Dev Portal
+    apiKeysCreated                 ApiKey[]                    @relation("ApiKeyCreatedBy")
+    apiKeysRevoked                 ApiKey[]                    @relation("ApiKeyRevokedBy")
+    webhookEndpointsCreated        WebhookEndpoint[]           @relation("WebhookEndpointCreatedBy")
+    supportSessionsOpened          SupportSession[]            @relation("SupportSessionOpenedBy")
+    supportSessionsClosed          SupportSession[]            @relation("SupportSessionClosedBy")
+    devAdmin                       DevAdmin?                   @relation("DevAdminUser")
+
+    @@map("users")
+}
+
+enum RoleLevel {
+    L1
+    L2
+    L3
+    L4
+    L5
+}
+
+enum JobRole {
+    OWNER
+    MANAGER
+    ACCOUNTANT
+    PROCUREMENT
+    STOCK_MANAGER
+    SUPERVISOR
+    CASHIER
+    CHEF
+    WAITER
+    BARTENDER
+    EVENT_MANAGER
+}
+
+/// Named role with a hierarchical level and optional job role.
+model Role {
+    id          String    @id @default(cuid())
+    name        String    @unique
+    description String?
+    level       RoleLevel
+    jobRole     JobRole?  @map("job_role")
+    isActive    Boolean   @default(true) @map("is_active")
+    createdAt   DateTime  @default(now()) @map("created_at")
+    updatedAt   DateTime  @updatedAt @map("updated_at")
+
+    // Relations
+    userRoles       UserRole[]
+    rolePermissions RolePermission[]
+    memberships     Membership[]
+
+    @@map("roles")
+}
+
+/// A named permission string (resource:action pattern).
+model Permission {
+    id          String   @id @default(cuid())
+    action      String   @unique
+    description String?
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+
+    // Relations
+    rolePermissions RolePermission[]
+
+    @@map("permissions")
+}
+
+/// Many-to-many: role ↔ permission.
+model RolePermission {
+    id           String   @id @default(cuid())
+    roleId       String   @map("role_id")
+    permissionId String   @map("permission_id")
+    createdAt    DateTime @default(now()) @map("created_at")
+
+    role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+    permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+    @@unique([roleId, permissionId])
+    @@map("role_permissions")
+}
+
+/// Many-to-many: user ↔ role assignment.
+/// orgId/branchId nullable now; will be scoped in M3.
+model UserRole {
+    id        String   @id @default(cuid())
+    userId    String   @map("user_id")
+    roleId    String   @map("role_id")
+    orgId     String?  @map("org_id")
+    branchId  String?  @map("branch_id")
+    createdAt DateTime @default(now()) @map("created_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, roleId, orgId, branchId])
+    @@map("user_roles")
+}
+
+enum SessionPlatform {
+    WEB_BACKOFFICE
+    POS_DESKTOP
+    MOBILE_APP
+    KDS_SCREEN
+    DEV_PORTAL
+    OTHER
+}
+
+enum SessionSource {
+    PASSWORD
+    PIN
+    API_KEY
+    SSO
+    WEBAUTHN
+}
+
+/// Tracks an active login session.
+model Session {
+    id             String          @id @default(cuid())
+    userId         String          @map("user_id")
+    orgId          String?         @map("org_id")
+    branchId       String?         @map("branch_id")
+    jti            String          @unique
+    platform       SessionPlatform
+    source         SessionSource
+    ipAddress      String?         @map("ip_address")
+    userAgent      String?         @map("user_agent")
+    lastActivityAt DateTime        @default(now()) @map("last_activity_at")
+    expiresAt      DateTime        @map("expires_at")
+    revokedAt      DateTime?       @map("revoked_at")
+    revokedById    String?         @map("revoked_by_id")
+    revokedReason  String?         @map("revoked_reason")
+    createdAt      DateTime        @default(now()) @map("created_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@map("sessions")
+}
+
+/// Persisted refresh token supporting rotation and revocation.
+model RefreshToken {
+    id           String    @id @default(cuid())
+    userId       String    @map("user_id")
+    tokenHash    String    @unique @map("token_hash")
+    family       String
+    sessionId    String    @map("session_id")
+    expiresAt    DateTime  @map("expires_at")
+    revokedAt    DateTime? @map("revoked_at")
+    replacedById String?   @map("replaced_by_id")
+    createdAt    DateTime  @default(now()) @map("created_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([family])
+    @@map("refresh_tokens")
+}
+
+/// Immutable audit trail for security and sensitive events.
+model AuditLog {
+    id          String   @id @default(cuid())
+    actorUserId String?  @map("actor_user_id")
+    action      String
+    entityType  String   @map("entity_type")
+    entityId    String?  @map("entity_id")
+    metadata    Json?
+    ipAddress   String?  @map("ip_address")
+    userAgent   String?  @map("user_agent")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+    @@index([actorUserId])
+    @@index([action])
+    @@index([entityType])
+    @@map("audit_logs")
+}
+
+enum OrganizationStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+}
+
+/// Tenant root entity. All business data is ultimately scoped to an organization.
+model Organization {
+    id        String             @id @default(cuid())
+    name      String
+    slug      String             @unique
+    legalName String?            @map("legal_name")
+    taxId     String?            @map("tax_id")
+    status    OrganizationStatus @default(ACTIVE)
+    createdAt DateTime           @default(now()) @map("created_at")
+    updatedAt DateTime           @updatedAt @map("updated_at")
+
+    branches                    Branch[]
+    memberships                 Membership[]
+    settings                    OrgSettings?
+    exchangeRates               ExchangeRate[]
+    floorPlans                  FloorPlan[]
+    tables                      Table[]
+    categories                  Category[]
+    taxCategories               TaxCategory[]
+    menuItems                   MenuItem[]
+    menuBrowseGroups            MenuBrowseGroup[]
+    modifierGroups              ModifierGroup[]
+    inventoryItems              InventoryItem[]
+    recipeIngredients           RecipeIngredient[]
+    stockBatches                StockBatch[]
+    stockAdjustments            StockAdjustment[]
+    orders                      Order[]
+    kdsTickets                  KdsTicket[]
+    kdsSlaConfigs               KdsSlaConfig[]
+    discounts                   Discount[]
+    payments                    Payment[]
+    paymentIntents              PaymentIntent[]
+    refunds                     Refund[]
+    shifts                      Shift[]
+    tillSessions                TillSession[]
+    cashMovements               CashMovement[]
+    shiftCloseSummaries         ShiftCloseSummary[]
+    reservations                Reservation[]
+    reservationDeposits         ReservationDeposit[]
+    reservationEvents           ReservationEvent[]
+    // M17 — Events
+    events                      Event[]
+    eventTicketClasses          EventTicketClass[]
+    eventBookings               EventBooking[]
+    eventTickets                EventTicket[]
+    eventCheckIns               EventCheckIn[]
+    eventAuditLogs              EventAuditLog[]
+    // M18 — Anomaly Detection
+    anomalyRules                AnomalyRule[]
+    riskThresholds              RiskThreshold[]
+    anomalyEvents               AnomalyEvent[]
+    staffRiskSnapshots          StaffRiskSnapshot[]
+    // M19 — Dashboards + KPI
+    kpiSnapshots                KpiSnapshot[]
+    kpiSubscriptions            KpiSubscription[]
+    // M20 — Reports + Exports
+    reportRuns                  ReportRun[]
+    exportArtifacts             ExportArtifact[]
+    // M21 — Feedback + NPS
+    feedbacks                   Feedback[]
+    feedbackTags                FeedbackTag[]
+    npsSummaries                NpsSummary[]
+    feedbackRequests            FeedbackRequest[]
+    // M22 — Documents + Uploads
+    documents                   Document[]
+    documentLinks               DocumentLink[]
+    storageProviderConfigs      StorageProviderConfig[]
+    // M23 — HR Core
+    employees                   Employee[]
+    employmentContracts         EmploymentContract[]
+    positions                   Position[]
+    compensationProfiles        CompensationProfile[]
+    // M24 — Attendance + Leave + Shift Swaps
+    attendanceRecords           AttendanceRecord[]
+    leaveRequests               LeaveRequest[]
+    shiftSwapRequests           ShiftSwapRequest[]
+    attendancePolicies          AttendancePolicy[]
+    // M25 — Scheduling + Templates + Duty Roster
+    shiftTemplates              ShiftTemplate[]
+    schedules                   Schedule[]
+    scheduleAssignments         ScheduleAssignment[]
+    coverageRules               CoverageRule[]
+    // M26 — Payroll Engine + Pay Runs + Payslips
+    payComponents               PayComponent[]
+    payrollAdjustments          PayrollAdjustment[]
+    payRuns                     PayRun[]
+    paySlips                    PaySlip[]
+    // M27 — Staff Insights + Awards + Promotion Suggestions
+    staffInsightSnapshots       StaffInsightSnapshot[]
+    staffAwards                 StaffAward[]
+    promotionSuggestions        PromotionSuggestion[]
+    // M28 — Accounting Foundation
+    accounts                    Account[]
+    costCenters                 CostCenter[]
+    fiscalPeriods               FiscalPeriod[]
+    postingSourceMaps           PostingSourceMap[]
+    taxLedgerConfigs            TaxLedgerConfig[]
+    // M29 — General Ledger + Journal Entries + Posting Engine
+    journalEntries              JournalEntry[]
+    journalLines                JournalLine[]
+    postingRuns                 PostingRun[]
+    postingErrors               PostingError[]
+    // M34 — Accounts Payable
+    suppliers                   Supplier[]
+    vendorBills                 VendorBill[]
+    vendorBillLines             VendorBillLine[]
+    vendorPayments              VendorPayment[]
+    vendorPaymentAllocations    VendorPaymentAllocation[]
+    creditNotes                 CreditNote[]
+    recurringBillProfiles       RecurringBillProfile[]
+    payableReminders            PayableReminder[]
+    // M35 — Accounts Receivable
+    customerAccounts            CustomerAccount[]
+    invoices                    Invoice[]
+    invoiceLines                InvoiceLine[]
+    arReceipts                  ArReceipt[]
+    receiptAllocations          ReceiptAllocation[]
+    arCreditNotes               ArCreditNote[]
+    // M36 — Bank Reconciliation + Period Close
+    bankAccounts                BankAccount[]
+    bankStatements              BankStatement[]
+    bankStatementLines          BankStatementLine[]
+    bankReconciliations         BankReconciliation[]
+    periodCloseRuns             PeriodCloseRun[]
+    manualBankEntries           ManualBankEntry[]
+    // M37 — Budgets + Forecasts + Procurement Advisory
+    budgets                     Budget[]
+    forecastRuns                ForecastRun[]
+    procurementSuggestions      ProcurementSuggestion[]
+    demandCalendarEntries       DemandCalendarEntry[]
+    // M38 — Franchise + Multi-Branch Suite
+    franchiseRankings           FranchiseRanking[]
+    branchBudgetRollups         BranchBudgetRollup[]
+    interBranchTransfers        InterBranchTransfer[]
+    hqDigestSubscriptions       HqDigestSubscription[]
+    // M38.1 — Franchise Analytics + Consolidation
+    franchiseKpiSnapshots       FranchiseKpiSnapshot[]
+    franchiseConsolidationRuns  FranchiseConsolidationRun[]
+    branchPerformanceScorecards BranchPerformanceScorecard[]
+    wasteBenchmarkSnapshots     WasteBenchmarkSnapshot[]
+    // M39 — Billing + Subscription Plans + Dev Portal
+    subscription                Subscription?
+    usageMeters                 UsageMeter[]
+    apiKeys                     ApiKey[]
+    integrationAccessLogs       IntegrationAccessLog[]
+    webhookEndpoints            WebhookEndpoint[]
+    supportSessions             SupportSession[]
+    // M39 Reconstruction — SaaS Billing + Onboarding + Merchant + Public Commerce + Ops
+    pesapalTransactions         PesapalTransaction[]
+    onboardingProgress          OnboardingProgress?
+    merchantPaymentConfig       MerchantPaymentConfig?
+    publicProfiles              PublicProfile[]
+    publicEvents                PublicEvent[]
+    reservationHolds            ReservationHold[]
+    eventBookingHolds           EventBookingHold[]
+    pendingPaymentIntents       PendingPaymentIntent[]
+    // M40 — Alerts + Digests + Real-Time Owner Views
+    alertRules                  AlertRule[]
+    alertChannels               AlertChannel[]
+    alertDeliveries             AlertDelivery[]
+    digestSchedules             DigestSchedule[]
+    ownerLiveEvents             OwnerLiveEvent[]
+    // M41 — Reliability Layer
+    idempotencyKeys             IdempotencyKey[]
+    syncJobs                    SyncJob[]
+    syncConflicts               SyncConflict[]
+    // M42 — Feature Flags + Maintenance Windows + Training Mode
+    featureFlags                FeatureFlag[]
+    maintenanceWindows          MaintenanceWindow[]
+    trainingSessions            TrainingSession[]
+    flagAudits                  FlagAudit[]
+
+    @@map("organizations")
+}
+
+enum BranchStatus {
+    ACTIVE
+    INACTIVE
+    CLOSED
+}
+
+/// Physical store / location unit within an organization.
+model Branch {
+    id             String       @id @default(cuid())
+    organizationId String       @map("organization_id")
+    name           String
+    code           String?
+    slug           String?
+    timezone       String       @default("UTC")
+    currencyCode   String       @default("USD") @map("currency_code")
+    address        String?
+    phone          String?
+    email          String?
+    status         BranchStatus @default(ACTIVE)
+    createdAt      DateTime     @default(now()) @map("created_at")
+    updatedAt      DateTime     @updatedAt @map("updated_at")
+
+    organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    memberships                 Membership[]
+    floorPlans                  FloorPlan[]
+    tables                      Table[]
+    categories                  Category[]
+    taxCategories               TaxCategory[]
+    menuItems                   MenuItem[]
+    menuBrowseGroups            MenuBrowseGroup[]
+    modifierGroups              ModifierGroup[]
+    inventoryItems              InventoryItem[]
+    recipeIngredients           RecipeIngredient[]
+    stockBatches                StockBatch[]
+    stockAdjustments            StockAdjustment[]
+    orders                      Order[]
+    kdsTickets                  KdsTicket[]
+    kdsSlaConfigs               KdsSlaConfig[]
+    discounts                   Discount[]
+    payments                    Payment[]
+    paymentIntents              PaymentIntent[]
+    refunds                     Refund[]
+    shifts                      Shift[]
+    tillSessions                TillSession[]
+    cashMovements               CashMovement[]
+    shiftCloseSummaries         ShiftCloseSummary[]
+    reservations                Reservation[]
+    reservationDeposits         ReservationDeposit[]
+    reservationEvents           ReservationEvent[]
+    // M17 — Events
+    events                      Event[]
+    eventTicketClasses          EventTicketClass[]
+    eventBookings               EventBooking[]
+    eventTickets                EventTicket[]
+    eventCheckIns               EventCheckIn[]
+    eventAuditLogs              EventAuditLog[]
+    // M18 — Anomaly Detection
+    anomalyRules                AnomalyRule[]
+    riskThresholds              RiskThreshold[]
+    anomalyEvents               AnomalyEvent[]
+    staffRiskSnapshots          StaffRiskSnapshot[]
+    // M19 — Dashboards + KPI
+    kpiSnapshots                KpiSnapshot[]
+    kpiSubscriptions            KpiSubscription[]
+    // M20 — Reports + Exports
+    reportRuns                  ReportRun[]
+    exportArtifacts             ExportArtifact[]
+    // M21 — Feedback + NPS
+    feedbacks                   Feedback[]
+    feedbackTags                FeedbackTag[]
+    npsSummaries                NpsSummary[]
+    feedbackRequests            FeedbackRequest[]
+    // M22 — Documents + Uploads
+    documents                   Document[]
+    documentLinks               DocumentLink[]
+    // M23 — HR Core
+    employees                   Employee[]
+    employmentContracts         EmploymentContract[]
+    positions                   Position[]
+    compensationProfiles        CompensationProfile[]
+    // M24 — Attendance + Leave + Shift Swaps
+    attendanceRecords           AttendanceRecord[]
+    leaveRequests               LeaveRequest[]
+    shiftSwapRequests           ShiftSwapRequest[]
+    attendancePolicies          AttendancePolicy[]
+    // M25 — Scheduling + Templates + Duty Roster
+    shiftTemplates              ShiftTemplate[]
+    schedules                   Schedule[]
+    scheduleAssignments         ScheduleAssignment[]
+    coverageRules               CoverageRule[]
+    // M26 — Payroll Engine + Pay Runs + Payslips
+    payComponents               PayComponent[]
+    payrollAdjustments          PayrollAdjustment[]
+    payRuns                     PayRun[]
+    paySlips                    PaySlip[]
+    // M27 — Staff Insights + Awards + Promotion Suggestions
+    staffInsightSnapshots       StaffInsightSnapshot[]
+    staffAwards                 StaffAward[]
+    promotionSuggestions        PromotionSuggestion[]
+    // M28 — Accounting Foundation
+    accounts                    Account[]
+    costCenters                 CostCenter[]
+    // M29 — General Ledger + Journal Entries + Posting Engine
+    journalEntries              JournalEntry[]
+    postingRuns                 PostingRun[]
+    postingErrors               PostingError[]
+    // M34 — Accounts Payable
+    suppliers                   Supplier[]
+    vendorBills                 VendorBill[]
+    vendorPayments              VendorPayment[]
+    creditNotes                 CreditNote[]
+    recurringBillProfiles       RecurringBillProfile[]
+    payableReminders            PayableReminder[]
+    // M35 — Accounts Receivable
+    customerAccounts            CustomerAccount[]
+    invoices                    Invoice[]
+    arReceipts                  ArReceipt[]
+    arCreditNotes               ArCreditNote[]
+    // M36 — Bank Reconciliation + Period Close
+    bankAccounts                BankAccount[]
+    bankStatements              BankStatement[]
+    bankReconciliations         BankReconciliation[]
+    periodCloseRuns             PeriodCloseRun[]
+    manualBankEntries           ManualBankEntry[]
+    // M37 — Budgets + Forecasts + Procurement Advisory
+    budgets                     Budget[]
+    forecastRuns                ForecastRun[]
+    procurementSuggestions      ProcurementSuggestion[]
+    demandCalendarEntries       DemandCalendarEntry[]
+    // M38 — Franchise + Multi-Branch Suite
+    franchiseRankings           FranchiseRanking[]
+    transfersFrom               InterBranchTransfer[]        @relation("TransferFromBranch")
+    transfersTo                 InterBranchTransfer[]        @relation("TransferToBranch")
+    // M38.1 — Franchise Analytics + Consolidation
+    branchPerformanceScorecards BranchPerformanceScorecard[]
+    wasteBenchmarkSnapshots     WasteBenchmarkSnapshot[]
+    // M39 Reconstruction — Public Commerce
+    publicProfiles              PublicProfile[]
+    publicEvents                PublicEvent[]
+    reservationHolds            ReservationHold[]
+    eventBookingHolds           EventBookingHold[]
+    // M40 — Alerts + Digests + Real-Time Owner Views
+    alertRules                  AlertRule[]
+    digestSchedules             DigestSchedule[]
+    ownerLiveEvents             OwnerLiveEvent[]
+    // M41 — Reliability Layer
+    syncJobs                    SyncJob[]
+    // M42 — Feature Flags + Maintenance Windows + Training Mode
+    featureFlags                FeatureFlag[]
+    maintenanceWindows          MaintenanceWindow[]
+    trainingSessions            TrainingSession[]
+
+    @@unique([organizationId, code])
+    @@index([organizationId])
+    @@map("branches")
+}
+
+enum MembershipStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+}
+
+/// Links a user to a branch within an organization with a specific role.
+model Membership {
+    id              String           @id @default(cuid())
+    userId          String           @map("user_id")
+    organizationId  String           @map("organization_id")
+    branchId        String           @map("branch_id")
+    roleId          String           @map("role_id")
+    status          MembershipStatus @default(ACTIVE)
+    isDefaultBranch Boolean          @default(false) @map("is_default_branch")
+    createdAt       DateTime         @default(now()) @map("created_at")
+    updatedAt       DateTime         @updatedAt @map("updated_at")
+
+    user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+    organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    role         Role         @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, branchId])
+    @@index([organizationId])
+    @@index([branchId])
+    @@index([userId])
+    @@map("memberships")
+}
+
+/// T9 phase 2 — sold out from stock (03 section 6 item 3): per venue, with a per-item override.
+enum StockAvailabilityMode {
+    OFF
+    WARN
+    BLOCK
+}
+
+/// Central org-level configuration. One row per organization.
+/// JSON fields:
+///   anomalyThresholds: { lateVoidMin: number, heavyDiscountUGX: number }
+///   platformAccess: { useRoleDefaults: boolean, overrides?: Record<string, string[]> }
+///   franchiseWeights: { [metric: string]: number }
+///   metadata: arbitrary org metadata (e.g. businessRegistration, logo)
+///   defaults: future catch-all for module defaults
+///   taxMatrix: { defaultVatPct: number, categories: { name: string, vatPct: number }[] }
+///   rounding: { mode: "NEAREST"|"UP"|"DOWN", increment: number }
+///   bookingPolicies: { requireDeposit: boolean, maxPartySize?: number, ... }
+///   attendance: { autoClockOutHours: number, ... }
+///   inventoryTolerance: { variancePct: number, ... }
+model OrgSettings {
+    id                        String   @id @default(cuid())
+    orgId                     String   @unique @map("org_id")
+    vatPercent                Decimal  @default(18.00) @map("vat_percent") @db.Decimal(5, 2)
+    currency                  String   @default("UGX")
+    discountApprovalThreshold Decimal  @default(5000) @map("discount_approval_threshold") @db.Decimal(10, 2)
+    reservationHoldMinutes    Int      @default(30) @map("reservation_hold_minutes")
+    receiptFooter             String?  @map("receipt_footer")
+    /// T13 phase 4: the venue's header on printed bills and receipts (lines, e.g. name, address, TIN).
+    receiptHeader             String?  @map("receipt_header")
+    metadata                  Json?
+    anomalyThresholds         Json?    @map("anomaly_thresholds")
+    platformAccess            Json?    @map("platform_access")
+    franchiseWeights          Json?    @map("franchise_weights")
+    showCostToChef            Boolean  @default(false) @map("show_cost_to_chef")
+    defaults                  Json?
+    baseCurrencyCode          String?  @map("base_currency_code")
+    taxMatrix                 Json?    @map("tax_matrix")
+    rounding                  Json?
+    bookingPolicies           Json?    @map("booking_policies")
+    attendance                Json?
+    inventoryTolerance        Json?    @map("inventory_tolerance")
+    // T6 — the wait before a request for approval climbs to managers, the till difference a
+    // supervisor must sign above, and the hour (Africa/Kampala) a business day ends.
+    approvalClimbMinutes      Int      @default(3) @map("approval_climb_minutes")
+    tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(12, 2)
+    businessDayEndsHour       Int      @default(5) @map("business_day_ends_hour")
+    // T6 — taking out of stock above this value needs a supervisor's PIN (01-decisions waiting point 6).
+    wasteValueLimit           Decimal  @default(50000) @map("waste_value_limit") @db.Decimal(12, 2)
+    // T6 phase 5 — a count line differing by more than the larger of these needs the manager's
+    // note; a delivery priced more than costChangePct away from expected goes on "Cost changed".
+    countVariancePct          Decimal  @default(2) @map("count_variance_pct") @db.Decimal(5, 2)
+    countVarianceValue        Decimal  @default(20000) @map("count_variance_value") @db.Decimal(12, 2)
+    costChangePct             Decimal  @default(10) @map("cost_change_pct") @db.Decimal(5, 2)
+    // T9 phase 2 — sold out from stock: OFF, WARN (default) or BLOCK for the venue.
+    stockAvailabilityMode     StockAvailabilityMode @default(WARN) @map("stock_availability_mode")
+    // T9 phase 5 — money exceptions (07 "Money"): the waiter's cap on an open item (above it a
+    // supervisor's PIN), a service charge added to every bill, and a tip line at payment.
+    openItemCap               Decimal  @default(20000) @map("open_item_cap") @db.Decimal(12, 2)
+    serviceChargePct          Decimal  @default(0) @map("service_charge_pct") @db.Decimal(5, 2)
+    tipsAtPayment             Boolean  @default(false) @map("tips_at_payment")
+    createdAt                 DateTime @default(now()) @map("created_at")
+    updatedAt                 DateTime @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@map("org_settings")
+}
+
+enum InvitationStatus {
+    PENDING
+    ACCEPTED
+    REVOKED
+    EXPIRED
+}
+
+/// BG1 — Tracked invitation row (replaces stateless tokens from M39.2 onboarding).
+/// Persisted so resend / revoke / accept can be audited and idempotent.
+/// FK columns reference users/orgs/branches/roles at the DB level; no Prisma
+/// back-relations are declared to keep the User/Org/Branch/Role models stable.
+model Invitation {
+    id             String           @id @default(cuid())
+    organizationId String           @map("organization_id")
+    branchId       String           @map("branch_id")
+    roleId         String           @map("role_id")
+    email          String
+    firstName      String?          @map("first_name")
+    lastName       String?          @map("last_name")
+    tokenHash      String           @unique @map("token_hash")
+    status         InvitationStatus @default(PENDING)
+    expiresAt      DateTime         @map("expires_at")
+    acceptedAt     DateTime?        @map("accepted_at")
+    acceptedById   String?          @map("accepted_by_id")
+    revokedAt      DateTime?        @map("revoked_at")
+    revokedById    String?          @map("revoked_by_id")
+    revokedReason  String?          @map("revoked_reason")
+    resendCount    Int              @default(0) @map("resend_count")
+    lastResentAt   DateTime?        @map("last_resent_at")
+    invitedById    String           @map("invited_by_id")
+    membershipId   String?          @map("membership_id")
+    userId         String?          @map("user_id")
+    metadata       Json?
+    createdAt      DateTime         @default(now()) @map("created_at")
+    updatedAt      DateTime         @updatedAt @map("updated_at")
+
+    @@index([organizationId, status])
+    @@index([branchId])
+    @@index([email])
+    @@map("invitations")
+}
+
+enum PasswordResetPurpose {
+    FORGOT_PASSWORD
+    INVITATION_FIRST_LOGIN
+    FORCE_RESET_BY_ADMIN
+}
+
+/// BG1 — Single-use password reset / first-login token.
+/// Token value is hashed (SHA-256) before persistence.
+model PasswordResetToken {
+    id            String               @id @default(cuid())
+    userId        String               @map("user_id")
+    tokenHash     String               @unique @map("token_hash")
+    purpose       PasswordResetPurpose @default(FORGOT_PASSWORD)
+    expiresAt     DateTime             @map("expires_at")
+    consumedAt    DateTime?            @map("consumed_at")
+    invalidatedAt DateTime?            @map("invalidated_at")
+    ipAddress     String?              @map("ip_address")
+    userAgent     String?              @map("user_agent")
+    metadata      Json?
+    createdAt     DateTime             @default(now()) @map("created_at")
+
+    @@index([userId, purpose])
+    @@index([expiresAt])
+    @@map("password_reset_tokens")
+}
+
+enum PinSetupPurpose {
+    ONBOARDING
+    RESET
+}
+
+/// T6 — one-time PIN setup token. A manager starts onboarding or a PIN reset; the person
+/// opens it on the POS and types their own PIN twice. The PIN is never in any response,
+/// log or audit row; only this token's SHA-256 is stored. Single use, short-lived.
+model PinSetupToken {
+    id            String          @id @default(cuid())
+    userId        String          @map("user_id")
+    branchId      String          @map("branch_id")
+    tokenHash     String          @unique @map("token_hash")
+    purpose       PinSetupPurpose
+    issuedById    String          @map("issued_by_id")
+    expiresAt     DateTime        @map("expires_at")
+    consumedAt    DateTime?       @map("consumed_at")
+    invalidatedAt DateTime?       @map("invalidated_at")
+    createdAt     DateTime        @default(now()) @map("created_at")
+
+    @@index([userId, consumedAt])
+    @@map("pin_setup_tokens")
+}

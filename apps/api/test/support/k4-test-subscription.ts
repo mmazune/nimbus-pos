@@ -1,4 +1,4 @@
-// K4 part 6: the billing and HMS specs (quarantined since T6) need a Nimbus plan and a
+// The billing and HMS specs (quarantined since T6) need a Nimbus plan and a
 // subscription for the organisation they test, and no seed has ever made one. Seeding Nimbus's
 // plans would mean inventing prices, so the specs make their own: a test plan at price 0 with
 // high limits, named as a test, and a subscription for the organisation, only when it has none.

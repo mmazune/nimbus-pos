@@ -1,8 +1,8 @@
-// T13 — no existing answer lost a field (T13 Done-when 4).
-// The key paths of T9's new answers were recorded at T9's head (product code of 3cf8f80, the
+// No existing answer lost a field (T13 Done-when 4).
+// The key paths of the new answers were recorded at the head (product code of 3cf8f80, the
 // review commit 7505a2d), before any T13 product change, into test/fixtures/t9-answer-shapes.json
 // (T13_RECORD=1 writes it). This test asks the same questions today and fails if any recorded
-// key path is missing. New keys are fine. T6's answers stay held by t9-contract.
+// key path is missing. New keys are fine. the answers stay held by t9-contract.
 import * as fs from 'fs';
 import * as path from 'path';
 import { bootWorld, T2World } from './support/t2-helpers';

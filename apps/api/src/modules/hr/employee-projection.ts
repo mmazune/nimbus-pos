@@ -19,17 +19,14 @@ import { Prisma } from '@prisma/client';
  *     `pos:hr:compensation:read` (the existing compensation-grade permission that already
  *     gates `GET /api/hr/compensation-profiles`). No new permission was invented or seeded.
  *
- * ⚠️ Updated 2026-08-22 (Track B6): the note this docblock originally carried — "the
- * seeded role matrix grants `pos:hr:compensation:read` to Owner, Manager AND
- * Accountant" — is now stale on the CURRENT seed.ts source. FU-1 (the 2026-08-20
- * permissions cutover) removed `pos:hr:compensation:read` from Manager via
- * `REVOKED_ROLE_PERMISSIONS`; `?view=full` now correctly 403s for Manager on a freshly
- * seeded database (live-verified, Track B6). What this module guarantees is unchanged:
+ * `pos:hr:compensation:read` is held by Owner and Accountant only, never Manager (its line in
+ * packages/db/prisma/rights.ts), so `?view=full` answers 403 to a Manager. What this module
+ * guarantees does not depend on that:
  * the DEFAULT wire payload — the one a Staff directory fetches — carries no
  * compensation and no personal PII for anybody, regardless of role or grant.
  * ⚠️ Separately, and NOT fixed by source or by this comment: the shared-Neon database
  * has never had the FU-1 revocation re-seeded, so a Manager token there still holds
- * `pos:hr:compensation:read` and can reach `?view=full` today — finding C-30.
+ * `pos:hr:compensation:read` and can reach `?view=full` today — finding.
  */
 
 export const COMPENSATION_READ_PERMISSION = 'pos:hr:compensation:read';

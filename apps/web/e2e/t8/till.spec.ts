@@ -1,12 +1,12 @@
 /**
- * T8 phase 1 — the till's difference and its sign-off (T6: over the venue's limit, a supervisor signs),
- * and T6's requests for approval in Approvals.
+ * The till's difference and its sign-off (T6: over the venue's limit, a supervisor signs),
+ * and the requests for approval in Approvals.
  *
  * 1. A cashier counts her till UGX 20,000 short (limit UGX 10,000): the count waits; the supervisor
  *    types their own PIN on her terminal. Before that the cashier reloads: the waiting count is still
  *    there and still asks for the sign-off. After the PIN the till is closed, signed by the supervisor.
  * 2. A second cashier's short count waits; the supervisor answers it from Approvals and declines:
- *    the till opens again for a recount (T6 D12).
+ *    the till opens again for a recount.
  * Server checked each time. No PIN is in any answer, page or log line (the run's PIN scan, and here).
  */
 import { expect, test } from "@playwright/test";
@@ -50,7 +50,7 @@ test("a till UGX 20,000 short waits; after a reload it still waits; the supervis
   await expect(page.locator("[data-till-waiting]")).toBeVisible();
   await shot8(page, "phase1-Till-waiting-after-reload-1280x800.png");
   await rule10(page, "Till waiting after reload 1280", log);
-  // T11 (T9 RT6 R6): the demo venue's till for cashier1 was opened by supervisor1, and whoever
+  // The demo venue's till for cashier1 was opened by supervisor1, and whoever
   // opened or works a drawer never signs its difference, so the second supervisor signs.
   await page.locator("[data-till-waiting]").getByRole("button", { name: "A supervisor signs here" }).click();
   for (const d of venuePerson("supervisor2").pin) await page.locator("[data-pin-pad]").getByRole("button", { name: d, exact: true }).click();
@@ -79,7 +79,7 @@ test("a second short count waits in Approvals; the supervisor declines it there 
   const card = page.locator(`[data-approval-request="${r.signOff.approvalRequestId}"]`);
   await expect(card).toContainText("Till difference");
   await shot8(page, "phase1-Approvals-requests-1280x800.png");
-  // T14: a request is a row of the list; Approve and Decline are in its panel (drawing Supervisor-Approvals).
+  // A request is a row of the list; Approve and Decline are in its panel (drawing Supervisor-Approvals).
   await card.getByRole("button").first().click();
   await page.locator(`[data-approval="request:${r.signOff.approvalRequestId}"]`).getByRole("button", { name: "Decline" }).click();
   await expect(page.getByText("Till difference declined.")).toBeVisible();

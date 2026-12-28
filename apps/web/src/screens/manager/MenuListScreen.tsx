@@ -18,7 +18,7 @@ function q(v: string | string[] | undefined) {
 /**
  * Menu (drawings Manager-Menu-List, Manager-Menu-List-Phone): Food or Drinks,
  * then a group; search across the whole menu; today's state of each item, with
- * sold out as its own view. A row opens the item. On T2's workspace and the
+ * sold out as its own view. A row opens the item. On the workspace and the
  * menu items list (how each is sold).
  */
 export function MenuListScreen() {

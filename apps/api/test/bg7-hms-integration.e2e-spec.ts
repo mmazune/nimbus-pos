@@ -6,7 +6,7 @@ import { PrismaService } from '../src/common/prisma';
 import { testSubscription } from './support/k4-test-subscription';
 
 /**
- * BG7 — HMS Integration façade (e2e).
+ * HMS Integration façade (e2e).
  *
  * Validates the inbound API-key auth path and the read-only /api/hms/*
  * façade. Covers:
@@ -62,7 +62,7 @@ describe('BG7 HMS Integration (e2e)', () => {
         const ctx = me.body.context ?? me.body.memberships?.[0];
         orgId = ctx.defaultOrganizationId ?? ctx.organizationId ?? ctx.orgId;
         branchId = ctx.defaultBranchId ?? ctx.branchId;
-        // K4: minting a key checks the plan; no seed makes one, so the spec brings its own.
+        // Minting a key checks the plan; no seed makes one, so the spec brings its own.
         removeSubscription = await testSubscription(prisma, orgId, 'bg7');
 
         // Mint three keys: org-wide, branch-scoped, and one we'll revoke.
@@ -94,7 +94,7 @@ describe('BG7 HMS Integration (e2e)', () => {
         await request(app.getHttpServer())
             .post(`/api/dev/api-keys/${k3.body.id}/revoke`)
             .set('Authorization', `Bearer ${ownerToken}`)
-            // K4: the route is @HttpCode(200), as billing.e2e expects; never reached before.
+            // The route is @HttpCode(200), as billing.e2e expects; never reached before.
             .expect(200);
     });
 

@@ -18,7 +18,7 @@ import { managerQueryKey } from "@/lib/manager/state";
 import type { ManagerExchangeRate, ManagerExchangeRateDraft, ManagerOrgSettings } from "@/lib/manager/settings-types";
 
 /**
- * Manager Settings — React Query binding (Track B6).
+ * Manager Settings — React Query binding.
  *
  * Every write mutation, on success, invalidates the SAME `["manager", "settings", …]`
  * key the read query uses (never the whole Manager namespace) and — because

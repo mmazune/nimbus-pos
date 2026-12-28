@@ -1,4 +1,4 @@
-// T15 phase 1 — the four gaps T11 found, and the payslip ruling R29.
+// The four gaps T11 found, and the payslip ruling R29.
 //   (a) Switching the whole venue's stock mode raises (and clears) the sold-out alerts it should.
 //   (b) Happy-hour prices apply to servings too, each serving at its own happy price.
 //   (c) The open-item route takes a seat number, and split by seat carries the open item.
@@ -319,7 +319,7 @@ describe("(d) reservations keep the branch's own days (Africa/Kampala)", () => {
   });
 
   // J1 (T14 asked) replaced the calendar day with the business day (it ends at 05:00 when
-  // unset): a booking between midnight and 05:00 lists under the night before. Rule 23: J1
+  // unset): a booking between midnight and 05:00 lists under the night before. Rule 23
   // updated these two cases; the instants they create are unchanged.
   it("the 01:30 booking lists on the Kampala business day it belongs to (the night before), not on UTC's", async () => {
     const night = await day('2027-03-09');

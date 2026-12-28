@@ -28,7 +28,7 @@ test("tap counts from the Floor", async ({ page }) => {
     await loc.click();
   };
   const task = async (name: string, steps: () => Promise<void>, expectLine: RegExp) => {
-    // T8: on the venue the waiter's Floor opens on "My tables"; the free test table is put in view
+    // On the venue the waiter's Floor opens on "My tables"; the free test table is put in view
     // first (not counted: it is where the Floor stays between tasks), then the taps are counted.
     await showTable(page, table.id);
     n = 0;

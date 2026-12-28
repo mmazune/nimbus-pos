@@ -1,14 +1,12 @@
 // K4 Done-when 3: every kept route's answer, before and after the clean-up: no field lost.
-//
 // Two modes, chosen by K4_SHAPES in the shell:
-//   K4_SHAPES=record   walk every GET route as the venue's owner and write the field paths of each
-//                      answer to reports/proof/K4/route_shapes_before.json (run once, on the tree
-//                      before any removal, on a database with the demo venue loaded).
-//   K4_SHAPES=compare  walk again and fail if a route that is still registered lost a field path
-//                      it had before, or if a route that was there is gone without being on
-//                      REMOVED_BY_K4 below. Run on a fresh demo-venue database after the removals.
-//   (unset)            the default e2e run: only the route-list half (no data needed).
-//
+// K4_SHAPES=record walk every GET route as the venue's owner and write the field paths of each
+// answer to reports/proof/K4/route_shapes_before.json (run once, on the tree
+// before any removal, on a database with the demo venue loaded).
+// K4_SHAPES=compare walk again and fail if a route that is still registered lost a field path
+// it had before, or if a route that was there is gone without being on
+// REMOVED_BY_K4 below. Run on a fresh demo-venue database after the removals.
+// (unset) the default e2e run: only the route-list half (no data needed).
 // Field paths: `a.b`, arrays as `a[].b` (the union over every element). A route that answered with
 // no fields before (an empty list) cannot lose any; the record prints how many answers had fields.
 import * as fs from 'fs';

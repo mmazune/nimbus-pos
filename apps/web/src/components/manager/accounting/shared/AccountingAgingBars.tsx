@@ -4,7 +4,7 @@ import type { AccountingAgingBucket } from "@/lib/accounting/model";
 import { formatAccountingMoney } from "@/lib/accounting/model";
 
 /**
- * Aging-bucket bar mark — Track B5.1.
+ * Aging-bucket bar mark.
  *
  * **Hand-rolled SVG. No charting dependency**, on the B2 precedent: a chart
  * library here would mean a client-only dynamic import (Pages Router SSR), a
@@ -21,7 +21,7 @@ import { formatAccountingMoney } from "@/lib/accounting/model";
  * series that the backend itself computes, over the same five buckets. Drawing
  * them is reporting, not inventing.
  *
- * Rules kept from B2's marks: tokens only (no hard-coded hex); every bar's value
+ * Rules kept from the marks: tokens only (no hard-coded hex); every bar's value
  * is also present as TEXT so the graphic is never the only carrier; `role="img"`
  * with a real `<title>`/`<desc>`; and an empty bucket renders as a real zero on
  * the baseline rather than as blank space where a bar might be missing.
@@ -30,7 +30,7 @@ import { formatAccountingMoney } from "@/lib/accounting/model";
 /**
  * Written out in full on purpose — Tailwind scans source text, so a class name
  * assembled at runtime would never be generated and the bars would render
- * unpainted. (The same note B2's chart file carries.)
+ * unpainted. (The same note the chart file carries.)
  */
 const toneFill: Record<AccountingAgingBucket["tone"], string> = {
   neutral: "fill-chart-series-2",

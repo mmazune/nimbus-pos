@@ -29,7 +29,7 @@ const BANNED: Array<[string, RegExp]> = [
 
 /**
  * Known and listed (reports/T1_REPORT.md): wording that is beyond Done-when 4's three items
- * (permission key, route, endpoint) and lives in a file outside T1's folders. Matched exactly,
+ * (permission key, route, endpoint) and lives in a file outside the folders. Matched exactly,
  * so any new hit still fails.
  */
 const LISTED: string[] = [

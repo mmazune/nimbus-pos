@@ -1,4 +1,4 @@
-// RT9 probes (T13 phase 0): the day close racing with a payment, a send and a new order; a
+// RT9 probes: the day close racing with a payment, a send and a new order; a
 // closed day taking more sales; closing a past day touching today's sold-out marks. Each fresh
 // branch is its own little venue. Fictional cast only.
 import { bootWorld, T2World } from './support/t2-helpers';

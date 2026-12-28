@@ -133,7 +133,7 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
 }
 
 /**
- * T14 phase 4: every answer from the API (or its absence) tells the screens whether the line is
+ * Every answer from the API (or its absence) tells the screens whether the line is
  * up. The "Not connected" bar and the held-order sender listen for `nimbus-line`.
  */
 export const LINE_EVENT = "nimbus-line";

@@ -50,7 +50,7 @@ export class RefundsService implements OnModuleInit {
     private readonly approvals: ApprovalRequestsService,
   ) {}
 
-  /** T6: what a manager's answer to a later-day refund does. */
+  /** What a manager's answer to a later-day refund does. */
   onModuleInit() {
     this.approvals.registerEffect('REFUND', {
       approve: async (tx, req, approverId) => {
@@ -78,7 +78,7 @@ export class RefundsService implements OnModuleInit {
   }
 
   private async markPaymentRefundedIfFull(tx: Prisma.TransactionClient, paymentId: string) {
-    // RT6 R4: under the payment's row lock, so two refunds completing at once both count.
+    // Under the payment's row lock, so two refunds completing at once both count.
     await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${paymentId} FOR UPDATE`;
     const payment = await tx.payment.findUnique({ where: { id: paymentId } });
     if (!payment) return;
@@ -162,9 +162,9 @@ export class RefundsService implements OnModuleInit {
       autoApprove && !awaitingReference ? RefundStatus.COMPLETED : RefundStatus.PENDING;
 
     const { refund, request } = await this.prisma.$transaction(async (tx) => {
-      // RT6 R1: the check above is a fast answer only. Under the payment's row lock the
+      // The check above is a fast answer only. Under the payment's row lock the
       // refunds already made are summed again, so two refunds at once cannot both pass.
-      // T13 (RT9 F3): the order first (a post-close void takes the same lock), then the
+      // The order first (a post-close void takes the same lock), then the
       // payment; both re-read here, so a refund never lands on a payment already handed back.
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
       await tx.$queryRaw`SELECT "id" FROM "payments" WHERE "id" = ${dto.paymentId} FOR UPDATE`;
@@ -271,7 +271,7 @@ export class RefundsService implements OnModuleInit {
     };
   }
 
-  // ── J1 (RF S16 strict): the reference of a mobile-money send ──
+  // ── (RF S16 strict): the reference of a mobile-money send ──
 
   /** Refunds agreed but not yet sent back: mobile money waiting for the network's reference. */
   async listAwaitingReference(ctx: BranchContext) {
@@ -441,7 +441,7 @@ export class RefundsService implements OnModuleInit {
   // ── Approve Refund ──
 
   /**
-   * T6: approving a pending refund answers its request for approval, so the same rule holds
+   * Approving a pending refund answers its request for approval, so the same rule holds
    * whichever door is used: a refund on an earlier business day needs a manager.
    */
   async approveRefund(
@@ -533,7 +533,7 @@ export class RefundsService implements OnModuleInit {
 
     // Void the order and mark all completed payments as REFUNDED
     const updated = await this.prisma.$transaction(async (tx) => {
-      // T13 (RT9 F3): under the order lock (refunds take it too), the order must still be
+      // Under the order lock (refunds take it too), the order must still be
       // closed and carry no refund: a void hands back the whole payment, so it cannot follow
       // a refund that already handed back part of it.
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
@@ -561,7 +561,7 @@ export class RefundsService implements OnModuleInit {
         data: { status: OrderStatus.VOIDED },
       });
 
-      // RF S2: the money handed back is a refund in every figure (the day's `refunded`, the
+      // The money handed back is a refund in every figure (the day's `refunded`, the
       // till's expected cash): one COMPLETED Refund row per payment, in this transaction.
       const handedBack = await tx.payment.findMany({
         where: { orderId, branchId: ctx.branchId, status: PaymentStatus.COMPLETED },

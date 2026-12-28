@@ -8,11 +8,11 @@ import type { CostCenterRow } from "@/lib/accounting/types";
 import { useCostCentersList, useCreateCostCenter } from "@/lib/manager/accounting-configuration-queries";
 
 /**
- * Accounting → Configuration → Cost centres — Track B5.6 (2026-08-22).
+ * Accounting → Configuration → Cost centres.
  *
  * `GET /accounting/cost-centers` — a PC-06 bare array, `where: {active:
  * true}` only, no filter or pagination params exist server-side. ORGANISATION
- * data. **Write-enabled** (PERMS-2): `pos:accounting:cost-centers:create`
+ * data. **Write-enabled**: `pos:accounting:cost-centers:create`
  * creates a new cost centre. There is genuinely no edit/deactivate route —
  * only Create exists at the API layer.
  */

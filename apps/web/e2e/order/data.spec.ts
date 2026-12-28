@@ -1,5 +1,5 @@
 /**
- * T3 phase 1 — unit tests for the order screen's data layer (no browser, no API).
+ * Unit tests for the order screen's data layer (no browser, no API).
  * Run: npx playwright test e2e/order/data.spec.ts --project=vp-1440x900
  */
 import { expect, test } from "@playwright/test";
@@ -145,7 +145,7 @@ test.describe("rights and the one filled button (R5)", () => {
   });
 });
 
-test.describe("T8: order buttons follow the server's allowedActions", () => {
+test.describe("order buttons follow the server's allowedActions", () => {
   const all = ["pos:orders:write", "pos:orders:close", "pos:payment:create", "pos:order:item:void", "pos:discount:request", "pos:orders:void", "pos:order:split", "pos:order:merge", "pos:order:transfer", "pos:order:move-items"];
   test("a supervisor's keys do not show what the order's list leaves out", () => {
     const r = withAllowedActions(rightsFor("supervisor", all), ["VOID_LINE"]);

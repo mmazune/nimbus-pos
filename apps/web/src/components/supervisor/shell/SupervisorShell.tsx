@@ -36,7 +36,7 @@ function useWaitingApprovals(): number | undefined {
       refetchInterval: 60_000,
     })),
   });
-  // T14 / RF S12: the void and discount requests asked on a device, read with the Approvals screen's
+  // The void and discount requests asked on a device, read with the Approvals screen's
   // own key (one read). A discount asked on a device is also a pending discount: it counts once.
   const reqQ = useQuery({
     queryKey: [...REQUESTS_KEY, branchId as string],

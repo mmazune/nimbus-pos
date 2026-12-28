@@ -1,64 +1,65 @@
-# MODULES.md — Nimbus POS Planned Module Layout
+# The API's modules, as they are
 
-> All modules listed below are **planned**. Only modules marked as implemented
-> have actual code. See [ROADMAP.md](../ROADMAP.md) for milestone details.
->
-> **K4 (2026-12-28)**: this table is the old milestone plan. What each module is for now, and
-> what K4 removed, parked or renamed, is in `docs/direction/keep-park-remove.md`; who calls each
-> module is measured in `reports/proof/K4/reach_before.md`. K4 removed `unified-approvals` and
-> the 24 old report generators, parked `staff-insights` (code at the tag
-> `archive/pre-cleanup-2026-12`, tables kept), and renamed `bg3-reliability` to `write-guard`.
+One line for each folder under `apps/api/src/modules` (59), what it does and its route prefixes under `/api`. Why each is kept, and what was removed or parked: `docs/direction/keep-park-remove.md`. Code shared by all of them is in `apps/api/src/common`.
 
-## Module → Milestone Map
-
-| Module                              | Location                             | Milestone | Status         |
-| ----------------------------------- | ------------------------------------ | --------- | -------------- |
-| **Health / Bootstrap**              | `apps/api/src/app.*`                 | M0–M1   | ✅ Implemented |
-| **Prisma (shared DB access)**       | `apps/api/src/common/prisma/`        | M1      | ✅ Implemented |
-| **Auth**                            | `apps/api/src/modules/auth/`         | M2        | ✅ Implemented |
-| **Auth — Quick PIN Login**          | `apps/api/src/modules/auth/`         | M3.1      | ✅ Implemented |
-| **Tenancy (Org/Branch/Membership)** | `apps/api/src/modules/tenancy/`      | M3        | ✅ Implemented |
-| **Settings / Numbering**            | `apps/api/src/modules/settings/`     | M4        | ✅ Implemented |
-| **Floor / Tables / Areas**          | `apps/api/src/modules/floor/`        | M5        | ✅ Implemented |
-| **Menu Catalog**                    | `apps/api/src/modules/menu/`         | M6        | ✅ Implemented |
-| **Menu Taxonomy + Servings**        | `apps/api/src/modules/menu/`         | M6.1      | ✅ Implemented |
-| **Menu Modifiers + Options**         | `apps/api/src/modules/menu/`         | M7        | ✅ Implemented |
-| **Recipes / Costing**               | `apps/api/src/modules/recipes/`      | M8        | ✅ Implemented |
-| **Inventory (Stock + FIFO)**        | `apps/api/src/modules/inventory/`    | M9        | ✅ Implemented |
-| **Purchasing / Suppliers**          | `apps/api/src/modules/purchasing/`   | M11–M12   | ⬜ Planned     |
-| **Stock Counts / Wastage**          | `apps/api/src/modules/inventory/`    | M14+      | ⬜ Planned     |
-| **POS Orders**                      | `apps/api/src/modules/orders/`       | M10       | ✅ Implemented |
-| **KDS / Station Routing**           | `apps/api/src/modules/kds/`          | M11       | ✅ Implemented |
-| **Discounts + Approval Workflow**   | `apps/api/src/modules/discounts/`    | M12       | ✅ Implemented |
-| **Discounts / Overrides**           | `apps/api/src/modules/pos/`          | M16       | ⬜ Planned     |
-| **Shifts / Tills / Cash**           | `apps/api/src/modules/shifts/` + `tills/` | M15       | ✅ Implemented |
-| **Payments (Cash/Card/MOMO)**       | `apps/api/src/modules/payments/`     | M13       | ✅ Implemented |
-| **Refunds**                         | `apps/api/src/modules/refunds/`      | M14       | ✅ Implemented |
-| **Reservations / Deposits**         | `apps/api/src/modules/reservations/` | M16       | ✅ Implemented |
-| **Events / Ticketing**              | `apps/api/src/modules/events/`       | M17       | ✅ Implemented |
-| **Anomaly Detection**               | `apps/api/src/modules/analytics/`    | M18       | ✅ Implemented |
-| **Dashboards / KPIs**               | `apps/api/src/modules/dashboards/`   | M19       | ✅ Implemented |
-| **Reports / Exports**               | `apps/api/src/modules/reports/`      | M20       | ✅ Runs, exports and catalogue only (K4); reports are in the report book (`stock/report-book.service.ts`) |
-| **Reports — Depth Expansion**       | `apps/api/src/modules/reports/`      | M20.1     | ❌ Generators removed in K4; five ported to the report book (25 to 29) |
-| **Feedback / NPS**                  | `apps/api/src/modules/feedback/`     | M21       | ✅ Implemented |
-| **Documents / Uploads**             | `apps/api/src/modules/documents/`    | M22       | ✅ Implemented |
-| **HR / Employees + Contracts**      | `apps/api/src/modules/hr/`           | M23       | ✅ Implemented |
-| **HR / Attendance + Leave + Swaps** | `apps/api/src/modules/attendance/`   | M24       | ✅ Implemented |
-| **Scheduling + Templates + Roster** | `apps/api/src/modules/workforce/`    | M25       | ✅ Implemented |
-| **Payroll Engine + Pay Runs + Payslips** | `apps/api/src/modules/payroll/` | M26       | ✅ Implemented |
-| **Staff Insights + Awards + Promotions** | tag `archive/pre-cleanup-2026-12` | M27 | ⏸ Parked in K4 (no caller; tables kept) |
-| **Accounting Foundation (COA + Cost Centers + Periods)** | `apps/api/src/modules/accounting/` | M28 | ✅ Implemented |
-| **General Ledger + Journals + Posting Engine** | `apps/api/src/modules/ledger/` | M29 | ✅ Implemented |
-| **Staff Insights**                  | `apps/api/src/modules/hr/`           | M31       | ⬜ Planned     |
-| **Accounting (COA, GL, AP, AR)**    | `apps/api/src/modules/accounting/`   | M32–M36   | ⬜ Planned     |
-| **Budgets / Forecasts**             | `apps/api/src/modules/accounting/`   | M37       | ⬜ Planned     |
-| **Franchise / Multi-Branch**        | `apps/api/src/modules/franchise/`    | M38       | ⬜ Planned     |
-| **Billing / Subscriptions**         | `apps/api/src/modules/billing/`      | M39       | ⬜ Planned     |
-| **Alerts / Digests**                | `apps/api/src/modules/alerts/`       | M40       | ⬜ Planned     |
-| **Reliability / Offline / Sync**    | cross-cutting                        | M41       | ⬜ Planned     |
-| **Feature Flags / Training Mode**   | `apps/api/src/modules/flags/`        | M42       | ⬜ Planned     |
-| **Frontend Shell**                  | `apps/web/`                          | M43       | ⬜ Planned     |
-| **Frontend POS / KDS / Backoffice** | `apps/web/`                          | M44       | ⬜ Planned     |
-| **Passkeys / MFA / SSO**            | `apps/api/src/modules/auth/`         | M45       | ⬜ Planned     |
-| **Hardware Wave (MSR/Spouts)**      | `apps/api/src/modules/devices/`      | M46       | ⬜ Planned     |
-| **Launch Hardening / CI/CD**        | cross-cutting                        | M47       | ⬜ Planned     |
+| Module | What it does | Routes |
+|---|---|---|
+| `accounting` | Chart of accounts, cost centres, fiscal periods, the books' reports | `accounting` |
+| `accounts-payable` | Supplier bills, payments, credit notes, recurring bills, reminders | `accounting/ap` |
+| `accounts-receivable` | House accounts: invoices, receipts, credit notes, ageing | `accounting/ar` |
+| `alerts` | Alert rules, channels, deliveries, digests, the owner's live feed | `alerts`, `owner` |
+| `analytics` | Anomaly rules, risk thresholds, anomaly events, staff risk | `analytics` |
+| `approval-requests` | Requests for approval (void, discount, refund, till variance), answered by PIN or from Approvals | `approval-requests` |
+| `attendance` | Attendance records, leave requests, attendance policies | `hr` |
+| `audit-timeline` | The audit log, read as a timeline | `audit` |
+| `auth` | Sign-in by password or PIN, sessions and tokens, PIN set-up, invitations, password reset | `auth` |
+| `bank-rec` | Bank accounts and statements, reconciliation, period close | `accounting` |
+| `billing` | The venue's own Nimbus plan, subscription and usage; API keys and webhooks for outside systems | `billing`, `dev` |
+| `billing-pesapal` | Paying the Nimbus subscription through Pesapal | `billing/pesapal` |
+| `budget` | Budgets, the demand calendar, forecasts, buying suggestions | `finance`, `franchise` |
+| `client-onboarding` | A new venue's set-up steps and invitations | `onboarding` |
+| `controlplane` | Feature flags, maintenance windows, training sessions, their audit | `flags`, `maintenance-windows`, `training` |
+| `dashboards` | Dashboard figures and the live figures stream | `dash`, `stream` |
+| `day-close` | Closing the business day, carrying tables over, walk-outs, the report book | `day-close`, `pos/orders`, `report-book` |
+| `device-registry` | Devices, printers and print routes | `devices` |
+| `discounts` | Discounts on a bill | `pos` |
+| `documents` | Stored files and the storage settings | `documents` |
+| `events` | Events, ticket classes, bookings, check-in | `events` |
+| `exports` | Data exports and their downloads | `exports` |
+| `feedback` | Guest feedback, NPS, the public feedback page | `feedback` |
+| `floor` | Floor plans and tables | `floor-plans`, `tables` |
+| `franchise` | Branches in a group: rankings, transfers, digests, scorecards | `franchise` |
+| `franchise-analytics` | Consolidated finance and figures across branches | `franchise` |
+| `hms-integration` | The hotel link, for callers with an API key | `hms` |
+| `hr` | Employees, contracts, positions, compensation | `hr` |
+| `inventory` | Stock items, batches and adjustments | `inventory` |
+| `kds` | The kitchen display: the queue, ready, recall, how long a ticket may wait | `kds` |
+| `ledger` | Posting sales and payments into the books | `accounting` |
+| `menu` | Menu, categories, servings, modifiers, sold out and back | `menu` |
+| `merchant-payments` | Connecting the venue's payment provider | `merchant/payments` |
+| `money-exceptions` | Open items, price changes, gifts, tips, payments waiting for confirmation, changing a method, no-sale, happy hours | `pos/orders`, `payments`, `tills`, `happy-hours` |
+| `ops-portal` | Nimbus's own operator portal; its `ops:*` keys have no holder yet | `ops` |
+| `orders` | Orders and their lines: send, void, bills | `orders`, `pos/orders` |
+| `payments` | Taking payment on a bill; provider adapters and their callbacks | `payments`, `pos`, `webhooks`, `stream` |
+| `payroll` | Pay components, adjustments, pay runs, payslips | `payroll` |
+| `pos-handoff` | Merging, splitting and moving bills, tables and lines | `pos/orders` |
+| `printing` | Printed bills and receipts, and the stations' print queue | `pos/orders`, `print`, `print-jobs` |
+| `public-commerce` | The venue's public page, public events, booking holds | `merchant`, `public` |
+| `public-commerce-payments` | Payments made from the public page | `public/payments` |
+| `quick-sale` | The door and bar quick sale: the sale and its payment in one | `pos` |
+| `receipts` | Receipts and reprints | `receipts` |
+| `recipes` | Recipes and their cost | `inventory` |
+| `refunds` | Refunds | `pos` |
+| `reliability` | Idempotency keys, sync jobs, replays and conflicts | `idempotency`, `sync` |
+| `reports` | Report runs, the report catalogue, exports of a run | `reports` |
+| `reservations` | Reservations, deposits, their history | `reservations` |
+| `seating` | Areas, tabs, putting tables away, seats, moving, joining and splitting tables | `areas`, `tables`, `tabs`, `handovers`, `pos` |
+| `settings` | Organisation settings: currency, tax, rounding, thresholds | `settings`, `thresholds` |
+| `shifts` | Shifts: start, end, the close summary | `shifts` |
+| `staff-alerts` | Alerts on staff screens, read and cleared | `alerts` |
+| `stock` | Stores, stock movements, requests, counts, deliveries, purchase orders, costs, sold out from stock | `stock`, `stores`, `stock-counts`, `store-requests`, `deliveries`, `purchase-orders`, `to-buy`, `cost` |
+| `tenancy` | Organisations, branches, memberships | `orgs`, `branches`, `me` |
+| `tickets` | Holding and firing courses, the stations' ready list, the floor's state | `kds`, `floor`, `pos/orders` |
+| `tills` | Till sessions, cash movements, safe drops, reconciliation | `tills` |
+| `workforce` | The rota: shift templates, schedules, assignments, coverage rules | `workforce` |
+| `write-guard` | Refuses writes by category during maintenance or an outage (no routes) | |

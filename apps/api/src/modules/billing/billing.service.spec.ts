@@ -529,9 +529,9 @@ describe('BillingService', () => {
         expect(result.currentState.apiKeys.current).toBe(1);
     });
 
-    // ── M39.1 Commercial Foundation — additional lifecycle + location-only assertions ──
+    // ── Commercial Foundation — additional lifecycle + location-only assertions ──
 
-    it('M39.1: transitions PENDING_PAYMENT → ACTIVE after PesaPal verification', async () => {
+    it('transitions PENDING_PAYMENT → ACTIVE after PesaPal verification', async () => {
         const existingSub = {
             id: 'sub-1',
             status: 'PENDING_PAYMENT',
@@ -557,7 +557,7 @@ describe('BillingService', () => {
         );
     });
 
-    it('M39.1: SOLO → GROWTH allowed regardless of user/api-key/webhook count', async () => {
+    it('SOLO → GROWTH allowed regardless of user/api-key/webhook count', async () => {
         const existingSub = {
             id: 'sub-1',
             status: 'ACTIVE',
@@ -593,7 +593,7 @@ describe('BillingService', () => {
         expect(result.plan.code).toBe('growth');
     });
 
-    it('M39.1: FRANCHISE → GROWTH blocked when active locations exceed 3', async () => {
+    it('FRANCHISE → GROWTH blocked when active locations exceed 3', async () => {
         const existingSub = {
             id: 'sub-1',
             status: 'ACTIVE',
@@ -624,7 +624,7 @@ describe('BillingService', () => {
         ).rejects.toThrow(ConflictException);
     });
 
-    it('M39.1: GROWTH at cap returns upgradeRequired=true with recommendedNextPlan=franchise', async () => {
+    it('GROWTH at cap returns upgradeRequired=true with recommendedNextPlan=franchise', async () => {
         prisma.subscription.findUnique.mockResolvedValue({
             id: 'sub-1',
             status: 'ACTIVE',
@@ -661,7 +661,7 @@ describe('BillingService', () => {
         expect(result.locationCapacity!.recommendedNextPlan).toBe('franchise');
     });
 
-    it('M39.1: getUsage emphasizes location capacity at the top level', async () => {
+    it('getUsage emphasizes location capacity at the top level', async () => {
         prisma.usageMeter.findMany.mockResolvedValue([]);
         prisma.branch.count.mockResolvedValue(1);
         prisma.membership = { ...prisma.membership, count: jest.fn().mockResolvedValue(2) };

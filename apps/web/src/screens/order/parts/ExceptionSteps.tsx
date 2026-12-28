@@ -1,5 +1,5 @@
 /**
- * T11 phase 4 — the money exceptions a table can take (07 "Sensitive actions": flexible, but never
+ * The money exceptions a table can take (07 "Sensitive actions": flexible, but never
  * silent), as steps inside the table actions sheet (never a sheet from a sheet). No drawing exists
  * for the first three, so each is a kit sheet with one filled button (T11 decision 12):
  *
@@ -10,7 +10,7 @@
  *   Staff meal    who ate it. Neither is a discount.
  *   Walk-out      the manager closes an unpaid table with a reason; what was left is its own total.
  *                 This one has a drawing (Walk-Out, Walk-Out-Phone) and is built to it; the manager
- *                 reaches it from T10's floor, which mounts this order screen.
+ *                 reaches it from the floor, which mounts this order screen.
  *
  * Each is recorded by the server with who, why and the amounts, and shows on the Exceptions report.
  */

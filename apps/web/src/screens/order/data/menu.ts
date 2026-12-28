@@ -1,5 +1,5 @@
 /**
- * The menu, in the shape `GET /api/menu/workspace` will have (T2): sections, groups,
+ * The menu, in the shape `GET /api/menu/workspace` will have: sections, groups,
  * sub-groups, items with servings and choices, initials and availability.
  * Today it is filled from `/api/menu/navigation` and `/api/menu/catalog`; when the
  * workspace route lands, only `loadMenu` changes.
@@ -39,7 +39,7 @@ export type MenuItem = {
   priceMinor: Minor;
   /** On offer: the usual price, shown struck beside the offer price (the server prices the line). */
   normalPriceMinor?: Minor;
-  /** T11: a happy-hour price is on now, until "19:00" (T9 happy hours; the server prices the line). */
+  /** A happy-hour price is on now, until "19:00" (T9 happy hours; the server prices the line). */
   happyUntil?: string;
   station: string | null;
   sectionKey: string | null;
@@ -267,9 +267,9 @@ export type ApiAvailability = {
   state?: "AVAILABLE" | "LOW" | "SOLD_OUT" | string | null;
   left?: number | null;
   since?: string | null;
-  /** MANUAL, COUNT or STOCK (T9): which reason won. */
+  /** MANUAL, COUNT or STOCK: which reason won. */
   source?: string | null;
-  /** T9's stock block: servings left from the station's store, the venue's mode, "check stock". */
+  /** the stock block: servings left from the station's store, the venue's mode, "check stock". */
   stock?: { left?: number | null; mode?: string | null; checkStock?: boolean | null; overriddenToday?: boolean | null } | null;
 };
 
@@ -404,7 +404,7 @@ export async function loadAvailabilityChanges(
 }
 
 /**
- * T9's stock answers for every tracked item (`GET /api/menu/availability/stock`): the availability
+ * the stock answers for every tracked item (`GET /api/menu/availability/stock`): the availability
  * with the stock reason merged in. The changed-since poll does not carry stock-driven changes (T9,
  * Left out), so the order screen reads this too.
  */

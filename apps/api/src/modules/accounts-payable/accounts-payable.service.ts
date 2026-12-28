@@ -34,17 +34,17 @@ export class AccountsPayableService {
   // ── Number Generators ──
 
   private async nextBillNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'apBill', orgId);
   }
 
   private async nextPaymentNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'apPayment', orgId);
   }
 
   private async nextCreditNoteNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'apCreditNote', orgId);
   }
 
@@ -130,7 +130,7 @@ export class AccountsPayableService {
       entityId: supplier.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         name: supplier.name,
         code: supplier.code,
@@ -172,7 +172,7 @@ export class AccountsPayableService {
   }
 
   /**
-   * BG6 — AP Supplier Detail (closes the BG0 missing route
+   * AP Supplier Detail (closes the BG0 missing route
    * `GET /api/accounting/ap/suppliers/:id`).
    *
    * Returns normalized supplier detail enough to power a supplier
@@ -394,7 +394,7 @@ export class AccountsPayableService {
       entityId: bill.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         billNumber,
         supplierId: dto.supplierId,
@@ -517,7 +517,7 @@ export class AccountsPayableService {
   // PC-03: approval is a WRITE that used to resolve its target by `orgId`
   // alone — a cross-branch approval was reachable by id. It now fails closed
   // with 404 (never 403, which would confirm the id exists in another branch —
-  // the B3-F1 precedent).
+  // F1 precedent).
   async approveVendorBill(params: {
     orgId: string;
     branchId?: string;
@@ -561,7 +561,7 @@ export class AccountsPayableService {
       entityId: bill.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         billNumber: bill.billNumber,
         totalAmount: bill.totalAmount.toString(),
@@ -733,7 +733,7 @@ export class AccountsPayableService {
         entityId: payment.id,
         metadata: {
           orgId,
-          // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+          // Audit event previously never stamped branchId — see the C-26 defect class.
           branchId: branchId || null,
           paymentNumber,
           error: glErr?.message || 'Unknown GL posting error',
@@ -760,7 +760,7 @@ export class AccountsPayableService {
       entityId: payment.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         paymentNumber,
         supplierId: dto.supplierId,
@@ -930,7 +930,7 @@ export class AccountsPayableService {
       entityId: cn.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         creditNoteNumber,
         supplierId: dto.supplierId,
@@ -1115,7 +1115,7 @@ export class AccountsPayableService {
       entityId: profile.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         profileName: profile.profileName,
         cadence: dto.cadence,
@@ -1203,7 +1203,7 @@ export class AccountsPayableService {
       entityId: profileId,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         changes: dto,
       },
@@ -1364,7 +1364,7 @@ export class AccountsPayableService {
       entityId: bill.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || profile.branchId || null,
         billNumber,
         profileId,
@@ -1538,7 +1538,7 @@ export class AccountsPayableService {
       entityId: reminderId,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: reminder.branchId || branchId || null,
         vendorBillId: reminder.vendorBillId,
       },

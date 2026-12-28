@@ -243,7 +243,7 @@ describe('ClientOnboardingService', () => {
       prisma.onboardingProgress.findUnique.mockResolvedValue(PROGRESS_FRESH);
     }
 
-    it('creates User + Membership + UserRole and never returns a password for a new invitee (T6)', async () => {
+    it('creates User + Membership + UserRole and never returns a password for a new invitee', async () => {
       setupInviteMocks();
 
       const result = await service.createInvitations(
@@ -382,7 +382,7 @@ describe('ClientOnboardingService', () => {
     });
   });
 
-  // ── M39.2: location-cap on branch creation ──
+  // ── location-cap on branch creation ──
   describe('createBranch with active subscription (M39.2 location-cap)', () => {
     const dto = { name: 'Second Location' };
 
@@ -428,7 +428,7 @@ describe('ClientOnboardingService', () => {
     });
   });
 
-  // ── B6: List invitations ──
+  // ── List invitations ──
   describe('listInvitations', () => {
     it('queries by organizationId, orders by createdAt desc, and never returns tokenHash', async () => {
       const rows = [
@@ -455,7 +455,7 @@ describe('ClientOnboardingService', () => {
       );
       const selectArg = prisma.invitation.findMany.mock.calls[0][0].select;
       expect(selectArg.tokenHash).toBeUndefined();
-      // J1: each row names its role.
+      // Each row names its role.
       expect(result).toEqual([{ ...rows[0], roleName: 'Accountant' }]);
     });
 

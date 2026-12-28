@@ -10,7 +10,7 @@ import {
     Matches,
 } from 'class-validator';
 
-// ── M39 Plan-Catalog Correction ──
+// ── Plan-Catalog Correction ──
 // Internal-only DTOs for the Nimbus Ops portal. These endpoints are NOT
 // exposed to merchants or developers — they are reserved for Nimbus
 // internal admins managing the SaaS plan catalog.

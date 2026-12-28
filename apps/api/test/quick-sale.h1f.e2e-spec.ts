@@ -15,12 +15,12 @@ import { assertDisposableEventDb } from './support/event-db-guard';
 assertDisposableEventDb();
 
 /**
- * H1F: tests for the fixes to what the H1-R review found, beyond the reviewer's own probes
+ * Tests for the fixes to what the H1-R review found, beyond the reviewer's own probes
  * (those stay untouched in quick-sale.review.e2e-spec.ts). Real HTTP, real Postgres
  * (disposable). Own organisation, branches and users with generated passwords; every
  * clientSaleId carries a random run suffix, so the spec can run again on the same database.
  */
-describe('H1F: quick sale fixes (e2e)', () => {
+describe('quick sale fixes (e2e)', () => {
   let app: INestApplication;
   let baseUrl: string;
   let prisma: PrismaService;

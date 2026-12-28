@@ -31,7 +31,7 @@ describe('RefundsService', () => {
         findFirst: jest.fn(),
         findUnique: jest.fn(),
         update: jest.fn(),
-        // T13 (RT9 F3): re-read under the order lock
+        // Re-read under the order lock
         findUniqueOrThrow: jest.fn().mockResolvedValue({ status: 'CLOSED' }),
       },
       payment: {
@@ -54,7 +54,7 @@ describe('RefundsService', () => {
       user: {
         findUnique: jest.fn(),
       },
-      // RT6 R1: the payment row is locked inside the refund's transaction.
+      // The payment row is locked inside the refund's transaction.
       $queryRaw: jest.fn().mockResolvedValue([]),
       $transaction: jest.fn((cb: any) => cb(prisma)),
     };
@@ -77,7 +77,7 @@ describe('RefundsService', () => {
     service = module.get<RefundsService>(RefundsService);
   });
 
-  // ── T6: the refund rule is the business day, not an amount ──
+  // ── the refund rule is the business day, not an amount ──
 
   const closedOrder = {
     id: 'order-1',
@@ -160,7 +160,7 @@ describe('RefundsService', () => {
     expect(result.status).toBe('COMPLETED');
   });
 
-  // ── J1 (RF S16 strict): a mobile-money refund is done only when its send reference is typed ──
+  // ── (RF S16 strict): a mobile-money refund is done only when its send reference is typed ──
 
   const momoPaid = { ...paidAt(60_000), method: 'MOMO' };
 
@@ -379,7 +379,7 @@ describe('RefundsService', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
-  // ── T6: approving answers the refund's request for approval ──
+  // ── approving answers the refund's request for approval ──
 
   it('approving a pending refund answers its request for approval', async () => {
     prisma.refund.findFirst.mockResolvedValue({ id: 'r2', status: 'PENDING' });
@@ -441,7 +441,7 @@ describe('RefundsService', () => {
     });
     prisma.$transaction.mockImplementation(async (cb: any) => {
       const tx = {
-        // T13 (RT9 F3): the void locks the order and re-reads it, and finds no refund.
+        // The void locks the order and re-reads it, and finds no refund.
         $queryRaw: jest.fn().mockResolvedValue([]),
         order: {
           update: jest.fn().mockResolvedValue({ id: 'order-1', status: 'VOIDED' }),
@@ -449,7 +449,7 @@ describe('RefundsService', () => {
         },
         refund: { count: jest.fn().mockResolvedValue(0), create: refundCreate },
         payment: {
-          // RF S2: each payment handed back gets its COMPLETED Refund row
+          // Each payment handed back gets its COMPLETED Refund row
           findMany: jest.fn().mockResolvedValue([
             { id: 'pay-1', method: 'CASH', amount: new Decimal(6000) },
             { id: 'pay-2', method: 'CARD', amount: new Decimal(4000) },

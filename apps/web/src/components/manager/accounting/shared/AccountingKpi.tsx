@@ -5,7 +5,7 @@ import { getAccountingKpi } from "@/lib/accounting/model";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Shared accounting figure primitives — Track B5.1, drill-in wired in B5.2.
+ * Shared accounting figure primitives, drill-in wired.
  *
  * Every sub-phase of B5 renders money and counts, and every one of them must
  * obey the same three rules, so they live here once rather than being restated
@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils/cn";
  *
  * 1. **Registry-bound.** `kpiKey` is REQUIRED and must exist in
  *    `ACCOUNTING_KPI_BINDINGS`; `getAccountingKpi` throws otherwise. A figure
- *    with no verified backing field cannot render even by accident. (The B2
- *    precedent, applied to a second registry rather than widening the first —
+ *    with no verified backing field cannot render even by accident. (The
+ *    same rule, applied to a second registry rather than widening the first —
  *    OD-2 keeps the accounting module self-contained.)
  * 2. **A figure links only when its binding names a real `drillIn`.** B5.1 had
  *    nowhere to link, so every figure was inert and the registry recorded WHY.

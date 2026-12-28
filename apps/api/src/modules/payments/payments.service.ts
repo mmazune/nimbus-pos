@@ -34,7 +34,7 @@ interface RequestMeta {
   userAgent?: string;
 }
 
-// E1 — states in which a payment is accepted: once the order has been sent, up to served.
+// States in which a payment is accepted: once the order has been sent, up to served.
 const PAYABLE_ORDER_STATES: string[] = ['SENT', 'IN_KITCHEN', 'READY', 'SERVED'];
 
 // States from which a payment intent can be created
@@ -103,7 +103,7 @@ export class PaymentsService {
     userId?: string,
     meta?: RequestMeta,
   ): Promise<boolean> {
-    // E1 — the balance check and the close happen in one transaction, through the one close door.
+    // The balance check and the close happen in one transaction, through the one close door.
     const settled = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({ where: { id: orderId, branchId } });
@@ -167,7 +167,7 @@ export class PaymentsService {
   }
 
   /**
-   * E1 — a payment is accepted only when the order has been sent, has at least one line that
+   * A payment is accepted only when the order has been sent, has at least one line that
    * is not voided, and has no line still waiting to be sent. Called inside the transaction,
    * under the order row lock, so a line cannot be added or voided between check and write.
    */
@@ -248,7 +248,7 @@ export class PaymentsService {
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5): a closed day takes no more sales
+      await assertDayOpen(tx, ctx, { orderId }); // A closed day takes no more sales
       // Lock the order, then judge everything against the locked state.
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({
@@ -257,7 +257,7 @@ export class PaymentsService {
       });
       if (!order) throw new NotFoundException('Order not found');
       await this.assertOrderPayable(tx, order);
-      await assertNoPendingPayment(tx, orderId); // T13 (RT9 F8): never paid twice
+      await assertNoPendingPayment(tx, orderId); // Never paid twice
 
       const orderTotal = new Decimal(order.total);
       const alreadyPaid = order.payments
@@ -368,7 +368,7 @@ export class PaymentsService {
         entityId: payment.id,
         metadata: {
           orderId,
-          // C-28: this used to omit branchId entirely, making the event structurally
+          // This used to omit branchId entirely, making the event structurally
           // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
           // ANDs `metadata.branchId = X-Branch-Id`).
           branchId: ctx.branchId,
@@ -515,7 +515,7 @@ export class PaymentsService {
           entityType: 'paymentIntent',
           entityId: intent.id,
           metadata: {
-            // C-28: this used to omit branchId entirely, making the event structurally
+            // This used to omit branchId entirely, making the event structurally
             // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
             // ANDs `metadata.branchId = X-Branch-Id`).
             branchId: ctx.branchId,
@@ -830,7 +830,7 @@ export class PaymentsService {
                 entityType: 'paymentIntent',
                 entityId: intentId,
                 metadata: {
-                  // C-28: this used to omit branchId entirely, making the event structurally
+                  // This used to omit branchId entirely, making the event structurally
                   // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                   // ANDs `metadata.branchId = X-Branch-Id`).
                   branchId: intent.branchId,
@@ -868,7 +868,7 @@ export class PaymentsService {
                 entityId: payment.id,
                 metadata: {
                   orderId: intent.orderId,
-                  // C-28: this used to omit branchId entirely, making the event structurally
+                  // This used to omit branchId entirely, making the event structurally
                   // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                   // ANDs `metadata.branchId = X-Branch-Id`).
                   branchId: intent.branchId,
@@ -970,17 +970,17 @@ export class PaymentsService {
     // E1F (B3, S4): the gate, the balance check and the payment row are one transaction under
     // the order's row lock, so a reference cannot be posted on an order a close is finishing.
     const payment = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx, { orderId: dto.orderId }); // T13 (RT9 F5)
+      await assertDayOpen(tx, ctx, { orderId: dto.orderId });
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${dto.orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({
         where: { id: dto.orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
       });
       if (!order) throw new NotFoundException('Order not found');
 
-      // E1 — same gate as the cash close: sent, at least one live line, nothing left unsent.
+      // Same gate as the cash close: sent, at least one live line, nothing left unsent.
       await this.assertOrderPayable(tx, order);
 
-      // T13 (RT9 F8): a waiting payment is resolved first; a reference pays once in the branch.
+      // A waiting payment is resolved first; a reference pays once in the branch.
       await assertNoPendingPayment(tx, dto.orderId);
       await assertReferenceFree(tx, ctx.branchId, dto.externalTransactionId);
 
@@ -1034,7 +1034,7 @@ export class PaymentsService {
       entityId: payment.id,
       metadata: {
         orderId: dto.orderId,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,

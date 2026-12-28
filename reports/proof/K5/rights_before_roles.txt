@@ -1,0 +1,11 @@
+Accountant|L4|ACCOUNTANT
+Bartender|L2|BARTENDER
+Cashier|L2|CASHIER
+Chef|L2|CHEF
+Event Manager|L3|EVENT_MANAGER
+Manager|L4|MANAGER
+Owner|L5|OWNER
+Procurement|L3|PROCUREMENT
+Stock Manager|L3|STOCK_MANAGER
+Supervisor|L3|SUPERVISOR
+Waiter|L1|WAITER

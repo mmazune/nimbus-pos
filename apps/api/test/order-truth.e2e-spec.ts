@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 import { assertDisposableEventDb } from './support/event-db-guard';
 
-// E1 — order truth. Refuses anything but a disposable local nimbus_event_* database.
+// Order truth. Refuses anything but a disposable local nimbus_event_* database.
 assertDisposableEventDb();
 
 /**
@@ -262,7 +262,7 @@ describe('E1 order truth (e2e)', () => {
       const o = await http()
         .post('/api/pos/orders')
         .set(as(owner))
-        .send({ serviceType: 'DINE_IN', tableId: table.id, secondBill: true }); // J1 D12: said
+        .send({ serviceType: 'DINE_IN', tableId: table.id, secondBill: true }); // Said
       await addLine(o.body.id, dish.id, 1);
       expect((await send(o.body.id)).status).toBe(200);
       ids.push(o.body.id);

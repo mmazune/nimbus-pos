@@ -9,9 +9,9 @@ export type ItemTileProps = {
   left?: number;
   /** Stock says none left but the venue only warns (T9 WARN): an amber "Check stock"; it still sells. */
   check?: boolean;
-  /** T11: the usual price, struck, beside an offer price ("22,000"). */
+  /** The usual price, struck, beside an offer price ("22,000"). */
   was?: string;
-  /** T11: the offer's word on the tile ("Happy hour"). */
+  /** The offer's word on the tile ("Happy hour"). */
   offer?: string;
   /** Sold out: greyed, the price replaced by "Sold out". */
   soldOut?: boolean;
@@ -28,7 +28,7 @@ export function ItemTile({ name, price, left, check = false, was, offer, soldOut
     <button
       type="button"
       onClick={onClick}
-      // T11: a sold-out tile is not disabled: tapping it says why and since when.
+      // A sold-out tile is not disabled: tapping it says why and since when.
       data-item-state={soldOut ? "soldOut" : check ? "check" : left !== undefined ? "left" : "available"}
       aria-label={[name, soldOut ? soldWords : price, !soldOut && check ? "Check stock" : !soldOut && left !== undefined ? `${left} left` : "", !soldOut && offer ? `${offer}, usually ${was ?? ""}` : ""].filter(Boolean).join(", ")}
       className={[

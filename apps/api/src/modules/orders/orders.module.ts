@@ -9,7 +9,7 @@ import { OrderRequestsController } from './order-requests.controller';
 import { OrderRequestsService } from './order-requests.service';
 
 @Module({
-  // T13 phase 1: a waiter or cashier asks for a void or a discount (ApprovalRequests answers).
+  // A waiter or cashier asks for a void or a discount (ApprovalRequests answers).
   imports: [KdsModule, StockModule, ApprovalRequestsModule, WriteGuardModule],
   controllers: [OrdersController, OrderItemVoidController, OrderRequestsController],
   providers: [OrdersService, OrderRequestsService],

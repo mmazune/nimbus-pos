@@ -1,5 +1,5 @@
 /**
- * T3 phase 5: the order screen on a phone, 390 × 844 (drawings Order-Phone,
+ * The order screen on a phone, 390 × 844 (drawings Order-Phone,
  * Order-Phone-Check, Order-Phone-Item). Menu first, the order as a sheet, the
  * item as a sheet. The waiter's part of "Table 12's evening" at phone size.
  */
@@ -18,7 +18,7 @@ mkdirSync(PROOF, { recursive: true });
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 /**
- * T8: on the venue a section holds more groups than a phone shows; the rest sit under "More · N",
+ * On the venue a section holds more groups than a phone shows; the rest sit under "More · N",
  * as drawn (Order-Subgroup-Phone). Tap the group where it shows, else open More first.
  */
 async function groupTap(page: Page, name: string) {

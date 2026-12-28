@@ -66,7 +66,7 @@ export type FloorScreenProps = {
   onOpenTable: (tableId: string) => void;
   /** Cashier "Find bill", supervisor "Find order": one tonal button in the top row. */
   extraAction?: { label: string; icon: OperationalIconName; onClick: () => void };
-  /** Open a tab in a tabs area (T2), with a note to find the guests; then the tab opens. */
+  /** Open a tab in a tabs area, with a note to find the guests; then the tab opens. */
   onNewTab?: (areaId: string, note: string) => Promise<void>;
 };
 
@@ -122,7 +122,7 @@ function Grid({ tiles, layout, phone, onOpen }: { tiles: readonly FloorTile[]; l
 
 export function FloorScreen({ role, source, readAt, viewer, isLoading, error, onRetry, onOpenTable, extraAction, onNewTab }: FloorScreenProps) {
   const wide = useWide();
-  // T14 phase 4: tables with an order held on this terminal are marked Held, with their items.
+  // Tables with an order held on this terminal are marked Held, with their items.
   const held = useHeldPlans();
   const tiles = useMemo(() => {
     const built = source ? buildFloorTiles(source, viewer) : [];

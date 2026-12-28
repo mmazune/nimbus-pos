@@ -28,7 +28,7 @@ import {
 import { WriteGuardService } from '../write-guard';
 
 /**
- * BG6 — Unified export/download facade controller.
+ * Unified export/download facade controller.
  *
  * Surface:
  *   POST   /api/exports               — request a new export (delegates)

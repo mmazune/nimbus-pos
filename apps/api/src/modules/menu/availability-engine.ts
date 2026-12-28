@@ -1,5 +1,5 @@
-// T2 phase 1 (E2) — sold out, back on, a number left.
-// Pure transaction helpers shared by the menu availability endpoints and by E1's send path.
+// Sold out, back on, a number left.
+// Pure transaction helpers shared by the menu availability endpoints and by the send path.
 // Rules (docs/direction/03-stock-stores-availability.md §6, sources 1 and 2 of R19):
 //   * one row per menu item; no row = available, no number;
 //   * a number is taken with a guarded UPDATE, so two sends in the same instant cannot both

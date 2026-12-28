@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import { uiLogin } from "../supervisor-prompt3/fixtures";
 import { apiCreatePendingDiscount, domainRows, gotoApprovals } from "./approvals-fixtures";
 
-// T1 (26 Nov 2026): Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
+// Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
 // History, one list, a side panel). Same routes and decisions; selectors updated.
 
 // The domain chips and the date-range toolbar are not in the drawing and were removed

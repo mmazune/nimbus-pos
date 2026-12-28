@@ -2,14 +2,14 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
- * C-28 — repo-wide regression guard.
+ * Repo-wide regression guard.
  *
  * apps/api/src/modules/audit-timeline/audit-timeline.service.ts unconditionally
  * filters `metadata.branchId = callerCtx.branchId` on every read. Any
  * `audit.log(...)` call whose `metadata` object never includes a `branchId` key
  * is therefore invisible to that branch-scoped trail forever — the defect class
  * found (and partially fixed) across Batch 4, B5.6 and finally swept
- * repo-wide in B5.7 (C-28).
+ * repo-wide.
  *
  * This test re-derives every `audit.log(`/`this.audit.log(` call site in
  * apps/api/src, and fails if one is missing `branchId` in its `metadata` block
@@ -54,10 +54,7 @@ function spreadIdentifierHasBranchId(fileSrc: string, identifier: string): boole
   // it only exists to avoid false positives on a known, verified pattern
   // (pos-handoff.service.ts's `auditMeta`); it does not attempt full
   // JS scope resolution.
-  const declRegex = new RegExp(
-    `(?:const|let)\\s+${identifier}\\s*(?::[^=]+)?=\\s*\\{`,
-    'g',
-  );
+  const declRegex = new RegExp(`(?:const|let)\\s+${identifier}\\s*(?::[^=]+)?=\\s*\\{`, 'g');
   const dm = declRegex.exec(fileSrc);
   if (!dm) return false;
   const braceStart = dm.index + dm[0].length - 1;
@@ -107,7 +104,7 @@ function metadataHasBranchId(callText: string, fileSrc: string): boolean {
   return false;
 }
 
-describe('C-28 — audit.log call sites must stamp metadata.branchId or be exempted', () => {
+describe('audit.log call sites must stamp metadata.branchId or be exempted', () => {
   it('has no unstamped, unexempted audit.log call sites', () => {
     const files = walk(SRC_ROOT).filter((f) => {
       const rel = path.relative(SRC_ROOT, f);
@@ -142,7 +139,7 @@ describe('C-28 — audit.log call sites must stamp metadata.branchId or be exemp
           `and carry no "// C-28-EXEMPT: <reason>" comment on the line above:\n` +
           violations.map((v) => `  - ${v}`).join('\n') +
           `\n\nEither add branchId to the call's metadata object, or — only if the entity/action is ` +
-          `genuinely organisation-level with no branch concept (verify against schema.prisma; do not ` +
+          `genuinely organisation-level with no branch concept (verify against packages/db/prisma/models/; do not ` +
           `guess) — add a "// C-28-EXEMPT: <concrete reason>" comment directly above the audit.log( call.`,
       );
     }

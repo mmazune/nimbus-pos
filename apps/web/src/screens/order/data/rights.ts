@@ -13,9 +13,9 @@ export type OrderRights = {
   canOrder: boolean;
   /** Void one sent line (`pos:order:item:void`, E1). */
   canVoidLine: boolean;
-  /** T14: ask a supervisor to void one sent line (`REQUEST_VOID_LINE`, T13 phase 1). Never beside canVoidLine. */
+  /** Ask a supervisor to void one sent line (`REQUEST_VOID_LINE`, T13 phase 1). Never beside canVoidLine. */
   canAskVoidLine: boolean;
-  /** T14: ask a supervisor for a discount (`REQUEST_DISCOUNT`). Where both come back, the button asks. */
+  /** Ask a supervisor for a discount (`REQUEST_DISCOUNT`). Where both come back, the button asks. */
   canAskDiscount: boolean;
   /** Take payment (R5: cashier and manager). */
   canPay: boolean;
@@ -76,8 +76,8 @@ export type OrderAction =
   | "REQUEST_VOID_LINE" | "REQUEST_DISCOUNT";
 
 /**
- * T8: once an order exists, every order button takes its shown or hidden state from the server's
- * `allowedActions` for this person and this order, never from the role (T6 D13). The role still
+ * Once an order exists, every order button takes its shown or hidden state from the server's
+ * `allowedActions` for this person and this order, never from the role. The role still
  * picks the layout (the lead's sheet, the filled button), not what may be done.
  *
  * Buttons the list does not name (T8 decisions 3–5):
@@ -113,8 +113,8 @@ export function withAllowedActions(rights: OrderRights, actions: readonly string
     canVoidLine: has("VOID_LINE"),
     canPay: has("TAKE_PAYMENT") && has("CLOSE"),
     canRequestBill: has("PRINT_BILL"),
-    // T14: a waiter or cashier may hold both DISCOUNT (the older direct request) and REQUEST_DISCOUNT;
-    // T13's note says one Discount button that asks, so REQUEST_DISCOUNT wins.
+    // A waiter or cashier may hold both DISCOUNT (the older direct request) and REQUEST_DISCOUNT;
+    // the note says one Discount button that asks, so REQUEST_DISCOUNT wins.
     canDiscount: has("DISCOUNT") && !has("REQUEST_DISCOUNT"),
     canAskDiscount: has("REQUEST_DISCOUNT"),
     canAskVoidLine: has("REQUEST_VOID_LINE") && !has("VOID_LINE"),

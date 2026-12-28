@@ -2,7 +2,7 @@ import { ACCOUNTING_ROUTES } from "./routes";
 import { getAccountingRoute } from "./route-registry";
 
 /**
- * The Accounting menu tree — Track B5.1.
+ * The Accounting menu tree.
  *
  * Odoo's Accounting module carries **58 leaf items** across
  * `Dashboard · Customers · Vendors · Accounting · Review · Reporting ·
@@ -45,22 +45,22 @@ import { getAccountingRoute } from "./route-registry";
  * | B5.5 | Closing (fiscal periods)                  | B5.4          |
  * | B5.6 | Reporting + Configuration                 | B5.5          |
  *
- * B5.2 (2026-08-21) also pulled the two Reporting → "Aged receivable" / "Aged
+ * B5.2 also pulled the two Reporting → "Aged receivable" / "Aged
  * payable" rows forward out of B5.6: they cite the SAME `ar.aging`/`ap.aging`
  * routes the B5.1 dashboard cards already read, and the B5.2 brief explicitly
  * scopes "the AR aging view" / "the AP aging view" as deliverables. They stay
  * in the Reporting group (Odoo's own placement) rather than moving under
  * Customers/Vendors. The rest of Reporting (Budgets, Demand calendar,
- * Forecast) is still B5.6.
+ * Forecast) is still.
  *
- * B5.3 (2026-08-21) turns the three Bank rows live — Bank accounts (list-only:
+ * B5.3 turns the three Bank rows live — Bank accounts (list-only:
  * the registry has no `bank.account` detail key, matching how B5.2 shipped
  * Credit notes list-only), Bank statements (list + detail, statement header +
  * lines), and Reconciliation (list + detail, the match/skip/complete
  * workbench rendered READ-ONLY — Manager holds no `reconciliation:match`/
  * `:create`, PC-01).
  *
- * B5.4 (2026-08-21) turns FOUR more rows live, and ONLY these four — the exact
+ * B5.4 turns FOUR more rows live, and ONLY these four — the exact
  * set `ACCOUNTING_SUBPHASES` already tagged "B5.4" since B5.1: Journal entries
  * (under "Accounting"), and Posting runs / Posting errors / Audit trail (under
  * "Review"). Fiscal periods and Period close runs stay tagged B5.5 (Closing);
@@ -83,9 +83,8 @@ import { getAccountingRoute } from "./route-registry";
  * rows live — Budgets vs actuals, Demand calendar, Forecast (Reporting) and
  * Chart of accounts, Cost centres, Posting source maps, Tax configuration
  * (Configuration) — taking the menu to **28 of 28 rows live**. Unlike every
- * prior sub-phase, this one is WRITE-ENABLED: PERMS-2 (2026-08-21, commit
- * `dbb5e25`) granted Manager the full 36-string `C21_ACCOUNTING_FINANCE_ALL`
- * set plus the widened M28/M29 block — matching Accountant/Owner — resolving
+ * prior sub-phase, this one is WRITE-ENABLED: Manager holds every accounting
+ * and finance key (`packages/db/prisma/rights.ts`), as Accountant and Owner do, resolving
  * PC-01 and PC-02. These seven surfaces carry real create/edit/archive
  * affordances; every earlier surface (B5.1–B5.5) stays exactly as read-only
  * as it shipped — see `scripts/manager-b5-assertions.ts` for the write ban's

@@ -90,7 +90,7 @@ export class BankRecService {
       entityType: 'BankAccount',
       entityId: account.id,
       metadata: {
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: ctx.branchId,
         accountCode: dto.accountCode,
         bankName: dto.bankName,
@@ -211,7 +211,7 @@ export class BankRecService {
       entityType: 'BankStatement',
       entityId: statement.id,
       metadata: {
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: ctx.branchId,
         bankAccountId: dto.bankAccountId,
         statementDate: dto.statementDate,
@@ -340,7 +340,7 @@ export class BankRecService {
       entityType: 'BankReconciliation',
       entityId: rec.id,
       metadata: {
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: ctx.branchId,
         bankAccountId: dto.bankAccountId,
         fiscalPeriodId: dto.fiscalPeriodId,
@@ -482,7 +482,7 @@ export class BankRecService {
       entityType: 'BankStatementLine',
       entityId: dto.bankStatementLineId,
       metadata: {
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: ctx.branchId,
         reconciliationId,
         journalLineId: dto.journalLineId,
@@ -564,7 +564,7 @@ export class BankRecService {
       entityType: 'BankStatementLine',
       entityId: dto.bankStatementLineId,
       metadata: {
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: ctx.branchId,
         reconciliationId,
         notes: dto.notes,
@@ -625,7 +625,7 @@ export class BankRecService {
       entityType: 'ManualBankEntry',
       entityId: entry.id,
       metadata: {
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: ctx.branchId,
         bankAccountId: dto.bankAccountId,
         amount: String(dto.amount),
@@ -688,7 +688,7 @@ export class BankRecService {
       entityType: 'BankReconciliation',
       entityId: reconciliationId,
       metadata: {
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: ctx.branchId,
         bankAccountId: rec.bankAccountId,
         fiscalPeriodId: rec.fiscalPeriodId,

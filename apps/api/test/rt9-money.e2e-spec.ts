@@ -1,4 +1,4 @@
-// RT9 probes (T13 phase 0): T9's money exceptions — limits, PIN checks, rights and what a line
+// RT9 probes: the money exceptions — limits, PIN checks, rights and what a line
 // edit, a walk-out or a double tap does to them. Each test states the correct behaviour; a red
 // here is a finding. Fictional cast only; PINs are made here and never written down.
 import { bootWorld, T2World } from './support/t2-helpers';

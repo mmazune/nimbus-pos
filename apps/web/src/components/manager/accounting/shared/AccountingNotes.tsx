@@ -4,7 +4,7 @@ import { ACCOUNTING_DENIED_WRITES, getAccountingRoute } from "@/lib/accounting/r
 import type { FiscalPeriodStatus, PeriodCloseRunStatus } from "@/lib/accounting/types";
 
 /**
- * Shared accounting disclosure primitives — Track B5.1.
+ * Shared accounting disclosure primitives.
  *
  * Three things every accounting surface has to say out loud, factored into
  * components so that no sub-phase has to remember to say them:
@@ -23,7 +23,7 @@ import type { FiscalPeriodStatus, PeriodCloseRunStatus } from "@/lib/accounting/
  * - **That a count came from a bare array** (`AccountingUnpaginatedNote`).
  *   PC-06: ten list routes return a bare JSON array with no `total`. The array
  *   IS the complete result set, so its length is exact — but it is a CLIENT
- *   count, and B4-D1's rule stands: never present one as a server total.
+ *   count, and the rule stands: never present one as a server total.
  */
 
 export function AccountingScopeNote({ scope }: { scope: "branch" | "organization" }) {
@@ -120,7 +120,7 @@ export function AccountingPeriodStatusBadge({ status }: { status: FiscalPeriodSt
 }
 
 /**
- * Fail-closed the same way as `AccountingPeriodStatusBadge` — Track B5.5.
+ * Fail-closed the same way as `AccountingPeriodStatusBadge`.
  * `PeriodCloseRunStatus` has a `FAILED` member, so a malformed/unrecognised
  * value must NEVER fall back to `COMPLETED`'s success styling; it renders the
  * same neutral "Status unavailable" chip an unreadable period status gets,

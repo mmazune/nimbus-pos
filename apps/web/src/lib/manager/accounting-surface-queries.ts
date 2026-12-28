@@ -80,7 +80,7 @@ import { useManagerBranch } from "@/lib/manager/branch-context";
 import { managerQueryKey } from "@/lib/manager/state";
 
 /**
- * Customers (AR) + Vendors (AP) list/detail queries — Track B5.2.
+ * Customers (AR) + Vendors (AP) list/detail queries.
  *
  * Deliberately a SEPARATE file from `lib/manager/accounting-context.ts`, not an
  * extension of it: that file's own assertion locks `useQueryCount === 9`
@@ -262,7 +262,6 @@ export function useApRecurringProfilesList(
 }
 
 // ── Reporting: Aged receivable / Aged payable ───────────────────────────────
-//
 // Separate query keys from the B5.1 dashboard's `accounting-ar-aging` /
 // `accounting-ap-aging` (which poll every 5 minutes as part of the fixed
 // 9-query dashboard snapshot) — these report pages fetch on demand instead,
@@ -307,8 +306,7 @@ export function useApRemindersList(
   });
 }
 
-// ── Bank — Track B5.3 ────────────────────────────────────────────────────────
-//
+// ── Bank ────────────────────────────────────────────────────────
 // All three routes here are PC-06 bare arrays with no server total and no
 // server-side status filter — `bankAccountId` is the only accepted query
 // param, so every status/type filter this surface offers is applied CLIENT-
@@ -368,10 +366,9 @@ export function useBankReconciliationDetail(id: string | null): UseQueryResult<B
   });
 }
 
-// ── Accounting core + Review — Track B5.4 ───────────────────────────────────
-//
+// ── Accounting core + Review ───────────────────────────────────
 // Journals and posting errors are real `data-total` paginated lists (same
-// shape as B5.2's AR/AP lists); posting runs is `data-total` with no
+// shape as the AR/AP lists); posting runs is `data-total` with no
 // server-side filter at all; audit trail pages with `page`/`pageSize`, not
 // `skip`/`take`. Deliberately SEPARATE query keys from the B5.1 dashboard's
 // own `accounting-journal-count` / `accounting-posting-run-count` /
@@ -445,12 +442,11 @@ export function useAuditTimeline(params: AuditTimelineParams): UseQueryResult<Au
 
 export { AUDIT_TIMELINE_PAGE_SIZE };
 
-// ── Closing (Track B5.5) ─────────────────────────────────────────────────────
-//
+// ── Closing ─────────────────────────────────────────────────────
 // Deliberately SEPARATE query keys from the B5.1 dashboard's own
 // `accounting-fiscal-periods` / `accounting-period-close-runs` (which poll
 // every 5 minutes as part of the fixed 9-query dashboard snapshot) — these
-// surface reads fetch on demand instead, the same split B5.3's Bank surfaces
+// surface reads fetch on demand instead, the same split the Bank surfaces
 // already established for `accounting-bank-accounts` vs. `accounting-bank-
 // accounts-list`. Both routes are ORGANISATION data (batch 2) — `branchId`
 // is still part of the query key (so a branch switch still triggers a

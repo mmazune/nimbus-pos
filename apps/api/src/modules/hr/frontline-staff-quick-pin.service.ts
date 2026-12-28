@@ -17,7 +17,7 @@ interface RequestMeta {
 }
 
 /**
- * BG1.1 — Frontline Staff Quick PIN admin (manager-facing).
+ * Frontline Staff Quick PIN admin (manager-facing).
  *
  * Sits on top of the existing QuickPinService and exposes employee-id-keyed
  * endpoints under /api/hr/frontline-staff/:id/quick-pin*. Resolves Employee →
@@ -39,7 +39,7 @@ export class FrontlineStaffQuickPinService {
   ) {}
 
   /**
-   * B3-F1 (2026-08-20) — resolve the target employee inside BOTH the caller's org AND
+   * Resolve the target employee inside BOTH the caller's org AND
    * the caller's active branch.
    *
    * Before this fix the lookup was `{ id, orgId }` only. `BranchContextGuard` already
@@ -166,7 +166,7 @@ export class FrontlineStaffQuickPinService {
       throw new BadRequestException('User role is not eligible for Quick PIN login');
     }
 
-    // B3-F1 — the optional `branchId` in the body used to be taken at face value and
+    // The optional `branchId` in the body used to be taken at face value and
     // passed straight into the Quick PIN lookup hash, so a caller could mint a PIN
     // scoped to a branch they are not acting in (verified live: 200 before the fix).
     // It is now accepted only as an explicit restatement of the active branch
@@ -187,7 +187,7 @@ export class FrontlineStaffQuickPinService {
       );
     }
 
-    // T6: reset = the old PIN stops now and a one-time setup starts; never a PIN back.
+    // Reset = the old PIN stops now and a one-time setup starts; never a PIN back.
     const opName = user.quickPinHash || user.pinTier ? 'reset' : 'issue';
     const result = await this.quickPin.startPinSetup(
       user.id,

@@ -1,6 +1,6 @@
 /**
- * T8 phase 2 — "Set your own PIN" (drawings PIN-Set-Own and PIN-Set-Own-Phone), on T6's setup
- * code (T15 D11): a manager's onboarding or reset answers it, and since J1 it reaches this step only
+ * "Set your own PIN" (drawings PIN-Set-Own and PIN-Set-Own-Phone), on the setup
+ * code: a manager's onboarding or reset answers it, and since J1 it reaches this step only
  * in the tab's memory, when the manager presses "Open on this till" (lib/auth/pin-handover). It is
  * never shown, typed, put in the address bar or stored.
  * The person types their PIN twice; it goes once to `POST /api/auth/pin-setup` and nowhere else.
@@ -67,7 +67,7 @@ export function SetPinScreen() {
 
   useEffect(() => {
     setVenue(station.venueName());
-    // J1: the code comes from the manager's "Open on this till", in memory only; never typed,
+    // The code comes from the manager's "Open on this till", in memory only; never typed,
     // shown or carried in the address.
     const h = takePinSetup();
     if (h) {

@@ -1,4 +1,4 @@
-// T12 — Done-when 2: each drawn report, day close, Today and settings screen beside its drawing.
+// Done-when 2: each drawn report, day close, Today and settings screen beside its drawing.
 // Reads reports/proof/T12/<shot>.png and design/screens/png/<drawing>.png; writes
 // reports/proof/T12/beside/<shot>.png and reports/proof/T12/BESIDE.md.
 //   PLAYWRIGHT_BROWSERS_PATH=… node e2e/t12/beside.mjs

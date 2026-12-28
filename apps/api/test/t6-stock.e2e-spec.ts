@@ -1,4 +1,4 @@
-// T6 phase 4 — real case "A burger takes 150 g of mince".
+// Real case "A burger takes 150 g of mince".
 // The recipe is the one drawn on Manager-Item (design/screens/html/Manager-Item.html): beef mince
 // 150 g (UGX 2,700), bun 1 (800), cheese slice 1 (600), lettuce 20 g (100), tomato 30 g (150),
 // cooking oil 10 ml (90), frozen chips 180 g (1,260): UGX 5,700 to make one. One burger sent, one
@@ -154,7 +154,7 @@ async function sendBurger(orderId?: string, servingId?: string) {
         .post('/api/pos/orders')
         .set(w.as(waiter.token))
         .send({ serviceType: 'DINE_IN', tableId, secondBill: true })
-    ).body.id; // J1 D12: one table, many bills, said
+    ).body.id; // One table, many bills, said
   const a = await http()
     .post(`/api/pos/orders/${id}/items`)
     .set(w.as(waiter.token))
@@ -175,7 +175,7 @@ async function sendBurger(orderId?: string, servingId?: string) {
   return { orderId: id as string, lineId: (line?.id ?? lineId) as string };
 }
 
-describe('A burger takes 150 g of mince (T6 phase 4)', () => {
+describe('A burger takes 150 g of mince', () => {
   let first: { orderId: string; lineId: string };
 
   it('one burger sent: seven ledger rows, 150 g of mince at UGX 2,700, UGX 5,700 in all', async () => {
@@ -284,7 +284,7 @@ describe('A burger takes 150 g of mince (T6 phase 4)', () => {
   });
 });
 
-describe('Take out of stock: the limit, the PIN, the fixed reasons (T6 phase 4)', () => {
+describe('Take out of stock: the limit, the PIN, the fixed reasons', () => {
   it("above UGX 50,000 a chef needs a supervisor's PIN; with it the row records who confirmed", async () => {
     const big = {
       inventoryItemId: inv['Beef mince'],
@@ -405,7 +405,7 @@ describe('Take out of stock: the limit, the PIN, the fixed reasons (T6 phase 4)'
   });
 });
 
-describe('The servings fault: a double costs and takes what a double does (T6 phase 4)', () => {
+describe('The servings fault: a double costs and takes what a double does', () => {
   it('a double burger line costs UGX 9,000 (300 g of mince, two slices: 5,700 + 2,700 + 600) and takes 300 g; a single costs UGX 5,700', async () => {
     const d = await sendBurger(undefined, doubleServingId);
     const line = await w.prisma.orderItem.findUniqueOrThrow({ where: { id: d.lineId } });

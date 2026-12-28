@@ -1,5 +1,5 @@
 /**
- * T14 phase 4 — whether the API answers, and since when it does not. lib/api/client signals the
+ * Whether the API answers, and since when it does not. lib/api/client signals the
  * line on every call; while it is down the API's health is asked every 5 seconds (any answer brings
  * it back). Kept apart from HeldBar (which draws the bar) so the order session can read the line
  * without the kit.

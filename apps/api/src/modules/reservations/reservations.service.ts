@@ -101,7 +101,7 @@ export class ReservationsService {
 
   // ── Create ──
 
-  /** T15 phase 1 (d): the branch's own time zone (Africa/Kampala), for its calendar days. */
+  /** The branch's own time zone (Africa/Kampala), for its calendar days. */
   private async branchZone(ctx: BranchContext): Promise<string> {
     const b = await this.prisma.branch.findUnique({
       where: { id: ctx.branchId },
@@ -110,7 +110,7 @@ export class ReservationsService {
     return resolveZone(b?.timezone);
   }
 
-  /** J1: the hour the venue's business day ends (5 when unset), as `assertDayOpen` reads it. */
+  /** The hour the venue's business day ends (5 when unset), as `assertDayOpen` reads it. */
   private async businessDayEndsHour(ctx: BranchContext): Promise<number> {
     const s = await this.prisma.orgSettings.findUnique({
       where: { orgId: ctx.organizationId },
@@ -120,7 +120,7 @@ export class ReservationsService {
   }
 
   async create(userId: string, ctx: BranchContext, dto: CreateReservationDto, meta: RequestMeta) {
-    // T15 phase 1 (d): a time typed without an offset is a time at the branch, not the server's.
+    // A time typed without an offset is a time at the branch, not the server's.
     const zone = await this.branchZone(ctx);
     const reservationAt = parseBranchDateTime(dto.reservationAt, zone);
     // Validate table if provided
@@ -139,7 +139,7 @@ export class ReservationsService {
       );
     }
 
-    // T9: numbered by the numeric MAX, retried if two are made at the same instant.
+    // Numbered by the numeric MAX, retried if two are made at the same instant.
     const reservation = await retryOnUnique(async () => {
       const reservationNumber = await this.generateReservationNumber(ctx.branchId);
       return this.prisma.reservation.create({
@@ -184,7 +184,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: reservation.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -238,7 +238,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -274,13 +274,13 @@ export class ReservationsService {
     });
     if (!table) throw new NotFoundException('Table not found in this branch');
 
-    // T13 (RT9 F26): the seat and its order are one transaction, so two seats at once leave one
+    // The seat and its order are one transaction, so two seats at once leave one
     // order (the loser's order rolls back with its refused transition).
     const { seatedOrderId, applied } = await this.prisma.$transaction(async (tx) => {
       let orderId: string | null = null;
       if (dto.createOrder) {
-        // T9 phase 1: numbered by the one allocator, under the branch lock (RT6 R2).
-        await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+        // Numbered by the one allocator, under the branch lock.
+        await assertDayOpen(tx, ctx); // A closed day takes no more sales
         const order = await tx.order.create({
           data: {
             orgId: ctx.organizationId,
@@ -345,7 +345,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -409,7 +409,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -473,7 +473,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -537,7 +537,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -610,7 +610,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: reservation.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -676,7 +676,7 @@ export class ReservationsService {
       entityType: 'ReservationDeposit',
       entityId: deposit.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -748,7 +748,7 @@ export class ReservationsService {
       entityType: 'Reservation',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,

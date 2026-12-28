@@ -1,5 +1,5 @@
 /**
- * T11 phase 3 — alerts where people look (04-alerts.md), on the demo venue. For each row with a
+ * Alerts where people look (04-alerts.md), on the demo venue. For each row with a
  * touch-screen reader, the cause is made through the API as the person who would make it, the
  * alert shows on that person's screen (a badge on the bar, a banner, a row), and when the cause is
  * gone the alert goes by itself: nobody dismisses it.
@@ -158,7 +158,7 @@ test("mobile money pending: on the cashier's Till until the code is entered", as
   const c = await terminal(browser, WIDE);
   await pinSignIn(c.page, "cashier1");
   await c.page.goto("/cashier/till");
-  // T14: read the count once the bar has loaded it and it holds (earlier specs on this venue may leave
+  // Read the count once the bar has loaded it and it holds (earlier specs on this venue may leave
   // pending payments; read too soon, "before" was 0 while the bar then showed them).
   await c.page.waitForLoadState("networkidle");
   let before = await badge(c.page, "till");

@@ -6,10 +6,10 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 import { api, as, itemByName, openTable, pinSignIn, REPO, rule10, terminal, venuePerson } from "../t8/support";
 
 /**
- * T14 phase 6 — "A whole night at Tapas Downtown". One evening on the demo venue, in the browser,
+ * "A whole night at Tapas Downtown". One evening on the demo venue, in the browser,
  * as each person works it: terminals at 1280 × 800, the waiters' phones at 390 × 844, the manager's
  * laptop at 1440 × 900, the owner's phone. Each step is checked on the server. Run on a fresh venue
- * (T8's stack), three runs in a row; the day is closed last.
+ * (the stack), three runs in a row; the day is closed last.
  */
 type Json = Record<string, any>;
 const PROOF = join(REPO, "reports", "proof", "T14", "night");
@@ -33,7 +33,7 @@ async function station(browser: Browser, key: string, size = TERMINAL) {
   return t.page;
 }
 
-/** The manager's and the owner's sign-in: email and password (T10's back office). */
+/** The manager's and the owner's sign-in: email and password (the back office). */
 async function office(browser: Browser, key: string, size = LAPTOP) {
   const ctx = await browser.newContext({ viewport: size, timezoneId: "Africa/Kampala" });
   contexts.push(ctx);
@@ -391,7 +391,7 @@ test("8. the till is counted, the day closes with its loose ends, the owner read
   const closeBtn = lap.getByRole("button", { name: /^Close the day/ }).first();
   await expect(closeBtn).toHaveText(/loose ends? left/, { timeout: 20_000 });
   await shot(lap, "08-day-close-loose-ends");
-  // Every open table carried to tomorrow at once (T14's "Carry all").
+  // Every open table carried to tomorrow at once (the "Carry all").
   const carryAll = lap.getByRole("button", { name: /^Carry all \d+ to tomorrow$/ });
   if (await carryAll.count()) {
     await carryAll.click();

@@ -7,7 +7,7 @@ import {
 } from 'crypto';
 
 /**
- * T15 phase 2b (a): access tokens are signed by a key pair with a key id, never by a shared
+ * Access tokens are signed by a key pair with a key id, never by a shared
  * secret. The API signs with one private key and checks with the public keys it still trusts;
  * a token whose key id is retired, unknown or missing is refused.
  *

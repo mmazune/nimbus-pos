@@ -17,7 +17,7 @@ export const PIN_LENGTH_BY_TIER: Record<QuickPinTierValue, number> = {
 
 /**
  * Roles that get 6-digit PINs (frontline operational staff).
- * BG1.1 — chefs, bartenders, and stock staff joined this tier so the entire
+ * Chefs, bartenders, and stock staff joined this tier so the entire
  * frontline floor (waiter / cashier / bartender / chef / stock) uses Quick PIN
  * as the primary day-to-day login method.
  */
@@ -44,7 +44,7 @@ export const EXCLUDED_FROM_QUICK_PIN: JobRole[] = [
   JobRole.EVENT_MANAGER,
 ];
 
-/** BG1.1 — frontline JobRoles eligible for the PIN-first onboarding default. */
+/** Frontline JobRoles eligible for the PIN-first onboarding default. */
 export const FRONTLINE_PIN_FIRST_ROLES: JobRole[] = [
   JobRole.WAITER,
   JobRole.CASHIER,

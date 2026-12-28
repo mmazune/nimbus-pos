@@ -10,7 +10,7 @@ import { boError } from "@/lib/backoffice/api";
 /**
  * Sign-in for the back office on a laptop or a phone: the owner, the accountant
  * and the manager each land on their own Today. Touch roles are sent to the
- * terminal sign-in. (T10 decision 3: the terminal sign-in page is T8's.)
+ * terminal sign-in. (T10 decision 3: the terminal sign-in page is the touch screens' own.)
  */
 export function SignInScreen() {
   const auth = useAuth();

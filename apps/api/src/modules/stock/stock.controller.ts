@@ -119,7 +119,7 @@ type Me = { id: string; permissions?: string[] };
 export class StockController {
   constructor(
     private readonly stock: StockService,
-    // T13 phase 1: a remake takes an Idempotency-Key (a double tap is one remake, RT6 R19).
+    // A remake takes an Idempotency-Key (a double tap is one remake, RT6 R19).
     private readonly writeGuard: WriteGuardService,
     @Optional() private readonly availability?: StockAvailabilityService,
   ) {}
@@ -140,7 +140,7 @@ export class StockController {
     const ctx = (req as any).branchContext;
     const base = await this.stock.servingsLeft(ctx, menuItemId, servingId || undefined);
     if (!this.availability) return base;
-    // T9 phase 2: the venue or item mode, the low mark and "We have it" ride along (additive).
+    // The venue or item mode, the low mark and "We have it" ride along (additive).
     const s = await this.availability.answer(
       this.stock['prisma'],
       ctx,

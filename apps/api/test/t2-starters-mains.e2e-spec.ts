@@ -11,7 +11,7 @@ import {
   T2World,
 } from './support/t2-helpers';
 
-// T2 phase 3 (E5). Refuses anything but a disposable local nimbus_event_* database.
+// T2 phase 3. Refuses anything but a disposable local nimbus_event_* database.
 assertDisposableEventDb();
 
 /**
@@ -21,7 +21,7 @@ assertDisposableEventDb();
  * Collected; mains fired, one fire undone inside 3 seconds; a nut allergy shows on both tickets;
  * a second round of drinks makes a bar ticket; a ticket bumped by mistake is brought back.
  */
-describe('T2 phase 3: Starters now, mains later (e2e)', () => {
+describe('Starters now, mains later (e2e)', () => {
   let w: T2World;
   let waiter: { id: string; token: string };
   let other: { id: string; token: string };

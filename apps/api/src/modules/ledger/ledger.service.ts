@@ -21,7 +21,7 @@ export class LedgerService {
   // ── Journal Number Generation ──
 
   private async nextJournalNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'journal', orgId);
   }
 
@@ -152,7 +152,7 @@ export class LedgerService {
       entityId: journal.id,
       metadata: {
         orgId,
-        // C-26: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: branchId || null,
@@ -220,7 +220,7 @@ export class LedgerService {
   // ── Get Journal By ID ──
 
   async getJournal(params: { orgId: string; branchId?: string; journalId: string }) {
-    // C-25: this used to resolve by `{id, orgId}` alone with NO branch predicate at
+    // This used to resolve by `{id, orgId}` alone with NO branch predicate at
     // all — a journal id from one branch's list stayed readable by the same id under
     // a different branch's header. Now uses the same nullable-column scope as
     // listJournals/getPostingError.
@@ -343,7 +343,7 @@ export class LedgerService {
       entityId: result.id,
       metadata: {
         orgId,
-        // C-26: stamp the original journal's branchId (may itself be null for an
+        // Stamp the original journal's branchId (may itself be null for an
         // org-level journal) rather than omitting the key entirely.
         branchId: original.branchId,
         originalJournalId: original.id,
@@ -619,7 +619,7 @@ export class LedgerService {
   // ── Get Posting Error ──
 
   // PC-03: this detail resolved by `orgId` alone while its list was
-  // branch-filtered — the exact MP0-12 shape, and the one item of PC-03 B0
+  // branch-filtered — the exact MP0-12 shape, and the one item of PC-03
   // could only verify statically (the dataset held 0 posting errors). Both
   // sides now apply the identical predicate.
   async getPostingError(params: { orgId: string; branchId?: string; errorId: string }) {
@@ -697,7 +697,7 @@ export class LedgerService {
       entityId: errorId,
       metadata: {
         orgId,
-        // C-26: same fix applied to the two new audit events this batch adds.
+        // Same fix applied to the two new audit events this batch adds.
         branchId: error.branchId,
         oldStatus: error.status,
         newStatus: targetStatus,

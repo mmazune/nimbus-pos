@@ -25,7 +25,7 @@ test.describe.serial("Supervisor Reservations — privacy & boundaries", () => {
     void phone;
 
     await gotoReservations(page);
-    // T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+    // The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
     // The list must not render a raw email address or the phone.
     const listRegion = page.getByRole("region", { name: "Arriving" });
     await expect(listRegion.getByText(/@/)).toHaveCount(0);

@@ -1,5 +1,5 @@
 /**
- * T3 phase 4: the same order screen for supervisor, cashier and manager.
+ * The same order screen for supervisor, cashier and manager.
  * Table actions with an endpoint today (move, join, change waiter, split,
  * discount, cancel), the payment safety gate, a takeaway opened by id through
  * Find bill, and the manager's laptop frame.
@@ -37,7 +37,7 @@ async function sentOrder(v: Venue, tableId: string | null, lines: Array<{ item: 
 }
 
 async function openTable(page: Page, tableId: string) {
-  // The manager's Operations › Tables (T10's screen) still mounts the older shared OperationalFloor,
+  // The manager's Operations › Tables (the screen) still mounts the older shared OperationalFloor,
   // whose tiles carry data-operational-table-id; every touch role's Floor carries data-floor-table-id.
   const old = page.locator(`[data-operational-table-id="${tableId}"]`).first();
   if (await old.count().then((n) => n > 0, () => false)) {

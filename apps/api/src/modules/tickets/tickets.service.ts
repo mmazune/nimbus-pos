@@ -20,7 +20,7 @@ const OPEN = { notIn: [OrderStatus.CLOSED, OrderStatus.VOIDED] };
 export type TableState = 'FREE' | 'JOINED' | 'OPEN' | 'NOT_SENT' | 'SENT' | 'READY' | 'LATE';
 
 /**
- * T2 phase 3 (E5): closing the loop between the kitchen and the waiter. Ready, Collected and
+ * Closing the loop between the kitchen and the waiter. Ready, Collected and
  * late live on tickets; the table's state is derived here from lines and tickets and never
  * written (TICKET_LATE and READY_WAITING are states, not alert rows).
  */

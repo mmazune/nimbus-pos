@@ -20,7 +20,7 @@ test.describe.serial("Supervisor Reservations — attention", () => {
     await gotoReservations(page);
     await page.getByRole("tab", { name: /attention/i }).click();
 
-    // T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+    // The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
     const row = page.getByRole("button", { name: new RegExp(shownName(res.customerName), "i") });
     await expect(row).toBeVisible();
     // Operational copy, never implementation copy.

@@ -2,7 +2,7 @@ import { operationalIconNames } from "../../components/pos-shell/role-icon-confi
 import type { OperationalNavItem } from "../../components/pos-shell/types";
 
 /**
- * Manager visible navigation (M-P1, extended by Track B5.1).
+ * Manager visible navigation (M-P1).
  *
  * LOCKED by the 2026-08-20 owner approval (`MANAGER_APPROVAL_DECISIONS.md` §2):
  * Overview · Operations · Staff · Reports · Settings · Me. There is **no More
@@ -31,7 +31,7 @@ export const managerRoutes = [
     href: "/manager/operations",
     label: "Operations",
     icon: operationalIconNames.operations,
-    // Track B3 gives Operations and Staff real sub-routes (`/orders`, `/tables`,
+    // gives Operations and Staff real sub-routes (`/orders`, `/tables`,
     // `/reservations`; `/directory`, `/onboarding`, `/quick-pin`, `/leave`,
     // `/shift-swaps`), so their nav entry matches the whole module, not one exact
     // path — otherwise the module bar de-highlights the moment you open a surface
@@ -48,7 +48,7 @@ export const managerRoutes = [
     href: "/manager/reports",
     label: "Reports",
     icon: operationalIconNames.reports,
-    // Track B4 gives Reports real sub-routes (`/catalog`, `/runs`), so — like
+    // gives Reports real sub-routes (`/catalog`, `/runs`), so — like
     // Operations and Staff before it — its nav entry matches the whole module.
     match: (pathname: string) => pathname.startsWith("/manager/reports"),
   },
@@ -56,7 +56,7 @@ export const managerRoutes = [
     href: "/manager/accounting",
     label: "Accounting",
     icon: operationalIconNames.accounting,
-    // Track B5.1: Accounting is a MODULE (root redirects to /accounting/dashboard),
+    // Accounting is a MODULE (root redirects to /accounting/dashboard),
     // so — like Operations, Staff and Reports before it — its nav entry matches
     // the whole module rather than one exact path.
     match: (pathname: string) => pathname.startsWith("/manager/accounting"),

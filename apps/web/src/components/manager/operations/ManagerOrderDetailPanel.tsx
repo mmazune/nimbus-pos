@@ -16,7 +16,7 @@ import type { ManagerOrderLine, ManagerOrderRow } from "@/lib/manager/operations
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Operations → Orders → one order (Track B3). The Odoo **C5 form view**
+ * Operations → Orders → one order. The Odoo **C5 form view**
  * (`06-invoice-form-view-chatter.jpg`) rebuilt natively: breadcrumb + record
  * pager, a statusbar pipeline on the right, the record title, a two-column field
  * block, inner notebook tabs over the line grid, and a totals block.

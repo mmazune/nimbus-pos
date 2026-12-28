@@ -305,7 +305,7 @@ describe('MenuService', () => {
     );
   });
 
-  // ── Browse Groups (M6.1) ──
+  // ── Browse Groups ──
 
   it('should create a browse group', async () => {
     prisma.menuBrowseGroup.findUnique.mockResolvedValue(null);
@@ -363,7 +363,7 @@ describe('MenuService', () => {
     );
   });
 
-  // ── Browse Subgroups (M6.1) ──
+  // ── Browse Subgroups ──
 
   it('should create a browse subgroup', async () => {
     prisma.menuBrowseGroup.findFirst.mockResolvedValue({ id: 'bg-1', branchId: 'branch-1' });
@@ -404,7 +404,7 @@ describe('MenuService', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
-  // ── Menu Item Servings (M6.1) ──
+  // ── Menu Item Servings ──
 
   it('should create a menu item serving', async () => {
     prisma.menuItem.findFirst.mockResolvedValue({ id: 'item-1', branchId: 'branch-1' });
@@ -448,7 +448,7 @@ describe('MenuService', () => {
     ).rejects.toThrow(ConflictException);
   });
 
-  // ── Assign Browse (M6.1) ──
+  // ── Assign Browse ──
 
   it('should assign browse group to a menu item', async () => {
     prisma.menuItem.findFirst.mockResolvedValue({ id: 'item-1', branchId: 'branch-1' });
@@ -473,7 +473,7 @@ describe('MenuService', () => {
     );
   });
 
-  // ── Navigation (M6.1) ──
+  // ── Navigation ──
 
   it('should return navigation tree grouped by section', async () => {
     prisma.menuBrowseGroup.findMany.mockResolvedValue([
@@ -504,7 +504,7 @@ describe('MenuService', () => {
     expect(food!.groups[0].subgroups).toHaveLength(1);
   });
 
-  // ── Modifier Groups (M7) ──
+  // ── Modifier Groups ──
 
   it('should create a modifier group', async () => {
     prisma.modifierGroup.findUnique.mockResolvedValue(null);
@@ -600,7 +600,7 @@ describe('MenuService', () => {
     );
   });
 
-  // ── Modifier Options (M7) ──
+  // ── Modifier Options ──
 
   it('should create a modifier option', async () => {
     prisma.modifierGroup.findFirst.mockResolvedValue({ id: 'mg-1', branchId: 'branch-1' });
@@ -679,7 +679,7 @@ describe('MenuService', () => {
     );
   });
 
-  // ── Item ↔ Modifier Group Assignment (M7) ──
+  // ── Item ↔ Modifier Group Assignment ──
 
   it('should assign modifier groups to a menu item', async () => {
     prisma.menuItem.findFirst.mockResolvedValue({ id: 'item-1', branchId: 'branch-1' });

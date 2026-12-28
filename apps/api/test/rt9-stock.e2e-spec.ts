@@ -1,4 +1,4 @@
-// RT9 probes (T13 phase 0): stock given back by "not made" voids after part-voids and splits
+// RT9 probes: stock given back by "not made" voids after part-voids and splits
 // (R14 and its fix), split-items with the same line twice, and "We have it" twenty times in a
 // row for duplicate count tasks. Fictional cast only.
 import { bootWorld, T2World, makeItem, makeTable, ensureShift } from './support/t2-helpers';

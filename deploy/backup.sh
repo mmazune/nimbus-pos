@@ -1,5 +1,5 @@
 #!/bin/sh
-# Nimbus POS database backup and restore (T15 phase 3). Runs inside a postgres:16 image; the
+# Nimbus POS database backup and restore. Runs inside a postgres:16 image; the
 # connection comes from PGHOST/PGUSER/PGPASSWORD/PGDATABASE in the environment, never a file.
 #
 #   nimbus-backup once                 one dump now → /backups/nimbus-<UTC stamp>.dump

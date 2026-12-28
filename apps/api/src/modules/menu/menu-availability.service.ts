@@ -52,7 +52,7 @@ export class MenuAvailabilityService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
-    // T13 phase 1: the changed-since poll also carries stock-driven changes.
+    // The changed-since poll also carries stock-driven changes.
     @Optional() private readonly stockAvailability?: StockAvailabilityService,
   ) {}
 
@@ -234,7 +234,7 @@ export class MenuAvailabilityService {
       distinct: ['menuItemId'],
     });
     const ids = new Set(logs.map((l) => l.menuItemId));
-    // T13 phase 1: a dish whose stock moved since `since` (a send, a delivery, a count) may have
+    // A dish whose stock moved since `since` (a send, a delivery, a count) may have
     // changed state without an availability row; it is carried too, with its stock answer.
     const stockIds = new Set<string>();
     if (this.stockAvailability) {

@@ -8,7 +8,7 @@ import { api, as, BRANCH, itemByName, REPO, terminal, venuePerson } from "../t8/
 import { castPerson } from "./cast";
 
 /**
- * J1 phase 4: the three acts added to "A whole night at Tapas Downtown" (T14's whole-night.spec runs
+ * The three acts added to "A whole night at Tapas Downtown" (the whole-night.spec runs
  * the night; these run beside it on the same venue, each driven as the real person):
  *   A. before the doors open, a new cashier is let in on the till and signs in with the PIN they chose;
  *   B. a mobile-money refund waits for the network's reference; a second one was never sent;

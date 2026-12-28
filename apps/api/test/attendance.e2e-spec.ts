@@ -72,7 +72,7 @@ describe('Attendance + Leave + Shift Swaps (e2e)', () => {
       branchId = branch!.id;
     }
 
-    // T6 (T4 F2): a person clocks, asks for leave and asks for a swap only for their OWN
+    // A person clocks, asks for leave and asks for a swap only for their OWN
     // linked employee profile (attendance.service.ts, a deliberate rule). So this spec makes two
     // staff of its own, each signed in as themselves; the owner reviews and approves.
     const role = await prisma.role.findUniqueOrThrow({ where: { name: 'Waiter' } });
@@ -491,7 +491,7 @@ describe('Attendance + Leave + Shift Swaps (e2e)', () => {
     it('should create a shift swap request', async () => {
       const shiftDate = new Date();
       shiftDate.setDate(shiftDate.getDate() + 10);
-      // T6: a swap is only for a shift the requester holds on a published roster (the service
+      // A swap is only for a shift the requester holds on a published roster (the service
       // checks it), so this spec puts both of its staff on one.
       const day = new Date(shiftDate.toISOString().split('T')[0]);
       const org = await prisma.branch.findUniqueOrThrow({ where: { id: branchId } });

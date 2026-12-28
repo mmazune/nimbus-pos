@@ -134,7 +134,7 @@ export class HrController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    // T6: the salary on a contract is compensation; only pos:hr:compensation:read sees it.
+    // The salary on a contract is compensation; only pos:hr:compensation:read sees it.
     return this.hrService.listContracts(
       ctx,
       query,
@@ -188,7 +188,7 @@ export class HrController {
     return this.hrService.listCompensationProfiles(ctx);
   }
 
-  // ── BG1: Frontline Staff One-Call Onboarding ──
+  // ── Frontline Staff One-Call Onboarding ──
 
   @Post('frontline-staff/onboard')
   @Permissions('hr:frontline-staff:create')
@@ -205,7 +205,7 @@ export class HrController {
     });
   }
 
-  // ── BG1.1: Frontline Staff Quick PIN Admin (manager-facing) ──
+  // ── Frontline Staff Quick PIN Admin (manager-facing) ──
 
   @Get('frontline-staff/:id/quick-pin-status')
   @Permissions('auth:quick-pin:read')
@@ -267,7 +267,7 @@ export class HrController {
     });
   }
 
-  // ── B6.7: Manager-facing credential (password) reset ──
+  // ── Manager-facing credential (password) reset ──
   // Password-login accounts
   // only (Manager/Accountant, or any staff with a real email login) — PIN-only
   // staff are rejected with a 400 pointing at Quick-PIN reset above.

@@ -27,13 +27,27 @@ function h(token: string) {
   };
 }
 
-async function pickAvailableTable(token: string): Promise<string> {
+async function availableTables(token: string): Promise<string[]> {
   const tables = (await fetch(`${CFG.api}/api/tables`, { headers: h(token) }).then((r) => r.json())) as Array<{
     id: string;
     status: string;
   }>;
-  const free = tables.find((t) => String(t.status).toUpperCase() === "AVAILABLE");
-  return free ? free.id : CFG.availableTables[0];
+  const free = tables.filter((t) => String(t.status).toUpperCase() === "AVAILABLE").map((t) => t.id);
+  if (!free.length) throw new Error("no free table on the venue");
+  return free;
+}
+
+/** The venue's menu items, dearest first: the bill passes the approval limit in a few lines. */
+async function dearestItems(token: string): Promise<string[]> {
+  const items = (await fetch(`${CFG.api}/api/menu/items`, { headers: h(token) }).then((r) => r.json())) as Array<{
+    id: string;
+    price: string | number;
+    isActive?: boolean;
+  }>;
+  return items
+    .filter((i) => i.isActive !== false)
+    .sort((a, b) => Number(b.price) - Number(a.price))
+    .map((i) => i.id);
 }
 
 async function orderSubtotal(token: string, orderId: string): Promise<number> {
@@ -49,26 +63,44 @@ async function orderSubtotal(token: string, orderId: string): Promise<number> {
  */
 export async function apiCreatePendingDiscount(): Promise<{ discountId: string; orderId: string }> {
   const token = await apiLogin("supervisor");
-  const tableId = await pickAvailableTable(token);
-  const order = await fetch(`${CFG.api}/api/pos/orders`, {
-    method: "POST",
-    headers: h(token),
-    body: JSON.stringify({ serviceType: "DINE_IN", tableId }),
-  }).then((r) => r.json());
-  const orderId = order.id as string;
-
-  // Add items until the subtotal comfortably exceeds the 5000 threshold.
-  let subtotal = 0;
-  // T1: the demo org's approval limit is UGX 150,000 (org_settings), not the 5,000 default,
-  // so the bill must pass it for the discount to wait for approval.
-  for (let i = 0; i < 8 && subtotal <= 160000; i += 1) {
-    await fetch(`${CFG.api}/api/pos/orders/${orderId}/items`, {
+  await fetch(`${CFG.api}/api/shifts/open`, { method: "POST", headers: h(token), body: "{}" });
+  const candidates = await dearestItems(token);
+  // A table can still read AVAILABLE while an order holds it; the next free one is tried.
+  let orderId = "";
+  let refusal = "";
+  for (const tableId of await availableTables(token)) {
+    const res = await fetch(`${CFG.api}/api/pos/orders`, {
       method: "POST",
       headers: h(token),
-      body: JSON.stringify({ menuItemId: CFG.menuItemId, menuItemServingId: CFG.servingStd, quantity: 3, notes: "P5B1-QA" }),
+      body: JSON.stringify({ serviceType: "DINE_IN", tableId }),
     });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && body.id) {
+      orderId = body.id as string;
+      break;
+    }
+    refusal = `${res.status} ${JSON.stringify(body).slice(0, 200)}`;
+  }
+  if (!orderId) throw new Error(`no order could be opened: ${refusal}`);
+
+  // Add the dearest items until the bill passes UGX 160,000: above the venue's approval limit
+  // (the 5,000 default, or 150,000 where a venue raised it), so the discount waits for approval.
+  // An item the API refuses on its own (one that needs a choice) is skipped.
+  let subtotal = 0;
+  let lastRefusal = "";
+  for (let i = 0; i < 24 && subtotal <= 160000 && candidates.length; i += 1) {
+    const res = await fetch(`${CFG.api}/api/pos/orders/${orderId}/items`, {
+      method: "POST",
+      headers: h(token),
+      body: JSON.stringify({ menuItemId: candidates[0], quantity: 3, notes: "P5B1-QA" }),
+    });
+    if (!res.ok) {
+      lastRefusal = `${res.status} ${(await res.text()).slice(0, 200)}`;
+      candidates.shift();
+    }
     subtotal = await orderSubtotal(token, orderId);
   }
+  if (subtotal <= 5000) throw new Error(`the bill reached only ${subtotal}; last refusal: ${lastRefusal}`);
 
   // FIXED discount equal to the subtotal → amount = subtotal (> 5000) → PENDING.
   const discount = await fetch(`${CFG.api}/api/pos/orders/${orderId}/discounts`, {
@@ -126,7 +158,7 @@ export async function gotoApprovals(page: Page) {
 
 const WORD: Record<string, string> = { discounts: "Discount", leave: "Leave", "shift swaps": "Shift swap", anomalies: "Alert" };
 
-/** T1: no domain chips any more; the rows of one kind are those whose title starts with its word. */
+/** No domain chips any more; the rows of one kind are those whose title starts with its word. */
 export function domainRows(page: Page, label: RegExp) {
   const key = label.source.replace(/[\^$]/g, "").toLowerCase();
   const word = WORD[key] ?? key;

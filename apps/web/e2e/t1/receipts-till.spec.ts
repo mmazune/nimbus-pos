@@ -6,7 +6,7 @@ import { apiCall, expectRules, makePins, pageRules, pinSignIn, saveJson, shot, m
 const T5_TABLES = ["T03", "V06", "M03", "M08", "M14"];
 
 /**
- * T1 phase 4: Receipts and Till for the cashier, by PIN (drawings
+ * Receipts and Till for the cashier, by PIN (drawings
  * Cashier-Receipts and Cashier-Till). Fixture database (T1_FLOOR_FIXTURE=1).
  */
 test.skip(process.env.T1_FLOOR_FIXTURE !== "1", "needs the fixture database (T1_FLOOR_FIXTURE=1)");
@@ -22,7 +22,7 @@ test.beforeAll(async () => {
   await makePins();
   // A bill paid today: opened, sent, served, paid in cash at a VIP table.
   const tables = await apiCall<Array<{ id: string; label?: string; name?: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
-  // T5's menu case opens T03, V06, M03, M08 and M14 for its own waiters: never take them here (T8 decision 30).
+  // the menu case opens T03, V06, M03, M08 and M14 for its own waiters: never take them here (T8 decision 30).
   const vip = tables.filter((t) => t.floorPlan?.name === "VIP" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
   const table = vip[Date.now() % vip.length];
   const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: table.id, secondBill: true });

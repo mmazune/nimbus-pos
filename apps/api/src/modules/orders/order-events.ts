@@ -1,4 +1,4 @@
-// E1 — domain events about an order, emitted on the app's EventEmitter2 AFTER the
+// Domain events about an order, emitted on the app's EventEmitter2 AFTER the
 // database transaction has committed. Payloads carry ids only (no names, no money):
 // listeners read what they need. Nothing listens yet; stock, availability and alerts
 // will (docs/direction/02-life-cycles.md).

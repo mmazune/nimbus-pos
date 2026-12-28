@@ -5,9 +5,9 @@ import { api, as, ensureLambChops, openTable, pinSignIn, tableByLabel, terminal 
 /**
  * RF, decision 35 (the T5 menu case fails 2 runs in 10: "Grill" never appears on terminal B).
  * Cause read in the code: e2e/t1/approvals.spec.ts:30-31 opens an order as waiter1 on a RANDOM
- * Terrace table and leaves it open. When that pick is T03, T5's terminal B (waiter2) opens T03 and
+ * Terrace table and leaves it open. When that pick is T03, the terminal B (waiter2) opens T03 and
  * gets "This is <waiter1>'s table" — no menu, so no Grill. This spec shows the mechanism directly:
- *  1. the Terrace list T1 picks from, and T03's place in it (measured);
+ *  1. the Terrace list T1 picks from, and the place in it (measured);
  *  2. control: waiter2 on T03 sees Grill while nobody else holds T03;
  *  3. waiter1 holds T03 (as T1 leaves it): waiter2 on T03 sees the other-waiter card and no Grill.
  */
@@ -36,7 +36,7 @@ test("decision 35: the Grill button is missing exactly when T03 belongs to anoth
   const leave = B.page.getByRole("dialog").getByRole("button", { name: /^Leave/ });
   if (await leave.count()) await leave.first().click();
 
-  // 3. waiter1 holds T03, as T1's approvals spec leaves it when its random pick is T03
+  // 3. waiter1 holds T03, as the approvals spec leaves it when its random pick is
   const w1 = await as("waiter1");
   const order = await api<{ id: string }>(w1.token, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: t03.id });
   const ws = await api<{ items: Array<{ id: string; itemType?: string }> }>(manager.token, "GET", "/menu/workspace");

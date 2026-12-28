@@ -1,5 +1,5 @@
 /**
- * T13 phase 4 — an 80 mm receipt as a real PDF, with no new dependency.
+ * An 80 mm receipt as a real PDF, with no new dependency.
  *
  * A single page 80 mm wide (226.77 pt) and as tall as its lines, in the built-in Courier font
  * (every PDF reader has it; nothing is embedded). Lines are plain text in a monospaced grid of

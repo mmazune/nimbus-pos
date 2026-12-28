@@ -7,7 +7,7 @@ import { api, as, itemByName, openTable, pinSignIn, REPO, rule10, terminal, venu
 
 /**
  * T14 phases 2 to 4, driven as the real people on the demo venue (Tapas Downtown), at 1280 × 800
- * and 390 × 844, against T13's API (:4100) and this branch's web build (:3100):
+ * and 390 × 844, against the API (:4100) and this branch's web build (:3100):
  *   2  a waiter asks to void a sent line and for a discount; the supervisor types a PIN on the
  *      waiter's terminal, or answers in Approvals; the waiter sees the answer; a stale request says so;
  *      Team shows who is on shift now

@@ -13,7 +13,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B3 — Operations → Orders.
+ * Operations → Orders.
  *
  * Structure and truthfulness only, never specific figures: the seeded branch's
  * orders change with every run of the Cashier and Supervisor suites, so

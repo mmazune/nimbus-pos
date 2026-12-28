@@ -1,5 +1,5 @@
 /**
- * T8 phase 3 — paying, on the demo venue, as the cashier at the terminal and on a phone.
+ * Paying, on the demo venue, as the cashier at the terminal and on a phone.
  *
  * A waiter's bill of two items is split evenly in two (recorded for the cashier). The cashier
  * prints the bill; the waiter then adds a drink, so the bill changes after printing. At Take
@@ -60,7 +60,7 @@ for (const s of SIZES) {
     if (s.w < 640) await page.locator("[data-order-foot]").getByRole("button", { name: /^Order · / }).click();
     const print = page.getByRole("button", { name: "Print bill" }).first();
     await print.click();
-    // T14: "Print bill" opens the bill first; its own button prints it (version 1).
+    // "Print bill" opens the bill first; its own button prints it (version 1).
     await page.getByRole("dialog").getByRole("button", { name: /^Print bill · / }).click();
     await expect(page.locator("[data-order-bill-printed]")).toHaveAttribute("data-bill-version", "1");
     await page.keyboard.press("Escape");
@@ -81,7 +81,7 @@ for (const s of SIZES) {
     await expect(page.locator("[data-order-bill-changed]")).toBeVisible();
     await shot8(page, `phase3-Pay-Bill-Changed-${s.tag}.png`);
     await rule10(page, `Pay-Bill-Changed ${s.tag}`, log);
-    // T14: the changed bill is a banner over the payment workspace (drawing Pay-Bill-Changed), no step to pass.
+    // The changed bill is a banner over the payment workspace (drawing Pay-Bill-Changed), no step to pass.
 
     // Share 1 by mobile money, by the code from the guest's message.
     await page.getByRole("button", { name: /^Mobile money/ }).click();
@@ -92,7 +92,7 @@ for (const s of SIZES) {
     await shot8(page, `phase3-Pay-Mobile-Money-${s.tag}.png`);
     await rule10(page, `Pay-Mobile-Money ${s.tag}`, log);
     await page.getByRole("button", { name: /by mobile money$/ }).click();
-    // T11: the parts paid are listed (Pay-Split-Part); mobile money by its code reads "not yet checked".
+    // The parts paid are listed (Pay-Split-Part); mobile money by its code reads "not yet checked".
     await expect(page.locator("[data-order-paid-parts]")).toContainText("not yet checked", { timeout: 15_000 });
     await shot8(page, `phase3-Pay-Mobile-Pending-${s.tag}.png`);
     await rule10(page, `Pay-Mobile-Pending ${s.tag}`, log);

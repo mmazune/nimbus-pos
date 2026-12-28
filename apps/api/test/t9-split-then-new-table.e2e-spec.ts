@@ -1,4 +1,4 @@
-// T9 phase 1 — real case "Split, then a new table".
+// Real case "Split, then a new table".
 // Friday, 20:10. Table 7's bill is split by items: the two sodas go on their own bill. Ama then
 // opens table 8. Then four waiters seat twenty tables at once as a coach party walks in. Before
 // T9 the first new order after a split answered 500 every time (T5 decision 20), and two bills
@@ -35,7 +35,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('Split, then a new table (T9 phase 1)', () => {
+describe('Split, then a new table', () => {
   let parentNumber: string;
 
   it('table 7: two sodas split off onto their own bill', async () => {

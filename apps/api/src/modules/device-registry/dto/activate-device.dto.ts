@@ -2,7 +2,7 @@ import { IsEnum, IsInt, IsObject, IsOptional, IsString, MaxLength, Min, MinLengt
 import type { DeviceType } from '@prisma/client';
 
 /**
- * BG5 — Activate (register) a new operational device.
+ * Activate (register) a new operational device.
  *
  * Activation is duplicate-safe in two ways:
  *   1. `activationCode` is globally unique. A repeat activation with the same

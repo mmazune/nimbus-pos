@@ -12,7 +12,7 @@ import { useApAgingReport } from "@/lib/manager/accounting-surface-queries";
 import { useManagerBranch } from "@/lib/manager/branch-context";
 
 /**
- * Reporting → Aged payable — Track B5.2. The full-page counterpart to the
+ * Reporting → Aged payable. The full-page counterpart to the
  * B5.1 dashboard's Payable card, over the SAME `GET /accounting/ap/aging`
  * route. This endpoint is UNPAGED by design (reads every open bill for the
  * branch), so `buckets.total`/`bySupplier[]` need no completeness guard —

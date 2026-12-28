@@ -6,13 +6,13 @@ import * as venue from "./venue.mjs";
 import { findBanned } from "./words.mjs";
 
 /**
- * T10 phase 7: the back office driven as a manager, an owner and an accountant on the demo
+ * The back office driven as a manager, an owner and an accountant on the demo
  * venue, at 1440 × 900 and 390 × 844. Six journeys (T10 prompt), the three landings, and rule 10
  * measured on every screen a journey shows. Screenshots go to reports/proof/T10/<drawing>.png.
  */
 const LAPTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-// T12 reruns name their own folder (T10_PROOF_DIR) so T10's record stays as it was proven.
+// T12 reruns name their own folder (T10_PROOF_DIR) so the record stays as it was proven.
 const PROOF = process.env.T10_PROOF_DIR || `${__dirname}/../../../../reports/proof/T10/`;
 
 async function signIn(browser: Browser, key: string, viewport = LAPTOP): Promise<Page> {
@@ -214,7 +214,7 @@ test("journey 3: onboard a waiter and hand her the setup code", async ({ browser
 
 test("journey 4: a void, approved by the manager from the phone", async ({ browser }) => {
   // A sent line on an open table (the demo venue has seventeen); the manager voids it on her phone
-  // through the same order screen every role has (T3), giving the reason and whether it was made.
+  // through the same order screen every role has, giving the reason and whether it was made.
   const floor = await venue.ok("manager1", "GET", "floor/state");
   let target: { tableId: string; orderId: string; itemId: string; name: string } | undefined;
   for (const t of floor.tables.filter((x: { orderIds: string[]; counts: { tickets: number } }) => x.orderIds.length === 1 && x.counts.tickets > 0)) {
@@ -242,7 +242,7 @@ test("journey 4: a void, approved by the manager from the phone", async ({ brows
 test("journey 4b: answer a request for approval from the phone (a till difference)", async ({ browser }) => {
   await venue.ok("manager1", "PATCH", "settings", { approvalClimbMinutes: 1 });
   const { till } = await venue.tillShort("cashier2", 20000);
-  // Nobody answers in a minute, so it climbs to the managers (T6's climb).
+  // Nobody answers in a minute, so it climbs to the managers (the climb).
   let id: string | undefined;
   for (let i = 0; i < 40 && !id; i++) {
     const w = await venue.ok("manager1", "GET", "approval-requests?scope=waiting");
@@ -351,7 +351,7 @@ test("owner screens across branches", async ({ browser }) => {
   }
   await lap.getByRole("link", { name: "Branches" }).click();
   await lap.getByRole("button", { name: /Tapas Downtown/ }).click();
-  await lap.waitForSelector("text=This week"); // T12: the branch tiles are sales, open, voids today and this week (rule 23)
+  await lap.waitForSelector("text=This week"); // The branch tiles are sales, open, voids today and this week (rule 23)
   await prove(lap, "Owner-Branch");
   const ph = await signIn(browser, "owner1", PHONE);
   for (const [path, name] of [["/owner/branches", "Owner-Branches-Phone"]] as const) {

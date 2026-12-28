@@ -41,7 +41,7 @@ export class FrontlineStaffOnboardEmployeePartDto {
 }
 
 /**
- * BG1 / BG1.1 — POST /api/hr/frontline-staff/onboard
+ * POST /api/hr/frontline-staff/onboard
  *
  * BG1.1 PIN-first refinement:
  *   - phone is now REQUIRED (frontline identity = name + phone).
@@ -70,7 +70,7 @@ export class FrontlineStaffOnboardDto {
   @MaxLength(100)
   lastName!: string;
 
-  /** BG1.1 — phone is the primary frontline identity contact. */
+  /** Phone is the primary frontline identity contact. */
   @IsString()
   @IsNotEmpty()
   @MaxLength(30)
@@ -85,7 +85,7 @@ export class FrontlineStaffOnboardDto {
   roleName!: string;
 
   /**
-   * BG1.1 — defaults to TRUE for frontline JobRoles (CASHIER / WAITER / CHEF
+   * Defaults to TRUE for frontline JobRoles (CASHIER / WAITER / CHEF
    * / BARTENDER / STOCK_MANAGER / SUPERVISOR / MANAGER). Set to false to
    * skip PIN issuance at create time (manager can issue later via the
    * /quick-pin/reset endpoint).
@@ -95,7 +95,7 @@ export class FrontlineStaffOnboardDto {
   issueQuickPin?: boolean;
 
   /**
-   * BG1.1 — when TRUE the user can ALSO log in via email + password
+   * When TRUE the user can ALSO log in via email + password
    * (`/api/auth/login`). Default FALSE for PIN-first frontline workflow.
    * If TRUE, `email` and `temporaryPassword` are required.
    */
@@ -114,7 +114,7 @@ export class FrontlineStaffOnboardDto {
   @MaxLength(128)
   temporaryPassword?: string;
 
-  // J1: the job part is required; without it the service read `employee.positionId` and answered 500.
+  // The job part is required; without it the service read `employee.positionId` and answered 500.
   @IsDefined()
   @ValidateNested()
   @Type(() => FrontlineStaffOnboardEmployeePartDto)

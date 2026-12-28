@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# RF — one browser run on a fresh demo venue, on RF's own ports (LOCAL-RUN.md: web 3200, API 4200).
+# One browser run on a fresh demo venue, on its own ports (LOCAL-RUN.md: web 3200, API 4200).
 #
 #   apps/web/e2e/rf/stack.sh <command…>   e.g. stack.sh npx playwright test e2e/t5/ --project=vp-1440x900
 #
-# A copy of e2e/t8/stack.sh (T11's), changed only in its ports (4200 for 4100, 3200 for 3100) and its
+# A copy of e2e/t8/stack.sh, changed only in its ports (4200 for 4100, 3200 for 3100) and its
 # database name (nimbus_event_rf_<random>), so RF never runs on T14's :3100/:4100. In order:
 #   1. An empty database nimbus_event_rf_<random> on the throwaway Postgres at 127.0.0.1:55432.
 #   2. packages/db/demo-venue/run.sh loads Tapas Downtown; its sign-in table (stderr) is read into a

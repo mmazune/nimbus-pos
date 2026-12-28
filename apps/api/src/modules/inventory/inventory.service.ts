@@ -146,7 +146,7 @@ export class InventoryService {
     dto: CreateStockAdjustmentDto,
     meta: RequestMeta,
   ) {
-    // M42: refuse the write if an ACTIVE BLOCK_WRITES maintenance window
+    // Refuse the write if an ACTIVE BLOCK_WRITES maintenance window
     // currently covers INVENTORY_WRITES. Audit-logged inside the facade.
     await this.controlPlane.assertWriteAllowed({
       orgId: ctx.organizationId,
@@ -156,7 +156,7 @@ export class InventoryService {
       operation: 'inventory.createStockAdjustment',
     });
 
-    // M42: short-circuit when the actor has an ACTIVE training session.
+    // Short-circuit when the actor has an ACTIVE training session.
     // No real batch / adjustment / audit row is persisted in that case.
     const sim = await this.controlPlane.checkTrainingMode(
       ctx.organizationId,

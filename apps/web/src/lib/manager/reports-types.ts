@@ -1,5 +1,5 @@
 /**
- * Manager Reports — wire and projected types (Track B4).
+ * Manager Reports — wire and projected types.
  *
  * Every type here was written against a **live** response captured on the
  * isolated stack on 2026-08-20, not against the API matrix. Two of the docs'

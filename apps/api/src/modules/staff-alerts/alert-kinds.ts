@@ -1,7 +1,7 @@
 import { JobRole, StaffAlertKind } from '@prisma/client';
 
 /**
- * T9 phase 2 — the table of docs/direction/04-alerts.md, as code. "A builder adds a kind only by
+ * The table of docs/direction/04-alerts.md, as code. "A builder adds a kind only by
  * adding a row here first" (04): a kind is raised only if it has a row here.
  *
  * firstTold: the job roles told when it is raised. climbsTo: told as well once `climbAfterMin`

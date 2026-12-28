@@ -14,7 +14,7 @@ import { MAX_ACCOUNTING_LIST_PAGE_SIZE } from '../../../common/pagination';
 describe('ListSuppliersQueryDto (GET /accounting/ap/suppliers)', () => {
   const build = (query: Record<string, unknown>) => plainToInstance(ListSuppliersQueryDto, query);
 
-  it('B5-F2: rejects an invalid counterpartyType', () => {
+  it('rejects an invalid counterpartyType', () => {
     expect(validateSync(build({ counterpartyType: 'NOT_A_TYPE' })).length).toBeGreaterThan(0);
   });
 
@@ -22,7 +22,7 @@ describe('ListSuppliersQueryDto (GET /accounting/ap/suppliers)', () => {
     expect(validateSync(build({ counterpartyType: 'INVENTORY_SUPPLIER' }))).toHaveLength(0);
   });
 
-  it('B5-F3: rejects take above the max — previously unbounded (raw @Query)', () => {
+  it('rejects take above the max — previously unbounded (raw @Query)', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 });
@@ -30,7 +30,7 @@ describe('ListSuppliersQueryDto (GET /accounting/ap/suppliers)', () => {
 describe('ListApPaymentsQueryDto (GET /accounting/ap/payments)', () => {
   const build = (query: Record<string, unknown>) => plainToInstance(ListApPaymentsQueryDto, query);
 
-  it('B5-F2: rejects an invalid status', () => {
+  it('rejects an invalid status', () => {
     expect(validateSync(build({ status: 'ISSUED' })).length).toBeGreaterThan(0);
   });
 
@@ -44,7 +44,7 @@ describe('ListApPaymentsQueryDto (GET /accounting/ap/payments)', () => {
     expect(validateSync(build({}))).toHaveLength(0);
   });
 
-  it('B5-F3: rejects take above the max', () => {
+  it('rejects take above the max', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 });
@@ -53,7 +53,7 @@ describe('ListApCreditNotesQueryDto (GET /accounting/ap/credit-notes)', () => {
   const build = (query: Record<string, unknown>) =>
     plainToInstance(ListApCreditNotesQueryDto, query);
 
-  it('B5-F2: rejects an invalid status', () => {
+  it('rejects an invalid status', () => {
     expect(validateSync(build({ status: 'ISSUED' })).length).toBeGreaterThan(0);
   });
 
@@ -63,7 +63,7 @@ describe('ListApCreditNotesQueryDto (GET /accounting/ap/credit-notes)', () => {
     }
   });
 
-  it('B5-F3: rejects take above the max', () => {
+  it('rejects take above the max', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 });
@@ -71,7 +71,7 @@ describe('ListApCreditNotesQueryDto (GET /accounting/ap/credit-notes)', () => {
 describe('ListBillsQueryDto (GET /accounting/ap/bills)', () => {
   const build = (query: Record<string, unknown>) => plainToInstance(ListBillsQueryDto, query);
 
-  it('B5-F3: rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
+  it('rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 
@@ -88,7 +88,7 @@ describe('ListRecurringProfilesQueryDto (GET /accounting/ap/recurring-profiles)'
   const build = (query: Record<string, unknown>) =>
     plainToInstance(ListRecurringProfilesQueryDto, query);
 
-  it('B5-F3: rejects take above the max', () => {
+  it('rejects take above the max', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 });
@@ -96,7 +96,7 @@ describe('ListRecurringProfilesQueryDto (GET /accounting/ap/recurring-profiles)'
 describe('ListRemindersQueryDto (GET /accounting/ap/reminders)', () => {
   const build = (query: Record<string, unknown>) => plainToInstance(ListRemindersQueryDto, query);
 
-  it('B5-F3: rejects take above the max', () => {
+  it('rejects take above the max', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 

@@ -93,7 +93,7 @@ export class BillingService {
             this.prisma.webhookEndpoint.count({ where: { orgId, status: 'ACTIVE' } }),
         ]);
 
-        // ── M39 PLAN-CATALOG CORRECTION ──
+        // ── PLAN-CATALOG CORRECTION ──
         // The only enforced commercial cap is the location (branch) count.
         // Feature gating is intentionally absent: every plan grants the full
         // Nimbus feature set. The `upgradeRequired` flag below tells the UI
@@ -284,7 +284,7 @@ export class BillingService {
             maxWebhookEndpoints: number;
         },
     ) {
-        // ── M39 PLAN-CATALOG CORRECTION ──
+        // ── PLAN-CATALOG CORRECTION ──
         // Only the location (branch) cap is enforced when changing plans.
         // Users / API keys / webhooks are NOT gated by plan tier.
         const branchCount = await this.prisma.branch.count({
@@ -318,7 +318,7 @@ export class BillingService {
 
         const plan = subscription.plan;
 
-        // ── M39 PLAN-CATALOG CORRECTION ──
+        // ── PLAN-CATALOG CORRECTION ──
         // Only BRANCH (location) is enforced. API keys and webhooks are
         // intentionally NOT gated by plan tier — every plan grants the full
         // Nimbus feature set, the only commercial cap is location count.
@@ -400,7 +400,7 @@ export class BillingService {
             }
             : null;
 
-        // ── M39 PLAN-CATALOG CORRECTION ──
+        // ── PLAN-CATALOG CORRECTION ──
         // Surface the location-cap as the *primary* enforced metric so callers
         // (developer portal, ops portal, billing UI) can clearly show whether
         // an upgrade is needed before adding another location.
@@ -514,7 +514,7 @@ export class BillingService {
     async createApiKey(orgId: string, dto: CreateApiKeyDto, userId: string) {
         await this.checkPlanLimit(orgId, 'API_KEY', userId);
 
-        // BG7 — branchId restriction is optional. If provided, validate that
+        // BranchId restriction is optional. If provided, validate that
         // the branch belongs to this org so a malicious owner cannot bind a
         // key to a foreign branch.
         if (dto.branchId) {
@@ -616,7 +616,7 @@ export class BillingService {
             metadata: {
                 name: key.name,
                 keyPrefix: key.keyPrefix,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`). ApiKey.branchId is genuinely nullable
                 // (an org-wide key has none) — mirrors the API_KEY_CREATED stamp above.

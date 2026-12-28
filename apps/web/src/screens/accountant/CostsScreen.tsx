@@ -18,8 +18,8 @@ const dishName = (d: CostDish) => `${d.name}${d.servingLabel ? `, ${d.servingLab
 const KIND_WORD = { COUNT: "Counted in pieces", WEIGHT: "Weighed", VOLUME: "Measured by volume" } as const;
 
 /**
- * Item costs (drawings Accountant-Costs, Accountant-Phone-Costs) on T6's cost
- * routes and T9's cost per serving (`/api/cost/items`): the same stock items the
+ * Item costs (drawings Accountant-Costs, Accountant-Phone-Costs) on the cost
+ * routes and the cost per serving (`/api/cost/items`): the same stock items the
  * manager set up; only the accountant sets what they cost. For each, what it
  * sells for and its margin (an item sold as bought or by measure), the dishes it
  * goes into, and "No cost yet", "Cost changed", "Margin under 30%" as views;
@@ -112,7 +112,7 @@ export function CostsScreen() {
           return (
             <div className="flex flex-col">
               <Text variant="cap" tone="muted">Where it goes</Text>
-              {/* T14 (T12 D18): the dish's name on its own full line, its amount, cost and margin under it. */}
+              {/* The dish's name on its own full line, its amount, cost and margin under it. */}
               {uses.slice(0, 4).map((u) => (
                 <div key={`${u.dish.menuItemId}-${u.dish.servingId}`} className="flex flex-col py-kit-8">
                   <Text variant="body" strong>{dishName(u.dish)}</Text>

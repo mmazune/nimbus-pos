@@ -4,7 +4,7 @@ import { uiLogin } from "../supervisor-prompt3/fixtures";
 
 /**
  * Prompt C1 — Queue/Receipts are hidden compatibility routes, never surfaced in the shell navigation.
- * K3 (28 Dec 2026): the old queue screen is gone; /cashier/queue now opens the Floor (e2e/k3/old-addresses).
+ * The old queue screen is gone; /cashier/queue now opens the Floor (e2e/k3/old-addresses).
  */
 test.describe("Cashier hidden compatibility routes", () => {
   test("/cashier/queue opens the Floor", async ({ page }) => {

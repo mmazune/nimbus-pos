@@ -731,13 +731,11 @@ export function countSupervisorReservations(reservations: SupervisorReservationV
 
 // ============================================================================
 // Prompt 4B — Reservation lifecycle mutations (Supervisor).
-//
 // The Supervisor role already holds EVERY reservation permission
 // (`pos:reservation:` create / read / confirm / seat / cancel / no-show /
 // update[=complete] / table:assign / deposit:*) — verified in packages/db seed
 // (Supervisor block). These helpers therefore expose already-verified backend
 // endpoints; Prompt 4B adds NO permission and NO backend contract change.
-//
 // Canonical transition map (apps/api reservations.service VALID_TRANSITIONS):
 //   PENDING   → CONFIRMED | CANCELLED | NO_SHOW
 //   CONFIRMED → SEATED    | CANCELLED | NO_SHOW

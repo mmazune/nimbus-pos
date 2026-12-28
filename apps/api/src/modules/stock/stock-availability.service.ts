@@ -43,7 +43,7 @@ export interface StockSkip {
 }
 
 /**
- * T9 phase 2 — sold out from stock (docs/direction/03-stock-stores-availability.md section 6,
+ * Sold out from stock (docs/direction/03-stock-stores-availability.md section 6,
  * item 3): servings left = the smallest over the item's ingredients of
  * floor(on hand in the station's store ÷ amount per serving); mode OFF, WARN (default) or BLOCK
  * per venue with a per-item override; "We have it" clears a block until day close and opens a
@@ -75,7 +75,7 @@ export class StockAvailabilityService {
       const link = await db.stationStore.findUnique({
         where: { branchId_station: { branchId: ctx.branchId, station } },
       });
-      // T13 (RT9 F24): as the sale resolves it — a put-away store is skipped for the main one.
+      // As the sale resolves it — a put-away store is skipped for the main one.
       if (link) {
         const store = await db.store.findUnique({
           where: { id: link.storeId },
@@ -213,7 +213,7 @@ export class StockAvailabilityService {
       storeId: string;
       needs: { id: string; amount: number }[];
     }[] = [];
-    // RF S9: every level this send will write, checked or not, so all are locked in one sorted
+    // Every level this send will write, checked or not, so all are locked in one sorted
     // pass before any write (two sends never take them in opposite orders).
     const touched: string[] = [];
     const sendIds: string[] = [];
@@ -278,7 +278,7 @@ export class StockAvailabilityService {
 
   /** "We have it": clears a stock block on this item until day close and opens a count task. */
   async weHaveIt(ctx: Ctx, me: { id: string; roles: JobRole[] }, menuItemId: string) {
-    // T13 (RT9 F30): the job roles that apply in this branch, not every role the person holds.
+    // The job roles that apply in this branch, not every role the person holds.
     const here = (await rightsHere(this.prisma, me.id, ctx)).jobRoles;
     if (!here.some((r) => WE_HAVE_IT_ROLES.has(r))) {
       throw new ForbiddenException({
@@ -411,7 +411,7 @@ export class StockAvailabilityService {
   }
 
   /**
-   * T15 phase 1 (a): the venue's mode changed (PATCH /api/settings). Every tracked item in every
+   * The venue's mode changed (PATCH /api/settings). Every tracked item in every
    * branch that follows the venue's mode (its own mode is null) is evaluated again, so a switch to
    * BLOCK raises ITEM_SOLD_OUT for each item at zero and a switch away clears it. Items with their
    * own mode are untouched. One organisation's evaluations run one at a time (an advisory lock),

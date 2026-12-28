@@ -1,7 +1,7 @@
 import { isWaiterOnly } from '../../common/auth/waiter-scope';
 
 /**
- * T6 — what this person may do to this order now, so screens stop guessing.
+ * What this person may do to this order now, so screens stop guessing.
  *
  * Each action pairs the permission key its route checks with the order states the service
  * accepts. A screen shows a button only for an action in the list; the route still decides.
@@ -23,7 +23,7 @@ export type OrderAction =
   | 'MOVE_ITEMS'
   | 'TRANSFER_TABLE'
   | 'REFUND'
-  // T13 phase 1: may ask (a supervisor answers) where the person may not act alone.
+  // May ask (a supervisor answers) where the person may not act alone.
   | 'REQUEST_VOID_LINE'
   | 'REQUEST_DISCOUNT';
 
@@ -73,7 +73,7 @@ export function allowedActions(order: AllowedActionsInput, actor: Actor): OrderA
   add('MOVE_ITEMS', open && live.length > 0 && has('pos:order:move-items'));
   add('TRANSFER_TABLE', open && !!order.tableId && has('pos:order:transfer'));
   add('REFUND', order.status === 'CLOSED' && paid && has('pos:refund:create'));
-  // T13 phase 1: a waiter or cashier asks for what they may not do alone (POST …/void-request,
+  // A waiter or cashier asks for what they may not do alone (POST …/void-request,
   // …/discount-request); a supervisor answers. REQUEST_VOID_LINE never appears beside
   // VOID_LINE. REQUEST_DISCOUNT may appear beside DISCOUNT for a waiter or cashier (who holds the
   // older direct request, auto-approved below the venue's threshold): show one Discount button

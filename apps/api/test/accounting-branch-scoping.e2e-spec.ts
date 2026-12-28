@@ -7,7 +7,7 @@ import { PrismaService } from '../src/common/prisma';
 /**
  * PC-03 — cross-branch isolation across the accounting block.
  *
- * Track B0 proved live that
+ * proved live that
  * `ap/suppliers`, `ap/credit-notes`, `ar/credit-notes` and `bank-statements`
  * returned another branch's rows regardless of `X-Branch-Id`, and that several
  * list/detail pairs disagreed about scope. This suite is the executable form of
@@ -20,7 +20,7 @@ import { PrismaService } from '../src/common/prisma';
  * memberships are ASSERTED in `beforeAll`; if the dataset cannot support the
  * test, the suite fails loudly instead of passing vacuously.
  *
- * ⚠️ `take=100` (not the original `take=500`): backend gap batch 3 (B5-F3)
+ * ⚠️ `take=100` (not the original `take=500`): backend gap batch 3
  * added a genuine server-side
  * maximum of 100 to every paginated accounting/finance list route — `take=500`
  * now correctly 400s. This suite's fixtures are 1-3 rows per branch, so 100 is
@@ -642,7 +642,7 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
   // Backend gap batch 4 — C-26: ledger audit events now stamp metadata.branchId
   // ───────────────────────────────────────────────────────────
 
-  describe('C-26 — ledger audit events carry metadata.branchId', () => {
+  describe('ledger audit events carry metadata.branchId', () => {
     it('JOURNAL_CREATED audit row is branch-scoped and readable from the audit timeline', async () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
       const cash = await prisma.account.findUniqueOrThrow({
@@ -670,7 +670,7 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
       expect((auditRow!.metadata as any).branchId).toBe(branchA);
 
       // The whole point of C-26: this event must now be reachable through the
-      // branch-scoped audit timeline (B5-F4's unconditional metadata.branchId AND).
+      // branch-scoped audit timeline (the unconditional metadata.branchId AND).
       const timeline = await get('/api/audit/timeline?pageSize=200', branchA);
       expect(timeline.status).toBe(200);
       const ids = (timeline.body.data ?? timeline.body).map((e: any) => e.id);
@@ -739,8 +739,8 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
   // Backend gap batch 4 — PERMS-2 / C-27: Manager now holds full accounting access
   // ───────────────────────────────────────────────────────────
 
-  describe('PERMS-2 — Manager holds full accounting read+write', () => {
-    it('C-27: Manager POST /accounting/periods succeeds (201) with a branch-stamped audit event', async () => {
+  describe('Manager holds full accounting read+write', () => {
+    it('Manager POST /accounting/periods succeeds (201) with a branch-stamped audit event', async () => {
       const res = await post(
         '/api/accounting/periods',
         branchA,

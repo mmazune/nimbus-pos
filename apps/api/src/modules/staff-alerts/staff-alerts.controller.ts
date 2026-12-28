@@ -9,7 +9,7 @@ type Me = { id: string; roles?: ({ jobRole?: JobRole | null } | null)[] };
 const rolesOf = (u: Me) => (u.roles ?? []).map((r) => r?.jobRole).filter((r): r is JobRole => !!r);
 
 /**
- * T9 phase 2 — alerts read per person (04-alerts.md). Anyone signed in reads the alerts told to
+ * Alerts read per person (04-alerts.md). Anyone signed in reads the alerts told to
  * their own roles; no key is needed because the audience is the role itself.
  */
 @Controller('alerts')

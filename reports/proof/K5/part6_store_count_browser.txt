@@ -1,0 +1,51 @@
+qrun: `browser` is a short task (usually 1 min): starting at once, alongside what is running.
+loadmaster: #23082 `browser` started
+t8-stack: database nimbus_event_k5_f8be8e39
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-k5/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  testPlan         1
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  storeLevels      149
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 96266 on :4700, branch cmy7dma9p0003fm2s8f57j6kv
+
+Running 3 tests using 1 worker
+
+[1/3] [vp-1440x900] › e2e/k5/store-count.spec.ts:20:7 › store keeper counts the Main store, start to finish, at 1280x800
+[vp-1440x900] › e2e/k5/store-count.spec.ts:20:7 › store keeper counts the Main store, start to finish, at 1280x800
+k5 store count 1280x800: {"status":"CLOSED","lines":149,"counted":149}, 149 items
+
+[2/3] [vp-1440x900] › e2e/k5/store-count.spec.ts:20:7 › store keeper counts the Main store, start to finish, at 390x844
+[vp-1440x900] › e2e/k5/store-count.spec.ts:20:7 › store keeper counts the Main store, start to finish, at 390x844
+k5 store count 390x844: {"status":"CLOSED","lines":149,"counted":149}, 149 items
+
+[3/3] [vp-1440x900] › e2e/k5/store-count.spec.ts:78:5 › a store with nothing in it says why there is nothing to count, at 390x844
+  3 passed (49.2s)
+loadmaster: #23082 `browser` passed in 1m42s (exit 0)

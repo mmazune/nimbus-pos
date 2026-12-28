@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 
 /**
- * M40 — Source Signal Service
+ * Source Signal Service
  *
  * Maps every supported AlertRuleType to a real, existing source module
  * via deterministic SQL aggregations. Each `evaluate*` returns concrete

@@ -75,7 +75,7 @@ export class DocumentsService {
         entityType: 'Document',
         entityId: existing.id,
         metadata: {
-          // C-28: this used to omit branchId entirely, making the event structurally
+          // This used to omit branchId entirely, making the event structurally
           // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
           // ANDs `metadata.branchId = X-Branch-Id`).
           branchId: existing.branchId ?? null,
@@ -120,7 +120,7 @@ export class DocumentsService {
       entityType: 'Document',
       entityId: document.id,
       metadata: {
-        // C-28: branchId was missing, making this event invisible to the
+        // BranchId was missing, making this event invisible to the
         // branch-scoped audit-timeline endpoint (unconditionally ANDs
         // `metadata.branchId = X-Branch-Id`).
         branchId: document.branchId ?? null,
@@ -210,7 +210,7 @@ export class DocumentsService {
         entityType: 'Document',
         entityId: id,
         metadata: {
-          // C-28: branchId was missing, making this event invisible to the
+          // BranchId was missing, making this event invisible to the
           // branch-scoped audit-timeline endpoint (unconditionally ANDs
           // `metadata.branchId = X-Branch-Id`). The document lookup failed,
           // so the acting caller's branch is the best available identifier.
@@ -233,7 +233,7 @@ export class DocumentsService {
       entityType: 'Document',
       entityId: document.id,
       metadata: {
-        // C-28: branchId was missing, making this event invisible to the
+        // BranchId was missing, making this event invisible to the
         // branch-scoped audit-timeline endpoint (unconditionally ANDs
         // `metadata.branchId = X-Branch-Id`).
         branchId: document.branchId ?? null,
@@ -280,7 +280,7 @@ export class DocumentsService {
       entityType: 'Document',
       entityId: document.id,
       metadata: {
-        // C-28: branchId was missing, making this event invisible to the
+        // BranchId was missing, making this event invisible to the
         // branch-scoped audit-timeline endpoint (unconditionally ANDs
         // `metadata.branchId = X-Branch-Id`).
         branchId: document.branchId ?? null,
@@ -350,7 +350,7 @@ export class DocumentsService {
       entityType: 'DocumentLink',
       entityId: link.id,
       metadata: {
-        // C-28: branchId was missing, making this event invisible to the
+        // BranchId was missing, making this event invisible to the
         // branch-scoped audit-timeline endpoint (unconditionally ANDs
         // `metadata.branchId = X-Branch-Id`).
         branchId: link.branchId ?? null,
@@ -410,7 +410,7 @@ export class DocumentsService {
       entityType: 'Document',
       entityId: id,
       metadata: {
-        // C-28: branchId was missing, making this event invisible to the
+        // BranchId was missing, making this event invisible to the
         // branch-scoped audit-timeline endpoint (unconditionally ANDs
         // `metadata.branchId = X-Branch-Id`).
         branchId: document.branchId ?? null,

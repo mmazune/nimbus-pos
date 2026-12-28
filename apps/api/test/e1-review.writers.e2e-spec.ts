@@ -60,7 +60,7 @@ describe('R-E1 writers probe (static)', () => {
     );
     const outside = hits.filter((h) => !h.includes('orders/order-close.ts'));
     expect(hits.length).toBeGreaterThan(0);
-    // Correct: none. A free written elsewhere runs outside the close door's table lock (see P8).
+    // Correct: none. A free written elsewhere runs outside the close door's table lock.
     expect(outside).toEqual([]);
   });
 });

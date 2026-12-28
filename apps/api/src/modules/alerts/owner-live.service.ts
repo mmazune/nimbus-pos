@@ -4,7 +4,7 @@ import { SourceSignalService } from './source-signal.service';
 import { OwnerLiveQueryDto } from './dto';
 
 /**
- * M40 — Owner Live Service
+ * Owner Live Service
  *
  * Read-only projection of "what's happening right now" for an owner.
  * Combines:

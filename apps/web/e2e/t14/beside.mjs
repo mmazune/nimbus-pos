@@ -1,4 +1,4 @@
-// T14 — Done-when 3: each new screen beside its drawing. Reads reports/proof/T14/<shot>.png and
+// Done-when 3: each new screen beside its drawing. Reads reports/proof/T14/<shot>.png and
 // design/screens/png/<drawing>.png (or reports/T14-drawings/<drawing>.png for a drawing T14 made),
 // writes reports/proof/T14/beside/<shot>.png and BESIDE.md.
 //   PLAYWRIGHT_BROWSERS_PATH=… node e2e/t14/beside.mjs
@@ -42,7 +42,7 @@ export const PAIRS = [
 const drawingOf = (name) => drawn.map((d) => `${d}${name}.png`).find((p) => existsSync(p));
 mkdirSync(`${proof}beside`, { recursive: true });
 const browser = await chromium.launch();
-// T14's own drawings (HTML on the kit's CSS) are rendered to PNG first, at their drawn size.
+// its own drawings (HTML on the kit's CSS) are rendered to PNG first, at their drawn size.
 for (const f of readdirSync(drawn[1]).filter((n) => n.endsWith(".html"))) {
   const d = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await d.goto(`file://${drawn[1]}${f}`);

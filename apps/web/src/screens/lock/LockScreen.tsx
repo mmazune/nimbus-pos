@@ -1,5 +1,5 @@
 /**
- * T8 phase 2 — the lock screen (drawings Lock-PIN, Lock-Wrong-PIN; phone sizes too).
+ * The lock screen (drawings Lock-PIN, Lock-Wrong-PIN; phone sizes too).
  *
  * The terminal remembers only its branch and venue name. A person types their own PIN on the pad;
  * the PIN is drawn as dots, sent once to `POST /api/auth/quick-pin-login` and cleared. Where the

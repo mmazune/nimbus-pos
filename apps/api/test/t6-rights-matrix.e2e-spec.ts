@@ -1,6 +1,6 @@
-// T6 phase 2 — the rights matrix.
-//  1. The seeded database matches docs/direction/rights-matrix.json (`proposed`, else `current`),
-//     with the rulings recorded in packages/db/prisma/rights-rulings.ts (DEFERRED_KEYS: no row).
+// The rights matrix.
+// 1. The seeded database matches packages/db/prisma/rights.ts: each key held by exactly the roles
+// its line names (`no row` keys: no row, no holder).
 //  2. R14: the manager holds every right but pos:hr:compensation:read; waiter, cashier and
 //     supervisor hold no accounting, finance, procurement or payroll right.
 //  3. Every endpoint a screen in apps/web calls is walked as every role: the permission guard
@@ -14,17 +14,14 @@ import { RequestMethod } from '@nestjs/common';
 import { bootWorld, T2World } from './support/t2-helpers';
 import { makeEmployee } from './support/t6-helpers';
 import { PERMISSIONS_KEY } from '../src/common/decorators';
-import { DEFERRED_KEYS, RIGHTS_RULINGS } from '../../../packages/db/prisma/rights-rulings';
+import { RIGHTS, ROLE_CODES } from '../../../packages/db/prisma/rights';
 
 jest.setTimeout(600000);
 
 const ROOT = path.resolve(__dirname, '../../..');
-const matrix = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'docs/direction/rights-matrix.json'), 'utf8'),
-) as {
-  roles: string[];
-  keys: Record<string, { current?: string[]; proposed?: string[]; hasPermissionRow?: boolean }>;
-};
+/** The roles rights.ts names; a role a venue made itself is not compared. */
+const FILE_ROLES: string[] = Object.values(ROLE_CODES);
+const NO_ROW_KEYS = RIGHTS.filter((r) => !r.hasRow).map((r) => r.key);
 
 const ROLES = [
   'Owner',
@@ -39,15 +36,9 @@ const ROLES = [
 ];
 const NOT_ROLE_RIGHTS = ['hms:read:*', 'pos:feedback:public:token:read'];
 
-/** Who should hold each key, by the matrix and the recorded rulings. */
+/** Who should hold each key, by its line in rights.ts. */
 function expectedHolders(): Map<string, string[]> {
-  const out = new Map<string, string[]>();
-  for (const [k, v] of Object.entries(matrix.keys)) {
-    out.set(k, [...(v.proposed ?? v.current ?? [])].sort());
-  }
-  for (const k of DEFERRED_KEYS) out.set(k, []);
-  for (const [k, r] of Object.entries(RIGHTS_RULINGS)) out.set(k, [...r.holders].sort());
-  return out;
+  return new Map(RIGHTS.map((r) => [r.key, [...r.holders].sort()]));
 }
 
 let w: T2World;
@@ -58,7 +49,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('The seed matches rights-matrix.json (T6 phase 2)', () => {
+describe('The seed matches rights.ts', () => {
   let actual: Map<string, string[]>;
   let rows: Set<string>;
 
@@ -77,62 +68,54 @@ describe('The seed matches rights-matrix.json (T6 phase 2)', () => {
     );
   });
 
-  it('every key in the matrix has exactly its holders among the matrix roles', () => {
+  it('every key in rights.ts has exactly its holders among the roles the file names', () => {
     const wrong: string[] = [];
     for (const [k, want] of expected) {
-      const have = (actual.get(k) ?? []).filter((r) => matrix.roles.includes(r)).sort();
+      const have = (actual.get(k) ?? []).filter((r) => FILE_ROLES.includes(r)).sort();
       if (JSON.stringify(have) !== JSON.stringify(want)) {
-        wrong.push(`${k}: seeded [${have.join(', ')}], matrix [${want.join(', ')}]`);
+        wrong.push(`${k}: seeded [${have.join(', ')}], rights.ts [${want.join(', ')}]`);
       }
     }
     expect(wrong).toEqual([]);
     expect(expected.size).toBeGreaterThan(300);
   });
 
-  // RF S22 (review v3): the check above walks only the keys the file lists, so a key the seed
-  // grants and the file forgot was never compared (pos:menu:availability:write). Every key the
-  // seed grants to a matrix role must have expected holders: a matrix row, a ruling, or deferred.
-  it('every key the seed grants to a matrix role is in the matrix, a ruling or the deferred list', () => {
+  // The check above walks only the keys the file lists, so a key the seed grants and the file
+  // forgot would never be compared (pos:menu:availability:write once was). Every key the seed
+  // grants to a role the file names must have its line.
+  it('every key the seed grants to a role the file names has its line in rights.ts', () => {
     const unlisted = [...actual.entries()]
-      .filter(([k, roles]) => !expected.has(k) && roles.some((r) => matrix.roles.includes(r)))
+      .filter(([k, roles]) => !expected.has(k) && roles.some((r) => FILE_ROLES.includes(r)))
       .map(([k, roles]) => `${k}: seeded [${roles.sort().join(', ')}]`)
       .sort();
     expect(unlisted).toEqual([]);
-    // Control: the check saw the seed's grants (292 granted keys at T15).
+    // Control: the check saw the seed's grants (292 granted keys when it was written).
     expect(actual.size).toBeGreaterThan(250);
   });
 
-  // J1 (RF S22, second half): the file itself carries the row, with the five holders the seed
-  // gives, and the two till routes (T15 2b(c)) are named under the keys that guard them.
-  it('the matrix file has a row for pos:menu:availability:write and names the two till routes', () => {
-    const file = matrix.keys as Record<
-      string,
-      { current?: string[]; proposed?: string[]; endpoints?: string[] }
-    >;
-    const row = file['pos:menu:availability:write'];
-    expect(row).toBeDefined();
-    expect([...(row?.proposed ?? row?.current ?? [])].sort()).toEqual([
-      'Bartender',
-      'Chef',
-      'Manager',
-      'Owner',
-      'Supervisor',
-    ]);
-    expect(
-      (actual.get('pos:menu:availability:write') ?? [])
-        .filter((r) => matrix.roles.includes(r))
-        .sort(),
-    ).toEqual(['Bartender', 'Chef', 'Manager', 'Owner', 'Supervisor']);
-    expect(file['onboarding:invitation:write']?.endpoints ?? []).toContain(
-      'POST /api/onboarding/invitations/:id/accept-on-till',
+  // pos:menu:availability:write has its line, with the five holders the seed gives; the two
+  // till routes are guarded by the keys their screens need (read from the routes themselves).
+  it('pos:menu:availability:write has its line and holders, and the two till routes ask for their keys', () => {
+    const five = ['Bartender', 'Chef', 'Manager', 'Owner', 'Supervisor'];
+    const inFile = [...(expected.get('pos:menu:availability:write') ?? ['(no line)'])];
+    const seeded = (actual.get('pos:menu:availability:write') ?? []).filter((r) =>
+      FILE_ROLES.includes(r),
     );
-    expect(file['auth:credential-reset:write']?.endpoints ?? []).toContain(
-      'POST /api/hr/employees/:id/credential-reset/complete-on-till',
+    expect(inFile.sort()).toEqual(five);
+    expect(seeded.sort()).toEqual(five);
+    const keysOf = (method: string, p: string) =>
+      nestRoutes().find((r) => r.method === method && r.path === p)?.keys ?? ['(no route)'];
+    expect(keysOf('POST', '/api/onboarding/invitations/:id/accept-on-till')).toContain(
+      'onboarding:invitation:write',
+    );
+    expect(keysOf('POST', '/api/hr/employees/:id/credential-reset/complete-on-till')).toContain(
+      'auth:credential-reset:write',
     );
   });
 
-  it('the deferred keys have no row and no holder (decision D8)', () => {
-    for (const k of DEFERRED_KEYS) expect([k, rows.has(k)]).toEqual([k, false]);
+  it('the no-row keys have no row and no holder', () => {
+    expect(NO_ROW_KEYS).toHaveLength(8);
+    for (const k of NO_ROW_KEYS) expect([k, rows.has(k)]).toEqual([k, false]);
   });
 
   it('R14 line 1: the manager holds every right except pos:hr:compensation:read', () => {
@@ -246,7 +229,7 @@ function matches(route: string, screen: string) {
   );
 }
 
-describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
+describe('Every endpoint a screen calls, as every role', () => {
   it('the permission guard refuses exactly the roles the matrix says lack the keys', async () => {
     const routes = nestRoutes();
     const screens = screenPaths();
@@ -261,7 +244,7 @@ describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
       for (const h of hits)
         if (!walked.some((x) => x.method === h.method && x.path === h.path)) walked.push(h);
     }
-    // Requests that would end the test's own sessions are not walked. Nor are streams (K4): a
+    // Requests that would end the test's own sessions are not walked. Nor are streams: a
     // holder's request never ends. GET /api/stream/metrics got its key in K4 (D11); its guard is
     // proven by the test after this one.
     const skip = /^\/api\/auth\/(logout|logout-all|refresh)$/;
@@ -314,9 +297,9 @@ describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
     expect(wrong).toEqual([]);
   });
 
-  // K4 D11: the live metrics stream needs pos:dash:stream:read. A stream never ends, so the walk
+  // The live metrics stream needs pos:dash:stream:read. A stream never ends, so the walk
   // above does not wait on it: here only the answer's head is read, then the request is dropped.
-  it('the live metrics stream: refused to a waiter, open to a manager (K4 D11)', async () => {
+  it('the live metrics stream: refused to a waiter, open to a manager', async () => {
     const head = (token: string) =>
       new Promise<{ status: number; type: string }>((resolve, reject) => {
         const port = (w.app.getHttpServer().address() as { port: number }).port;

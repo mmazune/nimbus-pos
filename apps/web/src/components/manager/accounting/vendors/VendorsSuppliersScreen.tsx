@@ -31,7 +31,7 @@ import {
 } from "@/lib/manager/accounting-route";
 
 /**
- * Vendors → Suppliers — Track B5.2. The Odoo C4/C5 list+form pair over
+ * Vendors → Suppliers. The Odoo C4/C5 list+form pair over
  * `GET /accounting/ap/suppliers` and `GET /accounting/ap/suppliers/:id`.
  *
  * Unlike the other three B5.2 detail views, the supplier detail is NOT a flat

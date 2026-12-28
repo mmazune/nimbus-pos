@@ -21,7 +21,7 @@ import type {
 import { managerQueryKey } from "@/lib/manager/state";
 
 /**
- * Manager Operations — React Query binding (Track B3).
+ * Manager Operations — React Query binding.
  *
  * Performance contract (CLAUDE.md §15):
  *

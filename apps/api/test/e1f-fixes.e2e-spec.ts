@@ -10,7 +10,7 @@ import {
 } from './support/t2-helpers';
 import { PaymentsService } from '../src/modules/payments/payments.service';
 
-// E1F — the review findings the reviewer could not probe live (S9, S10, S11), with numbers.
+// The review findings the reviewer could not probe live (S9, S10, S11), with numbers.
 // Refuses anything but a disposable local nimbus_event_* database.
 assertDisposableEventDb();
 

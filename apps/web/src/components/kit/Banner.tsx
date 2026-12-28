@@ -17,7 +17,7 @@ export function Banner({ tone, title, detail, action }: BannerProps) {
     <div
       role="status"
       className={[
-        // T11: on a phone the button goes under the words (they were squeezed into a narrow column).
+        // On a phone the button goes under the words (they were squeezed into a narrow column).
         "flex flex-col items-stretch gap-kit-8 rounded-kit-control px-kit-16 py-kit-12 font-kit sm:flex-row sm:items-center sm:gap-kit-12",
         tone === "amber" ? "bg-kit-amber-t" : tone === "green" ? "bg-kit-green-t" : "bg-kit-red-t",
       ].join(" ")}

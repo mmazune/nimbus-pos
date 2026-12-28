@@ -1,0 +1,310 @@
+// Tables and bookings: floor plans, areas, tables, table handovers between staff,
+// reservations with their deposits, history and online holds.
+
+/// A visual layout container for tables within a branch.
+model FloorPlan {
+    id        String   @id @default(cuid())
+    orgId     String   @map("org_id")
+    branchId  String   @map("branch_id")
+    name      String
+    data      Json     @default("{}")
+    isActive  Boolean  @default(true) @map("is_active")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    tables       Table[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@map("floor_plans")
+}
+
+enum TableStatus {
+    AVAILABLE
+    OCCUPIED
+    RESERVED
+    CLEANING
+}
+
+/// A seating resource within a branch, optionally assigned to a floor plan.
+model Table {
+    id          String      @id @default(cuid())
+    orgId       String      @map("org_id")
+    branchId    String      @map("branch_id")
+    floorPlanId String?     @map("floor_plan_id")
+    label       String
+    capacity    Int         @default(4)
+    status      TableStatus @default(AVAILABLE)
+    isActive    Boolean     @default(true) @map("is_active")
+    metadata    Json?
+    createdAt   DateTime    @default(now()) @map("created_at")
+    updatedAt   DateTime    @updatedAt @map("updated_at")
+
+    organization Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    floorPlan    FloorPlan?    @relation(fields: [floorPlanId], references: [id], onDelete: SetNull)
+    orders       Order[]
+    reservations Reservation[]
+    events       Event[]
+    // T2 phase 2 (E3) — areas, tabs, put away, joined tables
+    areaId          String?   @map("area_id")
+    isTab           Boolean   @default(false) @map("is_tab")
+    tabNumber       Int?      @map("tab_number")
+    tabNote         String?   @map("tab_note")
+    putAwayAt       DateTime? @map("put_away_at")
+    joinedToTableId String?   @map("joined_to_table_id")
+    area            Area?     @relation(fields: [areaId], references: [id], onDelete: SetNull)
+
+    @@unique([branchId, label])
+    @@index([areaId])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([floorPlanId])
+    @@map("tables")
+}
+
+enum ReservationStatus {
+    PENDING
+    CONFIRMED
+    SEATED
+    COMPLETED
+    CANCELLED
+    NO_SHOW
+}
+
+enum ReservationSource {
+    WALK_IN
+    PHONE
+    WHATSAPP
+    INSTAGRAM
+    MANUAL
+    OTHER
+}
+
+/// A table reservation with lifecycle management, deposit tracking, and seating bridge.
+model Reservation {
+    id                      String            @id @default(cuid())
+    orgId                   String            @map("org_id")
+    branchId                String            @map("branch_id")
+    reservationNumber       String            @map("reservation_number")
+    customerName            String            @map("customer_name")
+    customerPhone           String?           @map("customer_phone")
+    customerEmail           String?           @map("customer_email")
+    partySize               Int               @map("party_size")
+    reservationAt           DateTime          @map("reservation_at")
+    expectedDurationMinutes Int?              @map("expected_duration_minutes")
+    source                  ReservationSource @default(MANUAL)
+    status                  ReservationStatus @default(PENDING)
+    notes                   String?
+    specialRequests         String?           @map("special_requests")
+    tableId                 String?           @map("table_id")
+    seatedOrderId           String?           @map("seated_order_id")
+    depositRequired         Decimal?          @map("deposit_required") @db.Decimal(10, 2)
+    confirmedAt             DateTime?         @map("confirmed_at")
+    seatedAt                DateTime?         @map("seated_at")
+    cancelledAt             DateTime?         @map("cancelled_at")
+    noShowAt                DateTime?         @map("no_show_at")
+    completedAt             DateTime?         @map("completed_at")
+    createdById             String            @map("created_by_id")
+    updatedById             String?           @map("updated_by_id")
+    metadata                Json?
+    createdAt               DateTime          @default(now()) @map("created_at")
+    updatedAt               DateTime          @updatedAt @map("updated_at")
+
+    organization     Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch           Branch               @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    table            Table?               @relation(fields: [tableId], references: [id], onDelete: SetNull)
+    seatedOrder      Order?               @relation(fields: [seatedOrderId], references: [id], onDelete: SetNull)
+    createdBy        User                 @relation("ReservationCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+    updatedBy        User?                @relation("ReservationUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+    deposits         ReservationDeposit[]
+    events           ReservationEvent[]
+    eventBookings    EventBooking[]
+    // M21 — Feedback
+    feedbacks        Feedback[]
+    feedbackRequests FeedbackRequest[]
+
+    @@unique([branchId, reservationNumber])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([branchId, reservationAt])
+    @@index([branchId, status])
+    @@index([tableId])
+    @@index([seatedOrderId])
+    @@index([createdById])
+    @@index([reservationAt])
+    @@index([status])
+    @@index([createdAt])
+    @@map("reservations")
+}
+
+enum ReservationDepositStatus {
+    PENDING
+    RECEIVED
+    APPLIED
+    REFUNDED
+    FORFEITED
+    VOIDED
+}
+
+/// Deposit payment associated with a reservation.
+model ReservationDeposit {
+    id            String                   @id @default(cuid())
+    orgId         String                   @map("org_id")
+    branchId      String                   @map("branch_id")
+    reservationId String                   @map("reservation_id")
+    paymentId     String?                  @map("payment_id")
+    amount        Decimal                  @db.Decimal(10, 2)
+    status        ReservationDepositStatus @default(PENDING)
+    method        String?
+    reference     String?
+    recordedById  String                   @map("recorded_by_id")
+    recordedAt    DateTime                 @default(now()) @map("recorded_at")
+    notes         String?
+    metadata      Json?
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    reservation  Reservation  @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+    payment      Payment?     @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+    recordedBy   User         @relation("DepositRecordedBy", fields: [recordedById], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([reservationId])
+    @@index([paymentId])
+    @@index([recordedById])
+    @@index([status])
+    @@index([recordedAt])
+    @@map("reservation_deposits")
+}
+
+enum ReservationEventType {
+    CREATED
+    CONFIRMED
+    DEPOSIT_RECORDED
+    TABLE_ASSIGNED
+    SEATED
+    COMPLETED
+    CANCELLED
+    NO_SHOW
+    DEPOSIT_REFUNDED
+    DEPOSIT_FORFEITED
+}
+
+/// Append-only event log for reservation lifecycle tracking.
+model ReservationEvent {
+    id            String               @id @default(cuid())
+    orgId         String               @map("org_id")
+    branchId      String               @map("branch_id")
+    reservationId String               @map("reservation_id")
+    type          ReservationEventType
+    actorUserId   String               @map("actor_user_id")
+    message       String?
+    metadata      Json?
+    createdAt     DateTime             @default(now()) @map("created_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    reservation  Reservation  @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+    actor        User         @relation("ReservationEventActor", fields: [actorUserId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([reservationId])
+    @@index([actorUserId])
+    @@index([type])
+    @@index([createdAt])
+    @@map("reservation_events")
+}
+
+enum ReservationHoldStatus {
+    HELD
+    CONFIRMED
+    EXPIRED
+    CANCELLED
+}
+
+/// Public reservation hold before confirmation.
+model ReservationHold {
+    id            String                @id @default(cuid())
+    orgId         String                @map("org_id")
+    branchId      String                @map("branch_id")
+    guestName     String                @map("guest_name")
+    guestEmail    String?               @map("guest_email")
+    guestPhone    String?               @map("guest_phone")
+    partySize     Int                   @map("party_size")
+    requestedDate DateTime              @map("requested_date")
+    requestedTime String                @map("requested_time")
+    status        ReservationHoldStatus @default(HELD)
+    expiresAt     DateTime              @map("expires_at")
+    confirmedAt   DateTime?             @map("confirmed_at")
+    cancelledAt   DateTime?             @map("cancelled_at")
+    notes         String?
+    metadata      Json?
+    createdAt     DateTime              @default(now()) @map("created_at")
+    updatedAt     DateTime              @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([status])
+    @@index([orgId, branchId, requestedDate])
+    @@map("reservation_holds")
+}
+
+enum AreaKind {
+    TABLES
+    TABS
+}
+
+/// A part of the floor, shown one at a time (R11). A TABS area holds tabs for standing guests.
+model Area {
+    id        String    @id @default(cuid())
+    orgId     String    @map("org_id")
+    branchId  String    @map("branch_id")
+    name      String
+    kind      AreaKind  @default(TABLES)
+    sortOrder Int       @default(0) @map("sort_order")
+    isActive  Boolean   @default(true) @map("is_active")
+    putAwayAt DateTime? @map("put_away_at")
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+
+    tables Table[]
+
+    @@unique([branchId, name])
+    @@index([orgId])
+    @@index([branchId])
+    @@map("areas")
+}
+
+enum TableHandoverStatus {
+    PENDING
+    ACCEPTED
+    DECLINED
+    CANCELLED
+}
+
+/// A waiter offers one table or all their tables to a named colleague, who accepts or declines.
+model TableHandover {
+    id         String              @id @default(cuid())
+    orgId      String              @map("org_id")
+    branchId   String              @map("branch_id")
+    fromUserId String              @map("from_user_id")
+    toUserId   String              @map("to_user_id")
+    tableIds   String[]            @map("table_ids")
+    status     TableHandoverStatus @default(PENDING)
+    note       String?
+    answeredAt DateTime?           @map("answered_at")
+    createdAt  DateTime            @default(now()) @map("created_at")
+    updatedAt  DateTime            @updatedAt @map("updated_at")
+
+    @@index([branchId, toUserId, status])
+    @@index([branchId, fromUserId, status])
+    @@map("table_handovers")
+}

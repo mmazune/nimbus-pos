@@ -1,4 +1,4 @@
-// RT9 probes (T13 phase 0b): the fixes that had no probe of their own — rights judged on the
+// RT9 probes: the fixes that had no probe of their own — rights judged on the
 // roles of the request's branch (F25), the carried bill after the close (D1), a cash close
 // with a payment waiting (F8), a carry covering yesterday (F20), the store the availability
 // reads (F24), two seats at once (F26), a table in a put-away area (F28). Fictional cast only.

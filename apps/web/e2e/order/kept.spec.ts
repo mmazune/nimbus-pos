@@ -88,7 +88,7 @@ async function waiterWithNoTables(v: Awaited<ReturnType<typeof setupVenue>>): Pr
 test("a waiter whose shift is not open sees why, and nothing is added", async ({ page }) => {
   const v = await setupVenue();
   const table = await freeTable(v.managerToken);
-  // T8: a waiter's shift does not end while they hold open tables (T2 E3, 409 OPEN_TABLES). On the
+  // A waiter's shift does not end while they hold open tables (T2 E3, 409 OPEN_TABLES). On the
   // venue the cast's waiters hold tables, so the test takes a waiter who holds none.
   const pin = await waiterWithNoTables(v);
   const t = await pinToken(pin);

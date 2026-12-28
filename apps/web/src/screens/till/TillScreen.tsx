@@ -101,7 +101,7 @@ export function TillScreen() {
   const [varianceReason, setVarianceReason] = useState("");
   const [tried, setTried] = useState(false);
   const [closed, setClosed] = useState<CashierTillApi>(null);
-  // T6: a count over the venue's limit waits for a supervisor's sign-off (PIN here, or Approvals).
+  // A count over the venue's limit waits for a supervisor's sign-off (PIN here, or Approvals).
   const [signOff, setSignOff] = useState<{ requestId: string | null; state: "waiting" | "signed" | "declined"; limit: string | null } | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
   const keys = useAttemptKey();
@@ -283,17 +283,17 @@ export function TillScreen() {
       <Button tone="tonal" fill onClick={() => { setFailure(null); setPending("safeDrop"); }}>
         Drop to the safe
       </Button>
-      {/* T11: the drawer opened with no sale, with its reason; counted on the till report. */}
+      {/* The drawer opened with no sale, with its reason; counted on the till report. */}
       <Button tone="tonal" fill data-till-no-sale onClick={() => { setFailure(null); setNoSaleWhy(""); setPending("noSale"); }}>
         Open the drawer
       </Button>
     </div>
   ) : null;
-  // T11: mobile money not confirmed on this terminal's bills (PAYMENT_PENDING): it waits on the bill.
+  // Mobile money not confirmed on this terminal's bills (PAYMENT_PENDING): it waits on the bill.
   const pendingAlerts = alertsOf(myAlerts.data, "PAYMENT_PENDING");
   const pendingCard = pendingAlerts.length ? (
     <div data-till-pending={pendingAlerts.length}>
-      {/* T14: the API's summary carries a bare figure ("of 5000"); the screen says it with its currency. */}
+      {/* The API's summary carries a bare figure ("of 5000"); the screen says it with its currency. */}
       <Banner tone="amber" title={`Mobile money not confirmed · ${pendingAlerts.length}`} detail={pendingAlerts.map((a) => a.summary.replace(/ of (\d+)\b/, (_, n: string) => ` of ${formatMoney(toMinor(n) ?? 0)}`)).join(" · ") + ". Settle it on the bill: the code, or cash."} />
     </div>
   ) : null;

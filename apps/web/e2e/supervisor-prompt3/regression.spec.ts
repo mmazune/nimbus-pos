@@ -23,7 +23,7 @@ test.describe("Cross-role regression (shared shell/Floor not broken by Prompt 3)
     }
     await expect(page.getByRole("link", { name: /^queue$/i })).toHaveCount(0);
     // Compatibility routes still load directly without regression.
-    // K3 (28 Dec 2026): /cashier/queue opens the Floor now.
+    // /cashier/queue opens the Floor now.
     for (const [path, lands] of [["/cashier/queue", "/cashier/floor"], ["/cashier/receipts", "/cashier/receipts"], ["/cashier/till", "/cashier/till"]]) {
       await page.goto(path);
       await page.waitForURL(new RegExp(lands.replace(/\//g, "\\/")), { timeout: 20_000 });

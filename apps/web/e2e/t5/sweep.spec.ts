@@ -5,7 +5,7 @@ import { as, openTable, pinSignIn, saveJson, tableByLabel, terminal } from "./su
 /**
  * T5 (Done-when 7): no developer wording on the screens T5 built or changed — the chef's and the
  * bartender's sections, the waiter's Ready, and the order screen's new sheets — at 1280 × 800 and
- * 390 × 844. The ban list is T1's (e2e/t1/sweep.spec.ts), copied so this file runs on its own.
+ * 390 × 844. The ban list is the (e2e/t1/sweep.spec.ts), copied so this file runs on its own.
  */
 const BANNED: Array<[string, RegExp]> = [
   ["permission key", /\bpos:[a-z-]+:/],

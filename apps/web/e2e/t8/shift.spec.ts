@@ -1,5 +1,5 @@
 /**
- * T8 phase 2 — start of a shift, on the demo venue, as real people at the terminal.
+ * Start of a shift, on the demo venue, as real people at the terminal.
  *
  * Real case "A new waiter sets her own PIN": a manager onboards her through the API (the answer
  * carries a one-time setup token and no PIN); since J1 the manager opens her PIN step on the
@@ -99,7 +99,7 @@ test("A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shif
   const consoleLines: string[] = [];
   page.on("console", (msg) => consoleLines.push(msg.text()));
 
-  // J1: the manager opens her PIN step on this terminal and hands it over (a reset: the
+  // The manager opens her PIN step on this terminal and hands it over (a reset: the
   // onboarding's own code is never shown, so it is spent by a reset's new one).
   await managerOpensPinStep(page, onboard.employee.id as string);
   await expect(page.getByText(/Welcome, Joy/)).toBeVisible();

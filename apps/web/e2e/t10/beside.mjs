@@ -1,4 +1,4 @@
-// T10 — Done-when 2: each built screen beside its drawing. Reads reports/proof/T10/<shot>.png and
+// Done-when 2: each built screen beside its drawing. Reads reports/proof/T10/<shot>.png and
 // design/screens/png/<drawing>.png, writes reports/proof/T10/beside/<shot>.png and BESIDE.md.
 //   PLAYWRIGHT_BROWSERS_PATH=… node e2e/t10/beside.mjs
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

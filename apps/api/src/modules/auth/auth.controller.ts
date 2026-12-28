@@ -112,7 +112,7 @@ export class AuthController {
     };
   }
 
-  // ── M3.1 Quick PIN Endpoints ──
+  // ── Quick PIN Endpoints ──
 
   @Post('quick-pin-login')
   async quickPinLogin(@Body() dto: QuickPinLoginDto, @Req() req: Request) {
@@ -122,7 +122,7 @@ export class AuthController {
     });
   }
 
-  // T6: public and token-authenticated. The person types their own PIN on the device the
+  // Public and token-authenticated. The person types their own PIN on the device the
   // manager handed them; the token, never a PIN, is what travels.
   @Post('pin-setup/check')
   @HttpCode(200)
@@ -191,7 +191,7 @@ export class AuthController {
     return this.quickPinService.getQuickPinStatus(userId, actor.id);
   }
 
-  // ── BG1: Invitation Acceptance ──
+  // ── Invitation Acceptance ──
 
   @Post('invitations/accept')
   @HttpCode(200)
@@ -202,7 +202,7 @@ export class AuthController {
     });
   }
 
-  // ── BG1: Password Lifecycle ──
+  // ── Password Lifecycle ──
 
   @Post('forgot-password')
   @HttpCode(200)

@@ -101,7 +101,7 @@ const round2 = (d: Decimal): Decimal => d.toDecimalPlaces(2, Decimal.ROUND_HALF_
  * with `category: null` (handoff is operational POS, not billing /
  * accounting / inventory). `idempotencyMode: 'optional'`.
  */
-/** T13 (RT9 F4): a line may be named once per split or move; twice would cut it up twice. */
+/** A line may be named once per split or move; twice would cut it up twice. */
 function assertEachLineOnce(items: { orderItemId: string }[]) {
   const seen = new Set<string>();
   for (const i of items) {
@@ -178,7 +178,7 @@ export class PosHandoffService {
   private async recomputeAndSaveOrderTotals(tx: Prisma.TransactionClient, orderId: string) {
     const [items, order] = await Promise.all([
       tx.orderItem.findMany({
-        // E1 — voided lines stay on the order but are not part of its total
+        // Voided lines stay on the order but are not part of its total
         where: { orderId, voidedAt: null },
         select: { price: true, quantity: true },
       }),
@@ -190,7 +190,7 @@ export class PosHandoffService {
     if (!order) return;
     const subtotal = this.recomputeTotals(items);
     const before = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
-    // T9 phase 5: the venue's service charge, as OrdersService.recalcOrderTotals adds it.
+    // The venue's service charge, as OrdersService.recalcOrderTotals adds it.
     const sc = await tx.orgSettings.findUnique({
       where: { orgId: order.orgId },
       select: { serviceChargePct: true },
@@ -376,7 +376,7 @@ export class PosHandoffService {
       if (!it) {
         throw new BadRequestException(`OrderItem ${sel.orderItemId} not found on source order`);
       }
-      // T2 phase 2: a voided line stays where it is, on the record; it is never moved.
+      // A voided line stays where it is, on the record; it is never moved.
       if (it.voidedAt) {
         throw new ConflictException({
           code: 'ITEM_VOIDED',
@@ -408,7 +408,7 @@ export class PosHandoffService {
 
     const result = await this.prisma.$transaction(
       async (tx) => {
-        // T9 phase 1 (RT6 R3): the order lock first, then the lines as they are now, so two
+        // The order lock first, then the lines as they are now, so two
         // splits of the same line cannot both read the old quantity.
         await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${source.id} FOR UPDATE`;
         const fresh = await tx.order.findUniqueOrThrow({
@@ -511,21 +511,21 @@ export class PosHandoffService {
                 price: unitPrice.toFixed(2),
                 subtotal: movedSubtotal.toFixed(2),
                 notes: it.notes ?? null,
-                // T2 phase 1 (E2): an offer line keeps its normal price when it moves
+                // An offer line keeps its normal price when it moves
                 normalPrice: it.normalPrice ?? null,
                 offerBasePrice: it.offerBasePrice ?? null,
                 guest: it.guest ?? null,
-                // T2 phase 3 (E5): flags and hold travel with the line
+                // Flags and hold travel with the line
                 allergy: it.allergy ?? null,
                 takeaway: it.takeaway ?? false,
                 heldAt: it.heldAt ?? null,
-                // T13 (RT9 F9): the part names the line that was sent, for its stock.
+                // The part names the line that was sent, for its stock.
                 metadata: partMetadata(it),
                 costUnit: it.costUnit ?? null,
                 costTotal: it.costUnit
                   ? round2(new Decimal(it.costUnit).mul(moveQty)).toFixed(2)
                   : null,
-                // E1 — a moved or split part of a sent line is still a sent line
+                // A moved or split part of a sent line is still a sent line
                 sentAt: it.sentAt ?? null,
               },
             });
@@ -942,7 +942,7 @@ export class PosHandoffService {
       if (!it) {
         throw new BadRequestException(`OrderItem ${sel.orderItemId} not found on source order`);
       }
-      // T2 phase 2: a voided line stays where it is, on the record; it is never moved.
+      // A voided line stays where it is, on the record; it is never moved.
       if (it.voidedAt) {
         throw new ConflictException({
           code: 'ITEM_VOIDED',
@@ -1034,21 +1034,21 @@ export class PosHandoffService {
                 price: unitPrice.toFixed(2),
                 subtotal: round2(unitPrice.mul(moveQty)).toFixed(2),
                 notes: it.notes ?? null,
-                // T2 phase 1 (E2): an offer line keeps its normal price when it moves
+                // An offer line keeps its normal price when it moves
                 normalPrice: it.normalPrice ?? null,
                 offerBasePrice: it.offerBasePrice ?? null,
                 guest: it.guest ?? null,
-                // T2 phase 3 (E5): flags and hold travel with the line
+                // Flags and hold travel with the line
                 allergy: it.allergy ?? null,
                 takeaway: it.takeaway ?? false,
                 heldAt: it.heldAt ?? null,
-                // T13 (RT9 F9): the part names the line that was sent, for its stock.
+                // The part names the line that was sent, for its stock.
                 metadata: partMetadata(it),
                 costUnit: it.costUnit ?? null,
                 costTotal: it.costUnit
                   ? round2(new Decimal(it.costUnit).mul(moveQty)).toFixed(2)
                   : null,
-                // E1 — a moved or split part of a sent line is still a sent line
+                // A moved or split part of a sent line is still a sent line
                 sentAt: it.sentAt ?? null,
               },
             });

@@ -6,7 +6,7 @@ import {
   zoneOffsetMinutes,
 } from './branch-time';
 
-// T15 phase 1 (d) — a branch's calendar day in its own zone, whatever zone the server runs in.
+// A branch's calendar day in its own zone, whatever zone the server runs in.
 describe('branch-time (T15 phase 1 d)', () => {
   const K = 'Africa/Kampala';
 

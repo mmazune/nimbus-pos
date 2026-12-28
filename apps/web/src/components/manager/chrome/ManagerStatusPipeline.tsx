@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The Odoo **C14 statusbar pipeline** (Track B3, reference screenshots `06`/`09`:
+ * The Odoo **C14 statusbar pipeline** (reference screenshots `06`/`09`:
  * `Draft ▸ Posted` with the reached stage highlighted).
  *
  * Two honesty rules the reference does not impose on itself:

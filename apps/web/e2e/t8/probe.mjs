@@ -1,4 +1,4 @@
-// T8 — ask the API, as a person, what it answers. Run inside e2e/t8/stack.sh:
+// Ask the API, as a person, what it answers. Run inside e2e/t8/stack.sh:
 //   stack.sh node e2e/t8/probe.mjs supervisor1 GET /hr/employees?take=5  waiter1 GET /pos/orders?take=1
 // Prints role, method, path, status and the top-level keys or the error code: never a body that
 // could hold a secret, never a token, never a PIN.

@@ -44,7 +44,7 @@ export class InventoryController {
         scope: 'inventory.adjustments.create',
         routeMethod: 'POST',
         routePath: '/api/inventory/adjustments',
-        // M42's service-level `assertWriteAllowed` already enforces the
+        // the service-level `assertWriteAllowed` already enforces the
         // INVENTORY_WRITES maintenance-window block (returns 409 with
         // code MAINTENANCE_WINDOW_ACTIVE) and is exercised by the
         // existing M42 collection. Keep `category: null` here so the
@@ -55,13 +55,13 @@ export class InventoryController {
         actorUserId: user.id,
         orgId: ctx?.organizationId ?? null,
         branchId: ctx?.branchId ?? null,
-        // BG3: training simulator returns a non-persisted shape; the
+        // Training simulator returns a non-persisted shape; the
         // pre-existing inventory training-mode handling inside the service
         // is still honoured if BG3 simulation is bypassed (no header).
         trainingSimulator: (): any => ({
           id: `sim-adj-${Date.now()}`,
           status: 'SIMULATED',
-          // T2: the M42 training contract's fields too, so both callers read their answer (T4 F3)
+          // The M42 training contract's fields too, so both callers read their answer
           inTraining: true,
           simulated: true,
           sessionId: trainingSessionId ?? null,

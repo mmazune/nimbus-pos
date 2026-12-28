@@ -1,4 +1,4 @@
-// RT9 probes (T13 phase 0): report-book figures against the events they claim to sum, to the
+// RT9 probes: report-book figures against the events they claim to sum, to the
 // shilling, and cost kept from those without pos:cost:read. Fictional cast only.
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, openShifts, orderWith, P, Venue } from './support/t13-helpers';

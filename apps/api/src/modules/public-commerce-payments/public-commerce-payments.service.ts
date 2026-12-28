@@ -67,7 +67,7 @@ export class PublicCommercePaymentsService {
             entityId: intent.id,
             metadata: {
                 orgId: hold.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`). PendingPaymentIntent itself has no
                 // branchId column (org-level by schema), but the reservation hold it references
@@ -108,7 +108,7 @@ export class PublicCommercePaymentsService {
             entityId: intent.id,
             metadata: {
                 orgId: hold.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`). PendingPaymentIntent itself has no
                 // branchId column (org-level by schema), but the event-booking hold it references

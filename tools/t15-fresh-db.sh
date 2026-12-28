@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T15 — a fresh throwaway database on the owner's Mac (docs/prompts/LOCAL-RUN.md, Mac rule 4).
+# A fresh throwaway database on the owner's Mac (docs/prompts/LOCAL-RUN.md, Mac rule 4).
 #   tools/t15-fresh-db.sh <suffix>      # drops and recreates nimbus_event_t15_<suffix>, migrates, seeds
 #   tools/t15-fresh-db.sh <suffix> --empty   # migrates only (for restore drills), no seed
 # Postgres 16 in Docker on 127.0.0.1:55432, user postgres, no password, local only.

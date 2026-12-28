@@ -26,7 +26,7 @@ import { useManagerBranch } from "@/lib/manager/branch-context";
 import { managerQueryKey } from "@/lib/manager/state";
 
 /**
- * Accounting dashboard — React Query binding (Track B5.1).
+ * Accounting dashboard — React Query binding.
  *
  * This is the ONLY file in the Accounting module that knows it is mounted inside
  * Manager. Everything under `lib/accounting/*` is role-agnostic on purpose
@@ -169,7 +169,7 @@ export function useAccountingDashboard(): AccountingDashboardSnapshot {
   useEffect(() => {
     if (errors.some((error) => error instanceof ApiError && error.isAuthError)) clearSession();
     // The error identities are the dependency; React Query keeps error references
-    // until the next settle, so this is stable. Same shape as B2's dashboard.
+    // until the next settle, so this is stable. Same shape as the dashboard.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clearSession, ...errors]);
 

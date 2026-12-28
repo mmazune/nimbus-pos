@@ -175,7 +175,7 @@ export function ReceiveScreen() {
     } catch (e) {
       const code = boCode(e);
       setError(code === "NO_KIND" ? "One item has no kind yet (piece, weight or volume). Set it on the item first." : boError(e));
-      // J1: already received means nothing to type again: the way forward is the store's stock.
+      // Already received means nothing to type again: the way forward is the store's stock.
       setReceivedAlready(code === "PO_ALREADY_RECEIVED");
     }
   }

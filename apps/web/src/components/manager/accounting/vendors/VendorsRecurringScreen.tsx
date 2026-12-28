@@ -17,7 +17,7 @@ const ACTIVE_FILTERS = [
 ] as const;
 
 /**
- * Vendors → Recurring profiles — Track B5.2. List-only over
+ * Vendors → Recurring profiles. List-only over
  * `GET /accounting/ap/recurring-profiles`. There is no cadence enum exported
  * anywhere in the frontend, so `cadence` renders as the raw label the backend
  * sends rather than a typed filter — filtering here is `isActive` only, as a

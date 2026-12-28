@@ -5,7 +5,7 @@ import type { ManagerStatusTone } from "./operations-model";
 import { titleCaseManagerStatus } from "./operations-model";
 
 /**
- * Manager Staff — pure model (Track B3). No React, no network, no aliases.
+ * Manager Staff — pure model. No React, no network, no aliases.
  */
 
 export const MANAGER_STAFF_VIEWS = ["kanban", "list"] as const;
@@ -109,7 +109,7 @@ export type ManagerDirectoryFacet = {
  * screenshot `12`). Nimbus's equivalent grouping is the employee's POSITION,
  * which the safe payload already carries — so no extra request is made, and in
  * particular `GET /hr/positions` is NOT called: it is compensation-adjacent and
- * falls under the locked exclusion (C-19).
+ * falls under the locked exclusion.
  */
 export function toManagerDirectoryFacets(
   employees: readonly ManagerSafeEmployee[],
@@ -136,7 +136,7 @@ export function filterManagerEmployeesByFacet(
  * The kanban avatar block (screenshot `12`: a solid colour panel with the
  * employee's initial). The colour is derived DETERMINISTICALLY from the employee
  * code so the same person always reads the same, and it uses the four chart
- * tokens Track B2 already added — no new palette, no random colour.
+ * tokens already added — no new palette, no random colour.
  */
 /**
  * Full utility class names, not token fragments: Tailwind's scanner reads
@@ -344,7 +344,7 @@ export function managerLeaveDayCount(startsAt: string | null, endsAt: string | n
   return Math.round((end - start) / 86_400_000) + 1;
 }
 
-// ── Employee status transitions (Track B6) ─────────────────────────────────
+// ── Employee status transitions ─────────────────────────────────
 
 /**
  * `PATCH /hr/employees/:id {status}` has NO state machine at the API layer —

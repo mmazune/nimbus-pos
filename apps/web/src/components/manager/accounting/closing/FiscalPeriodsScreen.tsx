@@ -23,8 +23,8 @@ import {
 const PIPELINE_STAGES = FISCAL_PERIOD_STATUSES.map((status) => status.charAt(0) + status.slice(1).toLowerCase());
 
 /**
- * Accounting → Fiscal periods — Track B5.5 (Closing, list-only read).
- * **Write-enabled by Track B5.7** (2026-08-22): `POST /accounting/periods`
+ * Accounting → Fiscal periods (Closing, list-only read).
+ * **Write-enabled**: `POST /accounting/periods`
  * (create) + `PATCH .../:id/open` + `.../close` + `.../lock`.
  *
  * Still list-only for READS, the same shape B5.4 shipped Posting runs in:
@@ -37,16 +37,16 @@ const PIPELINE_STAGES = FISCAL_PERIOD_STATUSES.map((status) => status.charAt(0) 
  *
  * ⚠️ **ORGANISATION DATA.** `FiscalPeriod` has no `branch_id` column at all
  * (backend gap batch 2) — switching branch does NOT change this list, and the
- * scope badge says so. This is proven, not asserted: B5.5's own QA re-fetched
+ * scope badge says so. This is proven, not asserted: the own QA re-fetched
  * this route under two different `X-Branch-Id` headers and diffed the
  * response. Creating/opening/closing/locking a period is therefore an
  * organisation-wide action too, not scoped to the active branch.
  *
- * 🟢 **C-27 resolved by owner decision (PERMS-2) and built here.** Every
+ * 🟢 **C-27 resolved by owner decision and built here.** Every
  * prior B5 phase disclosed that Manager's token held a stray
  * `pos:accounting:periods:create` grant but deliberately built no UI for it.
- * PERMS-2 (2026-08-21) turned that into a deliberate full grant
- * (`:open`/`:close`/`:lock` too), and Track B5.7 is the first phase
+ * PERMS-2 turned that into a deliberate full grant
+ * (`:open`/`:close`/`:lock` too), and is the first phase
  * authorised to build on it.
  *
  * **PC-07: `DRAFT → OPEN → CLOSED → LOCKED`, four real stages, no side-branch

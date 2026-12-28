@@ -259,7 +259,7 @@ describe('Quick PIN Login (e2e)', () => {
       .send({ branchId })
       .expect(201);
 
-    // T6: a setup token, never a PIN.
+    // A setup token, never a PIN.
     expect(res.body.pin).toBeUndefined();
     expect(res.body.pinSetup.setupToken).toMatch(/^pst_/);
     expect(res.body.pinLength).toBe(6);

@@ -53,7 +53,7 @@ describe('Employees + Contracts + HR Core (e2e)', () => {
       .send({ email: 'chef@demo.local', password: 'Chef#123' });
     chefToken = chefLogin.body.accessToken;
 
-    // C-02: login as manager — the role the Staff directory (Track B3) will run as
+    // Login as manager — the role the Staff directory will run as
     const managerLogin = await request(app.getHttpServer())
       .post('/api/auth/login')
       .send({ email: 'manager@demo.local', password: 'Manager#123' });
@@ -196,7 +196,7 @@ describe('Employees + Contracts + HR Core (e2e)', () => {
       expect(res.body.firstName).toBe('E2E');
       expect(res.body.employmentType).toBe('PERMANENT');
       expect(res.body.position).toBeDefined();
-      // C-02: the create echo carries the link, never the amounts behind it.
+      // The create echo carries the link, never the amounts behind it.
       expect(res.body.compensationProfileId).toBe(compensationProfileId);
       expect(res.body).not.toHaveProperty('compensationProfile');
       employeeId = res.body.id;
@@ -262,7 +262,7 @@ describe('Employees + Contracts + HR Core (e2e)', () => {
     });
   });
 
-  // ── C-02 (NG-02 / MP0-01): compensation + PII never on the default wire ──
+  // ── (NG-02 / MP0-01): compensation + PII never on the default wire ──
 
   describe('C-02 employee projection (live)', () => {
     const FORBIDDEN = [
@@ -326,8 +326,7 @@ describe('Employees + Contracts + HR Core (e2e)', () => {
     });
   });
 
-  // ── FU-1 (permissions cutover, 2026-08-20): Manager may not opt into compensation ──
-  //
+  // ── (permissions cutover, 2026-08-20): Manager may not opt into compensation ──
   // C-02 made the DEFAULT payload safe for everybody but left `?view=full` reachable by
   // any token holding `pos:hr:compensation:read` — and the seeded matrix granted that to
   // Manager, so a Manager could still pull salary + PII on demand (B3-F2, confirmed live).

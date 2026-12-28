@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { api, as, itemByName, pinSignIn, terminal } from "../t5/support";
 
 /**
- * RF, decision 32 (T8's "refund the next day" case: the first Refund tap opened nothing, under load).
+ * RF, decision 32 (the "refund the next day" case: the first Refund tap opened nothing, under load).
  * Cause read in the code: SupervisorFloorScreen.tsx mounts OrderScreen with key "none:<orderId>" when
  * opened with ?orderId= only; when the order's detail answers it selects the order's table, then
  * unmounts the screen while the floor read is still loading (isResolvingSelectedTable) and mounts it

@@ -25,7 +25,7 @@ import {
 } from './dto';
 
 /**
- * M41 — Reliability Layer Controller
+ * Reliability Layer Controller
  *
  * Endpoints:
  *   POST   /api/sync/replay
@@ -57,7 +57,7 @@ export class ReliabilityController {
         }
         const { organizationId } = await this.sync.resolveOrgContext(user.id);
 
-        // BG3: optional Idempotency-Key support — if header present, wrap
+        // Optional Idempotency-Key support — if header present, wrap
         // the replay in IdempotencyService.wrap so the same batch + key
         // returns the cached batch result on retry.
         const rawKey =

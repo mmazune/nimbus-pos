@@ -1,9 +1,9 @@
 /**
  * Sold out (drawings Kitchen-Sold-Out and Kitchen-Set-Number): the station's items that are out or
  * counted down, and every item when asked. Mark sold out, Back on, and Set a number — each one is
- * T2's availability route, so every waiter's menu greys out or shows "N left" within seconds.
+ * the availability route, so every waiter's menu greys out or shows "N left" within seconds.
  * Left out (listed): who marked it (the answer carries only an id).
- * T11: sold out from stock (T9). An item the store cannot make greys by itself in block mode
+ * Sold out from stock. An item the store cannot make greys by itself in block mode
  * ("Out of stock", since the ITEM_SOLD_OUT alert) or warns in warn mode ("Check stock"); the chef
  * answers either with "We have it", which lifts it until the day closes and asks for a count.
  */
@@ -75,7 +75,7 @@ export function SoldOutScreen() {
   const n = Number(count.replace(/\D/g, ""));
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14 sm:px-kit-32 sm:pt-kit-16" data-kitchen-soldout-screen>
-      {/* T11: on a phone the search takes its own full row (it was cut beside the tabs). */}
+      {/* On a phone the search takes its own full row (it was cut beside the tabs). */}
       <div className="flex flex-col gap-kit-12 sm:flex-row sm:flex-wrap sm:items-end">
         <Segmented
           label="Which items"
@@ -115,7 +115,7 @@ export function SoldOutScreen() {
                     ? "The store shows none left; waiters can still sell it"
                     : a.state === "low" ? "Counts down with each send" : groupName.get(i.id) ?? "";
               return (
-                // T11: on a phone the buttons go under the row (they squeezed the name to one letter a line).
+                // On a phone the buttons go under the row (they squeezed the name to one letter a line).
                 <div key={i.id} className="flex flex-col gap-kit-8 pb-kit-8 sm:flex-row sm:items-center sm:pb-kit-0 sm:pr-kit-16" data-soldout-row={i.name}>
                   <div className="min-w-kit-0 flex-1">
                     <Row title={i.name} line={[groupName.get(i.id), why].filter(Boolean).filter((v, k, arr) => arr.indexOf(v) === k).join(" · ")} trailing={now} />

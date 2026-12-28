@@ -1,4 +1,4 @@
-// T13 — every e2e app listens once on a real loopback port as soon as it is initialised.
+// Every e2e app listens once on a real loopback port as soon as it is initialised.
 // Supertest given a server that is not listening opens a throwaway listener per request. On
 // this Mac, shared with two other sessions' test servers, such requests were answered 404 by
 // something else (even GET /api/health, a route that always exists) about once a run. Listening

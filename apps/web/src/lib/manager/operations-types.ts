@@ -1,5 +1,5 @@
 /**
- * Manager Operations — wire types and the SAFE row shapes (Track B3).
+ * Manager Operations — wire types and the SAFE row shapes.
  *
  * Two layers on purpose:
  *

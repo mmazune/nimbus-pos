@@ -1,4 +1,4 @@
-// T10 — a driver for looking at screens while building, run inside stack.sh:
+// A driver for looking at screens while building, run inside stack.sh:
 //   e2e/t10/stack.sh node e2e/t10/driver.mjs          (keeps the venue, the API and one Chromium up)
 //   curl -s -XPOST 'http://127.0.0.1:4299/run?file=/abs/path/job.mjs'
 // A job exports `default async (kit) => result`; kit = { browser, signIn, venue, shot, measure }.

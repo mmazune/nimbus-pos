@@ -1,5 +1,5 @@
 /**
- * T8 phase 5 — To buy (drawings To-Buy, To-Buy-Phone): every item in the main store below its
+ * To buy (drawings To-Buy, To-Buy-Phone): every item in the main store below its
  * minimum, with the amount that fills it to its fill-to less what is already on order, in whole
  * packs. Turning the list into a purchase order is the manager's (`pos:purchasing:write`); the store
  * keeper sees the list and tells the manager (T8 decision 22).

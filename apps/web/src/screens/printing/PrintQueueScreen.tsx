@@ -1,5 +1,5 @@
 /**
- * T14 phase 3 — the print queue of each station (T13's /api/print-jobs). No drawing exists for
+ * The print queue of each station (the /api/print-jobs). No drawing exists for
  * it: it follows the drawing patterns of Supervisor-Approvals (a list in one card, each row with
  * a pill and one action in its sheet) and is drawn in reports/T14-print-queue-drawing.html
  * (T14 decision 10).
@@ -129,7 +129,7 @@ export function PrintQueueScreen() {
             <Chip key={s} label={STATION_WORD[s] ?? s} count={all.filter((j) => j.station === s && j.status !== "PRINTED").length || undefined} current={s === station} onClick={() => { setStation(s); setOpen(null); }} />
           ))}
         </div>
-        {/* J1: a refusal (another station took the job) has a way forward: read the queue again now. */}
+        {/* A refusal (another station took the job) has a way forward: read the queue again now. */}
         {note ? <Banner tone={note.tone} title={note.text} action={note.tone === "red" ? { label: "Look again", onClick: () => { setNote(null); void q.refetch(); } } : undefined} /> : null}
         {q.isError ? <Banner tone="red" title="The print queue could not be read" detail={errorWords(q.error, "Try again in a moment.")} action={{ label: "Try again", onClick: () => void q.refetch() }} /> : null}
         {!q.data && !q.isError ? <Text variant="body" tone="muted">Reading the queue…</Text> : null}

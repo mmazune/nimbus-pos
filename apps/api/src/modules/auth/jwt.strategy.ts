@@ -42,7 +42,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       // T15 2b(a): only the key pairs' algorithms; the key is the one the token's kid names, and
       // a retired, unknown or missing kid (or an algorithm that is not that key's) is refused.
       algorithms: ['ES256', 'RS256'],
-      // T15 (RF R1): validate reads the request, for the branch it names.
+      // Validate reads the request, for the branch it names.
       passReqToCallback: true,
       secretOrKeyProvider: (
         _req: unknown,
@@ -113,9 +113,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     let roles = payload.roles ?? [];
     let permissions = payload.permissions ?? [];
 
-    // T15 (RF R1): a request for a branch carries the rights held in that branch, not the union
+    // A request for a branch carries the rights held in that branch, not the union
     // of every branch in the token. A role with no organisation or branch applies everywhere, as
-    // before (RT6 R10); one scoped to another branch or organisation does not apply here. So a
+    // before; one scoped to another branch or organisation does not apply here. So a
     // Waiter in branch A who is a Supervisor in branch B is a Waiter in A, for the permission
     // guard and for the waiter-only rules alike. An unknown branch keeps the token's list: the
     // branch guard refuses it.

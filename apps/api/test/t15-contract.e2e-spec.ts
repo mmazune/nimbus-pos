@@ -1,4 +1,4 @@
-// T15 — no answer lost a field (T15 phase 4), except where a finding required it.
+// No answer lost a field, except where a finding required it.
 // The key paths of the answers T15 changed were recorded on the code of d21d847f (the merge of
 // rebuild/main, before any T15 change), in a separate export of that commit, into
 // test/fixtures/t13-answer-shapes.json (T15_RECORD=1 writes it). This test asks the same
@@ -63,7 +63,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-it('the answers T15 changed keep every field they had before T15', async () => {
+it('the answers T15 changed keep every field they had before', async () => {
   const v = await freshVenue(w, 'T15 contract');
   const manager = await v.person('Manager', 'Shape');
   const waiter = await v.person('Waiter', 'Tendo');

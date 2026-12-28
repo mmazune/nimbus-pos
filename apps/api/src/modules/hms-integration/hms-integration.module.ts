@@ -4,7 +4,7 @@ import { HmsIntegrationService } from './hms-integration.service';
 import { HmsAccessLogInterceptor } from './hms-access-log.interceptor';
 
 /**
- * BG7 — HMS Integration module.
+ * HMS Integration module.
  *
  * Read-only `/api/hms/*` façade authenticated by inbound API key
  * (`x-api-key` header). PrismaModule and AuditModule are global so they do

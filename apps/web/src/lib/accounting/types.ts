@@ -70,11 +70,11 @@ export type ArAgingResponse = {
   accounts?: ArAgingAccountRow[];
 };
 
-// ── Bank — Track B5.3 ───────────────────────────────────────────────────────
+// ── Bank ───────────────────────────────────────────────────────
 // Live-verified against `bank-rec.service.ts` (raw Prisma `BankAccount` /
 // `BankStatement` / `BankStatementLine` / `BankReconciliation` models — none
 // of these routes apply a Prisma `select`, so every scalar column on the
-// model is on the wire). B5.1's `BankAccountRow` carried a `currentBalance`
+// model is on the wire). the `BankAccountRow` carried a `currentBalance`
 // field that does not exist anywhere in the schema — it was never rendered
 // (the card showed only a count), so the drift went unnoticed; corrected here
 // now that this pass actually reads the row.
@@ -177,7 +177,7 @@ export type BankReconciliationDetail = BankReconciliationRow & {
   difference?: AccountingDecimal;
 };
 
-// ── Fiscal periods — Track B5.5 ─────────────────────────────────────────────
+// ── Fiscal periods ─────────────────────────────────────────────
 // `AccountingService.listFiscalPeriods()` runs a plain `findMany({ where: { orgId } })`
 // with no `select` and no `include` — every scalar column on `FiscalPeriod` is on
 // the wire, but the `openedBy`/`closedBy`/`lockedBy` RELATIONS are never included,
@@ -221,7 +221,7 @@ export type PeriodCloseRunRow = {
   fiscalPeriod?: { id: string; name?: string | null; startsAt?: string | null; endsAt?: string | null } | null;
 };
 
-// ── Ledger — Track B5.4 ──────────────────────────────────────────────────────
+// ── Ledger ──────────────────────────────────────────────────────
 // Live-verified against `ledger.service.ts` (raw `JournalEntry` / `JournalLine`
 // / `PostingRun` / `PostingError` models — none of these routes apply a Prisma
 // `select`, so every scalar column on the model is on the wire, matching the
@@ -314,7 +314,7 @@ export type PostingErrorRow = {
   code?: string | null;
   message?: string | null;
   createdAt?: string | null;
-  /** Backend gap batch 4 (B5.4-D1) columns — stamped by EITHER a resolve or a dismiss action; the specific outcome is `status`. Surfaced by Track B5.7. */
+  /** Backend gap batch 4 columns — stamped by EITHER a resolve or a dismiss action; the specific outcome is `status`. */
   resolvedById?: string | null;
   resolvedAt?: string | null;
   resolutionNotes?: string | null;
@@ -333,7 +333,7 @@ export type PostingErrorDetail = PostingErrorRow & {
   } | null;
 };
 
-// ── Review: Audit trail — Track B5.4 ────────────────────────────────────────
+// ── Review: Audit trail ────────────────────────────────────────
 // `GET /api/audit/timeline` (BG2, reused). ⚠️ Different envelope shape from
 // every other accounting list: `page`/`pageSize`, not `skip`/`take`, and the
 // response has no `skip`/`take` fields at all.
@@ -375,7 +375,7 @@ export type AuditTimelineResponse = {
 export const AUDIT_ENTITY_TYPES = ["JournalEntry", "PostingRun", "PostingError"] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
-// ── Customers (AR) — Track B5.2 ─────────────────────────────────────────────
+// ── Customers (AR) ─────────────────────────────────────────────
 // Live-verified against `accounts-receivable.service.ts` post backend gap
 // batch 3 (commit 5bdcce3, 2026-08-21). No contract-shape change in that
 // batch, only validation/bounds — these mirror what the service actually
@@ -482,7 +482,7 @@ export type ArCreditNoteRow = {
   invoice?: { id: string; invoiceNumber?: string | null; status?: string | null } | null;
 };
 
-// ── Vendors (AP) — Track B5.2 ───────────────────────────────────────────────
+// ── Vendors (AP) ───────────────────────────────────────────────
 
 /** `BillStatusFilterDto` / `VendorBillStatus` — includes OVERDUE, which AR's InvoiceStatus lacks. */
 export const AP_BILL_STATUSES = [
@@ -660,12 +660,11 @@ export type ApReminderRow = {
   vendorBill?: { id: string; billNumber?: string | null; totalAmount?: AccountingDecimal; outstandingAmount?: AccountingDecimal } | null;
 };
 
-// ── Configuration + Reporting — Track B5.6 (write-enabled) ──────────────────
+// ── Configuration + Reporting (write-enabled) ──────────────────
 // Live-verified against `budget.service.ts` / `demand-calendar.service.ts` /
-// `forecast.service.ts` / `accounting.service.ts`. Unlike every B5.1–B5.5
-// surface, this module IS permitted to write — PERMS-2 (2026-08-21) granted
-// Manager the full 36-string `C21_ACCOUNTING_FINANCE_ALL` set plus the widened
-// M28/M29 block, matching Accountant/Owner. See `write-api.ts` for the
+// `forecast.service.ts` / `accounting.service.ts`. Unlike every
+// surface, this module IS permitted to write: Manager holds every accounting
+// and finance key (`packages/db/prisma/rights.ts`), as Accountant and Owner do. See `write-api.ts` for the
 // mutations; this file stays reads-only in SHAPE (it declares no method).
 
 export const BUDGET_STATUSES = ["DRAFT", "ACTIVE", "FINALIZED", "ARCHIVED"] as const;

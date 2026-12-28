@@ -14,7 +14,7 @@ import type {
 } from "./operations-types";
 
 /**
- * Manager Operations — pure model (Track B3).
+ * Manager Operations — pure model.
  *
  * No React, no network, no aliased imports: every function here is executable by
  * the assertion script, which is how the "read-only", "bounded" and "no

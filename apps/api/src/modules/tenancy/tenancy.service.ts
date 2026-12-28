@@ -100,7 +100,7 @@ export class TenancyService {
       throw new NotFoundException('Organization not found');
     }
 
-    // ── M39 PLAN-CATALOG CORRECTION ──
+    // ── PLAN-CATALOG CORRECTION ──
     // Enforce location (branch) cap from the active subscription. This is the
     // ONLY plan-level enforcement applied during branch creation. Customers
     // hitting their cap receive a structured upgrade-required ConflictException.
@@ -162,7 +162,7 @@ export class TenancyService {
         orgId,
         name: branch.name,
         code: branch.code,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`). The branch just created is trivially
         // its own branch context.

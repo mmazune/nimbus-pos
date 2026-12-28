@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * U0 — the kit gallery (/kit). Needs a web build with NEXT_PUBLIC_KIT_GALLERY=1;
+ * The kit gallery (/kit). Needs a web build with NEXT_PUBLIC_KIT_GALLERY=1;
  * no API, no database. Run:
  *   PW_BASE_URL=http://localhost:3197 npx playwright test e2e/kit --project=vp-1440x900
  * The viewport is set per describe, so one project is enough.

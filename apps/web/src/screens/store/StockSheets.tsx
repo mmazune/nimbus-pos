@@ -1,5 +1,5 @@
 /**
- * T8 phase 5 — the sheets the stock screens share.
+ * The sheets the stock screens share.
  *
  * ReceiveSheet (drawings Request-Received-Short, Chef-Request-Phone): the chef or bartender checks
  * what arrived line by line (what was issued, already filled in; type less when it came short) and
@@ -8,7 +8,7 @@
  *
  * TakeOutSheet (drawings Take-Out-Terminal, Chef-Waste-Phone): item, amount, one of the fixed
  * reasons (R21); staff meal asks for whom; above the venue's limit a supervisor types their PIN
- * here (T6 D19).
+ * here.
  *
  * PINs live in component state only, drawn as dots, cleared after every try, sent once.
  */

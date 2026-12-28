@@ -22,7 +22,7 @@ import {
 import { createHash } from 'crypto';
 
 /**
- * M40 — Alerts Service
+ * Alerts Service
  *
  * Manages AlertRule CRUD, AlertChannel CRUD, AlertDelivery listing+retry,
  * and the synchronous "test alert" path that exercises the channel
@@ -100,7 +100,7 @@ export class AlertsService {
                 code: rule.code,
                 type: rule.type,
                 severity: rule.severity,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: rule.branchId ?? null,
@@ -150,7 +150,7 @@ export class AlertsService {
             metadata: {
                 code: updated.code,
                 status: updated.status,
-                // C-28: see ALERT_RULE_CREATED above.
+                // See ALERT_RULE_CREATED above.
                 branchId: updated.branchId ?? null,
             },
         });
@@ -322,7 +322,7 @@ export class AlertsService {
                 ruleCode: dto.ruleCode ?? null,
                 channelCodes: dto.channelCodes,
                 count: results.length,
-                // C-28: AlertDelivery itself has no branchId column, but the rule this
+                // AlertDelivery itself has no branchId column, but the rule this
                 // test was dispatched against (when one was named) does — stamp it so a
                 // branch-scoped test dispatch is reachable from the audit-timeline endpoint.
                 branchId: rule?.branchId ?? null,

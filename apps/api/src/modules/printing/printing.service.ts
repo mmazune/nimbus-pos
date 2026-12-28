@@ -67,7 +67,7 @@ interface Snapshot {
 }
 
 /**
- * T13 phase 4 — printing without a driver (docs/direction/02-life-cycles.md section 3: "Print
+ * Printing without a driver (docs/direction/02-life-cycles.md section 3: "Print
  * bill (the bill gets a number) → more ordered after printing? the tile says Bill changed").
  *
  * A bill is printed from an open order: the first print takes a number from the allocator;
@@ -560,7 +560,7 @@ ${body}
         message: 'Another station took this job; it says printed or failed',
       });
     }
-    // RF S7: who may say printed or failed is part of the guarded write itself: the station that
+    // Who may say printed or failed is part of the guarded write itself: the station that
     // took the job (PRINTING, claimed by it), or the device that asked for it printing it itself
     // (still QUEUED, asked by it). Nobody else, whatever they can read.
     const who: Prisma.PrintJobWhereInput = onlyClaimer

@@ -47,7 +47,7 @@ export type ManagerSurface = {
   /**
    * The phase that puts live data behind this surface.
    *
-   * Track B2 (2026-08-20) re-tagged the not-yet surfaces from the superseded
+   * re-tagged the not-yet surfaces from the superseded
    * M-P* numbering to the enterprise UI roadmap's Track B phases,
    * so the on-screen badge names the phase that will actually build them — the
    * same phase labels the B1 top-nav tree already shows. `"live"` marks a surface
@@ -207,7 +207,7 @@ export const managerExcludedSurfaces = [
     permissions: ["billing:*", "developer:*"],
   },
   {
-    // Track B5.1 replaces the blanket "accounting is excluded" entry above: the
+    // replaces the blanket "accounting is excluded" entry above: the
     // 2026-08-20 permissions cutover granted Manager 15 accounting READ strings
     // and deliberately no writes, so accounting is now a live read-only module
     // and it is the WRITES that are the honest exclusion.

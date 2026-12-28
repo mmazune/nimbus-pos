@@ -6,13 +6,13 @@ import * as venue from "./venue.mjs";
 import { findBanned, REPORT_KEYS, ROUTES } from "./words.mjs";
 
 /**
- * T10 phase 7: the back office driven as a manager, an owner and an accountant on the demo
+ * The back office driven as a manager, an owner and an accountant on the demo
  * venue, at 1440 × 900 and 390 × 844. Six journeys (T10 prompt), the three landings, and rule 10
  * measured on every screen a journey shows. Screenshots go to reports/proof/T10/<drawing>.png.
  */
 const LAPTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-// T12 reruns name their own folder (T10_PROOF_DIR) so T10's record stays as it was proven.
+// T12 reruns name their own folder (T10_PROOF_DIR) so the record stays as it was proven.
 const PROOF = process.env.T10_PROOF_DIR || `${__dirname}/../../../../reports/proof/T10/`;
 
 async function signIn(browser: Browser, key: string, viewport = LAPTOP): Promise<Page> {
@@ -146,7 +146,7 @@ test("writes from the screens reach the server", async ({ browser }) => {
   await lap.getByLabel("Hot kitchen").selectOption({ label: "Kitchen store" });
   await expect(lap.getByText("Hot kitchen now takes from Kitchen store.")).toBeVisible();
   expect((await venue.ok("manager1", "GET", "stores")).stations.find((l: { station: string }) => l.station === "KITCHEN")?.storeId).toBe(kitchen.id);
-  // T14: the journeys before this spec put mince in the main store on the same venue (an opening and a
+  // The journeys before this spec put mince in the main store on the same venue (an opening and a
   // delivery), so the minimum is set above what the server says is there: mince is then below it.
   const lv = await venue.ok("manager1", "GET", "stock/levels");
   const inMain = ((lv.levels ?? []) as Array<{ inventoryItemId: string; storeId?: string; onHand: number | string }>)
@@ -168,7 +168,7 @@ test("writes from the screens reach the server", async ({ browser }) => {
   await expect(lap.getByText(/Order to Lakeview Butchery saved with 1 lines?\./)).toBeVisible();
 
   // A report download.
-  // T12: the list no longer downloads; each report has its own Download (rule 23).
+  // The list no longer downloads; each report has its own Download (rule 23).
   await lap.goto("/manager/reports/voids");
   const download = lap.waitForEvent("download");
   await lap.getByRole("button", { name: "Download", exact: true }).click();
@@ -228,8 +228,14 @@ test("proof: an item sold by measure, the business day, the owner and accountant
     await lap.goto(`/manager/menu/items/${measured.id}`);
     await lap.waitForSelector("text=How is it sold?");
     const items = await venue.ok("manager1", "GET", "inventory/items");
-    const spirit = items.find((i: { unit: string; name: string }) => /^(l|litre|ml)$/i.test(i.unit)) ?? items[0];
-    await venue.ok("manager1", "PATCH", `stock/items/${spirit.id}`, { stockKind: "VOLUME" });
+    // The kind is fixed once stock has moved, and an earlier journey counts the whole Main store,
+    // so use a poured item already by volume, or make a new one that has not moved.
+    const spirit =
+      items.find((i: { unit: string; stockKind?: string }) => /^(l|litre|ml)$/i.test(i.unit) && i.stockKind === "VOLUME") ??
+      (await venue.ok("manager1", "POST", "inventory/items", { name: `House gin, proof ${Date.now()}`, unit: "ml" }));
+    if (spirit.stockKind !== "VOLUME") await venue.ok("manager1", "PATCH", `stock/items/${spirit.id}`, { stockKind: "VOLUME" });
+    await lap.reload();
+    await lap.waitForSelector("text=How is it sold?");
     await lap.getByRole("button", { name: /^A measure/ }).click();
     await lap.getByLabel("Poured from").selectOption({ value: spirit.id });
     await lap.waitForSelector("text=Servings");

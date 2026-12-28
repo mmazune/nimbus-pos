@@ -228,7 +228,7 @@ export function MeScreen({ role }: { role: Role }) {
       setNotice(shift ? "Your shift has ended." : "Your shift has started.");
     },
     onError: (e) => {
-      // A waiter still holding tables cannot end the shift (T2): show the way out, not a dead end.
+      // A waiter still holding tables cannot end the shift: show the way out, not a dead end.
       if (serverCode(e) === "OPEN_TABLES") {
         setEnding(false);
         setFailure("You still have open tables. Hand them over to a colleague; your shift ends when every table is taken.");
@@ -364,7 +364,7 @@ export function MeScreen({ role }: { role: Role }) {
             {role === "waiter" ? <Fact label="Sales so far" value={day.sales} /> : null}
             {role === "supervisor" ? (
               <>
-                {/* T8 phase 6 (Supervisor-Me): the requests this supervisor answered today (T6). */}
+                {/* T8 phase 6 (Supervisor-Me): the requests this supervisor answered today. */}
                 <Fact label="Approvals answered" value={supDay.answered} />
                 <Fact label="Approved" value={supDay.approved} />
                 <Fact label="Declined" value={supDay.declined} />
@@ -413,7 +413,7 @@ export function MeScreen({ role }: { role: Role }) {
 
   const actions = (
     <div className="flex flex-col gap-kit-16">
-      {/* T14 phase 3: the stations' print queues (status, retry, print again, print here). */}
+      {/* The stations' print queues (status, retry, print again, print here). */}
       {role === "cashier" || role === "supervisor" ? (
         <Button tone="tonal" data-me-print-queue onClick={() => void router.push(`/${role}/printing`)}>
           Print queue

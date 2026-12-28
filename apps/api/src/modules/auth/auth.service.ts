@@ -458,7 +458,7 @@ export class AuthService {
           ),
         ];
 
-    // ── M39.2 — Membership Context Resolution ──
+    // ── Membership Context Resolution ──
     // After a global Nimbus login, the frontend does NOT show an "org login"
     // screen. It calls GET /auth/me and uses the returned `memberships` +
     // `context` block to either auto-select (one org / one branch) or prompt

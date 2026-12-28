@@ -10,7 +10,7 @@ import {
   T2World,
 } from './support/t2-helpers';
 
-// T2 phase 2 (E3). Refuses anything but a disposable local nimbus_event_* database.
+// T2 phase 2. Refuses anything but a disposable local nimbus_event_* database.
 assertDisposableEventDb();
 
 /**
@@ -23,7 +23,7 @@ assertDisposableEventDb();
  * tables to a colleague and only then ends the shift.
  * Each run gets its own branch, so the numbers 1 to 68 and tabs 1 to 30 are real every time.
  */
-describe('T2 phase 2: A busy Friday (e2e)', () => {
+describe('A busy Friday (e2e)', () => {
   let w: T2World;
   let f: T2World; // the same world, on tonight's branch
   let asha: { id: string; token: string };

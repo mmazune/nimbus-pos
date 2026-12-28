@@ -22,7 +22,7 @@ function num(label: string): number {
  * each area and its tables; add tables in bulk with their seats and first
  * number; change a table's seats; put a table or an area away (never deleted,
  * so old bills stay true); a new area, including a Tabs area for standing guests.
- * On T2's areas routes.
+ * On the areas routes.
  */
 export function FloorSetupScreen() {
   const router = useRouter();

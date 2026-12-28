@@ -1,5 +1,5 @@
 /**
- * Void one sent line (drawing Supervisor-Void, R6, E1's void route): was it made,
+ * Void one sent line (drawing Supervisor-Void, R6, the void route): was it made,
  * why, how many, a note. The line stays on the order, struck through; it leaves
  * the total. Only a role with `pos:order:item:void` reaches this sheet.
  */
@@ -32,7 +32,7 @@ type Props = {
   busy: boolean;
   error: string | null;
   onVoid: (body: { reason: VoidReason; wasMade: boolean; quantity?: number; note?: string }) => void;
-  /** T14: the person may only ask (REQUEST_VOID_LINE); the button asks a supervisor instead of voiding. */
+  /** The person may only ask (REQUEST_VOID_LINE); the button asks a supervisor instead of voiding. */
   asking?: boolean;
   onClose: () => void;
 };
@@ -57,7 +57,7 @@ export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, 
       onClose={onClose}
       footer={
         <>
-          {/* T14: on a phone the round close keeps the item; the one filled button takes the width so its words fit. */}
+          {/* On a phone the round close keeps the item; the one filled button takes the width so its words fit. */}
           {placement === "bottom" ? null : (
             <>
               <span className="flex-1" />
@@ -103,7 +103,7 @@ export function VoidSheet({ placement, line, tableTitle, waiterName, billMinor, 
           ))}
         </div>
         <div className={placement === "bottom" ? "flex flex-col gap-kit-12" : "flex flex-wrap items-end gap-kit-16"}>
-          {/* T14: a line of one has nothing to choose; the stepper shows only when there are more. */}
+          {/* A line of one has nothing to choose; the stepper shows only when there are more. */}
           {line.quantity > 1 ? (
             <div className="flex flex-col gap-kit-8">
               <Text variant="sup" strong>How many</Text>

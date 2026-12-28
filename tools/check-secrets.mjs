@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 // check:secrets — T15 phase 2b (e). No credential in anything git would commit.
-//
 // Scans every file git would commit (tracked plus untracked-not-ignored, as check:repo does), or
 // the files named on the command line. Exits 1 on any finding, naming the file, the line and the
 // rule, never the value. Runs in `pnpm verify` (and so before every push through the router's
 // `ccr ci`), and as `loadmaster run check-secrets`.
-//
 // Rules (high-confidence shapes only, so a hit is worth stopping for):
 //   private-key      a PEM private key block
 //   aws-key          an AWS access key id (AKIA/ASIA + 16)

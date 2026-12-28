@@ -1,8 +1,7 @@
 /**
  * URL state helpers for the Customers/Vendors list + detail surfaces —
- * Track B5.2.
  *
- * Same shape as `lib/manager/operations-route.ts` (B3): every list persists
+ * Same shape as `lib/manager/operations-route.ts`: every list persists
  * `page` and its filter(s) in the URL, detail views use a query-param id
  * (`?invoiceId=`, `?billId=`, …) rather than a nested dynamic route — the same
  * "one page, list OR detail" pattern `ManagerOrdersScreen` established, chosen

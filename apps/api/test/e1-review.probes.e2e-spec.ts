@@ -8,7 +8,6 @@ import { assertDisposableEventDb } from './support/event-db-guard';
 // R-E1 review probes (track T4). Each test states the CORRECT behaviour, so a red test is a
 // fault that is present. They are kept whether they pass or fail; see
 // docs/reviews/e1-order-truth.md for the finding each one belongs to.
-//
 // Races are made deterministic, not left to timing: a probe transaction holds the row lock of
 // the reservation linked to the order, so a payment that reaches the close door claims the
 // order (status CLOSED, uncommitted, order row locked) and then waits. The second request is
@@ -113,7 +112,7 @@ describe('R-E1 probes (e2e)', () => {
     const o = await http()
       .post('/api/pos/orders')
       .set(as(owner))
-      .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: two bills on one table, said
+      .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // Two bills on one table, said
     expect(o.status).toBe(201);
     const mi = await menuItem(price);
     const itemId = await addLine(o.body.id, mi.id);

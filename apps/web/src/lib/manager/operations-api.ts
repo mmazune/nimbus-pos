@@ -22,12 +22,12 @@ import type {
 export type { ManagerFloorOrder, ManagerFloorReservation };
 
 /**
- * Manager Operations — request layer (Track B3).
+ * Manager Operations — request layer.
  *
  * Four rules this module exists to enforce:
  *
  * 1. **Bounded, always.** `/pos/orders` has no `@Max` and no server clamp
- *    (MP0-11 / C-12) — `?pageSize=500` really did return 303 rows in the M-P0
+ *    (MP0-11 / C-12) — `?pageSize=500` really did return 303 rows in the M
  *    audit. Every call here sends an explicit page size from one constant, and
  *    the page size is never taken from user input.
  * 2. **Branch-scoped, always.** Every request passes `branchId`, which

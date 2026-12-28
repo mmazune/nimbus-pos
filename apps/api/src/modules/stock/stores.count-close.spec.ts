@@ -3,11 +3,11 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { StoresService } from './stores.service';
 
 /**
- * T15 (RF S6): the count close checks the limit and the manager's note on the lines as they are
+ * The count close checks the limit and the manager's note on the lines as they are
  * under the count's lock. Emulated race: the lines read before the lock are small; a save that
  * landed in between makes one line 50,000 off. The close must refuse it, and post nothing.
  */
-describe('count close, limit checked under the lock (RF S6)', () => {
+describe('count close, limit checked under the lock', () => {
   const ctx = { organizationId: 'org-1', branchId: 'branch-1' };
   const me = { id: 'u-1', permissions: [] as string[] };
   const before = [

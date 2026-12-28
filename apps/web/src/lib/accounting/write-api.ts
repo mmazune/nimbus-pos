@@ -16,12 +16,12 @@ import type {
 } from "./types";
 
 /**
- * Accounting WRITE request layer — Track B5.6 (2026-08-22).
+ * Accounting WRITE request layer.
  *
  * ⚠️ This is the one file in the whole `lib/accounting` tree permitted to issue
- * a write. `api.ts`'s docblock bans POST/PATCH/PUT/DELETE for the B5.1–B5.5
+ * a write. `api.ts`'s docblock bans POST/PATCH/PUT/DELETE
  * surfaces it serves — that ban stays true for `api.ts` itself, unchanged. This
- * module exists BECAUSE PERMS-2 (2026-08-21) resolved PC-01/PC-02: Manager now
+ * module exists BECAUSE PERMS-2 resolved PC-01/PC-02: Manager now
  * holds the full accounting read+write permission set, and B5.6 is the first
  * phase authorised to build a UI on top of it. Every write below cites its
  * route through `getAccountingWriteRoute`/`getAccountingRoute` so a call can
@@ -401,12 +401,12 @@ export function updateTaxConfigRequest(token: string, branchId: string, payload:
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Track B5.7 (2026-08-22) — retrofit writes over B5.1–B5.5's surfaces.
+// Retrofit writes over B5.1–the surfaces.
 // Same discipline as the B5.6 block above: every call cites its route through
 // `getAccountingWriteRoute`, so it can never target an unverified endpoint.
 // ═══════════════════════════════════════════════════════════════════════════
 
-// ── Posting errors (B5.4) ────────────────────────────────────────────────────
+// ── Posting errors ────────────────────────────────────────────────────
 
 export type ResolvePostingErrorPayload = { resolutionNotes?: string };
 
@@ -438,7 +438,7 @@ export function dismissPostingErrorRequest(
   );
 }
 
-// ── Fiscal periods (B5.5) ────────────────────────────────────────────────────
+// ── Fiscal periods ────────────────────────────────────────────────────
 
 export type CreateFiscalPeriodPayload = { name: string; startsAt: string; endsAt: string };
 
@@ -483,7 +483,7 @@ export function lockFiscalPeriodRequest(token: string, branchId: string, id: str
   );
 }
 
-// ── Bank reconciliation (B5.3) ───────────────────────────────────────────────
+// ── Bank reconciliation ───────────────────────────────────────────────
 
 export type MatchReconciliationLinePayload = {
   bankStatementLineId: string;

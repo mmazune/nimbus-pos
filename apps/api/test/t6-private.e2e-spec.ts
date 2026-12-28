@@ -1,4 +1,4 @@
-// T6 phase 1 — private things stay private.
+// Private things stay private.
 // Real cases: "The payslip stays private" and "A new waiter sets her own PIN".
 // Fictional cast only; phones from +256 700 000 xxx; PINs typed here exist only in this run.
 import { Prisma } from '@prisma/client';
@@ -16,7 +16,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('The payslip stays private (T6 phase 1a)', () => {
+describe('The payslip stays private', () => {
   let waiter: Awaited<ReturnType<typeof makeEmployee>>;
   let cashier: Awaited<ReturnType<typeof makeEmployee>>;
   let supervisor: Awaited<ReturnType<typeof makeEmployee>>;
@@ -213,7 +213,7 @@ describe('The payslip stays private (T6 phase 1a)', () => {
   });
 });
 
-describe('A new waiter sets her own PIN (T6 phase 1b)', () => {
+describe('A new waiter sets her own PIN', () => {
   const rec = new Recorder();
   const typed: string[] = [];
   const userIds: string[] = [];

@@ -170,7 +170,7 @@ export class PaymentsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    // T13 phase 3: a payment sent again after a timeout, with its key, is taken once.
+    // A payment sent again after a timeout, with its key, is taken once.
     return keyed(this.writeGuard, req, 'payments.manual-reference', { dto }, () =>
       this.paymentsService.createManualReferencePayment(user.id, ctx, dto, {
         ipAddress: req.ip,

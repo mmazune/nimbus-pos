@@ -4,7 +4,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { Decimal } from '@prisma/client/runtime/library';
 import { NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
-// T13: the day lock (RT9 F5) and the payment guards (F8) are proven against the database in
+// The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
   assertDayOpen: jest.fn().mockResolvedValue(undefined),
@@ -14,7 +14,7 @@ jest.mock('../../common/pay/payment-guards', () => ({
   assertNoPendingPayment: jest.fn().mockResolvedValue(undefined),
   assertReferenceFree: jest.fn().mockResolvedValue(undefined),
 }));
-// T13 phase 2: numbers come from the one allocator (proven against the database by
+// Numbers come from the one allocator (proven against the database by
 // test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
 jest.mock('../../common/numbering/allocate', () => {
   const seen = new Map<string, number>();
@@ -86,11 +86,11 @@ describe('ReservationsService', () => {
         findFirst: jest.fn(),
         create: jest.fn(),
       },
-      // T15 phase 1 (d): the branch's own time zone.
+      // The branch's own time zone.
       branch: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Kampala' }) },
-      // J1: the business day ends at the settings' hour (unset here, so 5).
+      // The business day ends at the settings' hour (unset here, so 5).
       orgSettings: { findUnique: jest.fn().mockResolvedValue(null) },
-      // T9 phase 1: the seated order is numbered by the allocator, in a transaction.
+      // The seated order is numbered by the allocator, in a transaction.
       $executeRaw: jest.fn().mockResolvedValue(0),
       $queryRaw: jest.fn().mockResolvedValue([{ max: null }]),
       $transaction: jest.fn((cb: any) => cb(prisma)),
@@ -144,7 +144,7 @@ describe('ReservationsService', () => {
   });
 
   it('should increment reservation number from last reservation', async () => {
-    // T13 phase 2: the number comes from the one allocator (counter + numeric MAX, proven in
+    // The number comes from the one allocator (counter + numeric MAX, proven in
     // test/t13-numbers.e2e-spec.ts); here it hands back the next number after RES-000010.
     (allocateNumber as jest.Mock).mockResolvedValueOnce('RES-000011');
     prisma.reservation.create.mockResolvedValue({

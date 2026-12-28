@@ -5,12 +5,12 @@ import { OperationalTopNavDropdown } from "@/components/pos-shell/OperationalTop
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The three-column Filters / Group By / Favorites dropdown (Track B1(e),
+ * The three-column Filters / Group By / Favorites dropdown ( (e),
  * Odoo reference screenshot 15). Built as a complete
  * primitive in B1 but NOT mounted on any B1 page — every current Manager
  * surface is the honest M-P1 foundation screen with no list to filter or
  * group, and rendering a live-looking search/filter box over no data would
- * itself be a soft untruth. B3's list views are the first real consumer.
+ * itself be a soft untruth. the list views are the first real consumer.
  *
  * Columns are OMITTED, not empty-rendered, when a surface has nothing to
  * offer them:

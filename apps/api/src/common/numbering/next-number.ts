@@ -23,7 +23,7 @@ export async function nextNumber(
   branchId: string,
   prefix: string,
 ): Promise<string> {
-  // T13 phase 2: one allocator for every number (common/numbering/allocate.ts).
+  // One allocator for every number (common/numbering/allocate.ts).
   const kind = (
     {
       reservations: 'reservation',

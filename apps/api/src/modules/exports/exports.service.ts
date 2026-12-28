@@ -15,7 +15,7 @@ import {
 } from './dto';
 
 /**
- * BG6 — unified export/download facade.
+ * Unified export/download facade.
  *
  * Normalisation-only layer. The facade does NOT generate exports itself
  * — it delegates to the underlying domain services

@@ -20,13 +20,13 @@ import { assertDisposableEventDb } from './support/event-db-guard';
 assertDisposableEventDb();
 
 /**
- * H1-R: a fresh reviewer's probes of the quick-sale engine (POST /api/pos/quick-sale).
+ * R: a fresh reviewer's probes of the quick-sale engine (POST /api/pos/quick-sale).
  * Real HTTP, real Postgres. Every probe asserts the CORRECT behaviour, so a probe that is
  * red today is a finding (listed in docs/reviews/h1-sale-engine.md) for H1F to turn green.
  * Own organisations, branches and users, created here with generated passwords; every
  * clientSaleId carries a random run suffix so the spec can run again on the same database.
  */
-describe('H1-R review probes: quick sale (e2e)', () => {
+describe('R review probes: quick sale (e2e)', () => {
   let app: INestApplication;
   let baseUrl: string;
   let prisma: PrismaService;
@@ -122,7 +122,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
       console.log(`quick-sale HTTP ${r.status}: ${JSON.stringify(r.body).slice(0, 300)}`);
     }
     if (r.status === 404) {
-      // H1-R2 question 10: a 404 with an empty body is not Nest's. Record who answered: the
+      // R2 question 10: a 404 with an empty body is not Nest's. Record who answered: the
       // URL supertest used, the response headers and raw text, and what listens on that port
       // now (supertest has already closed its own ephemeral server by this point).
       const url = (r as unknown as { request?: { url?: string } }).request?.url ?? '?';
@@ -395,7 +395,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
 
   describe('A3: a unique violation on another constraint is not treated as a replay', () => {
     it('a P2002 on a probe-only payments index is not answered as a replay and writes nothing', async () => {
-      // H1-R2 (owner ruling P1): authCode is capped at 8 letters or digits, so the code is
+      // R2 (owner ruling P1): authCode is capped at 8 letters or digits, so the code is
       // 'P2' + the 6-hex run id (8 chars). The probe index covers exactly this run's code, so
       // the only unique constraint the second sale can hit is this one, and a stale index
       // from an earlier interrupted run cannot change the predicate.
@@ -500,7 +500,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
 
   // ── B: numbering (EV-15) ──
 
-  describe('B5: odd and large order numbers', () => {
+  describe('odd and large order numbers', () => {
     it('an odd newest number (not ORD-digits) does not reset or break the counter', async () => {
       await insertOrder('num', 'ORD-000010');
       await insertOrder('num', 'EVT-77');
@@ -535,7 +535,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
     });
   });
 
-  describe('B6: the retry after an order_number violation runs in a new transaction', () => {
+  describe('the retry after an order_number violation runs in a new transaction', () => {
     it('a forced one-shot collision is retried and succeeds with the next number', async () => {
       await insertOrder('retry', 'ORD-000001');
       // One-shot: a sequence survives the rollback of the failed attempt, so only the first
@@ -582,7 +582,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
   // ── R2: allocator cost with 10,000 orders in one branch ──
 
   describe('R2: allocator with 10,000 orders in one branch, 20 concurrent sales', () => {
-    // H1-R2 (owner ruling P2): the probe examines the query the allocator REALLY runs, not a
+    // R2 (owner ruling P2): the probe examines the query the allocator REALLY runs, not a
     // copy. allocateOrderNumber is called with a transaction stand-in that records the
     // Prisma.Sql its $queryRaw receives (text with $n placeholders plus the bound values).
     // That exact statement is then EXPLAINed and run against the database.
@@ -681,7 +681,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
 
     it('named fix check: an expression index on (branch_id, numeric part as bigint) reads 1 row and agrees', async () => {
       const expr = `CAST(SUBSTRING(order_number FROM '^ORD-([0-9]+)$') AS BIGINT)`;
-      // H1-R2: partial on this branch, so building the probe index evaluates the BIGINT cast for
+      // Partial on this branch, so building the probe index evaluates the BIGINT cast for
       // this branch's 6-digit numbers only. A whole-table BIGINT index cannot even be built once
       // any branch holds a 19+ digit ORD- number (the H1-R2 index probes insert some), which is
       // the owner's P4 reason for NUMERIC in the product index.
@@ -690,7 +690,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
         `CREATE INDEX h1r_probe_ordnum_idx ON orders (branch_id, (${expr}))
          WHERE branch_id = '${branch.perf}'`,
       );
-      // H1-R2: dropped in `finally`. A BIGINT probe index left behind by a failure makes every
+      // Dropped in `finally`. A BIGINT probe index left behind by a failure makes every
       // later insert of a 19+ digit ORD- number fail, which would poison the round-2 index probes.
       let e: Awaited<ReturnType<typeof explain>>;
       let cur: { max: string | null };
@@ -877,7 +877,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
       console.log(
         `C10 quick-sale orders: ${row.sales} (fixture night: ${row.night}); amount<>total: ${row.mismatched}; not one payment: ${row.not_one_payment}`,
       );
-      // Control: the check must have rows to look at. T6 (T4 C1): it used to require H1's
+      // Control: the check must have rows to look at. T6 (T4 C1): it used to require the
       // 200-sale night from another file (quick-sale.e2e-spec.ts) to have run first, so the
       // result depended on Jest's order. The sales this spec makes itself are enough; the night
       // is counted when present (row.night) and checked by the same two invariants.
@@ -901,7 +901,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
 
   // ── E: validation ──
 
-  describe('E12: validation', () => {
+  describe('validation', () => {
     const bad: [string, Record<string, unknown>][] = [
       ['unknown field inside payment', { payment: { ...visa, foo: 1 } }],
       ['unknown field inside a line', { lines: [{ sku: 'BEER-R', quantity: 1, foo: 1 }] }],
@@ -1078,7 +1078,7 @@ describe('H1-R review probes: quick sale (e2e)', () => {
     });
   });
 
-  // ── H18: card data ──
+  // ── 8: card data ──
 
   describe('H18: card data limited to scheme, last four, approval code, terminal ID', () => {
     it('the audit metadata of a card sale carries no card field', async () => {
@@ -1122,11 +1122,11 @@ describe('H1-R review probes: quick sale (e2e)', () => {
   });
 
   // ══════════════════════════════════════════════════════════════════════════════════════
-  // H1-R2: second look at the H1F fixes (docs/reviews/h1-sale-engine.md, "Round 2").
+  // Second look at the H1F fixes (docs/reviews/h1-sale-engine.md, "Round 2").
   // Every probe asserts the correct behaviour; a red one is a round-2 finding.
   // ══════════════════════════════════════════════════════════════════════════════════════
 
-  describe('H1-R2', () => {
+  describe('R2', () => {
     const ctxOf = (key: string) => ({ branchId: branch[key], organizationId: orgId });
 
     beforeAll(async () => {

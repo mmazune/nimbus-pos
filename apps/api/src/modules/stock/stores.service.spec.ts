@@ -1,7 +1,7 @@
 import { Decimal } from '@prisma/client/runtime/library';
 import { movingAverage, roundUpToPack } from './stores.service';
 
-describe('stores maths (T6)', () => {
+describe('stores maths', () => {
   it('rounds a need up to whole packs', () => {
     expect(roundUpToPack(25000, 12000)).toBe(36000);
     expect(roundUpToPack(24000, 12000)).toBe(24000);

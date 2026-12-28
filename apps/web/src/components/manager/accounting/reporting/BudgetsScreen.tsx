@@ -41,14 +41,14 @@ type DraftLine = {
 const EMPTY_LINE: DraftLine = { category: "", accountId: "", costCenterId: "", budgetAmount: "" };
 
 /**
- * Accounting → Reporting → Budgets vs actuals — Track B5.6 (2026-08-22).
+ * Accounting → Reporting → Budgets vs actuals.
  *
  * `GET /finance/budgets` is a PC-06 bare array (`budget.service.ts`'s
  * `listBudgets` is a plain `findMany`, never `{data,total}`) — this screen
  * fetches the complete branch result set and labels the count honestly, the
  * same pattern every other bare-array B5 surface uses.
  *
- * **Write-enabled** (PERMS-2, 2026-08-21): `finance:budget:write` creates a
+ * **Write-enabled**: `finance:budget:write` creates a
  * balanced budget with line items; `finance:budget:update-actuals` recomputes
  * each line's actual/variance from POSTED journal lines. There is genuinely
  * no edit or delete route for a budget once created — only create and

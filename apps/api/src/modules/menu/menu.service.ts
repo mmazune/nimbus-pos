@@ -592,7 +592,7 @@ export class MenuService {
     };
   }
 
-  // ── Browse Groups (M6.1) ──
+  // ── Browse Groups ──
 
   async createBrowseGroup(
     userId: string,
@@ -705,7 +705,7 @@ export class MenuService {
     return updated;
   }
 
-  // ── Browse Subgroups (M6.1) ──
+  // ── Browse Subgroups ──
 
   async createBrowseSubgroup(
     groupId: string,
@@ -825,7 +825,7 @@ export class MenuService {
     return updated;
   }
 
-  // ── Menu Item Servings (M6.1) ──
+  // ── Menu Item Servings ──
 
   async createMenuItemServing(
     menuItemId: string,
@@ -953,7 +953,7 @@ export class MenuService {
     return updated;
   }
 
-  // ── Assign Browse Group/Subgroup to Item (M6.1) ──
+  // ── Assign Browse Group/Subgroup to Item ──
 
   async assignItemBrowse(
     itemId: string,
@@ -1034,7 +1034,7 @@ export class MenuService {
     return updated;
   }
 
-  // ── Navigation Tree (M6.1) ──
+  // ── Navigation Tree ──
 
   async getNavigation(ctx: BranchContext, query?: ListMenuNavigationQueryDto) {
     const where: Prisma.MenuBrowseGroupWhereInput = {
@@ -1084,7 +1084,7 @@ export class MenuService {
     }));
   }
 
-  // ── Modifier Groups (M7) ──
+  // ── Modifier Groups ──
 
   async createModifierGroup(
     userId: string,
@@ -1226,7 +1226,7 @@ export class MenuService {
     return group;
   }
 
-  // ── Modifier Options (M7) ──
+  // ── Modifier Options ──
 
   async createModifierOption(
     groupId: string,
@@ -1342,7 +1342,7 @@ export class MenuService {
     return option;
   }
 
-  // ── Item ↔ Modifier Group Assignment (M7) ──
+  // ── Item ↔ Modifier Group Assignment ──
 
   async assignItemModifierGroups(
     itemId: string,

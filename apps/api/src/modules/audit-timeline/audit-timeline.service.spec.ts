@@ -7,7 +7,7 @@ const BRANCH_A = 'branch-a';
 const BRANCH_B = 'branch-b';
 
 /**
- * B5-F4 (backend gap batch 3): `GET /api/audit/timeline` used to honour a
+ * F4 (backend gap batch 3): `GET /api/audit/timeline` used to honour a
  * branch only via the OPTIONAL `?branchId=` query param and ignored
  * `X-Branch-Id` entirely — the default read mixed every branch in the org
  * together. These tests prove the before/after: `X-Branch-Id` now scopes

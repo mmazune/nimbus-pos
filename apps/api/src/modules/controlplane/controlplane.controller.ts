@@ -31,7 +31,7 @@ import {
 } from './dto';
 
 /**
- * M42 — Feature Flags + Maintenance Windows + Training Mode controller.
+ * Feature Flags + Maintenance Windows + Training Mode controller.
  *
  * Endpoints:
  *   GET    /api/flags

@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 // Live reservation lifecycle mutation matrix (Supervisor Prompt 4D).
-//
 // Executes the full reservation lifecycle against a RUNNING isolated API and records a
 // pass/fail row per case. Env-driven, no hard-coded secrets; every synthetic row is tagged
 // with a P4D-QA marker. Intended to run ONLY against a proven-isolated disposable stack.
-//
 //   PW_API_URL            isolated API base (default http://localhost:4002)
 //   PW_BRANCH_ID          demo branch (default cb27be401a2c35dfc0d4e610 — Tapas Downtown)
 //   PW_SUPERVISOR_EMAIL/PASSWORD, PW_CASHIER_EMAIL/PASSWORD  (default seeded demo)

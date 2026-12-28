@@ -10,7 +10,7 @@ test.describe("Supervisor Reservations — history & pagination", () => {
     await expect(page).toHaveURL(/view=history/);
   });
 
-  // T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+  // The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
   // The drawing has no history filters (status, from/to); they were removed and are listed in the T1 report.
   test("history shows finished bookings and no active lifecycle actions", async ({ page }) => {
     const rows = page.getByRole("region", { name: "History" }).getByRole("button");

@@ -1,5 +1,5 @@
 /**
- * Manager Staff routing + URL state (Track B3).
+ * Manager Staff routing + URL state.
  *
  * Mirrors `operations-route.ts`: every scope/filter/page/selection lives in the
  * URL so refresh, Back and Forward restore the same view, and every value read

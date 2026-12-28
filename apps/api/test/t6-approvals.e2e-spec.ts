@@ -1,4 +1,4 @@
-// T6 phase 2 — requests for approval: a supervisor's PIN on the same device, or Approvals; the
+// Requests for approval: a supervisor's PIN on the same device, or Approvals; the
 // climb to managers; allowedActions on the order; refund by business day; till sign-off.
 // Fictional cast only. PINs are made here through the real setup-token path.
 import { bootWorld, T2World, makeItem, makeTable, ensureShift } from './support/t2-helpers';
@@ -51,7 +51,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('Till over or short: a supervisor signs (T6 phase 2)', () => {
+describe('Till over or short: a supervisor signs', () => {
   let tillId: string;
   let requestId: string;
 
@@ -185,7 +185,7 @@ describe('Till over or short: a supervisor signs (T6 phase 2)', () => {
   });
 });
 
-describe('The climb: after the wait, managers are asked too (T6 phase 2)', () => {
+describe('The climb: after the wait, managers are asked too', () => {
   it("a request appears in the manager's waiting list only once it has climbed", async () => {
     const t = await openTill(cashier2.token, `T6-D-${w.run}`);
     const r = await w
@@ -227,7 +227,7 @@ describe('The climb: after the wait, managers are asked too (T6 phase 2)', () =>
   });
 });
 
-describe('The wait is a venue setting (T6 phase 2)', () => {
+describe('The wait is a venue setting', () => {
   it('PATCH /api/settings approvalClimbMinutes 5: the next request climbs 5 minutes after it is asked', async () => {
     const set = await w
       .http()
@@ -256,7 +256,7 @@ describe('The wait is a venue setting (T6 phase 2)', () => {
   });
 });
 
-describe('Refunds: a supervisor on the same day, a manager after (T6 phase 2)', () => {
+describe('Refunds: a supervisor on the same day, a manager after', () => {
   let table: string;
   beforeAll(async () => {
     table = (await makeTable(w, 'T6R')).id;
@@ -370,7 +370,7 @@ describe('Refunds: a supervisor on the same day, a manager after (T6 phase 2)', 
   });
 });
 
-describe('allowedActions: the order says what this person may do (T6 phase 2)', () => {
+describe('allowedActions: the order says what this person may do', () => {
   it('waiter, other waiter, cashier, supervisor and manager each get their own list', async () => {
     const table = (await makeTable(w, 'T6A')).id;
     const o = await w

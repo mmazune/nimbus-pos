@@ -7,7 +7,7 @@ import {
 import type { ManagerReservationScope } from "./operations-types";
 
 /**
- * Manager Operations routing + URL state (Track B3).
+ * Manager Operations routing + URL state.
  *
  * Every list surface persists its scope/filters/page/selection in the URL, so
  * refresh, Back and Forward all restore the same view — the same rule Supervisor

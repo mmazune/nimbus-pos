@@ -1,7 +1,7 @@
 import { IsEnum, IsObject, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 /**
- * BG5 — KDS-screen registration helper. Sugar over POST /api/devices/activate
+ * KDS-screen registration helper. Sugar over POST /api/devices/activate
  * for the KDS shell so frontend code does not have to know to set
  * `type: KDS_SCREEN` explicitly. Returns the same Device contract.
  */

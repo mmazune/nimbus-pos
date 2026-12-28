@@ -1,0 +1,397 @@
+// Stock and stores: inventory items and recipes, stores and what each station draws from,
+// store levels and every stock movement, batches, adjustments, requests between stores,
+// counts and count tasks, and stock-based availability overrides.
+
+enum StockKind {
+    COUNT
+    WEIGHT
+    VOLUME
+}
+
+/// Master inventory item used in recipes and stock management.
+/// Branch-scoped. Represents a raw material or ingredient.
+model InventoryItem {
+    id                  String   @id @default(cuid())
+    orgId               String   @map("org_id")
+    branchId            String   @map("branch_id")
+    sku                 String?
+    name                String
+    unit                String
+    category            String?
+    theoreticalUnitCost Decimal  @default(0) @map("theoretical_unit_cost") @db.Decimal(10, 3)
+    reorderLevel        Decimal  @default(0) @map("reorder_level") @db.Decimal(10, 3)
+    reorderQty          Decimal  @default(0) @map("reorder_qty") @db.Decimal(10, 3)
+    // T6 — a stock item's kind (count, weight, volume), locked after its first movement. Amounts
+    // are whole base units: thousandths of a piece, grams, millilitres. packSize is base units per
+    // pack (a crate of 24 = 24000). costPerBase is the moving average cost of one base unit.
+    stockKind           StockKind? @map("stock_kind")
+    packSize            Int?       @map("pack_size")
+    costPerBase         Decimal    @default(0) @map("cost_per_base") @db.Decimal(18, 6)
+    isActive            Boolean  @default(true) @map("is_active")
+    metadata            Json?
+    createdAt           DateTime @default(now()) @map("created_at")
+    updatedAt           DateTime @updatedAt @map("updated_at")
+
+    organization           Organization            @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch                 Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    recipeIngredients      RecipeIngredient[]
+    stockBatches           StockBatch[]
+    stockAdjustments       StockAdjustment[]
+    // M37 — Procurement Suggestions
+    procurementSuggestions ProcurementSuggestion[]
+    // M38 — Inter-Branch Transfers
+    interBranchTransfers   InterBranchTransfer[]
+
+    @@unique([branchId, name])
+    @@index([orgId])
+    @@index([branchId])
+    @@map("inventory_items")
+}
+
+/// A single ingredient row in a menu item's recipe.
+/// Supports base rows (servingId=null, modifierOptionId=null),
+/// serving-specific rows, and modifier-linked rows.
+model RecipeIngredient {
+    id                String   @id @default(cuid())
+    orgId             String   @map("org_id")
+    branchId          String   @map("branch_id")
+    menuItemId        String   @map("menu_item_id")
+    inventoryItemId   String   @map("inventory_item_id")
+    menuItemServingId String?  @map("menu_item_serving_id")
+    modifierOptionId  String?  @map("modifier_option_id")
+    qtyPerUnit        Decimal  @map("qty_per_unit") @db.Decimal(10, 3)
+    // T6 — the same amount in whole base units of the item's kind (with waste), set at save.
+    amountBase        Int?     @map("amount_base")
+    wastePct          Decimal  @default(0) @map("waste_pct") @db.Decimal(5, 2)
+    unit              String
+    notes             String?
+    createdAt         DateTime @default(now()) @map("created_at")
+    updatedAt         DateTime @updatedAt @map("updated_at")
+
+    organization    Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch          Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    menuItem        MenuItem         @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+    inventoryItem   InventoryItem    @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+    menuItemServing MenuItemServing? @relation(fields: [menuItemServingId], references: [id], onDelete: SetNull)
+    modifierOption  ModifierOption?  @relation(fields: [modifierOptionId], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([menuItemId])
+    @@index([inventoryItemId])
+    @@index([menuItemServingId])
+    @@index([modifierOptionId])
+    @@map("recipe_ingredients")
+}
+
+/// A stock batch for FIFO-tracked inventory. Each receiving event or seed creates a batch.
+/// `remainingQty` tracks how much is left; FIFO deduction consumes oldest batches first.
+model StockBatch {
+    id             String    @id @default(cuid())
+    orgId          String    @map("org_id")
+    branchId       String    @map("branch_id")
+    itemId         String    @map("item_id")
+    batchNumber    String?   @map("batch_number")
+    receivedQty    Decimal   @map("received_qty") @db.Decimal(10, 3)
+    remainingQty   Decimal   @map("remaining_qty") @db.Decimal(10, 3)
+    unitCost       Decimal   @map("unit_cost") @db.Decimal(10, 2)
+    expiryDate     DateTime? @map("expiry_date")
+    receivedAt     DateTime  @map("received_at")
+    goodsReceiptId String?   @map("goods_receipt_id")
+    metadata       Json?
+    createdAt      DateTime  @default(now()) @map("created_at")
+    updatedAt      DateTime  @updatedAt @map("updated_at")
+
+    organization  Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch        Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    inventoryItem InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([itemId])
+    @@index([expiryDate])
+    @@index([receivedAt])
+    @@index([branchId, itemId])
+    @@map("stock_batches")
+}
+
+/// Manual stock adjustment. Positive or negative delta against an inventory item.
+/// Used for corrections, breakage, theft, etc.
+model StockAdjustment {
+    id        String   @id @default(cuid())
+    orgId     String   @map("org_id")
+    branchId  String   @map("branch_id")
+    itemId    String   @map("item_id")
+    qtyDelta  Decimal  @map("qty_delta") @db.Decimal(10, 3)
+    reason    String?
+    userId    String   @map("user_id")
+    createdAt DateTime @default(now()) @map("created_at")
+
+    organization  Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch        Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    inventoryItem InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([itemId])
+    @@index([userId])
+    @@map("stock_adjustments")
+}
+
+enum StoreKind {
+    MAIN
+    SECONDARY
+    POINT
+}
+
+/// T6 — a place stock is kept. One per branch for now (MAIN); the chain comes in phase 5.
+model Store {
+    id               String    @id @default(cuid())
+    orgId            String    @map("org_id")
+    branchId         String    @map("branch_id")
+    name             String
+    kind             StoreKind
+    feedsFromStoreId String?   @map("feeds_from_store_id")
+    isActive         Boolean   @default(true) @map("is_active")
+    createdAt        DateTime  @default(now()) @map("created_at")
+    updatedAt        DateTime  @updatedAt @map("updated_at")
+
+    @@index([branchId])
+    @@map("stores")
+}
+
+/// T6 — which store a station's sends take from.
+model StationStore {
+    id        String      @id @default(cuid())
+    branchId  String      @map("branch_id")
+    station   PrepStation
+    storeId   String      @map("store_id")
+    createdAt DateTime    @default(now()) @map("created_at")
+    updatedAt DateTime    @updatedAt @map("updated_at")
+
+    @@unique([branchId, station])
+    @@map("station_stores")
+}
+
+/// T6 — what a store holds of an item: onHand is the sum of the ledger, kept beside it.
+model StoreLevel {
+    id              String   @id @default(cuid())
+    storeId         String   @map("store_id")
+    inventoryItemId String   @map("inventory_item_id")
+    onHand          Int      @default(0) @map("on_hand")
+    // T6 phase 5 — below minimum the item joins the store's suggestion, up to fillTo.
+    minimum         Int?
+    fillTo          Int?     @map("fill_to")
+    updatedAt       DateTime @updatedAt @map("updated_at")
+
+    @@unique([storeId, inventoryItemId])
+    @@map("store_levels")
+}
+
+enum StockMovementType {
+    RECEIVE
+    ISSUE_OUT
+    ISSUE_IN
+    SALE
+    SALE_REVERSAL
+    REMAKE
+    WASTE
+    STAFF_MEAL
+    ON_THE_HOUSE
+    MISSING
+    FOUND
+    COUNT_ADJUST
+    RETURN_TO_SUPPLIER
+    OPENING
+}
+
+/// T6 — every movement of stock, append only (a trigger refuses UPDATE and DELETE). A correction
+/// is a new row. amount is signed whole base units; value = amount x unitCost, signed, exact.
+model StockMovement {
+    id              String            @id @default(cuid())
+    orgId           String            @map("org_id")
+    branchId        String            @map("branch_id")
+    storeId         String            @map("store_id")
+    inventoryItemId String            @map("inventory_item_id")
+    amount          Int
+    type            StockMovementType
+    reason          String?
+    note            String?
+    refType         String?           @map("ref_type")
+    refId           String?           @map("ref_id")
+    orderItemId     String?           @map("order_item_id")
+    userId          String?           @map("user_id")
+    approvedById    String?           @map("approved_by_id")
+    unitCost        Decimal           @map("unit_cost") @db.Decimal(18, 6)
+    value           Decimal           @db.Decimal(14, 2)
+    dedupeKey       String?           @unique @map("dedupe_key")
+    createdAt       DateTime          @default(now()) @map("created_at")
+
+    @@index([branchId, inventoryItemId])
+    @@index([storeId, inventoryItemId])
+    @@index([orderItemId])
+    @@index([refType, refId])
+    @@map("stock_movements")
+}
+
+enum StoreRequestStatus {
+    REQUESTED
+    ISSUED
+    RECEIVED
+    RECEIVED_SHORT
+    DECLINED
+    NOT_ARRIVED
+}
+
+/// T6 — a store asks the store that feeds it: REQUESTED -> ISSUED -> RECEIVED (or RECEIVED_SHORT,
+/// DECLINED, NOT_ARRIVED). What was issued and not received stays on the request as a loss on
+/// that trip until a count of the receiving store closes it.
+model StoreRequest {
+    id            String             @id @default(cuid())
+    orgId         String             @map("org_id")
+    branchId      String             @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
+    fromStoreId   String             @map("from_store_id")
+    toStoreId     String             @map("to_store_id")
+    status        StoreRequestStatus @default(REQUESTED)
+    suggested     Boolean            @default(false)
+    note          String?
+    requestedById String             @map("requested_by_id")
+    issuedById    String?            @map("issued_by_id")
+    issuedAt      DateTime?          @map("issued_at")
+    receivedById  String?            @map("received_by_id")
+    receivedAt    DateTime?          @map("received_at")
+    resolvedAt    DateTime?          @map("resolved_at")
+    resolvedByCountId String?        @map("resolved_by_count_id")
+    createdAt     DateTime           @default(now()) @map("created_at")
+    updatedAt     DateTime           @updatedAt @map("updated_at")
+
+    lines StoreRequestLine[]
+
+    @@index([branchId, status])
+    @@unique([branchId, number])
+    @@map("store_requests")
+}
+
+model StoreRequestLine {
+    id              String  @id @default(cuid())
+    requestId       String  @map("request_id")
+    inventoryItemId String  @map("inventory_item_id")
+    requested       Int
+    issued          Int?
+    received        Int?
+    shortBy         Int?    @map("short_by")
+    shortValue      Decimal? @map("short_value") @db.Decimal(14, 2)
+    unitCost        Decimal? @map("unit_cost") @db.Decimal(18, 6)
+
+    request StoreRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+    @@index([requestId])
+    @@map("store_request_lines")
+}
+
+enum StockCountKind {
+    SPOT
+    FULL
+    BAR_SHIFT
+}
+
+enum StockCountStatus {
+    OPEN
+    CLOSED
+}
+
+/// T6 — a count. Blind by default; each line compares with the books at the second it is saved,
+/// so selling goes on. Closing writes COUNT_ADJUST rows; a difference above the venue's limit
+/// needs the manager's note first.
+model StockCount {
+    id          String           @id @default(cuid())
+    orgId       String           @map("org_id")
+    branchId    String           @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
+    storeId     String           @map("store_id")
+    kind        StockCountKind
+    status      StockCountStatus @default(OPEN)
+    blind       Boolean          @default(true)
+    openedById  String           @map("opened_by_id")
+    closedById  String?          @map("closed_by_id")
+    closedAt    DateTime?        @map("closed_at")
+    managerNote String?          @map("manager_note")
+    managerNoteById String?      @map("manager_note_by_id")
+    createdAt   DateTime         @default(now()) @map("created_at")
+    updatedAt   DateTime         @updatedAt @map("updated_at")
+
+    lines StockCountLine[]
+
+    @@index([branchId, status])
+    @@unique([branchId, number])
+    @@map("stock_counts")
+}
+
+model StockCountLine {
+    id              String    @id @default(cuid())
+    countId         String    @map("count_id")
+    inventoryItemId String    @map("inventory_item_id")
+    counted         Int?
+    bookAtSave      Int?      @map("book_at_save")
+    difference      Int?
+    value           Decimal?  @db.Decimal(14, 2)
+    savedAt         DateTime? @map("saved_at")
+    savedById       String?   @map("saved_by_id")
+
+    count StockCount @relation(fields: [countId], references: [id], onDelete: Restrict)
+
+    @@unique([countId, inventoryItemId])
+    @@map("stock_count_lines")
+}
+
+/// T9 phase 2 — "We have it": a stock-driven block cleared for one item until day close.
+model StockAvailabilityOverride {
+    id          String    @id @default(cuid())
+    orgId       String    @map("org_id")
+    branchId    String    @map("branch_id")
+    menuItemId  String    @map("menu_item_id")
+    businessDay String    @map("business_day")
+    byUserId    String    @map("by_user_id")
+    createdAt   DateTime  @default(now()) @map("created_at")
+    clearedAt   DateTime? @map("cleared_at")
+
+    @@unique([menuItemId, businessDay])
+    @@index([branchId, businessDay])
+    @@map("stock_availability_overrides")
+}
+
+enum CountTaskReason {
+    WE_HAVE_IT
+    MISSING
+    NEGATIVE
+    CALENDAR
+}
+
+enum CountTaskStatus {
+    OPEN
+    DONE
+}
+
+/// T9 phase 2 — a count someone should do (03 section 10): opened by We have it, missing,
+/// a negative level or the calendar; done when a count of that store with that item closes.
+model CountTask {
+    id              String          @id @default(cuid())
+    orgId           String          @map("org_id")
+    branchId        String          @map("branch_id")
+    storeId         String          @map("store_id")
+    inventoryItemId String          @map("inventory_item_id")
+    reason          CountTaskReason
+    status          CountTaskStatus @default(OPEN)
+    openedById      String?         @map("opened_by_id")
+    menuItemId      String?         @map("menu_item_id")
+    countId         String?         @map("count_id")
+    createdAt       DateTime        @default(now()) @map("created_at")
+    doneAt          DateTime?       @map("done_at")
+
+    @@index([branchId, status])
+    @@map("count_tasks")
+}

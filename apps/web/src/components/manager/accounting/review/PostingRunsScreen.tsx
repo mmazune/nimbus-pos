@@ -18,7 +18,7 @@ import { usePostingRunsList } from "@/lib/manager/accounting-surface-queries";
 import { buildManagerListQuery, readManagerPage } from "@/lib/manager/accounting-route";
 
 /**
- * Review → Posting runs — Track B5.4. `GET /accounting/posting-runs`, list
+ * Review → Posting runs. `GET /accounting/posting-runs`, list
  * only — `ledger.controller.ts` declares no detail route for this entity, so
  * there is nothing to drill into and no `?runId=` state on this screen.
  *

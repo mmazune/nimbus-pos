@@ -17,7 +17,7 @@ export const MANAGER_CFG = {
 };
 
 /**
- * Track B5.1 (2026-08-21): Accounting joins as the seventh module (OD-3,
+ * Accounting joins as the seventh module (OD-3,
  * owner-approved). The M-P1 six-tab lock governed the bottom-nav presentation,
  * which D-MGRTOPNAV superseded.
  */

@@ -88,7 +88,7 @@ export class IdempotencyService {
     });
 
     if (existing) {
-      // T13 phase 3: a key belongs to the person who first sent it; another person's
+      // A key belongs to the person who first sent it; another person's
       // request with the same key never receives the first person's answer.
       if ((existing.actorUserId ?? null) !== (ctx.actorUserId ?? null)) {
         return {
@@ -148,7 +148,7 @@ export class IdempotencyService {
       };
     }
 
-    // T13 phase 3: two first requests with one key at the same instant: the unique index lets
+    // Two first requests with one key at the same instant: the unique index lets
     // one create the record; the other is told it is in flight (never a 500).
     let created: { id: string };
     try {
@@ -179,7 +179,7 @@ export class IdempotencyService {
       data: {
         status: opts.failed ? 'FAILED' : 'SUCCEEDED',
         statusCode: opts.statusCode,
-        // T13 phase 3: kept exactly as it went over the wire (a Decimal is the string the first
+        // Kept exactly as it went over the wire (a Decimal is the string the first
         // answer carried, never a number), so a replay answers the same way.
         responseBody:
           opts.body === undefined ? undefined : JSON.parse(JSON.stringify(opts.body ?? null)),
@@ -225,7 +225,7 @@ export class IdempotencyService {
     handler: () => Promise<{ statusCode?: number; body: T; responseRef?: string }>,
   ): Promise<T> {
     let hit = await this.begin<T>(ctx);
-    // T13 phase 3: the same request sent twice at once (a resend while the first is still
+    // The same request sent twice at once (a resend while the first is still
     // running) waits for the first and answers as it did, instead of a 409.
     for (let waited = 0; hit.outcome === 'in_flight' && waited < 15_000; waited += 100) {
       await new Promise((r) => setTimeout(r, 100));

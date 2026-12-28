@@ -35,7 +35,7 @@ import type {
 } from "./types";
 
 /**
- * Accounting request layer — Track B5.1.
+ * Accounting request layer.
  *
  * ⚠️ **READS ONLY. THERE IS NO WRITE FUNCTION IN THIS MODULE AND THERE MUST NOT BE
  * ONE.** Manager holds 15 accounting read strings and zero writes (PC-01/PC-02),
@@ -46,7 +46,7 @@ import type {
  *
  * Every request is branch-scoped through `apiRequest({ branchId })`, which sets
  * `X-Branch-Id` (`lib/api/client.ts`). **No API-client change was needed** —
- * exactly as none was needed for M-P1's branch switcher, B2's dashboard, or B4's
+ * exactly as none was needed for M-the branch switcher, the dashboard, or
  * reports.
  *
  * Bounded reads: every list that accepts a page size gets an EXPLICIT one
@@ -73,7 +73,7 @@ export function getArAgingRequest(token: string, branchId: string) {
 /**
  * AP aging takes no page size — the service reads every open bill for the branch
  * and its DTO accepts only `asOf`. That is why `buckets.total` needs no
- * completeness guard while its AR counterpart does (B5-F1).
+ * completeness guard while its AR counterpart does.
  */
 export function getApAgingRequest(token: string, branchId: string) {
   return apiRequest<ApAgingResponse>(routePath("ap.aging"), { token, branchId });
@@ -112,7 +112,7 @@ export function getBankAccountsRequest(token: string, branchId: string) {
 /**
  * `?bankAccountId=` is the ONLY query param either bank-statements or
  * reconciliation accepts server-side — no status filter, no page size. The
- * B5.1 dashboard card calls this with no id (every reconciliation); the B5.3
+ * B5.1 dashboard card calls this with no id (every reconciliation)
  * workbench list may narrow it to one account.
  */
 export function getBankReconciliationsRequest(token: string, branchId: string, bankAccountId?: string) {
@@ -126,7 +126,7 @@ export function getBankReconciliationRequest(token: string, branchId: string, id
 
 /**
  * `GET /bank-statements` — bare array (PC-06), same shape as `bank-accounts`
- * and `reconciliation` above. Track B5.3. Any status filter this module
+ * and `reconciliation` above.. Any status filter this module
  * offers is applied CLIENT-side over the already-fetched complete result set
  * — the backend has no server-side status filter or page size on this route.
  */
@@ -160,8 +160,7 @@ export function getPeriodCloseRunsRequest(token: string, branchId: string, fisca
   });
 }
 
-// ── Track B5.2: Customers (AR) + Vendors (AP) list/detail reads ─────────────
-//
+// ── Customers (AR) + Vendors (AP) list/detail reads ─────────────
 // Same "reads only" rule as the rest of this file — no write function exists
 // or may exist here. Every list route below returns `{data,total,skip,take}`
 // (`data-total`, `serverTotal: true` in the registry) and the backend now
@@ -376,8 +375,7 @@ export function listApRemindersRequest(
   });
 }
 
-// ── Track B5.4: Accounting core (Journals) + Review ──────────────────────────
-//
+// ── Accounting core (Journals) + Review ──────────────────────────
 // Same "reads only" rule as the rest of this file. Journals and posting errors
 // carry a real server `total` (`data-total`, `serverTotal: true`) — paginated
 // through `listRequest` exactly like the B5.2 AR/AP lists. Posting runs is the

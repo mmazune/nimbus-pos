@@ -70,7 +70,7 @@ type Props = {
   permissions?: readonly string[];
   /** After a change on the server: the screen re-reads; `leave` when the table no longer holds this order. */
   onDone: (outcome: { leave: boolean; message: string }) => void;
-  /** T14 phase 2: a discount was asked of a supervisor (REQUEST_DISCOUNT); the PIN pad opens next. */
+  /** A discount was asked of a supervisor (REQUEST_DISCOUNT); the PIN pad opens next. */
   onAsked?: (request: AskedRequest) => void;
   onClose: () => void;
 };
@@ -101,7 +101,7 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
     queryFn: () => listStaff(ctx as Ctx),
     staleTime: 60_000,
   });
-  // The branch's tables by area (T2): what is joined to this table, and where a line can go.
+  // The branch's tables by area: what is joined to this table, and where a line can go.
   const areasQ = useQuery({
     queryKey: ["order-screen", "areas", ctx?.branchId],
     enabled: Boolean(ctx && (step === "unjoin" || step === "lineTo" || step === "menu" || step === "move" || step === "join")),
@@ -120,7 +120,7 @@ export function TableActionsSheet({ placement, title, summary, rights, ctx, orde
     staleTime: 5_000,
   });
   const [line, setLine] = useState<OrderLineModel | null>(null);
-  // T11 phase 4: who may give a line away (supervisor, manager) and close a walk-out (manager).
+  // Who may give a line away (supervisor, manager) and close a walk-out (manager).
   const canGive = permissions.includes("pos:approvals:answer") || permissions.includes("pos:approvals:answer-manager");
   const canWalkOut = permissions.includes("pos:approvals:answer-manager");
   const savedLines = lines.filter((l) => l.serverId && l.state !== "voided").length;

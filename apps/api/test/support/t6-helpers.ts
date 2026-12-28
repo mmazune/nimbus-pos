@@ -1,4 +1,4 @@
-// T6 — helpers for the T6 e2e specs: staff with a linked employee, and a recorder that keeps
+// Helpers for the T6 e2e specs: staff with a linked employee, and a recorder that keeps
 // every answer, every log line and the audit rows, so a test can search them all for a secret.
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
@@ -156,7 +156,7 @@ export async function paidOrder(
     .http()
     .post('/api/pos/orders')
     .set(w.as(waiterToken))
-    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: one table, many bills, said
+    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // One table, many bills, said
   if (o.status !== 201) throw new Error(`order gave ${o.status} ${JSON.stringify(o.body)}`);
   const id = o.body.id as string;
   const a = await w

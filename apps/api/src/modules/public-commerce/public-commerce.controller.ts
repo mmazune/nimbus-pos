@@ -141,7 +141,7 @@ export class PublicCommerceController {
 
     @Get('plans')
     async listPublicPlans() {
-        // ── M39.1 Commercial Foundation ──
+        // ── Commercial Foundation ──
         // Plans are SOLO / GROWTH / FRANCHISE. All plans grant the full
         // Nimbus feature set. The only commercial cap is location count
         // (`maxLocations`). No feature-gating flags are returned.

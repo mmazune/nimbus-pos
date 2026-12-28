@@ -6,7 +6,9 @@ import { randomBytes } from 'crypto';
 import { bootWorld, T2World } from './support/t2-helpers';
 import { makeEmployee, findSecrets } from './support/t6-helpers';
 import { plantInvitationToken } from './support/t15-tokens';
-import { DEFERRED_KEYS, RIGHTS_RULINGS } from '../../../packages/db/prisma/rights-rulings';
+import { RIGHTS, RIGHTS_BY_KEY } from '../../../packages/db/prisma/rights';
+
+const NO_ROW_KEYS = RIGHTS.filter((r) => !r.hasRow).map((r) => r.key);
 
 jest.setTimeout(240000);
 
@@ -232,10 +234,11 @@ describe('Rights (step 4)', () => {
     expect([403, 404]).toContain(r.status);
   });
 
-  // K4 part 5 replaced T6's D8 ("no role holds them"): the billing, franchise, developer,
-  // merchant and support keys now have the holders 10-people-and-access §6 rules (RIGHTS_RULINGS),
-  // and the ops keys still have none (K4 D5). Each key is held by exactly its ruled roles.
-  it('D8 (K4): billing, franchise, developer, merchant and support keys are held only as ruled; ops keys by no one', async () => {
+  // K4 part 5 replaced the D8 ("no role holds them"): the billing, franchise, developer,
+  // merchant and support keys now have the holders 10-people-and-access §6 rules (their lines in
+  // packages/db/prisma/rights.ts), and the ops keys still have none. Each key is held by exactly
+  // the roles its line names.
+  it('D8: billing, franchise, developer, merchant and support keys are held only as ruled; ops keys by no one', async () => {
     const rows = await w.prisma.$queryRaw<{ action: string; role: string }[]>`
       SELECT DISTINCT p.action, r.name AS role FROM role_permissions rp
       JOIN permissions p ON p.id = rp.permission_id JOIN roles r ON r.id = rp.role_id
@@ -245,10 +248,11 @@ describe('Rights (step 4)', () => {
     for (const r of rows) held.set(r.action, [...(held.get(r.action) ?? []), r.role].sort());
     expect(rows.length).toBeGreaterThan(0);
     for (const [action, roles] of held) {
-      const ruled = RIGHTS_RULINGS[action];
-      expect([action, roles]).toEqual([action, ruled ? [...ruled.holders].sort() : []]);
+      const line = RIGHTS_BY_KEY.get(action);
+      expect([action, roles]).toEqual([action, line ? [...line.holders].sort() : []]);
     }
-    for (const k of DEFERRED_KEYS) expect([k, held.get(k) ?? []]).toEqual([k, []]);
+    expect(NO_ROW_KEYS).toHaveLength(8);
+    for (const k of NO_ROW_KEYS) expect([k, held.get(k) ?? []]).toEqual([k, []]);
   });
 
   it('D9: the operator portal answers no venue role', async () => {

@@ -37,7 +37,7 @@ export interface LooseEnd {
 }
 
 /**
- * T9 phase 4 — closing the day (docs/direction/02-life-cycles.md section 11). The business day
+ * Closing the day (docs/direction/02-life-cycles.md section 11). The business day
  * ends at the venue's hour; closing lists every loose end with its way out and refuses until
  * none is left; then the day report is made, manual sold-out marks and counted-down numbers reset
  * (the list is kept for the morning: GET /api/menu/availability/yesterday), and the day is kept.
@@ -51,7 +51,7 @@ export class DayCloseService {
     private readonly alerts: StaffAlertsService,
   ) {}
 
-  /** T13 (RT9 F25): answer rights from the roles that apply in this branch, not the token's. */
+  /** Answer rights from the roles that apply in this branch, not the token's. */
   private async permsHere(ctx: Ctx, me: { id: string }) {
     return (await rightsHere(this.prisma, me.id, ctx)).permissions;
   }
@@ -87,7 +87,7 @@ export class DayCloseService {
     });
     for (const o of orders) {
       const carried = (o.metadata as { carriedOver?: { fromDay?: string } } | null)?.carriedOver;
-      // T13 (RT9 F20): a carry made on or after this day covers it (a bill carried this
+      // A carry made on or after this day covers it (a bill carried this
       // morning, after the hour turned, still lets yesterday close).
       if (carried?.fromDay && carried.fromDay >= day) continue;
       out.push({
@@ -220,7 +220,7 @@ export class DayCloseService {
     });
     if (already)
       throw new ConflictException({ code: 'DAY_CLOSED', message: `${w.day} is already closed` });
-    // A fast answer outside the lock; the same checks run again under it (T13 RT9 F5).
+    // A fast answer outside the lock; the same checks run again under it.
     const ends = await this.looseEnds(ctx, w.day, w.end);
     if (ends.length > 0) {
       throw new ConflictException({
@@ -412,7 +412,7 @@ export class DayCloseService {
     if (!reason || !reason.trim()) throw new BadRequestException('A walk-out needs a reason');
     const res = await this.prisma.$transaction(async (tx) => {
       const o = await this.lockOpenOrder(tx, ctx, orderId);
-      // T13 (RT9 F7): a mobile-money payment still waiting would be taken on a voided bill.
+      // A mobile-money payment still waiting would be taken on a voided bill.
       const waiting = await tx.payment.count({ where: { orderId: o.id, status: 'PENDING' } });
       if (waiting > 0) {
         throw new ConflictException({

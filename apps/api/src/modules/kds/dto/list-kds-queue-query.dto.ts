@@ -10,7 +10,7 @@ export class ListKdsQueueQueryDto {
   @IsEnum(['QUEUED', 'READY', 'RECALLED'])
   status?: string;
 
-  // T2 phase 3 (E5): only the tickets of one order (made for it, or holding its lines now)
+  // Only the tickets of one order (made for it, or holding its lines now)
   @IsOptional()
   @IsString()
   orderId?: string;

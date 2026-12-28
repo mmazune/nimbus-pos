@@ -5,7 +5,7 @@ import { NEVER_IN_AN_ANSWER } from '../projection/people';
 const BANNED = new Set<string>(NEVER_IN_AN_ANSWER);
 
 /**
- * T6 — the last line of defence: no answer leaves the API carrying a password hash, a PIN
+ * The last line of defence: no answer leaves the API carrying a password hash, a PIN
  * hash, a PIN lookup hash or a stored token hash, at any depth. Services are still expected
  * to select only safe fields (common/projection/people.ts); this catches the one that forgets.
  *

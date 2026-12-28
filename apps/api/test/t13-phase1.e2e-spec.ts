@@ -1,4 +1,4 @@
-// T13 phase 1 — the smaller asks: stock minimum and fill-to in the levels answer; the
+// The smaller asks: stock minimum and fill-to in the levels answer; the
 // changed-since poll sees a stock-driven change; an Idempotency-Key on the pending-payment, tip
 // and remake routes (a double tap makes one row); a key reused by another person, or with
 // another body, is refused; a request that failed runs again with its key. Fictional cast only.
@@ -54,7 +54,7 @@ afterAll(async () => {
   await w?.app.close();
 });
 
-describe('T13 phase 1 — the smaller asks', () => {
+describe('the smaller asks', () => {
   it('levels carry the store minimum and fill-to (additive)', async () => {
     const stores = await http().get('/api/stores').set(v.as(manager.token));
     const main = stores.body.stores.find((s: any) => s.kind === 'MAIN');

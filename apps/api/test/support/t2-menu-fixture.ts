@@ -1,4 +1,4 @@
-// T2 phase 1 — a 200-item test menu for measuring /api/menu/workspace. Test helper only, never
+// A 200-item test menu for measuring /api/menu/workspace. Test helper only, never
 // in the seed. Items are put away (isActive=false) afterwards, never deleted.
 import { T2World } from './t2-helpers';
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RF — the web app for RF's browser runs on :3200 (API :4200). A copy of e2e/t8/web.sh on RF's ports.
+# The web app for the browser runs on :3200 (API :4200). A copy of e2e/t8/web.sh on the ports.
 #
 #   apps/web/e2e/rf/web.sh rebuild     stop (by recorded PIDs) → next build → next start -p 3200
 #   apps/web/e2e/rf/web.sh stop        stop only

@@ -1,4 +1,4 @@
-// T9 self-review probes: what the phase-0 probes never asked of T9's own phases 2–5, found
+// T9 self-review probes: what the phase-0 probes never asked of its own phases 2–5, found
 // before handing over (each states the correct behaviour). Fictional cast only.
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
@@ -63,7 +63,7 @@ describe('Money and rights (phase 5)', () => {
       http()
         .post(`/api/payments/${p.body.id}/confirm-pending`)
         .set(w.as(cashier.token))
-        .send({ reference: `MP-SR-${w.run}` }); // T13: one reference confirms one payment (RT9 F8)
+        .send({ reference: `MP-SR-${w.run}` }); // One reference confirms one payment
     const res = await Promise.all([confirm(), confirm()]);
     expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await w.prisma.payment.count({ where: { orderId: o, status: 'COMPLETED' } })).toBe(1);

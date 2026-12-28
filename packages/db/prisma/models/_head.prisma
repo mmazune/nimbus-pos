@@ -1,0 +1,11 @@
+// The generator and the connection. Every other file in models/ holds one subject's models and
+// enums; tools/build-schema.mjs joins them into ../schema.prisma, the one file Prisma reads.
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider  = "postgresql"
+    url       = env("DATABASE_URL")
+    directUrl = env("DIRECT_DATABASE_URL")
+}

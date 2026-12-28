@@ -1,5 +1,5 @@
-// T9 — no existing answer lost a field (T9 Done-when 4).
-// The key paths of T6's (and T2's) documented answers were recorded at T6's head, before any T9
+// No existing answer lost a field (T9 Done-when 4).
+// The key paths of the documented answers were recorded at an earlier head, before any later
 // product change, into test/fixtures/t6-answer-shapes.json (T9_RECORD=1 writes it). This test
 // asks the same questions today and fails if any recorded key path is missing. New keys are fine.
 import * as fs from 'fs';
@@ -45,7 +45,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-it('the documented answers keep every field they had at T6', async () => {
+it('the documented answers keep every field they had when they were recorded', async () => {
   const manager = await makeEmployee(w, 'Manager', 'Shape');
   const waiter = await makeEmployee(w, 'Waiter', 'Tendo');
   const cashier = await makeEmployee(w, 'Cashier', 'Umar');

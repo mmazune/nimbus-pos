@@ -3,7 +3,7 @@
  *
  * ## Why this exists
  *
- * Track B0 proved live that four
+ * proved live that four
  * accounting reads returned another branch's rows regardless of `X-Branch-Id`,
  * and that several list/detail pairs disagreed about scope. The cause was not a
  * missing feature — every affected Prisma model already carries `branch_id` —

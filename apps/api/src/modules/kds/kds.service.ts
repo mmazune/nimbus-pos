@@ -52,7 +52,7 @@ export interface KdsActor {
 }
 
 /**
- * T2 phase 3 (E5): tickets are worked by Chef and Bartender for their own stations, and by
+ * Tickets are worked by Chef and Bartender for their own stations, and by
  * Supervisor, Manager and Owner. Everyone else (waiter, cashier) is refused.
  */
 export function assertWorksStation(actor: KdsActor, station: string): void {
@@ -74,8 +74,7 @@ export class KdsService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  // ── Create Tickets for lines (E1) ──
-  //
+  // ── Create Tickets for lines ──
   // Tickets are made for exactly the lines just sent, one ticket per station. Runs inside the
   // send transaction. `kds_ticket_items.order_item_id` is unique, so a line can never be
   // ticketed twice even if two sends race; the order row lock taken by the caller makes the
@@ -85,7 +84,7 @@ export class KdsService {
     ctx: BranchContext,
     orderId: string,
     orderItemIds: string[],
-    // T2 phase 3 (E5): the fire a ticket came from, if any
+    // The fire a ticket came from, if any
     opts: { fireId?: string | null } = {},
   ): Promise<{ id: string; station: string }[]> {
     const lines = await tx.orderItem.findMany({
@@ -170,7 +169,7 @@ export class KdsService {
       ];
     }
 
-    // T2 phase 3 (E5): fires whose undo window has passed go out before the kitchen reads.
+    // Fires whose undo window has passed go out before the kitchen reads.
     await this.eventEmitter.emitAsync(KDS_BEFORE_READ, { branchId: ctx.branchId });
 
     const tickets = await this.prisma.kdsTicket.findMany({
@@ -290,11 +289,11 @@ export class KdsService {
           menuItemId: ti.orderItem.menuItem.id,
           serving: ti.orderItem.menuItemServing,
           notes: ti.orderItem.notes,
-          // T2 phase 3 (E5): flags carried to the ticket
+          // Flags carried to the ticket
           allergy: ti.orderItem.allergy,
           takeaway: ti.orderItem.takeaway,
           guest: ti.orderItem.guest,
-          // E1 — a voided line stays on the ticket, flagged
+          // A voided line stays on the ticket, flagged
           voided: ti.voidedAt !== null,
           voidedAt: ti.voidedAt,
           voidReason: ti.voidReason,
@@ -334,7 +333,7 @@ export class KdsService {
       throw new ConflictException('Ticket is already READY');
     }
 
-    // T2 phase 3 (E5): guarded, so two taps on Ready make one Ready.
+    // Guarded, so two taps on Ready make one Ready.
     const claimed = await this.prisma.kdsTicket.updateMany({
       where: { id: ticketId, status: { not: 'READY' } },
       data: { status: 'READY', readyAt: new Date(), collectedAt: null, collectedById: null },
@@ -397,7 +396,7 @@ export class KdsService {
       throw new ConflictException('Only READY tickets can be recalled');
     }
 
-    // T2 phase 3 (E5): bring a ticket back from done; it leaves the waiter's Ready list.
+    // Bring a ticket back from done; it leaves the waiter's Ready list.
     const claimed = await this.prisma.kdsTicket.updateMany({
       where: { id: ticketId, status: 'READY' },
       data: {

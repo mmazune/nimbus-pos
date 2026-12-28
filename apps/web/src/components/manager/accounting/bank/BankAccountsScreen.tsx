@@ -8,9 +8,9 @@ import type { BankAccountRow } from "@/lib/accounting/types";
 import { useBankAccountsList } from "@/lib/manager/accounting-surface-queries";
 
 /**
- * Bank → Bank accounts — Track B5.3. `GET /accounting/bank-accounts`.
+ * Bank → Bank accounts. `GET /accounting/bank-accounts`.
  *
- * List-only, like B5.2's Credit notes surfaces: the route registry carries no
+ * List-only, like the Credit notes surfaces: the route registry carries no
  * `bank.account` detail key (there is no `GET /bank-accounts/:id`), so a row
  * click would have nowhere real to go. PC-06: this is a bare array with no
  * server total and no server-side filter of any kind — the array IS the

@@ -45,7 +45,7 @@ export function movingAverage(onHand: number, avgBefore: Decimal, amount: number
 }
 
 /**
- * T6 phase 5 — stores (03-stock-stores-availability.md sections 2, 7, 8, 9, 10).
+ * Stores (03-stock-stores-availability.md sections 2, 7, 8, 9, 10).
  *
  * A branch's stores form a chain: one main store, optional secondary stores, point stores linked
  * to stations; each store but the main feeds from another. A store below an item's minimum gets a
@@ -61,7 +61,7 @@ export class StoresService {
     private readonly audit: AuditService,
     private readonly quickPin: QuickPinService,
     private readonly stock: StockService,
-    // T9 phase 2: requests, receipts, counts and deliveries raise and clear their alerts.
+    // Requests, receipts, counts and deliveries raise and clear their alerts.
     @Optional() private readonly alerts?: StaffAlertsService,
     @Optional() private readonly availability?: StockAvailabilityService,
   ) {}
@@ -278,7 +278,7 @@ export class StoresService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
-        number: await allocateNumber(this.prisma, 'storeRequest', ctx.branchId), // T13 phase 2
+        number: await allocateNumber(this.prisma, 'storeRequest', ctx.branchId),
         fromStoreId: to.feedsFromStoreId,
         toStoreId: to.id,
         suggested: !!dto.fromSuggestion,
@@ -395,7 +395,7 @@ export class StoresService {
 
   /** The receiver types their own PIN; it must belong to someone here who may receive. */
   private async receiverFromPin(ctx: Ctx, pin: string, callerId: string) {
-    // T13 (RT9 F14, F15): one check at a time per device; every refusal counts as a try.
+    // One check at a time per device; every refusal counts as a try.
     return underPinTries(this.prisma, callerId, ctx.branchId, 'receive', async (tx) => {
       const u = await tx.user.findUnique({
         where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
@@ -441,7 +441,7 @@ export class StoresService {
   }
 
   /**
-   * RF S18: what was issued arrives in the receiving store's book, and what did not arrive
+   * What was issued arrives in the receiving store's book, and what did not arrive
    * leaves it again as a MISSING movement (reason TRANSIT_LOSS). The shelf reads the same as
    * before, but the loss is now a movement the waste report and the day see.
    */
@@ -674,7 +674,7 @@ export class StoresService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
-        number: await allocateNumber(this.prisma, 'purchaseOrder', ctx.branchId), // T13 phase 2
+        number: await allocateNumber(this.prisma, 'purchaseOrder', ctx.branchId),
         supplierName: dto.supplierName,
         createdById: me.id,
         lines: { create: lines },
@@ -719,7 +719,7 @@ export class StoresService {
     const changeLimit = new Decimal(settings?.costChangePct ?? 10);
 
     const delivery = await this.prisma.$transaction(async (tx) => {
-      // RF S5: a purchase order is received once. Under its row lock, a second Receive (a
+      // A purchase order is received once. Under its row lock, a second Receive (a
       // double tap, a retry) finds it RECEIVED and adds nothing. A later part of a short
       // delivery is received as a delivery without the order.
       if (po) {
@@ -739,14 +739,14 @@ export class StoresService {
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
-          number: await allocateNumber(tx, 'delivery', ctx.branchId), // T13 phase 2
+          number: await allocateNumber(tx, 'delivery', ctx.branchId),
           storeId: store.id,
           purchaseOrderId: po?.id ?? null,
           supplierName: dto.supplierName ?? po?.supplierName ?? null,
           receivedById: me.id,
         },
       });
-      // RT6 R15: the items' rows are locked (in id order, so two deliveries never deadlock)
+      // The items' rows are locked (in id order, so two deliveries never deadlock)
       // before their average is read, so deliveries at once each weigh in.
       for (const itemId of [...new Set(dto.lines.map((x) => x.inventoryItemId))].sort()) {
         await tx.$queryRaw`SELECT "id" FROM "inventory_items" WHERE "id" = ${itemId} FOR UPDATE`;
@@ -779,7 +779,7 @@ export class StoresService {
             ? cost.sub(expected).div(expected).mul(100).toDecimalPlaces(2)
             : null;
         const costChanged = !!changePct && changePct.abs().gt(changeLimit);
-        // T9 phase 2: a price that moved past the limit is the accountant's COST_CHANGED alert.
+        // A price that moved past the limit is the accountant's COST_CHANGED alert.
         if (costChanged) {
           await this.alerts?.raise(tx, ctx, {
             kind: 'COST_CHANGED',
@@ -908,9 +908,13 @@ export class StoresService {
       : (await this.prisma.storeLevel.findMany({ where: { storeId: dto.storeId } })).map(
           (l) => l.inventoryItemId,
         );
-    if (itemIds.length === 0) throw new BadRequestException('Nothing to count in this store');
+    if (itemIds.length === 0)
+      throw new BadRequestException({
+        code: 'NOTHING_TO_COUNT',
+        message: 'Nothing to count in this store',
+      });
     for (const id of itemIds) await this.item(ctx, id);
-    // RF S4: an item is on at most one open count per store, or each count's close posts its own
+    // An item is on at most one open count per store, or each count's close posts its own
     // difference (1,000 g counted at 900 twice would end at 800). Checked and created under the
     // store's lock, so two opens at once cannot both pass.
     const c = await this.prisma.$transaction(async (tx) => {
@@ -937,7 +941,7 @@ export class StoresService {
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
-          number: await allocateNumber(tx, 'stockCount', ctx.branchId), // T13 phase 2
+          number: await allocateNumber(tx, 'stockCount', ctx.branchId),
           storeId: dto.storeId,
           kind: dto.kind,
           blind: dto.blind ?? true,
@@ -1003,7 +1007,7 @@ export class StoresService {
     });
     const book = level?.onHand ?? 0;
     const difference = counted - book;
-    // RT6 R18: saved under the count's row lock, and only while it is open, so a save cannot
+    // Saved under the count's row lock, and only while it is open, so a save cannot
     // land on a count that closed a moment before.
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "stock_counts" WHERE "id" = ${c.id} FOR UPDATE`;
@@ -1135,7 +1139,7 @@ export class StoresService {
     }
     const now = new Date();
     const closed = await this.prisma.$transaction(async (tx) => {
-      // RT6 R18: the count's row lock, then its lines as they are now (a save may have landed
+      // The count's row lock, then its lines as they are now (a save may have landed
       // since they were read above).
       await tx.$queryRaw`SELECT "id" FROM "stock_counts" WHERE "id" = ${c.id} FOR UPDATE`;
       const claimed = await tx.stockCount.updateMany({
@@ -1144,7 +1148,7 @@ export class StoresService {
       });
       if (claimed.count !== 1) throw new ConflictException('The count is closed');
       const freshLines = await tx.stockCountLine.findMany({ where: { countId: c.id } });
-      // RF S6: the limit and the note are checked again on the lines as they are under the lock;
+      // The limit and the note are checked again on the lines as they are under the lock;
       // a line saved after the first check never posts without its note.
       const locked = await tx.stockCount.findUniqueOrThrow({
         where: { id: c.id },

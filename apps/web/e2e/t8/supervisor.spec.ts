@@ -1,5 +1,5 @@
 /**
- * T8 phase 6 — the supervisor: Team (who holds tables, what they sold, move tables between
+ * The supervisor: Team (who holds tables, what they sold, move tables between
  * waiters), Me (the day as a supervisor), and bookings: new, change table, cancel with a reason,
  * no-show, History and Attention. Each screen is saved beside its drawing at 1280 × 800 and
  * 390 × 844 and measured by rule 10. The move is checked on the server.
@@ -66,7 +66,7 @@ for (const s of SIZES) {
     const stamp = String(Date.now()).slice(-5);
     await page.goto("/supervisor/reservations");
     await expect(page.getByRole("tab", { name: /^Arriving/ })).toBeVisible();
-    // T14: 90 minutes ahead, its own calendar day typed in (T11 capped it at 23:45 of today, which was
+    // 90 minutes ahead, its own calendar day typed in (T11 capped it at 23:45 of today, which was
     // already past between 23:45 and midnight). Today is the business day, so a booking past midnight
     // still lists under Today.
     const dayEnd = new Date();

@@ -1,9 +1,12 @@
 import { expect, Page } from "@playwright/test";
 
-// ── Config (env-first; defaults target the disposable local demo only) ──
+// ── Who signs in. On the demo venue, e2e/k3/old-suites.config.ts sets PW_<ROLE>_EMAIL and
+// PW_<ROLE>_PASSWORD from the venue's people (in the runner's process only); the defaults are the
+// small seed's accounts. The API and the branch come from the stack (e2e/t8/stack.sh sets
+// PW_API_URL and PW_BRANCH_ID for the venue it loads). ──
 export const CFG = {
-  api: process.env.PW_API_URL || "http://localhost:4001",
-  branchId: process.env.PW_BRANCH_ID || "cb27be401a2c35dfc0d4e610",
+  api: process.env.PW_API_URL || "http://localhost:4100",
+  branchId: process.env.PW_BRANCH_ID || "",
   supervisor: {
     email: process.env.PW_SUPERVISOR_EMAIL || "supervisor@nimbus.demo",
     password: process.env.PW_SUPERVISOR_PASSWORD || "Demo1234!",
@@ -16,18 +19,6 @@ export const CFG = {
     email: process.env.PW_CASHIER_EMAIL || "cashier@nimbus.demo",
     password: process.env.PW_CASHIER_PASSWORD || "Demo1234!",
   },
-  // Stable demo fixtures (demo-import stableIds).
-  menuItemId: "c7dd9d1e70d97821b8979f2d",
-  servingStd: "cdf5ec9f54d147ebf47901e2",
-  availableTables: [
-    "c69d0867ca31edee1d7205e8",
-    "c3eb12a6467cbac75ac769ed",
-    "c89cdc7be13bb26c869b57a8",
-    "cdddfd22710c728cae7ce940",
-    "c52a62c04ad624a4ead049b8",
-    "c218161f60f5f8adf3dc1288",
-    "cceb0572c544845bf8880801",
-  ],
 };
 
 type Role = "supervisor" | "waiter" | "cashier";
@@ -56,62 +47,6 @@ export async function uiLogin(page: Page, role: Role) {
   await page.getByRole("button", { name: /^sign in$/i }).click();
   // wait until we leave /login
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
-}
-
-// ── API helpers (self-contained QA data creation) ──
-let apiTableIdx = 0;
-
-async function apiLogin(role: Role) {
-  const creds = CFG[role];
-  const res = await fetch(`${CFG.api}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(creds),
-  });
-  const json = await res.json();
-  return json.accessToken as string;
-}
-
-function h(token: string) {
-  return {
-    Authorization: `Bearer ${token}`,
-    "X-Branch-Id": CFG.branchId,
-    "Content-Type": "application/json",
-  };
-}
-
-async function pickAvailableTable(token: string): Promise<string> {
-  const tables = (await fetch(`${CFG.api}/api/tables`, { headers: h(token) }).then((r) => r.json())) as Array<{
-    id: string;
-    status: string;
-  }>;
-  const free = tables.find((t) => String(t.status).toUpperCase() === "AVAILABLE");
-  if (free) return free.id;
-  // fall back to the static list if the branch is fully occupied
-  return CFG.availableTables[apiTableIdx++ % CFG.availableTables.length];
-}
-
-/** Creates a DINE_IN order with one line, sends it (→ SENT). Returns {orderId, tableId}. */
-export async function apiCreateSentOrder(): Promise<{ orderId: string; tableId: string }> {
-  const token = await apiLogin("supervisor");
-  const tableId = await pickAvailableTable(token);
-  const o = await fetch(`${CFG.api}/api/pos/orders`, {
-    method: "POST",
-    headers: h(token),
-    body: JSON.stringify({ serviceType: "DINE_IN", tableId }),
-  }).then((r) => r.json());
-  const orderId = o.id as string;
-  await fetch(`${CFG.api}/api/pos/orders/${orderId}/items`, {
-    method: "POST",
-    headers: h(token),
-    body: JSON.stringify({ menuItemId: CFG.menuItemId, menuItemServingId: CFG.servingStd, quantity: 2, notes: "P3D-E2E" }),
-  });
-  await fetch(`${CFG.api}/api/pos/orders/${orderId}/send`, {
-    method: "POST",
-    headers: h(token),
-    body: JSON.stringify({}),
-  });
-  return { orderId, tableId };
 }
 
 /** Asserts the page body does not overflow horizontally at the current viewport. */

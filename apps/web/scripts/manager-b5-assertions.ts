@@ -55,7 +55,7 @@ import { managerSurfaces } from "../src/lib/manager/permissions";
 import { managerTopNavMenus } from "../src/lib/manager/top-nav";
 
 /**
- * Track B5.1 — Manager ACCOUNTING module static assertions.
+ * Manager ACCOUNTING module static assertions.
  *
  * Encodes the owner's four binding rulings plus the roadmap's own B5 acceptance
  * gates as executable checks:
@@ -72,7 +72,7 @@ import { managerTopNavMenus } from "../src/lib/manager/top-nav";
  *   plus: every menu item resolves to a live-verified endpoint Manager can
  *   actually read; no financial statement is offered; every rendered figure is
  *   registry-bound; money goes through the ONE shared UGX formatter; and the
- *   B5-F1 partial-page guard actually fails closed.
+ *   F1 partial-page guard actually fails closed.
  */
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -136,13 +136,13 @@ assert(
   `components/manager/accounting ships cards + shared primitives (found ${accountingComponentFiles.length})`,
 );
 /**
- * Track B5.2 (2026-08-21) added 11 real surfaces (3 Customers, 6 Vendors, 2
- * Reporting) to B5.1's 2 (index redirect + dashboard) — 13 total. Track B5.3
- * (2026-08-21) added 3 more (Bank accounts, Bank statements, Reconciliation)
- * — 16 total. Track B5.4 (2026-08-21) added 4 more (Journal entries, Posting
- * runs, Posting errors, Audit trail) — 20 total. Track B5.5 (2026-08-21)
- * added 2 more (Fiscal periods, Period close runs) — 22 total. Track B5.6
- * (2026-08-22) added the LAST 7 (Budgets, Demand calendar, Forecast, Chart of
+ * added 11 real surfaces (3 Customers, 6 Vendors, 2
+ * Reporting) to the 2 (index redirect + dashboard) — 13 total.
+ * added 3 more (Bank accounts, Bank statements, Reconciliation)
+ * — 16 total. added 4 more (Journal entries, Posting
+ * runs, Posting errors, Audit trail) — 20 total.
+ * added 2 more (Fiscal periods, Period close runs) — 22 total.
+ * added the LAST 7 (Budgets, Demand calendar, Forecast, Chart of
  * accounts, Cost centres, Posting source maps, Tax configuration) — 29 total,
  * the full 28-row menu tree plus the index redirect. Exact equality on
  * purpose: a page appearing here with no matching `available:true` menu row
@@ -161,14 +161,14 @@ assert(
 // ═══════════════════════════════════════════════════════════════════════════
 // 1. RULING 2 — MANAGER ACCOUNTING WAS READ-ONLY THROUGH B5.1–B5.5. NO WRITE
 //    AFFORDANCE ANYWHERE EXCEPT THE SEVEN TRACK B5.6 SURFACES PLUS THE EIGHT
-//    TRACK B5.7 RETROFIT SURFACES (2026-08-22) — see the B57 allow-list below.
+//    TRACK B5.7 RETROFIT SURFACES — see the B57 allow-list below.
 // ═══════════════════════════════════════════════════════════════════════════
 
 const WRITE_METHODS = /method:\s*["'](POST|PATCH|PUT|DELETE)["']/;
 
 /**
- * ⚠️ PERMS-2 (2026-08-21) resolved PC-01/PC-02 — Manager now holds the full
- * accounting read+write permission set. Track B5.6 (2026-08-22) is the first
+ * ⚠️ PERMS-2 resolved PC-01/PC-02 — Manager now holds the full
+ * accounting read+write permission set. is the first
  * phase authorised to act on it, and it builds EXACTLY seven write-enabled
  * surfaces. Every file below is allow-listed for a write method / mutation /
  * interactive control; every other file in `accountingFiles` and
@@ -189,7 +189,7 @@ const B56_WRITE_ENABLED_FILES = [
 ];
 
 /**
- * Track B5.7 (2026-08-22) — the retrofit write pass over B5.1–B5.5's
+ * The retrofit write pass over
  * surfaces. `write-api.ts` and `route-registry.ts` are already on the B56
  * list above (both files gained B5.7 additions but stay listed once, not
  * duplicated); this list adds the one new mutation-hook file plus the four
@@ -223,7 +223,7 @@ for (const file of accountingFiles) {
  * listed above. B3 established that a Manager mutation must be individually
  * allow-listed; this narrows it further for the accounting block, where the
  * allowed set is now exactly these fifteen files (ten from B5.6, five from
- * B5.7 — `write-api.ts`/`route-registry.ts` counted once each).
+ * `write-api.ts`/`route-registry.ts` counted once each).
  */
 const ACCOUNTING_PATH_FRAGMENTS = [
   "/api/accounting",
@@ -492,14 +492,14 @@ assert(assertAccountingMenuIsBacked(), "every menu item cites a live-verified en
 const menuItems = accountingMenuItems();
 const availableItems = menuItems.filter((item) => item.available);
 /**
- * B5.1 shipped 1 (the dashboard). B5.2 (2026-08-21) turned 9 Customers/Vendors
+ * B5.1 shipped 1 (the dashboard). B5.2 turned 9 Customers/Vendors
  * rows available plus pulled 2 Reporting rows (Aged receivable/payable)
- * forward from B5.6 — 12 total. B5.3 (2026-08-21) turned the 3 Bank rows
- * available — 15 total. B5.4 (2026-08-21) turned the 4 rows the menu tree
+ * forward from B5.6 — 12 total. B5.3 turned the 3 Bank rows
+ * available — 15 total. B5.4 turned the 4 rows the menu tree
  * already tagged "B5.4" since B5.1 — Journal entries, Posting runs, Posting
- * errors, Audit trail — 19 total. B5.5 (2026-08-21) turned the 2 rows the
+ * errors, Audit trail — 19 total. B5.5 turned the 2 rows the
  * menu tree already tagged "B5.5" — Fiscal periods, Period close runs — 21
- * total. B5.6 (2026-08-22) turned the LAST 7 rows the menu tree already
+ * total. B5.6 turned the LAST 7 rows the menu tree already
  * tagged "B5.6" — Budgets vs actuals, Demand calendar, Forecast, Chart of
  * accounts, Cost centres, Posting source maps, Tax configuration — 28 total,
  * every row in `ACCOUNTING_MENU`. Exact equality: a menu row available with
@@ -574,7 +574,7 @@ assert(
   ),
   "Period close runs is now a real, available row (Track B5.5, Closing)",
 );
-// INVERTED 2026-08-22 (Track B5.6): these three rows are no longer not-yet —
+// INVERTED 2026-08-22: these three rows are no longer not-yet —
 // B5.6 turned them live, along with the other four B5.6-tagged rows. The
 // `menuItems.every((item) => item.available)` assertion above already covers
 // this; this loop is kept, inverted, to re-check by name rather than delete
@@ -589,7 +589,7 @@ assert(ACCOUNTING_LANDING === ACCOUNTING_ROUTES.dashboard, "the module landing i
 assert(ACCOUNTING_ROOT === "/manager/accounting", "the module root is /manager/accounting");
 
 // A per-row "not-yet rows are tagged with a real sub-phase" loop lived here
-// through B5.1–B5.5. B5.6 (2026-08-22) made every row available — see the
+// through B5.1–B5.5. B5.6 made every row available — see the
 // `menuItems.every((item) => item.available)` assertion above — so there is
 // no `available: false` row left to check; the loop (and its now-unused
 // ACCOUNTING_SUBPHASES import) is retired, not deleted silently.
@@ -601,9 +601,9 @@ assert(
   "procurement suggestions are ABSENT from the menu — Track B5.6 deliberately built only its 7 named rows, not this one",
 );
 /**
- * INVERTED 2026-08-22 (Track B5.6): PERMS-2 (2026-08-21) granted Manager
+ * INVERTED 2026-08-22: PERMS-2 granted Manager
  * `procurement:advisory:read`, so this route is no longer forbidden — the
- * B5.1-era assertion that it must read "forbidden" is now stale and is
+ * Era assertion that it must read "forbidden" is now stale and is
  * corrected here, not silently deleted. The row stays ABSENT from the menu
  * anyway (checked above), now for a build-order reason (B5.6 built exactly
  * seven named rows) rather than a permission one — see the route-registry.ts
@@ -614,7 +614,7 @@ assert(
   "INVERTED 2026-08-22: Manager can now read procurement suggestions (PERMS-2) — the row's continued absence from the menu is a build-order choice, not a permission gap",
 );
 
-// No financial statement is offered anywhere in the tree — NG-07 → C-11.
+// No financial statement is offered anywhere in the tree — NG-07 →.
 const STATEMENT_WORDS = [
   "balance sheet",
   "profit and loss",
@@ -896,9 +896,9 @@ const accountingSurface = managerSurfaces.find((surface) => surface.key === "acc
 assert(accountingSurface, "Accounting is on the surface allow-list");
 assert(accountingSurface!.status === "allowed" && accountingSurface!.liveFrom === "live", "the surface is live");
 /**
- * INVERTED 2026-08-22 (Track B5.7): the original scopeNote's unqualified
+ * INVERTED 2026-08-22: the original scopeNote's unqualified
  * "READ-ONLY BY PERMISSION... zero writes" claim was ALREADY false the day
- * Track B5.6 shipped (2026-08-22) and nobody corrected it — a real finding
+ * shipped and nobody corrected it — a real finding
  * this pass caught and fixed. It now carries a SUPERSEDED banner (§19 style,
  * matching CLAUDE.md's own pattern) rather than being silently rewritten.
  */
@@ -946,7 +946,7 @@ assert(B52_LIST_SCREEN_FILES.length === 9, `B5.2 ships 9 Customers/Vendors scree
 
 /**
  * Narrowed to the two AGING screens specifically (not a bare `/reporting/`
- * substring match) — Track B5.6 (2026-08-22) added three MORE files to this
+ * substring match) added three MORE files to this
  * same directory (BudgetsScreen.tsx, DemandCalendarScreen.tsx,
  * ForecastScreen.tsx), so a directory-wide filter would over-count from here
  * on. Those three are checked separately in §16 below.
@@ -1102,7 +1102,7 @@ assert(isReconciliationBalanced("200000.00") === false, "a non-zero difference r
 assert(isReconciliationBalanced(undefined) === null, "an unreadable difference is null, never guessed into balanced or not");
 
 /**
- * INVERTED 2026-08-21 → 2026-08-22 (Track B5.7): match/skip/complete were
+ * INVERTED 2026-08-21 → 2026-08-22: match/skip/complete were
  * denied through B5.3–B5.6 (PC-01) and are real now — PERMS-2 resolved the
  * permission and B5.7 built the workbench. The ban now applies only to the
  * two bank screens that stayed read-only (Bank accounts, Bank statements —
@@ -1153,8 +1153,8 @@ assert(!/BankAccountRow[\s\S]{0,400}currentBalance/.test(typesSource), "BankAcco
 // ═══════════════════════════════════════════════════════════════════════════
 // 14. TRACK B5.4 — ACCOUNTING CORE (JOURNALS) + REVIEW
 //     (server-total pagination, balance tie-out, the C-25 branch fail-safe;
-//     B5.4-D1's "no resolve/dismiss endpoint" gap was FIXED at the backend in
-//     batch 4 and BUILT ON by Track B5.7 — see the inverted checks below)
+//     D1's "no resolve/dismiss endpoint" gap was FIXED at the backend in
+//     batch 4 and BUILT ON by see the inverted checks below)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const CORE_DIR_FILES = accountingComponentFiles.filter((file) => file.includes("/accounting/core/"));
@@ -1172,8 +1172,8 @@ for (const key of ["accounting.journals", "accounting.postingRuns", "accounting.
 /**
  * ✅ audit.timeline is INVERTED, not deleted, per house style: the B5.1-era
  * registry entry said this route was ORGANISATION scope because it ignored
- * X-Branch-Id — true THEN, stale now that backend gap batch 3 (B5-F4) fixed
- * it. This pass (Track B5.4, 2026-08-21) corrected the registry to match.
+ * X-Branch-Id — true THEN, stale now that backend gap batch 3 fixed
+ * it. This pass corrected the registry to match.
  */
 assert(
   getAccountingRoute("audit.timeline").scope === "branch",
@@ -1246,7 +1246,7 @@ assert(
 /**
  * INVERTED 2026-08-21 → 2026-08-22: B5.4-D1 found there was genuinely no
  * resolve/dismiss endpoint for PostingError, for any role. Backend gap batch
- * 4 (2026-08-21) fixed that at the API layer; Track B5.7 (2026-08-22) is the
+ * 4 fixed that at the API layer; is the
  * first phase to build UI on top of the fix. PostingErrorsScreen now calls
  * the real resolve/dismiss write functions and no longer claims the gap is
  * unfixable.
@@ -1299,7 +1299,7 @@ assert(/a known gap/.test(auditTrailSource), "AuditTrailScreen discloses the C-2
 // 15. TRACK B5.5 — CLOSING (FISCAL PERIODS + PERIOD CLOSE RUNS)
 //     (read-only guard over the closing tree, org-level labelling, fail-closed
 //     status rendering, no fabricated list total on either bare array, the
-//     B5.5-F1 "FAILED/PENDING are unreachable" disclosure)
+//     F1 "FAILED/PENDING are unreachable" disclosure)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const CLOSING_DIR_FILES = accountingComponentFiles.filter((file) => file.includes("/accounting/closing/"));
@@ -1385,7 +1385,7 @@ assert(
   "AccountingPeriodCloseRunStatusBadge fails closed on a missing/unrecognised status before touching PERIOD_CLOSE_RUN_STATUS_META",
 );
 
-/** B5.5-F1 (new finding, this pass): FAILED and PENDING are unreachable through the live API — PeriodCloseRunsScreen must say so, not imply every enum member is equally attainable. */
+/** F1 (new finding, this pass): FAILED and PENDING are unreachable through the live API — PeriodCloseRunsScreen must say so, not imply every enum member is equally attainable. */
 const periodCloseRunsSource = codeOnly(`${ACCOUNTING_COMPONENT_DIR}/closing/PeriodCloseRunsScreen.tsx`);
 // T10 (1 Dec 2026, rule 23): the fact stays, in plain words; the code is not shown on screen.
 assert(/writes a Failed or\s+Pending row/.test(periodCloseRunsSource), "PeriodCloseRunsScreen discloses the B5.5-F1 fact in plain words");
@@ -1396,15 +1396,15 @@ assert(
 assert(/B5\.5-F1/.test(source(`${ACCOUNTING_LIB_DIR}/types.ts`)), "the PeriodCloseRunRow/PERIOD_CLOSE_RUN_STATUSES doc comment names the B5.5-F1 finding");
 
 /**
- * C-27 was found in Track B5.5 (NOT in B0/batch 2/batch 3/the permissions
+ * C-27 was found in (NOT in B0/batch 2/batch 3/the permissions
  * cutover): Manager's token held `pos:accounting:periods:create` (and
  * `accounts:create`, `cost-centers:create`) — a pre-existing M28-era seed
  * grant the 2026-08-20 cutover never audited or revoked. B5.5 disclosed the
  * finding and deliberately rendered NO create control despite the token
  * technically permitting one, matching every other B5 surface's read-first
- * posture pending an explicit owner grant. PERMS-2 (2026-08-21) turned that
+ * posture pending an explicit owner grant. PERMS-2 turned that
  * stray grant into a deliberate full one (open/close/lock too), and Track
- * B5.7 (2026-08-22) is the first phase authorised to build on it — the
+ * B5.7 is the first phase authorised to build on it — the
  * finding stays named for history, but the "render no control" half of the
  * ruling is INVERTED here: a real create control now exists.
  */
@@ -1431,7 +1431,7 @@ assert(
  * No interactive control anywhere in the REST of the Closing tree —
  * PeriodCloseRunsScreen stays list-only/read-only through B5.7 (period close
  * runs are a byproduct of Close, not a surface with their own writes).
- * FiscalPeriodsScreen is excluded from this ban now that it is B5.7
+ * FiscalPeriodsScreen is excluded from this ban now that it is
  * write-enabled — its writes are positively asserted above instead.
  */
 const periodCloseRunsOnlySource = CLOSING_DIR_FILES.filter((file) => !file.endsWith("/FiscalPeriodsScreen.tsx"))
@@ -1496,7 +1496,7 @@ for (const entry of ACCOUNTING_WRITE_ROUTE_REGISTRY) {
   assert(entry.observed.length > 20, `${entry.key} records what the live probe actually observed`);
 }
 /**
- * INVERTED 2026-08-22 (Track B5.7): this was "exactly 9" through B5.6. B5.7
+ * INVERTED 2026-08-22: this was "exactly 9" through.
  * added 10 more entries to the SAME registry array (posting-error resolve +
  * dismiss, fiscal period create/open/close/lock, reconciliation match/skip/
  * complete, journal reverse) — 19 total. The exact-count discipline is kept,
@@ -1580,7 +1580,7 @@ assert(
 
 /** Budget/demand-calendar/account/cost-centre enums are real, closed sets — not hand-typed strings. */
 assert(BUDGET_TYPES.join(",") === "OPERATIONAL,FINANCIAL", "the budget type enum has exactly two members");
-assert(DEMAND_CALENDAR_TYPES.length === 8, "the demand calendar type enum has exactly 8 members, matching DemandCalendarType in schema.prisma");
+assert(DEMAND_CALENDAR_TYPES.length === 8, "the demand calendar type enum has exactly 8 members, matching DemandCalendarType in packages/db/prisma/models/");
 
 /** The seven B5.6 pages exist at the routes menu.ts cites, and ACCOUNTING_ROUTES declares no stray extra path. */
 for (const key of ["budgets", "demandCalendar", "forecast", "chartOfAccounts", "costCentres", "postingSourceMaps", "taxConfig"] as const) {
@@ -1602,7 +1602,7 @@ for (const file of B56_ALL_SCREEN_FILES) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 17. TRACK B5.7 — RETROFIT WRITES OVER B5.1–B5.5
+// 17. TRACK B5.7 — RETROFIT WRITES OVER
 //     (posting-error resolve/dismiss, fiscal period create/open/close/lock,
 //     bank reconciliation match/skip/complete, journal reverse — confirm-
 //     before-destroy, the Lock-requires-typed-name friction, C-28 audit

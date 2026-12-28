@@ -279,8 +279,7 @@ export class QuickPinService {
     return result;
   }
 
-  // ── PIN setup by token (T6) ──
-  //
+  // ── PIN setup by token ──
   // Rule (07-scenarios-and-rules.md, People; CLAUDE.md credential reset): a manager starts a
   // PIN; nobody ever sets or sees another person's PIN. The manager's action makes a one-time,
   // short-lived setup token bound to that person and branch. The device that holds it is
@@ -356,7 +355,7 @@ export class QuickPinService {
     }
     const orgId = user.memberships.find((m) => m.branchId === branchId)!.organizationId;
     if (actorUserId !== targetUserId) {
-      // RT6 R25: the actor must work in the branch the PIN is for, not merely the organisation.
+      // The actor must work in the branch the PIN is for, not merely the organisation.
       const actorMember = await this.prisma.membership.findFirst({
         where: { userId: actorUserId, organizationId: orgId, branchId, status: 'ACTIVE' },
         select: { id: true },
@@ -364,7 +363,7 @@ export class QuickPinService {
       if (!actorMember) {
         throw new NotFoundException('User not found');
       }
-      // T15 (RF R2): and hold the right to manage people in that branch, by the roles that apply
+      // And hold the right to manage people in that branch, by the roles that apply
       // there (a role held in another organisation or branch does not count).
       const here = await rightsHere(this.prisma, actorUserId, { organizationId: orgId, branchId });
       if (!here.permissions.includes('identity:user:write')) {
@@ -573,23 +572,23 @@ export class QuickPinService {
   // ── Update Quick PIN Settings ──
 
   /**
-   * RT6 R26: the identity PIN routes take any user id; the target must share an active branch
+   * The identity PIN routes take any user id; the target must share an active branch
    * with the actor, else it is answered as not found (its existence is not confirmed).
    */
   private async assertSharesBranch(targetUserId: string, actorUserId: string) {
-    // RT6 R26: the target must belong to an organisation the actor works in (a person of
+    // The target must belong to an organisation the actor works in (a person of
     // another organisation is answered as not found). Branch-level limits are R25's, on the
     // routes that hand out a PIN setup.
     if (targetUserId === actorUserId) return;
-    // T13 (RT9 F16): a person of the actor's own branches (an ACTIVE membership in a branch
+    // A person of the actor's own branches (an ACTIVE membership in a branch
     // the actor works in); an owner acts across the organisation, as before.
     const mine = await this.prisma.membership.findMany({
       where: { userId: actorUserId, status: 'ACTIVE' },
       select: { organizationId: true, branchId: true },
     });
-    // T15 (RF R2): an owner acts across the organisations where the Owner role applies: an
+    // An owner acts across the organisations where the Owner role applies: an
     // ACTIVE membership held as Owner there, or an Owner role scoped to it. An Owner role with no
-    // organisation applies in every organisation the owner works in, as before (RT6 R10). An
+    // organisation applies in every organisation the owner works in, as before. An
     // owner of venue B who is a Waiter in venue A is a Waiter in A.
     const ownerRoles = await this.prisma.userRole.findMany({
       where: { userId: actorUserId, role: { name: 'Owner' } },

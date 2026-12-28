@@ -13,7 +13,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.2 — Manager Accounting → Reporting: Aged receivable, Aged
+ * Manager Accounting → Reporting: Aged receivable, Aged
  * payable. Full-page counterparts to the B5.1 dashboard cards, over the SAME
  * `ar.aging`/`ap.aging` routes — the cross-check below is the specific proof
  * the B5.2 brief asked for.

@@ -174,7 +174,7 @@ export class AttendanceService {
     branchWide = true,
   ) {
     const { organizationId: orgId, branchId } = ctx;
-    // T6: without the review right a person reads only their own records.
+    // Without the review right a person reads only their own records.
     if (!branchWide) query = { ...query, mine: true } as ListAttendanceQueryDto;
     const where: Prisma.AttendanceRecordWhereInput = { orgId, branchId };
 
@@ -290,7 +290,7 @@ export class AttendanceService {
     branchWide = true,
   ) {
     const { organizationId: orgId, branchId } = ctx;
-    // T6: without the review right a person reads only their own records.
+    // Without the review right a person reads only their own records.
     if (!branchWide) query = { ...query, mine: true } as ListLeaveQueryDto;
     const where: Prisma.LeaveRequestWhereInput = { orgId, branchId };
 
@@ -528,7 +528,7 @@ export class AttendanceService {
     branchWide = true,
   ) {
     const { organizationId: orgId, branchId } = ctx;
-    // T6: without the review right a person reads only their own records.
+    // Without the review right a person reads only their own records.
     if (!branchWide) query = { ...query, mine: true } as ListShiftSwapsQueryDto;
     const where: Prisma.ShiftSwapRequestWhereInput = { orgId, branchId };
 

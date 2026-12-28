@@ -1,7 +1,7 @@
 import type { ManagerExchangeRateDraft, ManagerTaxCategory } from "@/lib/manager/settings-types";
 
 /**
- * Manager Settings — pure model (Track B6). No React, no network.
+ * Manager Settings — pure model. No React, no network.
  *
  * ## What is deliberately NOT in this UI, and why
  *

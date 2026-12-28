@@ -5,7 +5,7 @@
  * saved, so a retry never creates a second order or a second copy of a line.
  * A ref lock makes two fast taps one Send.
  *
- * Decision (T3): lines not sent are held on this device until Send, on a free
+ * Decision: lines not sent are held on this device until Send, on a free
  * table (R2: nothing is saved before the first Send) and on a table with an order
  * alike, so there is one path to the kitchen. Leaving with lines not sent asks first.
  * Lines that are already not sent on the server (made elsewhere) show as not sent
@@ -134,7 +134,7 @@ export type OrderSession = {
   /** All lines to show: server lines then this device's lines. */
   lines: OrderLineModel[];
   unsentCount: number;
-  /** J1: lines tapped on this terminal and never saved, counted even when the table turned out to be another waiter's. */
+  /** Lines tapped on this terminal and never saved, counted even when the table turned out to be another waiter's. */
   notSentHere: number;
   totalMinor: Minor;
   /** Completed payments on the order (0 until read). */
@@ -166,7 +166,7 @@ export type OrderSession = {
   refusedIds: ReadonlySet<string>;
   clearSendReport: () => void;
   refresh: () => Promise<void>;
-  /** T14 phase 4: the order of this table held on this terminal (the line dropped), or null. */
+  /** The order of this table held on this terminal (the line dropped), or null. */
   heldPlan: HeldPlan | null;
   discardHeld: () => void;
   /** A payment whose answer was lost is being checked (asked again with its own key). */
@@ -174,7 +174,7 @@ export type OrderSession = {
 };
 
 function errorText(e: unknown): string {
-  // RF S13: T13's refusals in plain words, with the way forward.
+  // the refusals in plain words, with the way forward.
   const said = refusalSentence(e);
   if (said) return said;
   if (e && typeof e === "object" && "message" in e && typeof (e as { message: unknown }).message === "string") {
@@ -193,7 +193,7 @@ export function useOrderSession(args: {
   /** Read posted payments (cashier, supervisor, manager): "to pay" and the payment safety gate. */
   canReadPayments: boolean;
   userId: string | null;
-  /** T14: the table's name, kept with an order held on this terminal. */
+  /** The table's name, kept with an order held on this terminal. */
   tableLabel?: string | null;
   /** Called after a change that the floor should see (send, void, pay). */
   onChanged?: () => void;
@@ -209,7 +209,7 @@ export function useOrderSession(args: {
   /** The id of an order this device created whose first Send has not finished. */
   const createdIdRef = useRef<string | null>(null);
   const lockRef = useRef(false);
-  // T14 phase 4: the plan of this table held on this terminal (the line dropped during a Send).
+  // The plan of this table held on this terminal (the line dropped during a Send).
   const [heldPlan, setHeldPlan] = useState<HeldPlan | null>(null);
   const heldRef = useRef<HeldPlan | null>(null);
   heldRef.current = heldPlan;
@@ -266,7 +266,7 @@ export function useOrderSession(args: {
     await qc.invalidateQueries({ queryKey: ["order-screen", "kitchen", ctx?.branchId] });
   }, [ctx?.branchId, qc, tableId]);
 
-  // T14 phase 4: a table with an order held on this terminal shows its lines again (marked held),
+  // A table with an order held on this terminal shows its lines again (marked held),
   // and follows the plan as the background sender finishes it.
   useEffect(() => {
     if (!ctx || !userId || !tableId) return;
@@ -392,7 +392,7 @@ export function useOrderSession(args: {
     lockRef.current = true;
     setBusy("send");
     setLastError(null);
-    // T14 phase 4: one plan per Send (open, each line, send), each step with its own key and the
+    // One plan per Send (open, each line, send), each step with its own key and the
     // same body on a resend. If the line drops, the plan is kept on this terminal and sent once
     // when the line is back; the screen keeps the lines, marked held.
     let plan: HeldPlan | null = null;
@@ -470,7 +470,7 @@ export function useOrderSession(args: {
     }
   }, [ctx, heldPlan, local, onChanged, order?.id, order?.lines, qc, refresh, tableId, tableLabel, userId]);
 
-  // T14 phase 4: the Floor's bar sends held orders when the line is back; a waiter who stays on this
+  // The Floor's bar sends held orders when the line is back; a waiter who stays on this
   // table's order gets the same: the health is asked while the line is down, and when it answers the
   // held plan is sent once, with its own keys (a refused plan waits for the person).
   const line = useLine();
@@ -531,7 +531,7 @@ export function useOrderSession(args: {
       lockRef.current = true;
       setBusy("pay");
       setLastError(null);
-      // T14 phase 4: one key per payment attempt. If the answer is lost, the same payment is
+      // One key per payment attempt. If the answer is lost, the same payment is
       // asked again with the same key until an answer comes: T13 answers as it did the first
       // time, so the money is taken once, never twice.
       const key = payKey.for(JSON.stringify([order.id, payments]), () => newWriteKey("pay"));

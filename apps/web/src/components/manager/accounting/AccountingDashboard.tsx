@@ -9,7 +9,7 @@ import { Badge, EmptyState } from "@/components/ui";
 import { ACCOUNTING_POLL_MS, useAccountingDashboard } from "@/lib/manager/accounting-context";
 
 /**
- * Accounting dashboard — Track B5.1, the module's landing surface.
+ * Accounting dashboard, the module's landing surface.
  *
  * Composition is the Odoo Accounting Dashboard (`02-accounting-dashboard.jpg`,
  * `16-zoom-kpi-card-palette.png`): the B1 control-panel row, then a grid of
@@ -29,8 +29,8 @@ import { ACCOUNTING_POLL_MS, useAccountingDashboard } from "@/lib/manager/accoun
  *   fetched nor rendered (FU-1 revoked `pos:hr:compensation:read` from Manager).
  * - **Petty Cash** — no petty-cash ledger exists.
  * - **Budget vs actuals** — the owner's brief listed it as a candidate. It is
- *   OMITTED: `GET /api/finance/budgets` returns `[]` on a fully seeded and
- *   demo-imported database in **both** probed branches, so no figure on it could
+ * OMITTED: `GET /api/finance/budgets` returned `[]` on a fully seeded and
+ * loaded database in **both** probed branches, so no figure on it could
  *   be verified live. The route is verified reachable and carries a B5.6 menu
  *   row; a card would have been an empty box implying a capability nobody could
  *   confirm. Same reasoning retired a demand-calendar card.

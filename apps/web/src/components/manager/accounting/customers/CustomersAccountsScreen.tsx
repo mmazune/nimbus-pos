@@ -30,12 +30,12 @@ import {
 } from "@/lib/manager/accounting-route";
 
 /**
- * Customers → Accounts — Track B5.2. The Odoo C4/C5 list+form pair over
+ * Customers → Accounts. The Odoo C4/C5 list+form pair over
  * `GET /accounting/ar/accounts` and `GET /accounting/ar/accounts/:id`.
  *
  * Two independent filters (`status`, `type`) share ONE `ManagerSearchFilterMenu`
  * via composite keys (`status:ACTIVE`, `type:CORPORATE`), the same pattern
- * `ManagerOrdersScreen` (B3) uses for `status`/`serviceType`.
+ * `ManagerOrdersScreen` uses for `status`/`serviceType`.
  */
 export function CustomersAccountsScreen() {
   const router = useRouter();

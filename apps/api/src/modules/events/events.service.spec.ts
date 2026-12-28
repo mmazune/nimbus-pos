@@ -4,7 +4,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { Decimal } from '@prisma/client/runtime/library';
 import { NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
-// T13 phase 2: numbers come from the one allocator (proven against the database by
+// Numbers come from the one allocator (proven against the database by
 // test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
 jest.mock('../../common/numbering/allocate', () => {
   const seen = new Map<string, number>();
@@ -49,9 +49,9 @@ describe('EventsService', () => {
 
   beforeEach(async () => {
     prisma = {
-      // T9: numbers are the numeric MAX of their shape (none yet: the first is 000001).
+      // Numbers are the numeric MAX of their shape (none yet: the first is 000001).
       $queryRaw: jest.fn().mockResolvedValue([{ max: null }]),
-      // T15 phase 1 (d): times are read in the branch's own zone.
+      // Times are read in the branch's own zone.
       branch: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Kampala' }) },
       event: {
         findFirst: jest.fn(),
@@ -289,7 +289,7 @@ describe('EventsService', () => {
       ticketClass: { name: 'General' },
       event: { title: 'Jazz Night' },
     });
-    // T13 (RT9 F22): the sold counts move by one guarded UPDATE each (1 row = within capacity).
+    // The sold counts move by one guarded UPDATE each (1 row = within capacity).
     prisma.$executeRaw = jest.fn().mockResolvedValue(1);
     prisma.eventAuditLog.create.mockResolvedValue({});
 
@@ -307,7 +307,7 @@ describe('EventsService', () => {
 
     expect(result.bookingNumber).toBe('BKG-000001');
     expect(result.status).toBe('CONFIRMED');
-    // T13 (RT9 F22): the ticket class and the event each moved by 2, guarded by capacity.
+    // The ticket class and the event each moved by 2, guarded by capacity.
     expect(prisma.$executeRaw).toHaveBeenCalledTimes(2);
     expect(prisma.$executeRaw.mock.calls[0].slice(1)).toEqual([2, 'tc-1', 2]);
   });

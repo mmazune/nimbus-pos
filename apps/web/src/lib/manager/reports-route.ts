@@ -5,7 +5,7 @@ import type { ManagerReportRunStatus } from "./reports-types";
 import { firstManagerQueryValue, type ManagerQueryValue } from "./operations-route";
 
 /**
- * Manager Reports routing + URL state (Track B4).
+ * Manager Reports routing + URL state.
  *
  * Follows the rules B3 encoded in `operations-route.ts` rather than restating
  * them: every value read from the URL is validated against the endpoint's own

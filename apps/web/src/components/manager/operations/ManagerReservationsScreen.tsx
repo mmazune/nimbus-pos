@@ -29,7 +29,7 @@ import {
 import type { ManagerReservationRow } from "@/lib/manager/operations-types";
 
 /**
- * Operations → Reservations (Track B3). Read-only oversight over the SAME
+ * Operations → Reservations. Read-only oversight over the SAME
  * bounded `scope=active|history` contract Supervisor Prompt 4A/4B established —
  * no second reservation contract was invented for Manager.
  *

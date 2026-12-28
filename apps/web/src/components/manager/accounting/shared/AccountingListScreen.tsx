@@ -12,11 +12,11 @@ import { Badge } from "@/components/ui";
 import { AccountingRouteScopeNote } from "./AccountingNotes";
 
 /**
- * The shared Customers/Vendors LIST scaffold — Track B5.2.
+ * The shared Customers/Vendors LIST scaffold.
  *
  * One generic wrapper around the B1 chrome primitives (`ManagerControlPanel` +
  * `ManagerListTable`) so every one of the nine B5.2 list surfaces composes the
- * same way `ManagerOrdersScreen` (B3) does, rather than re-deriving the
+ * same way `ManagerOrdersScreen` does, rather than re-deriving the
  * control-panel/pager/table wiring nine times. Every interactive element this
  * file renders — pagination, the filter menu, row selection — is a callback
  * PROP into a chrome component; this file itself contains no `onClick=`,

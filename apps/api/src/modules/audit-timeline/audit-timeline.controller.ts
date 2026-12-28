@@ -6,7 +6,7 @@ import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/
 import { Permissions, RequireBranchContext } from '../../common/decorators';
 
 /**
- * BG2 — Global Audit Timeline read API.
+ * Global Audit Timeline read API.
  * Read-only. Powers the frontend audit drawer across domains.
  */
 @Controller('audit')

@@ -50,14 +50,14 @@ import {
 const RECONCILIATION_PIPELINE_LABELS = RECONCILIATION_PIPELINE.map(titleCaseAccountingStatus);
 
 /**
- * Bank → Reconciliation — Track B5.3 (list+detail read), **write-enabled by
- * Track B5.7** (2026-08-22). `GET /accounting/reconciliation` +
+ * Bank → Reconciliation (list+detail read), **write-enabled by
+ * **. `GET /accounting/reconciliation` +
  * `GET /accounting/reconciliation/:id` + `PATCH .../:id/match` +
  * `PATCH .../:id/skip` + `POST .../:id/complete`.
  *
- * Nimbus's honest analogue of Odoo's match/skip/complete workbench — B5.3
+ * Nimbus's honest analogue of Odoo's match/skip/complete workbench
  * shipped it read-only because Manager held `:read` but neither `:match` nor
- * `:create` (PC-01); PERMS-2 (2026-08-21) resolved that, and this phase is
+ * `:create` (PC-01); PERMS-2 resolved that, and this phase is
  * the first authorised to build the workbench for real. Match/Skip act on an
  * individual UNMATCHED statement line; Complete acts on the whole
  * reconciliation and is disabled client-side while the balance difference is

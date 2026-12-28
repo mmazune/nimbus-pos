@@ -10,12 +10,12 @@ that no role may hold by the product's own rules. `CLAUDE.md` section 12 (Track 
 "Do not seed any of the 35 remaining C-22 deferred-module permissions (`franchise:*`, `ops:*`,
 `dev:*`, `merchant:*`, `billing:*`, `support:*`)". The T6 prompt: "Where the product's rules forbid
 granting a key (billing, franchise, HMS), grant nothing." So the keys have no permission row
-(`packages/db/prisma/rights-rulings.ts` `DEFERRED_KEYS`, decision D8 in `reports/T6_REPORT.md`),
+(their lines in `packages/db/prisma/rights.ts` say `no row`; decision D8 in `reports/T6_REPORT.md`),
 and every role, Owner included, gets 403. That is the correct answer today, not a fault.
 
 | spec | tests | keys behind it | what brings it back |
 |---|---|---|---|
-| `billing.e2e-spec.ts` | 17 | `billing:read`, `billing:subscription:write`, `billing:pesapal:checkout`, `dev:api-key:read`, `dev:api-key:write`, `dev:webhook:read`, `dev:webhook:write`, `dev:usage:read`, `support:session:read`, `support:session:write` | The owner authorises the deferred owner-SaaS billing, developer-portal and support modules (roadmap: owner billing and developer portal waves), and a seed grants the keys as `docs/direction/rights-matrix.json` proposes (Owner, Manager). |
+| `billing.e2e-spec.ts` | 17 | `billing:read`, `billing:subscription:write`, `billing:pesapal:checkout`, `dev:api-key:read`, `dev:api-key:write`, `dev:webhook:read`, `dev:webhook:write`, `dev:usage:read`, `support:session:read`, `support:session:write` | The owner authorises the deferred owner-SaaS billing, developer-portal and support modules (roadmap: owner billing and developer portal waves), and their lines in `packages/db/prisma/rights.ts` give them holders (proposed: Owner, Manager). |
 | `franchise.e2e-spec.ts` | 13 | `franchise:overview:read`, `franchise:ranking:read`, `franchise:budget:read`, `franchise:transfer:read`, `franchise:transfer:write`, `franchise:digest:read`, `franchise:digest:write` | The franchise module is authorised (deferred, `docs/KNOWN_LIMITATIONS.md`) and its keys seeded (matrix: Owner, Manager). |
 | `franchise-analytics.e2e-spec.ts` | 12 | `franchise:analytics:read`, `franchise:consolidation:generate`, `franchise:waste-benchmark:read`, `franchise:scorecard:read`, `franchise:ranking:generate-deep` | As above (matrix: Owner, Manager, Accountant for the finance keys). |
 | `bg7-hms-integration.e2e-spec.ts` | 17 | its setup creates an API key with `dev:api-key:write`; the HMS reads themselves use the `hms:read:*` API-key scope | The developer portal is authorised and `dev:api-key:write` seeded (the HMS scope stays an API-key scope, never a role right). |

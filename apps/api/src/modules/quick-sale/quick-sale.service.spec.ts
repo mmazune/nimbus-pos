@@ -6,7 +6,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { QuickSaleService } from './quick-sale.service';
 import { QuickSaleDto } from './dto';
-// T13: the day lock (RT9 F5) and the payment guards (F8) are proven against the database in
+// The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
   assertDayOpen: jest.fn().mockResolvedValue(undefined),
@@ -116,7 +116,7 @@ describe('QuickSaleService', () => {
     prisma = {
       order: {
         findFirst: jest.fn().mockResolvedValue(null),
-        // The full order is read back after the commit, outside the branch lock (H1F).
+        // The full order is read back after the commit, outside the branch lock.
         findUniqueOrThrow: jest.fn().mockResolvedValue(orderRow({ payments: undefined })),
       },
       menuItem: { findMany: jest.fn().mockResolvedValue([beer]) },
@@ -414,7 +414,7 @@ describe('QuickSaleService', () => {
     });
   });
 
-  describe('H1F: a replay must be the same sale', () => {
+  describe('a replay must be the same sale', () => {
     const mismatch = async (d: QuickSaleDto, stored = orderRow()) => {
       prisma.order.findFirst.mockResolvedValue(stored);
       const err = await service.quickSale('user-1', ctx, d, meta).catch((e) => e);
@@ -541,7 +541,7 @@ describe('QuickSaleService', () => {
     });
   });
 
-  describe('H1F: mobile-money slip fields belong to a mobile-money sale', () => {
+  describe('mobile-money slip fields belong to a mobile-money sale', () => {
     for (const method of ['CASH', 'CARD'] as const) {
       for (const field of ['externalTransactionId', 'payerPhone'] as const) {
         it(`${field} on a ${method} sale is a 400 and nothing is written`, async () => {
@@ -558,7 +558,7 @@ describe('QuickSaleService', () => {
     }
   });
 
-  describe('H1F: a failed audit write after the commit', () => {
+  describe('a failed audit write after the commit', () => {
     it('leaves the sale in place and logs order, sale, branch and till but no card data', async () => {
       audit.log.mockRejectedValue(
         new Error('Invalid prisma.auditLog.create() invocation\nlots of echoed data 4242\nrefused'),

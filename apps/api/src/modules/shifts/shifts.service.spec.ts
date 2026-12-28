@@ -4,7 +4,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { Decimal } from '@prisma/client/runtime/library';
 import { NotFoundException, ConflictException } from '@nestjs/common';
-// T13 phase 2: numbers come from the one allocator (proven against the database by
+// Numbers come from the one allocator (proven against the database by
 // test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
 jest.mock('../../common/numbering/allocate', () => {
   const seen = new Map<string, number>();
@@ -71,7 +71,7 @@ describe('ShiftsService', () => {
       },
       order: {
         count: jest.fn(),
-        // T2 phase 2: the person closing has no open tables left
+        // The person closing has no open tables left
         findMany: jest.fn().mockResolvedValue([]),
       },
       userRole: { findMany: jest.fn().mockResolvedValue([]) },
@@ -116,7 +116,7 @@ describe('ShiftsService', () => {
 
   it('should increment shift number from last shift', async () => {
     prisma.shift.findFirst.mockResolvedValueOnce(null); // no existing open shift
-    // T13 phase 2: the number comes from the one allocator (test/t13-numbers.e2e-spec.ts).
+    // The number comes from the one allocator (test/t13-numbers.e2e-spec.ts).
     (allocateNumber as jest.Mock).mockResolvedValueOnce('SHF-000006');
     prisma.shift.create.mockResolvedValue({
       id: 'shift-2',

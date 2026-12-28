@@ -475,7 +475,7 @@ describe('Accounts Receivable (e2e)', () => {
         .set('Authorization', `Bearer ${ownerToken}`)
         .set('x-branch-id', branchId);
 
-      // B0 (2026-08-20): this assertion was stale. It expected a `totals` block with
+      // This assertion was stale. It expected a `totals` block with
       // `grandTotal` / `grand_current` / `grand_1_30`, but the service returns the same
       // figures under `summary` as `totalOutstanding` / `current` / `bucket_1_30`. The
       // drift was invisible until the C-21 permissions cutover made the route reachable

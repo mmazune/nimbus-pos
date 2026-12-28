@@ -32,7 +32,7 @@ import { MANAGER_REVIEW_TAKE } from "@/lib/manager/staff-api";
 import type { ManagerLeaveRow } from "@/lib/manager/staff-types";
 
 /**
- * Staff → Leave requests (Track B3), over `GET /api/hr/leave` +
+ * Staff → Leave requests, over `GET /api/hr/leave` +
  * `PATCH /api/hr/leave/:id/review` (`pos:hr:leave:review`).
  *
  * ## Two things this screen must be honest about

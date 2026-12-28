@@ -1,4 +1,4 @@
-// T6 phase 5 — real case "Twelve buns short": the kitchen falls below its minimum, the request is
+// Real case "Twelve buns short": the kitchen falls below its minimum, the request is
 // suggested and sent, 36 are issued, 24 received; the gap is on the trip, the store keeper and the
 // manager can see it, and a count closes it. Then deliveries (with and without an order) and the
 // moving average cost, To buy, and a blind count with the limit and the manager's note.
@@ -39,7 +39,7 @@ async function sellBuns(n: number) {
   const o = await http()
     .post('/api/pos/orders')
     .set(w.as(waiter.token))
-    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: one table, many bills, said
+    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // One table, many bills, said
   const a = await http()
     .post(`/api/pos/orders/${o.body.id}/items`)
     .set(w.as(waiter.token))
@@ -87,7 +87,7 @@ beforeAll(async () => {
 
   const stores = await http().get('/api/stores').set(w.as(manager.token));
   mainId = stores.body.stores.find((s: any) => s.kind === 'MAIN').id;
-  // T13: remember the kitchen's store link to hand it back after (the specs after this one
+  // Remember the kitchen's store link to hand it back after (the specs after this one
   // send sales from the same default branch; a link left on this spec's store moved their stock).
   kitchenLinkBefore =
     stores.body.stations?.find((x: any) => x.station === 'KITCHEN')?.storeId ?? mainId;
@@ -157,7 +157,7 @@ afterAll(async () => {
   await w?.app.close();
 });
 
-describe('Twelve buns short (T6 phase 5)', () => {
+describe('Twelve buns short', () => {
   it('two buns sold at the kitchen: they leave the kitchen store, which falls below its minimum of 12', async () => {
     await sellBuns(2);
     expect(await level(kitchenId)).toBe(11 * PIECE);
@@ -256,7 +256,7 @@ describe('Twelve buns short (T6 phase 5)', () => {
       shortValue: '9600',
     });
     expect(await level(kitchenId)).toBe(35 * PIECE);
-    // T15 (RF S18): what was issued arrives in the kitchen's book, and the 12 buns that did not
+    // What was issued arrives in the kitchen's book, and the 12 buns that did not
     // arrive leave it again as a MISSING movement (TRANSIT_LOSS) the waste report and the day see.
     const inn = await w.prisma.stockMovement.findFirstOrThrow({
       where: { refId: tripId, type: 'ISSUE_IN' },
@@ -327,7 +327,7 @@ describe('Twelve buns short (T6 phase 5)', () => {
   });
 });
 
-describe("Counts: the limit and the manager's note (T6 phase 5)", () => {
+describe("Counts: the limit and the manager's note", () => {
   it('a difference above UGX 20,000 cannot close until the manager writes a note; then it adjusts the books', async () => {
     const c = await http()
       .post('/api/stock-counts')
@@ -380,7 +380,7 @@ describe("Counts: the limit and the manager's note (T6 phase 5)", () => {
   });
 });
 
-describe('Deliveries and the average cost (T6 phase 5)', () => {
+describe('Deliveries and the average cost', () => {
   let poId: string;
 
   it('the manager orders 96 buns at UGX 850; they arrive in full; the average moves exactly', async () => {
@@ -471,7 +471,7 @@ describe('Deliveries and the average cost (T6 phase 5)', () => {
   });
 });
 
-describe('Two people at once (T6 phase 5)', () => {
+describe('Two people at once', () => {
   it('two store keepers issue the same request at once: one issue, one ISSUE_OUT row', async () => {
     const keeper2 = await makeEmployee(w, 'Stock Manager', 'Yusuf');
     const r = await http()

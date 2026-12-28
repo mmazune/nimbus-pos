@@ -29,7 +29,7 @@ export class OpenItemDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) quantity?: number;
   @IsOptional() @IsIn(['KITCHEN', 'BAR', 'COLD_KITCHEN', 'DESSERT']) station?: PrepStation;
   @IsOptional() @IsString() @MaxLength(12) supervisorPin?: string;
-  /** T15 phase 1 (c): the seat, 1 to 50, as `guest` on any other line. */
+  /** The seat, 1 to 50, as `guest` on any other line. */
   @IsOptional() @IsInt() @Min(1) @Max(50) guest?: number;
 }
 export class PriceChangeDto {
@@ -53,7 +53,7 @@ export class PendingDto {
 export class ConfirmDto {
   @IsString() @MinLength(4) @MaxLength(60) reference!: string;
 }
-/** RF S1: a pending payment the guest never made is cancelled, with why. */
+/** A pending payment the guest never made is cancelled, with why. */
 export class CancelPendingDto {
   @IsString() @MinLength(3) @MaxLength(300) reason!: string;
 }
@@ -72,7 +72,7 @@ export class HappyHourDto {
   @IsArray() @ArrayMinSize(1) @IsInt({ each: true }) days!: number[];
   @Matches(/^\d{2}:\d{2}$/) from!: string;
   @Matches(/^\d{2}:\d{2}$/) to!: string;
-  /** T15 phase 1 (b): set = this serving only, at this price; omitted = the item without one. */
+  /** Set = this serving only, at this price; omitted = the item without one. */
   @IsOptional() @IsString() menuItemServingId?: string;
 }
 
@@ -84,7 +84,7 @@ type Me = {
 const ctx = (req: Request) => (req as any).branchContext;
 const me = (u: Me) => ({ id: u.id, permissions: u.permissions ?? [], roles: u.roles ?? [] });
 
-/** T9 phase 5 — money exceptions (07 "Money" and "Sensitive actions"). */
+/** Money exceptions (07 "Money" and "Sensitive actions"). */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
@@ -167,7 +167,7 @@ export class MoneyExceptionsController {
     );
   }
 
-  // RF S1: the way out for a pending payment that will never arrive (the guest's phone never
+  // The way out for a pending payment that will never arrive (the guest's phone never
   // paid): it becomes FAILED with the reason, and the bill can change, be paid or close again.
   @Post('payments/:id/cancel-pending')
   @HttpCode(200)

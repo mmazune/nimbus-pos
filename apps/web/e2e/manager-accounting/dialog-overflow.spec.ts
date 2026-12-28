@@ -12,7 +12,7 @@ import {
 } from "./fixtures";
 
 /**
- * B5.7-GAP (2026-08-22) — dialog/modal overflow at the two short-viewport
+ * GAP — dialog/modal overflow at the two short-viewport
  * ends where the `html { font-size: clamp(...) }` density system has broken
  * layout before. Neither 1280x680 nor 1366x768 is a standard Playwright
  * `project` in `playwright.config.ts` (the four projects are

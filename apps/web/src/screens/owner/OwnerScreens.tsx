@@ -340,7 +340,7 @@ const KIND_WORD: Record<string, string> = {
   TILL_DIFFERENCE: "A till over or short", PAYMENT_PENDING: "Mobile money not confirmed", DAY_NOT_CLOSED: "A day not closed",
 };
 
-/** T14 (T12 D18): "7 days", "2 h", "30 min" — never "168 h". */
+/** "7 days", "2 h", "30 min" — never "168 h". */
 function waitWords(min: number): string {
   if (min >= 1440 && min % 1440 === 0) return min === 1440 ? "1 day" : `${min / 1440} days`;
   if (min >= 60) return `${Math.round(min / 60)} h`;
@@ -367,7 +367,7 @@ export function OwnerAlertsScreen() {
               <div className="px-kit-20 pt-kit-16">
                 <Text variant="cap" tone="muted" as="h2">What you are told about</Text>
               </div>
-              {/* T14 (T12 D18): "straight away" said once for the group, not on every row; waits in days or hours. */}
+              {/* "straight away" said once for the group, not on every row; waits in days or hours. */}
               {mine.some((k) => k.firstTold.includes("OWNER")) ? (
                 <div className="px-kit-20 pb-kit-4">
                   <Text variant="sup" tone="muted">Without a wait time: to you straight away, on Today and here.</Text>

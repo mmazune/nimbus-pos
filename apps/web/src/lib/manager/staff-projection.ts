@@ -1,9 +1,9 @@
 /**
- * Manager Staff — the API-client-boundary ALLOW-LIST projection (Track B3).
+ * Manager Staff — the API-client-boundary ALLOW-LIST projection.
  *
  * ## Why this exists even though C-02 landed
  *
- * `GET /hr/employees` is now safe by default: backend gap batch 1 (2026-08-20)
+ * `GET /hr/employees` is now safe by default: backend gap batch 1
  * stopped selecting `compensationProfile`, `dateOfBirth`, `address`,
  * `emergencyContact*`, private `notes` and free-form `metadata` from Postgres at
  * all. That fixed the biggest leak — but it did **not** fix the others:

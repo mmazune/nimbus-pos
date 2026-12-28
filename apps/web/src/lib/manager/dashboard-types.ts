@@ -1,7 +1,7 @@
 /**
- * Manager Overview dashboard — response types (Track B2).
+ * Manager Overview dashboard — response types.
  *
- * Every type below mirrors a response shape that was **live-verified** by M-P0
+ * Every type below mirrors a response shape that was **live-verified** by M
  * and re-read from the controller +
  * service source before this phase was written
  * (`apps/api/src/modules/dashboards/dashboards.service.ts`).

@@ -1,7 +1,7 @@
 import { mayAnswer, ANSWER_KEY, ANSWER_MANAGER_KEY } from './approval-requests.service';
 import { businessDayOf, sameBusinessDay } from './business-day';
 
-describe('mayAnswer (T6)', () => {
+describe('mayAnswer', () => {
   it('a supervisor answers supervisor level, not manager level', () => {
     expect(mayAnswer([ANSWER_KEY], 'SUPERVISOR')).toBe(true);
     expect(mayAnswer([ANSWER_KEY], 'MANAGER')).toBe(false);
@@ -15,7 +15,7 @@ describe('mayAnswer (T6)', () => {
   });
 });
 
-describe('business day in Africa/Kampala (T6)', () => {
+describe('business day in Africa/Kampala', () => {
   // 22:30 UTC = 01:30 Kampala on the 27th; with the day ending at 05:00 it is still the 26th.
   it('a sale at 01:30 belongs to the day before when the day ends at 05:00', () => {
     expect(businessDayOf(new Date('2026-11-26T22:30:00Z'), 5)).toBe('2026-11-26');

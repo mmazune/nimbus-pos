@@ -304,7 +304,7 @@ describe('Payments (e2e)', () => {
   });
 
   // ══════════════════════════════════════════════════
-  // M13.1 — Manual Reference Payments
+  // Manual Reference Payments
   // ══════════════════════════════════════════════════
 
   it('should create a SERVED order for manual-reference tests', async () => {
@@ -410,7 +410,7 @@ describe('Payments (e2e)', () => {
   });
 
   // ══════════════════════════════════════════════════
-  // M13.1 — Payment Intent Status + Get
+  // Payment Intent Status + Get
   // ══════════════════════════════════════════════════
 
   it('POST /payments/intents — creates intent for status test', async () => {
@@ -453,7 +453,7 @@ describe('Payments (e2e)', () => {
   });
 
   // ══════════════════════════════════════════════════
-  // M13.1 — Order Balance in getOrderPayments
+  // Order Balance in getOrderPayments
   // ══════════════════════════════════════════════════
 
   it('GET /pos/orders/:id/payments — returns balance info', async () => {
@@ -470,7 +470,7 @@ describe('Payments (e2e)', () => {
   });
 
   // ══════════════════════════════════════════════════
-  // M13.1 — Chef cannot create manual-reference
+  // Chef cannot create manual-reference
   // ══════════════════════════════════════════════════
 
   it('POST /payments/manual-reference — chef gets 403', async () => {

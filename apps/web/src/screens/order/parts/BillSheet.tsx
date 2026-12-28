@@ -1,5 +1,5 @@
 /**
- * T14 phase 3 — Print bill (drawing Bill-Phone; the laptop uses the same sheet in the middle).
+ * Print bill (drawing Bill-Phone; the laptop uses the same sheet in the middle).
  *
  * Step 1, the bill as the guest will see it, from the order on screen: "This is a bill, not a
  * receipt", the printer it goes to, Split this bill, and the one filled "Print bill · UGX …".
@@ -80,7 +80,7 @@ export function savePdf(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-/** The paper's lines, from T13's 80 mm HTML (bold lines marked). */
+/** The paper's lines, from the 80 mm HTML (bold lines marked). */
 export function paperLines(html: string): Array<{ text: string; bold: boolean }> {
   const doc = new DOMParser().parseFromString(html, "text/html");
   return Array.from(doc.body.querySelectorAll("div")).map((d) => ({ text: (d.textContent ?? "").replace(/ /g, " ").trim(), bold: d.classList.contains("b") }));

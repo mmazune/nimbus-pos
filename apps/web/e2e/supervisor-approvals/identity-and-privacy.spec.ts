@@ -5,7 +5,7 @@ import { gotoApprovals, queueRows } from "./approvals-fixtures";
 
 /** A row title must be a human/operational label — never a bare UUID/cuid. */
 
-// T1 (26 Nov 2026): Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
+// Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
 // History, one list, a side panel). Same routes and decisions; selectors updated.
 
 const RAW_ID = /^[0-9a-f]{20,}$/i;

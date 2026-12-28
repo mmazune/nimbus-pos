@@ -9,7 +9,7 @@ import {
   uiLogin,
 } from "./fixtures";
 
-// T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+// The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
 // Lifecycle mutations share table/reservation state → serialise.
 test.describe.serial("Supervisor Reservations — arriving actions", () => {
   let token: string;
@@ -33,7 +33,8 @@ test.describe.serial("Supervisor Reservations — arriving actions", () => {
   });
 
   test("seat at a free table, and no-show is unavailable once seated", async ({ page }) => {
-    const table = await apiCreateQaTable(4);
+    // A fresh two-seat table, so at least one free table fits the party of two.
+    await apiCreateQaTable(2);
     const res = await apiCreateReservation({ token, label: `Seat ${Date.now()}`, minutesFromNow: 90 });
     await gotoReservations(page);
     await openReservationByName(page, res.customerName);
@@ -42,9 +43,10 @@ test.describe.serial("Supervisor Reservations — arriving actions", () => {
     await page.getByRole("button", { name: "Confirm booking" }).click();
     await expect(page.getByText("Booking confirmed.").first()).toBeVisible();
 
-    // Seat at the fresh QA table, offered among the free tables that fit.
+    // The panel offers the best-fitting free tables and picks the first; seat there. (The demo
+    // venue has more two-seaters than the panel shows, so a named table may not be among them.)
     const panel = page.locator("[data-res-panel]");
-    await panel.getByRole("button", { name: new RegExp(`^${table.label}`) }).click();
+    await expect(panel.getByText(/^Free now, seats /)).toBeVisible();
     await panel.getByRole("button", { name: /^Seat at / }).click();
     await expect(panel.getByText(/^Seated at /)).toBeVisible();
 

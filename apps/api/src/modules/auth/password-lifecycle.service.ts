@@ -14,12 +14,12 @@ import { AuditService } from '../../common/audit';
 import { ForgotPasswordDto, ResetPasswordDto, ForcePasswordChangeDto } from './dto';
 
 /**
- * BG1 — Password lifecycle.
+ * Password lifecycle.
  *  - forgotPassword (public)  → issues a single-use reset token
  *  - resetPassword (public)   → consumes a reset token + sets new password
  *  - forcePasswordChange (auth) → for must_change_password=true users on first login
  *
- * B6.7 — adminForceReset / getForceResetStatus (auth) → Manager/Owner-triggered
+ * AdminForceReset / getForceResetStatus (auth) → Manager/Owner-triggered
  * credential reset. Design rationale: reuse of PasswordResetToken/FORCE_RESET_BY_ADMIN, the
  * delivery-channel gap, rate limits, session-invalidation timing.
  */
@@ -162,7 +162,7 @@ export class PasswordLifecycleService {
     const passwordHash = await bcrypt.hash(newPassword, this.SALT_ROUNDS);
 
     await this.prisma.$transaction(async (tx) => {
-      // T15: spent once even when two tills (or a till and a link) try at the same moment.
+      // Spent once even when two tills (or a till and a link) try at the same moment.
       const spent = await tx.passwordResetToken.updateMany({
         where: { id: record.id, consumedAt: null, invalidatedAt: null },
         data: { consumedAt: new Date() },
@@ -257,7 +257,7 @@ export class PasswordLifecycleService {
   }
 
   /**
-   * B6.7 — Manager/Owner-triggered credential reset (CREDENTIAL_RESET.md).
+   * Manager/Owner-triggered credential reset (CREDENTIAL_RESET.md).
    *
    * Generates a single-use PasswordResetToken (purpose=FORCE_RESET_BY_ADMIN,
    * 30-minute TTL), invalidates any previous live token for the same subject,
@@ -419,7 +419,7 @@ export class PasswordLifecycleService {
   }
 
   /**
-   * B6.7 — GET .../credential-reset status. Never returns a token value (there
+   * GET.../credential-reset status. Never returns a token value (there
    * is none to return — see adminForceReset's docblock).
    */
   async getForceResetStatus(subjectUserId: string) {

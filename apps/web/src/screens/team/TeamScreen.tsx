@@ -1,10 +1,10 @@
 /**
- * T8 phase 6 — Team (drawings Supervisor-Team, Supervisor-Team-Phone): each waiter with the tables
+ * Team (drawings Supervisor-Team, Supervisor-Team-Phone): each waiter with the tables
  * they hold now and what they sold today; tap a person to see their tables, pick the ones to move,
- * pick who takes them, and move them (T2's transfer-server for each bill, as Change waiter does).
+ * pick who takes them, and move them (the transfer-server for each bill, as Change waiter does).
  *
- * T14 phase 2: "On now" and "on since 16:02" come from T13's GET /api/shifts/on-now; tables move
- * only to someone on shift. "Later today" and "Off" are still left out (there is no rota: T14
+ * "On now" and "on since 16:02" come from the GET /api/shifts/on-now; tables move
+ * only to someone on shift. "Later today" and "Off" are still left out (there is no rota
  * report). Without pos:shift:read the screen falls back to who holds tables. "Sold today" adds the bills
  * each person opened today among the newest 200 of the branch (the order list has no date filter),
  * and says so when the list was cut.
@@ -51,7 +51,7 @@ export function TeamScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  // T14 phase 2: who is on shift now (T13's GET /api/shifts/on-now). A person without
+  // Who is on shift now (the GET /api/shifts/on-now). A person without
   // pos:shift:read gets 403: the screen falls back to who holds tables, as before.
   const onNowQ = useQuery({
     queryKey: ["supervisor", "team", "on-now", branchId],
@@ -137,7 +137,7 @@ export function TeamScreen() {
           label="Who"
           options={[
             ...(onNow ? [{ key: "now", label: `On now · ${onNow.length}` }] : []),
-            // T14: three segments fit a phone: the short words there (the third was cut at 390).
+            // Three segments fit a phone: the short words there (the third was cut at 390).
             { key: "tables", label: wide.phone ? `Tables · ${holding.length}` : `Holding tables · ${holding.length}` },
             { key: "everyone", label: wide.phone ? "All" : "Everyone" },
           ]}

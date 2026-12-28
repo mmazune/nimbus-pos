@@ -1,5 +1,5 @@
 /**
- * T8 — where a person lands after signing in on a touch terminal, and the terminal's own memory.
+ * Where a person lands after signing in on a touch terminal, and the terminal's own memory.
  *
  * The station keys hold only what the terminal is (its branch and venue name) and who locked it
  * (a name and a time); never a PIN, a token or a password.
@@ -21,7 +21,7 @@ export const STATION_BRANCH_KEY = "nimbus.stationBranchId";
 export const STATION_VENUE_KEY = "nimbus.stationVenueName";
 export const LOCKED_BY_KEY = "nimbus.lockedBy";
 
-/** The store keeper (job role STOCK_MANAGER) lands on Requests (T8 phase 5). */
+/** The store keeper (job role STOCK_MANAGER) lands on Requests. */
 export function isStoreKeeper(user: AuthMeResponse | null) {
   return Boolean(user?.roles.some((r) => r.jobRole?.toUpperCase() === "STOCK_MANAGER" || r.name?.toUpperCase() === "STOCK MANAGER"));
 }

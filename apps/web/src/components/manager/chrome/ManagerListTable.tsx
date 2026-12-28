@@ -6,7 +6,7 @@ import { operationalIcons, operationalIconSizes, operationalIconWeights } from "
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The Odoo **C4 list view** rebuilt natively (Track B3, reference screenshot
+ * The Odoo **C4 list view** rebuilt natively (reference screenshot
  * `05-invoices-list-view.jpg`): a dense header row, right-aligned numerics, a
  * status pill column, an **optional-column gear at the far right of the header**,
  * and a column-totals row where — and only where — a total can be computed

@@ -22,10 +22,10 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.3 — Manager Accounting → Bank: Bank accounts, Bank statements,
+ * Manager Accounting → Bank: Bank accounts, Bank statements,
  * Reconciliation. Bank accounts and Bank statements stay strictly READ-ONLY.
  * **Reconciliation gained real Match/Skip/Complete controls in Track B5.7**
- * (2026-08-22) — PERMS-2 resolved the `:match`/`:create` permissions B5.3
+ * — PERMS-2 resolved the `:match`/`:create` permissions
  * found Manager lacked, and B5.7 built the workbench on top of them.
  * Starting a NEW reconciliation (creating a bank account, importing a
  * statement) remains deliberately undeferred — see `ACCOUNTING_DENIED_WRITES`.
@@ -226,7 +226,7 @@ test.describe("Manager accounting — Reconciliation", () => {
     await expect(statusPipeline(page)).toBeVisible();
     await expect(page.getByRole("link", { name: "Reconciliation" })).toBeVisible();
     await expect(page.locator("main")).toContainText(/Difference/i);
-    // INVERTED (Track B5.7): Match/Skip render on an UNMATCHED line while the
+    // INVERTED: Match/Skip render on an UNMATCHED line while the
     // reconciliation is OPEN/IN_PROGRESS; COMPLETED renders neither (see the
     // dedicated write-lifecycle describe block below for a test that pins a
     // specific fixture and exercises match/skip/complete for real). This
@@ -289,7 +289,7 @@ test.describe("Manager accounting — Reconciliation", () => {
  * The same read-only guarantee `menu-and-read-only.spec.ts` proves for the
  * B5.1 dashboard and B5.2 Customers/Vendors surfaces, re-proven here for all
  * three Bank surfaces AT LIST LEVEL. Reconciliation's Match/Skip/Complete
- * controls (Track B5.7) only render inside a selected reconciliation's
+ * controls only render inside a selected reconciliation's
  * detail, never on this list — so this sweep still holds; the dedicated
  * write-lifecycle describe block below opens a record and positively
  * asserts the controls exist there instead.
@@ -368,7 +368,7 @@ test.describe("Manager accounting is read-only on the B5.3 Bank LIST views", () 
 });
 
 /**
- * Track B5.7 (2026-08-22) — Bank reconciliation write coverage. A bank
+ * Bank reconciliation write coverage. A bank
  * account, a one-line statement, a matching manual entry and a fresh OPEN
  * reconciliation are all created live via the API (self-contained QA data),
  * then driven through match -> complete THROUGH THE REAL UI. Separately
@@ -378,7 +378,7 @@ test.describe("Manager accounting is read-only on the B5.3 Bank LIST views", () 
  * was found and fixed because of this exact behaviour; this test is the
  * regression guard for that fix.
  */
-test.describe.serial("Manager accounting — Bank reconciliation write lifecycle (Track B5.7)", () => {
+test.describe.serial("Manager accounting — Bank reconciliation write lifecycle", () => {
   test("match a line on a freshly-OPEN reconciliation (not yet IN_PROGRESS) through the real UI, then complete it", async ({
     page,
   }) => {

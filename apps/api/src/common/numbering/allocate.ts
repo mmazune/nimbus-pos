@@ -6,7 +6,7 @@ type Db = {
 };
 
 /**
- * T13 phase 2 — every numbered thing takes its number from one allocator.
+ * Every numbered thing takes its number from one allocator.
  *
  * The number is the next value of a counter row per (scope, kind) in `number_counters`, moved
  * by one UPDATE that also takes the highest number already in the table: so two callers at the

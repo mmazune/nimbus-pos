@@ -25,7 +25,7 @@ import {
 } from './dto';
 
 /**
- * BG7 — HMS Integration façade.
+ * HMS Integration façade.
  *
  * All routes are exclusively API-key authenticated via `ApiKeyAuthGuard`.
  * The guard populates `req.user.permissions = ['hms:read:*', ...keyScopes]`

@@ -3,13 +3,13 @@ import { Prisma } from '@prisma/client';
 /**
  * Allocates the next `ORD-xxxxxx` number for a branch inside an open transaction.
  *
- * Event quick sales only (H1). The legacy `OrdersService.generateOrderNumber` stays as it
+ * Event quick sales only. The legacy `OrdersService.generateOrderNumber` stays as it
  * is for the restaurant flow. Two tills selling at once used to read the same "latest"
  * number; here a transaction-scoped advisory lock keyed on the branch serialises
  * allocation, and the highest existing number is read with MAX over the numeric part
  * (not "latest by created_at"), so odd historic numbers cannot reset the counter.
  *
- * H1F: the MAX is over a NUMERIC expression that has its own index
+ * The MAX is over a NUMERIC expression that has its own index
  * (`orders_branch_id_order_number_numeric_idx`, migration 20261121100000), so the query
  * reads one row however many orders the branch holds while the lock is held. The
  * expression in the query must stay identical to the index's. NUMERIC cannot overflow, so

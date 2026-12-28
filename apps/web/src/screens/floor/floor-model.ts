@@ -46,7 +46,7 @@ export type FloorReservationApi = {
   partySize?: number | null;
 };
 
-/** `GET /api/areas` (T2): the branch's areas, in the manager's order, with their tables. */
+/** `GET /api/areas`: the branch's areas, in the manager's order, with their tables. */
 export type FloorAreaApi = {
   id: string;
   name: string;
@@ -55,7 +55,7 @@ export type FloorAreaApi = {
   tables?: ReadonlyArray<{ id: string; label?: string | null; isTab?: boolean | null; tabNote?: string | null; joinedToTableId?: string | null }> | null;
 };
 
-/** `GET /api/floor/state` (T2): each table's state, derived on the server, never written. */
+/** `GET /api/floor/state`: each table's state, derived on the server, never written. */
 export type FloorStateApi = {
   at?: string;
   tables?: ReadonlyArray<{
@@ -84,7 +84,7 @@ export type FloorTile = {
   label: string;
   areaKey: string;
   areaName: string;
-  /** A bar tab (T2): numbered "Tab n", with an optional note. */
+  /** A bar tab: numbered "Tab n", with an optional note. */
   isTab?: boolean;
   tabNote?: string;
   state: TableState;
@@ -187,7 +187,7 @@ export function buildFloorTiles(source: FloorSource, viewer: FloorViewer, now: D
     if (!prev || at < prev.at) bookingByTable.set(tableId, { at, party: r.partySize ?? undefined });
   }
 
-  // Server areas (T2): which area each table is in, and whether it is a tab.
+  // Server areas: which area each table is in, and whether it is a tab.
   const areaOf = new Map<string, { area: FloorAreaApi; isTab: boolean; tabNote?: string }>();
   for (const a of source.areas ?? []) {
     for (const t of a.tables ?? []) areaOf.set(t.id, { area: a, isTab: Boolean(t.isTab), tabNote: t.tabNote?.trim() || undefined });

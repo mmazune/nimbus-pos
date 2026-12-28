@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// T15 phase 2: the reach register, measured on the code as it is. Read-only; removes nothing.
-//
+// The reach register, measured on the code as it is. Read-only; removes nothing.
 // For every module in apps/api/src/modules it counts:
 //   routes       the module's own routes (controller prefix + method path)
 //   callers      other modules that import from it

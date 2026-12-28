@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 /**
- * Reach a table on T1's Floor the way a person does, then tap it.
+ * Reach a table on the Floor the way a person does, then tap it.
  * Terminal: if the tile is not on screen, tap each area chip until it is.
  * Phone: "All tables", then step through the areas with ›.
  */
@@ -24,7 +24,7 @@ export async function showTable(page: Page, tableId: string) {
 export async function tapTable(page: Page, tableId: string, how: "click" | "tap" = "click") {
   const tile = page.locator(`[data-floor-table-id="${tableId}"]`).first();
   await expect(page.locator("[data-floor-grid]").first()).toBeVisible();
-  // T8: a waiter's Floor opens on "My tables"; a free table is under "All tables".
+  // A waiter's Floor opens on "My tables"; a free table is under "All tables".
   if (!(await tile.isVisible())) {
     const allTab = page.getByRole("tab", { name: /^All (tables|tabs)$/ });
     if (await allTab.count()) await allTab.first().click();

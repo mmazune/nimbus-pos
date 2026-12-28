@@ -12,7 +12,7 @@ import { getManagerKpiBinding } from "@/lib/manager/dashboard-model";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Manager dashboard card (Track B2) — the Odoo **C10 journal-card** skeleton
+ * Manager dashboard card — the Odoo **C10 journal-card** skeleton
  * (Odoo reference screenshots `02` / `16`), rebuilt
  * natively in Nimbus tokens. Observed skeleton, cloned faithfully:
  *

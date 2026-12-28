@@ -33,7 +33,7 @@ interface ActorMeta {
 }
 
 /**
- * BG5 — Audit actions emitted by the device / printer / terminal registry.
+ * Audit actions emitted by the device / printer / terminal registry.
  * Same `AuditLog` table the BG2 audit timeline reads from, so device history
  * is automatically picked up by `/api/audit/timeline`.
  */
@@ -53,7 +53,7 @@ const HISTORY_ACTIONS = Object.values(DEVICE_AUDIT_ACTIONS);
 const DEVICE_AUDIT_ENTITY = 'device';
 
 /**
- * BG5 — Device / Printer / Terminal Registry service.
+ * Device / Printer / Terminal Registry service.
  *
  * Pure registry/configuration layer. No physical hardware integration is
  * attempted — printer routes and terminal pairings are metadata only and are

@@ -1,4 +1,4 @@
-// T13 phase 2 — real case: no number clashes anywhere.
+// Real case: no number clashes anywhere.
 // On one fresh branch, 50 of each numbered thing are made at the same instant: ledger entries,
 // invoices, vendor bills, shifts, requests for approval, store requests, purchase orders,
 // deliveries, stock counts and reservations. Every answer is 201, no number repeats, and the
@@ -66,7 +66,7 @@ async function fifty(
   return nums;
 }
 
-describe('No number clashes anywhere (T13 phase 2)', () => {
+describe('No number clashes anywhere', () => {
   it('50 ledger entries at once', async () => {
     const cash = await w.prisma.account.findUniqueOrThrow({
       where: { orgId_code: { orgId: w.orgId, code: '1000' } },
@@ -184,7 +184,7 @@ describe('No number clashes anywhere (T13 phase 2)', () => {
   // Each kind's 50 at once; the kinds one after another (macOS accepts 128 waiting connections,
   // so 200 sockets opened at the same instant are reset by the machine, not the API).
   it('50 store requests, 50 purchase orders, 50 deliveries and 50 counts, each 50 at once', async () => {
-    // T15 (RF S4): one item is on at most one open count per store, so each of the 50 counts
+    // One item is on at most one open count per store, so each of the 50 counts
     // counts its own item; what is under test here is still the 50 numbers at once.
     const countItems: string[] = [];
     for (let i = 0; i < N; i++) {

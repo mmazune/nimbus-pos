@@ -6,7 +6,7 @@ import { ReportsModule } from '../reports/reports.module';
 import { DocumentsModule } from '../documents/documents.module';
 
 /**
- * BG6 — Unified export/download facade module.
+ * Unified export/download facade module.
  *
  * Re-exports a normalisation layer over `ReportsService` and
  * `DocumentsService`. No new schema, no new generators — pure facade.

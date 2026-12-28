@@ -19,7 +19,7 @@ import { useManagerBranch } from "@/lib/manager/branch-context";
 import { useForecast, useRefreshForecast } from "@/lib/manager/accounting-configuration-queries";
 
 /**
- * Accounting → Reporting → Forecast — Track B5.6 (2026-08-22).
+ * Accounting → Reporting → Forecast.
  *
  * `GET /franchise/forecast` returns a single `ForecastRun` object. **This is
  * the one B5.6 surface with no POST/PATCH anywhere** — the mutation this

@@ -49,7 +49,7 @@ export function BackOfficeShell(props: BackOfficeShellProps) {
   const waiting = useBoQuery<Waiting>(["approvals", "waiting"], role && answers ? "/api/approval-requests?scope=waiting" : null, {
     refetchMs: 30_000,
   });
-  // The alert engine's badges (T9 phase 2): open alerts for this person, by the section they belong to.
+  // The alert engine's badges: open alerts for this person, by the section they belong to.
   const alerts = useAlertCounts(Boolean(role));
 
   useEffect(() => {

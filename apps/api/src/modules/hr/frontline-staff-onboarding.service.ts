@@ -9,7 +9,7 @@ import { FrontlineStaffOnboardDto } from './dto';
 import { JobRole } from '@prisma/client';
 
 /**
- * BG1 / BG1.1 — Frontline Staff One-Call Onboarding (PIN-first).
+ * Frontline Staff One-Call Onboarding (PIN-first).
  *
  * Orchestrates User + UserRole + Membership + Employee creation in a single
  * Prisma transaction, then (optionally, post-commit) issues a Quick PIN.
@@ -68,7 +68,7 @@ export class FrontlineStaffOnboardingService {
       if (!dto.email) {
         throw new BadRequestException('email is required when enablePasswordLogin=true');
       }
-      // T6: nobody sets another person's password. The person sets it themselves with
+      // Nobody sets another person's password. The person sets it themselves with
       // the one-time password-setup token this call returns.
       if (dto.temporaryPassword) {
         throw new BadRequestException({
@@ -104,7 +104,7 @@ export class FrontlineStaffOnboardingService {
         include: { memberships: true, userRoles: { include: { role: true } } } as any,
       });
       if (existingUser) {
-        // RT6 R24: frontline onboarding hands the manager the person's PIN and password setup
+        // Frontline onboarding hands the manager the person's PIN and password setup
         // tokens, so it never takes an existing person who holds any other kind of role (an
         // owner, a manager, an accountant): their session would carry those rights.
         const roles = ((existingUser as any).userRoles ?? []) as Array<{

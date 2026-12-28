@@ -8,12 +8,12 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.6 (2026-08-22) — Manager Accounting → Reporting (Budgets vs
+ * Manager Accounting → Reporting (Budgets vs
  * actuals, Demand calendar, Forecast) + Configuration (Chart of accounts,
  * Cost centres, Posting source maps, Tax configuration).
  *
  * **This is the WRITE-ENABLED counterpart to every read-only spec elsewhere
- * in this directory.** PERMS-2 (2026-08-21) resolved PC-01/PC-02 — Manager
+ * in this directory.** PERMS-2 resolved PC-01/PC-02 — Manager
  * now holds the full accounting read+write permission set — and these seven
  * surfaces are the first to carry a real create/edit/archive affordance.
  * `menu-and-read-only.spec.ts`'s own "no write request" checks are scoped to
@@ -52,7 +52,7 @@ test.describe("Manager accounting — B5.6 surfaces render with zero console err
   });
 });
 
-test.describe("Manager accounting — Budgets vs actuals (B5.6)", () => {
+test.describe("Manager accounting — Budgets vs actuals", () => {
   test("New budget opens a create dialog with a dynamic line-item editor", async ({ page }) => {
     await managerLogin(page);
     await page.goto(ACCOUNTING_ROUTES.budgets);
@@ -110,7 +110,7 @@ test.describe("Manager accounting — Budgets vs actuals (B5.6)", () => {
   });
 });
 
-test.describe("Manager accounting — Demand calendar (B5.6)", () => {
+test.describe("Manager accounting — Demand calendar", () => {
   test("New entry opens a create dialog; Save changes is disabled until the window is valid", async ({ page }) => {
     await managerLogin(page);
     await page.goto(ACCOUNTING_ROUTES.demandCalendar);
@@ -169,7 +169,7 @@ test.describe("Manager accounting — Demand calendar (B5.6)", () => {
   });
 });
 
-test.describe("Manager accounting — Forecast (B5.6)", () => {
+test.describe("Manager accounting — Forecast", () => {
   test("Refresh forecast opens a confirm dialog naming refresh=true, not a POST", async ({ page }) => {
     await managerLogin(page);
     await page.goto(ACCOUNTING_ROUTES.forecast);
@@ -192,7 +192,7 @@ test.describe("Manager accounting — Forecast (B5.6)", () => {
   });
 });
 
-test.describe("Manager accounting — Chart of accounts + Cost centres (B5.6)", () => {
+test.describe("Manager accounting — Chart of accounts + Cost centres", () => {
   test("Chart of accounts labels itself organisation data and offers only Create, no edit/archive control", async ({
     page,
   }) => {
@@ -222,7 +222,7 @@ test.describe("Manager accounting — Chart of accounts + Cost centres (B5.6)", 
   });
 });
 
-test.describe("Manager accounting — Posting source maps + Tax configuration (B5.6)", () => {
+test.describe("Manager accounting — Posting source maps + Tax configuration", () => {
   test("Posting source maps offers Edit per row but no create control — rows are seed/system-created", async ({
     page,
   }) => {

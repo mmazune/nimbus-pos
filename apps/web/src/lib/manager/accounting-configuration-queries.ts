@@ -48,7 +48,6 @@ import { managerQueryKey } from "@/lib/manager/state";
 
 /**
  * Accounting Configuration + Reporting — WRITE-ENABLED React Query bindings,
- * Track B5.6 (2026-08-22).
  *
  * A deliberately SEPARATE file from `accounting-surface-queries.ts`, which
  * only ever mounts `useQuery` — this one also mounts `useMutation`, the

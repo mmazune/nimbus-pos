@@ -8,7 +8,7 @@ export const getServerSideProps: GetServerSideProps = async () => ({
 });
 
 /**
- * T1 phase 2: the kit Reservations screen (drawing Reservations-Supervisor)
+ * The kit Reservations screen (drawing Reservations-Supervisor)
  * replaces the Prompt 4B workspace page. Same endpoints, same transitions.
  */
 export default function SupervisorReservationsPage() {

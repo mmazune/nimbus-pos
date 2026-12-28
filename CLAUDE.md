@@ -14,8 +14,7 @@ Money is exact (Decimal), every sensitive write is audited, and business data is
 |---|---|
 | `apps/api` | NestJS API. `src/modules/<module>` holds each module; unit tests sit beside the code as `*.spec.ts`; e2e tests are `test/*.e2e-spec.ts` |
 | `apps/web` | Next.js web app. New screens go in `src/screens/`, built only from the kit in `src/components/kit/` (tokens in `src/styles/kit-tokens.css`); Playwright suites in `e2e/` |
-| `packages/db` | `prisma/schema.prisma`, `prisma/migrations/`, `prisma/seed.ts`, `prisma/demo-import.ts` |
-| `demo-data/` | CSV demo dataset read by `demo-import.ts` |
+| `packages/db` | the models by subject in `prisma/models/` (read and edit these); `prisma/schema.prisma`, built from them by `node tools/build-schema.mjs` (never edit it); `prisma/migrations/`; `prisma/rights.ts` (every right, one line each); `prisma/seed.ts`; `demo-venue/` (the demo venue, Tapas Downtown) |
 | `design/screens/` | The approved drawings every screen is built to (`README.md` there has the rules) |
 | `design/dashboards/` | The dashboard prototype the dashboard work starts from |
 | `docs/direction/` | Decisions, roadmap and direction v3: what to build and why |
@@ -67,7 +66,7 @@ loadmaster run api-e2e
 
 Drop your databases when you are done: `psql -h 127.0.0.1 -p 55432 -U postgres -c "DROP DATABASE <track>_e2e"`. If the container `nimbus-pg` does not exist at all, create it once: `docker run -d --name nimbus-pg -p 127.0.0.1:55432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine`. Never Neon, never a `.env*` file. `<track>` is the ID of the prompt you are running (`k12`, `t14`, …).
 
-The browser suites in `apps/web/e2e/` (Playwright, `apps/web/playwright.config.ts`) need a whole stack: API and web on your ports, seed and demo import, base URLs in `PW_BASE_URL` and `PW_API_URL`. They have no loadmaster task in this tree and are not the default e2e run; a prompt that needs them says so.
+The browser suites in `apps/web/e2e/` (Playwright, `apps/web/playwright.config.ts`) need a whole stack: API and web on your ports, a fresh demo venue (`e2e/t8/stack.sh` loads it), base URLs in `PW_BASE_URL` and `PW_API_URL`. Set `STACK_API_PORT`, `STACK_WEB_PORT` and `STACK_TRACK` in the shell, then: `loadmaster run web-rebuild` (build and start the web on your port), `browser -- <specs>`, `browser-suites -- 1 <label>` (every suite, parts A to E), `browser-probe -- <script>`, `web-stop`. They are not the default e2e run; a prompt that needs them says so.
 
 ## Running the apps
 

@@ -9,10 +9,10 @@ import type {
 } from "./reports-types";
 
 /**
- * Manager Reports — presentation model (Track B4).
+ * Manager Reports — presentation model.
  *
  * This file exists almost entirely to stop ONE class of defect: rendering a
- * number under a label that does not describe it. That is exactly what B3-D1
+ * number under a label that does not describe it. That is exactly what
  * was (the ex-tax figure under a tax-inclusive label), and a report summary is
  * a far richer opportunity to repeat it — 24 generators, ~90 distinct summary
  * keys, money and counts and percentages side by side in the same flat object.
@@ -56,7 +56,7 @@ export const MANAGER_REPORT_WINDOW_LABELS: Readonly<Record<ManagerReportWindow, 
  * `SUM(order.total)` — tax-INCLUSIVE — and `netSales` is `grossSales − taxTotal`
  * — ex-tax. A bare "Gross sales" / "Net sales" label is forbidden across the
  * Manager workspace, so each of these states its tax basis, matching the
- * wording B2's Sales card already uses. **Do not "fix" these back.**
+ * wording the Sales card already uses. **Do not "fix" these back.**
  */
 const MANAGER_SUMMARY_LABELS: Readonly<Record<string, string>> = {
   grossSales: "Sales (tax-inclusive)",
@@ -325,7 +325,7 @@ const MANAGER_REPORT_BREAKDOWNS: Readonly<Record<string, ManagerBreakdownSpec>> 
       plain("name", "Item"),
       count("quantitySold", "Quantity sold"),
       // Ex-tax: SUM(orderItem.subtotal). NOT the tax-inclusive basis the
-      // top-level grossSales uses (B4-F2).
+      // top-level grossSales uses.
       money("grossSales", "Gross sales (ex-tax)"),
     ],
   },

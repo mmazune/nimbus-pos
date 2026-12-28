@@ -51,7 +51,7 @@ import { describeRequest, REQUEST_ICON, REQUEST_WORD, RequestPanel, requestSince
  *   Alert        Acknowledge, then Mark resolved (notes)
  * Waiting = what needs a decision now; Done today = decided since midnight (leave,
  * swaps and alerts; discounts have no branch-wide list once decided).
- * T8: T6's requests for approval (till differences, refunds after the day, take-outs
+ * the requests for approval (till differences, refunds after the day, take-outs
  * above the limit) are listed above, in RequestsCard; "Approve on the spot with a PIN"
  * is the PinSheet on the asking device. Left out: Void and Take over rows (no request
  * kind exists for them yet).
@@ -249,9 +249,9 @@ export function ApprovalsScreen() {
   const oldest = waiting.length ? since(waiting[0].actionableAtIso) : "";
   const readAt = Math.min(...waitingQs.map((q) => q.dataUpdatedAt || Number.MAX_SAFE_INTEGER));
 
-  // T11: the requests asked on a device and the alerts passed up count too, so the header, the tab and
+  // The requests asked on a device and the alerts passed up count too, so the header, the tab and
   // the bar's badge say the same number.
-  // T14: the requests asked on a device are rows of this list (and the panel answers them).
+  // The requests asked on a device are rows of this list (and the panel answers them).
   const reqQ = useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: Boolean(token && branch), queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting"), refetchInterval: 5_000 });
   const reqs = reqQ.data ?? [];
   const asked = reqs.length;
@@ -306,7 +306,7 @@ export function ApprovalsScreen() {
       await Promise.all([...waitingQs, ...doneQs].map((q) => q.refetch()));
     } catch (e) {
       setFailure(errorText(e));
-      // J1: "answer it on its request" means this door is shut for this item: the approve button steps
+      // "answer it on its request" means this door is shut for this item: the approve button steps
       // down, and the lists are read again so the request's own row shows.
       const code = e instanceof ApiError ? String((e.details as { code?: unknown } | undefined)?.code ?? e.code ?? "") : "";
       if (code === "ANSWER_THE_REQUEST") {
@@ -541,7 +541,7 @@ export function ApprovalsScreen() {
       )}
     </Card>
   );
-  // T8: T6's requests for approval (asked on a device) sit above the older domains.
+  // the requests for approval (asked on a device) sit above the older domains.
   const list = (
     <div className="flex flex-col gap-kit-14">
       {view === "waiting" ? <AlertsCard /> : null}
@@ -588,7 +588,7 @@ export function ApprovalsScreen() {
         setNotice(words, tone);
         setSheet(null);
         go({ id: null });
-        // T14: a discount asked on a device is also a pending discount in the queue, hidden while its request
+        // A discount asked on a device is also a pending discount in the queue, hidden while its request
         // waits. Refresh both, or the queue's old copy shows as waiting once the request is answered.
         void qc.invalidateQueries({ queryKey: REQUESTS_KEY });
         void qc.invalidateQueries({ queryKey: ["supervisor", "approvals"] });
@@ -658,7 +658,7 @@ export function ApprovalsScreen() {
     return (
       <div className="flex flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14">
         {segmented}
-        {/* T14: on a phone the panel closes after an answer; the answer is said here (role=status). */}
+        {/* On a phone the panel closes after an answer; the answer is said here (role=status). */}
         {notice && !sheetNode ? (
           <div role="status">
             <Text variant="body" tone={noticeOf?.tone ?? "green"} strong>{notice}</Text>

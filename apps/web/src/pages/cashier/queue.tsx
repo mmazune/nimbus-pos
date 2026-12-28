@@ -1,7 +1,7 @@
 import type { GetServerSideProps } from "next";
 
 /**
- * Old route (K3 part 3): the cashier's queue retired into the Floor (open bills, Find bill, settle) and
+ * Old route: the cashier's queue retired into the Floor (open bills, Find bill, settle) and
  * Receipts (closed orders, receipt, refund). A bill or table named in the address stays chosen.
  */
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {

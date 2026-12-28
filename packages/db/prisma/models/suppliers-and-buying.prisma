@@ -1,0 +1,604 @@
+// Suppliers and buying: suppliers, purchase orders and deliveries, vendor bills, payments and
+// credit notes (payables), recurring bills and reminders, forecasts and buying suggestions.
+
+enum CounterpartyType {
+    INVENTORY_SUPPLIER
+    SERVICE_PROVIDER
+    UTILITY_PROVIDER
+    SUBSCRIPTION_VENDOR
+    CONTRACTOR
+    FREELANCER
+    ENTERTAINER
+    LANDLORD
+    OTHER
+}
+
+/// Vendor / supplier / counterparty used in accounts payable.
+model Supplier {
+    id               String           @id @default(cuid())
+    orgId            String           @map("org_id")
+    branchId         String?          @map("branch_id")
+    name             String
+    code             String?
+    counterpartyType CounterpartyType @default(INVENTORY_SUPPLIER) @map("counterparty_type")
+    contactName      String?          @map("contact_name")
+    email            String?
+    phone            String?
+    address          String?
+    taxId            String?          @map("tax_id")
+    paymentTermDays  Int?             @map("payment_term_days")
+    bankName         String?          @map("bank_name")
+    bankAccountNo    String?          @map("bank_account_no")
+    currencyCode     String           @default("USD") @map("currency_code")
+    isActive         Boolean          @default(true) @map("is_active")
+    notes            String?
+    metadata         Json?
+    createdAt        DateTime         @default(now()) @map("created_at")
+    updatedAt        DateTime         @updatedAt @map("updated_at")
+
+    organization      Organization           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch            Branch?                @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    vendorBills       VendorBill[]
+    vendorPayments    VendorPayment[]
+    creditNotes       CreditNote[]
+    recurringProfiles RecurringBillProfile[]
+    payableReminders  PayableReminder[]      @relation("ReminderSupplier")
+
+    @@unique([orgId, code])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([isActive])
+    @@index([orgId, isActive])
+    @@index([counterpartyType])
+    @@index([orgId, counterpartyType])
+    @@map("suppliers")
+}
+
+enum VendorBillStatus {
+    DRAFT
+    APPROVED
+    PARTIALLY_PAID
+    PAID
+    OVERDUE
+    CANCELLED
+}
+
+enum VendorBillSourceType {
+    MANUAL_SERVICE
+    GRN_LINKED
+    EXPENSE
+    RECURRING
+    ONE_OFF_EVENT
+    UTILITY
+    SUBSCRIPTION
+}
+
+/// A vendor/supplier bill (payable document). Supports GRN-originated, manual, recurring, and one-off event bills.
+model VendorBill {
+    id                 String               @id @default(cuid())
+    orgId              String               @map("org_id")
+    branchId           String?              @map("branch_id")
+    supplierId         String               @map("supplier_id")
+    billNumber         String               @map("bill_number")
+    status             VendorBillStatus     @default(DRAFT)
+    sourceType         VendorBillSourceType @map("source_type")
+    sourceDocumentId   String?              @map("source_document_id")
+    recurringProfileId String?              @map("recurring_profile_id")
+    billDate           DateTime             @map("bill_date") @db.Date
+    issueDate          DateTime             @map("issue_date") @db.Date
+    dueDate            DateTime             @map("due_date") @db.Date
+    servicePeriodStart DateTime?            @map("service_period_start") @db.Date
+    servicePeriodEnd   DateTime?            @map("service_period_end") @db.Date
+    currencyCode       String               @default("USD") @map("currency_code")
+    subtotal           Decimal              @default(0) @db.Decimal(12, 2)
+    taxAmount          Decimal              @default(0) @map("tax_amount") @db.Decimal(12, 2)
+    totalAmount        Decimal              @default(0) @map("total_amount") @db.Decimal(12, 2)
+    outstandingAmount  Decimal              @default(0) @map("outstanding_amount") @db.Decimal(12, 2)
+    approvedAt         DateTime?            @map("approved_at")
+    approvedById       String?              @map("approved_by_id")
+    notes              String?
+    metadata           Json?
+    createdAt          DateTime             @default(now()) @map("created_at")
+    updatedAt          DateTime             @updatedAt @map("updated_at")
+
+    organization     Organization              @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch           Branch?                   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    supplier         Supplier                  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+    approvedBy       User?                     @relation("VendorBillApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+    recurringProfile RecurringBillProfile?     @relation(fields: [recurringProfileId], references: [id], onDelete: SetNull)
+    lines            VendorBillLine[]
+    paymentAllocs    VendorPaymentAllocation[]
+    reminders        PayableReminder[]         @relation("ReminderBill")
+
+    @@unique([orgId, billNumber])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([supplierId])
+    @@index([status])
+    @@index([dueDate])
+    @@index([sourceType])
+    @@index([sourceDocumentId])
+    @@index([recurringProfileId])
+    @@index([orgId, status])
+    @@index([orgId, supplierId, status])
+    @@index([orgId, dueDate])
+    @@map("vendor_bills")
+}
+
+/// A single line item within a vendor bill.
+model VendorBillLine {
+    id           String   @id @default(cuid())
+    vendorBillId String   @map("vendor_bill_id")
+    orgId        String   @map("org_id")
+    description  String
+    quantity     Decimal  @db.Decimal(10, 3)
+    unitPrice    Decimal  @map("unit_price") @db.Decimal(12, 2)
+    taxRate      Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
+    taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(12, 2)
+    lineTotal    Decimal  @map("line_total") @db.Decimal(12, 2)
+    accountId    String?  @map("account_id")
+    costCenterId String?  @map("cost_center_id")
+    itemId       String?  @map("item_id")
+    metadata     Json?
+    createdAt    DateTime @default(now()) @map("created_at")
+    updatedAt    DateTime @updatedAt @map("updated_at")
+
+    vendorBill   VendorBill   @relation(fields: [vendorBillId], references: [id], onDelete: Cascade)
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@index([vendorBillId])
+    @@index([orgId])
+    @@map("vendor_bill_lines")
+}
+
+enum VendorPaymentStatus {
+    PENDING
+    POSTED
+    FAILED
+    CANCELLED
+}
+
+/// An AP payment applied against one or more approved vendor bills.
+model VendorPayment {
+    id              String              @id @default(cuid())
+    orgId           String              @map("org_id")
+    branchId        String?             @map("branch_id")
+    supplierId      String              @map("supplier_id")
+    paymentNumber   String              @map("payment_number")
+    status          VendorPaymentStatus @default(PENDING)
+    paymentDate     DateTime            @map("payment_date") @db.Date
+    currencyCode    String              @default("USD") @map("currency_code")
+    amount          Decimal             @db.Decimal(12, 2)
+    remainingAmount Decimal             @map("remaining_amount") @db.Decimal(12, 2)
+    paymentMethod   String              @map("payment_method")
+    reference       String?
+    journalEntryId  String?             @map("journal_entry_id")
+    paidById        String              @map("paid_by_id")
+    notes           String?
+    metadata        Json?
+    createdAt       DateTime            @default(now()) @map("created_at")
+    updatedAt       DateTime            @updatedAt @map("updated_at")
+
+    organization Organization              @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?                   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    supplier     Supplier                  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+    paidBy       User                      @relation("VendorPaymentPaidBy", fields: [paidById], references: [id], onDelete: Restrict)
+    journalEntry JournalEntry?             @relation(fields: [journalEntryId], references: [id], onDelete: SetNull)
+    allocations  VendorPaymentAllocation[]
+
+    @@unique([orgId, paymentNumber])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([supplierId])
+    @@index([status])
+    @@index([paymentDate])
+    @@index([orgId, supplierId])
+    @@index([orgId, status])
+    @@map("vendor_payments")
+}
+
+/// Tracks how much of a vendor payment was allocated to a specific bill.
+model VendorPaymentAllocation {
+    id              String   @id @default(cuid())
+    vendorPaymentId String   @map("vendor_payment_id")
+    vendorBillId    String   @map("vendor_bill_id")
+    orgId           String   @map("org_id")
+    amount          Decimal  @db.Decimal(12, 2)
+    createdAt       DateTime @default(now()) @map("created_at")
+
+    vendorPayment VendorPayment @relation(fields: [vendorPaymentId], references: [id], onDelete: Cascade)
+    vendorBill    VendorBill    @relation(fields: [vendorBillId], references: [id], onDelete: Restrict)
+    organization  Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@unique([vendorPaymentId, vendorBillId])
+    @@index([vendorPaymentId])
+    @@index([vendorBillId])
+    @@index([orgId])
+    @@map("vendor_payment_allocations")
+}
+
+enum CreditNoteStatus {
+    OPEN
+    PARTIALLY_APPLIED
+    FULLY_APPLIED
+    VOID
+}
+
+/// A vendor-issued credit note. Reduces payables owed to a supplier.
+model CreditNote {
+    id               String           @id @default(cuid())
+    orgId            String           @map("org_id")
+    branchId         String?          @map("branch_id")
+    supplierId       String           @map("supplier_id")
+    creditNoteNumber String           @map("credit_note_number")
+    status           CreditNoteStatus @default(OPEN)
+    issueDate        DateTime         @map("issue_date") @db.Date
+    expiryDate       DateTime?        @map("expiry_date") @db.Date
+    currencyCode     String           @default("USD") @map("currency_code")
+    totalAmount      Decimal          @map("total_amount") @db.Decimal(12, 2)
+    appliedAmount    Decimal          @default(0) @map("applied_amount") @db.Decimal(12, 2)
+    remainingAmount  Decimal          @map("remaining_amount") @db.Decimal(12, 2)
+    sourceBillId     String?          @map("source_bill_id")
+    reason           String?
+    notes            String?
+    metadata         Json?
+    createdAt        DateTime         @default(now()) @map("created_at")
+    updatedAt        DateTime         @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    supplier     Supplier     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+    @@unique([orgId, creditNoteNumber])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([supplierId])
+    @@index([status])
+    @@index([issueDate])
+    @@index([orgId, supplierId])
+    @@index([orgId, status])
+    @@map("credit_notes")
+}
+
+enum RecurrenceCadence {
+    WEEKLY
+    MONTHLY
+    QUARTERLY
+    ANNUALLY
+}
+
+/// A recurring bill profile for periodic obligations (rent, utilities, subscriptions, cleaning, etc.).
+model RecurringBillProfile {
+    id                  String               @id @default(cuid())
+    orgId               String               @map("org_id")
+    branchId            String?              @map("branch_id")
+    supplierId          String               @map("supplier_id")
+    profileName         String               @map("profile_name")
+    cadence             RecurrenceCadence
+    expectedAmount      Decimal              @map("expected_amount") @db.Decimal(12, 2)
+    currencyCode        String               @default("USD") @map("currency_code")
+    nextDueDate         DateTime             @map("next_due_date") @db.Date
+    leadDays            Int                  @default(7) @map("lead_days")
+    startDate           DateTime?            @map("start_date") @db.Date
+    endDate             DateTime?            @map("end_date") @db.Date
+    sourceType          VendorBillSourceType @default(RECURRING) @map("source_type")
+    description         String?
+    isActive            Boolean              @default(true) @map("is_active")
+    lastGeneratedAt     DateTime?            @map("last_generated_at")
+    lastGeneratedBillId String?              @map("last_generated_bill_id")
+    notes               String?
+    metadata            Json?
+    createdAt           DateTime             @default(now()) @map("created_at")
+    updatedAt           DateTime             @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    supplier     Supplier     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+    vendorBills  VendorBill[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([supplierId])
+    @@index([isActive])
+    @@index([cadence])
+    @@index([nextDueDate])
+    @@index([orgId, isActive])
+    @@index([orgId, branchId, cadence])
+    @@index([orgId, nextDueDate])
+    @@map("recurring_bill_profiles")
+}
+
+enum PayableReminderStatus {
+    PENDING
+    SENT
+    DISMISSED
+    EXPIRED
+}
+
+/// A payable reminder for upcoming due dates or service-period expirations.
+model PayableReminder {
+    id            String                @id @default(cuid())
+    orgId         String                @map("org_id")
+    branchId      String?               @map("branch_id")
+    supplierId    String?               @map("supplier_id")
+    vendorBillId  String?               @map("vendor_bill_id")
+    status        PayableReminderStatus @default(PENDING)
+    remindAt      DateTime              @map("remind_at")
+    dueDate       DateTime              @map("due_date") @db.Date
+    title         String
+    description   String?
+    dismissedAt   DateTime?             @map("dismissed_at")
+    dismissedById String?               @map("dismissed_by_id")
+    metadata      Json?
+    createdAt     DateTime              @default(now()) @map("created_at")
+    updatedAt     DateTime              @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    supplier     Supplier?    @relation("ReminderSupplier", fields: [supplierId], references: [id], onDelete: SetNull)
+    vendorBill   VendorBill?  @relation("ReminderBill", fields: [vendorBillId], references: [id], onDelete: SetNull)
+    dismissedBy  User?        @relation("ReminderDismissedBy", fields: [dismissedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([supplierId])
+    @@index([vendorBillId])
+    @@index([status])
+    @@index([remindAt])
+    @@index([dueDate])
+    @@index([orgId, status, remindAt])
+    @@index([orgId, branchId, status])
+    @@map("payable_reminders")
+}
+
+enum ForecastRunStatus {
+    PENDING
+    RUNNING
+    COMPLETED
+    FAILED
+}
+
+enum ForecastType {
+    BRANCH
+    ROLLUP
+    FRANCHISE
+}
+
+/// An advisory forecast computation run for a branch or franchise rollup.
+model ForecastRun {
+    id                   String            @id @default(cuid())
+    orgId                String            @map("org_id")
+    branchId             String?           @map("branch_id")
+    fiscalPeriodId       String?           @map("fiscal_period_id")
+    forecastType         ForecastType      @default(BRANCH) @map("forecast_type")
+    status               ForecastRunStatus @default(PENDING)
+    forecastHorizonStart DateTime          @map("forecast_horizon_start")
+    forecastHorizonEnd   DateTime          @map("forecast_horizon_end")
+    sourceWindowStart    DateTime          @map("source_window_start")
+    sourceWindowEnd      DateTime          @map("source_window_end")
+    assumptions          Json?
+    demandSignals        Json?             @map("demand_signals")
+    daypartSummaries     Json?             @map("daypart_summaries")
+    outputs              Json?
+    errorMessage         String?           @map("error_message")
+    createdById          String            @map("created_by_id")
+    completedAt          DateTime?         @map("completed_at")
+    createdAt            DateTime          @default(now()) @map("created_at")
+    updatedAt            DateTime          @updatedAt @map("updated_at")
+
+    organization           Organization            @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch                 Branch?                 @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    fiscalPeriod           FiscalPeriod?           @relation(fields: [fiscalPeriodId], references: [id], onDelete: SetNull)
+    createdBy              User                    @relation("ForecastRunCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+    procurementSuggestions ProcurementSuggestion[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([fiscalPeriodId])
+    @@index([status])
+    @@index([orgId, forecastType, status])
+    @@index([orgId, branchId, forecastHorizonStart, forecastHorizonEnd])
+    @@map("forecast_runs")
+}
+
+enum ProcurementSuggestionStatus {
+    PENDING
+    REVIEWED
+    DISMISSED
+    ACTIONED
+}
+
+enum DaypartType {
+    BREAKFAST
+    LUNCH
+    AFTERNOON
+    DINNER
+    LATE_NIGHT
+    ALL_DAY
+}
+
+enum ProcurementUrgency {
+    MONITOR
+    ORDER_NEXT_PO
+    STOCK_UP_BEFORE_EVENT
+    TRANSFER_FROM_BRANCH
+    URGENT_LOCAL_BUY
+}
+
+/// Non-destructive advisory procurement recommendation.
+model ProcurementSuggestion {
+    id                    String                      @id @default(cuid())
+    orgId                 String                      @map("org_id")
+    branchId              String                      @map("branch_id")
+    forecastRunId         String?                     @map("forecast_run_id")
+    inventoryItemId       String?                     @map("inventory_item_id")
+    demandCalendarEntryId String?                     @map("demand_calendar_entry_id")
+    supplierId            String?                     @map("supplier_id")
+    status                ProcurementSuggestionStatus @default(PENDING)
+    urgency               ProcurementUrgency          @default(MONITOR)
+    daypart               DaypartType?
+    suggestedQty          Decimal                     @map("suggested_qty") @db.Decimal(12, 3)
+    projectedUsage        Decimal?                    @map("projected_usage") @db.Decimal(12, 3)
+    currentStock          Decimal?                    @map("current_stock") @db.Decimal(12, 3)
+    inboundStock          Decimal?                    @map("inbound_stock") @db.Decimal(12, 3)
+    safetyStock           Decimal?                    @map("safety_stock") @db.Decimal(12, 3)
+    leadTimeDays          Int?                        @map("lead_time_days")
+    estimatedUnitCost     Decimal?                    @map("estimated_unit_cost") @db.Decimal(12, 2)
+    estimatedTotalCost    Decimal?                    @map("estimated_total_cost") @db.Decimal(14, 2)
+    priority              Int                         @default(1)
+    rationale             String
+    suggestedAction       String?                     @map("suggested_action")
+    reviewedById          String?                     @map("reviewed_by_id")
+    reviewedAt            DateTime?                   @map("reviewed_at")
+    reviewNotes           String?                     @map("review_notes")
+    metadata              Json?
+    createdAt             DateTime                    @default(now()) @map("created_at")
+    updatedAt             DateTime                    @updatedAt @map("updated_at")
+
+    organization        Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch              Branch               @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    forecastRun         ForecastRun?         @relation(fields: [forecastRunId], references: [id], onDelete: SetNull)
+    inventoryItem       InventoryItem?       @relation(fields: [inventoryItemId], references: [id], onDelete: SetNull)
+    demandCalendarEntry DemandCalendarEntry? @relation(fields: [demandCalendarEntryId], references: [id], onDelete: SetNull)
+    reviewedBy          User?                @relation("ProcurementSuggestionReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([forecastRunId])
+    @@index([inventoryItemId])
+    @@index([demandCalendarEntryId])
+    @@index([status])
+    @@index([urgency])
+    @@index([orgId, branchId, status])
+    @@index([orgId, branchId, urgency])
+    @@map("procurement_suggestions")
+}
+
+enum DemandCalendarType {
+    BRUNCH
+    SPORTS_NIGHT
+    DJ_NIGHT
+    PRIVATE_EVENT
+    HOLIDAY_RUSH
+    PROMOTION
+    LARGE_RESERVATION
+    CUSTOM
+}
+
+/// An explicit demand driver entry for a known future event/peak.
+model DemandCalendarEntry {
+    id               String             @id @default(cuid())
+    orgId            String             @map("org_id")
+    branchId         String             @map("branch_id")
+    eventId          String?            @map("event_id")
+    calendarType     DemandCalendarType @map("calendar_type")
+    daypart          DaypartType        @default(ALL_DAY)
+    title            String
+    dateStart        DateTime           @map("date_start") @db.Date
+    dateEnd          DateTime           @map("date_end") @db.Date
+    expectedCovers   Int?               @map("expected_covers")
+    demandMultiplier Decimal?           @map("demand_multiplier") @db.Decimal(5, 2)
+    revenueUpliftPct Decimal?           @map("revenue_uplift_pct") @db.Decimal(5, 2)
+    itemNotes        String?            @map("item_notes")
+    notes            String?
+    isActive         Boolean            @default(true) @map("is_active")
+    metadata         Json?
+    createdById      String             @map("created_by_id")
+    updatedById      String?            @map("updated_by_id")
+    createdAt        DateTime           @default(now()) @map("created_at")
+    updatedAt        DateTime           @updatedAt @map("updated_at")
+
+    organization           Organization            @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch                 Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    event                  Event?                  @relation(fields: [eventId], references: [id], onDelete: SetNull)
+    createdBy              User                    @relation("DemandCalendarCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+    updatedBy              User?                   @relation("DemandCalendarUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+    procurementSuggestions ProcurementSuggestion[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([eventId])
+    @@index([calendarType])
+    @@index([daypart])
+    @@index([dateStart])
+    @@index([dateEnd])
+    @@index([isActive])
+    @@index([orgId, branchId, dateStart, dateEnd])
+    @@index([orgId, branchId, calendarType, isActive])
+    @@map("demand_calendar_entries")
+}
+
+/// T6 — a simple purchase order: supplier, lines, expected price.
+model PurchaseOrder {
+    id           String   @id @default(cuid())
+    orgId        String   @map("org_id")
+    branchId     String   @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
+    supplierName String   @map("supplier_name")
+    status       String   @default("OPEN")
+    createdById  String   @map("created_by_id")
+    createdAt    DateTime @default(now()) @map("created_at")
+    updatedAt    DateTime @updatedAt @map("updated_at")
+
+    lines PurchaseOrderLine[]
+
+    @@index([branchId])
+    @@unique([branchId, number])
+    @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+    id                  String  @id @default(cuid())
+    purchaseOrderId     String  @map("purchase_order_id")
+    inventoryItemId     String  @map("inventory_item_id")
+    amount              Int
+    expectedCostPerBase Decimal @map("expected_cost_per_base") @db.Decimal(18, 6)
+
+    purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+
+    @@index([purchaseOrderId])
+    @@map("purchase_order_lines")
+}
+
+/// T6 — goods arriving, against an order or with none. Each line writes RECEIVE and moves the
+/// item's moving weighted average cost.
+model Delivery {
+    id              String   @id @default(cuid())
+    orgId           String   @map("org_id")
+    branchId        String   @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
+    storeId         String   @map("store_id")
+    purchaseOrderId String?  @map("purchase_order_id")
+    supplierName    String?  @map("supplier_name")
+    receivedById    String   @map("received_by_id")
+    createdAt       DateTime @default(now()) @map("created_at")
+
+    lines DeliveryLine[]
+
+    @@index([branchId])
+    @@unique([branchId, number])
+    @@map("deliveries")
+}
+
+model DeliveryLine {
+    id                  String   @id @default(cuid())
+    deliveryId          String   @map("delivery_id")
+    inventoryItemId     String   @map("inventory_item_id")
+    amount              Int
+    orderedAmount       Int?     @map("ordered_amount")
+    outcome             String
+    costPerBase         Decimal  @map("cost_per_base") @db.Decimal(18, 6)
+    expectedCostPerBase Decimal? @map("expected_cost_per_base") @db.Decimal(18, 6)
+    averageBefore       Decimal  @map("average_before") @db.Decimal(18, 6)
+    averageAfter        Decimal  @map("average_after") @db.Decimal(18, 6)
+    costChanged         Boolean  @default(false) @map("cost_changed")
+    changePct           Decimal? @map("change_pct") @db.Decimal(9, 2)
+
+    delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
+
+    @@index([deliveryId])
+    @@index([inventoryItemId, costChanged])
+    @@map("delivery_lines")
+}

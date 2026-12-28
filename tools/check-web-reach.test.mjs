@@ -1,4 +1,4 @@
-// K3 part 1: check:reach on a small tree laid out like apps/web. Run: node --test tools/check-web-reach.test.mjs
+// Check:reach on a small tree laid out like apps/web. Run: node --test tools/check-web-reach.test.mjs
 // Each way of reaching a file is planted once (static, `@/`, index, `import()`, `export from`, CSS
 // `@import`, a `.d.ts`), and so are the faults: a file nobody imports, a file named only in a comment,
 // and an import that points at nothing.

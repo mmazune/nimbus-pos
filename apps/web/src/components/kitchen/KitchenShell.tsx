@@ -17,7 +17,7 @@ export function useStations(): readonly string[] {
 
 export const ticketsKey = (branchId: string | null | undefined, stations: readonly string[]) => ["kitchen", "tickets", branchId, stations.join(",")] as const;
 
-/** The chef's and bartender's screen (T5): Tickets · Done · Sold out. Store waits for its engine. */
+/** The chef's and bartender's screen: Tickets · Done · Sold out. Store waits for its engine. */
 export function KitchenShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { accessToken, branchId, isAuthenticated, isLoading, isKitchen, isSupervisor, isManager, user, clearSession } = useAuth();

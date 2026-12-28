@@ -1,9 +1,7 @@
-// K4 part 5: the two written lists the keys test reads.
-//
+// The two written lists the keys test reads.
 // CODE_CHECKS: keys a service or controller checks in code (not by @Permissions). Each entry names
 // the file and the literal or constant the check uses; the test reads that file and fails if the
 // literal is not there, so the list cannot claim a check that does not exist.
-//
 // ROUTES_WITHOUT_KEY: every route that carries no @Permissions key, by pattern, with the reason it
 // needs none. A route with no key that matches no line here fails the test.
 

@@ -85,7 +85,7 @@ export class ShiftsController {
     );
   }
 
-  /** T13 phase 1: who is on shift now in this branch (the supervisor's Team). */
+  /** Who is on shift now in this branch (the supervisor's Team). */
   @Get('on-now')
   @Permissions('pos:shift:read')
   onNow(@Req() req: Request) {

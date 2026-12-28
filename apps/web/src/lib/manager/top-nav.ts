@@ -15,7 +15,7 @@ import { MANAGER_STAFF_ROUTES } from "./staff-route";
 type ManagerMenuGroupsByKey = Record<string, readonly OperationalTopNavGroup[] | undefined>;
 
 /**
- * The Accounting tree (Track B5.1) is owned by `lib/accounting/menu.ts`, not
+ * The Accounting tree is owned by `lib/accounting/menu.ts`, not
  * hand-written here, for two reasons the other four modules do not have:
  *
  * 1. Every row must cite a live-verified endpoint, and that check
@@ -49,12 +49,11 @@ const ACCOUNTING_TOP_NAV_GROUPS: readonly OperationalTopNavGroup[] = ACCOUNTING_
 }));
 
 /**
- * Grouped dropdown submenus per top-level Manager menu (Track B1,
- * B1(c)). Overview and Me stay direct-action
+ * Grouped dropdown submenus per top-level Manager menu. Overview and Me stay direct-action
  * menus with no dropdown, exactly as the roadmap table specifies. Every
  * `available: false` row is an HONEST not-yet state — B1 ships the menu TREE
  * (the labels the roadmap names), not the surfaces themselves; each later
- * phase (B3/B4/B6) replaces its rows with a real page, one at a time. The
+ * phase replaces its rows with a real page, one at a time. The
  * `available: true` row in each group is today's real M-P1 foundation page,
  * so the surface stays reachable while its tree is honestly incomplete.
  */
@@ -113,8 +112,8 @@ const MANAGER_MENU_GROUPS: ManagerMenuGroupsByKey = {
           available: true,
         },
         {
-          // Track B6 — invite Manager/Accountant-tier staff by email + temp
-          // password (closes C-31/C-22's onboarding:read/write gap).
+          // Invite Manager/Accountant-tier staff by email + temp
+          // password (closes C-31/the onboarding:read/write gap).
           key: "staff-invitations",
           label: "Invitations",
           href: MANAGER_STAFF_ROUTES.invitations,
@@ -182,12 +181,12 @@ const MANAGER_MENU_GROUPS: ManagerMenuGroupsByKey = {
       items: [{ key: "settings-dashboard", label: "Settings dashboard", href: "/manager/settings", available: true }],
     },
     {
-      // B6 (2026-08-22) built org settings (Currency/Tax/Rounding/Thresholds/
+      // B6 built org settings (Currency/Tax/Rounding/Thresholds/
       // Reservations & receipts/Attendance & inventory/Exchange rates) as sections
       // inside the one "Settings dashboard" row above — it did not add separate
       // menu rows for them, matching the section-rail pattern
       // ManagerSettingsScreen uses. The six rows below were the REST of the
-      // original roadmap's B6 scope, redirected to B6.6 (the B6
+      // original roadmap's B6 scope, redirected to B6.6 (the
       // supersession note).
       heading: "Configuration",
       items: [
@@ -230,7 +229,7 @@ export const managerTopNavMenus: readonly OperationalTopNavMenu[] = managerRoute
     return { key, label: route.label, href: route.href, match: route.match };
   }
 
-  // Track B3: grouped menus now carry the route's own `match` too. Without it,
+  // Grouped menus now carry the route's own `match` too. Without it,
   // `isMenuActive` falls back to exact-href comparison against the menu items,
   // which de-highlights the module the moment a sub-route adds URL state (an
   // order record, a selected employee). `managerRoutes` stays the single source

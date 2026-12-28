@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { api, apiRaw, as, openTable, pinSignIn, rule10, saveJson, shot, tableByLabel, terminal } from "./support";
 
 /**
- * T5 phase 3 — areas, tabs and moving people, from the Floor and the table actions sheet,
+ * Areas, tabs and moving people, from the Floor and the table actions sheet,
  * on the demo venue. Each move is checked on the server afterwards.
  */
 test.describe.configure({ mode: "serial" });
@@ -245,7 +245,7 @@ test("split the bill four ways from the table actions sheet", async ({ browser }
   await S.page.getByRole("dialog").getByRole("button", { name: "Make 2 bills" }).click();
   await expect.poll(async () => {
     const r = await api<{ data: Json[] }>(m, "GET", `/pos/orders?tableId=${(await tableByLabel("M06")).id}&excludeStatus=CLOSED,VOIDED`);
-    // T2: the first guest stays on the original bill; each other guest gets a bill of their own.
+    // The first guest stays on the original bill; each other guest gets a bill of their own.
     return { bills: r.data.length, kept: r.data.some((o) => o.id === m06?.id) };
   }, { timeout: 10_000 }).toEqual({ bills: 2, kept: true });
 

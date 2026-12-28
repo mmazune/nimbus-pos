@@ -1,4 +1,4 @@
-// T9 phase 3 — real case "The beef burger costs UGX 5,700".
+// Real case "The beef burger costs UGX 5,700".
 // The recipe drawn on Manager-Item (design/screens/html/Manager-Item.html): beef mince 150 g,
 // a bun, a cheese slice, lettuce 20 g, tomato 30 g, cooking oil 10 ml, frozen chips 180 g, at the
 // drawing's prices — UGX 5,700 to make, sold at 28,000: margin 22,300. Sarah the accountant sets
@@ -73,7 +73,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('The beef burger costs UGX 5,700 (T9 phase 3)', () => {
+describe('The beef burger costs UGX 5,700', () => {
   it('before any cost is set: no cost and no margin, and every ingredient is on "No cost yet"', async () => {
     const c = await http().get(`/api/cost/items/${burger}`).set(w.as(accountant.token));
     expect(c.status).toBe(200);

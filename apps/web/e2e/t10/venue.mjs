@@ -1,4 +1,4 @@
-// T10 — the demo venue through its own API, as each real role (reads T10_SIGNIN; never prints a
+// The demo venue through its own API, as each real role (reads T10_SIGNIN; never prints a
 // credential or token). Shared by probe scripts and the Playwright specs' setup.
 export const api = process.env.PW_API_URL;
 export const branch = process.env.PW_BRANCH_ID;

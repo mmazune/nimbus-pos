@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T8 — the web app for the browser runs: stop the server this script started, build, start again.
+# The web app for the browser runs: stop the server this script started, build, start again.
 #
 #   apps/web/e2e/t8/web.sh rebuild     stop (by recorded PIDs) → next build → next start -p 3100
 #   apps/web/e2e/t8/web.sh stop        stop only
@@ -10,7 +10,7 @@
 set -euo pipefail
 web="$(cd "$(dirname "$0")/../.." && pwd)"
 state="${T8_STATE:-${TMPDIR:-/tmp}/t8-web}"
-# J1: STACK_API_PORT and STACK_WEB_PORT choose the ports (J1: API 4400, web 3400); T8's are the defaults.
+# STACK_API_PORT and STACK_WEB_PORT choose the ports (J1: API 4400, web 3400); the are the defaults.
 ap="${STACK_API_PORT:-4100}"; wp="${STACK_WEB_PORT:-3100}"
 mkdir -p "$state"
 pids="$state/pids"
@@ -32,7 +32,7 @@ case "${1:-}" in
     cd "$web"
     NEXT_PUBLIC_KIT_GALLERY=1 NEXT_PUBLIC_API_BASE_URL="http://localhost:$ap" corepack pnpm@8.15.0 exec next build > "$state/build.log" 2>&1 \
       || { tail -40 "$state/build.log" >&2; echo "web.sh: next build failed" >&2; exit 1; }
-    # T11: the server leaves the caller's process group (setsid), so a loadmaster slot is not held by it.
+    # The server leaves the caller's process group (setsid), so a loadmaster slot is not held by it.
     nohup perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' corepack pnpm@8.15.0 exec next start -p "$wp" > "$state/start.log" 2>&1 &
     top=$!
     for _ in $(seq 1 60); do curl -s -o /dev/null "http://localhost:$wp/login" && break; sleep 1; done

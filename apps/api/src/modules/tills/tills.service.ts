@@ -36,11 +36,11 @@ interface RequestMeta {
 export class TillsService implements OnModuleInit {
   private readonly logger = new Logger(TillsService.name);
 
-  /** T6: what a supervisor's answer to a till over or short does. */
+  /** What a supervisor's answer to a till over or short does. */
   onModuleInit() {
     this.approvals.registerEffect('TILL_VARIANCE', {
       approve: async (tx, req, approverId) => {
-        // RT6 R6: the person whose drawer it is never signs off its own over or short.
+        // The person whose drawer it is never signs off its own over or short.
         const till = await tx.tillSession.findUnique({
           where: { id: req.subjectId },
           select: { operatorUserId: true, openedById: true },
@@ -64,7 +64,7 @@ export class TillsService implements OnModuleInit {
       // Declined: the count is not accepted; the till is open again to be counted once more.
       // What was counted stays in the audit trail and on the request.
       decline: async (tx, req, approverId) => {
-        // T13 (RT9 F17): nor declines it (a decline wipes the count and reopens the till).
+        // Nor declines it (a decline wipes the count and reopens the till).
         const own = await tx.tillSession.findUnique({
           where: { id: req.subjectId },
           select: { operatorUserId: true, openedById: true },
@@ -505,7 +505,7 @@ export class TillsService implements OnModuleInit {
 
     // EV-20: with several tills in one branch, each till counts its own cash. A payment
     // with no till code (the restaurant flow) is still counted, exactly as before.
-    // H1F: quick sales store the till code trimmed and upper-cased, so the session's code
+    // Quick sales store the till code trimmed and upper-cased, so the session's code
     // is matched in that form too (the code as opened still matches, as before).
     const onThisTill: Prisma.PaymentWhereInput = {
       branchId: ctx.branchId,
@@ -568,7 +568,7 @@ export class TillsService implements OnModuleInit {
     }
 
     // Completed refunds during the till period that took cash out of THIS drawer: refunds of
-    // cash payments taken on this till (RF B4). A mobile-money or card refund never leaves
+    // cash payments taken on this till. A mobile-money or card refund never leaves
     // the drawer, and another till's cash refund is that till's.
     const refunds = await this.prisma.refund.findMany({
       where: {

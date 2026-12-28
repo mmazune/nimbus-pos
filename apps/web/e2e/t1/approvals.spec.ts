@@ -5,7 +5,7 @@ import { onVenue } from "../t5/venue";
 import { apiCall, expectRules, makePins, pageRules, pinSignIn, saveJson, shot, mainItemId } from "./support";
 
 /**
- * T1 phase 5: Approvals for the supervisor, by PIN (drawing Supervisor-Approvals).
+ * Approvals for the supervisor, by PIN (drawing Supervisor-Approvals).
  * Fixture database (T1_FLOOR_FIXTURE=1). Made through the API first:
  *   a discount above the demo org's approval limit (UGX 150,000), asked by the manager,
  *   a leave request from the waiter. Pending swaps come from the demo data (no route makes a roster).
@@ -27,7 +27,7 @@ test.beforeAll(async () => {
   await ensureFloorFixture();
   await makePins();
   const tables = await apiCall<Array<{ id: string; label?: string; name?: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
-  // RF decision 35: never one of the tables T5's cases open later as another waiter (T8 did the same in 24978dc4).
+  // RF decision 35: never one of the tables the cases open later as another waiter (T8 did the same in 24978dc4).
   const T5_TABLES = ["T03", "V06", "M03", "M08", "M14"];
   const terrace = tables.filter((t) => t.floorPlan?.name === "Terrace" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
   const order = await apiCall<{ id: string; orderNumber: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: terrace[Date.now() % terrace.length].id, secondBill: true });

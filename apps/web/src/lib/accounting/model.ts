@@ -20,7 +20,7 @@ import type {
 import { PERIOD_CLOSE_RUN_STATUSES } from "./types";
 
 /**
- * Accounting pure model — Track B5.1.
+ * Accounting pure model.
  *
  * No React, no network, no aliased imports: every function here is plain so the
  * assertion script can exercise it directly, the same split B2 used for
@@ -141,7 +141,7 @@ export function overdueTotal(buckets: readonly AccountingAgingBucket[]): number 
   return sum;
 }
 
-// ── B5-F1: the AR aging summary is PAGE-scoped ──────────────────────────────
+// ── the AR aging summary is PAGE-scoped ──────────────────────────────
 
 /**
  * The page size the AR aging card requests.
@@ -255,7 +255,7 @@ export function countPeriodsByStatus(
 }
 
 /**
- * The `ManagerStatusPipeline` position for a fiscal period — Track B5.5.
+ * The `ManagerStatusPipeline` position for a fiscal period.
  *
  * `DRAFT → OPEN → CLOSED → LOCKED`, index 0..3. Unlike bank reconciliation's
  * `DISPUTED` exit chip (a real side-branch a record can be diverted to),
@@ -271,7 +271,7 @@ export function fiscalPeriodPipelineIndex(status: FiscalPeriodStatus | null): nu
   return FISCAL_PERIOD_STATUSES.indexOf(status);
 }
 
-// ── Period close runs (Track B5.5) ──────────────────────────────────────────
+// ── Period close runs ──────────────────────────────────────────
 
 export const PERIOD_CLOSE_RUN_STATUS_META: Record<
   PeriodCloseRunStatus,
@@ -312,7 +312,7 @@ export function countActiveReconciliations(rows: readonly BankReconciliationRow[
 }
 
 /**
- * The reconciliation lifecycle pipeline (Track B5.3) — `OPEN → IN_PROGRESS →
+ * The reconciliation lifecycle pipeline — `OPEN → IN_PROGRESS →
  * COMPLETED`. `DISPUTED` is a side branch, not a further stage (a reconciliation
  * does not pass through it on the way to completion), so it renders as an exit
  * chip via `ManagerStatusPipeline`'s `currentIndex: -1`, the same treatment a
@@ -343,7 +343,7 @@ export function isReconciliationBalanced(difference: AccountingDecimal): boolean
  *
  * PC-06: ten accounting list routes return a bare JSON array with **no `total`
  * and no server-side pagination**. The array IS the complete result set, so its
- * length is an exact count — but it is a CLIENT count, and B4-D1's rule stands:
+ * length is an exact count — but it is a CLIENT count, and the rule stands:
  * never present a page length as a server total. This wording is the compromise
  * the owner ruled on: fetch it all, count it honestly, say which kind of count
  * it is.
@@ -370,7 +370,7 @@ export function sumAccountingPageMoney(values: readonly AccountingDecimal[]): nu
   return sum;
 }
 
-// ── Track B5.2: status presentation ─────────────────────────────────────────
+// ── status presentation ─────────────────────────────────────────
 
 /** `DRAFT` → `"Draft"`, `PARTIALLY_PAID` → `"Partially paid"`. Shared across every AR/AP status enum. */
 export function titleCaseAccountingStatus(value: string | null | undefined) {
@@ -409,7 +409,7 @@ const ACCOUNTING_STATUS_TONE: Record<string, "neutral" | "info" | "success" | "w
   VOID: "danger",
   SUSPENDED: "danger",
   INACTIVE: "danger",
-  // Track B5.3 — bank statement / reconciliation / statement-line statuses.
+  // Bank statement / reconciliation / statement-line statuses.
   IMPORTED: "info",
   RECONCILED: "success",
   VOIDED: "danger",
@@ -419,12 +419,12 @@ const ACCOUNTING_STATUS_TONE: Record<string, "neutral" | "info" | "success" | "w
   UNMATCHED: "warning",
   MATCHED: "success",
   SKIPPED: "neutral",
-  // Track B5.4 — journal / posting-run / posting-error statuses.
+  // Journal / posting-run / posting-error statuses.
   REVERSED: "warning",
   SUCCEEDED: "success",
   PARTIAL: "warning",
   RESOLVED: "success",
-  // Track B5.6 — budget / forecast-run statuses.
+  // Budget / forecast-run statuses.
   FINALIZED: "success",
   ARCHIVED: "neutral",
   RUNNING: "info",
@@ -435,11 +435,11 @@ export function accountingStatusTone(value: string | null | undefined): "neutral
   return ACCOUNTING_STATUS_TONE[value.toUpperCase()] || "neutral";
 }
 
-// ── Track B5.2: server-total pagination ─────────────────────────────────────
+// ── server-total pagination ─────────────────────────────────────
 
 /**
  * `ManagerControlPanelPager` from a route's own `total` — unlike Operations'
- * `/pos/orders` (no aggregate, page-only totals), every AR/AP list route B5.2
+ * `/pos/orders` (no aggregate, page-only totals), every AR/AP list route
  * consumes is `data-total` with a REAL server total (route-registry
  * `serverTotal: true`), so the pager may honestly bind to it.
  */
@@ -464,7 +464,7 @@ export function toAccountingPager({
   };
 }
 
-// ── Track B5.4: Journals — balance tie-out + the C-25 branch fail-safe ──────
+// ── Journals — balance tie-out + the C-25 branch fail-safe ──────
 
 /**
  * `createJournal` (`ledger.service.ts`) refuses to persist an unbalanced
@@ -504,7 +504,7 @@ export function sumJournalLineAmounts(
 }
 
 /**
- * 🔴 C-25 fail-safe (Track B5.4, found by this pass): `getJournal` resolves by
+ * 🔴 C-25 fail-safe: `getJournal` resolves by
  * `{id, orgId}` alone — no branch predicate — unlike every other accounting
  * detail route in this registry. A journal id copied from one branch's list
  * is still readable by id under a DIFFERENT branch's `X-Branch-Id` header.
@@ -528,7 +528,7 @@ export function isJournalReadableInBranch(
 // ── KPI → verified field → drill-in registry ────────────────────────────────
 
 /**
- * The B5 analogue of `MANAGER_KPI_BINDINGS` (B2).
+ * The B5 analogue of `MANAGER_KPI_BINDINGS`.
  *
  * Every figure rendered anywhere in the Accounting module must be declared here
  * with the registry route it comes from, the exact response field, and a
@@ -552,7 +552,7 @@ export type AccountingKpiBinding = {
 };
 
 /**
- * Track B5.5 wired the last three `noDrillInReason` placeholders (the Fiscal
+ * wired the last three `noDrillInReason` placeholders (the Fiscal
  * period card's `period.current`/`period.open`/`period.closeRuns`) into real
  * `drillIn` targets, so no binding below currently needs this shape. The
  * `noDrillInReason` field on `AccountingKpiBinding` stays load-bearing — the
@@ -561,7 +561,7 @@ export type AccountingKpiBinding = {
  * one when it needs it; it is not recreated here just to sit unused.
  */
 export const ACCOUNTING_KPI_BINDINGS: readonly AccountingKpiBinding[] = [
-  // Customers (AR) — Track B5.2 wired every one of these into a real surface.
+  // Customers (AR) wired every one of these into a real surface.
   {
     key: "ar.outstanding",
     label: "Owed by customers",
@@ -602,7 +602,7 @@ export const ACCOUNTING_KPI_BINDINGS: readonly AccountingKpiBinding[] = [
     note: "A real categorical series the endpoint itself computes — the one honest chart on this dashboard.",
   },
 
-  // Vendors (AP) — Track B5.2 wired every one of these into a real surface.
+  // Vendors (AP) wired every one of these into a real surface.
   {
     key: "ap.outstanding",
     label: "Owed to suppliers",
@@ -640,7 +640,7 @@ export const ACCOUNTING_KPI_BINDINGS: readonly AccountingKpiBinding[] = [
     drillIn: ACCOUNTING_ROUTES.agedPayable,
   },
 
-  // Ledger — Track B5.4 wired every one of these into a real surface.
+  // Ledger wired every one of these into a real surface.
   {
     key: "ledger.journals",
     label: "Journal entries in this branch",
@@ -664,7 +664,7 @@ export const ACCOUNTING_KPI_BINDINGS: readonly AccountingKpiBinding[] = [
     drillIn: ACCOUNTING_ROUTES.postingErrors,
   },
 
-  // Bank — Track B5.3 wired every one of these into a real surface.
+  // Bank wired every one of these into a real surface.
   {
     key: "bank.activeReconciliations",
     label: "Reconciliations in progress",
@@ -688,7 +688,7 @@ export const ACCOUNTING_KPI_BINDINGS: readonly AccountingKpiBinding[] = [
     drillIn: ACCOUNTING_ROUTES.bankAccounts,
   },
 
-  // Closing — Track B5.5 wired both of these into real surfaces.
+  // Closing wired both of these into real surfaces.
   {
     key: "period.current",
     label: "Current fiscal period",
@@ -714,7 +714,7 @@ export const ACCOUNTING_KPI_BINDINGS: readonly AccountingKpiBinding[] = [
   },
 ];
 
-// ── Track B5.6: Budgets / Demand calendar / Forecast / Configuration ────────
+// ── Budgets / Demand calendar / Forecast / Configuration ────────
 
 /**
  * `updateActuals` (`budget.service.ts`) 400s on an ARCHIVED budget — the

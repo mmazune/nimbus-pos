@@ -139,7 +139,7 @@ export class PayrollService {
       metadata: {
         employeeId: dto.employeeId,
         adjustmentType: dto.adjustmentType,
-        // R29 (T15): no pay amounts in the audit trail, which a manager reads; the row holds it.
+        // R29: no pay amounts in the audit trail, which a manager reads; the row holds it.
         orgId,
         branchId,
         ...auditMeta,
@@ -399,7 +399,7 @@ export class PayrollService {
         periodStart: dto.periodStart,
         periodEnd: dto.periodEnd,
         employeeCount: employees.length,
-        // R29 (T15): no pay amounts in the audit trail, which a manager reads; the run holds them.
+        // R29: no pay amounts in the audit trail, which a manager reads; the run holds them.
         orgId,
         branchId,
         ...auditMeta,
@@ -533,7 +533,7 @@ export class PayrollService {
       entityId: record.id,
       metadata: {
         name: record.name,
-        // R29 (T15): no pay amounts in the audit trail, which a manager reads; the run holds them.
+        // R29: no pay amounts in the audit trail, which a manager reads; the run holds them.
         employeeCount: existing.employeeCount,
         orgId,
         branchId,
@@ -633,8 +633,7 @@ export class PayrollService {
     return { data, total };
   }
 
-  // ── Own pay slips (T6) ──
-  //
+  // ── Own pay slips ──
   // Every employee sees their own slips, and only those: the employee is found by the caller's
   // user id, never by a query parameter. The branch-wide list above needs
   // pos:payroll:slips:read, which waiter, cashier and supervisor do not hold (R14).

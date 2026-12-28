@@ -1,4 +1,4 @@
-// T9 phase 2 — real case "Mince runs out".
+// Real case "Mince runs out".
 // Saturday lunch. The kitchen store holds 600 g of beef mince (and plenty of buns); a burger
 // takes 150 g, so four burgers can be made. The venue runs sold-out-from-stock in BLOCK mode,
 // the burger's low mark is 2 servings, and mince's minimum in the kitchen store is 400 g.
@@ -47,7 +47,7 @@ async function order(lines: [string, number][]) {
   const o = await http()
     .post('/api/pos/orders')
     .set(w.as(waiter.token))
-    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // J1 D12: one table, many bills, said
+    .send({ serviceType: 'DINE_IN', tableId, secondBill: true }); // One table, many bills, said
   expect(o.status).toBe(201);
   for (const [menuItemId, quantity] of lines) {
     const a = await http()
@@ -173,7 +173,7 @@ afterAll(async () => {
   await w?.app.close();
 });
 
-describe('Mince runs out (T9 phase 2)', () => {
+describe('Mince runs out', () => {
   it('600 g of mince, 150 g a burger: four servings left, BLOCK mode, limited by the mince', async () => {
     const s = await servingsLeft();
     expect([s.left, s.mode, s.overriddenToday]).toEqual([4, 'BLOCK', false]);

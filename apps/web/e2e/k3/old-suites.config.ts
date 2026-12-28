@@ -1,11 +1,11 @@
 import base from "../../playwright.config";
 
 /**
- * K3: the older suites whose files K3 changed (e2e/cashier-floor, e2e/supervisor-prompt3), on the demo venue.
+ * The older suites whose files K3 changed (e2e/cashier-floor, e2e/supervisor-prompt3), on the demo venue.
  * They sign in with PW_<ROLE>_EMAIL / PW_<ROLE>_PASSWORD (the August seed's accounts by default). This maps the
  * venue's people onto those names in the runner's process only, from T5_SIGNIN (set by e2e/t8/stack.sh), so
  * the workers inherit them; nothing is written to a file or printed.
- *   loadmaster run web-e2e -- -c e2e/k3/old-suites.config.ts e2e/cashier-floor/ e2e/supervisor-prompt3/
+ *   loadmaster run browser -- -c e2e/k3/old-suites.config.ts e2e/cashier-floor/ e2e/supervisor-prompt3/
  */
 const people = new Map(
   (process.env.T5_SIGNIN || "")

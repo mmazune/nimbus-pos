@@ -1,5 +1,5 @@
 /**
- * T8 — T6's requests for approval (`/api/approval-requests`), for the screens.
+ * the requests for approval (`/api/approval-requests`), for the screens.
  *
  * A request is made by the route that needs it (a till over the limit, a refund after the day, a
  * take-out above the limit…) and answered either by a supervisor's PIN on the asking device
@@ -34,7 +34,7 @@ export type ApprovalRequest = {
   decidedVia?: string | null;
   decidedById?: string | null;
   decidedAt?: string | null;
-  /** T13: REQ-… number, and what was asked (VOID_LINE: orderId, item, quantity, reason, wasMade, value; DISCOUNT: orderId, type, value, amount, reason). */
+  /** REQ-… number, and what was asked (VOID_LINE: orderId, item, quantity, reason, wasMade, value; DISCOUNT: orderId, type, value, amount, reason). */
   number?: string | null;
   payload?: Record<string, unknown> | null;
   decisionNote?: string | null;
@@ -70,7 +70,7 @@ export function personShort(p: { firstName?: string | null; lastName?: string | 
 
 /** What a refusal of a PIN means, in words (never the code). */
 /**
- * T14 phase 2: T13 answers 409 REQUEST_STALE { reason } when the bill or the line changed after
+ * T13 answers 409 REQUEST_STALE { reason } when the bill or the line changed after
  * the ask (the request is cancelled). Said as it is, never as "someone already answered".
  */
 export function staleWords(e: unknown): string | null {

@@ -15,7 +15,7 @@ import type {
 } from "./dashboard-types";
 
 /**
- * Manager Overview dashboard — pure model (Track B2).
+ * Manager Overview dashboard — pure model.
  *
  * No React, no aliased component imports, no network: everything here is a plain
  * function so `scripts/manager-b2-assertions.ts` can execute it directly, the same

@@ -33,7 +33,7 @@ import type {
 import { managerQueryKey } from "@/lib/manager/state";
 
 /**
- * Manager Staff — React Query binding (Track B3).
+ * Manager Staff — React Query binding.
  *
  * ## The cache rules that matter here
  *
@@ -105,7 +105,7 @@ export function useManagerDirectory(query: ManagerDirectoryQuery): ManagerDirect
   };
 }
 
-// ── Employee status (Track B6) ──────────────────────────────────────────────
+// ── Employee status ──────────────────────────────────────────────
 
 export type ManagerEmployeeStatusSnapshot = {
   isEnabled: boolean;
@@ -151,7 +151,7 @@ export function useManagerEmployeeStatus(): ManagerEmployeeStatusSnapshot {
   };
 }
 
-// ── Credential (password) reset — Track B6.7 ────────────────────────────────
+// ── Credential (password) reset ────────────────────────────────
 // The trigger mutation's
 // result is read for `expiresAt` ONLY; `triggerManagerCredentialReset` in
 // staff-api.ts drops the rest before it reaches this hook. Nothing here ever

@@ -1,4 +1,4 @@
-﻿import { applyRightsRulings } from './rights-rulings';
+import { RIGHTS, ROLE_CODES } from './rights';
 import { PrismaClient, RoleLevel, JobRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
@@ -38,7 +38,7 @@ async function seedAppConfig(): Promise<{ created: number; skipped: number }> {
   return { created, skipped };
 }
 
-// ── M2: Roles ──
+// ── Roles ──
 
 const ROLES_DATA = [
   {
@@ -128,1754 +128,67 @@ async function seedRoles(): Promise<{ created: number; skipped: number }> {
   return { created, skipped };
 }
 
-// ── M2: Permissions ──
+// ── Rights: every key, its holders and its words come from rights.ts ──
 
-const PERMISSIONS_DATA = [
-  { action: 'identity:user:read', description: 'Read user profiles' },
-  { action: 'identity:user:write', description: 'Create/update users' },
-  { action: 'identity:session:read', description: 'View sessions' },
-  { action: 'identity:session:revoke', description: 'Revoke sessions' },
-  { action: 'identity:access-matrix:read', description: 'View access matrix / permission test' },
-  { action: 'identity:access-matrix:write', description: 'Modify access matrix' },
-  // M3 tenancy permissions
-  { action: 'tenancy:org:read', description: 'Read organizations' },
-  { action: 'tenancy:org:write', description: 'Create/update organizations' },
-  { action: 'tenancy:branch:read', description: 'Read branches' },
-  { action: 'tenancy:branch:write', description: 'Create/update branches' },
-  { action: 'tenancy:membership:manage', description: 'Create/manage memberships' },
-  // M4 settings permissions
-  { action: 'tenancy:settings:manage', description: 'Create/update org settings' },
-  // M5 floor + table permissions
-  { action: 'pos:floor:read', description: 'Read floor plans' },
-  { action: 'pos:floor:write', description: 'Create/update floor plans' },
-  { action: 'pos:table:read', description: 'Read tables' },
-  { action: 'pos:table:write', description: 'Create/update tables' },
-  // M6 menu + tax permissions
-  { action: 'pos:menu:read', description: 'Read menu categories and items' },
-  { action: 'pos:menu:write', description: 'Create/update menu categories and items' },
-  { action: 'pos:menu:availability:write', description: 'Mark a menu item sold out or back on, or set a number left (T2 phase 1 / E2)' },
-  { action: 'pos:tax:read', description: 'Read tax categories' },
-  { action: 'pos:tax:write', description: 'Create/update tax categories' },
-  // M8 recipe + cost permissions
-  { action: 'pos:recipe:read', description: 'Read recipes and ingredient lists' },
-  { action: 'pos:recipe:write', description: 'Create/update recipes' },
-  { action: 'pos:cost:read', description: 'Read recipe cost breakdowns' },
-  // M9 inventory + stock permissions
-  { action: 'pos:inventory:read', description: 'Read inventory levels and stock batches' },
-  { action: 'pos:inventory:write', description: 'Create/update stock batches' },
-  { action: 'pos:inventory:adjust', description: 'Create stock adjustments' },
-  // M10 POS order permissions
-  { action: 'pos:orders:read', description: 'Read orders' },
-  { action: 'pos:orders:write', description: 'Create/update orders and items' },
-  { action: 'pos:orders:close', description: 'Close orders' },
-  { action: 'pos:orders:void', description: 'Void orders' },
-  // M11 KDS permissions
-  { action: 'pos:kds:read', description: 'Read KDS queue and tickets' },
-  { action: 'pos:kds:write', description: 'Mark ready / recall KDS tickets' },
-  { action: 'pos:kds:sla:write', description: 'Update KDS SLA configuration' },
-  // M12 discount permissions
-  { action: 'pos:discount:request', description: 'Request a discount on an order' },
-  { action: 'pos:discount:approve', description: 'Approve or reject pending discounts' },
-  { action: 'pos:discount:read', description: 'Read discount records' },
-  // M13 payment permissions
-  { action: 'pos:payment:create', description: 'Create payment records on orders' },
-  { action: 'pos:payment:close', description: 'Close orders with payment' },
-  { action: 'pos:payment:intent', description: 'Create/cancel MOMO payment intents' },
-  { action: 'pos:payment:read', description: 'Read payment and intent records' },
-  // M13.1 payment permissions
-  {
-    action: 'pos:payment:manual-reference',
-    description: 'Record manual reference payments (offline fallback)',
-  },
-  { action: 'pos:payment:cancel', description: 'Cancel pending MOMO payment intents' },
-  { action: 'pos:payment:override', description: 'Override payment verification status' },
-  // M14 refund + void permissions
-  { action: 'pos:refund:create', description: 'Request a refund on a closed order' },
-  { action: 'pos:refund:approve', description: 'Approve pending high-value refunds' },
-  { action: 'pos:refund:read', description: 'Read refund records' },
-  { action: 'pos:void:postclose', description: 'Void a recently-closed order (post-close void)' },
-  // M15 shift + till + cash reconciliation permissions
-  { action: 'pos:shift:open', description: 'Open a new shift' },
-  { action: 'pos:shift:close', description: 'Close an active shift' },
-  { action: 'pos:shift:read', description: 'Read shift records and summaries' },
-  { action: 'pos:till:open', description: 'Open a till session' },
-  { action: 'pos:till:reconcile', description: 'Reconcile and close a till session' },
-  { action: 'pos:till:safe-drop', description: 'Perform a safe drop on an open till' },
-  { action: 'pos:till:read', description: 'Read till sessions and summaries' },
-  // M16 reservations + deposits + seating permissions
-  { action: 'pos:reservation:create', description: 'Create a new reservation' },
-  { action: 'pos:reservation:read', description: 'Read reservations and events' },
-  { action: 'pos:reservation:confirm', description: 'Confirm a pending reservation' },
-  { action: 'pos:reservation:seat', description: 'Seat a confirmed reservation' },
-  { action: 'pos:reservation:cancel', description: 'Cancel a reservation' },
-  { action: 'pos:reservation:no-show', description: 'Mark a reservation as no-show' },
-  { action: 'pos:reservation:deposit:record', description: 'Record a deposit for a reservation' },
-  { action: 'pos:reservation:deposit:read', description: 'Read deposits for a reservation' },
-  { action: 'pos:reservation:update', description: 'Update reservation details' },
-  { action: 'pos:reservation:table:assign', description: 'Assign a table to a reservation' },
-  // ── M17: Events + Booking Portal + Ticketing ──
-  { action: 'pos:event:create', description: 'Create a new event' },
-  { action: 'pos:event:read', description: 'Read events and event details' },
-  { action: 'pos:event:update', description: 'Update event details' },
-  { action: 'pos:event:publish', description: 'Publish a draft event' },
-  { action: 'pos:event:close', description: 'Close an open event' },
-  { action: 'pos:event:booking:create', description: 'Create a booking for an event' },
-  { action: 'pos:event:booking:read', description: 'Read event bookings' },
-  { action: 'pos:event:booking:cancel', description: 'Cancel an event booking' },
-  { action: 'pos:event:ticket:issue', description: 'Issue tickets for a booking' },
-  { action: 'pos:event:ticket:read', description: 'Read event tickets' },
-  { action: 'pos:event:checkin', description: 'Check in a ticket at an event' },
-  { action: 'pos:event:portal:read', description: 'Access event portal data' },
-  // ── M18: Anomaly Detection + Anti-Theft Signals ──
-  { action: 'pos:analytics:anomalies:read', description: 'Read anomaly events and history' },
-  { action: 'pos:analytics:anomaly-rules:create', description: 'Create anomaly detection rules' },
-  { action: 'pos:analytics:anomaly-rules:update', description: 'Update anomaly detection rules' },
-  {
-    action: 'pos:analytics:anomalies:acknowledge',
-    description: 'Acknowledge or resolve anomaly events',
-  },
-  {
-    action: 'pos:analytics:risk-dashboard:read',
-    description: 'View staff risk dashboard and snapshots',
-  },
-  {
-    action: 'pos:analytics:anomalies:recalculate',
-    description: 'Trigger anomaly recalculation for a branch',
-  },
-  { action: 'pos:analytics:thresholds:read', description: 'Read risk threshold configuration' },
-  { action: 'pos:analytics:thresholds:update', description: 'Update risk threshold configuration' },
-  // ── M19: Operational Dashboards + KPI Streams ──
-  { action: 'pos:dash:owner:read', description: 'Read owner-level dashboard' },
-  { action: 'pos:dash:manager:read', description: 'Read manager-level dashboard' },
-  {
-    action: 'pos:dash:today-summary:read',
-    description: 'Read today summary + payment mix + open orders + low stock',
-  },
-  { action: 'pos:dash:stream:read', description: 'Subscribe to live metric SSE stream' },
-  { action: 'pos:dash:kpi:refresh', description: 'Trigger a manual KPI snapshot refresh' },
-  // ── M20: Reporting v1 + Exports ──
-  { action: 'pos:reports:shift-end:generate', description: 'Generate shift-end report' },
-  { action: 'pos:reports:daily-sales:generate', description: 'Generate daily sales report' },
-  { action: 'pos:reports:payment-mix:generate', description: 'Generate payment mix report' },
-  { action: 'pos:reports:top-items:generate', description: 'Generate top items report' },
-  { action: 'pos:reports:stock-variance:generate', description: 'Generate stock variance report' },
-  {
-    action: 'pos:reports:anomaly-summary:generate',
-    description: 'Generate anomaly summary report',
-  },
-  {
-    action: 'pos:reports:reservation-summary:generate',
-    description: 'Generate reservation summary report',
-  },
-  { action: 'pos:reports:event-summary:generate', description: 'Generate event summary report' },
-  { action: 'pos:reports:exports:read', description: 'Create export artifacts from reports' },
-  { action: 'pos:reports:exports:download', description: 'Download export artifacts' },
-  { action: 'pos:reports:history:read', description: 'List and view report run history' },
-  // ── M20.1: Reporting Depth Expansion ──
-  {
-    action: 'pos:reports:sales-by-category:generate',
-    description: 'Generate sales by category / PMIX report',
-  },
-  {
-    action: 'pos:reports:sales-by-hour:generate',
-    description: 'Generate sales by hour / daypart report',
-  },
-  { action: 'pos:reports:discounts:generate', description: 'Generate discounts summary report' },
-  { action: 'pos:reports:voids:generate', description: 'Generate voids summary report' },
-  { action: 'pos:reports:refunds:generate', description: 'Generate refunds summary report' },
-  { action: 'pos:reports:cash-variance:generate', description: 'Generate cash variance report' },
-  { action: 'pos:reports:cash-movements:generate', description: 'Generate cash movements report' },
-  { action: 'pos:reports:wastage:generate', description: 'Generate wastage / shrinkage report' },
-  { action: 'pos:reports:low-stock:generate', description: 'Generate low stock / reorder report' },
-  {
-    action: 'pos:reports:reservations:generate',
-    description: 'Generate reservations summary report (extended)',
-  },
-  {
-    action: 'pos:reports:events:generate',
-    description: 'Generate events summary report (extended)',
-  },
-  {
-    action: 'pos:reports:staff-operations:generate',
-    description: 'Generate staff / operator operations report',
-  },
-  {
-    action: 'pos:reports:catalog:read',
-    description: 'Read the report catalog (implemented / pending)',
-  },
-  // ── M21: Customer Feedback + NPS + QR Follow-up ──
-  { action: 'pos:feedback:read', description: 'List and view customer feedback' },
-  {
-    action: 'pos:feedback:request:create',
-    description: 'Create feedback requests (QR / SMS / email)',
-  },
-  { action: 'pos:feedback:tag', description: 'Add tags to feedback entries' },
-  { action: 'pos:feedback:acknowledge', description: 'Acknowledge feedback entries' },
-  { action: 'pos:feedback:resolve', description: 'Resolve feedback entries' },
-  { action: 'pos:feedback:nps:read', description: 'View NPS summary and analytics' },
-  { action: 'pos:feedback:request:cancel', description: 'Cancel pending feedback requests' },
-  {
-    action: 'pos:feedback:public:token:read',
-    description: 'Public: look up feedback token (no auth)',
-  },
-  { action: 'pos:feedback:analytics:read', description: 'View feedback analytics and trends' },
-  // ── M22: Documents + Uploads + Attachments ──
-  { action: 'pos:documents:upload', description: 'Upload documents and files' },
-  { action: 'pos:documents:read', description: 'List and view documents' },
-  { action: 'pos:documents:download', description: 'Download document files' },
-  { action: 'pos:documents:delete', description: 'Soft-delete documents' },
-  { action: 'pos:documents:link', description: 'Link documents to business records' },
-  { action: 'pos:documents:metadata:update', description: 'Update document metadata' },
-  {
-    action: 'pos:documents:storage-config:read',
-    description: 'View storage provider configuration',
-  },
-  {
-    action: 'pos:documents:storage-config:update',
-    description: 'Update storage provider configuration',
-  },
-
-  // ── M23: Employees + Contracts + HR Core ──
-  { action: 'pos:hr:employees:read', description: 'List and view employees' },
-  { action: 'pos:hr:employees:create', description: 'Create employee records' },
-  { action: 'pos:hr:employees:update', description: 'Update employee records' },
-  { action: 'pos:hr:contracts:read', description: 'List and view employment contracts' },
-  { action: 'pos:hr:contracts:create', description: 'Create employment contracts' },
-  { action: 'pos:hr:positions:read', description: 'List and view positions' },
-  { action: 'pos:hr:positions:create', description: 'Create positions' },
-  { action: 'pos:hr:compensation:read', description: 'List and view compensation profiles' },
-  { action: 'pos:hr:compensation:create', description: 'Create compensation profiles' },
-
-  // ── M24: Attendance + Leave + Shift Swaps ──
-  { action: 'pos:hr:attendance:clock', description: 'Clock in/out attendance' },
-  { action: 'pos:hr:attendance:read', description: 'List and view attendance records' },
-  { action: 'pos:hr:leave:create', description: 'Create leave requests' },
-  { action: 'pos:hr:leave:read', description: 'List and view leave requests' },
-  { action: 'pos:hr:leave:review', description: 'Approve or reject leave requests' },
-  { action: 'pos:hr:shift-swaps:create', description: 'Create shift swap requests' },
-  { action: 'pos:hr:shift-swaps:read', description: 'List and view shift swap requests' },
-  { action: 'pos:hr:shift-swaps:approve', description: 'Approve or reject shift swap requests' },
-  { action: 'pos:hr:attendance-policy:read', description: 'List and view attendance policies' },
-  { action: 'pos:hr:attendance-policy:create', description: 'Create attendance policies' },
-  { action: 'pos:hr:attendance-policy:update', description: 'Update attendance policies' },
-
-  // ── M25: Scheduling + Templates + Duty Roster ──
-  { action: 'pos:workforce:templates:read', description: 'List and view shift templates' },
-  { action: 'pos:workforce:templates:create', description: 'Create shift templates' },
-  { action: 'pos:workforce:schedules:read', description: 'List and view schedules and roster' },
-  { action: 'pos:workforce:schedules:create', description: 'Create schedules with assignments' },
-  { action: 'pos:workforce:schedules:publish', description: 'Publish or archive schedules' },
-  {
-    action: 'pos:workforce:coverage-rules:read',
-    description: 'List and view coverage rules and gaps',
-  },
-  { action: 'pos:workforce:coverage-rules:create', description: 'Create coverage rules' },
-
-  // ── M26: Payroll Engine + Pay Runs + Payslips ──
-  { action: 'pos:payroll:components:read', description: 'List and view pay components' },
-  { action: 'pos:payroll:components:create', description: 'Create pay components' },
-  { action: 'pos:payroll:adjustments:read', description: 'List and view payroll adjustments' },
-  { action: 'pos:payroll:adjustments:create', description: 'Create payroll adjustments' },
-  { action: 'pos:payroll:runs:read', description: 'List and view pay runs' },
-  { action: 'pos:payroll:runs:build', description: 'Build a new pay run' },
-  { action: 'pos:payroll:runs:approve', description: 'Approve a pay run' },
-  { action: 'pos:payroll:runs:pay', description: 'Mark a pay run as paid' },
-  { action: 'pos:payroll:slips:read', description: 'List and view pay slips' },
-  // T6 — answer a request for approval (refund, till over/short), by PIN on the asking device or from Approvals
-  { action: 'pos:approvals:answer', description: 'Answer a request for approval at supervisor level — POST /api/approval-requests/:id/decide (and by PIN on the asking device)' },
-  { action: 'pos:approvals:answer-manager', description: 'Answer a request for approval at manager level (a refund on an earlier business day; a climbed request)' },
-  // T6 — stock that moves (03-stock-stores-availability.md section 11)
-  { action: 'pos:stock:read', description: 'See stock levels and the movement ledger — GET /api/stock/levels, /api/stock/movements (cost shown only with pos:cost:read)' },
-  { action: 'pos:stock:take-out', description: 'Take out of stock with a fixed reason, or record we found more — POST /api/stock/take-out, /api/stock/found (a supervisor PIN above the venue value limit)' },
-  { action: 'pos:stock:remake', description: 'Remake a sent dish: its ingredients leave stock again — POST /api/pos/orders/:orderId/lines/:itemId/remake' },
-  { action: 'pos:cost:write', description: 'Set the cost of a stock item — PUT /api/stock/items/:id/cost' },
-  // T6 phase 5 — stores (03-stock-stores-availability.md section 11)
-  { action: 'pos:store:setup', description: 'Set up the chain of stores and which station takes from which — POST /api/stores, PUT /api/stores/stations/:station' },
-  { action: 'pos:store:levels:write', description: 'Set an item\'s minimum and fill-to in a store — PUT /api/stores/:storeId/levels/:itemId' },
-  { action: 'pos:store:request', description: 'Ask the feeding store and receive with your PIN — POST /api/store-requests, /:id/receive, /:id/not-arrived' },
-  { action: 'pos:store:issue', description: 'Issue or decline a store request — POST /api/store-requests/:id/issue, /:id/decline' },
-  { action: 'pos:stock:count', description: 'Open, save and close a stock count — /api/stock-counts' },
-  { action: 'pos:purchasing:read', description: 'See what to buy — GET /api/to-buy' },
-  { action: 'pos:purchasing:write', description: 'Turn To buy lines into a purchase order — POST /api/purchase-orders' },
-  { action: 'pos:delivery:receive', description: 'Receive a delivery (with or without an order); moves the average cost — POST /api/deliveries' },
-  // M27: Staff Insights + Awards + Promotion Suggestions
-  { action: 'pos:staff:insights:read', description: 'View staff insight snapshots' },
-  { action: 'pos:staff:awards:create', description: 'Create staff awards' },
-  { action: 'pos:staff:awards:read', description: 'View staff awards' },
-  { action: 'pos:staff:promotions:generate', description: 'Generate promotion suggestions' },
-  { action: 'pos:staff:promotions:decide', description: 'Accept or reject promotion suggestions' },
-  { action: 'pos:staff:weights:read', description: 'View staff insight scoring weights' },
-  { action: 'pos:staff:weights:update', description: 'Update staff insight scoring weights' },
-  // ── M28: Accounting Foundation (COA + Cost Centers + Fiscal Periods) ──
-  { action: 'pos:accounting:accounts:read', description: 'List and view chart of accounts' },
-  { action: 'pos:accounting:accounts:create', description: 'Create new accounts in COA' },
-  { action: 'pos:accounting:cost-centers:read', description: 'List and view cost centers' },
-  { action: 'pos:accounting:cost-centers:create', description: 'Create cost centers' },
-  { action: 'pos:accounting:periods:read', description: 'List and view fiscal periods' },
-  { action: 'pos:accounting:periods:create', description: 'Create fiscal periods' },
-  { action: 'pos:accounting:periods:open', description: 'Open a draft fiscal period' },
-  { action: 'pos:accounting:posting-source-maps:read', description: 'List posting source maps' },
-  { action: 'pos:accounting:posting-source-maps:update', description: 'Update posting source maps' },
-  { action: 'pos:accounting:tax-config:read', description: 'View tax ledger configuration' },
-  { action: 'pos:accounting:tax-config:update', description: 'Update tax ledger configuration' },
-  // M29: General Ledger + Journal Entries + Posting Engine
-  { action: 'pos:accounting:journals:read', description: 'List and view journal entries' },
-  { action: 'pos:accounting:journals:create', description: 'Create manual journal entries' },
-  { action: 'pos:accounting:journals:reverse', description: 'Reverse posted journal entries' },
-  { action: 'pos:accounting:posting:replay', description: 'Replay posting from source documents' },
-  { action: 'pos:accounting:posting-runs:read', description: 'List posting runs' },
-  { action: 'pos:accounting:posting-errors:read', description: 'List and view posting errors' },
-  // Backend gap batch 4 — B5.4-D1: posting-error resolution (2026-08-21). Gates BOTH
-  // PATCH /api/accounting/posting-errors/:id/resolve and .../dismiss, mirroring the
-  // pos:discount:approve pattern of one permission gating a paired accept/reject action.
-  { action: 'pos:accounting:posting-errors:resolve', description: 'Resolve or dismiss an open posting error — PATCH /api/accounting/posting-errors/:id/{resolve,dismiss}' },
-  // ── M40: Alerts + Digests + Real-Time Owner Views ──
-  { action: 'alerts:read', description: 'List alert rules, channels, and recent deliveries' },
-  { action: 'alerts:rule:write', description: 'Create or update alert rules (and enable/disable)' },
-  { action: 'alerts:channel:read', description: 'List alert channels (EMAIL / SMS / SLACK)' },
-  { action: 'alerts:channel:write', description: 'Create or update alert channels' },
-  { action: 'alerts:test', description: 'Dispatch a manual test alert through configured channels' },
-  { action: 'alerts:delivery:read', description: 'List alert delivery attempts and outcomes' },
-  { action: 'alerts:delivery:retry', description: 'Manually retry a failed alert delivery' },
-  { action: 'alerts:digest:read', description: 'List scheduled digests and their last run status' },
-  { action: 'alerts:digest:write', description: 'Create, update, or run scheduled digests' },
-  { action: 'owner:live:read', description: 'Read the real-time owner live operational feed' },
-  // M41 — Reliability Layer
-  { action: 'sync:jobs:read', description: 'List and inspect offline sync jobs' },
-  { action: 'sync:jobs:write', description: 'Submit offline sync replay batches' },
-  { action: 'sync:jobs:retry', description: 'Manually retry a failed offline sync job' },
-  { action: 'sync:conflicts:read', description: 'List sync replay conflicts' },
-  { action: 'sync:conflicts:resolve', description: 'Resolve or dismiss sync replay conflicts' },
-  { action: 'idempotency:inspect', description: 'Inspect idempotency key records (debug)' },
-  // M42 — Feature Flags + Maintenance Windows + Training Mode
-  { action: 'flags:read', description: 'List and inspect feature flags' },
-  { action: 'flags:write', description: 'Create, update, enable/disable feature flags' },
-  { action: 'flags:audit:read', description: 'Read the control-plane audit trail' },
-  { action: 'maintenance:read', description: 'List and inspect maintenance windows' },
-  { action: 'maintenance:write', description: 'Create, update, activate or cancel maintenance windows' },
-  { action: 'training:session:start', description: 'Start a training (sandbox) session' },
-  { action: 'training:session:read', description: 'List and inspect training sessions' },
-  { action: 'training:session:end', description: 'End or cancel a training (sandbox) session' },
-  // B6 — C-22 closure (partial): 'onboarding:read'/'onboarding:write' were referenced
-  // by client-onboarding.controller.ts since BG1 but never seeded as Permission rows,
-  // so /onboarding/status and /onboarding/organization|branches|business-profile|
-  // settings|invitations(create) 403'd for every role including Owner (finding C-31,
-  // itself the concrete manifestation of C-22's "onboarding:* (2)" bucket — see
-  // docs/manager-settings-docs/MANAGER_SETTINGS_API_MATRIX.md §3/§5). Seeded here,
-  // to Owner and Manager only (where 'onboarding:invitation:write' below already
-  // sits), because B6 needs a working invitation-CREATE path for its Staff UI.
-  { action: 'onboarding:read', description: 'Read client-onboarding wizard progress/status' },
-  { action: 'onboarding:write', description: 'Create org/branch during onboarding; update business profile/settings; create invitations' },
-  // BG1 — Invitation Acceptance + Password Lifecycle + Frontline Staff Onboarding
-  { action: 'onboarding:invitation:write', description: 'Resend or revoke org invitations' },
-  { action: 'hr:frontline-staff:create', description: 'One-call frontline staff onboarding (User+Membership+Employee+QuickPIN)' },
-  // BG1.1 — Frontline Quick PIN Admin (manager-facing)
-  { action: 'auth:quick-pin:read', description: 'Read Quick PIN status for a frontline staff member (no PIN value returned)' },
-  { action: 'auth:quick-pin:write', description: 'Reset / regenerate / enable / disable Quick PIN for a frontline staff member' },
-  // B6.7 — Manager-facing credential (password) reset (docs/manager-settings-docs/CREDENTIAL_RESET.md)
-  { action: 'auth:credential-reset:read', description: 'Read whether a credential-reset token is currently pending for a staff member (never the token value)' },
-  { action: 'auth:credential-reset:write', description: 'Trigger a one-time credential-reset token for a password-login staff member; the token is never returned to the caller' },
-  // BG2 — Unified Approvals Inbox + Global Audit Timeline
-  { action: 'approvals:read', description: 'Read the unified cross-domain approvals inbox' },
-  { action: 'approvals:decide', description: 'Approve or reject items in the unified approvals inbox (delegates to underlying domain service)' },
-  { action: 'audit:read', description: 'Read the global audit timeline (cross-domain audit log read API)' },
-  // BG4.A — Receipts surface (closed-Order receipt view + reprint + send + history)
-  { action: 'pos:receipt:read', description: 'Read a normalized receipt for a closed/voided order plus its print/send history' },
-  { action: 'pos:receipt:reprint', description: 'Reprint a receipt; records a RECEIPT_REPRINTED audit row' },
-  { action: 'pos:receipt:send', description: 'Send a receipt via supported delivery channels (records PENDING delivery; no live adapter yet)' },
-  // BG4.B — POS Order Handoff (split-bill / split-items / merge / transfer-table / transfer-server / move-items)
-  { action: 'pos:order:split', description: 'Split an open POS order — covers POST /api/pos/orders/:id/split-bill (non-physical bill split) and POST /api/pos/orders/:id/split-items (physical split into a child order)' },
-  { action: 'pos:order:merge', description: 'Merge two open POS orders — POST /api/pos/orders/merge. Source becomes VOIDED with mergedIntoOrderId pointing at the target' },
-  { action: 'pos:order:transfer', description: 'Transfer an open POS order to another table or server — POST /api/pos/orders/:id/transfer-table or /transfer-server' },
-  { action: 'pos:order:move-items', description: 'Move selected items between two open POS orders — POST /api/pos/orders/:id/move-items' },
-  { action: 'pos:order:item:void', description: 'Void one sent line of an open POS order — POST /api/orders/:orderId/items/:itemId/void (E1)' },
-  // BG5 — Device / Printer / Terminal Registry
-  { action: 'devices:read', description: 'Read device registry (list / detail / history) and printer route configuration' },
-  { action: 'devices:write', description: 'Activate (register) a new operational device — POST /api/devices/activate or /api/devices/kds/register' },
-  { action: 'devices:status:write', description: 'Change a device status (ACTIVE / INACTIVE / DISABLED / RETIRED) — PATCH /api/devices/:id/status' },
-  { action: 'devices:routes:write', description: 'Upsert / disable a printer route — POST /api/devices/printers/routes' },
-  { action: 'devices:terminals:write', description: 'Pair / unpair a payment-terminal stub — POST /api/devices/terminals/pair, PATCH /api/devices/terminals/:id/unpair' },
-  // BG6 — Unified export / download facade
-  { action: 'exports:read', description: 'List/read export artefacts via the unified facade — GET /api/exports, GET /api/exports/:id' },
-  { action: 'exports:write', description: 'Request a new export via the unified facade — POST /api/exports (delegates to underlying domain generator)' },
-  { action: 'exports:download', description: 'Download an export artefact via the unified facade — GET /api/exports/:id/download' },
-  // BG7 — HMS Integration façade (read-only, API-key authenticated). The
-  // permission is implicitly granted by the API key itself; no human role
-  // needs to hold it. Listed here so the permission catalog stays complete.
-  { action: 'hms:read:*', description: 'Read everything via the HMS integration façade — /api/hms/* — granted automatically to any active API key' },
-
-  // ── Track C · C-21 — permissions cutover (2026-08-20) ──
-  //
-  // These 36 strings were referenced by real `@Permissions(...)` guards on 56 registered
-  // routes but had ZERO rows in this catalog, so the PermissionGuard could never match
-  // them: every one of those routes returned 403 for EVERY role, including Owner.
-  // Verified live before the cutover on an isolated stack — e.g.
-  // `POST /api/accounting/ap/suppliers` as Owner → 403 "Insufficient permissions".
-  //
-  // ⚠️ The Track C entry (and the backend-gap-batch-1 report that raised it) counted
-  // 23 strings across AP / AR / finance and asserted "pos:accounting:* is seeded, so
-  // accounting, ledger and bank-rec are fine". That was a PREFIX check, not a string
-  // check: bank-rec references 11 `pos:accounting:*` strings that share the prefix with
-  // the 18 seeded ones but are themselves absent. Budget likewise references two strings
-  // outside the `finance:` prefix. The real gap is 36, not 23 — see
-  // ai/PERMISSIONS_CUTOVER_COMPLETION_REPORT.md §PART 1.
-  //
-  // No schema change: permissions and role_permissions are seed DATA.
-
-  // C-21 · Accounts Payable (19 routes) — /api/accounting/ap/*
-  { action: 'accounting:ap:bill:read', description: 'Read AP suppliers, vendor bills, AP payments and the AP aging report — GET /api/accounting/ap/{suppliers,suppliers/:id,bills,bills/:id,payments,aging}' },
-  { action: 'accounting:ap:bill:write', description: 'Create AP suppliers and vendor bills — POST /api/accounting/ap/{suppliers,bills}' },
-  { action: 'accounting:ap:bill:approve', description: 'Approve a vendor bill for payment — POST /api/accounting/ap/bills/:id/approve' },
-  { action: 'accounting:ap:payment:write', description: 'Record a payment against a vendor bill — POST /api/accounting/ap/payments' },
-  { action: 'accounting:ap:credit-note:read', description: 'Read AP (supplier) credit notes — GET /api/accounting/ap/credit-notes' },
-  { action: 'accounting:ap:credit-note:write', description: 'Raise an AP (supplier) credit note — POST /api/accounting/ap/credit-notes' },
-  { action: 'accounting:ap:recurring:read', description: 'Read recurring vendor-bill profiles — GET /api/accounting/ap/recurring-profiles' },
-  { action: 'accounting:ap:recurring:write', description: 'Create/update a recurring vendor-bill profile and generate a bill from it — POST/PATCH /api/accounting/ap/recurring-profiles*' },
-  { action: 'accounting:ap:reminder:read', description: 'Read AP payment reminders — GET /api/accounting/ap/reminders' },
-  { action: 'accounting:ap:reminder:write', description: 'Generate or dismiss AP payment reminders — POST /api/accounting/ap/reminders/generate, POST /api/accounting/ap/reminders/:id/dismiss' },
-
-  // C-21 · Accounts Receivable (10 routes) — /api/accounting/ar/*
-  { action: 'accounting:ar:account:read', description: 'Read AR customer accounts — GET /api/accounting/ar/accounts, /api/accounting/ar/accounts/:id' },
-  { action: 'accounting:ar:account:write', description: 'Create an AR customer account — POST /api/accounting/ar/accounts' },
-  { action: 'accounting:ar:invoice:read', description: 'Read AR invoices — GET /api/accounting/ar/invoices, /api/accounting/ar/invoices/:id' },
-  { action: 'accounting:ar:invoice:write', description: 'Raise an AR invoice — POST /api/accounting/ar/invoices' },
-  { action: 'accounting:ar:receipt:write', description: 'Record a customer receipt against an AR invoice — POST /api/accounting/ar/receipts' },
-  { action: 'accounting:ar:credit-note:read', description: 'Read AR (customer) credit notes — GET /api/accounting/ar/credit-notes' },
-  { action: 'accounting:ar:credit-note:write', description: 'Raise an AR (customer) credit note — POST /api/accounting/ar/credit-notes' },
-  { action: 'accounting:ar:aging:read', description: 'Read the AR aging report — GET /api/accounting/ar/aging' },
-
-  // C-21 · Bank reconciliation + period close (15 routes) — /api/accounting/{bank-*,reconciliation,periods,period-close-runs}
-  // These share the `pos:accounting:` prefix with the 18 rows seeded for M28/M29, which is
-  // exactly why the gap was missed. They are distinct strings and were never seeded.
-  { action: 'pos:accounting:bank-accounts:read', description: 'Read registered bank accounts — GET /api/accounting/bank-accounts' },
-  { action: 'pos:accounting:bank-accounts:create', description: 'Register a bank account — POST /api/accounting/bank-accounts' },
-  { action: 'pos:accounting:bank-statements:read', description: 'Read imported bank statements and their lines — GET /api/accounting/bank-statements, /api/accounting/bank-statements/:id' },
-  { action: 'pos:accounting:bank-statements:import', description: 'Import a bank statement — POST /api/accounting/bank-statements/import' },
-  { action: 'pos:accounting:bank-entry:create', description: 'Record a manual bank entry — POST /api/accounting/manual-bank-entries' },
-  { action: 'pos:accounting:reconciliation:read', description: 'Read bank reconciliations — GET /api/accounting/reconciliation, /api/accounting/reconciliation/:id' },
-  { action: 'pos:accounting:reconciliation:create', description: 'Open a bank reconciliation and complete it — POST /api/accounting/reconciliation, POST /api/accounting/reconciliation/:id/complete' },
-  { action: 'pos:accounting:reconciliation:match', description: 'Match or skip a bank statement line inside a reconciliation — PATCH /api/accounting/reconciliation/:id/{match,skip}' },
-  { action: 'pos:accounting:period-close-runs:read', description: 'Read period-close runs — GET /api/accounting/period-close-runs' },
-  { action: 'pos:accounting:periods:close', description: 'Close a fiscal period — PATCH /api/accounting/periods/:id/close' },
-  { action: 'pos:accounting:periods:lock', description: 'Lock a closed fiscal period against further posting — PATCH /api/accounting/periods/:id/lock' },
-
-  // C-21 · Budgets / forecasting / demand calendar (12 routes) — /api/finance/*
-  { action: 'finance:budget:read', description: 'Read budgets and budget-vs-actual lines — GET /api/finance/budgets, /api/finance/budgets/:id' },
-  { action: 'finance:budget:write', description: 'Create a budget — POST /api/finance/budgets' },
-  { action: 'finance:budget:update-actuals', description: 'Recompute a budget\'s actuals from posted data — POST /api/finance/budgets/:id/update-actuals' },
-  { action: 'finance:demand-calendar:read', description: 'Read demand-calendar entries — GET /api/finance/demand-calendar, /api/finance/demand-calendar/:id' },
-  { action: 'finance:demand-calendar:write', description: 'Create/update/delete a demand-calendar entry — POST/PATCH/DELETE /api/finance/demand-calendar*' },
-  { action: 'franchise:forecast:read', description: 'Read the finance forecast — GET /api/finance/forecast. Named for the franchise family but referenced ONLY by the budget controller' },
-  // ⚠️ `procurement:advisory:read` gates BOTH `GET /api/finance/procurement-suggestions`
-  // AND the mutation `PATCH /api/finance/procurement-suggestions/:id/review`. A single
-  // string spanning a read and a write meant it was NOT granted to Manager under the
-  // original C-21 read-only policy (finding PC-02). PERMS-2 (2026-08-21) resolves PC-02
-  // under the owner's full-access decision: Manager now holds this string deliberately,
-  // including the review write it carries — splitting the string remains a backend
-  // change nobody has requested.
-  { action: 'procurement:advisory:read', description: 'Read procurement suggestions AND review (accept/reject) them — GET /api/finance/procurement-suggestions, PATCH /api/finance/procurement-suggestions/:id/review. NOTE: one string gates both a read and a write (finding PC-02)' },
-
-  // K4 part 5 · the 27 guard keys that had no row (docs/direction/10-people-and-access.md §6).
-  // Their holders are set exactly by RIGHTS_RULINGS (rights-rulings.ts); the eight ops:* keys
-  // still get no row: they are Nimbus's operator portal, not a venue role's right.
-  { action: 'billing:pesapal:checkout', description: "Pay the venue's own Nimbus subscription — POST /api/billing/pesapal/checkout-session, /reconcile-status" },
-  { action: 'billing:read', description: "Read the venue's own Nimbus subscription and plans — GET /api/billing, /api/billing/plans, /api/dev/admins" },
-  { action: 'billing:subscription:write', description: "Change the venue's own Nimbus subscription — PATCH /api/billing/subscription" },
-  { action: 'dev:api-key:read', description: 'Read the API keys outside systems use — GET /api/dev/api-keys' },
-  { action: 'dev:api-key:write', description: 'Make or revoke an API key — POST /api/dev/api-keys, /api/dev/api-keys/:id/revoke' },
-  { action: 'dev:usage:read', description: 'Read API usage — GET /api/dev/usage' },
-  { action: 'dev:webhook:read', description: 'Read webhooks — GET /api/dev/webhooks' },
-  { action: 'dev:webhook:write', description: 'Make or change a webhook — POST /api/dev/webhooks, PATCH /api/dev/webhooks/:id' },
-  { action: 'franchise:analytics:read', description: 'Consolidated finance across branches — GET /api/franchise/consolidated-finance, /financial-comparison, /drilldown' },
-  { action: 'franchise:budget:read', description: 'Budgets across branches — GET /api/franchise/budgets' },
-  { action: 'franchise:consolidation:generate', description: 'Make consolidated finance — POST /api/franchise/consolidated-finance/generate' },
-  { action: 'franchise:digest:read', description: 'Read multi-branch digests — GET /api/franchise/digests' },
-  { action: 'franchise:digest:write', description: 'Make or change a multi-branch digest — POST/PATCH /api/franchise/digests' },
-  { action: 'franchise:overview:read', description: 'Multi-branch overview — GET /api/franchise/overview, /procurement-pressure' },
-  { action: 'franchise:ranking:generate-deep', description: 'Make deep branch rankings — POST /api/franchise/rankings/generate-deep' },
-  { action: 'franchise:ranking:read', description: 'Branch rankings — GET /api/franchise/rankings, POST /api/franchise/rankings/generate' },
-  { action: 'franchise:scorecard:read', description: 'Branch scorecards — GET /api/franchise/scorecards, POST /api/franchise/scorecards/generate' },
-  { action: 'franchise:transfer:approve', description: 'Decide a transfer between branches — PATCH /api/franchise/transfers/:id/status' },
-  { action: 'franchise:transfer:read', description: 'Read transfers between branches — GET /api/franchise/transfers, /:id' },
-  { action: 'franchise:transfer:write', description: 'Ask for a transfer between branches — POST /api/franchise/transfers' },
-  { action: 'franchise:waste-benchmark:read', description: 'Waste benchmarks across branches — GET /api/franchise/waste-benchmarks, POST /generate' },
-  { action: 'merchant:events:write', description: 'Public events of the venue — POST/PATCH /api/merchant/events*' },
-  { action: 'merchant:payment:read', description: 'Which payment provider the venue is connected to — GET /api/merchant/payments/status' },
-  { action: 'merchant:payment:write', description: "Connect or change the venue's payment provider — /api/merchant/payments/connect, /config, /pesapal/*" },
-  { action: 'merchant:public-profile:write', description: "The venue's public page and booking settings — PATCH /api/merchant/public-profile*, /booking-settings" },
-  { action: 'support:session:read', description: 'Read Nimbus support sessions on the venue data — GET /api/support/sessions' },
-  { action: 'support:session:write', description: 'Open or close a Nimbus support session on the venue data — POST /api/support/sessions, PATCH /:id/close' },
-];
-
+/** A permission row for every key in rights.ts that has one; an existing row is left as it is. */
 async function seedPermissions(): Promise<{ created: number; skipped: number }> {
-  let created = 0;
-  let skipped = 0;
-
-  for (const perm of PERMISSIONS_DATA) {
-    const existing = await prisma.permission.findUnique({ where: { action: perm.action } });
-    if (existing) {
-      console.log(`  ⏭  Permission "${perm.action}" already exists — skipped`);
-      skipped++;
-    } else {
-      await prisma.permission.create({ data: perm });
-      console.log(`  ✅ Permission "${perm.action}" created`);
-      created++;
-    }
+  const existing = new Set(
+    (await prisma.permission.findMany({ select: { action: true } })).map((p) => p.action),
+  );
+  const toCreate = RIGHTS.filter((r) => r.hasRow && !existing.has(r.key)).map((r) => ({
+    action: r.key,
+    description: r.allows,
+  }));
+  if (toCreate.length > 0) {
+    await prisma.permission.createMany({ data: toCreate, skipDuplicates: true });
   }
-
-  return { created, skipped };
+  for (const p of toCreate) console.log(`  ✅ Permission "${p.action}" created`);
+  return { created: toCreate.length, skipped: RIGHTS.filter((r) => r.hasRow).length - toCreate.length };
 }
 
-// ── Track C · C-21 — accounting/finance grant lists (2026-08-20) ──
-//
-// Resolution of open owner decision OD-9 ("how much accounting WRITE does Manager get?").
-// OD-9's recommendation is "read-first … ship the operationally-necessary writes only
-// where B0 proves the permission is held". That condition could not be satisfied as
-// written: B0 can only observe what this file grants, so "does Manager hold it?" is
-// decided here, not discovered by B0. Applying the owner's stated default at the time:
-//
-//   Owner       → FULL (all 36 strings)
-//   Accountant  → FULL (all 36 strings) — accounting is its primary domain
-//   Manager     → READ-ONLY (15 strings); every write deferred to a later, explicit grant
-//   everyone else (Supervisor, Cashier, Waiter, Chef, Bartender, Procurement, …) → NONE
-//
-// ⚠️ SUPERSEDED 2026-08-21 by PERMS-2 (backend gap batch 4) — the owner has since
-// decided the Manager role has full access to everything it is responsible for. This
-// reverses the "Manager → READ-ONLY" line above: Manager now holds the full 36-string
-// `C21_ACCOUNTING_FINANCE_ALL` set, matching Accountant, INCLUDING
-// `procurement:advisory:read` (which also gates the review mutation — PC-02 is
-// therefore resolved by this grant, not worked around). Owner/Accountant/everyone-else
-// rows above are unchanged. See CLAUDE.md's C-27 correction note and
-// ai/BACKEND_GAP_BATCH4_COMPLETION_REPORT.md. History kept, not deleted, per CLAUDE.md §19.
-
-/** Every C-21 string, in route order. Owner and Accountant hold all of these. */
-const C21_ACCOUNTING_FINANCE_ALL: string[] = [
-  // Accounts Payable
-  'accounting:ap:bill:read',
-  'accounting:ap:bill:write',
-  'accounting:ap:bill:approve',
-  'accounting:ap:payment:write',
-  'accounting:ap:credit-note:read',
-  'accounting:ap:credit-note:write',
-  'accounting:ap:recurring:read',
-  'accounting:ap:recurring:write',
-  'accounting:ap:reminder:read',
-  'accounting:ap:reminder:write',
-  // Accounts Receivable
-  'accounting:ar:account:read',
-  'accounting:ar:account:write',
-  'accounting:ar:invoice:read',
-  'accounting:ar:invoice:write',
-  'accounting:ar:receipt:write',
-  'accounting:ar:credit-note:read',
-  'accounting:ar:credit-note:write',
-  'accounting:ar:aging:read',
-  // Bank reconciliation + period close
-  'pos:accounting:bank-accounts:read',
-  'pos:accounting:bank-accounts:create',
-  'pos:accounting:bank-statements:read',
-  'pos:accounting:bank-statements:import',
-  'pos:accounting:bank-entry:create',
-  'pos:accounting:reconciliation:read',
-  'pos:accounting:reconciliation:create',
-  'pos:accounting:reconciliation:match',
-  'pos:accounting:period-close-runs:read',
-  'pos:accounting:periods:close',
-  'pos:accounting:periods:lock',
-  // Budgets / demand calendar / forecast / procurement advisory
-  'finance:budget:read',
-  'finance:budget:write',
-  'finance:budget:update-actuals',
-  'finance:demand-calendar:read',
-  'finance:demand-calendar:write',
-  'franchise:forecast:read',
-  'procurement:advisory:read',
-];
-
 /**
- * HISTORICAL — Manager's original C-21 slice (read-only, 15 strings), superseded
- * 2026-08-21 by PERMS-2. No longer referenced by `ROLE_PERM_MATRIX.Manager`, which now
- * spreads `C21_ACCOUNTING_FINANCE_ALL` in full. Retained for the historical record only
- * — do not reintroduce this as Manager's grant without a fresh, explicit owner decision
- * reversing PERMS-2.
- *
- * `procurement:advisory:read` was deliberately EXCLUDED here even though its name reads
- * like a read: the same string also gates the mutation
- * `PATCH /api/finance/procurement-suggestions/:id/review`, so granting it to Manager
- * would have silently handed Manager a write (finding PC-02). PERMS-2 resolves PC-02 by
- * granting the full string deliberately, not by working around it.
+ * Each key's holders become exactly the roles rights.ts lists: a missing grant is made, and the
+ * key is taken from every other role rights.ts names. A role rights.ts does not name (one a venue
+ * made itself) is never touched, and neither is a key rights.ts does not list.
  */
-const C21_ACCOUNTING_FINANCE_MANAGER_READ: string[] = [
-  'accounting:ap:bill:read',
-  'accounting:ap:credit-note:read',
-  'accounting:ap:recurring:read',
-  'accounting:ap:reminder:read',
-  'accounting:ar:account:read',
-  'accounting:ar:invoice:read',
-  'accounting:ar:credit-note:read',
-  'accounting:ar:aging:read',
-  'pos:accounting:bank-accounts:read',
-  'pos:accounting:bank-statements:read',
-  'pos:accounting:reconciliation:read',
-  'pos:accounting:period-close-runs:read',
-  'finance:budget:read',
-  'finance:demand-calendar:read',
-  'franchise:forecast:read',
-];
-
-// ── M2: Role-Permission Mappings ──
-// L5 (Owner) gets all permissions.
-// L4 (Manager, Accountant) gets all except access-matrix:write.
-// L3 (Supervisor, Procurement, Stock Manager, Event Manager) gets read permissions.
-// L2 (Cashier, Chef, Bartender) gets user:read only.
-// L1 (Waiter) gets user:read only.
-
-const ROLE_PERM_MATRIX: Record<string, string[]> = {
-  Owner: [
-    // T2 phase 1 (E2): sold out, back on, a number left
-    'pos:menu:availability:write',
-    'identity:user:read',
-    'identity:user:write',
-    'identity:session:read',
-    'identity:session:revoke',
-    'identity:access-matrix:read',
-    'identity:access-matrix:write',
-    'tenancy:org:read',
-    'tenancy:org:write',
-    'tenancy:branch:read',
-    'tenancy:branch:write',
-    'tenancy:membership:manage',
-    'tenancy:settings:manage',
-    'pos:floor:read',
-    'pos:floor:write',
-    'pos:table:read',
-    'pos:table:write',
-    'pos:menu:read',
-    'pos:menu:write',
-    'pos:tax:read',
-    'pos:tax:write',
-    'pos:recipe:read',
-    'pos:recipe:write',
-    'pos:cost:read',
-    'pos:inventory:read',
-    'pos:inventory:write',
-    'pos:inventory:adjust',
-    'pos:orders:read',
-    'pos:orders:write',
-    'pos:orders:close',
-    'pos:orders:void',
-    'pos:kds:read',
-    'pos:kds:write',
-    'pos:kds:sla:write',
-    'pos:discount:request',
-    'pos:discount:approve',
-    'pos:discount:read',
-    'pos:payment:create',
-    'pos:payment:close',
-    'pos:payment:intent',
-    'pos:payment:read',
-    'pos:payment:manual-reference',
-    'pos:payment:cancel',
-    'pos:payment:override',
-    'pos:refund:create',
-    'pos:refund:approve',
-    'pos:refund:read',
-    'pos:void:postclose',
-    'pos:shift:open',
-    'pos:shift:close',
-    'pos:shift:read',
-    'pos:till:open',
-    'pos:till:reconcile',
-    'pos:till:safe-drop',
-    'pos:till:read',
-    'pos:reservation:create',
-    'pos:reservation:read',
-    'pos:reservation:confirm',
-    'pos:reservation:seat',
-    'pos:reservation:cancel',
-    'pos:reservation:no-show',
-    'pos:reservation:deposit:record',
-    'pos:reservation:deposit:read',
-    'pos:reservation:update',
-    'pos:reservation:table:assign',
-    'pos:event:create',
-    'pos:event:read',
-    'pos:event:update',
-    'pos:event:publish',
-    'pos:event:close',
-    'pos:event:booking:create',
-    'pos:event:booking:read',
-    'pos:event:booking:cancel',
-    'pos:event:ticket:issue',
-    'pos:event:ticket:read',
-    'pos:event:checkin',
-    'pos:event:portal:read',
-    // M18: Anomaly Detection + Anti-Theft
-    'pos:analytics:anomalies:read',
-    'pos:analytics:anomaly-rules:create',
-    'pos:analytics:anomaly-rules:update',
-    'pos:analytics:anomalies:acknowledge',
-    'pos:analytics:risk-dashboard:read',
-    'pos:analytics:anomalies:recalculate',
-    'pos:analytics:thresholds:read',
-    'pos:analytics:thresholds:update',
-    // M19: Operational Dashboards + KPI Streams
-    'pos:dash:owner:read',
-    'pos:dash:manager:read',
-    'pos:dash:today-summary:read',
-    'pos:dash:stream:read',
-    'pos:dash:kpi:refresh',
-    // M20: Reporting v1 + Exports
-    'pos:reports:shift-end:generate',
-    'pos:reports:daily-sales:generate',
-    'pos:reports:payment-mix:generate',
-    'pos:reports:top-items:generate',
-    'pos:reports:stock-variance:generate',
-    'pos:reports:anomaly-summary:generate',
-    'pos:reports:reservation-summary:generate',
-    'pos:reports:event-summary:generate',
-    'pos:reports:exports:read',
-    'pos:reports:exports:download',
-    'pos:reports:history:read',
-    // M20.1: Reporting Depth Expansion
-    'pos:reports:sales-by-category:generate',
-    'pos:reports:sales-by-hour:generate',
-    'pos:reports:discounts:generate',
-    'pos:reports:voids:generate',
-    'pos:reports:refunds:generate',
-    'pos:reports:cash-variance:generate',
-    'pos:reports:cash-movements:generate',
-    'pos:reports:wastage:generate',
-    'pos:reports:low-stock:generate',
-    'pos:reports:reservations:generate',
-    'pos:reports:events:generate',
-    'pos:reports:staff-operations:generate',
-    'pos:reports:catalog:read',
-    // M21: Customer Feedback + NPS + QR Follow-up
-    'pos:feedback:read',
-    'pos:feedback:request:create',
-    'pos:feedback:tag',
-    'pos:feedback:acknowledge',
-    'pos:feedback:resolve',
-    'pos:feedback:nps:read',
-    'pos:feedback:request:cancel',
-    'pos:feedback:analytics:read',
-    // M22: Documents + Uploads + Attachments
-    'pos:documents:upload',
-    'pos:documents:read',
-    'pos:documents:download',
-    'pos:documents:delete',
-    'pos:documents:link',
-    'pos:documents:metadata:update',
-    'pos:documents:storage-config:read',
-    'pos:documents:storage-config:update',
-    // M23: Employees + Contracts + HR Core (Owner: full access)
-    'pos:hr:employees:read',
-    'pos:hr:employees:create',
-    'pos:hr:employees:update',
-    'pos:hr:contracts:read',
-    'pos:hr:contracts:create',
-    'pos:hr:positions:read',
-    'pos:hr:positions:create',
-    'pos:hr:compensation:read',
-    'pos:hr:compensation:create',
-    // M24: Attendance + Leave + Shift Swaps (Owner: full access)
-    'pos:hr:attendance:clock',
-    'pos:hr:attendance:read',
-    'pos:hr:leave:create',
-    'pos:hr:leave:read',
-    'pos:hr:leave:review',
-    'pos:hr:shift-swaps:create',
-    'pos:hr:shift-swaps:read',
-    'pos:hr:shift-swaps:approve',
-    'pos:hr:attendance-policy:read',
-    'pos:hr:attendance-policy:create',
-    'pos:hr:attendance-policy:update',
-    // M25: Scheduling + Templates + Duty Roster (Owner: full access)
-    'pos:workforce:templates:read',
-    'pos:workforce:templates:create',
-    'pos:workforce:schedules:read',
-    'pos:workforce:schedules:create',
-    'pos:workforce:schedules:publish',
-    'pos:workforce:coverage-rules:read',
-    'pos:workforce:coverage-rules:create',
-    // M26: Payroll Engine + Pay Runs + Payslips (Owner: full access)
-    'pos:payroll:components:read',
-    'pos:payroll:components:create',
-    'pos:payroll:adjustments:read',
-    'pos:payroll:adjustments:create',
-    'pos:payroll:runs:read',
-    'pos:payroll:runs:build',
-    'pos:payroll:runs:approve',
-    'pos:payroll:runs:pay',
-    'pos:payroll:slips:read',
-    // M27: Staff Insights + Awards + Promotion Suggestions (Owner: full access)
-    'pos:staff:insights:read',
-    'pos:staff:awards:create',
-    'pos:staff:awards:read',
-    'pos:staff:promotions:generate',
-    'pos:staff:promotions:decide',
-    'pos:staff:weights:read',
-    'pos:staff:weights:update',
-    // M28: Accounting Foundation (Owner: full access)
-    'pos:accounting:accounts:read',
-    'pos:accounting:accounts:create',
-    'pos:accounting:cost-centers:read',
-    'pos:accounting:cost-centers:create',
-    'pos:accounting:periods:read',
-    'pos:accounting:periods:create',
-    'pos:accounting:periods:open',
-    'pos:accounting:posting-source-maps:read',
-    'pos:accounting:posting-source-maps:update',
-    'pos:accounting:tax-config:read',
-    'pos:accounting:tax-config:update',
-    // M29: General Ledger (Owner: full access)
-    'pos:accounting:journals:read',
-    'pos:accounting:journals:create',
-    'pos:accounting:journals:reverse',
-    'pos:accounting:posting:replay',
-    'pos:accounting:posting-runs:read',
-    'pos:accounting:posting-errors:read',
-    'pos:accounting:posting-errors:resolve',
-    // M40: Alerts + Digests + Real-Time Owner Views (Owner: full)
-    'alerts:read',
-    'alerts:rule:write',
-    'alerts:channel:read',
-    'alerts:channel:write',
-    'alerts:test',
-    'alerts:delivery:read',
-    'alerts:delivery:retry',
-    'alerts:digest:read',
-    'alerts:digest:write',
-    'owner:live:read',
-    // M41: Reliability Layer (Owner: full)
-    'sync:jobs:read',
-    'sync:jobs:write',
-    'sync:jobs:retry',
-    'sync:conflicts:read',
-    'sync:conflicts:resolve',
-    'idempotency:inspect',
-    // M42: Feature Flags + Maintenance + Training (Owner: full)
-    'flags:read',
-    'flags:write',
-    'flags:audit:read',
-    'maintenance:read',
-    'maintenance:write',
-    'training:session:start',
-    'training:session:read',
-    'training:session:end',
-    // BG1: Invitation lifecycle + Frontline staff onboard (Owner: full)
-    // B6/C-22: onboarding:read/write closes the C-31 gap — Owner can now actually
-    // run the onboarding wizard (org/branch/business-profile/settings/invite-create).
-    'onboarding:read',
-    'onboarding:write',
-    'onboarding:invitation:write',
-    'hr:frontline-staff:create',
-    // BG1.1: Frontline Quick PIN admin (Owner: full)
-    'auth:quick-pin:read',
-    'auth:quick-pin:write',
-    // B6.7: Manager-facing credential reset (Owner: full — docs/manager-settings-docs/CREDENTIAL_RESET.md)
-    'auth:credential-reset:read',
-    'auth:credential-reset:write',
-    // BG2: Unified Approvals Inbox + Global Audit Timeline (Owner: full)
-    'approvals:read',
-    'approvals:decide',
-    'audit:read',
-    // BG4.A: Receipts surface (Owner: full)
-    'pos:receipt:read',
-    'pos:receipt:reprint',
-    'pos:receipt:send',
-    // BG4.B: POS Order Handoff (Owner: full)
-    'pos:order:split',
-    'pos:order:merge',
-    'pos:order:transfer',
-    'pos:order:item:void',
-    'pos:order:move-items',
-    // BG5: Device / Printer / Terminal Registry (Owner: full)
-    'devices:read',
-    'devices:write',
-    'devices:status:write',
-    'devices:routes:write',
-    'devices:terminals:write',
-    // BG6: Unified export/download facade (Owner: full)
-    'exports:read',
-    'exports:write',
-    'exports:download',
-    // C-21 permissions cutover (2026-08-20) — Owner: FULL on the whole
-    // accounting/finance surface (AP, AR, bank-rec/period-close, budgets).
-    // Owner is L5 and already holds every other accounting string; these 36
-    // routes were unreachable for Owner too until this cutover.
-    ...C21_ACCOUNTING_FINANCE_ALL,
-  ],
-  Manager: [
-    // T2 phase 1 (E2): sold out, back on, a number left
-    'pos:menu:availability:write',
-    'identity:user:read',
-    'identity:user:write',
-    'identity:session:read',
-    'identity:session:revoke',
-    'identity:access-matrix:read',
-    'tenancy:org:read',
-    'tenancy:branch:read',
-    'tenancy:branch:write',
-    'tenancy:membership:manage',
-    'tenancy:settings:manage',
-    'pos:floor:read',
-    'pos:floor:write',
-    'pos:table:read',
-    'pos:table:write',
-    'pos:menu:read',
-    'pos:menu:write',
-    'pos:tax:read',
-    'pos:tax:write',
-    'pos:recipe:read',
-    'pos:recipe:write',
-    'pos:cost:read',
-    'pos:inventory:read',
-    'pos:inventory:write',
-    'pos:inventory:adjust',
-    'pos:orders:read',
-    'pos:orders:write',
-    'pos:orders:close',
-    'pos:orders:void',
-    'pos:kds:read',
-    'pos:kds:write',
-    'pos:kds:sla:write',
-    'pos:discount:request',
-    'pos:discount:approve',
-    'pos:discount:read',
-    'pos:payment:create',
-    'pos:payment:close',
-    'pos:payment:intent',
-    'pos:payment:read',
-    'pos:payment:manual-reference',
-    'pos:payment:cancel',
-    'pos:payment:override',
-    'pos:refund:create',
-    'pos:refund:approve',
-    'pos:refund:read',
-    'pos:void:postclose',
-    'pos:shift:open',
-    'pos:shift:close',
-    'pos:shift:read',
-    'pos:till:open',
-    'pos:till:reconcile',
-    'pos:till:safe-drop',
-    'pos:till:read',
-    'pos:reservation:create',
-    'pos:reservation:read',
-    'pos:reservation:confirm',
-    'pos:reservation:seat',
-    'pos:reservation:cancel',
-    'pos:reservation:no-show',
-    'pos:reservation:deposit:record',
-    'pos:reservation:deposit:read',
-    'pos:reservation:update',
-    'pos:reservation:table:assign',
-    'pos:event:create',
-    'pos:event:read',
-    'pos:event:update',
-    'pos:event:publish',
-    'pos:event:close',
-    'pos:event:booking:create',
-    'pos:event:booking:read',
-    'pos:event:booking:cancel',
-    'pos:event:ticket:issue',
-    'pos:event:ticket:read',
-    'pos:event:checkin',
-    'pos:event:portal:read',
-    // M18: Anomaly Detection + Anti-Theft
-    'pos:analytics:anomalies:read',
-    'pos:analytics:anomaly-rules:create',
-    'pos:analytics:anomaly-rules:update',
-    'pos:analytics:anomalies:acknowledge',
-    'pos:analytics:risk-dashboard:read',
-    'pos:analytics:anomalies:recalculate',
-    'pos:analytics:thresholds:read',
-    'pos:analytics:thresholds:update',
-    // M19: Operational Dashboards + KPI Streams
-    'pos:dash:manager:read',
-    'pos:dash:today-summary:read',
-    'pos:dash:stream:read',
-    'pos:dash:kpi:refresh',
-    // M20: Reporting v1 + Exports (Manager: all generate + read + download)
-    'pos:reports:shift-end:generate',
-    'pos:reports:daily-sales:generate',
-    'pos:reports:payment-mix:generate',
-    'pos:reports:top-items:generate',
-    'pos:reports:stock-variance:generate',
-    'pos:reports:anomaly-summary:generate',
-    'pos:reports:reservation-summary:generate',
-    'pos:reports:event-summary:generate',
-    'pos:reports:exports:read',
-    'pos:reports:exports:download',
-    'pos:reports:history:read',
-    // M20.1: Reporting Depth Expansion
-    'pos:reports:sales-by-category:generate',
-    'pos:reports:sales-by-hour:generate',
-    'pos:reports:discounts:generate',
-    'pos:reports:voids:generate',
-    'pos:reports:refunds:generate',
-    'pos:reports:cash-variance:generate',
-    'pos:reports:cash-movements:generate',
-    'pos:reports:wastage:generate',
-    'pos:reports:low-stock:generate',
-    'pos:reports:reservations:generate',
-    'pos:reports:events:generate',
-    'pos:reports:staff-operations:generate',
-    'pos:reports:catalog:read',
-    // M21: Customer Feedback + NPS + QR Follow-up
-    'pos:feedback:read',
-    'pos:feedback:request:create',
-    'pos:feedback:tag',
-    'pos:feedback:acknowledge',
-    'pos:feedback:resolve',
-    'pos:feedback:nps:read',
-    'pos:feedback:request:cancel',
-    'pos:feedback:analytics:read',
-    // M22: Documents + Uploads + Attachments (Manager: full access except storage-config:update)
-    'pos:documents:upload',
-    'pos:documents:read',
-    'pos:documents:download',
-    'pos:documents:delete',
-    'pos:documents:link',
-    'pos:documents:metadata:update',
-    'pos:documents:storage-config:read',
-    // M23: Employees + Contracts + HR Core (Manager: no compensation of any kind)
-    //
-    // FU-1 (2026-08-20 permissions cutover): 'pos:hr:compensation:read' was REMOVED from
-    // this list. It gated `GET /api/hr/compensation-profiles` and — since C-02 — the
-    // `?view=full` opt-in on `GET /api/hr/employees(/:id)`, so a Manager token could
-    // still pull salary, date of birth, address and emergency contacts on demand
-    // (confirmed live as B3-F2). The owner's locked decision is that compensation is
-    // excluded from the Manager MVP; this enforces it at the wire instead of relying on
-    // the frontend never asking. Owner and Accountant keep the grant.
-    //
-    // Removing it from this list is not enough on its own — seedRolePermissions only
-    // INSERTS. The row is deleted by revokeStaleRolePermissions() below.
-    'pos:hr:employees:read',
-    'pos:hr:employees:create',
-    'pos:hr:employees:update',
-    'pos:hr:contracts:read',
-    'pos:hr:contracts:create',
-    'pos:hr:positions:read',
-    'pos:hr:positions:create',
-    // M24: Attendance + Leave + Shift Swaps (Manager: full access except policy:create/update)
-    'pos:hr:attendance:clock',
-    'pos:hr:attendance:read',
-    'pos:hr:leave:create',
-    'pos:hr:leave:read',
-    'pos:hr:leave:review',
-    'pos:hr:shift-swaps:create',
-    'pos:hr:shift-swaps:read',
-    'pos:hr:shift-swaps:approve',
-    'pos:hr:attendance-policy:read',
-    // M25: Scheduling + Templates + Duty Roster (Manager: full access)
-    'pos:workforce:templates:read',
-    'pos:workforce:templates:create',
-    'pos:workforce:schedules:read',
-    'pos:workforce:schedules:create',
-    'pos:workforce:schedules:publish',
-    'pos:workforce:coverage-rules:read',
-    'pos:workforce:coverage-rules:create',
-    // M26: Payroll Engine + Pay Runs + Payslips (Manager: full access except pay)
-    'pos:payroll:components:read',
-    'pos:payroll:components:create',
-    'pos:payroll:adjustments:read',
-    'pos:payroll:adjustments:create',
-    'pos:payroll:runs:read',
-    'pos:payroll:runs:build',
-    'pos:payroll:runs:approve',
-    'pos:payroll:slips:read',
-    // M27: Staff Insights + Awards + Promotion Suggestions (Manager: all except weights:update)
-    'pos:staff:insights:read',
-    'pos:staff:awards:create',
-    'pos:staff:awards:read',
-    'pos:staff:promotions:generate',
-    'pos:staff:promotions:decide',
-    'pos:staff:weights:read',
-    // M28: Accounting Foundation (Manager: full access — see PERMS-2, 2026-08-21)
-    //
-    // The `:create`/`:periods:create` trio here predates C-21 (M28-era) and was the
-    // subject of finding C-27 — an un-audited grant the 2026-08-20 cutover never
-    // reviewed. Batch 4 (PERMS-2) resolves C-27 by owner decision: Manager has full
-    // access to everything it is responsible for, so this M28/M29 block is widened to
-    // match Accountant's full grant rather than narrowed. See CLAUDE.md C-27 correction
-    // note and ai/BACKEND_GAP_BATCH4_COMPLETION_REPORT.md.
-    'pos:accounting:accounts:read',
-    'pos:accounting:accounts:create',
-    'pos:accounting:cost-centers:read',
-    'pos:accounting:cost-centers:create',
-    'pos:accounting:periods:read',
-    'pos:accounting:periods:create',
-    'pos:accounting:periods:open',
-    'pos:accounting:posting-source-maps:read',
-    'pos:accounting:posting-source-maps:update',
-    'pos:accounting:tax-config:read',
-    'pos:accounting:tax-config:update',
-    // M29: General Ledger (Manager: full access — see PERMS-2, 2026-08-21)
-    'pos:accounting:journals:read',
-    'pos:accounting:journals:create',
-    'pos:accounting:journals:reverse',
-    'pos:accounting:posting:replay',
-    'pos:accounting:posting-runs:read',
-    'pos:accounting:posting-errors:read',
-    'pos:accounting:posting-errors:resolve',
-    // M40: Alerts + Digests + Real-Time Owner Views (Manager: ops-day-to-day)
-    'alerts:read',
-    'alerts:rule:write',
-    'alerts:channel:read',
-    'alerts:test',
-    'alerts:delivery:read',
-    'alerts:delivery:retry',
-    'alerts:digest:read',
-    'alerts:digest:write',
-    // M41 (Manager: replay/retry/resolve, no idempotency:inspect)
-    'sync:jobs:read',
-    'sync:jobs:write',
-    'sync:jobs:retry',
-    'sync:conflicts:read',
-    'sync:conflicts:resolve',
-    // M42 (Manager: read flags + maintenance, run training; cannot mutate flags / windows / audit log)
-    'flags:read',
-    'maintenance:read',
-    'training:session:start',
-    'training:session:read',
-    'training:session:end',
-    // BG1: Manager can resend/revoke invites and onboard frontline staff
-    // B6/C-22: onboarding:read/write closes the C-31 gap for Manager too — the B6
-    // Staff UI's "invite staff" action needs a real create path (see
-    // docs/manager-settings-docs/STAFF_LIFECYCLE.md, Path B).
-    'onboarding:read',
-    'onboarding:write',
-    'onboarding:invitation:write',
-    'hr:frontline-staff:create',
-    // BG1.1: Manager can inspect + reset + enable/disable frontline Quick PINs
-    'auth:quick-pin:read',
-    'auth:quick-pin:write',
-    // B6.7: Manager-facing credential reset (docs/manager-settings-docs/CREDENTIAL_RESET.md)
-    'auth:credential-reset:read',
-    'auth:credential-reset:write',
-    // BG2: Unified Approvals Inbox + Global Audit Timeline (Manager: full)
-    'approvals:read',
-    'approvals:decide',
-    'audit:read',
-    // BG4.A: Receipts surface (Manager: full)
-    'pos:receipt:read',
-    'pos:receipt:reprint',
-    'pos:receipt:send',
-    // BG4.B: POS Order Handoff (Manager: full)
-    'pos:order:split',
-    'pos:order:merge',
-    'pos:order:transfer',
-    'pos:order:item:void',
-    'pos:order:move-items',
-    // BG5: Device / Printer / Terminal Registry (Manager: full)
-    'devices:read',
-    'devices:write',
-    'devices:status:write',
-    'devices:routes:write',
-    'devices:terminals:write',
-    // BG6: Unified export/download facade (Manager: full)
-    'exports:read',
-    'exports:write',
-    'exports:download',
-    // PERMS-2 (backend gap batch 4, 2026-08-21) — SUPERSEDES the C-21 (2026-08-20)
-    // read-only OD-9 resolution below. The owner has decided Manager has full access
-    // to everything it is responsible for, which includes accounting: Manager now
-    // holds every one of the 36 C-21 strings, matching Accountant. The former
-    // `C21_ACCOUNTING_FINANCE_MANAGER_READ` (15-string) constant is retained in this
-    // file for historical reference only — it is no longer referenced by any role.
-    ...C21_ACCOUNTING_FINANCE_ALL,
-  ],
-  Accountant: [
-    'identity:user:read',
-    'identity:session:read',
-    'identity:access-matrix:read',
-    'tenancy:org:read',
-    'tenancy:branch:read',
-    'pos:discount:read',
-    'pos:payment:read',
-    'pos:refund:read',
-    'pos:shift:read',
-    'pos:till:read',
-    'pos:reservation:read',
-    'pos:reservation:deposit:read',
-    'pos:event:read',
-    'pos:event:booking:read',
-    'pos:event:ticket:read',
-    // M18: Anomaly Detection + Anti-Theft (read-only for Accountant)
-    'pos:analytics:anomalies:read',
-    'pos:analytics:risk-dashboard:read',
-    'pos:analytics:thresholds:read',
-    // M19: Dashboards (read-only for Accountant)
-    'pos:dash:today-summary:read',
-    // M20: Reporting (Accountant: history + exports + download)
-    'pos:reports:daily-sales:generate',
-    'pos:reports:payment-mix:generate',
-    'pos:reports:exports:read',
-    'pos:reports:exports:download',
-    'pos:reports:history:read',
-    // M20.1: Reporting Depth Expansion (Accountant: financial-relevant reports)
-    'pos:reports:sales-by-category:generate',
-    'pos:reports:sales-by-hour:generate',
-    'pos:reports:discounts:generate',
-    'pos:reports:refunds:generate',
-    'pos:reports:cash-variance:generate',
-    'pos:reports:cash-movements:generate',
-    'pos:reports:stock-variance:generate',
-    'pos:reports:catalog:read',
-    // M21: Customer Feedback (Accountant: read-only)
-    'pos:feedback:read',
-    'pos:feedback:nps:read',
-    // M22: Documents + Uploads + Attachments (Accountant: upload/read/download for financial docs)
-    'pos:documents:upload',
-    'pos:documents:read',
-    'pos:documents:download',
-    'pos:documents:link',
-    // M23: Employees + Contracts + HR Core (Accountant: read-only for payroll context)
-    'pos:hr:employees:read',
-    'pos:hr:contracts:read',
-    'pos:hr:compensation:read',
-    // M24: Attendance + Leave (Accountant: read-only for attendance/leave)
-    'pos:hr:attendance:read',
-    'pos:hr:leave:read',
-    // M26: Payroll Engine (Accountant: read-only for payroll + slips)
-    'pos:payroll:components:read',
-    'pos:payroll:adjustments:read',
-    'pos:payroll:runs:read',
-    'pos:payroll:slips:read',
-    // M28: Accounting Foundation (Accountant: full access — primary domain)
-    'pos:accounting:accounts:read',
-    'pos:accounting:accounts:create',
-    'pos:accounting:cost-centers:read',
-    'pos:accounting:cost-centers:create',
-    'pos:accounting:periods:read',
-    'pos:accounting:periods:create',
-    'pos:accounting:periods:open',
-    'pos:accounting:posting-source-maps:read',
-    'pos:accounting:posting-source-maps:update',
-    'pos:accounting:tax-config:read',
-    'pos:accounting:tax-config:update',
-    // M29: General Ledger (Accountant: full access — primary domain)
-    'pos:accounting:journals:read',
-    'pos:accounting:journals:create',
-    'pos:accounting:journals:reverse',
-    'pos:accounting:posting:replay',
-    'pos:accounting:posting-runs:read',
-    'pos:accounting:posting-errors:read',
-    'pos:accounting:posting-errors:resolve',
-    // M40: Alerts + Digests + Real-Time Owner Views (Accountant: read-focused)
-    'alerts:read',
-    'alerts:channel:read',
-    'alerts:delivery:read',
-    'alerts:digest:read',
-    // M41 (Accountant: read-only)
-    'sync:jobs:read',
-    'sync:conflicts:read',
-    // M42 (Accountant: read-only)
-    'flags:read',
-    'maintenance:read',
-    'training:session:read',
-    // BG6: Unified export/download facade (Accountant: full — primary consumer)
-    'exports:read',
-    'exports:write',
-    'exports:download',
-    // C-21 permissions cutover (2026-08-20) — Accountant: FULL on the accounting/finance
-    // surface. AP, AR, bank reconciliation, period close and budgets are this role's
-    // primary domain; it already held M28/M29 in full.
-    ...C21_ACCOUNTING_FINANCE_ALL,
-  ],
-  Supervisor: [
-    // T2 phase 1 (E2): sold out, back on, a number left
-    'pos:menu:availability:write',
-    'identity:user:read',
-    'identity:session:read',
-    'identity:access-matrix:read',
-    'tenancy:org:read',
-    'tenancy:branch:read',
-    'pos:floor:read',
-    'pos:floor:write',
-    'pos:table:read',
-    'pos:table:write',
-    'pos:menu:read',
-    'pos:menu:write',
-    'pos:tax:read',
-    'pos:tax:write',
-    'pos:recipe:read',
-    'pos:recipe:write',
-    'pos:cost:read',
-    'pos:inventory:read',
-    'pos:inventory:write',
-    'pos:inventory:adjust',
-    'pos:orders:read',
-    'pos:orders:write',
-    'pos:orders:close',
-    'pos:orders:void',
-    // Supervisor order-handoff exceptions (split / move / merge) performed inside
-    // the Floor table workspace (Supervisor Reconstruction Prompt 3B1).
-    'pos:order:split',
-    'pos:order:merge',
-    'pos:order:move-items',
-    // Supervisor Reconstruction Prompt 3B2 — safe table transfer inside the Floor
-    // workspace. NOTE: `pos:order:transfer` is a single backend gate covering BOTH
-    // POST /pos/orders/:id/transfer-table AND .../transfer-server. Only the
-    // transfer-table UI is exposed to Supervisor; transfer-server stays deferred
-    // (no safe branch-scoped server selector yet — see docs/DECISIONS.md). The
-    // transfer-server endpoint therefore becomes API-reachable for Supervisor but
-    // has no UI; it is audit-logged and requires an active same-branch membership.
-    'pos:order:transfer',
-    'pos:order:item:void',
-    'pos:kds:read',
-    'pos:kds:write',
-    'pos:kds:sla:write',
-    'pos:discount:request',
-    'pos:discount:approve',
-    'pos:discount:read',
-    'pos:payment:create',
-    'pos:payment:close',
-    'pos:payment:intent',
-    'pos:payment:read',
-    'pos:payment:manual-reference',
-    'pos:payment:cancel',
-    'pos:payment:override',
-    'pos:refund:create',
-    'pos:refund:approve',
-    'pos:refund:read',
-    'pos:void:postclose',
-    'pos:shift:open',
-    'pos:shift:close',
-    'pos:shift:read',
-    'pos:till:open',
-    'pos:till:reconcile',
-    'pos:till:safe-drop',
-    'pos:till:read',
-    'pos:reservation:create',
-    'pos:reservation:read',
-    'pos:reservation:confirm',
-    'pos:reservation:seat',
-    'pos:reservation:cancel',
-    'pos:reservation:no-show',
-    'pos:reservation:deposit:record',
-    'pos:reservation:deposit:read',
-    'pos:reservation:update',
-    'pos:reservation:table:assign',
-    'pos:event:create',
-    'pos:event:read',
-    'pos:event:update',
-    'pos:event:publish',
-    'pos:event:close',
-    'pos:event:booking:create',
-    'pos:event:booking:read',
-    'pos:event:booking:cancel',
-    'pos:event:ticket:issue',
-    'pos:event:ticket:read',
-    'pos:event:checkin',
-    'pos:event:portal:read',
-    // M18: Anomaly Detection + Anti-Theft (Supervisor: read + acknowledge + recalculate)
-    'pos:analytics:anomalies:read',
-    'pos:analytics:anomalies:acknowledge',
-    'pos:analytics:risk-dashboard:read',
-    'pos:analytics:anomalies:recalculate',
-    'pos:analytics:thresholds:read',
-    // M19: Operational Dashboards (Supervisor: manager + today-summary + stream)
-    'pos:dash:manager:read',
-    'pos:dash:today-summary:read',
-    'pos:dash:stream:read',
-    // M20: Reporting (Supervisor: shift-end + daily-sales + top-items + history + exports)
-    'pos:reports:shift-end:generate',
-    'pos:reports:daily-sales:generate',
-    'pos:reports:top-items:generate',
-    'pos:reports:exports:read',
-    'pos:reports:exports:download',
-    'pos:reports:history:read',
-    // M20.1: Reporting Depth Expansion (Supervisor: operational reports)
-    'pos:reports:sales-by-category:generate',
-    'pos:reports:sales-by-hour:generate',
-    'pos:reports:discounts:generate',
-    'pos:reports:voids:generate',
-    'pos:reports:refunds:generate',
-    'pos:reports:cash-variance:generate',
-    'pos:reports:cash-movements:generate',
-    'pos:reports:low-stock:generate',
-    'pos:reports:staff-operations:generate',
-    'pos:reports:catalog:read',
-    // M21: Customer Feedback + NPS + QR Follow-up
-    'pos:feedback:read',
-    'pos:feedback:request:create',
-    'pos:feedback:tag',
-    'pos:feedback:acknowledge',
-    'pos:feedback:resolve',
-    'pos:feedback:nps:read',
-    'pos:feedback:request:cancel',
-    'pos:feedback:analytics:read',
-    // M22: Documents + Uploads + Attachments (Supervisor: upload/read/download/link/delete)
-    'pos:documents:upload',
-    'pos:documents:read',
-    'pos:documents:download',
-    'pos:documents:delete',
-    'pos:documents:link',
-    // M23: Employees + Contracts + HR Core (Supervisor: read employees + contracts)
-    'pos:hr:employees:read',
-    'pos:hr:contracts:read',
-    'pos:hr:positions:read',
-    // M24: Attendance + Leave + Shift Swaps (Supervisor: clock, read, review leave, approve swaps)
-    'pos:hr:attendance:clock',
-    'pos:hr:attendance:read',
-    'pos:hr:leave:create',
-    'pos:hr:leave:read',
-    'pos:hr:leave:review',
-    'pos:hr:shift-swaps:create',
-    'pos:hr:shift-swaps:read',
-    'pos:hr:shift-swaps:approve',
-    'pos:hr:attendance-policy:read',
-    // M25: Scheduling + Templates + Duty Roster (Supervisor: read + create schedules)
-    'pos:workforce:templates:read',
-    'pos:workforce:schedules:read',
-    'pos:workforce:schedules:create',
-    'pos:workforce:coverage-rules:read',
-    // M26: Payroll — none for Supervisor (T6, R14: payroll is finance; see rights-rulings.ts)
-    // M27: Staff Insights (Supervisor: read insights + awards only)
-    'pos:staff:insights:read',
-    'pos:staff:awards:read',
-  ],
-  Cashier: [
-    'identity:user:read',
-    'tenancy:branch:read',
-    'pos:floor:read',
-    'pos:table:read',
-    'pos:menu:read',
-    'pos:tax:read',
-    'pos:inventory:read',
-    'pos:orders:read',
-    'pos:orders:write',
-    'pos:kds:read',
-    'pos:kds:write',
-    'pos:discount:request',
-    'pos:discount:read',
-    'pos:payment:create',
-    'pos:payment:close',
-    'pos:orders:close',
-    'pos:payment:intent',
-    'pos:payment:read',
-    'pos:payment:manual-reference',
-    'pos:payment:cancel',
-    'pos:refund:create',
-    'pos:refund:read',
-    'pos:shift:open',
-    'pos:shift:close',
-    'pos:shift:read',
-    'pos:till:open',
-    'pos:till:reconcile',
-    'pos:till:safe-drop',
-    'pos:till:read',
-    'pos:reservation:create',
-    'pos:reservation:read',
-    'pos:reservation:confirm',
-    'pos:reservation:seat',
-    'pos:reservation:deposit:record',
-    'pos:reservation:deposit:read',
-    'pos:reservation:table:assign',
-    'pos:event:read',
-    'pos:event:booking:create',
-    'pos:event:booking:read',
-    'pos:event:ticket:issue',
-    'pos:event:ticket:read',
-    'pos:event:checkin',
-    'pos:event:portal:read',
-    // M21: Customer Feedback (Cashier: create requests + read)
-    'pos:feedback:read',
-    'pos:feedback:request:create',
-    // M22: Documents (Cashier: read only)
-    'pos:documents:read',
-    // M24: Attendance + Leave + Shift Swaps (Cashier: clock + own leave/swap)
-    'pos:hr:attendance:clock',
-    'pos:hr:attendance:read',
-    'pos:hr:leave:create',
-    'pos:hr:leave:read',
-    'pos:hr:shift-swaps:create',
-    'pos:hr:shift-swaps:read',
-    // M25: Scheduling (Cashier: read-only roster)
-    'pos:workforce:templates:read',
-    'pos:workforce:schedules:read',
-    // M26: Payroll — own slips at GET /api/payroll/my-slips, no key (T6, rights-rulings.ts)
-    // BG4.A: Receipts surface (Cashier: read + reprint + send)
-    'pos:receipt:read',
-    'pos:receipt:reprint',
-    'pos:receipt:send',
-    // BG4.B: POS Order Handoff (Cashier: split + merge + transfer + move-items)
-    'pos:order:split',
-    'pos:order:merge',
-    'pos:order:transfer',
-    'pos:order:move-items',
-    // BG5: Device / Printer / Terminal Registry (Cashier: read-only)
-    'devices:read',
-  ],
-  Chef: [
-    // T2 phase 1 (E2): sold out, back on, a number left
-    'pos:menu:availability:write',
-    'identity:user:read',
-    'tenancy:branch:read',
-    'pos:floor:read',
-    'pos:table:read',
-    'pos:menu:read',
-    'pos:tax:read',
-    'pos:recipe:read',
-    'pos:cost:read',
-    'pos:inventory:read',
-    'pos:orders:read',
-    'pos:kds:read',
-    'pos:kds:write',
-    'pos:discount:read',
-    'pos:payment:read',
-    'pos:refund:read',
-    'pos:shift:read',
-    'pos:till:read',
-    'pos:reservation:read',
-    'pos:event:read',
-  ],
-  Waiter: [
-    'identity:user:read',
-    'tenancy:branch:read',
-    'pos:floor:read',
-    'pos:table:read',
-    'pos:menu:read',
-    'pos:tax:read',
-    'pos:inventory:read',
-    'pos:orders:read',
-    'pos:orders:write',
-    'pos:kds:read',
-    'pos:kds:write',
-    'pos:discount:request',
-    'pos:discount:read',
-    'pos:payment:create',
-    'pos:payment:intent',
-    'pos:payment:manual-reference',
-    'pos:payment:read',
-    'pos:refund:create',
-    'pos:refund:read',
-    'pos:shift:open',
-    'pos:shift:close',
-    'pos:shift:read',
-    'pos:till:open',
-    'pos:till:reconcile',
-    'pos:till:safe-drop',
-    'pos:till:read',
-    // Waiter MVP — reservations: read + seat only.
-    // Removed (cashier/host scope): pos:reservation:create, :confirm,
-    // :deposit:record, :deposit:read, :table:assign.
-    'pos:reservation:read',
-    'pos:reservation:seat',
-    'pos:event:read',
-    'pos:event:booking:create',
-    'pos:event:booking:read',
-    'pos:event:ticket:issue',
-    'pos:event:ticket:read',
-    'pos:event:checkin',
-    'pos:event:portal:read',
-    // M21: Customer Feedback (Waiter: create requests + read)
-    'pos:feedback:read',
-    'pos:feedback:request:create',
-    // M22: Documents (Waiter: read only)
-    'pos:documents:read',
-    // M24: Attendance + Leave + Shift Swaps (Waiter: clock + own leave/swap)
-    'pos:hr:attendance:clock',
-    'pos:hr:attendance:read',
-    'pos:hr:leave:create',
-    'pos:hr:leave:read',
-    'pos:hr:shift-swaps:create',
-    'pos:hr:shift-swaps:read',
-    // M25: Scheduling (Waiter: read-only roster)
-    'pos:workforce:templates:read',
-    'pos:workforce:schedules:read',
-    // M26: Payroll — own slips at GET /api/payroll/my-slips, no key (T6, rights-rulings.ts)
-    // BG4.A: Receipts surface (Waiter: read + reprint + send)
-    'pos:receipt:read',
-    'pos:receipt:reprint',
-    'pos:receipt:send',
-    // Waiter MVP — handoff removed from waiter scope.
-    // Removed (cashier scope): pos:order:transfer, pos:order:move-items.
-    // BG5: Device / Printer / Terminal Registry (Waiter: read-only)
-    'devices:read',
-  ],
-  Bartender: [
-    // T2 phase 1 (E2): sold out, back on, a number left
-    'pos:menu:availability:write',
-    'identity:user:read',
-    'tenancy:branch:read',
-    'pos:floor:read',
-    'pos:table:read',
-    'pos:menu:read',
-    'pos:tax:read',
-    'pos:inventory:read',
-    'pos:orders:read',
-    'pos:kds:read',
-    'pos:kds:write',
-    'pos:discount:read',
-    'pos:payment:read',
-    'pos:refund:read',
-    'pos:shift:read',
-    'pos:till:read',
-    'pos:reservation:read',
-    'pos:event:read',
-  ],
-  Procurement: [
-    'identity:user:read',
-    'identity:session:read',
-    'tenancy:org:read',
-    'tenancy:branch:read',
-  ],
-  'Stock Manager': [
-    'identity:user:read',
-    'identity:session:read',
-    'tenancy:org:read',
-    'tenancy:branch:read',
-    'pos:inventory:read',
-    'pos:inventory:write',
-    'pos:inventory:adjust',
-  ],
-  'Event Manager': [
-    'identity:user:read',
-    'identity:session:read',
-    'tenancy:org:read',
-    'tenancy:branch:read',
-    'pos:reservation:create',
-    'pos:reservation:read',
-    'pos:reservation:confirm',
-    'pos:reservation:seat',
-    'pos:reservation:cancel',
-    'pos:reservation:no-show',
-    'pos:reservation:deposit:record',
-    'pos:reservation:deposit:read',
-    'pos:reservation:update',
-    'pos:reservation:table:assign',
-    // M21: Customer Feedback (Event Manager: read + create requests + NPS)
-    'pos:feedback:read',
-    'pos:feedback:request:create',
-    'pos:feedback:nps:read',
-  ],
-};
-
-async function seedRolePermissions(): Promise<{ created: number; skipped: number }> {
-  let created = 0;
-  let skipped = 0;
-
-  // Batch-fetch all roles and permissions in 2 queries instead of N×M individual lookups
-  const allRoles = await prisma.role.findMany();
-  const allPermissions = await prisma.permission.findMany();
-  const allExisting = await prisma.rolePermission.findMany({
-    select: { roleId: true, permissionId: true },
+async function seedRolePermissions(): Promise<{ granted: number; revoked: number }> {
+  const named = Object.values(ROLE_CODES);
+  const roles = await prisma.role.findMany({
+    where: { name: { in: named } },
+    select: { id: true, name: true },
   });
-
-  const roleMap = new Map(allRoles.map((r) => [r.name, r.id]));
-  const permMap = new Map(allPermissions.map((p) => [p.action, p.id]));
-  const existingSet = new Set(allExisting.map((rp) => `${rp.roleId}|${rp.permissionId}`));
-
-  const toCreate: { roleId: string; permissionId: string }[] = [];
-
-  for (const [roleName, permActions] of Object.entries(ROLE_PERM_MATRIX)) {
-    const roleId = roleMap.get(roleName);
-    if (!roleId) {
-      console.log(`  ⚠️  Role "${roleName}" not found — skipping permissions`);
-      continue;
-    }
-
-    for (const action of permActions) {
-      const permissionId = permMap.get(action);
-      if (!permissionId) {
-        console.log(`  ⚠️  Permission "${action}" not found — skipping`);
-        continue;
-      }
-
-      const key = `${roleId}|${permissionId}`;
-      if (existingSet.has(key)) {
-        skipped++;
-      } else {
-        toCreate.push({ roleId, permissionId });
-        console.log(`  ✅ RolePermission "${roleName}" → "${action}"`);
-      }
-    }
+  const roleId = new Map(roles.map((r) => [r.name, r.id]));
+  for (const name of named) {
+    if (!roleId.has(name)) console.log(`  ⚠️  Role "${name}" not found: its rights are skipped`);
   }
+  const perms = await prisma.permission.findMany({
+    where: { action: { in: RIGHTS.filter((r) => r.hasRow).map((r) => r.key) } },
+    select: { id: true, action: true },
+  });
+  const permId = new Map(perms.map((p) => [p.action, p.id]));
+  const allRoleIds = [...roleId.values()];
 
-  if (toCreate.length > 0) {
-    const result = await prisma.rolePermission.createMany({
-      data: toCreate,
+  let granted = 0;
+  let revoked = 0;
+  for (const right of RIGHTS) {
+    const pid = permId.get(right.key);
+    if (!pid) continue;
+    const wanted = right.holders
+      .map((name) => roleId.get(name))
+      .filter((x): x is string => !!x);
+    const del = await prisma.rolePermission.deleteMany({
+      where: { permissionId: pid, roleId: { in: allRoleIds.filter((id) => !wanted.includes(id)) } },
+    });
+    revoked += del.count;
+    const add = await prisma.rolePermission.createMany({
+      data: wanted.map((rid) => ({ roleId: rid, permissionId: pid })),
       skipDuplicates: true,
     });
-    created = result.count;
+    granted += add.count;
   }
-
-  return { created, skipped };
+  return { granted, revoked };
 }
 
-/**
- * Explicit revoke table. `seedRolePermissions` only INSERTS — it never deletes — so a
- * grant that was seeded once persists forever unless it is revoked here. Every entry is
- * targeted (one role, an explicit action list) and idempotent (deleteMany of rows that
- * may already be gone).
- *
- * - **Waiter MVP** — the 7 RolePermissions intentionally removed from the Waiter role.
- * - **Manager / FU-1** (2026-08-20 permissions cutover) — `pos:hr:compensation:read`.
- *   Enforces the owner's locked "compensation is excluded from the Manager MVP"
- *   decision at the wire: after this revoke, `GET /api/hr/employees?view=full` returns
- *   403 for a Manager token instead of salary + date of birth + address. Owner and
- *   Accountant keep the grant, so `GET /api/hr/compensation-profiles` and the full
- *   employee view stay reachable for the roles that are supposed to have them.
- */
-const REVOKED_ROLE_PERMISSIONS: { role: string; reason: string; actions: string[] }[] = [
-  {
-    role: 'Waiter',
-    reason: 'Waiter MVP scope tightening',
-    actions: [
-      'pos:reservation:create',
-      'pos:reservation:confirm',
-      'pos:reservation:deposit:record',
-      'pos:reservation:deposit:read',
-      'pos:reservation:table:assign',
-      'pos:order:transfer',
-      'pos:order:move-items',
-    ],
-  },
-  {
-    role: 'Manager',
-    reason: 'FU-1 — compensation excluded from the Manager MVP (permissions cutover)',
-    actions: ['pos:hr:compensation:read'],
-  },
-];
-
-async function revokeStaleRolePermissions(): Promise<{ revoked: number }> {
-  let revoked = 0;
-
-  for (const entry of REVOKED_ROLE_PERMISSIONS) {
-    const role = await prisma.role.findUnique({ where: { name: entry.role } });
-    if (!role) {
-      console.log(`  ⚠️  Role "${entry.role}" not found — skipping revoke`);
-      continue;
-    }
-
-    const perms = await prisma.permission.findMany({
-      where: { action: { in: entry.actions } },
-      select: { id: true, action: true },
-    });
-    if (perms.length === 0) continue;
-
-    const result = await prisma.rolePermission.deleteMany({
-      where: {
-        roleId: role.id,
-        permissionId: { in: perms.map((p) => p.id) },
-      },
-    });
-    revoked += result.count;
-
-    for (const p of perms) {
-      console.log(
-        `  ⛔ RolePermission "${entry.role}" → "${p.action}" (revoked if present — ${entry.reason})`,
-      );
-    }
-  }
-
-  return { revoked };
-}
 // PINs for testing (before hashing): Owner=1234, Manager=2345, Cashier=3456, Chef=4567, Waiter=5678, Accountant=6789
 
 interface DemoUser {
@@ -1913,9 +226,9 @@ const DEMO_USERS: DemoUser[] = [
     roleName: 'Accountant',
   },
   {
-    // B5.7-GAP: added so Supervisor — the role closest to Manager and
+    // GAP: added so Supervisor — the role closest to Manager and
     // therefore the likeliest to hold an accidental grant — is reliably
-    // available for cross-role testing without a separate demo-import step.
+    // available for cross-role testing without loading the demo venue.
     // Previously only Owner/Manager/Accountant/Cashier/Chef/Waiter were
     // seeded here; this file already carried an acknowledging comment near
     // DEMO_QUICK_PINS ("We don't seed a supervisor user in M2").
@@ -2004,7 +317,7 @@ async function recordSeedRun(seedName: string, details: string): Promise<void> {
   });
 }
 
-// ── M3: Organization + Branches + Memberships ──
+// ── Organization + Branches + Memberships ──
 
 const ORG_SEED = {
   name: 'Nimbus Restaurant Group',
@@ -2180,7 +493,7 @@ async function seedMemberships(orgId: string): Promise<{ created: number; skippe
   return { created, skipped };
 }
 
-// ── M3.1: Quick PIN Seed ──
+// ── Quick PIN Seed ──
 
 const QUICK_PIN_PEPPER = process.env.QUICK_PIN_PEPPER || 'nimbus-dev-pin-pepper';
 
@@ -2194,7 +507,7 @@ const DEMO_QUICK_PINS: {
     { email: 'waiter@demo.local', pin: '123456', tier: 'LOW_6', pinLength: 6 },
     { email: 'cashier@demo.local', pin: '654321', tier: 'LOW_6', pinLength: 6 },
     { email: 'manager@demo.local', pin: '12345678', tier: 'HIGH_8', pinLength: 8 },
-    // B5.7-GAP: supervisor@demo.local is now seeded above (DEMO_USERS); same
+    // GAP: supervisor@demo.local is now seeded above (DEMO_USERS); same
     // HIGH_8 tier as Manager, the role it sits closest to.
     { email: 'supervisor@demo.local', pin: '87654321', tier: 'HIGH_8', pinLength: 8 },
   ];
@@ -2264,7 +577,7 @@ async function seedQuickPins(orgId: string): Promise<{ created: number; skipped:
   return { created, skipped };
 }
 
-// ── M4: OrgSettings Seed ──
+// ── OrgSettings Seed ──
 
 const ORG_SETTINGS_DEFAULTS = {
   vatPercent: 18.0,
@@ -2334,7 +647,7 @@ async function seedExchangeRate(
   return { created: true };
 }
 
-// ── M5: Floor Plans + Tables Seed ──
+// ── Floor Plans + Tables Seed ──
 
 import {
   TableStatus,
@@ -2530,7 +843,7 @@ async function seedFloorPlans(
 }
 
 /**
- * T2 phase 2 (E3): puts every table that has no area into the area named after its floor plan,
+ * Puts every table that has no area into the area named after its floor plan,
  * else a "Tables" area per branch, making those areas if needed. Idempotent: it only fills an
  * empty area_id, and the areas are found by (branch, name).
  */
@@ -2606,7 +919,7 @@ async function seedTables(
   return { created, skipped };
 }
 
-// ── M6: Menu Catalog Seed ──
+// ── Menu Catalog Seed ──
 
 const CATEGORIES_SEED = [
   { name: 'Starters', sortOrder: 0 },
@@ -2992,7 +1305,7 @@ async function seedMenuItems(
   return { created, skipped };
 }
 
-// ── M6.1: Browse Groups, Subgroups, Servings ──
+// ── Browse Groups, Subgroups, Servings ──
 
 interface BrowseGroupSeed {
   name: string;
@@ -3345,7 +1658,7 @@ async function seedMenuItemServings(
   return { created, skipped };
 }
 
-// ── M7: Modifier Groups + Options ──
+// ── Modifier Groups + Options ──
 
 interface ModifierGroupSeed {
   name: string;
@@ -3541,7 +1854,7 @@ async function seedItemModifierAssignments(
   return { created, skipped };
 }
 
-// ── M8: Inventory Items + Recipe Ingredients ──
+// ── Inventory Items + Recipe Ingredients ──
 
 interface InventoryItemSeed {
   name: string;
@@ -4109,7 +2422,7 @@ async function seedRecipes(
   return { created, skipped };
 }
 
-// ── M9: Stock Batches Seed ──
+// ── Stock Batches Seed ──
 
 interface StockBatchSeed {
   inventoryItemName: string;
@@ -4404,7 +2717,7 @@ async function seedStockBatches(
   return { created, skipped };
 }
 
-// ── M10: POS Orders Seed ──
+// ── POS Orders Seed ──
 
 interface OrderSeed {
   orderNumber: string;
@@ -4616,7 +2929,7 @@ async function seedOrders(
   return { created, skipped };
 }
 
-// ── M11: KDS SLA Configs + Demo Tickets ──
+// ── KDS SLA Configs + Demo Tickets ──
 
 async function seedKdsData(
   orgId: string,
@@ -4713,7 +3026,7 @@ async function seedKdsData(
   return { created, skipped };
 }
 
-// ── M12: Demo Discounts ──
+// ── Demo Discounts ──
 
 async function seedDiscounts(
   orgId: string,
@@ -4811,7 +3124,7 @@ async function seedDiscounts(
   return { created, skipped };
 }
 
-// ── M13: Payments Demo Data ──
+// ── Payments Demo Data ──
 
 async function seedPayments(
   orgId: string,
@@ -4931,7 +3244,7 @@ async function seedPayments(
   return { created, skipped };
 }
 
-// ── Shifts + Tills (M15) ──
+// ── Shifts + Tills ──
 
 async function seedShiftsAndTills(
   orgId: string,
@@ -5113,7 +3426,7 @@ async function seedShiftsAndTills(
   return { created, skipped };
 }
 
-// ── M16: Demo Reservations + Deposits ──
+// ── Demo Reservations + Deposits ──
 
 async function seedReservations(
   orgId: string,
@@ -5362,7 +3675,7 @@ async function seedReservations(
   return { created, skipped };
 }
 
-// ── M17: Events + Booking Portal + Ticketing ──
+// ── Events + Booking Portal + Ticketing ──
 
 async function seedEvents(
   orgId: string,
@@ -5674,7 +3987,7 @@ async function seedEvents(
   return { created, skipped };
 }
 
-// ── M18: Anomaly Detection + Anti-Theft Signals ──
+// ── Anomaly Detection + Anti-Theft Signals ──
 
 async function seedAnalyticsData(
   orgId: string,
@@ -5902,7 +4215,7 @@ async function seedAnalyticsData(
   return { created, skipped };
 }
 
-// ── M19: Operational Dashboards Seed Data ──
+// ── Operational Dashboards Seed Data ──
 
 async function seedDashboardData(
   orgId: string,
@@ -5986,7 +4299,7 @@ async function seedDashboardData(
   return { created, skipped };
 }
 
-// ── M20: Reporting v1 + Exports Seed Data ──
+// ── Reporting v1 + Exports Seed Data ──
 
 async function seedReportsData(
   orgId: string,
@@ -6071,7 +4384,7 @@ async function seedReportsData(
   return { created, skipped };
 }
 
-// ── M22 — Documents + Uploads + Attachments ──
+// ── Documents + Uploads + Attachments ──
 
 async function seedDocumentsData(
   orgId: string,
@@ -6171,7 +4484,7 @@ async function seedDocumentsData(
   return { created, skipped };
 }
 
-// ── M23: Employees + Contracts + HR Core seed ──
+// ── Employees + Contracts + HR Core seed ──
 
 async function seedHrData(
   orgId: string,
@@ -6408,7 +4721,7 @@ async function seedHrData(
   return { created, skipped };
 }
 
-// ── M24: Attendance + Leave + Shift Swaps Seed ──
+// ── Attendance + Leave + Shift Swaps Seed ──
 
 async function seedAttendanceData(
   orgId: string,
@@ -6569,7 +4882,7 @@ async function seedAttendanceData(
   return { created, skipped };
 }
 
-// ── M25: Scheduling + Templates + Duty Roster Seed Data ──
+// ── Scheduling + Templates + Duty Roster Seed Data ──
 
 async function seedWorkforceData(
   orgId: string,
@@ -6757,7 +5070,7 @@ async function seedWorkforceData(
   return { created, skipped };
 }
 
-// ── M26: Payroll Seed ──
+// ── Payroll Seed ──
 
 async function seedPayrollData(
   orgId: string,
@@ -6885,7 +5198,7 @@ async function seedPayrollData(
   return { created, skipped };
 }
 
-// ── M27: Staff Insights + Awards + Promotion Suggestions seed ──
+// ── Staff Insights + Awards + Promotion Suggestions seed ──
 
 async function seedStaffInsightsData(
   orgId: string,
@@ -7019,7 +5332,7 @@ async function seedStaffInsightsData(
   return { created, skipped };
 }
 
-// ── M28: Accounting Foundation ──
+// ── Accounting Foundation ──
 
 async function seedAccountingFoundationData(
   orgId: string,
@@ -7208,7 +5521,7 @@ async function seedAccountingFoundationData(
   return { created, skipped };
 }
 
-// ── M29: General Ledger Seed Data ──
+// ── General Ledger Seed Data ──
 
 async function seedLedgerData(
   orgId: string,
@@ -7392,7 +5705,7 @@ async function seedLedgerData(
   return { created, skipped };
 }
 
-// ── M40: Alerts + Digests + Real-Time Owner Views ──
+// ── Alerts + Digests + Real-Time Owner Views ──
 
 async function seedAlertsData(
   _orgId: string,
@@ -7818,7 +6131,7 @@ async function seedAlertsData(
 }
 
 // ─────────────────────────────────────────────────────────────
-// M41 — Reliability Layer (Idempotency + Sync Jobs + Conflicts)
+// Reliability Layer (Idempotency + Sync Jobs + Conflicts)
 // ─────────────────────────────────────────────────────────────
 
 async function seedReliabilityData(): Promise<{ created: number; skipped: number }> {
@@ -7996,7 +6309,7 @@ async function seedReliabilityData(): Promise<{ created: number; skipped: number
   return { created, skipped };
 }
 
-// ── M42: Feature Flags + Maintenance Windows + Training Mode ──
+// ── Feature Flags + Maintenance Windows + Training Mode ──
 
 async function seedControlPlaneData(): Promise<{ created: number; skipped: number }> {
   let created = 0;
@@ -8157,36 +6470,17 @@ async function main(): Promise<void> {
   const rolesResult = await seedRoles();
   console.log(`   Created: ${rolesResult.created}, Skipped: ${rolesResult.skipped}\n`);
 
-  // 3) Seed Permissions
-  console.log('── Permissions ──');
+  // 3) Permission rows, from rights.ts
+  console.log('── Permissions (rights.ts) ──');
   const permsResult = await seedPermissions();
   console.log(`   Created: ${permsResult.created}, Skipped: ${permsResult.skipped}\n`);
 
-  // 4) Seed RolePermissions
-  console.log('── RolePermissions ──');
+  // 4) Holders: each key held by exactly the roles its line in rights.ts names
+  console.log('── Holders (rights.ts) ──');
   const rpResult = await seedRolePermissions();
-  console.log(`   Created: ${rpResult.created}, Skipped: ${rpResult.skipped}\n`);
+  console.log(`   Granted: ${rpResult.granted}, Revoked: ${rpResult.revoked}\n`);
 
-  // 4b) Revoke RolePermissions that were intentionally removed from a role's
-  //     scope. seedRolePermissions is additive-only, so previously granted but
-  //     now-removed perms persist unless explicitly revoked here.
-  //     Covers the Waiter MVP tightening and FU-1 (Manager compensation read).
-  console.log('── Role scope tightening (revoke stale perms) ──');
-  const staleRevoke = await revokeStaleRolePermissions();
-  console.log(`   Revoked: ${staleRevoke.revoked}\n`);
-
-  // 4c) T6 rights rulings: for each key listed in rights-rulings.ts the holders become
-  //     exactly that list (grant missing, revoke the rest). Wins over ROLE_PERM_MATRIX.
-  console.log('── Rights rulings (T6, rights-rulings.ts) ──');
-  const rulings = await applyRightsRulings(prisma);
-  console.log(
-    `   Granted: ${rulings.granted}, Revoked: ${rulings.revoked}` +
-      (rulings.missingKeys.length ? `, keys without a row: ${rulings.missingKeys.join(', ')}` : '') +
-      (rulings.missingRoles.length ? `, roles not found: ${rulings.missingRoles.join(', ')}` : '') +
-      '\n',
-  );
-
-  // T15 phase 3: SEED_SCOPE=rights stops here — AppConfig, roles, rights and the rulings, and
+  // SEED_SCOPE=rights stops here — AppConfig, roles, rights and the rulings, and
   // nothing invented (no demo organisation, people, PINs or menu). This is the only part of the
   // seed a real venue's database gets; the venue itself is loaded the demo-venue loader's way
   // (docs/deploy/RUNBOOK.md).
@@ -8200,59 +6494,59 @@ async function main(): Promise<void> {
   const usersResult = await seedUsers();
   console.log(`   Created: ${usersResult.created}, Skipped: ${usersResult.skipped}\n`);
 
-  // 6) Seed Organization (M3)
+  // 6) Seed Organization
   console.log('── Organization (M3) ──');
   const orgResult = await seedOrganization();
   console.log(`   Org ID: ${orgResult.orgId}, Created: ${orgResult.created}\n`);
 
-  // 7) Seed Branches (M3)
+  // 7) Seed Branches
   console.log('── Branches (M3) ──');
   const branchesResult = await seedBranches(orgResult.orgId);
   console.log(`   Created: ${branchesResult.created}, Skipped: ${branchesResult.skipped}\n`);
 
-  // 8) Seed Memberships (M3)
+  // 8) Seed Memberships
   console.log('── Memberships (M3) ──');
   const membershipsResult = await seedMemberships(orgResult.orgId);
   console.log(`   Created: ${membershipsResult.created}, Skipped: ${membershipsResult.skipped}\n`);
 
-  // 9) Seed Quick PINs (M3.1)
+  // 9) Seed Quick PINs
   console.log('── Quick PINs (M3.1) ──');
   const quickPinResult = await seedQuickPins(orgResult.orgId);
   console.log(`   Created: ${quickPinResult.created}, Skipped: ${quickPinResult.skipped}\n`);
 
-  // 10) Seed OrgSettings (M4)
+  // 10) Seed OrgSettings
   console.log('── OrgSettings (M4) ──');
   const settingsResult = await seedOrgSettings(orgResult.orgId);
   console.log(`   Created: ${settingsResult.created ? 1 : 0}\n`);
 
-  // 11) Seed ExchangeRate (M4)
+  // 11) Seed ExchangeRate
   console.log('── ExchangeRate (M4) ──');
   const exchangeRateResult = await seedExchangeRate(orgResult.orgId, 'owner@demo.local');
   console.log(`   Created: ${exchangeRateResult.created ? 1 : 0}\n`);
 
-  // 12) Seed Floor Plans (M5)
+  // 12) Seed Floor Plans
   console.log('── Floor Plans (M5) ──');
   const floorResult = await seedFloorPlans(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${floorResult.created}, Skipped: ${floorResult.skipped}\n`);
 
-  // 13) Seed Tables (M5)
+  // 13) Seed Tables
   console.log('── Tables (M5) ──');
   const tablesResult = await seedTables(orgResult.orgId, 'MAIN', floorResult.floorPlanIds);
   console.log(`   Created: ${tablesResult.created}, Skipped: ${tablesResult.skipped}\n`);
-  // T2 phase 2 (E3): every table sits in an area (same rule as the phase 2 migration).
+  // Every table sits in an area (same rule as the phase 2 migration).
   await assignTableAreas();
 
-  // 14) Seed Categories (M6)
+  // 14) Seed Categories
   console.log('── Categories (M6) ──');
   const catResult = await seedCategories(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${catResult.created}, Skipped: ${catResult.skipped}\n`);
 
-  // 15) Seed Tax Categories (M6)
+  // 15) Seed Tax Categories
   console.log('── Tax Categories (M6) ──');
   const taxCatResult = await seedTaxCategories(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${taxCatResult.created}, Skipped: ${taxCatResult.skipped}\n`);
 
-  // 16) Seed Menu Items (M6)
+  // 16) Seed Menu Items
   console.log('── Menu Items (M6) ──');
   const menuItemResult = await seedMenuItems(
     orgResult.orgId,
@@ -8262,17 +6556,17 @@ async function main(): Promise<void> {
   );
   console.log(`   Created: ${menuItemResult.created}, Skipped: ${menuItemResult.skipped}\n`);
 
-  // 17) Seed Browse Groups (M6.1)
+  // 17) Seed Browse Groups
   console.log('── Browse Groups (M6.1) ──');
   const bgResult = await seedBrowseGroups(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${bgResult.created}, Skipped: ${bgResult.skipped}\n`);
 
-  // 18) Seed Browse Subgroups (M6.1)
+  // 18) Seed Browse Subgroups
   console.log('── Browse Subgroups (M6.1) ──');
   const bsgResult = await seedBrowseSubgroups(bgResult.groupIds);
   console.log(`   Created: ${bsgResult.created}, Skipped: ${bsgResult.skipped}\n`);
 
-  // 19) Seed Browse Assignments (M6.1)
+  // 19) Seed Browse Assignments
   console.log('── Browse Assignments (M6.1) ──');
   const assignResult = await seedBrowseAssignments(
     orgResult.orgId,
@@ -8282,22 +6576,22 @@ async function main(): Promise<void> {
   );
   console.log(`   Updated: ${assignResult.updated}, Skipped: ${assignResult.skipped}\n`);
 
-  // 20) Seed Menu Item Servings (M6.1)
+  // 20) Seed Menu Item Servings
   console.log('── Menu Item Servings (M6.1) ──');
   const servingsResult = await seedMenuItemServings(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${servingsResult.created}, Skipped: ${servingsResult.skipped}\n`);
 
-  // 21) Seed Modifier Groups (M7)
+  // 21) Seed Modifier Groups
   console.log('── Modifier Groups (M7) ──');
   const modGroupResult = await seedModifierGroups(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${modGroupResult.created}, Skipped: ${modGroupResult.skipped}\n`);
 
-  // 22) Seed Modifier Options (M7)
+  // 22) Seed Modifier Options
   console.log('── Modifier Options (M7) ──');
   const modOptionResult = await seedModifierOptions(modGroupResult.groupIds);
   console.log(`   Created: ${modOptionResult.created}, Skipped: ${modOptionResult.skipped}\n`);
 
-  // 23) Seed Item ↔ Modifier Group Assignments (M7)
+  // 23) Seed Item ↔ Modifier Group Assignments
   console.log('── Item Modifier Assignments (M7) ──');
   const modAssignResult = await seedItemModifierAssignments(
     orgResult.orgId,
@@ -8306,130 +6600,130 @@ async function main(): Promise<void> {
   );
   console.log(`   Created: ${modAssignResult.created}, Skipped: ${modAssignResult.skipped}\n`);
 
-  // 24) Seed Inventory Items (M8)
+  // 24) Seed Inventory Items
   console.log('── Inventory Items (M8) ──');
   const invItemResult = await seedInventoryItems(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${invItemResult.created}, Skipped: ${invItemResult.skipped}\n`);
 
-  // 25) Seed Recipes (M8)
+  // 25) Seed Recipes
   console.log('── Recipes (M8) ──');
   const recipeResult = await seedRecipes(orgResult.orgId, 'MAIN', invItemResult.itemIds);
   console.log(`   Created: ${recipeResult.created}, Skipped: ${recipeResult.skipped}\n`);
 
-  // 26) Seed Stock Batches (M9)
+  // 26) Seed Stock Batches
   console.log('── Stock Batches (M9) ──');
   const stockBatchResult = await seedStockBatches(orgResult.orgId, 'MAIN', invItemResult.itemIds);
   console.log(`   Created: ${stockBatchResult.created}, Skipped: ${stockBatchResult.skipped}\n`);
 
-  // 27) Seed Orders (M10)
+  // 27) Seed Orders
   console.log('── Orders (M10) ──');
   const ordersResult = await seedOrders(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${ordersResult.created}, Skipped: ${ordersResult.skipped}\n`);
 
-  // 28) Seed KDS Data (M11)
+  // 28) Seed KDS Data
   console.log('── KDS Data (M11) ──');
   const kdsResult = await seedKdsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${kdsResult.created}, Skipped: ${kdsResult.skipped}\n`);
 
-  // 29) Seed Discounts (M12)
+  // 29) Seed Discounts
   console.log('── Discounts (M12) ──');
   const discountsResult = await seedDiscounts(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${discountsResult.created}, Skipped: ${discountsResult.skipped}\n`);
 
-  // 30) Seed Payments (M13)
+  // 30) Seed Payments
   console.log('── Payments (M13) ──');
   const paymentsResult = await seedPayments(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${paymentsResult.created}, Skipped: ${paymentsResult.skipped}\n`);
 
-  // 31) Seed Shifts + Tills (M15)
+  // 31) Seed Shifts + Tills
   console.log('── Shifts + Tills (M15) ──');
   const shiftsResult = await seedShiftsAndTills(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${shiftsResult.created}, Skipped: ${shiftsResult.skipped}\n`);
 
-  // 32) Seed Reservations + Deposits (M16)
+  // 32) Seed Reservations + Deposits
   console.log('── Reservations + Deposits (M16) ──');
   const reservationsResult = await seedReservations(orgResult.orgId, 'MAIN');
   console.log(
     `   Created: ${reservationsResult.created}, Skipped: ${reservationsResult.skipped}\n`,
   );
 
-  // 33) Seed Events + Booking Portal + Ticketing (M17)
+  // 33) Seed Events + Booking Portal + Ticketing
   console.log('── Events + Booking Portal + Ticketing (M17) ──');
   const eventsResult = await seedEvents(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${eventsResult.created}, Skipped: ${eventsResult.skipped}\n`);
 
-  // 34) Seed Anomaly Detection + Anti-Theft Signals (M18)
+  // 34) Seed Anomaly Detection + Anti-Theft Signals
   console.log('── Anomaly Detection + Anti-Theft Signals (M18) ──');
   const analyticsResult = await seedAnalyticsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${analyticsResult.created}, Skipped: ${analyticsResult.skipped}\n`);
 
-  // 35) Seed Operational Dashboards + KPI Streams (M19)
+  // 35) Seed Operational Dashboards + KPI Streams
   console.log('── Operational Dashboards + KPI Streams (M19) ──');
   const dashboardResult = await seedDashboardData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${dashboardResult.created}, Skipped: ${dashboardResult.skipped}\n`);
 
-  // 36) Seed Reporting v1 + Exports (M20)
+  // 36) Seed Reporting v1 + Exports
   console.log('── Reporting v1 + Exports (M20) ──');
   const reportsResult = await seedReportsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${reportsResult.created}, Skipped: ${reportsResult.skipped}\n`);
 
-  // 37) Seed Documents + Uploads + Attachments (M22)
+  // 37) Seed Documents + Uploads + Attachments
   console.log('── Documents + Uploads + Attachments (M22) ──');
   const documentsResult = await seedDocumentsData(orgResult.orgId, 'main');
   console.log(`   Created: ${documentsResult.created}, Skipped: ${documentsResult.skipped}\n`);
 
-  // 38) Seed Employees + Contracts + HR Core (M23)
+  // 38) Seed Employees + Contracts + HR Core
   console.log('── Employees + Contracts + HR Core (M23) ──');
   const hrResult = await seedHrData(orgResult.orgId, 'main');
   console.log(`   Created: ${hrResult.created}, Skipped: ${hrResult.skipped}\n`);
 
-  // 39) Seed Attendance + Leave + Shift Swaps (M24)
+  // 39) Seed Attendance + Leave + Shift Swaps
   console.log('── Attendance + Leave + Shift Swaps (M24) ──');
   const attendanceResult = await seedAttendanceData(orgResult.orgId, 'main');
   console.log(`   Created: ${attendanceResult.created}, Skipped: ${attendanceResult.skipped}\n`);
 
-  // 40) Seed Workforce / Scheduling (M25)
+  // 40) Seed Workforce / Scheduling
   console.log('── Scheduling + Templates + Duty Roster (M25) ──');
   const workforceResult = await seedWorkforceData(orgResult.orgId, 'main');
   console.log(`   Created: ${workforceResult.created}, Skipped: ${workforceResult.skipped}\n`);
 
-  // 41) Seed Payroll (M26)
+  // 41) Seed Payroll
   console.log('── Payroll Engine + Pay Runs + Payslips (M26) ──');
   const payrollResult = await seedPayrollData(orgResult.orgId, 'main');
   console.log(`   Created: ${payrollResult.created}, Skipped: ${payrollResult.skipped}\n`);
 
-  // 42) Seed Staff Insights + Awards + Promotions (M27)
+  // 42) Seed Staff Insights + Awards + Promotions
   console.log('── Staff Insights + Awards + Promotion Suggestions (M27) ──');
   const staffInsightsResult = await seedStaffInsightsData(orgResult.orgId, 'main');
   console.log(
     `   Created: ${staffInsightsResult.created}, Skipped: ${staffInsightsResult.skipped}\n`,
   );
 
-  // 43) Seed Accounting Foundation (M28)
+  // 43) Seed Accounting Foundation
   console.log('── Accounting Foundation — COA + Cost Centers + Fiscal Periods (M28) ──');
   const accountingResult = await seedAccountingFoundationData(orgResult.orgId, 'main');
   console.log(
     `   Created: ${accountingResult.created}, Skipped: ${accountingResult.skipped}\n`,
   );
 
-  // 44) Seed General Ledger + Journal Entries + Posting Engine (M29)
+  // 44) Seed General Ledger + Journal Entries + Posting Engine
   console.log('── General Ledger + Journal Entries + Posting Engine (M29) ──');
   const ledgerResult = await seedLedgerData(orgResult.orgId, 'main');
   console.log(
     `   Created: ${ledgerResult.created}, Skipped: ${ledgerResult.skipped}\n`,
   );
 
-  // 45) Seed Alerts + Digests + Owner Live Views (M40)
+  // 45) Seed Alerts + Digests + Owner Live Views
   console.log('── Alerts + Digests + Owner Live Views (M40) ──');
   const alertsResult = await seedAlertsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${alertsResult.created}, Skipped: ${alertsResult.skipped}\n`);
 
-  // 46) Seed Reliability Layer (M41)
+  // 46) Seed Reliability Layer
   console.log('── Reliability: Idempotency + Sync Jobs + Conflicts (M41) ──');
   const reliabilityResult = await seedReliabilityData();
   console.log(`   Created: ${reliabilityResult.created}, Skipped: ${reliabilityResult.skipped}\n`);
 
-  // 47) Seed Control Plane (M42)
+  // 47) Seed Control Plane
   console.log('── Control Plane: Feature Flags + Maintenance Windows + Training Mode (M42) ──');
   const controlPlaneResult = await seedControlPlaneData();
   console.log(`   Created: ${controlPlaneResult.created}, Skipped: ${controlPlaneResult.skipped}\n`);
@@ -8441,7 +6735,7 @@ async function main(): Promise<void> {
   );
   await recordSeedRun(
     'm2-auth-rbac',
-    `Roles: ${rolesResult.created}c/${rolesResult.skipped}s | Perms: ${permsResult.created}c/${permsResult.skipped}s | RolePerms: ${rpResult.created}c/${rpResult.skipped}s | Users: ${usersResult.created}c/${usersResult.skipped}s`,
+    `Roles: ${rolesResult.created}c/${rolesResult.skipped}s | Perms: ${permsResult.created}c/${permsResult.skipped}s | Holders: ${rpResult.granted} granted/${rpResult.revoked} revoked | Users: ${usersResult.created}c/${usersResult.skipped}s`,
   );
   await recordSeedRun(
     'm3-tenancy',

@@ -7,7 +7,7 @@ import { api, as, pinSignIn, REPO, terminal, venuePerson } from "../t8/support";
 import { tapTable } from "../t5/floor";
 
 /**
- * K3 part 4: every page opened once as the person it belongs to, on the demo venue, to find what the code
+ * Every page opened once as the person it belongs to, on the demo venue, to find what the code
  * did not show. For each page: where it landed, its first heading, every control drawn on screen (its words,
  * kind, link, data-action and the record attribute it repeats over) and the API calls the page made while
  * opening. Nothing is pressed except a table tile on a Floor, to open the order screen once. No PIN,

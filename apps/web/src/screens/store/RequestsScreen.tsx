@@ -1,5 +1,5 @@
 /**
- * T8 phase 5 — the store keeper's Requests (drawing Store-Requests): what the stations asked for,
+ * The store keeper's Requests (drawing Store-Requests): what the stations asked for,
  * oldest first; Issue sends it (all, or less where the shelf is short), Decline says why. Below,
  * trips that arrived short or did not arrive: the loss stays here until a count closes it.
  */
@@ -32,7 +32,7 @@ export function RequestsScreen() {
   const q = useQuery({
     queryKey: ["store", "requests-screen", branchId],
     enabled: Boolean(ctx),
-    refetchInterval: 5_000, // T11: as often as the alerts that badge it
+    refetchInterval: 5_000, // As often as the alerts that badge it
     queryFn: async () => {
       const [waiting, losses, lv] = await Promise.all([listRequests(ctx!, { status: "REQUESTED" }), listRequests(ctx!, { losses: true }), loadLevels(ctx!)]);
       return { waiting: [...waiting].reverse(), losses, stores: lv.stores, levels: lv.levels };
@@ -76,7 +76,7 @@ export function RequestsScreen() {
               key={r.id}
               title={storeName(r.toStoreId)}
               line={`${r.lines.length === 1 ? "1 item" : `${r.lines.length} items`} · asked ${hhmm(r.createdAt)}`}
-              // T11: how long it has waited, as a word on a tint (it climbs to a supervisor after 15 min).
+              // How long it has waited, as a word on a tint (it climbs to a supervisor after 15 min).
               trailing={<Pill tone={waitedMin(r.createdAt) >= 15 ? "red" : "amber"}>{`Waiting ${waitedWords(r.createdAt)}`}</Pill>}
               current={selected?.id === r.id}
               onClick={() => setChosen(r.id)}

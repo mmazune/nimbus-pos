@@ -83,7 +83,7 @@ export class EventsService {
 
   // ── Create Event ──
 
-  /** T15 phase 1 (d): a time typed without an offset is the branch's own wall-clock time. */
+  /** A time typed without an offset is the branch's own wall-clock time. */
   private async branchTime(ctx: BranchContext) {
     const b = await this.prisma.branch.findUnique({
       where: { id: ctx.branchId },
@@ -102,7 +102,7 @@ export class EventsService {
       if (!table) throw new NotFoundException('Table not found in this branch');
     }
 
-    // T9: numbered by the numeric MAX, retried if two are made at the same instant.
+    // Numbered by the numeric MAX, retried if two are made at the same instant.
     const event = await retryOnUnique(async () => {
       const eventNumber = await this.generateEventNumber(ctx.branchId);
       return this.prisma.event.create({
@@ -143,7 +143,7 @@ export class EventsService {
       entityType: 'Event',
       entityId: event.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -205,7 +205,7 @@ export class EventsService {
       entityType: 'Event',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -266,7 +266,7 @@ export class EventsService {
       entityType: 'Event',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -317,7 +317,7 @@ export class EventsService {
       entityType: 'Event',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -368,7 +368,7 @@ export class EventsService {
       entityType: 'Event',
       entityId: id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -435,7 +435,7 @@ export class EventsService {
       entityType: 'EventTicketClass',
       entityId: ticketClass.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -534,7 +534,7 @@ export class EventsService {
           include: { ticketClass: true, event: true },
         });
 
-        // T13 (RT9 F22): the sold counts move only while they stay within capacity (one guarded
+        // The sold counts move only while they stay within capacity (one guarded
         // UPDATE each), so two bookings for the last seat cannot both pass the check above.
         const tc = await tx.$executeRaw`
           UPDATE "event_ticket_classes" SET "sold_count" = "sold_count" + ${dto.quantity}
@@ -570,7 +570,7 @@ export class EventsService {
       entityType: 'EventBooking',
       entityId: booking.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -656,7 +656,7 @@ export class EventsService {
       entityType: 'EventBooking',
       entityId: bookingId,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -699,7 +699,7 @@ export class EventsService {
       throw new BadRequestException('Tickets can only be issued for confirmed bookings');
     }
 
-    // T13 (RT9 F22): counted and issued under the booking's row lock, in one transaction, so
+    // Counted and issued under the booking's row lock, in one transaction, so
     // two issue calls at once cannot both see none issued and issue twice.
     const tickets = await this.prisma.$transaction(
       async (tx) => {
@@ -758,7 +758,7 @@ export class EventsService {
       entityType: 'EventBooking',
       entityId: bookingId,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -887,7 +887,7 @@ export class EventsService {
       entityType: 'EventTicket',
       entityId: ticketId,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -920,7 +920,7 @@ export class EventsService {
     if (query.status) where.status = query.status;
 
     if (query.date) {
-      // T15 phase 1 (d): the day's edges are the branch's own midnights, as for reservations.
+      // The day's edges are the branch's own midnights, as for reservations.
       const b = await this.prisma.branch.findUnique({
         where: { id: ctx.branchId },
         select: { timezone: true },

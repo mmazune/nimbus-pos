@@ -30,7 +30,7 @@ export interface ServingCost {
 }
 
 /**
- * T9 phase 3 — cost (docs/direction/03 section 9, 05 report 22): the moving average cost of each
+ * Cost (docs/direction/03 section 9, 05 report 22): the moving average cost of each
  * stock item (kept by deliveries, T6), the cost of one serving from its recipe rows and servings
  * (the same resolver the ledger uses, so a double costs its own rows), the margin of each menu
  * item, and the accountant's "No cost yet" list. An item with no cost shows no margin anywhere

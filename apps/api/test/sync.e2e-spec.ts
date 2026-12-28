@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * M41 — Reliability Layer (Idempotency + Sync Jobs + Conflicts) — e2e
+ * Reliability Layer (Idempotency + Sync Jobs + Conflicts) — e2e
  *
  * Validates:
  *   - POST /sync/replay creates a SyncJob and runs the GENERIC_REPLAY handler

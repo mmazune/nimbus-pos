@@ -575,7 +575,7 @@ export class FranchiseService {
     }
 
     // Generate transfer number
-    // T13 phase 2: one allocator for every number.
+    // One allocator for every number.
     const transferNumber = await allocateNumber(this.prisma, 'transfer', orgId);
 
     const transfer = await this.prisma.interBranchTransfer.create({
@@ -612,7 +612,7 @@ export class FranchiseService {
         toBranchId: dto.toBranchId,
         urgency: transfer.urgency,
         transferNumber,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`). InterBranchTransfer has no single
         // branchId column (it spans fromBranchId/toBranchId) — the source branch is
@@ -721,7 +721,7 @@ export class FranchiseService {
         fromStatus: transfer.status,
         toStatus: dto.status,
         rejectionReason: dto.rejectionReason,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`). Same source-branch convention as the
         // INTER_BRANCH_TRANSFER_CREATED stamp above.

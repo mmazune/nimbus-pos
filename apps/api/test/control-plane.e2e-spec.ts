@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * M42 — Feature Flags + Maintenance Windows + Training Mode (e2e)
+ * Feature Flags + Maintenance Windows + Training Mode (e2e)
  *
  * Validates:
  *   - GET    /flags returns the seeded flags

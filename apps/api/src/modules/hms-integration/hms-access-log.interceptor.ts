@@ -9,7 +9,7 @@ import { Observable, tap } from 'rxjs';
 import { HmsIntegrationService } from './hms-integration.service';
 
 /**
- * BG7 — Append a row to `integration_access_logs` for every request that
+ * Append a row to `integration_access_logs` for every request that
  * reached the HMS controller (regardless of success / 4xx / 5xx). Best-effort:
  * the underlying writer swallows DB failures so logging never fails a read.
  */

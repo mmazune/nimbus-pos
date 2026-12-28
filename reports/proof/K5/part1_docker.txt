@@ -1,0 +1,24 @@
+# K5 Done-when 2 (part 1) and part 2: migrate deploy from the built Docker image, on an empty database
+
+$ loadmaster run api-image -- nimbus-api:k5                     # #23151 passed (deploy/api.Dockerfile, at 5be80509)
+$ psql ... -c "CREATE DATABASE nimbus_event_k5_docker"          # empty
+$ docker run --rm --network container:nimbus-pg -e DATABASE_URL=postgresql://postgres@127.0.0.1:5432/nimbus_event_k5_docker \
+    -e DIRECT_DATABASE_URL=... nimbus-api:k5 migrate
+  ...
+  └─ 20261226120000_t15_rf_momo_one_payment/
+    └─ migration.sql
+All migrations have been successfully applied.
+$ select count(*) from _prisma_migrations where finished_at is not null
+78
+
+# The image's rights command (the seed with SEED_SCOPE=rights, reading packages/db/prisma/rights.ts)
+$ docker run --rm --network container:nimbus-pg -e DATABASE_URL=... nimbus-api:k5 rights
+   Created: 321, Skipped: 0
+── Holders (rights.ts) ──
+   Granted: 1074, Revoked: 0
+🌱 Rights only (SEED_SCOPE=rights): no demo data written.
+
+$ dump.sh nimbus_event_k5_docker   (role|key pairs, sorted)
+1074 pairs, 321 keys, 11 roles
+$ cmp docker_pairs.txt reports/proof/K5/rights_after_pairs.txt    -> identical
+$ cmp docker_pairs.txt reports/proof/K5/rights_before_pairs.txt   -> identical (the pairs at f5502b32)

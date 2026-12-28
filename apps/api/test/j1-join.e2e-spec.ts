@@ -1,4 +1,4 @@
-// J1: what the join made strict (RF S16), and what T14 asked of the API (phase 3), each written
+// What the join made strict, and what T14 asked of the API (phase 3), each written
 // red first. Fictional cast only; phones never; no secret is printed.
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, openShifts, orderWith, P, Venue } from './support/t13-helpers';
@@ -80,7 +80,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('RF S16 strict (J1): a mobile-money refund is done only when its reference is typed', () => {
+describe('RF S16 strict: a mobile-money refund is done only when its reference is typed', () => {
   it('without a reference it stays PENDING, is listed in Money to send back, and completes when the reference is typed', async () => {
     const a = await paid('MOMO', 10000);
     const r = await refund(a.orderId, a.paymentId, 10000);
@@ -192,7 +192,7 @@ describe('RF S16 strict (J1): a mobile-money refund is done only when its refere
   });
 });
 
-describe('S1 way out (J1): stopping a pending payment says why it cannot when it is not pending', () => {
+describe('S1 way out: stopping a pending payment says why it cannot when it is not pending', () => {
   it('a second stop is refused with PAYMENT_NOT_PENDING', async () => {
     const o = await orderWith(w, v, waiter, await table(), [[dish, 1]]);
     const p = await http()
@@ -213,7 +213,7 @@ describe('S1 way out (J1): stopping a pending payment says why it cannot when it
   });
 });
 
-describe('Letting a person in (J1 phase 4): a new person without their job part is refused, not a crash', () => {
+describe('Letting a person in: a new person without their job part is refused, not a crash', () => {
   it('POST /hr/frontline-staff/onboard without `employee` answers 400; with it, 201', async () => {
     const body = {
       firstName: 'Halima',
@@ -234,7 +234,7 @@ describe('Letting a person in (J1 phase 4): a new person without their job part 
   });
 });
 
-describe('T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string', () => {
+describe('T14 asked: CreateRefundDto.amount accepts a string', () => {
   it('a refund of "2500" (a decimal string) is taken as 2,500 exactly', async () => {
     const c = await paid('CASH', 10000);
     const r = await refund(c.orderId, c.paymentId, '2500');
@@ -247,7 +247,7 @@ describe('T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string', () =
   });
 });
 
-describe('T14 asked (J1 phase 3): a print job carries its bill number, version and total', () => {
+describe('T14 asked: a print job carries its bill number, version and total', () => {
   it('the queue shows which bill the paper was, its version and its total', async () => {
     const o = await orderWith(w, v, waiter, await table(), [[dish, 2]]);
     const p1 = await http()
@@ -270,7 +270,7 @@ describe('T14 asked (J1 phase 3): a print job carries its bill number, version a
   });
 });
 
-describe('T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill', () => {
+describe('T14 asked: a second open order on an occupied table is refused unless it is a second bill', () => {
   it('a new order on a table with an open bill answers 409 TABLE_HAS_OPEN_ORDER; a split onto a second bill still works', async () => {
     const t = await table();
     const first = await orderWith(
@@ -329,7 +329,7 @@ describe('T14 asked (J1 phase 3): a second open order on an occupied table is re
   });
 });
 
-describe("T14 asked (J1 phase 3): a reservation's day is the branch's business day", () => {
+describe("T14 asked: a reservation's day is the branch's business day", () => {
   it('a booking at 01:30 belongs to the business day before (the day ends at 05:00)', async () => {
     await w.prisma.branch.update({ where: { id: v.B }, data: { timezone: 'Africa/Kampala' } });
     const day = new Date(Date.now() + 10 * 24 * 3600_000).toISOString().slice(0, 10);
@@ -360,7 +360,7 @@ describe("T14 asked (J1 phase 3): a reservation's day is the branch's business d
   });
 });
 
-describe('T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key', () => {
+describe('T14 asked: the seating moves and split take an Idempotency-Key', () => {
   it('moving a table twice with one key moves it once and answers the second as the first', async () => {
     const from = await table();
     const to = await table();

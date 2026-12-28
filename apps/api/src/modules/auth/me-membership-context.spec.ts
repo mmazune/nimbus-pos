@@ -6,7 +6,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 
 /**
- * M39.2 — Verifies that GET /auth/me returns the membership/context block
+ * Verifies that GET /auth/me returns the membership/context block
  * the frontend uses to auto-resolve org/branch after global Nimbus login.
  */
 describe('AuthService.me — M39.2 membership context', () => {

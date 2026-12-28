@@ -1,5 +1,5 @@
 /**
- * T8 — T6's requests for approval in Approvals: a till over the limit, a refund after the day, a
+ * the requests for approval in Approvals: a till over the limit, a refund after the day, a
  * take-out above the limit, a count that needs a manager's note. Each is answered here by the
  * supervisor (or, after the climb or for a manager-level request, a manager) with Approve or
  * Decline; the server refuses one's own request and a level one cannot answer, and says so.
@@ -48,7 +48,7 @@ export function decideRefusal(code: string | null, status: number) {
 export const REQUESTS_KEY = ["approval-requests", "waiting"] as const;
 
 /**
- * T14: when a request leaves the waiting list (answered here or by PIN on the device, cancelled, stale),
+ * When a request leaves the waiting list (answered here or by PIN on the device, cancelled, stale),
  * the approvals queue is read again. A discount asked on a device is also in the queue, hidden only while
  * its request waits; this way the queue's old copy is never shown as waiting, and nothing else is hidden.
  */
@@ -73,7 +73,7 @@ export function RequestsCard() {
     queryKey: [...REQUESTS_KEY, branchId],
     enabled: Boolean(ctx),
     queryFn: () => listApprovalRequests(ctx!, "waiting"),
-    refetchInterval: 5_000, // T11: as often as the alerts that badge Approvals
+    refetchInterval: 5_000, // As often as the alerts that badge Approvals
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ tone: "green" | "red"; text: string } | null>(null);
@@ -116,7 +116,7 @@ export function RequestsCard() {
                   </div>
                   <Pill tone={r.level === "MANAGER" ? "amber" : "brand"}>{r.level === "MANAGER" ? "Manager" : "Supervisor"}</Pill>
                 </div>
-                {/* T11: the server's own line carries codes and raw figures ("short by 30000"); the title
+                {/* The server's own line carries codes and raw figures ("short by 30000"); the title
                     already says the kind and the amount in UGX, so only a request without an amount shows it. */}
                 {r.summary && !amount ? <Text variant="sup">{r.summary}</Text> : null}
                 {mine ? (
