@@ -1,10 +1,13 @@
 // Every right guards something, and every route checks a right or is on a written list.
 // Read from the running app (Nest's own route metadata, as t6-rights-matrix does), the seeded
-// database and docs/direction/rights-matrix.json:
+// database and the one rights file, packages/db/prisma/rights.ts:
+// 0. every key a route, a code check or a report asks for, and every seeded key, has its line
+// in rights.ts (the file is read on its own here, so a deleted line is seen even though the
+// seed, reading the same file, would no longer make its row).
 // 1. every seeded key is checked by a route's PermissionGuard, by a check in code
 // (CODE_CHECKS, each proven against its file), or by a report of the report book;
-// or it is retired in the matrix. A retired key that is checked is an error too.
-// 2. every key a route asks for has a seeded row, or is on the no-row list of the matrix
+// or it is retired in rights.ts. A retired key that is checked is an error too.
+// 2. every key a route asks for has a seeded row, or is `no row` in rights.ts
 // (ops:* for Nimbus's own staff; hms:read:* is an API-key scope).
 // 3. every route with a key has PermissionGuard in its guard chain (a key without the guard
 // guards nothing).
@@ -20,15 +23,12 @@ import { PERMISSIONS_KEY } from '../src/common/decorators';
 import { PermissionGuard } from '../src/common/guards';
 import { REPORTS } from '../src/modules/stock/report-book.service';
 import { CODE_CHECKS, ROUTES_WITHOUT_KEY } from './support/k4-rights-lists';
+import { RIGHTS } from '../../../packages/db/prisma/rights';
 
 jest.setTimeout(300000);
 
 const ROOT = path.resolve(__dirname, '../../..');
-const matrix = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'docs/direction/rights-matrix.json'), 'utf8'),
-) as {
-  keys: Record<string, { retired?: string; noRow?: string }>;
-};
+const inFile = new Set(RIGHTS.map((r) => r.key));
 
 export interface KeyedRoute {
   route: string;
@@ -91,6 +91,19 @@ export function keysWithoutRow(routes: KeyedRoute[], seeded: Set<string>, noRow:
     for (const k of r.keys) if (!seeded.has(k) && !noRow.has(k)) out.add(`${k} (${r.route})`);
   return [...out].sort();
 }
+/** Keys asked for by a route, a code check or a report, or seeded, that have no line in the file. */
+export function keysNotInFile(
+  routes: KeyedRoute[],
+  codeKeys: Set<string>,
+  seeded: string[],
+  file: Set<string>,
+) {
+  const out = new Set<string>();
+  for (const r of routes) for (const k of r.keys) if (!file.has(k)) out.add(`${k} (${r.route})`);
+  for (const k of codeKeys) if (!file.has(k)) out.add(`${k} (a check in code or a report)`);
+  for (const k of seeded) if (!file.has(k)) out.add(`${k} (a seeded row)`);
+  return [...out].sort();
+}
 export function keyedWithoutGuard(routes: KeyedRoute[]) {
   return routes.filter((r) => r.keys.length && !r.permissionGuard).map((r) => r.route);
 }
@@ -104,16 +117,8 @@ let w: T2World;
 let routes: KeyedRoute[];
 let seeded: string[];
 let codeKeys: Set<string>;
-const retired = new Set(
-  Object.entries(matrix.keys)
-    .filter(([, v]) => v.retired)
-    .map(([k]) => k),
-);
-const noRow = new Set(
-  Object.entries(matrix.keys)
-    .filter(([, v]) => v.noRow)
-    .map(([k]) => k),
-);
+const retired = new Set(RIGHTS.filter((r) => r.retired).map((r) => r.key));
+const noRow = new Set(RIGHTS.filter((r) => !r.hasRow).map((r) => r.key));
 
 beforeAll(async () => {
   w = await bootWorld();
@@ -124,6 +129,11 @@ beforeAll(async () => {
 afterAll(async () => w?.app.close());
 
 describe('every right guards something (part 5)', () => {
+  it('every key a route, a code check or a report asks for, and every seeded key, has its line in rights.ts', () => {
+    expect(RIGHTS.length).toBeGreaterThan(300);
+    expect(keysNotInFile(routes, codeKeys, seeded, inFile)).toEqual([]);
+  });
+
   it('each check in code is really in the file it names', () => {
     const wrong = CODE_CHECKS.filter(
       (c) => !fs.readFileSync(path.join(ROOT, c.file), 'utf8').includes(c.needle),
@@ -143,7 +153,7 @@ describe('every right guards something (part 5)', () => {
         `seeded keys: ${seeded.length}`,
         `routes: ${routes.length}; with a key: ${routes.filter((x) => x.keys.length).length}; without: ${routes.filter((x) => !x.keys.length).length}`,
         `keys checked by a route guard, a code check or a report: ${r.guarded.size}`,
-        `retired in the matrix: ${retired.size}`,
+        `retired in rights.ts: ${retired.size}`,
         `seeded keys that guard nothing: ${r.nothing.length}`,
         ...r.nothing.map((k) => `  ${k}`),
         `retired keys still checked: ${r.retiredButChecked.length}`,
@@ -214,5 +224,12 @@ describe('every right guards something (part 5)', () => {
         keylessNotListed(routes, ROUTES_WITHOUT_KEY),
       ),
     ).toEqual(['GET /api/k4/planted']);
+    // A route key and a code-check key taken out of the file are both reported.
+    const routeKey = routes.find((r) => r.keys.length && r.permissionGuard)!.keys[0];
+    const codeKey = CODE_CHECKS[0].key;
+    const fileWithout = new Set([...inFile].filter((k) => k !== routeKey && k !== codeKey));
+    const missing = keysNotInFile(routes, codeKeys, seeded, fileWithout);
+    expect(missing.some((m) => m.startsWith(`${routeKey} (`))).toBe(true);
+    expect(missing.some((m) => m.startsWith(`${codeKey} (`))).toBe(true);
   });
 });

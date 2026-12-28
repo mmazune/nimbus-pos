@@ -669,7 +669,7 @@ describe('HrService', () => {
       position: mockPosition,
     };
 
-    /** Permission sets taken from packages/db/prisma/seed.ts ROLE_PERM_MATRIX. */
+    /** Permission sets as packages/db/prisma/rights.ts gives them. */
     const MANAGER_PERMISSIONS = [
       'pos:hr:employees:read',
       'pos:hr:employees:create',

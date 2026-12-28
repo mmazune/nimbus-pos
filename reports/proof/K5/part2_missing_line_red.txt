@@ -1,0 +1,46 @@
+qrun: `api-e2e` is a short task (usually 22s): starting at once, alongside what is running.
+loadmaster: #23047 `api-e2e` started
+FAIL test/k4-keys-guard.e2e-spec.ts (5.332 s)
+  every right guards something (part 5)
+    ✕ every key a route, a code check or a report asks for, and every seeded key, has its line in rights.ts (2 ms)
+    ✓ each check in code is really in the file it names (1 ms)
+    ✓ 0 seeded keys guard nothing, and no retired key is still checked (1 ms)
+    ✓ every key a route asks for has a row, or is on the no-row list
+    ✓ every route with a key has PermissionGuard in its chain
+    ✓ every route with no key is on the written list
+    ✓ planted faults turn each check red (3 ms)
+
+  ● every right guards something (part 5) › every key a route, a code check or a report asks for, and every seeded key, has its line in rights.ts
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "pos:stock:count (GET /api/stock-counts/:id)",
+    +   "pos:stock:count (POST /api/stock-counts)",
+    +   "pos:stock:count (POST /api/stock-counts/:id/close)",
+    +   "pos:stock:count (POST /api/stock-counts/:id/manager-note)",
+    +   "pos:stock:count (PUT /api/stock-counts/:id/lines/:itemId)",
+    +   "pos:stock:count (a seeded row)",
+    + ]
+
+      132 |   it('every key a route, a code check or a report asks for, and every seeded key, has its line in rights.ts', () => {
+      133 |     expect(RIGHTS.length).toBeGreaterThan(300);
+    > 134 |     expect(keysNotInFile(routes, codeKeys, seeded, inFile)).toEqual([]);
+          |                                                             ^
+      135 |   });
+      136 |
+      137 |   it('each check in code is really in the file it names', () => {
+
+      at Object.<anonymous> (k4-keys-guard.e2e-spec.ts:134:61)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        5.45 s
+Ran all test suites matching /k4-keys-guard/i.
+loadmaster: #23047 `api-e2e` failed in 6.1s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-k5/20261228T140950Z-api-e2e.log

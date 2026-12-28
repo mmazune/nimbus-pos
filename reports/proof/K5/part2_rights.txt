@@ -1,0 +1,27 @@
+# K5 part 2: one rights file, packages/db/prisma/rights.ts
+
+rights.ts:      411 lines (cap 700).
+
+## Before: nimbus_event_k5_base_a seeded by the seed at f5502b32 (rights_before_*.txt)
+## After: nimbus_event_k5_r2, empty, migrate deploy (#23039) then the new seed (#23041)
+    1074 reports/proof/K5/rights_before_pairs.txt
+    1074 reports/proof/K5/rights_after_pairs.txt
+     321 reports/proof/K5/rights_before_keys.txt
+     321 reports/proof/K5/rights_after_keys.txt
+    2790 total
+(role, key) pairs: IDENTICAL (diff exit 0)
+permission rows: IDENTICAL
+roles: IDENTICAL
+descriptions (key|description, LC_ALL=C sorted): IDENTICAL
+
+Manager and pos:hr:compensation:read: 0 rows. ops:* keys with a row: 0.
+Waiter/Cashier/Supervisor accounting, procurement, payroll, finance or cost keys: 0
+
+## The new seed over the old-seeded database (base_a, #23042): Permissions Created 0 Skipped 321; Holders Granted 0 Revoked 0; pairs after: identical to before (diff exit 0).
+
+## A stray grant is taken back, a venue's own role is left alone (base_a, SEED_SCOPE=rights, #23043)
+Planted: Waiter + pos:hr:compensation:read, and a role 'K5 Venue Own Role' (not one of the eleven) + the same key.
+Seed: Holders Granted 0, Revoked 1. Holders of pos:hr:compensation:read after: Accountant, K5 Venue Own Role, Owner.
+
+## Tests (#23045 on nimbus_event_k5_r2): k4-keys-guard, t6-rights-matrix, rt6-privacy: 26 passed, 26 total.
+## Seen red (#23047): the pos:stock:count line removed from rights.ts -> k4-keys-guard FAIL, it names every route and the seeded row (part2_missing_line_red.txt); line put back (rights.ts byte-identical to the kept copy).

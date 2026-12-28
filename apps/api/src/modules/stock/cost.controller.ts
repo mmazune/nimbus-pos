@@ -6,7 +6,7 @@ import { CostService } from './cost.service';
 
 /**
  * Cost and margin (05 report 22). `pos:cost:read`: Owner, Manager and Accountant
- * only (rights-matrix.json); the accountant sees costs and stock and sells nothing.
+ * only (packages/db/prisma/rights.ts); the accountant sees costs and stock and sells nothing.
  */
 @Controller('cost')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)

@@ -54,10 +54,7 @@ function spreadIdentifierHasBranchId(fileSrc: string, identifier: string): boole
   // it only exists to avoid false positives on a known, verified pattern
   // (pos-handoff.service.ts's `auditMeta`); it does not attempt full
   // JS scope resolution.
-  const declRegex = new RegExp(
-    `(?:const|let)\\s+${identifier}\\s*(?::[^=]+)?=\\s*\\{`,
-    'g',
-  );
+  const declRegex = new RegExp(`(?:const|let)\\s+${identifier}\\s*(?::[^=]+)?=\\s*\\{`, 'g');
   const dm = declRegex.exec(fileSrc);
   if (!dm) return false;
   const braceStart = dm.index + dm[0].length - 1;
