@@ -53,6 +53,14 @@ _qa-logs/
 *.zip
 *.tsbuildinfo
 reports/proof/**/*.png
+# K3 (28 Dec 2026): every other kind of picture or recording a proof run makes stays out too
+reports/proof/**/*.jpg
+reports/proof/**/*.jpeg
+reports/proof/**/*.webp
+reports/proof/**/*.gif
+reports/proof/**/*.webm
+reports/proof/**/*.mp4
+reports/K3/**/*.png
 .claude/qa/
 
 # File upload storage (local dev)
