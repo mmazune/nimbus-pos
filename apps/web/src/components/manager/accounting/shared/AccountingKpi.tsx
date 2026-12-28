@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils/cn";
  * 1. **Registry-bound.** `kpiKey` is REQUIRED and must exist in
  *    `ACCOUNTING_KPI_BINDINGS`; `getAccountingKpi` throws otherwise. A figure
  *    with no verified backing field cannot render even by accident. (The
- *    precedent, applied to a second registry rather than widening the first —
+ *    same rule, applied to a second registry rather than widening the first —
  *    OD-2 keeps the accounting module self-contained.)
  * 2. **A figure links only when its binding names a real `drillIn`.** B5.1 had
  *    nowhere to link, so every figure was inert and the registry recorded WHY.

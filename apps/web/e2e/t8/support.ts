@@ -46,7 +46,7 @@ export function expectNoPin(text: string, pins: string[], where: string) {
 }
 
 /**
- * Rule 10 on what is on screen now, as the rule10 does, with one change: the "measurer not
+ * Rule 10 on what is on screen now, as rule10 in e2e/t5 does, with one change: the "measurer not
  * blind" floor (more than 3 targets) is 1 here, because some T8 screens truly hold two buttons
  * (Start my shift; the setup-code step). Every other rule is the same.
  */

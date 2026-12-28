@@ -113,7 +113,7 @@ export function ManagerBranchProvider({ children }: { children: ReactNode }) {
         // NARROW invalidation (MANAGER-GAP-016): only the Manager namespace. Auth,
         // profile, and every other role's cache are deliberately untouched, and this
         // is never `queryClient.clear()`.
-        // `refetchType: "none"` added in. Without it, this call runs while
+        // `refetchType: "none"` matters: without it, this call runs while
         // the observers still hold the OUTGOING branch's keys, so React Query
         // immediately refetches them — measured live as 9 wasted requests against
         // the branch the manager just left, before the new keys mounted and fetched

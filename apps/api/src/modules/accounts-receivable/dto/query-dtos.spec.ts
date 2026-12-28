@@ -9,8 +9,8 @@ import { ListAccountsQueryDto } from './list-accounts-query.dto';
 import { MAX_ACCOUNTING_LIST_PAGE_SIZE } from '../../../common/pagination';
 
 /**
- * Backend gap batch 3 — B5-F2 (unvalidated `status` → 500) and
- * (unbounded `take`). These DTO-level tests lock in both fixes the same way
+ * Backend gap batch 3 — B5-F2 (unvalidated `status` → 500) and the
+ * unbounded `take`. These DTO-level tests lock in both fixes the same way
  * the leave/shift-swap precedent does (`list-leave-query.dto.spec.ts`):
  * invalid → validation error (→ 400 at the controller), valid → no error
  * (→ 200), omitted → no error (→ 200, unfiltered).

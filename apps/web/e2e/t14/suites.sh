@@ -5,7 +5,7 @@
 #   apps/web/e2e/t14/suites.sh <N> <label> [parts]      parts default "A B C D E"
 #
 #   A  T1's, T3's and T5's suites (e2e/t1/ e2e/order/ e2e/t5/)            T8's stack, one venue
-#   B  the and the suites (e2e/t8/)                                       the stack, a second venue
+#   B  the suites in e2e/t8/                                              its own stack, a second venue
 #   C  the chains again with the waiter's and chef's terminals at 390 × 844  the stack, a third venue
 #   D  the journeys and its proof spec (e2e/t10)                           the stack, a fourth venue
 #   E  the journeys and shots (e2e/t12)                                    the stack, a fifth venue

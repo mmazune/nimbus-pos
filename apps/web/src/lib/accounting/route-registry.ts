@@ -25,7 +25,7 @@
  * in `ACCOUNTING_DENIED_WRITES` so the UI can *name* what it cannot do instead of
  * rendering a disabled button for it.
  *
- * ⚠️ **PERMS-2 changed the permission story, and
+ * ⚠️ **PERMS-2 changed the permission story, and this registry
  * is the first surface to act on it.** Manager holds every accounting and
  * finance key (`packages/db/prisma/rights.ts`), as Accountant and Owner do, so
  * PC-01/PC-02 are resolved. B5.6 builds exactly

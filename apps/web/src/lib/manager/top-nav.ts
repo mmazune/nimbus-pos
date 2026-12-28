@@ -49,8 +49,7 @@ const ACCOUNTING_TOP_NAV_GROUPS: readonly OperationalTopNavGroup[] = ACCOUNTING_
 }));
 
 /**
- * Grouped dropdown submenus per top-level Manager menu (,
- * B1(c)). Overview and Me stay direct-action
+ * Grouped dropdown submenus per top-level Manager menu. Overview and Me stay direct-action
  * menus with no dropdown, exactly as the roadmap table specifies. Every
  * `available: false` row is an HONEST not-yet state — B1 ships the menu TREE
  * (the labels the roadmap names), not the surfaces themselves; each later

@@ -314,7 +314,7 @@ export type PostingErrorRow = {
   code?: string | null;
   message?: string | null;
   createdAt?: string | null;
-  /** Backend gap batch 4 columns — stamped by EITHER a resolve or a dismiss action; the specific outcome is `status`. Surfaced by. */
+  /** Backend gap batch 4 columns — stamped by EITHER a resolve or a dismiss action; the specific outcome is `status`. */
   resolvedById?: string | null;
   resolvedAt?: string | null;
   resolutionNotes?: string | null;

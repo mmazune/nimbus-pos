@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # N runs in a row of every browser suite, each run on fresh demo venues:
-#   part A: the, the and the suites (e2e/t1 e2e/order e2e/t5) on one venue;
+#   part A: the suites in e2e/t1, e2e/order and e2e/t5, on one venue;
 #   part B: the suites (e2e/t8) on a second venue, because the split case leaves the venue unable
 #           to open a new bill (T5 decision 20, the order-number defect, listed for T9);
 #   part C: the chains again on a third venue with the waiter's and chef's terminals at 390 × 844.
