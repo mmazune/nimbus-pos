@@ -49,6 +49,8 @@ const with_ = i => D.M.filter(m => recipe(m, 0).some(r => r[0] === i));
 const round = n => Math.round(n * 100) / 100, lvl = (p, i) => round(S().st[p][i] ?? 0), add = (p, i, q) => { const v = round((S().st[p][i] || 0) + q); if (v < 0) S().gap.push({ p, i, q: -v, at: S().now }); S().st[p][i] = Math.max(0, v); }, gapOf = (p, i) => sum(S().gap.filter(g => g.p === p && g.i === i).map(g => g.q)), clearGap = (p, i) => { S().gap = S().gap.filter(g => !(g.p === p && g.i === i)); };
 /* how many plates a thing is good for: 6.5 kg of wings is 16 plates. The dish that sells best speaks for it */
 const plates = i => { if (ITEM[i].grp !== 'Meat and fish' && !['potato', 'rice', 'matooke', 'buns', 'halloumi'].includes(i)) return null; const m = with_(i).filter(x => (recipe(x, 0).find(r => r[0] === i) || [])[1] >= .04).sort((a, b) => (a.pop || 99) - (b.pop || 99))[0]; if (!m) return null; const q = recipe(m, 0).find(r => r[0] === i)[1]; return { m, n: Math.floor(lvl(ITEM[i].at, i) / q) }; };
+/* how long the last five things from a place took, when that is far more than they should: what was recorded, not a guess */
+const slow = p => { const L = N.S.orders.concat(N.S.paid).flatMap(o => o.lines).filter(l => l.sent && l.ready && l.ready > l.sent && !l.void && (N.item(l).made === 'kitchen') === (p === 'kitchen') && N.S.now - l.ready <= 30).sort((a, b) => b.ready - a.ready).slice(0, 5); if (L.length < 5) return 0; const md = a => a.sort((x, y) => x - y)[2], t = md(L.map(l => l.ready - l.sent)); return t - md(L.map(N.usual)) >= 6 ? t : 0; };
 const isLow = x => lvl(x.at, x.id) < x.low, isShort = x => lvl('main', x.id) < x.least;
 
 /* ---- tickets. A ticket is what one person sent to one station in one go. It is born when they tap Send and it has one place until it is done ---- */
@@ -56,8 +58,10 @@ const key = (o, l) => `${o.id}.${l.rnd || `s${l.sent}`}`, of = p => l => (p === 
 const T = k => (S().tk[k] ||= {});
 function tickets(place, pt) {
   const G = new Map(); S().orders.concat(S().paid.filter(o => !o.cancelled && !o.walk)).forEach(o => o.lines.filter(l => l.sent && !l.kept && of(place)(l) && (!pt || pt === 'all' || partOf(N.item(l)) === pt) && (l.void ? !l.ready && l.void.at && !l.void.seen && S().now - l.void.at < 30 : !l.ready && !l.served)).forEach(l => { const k = l.again ? `${key(o, l)}a${l.id}` : key(o, l); if (!G.has(k)) G.set(k, { k, o, L: [], at: l.sent, by: l.by || o.by, x: T(k), again: l.again }); const t = G.get(k); t.L.push(l); t.at = Math.min(t.at, l.sent); }));
-  return [...G.values()].map(t => { const m = S().now - t.at, live = t.L.filter(l => !l.void), us = live.length ? Math.max(...live.map(N.usual)) : 99; return { ...t, m, late: live.length > 0 && m >= us + (t.again ? 0 : D.GR[place]), soon: m >= us, live, up: live.filter(l => l.up).length }; }).sort((a, b) => !!b.again - !!a.again || !!b.x.first - !!a.x.first || a.at - b.at || a.o.id - b.o.id);
+  return [...G.values()].map(t => { const m = S().now - t.at, live = t.L.filter(l => !l.void), us = live.length ? Math.max(...live.map(N.usual)) : 99; return { ...t, m, late: live.length > 0 && m >= us + (t.again ? 0 : D.GR[place]), soon: m >= us, live, lim: us + (t.again ? 0 : D.GR[place]), up: live.filter(l => l.up).length }; }).map(t => ({ ...t, g: t.again || t.x.first ? 'first' : t.late ? 'late' : t.soon ? 'soon' : t.m <= 2 ? 'new' : 'wait' })).sort((a, b) => GO[a.g] - GO[b.g] || a.at - b.at || a.o.id - b.o.id);
 }
+/* how a ticket stands, and the order of the cooking: what must be made again, then late, almost late, waiting, new. Inside each, the oldest first. Every one of them is a sum of times, nobody has to press anything */
+const GO = { first: 0, late: 1, soon: 2, wait: 3, new: 4 };
 const partOf = m => S().shutP[part(m)] || part(m);
 const tname = o => o.kind === 'table' ? o.t.join('+') : o.kind === 'tab' ? `Tab ${o.tab}` : `Bag ${o.tno}`;
 /* the sum of everything that still has to be made, by what changes the cooking */
@@ -147,6 +151,6 @@ const do0 = E.do; E.do = (a, who) => { const o = a.kind === 'void' && N.O(a.o), 
 const cleaner = () => Object.entries(S().clean).forEach(([n, at]) => { if (S().now - at >= 8 && !S().awake.includes('kizito')) { delete S().clean[n]; N.log('kizito', `cleaned table ${n}`); } });
 /* about how much of a thing a week takes: seven evenings like tonight, and never less than what we fill up to */
 const week = i => { const x = ITEM[i], used = sum(S().paid.concat(S().orders).flatMap(o => o.lines.filter(l => l.sent && !l.void && !l.open).flatMap(l => full(l).filter(z => z[0] === i).map(z => z[1] * l.q)))), q = Math.max(used * 5, x.full * .8), p = x.pack ? x.pack[0] : 1; return Math.max(p, Math.round(q / p) * p); };
-root.H = { week, canMake, leftOf, gone, R, gapOf, clearGap, tenths, full, sidesOf, SIDES, sideCost, algOf, askedOrd, nextDay, tooLate, FLAV, I, ITEM, SUP, KN, kn, PARTS, part, partOf, PLACE, recipe, costOf, with: with_, lvl, add, round, plates, isLow, isShort, tickets, T, tname, toMake, doneT, pass, ordSum, onOrder, need, worth, askQ, answerQ, ANS, of, sup: i => SUP.find(x => x.id === i) };
+root.H = { slow, GO, week, canMake, leftOf, gone, R, gapOf, clearGap, tenths, full, sidesOf, SIDES, sideCost, algOf, askedOrd, nextDay, tooLate, FLAV, I, ITEM, SUP, KN, kn, PARTS, part, partOf, PLACE, recipe, costOf, with: with_, lvl, add, round, plates, isLow, isShort, tickets, T, tname, toMake, doneT, pass, ordSum, onOrder, need, worth, askQ, answerQ, ANS, of, sup: i => SUP.find(x => x.id === i) };
 if (typeof module !== 'undefined') module.exports = root.H;
 })(typeof window !== 'undefined' ? window : globalThis);

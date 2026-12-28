@@ -13,7 +13,7 @@ The seventh run is finished: K3 (`a7ee0693`) and K4 (`e0975a3d`) are merged into
 
 **No other session works on this repository beside you.** If a report from K3 or K4 says something was left for the other side, it is yours when your prompt names it.
 
-**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-81). Where an older document differs, they win. The screens of every role are drawn in `design/venue/` (rules in its `SCREENS.md`). URA receipts are out (V3-57): build nothing for them.
+**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-96). Where an older document differs, they win. The screens of every role are drawn in `design/venue/` (rules in its `SCREENS.md`). URA receipts are out (V3-57): build nothing for them.
 
 ## The Mac
 

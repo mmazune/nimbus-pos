@@ -1,0 +1,3943 @@
+// NIMBUS POS. One data model for the accounting suite. PROPOSAL, 28 December 2026.
+// Lane X6, checked against the code of K5 (192 models). Not applied anywhere.
+//
+// HOW TO READ IT
+//   NEW      a table that does not exist in K5.
+//   CHANGED  a table that exists. Only its id and what is added or altered stand here; every other
+//            field stays as it is. "was ..." names the old type. "DROP ..." names a rule that goes.
+//   Run      the run that needs it first. T numbers are in 11_RUN_ORDER.md. B numbers are the pieces
+//            of X6_our_books_in_code.md part 7: B1 ledger floor, B2 poster, B3 stock in the books,
+//            B12 assets and loans, B15 outside programs. These have no T number yet. B1 and B2 come
+//            before T23, T41 and T42, or each of those grows a ledger of its own.
+//   P-01     a posting rule of X4. R1 to R18: RULINGS.md. G8, F: X8's gaps and its check of X4.
+//
+// TYPES, one of each, so that no reader adds in two ways
+//   Money         Decimal(18,2). Holds 9,999,999,999,999,999. UGX 1,000,000,000,000 fits 9,999 times.
+//                 Whole shillings are a CHECK: currency <> 'UGX' OR amount = trunc(amount), NOT VALID
+//                 on old tables, so old rows stay. Two decimals are for a bill or a bank in dollars.
+//                 Not BigInt: 192 tables already speak Decimal, and BigInt has no cents and no JSON.
+//   Cost of one   Decimal(18,6), as costPerBase has today.
+//   Percent       Decimal(7,4). Rate of exchange Decimal(18,8).
+//   Amount of goods  Int, in thousandths of a piece, grams or millilitres, as in stock today.
+//   Business day  String "2026-12-26", as BusinessDay.day is today.
+//   Currency      stands beside every amount or on the record that holds it. Default UGX, never USD.
+//
+// DIMENSIONS of a journal line: branch, section, event. Section = cost_centers (exists): one list for
+// the floor, the bars, the kitchen and the books. No account is ever made for a branch or a person.
+//
+// PLAIN IDS. orgId, branchId, ...ById, eventId, orderId are plain columns, as in the stock tables of
+// K5. Inside the suite the links are real foreign keys. Nothing here cascades a delete into money.
+//
+// OWNER of each record (V3-58), for the register of T16A:
+//   the venue   business_days, posting_events, money_moves, money_counts, cash_advances, expenses,
+//               held_money_moves, payment_reversals, app_receivables, crate_moves, tip_payouts,
+//               batches, recipe_weighings, yield_tests, stock_days, a price for tonight
+//   the cloud   everything else. The journal is made in the cloud only: two branches of one company
+//               share one run of numbers without gaps, and two boxes cannot hand those out
+//   never leaves the cloud   outside_secrets, staff_pay, pay_slip_lines, staff_balance_moves
+//
+// WHAT PRISMA CANNOT SAY stands as SQL rules at the end of the file (G-1 to G-15).
+//
+// CHECKED: the file validates by itself with Prisma's own validator 5.22.0, and so does K5's schema
+// with every change in here merged into it. How, and what a real PostgreSQL 16 said to the rules:
+// CHECK_X6_on_X5_X7B.md, part 5.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ═══ 1. The company and its dated rules (T16A; the rest B1, T39, T43) ═══
+
+/// NEW in K5, made by T16A ("the company behind a branch"). One row for each legal person.
+/// The books, the numbers, the returns and an outside connection hang here, not on the organisation.
+model LegalEntity {
+  id                 String              @id @default(cuid())
+  orgId              String              @map("org_id")
+  legalName          String              @map("legal_name")
+  tradingName        String?             @map("trading_name")
+  form               LegalForm           @default(COMPANY)
+  tin                String?
+  address            String?
+  homeCurrency       String              @default("UGX") @map("home_currency")
+  yearStartsMonth    Int                 @default(7) @map("year_starts_month")
+  /// R14: true = "The books are here". False = our balance sheet says "Management view".
+  booksHere          Boolean             @default(true) @map("books_here")
+  /// First day in the ledger. Nothing posts before it but the opening entry (P-82).
+  booksStartOn       DateTime?           @map("books_start_on") @db.Date
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  // the other ends of links
+  branches           Branch[]
+  taxRegistrations   TaxRegistration[]
+  accounts           Account[]
+  fiscalYears        FiscalYear[]
+  fiscalPeriods      FiscalPeriod[]
+  journalEntries     JournalEntry[]
+  taxCodes           TaxCode[]
+  companyOwners      CompanyOwner[]
+  outsideConnections OutsideConnection[]
+
+  @@index([orgId])
+  @@map("legal_entities")
+}
+
+enum LegalForm {
+  COMPANY
+  SOLE_TRADER
+  PARTNERSHIP
+  NGO
+}
+
+/// CHANGED by T16A. Table branches.
+model Branch {
+  id            String       @id @default(cuid())
+  // exists
+  name          String
+  // new or altered
+  legalEntityId String?      @map("legal_entity_id")
+  legalEntity   LegalEntity? @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+}
+
+/// NEW. Registered with an office from a day to a day. Replaces a yes or no. Run T16A, T43.
+model TaxRegistration {
+  id            String      @id @default(cuid())
+  orgId         String      @map("org_id")
+  legalEntityId String      @map("legal_entity_id")
+  kind          TaxKind
+  number        String?
+  startsOn      DateTime    @map("starts_on") @db.Date
+  endsOn        DateTime?   @map("ends_on") @db.Date
+  makerId       String      @map("maker_id")
+  approvedById  String?     @map("approved_by_id")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+
+  @@unique([legalEntityId, kind, startsOn])
+  @@map("tax_registrations")
+}
+
+enum TaxKind {
+  VAT
+  PAYE
+  NSSF
+  LST
+  WITHHOLDING
+  INCOME_TAX
+}
+
+/// NEW, append-only. One choice of the house with its first day: the value of a staff plate (P-07),
+/// VAT on a gift posted or only shown (P-06), limits. R15: "ask your adviser" stands beside it.
+model DatedSetting {
+  id            String   @id @default(cuid())
+  orgId         String   @map("org_id")
+  legalEntityId String?  @map("legal_entity_id")
+  branchId      String?  @map("branch_id")
+  key           String
+  value         Json
+  startsOn      DateTime @map("starts_on") @db.Date
+  askAdviser    Boolean  @default(false) @map("ask_adviser")
+  adviserSaid   String?  @map("adviser_said")
+  makerId       String   @map("maker_id")
+  approvedById  String?  @map("approved_by_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([orgId, key, startsOn])
+  @@map("dated_settings")
+}
+
+/// NEW. Tables of the law: PAYE bands, NSSF, local service tax, equipment classes. Run T39, T43.
+/// Kept by Nimbus for the whole country (orgId empty). A venue may read them, never edit them.
+model StatutoryRate {
+  id           String        @id @default(cuid())
+  country      String        @default("UG")
+  kind         StatutoryKind
+  startsOn     DateTime      @map("starts_on") @db.Date
+  endsOn       DateTime?     @map("ends_on") @db.Date
+  bands        Json
+  source       String
+  createdAt    DateTime      @default(now()) @map("created_at")
+  // the other ends of links
+  paySlipLines PaySlipLine[]
+
+  @@unique([country, kind, startsOn])
+  @@map("statutory_rates")
+}
+
+enum StatutoryKind {
+  PAYE
+  NSSF
+  LOCAL_SERVICE_TAX
+  EQUIPMENT_CLASS
+}
+
+// ═══ 2. The chart (B1; statement lines T42) ═══
+
+/// CHANGED. Table accounts. Run B1. Holds X4's chart (222 rows) as it is.
+model Account {
+  id                 String                @id @default(cuid())
+  // exists
+  orgId              String                @map("org_id")
+  code               String
+  name               String
+  accountType        AccountType           @map("account_type")
+  allowManualPosting Boolean               @default(true) @map("allow_manual_posting")
+  // new or altered
+  legalEntityId      String?               @map("legal_entity_id")
+  /// The auditor's name. `name` stays the plain one on the screen.
+  formalName         String?               @map("formal_name")
+  /// X4 "subtype": Cash, Mobile money, Clearing, Stock, Tax ...
+  subtype            String?
+  /// The side that makes it grow. Stored, not guessed: 1919 is an ASSET that grows on the CREDIT side.
+  normalSide         JournalLineDirection? @map("normal_side")
+  /// What the poster asks for: "TILL", "SALES_FOOD", "AP_CONTROL". The rule names the role, the
+  /// house picks the account. Many tills share a role; then the money place names the account.
+  role               String?
+  /// The list that must agree with it every night (X4 3.4). allowManualPosting closes 156 of X4's 222
+  /// accounts to hands (R9); 16 that have a list stay open: owner, loans, spread, pool.
+  subLedger          SubLedger?            @map("sub_ledger")
+  /// Labels a line must carry here: ["section"], ["section","reason"], ["supplier"] ...
+  requiredLabels     String[]              @map("required_labels")
+  defaultTaxCodeId   String?               @map("default_tax_code_id")
+  currencyCode       String                @default("UGX") @map("currency_code")
+  managementLineId   String?               @map("management_line_id")
+  statutoryLineId    String?               @map("statutory_line_id")
+  balanceLineId      String?               @map("balance_line_id")
+  cashFlowLineId     String?               @map("cash_flow_line_id")
+  incomeTaxNote      String?               @map("income_tax_note")
+  /// Merging two accounts (B-COA-006): the old one points here and takes no more lines. Its
+  /// balance moves by ONE entry. Posted lines are never rewritten.
+  mergedIntoId       String?               @map("merged_into_id")
+  archivedAt         DateTime?             @map("archived_at")
+  legalEntity        LegalEntity?          @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  defaultTaxCode     TaxCode?              @relation("AccountDefaultTaxCode", fields: [defaultTaxCodeId], references: [id], onDelete: Restrict)
+  managementLine     StatementLine?        @relation("ManagementLine", fields: [managementLineId], references: [id], onDelete: Restrict)
+  statutoryLine      StatementLine?        @relation("StatutoryLine", fields: [statutoryLineId], references: [id], onDelete: Restrict)
+  balanceLine        StatementLine?        @relation("BalanceLine", fields: [balanceLineId], references: [id], onDelete: Restrict)
+  cashFlowLine       StatementLine?        @relation("CashFlowLine", fields: [cashFlowLineId], references: [id], onDelete: Restrict)
+  mergedInto         Account?              @relation("AccountMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedFrom         Account[]             @relation("AccountMerge")
+  // the other ends of links
+  monthTasks         MonthTask[]
+  postingRuleLines   PostingRuleLine[]
+  accountBalances    AccountBalance[]
+  tieOuts            TieOut[]
+  spreadHold         Spread[]              @relation("SpreadHold")
+  spreadTo           Spread[]              @relation("SpreadTo")
+  taxCodeAccount     TaxCode[]             @relation("TaxCodeAccount")
+  statementMatches   StatementMatch[]
+  statementRules     StatementRule[]
+  expenseCategories  ExpenseCategory[]
+  assetCost          AssetClass[]          @relation("AssetCost")
+  assetUsedUp        AssetClass[]          @relation("AssetUsedUp")
+  assetExpense       AssetClass[]          @relation("AssetExpense")
+  loans              Loan[]
+  outsideCheckLines  OutsideCheckLine[]
+  moveInRows         MoveInRow[]
+
+  // DROP @@unique([orgId, code])
+  @@unique([legalEntityId, code])
+  @@index([legalEntityId, role])
+}
+
+enum SubLedger {
+  TILL
+  SAFE
+  PETTY_CASH
+  WALLET
+  BANK_ACCOUNT
+  CARD_BATCH
+  PAYMENT
+  APP
+  CUSTOMER
+  OPEN_BILL
+  BOOKING
+  VOUCHER
+  EVENT
+  REFUND
+  SUPPLIER
+  DELIVERY
+  MARKET_RUN
+  PAY_OUT
+  CRATES
+  STOCK
+  STOCK_COUNT
+  STOCK_TRANSFER
+  ASSET
+  SPREAD
+  LOAN
+  OWNER
+  RELATED_COMPANY
+  STAFF
+  PAYROLL
+  POOL
+  VAT
+  TAX_CERTIFICATE
+  TAX_LETTER
+  MONTH_ESTIMATE
+  DEPOSIT_KEPT
+}
+
+/// NEW. The rows of the four statements, in order, so that a page and a PDF print the same. Run T42.
+model StatementLine {
+  id            String          @id @default(cuid())
+  orgId         String          @map("org_id")
+  legalEntityId String?         @map("legal_entity_id")
+  statement     StatementKind
+  key           String
+  name          String
+  formalName    String?         @map("formal_name")
+  sortOrder     Int             @map("sort_order")
+  parentId      String?         @map("parent_id")
+  parent        StatementLine?  @relation("StatementTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children      StatementLine[] @relation("StatementTree")
+  managementOf  Account[]       @relation("ManagementLine")
+  statutoryOf   Account[]       @relation("StatutoryLine")
+  balanceOf     Account[]       @relation("BalanceLine")
+  cashFlowOf    Account[]       @relation("CashFlowLine")
+
+  @@unique([orgId, legalEntityId, statement, key])
+  @@map("statement_lines")
+}
+
+enum StatementKind {
+  MANAGEMENT_PL
+  STATUTORY_PL
+  BALANCE_SHEET
+  CASH_FLOW
+}
+
+/// CHANGED. Table cost_centers. THIS is the section. T16A's two sections on an order line point here,
+/// so the floor and the books have one list (closes wall D-B13). Run T16A, B1.
+model CostCenter {
+  id           String        @id @default(cuid())
+  // exists
+  orgId        String        @map("org_id")
+  branchId     String?       @map("branch_id")
+  code         String
+  name         String
+  // new or altered
+  kind         SectionKind   @default(OTHER)
+  areaId       String?       @map("area_id")
+  storeId      String?       @map("store_id")
+  /// A section with fewer than three people: its pay joins "shared" (R13).
+  hidePay      Boolean       @default(false) @map("hide_pay")
+  // the other ends of links
+  bankAccounts BankAccount[]
+
+  // DROP @@unique([orgId, code])
+  @@unique([orgId, branchId, code])
+}
+
+enum SectionKind {
+  KITCHEN
+  BAR
+  FLOOR
+  EVENTS
+  STORE
+  OFFICE
+  SHARED
+  OTHER
+}
+
+// ═══ 3. Years, months, closing (B1; the month's list T42; the day T21) ═══
+
+/// NEW. Run B1.
+model FiscalYear {
+  id             String             @id @default(cuid())
+  orgId          String             @map("org_id")
+  legalEntityId  String             @map("legal_entity_id")
+  name           String
+  startsOn       DateTime           @map("starts_on") @db.Date
+  endsOn         DateTime           @map("ends_on") @db.Date
+  status         FiscalPeriodStatus @default(OPEN)
+  closingEntryId String?            @unique @map("closing_entry_id")
+  legalEntity    LegalEntity        @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  closingEntry   JournalEntry?      @relation("YearClosing", fields: [closingEntryId], references: [id], onDelete: Restrict)
+  periods        FiscalPeriod[]
+
+  @@unique([legalEntityId, startsOn])
+  @@map("fiscal_years")
+}
+
+/// CHANGED. Table fiscal_periods. Run B1. Overlapping months become impossible (G-6).
+model FiscalPeriod {
+  id            String             @id @default(cuid())
+  // exists
+  orgId         String             @map("org_id")
+  name          String
+  startsAt      DateTime           @map("starts_at")
+  endsAt        DateTime           @map("ends_at")
+  status        FiscalPeriodStatus @default(DRAFT)
+  // new or altered
+  legalEntityId String?            @map("legal_entity_id")
+  yearId        String?            @map("year_id")
+  /// 1 to 12. 13 = the auditor's entries (B-YER-003).
+  number        Int?
+  /// VAT of the month is frozen before the month is locked (X8 check, N-11).
+  taxLockedAt   DateTime?          @map("tax_locked_at")
+  taxLockedById String?            @map("tax_locked_by_id")
+  legalEntity   LegalEntity?       @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  year          FiscalYear?        @relation(fields: [yearId], references: [id], onDelete: Restrict)
+  events        PeriodEvent[]
+  tasks         MonthTask[]
+
+  @@unique([yearId, number])
+}
+
+/// NEW, append-only. Opened, closed, opened again for 24 hours, locked: who, when, why.
+model PeriodEvent {
+  id           String          @id @default(cuid())
+  periodId     String          @map("period_id")
+  kind         PeriodEventKind
+  reason       String?
+  until        DateTime?
+  byId         String          @map("by_id")
+  approvedById String?         @map("approved_by_id")
+  at           DateTime        @default(now())
+  period       FiscalPeriod    @relation(fields: [periodId], references: [id], onDelete: Restrict)
+
+  @@index([periodId, at])
+  @@map("period_events")
+}
+
+enum PeriodEventKind {
+  OPENED
+  CLOSED
+  REOPENED
+  TAX_LOCKED
+  LOCKED
+  UNLOCKED_FOR_A_TIME
+}
+
+/// NEW. The closing list, one row a step, and the signing of one account's balance. Run B11 (T42).
+model MonthTask {
+  id            String       @id @default(cuid())
+  orgId         String       @map("org_id")
+  periodId      String       @map("period_id")
+  key           String
+  words         String
+  dueWorkingDay Int?         @map("due_working_day")
+  accountId     String?      @map("account_id")
+  agreedBalance Decimal?     @map("agreed_balance") @db.Decimal(18, 2)
+  state         TaskState    @default(OPEN)
+  assigneeId    String?      @map("assignee_id")
+  doneById      String?      @map("done_by_id")
+  doneAt        DateTime?    @map("done_at")
+  whyNot        String?      @map("why_not")
+  period        FiscalPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  account       Account?     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([periodId, key])
+  @@map("month_tasks")
+}
+
+enum TaskState {
+  OPEN
+  DONE
+  NOT_NEEDED
+}
+
+/// CHANGED. Table business_days. Run T21. The poster waits for SIGNED (R8).
+/// `status` today is the free word "CLOSED"; it becomes an enum.
+model BusinessDay {
+  id         String    @id @default(cuid())
+  // exists
+  orgId      String    @map("org_id")
+  branchId   String    @map("branch_id")
+  day        String
+  // new or altered
+  status     DayState  @default(OPEN)
+  /// Empty while the day is open.
+  closedById String?   @map("closed_by_id")
+  closedAt   DateTime? @map("closed_at")
+  report     Json?
+  forcedById String?   @map("forced_by_id")
+  signedById String?   @map("signed_by_id")
+  signedAt   DateTime? @map("signed_at")
+  /// 1 at the first signing, then up with each correction. The outside journal carries it.
+  revision   Int       @default(0)
+}
+
+enum DayState {
+  OPEN
+  CLOSING
+  CLOSED
+  SIGNED
+  LOCKED
+}
+
+// ═══ 4. The outbox, the rules, the journal (B1, B2; balances T42; entries that come back T38) ═══
+
+/// NEW. The outbox. The act writes this row IN ITS OWN TRANSACTION; the poster does the rest later.
+/// A sale never waits for the books and the books never miss a sale. Run B2.
+/// After insert only state, tries, nextTryAt, lastError, legs, ruleSet and journalEntryId may change.
+model PostingEvent {
+  id             String            @id @default(cuid())
+  orgId          String            @map("org_id")
+  legalEntityId  String            @map("legal_entity_id")
+  branchId       String?           @map("branch_id")
+  businessDay    String            @map("business_day")
+  /// "BILL_PAID", "REFUND_DONE", "STOCK_DAY", "INVOICE_ACCEPTED", "MONEY_MOVED" ...
+  kind           String
+  sourceType     String            @map("source_type")
+  sourceId       String            @map("source_id")
+  /// Idempotency: "BILL_PAID:<orderId>:1". The same act twice falls on this key.
+  eventKey       String            @unique @map("event_key")
+  /// What happened, frozen: amounts, method, sections, tax. Never a name of a guest or of staff.
+  payload        Json
+  journalKind    JournalKind       @map("journal_kind")
+  state          PostingEventState @default(WAITING)
+  /// What the rules made of it: [{lineNo, amount}]. From a ledger line back to its bills.
+  legs           Json?
+  tries          Int               @default(0)
+  nextTryAt      DateTime?         @map("next_try_at")
+  lastError      String?           @map("last_error")
+  journalEntryId String?           @map("journal_entry_id")
+  occurredAt     DateTime          @map("occurred_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  journalEntry   JournalEntry?     @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  errors         PostingError[]
+
+  @@index([state, nextTryAt])
+  @@index([branchId, businessDay, journalKind, state])
+  @@index([sourceType, sourceId])
+  @@index([journalEntryId])
+  @@map("posting_events")
+}
+
+enum PostingEventState {
+  WAITING
+  READY
+  POSTED
+  FAILED
+  /// "None" is an answer too: a rule says that this act posts nothing.
+  NOTHING_TO_POST
+}
+
+/// NEW. X4's rules P-01 to P-95 as rows with a first and a last day. Replaces PostingSourceMap, which
+/// holds one debit and one credit: a bill needs seven lines. Run B2. Never edited: a change ends one
+/// row and starts another; an old day is posted again by the rule of that day.
+model PostingRule {
+  id            String            @id @default(cuid())
+  orgId         String?           @map("org_id")
+  legalEntityId String?           @map("legal_entity_id")
+  /// "P-01"
+  ruleKey       String            @map("rule_key")
+  variant       String            @default("")
+  eventKind     String            @map("event_kind")
+  words         String
+  journalKind   JournalKind       @map("journal_kind")
+  /// R9. OURS posts by itself. HERS asks, until she allows it. A guess never posts.
+  origin        RuleOrigin        @default(OURS)
+  postMode      PostMode          @default(ASK) @map("post_mode")
+  /// When it applies: {"way":"cash"}, {"registeredForVat":true} ...
+  when          Json?
+  startsOn      DateTime          @map("starts_on") @db.Date
+  endsOn        DateTime?         @map("ends_on") @db.Date
+  makerId       String?           @map("maker_id")
+  approvedById  String?           @map("approved_by_id")
+  lines         PostingRuleLine[]
+
+  @@unique([legalEntityId, ruleKey, variant, startsOn])
+  @@index([eventKind, startsOn])
+  @@map("posting_rules")
+}
+
+/// NEW. One line of a rule.
+model PostingRuleLine {
+  id          String               @id @default(cuid())
+  ruleId      String               @map("rule_id")
+  lineNo      Int                  @map("line_no")
+  side        JournalLineDirection
+  /// The role of the account ("SALES_FOOD"), or a pick: "SALES_BY_GROUP", "MONEY_PLACE", "STOCK_BY_GOODS".
+  accountRole String               @map("account_role")
+  /// Only when the house fixed one account for this line.
+  accountId   String?              @map("account_id")
+  /// Which figure of the payload.
+  amountKey   String               @map("amount_key")
+  mode        RuleAmount           @default(GIVEN)
+  taxCodeKey  String?              @map("tax_code_key")
+  words       String
+  rule        PostingRule          @relation(fields: [ruleId], references: [id], onDelete: Restrict)
+  account     Account?             @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([ruleId, lineNo])
+  @@map("posting_rule_lines")
+}
+
+enum RuleOrigin {
+  OURS
+  HERS
+}
+
+enum PostMode {
+  AUTO
+  ASK
+}
+
+enum RuleAmount {
+  GIVEN
+  SAME
+  /// Takes what is left, so that sums shared out always balance.
+  REST
+}
+
+/// CHANGED. Table journal_entries. Run B1, B2.
+/// Append-only (G-2): a DRAFT may change; from POSTED on nothing may, not even the status. "Reversed"
+/// is read from the entry that points back. reversalOfId goes: reversedFromId says the same.
+model JournalEntry {
+  id             String         @id @default(cuid())
+  // exists
+  orgId          String         @map("org_id")
+  branchId       String?        @map("branch_id")
+  journalNumber  String         @map("journal_number")
+  journalDate    DateTime       @map("journal_date") @db.Date
+  status         JournalStatus  @default(DRAFT)
+  fiscalPeriodId String?        @map("fiscal_period_id")
+  reversedFromId String?        @unique @map("reversed_from_id")
+  postedAt       DateTime?      @map("posted_at")
+  lines          JournalLine[]
+  // new or altered
+  legalEntityId  String?        @map("legal_entity_id")
+  kind           JournalKind?
+  /// The night it belongs to. A DJ paid at 03:00 belongs to the night before.
+  businessDay    String?        @map("business_day")
+  currencyCode   String         @default("UGX") @map("currency_code")
+  /// Unique, so that the same day, bill or pay run can never post twice.
+  eventKey       String?        @unique @map("event_key")
+  ruleKey        String?        @map("rule_key")
+  /// Typed by a person (P-90). Not the same as kind ADJUSTING: seven rules of X4 (P-81, P-84, P-85) are
+  /// adjusting entries the system makes on accounts that are closed to hands.
+  byHand         Boolean        @default(false) @map("by_hand")
+  /// DAY_SALES of 11 December, revision 2 = the difference only.
+  revision       Int            @default(1)
+  correctsId     String?        @map("corrects_id")
+  /// An old invoice posted in January may belong to November (P-81).
+  belongsToMonth String?        @map("belongs_to_month")
+  makerId        String?        @map("maker_id")
+  approvedById   String?        @map("approved_by_id")
+  approvedAt     DateTime?      @map("approved_at")
+  /// An estimate that turns itself round on the 1st (P-58).
+  reverseOn      DateTime?      @map("reverse_on") @db.Date
+  /// Hash of this entry and of the one before it in this company.
+  hash           String?
+  previousHash   String?        @map("previous_hash")
+  totalDebit     Decimal        @default(0) @map("total_debit") @db.Decimal(18, 2) // was Decimal(10,2)
+  totalCredit    Decimal        @default(0) @map("total_credit") @db.Decimal(18, 2) // was Decimal(10,2)
+  legalEntity    LegalEntity?   @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  corrects       JournalEntry?  @relation("Corrections", fields: [correctsId], references: [id], onDelete: Restrict)
+  corrections    JournalEntry[] @relation("Corrections")
+  events         PostingEvent[]
+  closesYear     FiscalYear?    @relation("YearClosing")
+
+  // DROP @@unique([orgId, journalNumber])
+  @@unique([legalEntityId, journalNumber])
+  @@index([legalEntityId, businessDay, kind])
+}
+
+enum JournalKind {
+  DAY_SALES
+  DAY_STOCK
+  EVENT
+  MONTH
+  ADJUSTING
+  OPENING
+  CLOSING
+  NONE
+}
+
+/// CHANGED. Table journal_lines. Run B1. Append-only, and it no longer dies with its entry.
+model JournalLine {
+  id             String               @id @default(cuid())
+  // exists
+  orgId          String               @map("org_id")
+  journalEntryId String               @map("journal_entry_id")
+  accountId      String               @map("account_id")
+  costCenterId   String?              @map("cost_center_id")
+  direction      JournalLineDirection
+  // new or altered
+  lineNo         Int?                 @map("line_no")
+  amount         Decimal              @db.Decimal(18, 2) // was Decimal(10,2). Always in the currency of the company
+  currencyCode   String               @default("UGX") @map("currency_code")
+  /// What the paper said, when it was not in shillings.
+  docCurrency    String?              @map("doc_currency")
+  docAmount      Decimal?             @map("doc_amount") @db.Decimal(18, 2)
+  docRate        Decimal?             @map("doc_rate") @db.Decimal(18, 8)
+  // Dimensions. costCenterId exists and is the section.
+  branchId       String?              @map("branch_id")
+  eventId        String?              @map("event_id")
+  orderType      String?              @map("order_type")
+  /// Food, beer, wine: discounts and refunds carry it too, so that cost % stands on the right sales (F-14).
+  priceGroupId   String?              @map("price_group_id")
+  reasonCode     String?              @map("reason_code")
+  // Who we owe or who owes us. Staff is not in the list: no name of a person in the ledger (R8, R13).
+  partyType      PartyType?           @map("party_type")
+  partyId        String?              @map("party_id")
+  // The one record behind it: an asset, a loan, a booking, a money place.
+  subjectType    String?              @map("subject_type")
+  subjectId      String?              @map("subject_id")
+  moneyPlaceId   String?              @map("money_place_id")
+  taxCodeId      String?              @map("tax_code_id")
+  taxBase        Decimal?             @map("tax_base") @db.Decimal(18, 2)
+  taxCode        TaxCode?             @relation(fields: [taxCodeId], references: [id], onDelete: Restrict)
+  moneyPlace     BankAccount?         @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+  priceGroup     PriceGroup?          @relation(fields: [priceGroupId], references: [id], onDelete: Restrict)
+  matchItems     StatementMatchItem[]
+  taxReturnLines TaxReturnLine[]
+  /// was onDelete: Cascade
+  journalEntry   JournalEntry         @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+
+  @@unique([journalEntryId, lineNo])
+  @@index([accountId, branchId, costCenterId])
+  @@index([eventId])
+  @@index([partyType, partyId])
+  @@index([subjectType, subjectId])
+}
+
+enum PartyType {
+  SUPPLIER
+  CUSTOMER
+  DELIVERY_APP
+  OWNER
+  LENDER
+  AUTHORITY
+  RELATED_COMPANY
+}
+
+/// CHANGED. Table posting_errors. The list "Cannot be posted" on her first page. Run B2.
+model PostingError {
+  id             String             @id @default(cuid())
+  // exists
+  code           String
+  message        String
+  status         PostingErrorStatus @default(OPEN)
+  // new or altered
+  postingEventId String?            @map("posting_event_id")
+  postingEvent   PostingEvent?      @relation(fields: [postingEventId], references: [id], onDelete: Restrict)
+}
+
+/// NEW. Totals by account and month, for speed. Made again from the lines at any time, never
+/// written by a person, never trusted alone. Run B10 (T42).
+model AccountBalance {
+  id            String   @id @default(cuid())
+  legalEntityId String   @map("legal_entity_id")
+  accountId     String   @map("account_id")
+  periodId      String   @map("period_id")
+  branchId      String?  @map("branch_id")
+  costCenterId  String?  @map("cost_center_id")
+  debit         Decimal  @default(0) @db.Decimal(18, 2)
+  credit        Decimal  @default(0) @db.Decimal(18, 2)
+  builtAt       DateTime @default(now()) @map("built_at")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([accountId, periodId, branchId, costCenterId])
+  @@index([legalEntityId, periodId])
+  @@map("account_balances")
+}
+
+/// NEW. Every night: the ledger against its list (X4 part 3.4). Red until somebody finds the cause.
+model TieOut {
+  id            String    @id @default(cuid())
+  legalEntityId String    @map("legal_entity_id")
+  branchId      String?   @map("branch_id")
+  accountId     String    @map("account_id")
+  /// The last SIGNED day, or the two can never agree (F-15).
+  asOfDay       String    @map("as_of_day")
+  ledger        Decimal   @db.Decimal(18, 2)
+  subLedger     Decimal   @map("sub_ledger") @db.Decimal(18, 2)
+  difference    Decimal   @db.Decimal(18, 2)
+  cause         String?
+  settledById   String?   @map("settled_by_id")
+  settledAt     DateTime? @map("settled_at")
+  ranAt         DateTime  @default(now()) @map("ran_at")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([accountId, branchId, asOfDay])
+  @@index([legalEntityId, asOfDay])
+  @@map("tie_outs")
+}
+
+/// NEW. An entry that comes back each month: accountant's fees, rent share. Run B8 (T38).
+model RecurringEntry {
+  id            String            @id @default(cuid())
+  orgId         String            @map("org_id")
+  legalEntityId String            @map("legal_entity_id")
+  branchId      String?           @map("branch_id")
+  words         String
+  cadence       RecurrenceCadence
+  /// The lines: account, side, amount, section, tax code.
+  template      Json
+  nextOn        DateTime          @map("next_on") @db.Date
+  endsOn        DateTime?         @map("ends_on") @db.Date
+  postMode      PostMode          @default(ASK) @map("post_mode")
+  makerId       String            @map("maker_id")
+  approvedById  String?           @map("approved_by_id")
+  stoppedAt     DateTime?         @map("stopped_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
+
+  @@index([nextOn])
+  @@map("recurring_entries")
+}
+
+/// NEW. One payment over the months it covers, or income over the months it is earned (P-57).
+/// Sub-ledger of 1710 to 1730 and their kin. Run B12.
+model Spread {
+  id            String           @id @default(cuid())
+  orgId         String           @map("org_id")
+  legalEntityId String           @map("legal_entity_id")
+  branchId      String?          @map("branch_id")
+  costCenterId  String?          @map("cost_center_id")
+  words         String
+  holdAccountId String           @map("hold_account_id")
+  toAccountId   String           @map("to_account_id")
+  total         Decimal          @db.Decimal(18, 2)
+  currencyCode  String           @default("UGX") @map("currency_code")
+  startsOn      DateTime         @map("starts_on") @db.Date
+  months        Int
+  doneMonths    Int              @default(0) @map("done_months")
+  doneAmount    Decimal          @default(0) @map("done_amount") @db.Decimal(18, 2)
+  sourceType    String?          @map("source_type")
+  sourceId      String?          @map("source_id")
+  endedAt       DateTime?        @map("ended_at")
+  holdAccount   Account          @relation("SpreadHold", fields: [holdAccountId], references: [id], onDelete: Restrict)
+  toAccount     Account          @relation("SpreadTo", fields: [toAccountId], references: [id], onDelete: Restrict)
+  billLines     VendorBillLine[]
+
+  @@index([legalEntityId])
+  @@map("spreads")
+}
+
+/// NEW. "Rent: kitchen 40, bar 30, floor 30." A rule she writes once (P-91). Run T42.
+model ShareRule {
+  id            String          @id @default(cuid())
+  orgId         String          @map("org_id")
+  legalEntityId String          @map("legal_entity_id")
+  name          String
+  basis         ShareBasis      @default(FIXED)
+  startsOn      DateTime        @map("starts_on") @db.Date
+  endsOn        DateTime?       @map("ends_on") @db.Date
+  parts         ShareRulePart[]
+
+  @@map("share_rules")
+}
+
+/// NEW. One share of the rule.
+model ShareRulePart {
+  id           String    @id @default(cuid())
+  shareRuleId  String    @map("share_rule_id")
+  branchId     String?   @map("branch_id")
+  costCenterId String?   @map("cost_center_id")
+  /// Empty when the basis works it out.
+  percent      Decimal?  @db.Decimal(7, 4)
+  shareRule    ShareRule @relation(fields: [shareRuleId], references: [id], onDelete: Restrict)
+
+  @@map("share_rule_parts")
+}
+
+enum ShareBasis {
+  FIXED
+  SALES
+  STAFF_HOURS
+  FLOOR_AREA
+}
+
+// ═══ 5. Tax (codes and rates T16A; withholding T41; returns T43) ═══
+
+/// NEW. X4's codes: OUT18, IN18, IN18W, IN18X, RC18, EXEMPT, WHT6 ... Run B9 (T43), rows from T16A.
+/// Three places hold a rate today (vatPercent, taxMatrix, TaxCategory). After this one does.
+model TaxCode {
+  id            String        @id @default(cuid())
+  orgId         String        @map("org_id")
+  legalEntityId String        @map("legal_entity_id")
+  code          String
+  name          String
+  use           TaxUse
+  treatment     TaxTreatment
+  /// CLAIM: to 1510. WAIT: no fiscal number yet, 1515. COST: never comes back, into the cost.
+  recovery      TaxRecovery   @default(NOT_ASKED)
+  /// OUT18FREE: worked out and shown, posted only if switched on.
+  posts         Boolean       @default(true)
+  accountId     String?       @map("account_id")
+  returnBox     String?       @map("return_box")
+  activeFrom    DateTime?     @map("active_from") @db.Date
+  archivedAt    DateTime?     @map("archived_at")
+  legalEntity   LegalEntity   @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  account       Account?      @relation("TaxCodeAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  rates         TaxRate[]
+  defaultFor    Account[]     @relation("AccountDefaultTaxCode")
+  journalLines  JournalLine[]
+  categories    TaxCategory[]
+
+  @@unique([legalEntityId, code])
+  @@map("tax_codes")
+}
+
+enum TaxUse {
+  SALE
+  PURCHASE
+  WITHHOLDING
+  NONE
+}
+
+enum TaxTreatment {
+  STANDARD
+  ZERO
+  EXEMPT
+  OUTSIDE
+  REVERSE_CHARGE
+}
+
+enum TaxRecovery {
+  NOT_ASKED
+  CLAIM
+  WAIT
+  COST
+}
+
+/// NEW, append-only (R15). 18 % from a day to a day. No two rows of one code may overlap (G-7).
+model TaxRate {
+  id        String    @id @default(cuid())
+  taxCodeId String    @map("tax_code_id")
+  percent   Decimal   @db.Decimal(7, 4)
+  startsOn  DateTime  @map("starts_on") @db.Date
+  endsOn    DateTime? @map("ends_on") @db.Date
+  source    String?
+  makerId   String?   @map("maker_id")
+  taxCode   TaxCode   @relation(fields: [taxCodeId], references: [id], onDelete: Restrict)
+
+  @@unique([taxCodeId, startsOn])
+  @@map("tax_rates")
+}
+
+/// CHANGED. Table tax_categories. A dish keeps its group; the group points at a code. `rate` is read
+/// by nobody after T43.
+model TaxCategory {
+  id        String   @id @default(cuid())
+  // exists
+  name      String
+  rate      Decimal  @db.Decimal(5, 2)
+  // new or altered
+  taxCodeId String?  @map("tax_code_id")
+  taxCode   TaxCode? @relation(fields: [taxCodeId], references: [id], onDelete: Restrict)
+}
+
+/// NEW. One return of one office for one month or half year, from draft to paid. Run T43.
+model TaxReturn {
+  id             String          @id @default(cuid())
+  orgId          String          @map("org_id")
+  legalEntityId  String          @map("legal_entity_id")
+  kind           TaxKind
+  periodStart    DateTime        @map("period_start") @db.Date
+  periodEnd      DateTime        @map("period_end") @db.Date
+  dueOn          DateTime        @map("due_on") @db.Date
+  state          TaxReturnState  @default(DRAFT)
+  boxes          Json
+  total          Decimal         @default(0) @db.Decimal(18, 2)
+  currencyCode   String          @default("UGX") @map("currency_code")
+  /// The office's own number, typed when it was filed. We never file.
+  filedReference String?         @map("filed_reference")
+  filedAt        DateTime?       @map("filed_at")
+  filedById      String?         @map("filed_by_id")
+  amendsId       String?         @map("amends_id")
+  closingEntryId String?         @map("closing_entry_id")
+  lines          TaxReturnLine[]
+  payments       TaxPayment[]
+  amends         TaxReturn?      @relation("Amendment", fields: [amendsId], references: [id], onDelete: Restrict)
+  amendments     TaxReturn[]     @relation("Amendment")
+
+  @@index([legalEntityId, kind, periodStart])
+  @@map("tax_returns")
+}
+
+enum TaxReturnState {
+  DRAFT
+  CLOSED
+  FILED
+  PAID
+}
+
+/// NEW, frozen when the return is closed. The return equals the sum of these, always.
+model TaxReturnLine {
+  id            String       @id @default(cuid())
+  taxReturnId   String       @map("tax_return_id")
+  box           String
+  journalLineId String?      @map("journal_line_id")
+  documentType  String       @map("document_type")
+  documentId    String       @map("document_id")
+  partyName     String?      @map("party_name")
+  partyTin      String?      @map("party_tin")
+  fiscalNumber  String?      @map("fiscal_number")
+  base          Decimal      @db.Decimal(18, 2)
+  tax           Decimal      @db.Decimal(18, 2)
+  taxReturn     TaxReturn    @relation(fields: [taxReturnId], references: [id], onDelete: Restrict)
+  journalLine   JournalLine? @relation(fields: [journalLineId], references: [id], onDelete: Restrict)
+
+  @@index([taxReturnId, box])
+  @@map("tax_return_lines")
+}
+
+/// NEW. What was really paid to an office, with the penalty apart (it is never deductible).
+model TaxPayment {
+  id            String      @id @default(cuid())
+  orgId         String      @map("org_id")
+  legalEntityId String      @map("legal_entity_id")
+  taxReturnId   String?     @map("tax_return_id")
+  kind          TaxKind
+  paidOn        DateTime    @map("paid_on") @db.Date
+  amount        Decimal     @db.Decimal(18, 2)
+  penalty       Decimal     @default(0) @db.Decimal(18, 2)
+  currencyCode  String      @default("UGX") @map("currency_code")
+  moneyPlaceId  String      @map("money_place_id")
+  reference     String?
+  eventKey      String      @unique @map("event_key")
+  makerId       String      @map("maker_id")
+  taxReturn     TaxReturn?  @relation(fields: [taxReturnId], references: [id], onDelete: Restrict)
+  moneyPlace    BankAccount @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+
+  @@map("tax_payments")
+}
+
+/// NEW. Tax we kept back from a supplier or a performer, or a customer kept back from us. Run T41, T43.
+model WithholdingCertificate {
+  id            String               @id @default(cuid())
+  orgId         String               @map("org_id")
+  legalEntityId String               @map("legal_entity_id")
+  /// WE_HELD or THEY_HELD
+  direction     WithholdingDirection
+  partyType     PartyType            @map("party_type")
+  partyId       String               @map("party_id")
+  documentType  String               @map("document_type")
+  documentId    String               @map("document_id")
+  base          Decimal              @db.Decimal(18, 2)
+  percent       Decimal              @db.Decimal(7, 4)
+  amount        Decimal              @db.Decimal(18, 2)
+  currencyCode  String               @default("UGX") @map("currency_code")
+  heldOn        DateTime             @map("held_on") @db.Date
+  certificateNo String?              @map("certificate_no")
+  /// B-NIM-005: the paper came, or it did not.
+  paperSeenAt   DateTime?            @map("paper_seen_at")
+
+  @@unique([direction, documentType, documentId])
+  @@index([legalEntityId, heldOn])
+  @@map("withholding_certificates")
+}
+
+enum WithholdingDirection {
+  WE_HELD
+  THEY_HELD
+}
+
+/// NEW. Every day an office waits for: the 15th, 28 September, licences, a letter to answer.
+model TaxDeadline {
+  id             String    @id @default(cuid())
+  orgId          String    @map("org_id")
+  legalEntityId  String    @map("legal_entity_id")
+  words          String
+  kind           String
+  dueOn          DateTime  @map("due_on") @db.Date
+  remindDays     Int       @default(5) @map("remind_days")
+  taxReturnId    String?   @map("tax_return_id")
+  officeLetterId String?   @map("office_letter_id")
+  doneAt         DateTime? @map("done_at")
+  doneById       String?   @map("done_by_id")
+
+  @@index([legalEntityId, dueOn])
+  @@map("tax_deadlines")
+}
+
+// ═══ 6. Every place where money sits, and moves between places (T23; market money T40) ═══
+
+/// CHANGED. Table bank_accounts. Now EVERY place that holds money: a drawer, the safe, petty cash, a
+/// wallet, a card machine, a bank, an app that owes us. One place, one ledger account. Run T23.
+/// (X7B: MoneyWay and PettyCashFloat are rows here, not tables.)
+model BankAccount {
+  id             String            @id @default(cuid())
+  // exists
+  orgId          String            @map("org_id")
+  branchId       String            @map("branch_id")
+  name           String
+  currencyCode   String            @default("UGX") @map("currency_code")
+  glAccountId    String?           @map("gl_account_id")
+  // new or altered
+  legalEntityId  String?           @map("legal_entity_id")
+  kind           MoneyPlaceKind    @default(BANK)
+  /// Empty for a place that has no bank: was required.
+  bankName       String?           @map("bank_name")
+  network        MomoNetwork?
+  /// Merchant code, account number, machine number. Shown with the last four only.
+  number         String?
+  tillCode       String?           @map("till_code")
+  costCenterId   String?           @map("cost_center_id")
+  /// Petty cash: who keeps it, and the fixed sum that vouchers plus cash must equal.
+  holderId       String?           @map("holder_id")
+  fixedAmount    Decimal?          @map("fixed_amount") @db.Decimal(18, 2)
+  /// Printed on the bill as a way to pay.
+  shownToGuests  Boolean           @default(false) @map("shown_to_guests")
+  closedAt       DateTime?         @map("closed_at")
+  costCenter     CostCenter?       @relation(fields: [costCenterId], references: [id], onDelete: Restrict)
+  terms          SettlementTerm[]
+  movesOut       MoneyMove[]       @relation("MoveFrom")
+  movesIn        MoneyMove[]       @relation("MoveTo")
+  counts         MoneyCount[]
+  layouts        StatementLayout[]
+  // the other ends of links
+  journalLines   JournalLine[]
+  taxPayments    TaxPayment[]
+  paymentRuns    PaymentRun[]
+  vendorPayments VendorPayment[]
+  arReceipts     ArReceipt[]
+  heldMoneyMoves HeldMoneyMove[]
+  expenses       Expense[]
+  loanRepayments LoanRepayment[]
+  tipPayouts     TipPayout[]
+}
+
+enum MoneyPlaceKind {
+  TILL
+  SAFE
+  PETTY_CASH
+  ON_THE_WAY
+  BANK
+  MTN_WALLET
+  AIRTEL_WALLET
+  CARD_MACHINE
+  DELIVERY_APP
+}
+
+/// NEW, dated (X5 settlement_terms). What the bank, the network or the app keeps, and after how many days.
+model SettlementTerm {
+  id           String      @id @default(cuid())
+  moneyPlaceId String      @map("money_place_id")
+  feePercent   Decimal     @map("fee_percent") @db.Decimal(7, 4)
+  feeFixed     Decimal     @default(0) @map("fee_fixed") @db.Decimal(18, 2)
+  days         Int         @default(1)
+  feeAccountId String?     @map("fee_account_id")
+  feeTaxCodeId String?     @map("fee_tax_code_id")
+  startsOn     DateTime    @map("starts_on") @db.Date
+  makerId      String      @map("maker_id")
+  moneyPlace   BankAccount @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+
+  @@unique([moneyPlaceId, startsOn])
+  @@map("settlement_terms")
+}
+
+/// NEW, append-only but for the second half (received, banked). Money that changes its place and is
+/// neither a sale nor a bill: float, drop, banking, petty cash, wallet to bank, the owner. Run T23.
+/// One table for what X7B calls SafeMovement, BankingSlip, MoneyTransfer and PettyTopUp.
+model MoneyMove {
+  id             String         @id @default(cuid())
+  orgId          String         @map("org_id")
+  legalEntityId  String         @map("legal_entity_id")
+  branchId       String         @map("branch_id")
+  number         String?
+  kind           MoneyMoveKind
+  /// Empty when it comes from or goes to somebody outside: the owner, a lender.
+  fromPlaceId    String?        @map("from_place_id")
+  toPlaceId      String?        @map("to_place_id")
+  partyType      PartyType?     @map("party_type")
+  partyId        String?        @map("party_id")
+  amount         Decimal        @db.Decimal(18, 2)
+  /// What arrived. A gap posts to 6990 and has a name.
+  arrivedAmount  Decimal?       @map("arrived_amount") @db.Decimal(18, 2)
+  fee            Decimal        @default(0) @db.Decimal(18, 2)
+  currencyCode   String         @default("UGX") @map("currency_code")
+  businessDay    String         @map("business_day")
+  words          String?
+  slipNumber     String?        @map("slip_number")
+  /// Two names: who gave it and who counted it in. Never the same person (G-10).
+  makerId        String         @map("maker_id")
+  secondPersonId String?        @map("second_person_id")
+  carrierId      String?        @map("carrier_id")
+  receivedById   String?        @map("received_by_id")
+  receivedAt     DateTime?      @map("received_at")
+  state          MoneyMoveState @default(ON_THE_WAY)
+  reversesId     String?        @unique @map("reverses_id")
+  cashMovementId String?        @unique @map("cash_movement_id")
+  eventKey       String         @unique @map("event_key")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  fromPlace      BankAccount?   @relation("MoveFrom", fields: [fromPlaceId], references: [id], onDelete: Restrict)
+  toPlace        BankAccount?   @relation("MoveTo", fields: [toPlaceId], references: [id], onDelete: Restrict)
+  reverses       MoneyMove?     @relation("MoveReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy     MoneyMove?     @relation("MoveReversal")
+  cashAdvance    CashAdvance?   @relation("AdvanceOut")
+
+  @@unique([branchId, number])
+  @@index([legalEntityId, businessDay])
+  @@index([state])
+  @@map("money_moves")
+}
+
+enum MoneyMoveKind {
+  FLOAT
+  DROP
+  CHANGE_BROUGHT_IN
+  TO_THE_BANK
+  BACK_FROM_THE_BANK
+  WALLET_TO_BANK
+  BETWEEN_ACCOUNTS
+  PETTY_CASH
+  OWNER_TAKES
+  OWNER_PUTS_IN
+  CARRIED_TO_BUY
+  CHANGE_BACK
+}
+
+enum MoneyMoveState {
+  ON_THE_WAY
+  ARRIVED
+  ARRIVED_SHORT
+  CAME_BACK
+}
+
+/// NEW, append-only. A blind reading of one place: the safe by two people, a drawer without warning,
+/// the MTN and Airtel phones and the card machine at closing (R10). One table for X7B's SafeCount,
+/// TillCheck and PhoneReading. A drawer's own closing count stays on till_sessions. Run T21, T23.
+model MoneyCount {
+  id             String         @id @default(cuid())
+  orgId          String         @map("org_id")
+  branchId       String         @map("branch_id")
+  moneyPlaceId   String         @map("money_place_id")
+  businessDay    String         @map("business_day")
+  kind           MoneyCountKind
+  counted        Decimal        @db.Decimal(18, 2)
+  /// Written by the server after the count is in, never sent to the counter's screen.
+  expected       Decimal?       @db.Decimal(18, 2)
+  difference     Decimal?       @db.Decimal(18, 2)
+  currencyCode   String         @default("UGX") @map("currency_code")
+  notesAndCoins  Json?          @map("notes_and_coins")
+  countedById    String         @map("counted_by_id")
+  secondPersonId String?        @map("second_person_id")
+  acceptedById   String?        @map("accepted_by_id")
+  acceptedAt     DateTime?      @map("accepted_at")
+  words          String?
+  at             DateTime       @default(now())
+  moneyPlace     BankAccount    @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+
+  @@index([moneyPlaceId, businessDay])
+  @@map("money_counts")
+}
+
+enum MoneyCountKind {
+  CLOSING
+  SURPRISE
+  TWO_PEOPLE
+  YEAR_END
+}
+
+/// NEW. Cash a person carries to buy with: the market run (P-43). Three moments, three entries: out,
+/// goods weighed at the gate, change counted in. Sub-ledger of 1430. Run T40.
+model CashAdvance {
+  id           String       @id @default(cuid())
+  orgId        String       @map("org_id")
+  branchId     String       @map("branch_id")
+  holderId     String       @map("holder_id")
+  purpose      String
+  marketRunId  String?      @map("market_run_id")
+  moveOutId    String       @unique @map("move_out_id")
+  given        Decimal      @db.Decimal(18, 2)
+  spent        Decimal      @default(0) @db.Decimal(18, 2)
+  broughtBack  Decimal      @default(0) @map("brought_back") @db.Decimal(18, 2)
+  currencyCode String       @default("UGX") @map("currency_code")
+  state        AdvanceState @default(OUT)
+  settledById  String?      @map("settled_by_id")
+  settledAt    DateTime?    @map("settled_at")
+  moveOut      MoneyMove    @relation("AdvanceOut", fields: [moveOutId], references: [id], onDelete: Restrict)
+  expenses     Expense[]
+
+  @@index([branchId, state])
+  @@map("cash_advances")
+}
+
+enum AdvanceState {
+  OUT
+  SETTLED
+  SHORT
+}
+
+/// NEW. A false note, or a payment the bank or the network took back (P-88). Run T23.
+model PaymentReversal {
+  id           String   @id @default(cuid())
+  orgId        String   @map("org_id")
+  branchId     String   @map("branch_id")
+  paymentId    String?  @map("payment_id")
+  kind         String
+  amount       Decimal  @db.Decimal(18, 2)
+  currencyCode String   @default("UGX") @map("currency_code")
+  foundOn      String   @map("found_on")
+  invoiceId    String?  @map("invoice_id")
+  words        String?
+  makerId      String   @map("maker_id")
+  approvedById String?  @map("approved_by_id")
+  eventKey     String   @unique @map("event_key")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("payment_reversals")
+}
+
+// ═══ 7. Statements and matching (T25; X5 part 7) ═══
+
+/// CHANGED. Table bank_statements. One row a file (X5's statement_files is this table). Run T25.
+model BankStatement {
+  id             String              @id @default(cuid())
+  // exists
+  bankAccountId  String              @map("bank_account_id")
+  periodStart    DateTime            @map("period_start") @db.Date
+  periodEnd      DateTime            @map("period_end") @db.Date
+  status         BankStatementStatus @default(PENDING)
+  // new or altered
+  /// MT940, CSV, XLSX, OFX, PDF, TYPED
+  format         String?
+  /// "You brought this in on Monday."
+  fileHash       String?             @map("file_hash")
+  documentId     String?             @map("document_id")
+  layoutId       String?             @map("layout_id")
+  /// Opening must equal the last closing we hold; if not, the page names the days that are missing.
+  previousId     String?             @unique @map("previous_id")
+  addsUp         Boolean             @default(false) @map("adds_up")
+  openingBalance Decimal             @map("opening_balance") @db.Decimal(18, 2) // was Decimal(12,2)
+  closingBalance Decimal             @map("closing_balance") @db.Decimal(18, 2) // was Decimal(12,2)
+  layout         StatementLayout?    @relation(fields: [layoutId], references: [id], onDelete: Restrict)
+  previous       BankStatement?      @relation("StatementChain", fields: [previousId], references: [id], onDelete: Restrict)
+  next           BankStatement?      @relation("StatementChain")
+
+  @@unique([bankAccountId, fileHash])
+}
+
+/// NEW. The columns of one bank or wallet, kept after the first yes. Run T25.
+model StatementLayout {
+  id            String          @id @default(cuid())
+  moneyPlaceId  String          @map("money_place_id")
+  format        String
+  columns       Json
+  dateFormat    String          @map("date_format")
+  signRule      String          @map("sign_rule")
+  confirmedById String          @map("confirmed_by_id")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  moneyPlace    BankAccount     @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+  statements    BankStatement[]
+
+  @@map("statement_layouts")
+}
+
+/// CHANGED. Table bank_statement_lines. Run T25. The line of the bank is never edited.
+model BankStatementLine {
+  id              String                  @id @default(cuid())
+  // exists
+  bankStatementId String                  @map("bank_statement_id")
+  txDate          DateTime                @map("tx_date") @db.Date
+  description     String
+  direction       JournalLineDirection
+  status          BankStatementLineStatus @default(UNMATCHED)
+  // new or altered
+  moneyPlaceId    String?                 @map("money_place_id")
+  lineNo          Int?                    @map("line_no")
+  amount          Decimal                 @db.Decimal(18, 2) // was Decimal(12,2)
+  currencyCode    String                  @default("UGX") @map("currency_code")
+  valueDay        DateTime?               @map("value_day") @db.Date
+  at              DateTime?
+  balanceAfter    Decimal?                @map("balance_after") @db.Decimal(18, 2)
+  theirReference  String?                 @map("their_reference")
+  /// The last four digits the guest showed, found in the words or the reference.
+  last4           String?
+  kind            StatementLineKind       @default(NOT_KNOWN)
+  /// Account, date, signed amount, reference, cleaned words, balance after. With no balance column:
+  /// plus a counter, so that two true payments of 50,000 in one minute both live (X5 7.3).
+  mark            String?
+  replacedById    String?                 @unique @map("replaced_by_id")
+  replacedBy      BankStatementLine?      @relation("LineReplaced", fields: [replacedById], references: [id], onDelete: Restrict)
+  replaces        BankStatementLine?      @relation("LineReplaced")
+  matchLines      StatementMatchLine[]
+
+  @@unique([moneyPlaceId, mark])
+}
+
+enum StatementLineKind {
+  WALLET_IN
+  CARD_DAY
+  CASH_BANKED
+  WALLET_TO_BANK
+  SUPPLIER_OUT
+  CHARGE
+  NOT_KNOWN
+}
+
+/// NEW. Many lines to many records, with a named difference and a way back (closes: a line of
+/// 5,000,000 tied to one of 50,000). matchedJournalLineId and matchedManualEntryId retire. Run T25.
+model StatementMatch {
+  id                  String               @id @default(cuid())
+  orgId               String               @map("org_id")
+  moneyPlaceId        String               @map("money_place_id")
+  /// Which step found it: REFERENCE, TOTAL, LIKELY, SEVERAL, RULE, HAND
+  step                String
+  state               MatchState           @default(SUGGESTED)
+  differenceAmount    Decimal              @default(0) @map("difference_amount") @db.Decimal(18, 2)
+  differenceAccountId String?              @map("difference_account_id")
+  differenceWords     String?              @map("difference_words")
+  ruleId              String?              @map("rule_id")
+  byId                String?              @map("by_id")
+  at                  DateTime             @default(now())
+  undoneById          String?              @map("undone_by_id")
+  undoneAt            DateTime?            @map("undone_at")
+  undoneWhy           String?              @map("undone_why")
+  lines               StatementMatchLine[]
+  items               StatementMatchItem[]
+  differenceAccount   Account?             @relation(fields: [differenceAccountId], references: [id], onDelete: Restrict)
+  rule                StatementRule?       @relation(fields: [ruleId], references: [id], onDelete: Restrict)
+
+  @@index([moneyPlaceId, state])
+  @@map("statement_matches")
+}
+
+enum MatchState {
+  SUGGESTED
+  DONE
+  UNDONE
+}
+
+/// NEW. Theirs: the lines of the bank or the wallet in this match.
+model StatementMatchLine {
+  id              String            @id @default(cuid())
+  matchId         String            @map("match_id")
+  statementLineId String            @map("statement_line_id")
+  amount          Decimal           @db.Decimal(18, 2)
+  match           StatementMatch    @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  statementLine   BankStatementLine @relation(fields: [statementLineId], references: [id], onDelete: Restrict)
+
+  @@unique([matchId, statementLineId])
+  @@map("statement_match_lines")
+}
+
+/// Ours: a payment, a card day, a money move, a supplier payment, a receipt, an app's pay-out.
+model StatementMatchItem {
+  id            String         @id @default(cuid())
+  matchId       String         @map("match_id")
+  itemType      String         @map("item_type")
+  itemId        String         @map("item_id")
+  amount        Decimal        @db.Decimal(18, 2)
+  journalLineId String?        @map("journal_line_id")
+  match         StatementMatch @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  journalLine   JournalLine?   @relation(fields: [journalLineId], references: [id], onDelete: Restrict)
+
+  @@unique([matchId, itemType, itemId])
+  @@index([itemType, itemId])
+  @@map("statement_match_items")
+}
+
+/// NEW (X5 match_rules). A rule MAKES an entry; a match FINDS one. Matches first, always. R9: a rule
+/// posts by itself only when she allows it, and never above its ceiling. Run T25.
+model StatementRule {
+  id           String               @id @default(cuid())
+  orgId        String               @map("org_id")
+  moneyPlaceId String?              @map("money_place_id")
+  sortOrder    Int                  @default(0) @map("sort_order")
+  words        String
+  direction    JournalLineDirection
+  ceiling      Decimal              @db.Decimal(18, 2)
+  currencyCode String               @default("UGX") @map("currency_code")
+  accountId    String               @map("account_id")
+  taxCodeId    String?              @map("tax_code_id")
+  costCenterId String?              @map("cost_center_id")
+  supplierId   String?              @map("supplier_id")
+  postMode     PostMode             @default(ASK) @map("post_mode")
+  startsOn     DateTime             @map("starts_on") @db.Date
+  stoppedAt    DateTime?            @map("stopped_at")
+  makerId      String               @map("maker_id")
+  account      Account              @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  matches      StatementMatch[]
+
+  @@map("statement_rules")
+}
+
+/// CHANGED. Table bank_reconciliations. The code compares closing with matched lines only and forgets
+/// the opening balance, so no account with money in it can ever finish. Run T25.
+model BankReconciliation {
+  id               String                   @id @default(cuid())
+  // exists
+  bankAccountId    String                   @map("bank_account_id")
+  status           BankReconciliationStatus @default(OPEN)
+  // new or altered
+  upTo             DateTime?                @map("up_to") @db.Date
+  openingBalance   Decimal                  @default(0) @map("opening_balance") @db.Decimal(18, 2)
+  statementBalance Decimal                  @default(0) @map("statement_balance") @db.Decimal(18, 2) // was Decimal(12,2)
+  matchedTotal     Decimal                  @default(0) @map("matched_total") @db.Decimal(18, 2) // was Decimal(12,2)
+  bookBalance      Decimal                  @default(0) @map("book_balance") @db.Decimal(18, 2)
+  /// Ours, not yet on theirs: cheques, transfers on the road.
+  onTheWay         Decimal                  @default(0) @map("on_the_way") @db.Decimal(18, 2)
+  /// Theirs, not yet in ours. Must be zero to finish.
+  notInOurs        Decimal                  @default(0) @map("not_in_ours") @db.Decimal(18, 2)
+  reopenedById     String?                  @map("reopened_by_id")
+  reopenedAt       DateTime?                @map("reopened_at")
+}
+
+/// NEW. The card machine's day against what the bank paid, less its cut (P-19). Run T25.
+model SettlementBatch {
+  id           String          @id @default(cuid())
+  orgId        String          @map("org_id")
+  branchId     String          @map("branch_id")
+  moneyPlaceId String          @map("money_place_id")
+  businessDay  String          @map("business_day")
+  gross        Decimal         @db.Decimal(18, 2)
+  feeExpected  Decimal         @default(0) @map("fee_expected") @db.Decimal(18, 2)
+  feeTaken     Decimal?        @map("fee_taken") @db.Decimal(18, 2)
+  net          Decimal?        @db.Decimal(18, 2)
+  currencyCode String          @default("UGX") @map("currency_code")
+  expectedOn   DateTime        @map("expected_on") @db.Date
+  state        SettlementState @default(WAITING)
+  slipCount    Int?            @map("slip_count")
+
+  @@unique([moneyPlaceId, businessDay])
+  @@map("settlement_batches")
+}
+
+enum SettlementState {
+  WAITING
+  PAID
+  PAID_WITH_A_GAP
+  LATE
+}
+
+/// NEW. Money on a statement that nobody can name: 2910, never income by itself (P-17). Run T25.
+model UnknownReceipt {
+  id              String       @id @default(cuid())
+  orgId           String       @map("org_id")
+  moneyPlaceId    String       @map("money_place_id")
+  statementLineId String?      @unique @map("statement_line_id")
+  amount          Decimal      @db.Decimal(18, 2)
+  currencyCode    String       @default("UGX") @map("currency_code")
+  arrivedOn       DateTime     @map("arrived_on") @db.Date
+  last4           String?
+  state           UnknownState @default(OPEN)
+  /// What it turned out to be: a booking, an old bill, sent back.
+  becameType      String?      @map("became_type")
+  becameId        String?      @map("became_id")
+  settledById     String?      @map("settled_by_id")
+  settledAt       DateTime?    @map("settled_at")
+  eventKey        String       @unique @map("event_key")
+
+  @@index([orgId, state])
+  @@map("unknown_receipts")
+}
+
+enum UnknownState {
+  OPEN
+  NAMED
+  SENT_BACK
+}
+
+/// NEW. One order that an app was paid for, and what it owes us for it (P-20). Rows from T16A, page T25.
+model AppReceivable {
+  id                 String     @id @default(cuid())
+  orgId              String     @map("org_id")
+  branchId           String     @map("branch_id")
+  moneyPlaceId       String     @map("money_place_id")
+  orderId            String     @unique @map("order_id")
+  businessDay        String     @map("business_day")
+  gross              Decimal    @db.Decimal(18, 2)
+  commissionExpected Decimal    @default(0) @map("commission_expected") @db.Decimal(18, 2)
+  currencyCode       String     @default("UGX") @map("currency_code")
+  payoutId           String?    @map("payout_id")
+  payout             AppPayout? @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+
+  @@index([moneyPlaceId, payoutId])
+  @@map("app_receivables")
+}
+
+/// NEW. One transfer of the app for many orders, less its share (P-21).
+model AppPayout {
+  id            String          @id @default(cuid())
+  orgId         String          @map("org_id")
+  moneyPlaceId  String          @map("money_place_id")
+  periodStart   DateTime        @map("period_start") @db.Date
+  periodEnd     DateTime        @map("period_end") @db.Date
+  gross         Decimal         @db.Decimal(18, 2)
+  commission    Decimal         @db.Decimal(18, 2)
+  commissionTax Decimal         @default(0) @map("commission_tax") @db.Decimal(18, 2)
+  takenOff      Decimal         @default(0) @map("taken_off") @db.Decimal(18, 2)
+  net           Decimal         @db.Decimal(18, 2)
+  currencyCode  String          @default("UGX") @map("currency_code")
+  /// Without a fiscal number the VAT on the commission is cost.
+  fiscalNumber  String?         @map("fiscal_number")
+  paidOn        DateTime?       @map("paid_on") @db.Date
+  eventKey      String          @unique @map("event_key")
+  orders        AppReceivable[]
+
+  @@map("app_payouts")
+}
+
+// ═══ 8. Suppliers, goods, invoices, payments (run T41) ═══
+
+/// CHANGED. Table suppliers.
+model Supplier {
+  id                   String              @id @default(cuid())
+  // exists
+  orgId                String              @map("org_id")
+  name                 String
+  taxId                String?             @map("tax_id")
+  paymentTermDays      Int?                @map("payment_term_days")
+  // new or altered
+  /// was default "USD"
+  currencyCode         String              @default("UGX") @map("currency_code")
+  /// F-04: decides at the gate, before the paper comes, whether VAT goes into the cost.
+  fiscalNumbers        GivesFiscalNumbers  @default(NEW) @map("fiscal_numbers")
+  /// G8-09: "Are his prices with VAT or without?" Asked once.
+  pricesIncludeVat     Boolean?            @map("prices_include_vat")
+  /// 6 % is kept back unless he shows the paper that frees him.
+  withholdingFreeUntil DateTime?           @map("withholding_free_until") @db.Date
+  creditLimit          Decimal?            @map("credit_limit") @db.Decimal(18, 2)
+  status               SupplierStatus      @default(OK)
+  statusWhy            String?             @map("status_why")
+  costAccountId        String?             @map("cost_account_id")
+  payNumbers           SupplierPayNumber[]
+  prices               SupplierPrice[]
+  claims               SupplierClaim[]
+  purchaseOrders       PurchaseOrder[]
+  deliveries           Delivery[]
+}
+
+enum GivesFiscalNumbers {
+  ALWAYS
+  NEVER
+  NEW
+}
+
+enum SupplierStatus {
+  NEW
+  OK
+  ON_HOLD
+  STOPPED
+}
+
+/// NEW, append-only. The number a supplier is paid on. Two people: the oldest trick is to change it
+/// just before a payment run. bank_name and bank_account_no on suppliers are read by nobody after this.
+model SupplierPayNumber {
+  id             String             @id @default(cuid())
+  supplierId     String             @map("supplier_id")
+  kind           MoneyPlaceKind
+  nameOnIt       String             @map("name_on_it")
+  number         String
+  activeFrom     DateTime           @map("active_from")
+  makerId        String             @map("maker_id")
+  approvedById   String?            @map("approved_by_id")
+  replacesId     String?            @unique @map("replaces_id")
+  supplier       Supplier           @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  replaces       SupplierPayNumber? @relation("PayNumberChange", fields: [replacesId], references: [id], onDelete: Restrict)
+  replacedBy     SupplierPayNumber? @relation("PayNumberChange")
+  // the other ends of links
+  vendorPayments VendorPayment[]
+
+  @@index([supplierId, activeFrom])
+  @@map("supplier_pay_numbers")
+}
+
+/// NEW, append-only. A price somebody quoted, with its first day. It warns; it NEVER moves a cost
+/// (G8-10). Only goods that came in move a cost.
+model SupplierPrice {
+  id              String    @id @default(cuid())
+  supplierId      String    @map("supplier_id")
+  inventoryItemId String    @map("inventory_item_id")
+  pricePerPack    Decimal   @map("price_per_pack") @db.Decimal(18, 2)
+  packAmount      Int       @map("pack_amount")
+  includesVat     Boolean   @map("includes_vat")
+  currencyCode    String    @default("UGX") @map("currency_code")
+  startsOn        DateTime  @map("starts_on") @db.Date
+  endsOn          DateTime? @map("ends_on") @db.Date
+  source          String
+  makerId         String    @map("maker_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  supplier        Supplier  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  @@index([inventoryItemId, startsOn])
+  @@map("supplier_prices")
+}
+
+/// CHANGED. Table purchase_orders. A supplier today is typed text.
+model PurchaseOrder {
+  id           String    @id @default(cuid())
+  // exists
+  status       String    @default("OPEN")
+  // new or altered
+  supplierId   String?   @map("supplier_id")
+  total        Decimal   @default(0) @db.Decimal(18, 2)
+  currencyCode String    @default("UGX") @map("currency_code")
+  approvedById String?   @map("approved_by_id")
+  eventId      String?   @map("event_id")
+  supplier     Supplier? @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+}
+
+/// CHANGED. Table purchase_order_lines.
+model PurchaseOrderLine {
+  id          String  @id @default(cuid())
+  /// "With VAT" or "without" stands on every line.
+  includesVat Boolean @default(false) @map("includes_vat")
+  taxCodeId   String? @map("tax_code_id")
+  freeAmount  Int     @default(0) @map("free_amount")
+}
+
+/// CHANGED. Table deliveries.
+model Delivery {
+  id              String          @id @default(cuid())
+  // exists
+  purchaseOrderId String?         @map("purchase_order_id")
+  // new or altered
+  supplierId      String?         @map("supplier_id")
+  /// ORDER, NO_ORDER, MARKET (posts against 1430, never against 2020), BETWEEN_BRANCHES
+  kind            String          @default("ORDER")
+  businessDay     String?         @map("business_day")
+  theirPaperNo    String?         @map("their_paper_no")
+  currencyCode    String          @default("UGX") @map("currency_code")
+  /// The order's value, before the paper: Dr stock, Cr 2020 "Goods in, invoice not yet here".
+  goodsValue      Decimal         @default(0) @map("goods_value") @db.Decimal(18, 2)
+  supplier        Supplier?       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  claims          SupplierClaim[]
+}
+
+/// CHANGED. Table delivery_lines.
+model DeliveryLine {
+  id              String      @id @default(cuid())
+  // exists
+  deliveryId      String      @map("delivery_id")
+  inventoryItemId String      @map("inventory_item_id")
+  amount          Int
+  costPerBase     Decimal     @map("cost_per_base") @db.Decimal(18, 6)
+  // new or altered
+  includesVat     Boolean     @default(false) @map("includes_vat")
+  taxCodeId       String?     @map("tax_code_id")
+  /// Without the VAT we claim; with it when it never comes back.
+  lineValue       Decimal     @default(0) @map("line_value") @db.Decimal(18, 2)
+  lineTax         Decimal     @default(0) @map("line_tax") @db.Decimal(18, 2)
+  /// "Buy 10, get 1": the same money over more bottles (P-93).
+  freeAmount      Int         @default(0) @map("free_amount")
+  /// Of `amount`: how much stands on an accepted invoice.
+  billedAmount    Int         @default(0) @map("billed_amount")
+  billMatches     BillMatch[]
+}
+
+/// CHANGED. Table vendor_bills. On the screen: a supplier's INVOICE (R7). X7A's supplier_invoices is
+/// this table. Its approval posts the cost; today it posts nothing.
+model VendorBill {
+  id                String              @id @default(cuid())
+  // exists
+  supplierId        String              @map("supplier_id")
+  billNumber        String              @map("bill_number")
+  status            VendorBillStatus    @default(DRAFT)
+  billDate          DateTime            @map("bill_date") @db.Date
+  dueDate           DateTime            @map("due_date") @db.Date
+  // new or altered
+  legalEntityId     String?             @map("legal_entity_id")
+  /// The number on HIS paper. With the supplier it is unique, so one invoice is never paid twice (G-8).
+  supplierInvoiceNo String?             @map("supplier_invoice_no")
+  /// URA's number on it. Without one VAT waits in 1515, then turns to cost.
+  fiscalNumber      String?             @map("fiscal_number")
+  pricesIncludeVat  Boolean             @default(false) @map("prices_include_vat")
+  businessDay       String?             @map("business_day")
+  belongsToMonth    String?             @map("belongs_to_month")
+  makerId           String?             @map("maker_id")
+  matchState        BillMatchState      @default(NOT_MATCHED) @map("match_state")
+  heldWhy           String?             @map("held_why")
+  heldById          String?             @map("held_by_id")
+  withheldAmount    Decimal             @default(0) @map("withheld_amount") @db.Decimal(18, 2)
+  voidedAt          DateTime?           @map("voided_at")
+  voidedById        String?             @map("voided_by_id")
+  eventKey          String?             @unique @map("event_key")
+  currencyCode      String              @default("UGX") @map("currency_code") // was default "USD"
+  subtotal          Decimal             @default(0) @db.Decimal(18, 2) // was Decimal(12,2)
+  taxAmount         Decimal             @default(0) @map("tax_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  totalAmount       Decimal             @default(0) @map("total_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  outstandingAmount Decimal             @default(0) @map("outstanding_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  applications      CreditApplication[]
+}
+
+enum BillMatchState {
+  NOT_MATCHED
+  AGREES
+  DIFFERS
+  NO_GOODS_BEHIND_IT
+}
+
+/// CHANGED. Table vendor_bill_lines. accountId and costCenterId exist as loose text and become keys.
+model VendorBillLine {
+  id           String      @id @default(cuid())
+  // exists
+  vendorBillId String      @map("vendor_bill_id")
+  accountId    String?     @map("account_id")
+  costCenterId String?     @map("cost_center_id")
+  // new or altered
+  taxCodeId    String?     @map("tax_code_id")
+  branchId     String?     @map("branch_id")
+  eventId      String?     @map("event_id")
+  /// A repair of a thing we own points at it: X7B's AssetRepair is this line.
+  assetId      String?     @map("asset_id")
+  spreadId     String?     @map("spread_id")
+  unitPrice    Decimal     @map("unit_price") @db.Decimal(18, 2) // was Decimal(12,2)
+  taxAmount    Decimal     @default(0) @map("tax_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  lineTotal    Decimal     @map("line_total") @db.Decimal(18, 2) // was Decimal(12,2)
+  asset        FixedAsset? @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  spread       Spread?     @relation(fields: [spreadId], references: [id], onDelete: Restrict)
+  matches      BillMatch[]
+}
+
+/// NEW. Order, goods and paper side by side: which part of a delivery line this invoice line pays (P-40).
+model BillMatch {
+  id               String         @id @default(cuid())
+  vendorBillLineId String         @map("vendor_bill_line_id")
+  deliveryLineId   String         @map("delivery_line_id")
+  amount           Int
+  priceDifference  Decimal        @default(0) @map("price_difference") @db.Decimal(18, 2)
+  /// Of the difference: still on the shelf (moves the cost) and already sold (5610).
+  toStock          Decimal        @default(0) @map("to_stock") @db.Decimal(18, 2)
+  toUsed           Decimal        @default(0) @map("to_used") @db.Decimal(18, 2)
+  acceptedById     String?        @map("accepted_by_id")
+  at               DateTime       @default(now())
+  billLine         VendorBillLine @relation(fields: [vendorBillLineId], references: [id], onDelete: Restrict)
+  deliveryLine     DeliveryLine   @relation(fields: [deliveryLineId], references: [id], onDelete: Restrict)
+
+  @@unique([vendorBillLineId, deliveryLineId])
+  @@map("bill_matches")
+}
+
+/// NEW. What a supplier owes us until his credit note comes: short, too dear, sent back, empties
+/// (P-40 to P-42). Sub-ledger of 1465.
+model SupplierClaim {
+  id           String      @id @default(cuid())
+  orgId        String      @map("org_id")
+  branchId     String      @map("branch_id")
+  supplierId   String      @map("supplier_id")
+  kind         ClaimKind
+  deliveryId   String?     @map("delivery_id")
+  sourceType   String?     @map("source_type")
+  sourceId     String?     @map("source_id")
+  /// At the price he was paid, not at our average (F-13).
+  amount       Decimal     @db.Decimal(18, 2)
+  tax          Decimal     @default(0) @db.Decimal(18, 2)
+  currencyCode String      @default("UGX") @map("currency_code")
+  state        ClaimState  @default(OPEN)
+  creditNoteId String?     @map("credit_note_id")
+  words        String?
+  makerId      String      @map("maker_id")
+  eventKey     String      @unique @map("event_key")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  supplier     Supplier    @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  delivery     Delivery?   @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
+  creditNote   CreditNote? @relation(fields: [creditNoteId], references: [id], onDelete: Restrict)
+
+  @@index([supplierId, state])
+  @@map("supplier_claims")
+}
+
+enum ClaimKind {
+  CAME_SHORT
+  TOO_DEAR
+  SENT_BACK
+  EMPTIES
+  DAMAGED
+}
+
+enum ClaimState {
+  OPEN
+  CREDITED
+  PAID_BACK
+  REFUSED
+  GIVEN_UP
+}
+
+/// CHANGED. Table credit_notes (a supplier's).
+model CreditNote {
+  id              String              @id @default(cuid())
+  // exists
+  supplierId      String              @map("supplier_id")
+  // new or altered
+  theirNumber     String?             @map("their_number")
+  fiscalNumber    String?             @map("fiscal_number")
+  taxAmount       Decimal             @default(0) @map("tax_amount") @db.Decimal(18, 2)
+  currencyCode    String              @default("UGX") @map("currency_code") // was default "USD"
+  totalAmount     Decimal             @map("total_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  appliedAmount   Decimal             @default(0) @map("applied_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  remainingAmount Decimal             @map("remaining_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  eventKey        String?             @unique @map("event_key")
+  voidedAt        DateTime?           @map("voided_at")
+  voidedById      String?             @map("voided_by_id")
+  claims          SupplierClaim[]
+  applications    CreditApplication[]
+}
+
+/// NEW. A credit used against a paper. Without it both credit notes can be written and never used.
+/// Exactly one pair is filled: supplier side or customer side (G-9).
+model CreditApplication {
+  id             String        @id @default(cuid())
+  orgId          String        @map("org_id")
+  creditNoteId   String?       @map("credit_note_id")
+  vendorBillId   String?       @map("vendor_bill_id")
+  arCreditNoteId String?       @map("ar_credit_note_id")
+  invoiceId      String?       @map("invoice_id")
+  amount         Decimal       @db.Decimal(18, 2)
+  currencyCode   String        @default("UGX") @map("currency_code")
+  byId           String        @map("by_id")
+  at             DateTime      @default(now())
+  undoneAt       DateTime?     @map("undone_at")
+  undoneById     String?       @map("undone_by_id")
+  creditNote     CreditNote?   @relation(fields: [creditNoteId], references: [id], onDelete: Restrict)
+  vendorBill     VendorBill?   @relation(fields: [vendorBillId], references: [id], onDelete: Restrict)
+  arCreditNote   ArCreditNote? @relation(fields: [arCreditNoteId], references: [id], onDelete: Restrict)
+  invoice        Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@map("credit_applications")
+}
+
+/// NEW. "Friday: nine suppliers." One makes it, another says yes; the owner above the limit (R12).
+model PaymentRun {
+  id            String          @id @default(cuid())
+  orgId         String          @map("org_id")
+  legalEntityId String          @map("legal_entity_id")
+  number        String?
+  payOn         DateTime        @map("pay_on") @db.Date
+  moneyPlaceId  String          @map("money_place_id")
+  total         Decimal         @db.Decimal(18, 2)
+  currencyCode  String          @default("UGX") @map("currency_code")
+  state         PaymentRunState @default(DRAFT)
+  makerId       String          @map("maker_id")
+  approvedById  String?         @map("approved_by_id")
+  approvedAt    DateTime?       @map("approved_at")
+  bankFileHash  String?         @map("bank_file_hash")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  moneyPlace    BankAccount     @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+  payments      VendorPayment[]
+
+  @@map("payment_runs")
+}
+
+enum PaymentRunState {
+  DRAFT
+  WAITS_FOR_YES
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+/// CHANGED. Table vendor_payments. Paid before the goods = kind AHEAD with remainingAmount (P-54); a
+/// cheque = its number and the day it cleared. X7B's SupplierAdvance and Cheque are fields here.
+model VendorPayment {
+  id              String              @id @default(cuid())
+  // exists
+  supplierId      String              @map("supplier_id")
+  status          VendorPaymentStatus @default(PENDING)
+  paymentDate     DateTime            @map("payment_date") @db.Date
+  // new or altered
+  legalEntityId   String?             @map("legal_entity_id")
+  kind            VendorPaymentKind   @default(FOR_BILLS)
+  moneyPlaceId    String?             @map("money_place_id")
+  paymentRunId    String?             @map("payment_run_id")
+  payNumberId     String?             @map("pay_number_id")
+  withheldAmount  Decimal             @default(0) @map("withheld_amount") @db.Decimal(18, 2)
+  fee             Decimal             @default(0) @db.Decimal(18, 2)
+  chequeNumber    String?             @map("cheque_number")
+  clearedOn       DateTime?           @map("cleared_on") @db.Date
+  approvedById    String?             @map("approved_by_id")
+  reversesId      String?             @unique @map("reverses_id")
+  /// "It did not arrive": the bill is open again (B-PRN-005).
+  failedWhy       String?             @map("failed_why")
+  eventKey        String?             @unique @map("event_key")
+  currencyCode    String              @default("UGX") @map("currency_code") // was default "USD"
+  amount          Decimal             @db.Decimal(18, 2) // was Decimal(12,2)
+  remainingAmount Decimal             @map("remaining_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  moneyPlace      BankAccount?        @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+  paymentRun      PaymentRun?         @relation(fields: [paymentRunId], references: [id], onDelete: Restrict)
+  payNumber       SupplierPayNumber?  @relation(fields: [payNumberId], references: [id], onDelete: Restrict)
+  reverses        VendorPayment?      @relation("PaymentReversed", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy      VendorPayment?      @relation("PaymentReversed")
+}
+
+enum VendorPaymentKind {
+  FOR_BILLS
+  AHEAD
+}
+
+/// CHANGED. Table vendor_payment_allocations.
+model VendorPaymentAllocation {
+  id              String  @id @default(cuid())
+  // exists
+  vendorPaymentId String  @map("vendor_payment_id")
+  vendorBillId    String  @map("vendor_bill_id")
+  // new or altered
+  amount          Decimal @db.Decimal(18, 2) // was Decimal(12,2)
+}
+
+/// CHANGED. Table recurring_bill_profiles. Has no account and no tax today, so the bill it makes
+/// cannot post.
+model RecurringBillProfile {
+  id             String   @id @default(cuid())
+  accountId      String?  @map("account_id")
+  costCenterId   String?  @map("cost_center_id")
+  taxCodeId      String?  @map("tax_code_id")
+  spreadMonths   Int?     @map("spread_months")
+  postMode       PostMode @default(ASK) @map("post_mode")
+  makerId        String?  @map("maker_id")
+  currencyCode   String   @default("UGX") @map("currency_code") // was default "USD"
+  expectedAmount Decimal  @map("expected_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+}
+
+/// NEW. Crates, bottles, kegs: deposits we paid (1470). X7A's crate_moves and crate_kinds. Run T16B.
+model CrateKind {
+  id              String      @id @default(cuid())
+  orgId           String      @map("org_id")
+  supplierId      String?     @map("supplier_id")
+  name            String
+  piecesInCrate   Int         @map("pieces_in_crate")
+  depositPerCrate Decimal     @map("deposit_per_crate") @db.Decimal(18, 2)
+  depositPerPiece Decimal     @default(0) @map("deposit_per_piece") @db.Decimal(18, 2)
+  currencyCode    String      @default("UGX") @map("currency_code")
+  startsOn        DateTime    @map("starts_on") @db.Date
+  moves           CrateMove[]
+
+  @@map("crate_kinds")
+}
+
+/// NEW. Every crate and bottle that came, went back or is gone (P-42).
+model CrateMove {
+  id          String        @id @default(cuid())
+  orgId       String        @map("org_id")
+  branchId    String        @map("branch_id")
+  crateKindId String        @map("crate_kind_id")
+  kind        CrateMoveKind
+  crates      Int
+  pieces      Int           @default(0)
+  value       Decimal       @db.Decimal(18, 2)
+  deliveryId  String?       @map("delivery_id")
+  claimId     String?       @map("claim_id")
+  businessDay String        @map("business_day")
+  byId        String        @map("by_id")
+  eventKey    String        @unique @map("event_key")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  crateKind   CrateKind     @relation(fields: [crateKindId], references: [id], onDelete: Restrict)
+
+  @@index([crateKindId, businessDay])
+  @@map("crate_moves")
+}
+
+enum CrateMoveKind {
+  CAME_FULL
+  WENT_BACK
+  LOST
+  COUNTED
+}
+
+// ═══ 9. Customers, and money that is not ours yet (runs T16A, T23, T35, T48) ═══
+
+/// CHANGED. Table customer_accounts.
+model CustomerAccount {
+  id           String    @id @default(cuid())
+  currencyCode String    @default("UGX") @map("currency_code") // was default "USD"
+  creditLimit  Decimal?  @map("credit_limit") @db.Decimal(18, 2) // was Decimal(12,2)
+  openBalance  Decimal   @default(0) @map("open_balance") @db.Decimal(18, 2) // was Decimal(12,2). Read from the papers, checked each night
+  creditDays   Int?      @map("credit_days")
+  statementDay Int?      @map("statement_day")
+  /// Who may sign for a house account.
+  maySign      Json?     @map("may_sign")
+  stoppedAt    DateTime? @map("stopped_at")
+  stoppedWhy   String?   @map("stopped_why")
+}
+
+/// CHANGED. Table invoices. A bill that is paid later makes one by itself, so does a walk-out (P-15,
+/// P-22): both stand in 1310 on the night, neither is a loss that night.
+model Invoice {
+  id                 String              @id @default(cuid())
+  // exists
+  customerAccountId  String              @map("customer_account_id")
+  status             InvoiceStatus       @default(DRAFT)
+  // new or altered
+  legalEntityId      String?             @map("legal_entity_id")
+  kind               InvoiceKind         @default(INVOICE)
+  orderId            String?             @map("order_id")
+  eventId            String?             @map("event_id")
+  businessDay        String?             @map("business_day")
+  allowedById        String?             @map("allowed_by_id")
+  withheldByCustomer Decimal             @default(0) @map("withheld_by_customer") @db.Decimal(18, 2)
+  writtenOffAmount   Decimal             @default(0) @map("written_off_amount") @db.Decimal(18, 2)
+  writtenOffById     String?             @map("written_off_by_id")
+  voidedAt           DateTime?           @map("voided_at")
+  voidedById         String?             @map("voided_by_id")
+  eventKey           String?             @unique @map("event_key")
+  currencyCode       String              @default("UGX") @map("currency_code") // was default "USD"
+  subtotal           Decimal             @default(0) @db.Decimal(18, 2) // was Decimal(12,2)
+  taxAmount          Decimal             @default(0) @map("tax_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  totalAmount        Decimal             @default(0) @map("total_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  outstandingBalance Decimal             @default(0) @map("outstanding_balance") @db.Decimal(18, 2) // was Decimal(12,2)
+  applications       CreditApplication[]
+}
+
+enum InvoiceKind {
+  INVOICE
+  PAYS_LATER
+  LEFT_WITHOUT_PAYING
+}
+
+/// CHANGED. Table invoice_lines.
+model InvoiceLine {
+  id        String  @id @default(cuid())
+  taxCodeId String? @map("tax_code_id")
+  eventId   String? @map("event_id")
+  unitPrice Decimal @map("unit_price") @db.Decimal(18, 2) // was Decimal(12,2)
+  taxAmount Decimal @default(0) @map("tax_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  lineTotal Decimal @map("line_total") @db.Decimal(18, 2) // was Decimal(12,2)
+}
+
+/// CHANGED. Table ar_receipts. Money for an old bill: money in today, not a sale today. X7B's
+/// LossRecovery is a receipt against the walk-out's own invoice.
+model ArReceipt {
+  id                String       @id @default(cuid())
+  // exists
+  customerAccountId String       @map("customer_account_id")
+  // new or altered
+  moneyPlaceId      String?      @map("money_place_id")
+  last4             String?
+  tillSessionId     String?      @map("till_session_id")
+  businessDay       String?      @map("business_day")
+  withheldAmount    Decimal      @default(0) @map("withheld_amount") @db.Decimal(18, 2)
+  reversesId        String?      @unique @map("reverses_id")
+  eventKey          String?      @unique @map("event_key")
+  currencyCode      String       @default("UGX") @map("currency_code") // was default "USD"
+  amount            Decimal      @db.Decimal(18, 2) // was Decimal(12,2)
+  remainingAmount   Decimal      @default(0) @map("remaining_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  moneyPlace        BankAccount? @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+  reverses          ArReceipt?   @relation("ReceiptReversed", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy        ArReceipt?   @relation("ReceiptReversed")
+}
+
+/// CHANGED. Table receipt_allocations.
+model ReceiptAllocation {
+  id              String  @id @default(cuid())
+  allocatedAmount Decimal @map("allocated_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+}
+
+/// CHANGED. Table ar_credit_notes.
+model ArCreditNote {
+  id                String              @id @default(cuid())
+  // exists
+  customerAccountId String              @map("customer_account_id")
+  invoiceId         String?             @map("invoice_id")
+  // new or altered
+  taxAmount         Decimal             @default(0) @map("tax_amount") @db.Decimal(18, 2)
+  approvedById      String?             @map("approved_by_id")
+  voidedAt          DateTime?           @map("voided_at")
+  eventKey          String?             @unique @map("event_key")
+  currencyCode      String              @default("UGX") @map("currency_code") // was default "USD"
+  amount            Decimal             @db.Decimal(18, 2) // was Decimal(12,2)
+  appliedAmount     Decimal             @default(0) @map("applied_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  remainingAmount   Decimal             @map("remaining_amount") @db.Decimal(18, 2) // was Decimal(12,2)
+  applications      CreditApplication[]
+}
+
+/// NEW, append-only. Money we hold for somebody: a booking, a voucher, a ticket for a night to come
+/// (2210, 2220, 2240). Taken, used on a bill, kept, given back. reservation_deposits stays and writes
+/// here; today a deposit never comes off a bill in the code. VAT the day the money comes (R15, P-25).
+model HeldMoneyMove {
+  id             String       @id @default(cuid())
+  orgId          String       @map("org_id")
+  legalEntityId  String       @map("legal_entity_id")
+  branchId       String       @map("branch_id")
+  source         HeldSource
+  sourceId       String       @map("source_id")
+  kind           HeldMoveKind
+  amount         Decimal      @db.Decimal(18, 2)
+  tax            Decimal      @default(0) @db.Decimal(18, 2)
+  taxCodeId      String?      @map("tax_code_id")
+  currencyCode   String       @default("UGX") @map("currency_code")
+  moneyPlaceId   String?      @map("money_place_id")
+  orderId        String?      @map("order_id")
+  businessDay    String       @map("business_day")
+  makerId        String       @map("maker_id")
+  secondPersonId String?      @map("second_person_id")
+  eventKey       String       @unique @map("event_key")
+  at             DateTime     @default(now())
+  moneyPlace     BankAccount? @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+
+  @@index([source, sourceId])
+  @@index([branchId, businessDay])
+  @@map("held_money_moves")
+}
+
+enum HeldSource {
+  BOOKING
+  EVENT_TICKET
+  EVENT_BOOKING
+  VOUCHER
+  TAB
+}
+
+enum HeldMoveKind {
+  TAKEN
+  USED
+  KEPT
+  GIVEN_BACK
+}
+
+/// NEW. Sold today, eaten another day. The code itself is never kept, only its hash. Run T48.
+model Voucher {
+  id           String    @id @default(cuid())
+  orgId        String    @map("org_id")
+  number       String
+  codeHash     String    @unique @map("code_hash")
+  value        Decimal   @db.Decimal(18, 2)
+  currencyCode String    @default("UGX") @map("currency_code")
+  soldOn       String    @map("sold_on")
+  endsOn       DateTime? @map("ends_on") @db.Date
+  /// Given away, not sold: never a debt, no VAT until used.
+  given        Boolean   @default(false)
+  voidedAt     DateTime? @map("voided_at")
+
+  @@unique([orgId, number])
+  @@map("vouchers")
+}
+
+// ═══ 10. Spending without an invoice (T38), things we own and loans (B12) ═══
+
+/// NEW. A cost with no order behind it (R7): from the drawer, from petty cash, from somebody's own
+/// pocket. X7B's PettyVoucher and StaffClaim are this table: paidFromPlaceId says where the money came
+/// from, paidByStaffId who is owed it (2380). Run T38.
+model Expense {
+  id              String           @id @default(cuid())
+  orgId           String           @map("org_id")
+  legalEntityId   String           @map("legal_entity_id")
+  branchId        String           @map("branch_id")
+  number          String?
+  businessDay     String           @map("business_day")
+  categoryId      String?          @map("category_id")
+  /// The word the person picked or typed. No word known: 1435 until she places it (P-30).
+  words           String
+  payee           String?
+  supplierId      String?          @map("supplier_id")
+  costCenterId    String?          @map("cost_center_id")
+  eventId         String?          @map("event_id")
+  amount          Decimal          @db.Decimal(18, 2)
+  tax             Decimal          @default(0) @db.Decimal(18, 2)
+  taxCodeId       String?          @map("tax_code_id")
+  fiscalNumber    String?          @map("fiscal_number")
+  currencyCode    String           @default("UGX") @map("currency_code")
+  paidFromPlaceId String?          @map("paid_from_place_id")
+  paidByStaffId   String?          @map("paid_by_staff_id")
+  cashAdvanceId   String?          @map("cash_advance_id")
+  cashMovementId  String?          @unique @map("cash_movement_id")
+  assetId         String?          @map("asset_id")
+  spreadId        String?          @map("spread_id")
+  /// "The seller gave none", with a second name.
+  noPaperWhy      String?          @map("no_paper_why")
+  state           ExpenseState     @default(WRITTEN)
+  makerId         String           @map("maker_id")
+  approvedById    String?          @map("approved_by_id")
+  placedById      String?          @map("placed_by_id")
+  reversesId      String?          @unique @map("reverses_id")
+  eventKey        String           @unique @map("event_key")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  category        ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  paidFromPlace   BankAccount?     @relation(fields: [paidFromPlaceId], references: [id], onDelete: Restrict)
+  cashAdvance     CashAdvance?     @relation(fields: [cashAdvanceId], references: [id], onDelete: Restrict)
+  asset           FixedAsset?      @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  reverses        Expense?         @relation("ExpenseReversed", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy      Expense?         @relation("ExpenseReversed")
+
+  @@unique([branchId, number])
+  @@index([legalEntityId, businessDay])
+  @@index([state])
+  @@map("expenses")
+}
+
+enum ExpenseState {
+  WRITTEN
+  WAITS_FOR_YES
+  PLACED
+  REFUSED
+}
+
+/// NEW. The short list of words the cashier picks from. Each word has its account. Run T38.
+model ExpenseCategory {
+  id            String    @id @default(cuid())
+  orgId         String    @map("org_id")
+  legalEntityId String    @map("legal_entity_id")
+  name          String
+  accountId     String    @map("account_id")
+  taxCodeId     String?   @map("tax_code_id")
+  askSection    Boolean   @default(false) @map("ask_section")
+  shownAtTill   Boolean   @default(false) @map("shown_at_till")
+  sortOrder     Int       @default(0) @map("sort_order")
+  archivedAt    DateTime? @map("archived_at")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  expenses      Expense[]
+
+  @@unique([legalEntityId, name])
+  @@map("expense_categories")
+}
+
+/// NEW. Fridges, tills, chairs. Two values: the books' and the tax office's. Run B12.
+model AssetClass {
+  id               String       @id @default(cuid())
+  orgId            String       @map("org_id")
+  legalEntityId    String       @map("legal_entity_id")
+  name             String
+  costAccountId    String       @map("cost_account_id")
+  usedUpAccountId  String       @map("used_up_account_id")
+  expenseAccountId String       @map("expense_account_id")
+  lifeMonths       Int          @map("life_months")
+  /// The class of the tax office: its percent is in statutory_rates.
+  taxClass         String?      @map("tax_class")
+  keepFrom         Decimal      @default(1000000) @map("keep_from") @db.Decimal(18, 2)
+  currencyCode     String       @default("UGX") @map("currency_code")
+  costAccount      Account      @relation("AssetCost", fields: [costAccountId], references: [id], onDelete: Restrict)
+  usedUpAccount    Account      @relation("AssetUsedUp", fields: [usedUpAccountId], references: [id], onDelete: Restrict)
+  expenseAccount   Account      @relation("AssetExpense", fields: [expenseAccountId], references: [id], onDelete: Restrict)
+  assets           FixedAsset[]
+
+  @@map("asset_classes")
+}
+
+/// NEW. One thing we keep, with its number, place and guarantee.
+model FixedAsset {
+  id             String           @id @default(cuid())
+  orgId          String           @map("org_id")
+  legalEntityId  String           @map("legal_entity_id")
+  branchId       String           @map("branch_id")
+  costCenterId   String?          @map("cost_center_id")
+  classId        String           @map("class_id")
+  number         String?
+  name           String
+  serial         String?
+  supplierId     String?          @map("supplier_id")
+  boughtOn       DateTime         @map("bought_on") @db.Date
+  guaranteeUntil DateTime?        @map("guarantee_until") @db.Date
+  cost           Decimal          @db.Decimal(18, 2)
+  residual       Decimal          @default(0) @db.Decimal(18, 2)
+  lifeMonths     Int              @map("life_months")
+  currencyCode   String           @default("UGX") @map("currency_code")
+  state          AssetState       @default(IN_USE)
+  endedOn        DateTime?        @map("ended_on") @db.Date
+  proceeds       Decimal?         @db.Decimal(18, 2)
+  class          AssetClass       @relation(fields: [classId], references: [id], onDelete: Restrict)
+  moves          AssetMove[]
+  billLines      VendorBillLine[]
+  expenses       Expense[]
+  countLines     AssetCountLine[]
+
+  @@unique([orgId, number])
+  @@index([legalEntityId, state])
+  @@map("fixed_assets")
+}
+
+enum AssetState {
+  IN_USE
+  BROKEN
+  SOLD
+  GONE
+}
+
+/// NEW, append-only. Value now = the sum of these. Sub-ledger of 1810 to 1919.
+model AssetMove {
+  id           String           @id @default(cuid())
+  assetId      String           @map("asset_id")
+  kind         AssetMoveKind
+  amount       Decimal          @db.Decimal(18, 2)
+  periodId     String?          @map("period_id")
+  runId        String?          @map("run_id")
+  fromBranchId String?          @map("from_branch_id")
+  toBranchId   String?          @map("to_branch_id")
+  words        String?
+  byId         String?          @map("by_id")
+  eventKey     String           @unique @map("event_key")
+  at           DateTime         @default(now())
+  asset        FixedAsset       @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  run          DepreciationRun? @relation(fields: [runId], references: [id], onDelete: Restrict)
+
+  @@index([assetId, at])
+  @@map("asset_moves")
+}
+
+enum AssetMoveKind {
+  BOUGHT
+  WORN
+  MOVED
+  WRITTEN_DOWN
+  ENDED
+}
+
+/// NEW. One run a month: proposed by the system, accepted by her (P-60).
+model DepreciationRun {
+  id            String      @id @default(cuid())
+  orgId         String      @map("org_id")
+  legalEntityId String      @map("legal_entity_id")
+  periodId      String      @map("period_id")
+  total         Decimal     @db.Decimal(18, 2)
+  currencyCode  String      @default("UGX") @map("currency_code")
+  makerId       String      @map("maker_id")
+  acceptedById  String?     @map("accepted_by_id")
+  acceptedAt    DateTime?   @map("accepted_at")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  moves         AssetMove[]
+
+  @@unique([legalEntityId, periodId])
+  @@map("depreciation_runs")
+}
+
+/// NEW. Once a year two people walk round with the list.
+model AssetCount {
+  id             String           @id @default(cuid())
+  orgId          String           @map("org_id")
+  branchId       String           @map("branch_id")
+  startedAt      DateTime         @default(now()) @map("started_at")
+  countedById    String           @map("counted_by_id")
+  secondPersonId String?          @map("second_person_id")
+  finishedAt     DateTime?        @map("finished_at")
+  lines          AssetCountLine[]
+
+  @@map("asset_counts")
+}
+
+/// NEW. Found, or not found.
+model AssetCountLine {
+  id      String     @id @default(cuid())
+  countId String     @map("count_id")
+  assetId String     @map("asset_id")
+  found   Boolean
+  words   String?
+  count   AssetCount @relation(fields: [countId], references: [id], onDelete: Restrict)
+  asset   FixedAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@unique([countId, assetId])
+  @@map("asset_count_lines")
+}
+
+/// NEW. From a bank, a SACCO or an owner. Run B12.
+model Loan {
+  id            String          @id @default(cuid())
+  orgId         String          @map("org_id")
+  legalEntityId String          @map("legal_entity_id")
+  lender        String
+  lenderKind    PartyType       @default(LENDER) @map("lender_kind")
+  principal     Decimal         @db.Decimal(18, 2)
+  currencyCode  String          @default("UGX") @map("currency_code")
+  yearlyPercent Decimal         @map("yearly_percent") @db.Decimal(7, 4)
+  /// FLAT or REDUCING. Banks here quote both.
+  method        String
+  startsOn      DateTime        @map("starts_on") @db.Date
+  accountId     String          @map("account_id")
+  endedAt       DateTime?       @map("ended_at")
+  account       Account         @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  repayments    LoanRepayment[]
+
+  @@map("loans")
+}
+
+/// NEW. The plan and the fact in one row: due on, then paid on.
+model LoanRepayment {
+  id           String       @id @default(cuid())
+  loanId       String       @map("loan_id")
+  dueOn        DateTime     @map("due_on") @db.Date
+  principal    Decimal      @db.Decimal(18, 2)
+  interest     Decimal      @db.Decimal(18, 2)
+  fee          Decimal      @default(0) @db.Decimal(18, 2)
+  paidOn       DateTime?    @map("paid_on") @db.Date
+  paidAmount   Decimal?     @map("paid_amount") @db.Decimal(18, 2)
+  moneyPlaceId String?      @map("money_place_id")
+  eventKey     String?      @unique @map("event_key")
+  loan         Loan         @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  moneyPlace   BankAccount? @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+
+  @@unique([loanId, dueOn])
+  @@map("loan_repayments")
+}
+
+/// NEW. Whose company it is, with first days: for profit paid out (P-72) and the owner's account.
+model CompanyOwner {
+  id            String      @id @default(cuid())
+  legalEntityId String      @map("legal_entity_id")
+  userId        String?     @map("user_id")
+  name          String
+  sharePercent  Decimal     @map("share_percent") @db.Decimal(7, 4)
+  startsOn      DateTime    @map("starts_on") @db.Date
+  endsOn        DateTime?   @map("ends_on") @db.Date
+  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+
+  @@map("company_owners")
+}
+
+// ═══ 11. Pay (run T39). No row here is ever copied into the ledger with a name (R8, R13) ═══
+
+/// NEW, append-only. What one person earns, from a day. compensation_profiles stays as a grade to
+/// start from; it is shared and overwritten today, so a raise changes the past.
+model StaffPay {
+  id            String          @id @default(cuid())
+  orgId         String          @map("org_id")
+  legalEntityId String          @map("legal_entity_id")
+  employeeId    String          @map("employee_id")
+  basis         SalaryBasis
+  amount        Decimal         @db.Decimal(18, 2)
+  currencyCode  String          @default("UGX") @map("currency_code")
+  startsOn      DateTime        @map("starts_on") @db.Date
+  endsOn        DateTime?       @map("ends_on") @db.Date
+  costCenterId  String?         @map("cost_center_id")
+  paidTo        MoneyPlaceKind? @map("paid_to")
+  paidToNumber  String?         @map("paid_to_number")
+  tin           String?
+  nssfNumber    String?         @map("nssf_number")
+  makerId       String          @map("maker_id")
+  approvedById  String?         @map("approved_by_id")
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  @@unique([employeeId, startsOn])
+  @@map("staff_pay")
+}
+
+/// CHANGED. Table pay_runs. Built by one, approved by the owner (R12). Building must read the basis:
+/// today 20,000 a day pays 20,000 for the month.
+model PayRun {
+  id            String       @id @default(cuid())
+  // exists
+  periodStart   DateTime     @map("period_start") @db.Date
+  periodEnd     DateTime     @map("period_end") @db.Date
+  status        PayRunStatus @default(DRAFT)
+  builtById     String       @map("built_by_id")
+  approvedById  String?      @map("approved_by_id")
+  // new or altered
+  legalEntityId String?      @map("legal_entity_id")
+  number        String?
+  currencyCode  String       @default("UGX") @map("currency_code")
+  grossTotal    Decimal      @default(0) @map("gross_total") @db.Decimal(18, 2) // was Decimal(10,2)
+  netTotal      Decimal      @default(0) @map("net_total") @db.Decimal(18, 2) // was Decimal(10,2)
+  employerTotal Decimal      @default(0) @map("employer_total") @db.Decimal(18, 2)
+  /// "PAY_RUN:<id>". One entry, by section, never by person.
+  eventKey      String?      @unique @map("event_key")
+  paidEventKey  String?      @unique @map("paid_event_key")
+  cancelledById String?      @map("cancelled_by_id")
+  cancelledAt   DateTime?    @map("cancelled_at")
+}
+
+/// CHANGED. Table pay_slips.
+model PaySlip {
+  id              String        @id @default(cuid())
+  // exists
+  payRunId        String        @map("pay_run_id")
+  employeeId      String        @map("employee_id")
+  // new or altered
+  grossPay        Decimal       @map("gross_pay") @db.Decimal(18, 2) // was Decimal(10,2)
+  totalDeductions Decimal       @map("total_deductions") @db.Decimal(18, 2) // was Decimal(10,2)
+  netPay          Decimal       @map("net_pay") @db.Decimal(18, 2) // was Decimal(10,2)
+  costCenterId    String?       @map("cost_center_id")
+  /// The day it left us, one by one: "all or nobody" ends.
+  paidFromPlaceId String?       @map("paid_from_place_id")
+  paidReference   String?       @map("paid_reference")
+  lines           PaySlipLine[]
+}
+
+/// NEW. The JSON componentSnapshot in rows, so that PAYE and NSSF can be added up and filed.
+model PaySlipLine {
+  id          String         @id @default(cuid())
+  paySlipId   String         @map("pay_slip_id")
+  kind        PayLineKind
+  code        String
+  words       String
+  quantity    Decimal?       @db.Decimal(18, 2)
+  amount      Decimal        @db.Decimal(18, 2)
+  /// The base the law took: pay before tax, after local service tax ...
+  base        Decimal?       @db.Decimal(18, 2)
+  rateId      String?        @map("rate_id")
+  accountRole String         @map("account_role")
+  paySlip     PaySlip        @relation(fields: [paySlipId], references: [id], onDelete: Restrict)
+  rate        StatutoryRate? @relation(fields: [rateId], references: [id], onDelete: Restrict)
+
+  @@index([paySlipId])
+  @@map("pay_slip_lines")
+}
+
+enum PayLineKind {
+  EARNING
+  POOL_SHARE
+  DEDUCTION
+  TAX_STAFF
+  TAX_EMPLOYER
+}
+
+/// CHANGED. Table payroll_adjustments.
+model PayrollAdjustment {
+  id               String                @id @default(cuid())
+  // exists
+  employeeId       String                @map("employee_id")
+  adjustmentType   PayrollAdjustmentType @map("adjustment_type")
+  // new or altered
+  amount           Decimal               @db.Decimal(18, 2) // was Decimal(10,2)
+  approvedById     String?               @map("approved_by_id")
+  payRunId         String?               @map("pay_run_id")
+  /// Taking money from pay for a breakage needs the person's written yes (R-5).
+  agreedDocumentId String?               @map("agreed_document_id")
+  cancelledAt      DateTime?             @map("cancelled_at")
+}
+
+/// NEW. Money lent to a person on the wages to come (P-65).
+model StaffAdvance {
+  id               String   @id @default(cuid())
+  orgId            String   @map("org_id")
+  branchId         String   @map("branch_id")
+  employeeId       String   @map("employee_id")
+  amount           Decimal  @db.Decimal(18, 2)
+  currencyCode     String   @default("UGX") @map("currency_code")
+  overMonths       Int      @default(1) @map("over_months")
+  moneyMoveId      String?  @map("money_move_id")
+  signedDocumentId String?  @map("signed_document_id")
+  makerId          String   @map("maker_id")
+  approvedById     String?  @map("approved_by_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([employeeId])
+  @@map("staff_advances")
+}
+
+/// NEW, append-only. By person: advances, what staff paid for us, tips, pool, wages owed. Sub-ledger
+/// of 1410, 2310, 2320, 2330, 2380. Read behind the pay right; the ledger holds only the sum.
+model StaffBalanceMove {
+  id           String       @id @default(cuid())
+  orgId        String       @map("org_id")
+  branchId     String       @map("branch_id")
+  employeeId   String       @map("employee_id")
+  account      StaffAccount
+  /// Plus = we owe more, or he owes us less.
+  amount       Decimal      @db.Decimal(18, 2)
+  currencyCode String       @default("UGX") @map("currency_code")
+  businessDay  String       @map("business_day")
+  sourceType   String       @map("source_type")
+  sourceId     String       @map("source_id")
+  eventKey     String       @unique @map("event_key")
+  at           DateTime     @default(now())
+
+  @@index([employeeId, account])
+  @@index([branchId, businessDay])
+  @@map("staff_balance_moves")
+}
+
+enum StaffAccount {
+  ADVANCE
+  PAID_FOR_US
+  TIPS
+  POOL
+  WAGES
+}
+
+/// NEW. Tips handed over: one paper, one row a person in staff_balance_moves (P-35).
+model TipPayout {
+  id             String      @id @default(cuid())
+  orgId          String      @map("org_id")
+  branchId       String      @map("branch_id")
+  fromDay        String      @map("from_day")
+  toDay          String      @map("to_day")
+  total          Decimal     @db.Decimal(18, 2)
+  currencyCode   String      @default("UGX") @map("currency_code")
+  moneyPlaceId   String      @map("money_place_id")
+  makerId        String      @map("maker_id")
+  secondPersonId String?     @map("second_person_id")
+  eventKey       String      @unique @map("event_key")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  moneyPlace     BankAccount @relation(fields: [moneyPlaceId], references: [id], onDelete: Restrict)
+
+  @@map("tip_payouts")
+}
+
+/// NEW. The service charge of a month and how the written rule shares it (P-67).
+model ServicePool {
+  id           String  @id @default(cuid())
+  orgId        String  @map("org_id")
+  branchId     String  @map("branch_id")
+  periodId     String  @map("period_id")
+  collected    Decimal @db.Decimal(18, 2)
+  sharedOut    Decimal @default(0) @map("shared_out") @db.Decimal(18, 2)
+  currencyCode String  @default("UGX") @map("currency_code")
+  rule         Json
+  payRunId     String? @map("pay_run_id")
+  acceptedById String? @map("accepted_by_id")
+
+  @@unique([branchId, periodId])
+  @@map("service_pools")
+}
+
+// ═══ 12. The dish: recipe with versions, price with dates, the three costs (runs T16A, T16B, S3) ═══
+
+/// The four weights of one ingredient (R6). Never empty.
+enum WeightWord {
+  AS_BOUGHT
+  CLEANED
+  COOKED
+  ON_THE_PLATE
+}
+
+/// CHANGED. Table menu_items. A dish the chef writes is a row here from the first minute, so weighing
+/// it again can never make a second dish (G8-13). X7A's dish_drafts is this state. Run T16B.
+model MenuItem {
+  id              String          @id @default(cuid())
+  // exists
+  name            String
+  // new or altered
+  dishState       DishState       @default(ON_THE_MENU) @map("dish_state")
+  stateSince      DateTime?       @map("state_since")
+  writtenById     String?         @map("written_by_id")
+  kitchenName     String?         @map("kitchen_name")
+  photoDocumentId String?         @map("photo_document_id")
+  priceGroupId    String?         @map("price_group_id")
+  restsUntil      DateTime?       @map("rests_until") @db.Date
+  /// was required and Decimal(10,2). Empty until priced, never 0. The price that is live now, copied
+  /// from menu_item_prices so that tills read one column.
+  price           Decimal?        @db.Decimal(18, 2)
+  offerPrice      Decimal?        @map("offer_price") @db.Decimal(18, 2) // was Decimal(10,2)
+  priceGroup      PriceGroup?     @relation(fields: [priceGroupId], references: [id], onDelete: Restrict)
+  prices          MenuItemPrice[]
+  recipeVersions  RecipeVersion[]
+}
+
+enum DishState {
+  BEING_WRITTEN
+  HEAD_CHEF_LOOKS
+  TO_WEIGH
+  WAITS_FOR_A_PRICE
+  ON_THE_MENU
+  RESTING
+  RETIRED
+}
+
+/// CHANGED. Table menu_item_servings (tot, double, bottle, jug). Each size has its own price rows.
+model MenuItemServing {
+  id          String              @id @default(cuid())
+  // exists
+  menuItemId  String              @map("menu_item_id")
+  // new or altered
+  prices      MenuItemPrice[]
+  recipeLines RecipeVersionLine[]
+}
+
+/// CHANGED. Table modifier_options (extras). A price and no amount = "earns 100 %": on her list (G8-27).
+model ModifierOption {
+  id          String              @id @default(cuid())
+  priceDelta  Decimal             @default(0) @map("price_delta") @db.Decimal(18, 2) // was Decimal(10,2)
+  prices      MenuItemPrice[]
+  recipeLines RecipeVersionLine[]
+}
+
+/// NEW. Set once for a group: where it posts, its target, its allowances (X8 2.4). Run T16B, S3.
+model PriceGroup {
+  id              String              @id @default(cuid())
+  orgId           String              @map("org_id")
+  name            String
+  saleAccountRole String              @map("sale_account_role")
+  /// Follows what was SOLD; the credit follows which goods left the shelf (F-01).
+  costAccountRole String              @map("cost_account_role")
+  taxCodeId       String?             @map("tax_code_id")
+  archivedAt      DateTime?           @map("archived_at")
+  settings        PriceGroupSetting[]
+  packing         PackingRule[]
+  items           MenuItem[]
+  journalLines    JournalLine[]
+
+  @@unique([orgId, name])
+  @@map("price_groups")
+}
+
+/// NEW, append-only, dated. Target of R5: food 35, beer 45, spirits and cocktails 30, wine 40, soft
+/// drinks 40. The allowances start at 0 (R8-04) and never post (R5).
+model PriceGroupSetting {
+  id            String     @id @default(cuid())
+  priceGroupId  String     @map("price_group_id")
+  targetPercent Decimal    @map("target_percent") @db.Decimal(7, 4)
+  smallThings   Decimal    @default(0) @map("small_things") @db.Decimal(18, 2)
+  wastePercent  Decimal    @default(0) @map("waste_percent") @db.Decimal(7, 4)
+  priceEndsIn   Int        @default(1000) @map("price_ends_in")
+  currencyCode  String     @default("UGX") @map("currency_code")
+  startsOn      DateTime   @map("starts_on") @db.Date
+  makerId       String     @map("maker_id")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  priceGroup    PriceGroup @relation(fields: [priceGroupId], references: [id], onDelete: Restrict)
+
+  @@unique([priceGroupId, startsOn])
+  @@map("price_group_settings")
+}
+
+/// NEW. The box, the bag: joins the line when it goes out. Part of "cost to price with"; what really
+/// leaves the shelf posts to 5130.
+model PackingRule {
+  id              String       @id @default(cuid())
+  priceGroupId    String       @map("price_group_id")
+  inventoryItemId String       @map("inventory_item_id")
+  amountBase      Int          @map("amount_base")
+  serviceType     ServiceType? @map("service_type")
+  startsOn        DateTime     @map("starts_on") @db.Date
+  endsOn          DateTime?    @map("ends_on") @db.Date
+  priceGroup      PriceGroup   @relation(fields: [priceGroupId], references: [id], onDelete: Restrict)
+
+  @@map("packing_rules")
+}
+
+/// NEW, append-only: the price list with dates (X7A menu_item_prices, X8 `price`, X7B PriceChange).
+/// One row = one price, for one size or extra, one channel, from a business day. The live price is the
+/// last row that has started, is not stopped and has its yes. Only stoppedAt may be filled later.
+model MenuItemPrice {
+  id                  String           @id @default(cuid())
+  orgId               String           @map("org_id")
+  branchId            String           @map("branch_id")
+  menuItemId          String?          @map("menu_item_id")
+  servingId           String?          @map("serving_id")
+  modifierOptionId    String?          @map("modifier_option_id")
+  /// "TABLE", "TAKEAWAY", "APP:GLOVO"
+  channel             String           @default("TABLE")
+  kind                PriceKind        @default(NORMAL)
+  /// With VAT inside, as the guest pays it.
+  amount              Decimal          @db.Decimal(18, 2)
+  currencyCode        String           @default("UGX") @map("currency_code")
+  taxCodeId           String?          @map("tax_code_id")
+  /// Starts when that business day opens, not at midnight in the middle of a party (G8-21).
+  startsOnDay         String           @map("starts_on_day")
+  endsOnDay           String?          @map("ends_on_day")
+  reason              String?
+  /// What she saw when she said yes: both costs, frozen.
+  recipeCostThen      Decimal?         @map("recipe_cost_then") @db.Decimal(18, 6)
+  costToPriceWithThen Decimal?         @map("cost_to_price_with_then") @db.Decimal(18, 6)
+  recipeVersionId     String?          @map("recipe_version_id")
+  sheetId             String?          @map("sheet_id")
+  makerId             String           @map("maker_id")
+  /// Moves more than 20 %, or below cost: the owner answers (R12).
+  approvalRequestId   String?          @map("approval_request_id")
+  approvedById        String?          @map("approved_by_id")
+  stoppedAt           DateTime?        @map("stopped_at")
+  stoppedById         String?          @map("stopped_by_id")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  menuItem            MenuItem?        @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  serving             MenuItemServing? @relation(fields: [servingId], references: [id], onDelete: Restrict)
+  modifierOption      ModifierOption?  @relation(fields: [modifierOptionId], references: [id], onDelete: Restrict)
+  recipeVersion       RecipeVersion?   @relation(fields: [recipeVersionId], references: [id], onDelete: Restrict)
+  sheet               PriceSheet?      @relation(fields: [sheetId], references: [id], onDelete: Restrict)
+
+  @@index([menuItemId, servingId, channel, startsOnDay])
+  @@index([branchId, startsOnDay])
+  @@map("menu_item_prices")
+}
+
+enum PriceKind {
+  NORMAL
+  OFFER
+  TONIGHT
+  SEASON
+}
+
+/// NEW. Many prices at once, one yes (X8 2.5).
+model PriceSheet {
+  id                String          @id @default(cuid())
+  orgId             String          @map("org_id")
+  branchId          String          @map("branch_id")
+  words             String
+  state             PriceSheetState @default(DRAFT)
+  makerId           String          @map("maker_id")
+  approvalRequestId String?         @map("approval_request_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  prices            MenuItemPrice[]
+
+  @@map("price_sheets")
+}
+
+enum PriceSheetState {
+  DRAFT
+  WAITS_FOR_YES
+  LIVE
+  DROPPED
+}
+
+/// NEW, append-only (R6). "From now on" = FROM_NOW_ON. "It was written wrong" = CORRECTION, with the
+/// day it was wrong from and one CostPutRight. recipe_ingredients stays as "the recipe now", written
+/// from the live version, because the order path reads it fast. Today each save deletes the old rows.
+model RecipeVersion {
+  id              String              @id @default(cuid())
+  orgId           String              @map("org_id")
+  branchId        String              @map("branch_id")
+  /// A dish, or a batch the kitchen makes ahead (a stock item with a recipe). Never both.
+  menuItemId      String?             @map("menu_item_id")
+  batchItemId     String?             @map("batch_item_id")
+  versionNo       Int                 @map("version_no")
+  kind            RecipeChange        @default(FROM_NOW_ON)
+  startsAt        DateTime?           @map("starts_at")
+  wrongSinceDay   String?             @map("wrong_since_day")
+  /// "Makes 30 plates", or what the batch weighed on the scale.
+  makesPlates     Int?                @map("makes_plates")
+  makesAmountBase Int?                @map("makes_amount_base")
+  keepsDays       Int?                @map("keeps_days")
+  words           String?
+  writtenById     String              @map("written_by_id")
+  headChefById    String?             @map("head_chef_by_id")
+  headChefAt      DateTime?           @map("head_chef_at")
+  sentBackWhy     String?             @map("sent_back_why")
+  approvedById    String?             @map("approved_by_id")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  menuItem        MenuItem?           @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  batchItem       InventoryItem?      @relation("BatchRecipe", fields: [batchItemId], references: [id], onDelete: Restrict)
+  lines           RecipeVersionLine[]
+  weighings       RecipeWeighing[]
+  batchesMade     BatchMade[]
+  prices          MenuItemPrice[]
+  orderItems      OrderItem[]
+  putRight        CostPutRight[]
+
+  @@unique([menuItemId, versionNo])
+  @@unique([batchItemId, versionNo])
+  @@map("recipe_versions")
+}
+
+enum RecipeChange {
+  FROM_NOW_ON
+  CORRECTION
+}
+
+/// NEW, append-only. as bought = amount / yield. A yield is DIVIDED by, never added: 50 % lost needs
+/// 2 times the goat, the code's (1 + waste) gives 1.5 (G8-02).
+model RecipeVersionLine {
+  id               String           @id @default(cuid())
+  recipeVersionId  String           @map("recipe_version_id")
+  lineNo           Int              @map("line_no")
+  inventoryItemId  String           @map("inventory_item_id")
+  servingId        String?          @map("serving_id")
+  modifierOptionId String?          @map("modifier_option_id")
+  amount           Decimal          @db.Decimal(14, 3)
+  unit             String
+  weightWord       WeightWord       @map("weight_word")
+  yieldPercent     Decimal          @default(100) @map("yield_percent") @db.Decimal(7, 4)
+  yieldTestId      String?          @map("yield_test_id")
+  /// What leaves the shelf, as bought. Worked out once, at save.
+  amountBase       Int              @map("amount_base")
+  words            String?
+  recipeVersion    RecipeVersion    @relation(fields: [recipeVersionId], references: [id], onDelete: Restrict)
+  inventoryItem    InventoryItem    @relation(fields: [inventoryItemId], references: [id], onDelete: Restrict)
+  serving          MenuItemServing? @relation(fields: [servingId], references: [id], onDelete: Restrict)
+  modifierOption   ModifierOption?  @relation(fields: [modifierOptionId], references: [id], onDelete: Restrict)
+  yieldTest        YieldTest?       @relation(fields: [yieldTestId], references: [id], onDelete: Restrict)
+
+  @@unique([recipeVersionId, lineNo])
+  @@index([inventoryItemId])
+  @@map("recipe_version_lines")
+}
+
+/// NEW. Went in, came out, who, when. Before the first test the percent is ours and says so.
+model YieldTest {
+  id              String              @id @default(cuid())
+  orgId           String              @map("org_id")
+  branchId        String              @map("branch_id")
+  inventoryItemId String              @map("inventory_item_id")
+  fromWord        WeightWord          @map("from_word")
+  toWord          WeightWord          @map("to_word")
+  amountIn        Int                 @map("amount_in")
+  amountOut       Int                 @map("amount_out")
+  yieldPercent    Decimal             @map("yield_percent") @db.Decimal(7, 4)
+  /// Bones for stock, trim for mince: taken off the main piece.
+  leftOverValue   Decimal             @default(0) @map("left_over_value") @db.Decimal(18, 2)
+  byId            String              @map("by_id")
+  secondPersonId  String?             @map("second_person_id")
+  at              DateTime            @default(now())
+  inventoryItem   InventoryItem       @relation(fields: [inventoryItemId], references: [id], onDelete: Restrict)
+  recipeLines     RecipeVersionLine[]
+
+  @@map("yield_tests")
+}
+
+/// NEW. One real plate on the scale (X7A recipe_weighings). The weigher is never the writer (G-10).
+model RecipeWeighing {
+  id              String        @id @default(cuid())
+  recipeVersionId String        @map("recipe_version_id")
+  weighedById     String        @map("weighed_by_id")
+  parts           Json
+  offByPercent    Decimal?      @map("off_by_percent") @db.Decimal(7, 4)
+  photoDocumentId String?       @map("photo_document_id")
+  at              DateTime      @default(now())
+  recipeVersion   RecipeVersion @relation(fields: [recipeVersionId], references: [id], onDelete: Restrict)
+
+  @@map("recipe_weighings")
+}
+
+/// NEW. The kitchen smoked goat today: raw off the shelf, picked goat on it, same cost, no cost of
+/// sales yet (X7A batches, P-45). Run T37B.
+model BatchMade {
+  id              String        @id @default(cuid())
+  orgId           String        @map("org_id")
+  branchId        String        @map("branch_id")
+  storeId         String        @map("store_id")
+  recipeVersionId String        @map("recipe_version_id")
+  businessDay     String        @map("business_day")
+  amountOut       Int           @map("amount_out")
+  cost            Decimal       @db.Decimal(18, 2)
+  costPerBase     Decimal       @map("cost_per_base") @db.Decimal(18, 6)
+  useBy           DateTime?     @map("use_by")
+  byId            String        @map("by_id")
+  eventKey        String        @unique @map("event_key")
+  at              DateTime      @default(now())
+  recipeVersion   RecipeVersion @relation(fields: [recipeVersionId], references: [id], onDelete: Restrict)
+
+  @@map("batches")
+}
+
+/// CHANGED. Table inventory_items. theoreticalUnitCost is read by nobody after B3.
+model InventoryItem {
+  id                 String              @id @default(cuid())
+  // exists
+  name               String
+  costPerBase        Decimal             @default(0) @map("cost_per_base") @db.Decimal(18, 6)
+  // new or altered
+  /// "STOCK_FOOD", "STOCK_BEER", "STOCK_BATCHES": 1610 to 1670 by goods.
+  stockAccountRole   String?             @map("stock_account_role")
+  purchaseTaxCodeId  String?             @map("purchase_tax_code_id")
+  /// Salt, frying oil, napkins: no recipe holds them. What the kitchen takes is a cost that day (F-07).
+  usedWithoutRecipe  Boolean             @default(false) @map("used_without_recipe")
+  /// The price is a guess until goods come: "at least ...".
+  costState          CostState           @default(NOT_KNOWN) @map("cost_state")
+  costSince          DateTime?           @map("cost_since")
+  madeByUs           Boolean             @default(false) @map("made_by_us")
+  batchRecipes       RecipeVersion[]     @relation("BatchRecipe")
+  recipeVersionLines RecipeVersionLine[]
+  yieldTests         YieldTest[]
+}
+
+enum CostState {
+  KNOWN
+  /// "At least 7,093": one ingredient has no price. Never shown as the cost, never zero (G8-05).
+  AT_LEAST
+  NOT_KNOWN
+  /// Typed by hand: never leaves the shelf.
+  TYPED
+}
+
+/// CHANGED. Table order_items. Tax, sections and the day are T16A's columns and not repeated. The cost
+/// is worked out at SEND, for every way of selling: beers and tots have none today (G8-04). Run T16A.
+model OrderItem {
+  id                String             @id @default(cuid())
+  // exists
+  orderId           String             @map("order_id")
+  menuItemId        String             @map("menu_item_id")
+  menuItemServingId String?            @map("menu_item_serving_id")
+  sentAt            DateTime?          @map("sent_at")
+  // new or altered
+  recipeVersionId   String?            @map("recipe_version_id")
+  menuItemPriceId   String?            @map("menu_item_price_id")
+  /// *Recipe cost* (R5), side, extras and what was left out included. This posts. Never changed after.
+  costTotal         Decimal?           @map("cost_total") @db.Decimal(18, 2) // was Decimal(12,2)
+  costUnit          Decimal?           @map("cost_unit") @db.Decimal(18, 2) // was Decimal(10,2)
+  costState         CostState          @default(NOT_KNOWN) @map("cost_state")
+  packingCost       Decimal            @default(0) @map("packing_cost") @db.Decimal(18, 2)
+  /// F-03: each sent plate goes to exactly one of six, so that no plate is a cost twice.
+  fate              LineFate           @default(SOLD)
+  price             Decimal            @db.Decimal(18, 2) // was Decimal(10,2)
+  recipeVersion     RecipeVersion?     @relation(fields: [recipeVersionId], references: [id], onDelete: Restrict)
+  putRightLines     CostPutRightLine[]
+}
+
+enum LineFate {
+  SOLD
+  ON_THE_HOUSE
+  FOR_THE_OWNER
+  STAFF_FOOD
+  THROWN_AWAY
+  MADE_AGAIN
+}
+
+/// NEW, append-only. "It was written wrong", or a crate price typed as a bottle price (R6, X8 1.2).
+/// One entry with its own name. The sold lines keep their frozen cost and get "now known" beside it.
+model CostPutRight {
+  id              String             @id @default(cuid())
+  orgId           String             @map("org_id")
+  branchId        String             @map("branch_id")
+  recipeVersionId String?            @map("recipe_version_id")
+  inventoryItemId String?            @map("inventory_item_id")
+  wrongSinceDay   String             @map("wrong_since_day")
+  untilDay        String             @map("until_day")
+  words           String
+  soldDifference  Decimal            @map("sold_difference") @db.Decimal(18, 2)
+  shelfDifference Decimal            @default(0) @map("shelf_difference") @db.Decimal(18, 2)
+  currencyCode    String             @default("UGX") @map("currency_code")
+  makerId         String             @map("maker_id")
+  /// Above UGX 100,000.
+  approvedById    String?            @map("approved_by_id")
+  eventKey        String             @unique @map("event_key")
+  at              DateTime           @default(now())
+  recipeVersion   RecipeVersion?     @relation(fields: [recipeVersionId], references: [id], onDelete: Restrict)
+  lines           CostPutRightLine[]
+
+  @@map("cost_put_rights")
+}
+
+/// NEW. One sold line: what it was, what we know now.
+model CostPutRightLine {
+  id             String       @id @default(cuid())
+  costPutRightId String       @map("cost_put_right_id")
+  orderItemId    String       @map("order_item_id")
+  frozenCost     Decimal      @map("frozen_cost") @db.Decimal(18, 2)
+  nowKnownCost   Decimal      @map("now_known_cost") @db.Decimal(18, 2)
+  putRight       CostPutRight @relation(fields: [costPutRightId], references: [id], onDelete: Restrict)
+  orderItem      OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([costPutRightId, orderItemId])
+  @@map("cost_put_right_lines")
+}
+
+/// CHANGED. Table stock_movements, append-only already. Only `value` grows, and two types come:
+/// REVALUE (amount 0, value filled: a dearer invoice, a cost put right, goods onto a shelf below nil)
+/// and BATCH_OUT, BATCH_IN. Run B3.
+model StockMovement {
+  id              String            @id @default(cuid())
+  // exists
+  storeId         String            @map("store_id")
+  inventoryItemId String            @map("inventory_item_id")
+  amount          Int
+  type            StockMovementType
+  unitCost        Decimal           @map("unit_cost") @db.Decimal(18, 6)
+  dedupeKey       String?           @unique @map("dedupe_key")
+  // new or altered
+  value           Decimal           @db.Decimal(18, 2) // was Decimal(14,2)
+  currencyCode    String            @default("UGX") @map("currency_code")
+  costCenterId    String?           @map("cost_center_id")
+  businessDay     String?           @map("business_day")
+}
+
+/// CHANGED. Three words more: REVALUE, BATCH_OUT, BATCH_IN.
+enum StockMovementType {
+  RECEIVE
+  ISSUE_OUT
+  ISSUE_IN
+  SALE
+  SALE_REVERSAL
+  REMAKE
+  WASTE
+  STAFF_MEAL
+  ON_THE_HOUSE
+  MISSING
+  FOUND
+  COUNT_ADJUST
+  RETURN_TO_SUPPLIER
+  OPENING
+  REVALUE
+  BATCH_OUT
+  BATCH_IN
+}
+
+/// NEW. The shelf at the end of each signed day, by store and thing: what 1610 to 1670 must equal, and
+/// the stock list with its costs that an auditor asks for in June (N-12). Run B3.
+model StockDay {
+  storeId         String  @map("store_id")
+  inventoryItemId String  @map("inventory_item_id")
+  businessDay     String  @map("business_day")
+  branchId        String  @map("branch_id")
+  closingAmount   Int     @map("closing_amount")
+  costPerBase     Decimal @map("cost_per_base") @db.Decimal(18, 6)
+  closingValue    Decimal @map("closing_value") @db.Decimal(18, 2)
+
+  @@id([storeId, inventoryItemId, businessDay])
+  @@index([branchId, businessDay])
+  @@map("stock_days")
+}
+
+// ═══ 13. Budgets (T43), questions (T19), papers (T38) ═══
+
+/// CHANGED. Table budgets. DRAFT, ACTIVE and FINALIZED exist and no route sets the last two. Run T43.
+model Budget {
+  id            String       @id @default(cuid())
+  // exists
+  status        BudgetStatus @default(DRAFT)
+  version       Int          @default(1)
+  // new or altered
+  legalEntityId String?      @map("legal_entity_id")
+  currencyCode  String       @default("UGX") @map("currency_code")
+  totalBudget   Decimal      @default(0) @map("total_budget") @db.Decimal(18, 2) // was Decimal(14,2)
+  approvedById  String?      @map("approved_by_id")
+  approvedAt    DateTime?    @map("approved_at")
+  replacesId    String?      @map("replaces_id")
+}
+
+/// CHANGED. Table budget_lines. "Actual" is read from journal_lines, not stored.
+model BudgetLine {
+  id             String         @id @default(cuid())
+  // exists
+  budgetId       String         @map("budget_id")
+  accountId      String?        @map("account_id")
+  costCenterId   String?        @map("cost_center_id")
+  // new or altered
+  /// "35 % of sales" instead of a sum (B-BUD-007).
+  percentOfSales Decimal?       @map("percent_of_sales") @db.Decimal(7, 4)
+  budgetAmount   Decimal        @default(0) @map("budget_amount") @db.Decimal(18, 2) // was Decimal(14,2)
+  actualAmount   Decimal        @default(0) @map("actual_amount") @db.Decimal(18, 2) // was Decimal(14,2)
+  varianceAmount Decimal        @default(0) @map("variance_amount") @db.Decimal(18, 2) // was Decimal(14,2)
+  months         BudgetAmount[]
+}
+
+/// NEW. The budget of one line for one month.
+model BudgetAmount {
+  id           String     @id @default(cuid())
+  budgetLineId String     @map("budget_line_id")
+  periodId     String     @map("period_id")
+  amount       Decimal    @db.Decimal(18, 2)
+  budgetLine   BudgetLine @relation(fields: [budgetLineId], references: [id], onDelete: Restrict)
+
+  @@unique([budgetLineId, periodId])
+  @@map("budget_amounts")
+}
+
+/// CHANGED. Two words more: RAIN, NO_POWER. demand_calendar_entries is the calendar of odd days, for
+/// "why was Friday down?" too (B-OWN-003); no second table for it.
+enum DemandCalendarType {
+  BRUNCH
+  SPORTS_NIGHT
+  DJ_NIGHT
+  PRIVATE_EVENT
+  HOLIDAY_RUSH
+  PROMOTION
+  LARGE_RESERVATION
+  CUSTOM
+  RAIN
+  NO_POWER
+}
+
+/// CHANGED. Table approval_requests. Run T19. Level gains OWNER and ACCOUNTANT.
+model ApprovalRequest {
+  id            String                @id @default(cuid())
+  // exists
+  kind          ApprovalKind
+  level         ApprovalLevel
+  status        ApprovalRequestStatus @default(PENDING)
+  subjectType   String                @map("subject_type")
+  subjectId     String                @map("subject_id")
+  // new or altered
+  amount        Decimal?              @db.Decimal(18, 2) // was Decimal(12,2)
+  currencyCode  String                @default("UGX") @map("currency_code")
+  /// For what belongs to a company and not to a branch: a journal, a payment run.
+  legalEntityId String?               @map("legal_entity_id")
+}
+
+enum ApprovalKind {
+  REFUND
+  TILL_VARIANCE
+  VOID_LINE
+  DISCOUNT
+  PRICE
+  PURCHASE_ORDER
+  SUPPLIER_INVOICE
+  SUPPLIER_PAY_NUMBER
+  PAYMENT_RUN
+  PAY_RUN
+  WRITE_OFF
+  JOURNAL
+  COST_PUT_RIGHT
+  OPENING_FIGURES
+  OPEN_A_LOCKED_MONTH
+  PAY_OUT
+  MONEY_MOVE
+}
+
+enum ApprovalLevel {
+  SUPERVISOR
+  MANAGER
+  ACCOUNTANT
+  OWNER
+}
+
+/// NEW, dated. Who answers what, and up to how much (B-APR-008). Today: one till limit. Run T19.
+model ApprovalRule {
+  id           String        @id @default(cuid())
+  orgId        String        @map("org_id")
+  branchId     String?       @map("branch_id")
+  kind         ApprovalKind
+  fromAmount   Decimal       @default(0) @map("from_amount") @db.Decimal(18, 2)
+  fromPercent  Decimal?      @map("from_percent") @db.Decimal(7, 4)
+  currencyCode String        @default("UGX") @map("currency_code")
+  level        ApprovalLevel
+  climbMinutes Int?          @map("climb_minutes")
+  startsOn     DateTime      @map("starts_on") @db.Date
+  makerId      String        @map("maker_id")
+
+  @@index([orgId, kind, startsOn])
+  @@map("approval_rules")
+}
+
+/// CHANGED. A paper can be tied to a booking and an order today, and to nothing in the books. Run T38.
+enum DocumentLinkType {
+  ORDER
+  RESERVATION
+  EVENT
+  REPORT_RUN
+  EXPORT_ARTIFACT
+  USER
+  EMPLOYEE
+  VENDOR
+  CUSTOMER
+  OTHER
+  SUPPLIER_INVOICE
+  SUPPLIER_CREDIT
+  SUPPLIER_PAYMENT
+  SUPPLIER_CLAIM
+  DELIVERY
+  CUSTOMER_INVOICE
+  CUSTOMER_RECEIPT
+  EXPENSE
+  MONEY_MOVE
+  STATEMENT
+  JOURNAL
+  TAX_RETURN
+  TAX_CERTIFICATE
+  ASSET
+  LOAN
+  PAY_RUN
+  STAFF_ADVANCE
+  STOCK_COUNT
+  OFFICE_LETTER
+}
+
+/// NEW. A letter from an office, red five working days before its day (G8-43). Run T43.
+model OfficeLetter {
+  id               String    @id @default(cuid())
+  orgId            String    @map("org_id")
+  legalEntityId    String    @map("legal_entity_id")
+  fromWhom         String    @map("from_whom")
+  about            String
+  letterDate       DateTime  @map("letter_date") @db.Date
+  answerBy         DateTime? @map("answer_by") @db.Date
+  documentId       String    @map("document_id")
+  openedById       String    @map("opened_by_id")
+  answeredAt       DateTime? @map("answered_at")
+  answeredById     String?   @map("answered_by_id")
+  answerDocumentId String?   @map("answer_document_id")
+
+  @@index([legalEntityId, answerBy])
+  @@map("office_letters")
+}
+
+// ═══ 14. Outside programs (X5 parts 5.2 to 5.12, R14). Run B15, after B2 and T42 ═══
+// Tokens live in the cloud only, never on the Nimbus box or a tablet, never in an answer or a log.
+
+/// NEW. X7B's Connection. One live row for each company (G-11).
+model OutsideConnection {
+  id                String            @id @default(cuid())
+  orgId             String            @map("org_id")
+  legalEntityId     String            @map("legal_entity_id")
+  provider          OutsideProvider
+  externalCompanyId String?           @map("external_company_id")
+  externalName      String?           @map("external_name")
+  externalCountry   String?           @map("external_country")
+  /// Must equal the company's, or it is refused at the door.
+  homeCurrency      String?           @map("home_currency")
+  planCode          String?           @map("plan_code")
+  mode              OutsideMode       @default(FILE)
+  state             OutsideState      @default(CONNECTING)
+  /// Nothing goes before a day is SIGNED (R8), so X5's switch "send when closed" is gone.
+  startDay          String?           @map("start_day")
+  splitByBranch     Boolean           @default(true) @map("split_by_branch")
+  taxAsCodes        Boolean           @default(false) @map("tax_as_codes")
+  billsMode         OutsideBills      @default(NONE) @map("bills_mode")
+  theirClosedTo     DateTime?         @map("their_closed_to") @db.Date
+  connectedById     String            @map("connected_by_id")
+  connectedAs       String?           @map("connected_as")
+  lastGoodAt        DateTime?         @map("last_good_at")
+  endedAt           DateTime?         @map("ended_at")
+  endedById         String?           @map("ended_by_id")
+  endedWhy          String?           @map("ended_why")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  legalEntity       LegalEntity       @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  secret            OutsideSecret?
+  lists             OutsideListItem[]
+  maps              OutsideMap[]
+  posts             OutsidePost[]
+  logs              OutsideLog[]
+  marks             OutsideMark[]
+  checks            OutsideCheck[]
+  links             OutsideLink[]
+  moveIns           MoveIn[]
+
+  @@index([provider, externalCompanyId])
+  @@map("outside_connections")
+}
+
+enum OutsideProvider {
+  QUICKBOOKS
+  XERO
+  FILE_NEUTRAL
+  FILE_TALLY
+  FILE_QUICKBOOKS
+  FILE_XERO
+  ODOO
+  ZOHO
+}
+
+enum OutsideMode {
+  DAILY
+  MOVE_IN
+  FILE
+}
+
+/// S1 to S13 of X5 part 6, as far as they are stored.
+enum OutsideState {
+  CONNECTING
+  CHOOSE_COMPANY
+  MAPPING
+  WORKING
+  SIGN_IN_LAPSED
+  PAUSED
+  ENDED
+}
+
+enum OutsideBills {
+  NONE
+  IN_JOURNAL
+  AS_BILLS
+}
+
+/// NEW. Sealed with a key from the secret store. Its own database role; one service reads it. Wiped at
+/// disconnect. leaseUntil lets one worker refresh at a time.
+model OutsideSecret {
+  connectionId  String            @id @map("connection_id")
+  accessSealed  Bytes             @map("access_sealed")
+  accessUntil   DateTime          @map("access_until")
+  refreshSealed Bytes             @map("refresh_sealed")
+  refreshUntil  DateTime          @map("refresh_until")
+  hardUntil     DateTime?         @map("hard_until")
+  keyNo         Int               @map("key_no")
+  leaseUntil    DateTime?         @map("lease_until")
+  connection    OutsideConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@map("outside_secrets")
+}
+
+/// NEW. A copy of their lists, for the picker. Goes away 30 days after the end.
+model OutsideListItem {
+  id           String            @id @default(cuid())
+  connectionId String            @map("connection_id")
+  kind         OutsideListKind
+  externalId   String            @map("external_id")
+  code         String?
+  name         String
+  path         String?
+  type         String?
+  currency     String?
+  active       Boolean           @default(true)
+  versionToken String?           @map("version_token")
+  raw          Json?
+  fetchedAt    DateTime          @map("fetched_at")
+  connection   OutsideConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, kind, externalId])
+  @@map("outside_lists")
+}
+
+enum OutsideListKind {
+  ACCOUNT
+  CLASS
+  LOCATION
+  TAX_CODE
+  SUPPLIER
+  CUSTOMER
+  TERM
+}
+
+/// NEW. X7B's ConnectionMap. A change ends one row and starts another; a sent day keeps its map.
+/// GUESSED is not CONFIRMED (R9: a guess never posts).
+model OutsideMap {
+  id            String            @id @default(cuid())
+  connectionId  String            @map("connection_id")
+  kind          OutsideMapKind
+  /// Account id, money place id, section id, branch id, tax code id, supplier or customer id.
+  ourKey        String            @map("our_key")
+  externalId    String?           @map("external_id")
+  state         OutsideMapState   @default(GUESSED)
+  fromDay       String            @map("from_day")
+  toDay         String?           @map("to_day")
+  confirmedById String?           @map("confirmed_by_id")
+  confirmedAt   DateTime?         @map("confirmed_at")
+  connection    OutsideConnection @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+
+  @@unique([connectionId, kind, ourKey, fromDay])
+  @@map("outside_maps")
+}
+
+enum OutsideMapKind {
+  ACCOUNT
+  MONEY_PLACE
+  SECTION
+  BRANCH
+  TAX
+  SUPPLIER
+  CUSTOMER
+}
+
+enum OutsideMapState {
+  GUESSED
+  CONFIRMED
+  BROKEN
+}
+
+/// NEW. The outward queue, one journal a day and small corrections, never an edit (R14). X7B's
+/// ConnectionRun. The payload never changes after the first try. A file is a post too.
+model OutsidePost {
+  id              String            @id @default(cuid())
+  connectionId    String            @map("connection_id")
+  branchId        String?           @map("branch_id")
+  businessDay     String            @map("business_day")
+  kind            OutsidePostKind
+  revision        Int               @default(1)
+  /// "NB01-261211-S1", 14 signs, inside the 21 of QuickBooks. Also the request key.
+  sendKey         String            @map("send_key")
+  theirNumber     String?           @map("their_number")
+  payload         Json
+  payloadHash     String            @map("payload_hash")
+  total           Decimal           @db.Decimal(18, 2)
+  currencyCode    String            @default("UGX") @map("currency_code")
+  state           OutsidePostState  @default(WAITING_DAY)
+  externalId      String?           @map("external_id")
+  externalVersion String?           @map("external_version")
+  externalUrl     String?           @map("external_url")
+  postedOn        DateTime?         @map("posted_on") @db.Date
+  postedAt        DateTime?         @map("posted_at")
+  tries           Int               @default(0)
+  nextTryAt       DateTime?         @map("next_try_at")
+  leaseUntil      DateTime?         @map("lease_until")
+  holdCode        String?           @map("hold_code")
+  holdDetail      Json?             @map("hold_detail")
+  correctsId      String?           @map("corrects_id")
+  releasedById    String?           @map("released_by_id")
+  skippedWhy      String?           @map("skipped_why")
+  fileNumber      Int?              @map("file_number")
+  takenInAt       DateTime?         @map("taken_in_at")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  connection      OutsideConnection @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+  corrects        OutsidePost?      @relation("OutsideCorrection", fields: [correctsId], references: [id], onDelete: Restrict)
+  corrections     OutsidePost[]     @relation("OutsideCorrection")
+  lines           OutsidePostLine[]
+  calls           OutsideCall[]
+
+  @@unique([connectionId, sendKey])
+  @@unique([connectionId, branchId, businessDay, kind, revision])
+  @@index([state, nextTryAt])
+  @@map("outside_posts")
+}
+
+/// R14: ONE journal a signed day for each branch: sales, cost, waste, cash short, cash to the safe.
+enum OutsidePostKind {
+  DAY
+  /// Fees, when the money of a machine, a wallet or an app is matched.
+  SETTLE
+  /// Pay of a month as one total. Never by person.
+  PAY_TOTAL
+}
+
+enum OutsidePostState {
+  WAITING_DAY
+  READY
+  SENDING
+  HELD
+  RETRY
+  POSTED
+  SKIPPED
+}
+
+/// Built from our journal lines: each row names the lines behind it, and through them the bills.
+model OutsidePostLine {
+  id                 String               @id @default(cuid())
+  outsidePostId      String               @map("outside_post_id")
+  lineNo             Int                  @map("line_no")
+  ourAccountId       String               @map("our_account_id")
+  costCenterId       String?              @map("cost_center_id")
+  externalAccountId  String               @map("external_account_id")
+  externalClassId    String?              @map("external_class_id")
+  externalLocationId String?              @map("external_location_id")
+  taxCode            String?              @map("tax_code")
+  side               JournalLineDirection
+  amount             Decimal              @db.Decimal(18, 2)
+  words              String?
+  journalLineIds     String[]             @map("journal_line_ids")
+  outsidePost        OutsidePost          @relation(fields: [outsidePostId], references: [id], onDelete: Restrict)
+
+  @@unique([outsidePostId, lineNo])
+  @@map("outside_post_lines")
+}
+
+/// NEW. For engineers, 90 days. No bodies, no tokens.
+model OutsideCall {
+  id            String       @id @default(cuid())
+  connectionId  String       @map("connection_id")
+  outsidePostId String?      @map("outside_post_id")
+  method        String
+  path          String
+  requestKey    String?      @map("request_key")
+  status        Int?
+  code          String?
+  traceId       String?      @map("trace_id")
+  ms            Int?
+  bytesIn       Int?         @map("bytes_in")
+  countsAsRead  Boolean      @default(false) @map("counts_as_read")
+  at            DateTime     @default(now())
+  outsidePost   OutsidePost? @relation(fields: [outsidePostId], references: [id], onDelete: SetNull)
+
+  @@index([connectionId, at])
+  @@map("outside_calls")
+}
+
+/// NEW, append-only. The log a person reads, one sentence an event, kept for ever.
+model OutsideLog {
+  id            String            @id @default(cuid())
+  connectionId  String            @map("connection_id")
+  at            DateTime          @default(now())
+  /// Empty = the system.
+  actorId       String?           @map("actor_id")
+  what          String
+  values        Json?
+  level         String            @default("INFO")
+  outsidePostId String?           @map("outside_post_id")
+  connection    OutsideConnection @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+
+  @@index([connectionId, at])
+  @@map("outside_logs")
+}
+
+/// NEW. Their messages to us. Answer 200 first, work later; a second copy falls on the key.
+model OutsideInbox {
+  id                String          @id @default(cuid())
+  provider          OutsideProvider
+  eventId           String          @map("event_id")
+  externalCompanyId String          @map("external_company_id")
+  entity            String
+  entityId          String          @map("entity_id")
+  op                String
+  occurredAt        DateTime        @map("occurred_at")
+  handledAt         DateTime?       @map("handled_at")
+
+  @@unique([provider, eventId])
+  @@map("outside_inbox")
+}
+
+/// NEW. How far the nightly look has come.
+model OutsideMark {
+  id           String            @id @default(cuid())
+  connectionId String            @map("connection_id")
+  entity       String
+  changedSince DateTime          @map("changed_since")
+  ranAt        DateTime          @map("ran_at")
+  connection   OutsideConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, entity])
+  @@map("outside_marks")
+}
+
+/// NEW. "Ours against theirs", each night.
+model OutsideCheck {
+  id           String             @id @default(cuid())
+  connectionId String             @map("connection_id")
+  fromDay      String             @map("from_day")
+  toDay        String             @map("to_day")
+  state        OutsideCheckState
+  ranAt        DateTime           @default(now()) @map("ran_at")
+  connection   OutsideConnection  @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+  lines        OutsideCheckLine[]
+
+  @@map("outside_checks")
+}
+
+enum OutsideCheckState {
+  AGREE
+  DIFFER
+  NOT_READ
+}
+
+/// NEW. One account of the check.
+model OutsideCheckLine {
+  id          String       @id @default(cuid())
+  checkId     String       @map("check_id")
+  accountId   String       @map("account_id")
+  ours        Decimal      @db.Decimal(18, 2)
+  theirs      Decimal      @db.Decimal(18, 2)
+  /// What others booked there, by hand.
+  others      Decimal      @default(0) @db.Decimal(18, 2)
+  leftOver    Decimal      @map("left_over") @db.Decimal(18, 2)
+  why         String?
+  externalIds String[]     @map("external_ids")
+  settledHow  String?      @map("settled_how")
+  settledWhy  String?      @map("settled_why")
+  settledById String?      @map("settled_by_id")
+  settledAt   DateTime?    @map("settled_at")
+  check       OutsideCheck @relation(fields: [checkId], references: [id], onDelete: Restrict)
+  account     Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@map("outside_check_lines")
+}
+
+/// NEW. Which record there is which record here.
+model OutsideLink {
+  id           String            @id @default(cuid())
+  connectionId String            @map("connection_id")
+  ourType      String            @map("our_type")
+  ourId        String            @map("our_id")
+  externalType String            @map("external_type")
+  externalId   String            @map("external_id")
+  connection   OutsideConnection @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+
+  @@unique([connectionId, externalType, externalId])
+  @@index([ourType, ourId])
+  @@map("outside_links")
+}
+
+/// NEW. The first day: opening figures, open invoices, twelve months of totals. By API, by file or
+/// typed; all three fill the same rows (X7B's OpeningBalance, X5's outside_moves). A draft until
+/// somebody else says yes; nothing touches the books before. Run B1 (typed), T30 and B15 (file, API).
+model MoveIn {
+  id            String             @id @default(cuid())
+  orgId         String             @map("org_id")
+  legalEntityId String             @map("legal_entity_id")
+  source        MoveInSource
+  connectionId  String?            @map("connection_id")
+  asAt          DateTime           @map("as_at") @db.Date
+  step          Int                @default(1)
+  state         MoveInState        @default(DRAFT)
+  makerId       String             @map("maker_id")
+  /// Never the maker (G-10).
+  acceptedById  String?            @map("accepted_by_id")
+  acceptedAt    DateTime?          @map("accepted_at")
+  droppedWhy    String?            @map("dropped_why")
+  eventKey      String?            @unique @map("event_key")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  connection    OutsideConnection? @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+  rows          MoveInRow[]
+
+  @@map("move_ins")
+}
+
+enum MoveInSource {
+  TYPED
+  FILE
+  API
+}
+
+enum MoveInState {
+  DRAFT
+  ACCEPTED
+  DROPPED
+}
+
+/// NEW. One line of the first day: theirs, our proposal, her choice.
+model MoveInRow {
+  id           String                @id @default(cuid())
+  moveInId     String                @map("move_in_id")
+  kind         MoveInRowKind
+  raw          Json?
+  proposed     Json
+  accountId    String?               @map("account_id")
+  side         JournalLineDirection?
+  amount       Decimal?              @db.Decimal(18, 2)
+  currencyCode String                @default("UGX") @map("currency_code")
+  choice       MoveInChoice          @default(MAKE)
+  targetId     String?               @map("target_id")
+  problem      String?
+  moveIn       MoveIn                @relation(fields: [moveInId], references: [id], onDelete: Restrict)
+  account      Account?              @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([moveInId, kind])
+  @@map("move_in_rows")
+}
+
+enum MoveInRowKind {
+  ACCOUNT
+  SUPPLIER
+  CUSTOMER
+  OPEN_SUPPLIER_INVOICE
+  OPEN_CUSTOMER_INVOICE
+  /// These make the one opening entry (P-82).
+  BALANCE
+  /// Last year by month and account, to stand beside this year. Read from here, never an entry: an
+  /// entry before the first day would count the opening twice.
+  MONTH_TOTAL
+}
+
+enum MoveInChoice {
+  MAKE
+  LINK
+  SKIP
+}
+
+// ═══ 15. Words that exist in K5 and are used above, unchanged ═══
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum FiscalPeriodStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  LOCKED
+}
+
+enum JournalStatus {
+  DRAFT
+  POSTED
+  REVERSED
+}
+
+enum JournalLineDirection {
+  DEBIT
+  CREDIT
+}
+
+enum PostingErrorStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+  CREDIT_ADJUSTED
+}
+
+enum BankStatementStatus {
+  PENDING
+  IMPORTED
+  RECONCILED
+  VOIDED
+}
+
+enum BankStatementLineStatus {
+  UNMATCHED
+  MATCHED
+  SKIPPED
+}
+
+enum BankReconciliationStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  DISPUTED
+}
+
+enum BudgetStatus {
+  DRAFT
+  ACTIVE
+  FINALIZED
+  ARCHIVED
+}
+
+enum MomoNetwork {
+  MTN
+  AIRTEL
+}
+
+enum ApprovalRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  CANCELLED
+}
+
+enum ServiceType {
+  DINE_IN
+  TAKEAWAY
+}
+
+enum SalaryBasis {
+  MONTHLY
+  DAILY
+  HOURLY
+  SHIFT
+  OTHER
+}
+
+enum PayrollAdjustmentType {
+  BONUS
+  OVERTIME
+  ADVANCE
+  DEDUCTION
+  PENALTY
+  OTHER
+}
+
+enum PayRunStatus {
+  DRAFT
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum VendorBillStatus {
+  DRAFT
+  APPROVED
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum VendorPaymentStatus {
+  PENDING
+  POSTED
+  FAILED
+  CANCELLED
+}
+
+enum RecurrenceCadence {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  ANNUALLY
+}
+
+// ═══ SQL RULES THAT PRISMA CANNOT SAY. Each needs a test on a real database ═══
+//
+// G-1  An entry balances: a deferred constraint trigger on journal_lines at commit, sum of DEBIT = sum
+//      of CREDIT, both equal to total_debit and total_credit, at least two lines. A second one on
+//      journal_entries for the moment a DRAFT becomes POSTED: watching the lines alone lets an
+//      unbalanced draft through (tried).
+// G-2  Append-only: triggers refuse UPDATE and DELETE on journal_lines, period_events, tax_rates,
+//      dated_settings, staff_balance_moves, asset_moves, held_money_moves, recipe_version_lines,
+//      cost_put_right_lines, outside_logs, and on journal_entries once status is POSTED. As
+//      stock_movements has today. A line cannot be added to a posted entry either. Dated rows may have
+//      ends_on, stopped_at or undone_at filled, once.
+// G-3  No entry in a closed or locked month: a trigger reads the month from journal_date and the
+//      company, fills fiscal_period_id itself, and refuses. So reversing never lands in a locked month.
+// G-4  An entry typed by a person (by_hand) may not touch an account with allow_manual_posting false.
+//      Nothing may touch one with archived_at filled.
+// G-5  Whole shillings: CHECK (currency_code <> 'UGX' OR amount = trunc(amount)) NOT VALID on every
+//      money column; CHECK (amount > 0) on journal_lines.
+// G-6  Months do not overlap: EXCLUDE USING gist (legal_entity_id WITH =, daterange(...) WITH &&).
+// G-7  The same for tax_rates, tax_registrations, staff_pay, posting_rules, statutory_rates.
+// G-8  One supplier invoice once: UNIQUE (supplier_id, upper(supplier_invoice_no)) WHERE voided_at IS
+//      NULL. And outstanding_amount >= 0 under a row lock, so two people cannot pay it twice.
+// G-9  credit_applications: exactly one of the two pairs filled. CHECK num_nonnulls(...) = 2.
+// G-10 Two people: CHECK maker_id <> approved_by_id wherever both stand, and maker <> second person.
+// G-11 One live outside connection: UNIQUE (legal_entity_id) WHERE ended_at IS NULL AND mode <> 'FILE';
+//      UNIQUE (provider, external_company_id) WHERE ended_at IS NULL.
+// G-12 Unique keys with an empty column (account_balances, tie_outs, posting_rules, outside_posts,
+//      cost_centers) are NULLS NOT DISTINCT (PostgreSQL 15 and later).
+// G-13 party_type on a line can never be a member of staff: the word is not in the list, and
+//      a test reads every description for a name of the staff list.
+// G-14 A price row starts on a day that has not been closed; amount > 0; a dish ON_THE_MENU has a price.
+//
+// G-15 WIDER ONLY. These hold money in Decimal(10,2) or (12,2), have no other change here, and must grow
+//      to (18,2) in the same migration, or one night of UGX 100,000,000 stops them:
+//      till_sessions (4 columns), cash_movements, shift_close_summaries (10), refunds, kpi_snapshots (7),
+//      reservation_deposits, reservations.deposit_required, event_bookings (2), event_ticket_classes,
+//      public_events, pending_payment_intents, employment_contracts, compensation_profiles,
+//      pay_components, menu_item_servings.price, discounts.value, orders (5), order_items (4 more),
+//      payments (3), payment_intents (3), tips, happy_hours, bill_prints, period_close_runs (3),
+//      procurement_suggestions (2), org_settings (5 limits), anomaly_rules and risk_thresholds (their
+//      limits), and Nimbus's own plans and pesapal_transactions. stock_count_lines, store_request_lines and
+//      the group tables hold (14,2): enough, change them for one type. unit_cost of stock_batches is
+//      not touched (retired). Scores and percents stay.
+//
+// RETIRED: rows stay, nobody writes, later nobody reads.
+//   posting_source_maps, tax_ledger_configs   one debit and one credit cannot hold a sale
+//   manual_bank_entries                       a bank charge is an entry, not a side list
+//   stock_batches, stock_adjustments          a second truth beside stock_movements
+//   journal_entries.reversal_of_id · bank_statement_lines.matched_journal_line_id, matched_manual_entry_id
+//   suppliers.bank_name, bank_account_no · inventory_items.theoretical_unit_cost
+//   order_items.margin_total, margin_pct (worked out from a price with VAT in it, G8-08)
+//
+// NOT HERE, on purpose: tax, guests, sections and seen or not seen on orders and payments (T16A);
+// stations, allergies, minutes (T16B); rights and stand-ins (T19); handed-in reports, late entries and
+// the day's chain (T21); messages and the outbox for mail (T17); quotes and packages (T45); the
+// console's own invoices (T57).

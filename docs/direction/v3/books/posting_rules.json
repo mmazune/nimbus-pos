@@ -1,0 +1,8156 @@
+[
+ {
+  "id": "P-01",
+  "rule": "P-01",
+  "event": "Bill paid in cash",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "rest",
+    "example": 195850
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "4030",
+    "name": "Beer and cider sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 50000
+   },
+   {
+    "side": "credit",
+    "account": "2310",
+    "name": "Service charge held for staff",
+    "what": "service charge without VAT",
+    "amount": "given",
+    "example": 7500
+   },
+   {
+    "side": "credit",
+    "account": "2320",
+    "name": "Tips held for staff",
+    "what": "the tip",
+    "amount": "given",
+    "example": 10000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line (18,000 + 9,000 + 1,350)",
+    "amount": "given",
+    "example": 28350
+   }
+  ],
+  "paper": "The bill",
+  "undo": "A void or a refund, never an edit: P-10, P-12, P-13"
+ },
+ {
+  "id": "P-02",
+  "rule": "P-02",
+  "event": "Bill paid by mobile money, seen to arrive",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 59000
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 50000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 9000
+   }
+  ],
+  "paper": "The bill and the network's reference",
+  "undo": "P-12 or P-13; money sent back by mobile money stays open until its reference is typed (V3-63)"
+ },
+ {
+  "id": "P-03",
+  "rule": "P-03",
+  "event": "Bill paid by card",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1140",
+    "name": "Card machine, money on its way",
+    "what": "the card slip",
+    "amount": "rest",
+    "example": 236000
+   },
+   {
+    "side": "credit",
+    "account": "4050",
+    "name": "Wine sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 200000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 36000
+   }
+  ],
+  "paper": "The bill and the card slip",
+  "undo": "Card void the same day: the mirror lines in the same day journal. Later: P-13 through 1140"
+ },
+ {
+  "id": "P-04",
+  "rule": "P-04",
+  "event": "Bill paid in two ways",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "rest",
+    "example": 100000
+   },
+   {
+    "side": "debit",
+    "account": "1120",
+    "name": "Airtel Money wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "given",
+    "example": 41600
+   },
+   {
+    "side": "credit",
+    "account": "4040",
+    "name": "Spirits and cocktail sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 120000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 21600
+   }
+  ],
+  "paper": "The bill with two payments",
+  "undo": "Each payment is undone by its own way of paying"
+ },
+ {
+  "id": "P-05",
+  "rule": "P-05",
+  "event": "Bill with a discount, or one line at a lower price",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "rest",
+    "example": 106200
+   },
+   {
+    "side": "debit",
+    "account": "4810",
+    "name": "Discounts given",
+    "what": "the discount without VAT",
+    "amount": "given",
+    "example": 10000
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 16200
+   }
+  ],
+  "paper": "The bill, the reason and who allowed it",
+  "undo": "Reverse the discount line before the bill is paid; after that P-12 or P-13"
+ },
+ {
+  "id": "P-06a",
+  "rule": "P-06",
+  "event": "Given to a guest on the house",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6610",
+    "name": "On the house, guests",
+    "what": "recipe cost, or the VAT if switched on",
+    "amount": "same",
+    "example": 14000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 14000
+   }
+  ],
+  "paper": "The bill at zero, reason and name",
+  "undo": "Turn it into a sale while the bill is open; after the day closes a new entry"
+ },
+ {
+  "id": "P-06b",
+  "rule": "P-06",
+  "event": "VAT on what was given free, only when switched on",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6610",
+    "name": "On the house, guests",
+    "what": "recipe cost, or the VAT if switched on",
+    "amount": "same",
+    "example": 7200
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "same",
+    "example": 7200
+   }
+  ],
+  "paper": "The bill at zero, reason and name",
+  "undo": "Turn it into a sale while the bill is open; after the day closes a new entry"
+ },
+ {
+  "id": "P-07",
+  "rule": "P-07",
+  "event": "Staff meal written by the plate",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6140",
+    "name": "Staff meals",
+    "what": "cost of the plates and their VAT (80,000 cost + 18,000 VAT)",
+    "amount": "rest",
+    "example": 98000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 80000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 18000
+   }
+  ],
+  "paper": "The pot or tray sheet: plates and who served",
+  "undo": "New entry with the right number of plates"
+ },
+ {
+  "id": "P-08",
+  "rule": "P-08",
+  "event": "Owner eats or takes goods",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1450",
+    "name": "Owner owes the company",
+    "what": "what he took, or its cost and VAT",
+    "amount": "rest",
+    "example": 96000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 45000
+   },
+   {
+    "side": "credit",
+    "account": "1623",
+    "name": "Wine stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 15000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 36000
+   }
+  ],
+  "paper": "The bill \"On the house: the owner\"",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-09",
+  "rule": "P-09",
+  "event": "Void before the order was sent",
+  "when": "Never",
+  "journal": "NONE",
+  "lines": [],
+  "paper": "The bill's own history",
+  "undo": "Not needed"
+ },
+ {
+  "id": "P-10a",
+  "rule": "P-10",
+  "event": "Sent dish taken off after it was made",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5310",
+    "name": "Food thrown away",
+    "what": "what was lost, at cost",
+    "oneOf": [
+     "5310",
+     "5320"
+    ],
+    "amount": "same",
+    "example": 11000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 11000
+   }
+  ],
+  "paper": "The void with reason and name",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-10b",
+  "rule": "P-10",
+  "event": "The same, when its cost was booked on an earlier day",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5310",
+    "name": "Food thrown away",
+    "what": "what was lost, at cost",
+    "oneOf": [
+     "5310",
+     "5320"
+    ],
+    "amount": "same",
+    "example": 11000
+   },
+   {
+    "side": "credit",
+    "account": "5010",
+    "name": "Food used",
+    "what": "the cost booked on those lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "same",
+    "example": 11000
+   }
+  ],
+  "paper": "The void with reason and name",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-10c",
+  "rule": "P-10",
+  "event": "Sent dish taken off before it was made",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 11000
+   },
+   {
+    "side": "credit",
+    "account": "5010",
+    "name": "Food used",
+    "what": "the cost booked on those lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "same",
+    "example": 11000
+   }
+  ],
+  "paper": "The void with reason and name",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-11",
+  "rule": "P-11",
+  "event": "Dish or drink made again",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5210",
+    "name": "Dishes and drinks made again",
+    "what": "cost of the second plate",
+    "amount": "same",
+    "example": 16000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 16000
+   }
+  ],
+  "paper": "The remake ticket and its reason",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-12",
+  "rule": "P-12",
+  "event": "Money given back on the day of the sale",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "those lines without VAT",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 40000
+   },
+   {
+    "side": "debit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "the VAT stored on those lines",
+    "amount": "given",
+    "example": 7200
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "rest",
+    "example": 47200
+   }
+  ],
+  "paper": "The refund slip, tied to the bill",
+  "undo": "A refund cannot be undone; a new sale is made"
+ },
+ {
+  "id": "P-13a",
+  "rule": "P-13",
+  "event": "Money given back on a later day: agreed",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "4820",
+    "name": "Refunds after the day was closed",
+    "what": "those lines without VAT",
+    "amount": "given",
+    "example": 40000
+   },
+   {
+    "side": "debit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "the VAT stored on those lines",
+    "amount": "given",
+    "example": 7200
+   },
+   {
+    "side": "credit",
+    "account": "2250",
+    "name": "Money to give back to guests",
+    "what": "what the guest gets back, VAT inside",
+    "amount": "rest",
+    "example": 47200
+   }
+  ],
+  "paper": "Credit note tied to the first bill",
+  "undo": "As P-12"
+ },
+ {
+  "id": "P-13b",
+  "rule": "P-13",
+  "event": "The refund is really sent",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2250",
+    "name": "Money to give back to guests",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 47200
+   },
+   {
+    "side": "credit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what left the wallet, fee included",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 47200
+   }
+  ],
+  "paper": "Credit note tied to the first bill",
+  "undo": "As P-12"
+ },
+ {
+  "id": "P-14",
+  "rule": "P-14",
+  "event": "Party charged up to the sum it agreed",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1140",
+    "name": "Card machine, money on its way",
+    "what": "the card slip",
+    "amount": "rest",
+    "example": 236000
+   },
+   {
+    "side": "credit",
+    "account": "4310",
+    "name": "Minimum-spend top-ups",
+    "what": "the missing part without VAT",
+    "amount": "given",
+    "example": 200000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 36000
+   }
+  ],
+  "paper": "The booking and the final bill",
+  "undo": "Manager lets it go before payment with a reason: no entry"
+ },
+ {
+  "id": "P-15a",
+  "rule": "P-15",
+  "event": "Guest left without paying",
+  "when": "Day close; write-off after 30 days",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the unpaid sum, VAT inside",
+    "amount": "rest",
+    "example": 70800
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 60000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 10800
+   }
+  ],
+  "paper": "The bill marked \"walk-out\", with waiter and table",
+  "undo": "He pays: Dr cash, Cr 1310. After the write-off: Dr cash, Cr 6986"
+ },
+ {
+  "id": "P-15b",
+  "rule": "P-15",
+  "event": "Walk-out given up",
+  "when": "Day close; write-off after 30 days",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6986",
+    "name": "Guests who left without paying",
+    "what": "the bill, VAT inside",
+    "amount": "same",
+    "example": 70800
+   },
+   {
+    "side": "credit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the same debt",
+    "amount": "same",
+    "example": 70800
+   }
+  ],
+  "paper": "The bill marked \"walk-out\", with waiter and table",
+  "undo": "He pays: Dr cash, Cr 1310. After the write-off: Dr cash, Cr 6986"
+ },
+ {
+  "id": "P-16a",
+  "rule": "P-16",
+  "event": "Bill paid by mobile money that nobody saw",
+  "when": "Day close; then when it is found",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1130",
+    "name": "Mobile money not yet seen",
+    "what": "what the bill says was sent",
+    "amount": "rest",
+    "example": 88500
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 75000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 13500
+   }
+  ],
+  "paper": "Bill, reference, statement line",
+  "undo": "Matched to the wrong line: unmatch, match again; both stay in the history"
+ },
+ {
+  "id": "P-16b",
+  "rule": "P-16",
+  "event": "That money is found on the statement",
+  "when": "Day close; then when it is found",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 88500
+   },
+   {
+    "side": "credit",
+    "account": "1130",
+    "name": "Mobile money not yet seen",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 88500
+   }
+  ],
+  "paper": "Bill, reference, statement line",
+  "undo": "Matched to the wrong line: unmatch, match again; both stay in the history"
+ },
+ {
+  "id": "P-16d",
+  "rule": "P-16",
+  "event": "That money never came",
+  "when": "Day close; then when it is found",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6992",
+    "name": "Mobile money that never came",
+    "what": "the bill's part of the money",
+    "amount": "same",
+    "example": 41300
+   },
+   {
+    "side": "credit",
+    "account": "1130",
+    "name": "Mobile money not yet seen",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 41300
+   }
+  ],
+  "paper": "Bill, reference, statement line",
+  "undo": "Matched to the wrong line: unmatch, match again; both stay in the history"
+ },
+ {
+  "id": "P-16e",
+  "rule": "P-16",
+  "event": "That money never came, a tip was in it",
+  "when": "Day close; then when it is found",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6992",
+    "name": "Mobile money that never came",
+    "what": "the bill's part of the money",
+    "amount": "given",
+    "example": 21000
+   },
+   {
+    "side": "debit",
+    "account": "2320",
+    "name": "Tips held for staff",
+    "what": "the tips paid, or the tip that never came",
+    "amount": "given",
+    "example": 1500
+   },
+   {
+    "side": "credit",
+    "account": "1130",
+    "name": "Mobile money not yet seen",
+    "what": "the same sum",
+    "amount": "rest",
+    "example": 22500
+   }
+  ],
+  "paper": "Bill, reference, statement line",
+  "undo": "Matched to the wrong line: unmatch, match again; both stay in the history"
+ },
+ {
+  "id": "P-16f",
+  "rule": "P-16",
+  "event": "It comes after it was written off",
+  "when": "Day close; then when it is found",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 41300
+   },
+   {
+    "side": "credit",
+    "account": "6992",
+    "name": "Mobile money that never came",
+    "what": "the sum that came late",
+    "amount": "same",
+    "example": 41300
+   }
+  ],
+  "paper": "Bill, reference, statement line",
+  "undo": "Matched to the wrong line: unmatch, match again; both stay in the history"
+ },
+ {
+  "id": "P-17a",
+  "rule": "P-17",
+  "event": "Money on a statement that no bill explains",
+  "when": "When the statement is read",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1120",
+    "name": "Airtel Money wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 30000
+   },
+   {
+    "side": "credit",
+    "account": "2910",
+    "name": "Money we cannot place yet",
+    "what": "the unexplained sum",
+    "amount": "same",
+    "example": 30000
+   }
+  ],
+  "paper": "Statement line",
+  "undo": "Match it to a bill, a customer or a deposit; or keep it after 90 days as other income with the owner's name"
+ },
+ {
+  "id": "P-17b",
+  "rule": "P-17",
+  "event": "Somebody says what it was",
+  "when": "When the statement is read",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2910",
+    "name": "Money we cannot place yet",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 30000
+   },
+   {
+    "side": "credit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the same debt",
+    "amount": "same",
+    "example": 30000
+   }
+  ],
+  "paper": "Statement line",
+  "undo": "Match it to a bill, a customer or a deposit; or keep it after 90 days as other income with the owner's name"
+ },
+ {
+  "id": "P-18",
+  "rule": "P-18",
+  "event": "Network fee read from the statement",
+  "when": "When the statement is read",
+  "journal": "EVENT, one for each statement",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6710",
+    "name": "Mobile-money fees",
+    "what": "the network's fee",
+    "amount": "same",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what left the wallet, fee included",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 100000
+   }
+  ],
+  "paper": "Wallet statement",
+  "undo": "Statement read again: only the change is posted"
+ },
+ {
+  "id": "P-19",
+  "rule": "P-19",
+  "event": "Card batch reaches the bank",
+  "when": "When the settlement comes",
+  "journal": "EVENT, one for each batch",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 975000
+   },
+   {
+    "side": "debit",
+    "account": "6720",
+    "name": "Card machine fees",
+    "what": "the bank's fee",
+    "amount": "given",
+    "example": 25000
+   },
+   {
+    "side": "credit",
+    "account": "1140",
+    "name": "Card machine, money on its way",
+    "what": "the batch as the tills took it",
+    "amount": "rest",
+    "example": 1000000
+   }
+  ],
+  "paper": "Settlement advice",
+  "undo": "Chargeback: Dr 1310, Cr 1140, and the customer is chased"
+ },
+ {
+  "id": "P-20",
+  "rule": "P-20",
+  "event": "Bill that a delivery app pays",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1320",
+    "name": "Delivery apps owe us",
+    "what": "the price the guest pays, VAT inside",
+    "amount": "rest",
+    "example": 47200
+   },
+   {
+    "side": "credit",
+    "account": "4210",
+    "name": "Food sold through delivery apps",
+    "what": "app price without VAT",
+    "oneOf": [
+     "4210",
+     "4220"
+    ],
+    "amount": "given",
+    "example": 40000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 7200
+   }
+  ],
+  "paper": "The order typed in, or read from the app",
+  "undo": "Order refused by the app: mirror lines, reason \"app\""
+ },
+ {
+  "id": "P-21",
+  "rule": "P-21",
+  "event": "Delivery app pays out, less its commission",
+  "when": "When the payout comes",
+  "journal": "EVENT, one for each payout",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 3540000
+   },
+   {
+    "side": "debit",
+    "account": "6730",
+    "name": "Delivery app commission",
+    "what": "the app's commission without VAT",
+    "amount": "given",
+    "example": 1000000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 180000
+   },
+   {
+    "side": "credit",
+    "account": "1320",
+    "name": "Delivery apps owe us",
+    "what": "the orders in the payout",
+    "amount": "rest",
+    "example": 4720000
+   }
+  ],
+  "paper": "The app's statement and its tax invoice",
+  "undo": "Correct by the app's next statement"
+ },
+ {
+  "id": "P-22a",
+  "rule": "P-22",
+  "event": "Bill of a guest who pays later",
+  "when": "Day close; then at payment",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the unpaid sum, VAT inside",
+    "amount": "rest",
+    "example": 354000
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 200000
+   },
+   {
+    "side": "credit",
+    "account": "4030",
+    "name": "Beer and cider sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 54000
+   }
+  ],
+  "paper": "The bill, name, phone, limit, who allowed it",
+  "undo": "Wrong customer: move with a new entry, both names kept"
+ },
+ {
+  "id": "P-22b",
+  "rule": "P-22",
+  "event": "He pays his old bill",
+  "when": "Day close; then at payment",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 354000
+   },
+   {
+    "side": "credit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the same debt",
+    "amount": "same",
+    "example": 354000
+   }
+  ],
+  "paper": "The bill, name, phone, limit, who allowed it",
+  "undo": "Wrong customer: move with a new entry, both names kept"
+ },
+ {
+  "id": "P-23a",
+  "rule": "P-23",
+  "event": "Debt written off",
+  "when": "When the owner agrees; VAT after two years",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6985",
+    "name": "Debts not paid",
+    "what": "the debt, or the change in the guess",
+    "amount": "same",
+    "example": 118000
+   },
+   {
+    "side": "credit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the same debt",
+    "amount": "same",
+    "example": 118000
+   }
+  ],
+  "paper": "Letters, calls, the owner's word",
+  "undo": "He pays after all: the last entry below"
+ },
+ {
+  "id": "P-23b",
+  "rule": "P-23",
+  "event": "VAT of a debt claimed back after two years",
+  "when": "When the owner agrees; VAT after two years",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "the VAT stored on those lines",
+    "amount": "same",
+    "example": 18000
+   },
+   {
+    "side": "credit",
+    "account": "6985",
+    "name": "Debts not paid",
+    "what": "the part that came back",
+    "amount": "same",
+    "example": 18000
+   }
+  ],
+  "paper": "Letters, calls, the owner's word",
+  "undo": "He pays after all: the last entry below"
+ },
+ {
+  "id": "P-23c",
+  "rule": "P-23",
+  "event": "Written-off debt is paid after all",
+  "when": "When the owner agrees; VAT after two years",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash counted in",
+    "amount": "rest",
+    "example": 118000
+   },
+   {
+    "side": "credit",
+    "account": "6985",
+    "name": "Debts not paid",
+    "what": "the part that came back",
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 18000
+   }
+  ],
+  "paper": "Letters, calls, the owner's word",
+  "undo": "He pays after all: the last entry below"
+ },
+ {
+  "id": "P-24a",
+  "rule": "P-24",
+  "event": "Invoice sent to a client",
+  "when": "At the invoice; at the payment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1330",
+    "name": "Event and company clients owe us",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 5900000
+   },
+   {
+    "side": "credit",
+    "account": "4120",
+    "name": "Events and private hire",
+    "what": "the event without VAT",
+    "amount": "given",
+    "example": 5000000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 900000
+   }
+  ],
+  "paper": "Tax invoice, bank line, URA certificate",
+  "undo": "No certificate after 60 days: it stays in 1520, marked red, and is asked for"
+ },
+ {
+  "id": "P-24b",
+  "rule": "P-24",
+  "event": "Client pays 6 % less",
+  "when": "At the invoice; at the payment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 5600000
+   },
+   {
+    "side": "debit",
+    "account": "1520",
+    "name": "Tax held from us by clients",
+    "what": "tax held from us, with its certificate",
+    "amount": "given",
+    "example": 300000
+   },
+   {
+    "side": "credit",
+    "account": "1330",
+    "name": "Event and company clients owe us",
+    "what": "the whole invoice",
+    "amount": "rest",
+    "example": 5900000
+   }
+  ],
+  "paper": "Tax invoice, bank line, URA certificate",
+  "undo": "No certificate after 60 days: it stays in 1520, marked red, and is asked for"
+ },
+ {
+  "id": "P-25a",
+  "rule": "P-25",
+  "event": "Deposit taken",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 590000
+   },
+   {
+    "side": "credit",
+    "account": "2210",
+    "name": "Deposits held for bookings",
+    "what": "the deposit without its VAT",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 90000
+   }
+  ],
+  "paper": "Deposit receipt, booking number",
+  "undo": "Taken twice: give it back as below"
+ },
+ {
+  "id": "P-25b",
+  "rule": "P-25",
+  "event": "Deposit used on the bill",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2210",
+    "name": "Deposits held for bookings",
+    "what": "the deposit without its VAT",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 1770000
+   },
+   {
+    "side": "credit",
+    "account": "4120",
+    "name": "Events and private hire",
+    "what": "the event without VAT",
+    "amount": "given",
+    "example": 2000000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line (360,000 less 90,000 already booked)",
+    "amount": "given",
+    "example": 270000
+   }
+  ],
+  "paper": "Deposit receipt, booking number",
+  "undo": "Taken twice: give it back as below"
+ },
+ {
+  "id": "P-25c",
+  "rule": "P-25",
+  "event": "Deposit given back",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2210",
+    "name": "Deposits held for bookings",
+    "what": "the deposit without its VAT",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "debit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "the VAT stored on those lines",
+    "amount": "given",
+    "example": 90000
+   },
+   {
+    "side": "credit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what left the wallet, fee included",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 590000
+   }
+  ],
+  "paper": "Deposit receipt, booking number",
+  "undo": "Taken twice: give it back as below"
+ },
+ {
+  "id": "P-25d",
+  "rule": "P-25",
+  "event": "Deposit kept",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2210",
+    "name": "Deposits held for bookings",
+    "what": "the deposit without its VAT",
+    "amount": "same",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "4420",
+    "name": "Deposits and vouchers kept",
+    "what": "the sum kept, without VAT",
+    "amount": "same",
+    "example": 500000
+   }
+  ],
+  "paper": "Deposit receipt, booking number",
+  "undo": "Taken twice: give it back as below"
+ },
+ {
+  "id": "P-26a",
+  "rule": "P-26",
+  "event": "Voucher sold",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "2220",
+    "name": "Gift vouchers and money on account",
+    "what": "the voucher",
+    "amount": "same",
+    "example": 100000
+   }
+  ],
+  "paper": "Voucher number",
+  "undo": "Void before use: mirror entry"
+ },
+ {
+  "id": "P-26b",
+  "rule": "P-26",
+  "event": "Voucher used",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2220",
+    "name": "Gift vouchers and money on account",
+    "what": "the voucher, or the part used",
+    "amount": "rest",
+    "example": 100000
+   },
+   {
+    "side": "debit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "given",
+    "example": 18000
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 18000
+   }
+  ],
+  "paper": "Voucher number",
+  "undo": "Void before use: mirror entry"
+ },
+ {
+  "id": "P-26c",
+  "rule": "P-26",
+  "event": "Voucher run out",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2220",
+    "name": "Gift vouchers and money on account",
+    "what": "the voucher, or the part used",
+    "amount": "rest",
+    "example": 59000
+   },
+   {
+    "side": "credit",
+    "account": "4420",
+    "name": "Deposits and vouchers kept",
+    "what": "the sum kept, without VAT",
+    "amount": "given",
+    "example": 50000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 9000
+   }
+  ],
+  "paper": "Voucher number",
+  "undo": "Void before use: mirror entry"
+ },
+ {
+  "id": "P-27a",
+  "rule": "P-27",
+  "event": "Ticket sold before the night",
+  "when": "At the moment; then on the night",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 4720000
+   },
+   {
+    "side": "credit",
+    "account": "2240",
+    "name": "Ticket money for nights to come",
+    "what": "tickets without VAT",
+    "amount": "given",
+    "example": 4000000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 720000
+   }
+  ],
+  "paper": "Ticket batch, event",
+  "undo": "Night cancelled: Dr 2240, Dr 2110, Cr the way it was paid"
+ },
+ {
+  "id": "P-27b",
+  "rule": "P-27",
+  "event": "The night happens: tickets are earned",
+  "when": "At the moment; then on the night",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2240",
+    "name": "Ticket money for nights to come",
+    "what": "those tickets without VAT",
+    "amount": "same",
+    "example": 4000000
+   },
+   {
+    "side": "credit",
+    "account": "4130",
+    "name": "Tickets and gate",
+    "what": "tickets without VAT",
+    "amount": "same",
+    "example": 4000000
+   }
+  ],
+  "paper": "Ticket batch, event",
+  "undo": "Night cancelled: Dr 2240, Dr 2110, Cr the way it was paid"
+ },
+ {
+  "id": "P-27c",
+  "rule": "P-27",
+  "event": "Ticket sold through a payment company",
+  "when": "At the moment; then on the night",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1145",
+    "name": "Online payments on their way",
+    "what": "what the guest paid",
+    "amount": "rest",
+    "example": 1180000
+   },
+   {
+    "side": "credit",
+    "account": "2240",
+    "name": "Ticket money for nights to come",
+    "what": "tickets without VAT",
+    "amount": "given",
+    "example": 1000000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 180000
+   }
+  ],
+  "paper": "Ticket batch, event",
+  "undo": "Night cancelled: Dr 2240, Dr 2110, Cr the way it was paid"
+ },
+ {
+  "id": "P-27d",
+  "rule": "P-27",
+  "event": "The payment company pays out",
+  "when": "At the moment; then on the night",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 1144600
+   },
+   {
+    "side": "debit",
+    "account": "6710",
+    "name": "Mobile-money fees",
+    "what": "the network's fee",
+    "amount": "given",
+    "example": 35400
+   },
+   {
+    "side": "credit",
+    "account": "1145",
+    "name": "Online payments on their way",
+    "what": "the same sum",
+    "amount": "rest",
+    "example": 1180000
+   }
+  ],
+  "paper": "Ticket batch, event",
+  "undo": "Night cancelled: Dr 2240, Dr 2110, Cr the way it was paid"
+ },
+ {
+  "id": "P-27e",
+  "rule": "P-27",
+  "event": "Ticket money given back before the night",
+  "when": "At the moment; then on the night",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2240",
+    "name": "Ticket money for nights to come",
+    "what": "those tickets without VAT",
+    "amount": "given",
+    "example": 20000
+   },
+   {
+    "side": "debit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "the VAT stored on those lines",
+    "amount": "given",
+    "example": 3600
+   },
+   {
+    "side": "credit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what left the wallet, fee included",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 23600
+   }
+  ],
+  "paper": "Ticket batch, event",
+  "undo": "Night cancelled: Dr 2240, Dr 2110, Cr the way it was paid"
+ },
+ {
+  "id": "P-28",
+  "rule": "P-28",
+  "event": "Float or change money into a till",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1013",
+    "name": "Garden bar till, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 300000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 300000
+   }
+  ],
+  "paper": "Float slip, two names",
+  "undo": "Mirror entry by the same two people"
+ },
+ {
+  "id": "P-29a",
+  "rule": "P-29",
+  "event": "Till short",
+  "when": "When the till is signed",
+  "journal": "EVENT, one for each till",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6990",
+    "name": "Cash over and short",
+    "what": "what is missing",
+    "amount": "same",
+    "example": 5000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 5000
+   }
+  ],
+  "paper": "Blind count sheet",
+  "undo": "Money found later: a new entry the other way"
+ },
+ {
+  "id": "P-29b",
+  "rule": "P-29",
+  "event": "Till over",
+  "when": "When the till is signed",
+  "journal": "EVENT, one for each till",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1011",
+    "name": "Till 2, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 2000
+   },
+   {
+    "side": "credit",
+    "account": "6990",
+    "name": "Cash over and short",
+    "what": "what is too much, or repaid",
+    "amount": "same",
+    "example": 2000
+   }
+  ],
+  "paper": "Blind count sheet",
+  "undo": "Money found later: a new entry the other way"
+ },
+ {
+  "id": "P-29c",
+  "rule": "P-29",
+  "event": "Safe or drop short",
+  "when": "When the till is signed",
+  "journal": "EVENT, one for each till",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6990",
+    "name": "Cash over and short",
+    "what": "what is missing",
+    "amount": "same",
+    "example": 10000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 10000
+   }
+  ],
+  "paper": "Blind count sheet",
+  "undo": "Money found later: a new entry the other way"
+ },
+ {
+  "id": "P-30a",
+  "rule": "P-30",
+  "event": "Paid out of the drawer, no VAT paper",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6390",
+    "name": "Transport and boda",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 8000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 8000
+   }
+  ],
+  "paper": "Pay-out slip, photo of the receipt",
+  "undo": "New entry; the slip stays"
+ },
+ {
+  "id": "P-30b",
+  "rule": "P-30",
+  "event": "Paid out of the drawer, with fiscal receipt",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6820",
+    "name": "Repairs, building",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 50000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 9000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "rest",
+    "example": 59000
+   }
+  ],
+  "paper": "Pay-out slip, photo of the receipt",
+  "undo": "New entry; the slip stays"
+ },
+ {
+  "id": "P-30c",
+  "rule": "P-30",
+  "event": "Paid out of the drawer, word not known",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1435",
+    "name": "Paid out, not sorted yet",
+    "what": "the pay-out",
+    "amount": "same",
+    "example": 25000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 25000
+   }
+  ],
+  "paper": "Pay-out slip, photo of the receipt",
+  "undo": "New entry; the slip stays"
+ },
+ {
+  "id": "P-30d",
+  "rule": "P-30",
+  "event": "That pay-out is placed",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5020",
+    "name": "Soft drinks used",
+    "what": "recipe cost frozen on the lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "same",
+    "example": 25000
+   },
+   {
+    "side": "credit",
+    "account": "1435",
+    "name": "Paid out, not sorted yet",
+    "what": "the same pay-out",
+    "amount": "same",
+    "example": 25000
+   }
+  ],
+  "paper": "Pay-out slip, photo of the receipt",
+  "undo": "New entry; the slip stays"
+ },
+ {
+  "id": "P-31",
+  "rule": "P-31",
+  "event": "Cash from the drawer to the safe",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash counted in",
+    "amount": "same",
+    "example": 800000
+   },
+   {
+    "side": "credit",
+    "account": "1012",
+    "name": "Main bar till, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 800000
+   }
+  ],
+  "paper": "Drop slip, two names",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-32a",
+  "rule": "P-32",
+  "event": "Cash leaves for the bank",
+  "when": "When it leaves; when the bank has it",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1040",
+    "name": "Cash on its way to the bank",
+    "what": "cash that left the safe",
+    "amount": "same",
+    "example": 12000000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 12000000
+   }
+  ],
+  "paper": "Bank slip",
+  "undo": "Bank refuses notes: Dr 1020, Cr 1040"
+ },
+ {
+  "id": "P-32b",
+  "rule": "P-32",
+  "event": "The bank has counted it",
+  "when": "When it leaves; when the bank has it",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 11980000
+   },
+   {
+    "side": "debit",
+    "account": "6990",
+    "name": "Cash over and short",
+    "what": "what is missing",
+    "amount": "given",
+    "example": 20000
+   },
+   {
+    "side": "credit",
+    "account": "1040",
+    "name": "Cash on its way to the bank",
+    "what": "the same cash",
+    "amount": "rest",
+    "example": 12000000
+   }
+  ],
+  "paper": "Bank slip",
+  "undo": "Bank refuses notes: Dr 1020, Cr 1040"
+ },
+ {
+  "id": "P-33a",
+  "rule": "P-33",
+  "event": "Money moved between our own accounts",
+  "when": "When the statement is read",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 10000000
+   },
+   {
+    "side": "credit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what left the wallet, fee included",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 10000000
+   }
+  ],
+  "paper": "Wallet and bank statements",
+  "undo": "Correct by statement"
+ },
+ {
+  "id": "P-33b",
+  "rule": "P-33",
+  "event": "Cash drawn from a wallet",
+  "when": "When the statement is read",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash counted in",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "debit",
+    "account": "6710",
+    "name": "Mobile-money fees",
+    "what": "the network's fee",
+    "amount": "given",
+    "example": 8000
+   },
+   {
+    "side": "debit",
+    "account": "6740",
+    "name": "Tax on taking cash out of a wallet",
+    "what": "0.5 % of the cash drawn",
+    "amount": "given",
+    "example": 2500
+   },
+   {
+    "side": "credit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what left the wallet, fee included",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 510500
+   }
+  ],
+  "paper": "Wallet and bank statements",
+  "undo": "Correct by statement"
+ },
+ {
+  "id": "P-34a",
+  "rule": "P-34",
+  "event": "Petty cash spent",
+  "when": "Each voucher; then the top-up",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6330",
+    "name": "Cleaning materials",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 150000
+   },
+   {
+    "side": "debit",
+    "account": "6970",
+    "name": "Office stationery",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 85000
+   },
+   {
+    "side": "debit",
+    "account": "6390",
+    "name": "Transport and boda",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 150000
+   },
+   {
+    "side": "credit",
+    "account": "1030",
+    "name": "Petty cash box",
+    "what": "the voucher",
+    "amount": "rest",
+    "example": 385000
+   }
+  ],
+  "paper": "Vouchers with photos",
+  "undo": "New voucher"
+ },
+ {
+  "id": "P-34b",
+  "rule": "P-34",
+  "event": "Petty cash filled up",
+  "when": "Each voucher; then the top-up",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1030",
+    "name": "Petty cash box",
+    "what": "the vouchers since the last filling",
+    "amount": "same",
+    "example": 385000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 385000
+   }
+  ],
+  "paper": "Vouchers with photos",
+  "undo": "New voucher"
+ },
+ {
+  "id": "P-35",
+  "rule": "P-35",
+  "event": "Tips paid out",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2320",
+    "name": "Tips held for staff",
+    "what": "the tips paid, or the tip that never came",
+    "amount": "same",
+    "example": 40000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 40000
+   }
+  ],
+  "paper": "Tip slip signed by the waiter",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-36a",
+  "rule": "P-36",
+  "event": "Bill paid in dollars",
+  "when": "Day close; when changed; month end",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1050",
+    "name": "Foreign notes in the safe",
+    "what": "the notes at the rate of the bill",
+    "amount": "rest",
+    "example": 180000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "given",
+    "example": 3000
+   },
+   {
+    "side": "credit",
+    "account": "4030",
+    "name": "Beer and cider sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 150000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 27000
+   }
+  ],
+  "paper": "Bill with the rate of the day",
+  "undo": "As P-12, given back in shillings"
+ },
+ {
+  "id": "P-36b",
+  "rule": "P-36",
+  "event": "Dollars changed at the bureau",
+  "when": "Day close; when changed; month end",
+  "journal": "DAY-SALES, then EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash counted in",
+    "amount": "rest",
+    "example": 182500
+   },
+   {
+    "side": "credit",
+    "account": "1050",
+    "name": "Foreign notes in the safe",
+    "what": "the same value",
+    "amount": "given",
+    "example": 180000
+   },
+   {
+    "side": "credit",
+    "account": "8030",
+    "name": "Exchange differences",
+    "what": "gain; debit for a loss",
+    "amount": "given",
+    "example": 2500
+   }
+  ],
+  "paper": "Bill with the rate of the day",
+  "undo": "As P-12, given back in shillings"
+ },
+ {
+  "id": "P-37a",
+  "rule": "P-37",
+  "event": "Goods taken in, price known",
+  "when": "When the receiver signs; when the accountant accepts the invoice",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 2000000
+   },
+   {
+    "side": "credit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods at the order's price",
+    "amount": "same",
+    "example": 2000000
+   }
+  ],
+  "paper": "Delivery note; tax invoice with fiscal number",
+  "undo": "P-41, or a new delivery note"
+ },
+ {
+  "id": "P-37b",
+  "rule": "P-37",
+  "event": "Invoice accepted, with fiscal number",
+  "when": "When the receiver signs; when the accountant accepts the invoice",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods as they were taken in",
+    "amount": "given",
+    "example": 2000000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 360000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 2360000
+   }
+  ],
+  "paper": "Delivery note; tax invoice with fiscal number",
+  "undo": "P-41, or a new delivery note"
+ },
+ {
+  "id": "P-37c",
+  "rule": "P-37",
+  "event": "Fresh goods taken in, no VAT",
+  "when": "When the receiver signs; when the accountant accepts the invoice",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 600000
+   },
+   {
+    "side": "credit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods at the order's price",
+    "amount": "same",
+    "example": 600000
+   }
+  ],
+  "paper": "Delivery note; tax invoice with fiscal number",
+  "undo": "P-41, or a new delivery note"
+ },
+ {
+  "id": "P-37d",
+  "rule": "P-37",
+  "event": "Paper of fresh goods accepted",
+  "when": "When the receiver signs; when the accountant accepts the invoice",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods as they were taken in",
+    "amount": "same",
+    "example": 600000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "same",
+    "example": 600000
+   }
+  ],
+  "paper": "Delivery note; tax invoice with fiscal number",
+  "undo": "P-41, or a new delivery note"
+ },
+ {
+  "id": "P-38a",
+  "rule": "P-38",
+  "event": "Goods taken in, invoice without fiscal number to come",
+  "when": "When the receiver signs; when the number comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1650",
+    "name": "Cleaning and other supplies stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods at the order's price",
+    "amount": "same",
+    "example": 500000
+   }
+  ],
+  "paper": "Bill; later the fiscal number",
+  "undo": "Number was wrong: back to 1515"
+ },
+ {
+  "id": "P-38b",
+  "rule": "P-38",
+  "event": "Invoice accepted, VAT without fiscal number",
+  "when": "When the receiver signs; when the number comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods as they were taken in",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "debit",
+    "account": "1515",
+    "name": "VAT on what we buy, waiting for the fiscal number",
+    "what": "VAT with no fiscal number yet",
+    "amount": "given",
+    "example": 90000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 590000
+   }
+  ],
+  "paper": "Bill; later the fiscal number",
+  "undo": "Number was wrong: back to 1515"
+ },
+ {
+  "id": "P-38c",
+  "rule": "P-38",
+  "event": "The fiscal number comes",
+  "when": "When the receiver signs; when the number comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "same",
+    "example": 90000
+   },
+   {
+    "side": "credit",
+    "account": "1515",
+    "name": "VAT on what we buy, waiting for the fiscal number",
+    "what": "the same VAT",
+    "amount": "same",
+    "example": 90000
+   }
+  ],
+  "paper": "Bill; later the fiscal number",
+  "undo": "Number was wrong: back to 1515"
+ },
+ {
+  "id": "P-38d",
+  "rule": "P-38",
+  "event": "Six months without a fiscal number",
+  "when": "When the receiver signs; when the number comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6330",
+    "name": "Cleaning materials",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 90000
+   },
+   {
+    "side": "credit",
+    "account": "1515",
+    "name": "VAT on what we buy, waiting for the fiscal number",
+    "what": "the same VAT",
+    "amount": "same",
+    "example": 90000
+   }
+  ],
+  "paper": "Bill; later the fiscal number",
+  "undo": "Number was wrong: back to 1515"
+ },
+ {
+  "id": "P-39a",
+  "rule": "P-39",
+  "event": "Goods taken in before their paper",
+  "when": "When the receiver signs; when the bill comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1622",
+    "name": "Spirits stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 1500000
+   },
+   {
+    "side": "credit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods at the order's price",
+    "amount": "same",
+    "example": 1500000
+   }
+  ],
+  "paper": "Goods received note; then the bill",
+  "undo": "Counted wrong: new note"
+ },
+ {
+  "id": "P-39b",
+  "rule": "P-39",
+  "event": "The paper comes and agrees",
+  "when": "When the receiver signs; when the bill comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods as they were taken in",
+    "amount": "given",
+    "example": 1500000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 270000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 1770000
+   }
+  ],
+  "paper": "Goods received note; then the bill",
+  "undo": "Counted wrong: new note"
+ },
+ {
+  "id": "P-40a",
+  "rule": "P-40",
+  "event": "Invoice accepted at another price",
+  "when": "When the accountant accepts the bill",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods as they were taken in",
+    "amount": "given",
+    "example": 1500000
+   },
+   {
+    "side": "debit",
+    "account": "1622",
+    "name": "Spirits stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 60000
+   },
+   {
+    "side": "debit",
+    "account": "5610",
+    "name": "Price changes after the goods were used",
+    "what": "price difference on what was already used",
+    "amount": "given",
+    "example": 40000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 288000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 1888000
+   }
+  ],
+  "paper": "Order, note and bill side by side",
+  "undo": "Supplier's credit note: P-41"
+ },
+ {
+  "id": "P-40b",
+  "rule": "P-40",
+  "event": "Invoice asks for more than came",
+  "when": "When the accountant accepts the bill",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods as they were taken in",
+    "amount": "given",
+    "example": 576000
+   },
+   {
+    "side": "debit",
+    "account": "1465",
+    "name": "Suppliers owe us",
+    "what": "what he owes us, without VAT",
+    "amount": "given",
+    "example": 128000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 704000
+   }
+  ],
+  "paper": "Order, note and bill side by side",
+  "undo": "Supplier's credit note: P-41"
+ },
+ {
+  "id": "P-41a",
+  "rule": "P-41",
+  "event": "Goods sent back",
+  "when": "When the driver signs; when the credit note comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1465",
+    "name": "Suppliers owe us",
+    "what": "what he owes us, without VAT",
+    "amount": "same",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 100000
+   }
+  ],
+  "paper": "Return note; supplier's credit note",
+  "undo": "Goods come back: mirror entry"
+ },
+ {
+  "id": "P-41b",
+  "rule": "P-41",
+  "event": "Supplier's credit note",
+  "when": "When the driver signs; when the credit note comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "rest",
+    "example": 118000
+   },
+   {
+    "side": "credit",
+    "account": "1465",
+    "name": "Suppliers owe us",
+    "what": "the claim",
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT given back, or taken into the month's VAT",
+    "amount": "given",
+    "example": 18000
+   }
+  ],
+  "paper": "Return note; supplier's credit note",
+  "undo": "Goods come back: mirror entry"
+ },
+ {
+  "id": "P-41c",
+  "rule": "P-41",
+  "event": "Supplier refuses the claim",
+  "when": "When the driver signs; when the credit note comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5320",
+    "name": "Drinks thrown away or broken",
+    "what": "what was lost, at cost",
+    "oneOf": [
+     "5310",
+     "5320"
+    ],
+    "amount": "same",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "1465",
+    "name": "Suppliers owe us",
+    "what": "the claim",
+    "amount": "same",
+    "example": 100000
+   }
+  ],
+  "paper": "Return note; supplier's credit note",
+  "undo": "Goods come back: mirror entry"
+ },
+ {
+  "id": "P-41d",
+  "rule": "P-41",
+  "event": "Supplier pays the claim in money",
+  "when": "When the driver signs; when the credit note comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "rest",
+    "example": 118000
+   },
+   {
+    "side": "credit",
+    "account": "1465",
+    "name": "Suppliers owe us",
+    "what": "the claim",
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT given back, or taken into the month's VAT",
+    "amount": "given",
+    "example": 18000
+   }
+  ],
+  "paper": "Return note; supplier's credit note",
+  "undo": "Goods come back: mirror entry"
+ },
+ {
+  "id": "P-42a",
+  "rule": "P-42",
+  "event": "Crates come, deposit charged",
+  "when": "With each delivery",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1470",
+    "name": "Crates and bottles, deposits we paid",
+    "what": "crates x deposit",
+    "amount": "same",
+    "example": 480000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "same",
+    "example": 480000
+   }
+  ],
+  "paper": "Delivery note, crate lines",
+  "undo": "Count again; new line"
+ },
+ {
+  "id": "P-42b",
+  "rule": "P-42",
+  "event": "Empties given back",
+  "when": "With each delivery",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "same",
+    "example": 420000
+   },
+   {
+    "side": "credit",
+    "account": "1470",
+    "name": "Crates and bottles, deposits we paid",
+    "what": "crates or bottles x deposit",
+    "amount": "same",
+    "example": 420000
+   }
+  ],
+  "paper": "Delivery note, crate lines",
+  "undo": "Count again; new line"
+ },
+ {
+  "id": "P-42c",
+  "rule": "P-42",
+  "event": "Crates or bottles lost, deposit paid",
+  "when": "With each delivery",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5520",
+    "name": "Crates and bottles lost",
+    "what": "crates or bottles x deposit",
+    "amount": "same",
+    "example": 60000
+   },
+   {
+    "side": "credit",
+    "account": "1470",
+    "name": "Crates and bottles, deposits we paid",
+    "what": "crates or bottles x deposit",
+    "amount": "same",
+    "example": 60000
+   }
+  ],
+  "paper": "Delivery note, crate lines",
+  "undo": "Count again; new line"
+ },
+ {
+  "id": "P-42d",
+  "rule": "P-42",
+  "event": "Lent crates lost",
+  "when": "With each delivery",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5520",
+    "name": "Crates and bottles lost",
+    "what": "crates or bottles x deposit",
+    "amount": "same",
+    "example": 12000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "same",
+    "example": 12000
+   }
+  ],
+  "paper": "Delivery note, crate lines",
+  "undo": "Count again; new line"
+ },
+ {
+  "id": "P-43a",
+  "rule": "P-43",
+  "event": "Cash given to somebody to buy",
+  "when": "When the cash leaves; when it is counted in",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1430",
+    "name": "Cash out with the buyer",
+    "what": "cash in his hands",
+    "amount": "same",
+    "example": 800000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 800000
+   }
+  ],
+  "paper": "Market sheet, two PINs, photo",
+  "undo": "New sheet"
+ },
+ {
+  "id": "P-43b",
+  "rule": "P-43",
+  "event": "Goods and change counted in",
+  "when": "When the cash leaves; when it is counted in",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 730000
+   },
+   {
+    "side": "debit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash counted in",
+    "amount": "given",
+    "example": 65000
+   },
+   {
+    "side": "debit",
+    "account": "6990",
+    "name": "Cash over and short",
+    "what": "what is missing",
+    "amount": "given",
+    "example": 5000
+   },
+   {
+    "side": "credit",
+    "account": "1430",
+    "name": "Cash out with the buyer",
+    "what": "all he was given",
+    "amount": "rest",
+    "example": 800000
+   }
+  ],
+  "paper": "Market sheet, two PINs, photo",
+  "undo": "New sheet"
+ },
+ {
+  "id": "P-44a",
+  "rule": "P-44",
+  "event": "Stock used by what was sold",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5010",
+    "name": "Food used",
+    "what": "recipe cost frozen on the lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "given",
+    "example": 33000
+   },
+   {
+    "side": "debit",
+    "account": "5030",
+    "name": "Beer and cider used",
+    "what": "recipe cost frozen on the lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "given",
+    "example": 22500
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "rest",
+    "example": 33000
+   },
+   {
+    "side": "credit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 22500
+   }
+  ],
+  "paper": "The recipe frozen on each line",
+  "undo": "Sale undone: the plate was made, so its cost becomes waste (P-10)"
+ },
+ {
+  "id": "P-44b",
+  "rule": "P-44",
+  "event": "Packing used by a take-away",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5130",
+    "name": "Packaging used",
+    "what": "boxes and bags used, at cost",
+    "amount": "same",
+    "example": 1200
+   },
+   {
+    "side": "credit",
+    "account": "1640",
+    "name": "Packaging stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 1200
+   }
+  ],
+  "paper": "The recipe frozen on each line",
+  "undo": "Sale undone: the plate was made, so its cost becomes waste (P-10)"
+ },
+ {
+  "id": "P-45a",
+  "rule": "P-45",
+  "event": "Batch made",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1660",
+    "name": "Batches made in the kitchen",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 64000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 64000
+   }
+  ],
+  "paper": "Batch sheet: what went in, what came out",
+  "undo": "New batch sheet"
+ },
+ {
+  "id": "P-45b",
+  "rule": "P-45",
+  "event": "Batch used",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5010",
+    "name": "Food used",
+    "what": "recipe cost frozen on the lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "same",
+    "example": 6400
+   },
+   {
+    "side": "credit",
+    "account": "1660",
+    "name": "Batches made in the kitchen",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 6400
+   }
+  ],
+  "paper": "Batch sheet: what went in, what came out",
+  "undo": "New batch sheet"
+ },
+ {
+  "id": "P-46",
+  "rule": "P-46",
+  "event": "Thrown away",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5310",
+    "name": "Food thrown away",
+    "what": "what was lost, at cost",
+    "oneOf": [
+     "5310",
+     "5320"
+    ],
+    "amount": "same",
+    "example": 22000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 22000
+   }
+  ],
+  "paper": "Waste sheet with reason, photo above a limit",
+  "undo": "New sheet"
+ },
+ {
+  "id": "P-47a",
+  "rule": "P-47",
+  "event": "Bottle broken",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5320",
+    "name": "Drinks thrown away or broken",
+    "what": "what was lost, at cost",
+    "oneOf": [
+     "5310",
+     "5320"
+    ],
+    "amount": "same",
+    "example": 85000
+   },
+   {
+    "side": "credit",
+    "account": "1622",
+    "name": "Spirits stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 85000
+   }
+  ],
+  "paper": "Breakage slip",
+  "undo": "New slip"
+ },
+ {
+  "id": "P-47b",
+  "rule": "P-47",
+  "event": "Full returnable bottle broken",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5320",
+    "name": "Drinks thrown away or broken",
+    "what": "what was lost, at cost",
+    "oneOf": [
+     "5310",
+     "5320"
+    ],
+    "amount": "given",
+    "example": 3200
+   },
+   {
+    "side": "debit",
+    "account": "5520",
+    "name": "Crates and bottles lost",
+    "what": "crates or bottles x deposit",
+    "amount": "given",
+    "example": 600
+   },
+   {
+    "side": "credit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "rest",
+    "example": 3200
+   },
+   {
+    "side": "credit",
+    "account": "1470",
+    "name": "Crates and bottles, deposits we paid",
+    "what": "crates or bottles x deposit",
+    "amount": "given",
+    "example": 600
+   }
+  ],
+  "paper": "Breakage slip",
+  "undo": "New slip"
+ },
+ {
+  "id": "P-47c",
+  "rule": "P-47",
+  "event": "Glasses or plates broken",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6350",
+    "name": "Glasses and plates broken",
+    "what": "pieces x cost",
+    "amount": "same",
+    "example": 36000
+   },
+   {
+    "side": "credit",
+    "account": "1880",
+    "name": "Glasses, plates and cutlery",
+    "what": "pieces x cost",
+    "amount": "same",
+    "example": 36000
+   }
+  ],
+  "paper": "Breakage slip",
+  "undo": "New slip"
+ },
+ {
+  "id": "P-48a",
+  "rule": "P-48",
+  "event": "Count accepted, less than the page",
+  "when": "When another person accepts it; a \"found\" or \"missing\" at the day close",
+  "journal": "EVENT, one for each count",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5420",
+    "name": "Drinks count differences",
+    "what": "missing x average cost",
+    "oneOf": [
+     "5410",
+     "5420"
+    ],
+    "amount": "same",
+    "example": 15000
+   },
+   {
+    "side": "credit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 15000
+   }
+  ],
+  "paper": "Count sheet, bottle level, keg, sold-out mark; accepted by another person",
+  "undo": "Count again: only the change"
+ },
+ {
+  "id": "P-48b",
+  "rule": "P-48",
+  "event": "Count accepted, more than the page",
+  "when": "When another person accepts it; a \"found\" or \"missing\" at the day close",
+  "journal": "EVENT, one for each count",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 9000
+   },
+   {
+    "side": "credit",
+    "account": "5410",
+    "name": "Food count differences",
+    "what": "found x average cost",
+    "oneOf": [
+     "5410",
+     "5420"
+    ],
+    "amount": "same",
+    "example": 9000
+   }
+  ],
+  "paper": "Count sheet, bottle level, keg, sold-out mark; accepted by another person",
+  "undo": "Count again: only the change"
+ },
+ {
+  "id": "P-49a",
+  "rule": "P-49",
+  "event": "Load leaves for another branch",
+  "when": "When both sides signed",
+  "journal": "NONE, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1680",
+    "name": "Stock on its way between branches",
+    "what": "the load at cost (branch A)",
+    "amount": "same",
+    "example": 400000
+   },
+   {
+    "side": "credit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x average cost of that minute (branch A)",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 400000
+   }
+  ],
+  "paper": "Trip note with three names",
+  "undo": "New trip back"
+ },
+ {
+  "id": "P-49b",
+  "rule": "P-49",
+  "event": "Branch signs for it",
+  "when": "When both sides signed",
+  "journal": "NONE, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x cost without claimable VAT (branch B)",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 400000
+   },
+   {
+    "side": "credit",
+    "account": "1680",
+    "name": "Stock on its way between branches",
+    "what": "the whole load (branch B)",
+    "amount": "same",
+    "example": 400000
+   }
+  ],
+  "paper": "Trip note with three names",
+  "undo": "New trip back"
+ },
+ {
+  "id": "P-49c",
+  "rule": "P-49",
+  "event": "Load comes short",
+  "when": "When both sides signed",
+  "journal": "NONE, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x cost without claimable VAT (branch B)",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 2100000
+   },
+   {
+    "side": "debit",
+    "account": "5420",
+    "name": "Drinks count differences",
+    "what": "missing x average cost (reason: on the road)",
+    "oneOf": [
+     "5410",
+     "5420"
+    ],
+    "amount": "given",
+    "example": 84000
+   },
+   {
+    "side": "credit",
+    "account": "1680",
+    "name": "Stock on its way between branches",
+    "what": "the whole load",
+    "amount": "rest",
+    "example": 2184000
+   }
+  ],
+  "paper": "Trip note with three names",
+  "undo": "New trip back"
+ },
+ {
+  "id": "P-49d",
+  "rule": "P-49",
+  "event": "Equipment moves to another branch",
+  "when": "When both sides signed",
+  "journal": "NONE, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1850",
+    "name": "Generator, power and cold rooms",
+    "what": "the price without VAT (branch B)",
+    "oneOf": [
+     "1810",
+     "1820",
+     "1830",
+     "1840",
+     "1850",
+     "1860",
+     "1870"
+    ],
+    "amount": "rest",
+    "example": 5000000
+   },
+   {
+    "side": "debit",
+    "account": "1915",
+    "name": "Generator and cooling, used up so far",
+    "what": "all wear so far (branch A)",
+    "oneOf": [
+     "1911",
+     "1912",
+     "1913",
+     "1914",
+     "1915",
+     "1916",
+     "1917"
+    ],
+    "amount": "given",
+    "example": 1500000
+   },
+   {
+    "side": "credit",
+    "account": "1850",
+    "name": "Generator, power and cold rooms",
+    "what": "what it cost (branch A)",
+    "oneOf": [
+     "1810",
+     "1820",
+     "1830",
+     "1840",
+     "1850",
+     "1860",
+     "1870"
+    ],
+    "amount": "given",
+    "example": 5000000
+   },
+   {
+    "side": "credit",
+    "account": "1915",
+    "name": "Generator and cooling, used up so far",
+    "what": "cost / months of life (branch B)",
+    "oneOf": [
+     "1911",
+     "1912",
+     "1913",
+     "1914",
+     "1915",
+     "1916",
+     "1917"
+    ],
+    "amount": "given",
+    "example": 1500000
+   }
+  ],
+  "paper": "Trip note with three names",
+  "undo": "New trip back"
+ },
+ {
+  "id": "P-49e",
+  "rule": "P-49",
+  "event": "Stock sold to the owner's other company",
+  "when": "When both sides signed",
+  "journal": "NONE, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1490",
+    "name": "Our other branch or company owes us",
+    "what": "the price, VAT inside",
+    "amount": "rest",
+    "example": 472000
+   },
+   {
+    "side": "credit",
+    "account": "4160",
+    "name": "Stock sold to our other company",
+    "what": "the price between the companies, without VAT",
+    "amount": "given",
+    "example": 400000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 72000
+   }
+  ],
+  "paper": "Trip note with three names",
+  "undo": "New trip back"
+ },
+ {
+  "id": "P-49f",
+  "rule": "P-49",
+  "event": "Cost of that stock",
+  "when": "When both sides signed",
+  "journal": "NONE, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5140",
+    "name": "Cost of stock sold to our other company",
+    "what": "the stock at cost",
+    "amount": "same",
+    "example": 400000
+   },
+   {
+    "side": "credit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 400000
+   }
+  ],
+  "paper": "Trip note with three names",
+  "undo": "New trip back"
+ },
+ {
+  "id": "P-50",
+  "rule": "P-50",
+  "event": "Supplies taken to be used",
+  "when": "Day close",
+  "journal": "DAY-STOCK",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6330",
+    "name": "Cleaning materials",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 120000
+   },
+   {
+    "side": "debit",
+    "account": "6310",
+    "name": "Cooking gas",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 180000
+   },
+   {
+    "side": "credit",
+    "account": "1650",
+    "name": "Cleaning and other supplies stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 120000
+   },
+   {
+    "side": "credit",
+    "account": "1670",
+    "name": "Gas, charcoal and fuel in store",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "rest",
+    "example": 180000
+   }
+  ],
+  "paper": "Issue note",
+  "undo": "Returned: mirror entry"
+ },
+ {
+  "id": "P-51a",
+  "rule": "P-51",
+  "event": "Supplier paid from the safe",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "same",
+    "example": 600000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 600000
+   }
+  ],
+  "paper": "Payment slip, two names",
+  "undo": "Payment bounced: mirror entry, bill open again"
+ },
+ {
+  "id": "P-51b",
+  "rule": "P-51",
+  "event": "Supplier paid by mobile money",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "debit",
+    "account": "6710",
+    "name": "Mobile-money fees",
+    "what": "the network's fee",
+    "amount": "given",
+    "example": 5000
+   },
+   {
+    "side": "credit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what left the wallet, fee included",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 505000
+   }
+  ],
+  "paper": "Payment slip, two names",
+  "undo": "Payment bounced: mirror entry, bill open again"
+ },
+ {
+  "id": "P-51c",
+  "rule": "P-51",
+  "event": "Supplier paid by the bank, or by cheque on its date",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "given",
+    "example": 2360000
+   },
+   {
+    "side": "debit",
+    "account": "6980",
+    "name": "Bank charges",
+    "what": "the bank's fee",
+    "amount": "given",
+    "example": 3000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "rest",
+    "example": 2363000
+   }
+  ],
+  "paper": "Payment slip, two names",
+  "undo": "Payment bounced: mirror entry, bill open again"
+ },
+ {
+  "id": "P-52a",
+  "rule": "P-52",
+  "event": "Supplier paid with 6 % held",
+  "when": "At payment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "rest",
+    "example": 2360000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 2240000
+   },
+   {
+    "side": "credit",
+    "account": "2160",
+    "name": "Tax we held from suppliers",
+    "what": "6 % of the price without VAT",
+    "amount": "given",
+    "example": 120000
+   }
+  ],
+  "paper": "Payment slip and certificate",
+  "undo": "Before filing: mirror. After: next return"
+ },
+ {
+  "id": "P-52b",
+  "rule": "P-52",
+  "event": "Professional fee invoice accepted",
+  "when": "At payment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6940",
+    "name": "Accountant and auditor",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 1000000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 180000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 1180000
+   }
+  ],
+  "paper": "Payment slip and certificate",
+  "undo": "Before filing: mirror. After: next return"
+ },
+ {
+  "id": "P-52c",
+  "rule": "P-52",
+  "event": "Professional fee paid with 6 % held",
+  "when": "At payment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "rest",
+    "example": 1180000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 1120000
+   },
+   {
+    "side": "credit",
+    "account": "2160",
+    "name": "Tax we held from suppliers",
+    "what": "6 % of the price without VAT",
+    "amount": "given",
+    "example": 60000
+   }
+  ],
+  "paper": "Payment slip and certificate",
+  "undo": "Before filing: mirror. After: next return"
+ },
+ {
+  "id": "P-53a",
+  "rule": "P-53",
+  "event": "Performer paid on the night",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6510",
+    "name": "DJs, bands and MCs",
+    "what": "the price without VAT",
+    "amount": "rest",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "given",
+    "example": 470000
+   },
+   {
+    "side": "credit",
+    "account": "2161",
+    "name": "Tax we held from performers",
+    "what": "6 % of the fee",
+    "amount": "given",
+    "example": 30000
+   }
+  ],
+  "paper": "Pay-out slip, TIN or ID, certificate",
+  "undo": "Mirror entry before the 15th"
+ },
+ {
+  "id": "P-53b",
+  "rule": "P-53",
+  "event": "Performer agreed, to be paid later",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6510",
+    "name": "DJs, bands and MCs",
+    "what": "the price without VAT",
+    "amount": "same",
+    "example": 2000000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "same",
+    "example": 2000000
+   }
+  ],
+  "paper": "Pay-out slip, TIN or ID, certificate",
+  "undo": "Mirror entry before the 15th"
+ },
+ {
+  "id": "P-53c",
+  "rule": "P-53",
+  "event": "Performer paid later",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "rest",
+    "example": 2000000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 1880000
+   },
+   {
+    "side": "credit",
+    "account": "2161",
+    "name": "Tax we held from performers",
+    "what": "6 % of the fee",
+    "amount": "given",
+    "example": 120000
+   }
+  ],
+  "paper": "Pay-out slip, TIN or ID, certificate",
+  "undo": "Mirror entry before the 15th"
+ },
+ {
+  "id": "P-54a",
+  "rule": "P-54",
+  "event": "Supplier paid before the goods",
+  "when": "At payment; when the bill comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1460",
+    "name": "Paid to suppliers in advance",
+    "what": "the sum paid ahead",
+    "amount": "same",
+    "example": 1000000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 1000000
+   }
+  ],
+  "paper": "Pro forma, payment slip",
+  "undo": "Money back: Dr bank, Cr 1460"
+ },
+ {
+  "id": "P-54b",
+  "rule": "P-54",
+  "event": "Advance set against his invoice",
+  "when": "At payment; when the bill comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the part settled, VAT inside",
+    "amount": "same",
+    "example": 1000000
+   },
+   {
+    "side": "credit",
+    "account": "1460",
+    "name": "Paid to suppliers in advance",
+    "what": "the part used",
+    "amount": "same",
+    "example": 1000000
+   }
+  ],
+  "paper": "Pro forma, payment slip",
+  "undo": "Money back: Dr bank, Cr 1460"
+ },
+ {
+  "id": "P-55",
+  "rule": "P-55",
+  "event": "Cost invoice accepted",
+  "when": "When the accountant accepts it",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6440",
+    "name": "Internet and phones",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 250000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 45000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 295000
+   }
+  ],
+  "paper": "Bill",
+  "undo": "Credit note or mirror entry"
+ },
+ {
+  "id": "P-56a",
+  "rule": "P-56",
+  "event": "Service bought abroad",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6620",
+    "name": "Advertising and online ads",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 360000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 360000
+   }
+  ],
+  "paper": "Card or bank line, foreign invoice",
+  "undo": "Refund by the seller: mirror"
+ },
+ {
+  "id": "P-56b",
+  "rule": "P-56",
+  "event": "VAT on a service from abroad",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6620",
+    "name": "Advertising and online ads",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 64800
+   },
+   {
+    "side": "credit",
+    "account": "2115",
+    "name": "VAT on services from abroad",
+    "what": "18 % of the price",
+    "amount": "same",
+    "example": 64800
+   }
+  ],
+  "paper": "Card or bank line, foreign invoice",
+  "undo": "Refund by the seller: mirror"
+ },
+ {
+  "id": "P-56c",
+  "rule": "P-56",
+  "event": "Software bought abroad, 15 % held",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6960",
+    "name": "Software and subscriptions",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "rest",
+    "example": 211765
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 180000
+   },
+   {
+    "side": "credit",
+    "account": "2162",
+    "name": "Tax we held at 15 %",
+    "what": "15 % of the gross",
+    "amount": "given",
+    "example": 31765
+   }
+  ],
+  "paper": "Card or bank line, foreign invoice",
+  "undo": "Refund by the seller: mirror"
+ },
+ {
+  "id": "P-56d",
+  "rule": "P-56",
+  "event": "VAT on that software",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6960",
+    "name": "Software and subscriptions",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 38118
+   },
+   {
+    "side": "credit",
+    "account": "2115",
+    "name": "VAT on services from abroad",
+    "what": "18 % of the price",
+    "amount": "same",
+    "example": 38118
+   }
+  ],
+  "paper": "Card or bank line, foreign invoice",
+  "undo": "Refund by the seller: mirror"
+ },
+ {
+  "id": "P-57a",
+  "rule": "P-57",
+  "event": "Rent, licence or insurance paid ahead",
+  "when": "At payment; then each month end",
+  "journal": "EVENT, MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1710",
+    "name": "Rent paid ahead",
+    "what": "the price for all the months",
+    "oneOf": [
+     "1710",
+     "1720",
+     "1730"
+    ],
+    "amount": "given",
+    "example": 90000000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 16200000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "rest",
+    "example": 106200000
+   }
+  ],
+  "paper": "Lease, landlord's invoice",
+  "undo": "Lease ends early: the rest comes back or becomes cost"
+ },
+ {
+  "id": "P-57b",
+  "rule": "P-57",
+  "event": "One month of it is used",
+  "when": "At payment; then each month end",
+  "journal": "EVENT, MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "7010",
+    "name": "Rent",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 30000000
+   },
+   {
+    "side": "credit",
+    "account": "1710",
+    "name": "Rent paid ahead",
+    "what": "price / months",
+    "oneOf": [
+     "1710",
+     "1720",
+     "1730"
+    ],
+    "amount": "same",
+    "example": 30000000
+   }
+  ],
+  "paper": "Lease, landlord's invoice",
+  "undo": "Lease ends early: the rest comes back or becomes cost"
+ },
+ {
+  "id": "P-58a",
+  "rule": "P-58",
+  "event": "Last month's estimate turned back",
+  "when": "Month end; turned back on the 1st",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2030",
+    "name": "Bills we expect",
+    "what": "the same estimate",
+    "amount": "same",
+    "example": 3000000
+   },
+   {
+    "side": "credit",
+    "account": "6410",
+    "name": "Power",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 3000000
+   }
+  ],
+  "paper": "Meter reading, last bill",
+  "undo": "Undone by itself"
+ },
+ {
+  "id": "P-58b",
+  "rule": "P-58",
+  "event": "The real bill comes",
+  "when": "Month end; turned back on the 1st",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6410",
+    "name": "Power",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 3100000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 558000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 3658000
+   }
+  ],
+  "paper": "Meter reading, last bill",
+  "undo": "Undone by itself"
+ },
+ {
+  "id": "P-58c",
+  "rule": "P-58",
+  "event": "Estimate for this month",
+  "when": "Month end; turned back on the 1st",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6410",
+    "name": "Power",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 3200000
+   },
+   {
+    "side": "credit",
+    "account": "2030",
+    "name": "Bills we expect",
+    "what": "the estimate",
+    "amount": "same",
+    "example": 3200000
+   }
+  ],
+  "paper": "Meter reading, last bill",
+  "undo": "Undone by itself"
+ },
+ {
+  "id": "P-59",
+  "rule": "P-59",
+  "event": "One month of a yearly licence",
+  "when": "Each month end",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6910",
+    "name": "Trading licence and permits",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "1720",
+    "name": "Licences and insurance paid ahead",
+    "what": "price / months",
+    "oneOf": [
+     "1710",
+     "1720",
+     "1730"
+    ],
+    "amount": "same",
+    "example": 100000
+   }
+  ],
+  "paper": "Licence and its dates",
+  "undo": "As P-57"
+ },
+ {
+  "id": "P-60a",
+  "rule": "P-60",
+  "event": "Equipment bought, UGX 1,000,000 or more",
+  "when": "When it is received",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1850",
+    "name": "Generator, power and cold rooms",
+    "what": "the price without VAT",
+    "oneOf": [
+     "1810",
+     "1820",
+     "1830",
+     "1840",
+     "1850",
+     "1860",
+     "1870"
+    ],
+    "amount": "given",
+    "example": 5000000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 900000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 5900000
+   }
+  ],
+  "paper": "Tax invoice, serial number, photo",
+  "undo": "Sent back: P-41 pattern"
+ },
+ {
+  "id": "P-60b",
+  "rule": "P-60",
+  "event": "Small equipment bought",
+  "when": "When it is received",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6370",
+    "name": "Small equipment",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 300000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 54000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "rest",
+    "example": 354000
+   }
+  ],
+  "paper": "Tax invoice, serial number, photo",
+  "undo": "Sent back: P-41 pattern"
+ },
+ {
+  "id": "P-61",
+  "rule": "P-61",
+  "event": "Equipment used up this month",
+  "when": "Month end",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "7510",
+    "name": "Equipment used up this month",
+    "what": "cost / months of life",
+    "amount": "same",
+    "example": 83333
+   },
+   {
+    "side": "credit",
+    "account": "1915",
+    "name": "Generator and cooling, used up so far",
+    "what": "cost / months of life",
+    "oneOf": [
+     "1911",
+     "1912",
+     "1913",
+     "1914",
+     "1915",
+     "1916",
+     "1917"
+    ],
+    "amount": "same",
+    "example": 83333
+   }
+  ],
+  "paper": "Equipment list",
+  "undo": "Wrong life: change from this month on"
+ },
+ {
+  "id": "P-62",
+  "rule": "P-62",
+  "event": "Equipment sold, stolen or scrapped",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 3540000
+   },
+   {
+    "side": "debit",
+    "account": "1915",
+    "name": "Generator and cooling, used up so far",
+    "what": "all wear so far",
+    "oneOf": [
+     "1911",
+     "1912",
+     "1913",
+     "1914",
+     "1915",
+     "1916",
+     "1917"
+    ],
+    "amount": "given",
+    "example": 1500000
+   },
+   {
+    "side": "debit",
+    "account": "7520",
+    "name": "Loss on equipment sold",
+    "what": "cost less wear less price; 4470 when it is a profit",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "1850",
+    "name": "Generator, power and cold rooms",
+    "what": "what it cost",
+    "oneOf": [
+     "1810",
+     "1820",
+     "1830",
+     "1840",
+     "1850",
+     "1860",
+     "1870"
+    ],
+    "amount": "rest",
+    "example": 5000000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 540000
+   }
+  ],
+  "paper": "Sale invoice or police report",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-63",
+  "rule": "P-63",
+  "event": "Pay run agreed",
+  "when": "Month end",
+  "journal": "MONTH, one for each branch",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6030",
+    "name": "Wages, floor",
+    "what": "gross pay of the section",
+    "oneOf": [
+     "6010",
+     "6020",
+     "6030",
+     "6040",
+     "6050",
+     "6060"
+    ],
+    "amount": "given",
+    "example": 300000
+   },
+   {
+    "side": "debit",
+    "account": "6010",
+    "name": "Wages, kitchen",
+    "what": "gross pay of the section",
+    "oneOf": [
+     "6010",
+     "6020",
+     "6030",
+     "6040",
+     "6050",
+     "6060"
+    ],
+    "amount": "given",
+    "example": 800000
+   },
+   {
+    "side": "debit",
+    "account": "6040",
+    "name": "Wages, management and office",
+    "what": "gross pay of the section",
+    "oneOf": [
+     "6010",
+     "6020",
+     "6030",
+     "6040",
+     "6050",
+     "6060"
+    ],
+    "amount": "given",
+    "example": 2000000
+   },
+   {
+    "side": "debit",
+    "account": "6130",
+    "name": "NSSF, our 10 %",
+    "what": "10 % of gross pay",
+    "amount": "given",
+    "example": 310000
+   },
+   {
+    "side": "credit",
+    "account": "2130",
+    "name": "PAYE to pay URA",
+    "what": "PAYE",
+    "amount": "given",
+    "example": 604500
+   },
+   {
+    "side": "credit",
+    "account": "2140",
+    "name": "NSSF to pay",
+    "what": "NSSF, 5 % and 10 %",
+    "amount": "given",
+    "example": 465000
+   },
+   {
+    "side": "credit",
+    "account": "2150",
+    "name": "Local service tax to pay",
+    "what": "local service tax of the month",
+    "amount": "given",
+    "example": 42500
+   },
+   {
+    "side": "credit",
+    "account": "1410",
+    "name": "Staff advances and loans",
+    "what": "the part taken back this month (the chef's advance)",
+    "amount": "given",
+    "example": 200000
+   },
+   {
+    "side": "credit",
+    "account": "2330",
+    "name": "Wages to pay",
+    "what": "what each person gets, summed",
+    "amount": "rest",
+    "example": 2098000
+   }
+  ],
+  "paper": "Pay sheet approved by the owner",
+  "undo": "Next month's sheet, or a mirror before payment"
+ },
+ {
+  "id": "P-64",
+  "rule": "P-64",
+  "event": "Wages paid",
+  "when": "At payment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2330",
+    "name": "Wages to pay",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 2098000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 2098000
+   }
+  ],
+  "paper": "Bank list or signed sheet",
+  "undo": "Bounced: mirror for that person"
+ },
+ {
+  "id": "P-65",
+  "rule": "P-65",
+  "event": "Advance to staff",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1410",
+    "name": "Staff advances and loans",
+    "what": "the advance",
+    "amount": "same",
+    "example": 300000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 300000
+   }
+  ],
+  "paper": "Advance slip, owner's yes, signed consent",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-66a",
+  "rule": "P-66",
+  "event": "Casual paid",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6110",
+    "name": "Casuals",
+    "what": "what the casual earned",
+    "amount": "same",
+    "example": 200000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 200000
+   }
+  ],
+  "paper": "Casual sheet: name, job, amount, who approved",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-66b",
+  "rule": "P-66",
+  "event": "Casual paid, PAYE begins",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6110",
+    "name": "Casuals",
+    "what": "what the casual earned",
+    "amount": "rest",
+    "example": 15000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "given",
+    "example": 4000
+   },
+   {
+    "side": "credit",
+    "account": "2130",
+    "name": "PAYE to pay URA",
+    "what": "PAYE",
+    "amount": "given",
+    "example": 11000
+   }
+  ],
+  "paper": "Casual sheet: name, job, amount, who approved",
+  "undo": "New entry"
+ },
+ {
+  "id": "P-67",
+  "rule": "P-67",
+  "event": "Service charge shared out",
+  "when": "Month end",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2310",
+    "name": "Service charge held for staff",
+    "what": "the part shared or kept",
+    "amount": "rest",
+    "example": 750000
+   },
+   {
+    "side": "debit",
+    "account": "6130",
+    "name": "NSSF, our 10 %",
+    "what": "10 % of gross pay",
+    "amount": "given",
+    "example": 75000
+   },
+   {
+    "side": "credit",
+    "account": "2130",
+    "name": "PAYE to pay URA",
+    "what": "PAYE",
+    "amount": "given",
+    "example": 202500
+   },
+   {
+    "side": "credit",
+    "account": "2140",
+    "name": "NSSF to pay",
+    "what": "NSSF, 5 % and 10 %",
+    "amount": "given",
+    "example": 112500
+   },
+   {
+    "side": "credit",
+    "account": "2330",
+    "name": "Wages to pay",
+    "what": "what each person gets, summed",
+    "amount": "given",
+    "example": 510000
+   }
+  ],
+  "paper": "Pool sheet: rule, people, shares, signed",
+  "undo": "Before payment: mirror and share again"
+ },
+ {
+  "id": "P-68",
+  "rule": "P-68",
+  "event": "Shortage a person agrees to repay",
+  "when": "When he signs",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1420",
+    "name": "Staff owe us, agreed in writing",
+    "what": "the sum he signed for",
+    "amount": "same",
+    "example": 5000
+   },
+   {
+    "side": "credit",
+    "account": "6990",
+    "name": "Cash over and short",
+    "what": "what is too much, or repaid",
+    "amount": "same",
+    "example": 5000
+   }
+  ],
+  "paper": "Signed paper",
+  "undo": "He disagrees: mirror entry"
+ },
+ {
+  "id": "P-69",
+  "rule": "P-69",
+  "event": "Leave days owed",
+  "when": "Month end (leave); when decided (severance)",
+  "journal": "MONTH, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6190",
+    "name": "Leave and severance",
+    "what": "the change in days owed",
+    "amount": "same",
+    "example": 150000
+   },
+   {
+    "side": "credit",
+    "account": "2340",
+    "name": "Leave days we owe",
+    "what": "days owed x day pay, the change",
+    "amount": "same",
+    "example": 150000
+   }
+  ],
+  "paper": "Leave list; letter of redundancy",
+  "undo": "Leave taken: the estimate falls"
+ },
+ {
+  "id": "P-70a",
+  "rule": "P-70",
+  "event": "Owner takes money",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1450",
+    "name": "Owner owes the company",
+    "what": "what he took, or its cost and VAT",
+    "amount": "same",
+    "example": 1000000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 1000000
+   }
+  ],
+  "paper": "Safe slip, owner's PIN",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-70b",
+  "rule": "P-70",
+  "event": "Owner puts money in",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 5000000
+   },
+   {
+    "side": "credit",
+    "account": "2410",
+    "name": "Owner lent the company",
+    "what": "what he put in or paid for us",
+    "amount": "same",
+    "example": 5000000
+   }
+  ],
+  "paper": "Safe slip, owner's PIN",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-70c",
+  "rule": "P-70",
+  "event": "Owner paid a cost himself",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6820",
+    "name": "Repairs, building",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 150000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 27000
+   },
+   {
+    "side": "credit",
+    "account": "2410",
+    "name": "Owner lent the company",
+    "what": "what he put in or paid for us",
+    "amount": "rest",
+    "example": 177000
+   }
+  ],
+  "paper": "Safe slip, owner's PIN",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-71a",
+  "rule": "P-71",
+  "event": "Loan received",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 49500000
+   },
+   {
+    "side": "debit",
+    "account": "8020",
+    "name": "Loan and overdraft fees",
+    "what": "the bank's fee",
+    "amount": "given",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "2510",
+    "name": "Loans to repay later",
+    "what": "the loan",
+    "amount": "rest",
+    "example": 50000000
+   }
+  ],
+  "paper": "Loan letter, bank line",
+  "undo": "By the bank's advice"
+ },
+ {
+  "id": "P-71b",
+  "rule": "P-71",
+  "event": "Loan instalment paid",
+  "when": "At the moment",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2430",
+    "name": "Loans to repay within a year",
+    "what": "the part that is debt",
+    "amount": "given",
+    "example": 1750000
+   },
+   {
+    "side": "debit",
+    "account": "8010",
+    "name": "Loan interest",
+    "what": "interest of the instalment",
+    "amount": "given",
+    "example": 750000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "rest",
+    "example": 2500000
+   }
+  ],
+  "paper": "Loan letter, bank line",
+  "undo": "By the bank's advice"
+ },
+ {
+  "id": "P-72",
+  "rule": "P-72",
+  "event": "Dividend paid",
+  "when": "When declared",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "3040",
+    "name": "Dividends",
+    "what": "the dividend before tax",
+    "amount": "rest",
+    "example": 10000000
+   },
+   {
+    "side": "credit",
+    "account": "2162",
+    "name": "Tax we held at 15 %",
+    "what": "15 % of the gross",
+    "amount": "given",
+    "example": 1500000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 8500000
+   }
+  ],
+  "paper": "Minutes of the meeting, certificate",
+  "undo": "Before payment: mirror"
+ },
+ {
+  "id": "P-73a",
+  "rule": "P-73",
+  "event": "VAT of the month closed",
+  "when": "When the return is closed; when paid",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "the VAT stored on those lines",
+    "amount": "rest",
+    "example": 100635750
+   },
+   {
+    "side": "credit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT given back, or taken into the month's VAT",
+    "amount": "given",
+    "example": 48825000
+   },
+   {
+    "side": "credit",
+    "account": "2120",
+    "name": "VAT to pay URA",
+    "what": "output less input VAT; on the other side when in our favour",
+    "amount": "given",
+    "example": 51810750
+   }
+  ],
+  "paper": "The VAT page, frozen, with the return's number",
+  "undo": "A later credit note or late bill goes into the open month"
+ },
+ {
+  "id": "P-73b",
+  "rule": "P-73",
+  "event": "VAT paid",
+  "when": "When the return is closed; when paid",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2120",
+    "name": "VAT to pay URA",
+    "what": "the return's sum",
+    "amount": "same",
+    "example": 31000000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 31000000
+   }
+  ],
+  "paper": "The VAT page, frozen, with the return's number",
+  "undo": "A later credit note or late bill goes into the open month"
+ },
+ {
+  "id": "P-74",
+  "rule": "P-74",
+  "event": "PAYE, NSSF, local service tax and held tax paid",
+  "when": "On the 15th",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2130",
+    "name": "PAYE to pay URA",
+    "what": "PAYE of last month",
+    "amount": "given",
+    "example": 6500000
+   },
+   {
+    "side": "debit",
+    "account": "2140",
+    "name": "NSSF to pay",
+    "what": "NSSF of last month",
+    "amount": "given",
+    "example": 5400000
+   },
+   {
+    "side": "debit",
+    "account": "2150",
+    "name": "Local service tax to pay",
+    "what": "local service tax of last month",
+    "amount": "given",
+    "example": 400000
+   },
+   {
+    "side": "debit",
+    "account": "2160",
+    "name": "Tax we held from suppliers",
+    "what": "the 6 % held last month",
+    "amount": "given",
+    "example": 300000
+   },
+   {
+    "side": "debit",
+    "account": "2161",
+    "name": "Tax we held from performers",
+    "what": "the 6 % held from performers last month",
+    "amount": "given",
+    "example": 120000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "rest",
+    "example": 12720000
+   }
+  ],
+  "paper": "URA payment slip, NSSF receipt",
+  "undo": "Paid twice: it stays as money ahead"
+ },
+ {
+  "id": "P-75a",
+  "rule": "P-75",
+  "event": "Provisional income tax paid",
+  "when": "Monthly estimate; twice a year to URA",
+  "journal": "MONTH, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1530",
+    "name": "Income tax paid ahead",
+    "what": "the instalment",
+    "amount": "same",
+    "example": 20000000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 20000000
+   }
+  ],
+  "paper": "Tax working; URA slip",
+  "undo": "Estimate is redone each month"
+ },
+ {
+  "id": "P-75b",
+  "rule": "P-75",
+  "event": "Income tax estimate of the month",
+  "when": "Monthly estimate; twice a year to URA",
+  "journal": "MONTH, EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "9010",
+    "name": "Income tax",
+    "what": "income tax",
+    "amount": "same",
+    "example": 31019000
+   },
+   {
+    "side": "credit",
+    "account": "2180",
+    "name": "Income tax to pay",
+    "what": "30 % of the taxable profit of the month",
+    "amount": "same",
+    "example": 31019000
+   }
+  ],
+  "paper": "Tax working; URA slip",
+  "undo": "Estimate is redone each month"
+ },
+ {
+  "id": "P-76a",
+  "rule": "P-76",
+  "event": "Penalty paid",
+  "when": "When agreed, not when the letter comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "8110",
+    "name": "Penalties and fines",
+    "what": "the penalty",
+    "amount": "same",
+    "example": 200000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 200000
+   }
+  ],
+  "paper": "Assessment and our answer",
+  "undo": "Waived: mirror entry"
+ },
+ {
+  "id": "P-76b",
+  "rule": "P-76",
+  "event": "Older income tax agreed",
+  "when": "When agreed, not when the letter comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "9010",
+    "name": "Income tax",
+    "what": "income tax (label: earlier years)",
+    "amount": "given",
+    "example": 1200000
+   },
+   {
+    "side": "debit",
+    "account": "8110",
+    "name": "Penalties and fines",
+    "what": "the penalty",
+    "amount": "given",
+    "example": 120000
+   },
+   {
+    "side": "credit",
+    "account": "2185",
+    "name": "Older tax URA asks for",
+    "what": "the letter's sum, as agreed",
+    "amount": "rest",
+    "example": 1320000
+   }
+  ],
+  "paper": "Assessment and our answer",
+  "undo": "Waived: mirror entry"
+ },
+ {
+  "id": "P-76c",
+  "rule": "P-76",
+  "event": "Older VAT or PAYE agreed",
+  "when": "When agreed, not when the letter comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "8120",
+    "name": "Tax of earlier years, not income tax",
+    "what": "the tax",
+    "amount": "given",
+    "example": 1200000
+   },
+   {
+    "side": "debit",
+    "account": "8110",
+    "name": "Penalties and fines",
+    "what": "the penalty",
+    "amount": "given",
+    "example": 120000
+   },
+   {
+    "side": "credit",
+    "account": "2185",
+    "name": "Older tax URA asks for",
+    "what": "the letter's sum, as agreed",
+    "amount": "rest",
+    "example": 1320000
+   }
+  ],
+  "paper": "Assessment and our answer",
+  "undo": "Waived: mirror entry"
+ },
+ {
+  "id": "P-76d",
+  "rule": "P-76",
+  "event": "Older tax paid",
+  "when": "When agreed, not when the letter comes",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2185",
+    "name": "Older tax URA asks for",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 1320000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 1320000
+   }
+  ],
+  "paper": "Assessment and our answer",
+  "undo": "Waived: mirror entry"
+ },
+ {
+  "id": "P-77",
+  "rule": "P-77",
+  "event": "Dollars valued at month end",
+  "when": "Month end",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1230",
+    "name": "Bank, US dollars",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 40000
+   },
+   {
+    "side": "credit",
+    "account": "8030",
+    "name": "Exchange differences",
+    "what": "gain; debit for a loss",
+    "amount": "same",
+    "example": 40000
+   }
+  ],
+  "paper": "Bank of Uganda rate of the day",
+  "undo": "Undone on the 1st, or carried: carried is simpler"
+ },
+ {
+  "id": "P-78",
+  "rule": "P-78",
+  "event": "Allowance for doubtful debts",
+  "when": "Month end",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6985",
+    "name": "Debts not paid",
+    "what": "the debt, or the change in the guess",
+    "amount": "same",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "1390",
+    "name": "Debts we doubt",
+    "what": "the change in the guess",
+    "amount": "same",
+    "example": 500000
+   }
+  ],
+  "paper": "Ageing list",
+  "undo": "Redone each month"
+ },
+ {
+  "id": "P-79",
+  "rule": "P-79",
+  "event": "Close of the month",
+  "when": "Once, by the accountant",
+  "journal": "MONTH",
+  "lines": [],
+  "paper": "Closing list (section 4), signed",
+  "undo": "Only the owner opens a locked month, with a reason"
+ },
+ {
+  "id": "P-80",
+  "rule": "P-80",
+  "event": "Year closed",
+  "when": "Once, after the auditor",
+  "journal": "YEAR",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "every income account, its whole balance (accounts like 4810 the other way)",
+    "allOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110",
+     "4120",
+     "4130",
+     "4160",
+     "4210",
+     "4220",
+     "4230",
+     "4310",
+     "4320",
+     "4410",
+     "4420",
+     "4430",
+     "4440",
+     "4450",
+     "4470",
+     "4480",
+     "4490",
+     "4810",
+     "4820"
+    ],
+    "amount": "given",
+    "example": 527040000
+   },
+   {
+    "side": "credit",
+    "account": "5010",
+    "name": "Food used",
+    "what": "every cost account, its whole balance",
+    "allOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110",
+     "5120",
+     "5130",
+     "5140",
+     "5210",
+     "5310",
+     "5320",
+     "5410",
+     "5420",
+     "5520",
+     "5610",
+     "5690",
+     "6010",
+     "6020",
+     "6030",
+     "6040",
+     "6050",
+     "6060",
+     "6110",
+     "6120",
+     "6130",
+     "6140",
+     "6150",
+     "6160",
+     "6170",
+     "6190",
+     "6195",
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6350",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6610",
+     "6620",
+     "6630",
+     "6710",
+     "6720",
+     "6730",
+     "6740",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6985",
+     "6986",
+     "6990",
+     "6991",
+     "6992",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030",
+     "7510",
+     "7520",
+     "8010",
+     "8020",
+     "8030",
+     "8110",
+     "8120",
+     "9010",
+     "9020"
+    ],
+    "amount": "given",
+    "example": 461118216
+   },
+   {
+    "side": "credit",
+    "account": "3110",
+    "name": "Profit kept from earlier years",
+    "what": "the profit of the year; on the other side for a loss",
+    "amount": "rest",
+    "example": 65921784
+   }
+  ],
+  "paper": "Signed statements",
+  "undo": "Auditor's late change: undo CLS, post it as ADJ, close again"
+ },
+ {
+  "id": "P-81",
+  "rule": "P-81",
+  "event": "Late paper of a locked month",
+  "when": "When found",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6810",
+    "name": "Repairs, equipment",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 200000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 36000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 236000
+   }
+  ],
+  "paper": "The late paper and a link to the month",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-82a",
+  "rule": "P-82",
+  "event": "Opening balance of a thing we own",
+  "when": "Once for each venue",
+  "journal": "EVENT, kind OPN",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash counted in",
+    "amount": "same",
+    "example": 18000000
+   },
+   {
+    "side": "credit",
+    "account": "3900",
+    "name": "Opening balances, to be cleared",
+    "what": "the other side of every opening line",
+    "amount": "same",
+    "example": 18000000
+   }
+  ],
+  "paper": "Last statements, counts, bank and wallet statements, lists",
+  "undo": "Mirror and load again until the first month is locked"
+ },
+ {
+  "id": "P-82b",
+  "rule": "P-82",
+  "event": "Opening balance of a debt",
+  "when": "Once for each venue",
+  "journal": "EVENT, kind OPN",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "3900",
+    "name": "Opening balances, to be cleared",
+    "what": "the other side of every opening line",
+    "amount": "same",
+    "example": 62000000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "same",
+    "example": 62000000
+   }
+  ],
+  "paper": "Last statements, counts, bank and wallet statements, lists",
+  "undo": "Mirror and load again until the first month is locked"
+ },
+ {
+  "id": "P-83a",
+  "rule": "P-83",
+  "event": "Bill still open when the day closes",
+  "when": "Day close; then when it is paid",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1315",
+    "name": "Tabs still open when the day closed",
+    "what": "the open bill, VAT inside",
+    "amount": "rest",
+    "example": 236000
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "4030",
+    "name": "Beer and cider sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 36000
+   }
+  ],
+  "paper": "The open bill, with the name of who leaves it open",
+  "undo": "A line taken off tomorrow: P-13 pattern in the open day, against 1315"
+ },
+ {
+  "id": "P-83b",
+  "rule": "P-83",
+  "event": "That bill is paid on a later day",
+  "when": "Day close; then when it is paid",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "rest",
+    "example": 295000
+   },
+   {
+    "side": "credit",
+    "account": "1315",
+    "name": "Tabs still open when the day closed",
+    "what": "the same open bill",
+    "amount": "given",
+    "example": 236000
+   },
+   {
+    "side": "credit",
+    "account": "4030",
+    "name": "Beer and cider sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 50000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 9000
+   }
+  ],
+  "paper": "The open bill, with the name of who leaves it open",
+  "undo": "A line taken off tomorrow: P-13 pattern in the open day, against 1315"
+ },
+ {
+  "id": "P-83c",
+  "rule": "P-83",
+  "event": "That bill is never paid",
+  "when": "Day close; then when it is paid",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the unpaid sum, VAT inside",
+    "amount": "same",
+    "example": 236000
+   },
+   {
+    "side": "credit",
+    "account": "1315",
+    "name": "Tabs still open when the day closed",
+    "what": "the same open bill",
+    "amount": "same",
+    "example": 236000
+   }
+  ],
+  "paper": "The open bill, with the name of who leaves it open",
+  "undo": "A line taken off tomorrow: P-13 pattern in the open day, against 1315"
+ },
+ {
+  "id": "P-84a",
+  "rule": "P-84",
+  "event": "Recipe was written wrong, no count since",
+  "when": "When a second person says yes",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5010",
+    "name": "Food used",
+    "what": "recipe cost frozen on the lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "same",
+    "example": 46576
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 46576
+   }
+  ],
+  "paper": "List of the sold lines, old and new recipe",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-84b",
+  "rule": "P-84",
+  "event": "Recipe was written wrong, counted since",
+  "when": "When a second person says yes",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5010",
+    "name": "Food used",
+    "what": "recipe cost frozen on the lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "same",
+    "example": 46576
+   },
+   {
+    "side": "credit",
+    "account": "5410",
+    "name": "Food count differences",
+    "what": "found x average cost",
+    "oneOf": [
+     "5410",
+     "5420"
+    ],
+    "amount": "same",
+    "example": 46576
+   }
+  ],
+  "paper": "List of the sold lines, old and new recipe",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-85a",
+  "rule": "P-85",
+  "event": "Cost typed wrong at the gate",
+  "when": "When a second person says yes",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods as they were taken in",
+    "amount": "rest",
+    "example": 1920000
+   },
+   {
+    "side": "credit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "given",
+    "example": 1536000
+   },
+   {
+    "side": "credit",
+    "account": "5030",
+    "name": "Beer and cider used",
+    "what": "the cost booked on those lines",
+    "oneOf": [
+     "5010",
+     "5020",
+     "5030",
+     "5040",
+     "5050",
+     "5110"
+    ],
+    "amount": "given",
+    "example": 384000
+   }
+  ],
+  "paper": "Delivery note, order, photo of the paper",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-85b",
+  "rule": "P-85",
+  "event": "Item moved to another stock group",
+  "when": "When a second person says yes",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1650",
+    "name": "Cleaning and other supplies stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 40000
+   },
+   {
+    "side": "credit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x average cost of that minute",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 40000
+   }
+  ],
+  "paper": "Delivery note, order, photo of the paper",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-85c",
+  "rule": "P-85",
+  "event": "First cost of a thing on the shelf, first month",
+  "when": "When a second person says yes",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 30000
+   },
+   {
+    "side": "credit",
+    "account": "3900",
+    "name": "Opening balances, to be cleared",
+    "what": "the other side of every opening line",
+    "amount": "same",
+    "example": 30000
+   }
+  ],
+  "paper": "Delivery note, order, photo of the paper",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-85d",
+  "rule": "P-85",
+  "event": "First cost of a thing on the shelf, later",
+  "when": "When a second person says yes",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1610",
+    "name": "Food stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 30000
+   },
+   {
+    "side": "credit",
+    "account": "5410",
+    "name": "Food count differences",
+    "what": "found x average cost",
+    "oneOf": [
+     "5410",
+     "5420"
+    ],
+    "amount": "same",
+    "example": 30000
+   }
+  ],
+  "paper": "Delivery note, order, photo of the paper",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-86",
+  "rule": "P-86",
+  "event": "Cash rounded",
+  "when": "Day close",
+  "journal": "DAY-SALES",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that came in, less change",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "rest",
+    "example": 111500
+   },
+   {
+    "side": "debit",
+    "account": "4490",
+    "name": "Rounding of cash",
+    "what": "the shillings not collected; credit when more",
+    "amount": "given",
+    "example": 10
+   },
+   {
+    "side": "debit",
+    "account": "4810",
+    "name": "Discounts given",
+    "what": "the discount without VAT",
+    "amount": "given",
+    "example": 10000
+   },
+   {
+    "side": "credit",
+    "account": "4010",
+    "name": "Food sales",
+    "what": "menu price without VAT, by group",
+    "oneOf": [
+     "4010",
+     "4020",
+     "4030",
+     "4040",
+     "4050",
+     "4060",
+     "4110"
+    ],
+    "amount": "given",
+    "example": 100000
+   },
+   {
+    "side": "credit",
+    "account": "2310",
+    "name": "Service charge held for staff",
+    "what": "service charge without VAT",
+    "amount": "given",
+    "example": 4500
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 17010
+   }
+  ],
+  "paper": "The bill, line \"rounded\"",
+  "undo": "With the bill"
+ },
+ {
+  "id": "P-87",
+  "rule": "P-87",
+  "event": "Way of paying corrected",
+  "when": "When a second person says yes",
+  "journal": "DAY-SALES, or EVENT when the day is signed",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1110",
+    "name": "MTN MoMo wallet",
+    "what": "what the network received for us",
+    "oneOf": [
+     "1110",
+     "1120"
+    ],
+    "amount": "same",
+    "example": 59000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 59000
+   }
+  ],
+  "paper": "The bill, both ways, both names",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-88a",
+  "rule": "P-88",
+  "event": "False note found",
+  "when": "When it is found",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6990",
+    "name": "Cash over and short",
+    "what": "what is missing",
+    "amount": "same",
+    "example": 50000
+   },
+   {
+    "side": "credit",
+    "account": "1010",
+    "name": "Till 1, cash",
+    "what": "cash that went out",
+    "oneOf": [
+     "1010",
+     "1011",
+     "1012",
+     "1013"
+    ],
+    "amount": "same",
+    "example": 50000
+   }
+  ],
+  "paper": "The note in an envelope; the bank's or network's advice",
+  "undo": "Bank gives it back: mirror entry"
+ },
+ {
+  "id": "P-88b",
+  "rule": "P-88",
+  "event": "Payment taken back by the bank or network",
+  "when": "When it is found",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1310",
+    "name": "Customers who pay later",
+    "what": "the unpaid sum, VAT inside",
+    "amount": "same",
+    "example": 236000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 236000
+   }
+  ],
+  "paper": "The note in an envelope; the bank's or network's advice",
+  "undo": "Bank gives it back: mirror entry"
+ },
+ {
+  "id": "P-89a",
+  "rule": "P-89",
+  "event": "Bank fee",
+  "when": "From the bank line",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6980",
+    "name": "Bank charges",
+    "what": "the bank's fee",
+    "amount": "same",
+    "example": 15000
+   },
+   {
+    "side": "credit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank paid",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "same",
+    "example": 15000
+   }
+  ],
+  "paper": "Bank statement",
+  "undo": "Bank corrects: mirror entry"
+ },
+ {
+  "id": "P-89b",
+  "rule": "P-89",
+  "event": "Bank interest received",
+  "when": "From the bank line",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1210",
+    "name": "Bank, shillings",
+    "what": "what the bank received",
+    "oneOf": [
+     "1210",
+     "1230"
+    ],
+    "amount": "given",
+    "example": 8500
+   },
+   {
+    "side": "debit",
+    "account": "1520",
+    "name": "Tax held from us by clients",
+    "what": "tax held from us, with its certificate",
+    "amount": "given",
+    "example": 1500
+   },
+   {
+    "side": "credit",
+    "account": "4450",
+    "name": "Interest received",
+    "what": "interest before tax",
+    "amount": "rest",
+    "example": 10000
+   }
+  ],
+  "paper": "Bank statement",
+  "undo": "Bank corrects: mirror entry"
+ },
+ {
+  "id": "P-90",
+  "rule": "P-90",
+  "event": "Entry by hand",
+  "when": "When it is posted; above the limit after a second yes",
+  "journal": "EVENT, kind ADJ",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6830",
+    "name": "Generator service",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 150000
+   },
+   {
+    "side": "credit",
+    "account": "6820",
+    "name": "Repairs, building",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 150000
+   }
+  ],
+  "paper": "Reason and paper, both a must",
+  "undo": "Reverse: the same entry, sides changed"
+ },
+ {
+  "id": "P-91",
+  "rule": "P-91",
+  "event": "Cost shared over the sections",
+  "when": "Month end, only when the owner has set a rule",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "7010",
+    "name": "Rent",
+    "what": "the price without VAT (kitchen)",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 7500000
+   },
+   {
+    "side": "debit",
+    "account": "7010",
+    "name": "Rent",
+    "what": "the price without VAT (bar)",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 10500000
+   },
+   {
+    "side": "debit",
+    "account": "7010",
+    "name": "Rent",
+    "what": "the price without VAT (floor)",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "given",
+    "example": 12000000
+   },
+   {
+    "side": "credit",
+    "account": "7010",
+    "name": "Rent",
+    "what": "the same sum (whole house)",
+    "amount": "rest",
+    "example": 30000000
+   }
+  ],
+  "paper": "The saved rule: floor space, sales, or fixed parts",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-92a",
+  "rule": "P-92",
+  "event": "Staff paid for us",
+  "when": "When the claim is accepted; when he gets it back",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "6370",
+    "name": "Small equipment",
+    "what": "the price without VAT",
+    "oneOf": [
+     "6310",
+     "6320",
+     "6330",
+     "6340",
+     "6360",
+     "6370",
+     "6380",
+     "6390",
+     "6410",
+     "6420",
+     "6430",
+     "6440",
+     "6510",
+     "6520",
+     "6530",
+     "6540",
+     "6620",
+     "6630",
+     "6810",
+     "6820",
+     "6830",
+     "6910",
+     "6930",
+     "6940",
+     "6950",
+     "6960",
+     "6970",
+     "6980",
+     "6995",
+     "6998",
+     "7010",
+     "7020",
+     "7030"
+    ],
+    "amount": "same",
+    "example": 30000
+   },
+   {
+    "side": "credit",
+    "account": "2380",
+    "name": "Staff paid for us, to give back",
+    "what": "what he paid",
+    "amount": "same",
+    "example": 30000
+   }
+  ],
+  "paper": "Claim with photo",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-92b",
+  "rule": "P-92",
+  "event": "Staff gets it back",
+  "when": "When the claim is accepted; when he gets it back",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2380",
+    "name": "Staff paid for us, to give back",
+    "what": "the same sum",
+    "amount": "same",
+    "example": 30000
+   },
+   {
+    "side": "credit",
+    "account": "1020",
+    "name": "Safe",
+    "what": "cash taken out",
+    "amount": "same",
+    "example": 30000
+   }
+  ],
+  "paper": "Claim with photo",
+  "undo": "Mirror entry"
+ },
+ {
+  "id": "P-93a",
+  "rule": "P-93",
+  "event": "Sponsor or brand money invoiced",
+  "when": "At the invoice; when goods come",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1330",
+    "name": "Event and company clients owe us",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 2360000
+   },
+   {
+    "side": "credit",
+    "account": "4440",
+    "name": "Money from drinks companies",
+    "what": "the money without VAT",
+    "amount": "given",
+    "example": 2000000
+   },
+   {
+    "side": "credit",
+    "account": "2110",
+    "name": "VAT on our sales",
+    "what": "VAT: 18/118 of the price paid, line by line",
+    "amount": "given",
+    "example": 360000
+   }
+  ],
+  "paper": "Agreement, invoice, delivery note",
+  "undo": "Credit note"
+ },
+ {
+  "id": "P-93b",
+  "rule": "P-93",
+  "event": "Goods taken in with free pieces",
+  "when": "At the invoice; when goods come",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "1621",
+    "name": "Beer and cider stock",
+    "what": "amount x cost without claimable VAT",
+    "oneOf": [
+     "1610",
+     "1620",
+     "1621",
+     "1622",
+     "1623",
+     "1630",
+     "1640",
+     "1650",
+     "1660",
+     "1670"
+    ],
+    "amount": "same",
+    "example": 800000
+   },
+   {
+    "side": "credit",
+    "account": "2020",
+    "name": "Goods in, bill not yet here",
+    "what": "the goods at the order's price",
+    "amount": "same",
+    "example": 800000
+   }
+  ],
+  "paper": "Agreement, invoice, delivery note",
+  "undo": "Credit note"
+ },
+ {
+  "id": "P-94",
+  "rule": "P-94",
+  "event": "House keeps its share of the service charge",
+  "when": "Month end, with P-67",
+  "journal": "MONTH",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "2310",
+    "name": "Service charge held for staff",
+    "what": "the part shared or kept",
+    "amount": "same",
+    "example": 500000
+   },
+   {
+    "side": "credit",
+    "account": "4410",
+    "name": "Service charge kept by the house",
+    "what": "the house's part by the rule",
+    "amount": "same",
+    "example": 500000
+   }
+  ],
+  "paper": "Pool sheet",
+  "undo": "Before payment: mirror entry"
+ },
+ {
+  "id": "P-95",
+  "rule": "P-95",
+  "event": "Promoter's share of the night",
+  "when": "When the money of the event is agreed",
+  "journal": "EVENT",
+  "lines": [
+   {
+    "side": "debit",
+    "account": "5120",
+    "name": "Event costs bought in",
+    "what": "his share without VAT",
+    "amount": "given",
+    "example": 2000000
+   },
+   {
+    "side": "debit",
+    "account": "1510",
+    "name": "VAT on what we buy, to claim",
+    "what": "VAT on the fiscal invoice",
+    "amount": "given",
+    "example": 360000
+   },
+   {
+    "side": "credit",
+    "account": "2010",
+    "name": "Suppliers we owe",
+    "what": "the invoice, VAT inside",
+    "amount": "rest",
+    "example": 2360000
+   }
+  ],
+  "paper": "Agreement and the event's sheet; his invoice",
+  "undo": "His credit note"
+ }
+]

@@ -759,3 +759,45 @@ The marks by area are in `design/venue/SCREENS.md`. Round three's 15 dangers fro
 | A phone shorter than 720 or with the largest letters shows the floor by area | Accepted; say so in training |
 | Real machines, grease, gloves, sun and a television on a wall | C2, and the quiet evening |
 | A photo of the paper for a pay-out; a course sent for a whole table | T23; ask the first venue |
+
+## Pass 7 (28 Dec 2026, night): Moses's third look, and a full house
+
+**Lenses:** his words, line by line; a club at 23:48 with 56 of 60 tables, 50 tabs, UGX 290 million sold and 62 tickets waiting, in every role and at every size; a night worked by hand by a fresh operator; the look at eight sizes by a fresh designer; what stands between two machines (the wall and a phone, the till and a booking). Parking was read about on others' pages and in one judgment (`14_PARKING.md`).
+
+| | Could we open on Friday? | The design as a whole |
+|---|---|---|
+| Round four | 6.5 | 7.4 |
+| After round four | not marked | not marked |
+
+### What Moses did not say, and what is in the drawing now
+| What | Why |
+|---|---|
+| Every order on the wall shows its dishes, in large or small letters; none is only a number while there is room | 16 of 30 were numbers, one a new order with an allergy |
+| A chosen order comes to the front in large letters | He asked how one is selected; for a hidden one the answer was nothing |
+| What is left on the number pad goes away after 8 seconds | The next cook answered the last one's question and called the wrong table |
+| A party that agreed to a sum cannot leave under it without a name | 2,157,000 went and nobody was told |
+| "On the table since 22:14, 1 h 34" on a void | The oldest theft in a bar |
+| The kitchen is behind: the last five dishes took 25 minutes | A waiter promised 15 |
+| Who the tab is, on every card and to whoever carries | Gin for nobody, among 50 tabs |
+| One colour for one word in the whole house | "Ready" was orange here and green there |
+| One free table for one party at the door | Two tables, three parties told to sit |
+| Back on the floor after Send; the search is ready to type; the point and Enter on a keyboard | A tap or a mistake each, all night |
+| What was ordered shows after the count, by a button | The blind count opened itself on the last item |
+| Late says how late | 32 tickets the same red |
+
+### Still open in the drawing
+| What | Where it goes |
+|---|---|
+| The sound for a new and for a late order; a second screen in a loud kitchen | S2, tried in C2 |
+| Letters on a real television from three metres; a cheap phone in a dark club | C2, and the quiet evening |
+| A dim page for a dark room | Ask the first venue |
+| Whether a tab above a sum must leave something (card, deposit, phone) | T35; today it is only said (S-46) |
+| A booking for 8 or more does not take the deposit by itself; it says that a cashier must | T35 |
+| The store reads in the units it buys in on some pages and in single ones on others | S2B |
+| "This machine alone" together with a full house | T18B |
+| The auditor's and the buyer's pages are correct and plain | S2B, S3 |
+| Printed tickets carry the allergy: drawn in the papers, never seen beside the wall | T18P |
+| Two people on one bill in the same second | T18A |
+| Parking | T65 |
+
+**Clean passes: still none.** This one found faults in every room, most of them on the first evening that was really full.

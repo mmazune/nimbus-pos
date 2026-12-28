@@ -8,11 +8,12 @@ Written 26 Dec 2026 and rewritten 28 Dec 2026. The first version followed his wo
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| Done | 7 | | 7 |
-| From today to the first venue live | 33 | about 11 | about 44 |
-| Everything after it | 32 | about 16 | about 48 |
+| Done | 8 | | 8 |
+| From today to the first venue live | 38 | about 13 | about 51 |
+| Everything after it | 33 | about 16 | about 49 |
 
-- **State on 28 Dec 2026, evening:** K12, RF, T14, T15, J1, K3 and K4 are done. J1 is merged. K3 and K4 are checked by the planner: they share no file, nothing on the web calls what K4 took out, and both merge into `rebuild/main` with nothing to settle. **K5 and C1 are next.** Every role's screens are drawn on one page and wait for Moses's yes.
+- **State on 28 Dec 2026, evening:** K12, RF, T14, T15, J1, K3 and K4 are done. J1 is merged. K3 and K4 are checked by the planner: they share no file, nothing on the web calls what K4 took out, and both merge into `rebuild/main` with nothing to settle. **K5 is done** and checked by the planner (no migration, the same 1,074 rights, code changed only where part 6 says). **T16A is next.** C1 waits for the hosting and the domain. Every role's screens are drawn on one page, changed after Moses's third look (V3-82 to V3-90), and wait for his yes.
+- **The accounting suite came in on 28 Dec, night** (V3-91, V3-96, `15_ACCOUNTING.md`). Seven runs join the way to the first venue: L1 the floor of the books, L2 the poster, L3 suppliers, L4 money places (takes in T25), L5 statements and the month, S4 the accountant's desk, S5 her books. Where they stand: L1 beside S1; L2 after T16B and L1; L3 after S2B; L4 beside T21; L5 beside T26; S4 and S5 before R1. T41 and T42 go into L3 and L5. The table below is renumbered when T16A has reported.
 - **Moses has said yes** to the dashboards ("no complaints") and to the reports ("gorgeous. They're fine").
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
 - **The planner draws; Terminal builds.** W1 to W4 are drawn, on one working page, `design/venue/`. Moses opens it before S0 and T16B start.
@@ -52,14 +53,14 @@ Size is in normal prompts. A step is two runs side by side, one on the server an
 | 3 | 10 | **T16A** capture: money and people | Tax on every line; guests; sections; times; cost at the sale; takeaway and what an app owes us; mobile money seen or not seen; a drawer for each place that takes money; pays later; waiting list; the host, head chef and head bartender; Kampala time; the company behind a branch; the change log and the owner of each record (V3-58). **From W1 (V3-68):** the 4 digits kept for every message and slip and refused a second time anywhere; one of several on a line can be voided, moved or given back; a bill opened again keeps its payments; a deposit with how it came and how it went back | 5 to 6 | K5 |
 | 3 | 11 | **C2** the trial on real machines | Two cheap Android tablets, a small computer and one printer: does the tablet still reach them after a restart, an update, an hour with no internet. A short run with Moses at the desk | 1 | C1; the machines |
 | 4 | 12 | **T16B** capture: menu and stock | The venue's own stations; dish photo, kitchen name, allergies, minutes, hours; written, weighed, priced; staff food and buffet; a delivery with no order | 4 to 5 | T16A; the drawing, accepted |
-| 4 | 13 | **S0** the kit | One set of parts from the dashboards; the app opens with no server; one way to write and one way to listen; words in one file; text size; **the page that grows with the screen, and the floor that never scrolls** (V3-69, V3-70) | 3 to 4 | C2; the drawing, accepted |
+| 4 | 13 | **S0** the kit | One set of parts from the dashboards; the app opens with no server; one way to write and one way to listen; words in one file; text size; **the page that grows with the screen; the floor card in three colours that never shrinks; the board with lanes; the menu at the top or at the foot** (V3-69, V3-70) | 3 to 4 | C2; the drawing, accepted |
 | 5 | 14 | **T17** measures | One definition for each number; the nightly check; the job runner, email, the audit trail | 4 to 5 | T16A |
 | 5 | 15 | **S1** service screens | Waiter, runner, cashier, supervisor, host: 21 screens, with the rules S-1 to S-48. Read against K3's inventory before the first line | 5 | S0; the drawing, accepted |
 | 6 | 16 | **T19** rights | Hand a right down, with limits, for one night, and a stand-in; the supervisor takes over a till; the one list of what closes a day. **From W1 (V3-68):** a second name with a PIN on the safe, on pay-outs and on deposits; the evening's limit for one name and for a supervisor's own word | 4 | T17 |
-| 6 | 17 | **S2** kitchen and bar | Both walls with the number pad, tickets, pass, menu, writing and weighing a dish, station stock, tabs, bottles and kegs: 14 screens. Also puts right what today's screen does wrong: it asks only for the oldest 100 tickets, never shows a guest's choices, and makes no sound | 4 to 5 | S1, T16B |
+| 6 | 17 | **S2** kitchen and bar | Both walls as a board with lanes, worked from the number pad, a sound for what is new and what is late, tickets, pass, menu, writing and weighing a dish, station stock, tabs, bottles and kegs: 14 screens. Also puts right what today's screen does wrong: it asks only for the oldest 100 tickets, never shows a guest's choices, and makes no sound | 4 to 5 | S1, T16B |
 | 7 | 18 | **T18P** papers and printing | The print program, 22 papers, the logo, any printer, the drawer, what happens when a printer says nothing. The day slip and the safe papers print for real with T21 and T23 | 5 to 6 | T16B; a real printer |
 | 7 | 19 | **S3** office | Manager and accountant, with taxes, printers and papers. Not the people screens (T22), Close the day (T21) or the four money pages (T23, T25) | 4 to 5 | T19; the drawing, accepted |
-| 8 | 20 | **S2B** store and buying | Requests, shelves, receive, count, crates, count days, to buy, orders, market, deliveries: 10 screens. Beside T18A, which touches other files. Takes most of what T41 was to bring | 3 to 4 | S2 |
+| 8 | 20 | **S2B** store and buying | The store manager's Today, requests, shelves as a table, receive, count, crates, count days, to buy, orders, market, deliveries: 10 screens. Beside T18A, which touches other files. Takes most of what T41 was to bring | 3 to 4 | S2 |
 | | | **3. Together and alone** | | | |
 | 8 | 21 | **T18A** known and live | Every machine added, named and shut out; every screen told within a second; the three connection states | 4 to 5 | S3, T18P |
 | 9 | 22 | **T18B** alone | Each machine keeps selling with no network and catches up once | 4 to 5 | T18A |
@@ -117,6 +118,7 @@ The order is firm; the names and sizes may change with what the first venue teac
 | Spending and requisitions (P6) | **T38** expenses and recurring bills · **T39** staff: pay, clock, rota · **T40** requests and approvals, the market run · **T41** supplier invoices and what is left of purchasing after S2B · **T42** profit and loss, cash bridge, books · **T43** VAT pack and budgets | |
 | Events and guests (P8) | **T45** the event and its report · **T46** the door and event stock · **T47** sponsor report, packages · **T48** house accounts, guests, feedback · **T49** loyalty, delivery orders | The lawyer, for T48 and T49 |
 | Command centre (P9) | **T50** foundations and scope · **T51** all branches, one branch · **T52** compare, group alerts · **T53** shared menu, changes sent out and rolled back · **T54** transfers, order once and distribute · **T55** group money · **T56** franchise | A tax adviser for T55; the lawyer for T56 |
+| Parking | **T65** parking and car keys: tags with a code, plates, photos, key hooks, "my car, please" from the guest's phone. Researched in `14_PARKING.md` | T48; a venue that parks cars and is insured for it; a lawyer's words |
 | Your console and the data (P10) | **T57** plans, invoices, who has paid · **T58** reminders, locks, device health · **T59** access the venue grants, releases, support · **T60** console home, catalogue care · **T61** consent and grouped data · **T62** named reports | The lawyer, for T61 and T62 |
 
 A second reader follows every group that touches money, rights or stock.

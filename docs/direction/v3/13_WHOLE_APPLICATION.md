@@ -1,9 +1,9 @@
 # 13. The whole application: every role, feature, life cycle, machine and paper, and the run that builds it
 
-*Written 28 Dec 2026 by the planner, from Moses's words of that day and a reading of the code on `j1/join` (`06c164bd`). It adds to documents 00 to 12 and changes some of them; the changes are the decisions V3-42 to V3-81 in part 2. Marks: [V] read in the code or on the source's own page, [2H] second-hand, [P] our own ruling, UNKNOWN looked for and not found.*
+*Written 28 Dec 2026 by the planner, from Moses's words of that day and a reading of the code on `j1/join` (`06c164bd`). It adds to documents 00 to 12 and changes some of them; the changes are the decisions V3-42 to V3-90 in part 2. Marks: [V] read in the code or on the source's own page, [2H] second-hand, [P] our own ruling, UNKNOWN looked for and not found.*
 
 ## In short
-1. **22 roles, 80 features, 66 screens drawn, 30 papers.** 16 roles from the first venue, 6 later (part 3).
+1. **23 roles, 80 features, 67 screens drawn, 30 papers.** 15 roles from the first venue, 8 later (part 3).
 2. **Five things nobody had written down**, all in the code (part 1): no tax is worked out, nothing prints by itself, no logo is on any paper, screens hear of each other up to 30 seconds late, and there is no desktop app.
 3. **Every role's screens are drawn again** to the standard of the dashboards. What each tap does, the routes and the tests stay (V3-42).
 4. **The tills talk to each other through one small computer in the venue, the Nimbus box** (V3-46; documents 02 to 09 call it the hub). With it the whole venue works with no internet.
@@ -90,11 +90,26 @@ They hold until Moses says otherwise. Where an older ruling differs, these win.
 | V3-79 | **Money that goes out comes back counted, by somebody else.** The change a buyer brings counts when the manager has counted it; a till's change money comes out of the safe with a second name; the accountant never takes cash (S-37, S-44, S-45) |
 | V3-80 | **Tills are counted in cash; the phones and the card machine once for the house**, when the day closes. Every till is paid on the same two numbers. Changes V3-68 and T23's row (S-14) |
 | V3-81 | **W1 to W4 are drawn together on one page**, `design/venue/`: every role, 66 screens, one evening. It replaces `design/service`. Not on it: papers, dashboards and reports (already accepted), the box's change-over, a console |
+| V3-82 | **The floor scrolls, and a table never gets smaller.** Replaces the "no scrolling" of V3-69. One size of card on every evening, quiet or full; when there are more than the glass holds, the page moves, with one tap to the Bar, the Restaurant, the Garden, the Tabs, the Bags. Moses, 28 Dec: "they look like squeezed… sometimes places get so flooded, they have added like 50 extra tabs. Should we allow them to scroll? I think we should" (S-7, S-24) |
+| V3-83 | **Three colours, by whose it is:** mine dark blue, free green, taken slate with that waiter's sign. What happens at the table stands in one band at the foot of its card, in words. **One colour has one meaning in the whole house**: ready is green on the floor and in the kitchen, late is red everywhere (S-58). **A waiter opens on his own tables and the free ones;** everybody's are one tap away, and the counts above the tables are his own (S-1, S-49, S-50) |
+| V3-84 | **The kitchen and the bar work from a board with lanes:** Late, Almost late, Waiting, New; then Ready and Served at the side. Each has its colour, its sign and its word. The oldest first in each lane. **Every order that waits shows its dishes**, in large or in small letters; the one that is chosen always in large ones. A new or changed one flashes twice, once. Changes V3-73: no more one single row of tickets. The same light board at the bar (S-28, S-51, S-52) |
+| V3-85 | **Menus at the top for whoever sits at a computer** (store keeper, store manager, buyer, manager, accountant, owner, auditor), at the foot for whoever taps; the same people have it at the foot on a phone or a tablet. The machine decides, by its own setting: touch or computer (S-53) |
+| V3-86 | **The store manager opens on Today:** what waits, what runs out, what comes, each line with its answer. The shelves are a table there: on the shelf, in the kitchen or bar, least, coming, worth (S-54) |
+| V3-87 | **Drawn for the worst night, not the usual one:** 56 of 60 tables, 50 tabs, UGX 290 million sold, 62 tickets waiting. Every screen of every role is checked in that house as well (S-55) |
+| V3-88 | **Team member comes later** (cleaner, guard, dishwasher, driver), with T39. Changes V3-72. Moses: "this we shall add much later" |
+| V3-89 | **Parking and car keys: researched, queued as T65, not built.** `14_PARKING.md`. No key is taken before the venue has insurance and a lawyer's words on the tag |
+| V3-90 | **Two things a big night needs, added by the planner:** the sum a party agreed to spend when they booked stands on their bill, and a bill under it is not taken until the rest is charged or the manager lets it go with a reason; and when the last five dishes took far longer than they should, the waiter reads it before he promises anything (S-56, S-57, S-60) |
+| V3-91 | **A full accounting suite inside the product**, in place of "books hidden, no balance sheet, no manual journals" (V3-14). Its laws, pages, accounts, 95 posting rules and data model are in `15_ACCOUNTING.md` and `books/`. The accountant's words: Today · Prices · Money · To pay · Books · Reports (this widens V3-52 to six on a computer) | Moses, 28 Dec, night: "a very premium, detailed, full accounting suite… It's the heart and soul" |
+| V3-92 | **Our suite is the books; QuickBooks, Xero and Tally are add-ons** that receive one journal a signed day. Files first. No promise of a QuickBooks link before Intuit confirms keys for a company in Kampala | `research/w3/X5` |
+| V3-93 | **Everything accepted stands inside the one drawing**: the dashboards on the owner's Home, Sections, Sales and Alerts; the reports and the papers with every role that may see them; a dashboard of the manager's own. One cast, one menu, one past, one set of figures for all of it. The owner's words are Home · Sections · Reports · Alerts · More again | Moses: "every single thing that was designed and was accepted should be integrated within the screens right now" |
+| V3-94 | **One "Needs you" on every role's first page**, and an answer that goes back to who asked. A screen never says "told" or "asked" unless the line stands on that person's page | Two agents found 17 sentences that were not true |
+| V3-95 | **Every act has a page, a button, an endpoint, a right, a posting and an undo**, in one list (`16_API_AND_ACTIONS.md`, `books/actions.json`, 831 rows). A run that adds an act adds its row; a script fails when one is missing | Moses: "make sure all those actions will appear in the screens… no dead ends" |
+| V3-96 | **Seven runs come forward before the first venue** (L1 to L5, S4, S5), and T25, T41 and T42 go into them | Books begun on the first night need no going back |
 
 ## 3. The roles
-A person can hold two roles and picks one when the shift starts. "Bar" is the row of sections at the bottom (touch) or the top (laptop).
+A person can hold two roles and picks one when the shift starts. "Bar" is the row of sections: at the foot where people tap, at the top where they sit at a computer (V3-85).
 
-### From the first venue: 16
+### From the first venue: 15
 | No. | Role | The job in one line | Works on | Bar | New for this role |
 |---|---|---|---|---|---|
 | 1 | **Owner** | Knows how it went and decides what only an owner may | Phone, laptop | Home · Sections (or Branches) · Reports · Alerts · More | Drawn. Everything V3-31 gives the owner alone |
@@ -109,12 +124,11 @@ A person can hold two roles and picks one when the shift starts. "Bar" is the ro
 | 10 | **Chef** | Cooks | Kitchen screen | Tickets · Menu · Stock · Me | Menu: write a dish, sold out, how many left. Me: shift, leave, PIN. Prep joins the bar later |
 | 11 | **Head chef** | Runs the kitchen and writes the food | Kitchen screen, tablet, laptop | Same | Looks at every new dish and recipe; sees dish cost; runs the Pass; signs the kitchen's close |
 | 12 | **Store keeper** | Receives, issues and counts | Tablet, laptop | Requests · Stock · Receive · Count · Me | Takes in a delivery with no order; empties and crates; bonus stock at no cost |
-| 13 | **Store manager** | Runs the store: levels, crates, count days, differences | Tablet, laptop | Requests · Stock · Receive · Count · Me | Accepts what somebody else counted; settles what came short. In a small venue the manager holds it as well |
+| 13 | **Store manager** | Runs the store: levels, crates, count days, differences | Laptop, tablet | Today · Requests · Stock · Receive · Count (Me on a phone) | Opens on what waits, what runs out and what comes (V3-86). Accepts what somebody else counted; settles what came short. In a small venue the manager holds it as well |
 | 14 | **Buyer** (procurement) | Orders from suppliers, runs the market list with cash | Phone, laptop | To buy · Orders · Deliveries · Suppliers · Me | Never receives what he ordered; his change is counted by the manager. In a small venue the manager holds it as well |
 | 15 | **Runner** | Carries what is ready, clears what is paid | Phone | Ready · Floor · Me | Sees no money; reads the allergy on the plate he carries |
-| 16 | **Team member** | Cleaner, guard, dishwasher, driver | Any machine | Me | Clocks in and out, own hours and leave. No other screen |
 
-### Later: 6
+### Later: 8
 | No. | Role | The job | Comes with |
 |---|---|---|---|
 | 17 | **Auditor** | Outside. Sees, never does; always has an end date. Already drawn | T42 |
@@ -123,6 +137,8 @@ A person can hold two roles and picks one when the shift starts. "Bar" is the ro
 | 20 | **Event cashier** | The event's own till; ends with the event | T46 |
 | 21 | **Event organiser** | Outside. One event's report and nothing else | T45 |
 | 22 | **Area manager** | A manager for several branches | T50 |
+| 16 | **Team member** | Cleaner, guard, dishwasher, driver. Until then they are names on the people list: the supervisor clocks them in and out, and they need no machine | T39 |
+| 23 | **Parking attendant** | Parks the guests' cars and answers for the keys: plate, tag with a code, photos, key hook, "my car, please" from the guest's phone. Researched in `14_PARKING.md`, not drawn | T65 |
 
 People who never sign in and still have a path: the guest (paper, QR, feedback), the supplier (a phone number the buyer rings), the casual worker (added for the day by the supervisor), the rider (a name on the takeaway list), the tax officer (day report slip, export). Nimbus's own people have 7 roles in our own console (`07` part 9); they belong to no venue.
 
@@ -140,7 +156,7 @@ People who never sign in and still have a path: the guest (paper, QR, feedback),
 | Alcohol hours; dishes served only at certain hours | Missing | T16B, S2, S3 |
 | Service charge and tips | Works; sharing them out waits for the accountant | S1, T39 |
 | Different prices by area or time beyond happy hour | Missing | T44 |
-| Minimum spend, corkage | Sold as an item from T16A; enforced on a booking later | T47 |
+| Minimum spend, corkage | Missing. The agreed sum is kept with the booking and the bill (T16A); the till asks before it lets less go (S1); packages later | T16A, S1, T47 |
 | Pool table or booth by the hour | Missing | After the SambaPOS visit |
 
 ### Kitchen and bar
@@ -330,17 +346,17 @@ Seven faults in today's drawings, seen on 28 Dec: letters of about 15 px on a ki
 
 | Page the planner draws | Screens | What it must prove | Build |
 |---|---|---|---|
-| **Every role on one page** (W1 to W4 together): service, kitchen and bar with their wall screens, store and buying, office, set-up and machines | 66 screens, 22 roles. **Drawn on 28 Dec**, `design/venue/`, https://claude.ai/artifact/9JLVVF2B2Ft6g7c1EMd94d | A round of drinks in 5 taps; a stranger finds the late table in 3 seconds; a wall read from 3 metres and worked with wet hands; a house that closes in twenty minutes; no dead end | S1 service, S2 kitchen and bar, S2B store and buying, S3 office, T18A machines, T30 first days |
+| **Every role on one page** (W1 to W4 together): service, kitchen and bar with their wall screens, store and buying, office, set-up and machines | 67 screens, 18 roles with a screen today. **Drawn on 28 Dec, and drawn again the same night after Moses's third look (V3-82 to V3-90)**, `design/venue/`, https://claude.ai/artifact/9JLVVF2B2Ft6g7c1EMd94d | A round of drinks in 5 taps; a stranger finds the late table in 3 seconds; a wall read from 3 metres and worked with wet hands; a house that closes in twenty minutes; no dead end | S1 service, S2 kitchen and bar, S2B store and buying, S3 office, T18A machines, T30 first days |
 
 Each on every size, with its empty, loading, wrong and offline state. The owner's home, Sales, Stock, Reports and the papers are already drawn. The mark for each page: 9 of 10 from a reader who did not draw it, or Moses's own yes.
 
-**Its marks, three rounds, six fresh readers:** as a place to run a Friday night 5.5, 6 and 6 of 10; as a design 6.5, 6.5 and 6.5. In the third round the floor, the paying, the menu, the store and the buying stood at 8 or more, the kitchen wall at 5. What the third round called dangerous was put right after it, with a test for each, and nobody has marked it since. It waits for Moses's yes. The table is in `design/venue/SCREENS.md`.
+**Its marks, three rounds, six fresh readers:** as a place to run a Friday night 5.5, 6 and 6 of 10; as a design 6.5, 6.5 and 6.5. In the third round the floor, the paying, the menu, the store and the buying stood at 8 or more, the kitchen wall at 5. What the third round called dangerous was put right after it, with a test for each, and nobody has marked it since. **Drawn again the same evening** after Moses's third look, and marked by two more fresh readers: 6.5 for Friday, 7.4 as a design. Their eight and five worst faults were put right the same night, each with a test; the operator's own estimate after that was about 8.5, the designer's about 8. Nobody has marked it since. It waits for Moses's yes. The table is in `design/venue/SCREENS.md`.
 
 ## 9. The queue
 In `11_RUN_ORDER.md`, corrected after the engineer's reading. New runs: **C1** the cloud online, **C2** the trial on real machines, **T16A** and **T16B** (one run was twice its size), **S0** to **S3** with **S2B** for store and buying, **T18P**, **T18A**, **T18B**, **T18D**, **T18V**, **T18W**. A quiet trial evening at one bar comes in the middle, not at the end. Gone: T14F, D1, D2, T24 (parked, V3-57), T63 and T64 (now T18V and T18W). After the first venue: T18M (Mac app, guest screen) and T37B (batches, prep, labels).
 
 ## 10. What stays out, on purpose
-Ordering by the guest's own phone, kiosk ordering, voice, kitchen cameras, changing prices by demand, a language for writing your own reports, running payroll, a balance sheet, and storing card numbers. Lost property and a staff notice board: a line in the shift report does it.
+Ordering by the guest's own phone, kiosk ordering, voice, kitchen cameras, changing prices by demand, a language for writing your own reports, sending wages to a bank by ourselves, and storing card numbers. (A balance sheet and working out pay came back in on 28 Dec: V3-91.) Lost property and a staff notice board: a line in the shift report does it.
 
 ## 11. Not known, and who can say
 | Question | Who | Blocks |
@@ -363,4 +379,4 @@ Ordering by the guest's own phone, kiosk ordering, voice, kitchen cameras, chang
 | Each run's `reports/<run>_GAPS.md` | The grid for what that run builds |
 
 ## 13. How it was marked
-See the end of `GAPS.md`: pass 4 for this plan, pass 6 for the screens. Never by the planner.
+See the end of `GAPS.md`: pass 4 for this plan, passes 6 and 7 for the screens. Never by the planner.

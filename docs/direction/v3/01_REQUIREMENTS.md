@@ -132,3 +132,24 @@ Every line is answered in `13_WHOLE_APPLICATION.md`.
 | L12 | "remove the URA receipt. We are not integrating that now" | V3-57 |
 | L13 | "Reports look gorgeous. They're fine… two, I also add whatever you think is best" (how long a report may wait) | `12`; V3-55 |
 
+## M. Every screen whole, and the accounting suite (voice, 28 Dec 2026, night)
+
+Answered in `15_ACCOUNTING.md`, `16_API_AND_ACTIONS.md` and `design/venue/`.
+
+| No. | His words |
+|---|---|
+| M1 | "the screens you're designing aren't matching the first ones you designed… the owner's screen should have the dashboard you had designed. Manager also their own dashboard" |
+| M2 | "design every single screen now, like their layout, topology, how it goes from here to there to there, well organized for every single role and person" |
+| M3 | "Every single thing that was designed and was accepted should be integrated within the screens right now" |
+| M4 | "if we can allow integration of external software they already use, like QuickBooks, in the accounting section, and it pulls from that API, that will be the best way to do it" |
+| M5 | "but then they have to record things. Okay, let's add a very premium, detailed, full accounting suite. You're going to do research on this. Everything QuickBook has, we should do. Well designed, well organized, different ledgers" |
+| M6 | "What would an accountant want?… What makes their life really easy? What makes everything so easy to use? Research on that" |
+| M7 | "rate it from like honestly 1 to 100. Where does it fall in the list of accounting softwares features combined? It should be in the top 1% with all our native features within" |
+| M8 | "Design all the APIs, document, so that by the time we are building the prompts for it, this part is also genuine" |
+| M9 | "Look at the new direction, the things we decided to build, the APIs they'll need, the actions that will have to be performed. Make sure all those actions will appear in the screens. I told you I do not want no dead ends" |
+| M10 | "Each sub-agent should check each other's work… it scans the full database, bridges the gaps. Another one comes, checks its work, cross-checking… And then the ranking begins. I want this to be perfect" |
+| M11 | "what you actually designed is just a full mock-up of how each screen will look like. Whatever I see here will be identical to what will be programmed and coded for each person. I select a person, I see their UI… Just let it be the UI alone. I can't perform any actions" |
+| M12 | "how will the ledgers look like? The accounting, this is where you have to take your time and do the deepest research. It's the heart and soul" |
+| M13 | "as a chef creates a dish, attaches portions… how and where do they show up in the accountant screen for her to attach cost, to attach the selling price, to attach the cost of goods, so that the profit margin is well calculated… They should be really accessible, premium, easy to use, very close, 1-2 taps away" |
+| M14 | "I'm sure there are things I've not mentioned, but use all those skills and see and constantly improve yourself, analyze the gaps and bridge them" |
+

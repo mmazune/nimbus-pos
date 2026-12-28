@@ -2,12 +2,12 @@
 
 `index.html` is the drawing: open it, press it. One evening at Tapas Downtown, Saturday 26 December 2026 from 20:12, on every machine at once: what a waiter sends is on the kitchen's wall, leaves the shelf, reaches the runner, the bill, the till, the manager and the auditor. Names, prices and figures are invented; the pay codes too.
 
-**The strip on top is not part of the product.** It says who looks (in six groups), what is happening (a busy night, no internet, this machine alone, training, just opened, loading, could not load), lets ten minutes pass, and sets the size (fit, till, tablet, phone, two at once).
+**The strip on top is not part of the product.** It says who looks (in five groups), what is happening (a busy evening at 20:12, **a full house at 23:48**, no internet, this machine alone, training, just opened, loading, could not load), lets ten minutes pass, and sets the size (fit, till, tablet, phone, two at once).
 
 It replaces `design/service`, which held only the 21 service screens and was never committed.
 
-## Who uses it: 22 roles
-Sixteen work in the first venue. Six come later. A venue may give one person two roles.
+## Who uses it: 23 roles
+Fifteen work in the first venue. Eight come later. A venue may give one person two roles.
 
 | No. | Role | What they do on it | Money they see |
 |---|---|---|---|
@@ -24,10 +24,9 @@ Sixteen work in the first venue. Six come later. A venue may give one person two
 | 11 | Chef | Tickets, sold out, new dishes, kitchen stock | None |
 | 12 | Head chef | The same, says yes to dishes and recipes | What a dish costs |
 | 13 | Store keeper | Gives, takes in, counts | None |
-| 14 | Store manager | The same, levels, crates, differences | Costs |
+| 14 | Store manager | A page of her own: what waits, runs out and comes; then the same, and levels, crates, differences | Costs |
 | 15 | Buyer (procurement) | What to buy, orders, market money, suppliers | Costs |
-| 16 | Team member (cleaner, guard, dishwasher, driver) | Clocks in and out, leave | None |
-| 17 to 22 | Later: auditor, event manager, door staff, event cashier, event organiser, area manager | The auditor is drawn already | |
+| 16 to 23 | Later: team member (cleaner, guard, dishwasher, driver), auditor, event manager, door staff, event cashier, event organiser, area manager, parking attendant | The auditor is drawn already. Until the team member comes, the supervisor clocks those people in | |
 
 Two screens have no person: **the kitchen wall and the bar wall**.
 Not roles: a cook is a chef. DJ, games, maintenance, IT, HR and marketing do not work on a till; whoever does their paperwork is a manager or an accountant.
@@ -35,26 +34,28 @@ Not roles: a cook is a chef. DJ, games, maintenance, IT, HR and marketing do not
 ## One look on every screen
 The page is drawn once and grows with the screen: a 65-inch shows the same till, larger, and fills it. A small desktop, a tablet standing up and a phone each have their own arrangement of the same parts. Checked at 20 sizes, from 320 to 3840 wide, and with two larger sizes of letters. A line of news (no internet, alone, training) never moves a table.
 
+**Where the menu stands.** Whoever sits at a computer has it at the top (store keeper, store manager, buyer, manager, accountant, owner, auditor); whoever taps has it at the foot. On a phone or a tablet everybody has it at the foot.
+
 ## The service screens
 | No. | Screen | Who | The one filled button | Everything else on it |
 |---|---|---|---|---|
 | 1 | Lock | All | None: six digits open it | I forgot it; what waits unsent on this machine |
 | 2 | Start of shift | All | Start my shift | Where tonight (waiter); only look |
-| 3 | Floor | All who serve, seat or clear | The first line of "Do now" | **All 60 tables at once, nothing to scroll.** The counts on top (Mine, Free, Late, Ready, Bill, Booked) make the others pale and never move a table; find; new tab; close a part for tonight |
+| 3 | Floor | All who serve, seat or clear | The first line of "Do now" | **Three colours: mine dark blue, free green, taken slate, the same slate for everybody.** One band at the foot of a card says what happens: late red, ready green, bill light blue, not sent and new guests pale yellow, paid pale green. A waiter opens on his own tables and tabs, then the free ones, then one line that leads to everybody's. The others open on the whole house; the supervisor and the manager see each bill. A tab always says who it is ("Tall man, white shirt"). The page scrolls; the first press goes to the Bar, the Restaurant, the Garden, the Tabs, the Bags. The counts on top show only those; a waiter's count only his own. Find, ready to type; new tab; close a part for tonight |
 | 4 | Tabs and takeaway | Waiter, cashier, supervisor | As the floor | New tab with a note; new takeaway: counter or delivery app, name, phone, time |
 | 5 | Order | Waiter, cashier, supervisor | Send, else I took it, else Print bill or Take payment | **The order stands on the left, the menu beside it**, and the same when the bill is paid. Guests, drinks or food, groups, search, same again (drinks only, and not once the bill is out), servings, line: one more or less, change, remove; allergy; ⋯ |
 | 6 | One dish | Same | Add | Cooked, with, extras, how many, note, allergy, for which guest, hold back, to take away |
 | 7 | ⋯ for a table | Same, by right | None | Move, join, take apart, give to a colleague or change waiter, guests, allergy, tab note, split, discount, on the house, void a dish, wrong table, change a price, left without paying, cancel. A line under a button names who must answer |
 | 8 | Asked | Who asked | Carry on | The answerer's PIN on this screen; stop asking; **the answer finds the person who asked wherever they are, and stays under "Do now" until it is read**; "do it alone, and say so" for a supervisor who holds a till, after 3 minutes and up to 50,000 |
-| 9 | Pay | Who has a till | Take, I saw it arrive, The machine said yes, Ask Esther | Mobile money (MTN, Airtel, last 4 digits, not seen), cash with change, card, pays later, the app pays us; split evenly, by item (one of six beers, person after person), by guest or by amount; tap whose bill is paid next; tip; another amount; "the bill changed"; nothing to pay |
+| 9 | Pay | Who has a till | Take, I saw it arrive, The machine said yes, Ask Esther | Mobile money (MTN, Airtel, last 4 digits, not seen), cash with change, card, pays later, the app pays us; split evenly, by item (one of six beers, person after person), by guest or by amount; tap whose bill is paid next; tip; another amount; "the bill changed"; nothing to pay. **A party that agreed to a sum and is under it stops the till: charge the rest, or somebody lets it go with a reason.** On a keyboard the digits, the point and Enter work on every number pad |
 | 10 | Paid | Same | The next bill that waits | Change to give; it did not print; see the bill |
 | 11 | Receipts | Cashier | I see it now, when one was not seen | Find; not seen; given back; copy; give money back; paid another way; open again; an old bill paid |
 | 12 | Till | Cashier, supervisor with a till | To the safe when the drawer is full, else Start the count | Pay out, open the drawer, old bill, take a deposit, give a deposit back; what went in and out |
 | 13 | Count | Same | Hand in | Notes and coins. Nobody is told what should be there, and no other screen answers a guess at it. MTN, Airtel and the card machine are read once for the whole house, when the day closes |
 | 14 | Bookings | Waiter, supervisor, host | Seat | Tonight, tomorrow, later; guests by half hour; change, another table, ring, did not come (from 15 minutes after the time), cancel with the deposit, new for any day and any number, over two tables if need be |
 | 15 | Waiting | Host | Seat the first who fits | Tables free now, two pushed together, free but booked for later (with the hour); **Nearly done**: paid and not cleaned, or the bill is out and everything is served, with the minutes since. No guess; ring; they left; add, or seat at once |
-| 16 | Ready | Waiter, runner | I took it | What is ready, with the allergy, the guest's number and the choices; tables to clean; goods from the store that are with you; what is late |
-| 17 | Approvals | Supervisor | Yes | No with one tap or in words; look at the table; answered today, her own among them; "messages are slow"; a counted till, which counts in the number too |
+| 16 | Ready | Waiter, runner | I took it | What is ready, with the allergy, the guest's number, the choices and, for a tab, who the guest is; tables to clean; goods from the store that are with you; what is late |
+| 17 | Approvals | Supervisor | Yes | No with one tap or in words; look at the table; **a dish that was already on the table says since when, in red**; answered today, her own among them; "messages are slow"; a counted till, which counts in the number too |
 | 18 | Team | Supervisor | None | A person: tables, area for new guests, move all; a till: take over, or check without warning |
 | 19 | Me | All | End my shift, or what stops it | What is still open, by name, and who takes it; leave, swap with somebody of the same work, a report, PIN, size of letters, lock |
 | 20 | Take over a till | Supervisor | Count together, then both count, then the other's PIN | Why |
@@ -64,8 +65,8 @@ The page is drawn once and grows with the screen: a 65-inch shows the same till,
 ## The kitchen and the bar
 | No. | Screen | Who | The one filled button | Everything else on it |
 |---|---|---|---|---|
-| 22 | The wall (kitchen, bar) | Nobody touches it | None: a number pad under it. **The big number on the ticket, then Enter**, says ready. 0 and Enter takes back, step by step. Two tickets of one table: the wall asks which. A number that is on no ticket does nothing, and the wall says so | Tickets as tall as their dishes, in four columns (three when they stand far away): what must be made again first, then the oldest. Read down, then right. Red and yellow say late and soon. Allergy, changed (and what it is now), make again, moved, do not make, told by mouth, "asks how long", what the cook promised. What does not fit is listed with its dishes and its allergies. On the last line: how many of each to make, sold out, only so many left. No network, no paper, training and a page that did not load are said in a wide band |
-| 23 | Tickets | Chef, bartender | None: every Ready looks alike | The same order as the wall, page after page to the last ticket. All, Grill, Hot, Cold; one dish is up; make again; 5, 10 or 20 minutes to whoever asks, and that hour stays on the ticket and on the table; "was it started?" on a cancelled dish. On a low screen Ready is a tick in the head of the ticket |
+| 22 | The wall (kitchen, bar) | Nobody has to touch it | None: a number pad under it, or the one on the screen where the television can be touched. **The big number on the ticket, then Enter**, says ready; that order comes to the front in large letters and the others go pale. 0 and Enter takes back, step by step. Two tickets of one table: "Type 1 or 2, then Enter". Whatever is left on the pad goes away after 8 seconds. A number that is on no ticket does nothing, and the wall says so, or says since when it is ready | **A board with lanes: Late, Almost late, Waiting, New.** Each has a full bar of colour, a sign, a word and its count. A late ticket says how late it is, the others how long they wait. The oldest first. **Every order shows its dishes:** the first ones of a lane in large letters, the others under them as small tickets with every dish, every "no onions", every allergy, "Changed" and "Do not make". What still does not fit moves in under another lane, with the name of its own lane above it, an allergy first. Only after that is an order only a number. At the side: the clock, Ready until somebody takes it, what was served last. At the foot: the sum to make, sold out, only so many left, no paper |
+| 23 | Tickets | Chef, bartender | None: Ready, in one quiet green, stands on every ticket | The same lanes, every ticket, scrolling, six columns on a laptop, five on a tablet lying down. A narrow tablet or a phone has one lane under the other and four counts to choose from. All, Grill, Hot, Cold; one dish is up; make again; 5, 10 or 20 minutes to whoever asks, and that hour stays on the ticket and on the table; "was it started?" on a cancelled dish. **An opened ticket never knows less than the small one**: allergy and guest, what changed, what not to make, how late, and Ready |
 | 24 | Pass | Chef | It was taken | A table, what is on each plate, its allergy, and which station is up. Call the waiter |
 | 25 | To make, To pour | Both | None | The sum of every open ticket, with how it is cooked and for whom |
 | 26 | Done | Both | None | The last hour. Not fetched yet comes first. Not ready after all, make again |
@@ -82,9 +83,10 @@ The page is drawn once and grows with the screen: a 65-inch shows the same till,
 ## The store and buying
 | No. | Screen | Who | The one filled button | Everything else on it |
 |---|---|---|---|---|
+| 66 | The store manager's Today | Store manager | The first thing that waits | Requests with their minutes, goods nobody signed for, deliveries due, counts that differ, things short with nothing coming; each with its answer. Running out, as a table. What the store holds, given today, empty crates, thrown away, the next count |
 | 36 | Requests | Store keeper | Give | Any amount, never more than the shelf; what about the rest; who carries it. On the way; came short, which opens and is settled by the store manager |
-| 37 | Shelves | Keeper, store manager, manager | None | Short, by kind, find; in and out of each thing; least and full |
-| 38 | Receive | Keeper | It is here, then Take it in | Only names on the list. Count everything first; then the page says what was ordered, and a number that is changed after that keeps the first one beside it. For each difference: later, never, we keep it, it goes back. Cold and fresh? Their paper. Nobody ordered it: two names |
+| 37 | Shelves | Keeper, store manager, manager | None | Short, by kind, find. At a computer a table: on the shelf, in the kitchen or bar, least, coming, worth. In and out of each thing; least and full |
+| 38 | Receive | Keeper | It is here, then I have counted it all, then Take it in | Only names on the list. Count everything first; **what was ordered shows only after "I have counted it all"**, and a number that is changed after that keeps the first one beside it. For each difference: later, never, we keep it, it goes back. Cold and fresh? Their paper. Nobody ordered it: two names |
 | 39 | Count | Keeper | Save and next | Blind; a wild number is asked about once; somebody else accepts the difference |
 | 40 | Crates | Store manager | None | By brewery: with bottles, empty, at the bar. A bottle that is sold is an empty at the bar. A broken crate is one we pay for |
 | 41 | Count days | Store manager | None | What, when, which two people |
@@ -154,13 +156,13 @@ They hold until Moses says otherwise.
 
 | No. | Decision | Why |
 |---|---|---|
-| S-1 | **The same tables for everybody; what is coloured is that person's own work.** Orange: do it now. Red: late. Navy: money waiting, for the cashier. Pale yellow: not finished. White: going well. Each also says it in words | A stranger finds the late table in seconds; nobody chases somebody else's |
+| S-1 | **Three colours on the floor, by whose it is**: mine dark blue, free green, somebody else's grey. What happens stands in one band: red late, orange ready, light blue the bill, pale yellow not finished, green paid. Always in words as well | Moses, 28 Dec: "Their tables are a different color, available tables are a different color, taken tables with a waiter are also a different color" |
 | S-2 | **"Do now" is one list on every home**, the most urgent first, each with its answer beside it | It replaces looking |
 | S-3 | **Mobile money: the last 4 digits of the message**, typed from the venue's phone, not the whole reference. **The same digits pay for one thing only**, whichever network is tapped, on a bill, an old bill, a deposit or a late message. A second time, somebody looks at it with the cashier. The same for a card slip. The morning match uses network, amount, time and those digits | Eleven digits on 40 bills a night will be typed wrong or not at all. To prove with a real statement (T25) |
 | S-4 | **The host opens a small sheet, not the order**, and sees no money | The host cannot order, so the menu would be a dead end. The one change to R1 |
 | S-5 | **Late is worked out for each dish**: its usual minutes, plus 5. A ticket has one clock, that of its slowest dish. Ribs are late at 27 minutes, a cake at 9. The manager sets the 5 | One clock of 20 minutes made the grill always red and let a cake stand for 19 |
 | S-6 | A dish off the menu is written in by anybody from 2,000 to 30,000. Outside that, or when it carries the name of a dish on the menu for less, somebody answers | R26, and a tilapia sold for 1 shilling |
-| S-7 | **Every screen shows the whole house at once.** See S-24 | Moses, 28 Dec: "I do not want scroll effects because I want like all tables to be in one arrangement" |
+| S-7 | **The floor scrolls, and a card has one size**, on a quiet evening and in a full house. Replaces "the whole house at once" | Moses, 28 Dec: "they look like squeezed… sometimes places get so flooded, they have added like 50 extra tabs. Should we allow them to scroll? I think we should" |
 | S-8 | **No screen guesses when a table comes free.** The host reads what is known: the bill is out, or it is paid and not cleaned, and since when | Moses, 28 Dec: "because how do you even know that?" The guess that stood on the Waiting page is gone: two readers were misled by it |
 | S-9 | One act, one word: **take it off**, on every screen that staff press. The reports say "voids" until their page is next touched | Void, take off, cancel and remove were four names for one act |
 | S-10 | **The money already taken never leaves a bill.** Opened again, a bill keeps its payment and asks only for what is added. "Closed the wrong table" moves the payment to the table that paid | Opening a bill used to make its cash vanish from the count |
@@ -178,11 +180,11 @@ They hold until Moses says otherwise.
 | S-22 | **A second press on the same spot within 0.4 seconds does nothing.** Only numbers, plus, minus and dishes may be pressed fast | Two rounds for one, or somebody else's bill |
 | S-23 | Working alone, nothing says "sent". A till prints slips to carry; a phone says that nobody has it yet. When the network is back it goes out marked "already told" | Cooked twice, or never |
 
-| S-24 | **All tables in one view on every screen, and they never move.** Cards take the size that fits; each part of the house starts on its own row. Only a phone shorter than 720, or a phone with larger letters, shows one part at a time, with what is late and ready in the others | Moses, 28 Dec |
+| S-24 | **A table keeps its place.** The order is that of the numbers, house part by house part. On a waiter's own page a free table that somebody else has just taken turns grey where it stands, and goes only when he leaves the page | Nothing may move under a finger |
 | S-25 | **A table says only what somebody recorded**: late, ready, bill out, paid, booked, and whose it is. Minutes stand only beside the thing they count | "Let it just do precise" |
 | S-26 | **The waiter's name is on every table**, for everybody | "I wanted it to show the names, who the table belongs to" |
 | S-27 | **The page grows with the screen** instead of leaving it empty; larger letters make the numbers and names larger first | "It shouldn't matter what size screen I open it from" |
-| S-28 | **One number on a ticket, and one order.** The cook types the number that is already the largest thing on it: the table, or the bag (from 101), or the tab (from 201), so nothing is ever called the same. Tickets stand in the order of the cooking on the wall and on the tablet; when one is done the later ones move up, never the other way. A dish is never parted from its choices. An order too long for the screen is never hidden behind shorter ones: the tablet carries on with it on the next page, the wall shows what fits and says how many dishes more | Small box numbers beside table numbers called the wrong table ready in all three readings. The long order was found on 28 Dec by checking the checks: a table of 18 dishes left the big-letter wall empty but for one ticket |
+| S-28 | **One number on a ticket.** The cook types the number that is already the largest thing on it: the table, or the bag (from 101), or the tab (from 201), so nothing is ever called the same. The wall and the tablet show the same lanes in the same order, the oldest first in each. A dish is never parted from its choices. An order too long for the screen is never hidden behind shorter ones: the tablet carries on with it on the next page, the wall shows what fits and says how many dishes more | Small box numbers beside table numbers called the wrong table ready in all three readings. The long order was found on 28 Dec by checking the checks: a table of 18 dishes left the big-letter wall empty but for one ticket |
 | S-29 | "Asked", "on its way" and "coming" each mean one thing: nobody gave it yet; it left; the supplier has the order | A cook waited for oil that was still on the shelf |
 | S-30 | Nothing below zero and nothing above the shelf. When more is sold than the page had, the page says "count it" | The store gave 100 kg from a shelf of 60 |
 | S-31 | A side is a dish of its own: it leaves the shelf, it costs, and when it is finished it cannot be chosen | Potatoes ran out while the page said 30 plates |
@@ -203,6 +205,23 @@ They hold until Moses says otherwise.
 | S-46 | A tab has a description or a phone, and one above 100,000 with nothing paid is said to the waiter and the supervisor | A stranger, and nothing held |
 | S-47 | Whoever leaves for good or is stopped leaves no table behind: they go to the supervisor, who is told | Seven tables stayed with somebody who had gone |
 | S-48 | Where a card is too small for the word, its sign stands there, and the same sign stands beside the word above the tables | "26Ready" |
+| S-49 | **A waiter opens on what is his and what is free.** Everybody's is one tap away. If nothing is free, the page says so | "They only see like available tables and theirs" |
+| S-50 | The counts above the tables are the waiter's own: late, ready, bill. They always agree with the line at the top | "Late 9" above two red tables is how a waiter gets confused |
+| S-51 | **A ticket goes from lane to lane by itself:** New for two minutes, then Waiting, Almost late at its usual minutes, Late 5 minutes after. A colour never stands alone: sign and word go with it. "Waiting", not "Cooking": the screen does not know whether anybody has started | "New orders, ones that are waiting, ones that are almost late… it should signal" |
+| S-52 | A new or changed ticket flashes twice, once, with a sound. Nothing else on the board moves by itself | A screen that always blinks is a screen nobody sees |
+| S-53 | **The menu at the top for whoever sits at a computer, at the foot for whoever taps.** One's own name at the right opens Me | "The reason why we have these menus down… they are going to like tap. But these people have computers" |
+| S-54 | The store manager's first page is a list of answers, not of shelves. The keeper's first page stays Requests | "They should have a quick, easy to use interface" |
+| S-55 | **Every screen is looked at in the full house too**: 56 of 60 tables, 50 tabs, UGX 290 million, 62 tickets | "Make sure everything will look good on a busy night" |
+| S-56 | A sum that a party agreed to spend stands on their booking and on their bill, with what is still to go, or "Reached". The machine never adds the rest: the manager talks to them | Tables sold by the bottle on a club night; nobody asked for it |
+| S-57 | When the last five dishes took at least 6 minutes more than their usual, the waiter reads "The kitchen is behind. The last 5 dishes took 25 min." before he takes food | He promises 15 minutes and the guest waits 40; nobody asked for it |
+| S-58 | **One colour, one meaning, in the whole house.** Late red, almost late amber, waiting slate, new blue, ready green, allergy purple; on the floor mine dark blue, free pale green, taken slate. Orange only for the count on a menu | A waiter looks from his phone to the wall: "ready" was orange on one and green on the other |
+| S-59 | **No order that waits is only a number** while there is room on the glass for its dishes. An order that is chosen is always read in large letters | In the first drawing 16 of 30 orders were a number, one of them a new one with an allergy |
+| S-60 | A sum that was agreed and not reached is charged, or let go by the manager with a reason. The owner reads it in the morning | A table that had agreed to 5,000,000 left for 2,843,000 and nobody was told |
+| S-61 | Whoever answers a void reads since when the thing has been on the table | Two beers, an hour and a half after they were served |
+| S-62 | What a pad was asked and nobody finished goes away after 8 seconds | "9, which one?" took the next cook's 24 for its answer |
+| S-63 | One free table is promised to one party | Two free tables, "3 can sit now" |
+| S-64 | After Send the waiter is back on the floor; the line at the foot takes it back | One tap less for each order, sixteen bills open |
+| S-65 | One number for one thing: late in the title, above the lane and on the menu are the same count | 4, 5 and 4 on one screen |
 
 ## Not drawn here
 Dashboards, reports and papers have their own pages, already approved. The Nimbus console. Events (T27 to T30). A guest's own screen. One bill paid on two tills that cannot see each other (T18V). Service charge is a line on the bill when the venue switches it on.
@@ -214,26 +233,25 @@ Dashboards, reports and papers have their own pages, already approved. The Nimbu
 4. A waiter may write in something that is not on the menu, from 2,000 to 30,000, without asking. Keep it?
 
 ## Checks
-`node build.js && node check.js`. It looks at every screen of every role at 20 sizes from 320 to 3840, in every situation and in larger letters; presses every kind of control from every kind of place; counts the taps; prints a bill on one machine and takes the money on the other; lets 500 things happen and adds every bill and drawer up again. Then the things that once lost money or a table, and about 75 tests behind the floor: each was a fault somebody found by hand. `node check.js --money` runs only those, in seconds. `./plant.sh` puts 74 faults in, one at a time, and must see all of them.
+`node build.js && node check.js`. It looks at every screen of every role at 20 sizes from 320 to 3840, in every situation, in the full house and in larger letters; presses every kind of control from every kind of place; counts the taps; prints a bill on one machine and takes the money on the other; lets 500 things happen and adds every bill and drawer up again. Then the things that once lost money or a table, and about 150 tests behind the floor and the boards: each was a fault somebody found by hand. `node check.js --money` runs only those, in seconds. `./plant.sh` puts 99 faults in, one at a time, and must see all of them (`H=0` and `H=1` do half each).
 
 ## The marks, as they were given
-Each time by two fresh readers who built none of it: one who has run bars and restaurants and worked the night by hand, one a designer who opened every role at eight sizes. Never by whoever drew it.
+Each time by two fresh readers who built none of it: one who has run bars and restaurants and worked the night by hand, one a designer who opened every role at eight sizes or more. Never by whoever drew it.
 
-| | First | Second | Third |
-|---|---|---|---|
-| Waiter's floor | 7 | 8 | 8 |
-| The other floors | 6.5 | 7.5 (runner 6) | 7 |
-| Ordering and paying | not asked apart | 6.5 | 8 |
-| Kitchen wall | 5 | 6 | **5** |
-| Kitchen tablet | 6 | 5.5 | 7.5 |
-| Chef's menu | 6.5 | 8 | 8.5 |
-| Bar | 6.5 | 8 | 7 |
-| Stock at a station | 5 | 6.5 | 8.5 |
-| Store | 4 | 7.5 | 8 |
-| Buying | 6.5 | 7.5 | 8 |
-| Manager's day | not asked | 7.5 | 7 |
-| Accountant, owner, auditor | not asked | not asked | **5** |
-| **Could we open on Friday with this?** | 5.5 | 6 | **6** |
-| **The design as a whole** | 6.5 | 6.5 | **6.5** |
+| | First | Second | Third | Fourth |
+|---|---|---|---|---|
+| Waiter's floor | 7 | 8 | 8 | 8.5 (designer 7.5) |
+| The other floors | 6.5 | 7.5 (runner 6) | 7 | 7.5 |
+| Ordering and paying | not asked apart | 6.5 | 8 | 8 |
+| Kitchen wall | 5 | 6 | 5 | 7 |
+| Bar wall | with the bar | with the bar | with the bar | 8 (designer 7.3) |
+| Kitchen and bar tablet | 6 | 5.5 | 7.5 | 8 (designer 7) |
+| Store manager, keeper | 4 | 7.5 | 8 | 7.5 |
+| Buying | 6.5 | 7.5 | 8 | 8 |
+| Manager's day | not asked | 7.5 | 7 | 8.5 |
+| Accountant, owner, auditor | not asked | not asked | 5 | 7.5 (designer 6.8) |
+| How it holds in a full house | not drawn | not drawn | not drawn | 7.5 (designer 7) |
+| **Could we open on Friday with this?** | 5.5 | 6 | 6 | **6.5** |
+| **The design as a whole** | 6.5 | 6.5 | 6.5 | **7.4** |
 
-**The gate is 9, or Moses's own yes. It has not reached 9.** Everything both readers of the third round called A (a person loses money, time or trust) was put right after they had marked it, with a test for each, and a good part of what they called annoying. **Nobody has marked it since.** What is still open is in `GAPS.md`, Pass 6.
+**The gate is 9, or Moses's own yes. It has not reached 9.** The fourth round read the drawing of the evening of 28 Dec, after Moses's third look. The operator said it would be about 8.5 for Friday once his eight faults were put right; the designer said about 8 with five of his. All of those were put right the same night, each with a test, and so were most of the lesser ones (S-58 to S-65). **Nobody has marked it since.** What is still open is in `GAPS.md`, Pass 7.
