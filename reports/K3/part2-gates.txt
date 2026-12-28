@@ -10,3 +10,4 @@ components/waiter/receipts: #22436 web-typecheck passed (exit 0); #22437 check-u
 lib/cashier: #22439 web-typecheck passed (exit 0); #22440 check-ui passed (exit 0); #22441 web-build passed (exit 0)
 lib/manager: #22442 web-typecheck passed (exit 0); #22443 check-ui passed (exit 0); #22444 web-build passed (exit 0)
 lib/pos-shell: #22445 web-typecheck passed (exit 0); #22446 check-ui passed (exit 0); #22447 web-build passed (exit 0)
+lib/supervisor: #22451 web-typecheck passed (exit 0); #22454 check-ui passed (exit 0); #22455 web-build passed (exit 0)
