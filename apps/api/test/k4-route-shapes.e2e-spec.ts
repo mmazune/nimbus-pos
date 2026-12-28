@@ -30,7 +30,12 @@ const MODE = process.env.K4_SHAPES ?? '';
  * Routes K4 took out on purpose (parts 2, 3, 4), each with the part that did it. A route missing
  * after the clean-up that is not listed here fails the test.
  */
-export const REMOVED_BY_K4: Record<string, string> = {};
+export const REMOVED_BY_K4: Record<string, string> = {
+  // Part 2: the unified approvals inbox (no screen; approval-requests and each source's route decide)
+  'GET /api/approvals': 'part 2',
+  'GET /api/approvals/:id': 'part 2',
+  'POST /api/approvals/:id/decide': 'part 2',
+};
 
 interface Route {
   method: string;

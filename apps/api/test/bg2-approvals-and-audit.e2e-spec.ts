@@ -5,18 +5,17 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * BG2 — Unified Approvals Inbox + Global Audit Timeline (e2e).
- *
- * Runs against the seeded Neon DB. Requires `pnpm db:seed` to have completed
- * (BG2 perms `approvals:read|decide` and `audit:read` granted to Owner).
+ * BG2 — Global Audit Timeline (e2e). The unified approvals inbox this file also tested was
+ * removed in K4 part 2 (no screen called it; `approval-requests` and each source's own route
+ * decide). Runs against the seeded throwaway database.
  *
  * Strategy:
- *  - Create real Discount approval rows via the public POS endpoints (M12).
- *  - Drive them through the unified inbox (list → detail → decide).
+ *  - Create real Discount approval rows via the POS endpoints (M12) and decide them on the
+ *    discount's own routes.
  *  - Confirm the audit timeline read API surfaces the resulting events.
- *  - Confirm permission denial for a role without `approvals:read`.
+ *  - Confirm permission denial for a role without `audit:read`.
  */
-describe('BG2 Unified Approvals + Audit Timeline (e2e)', () => {
+describe('BG2 Audit Timeline (e2e)', () => {
     let app: INestApplication;
     let _prisma: PrismaService;
     let ownerToken: string;
@@ -55,7 +54,7 @@ describe('BG2 Unified Approvals + Audit Timeline (e2e)', () => {
         expect(orgId).toBeDefined();
         expect(branchId).toBeDefined();
 
-        // Chef has no approvals:read → used to assert 403
+        // Chef has no audit:read → used to assert 403
         const chefLogin = await request(app.getHttpServer())
             .post('/api/auth/login')
             .send({ email: 'chef@demo.local', password: 'Chef#123' });
@@ -102,179 +101,48 @@ describe('BG2 Unified Approvals + Audit Timeline (e2e)', () => {
         return discountRes.body.id as string;
     }
 
-    // ── A. Inbox listing ──
+    // K4 part 2: the unified inbox (/api/approvals) is removed. Every source it decided has its
+    // own route; the discount's are used here, so the audit timeline below still has decisions
+    // to read: DISCOUNT_REJECTED and DISCOUNT_APPROVED, written by the discounts module itself.
 
-    describe('GET /api/approvals', () => {
-        let pendingDiscountId: string;
-
-        beforeAll(async () => {
-            pendingDiscountId = await createPendingDiscount(`bg2-list-${Date.now()}`);
-        });
-
-        it('returns paginated PENDING items including our new discount', async () => {
+    describe('A discount decided on its own routes', () => {
+        it('rejects a pending discount', async () => {
+            const id = await createPendingDiscount(`bg2-reject-${Date.now()}`);
             const res = await request(app.getHttpServer())
-                .get('/api/approvals?status=PENDING&pageSize=100')
+                .post(`/api/pos/discounts/${id}/reject`)
                 .set('Authorization', `Bearer ${ownerToken}`)
                 .set('X-Branch-Id', branchId)
+                .send({ rejectionReason: 'bg2 audit timeline' })
                 .expect(200);
-
-            expect(Array.isArray(res.body.data)).toBe(true);
-            expect(typeof res.body.total).toBe('number');
-            const ids: string[] = res.body.data.map((r: { id: string }) => r.id);
-            expect(ids).toContain(`discount--${pendingDiscountId}`);
-
-            const row = res.body.data.find((r: { id: string }) => r.id === `discount--${pendingDiscountId}`);
-            expect(row.sourceType).toBe('discount');
-            expect(row.status).toBe('PENDING');
-            expect(row.actionsAvailable).toEqual(expect.arrayContaining(['APPROVE', 'REJECT']));
+            expect(res.body.status).toBe('REJECTED');
         });
 
-        it('filter by sourceType=discount returns only discount rows', async () => {
+        it('approves a pending discount', async () => {
+            const id = await createPendingDiscount(`bg2-approve-${Date.now()}`);
             const res = await request(app.getHttpServer())
-                .get('/api/approvals?status=PENDING&sourceType=discount')
+                .post(`/api/pos/discounts/${id}/approve`)
                 .set('Authorization', `Bearer ${ownerToken}`)
                 .set('X-Branch-Id', branchId)
+                .send({})
                 .expect(200);
-            for (const row of res.body.data) {
-                expect(row.sourceType).toBe('discount');
-            }
+            expect(res.body.status).toBe('APPROVED');
         });
 
-        it('rejects unsupported sourceType with 400', async () => {
-            await request(app.getHttpServer())
-                .get('/api/approvals?sourceType=not_a_real_source')
-                .set('Authorization', `Bearer ${ownerToken}`)
-                .set('X-Branch-Id', branchId)
-                .expect(400);
-        });
-
-        it('returns 403 for a role without approvals:read', async () => {
+        it('the removed inbox answers 404', async () => {
             await request(app.getHttpServer())
                 .get('/api/approvals')
-                .set('Authorization', `Bearer ${chefToken}`)
-                .set('X-Branch-Id', branchId)
-                .expect(403);
-        });
-    });
-
-    // ── B. Detail ──
-
-    describe('GET /api/approvals/:id', () => {
-        let id: string;
-        beforeAll(async () => {
-            id = `discount--${await createPendingDiscount(`bg2-detail-${Date.now()}`)}`;
-        });
-
-        it('returns the wrapped item + raw entity', async () => {
-            const res = await request(app.getHttpServer())
-                .get(`/api/approvals/${id}`)
-                .set('Authorization', `Bearer ${ownerToken}`)
-                .set('X-Branch-Id', branchId)
-                .expect(200);
-            expect(res.body.id).toBe(id);
-            expect(res.body.sourceType).toBe('discount');
-            expect(res.body.summary).toBeDefined();
-            expect(res.body.summary.status).toBe('PENDING');
-            expect(res.body.source).toBeDefined();
-            expect(res.body.source.status).toBe('PENDING');
-        });
-
-        it('returns 400 for a malformed approval id', async () => {
-            await request(app.getHttpServer())
-                .get('/api/approvals/not-a-valid-id')
-                .set('Authorization', `Bearer ${ownerToken}`)
-                .set('X-Branch-Id', branchId)
-                .expect(400);
-        });
-
-        it('returns 404 for unknown discount id', async () => {
-            await request(app.getHttpServer())
-                .get('/api/approvals/discount--clxxxxxxxxxxxxxxxxxxxxxxx')
                 .set('Authorization', `Bearer ${ownerToken}`)
                 .set('X-Branch-Id', branchId)
                 .expect(404);
         });
     });
 
-    // ── C. Decide (REJECT then re-decide → 409) ──
-
-    describe('POST /api/approvals/:id/decide — REJECT', () => {
-        let id: string;
-        beforeAll(async () => {
-            id = `discount--${await createPendingDiscount(`bg2-reject-${Date.now()}`)}`;
-        });
-
-        it('rejects a pending discount via the inbox', async () => {
-            const res = await request(app.getHttpServer())
-                .post(`/api/approvals/${id}/decide`)
-                .set('Authorization', `Bearer ${ownerToken}`)
-                .set('X-Branch-Id', branchId)
-                .send({ decision: 'REJECT', reason: 'Inbox e2e reject' })
-                .expect(200);
-            expect(res.body.ok).toBe(true);
-            expect(res.body.decision).toBe('REJECT');
-            expect(res.body.source).toBe('discount');
-            expect(res.body.finalStatus).toBe('REJECTED');
-        });
-
-        it('repeating the decision returns 409', async () => {
-            await request(app.getHttpServer())
-                .post(`/api/approvals/${id}/decide`)
-                .set('Authorization', `Bearer ${ownerToken}`)
-                .set('X-Branch-Id', branchId)
-                .send({ decision: 'REJECT', reason: 'second time' })
-                .expect(409);
-        });
-
-        it('validation: missing decision → 400', async () => {
-            const id2 = `discount--${await createPendingDiscount(`bg2-val-${Date.now()}`)}`;
-            await request(app.getHttpServer())
-                .post(`/api/approvals/${id2}/decide`)
-                .set('Authorization', `Bearer ${ownerToken}`)
-                .set('X-Branch-Id', branchId)
-                .send({ reason: 'no decision' })
-                .expect(400);
-        });
-    });
-
-    // ── D. Decide APPROVE ──
-
-    describe('POST /api/approvals/:id/decide — APPROVE', () => {
-        let id: string;
-        beforeAll(async () => {
-            id = `discount--${await createPendingDiscount(`bg2-approve-${Date.now()}`)}`;
-        });
-
-        it('approves a pending discount via the inbox', async () => {
-            const res = await request(app.getHttpServer())
-                .post(`/api/approvals/${id}/decide`)
-                .set('Authorization', `Bearer ${ownerToken}`)
-                .set('X-Branch-Id', branchId)
-                .send({ decision: 'APPROVE' })
-                .expect(200);
-            expect(res.body.ok).toBe(true);
-            expect(res.body.decision).toBe('APPROVE');
-            expect(res.body.source).toBe('discount');
-            expect(res.body.finalStatus).toBe('APPROVED');
-        });
-
-        it('decision endpoint requires approvals:decide → 403 for chef', async () => {
-            const id2 = `discount--${await createPendingDiscount(`bg2-perm-${Date.now()}`)}`;
-            await request(app.getHttpServer())
-                .post(`/api/approvals/${id2}/decide`)
-                .set('Authorization', `Bearer ${chefToken}`)
-                .set('X-Branch-Id', branchId)
-                .send({ decision: 'APPROVE' })
-                .expect(403);
-        });
-    });
-
-    // ── E. Audit timeline ──
+    // ── Audit timeline ──
 
     describe('GET /api/audit/timeline', () => {
-        it('returns UNIFIED_APPROVAL_DECIDED rows after BG2 decisions', async () => {
+        it('returns the DISCOUNT_ decisions just made', async () => {
             const res = await request(app.getHttpServer())
-                .get('/api/audit/timeline?actionPrefix=UNIFIED_APPROVAL_&pageSize=100')
+                .get('/api/audit/timeline?actionPrefix=DISCOUNT_&pageSize=100')
                 .set('Authorization', `Bearer ${ownerToken}`)
                 .set('X-Branch-Id', branchId)
                 .expect(200);
@@ -282,21 +150,22 @@ describe('BG2 Unified Approvals + Audit Timeline (e2e)', () => {
             expect(Array.isArray(res.body.data)).toBe(true);
             expect(res.body.total).toBeGreaterThan(0);
             const actions: string[] = res.body.data.map((r: { action: string }) => r.action);
-            expect(actions).toEqual(expect.arrayContaining(['UNIFIED_APPROVAL_DECIDED']));
+            expect(actions).toEqual(expect.arrayContaining(['DISCOUNT_APPROVED', 'DISCOUNT_REJECTED']));
             const first = res.body.data[0];
             expect(first.orgId).toBe(orgId);
-            expect(first.sourceModule).toBe('unified-approvals');
+            expect(first.sourceModule).toBe('discounts');
         });
 
         it('filter by exact action + dateFrom returns recent rows', async () => {
             const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
             const res = await request(app.getHttpServer())
-                .get(`/api/audit/timeline?action=UNIFIED_APPROVAL_DECIDED&dateFrom=${encodeURIComponent(since)}`)
+                .get(`/api/audit/timeline?action=DISCOUNT_APPROVED&dateFrom=${encodeURIComponent(since)}`)
                 .set('Authorization', `Bearer ${ownerToken}`)
                 .set('X-Branch-Id', branchId)
                 .expect(200);
+            expect(res.body.data.length).toBeGreaterThan(0);
             for (const r of res.body.data) {
-                expect(r.action).toBe('UNIFIED_APPROVAL_DECIDED');
+                expect(r.action).toBe('DISCOUNT_APPROVED');
                 expect(new Date(r.timestamp).getTime()).toBeGreaterThanOrEqual(new Date(since).getTime());
             }
         });

@@ -60,7 +60,6 @@ import { AlertsModule } from './modules/alerts/alerts.module';
 import { ReliabilityModule } from './modules/reliability/reliability.module';
 import { ControlPlaneModule } from './modules/controlplane/controlplane.module';
 import { Bg3ReliabilityModule } from './modules/bg3-reliability';
-import { UnifiedApprovalsModule } from './modules/unified-approvals/unified-approvals.module';
 import { AuditTimelineModule } from './modules/audit-timeline/audit-timeline.module';
 import { ReceiptsModule } from './modules/receipts/receipts.module';
 import { PosHandoffModule } from './modules/pos-handoff/pos-handoff.module';
@@ -128,7 +127,6 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     ReliabilityModule,
     ControlPlaneModule,
     Bg3ReliabilityModule,
-    UnifiedApprovalsModule,
     AuditTimelineModule,
     ReceiptsModule,
     PosHandoffModule,
