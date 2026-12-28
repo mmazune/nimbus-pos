@@ -1,0 +1,17 @@
+# K3 part 1: check:reach seen red on a planted file, then green. 2026-12-28T04:30:33Z, on 684dcae8
+$ node tools/check-web-reach.mjs   (with apps/web/src/components/K3Planted.tsx planted)
+UNREACHABLE src/components/K3Planted.tsx
+check:reach: 123 pages, 591 files under src, 585 reached from a page; 1 unreachable (2 lines), 6 kept with a reason (2679 lines), 0 broken imports, 0 stale allow entries
+exit 1
+
+$ node tools/check-web-reach.mjs   (planted file removed; a stale entry "src/lib/k3-gone.ts" planted in tools/check-web-reach.allow.json)
+STALE ALLOW src/lib/k3-gone.ts (no such file)
+check:reach: 123 pages, 590 files under src, 585 reached from a page; 0 unreachable (0 lines), 6 kept with a reason (2679 lines), 0 broken imports, 1 stale allow entries
+exit 1
+
+$ loadmaster run web-verify   (both plants removed; verify:web = web lint, web typecheck, check:ui, check:reach)
+loadmaster: #22473 `web-verify` started
+✔ No ESLint warnings or errors
+check:ui green
+check:reach: 123 pages, 590 files under src, 585 reached from a page; 0 unreachable (0 lines), 6 kept with a reason (2679 lines), 0 broken imports, 0 stale allow entries
+loadmaster: #22473 `web-verify` passed in 21s (exit 0)
