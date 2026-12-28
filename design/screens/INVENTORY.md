@@ -2,7 +2,7 @@
 
 Made by K3 part 4 (28 Dec 2026) on branch `k3/web-clean-up`. Rows come from the code first (every button, link, tab, tile and row with a handler in a file a page reaches, read with the TypeScript parser), then every page was opened once as its person on the demo venue (`apps/web/e2e/k3/inventory.spec.ts`) and what it drew was added. Drawings W1 to W4 are checked against this list: **Lost: 0** means every row here has a place in the new drawings.
 
-How to read a row. **Says**: the words on the control, as seen on screen (or as written in the code, with … where the words come from data). **Does**: what pressing it does: the page it opens, the sheet or step it shows, or the call it sends. **Call**: the API call(s) behind it, read from the code (`:` stands for an id). **Right**: the right the API route asks for (read from the `@Permissions` line of the route in `apps/api`, read only), and the right that makes the screen show the control, where the code checks one. **Test**: a browser spec of the J1 run set that names this control, or "none". **Source**: "seen" rows were on screen when the page opened; "code only" rows sit behind a sheet, a step, a state or a right, and say which.
+How to read a row. **Says**: the words on the control, as seen on screen (or as written in the code, with … where the words come from data). **Does**: what pressing it does: the page it opens, the sheet or step it shows, or the call it sends. **Call**: the API call(s) behind it, read from the code (`:` stands for an id); the scan follows a handler three levels deep, so a call made further down (after a confirm step, inside a hook it could not resolve) can be missing: a fresh reader found one such row (Suspend), now corrected, so treat an empty Call as "none found", not "none". **Right**: the right the API route asks for (read from the `@Permissions` line of the route in `apps/api`, read only), and the right that makes the screen show the control, where the code checks one. **Test**: a browser spec that names the words or marker of this control, or "none": the J1 run set (t1, order, t5, t8, t10, t12) and the K3 specs in `e2e/k3` (the old addresses, and the twenty rows of the fresh reader); a spec named here mentions the words, which is not always proof that it presses the control as that person. **Source**: "seen" rows were on screen when the page opened; "code only" rows sit behind a sheet, a step, a state or a right, and say which.
 
 ## Rows by person
 
@@ -10,17 +10,17 @@ How to read a row. **Says**: the words on the control, as seen on screen (or as 
 |---|---|---|---|
 | Waiter | 96 | 234 | 125 |
 | Cashier | 92 | 214 | 124 |
-| Supervisor | 140 | 240 | 146 |
-| Kitchen (chef) | 27 | 10 | 15 |
-| Bar (bartender) | 52 | 0 | 24 |
+| Supervisor | 134 | 240 | 146 |
+| Kitchen (chef) | 26 | 10 | 15 |
+| Bar (bartender) | 51 | 0 | 24 |
 | Store | 38 | 25 | 28 |
 | Accountant | 66 | 20 | 15 |
 | Manager | 1255 | 219 | 181 |
 | Owner | 72 | 15 | 29 |
 | Signed out | 25 | 0 | 8 |
-| **All** | **1863** | **284** (each written once) | **412** |
+| **All** | **1855** | **284** (each written once) | **412** |
 
-Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). Not opened by the crawl, rows from the code only: /kit (the kit gallery, a page for builders, not a person); /manager/approvals/[id] (opens only from a pending request on a phone; the venue had none pending when the crawl ran); /waiter/orders/[orderId] (an old address: opened as waiter1 and waiter2 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with that order open); /waiter/orders/new (an old address: opened as waiter1 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with the table chosen).
+Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). Not opened by the crawl, rows from the code only: /kit (the kit gallery, a page for builders, not a person); /manager/approvals/[id] (opens only from a pending request on a phone; the crawl's lookup of pending requests returned none); /waiter/orders/[orderId] (an old address: opened as waiter1 and waiter2 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with that order open); /waiter/orders/new (an old address: opened as waiter1 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with the table chosen).
 
 ## Pages, as each person opened them
 
@@ -411,13 +411,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /supervisor/team | On now · 7 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/team/TeamScreen.tsx:139 |
 | /supervisor/team | Holding tables · 3 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/team/TeamScreen.tsx:141 |
 | /supervisor/team | Everyone | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/team/TeamScreen.tsx:142 |
-| /supervisor/team | BO Brian O. Waiter · on since 07:33 · 6 tables open · sold UGX 160,000 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | SA Sanyu A. Waiter · on since 07:28 · 6 tables open · sold UGX 242,000 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | GN Gloria N. Waiter · on since 08:28 · 5 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | EN Esther N. Chef · on since 06:58 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | JA Joan A. Bartender · on since 07:30 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | MA Mirembe A. Cashier · on since 07:23 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | PA Patience A. Supervisor · on since 07:18 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | each of the 7 records listed (on the crawl's run), e.g. "BO Brian O. Waiter · on since hh:mm · 6 tables open · sold UGX 160,000 today" | opens that record on the same page (words from data, not read from the code) | — | — | none | seen; not matched in the code |
 | /supervisor/team | Who | setViewPicked(k !== "now"); setView(k === "now" ? "tables" : (k as "tables" / "everyone")) | — | — | none | code only, not on screen at load; screens/team/TeamScreen.tsx:136 |
 | /supervisor/team | … | runs: { setPerson(p.userId); setPicked([]); setTo(null); setNotice(null); } | — | — | none | code only, not on screen at load; screens/team/TeamScreen.tsx:153 |
 | /supervisor/team | … | runs: setPicked((p) => (p.includes(o.id) ? p.filter((x) => x !== o.id) : [.. | — | — | none | code only, not on screen at load: shown if chosen.tables.length and chosen; screens/team/TeamScreen.tsx:180 |
@@ -506,8 +500,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /kitchen | Ready | not read from the code (its words are given as data or a prop) | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+1) | seen; words written at screens/kitchen/TicketsScreen.tsx:69 |
 | /kitchen/done | Last hour | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/DoneScreen.tsx:72 |
 | /kitchen/done | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/kitchen/DoneScreen.tsx:73 |
-| /kitchen/done | T11 Done 11:51 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
-| /kitchen/done | M07 Done 11:42 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
+| /kitchen/done | each of the 2 records listed (on the crawl's run), e.g. "T11 Done hh:mm · took 14 min Ready" | opens that record on the same page (words from data, not read from the code) | — | — | none | seen; not matched in the code |
 | /kitchen/sold-out | Out or low · 0 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/SoldOutScreen.tsx:85 |
 | /kitchen/sold-out | All 132 items | shows the "All 132 items" tab | — | — | none | seen; not matched in the code |
 | every page with the bar (4 pages) | Nimbus POS, home | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+4) | seen; components/kit/TouchHeader.tsx:51 |
@@ -547,8 +540,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /kitchen | Back to sign in | goes to "/login" | — | — | none | code only, not on screen at load; components/kitchen/KitchenShell.tsx:43 |
 | /kitchen/done | Last hour | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/DoneScreen.tsx:72 |
 | /kitchen/done | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/kitchen/DoneScreen.tsx:73 |
-| /kitchen/done | T11 Done 11:51 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
-| /kitchen/done | M07 Done 11:42 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
+| /kitchen/done | each of the 2 records listed (on the crawl's run), e.g. "T11 Done hh:mm · took 14 min Ready" | opens that record on the same page (words from data, not read from the code) | — | — | none | seen; not matched in the code |
 | /kitchen/done | When | runs: setSpan(k as "hour" / "today") | — | — | none | code only, not on screen at load; screens/kitchen/DoneScreen.tsx:67 |
 | /kitchen/done | … | setOpen(t) | — | — | none | code only, not on screen at load: shown if !done.length === 0 and !!q.data; screens/kitchen/DoneScreen.tsx:87 |
 | /kitchen/done | Close | setOpen(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+5) | code only, not on screen at load: shown if open; screens/kitchen/DoneScreen.tsx:106 |

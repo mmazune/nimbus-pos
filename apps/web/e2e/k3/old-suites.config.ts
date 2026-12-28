@@ -17,7 +17,7 @@ const people = new Map(
       return [entry.slice(0, eq), { email, password }] as const;
     }),
 );
-for (const [role, key] of [["SUPERVISOR", "supervisor1"], ["WAITER", "waiter1"], ["CASHIER", "cashier1"]] as const) {
+for (const [role, key] of [["SUPERVISOR", "supervisor1"], ["WAITER", "waiter1"], ["CASHIER", "cashier1"], ["MANAGER", "manager1"]] as const) {
   const p = people.get(key);
   if (p) {
     process.env[`PW_${role}_EMAIL`] = p.email;

@@ -193,7 +193,7 @@ for (const p of notOpened) {
 // ── a record drawn from data with no marker (a booking row, a ticket): three or more on one page, with
 //    the same shape of words, are one row, "each …", so the file does not change with the venue's clock
 {
-  const shape = (s) => (/^\d{1,2}:\d{2}/.test(s) ? 'a time' : s.replace(/[\d,.:]+/g, '#').split(/\s+/).slice(0, 2).join(' '));
+  const shape = (s) => (/\b\d{1,2}:\d{2}\b/.test(s) ? 'a time' :s.replace(/[\d,.:]+/g, '#').split(/\s+/).slice(0, 2).join(' '));
   const buckets = new Map();
   rows.forEach((r, i) => {
     if (r.source !== 'seen; not matched in the code' || r.href || !/\d/.test(r.says) || !/[A-Za-z]{2}/.test(r.says)) return;
@@ -202,9 +202,9 @@ for (const p of notOpened) {
   });
   const drop = new Set();
   for (const [, idx] of buckets) {
-    if (idx.length < 3) continue;
     const first = rows[idx[0]];
-    first.says = `each of the ${idx.length} records listed (on the crawl's run), e.g. "${first.says.replace(/^\d{1,2}:\d{2}/, 'hh:mm')}"`;
+    if (idx.length < (shape(first.says) === 'a time' ? 2 : 3)) continue;
+    first.says = `each of the ${idx.length} records listed (on the crawl's run), e.g. "${first.says.replace(/\b\d{1,2}:\d{2}\b/g, 'hh:mm')}"`;
     first.does = 'opens that record on the same page (words from data, not read from the code)';
     idx.slice(1).forEach((i) => drop.add(i));
   }
@@ -246,7 +246,7 @@ lines.push('# Inventory: every action a person can take on the web app today');
 lines.push('');
 lines.push('Made by K3 part 4 (28 Dec 2026) on branch `k3/web-clean-up`. Rows come from the code first (every button, link, tab, tile and row with a handler in a file a page reaches, read with the TypeScript parser), then every page was opened once as its person on the demo venue (`apps/web/e2e/k3/inventory.spec.ts`) and what it drew was added. Drawings W1 to W4 are checked against this list: **Lost: 0** means every row here has a place in the new drawings.');
 lines.push('');
-lines.push('How to read a row. **Says**: the words on the control, as seen on screen (or as written in the code, with … where the words come from data). **Does**: what pressing it does: the page it opens, the sheet or step it shows, or the call it sends. **Call**: the API call(s) behind it, read from the code (`:` stands for an id). **Right**: the right the API route asks for (read from the `@Permissions` line of the route in `apps/api`, read only), and the right that makes the screen show the control, where the code checks one. **Test**: a browser spec of the J1 run set that names this control, or "none". **Source**: "seen" rows were on screen when the page opened; "code only" rows sit behind a sheet, a step, a state or a right, and say which.');
+lines.push('How to read a row. **Says**: the words on the control, as seen on screen (or as written in the code, with … where the words come from data). **Does**: what pressing it does: the page it opens, the sheet or step it shows, or the call it sends. **Call**: the API call(s) behind it, read from the code (`:` stands for an id); the scan follows a handler three levels deep, so a call made further down (after a confirm step, inside a hook it could not resolve) can be missing: a fresh reader found one such row (Suspend), now corrected, so treat an empty Call as "none found", not "none". **Right**: the right the API route asks for (read from the `@Permissions` line of the route in `apps/api`, read only), and the right that makes the screen show the control, where the code checks one. **Test**: a browser spec that names the words or marker of this control, or "none": the J1 run set (t1, order, t5, t8, t10, t12) and the K3 specs in `e2e/k3` (the old addresses, and the twenty rows of the fresh reader); a spec named here mentions the words, which is not always proof that it presses the control as that person. **Source**: "seen" rows were on screen when the page opened; "code only" rows sit behind a sheet, a step, a state or a right, and say which.');
 lines.push('');
 lines.push('## Rows by person');
 lines.push('');
@@ -263,7 +263,7 @@ lines.push(`| **All** | **${total}** | **${sharedList.length}** (each written on
 lines.push('');
 const WHY = {
   '/kit': 'the kit gallery, a page for builders, not a person',
-  '/manager/approvals/[id]': 'opens only from a pending request on a phone; the venue had none pending when the crawl ran',
+  '/manager/approvals/[id]': 'opens only from a pending request on a phone; the crawl\'s lookup of pending requests returned none',
   '/waiter/orders/[orderId]': 'an old address: opened as waiter1 and waiter2 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with that order open',
   '/waiter/orders/new': 'an old address: opened as waiter1 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with the table chosen',
 };
