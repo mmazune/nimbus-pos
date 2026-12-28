@@ -1,0 +1,51 @@
+seeded keys: 294; on a route guard: 281; not on any route guard: 13
+identity:access-matrix:write	api-other: -	web: -
+identity:session:read	api-other: -	web: -
+identity:session:revoke	api-other: -	web: -
+pos:approvals:answer	api-other: apps/api/src/modules/approval-requests/approval-requests.service.ts	web: apps/web/src/screens/order/parts/TableActionsSheet.tsx
+pos:dash:stream:read	api-other: -	web: apps/web/src/lib/manager/permissions.ts,apps/web/src/lib/supervisor/permissions.ts
+pos:event:ticket:read	api-other: -	web: -
+pos:feedback:analytics:read	api-other: -	web: -
+pos:feedback:public:token:read	api-other: -	web: -
+pos:payment:close	api-other: -	web: -
+pos:payment:override	api-other: -	web: -
+pos:reports:event-summary:generate	api-other: -	web: -
+pos:reports:reservation-summary:generate	api-other: -	web: -
+tenancy:branch:read	api-other: -	web: -
+
+keys on route guards with no seeded row: 35
+  billing:read  apps/api/src/modules/billing/billing.controller.ts
+  billing:subscription:write  apps/api/src/modules/billing/billing.controller.ts
+  dev:api-key:write  apps/api/src/modules/billing/billing.controller.ts
+  dev:api-key:read  apps/api/src/modules/billing/billing.controller.ts
+  dev:webhook:write  apps/api/src/modules/billing/billing.controller.ts
+  dev:webhook:read  apps/api/src/modules/billing/billing.controller.ts
+  dev:usage:read  apps/api/src/modules/billing/billing.controller.ts
+  support:session:write  apps/api/src/modules/billing/billing.controller.ts
+  support:session:read  apps/api/src/modules/billing/billing.controller.ts
+  billing:pesapal:checkout  apps/api/src/modules/billing-pesapal/billing-pesapal.controller.ts
+  franchise:overview:read  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:ranking:read  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:budget:read  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:transfer:write  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:transfer:read  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:transfer:approve  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:digest:write  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:digest:read  apps/api/src/modules/franchise/franchise.controller.ts
+  franchise:analytics:read  apps/api/src/modules/franchise-analytics/franchise-analytics.controller.ts
+  franchise:consolidation:generate  apps/api/src/modules/franchise-analytics/franchise-analytics.controller.ts
+  franchise:waste-benchmark:read  apps/api/src/modules/franchise-analytics/franchise-analytics.controller.ts
+  franchise:scorecard:read  apps/api/src/modules/franchise-analytics/franchise-analytics.controller.ts
+  franchise:ranking:generate-deep  apps/api/src/modules/franchise-analytics/franchise-analytics.controller.ts
+  merchant:payment:write  apps/api/src/modules/merchant-payments/merchant-payments.controller.ts
+  merchant:payment:read  apps/api/src/modules/merchant-payments/merchant-payments.controller.ts
+  ops:customers:read  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  ops:subscriptions:read  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  ops:onboarding:read  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  ops:merchant-payments:read  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  ops:support:read  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  ops:support:write  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  ops:plans:read  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  ops:plans:write  apps/api/src/modules/ops-portal/ops-portal.controller.ts
+  merchant:public-profile:write  apps/api/src/modules/public-commerce/public-commerce.controller.ts
+  merchant:events:write  apps/api/src/modules/public-commerce/public-commerce.controller.ts
