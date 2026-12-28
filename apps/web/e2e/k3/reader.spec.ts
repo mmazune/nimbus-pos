@@ -134,7 +134,9 @@ test("7, 8 chef: Lock the screen on /kitchen, Take out of stock on /kitchen/stor
   await expect(sheet).toBeVisible();
   note(8, `a sheet opened: "${((await sheet.getByRole("heading").first().textContent()) ?? "").trim()}"`);
   await k.ctx.close();
-  expect(locked, "row 7 says setLine(l): the line chooser, not a lock").toBe(0);
+  // Row 7 was false on the reader's first run (it said setLine(l)); the inventory was corrected to the bar's
+  // "Lock the screen · runs onLock", so this now checks the corrected row: pressing it locks the screen.
+  expect(locked, "row 7 (corrected): Lock the screen locks the terminal").toBeGreaterThan(0);
 });
 
 test("9 bartender: Mark sold out", async ({ browser }) => {

@@ -1,0 +1,8 @@
+loadmaster: #22721 `t14-suites` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use)
+loadmaster: #22721 `t14-suites` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #22721 `t14-suites` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #22721 `t14-suites` started after waiting 8m11s
+k3 run 1 D:   9 passed (2.2m)
+k3 run 1 D:   4 passed (5.3m)
+k3 run 1 D: exit 0
+loadmaster: #22721 `t14-suites` passed in 8m16s (exit 0; waited 8m11s)

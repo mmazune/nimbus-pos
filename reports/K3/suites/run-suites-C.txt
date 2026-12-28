@@ -1,0 +1,8 @@
+loadmaster: #22716 `t14-suites` is waiting (weight 2, 4 jobs ahead) for 2 cores (3 of 3 in use); running: #22714 `db-seed` for 9.7s (usually 16s)
+loadmaster: #22716 `t14-suites` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #22716 `t14-suites` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #22716 `t14-suites` started after waiting 9m31s
+k3 run 1 C:   8 passed (1.9m)
+k3 run 1 C: pin-scan: 17 PINs, 133 files scanned, 0 found
+k3 run 1 C: exit 0
+loadmaster: #22716 `t14-suites` passed in 2m33s (exit 0; waited 9m31s)

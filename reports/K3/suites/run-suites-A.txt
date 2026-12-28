@@ -1,0 +1,8 @@
+loadmaster: #22639 `t14-suites` resumed its place in line
+loadmaster: #22639 `t14-suites` is waiting (weight 2, 1 job ahead) for 2 cores (3 of 3 in use); running: #22635 `api-unit` for 0.2s (usually 44s)
+loadmaster: #22639 `t14-suites` started after waiting 29s
+k3 run 1 A:   12 skipped
+k3 run 1 A:   86 passed (4.7m)
+k3 run 1 A: pin-scan: 17 PINs, 133 files scanned, 0 found
+k3 run 1 A: exit 0
+loadmaster: #22639 `t14-suites` passed in 5m29s (exit 0; waited 29s)

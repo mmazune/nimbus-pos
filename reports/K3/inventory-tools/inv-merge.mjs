@@ -190,9 +190,29 @@ for (const p of notOpened) {
   }
 }
 
+// ── a record drawn from data with no marker (a booking row, a ticket): three or more on one page, with
+//    the same shape of words, are one row, "each …", so the file does not change with the venue's clock
+{
+  const shape = (s) => (/^\d{1,2}:\d{2}/.test(s) ? 'a time' : s.replace(/[\d,.:]+/g, '#').split(/\s+/).slice(0, 2).join(' '));
+  const buckets = new Map();
+  rows.forEach((r, i) => {
+    if (r.source !== 'seen; not matched in the code' || r.href || !/\d/.test(r.says) || !/[A-Za-z]{2}/.test(r.says)) return;
+    const k = `${r.role}|${r.page}|${shape(r.says)}`;
+    (buckets.get(k) ?? buckets.set(k, []).get(k)).push(i);
+  });
+  const drop = new Set();
+  for (const [, idx] of buckets) {
+    if (idx.length < 3) continue;
+    const first = rows[idx[0]];
+    first.says = `each of the ${idx.length} records listed (on the crawl's run), e.g. "${first.says.replace(/^\d{1,2}:\d{2}/, 'hh:mm')}"`;
+    first.does = 'opens that record on the same page (words from data, not read from the code)';
+    idx.slice(1).forEach((i) => drop.add(i));
+  }
+  for (let i = rows.length - 1; i >= 0; i -= 1) if (drop.has(i)) rows.splice(i, 1);
+}
 // ── what the fresh reader found when pressing (reports/K3/reader-check.md), written into the rows it corrects
 const READER = [
-  [/^\/store\/count$/, /^Count the/, ' (reader, 28 Dec: on the second run no store had loaded for store1, the button said "Count the store" and stayed disabled; on the first it sent the call and the API answered 400: a fault in the page or the venue data, listed in the report, not fixed here)'],
+  [/^\/store\/count$/, /^Count the/, ' (reader, 28 Dec: on the demo venue the API answers 400 "Nothing to count in this store" and the screen stays on Start a count; once, before the store had loaded, the button said "Count the store" and was disabled; listed in the K3 report, not fixed here)'],
   [/directory/, /^Suspend$/, ' (reader, 28 Dec: pressing it sends PATCH /api/hr/employees/: and PATCH /api/hr/frontline-staff/:/quick-pin/disable; the scan saw only the status read)'],
 ];
 for (const r of rows) for (const [pg, says, note] of READER) if (pg.test(r.page) && says.test(r.says)) r.does += note;

@@ -1,0 +1,5 @@
+loadmaster: #22726 `t14-suites` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use)
+loadmaster: #22726 `t14-suites` started after waiting 41s
+k3 run 1 E:   10 passed (1.6m)
+k3 run 1 E: exit 0
+loadmaster: #22726 `t14-suites` passed in 2m15s (exit 0; waited 41s)

@@ -8,17 +8,17 @@ How to read a row. **Says**: the words on the control, as seen on screen (or as 
 
 | Person | Rows on their pages | Rows on shared screens they reach | Of all their rows, covered by a browser test |
 |---|---|---|---|
-| Waiter | 99 | 234 | 125 |
-| Cashier | 95 | 214 | 124 |
-| Supervisor | 143 | 240 | 146 |
+| Waiter | 96 | 234 | 125 |
+| Cashier | 92 | 214 | 124 |
+| Supervisor | 140 | 240 | 146 |
 | Kitchen (chef) | 27 | 10 | 15 |
 | Bar (bartender) | 52 | 0 | 24 |
 | Store | 38 | 25 | 28 |
 | Accountant | 66 | 20 | 15 |
-| Manager | 1275 | 219 | 181 |
+| Manager | 1255 | 219 | 181 |
 | Owner | 72 | 15 | 29 |
 | Signed out | 25 | 0 | 8 |
-| **All** | **1892** | **284** (each written once) | **412** |
+| **All** | **1863** | **284** (each written once) | **412** |
 
 Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). Not opened by the crawl, rows from the code only: /kit (the kit gallery, a page for builders, not a person); /manager/approvals/[id] (opens only from a pending request on a phone; the venue had none pending when the crawl ran); /waiter/orders/[orderId] (an old address: opened as waiter1 and waiter2 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with that order open); /waiter/orders/new (an old address: opened as waiter1 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with the table chosen).
 
@@ -168,10 +168,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /waiter/floor | Close | runs handleCloseWorkspace (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+5) | code only, not on screen at load: shown if selectedTableId && !floorQuery.isLoading && !selectedTable && !floorQuery.isError; components/waiter/floor/WaiterFloorScreen.tsx:204 |
 | /waiter/reservations | Arriving · 4 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/reservations/ReservationsScreen.tsx:431 |
 | /waiter/reservations | Seated · 2 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/reservations/ReservationsScreen.tsx:432 |
-| /waiter/reservations | 09:03 L. arrival, party of three 3 guests · V03 Late 35 min | not read from the code | — | — | none | seen; not matched in the code |
-| /waiter/reservations | 09:53 W. table request 4 guests · M04 Table still in use | not read from the code | — | — | none | seen; not matched in the code |
-| /waiter/reservations | 11:08 T. dinner 6 guests · V01 In 1 h 30 | not read from the code | — | — | none | seen; not matched in the code |
-| /waiter/reservations | 11:38 T. enquiry 2 guests · T08 Not confirmed | not read from the code | — | — | none | seen; not matched in the code |
+| /waiter/reservations | each of the 4 records listed (on the crawl's run), e.g. "hh:mm L. arrival, party of three 3 guests · V03 Late 35 min" | opens that record on the same page (words from data, not read from the code) | — | — | none | seen; not matched in the code |
 | /waiter/reservations | Return to login | goes to "/login?reason=waiter_only" | — | — | none | code only, not on screen at load; components/waiter/shell/WaiterSessionGuard.tsx:46 |
 | /waiter/ready | Return to login | goes to "/login?reason=waiter_only" | — | — | none | code only, not on screen at load; components/waiter/shell/WaiterSessionGuard.tsx:46 |
 | /waiter/me | Return to login | goes to "/login?reason=waiter_only" | — | — | none | code only, not on screen at load; components/waiter/shell/WaiterSessionGuard.tsx:46 |
@@ -276,10 +273,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /cashier/floor | … Takeaway … Opened … | runs: handleSelect(order) | — | — | none | code only, not on screen at load: shown if !resultList.length === 0 and !listQuery.isLoading and !listQuery.isError; components/cashier/floor/CashierFindBillDialog.tsx:246 |
 | /cashier/receipts | Today · 4 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/receipts/ReceiptsScreen.tsx:304 |
 | /cashier/receipts | Earlier | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts | seen; words written at screens/receipts/ReceiptsScreen.tsx:305 |
-| /cashier/receipts | Bill 000004, M10, UGX 77,000 | not read from the code | — | — | none | seen; not matched in the code |
-| /cashier/receipts | Bill 000003, B01, UGX 88,000 | not read from the code | — | — | none | seen; not matched in the code |
-| /cashier/receipts | Bill 000002, T01, UGX 72,000 | not read from the code | — | — | none | seen; not matched in the code |
-| /cashier/receipts | Bill 000001, M03, UGX 165,000 | not read from the code | — | — | none | seen; not matched in the code |
+| /cashier/receipts | each of the 4 records listed (on the crawl's run), e.g. "Bill 000004, M10, UGX 77,000" | opens that record on the same page (words from data, not read from the code) | — | — | none | seen; not matched in the code |
 | /cashier/receipts | Return to login | goes to "/login?reason=cashier_only" | — | — | none | code only, not on screen at load; components/cashier/shell/CashierSessionGuard.tsx:46 |
 | /cashier/receipts | Return to login | goes to "/login?reason=session_required" | — | — | none | code only, not on screen at load; components/cashier/shell/CashierSessionGuard.tsx:69 |
 | /cashier/till | Drop to the safe | runs: { setFailure(null); setPending("safeDrop"); } | — | — | e2e/t1/receipts-till.spec.ts | seen; screens/till/TillScreen.tsx:283 |
@@ -383,10 +377,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /supervisor/reservations | Previous day | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/reservations/ReservationsScreen.tsx:458 |
 | /supervisor/reservations | Today · 4 booked | not read from the code | — | — | none | seen; not matched in the code |
 | /supervisor/reservations | Next day | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/reservations/ReservationsScreen.tsx:459 |
-| /supervisor/reservations | 09:03 L. arrival, party of three 3 guests · V03 Late 35 min | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/reservations | 09:53 W. table request 4 guests · M04 Table still in use | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/reservations | 11:08 T. dinner 6 guests · V01 In 1 h 29 | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/reservations | 11:38 T. enquiry 2 guests · T08 Not confirmed | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/reservations | each of the 4 records listed (on the crawl's run), e.g. "hh:mm L. arrival, party of three 3 guests · V03 Late 35 min" | opens that record on the same page (words from data, not read from the code) | — | — | none | seen; not matched in the code |
 | /supervisor/reservations | Decline | sends it | POST /api/approval-requests/:/decide | signed in (no right named on the route) | e2e/t1/approvals.spec.ts, e2e/t8/till.spec.ts | code only, not on screen at load: shown if !mine; screens/approvals/RequestsCard.tsx:126 |
 | /supervisor/reservations | Approve | sends it | POST /api/approval-requests/:/decide | signed in (no right named on the route) | e2e/t1/approvals.spec.ts, e2e/t10/journeys.spec.ts (+1) | code only, not on screen at load: shown if !mine; screens/approvals/RequestsCard.tsx:129 |
 | /supervisor/reservations | Return to login | goes to "/login?reason=supervisor_only" | — | — | none | code only, not on screen at load; components/supervisor/shell/SupervisorSessionGuard.tsx:55 |
@@ -420,13 +411,13 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /supervisor/team | On now · 7 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/team/TeamScreen.tsx:139 |
 | /supervisor/team | Holding tables · 3 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/team/TeamScreen.tsx:141 |
 | /supervisor/team | Everyone | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/team/TeamScreen.tsx:142 |
-| /supervisor/team | BO Brian O. Waiter · on since 04:43 · 6 tables open · sold UGX 160,000 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | SA Sanyu A. Waiter · on since 04:38 · 6 tables open · sold UGX 242,000 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | GN Gloria N. Waiter · on since 05:38 · 5 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | EN Esther N. Chef · on since 04:08 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | JA Joan A. Bartender · on since 04:40 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | MA Mirembe A. Cashier · on since 04:33 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/team | PA Patience A. Supervisor · on since 04:28 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | BO Brian O. Waiter · on since 07:33 · 6 tables open · sold UGX 160,000 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | SA Sanyu A. Waiter · on since 07:28 · 6 tables open · sold UGX 242,000 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | GN Gloria N. Waiter · on since 08:28 · 5 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | EN Esther N. Chef · on since 06:58 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | JA Joan A. Bartender · on since 07:30 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | MA Mirembe A. Cashier · on since 07:23 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
+| /supervisor/team | PA Patience A. Supervisor · on since 07:18 · 0 tables open · sold UGX 0 today | not read from the code | — | — | none | seen; not matched in the code |
 | /supervisor/team | Who | setViewPicked(k !== "now"); setView(k === "now" ? "tables" : (k as "tables" / "everyone")) | — | — | none | code only, not on screen at load; screens/team/TeamScreen.tsx:136 |
 | /supervisor/team | … | runs: { setPerson(p.userId); setPicked([]); setTo(null); setNotice(null); } | — | — | none | code only, not on screen at load; screens/team/TeamScreen.tsx:153 |
 | /supervisor/team | … | runs: setPicked((p) => (p.includes(o.id) ? p.filter((x) => x !== o.id) : [.. | — | — | none | code only, not on screen at load: shown if chosen.tables.length and chosen; screens/team/TeamScreen.tsx:180 |
@@ -515,8 +506,8 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /kitchen | Ready | not read from the code (its words are given as data or a prop) | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+1) | seen; words written at screens/kitchen/TicketsScreen.tsx:69 |
 | /kitchen/done | Last hour | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/DoneScreen.tsx:72 |
 | /kitchen/done | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/kitchen/DoneScreen.tsx:73 |
-| /kitchen/done | T11 Done 09:01 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
-| /kitchen/done | M07 Done 08:52 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
+| /kitchen/done | T11 Done 11:51 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
+| /kitchen/done | M07 Done 11:42 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
 | /kitchen/sold-out | Out or low · 0 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/SoldOutScreen.tsx:85 |
 | /kitchen/sold-out | All 132 items | shows the "All 132 items" tab | — | — | none | seen; not matched in the code |
 | every page with the bar (4 pages) | Nimbus POS, home | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+4) | seen; components/kit/TouchHeader.tsx:51 |
@@ -556,8 +547,8 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /kitchen | Back to sign in | goes to "/login" | — | — | none | code only, not on screen at load; components/kitchen/KitchenShell.tsx:43 |
 | /kitchen/done | Last hour | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/DoneScreen.tsx:72 |
 | /kitchen/done | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/kitchen/DoneScreen.tsx:73 |
-| /kitchen/done | T11 Done 09:01 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
-| /kitchen/done | M07 Done 08:52 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
+| /kitchen/done | T11 Done 11:51 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
+| /kitchen/done | M07 Done 11:42 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
 | /kitchen/done | When | runs: setSpan(k as "hour" / "today") | — | — | none | code only, not on screen at load; screens/kitchen/DoneScreen.tsx:67 |
 | /kitchen/done | … | setOpen(t) | — | — | none | code only, not on screen at load: shown if !done.length === 0 and !!q.data; screens/kitchen/DoneScreen.tsx:87 |
 | /kitchen/done | Close | setOpen(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+5) | code only, not on screen at load: shown if open; screens/kitchen/DoneScreen.tsx:106 |
@@ -605,7 +596,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /store/stock | Back to the items | runs: setItemId(null) | — | — | e2e/t8/store.spec.ts | code only, not on screen at load: shown if item and wide.phone; screens/store/StockScreen.tsx:143 |
 | /store/stock | Save the levels | sends it | PUT /api/stores/:/levels/: | pos:store:levels:write | e2e/t8/store.spec.ts | code only, not on screen at load: shown if canLevels; screens/store/StockScreen.tsx:188 |
 | /store/stock | Back to sign in | goes to "/lock" | — | — | none | code only, not on screen at load; screens/store/StoreShell.tsx:37 |
-| /store/count | Count the Main store (in the code: Count the …, the words come from data) | sends it (reader, 28 Dec: on the second run no store had loaded for store1, the button said "Count the store" and stayed disabled; on the first it sent the call and the API answered 400: a fault in the page or the venue data, listed in the report, not fixed here) | POST /api/stock-counts | pos:stock:count | none | seen; screens/store/CountScreen.tsx:151 |
+| /store/count | Count the Main store (in the code: Count the …, the words come from data) | sends it (reader, 28 Dec: on the demo venue the API answers 400 "Nothing to count in this store" and the screen stays on Start a count; once, before the store had loaded, the button said "Count the store" and was disabled; listed in the K3 report, not fixed here) | POST /api/stock-counts | pos:stock:count | none | seen; screens/store/CountScreen.tsx:151 |
 | /store/count | … | runs: setStoreId(s.id) | — | — | none | code only, not on screen at load: shown if stores.length > 1 and !count; screens/store/CountScreen.tsx:143 |
 | /store/count | Open count … and finish it / Open the count still open | sends it | GET /api/stock-counts/: | pos:stock:count | none | code only, not on screen at load: shown if openOne and !count; screens/store/CountScreen.tsx:149 |
 | /store/count | … | runs: setPicked(id) | — | — | none | code only, not on screen at load: shown if !wide.phone and !!count; screens/store/CountScreen.tsx:167 |
@@ -766,27 +757,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/operations/floor | VIP 6 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/operations/floor | each operational table (10 on screen, e.g. B01, Free, 2 seats, B02, Free, 2 seats, B03, Open, 13 min, Brian O., 75,000) | runs: onPick?.(m.key) | — | — | e2e/order/actions.spec.ts | seen; components/kit/MeasureRow.tsx:36 |
 | /manager/operations/orders | Filter orders | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000021 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000020 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000019 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000018 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000017 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000016 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000015 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000014 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000013 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000012 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000011 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000010 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000009 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000008 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000007 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000006 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000005 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000004 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000003 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000002 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/orders | ORD-000001 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/operations/orders | each of the 21 records listed (on the crawl's run), e.g. "ORD-000021" | opens that record on the same page (words from data, not read from the code) | — | — | none | seen; not matched in the code |
 | /manager/operations/orders | Return to login | goes to "/login?reason=manager_only" | — | — | none | code only, not on screen at load; components/manager/shell/ManagerSessionGuard.tsx:55 |
 | /manager/operations/orders | Return to login | goes to "/login?reason=session_required" | — | — | none | code only, not on screen at load; components/manager/shell/ManagerSessionGuard.tsx:78 |
 | /manager/operations/orders | Return to login | goes to "/login?reason=session_required" | — | — | none | code only, not on screen at load; components/manager/shell/ManagerSessionGuard.tsx:101 |
