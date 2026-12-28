@@ -14,7 +14,7 @@
     "checkedTargets": 7
   },
   "Store-Stock 1280x800 · actions off screen": [],
-  "Store-Stock 1280x800 · controls hit-tested": 17,
+  "Store-Stock 1280x800 · controls hit-tested": 26,
   "Store-Stock 1280x800": {
     "viewport": "1280x800",
     "sideways": 0,
@@ -26,8 +26,8 @@
     "filled": [
       "Save the levels"
     ],
-    "checkedText": 32,
-    "checkedTargets": 17
+    "checkedText": 324,
+    "checkedTargets": 163
   },
   "Take-Out-Terminal 1280x800 · actions off screen": [],
   "Take-Out-Terminal 1280x800 · controls hit-tested": 11,
@@ -42,8 +42,8 @@
     "filled": [
       "Take out 0.5 kg"
     ],
-    "checkedText": 46,
-    "checkedTargets": 28
+    "checkedText": 338,
+    "checkedTargets": 174
   },
   "Store-Receive 1280x800 · actions off screen": [],
   "Store-Receive 1280x800 · controls hit-tested": 12,
@@ -63,7 +63,7 @@
   },
   "tomatoes": 9500,
   "Store-Count start 1280x800 · actions off screen": [],
-  "Store-Count start 1280x800 · controls hit-tested": 8,
+  "Store-Count start 1280x800 · controls hit-tested": 10,
   "Store-Count start 1280x800": {
     "viewport": "1280x800",
     "sideways": 0,

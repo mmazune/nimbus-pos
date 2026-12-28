@@ -27,14 +27,14 @@ function h(token: string) {
   };
 }
 
-async function pickAvailableTable(token: string): Promise<string> {
+async function availableTables(token: string): Promise<string[]> {
   const tables = (await fetch(`${CFG.api}/api/tables`, { headers: h(token) }).then((r) => r.json())) as Array<{
     id: string;
     status: string;
   }>;
-  const free = tables.find((t) => String(t.status).toUpperCase() === "AVAILABLE");
-  if (!free) throw new Error("no free table on the venue");
-  return free.id;
+  const free = tables.filter((t) => String(t.status).toUpperCase() === "AVAILABLE").map((t) => t.id);
+  if (!free.length) throw new Error("no free table on the venue");
+  return free;
 }
 
 /** The venue's menu items, dearest first: the bill passes the approval limit in a few lines. */
@@ -64,29 +64,43 @@ async function orderSubtotal(token: string, orderId: string): Promise<number> {
 export async function apiCreatePendingDiscount(): Promise<{ discountId: string; orderId: string }> {
   const token = await apiLogin("supervisor");
   await fetch(`${CFG.api}/api/shifts/open`, { method: "POST", headers: h(token), body: "{}" });
-  const tableId = await pickAvailableTable(token);
   const candidates = await dearestItems(token);
-  const order = await fetch(`${CFG.api}/api/pos/orders`, {
-    method: "POST",
-    headers: h(token),
-    body: JSON.stringify({ serviceType: "DINE_IN", tableId }),
-  }).then((r) => r.json());
-  const orderId = order.id as string;
+  // A table can still read AVAILABLE while an order holds it; the next free one is tried.
+  let orderId = "";
+  let refusal = "";
+  for (const tableId of await availableTables(token)) {
+    const res = await fetch(`${CFG.api}/api/pos/orders`, {
+      method: "POST",
+      headers: h(token),
+      body: JSON.stringify({ serviceType: "DINE_IN", tableId }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && body.id) {
+      orderId = body.id as string;
+      break;
+    }
+    refusal = `${res.status} ${JSON.stringify(body).slice(0, 200)}`;
+  }
+  if (!orderId) throw new Error(`no order could be opened: ${refusal}`);
 
   // Add the dearest items until the bill passes UGX 160,000: above the venue's approval limit
   // (the 5,000 default, or 150,000 where a venue raised it), so the discount waits for approval.
   // An item the API refuses on its own (one that needs a choice) is skipped.
   let subtotal = 0;
-  for (let i = 0; i < 12 && subtotal <= 160000 && candidates.length; i += 1) {
+  let lastRefusal = "";
+  for (let i = 0; i < 24 && subtotal <= 160000 && candidates.length; i += 1) {
     const res = await fetch(`${CFG.api}/api/pos/orders/${orderId}/items`, {
       method: "POST",
       headers: h(token),
       body: JSON.stringify({ menuItemId: candidates[0], quantity: 3, notes: "P5B1-QA" }),
     });
-    if (!res.ok) candidates.shift();
+    if (!res.ok) {
+      lastRefusal = `${res.status} ${(await res.text()).slice(0, 200)}`;
+      candidates.shift();
+    }
     subtotal = await orderSubtotal(token, orderId);
   }
-  if (subtotal <= 5000) throw new Error(`the bill reached only ${subtotal}`);
+  if (subtotal <= 5000) throw new Error(`the bill reached only ${subtotal}; last refusal: ${lastRefusal}`);
 
   // FIXED discount equal to the subtotal → amount = subtotal (> 5000) → PENDING.
   const discount = await fetch(`${CFG.api}/api/pos/orders/${orderId}/discounts`, {

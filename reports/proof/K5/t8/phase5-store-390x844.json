@@ -10,7 +10,7 @@
     "small": [],
     "tinyText": [],
     "filled": [],
-    "checkedText": 8,
+    "checkedText": 9,
     "checkedTargets": 5
   },
   "Store-Stock 390x844 · actions off screen": [],
@@ -42,8 +42,8 @@
     "filled": [
       "Take out 0.5 kg"
     ],
-    "checkedText": 34,
-    "checkedTargets": 23
+    "checkedText": 326,
+    "checkedTargets": 169
   },
   "Store-Receive 390x844 · actions off screen": [],
   "Store-Receive 390x844 · controls hit-tested": 10,
@@ -63,7 +63,7 @@
   },
   "tomatoes": 19000,
   "Store-Count start 390x844 · actions off screen": [],
-  "Store-Count start 390x844 · controls hit-tested": 8,
+  "Store-Count start 390x844 · controls hit-tested": 6,
   "Store-Count start 390x844": {
     "viewport": "390x844",
     "sideways": 0,

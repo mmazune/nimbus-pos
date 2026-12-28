@@ -228,8 +228,14 @@ test("proof: an item sold by measure, the business day, the owner and accountant
     await lap.goto(`/manager/menu/items/${measured.id}`);
     await lap.waitForSelector("text=How is it sold?");
     const items = await venue.ok("manager1", "GET", "inventory/items");
-    const spirit = items.find((i: { unit: string; name: string }) => /^(l|litre|ml)$/i.test(i.unit)) ?? items[0];
-    await venue.ok("manager1", "PATCH", `stock/items/${spirit.id}`, { stockKind: "VOLUME" });
+    // The kind is fixed once stock has moved, and an earlier journey counts the whole Main store,
+    // so use a poured item already by volume, or make a new one that has not moved.
+    const spirit =
+      items.find((i: { unit: string; stockKind?: string }) => /^(l|litre|ml)$/i.test(i.unit) && i.stockKind === "VOLUME") ??
+      (await venue.ok("manager1", "POST", "inventory/items", { name: `House gin, proof ${Date.now()}`, unit: "ml" }));
+    if (spirit.stockKind !== "VOLUME") await venue.ok("manager1", "PATCH", `stock/items/${spirit.id}`, { stockKind: "VOLUME" });
+    await lap.reload();
+    await lap.waitForSelector("text=How is it sold?");
     await lap.getByRole("button", { name: /^A measure/ }).click();
     await lap.getByLabel("Poured from").selectOption({ value: spirit.id });
     await lap.waitForSelector("text=Servings");

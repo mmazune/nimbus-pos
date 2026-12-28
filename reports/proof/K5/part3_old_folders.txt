@@ -1,0 +1,64 @@
+# K5 part 3: the web e2e folders that ran on the August demo, on the demo venue (Tapas Downtown)
+
+All through K3's mapping of the venue's people (e2e/k3/old-suites.config.ts), a fresh demo venue per run
+(e2e/t8/stack.sh), project vp-1440x900:
+  STACK_API_PORT=4700 STACK_WEB_PORT=3700 STACK_TRACK=k5 loadmaster run browser -- -c e2e/k3/old-suites.config.ts \
+    --project=vp-1440x900 <folders>
+
+## Run 1, all six folders (after nimbus-pg had stopped once and been started again)
+218 tests: 147 passed, 32 failed, 38 skipped, 1 did not run.
+  cashier-floor 17, supervisor-prompt3 8: no failure.
+  manager-staff 1, supervisor-approvals 3, supervisor-reservations 1: fixed in the specs (rule 23, below).
+  manager-accounting: 27 failures (26 tests; one test runs once per list), listed below.
+
+## Fixes (rule 23: tests outside the folders that test what K5 replaced, the August data)
+- supervisor-approvals/approvals-fixtures.ts: a table can still read AVAILABLE while an order holds it, so
+  the fixture tries each free table until an order opens, and says what the API answered when none does.
+- supervisor-reservations/arriving-actions.spec.ts: the panel offers the four best-fitting free tables; the
+  venue has more two-seaters than that, so the four-seat QA table was never offered. The test now makes a
+  two-seat QA table (so one always fits) and seats at the table the panel picks.
+- manager-staff/leave-and-shift-swaps.spec.ts: the notice's words changed before K5 ("cannot be changed
+  anywhere in the system"; f5502b32 already says so); the spec now asks for them.
+
+## Run 2, the five folders other than manager-accounting, after the fixes
+85 tests: 71 passed, 14 skipped, 0 failed.
+  cashier-floor 17, manager-staff 10, supervisor-approvals 31, supervisor-prompt3 8, supervisor-reservations 19 started.
+
+## manager-accounting: listed, with the reason (D14)
+The folder was written for the August back office: two branches to switch between ("Rooftop Bar"),
+finding codes shown on screen (C-26, C-27, B5.5-F1), a heading that starts "No ..." for an empty list,
+and the old card words. The demo venue has one branch, and the screens were rebuilt to the kit before K5
+(the words it looks for are not in apps/web/src at f5502b32 either: e.g. "free-form fields" 0 files then
+and now). K5 changed no element these tests look at: the only lines K5 changed in apps/web/src that are
+not comments are four `observed` notes in lib/accounting/route-registry.ts and the count screen's words
+(`git diff -w f5502b32 HEAD -- apps/web/src`, comment lines removed). Bringing the folder back means
+rewriting it for the kit screens on one branch: a task of its own, not K5's.
+
+test || first error || failing line
+bank.spec.ts:45:7 › Manager accounting — Bank accounts › bank accounts list renders without a crash, live rows or an honest empty state  || Error: expect(received).toBe(expected) // Object.is equality || expect(hasTable || hasEmptyState).toBe(true);
+branch-scope-and-failure.spec.ts:20:7 › Accounting re-scopes on a branch switch › switching branch changes X-Branch-Id AND changes the money on screen  || Error: expect(locator).toBeVisible() failed || await expect(node).toBeVisible();
+branch-scope-and-failure.spec.ts:85:7 › Accounting fails closed › a 500 on the receivable read shows the error state and NO number  || Error: expect(locator).toBeVisible() failed || await expect(card(page, "accounting-payable").locator('[data-manager-card-state="ready"]')).toBeVisible();
+capture-evidence.spec.ts:27:7 › B5.1 evidence › menu tree open  || TimeoutError: locator.click: Timeout 15000ms exceeded. || await accountingMenuTrigger(page).click();
+capture-evidence.spec.ts:47:7 › B5.1 evidence › branch-switched dashboard  || TimeoutError: locator.selectOption: Timeout 15000ms exceeded. || await branchSwitcher(page).selectOption(MANAGER_CFG.secondBranchId);
+capture-evidence.spec.ts:71:7 › B5.1 evidence at 1280x680 › dashboard and menu at the review size  || TimeoutError: locator.click: Timeout 15000ms exceeded. || await accountingMenuTrigger(page).click();
+closing.spec.ts:45:7 › Manager accounting — Fiscal periods › fiscal periods list renders without a crash, live rows or an honest empty state  || Error: expect(received).toBe(expected) // Object.is equality || expect(hasTable || hasEmptyState).toBe(true);
+closing.spec.ts:67:7 › Manager accounting — Fiscal periods › INVERTED — the C-27 finding is still disclosed by name, and the screen now offers the real create control it grants  || Error: expect(locator).toBeVisible() failed || await expect(page.getByText(/C-27/).first()).toBeVisible();
+closing.spec.ts:106:7 › Manager accounting — Fiscal periods › switching branch re-fetches but the result is byte-identical — proving organisation scope, not a broken filter  || TimeoutError: locator.selectOption: Timeout 15000ms exceeded. || await branchSwitcher(page).selectOption({ label: "Rooftop Bar" })
+closing.spec.ts:165:7 › Manager accounting — Period close runs › period close runs list renders without a crash, live rows or an honest empty state  || Error: expect(received).toBe(expected) // Object.is equality || expect(hasTable || hasEmptyState).toBe(true);
+closing.spec.ts:187:7 › Manager accounting — Period close runs › F1 finding is disclosed — FAILED and PENDING are unreachable through the live API  || Error: expect(locator).toBeVisible() failed || await expect(page.getByText(/B5\.5-F1/).first()).toBeVisible();
+closing.spec.ts:221:7 › Manager accounting — Period close runs › switching branch re-fetches but the result is byte-identical — proving organisation scope, not a broken filter  || TimeoutError: locator.selectOption: Timeout 15000ms exceeded. || await branchSwitcher(page).selectOption({ label: "Rooftop Bar"
+configuration-and-reporting.spec.ts:185:7 › Manager accounting — Forecast › free-form assumptions/demandSignals/daypartSummaries render as structured data, not a guessed table  || Error: expect(locator).toBeVisible() failed || await expect(page.getByText(/free-form fields/i)).toBeVisible();
+core-and-review.spec.ts:119:7 › Manager accounting — Journal entries › journals genuinely re-scope on a branch switch  || TimeoutError: locator.selectOption: Timeout 15000ms exceeded. || await branchSwitcher(page).selectOption({ label: "Rooftop Bar" });
+core-and-review.spec.ts:215:7 › Manager accounting — Audit trail › the audit trail page renders with the C-26 gap disclosed, not an unexplained empty list  || Error: expect(locator).toBeVisible() failed || await expect(page.getByText(/C-26/).first()).toBeVisible();
+customers.spec.ts:29:7 › Manager accounting — Customers › invoices list renders live rows with a real outstanding balance  || Error: expect(locator).toBeVisible() failed || await expect(listTable(page)).toBeVisible();
+customers.spec.ts:153:7 › Manager accounting — Customers › customer accounts list renders live rows and opens a detail on row click  || Error: expect(locator).toBeVisible() failed || await expect(listTable(page)).toBeVisible();
+dashboard.spec.ts:40:7 › Manager accounting dashboard › receivable and payable render real money from the aging endpoints  || Error: expect(locator).toBeVisible() failed || await expect(node).toBeVisible();
+dashboard.spec.ts:74:7 › Manager accounting dashboard › the fiscal period card names the current period and labels it organisation data  || Error: expect(locator).toContainText(expected) failed || await expect(periodCard).toContainText(/no unlock route/i);
+reporting.spec.ts:24:7 › Manager accounting — Reporting (aging) › aged receivable renders the headline KPI, an aging-bar mark and a by-customer breakdown  || Error: expect(locator).toBeVisible() failed || await expect(page.getByText("Receivable by customer", { exact: true })).toBeVisible();
+reporting.spec.ts:43:7 › Manager accounting — Reporting (aging) › aged payable renders the headline KPI, an aging-bar mark and a by-supplier breakdown  || Error: expect(locator).toBeVisible() failed || await expect(page.getByText("Payable by supplier", { exact: true })).toBeVisible();
+reporting.spec.ts:62:7 › Manager accounting — Reporting (aging) › the aged receivable and aged payable headlines match the B5.1 dashboard cards for the same branch  || Error: expect(locator).toBeVisible() failed || await expect(node).toBeVisible();
+reporting.spec.ts:89:7 › Manager accounting — Reporting (aging) › switching branch re-scopes the aged receivable headline to a different balance  || TimeoutError: locator.selectOption: Timeout 15000ms exceeded. || 
+vendors.spec.ts:26:7 › Manager accounting — Vendors › bills list renders live rows, the status filter narrows and never sends an invalid value  || Error: expect(locator).toBeVisible() failed || await expect(listTable(page)).toBeVisible();
+vendors.spec.ts:84:7 › Manager accounting — Vendors › suppliers list renders live rows and the detail shows the summary + recent bills/payments shape  || Error: expect(locator).toBeVisible() failed || await expect(listTable(page)).toBeVisible();
+vendors.spec.ts:127:9 › Manager accounting — Vendors › payments list renders without a crash — live rows or an honest empty state  || Error: expect(received).toBe(expected) // Object.is equality || expect(hasTable || hasEmptyState).toBe(true);
+vendors.spec.ts:127:9 › Manager accounting — Vendors › reminders list renders without a crash — live rows or an honest empty state  || Error: expect(received).toBe(expected) // Object.is equality || expect(hasTable || hasEmptyState).toBe(true);

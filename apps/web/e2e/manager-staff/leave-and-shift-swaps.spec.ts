@@ -161,7 +161,7 @@ test.describe("Manager Staff — shift swaps (Outcome C: reject only)", () => {
 
     await expect(page.getByRole("heading", { name: "Shift swaps", exact: true })).toBeVisible();
     await expect(page.locator("[data-manager-shift-swap-notice]")).toBeVisible();
-    await expect(page.getByText(/Published rosters are read-only across the whole API/i)).toBeVisible();
+    await expect(page.getByText(/Published rosters cannot be changed anywhere in the system/i)).toBeVisible();
     await expect(page.getByText("Reject only")).toBeVisible();
 
     // No approve control anywhere on the surface, in any state.
