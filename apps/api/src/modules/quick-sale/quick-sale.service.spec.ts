@@ -12,6 +12,14 @@ jest.mock('../../common/day/day-open', () => ({
   assertDayOpen: jest.fn().mockResolvedValue(undefined),
   lockDayExclusive: jest.fn().mockResolvedValue(undefined),
 }));
+// T16A: the bill's tax by line (bill.spec, quick-sale e2e: tax 1,220 on 8,000) and what is frozen
+// on a line at Send (the e2e) are proved where they live; here only the service's own logic.
+jest.mock('../../common/money/bill-store', () => ({
+  recalcBill: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../../common/money/line-cost', () => ({
+  freezeAtSend: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock('../../common/pay/payment-guards', () => ({
   assertNoPendingPayment: jest.fn().mockResolvedValue(undefined),
   assertReferenceFree: jest.fn().mockResolvedValue(undefined),
@@ -60,6 +68,7 @@ describe('QuickSaleService', () => {
     $queryRaw: jest.Mock;
     order: { create: jest.Mock };
     payment: { create: jest.Mock };
+    orderItem: { findMany: jest.Mock };
   };
   let audit: { log: jest.Mock };
 
@@ -112,6 +121,7 @@ describe('QuickSaleService', () => {
       $queryRaw: jest.fn().mockResolvedValue([{ max: '6' }]),
       order: { create: jest.fn().mockResolvedValue({ id: 'o1' }) },
       payment: { create: jest.fn().mockResolvedValue(paymentRow()) },
+      orderItem: { findMany: jest.fn().mockResolvedValue([{ id: 'l1' }]) },
     };
     prisma = {
       order: {
@@ -134,7 +144,8 @@ describe('QuickSaleService', () => {
   });
 
   describe('the real case: two beers at 4,000 by Visa at DRK-03', () => {
-    it('writes one closed order (8,000, tax 0) and one completed VISA payment', async () => {
+    // The order is written with tax 0; the one bill function then writes each line's VAT (T16A).
+    it('writes one closed order (8,000, tax 0 until the bill function runs) and one completed VISA payment', async () => {
       const res = await service.quickSale('user-1', ctx, dto(), meta);
       expect(res.replayed).toBe(false);
       const orderData = tx.order.create.mock.calls[0][0].data;

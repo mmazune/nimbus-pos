@@ -10,6 +10,8 @@ import { Prisma, DiscountStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { recalcBill } from '../../common/money/bill-store';
+import { previewDiscount, saveSnapshot, snapshotLines } from '../../common/money/discount-snapshot';
 import {
   RequestDiscountDto,
   ApproveDiscountDto,
@@ -61,51 +63,44 @@ export class DiscountsService {
       throw new BadRequestException('Percentage discount cannot exceed 100');
     }
 
-    // Compute effective discount amount for threshold comparison.
-    // For FIXED type, use the requested value directly (not capped to subtotal)
-    // so that high-value requests always require approval regardless of order size.
-    const thresholdAmount =
-      dto.type === 'FIXED'
-        ? new Decimal(dto.value)
-        : this.computeDiscountAmount(dto.type, new Decimal(dto.value), order.subtotal);
-
-    // Effective amount (capped at subtotal) — used for flagging and audit
-    const effectiveAmount = this.computeDiscountAmount(
-      dto.type,
-      new Decimal(dto.value),
-      order.subtotal,
-    );
-
     // Read threshold from OrgSettings
     const settings = await this.prisma.orgSettings.findUnique({
       where: { orgId: ctx.organizationId },
     });
     const threshold = settings?.discountApprovalThreshold ?? new Decimal(5000);
 
-    // Determine auto-approve vs pending
-    const autoApprove = thresholdAmount.lte(threshold);
-    const status = autoApprove ? DiscountStatus.APPROVED : DiscountStatus.PENDING;
-
-    const discount = await this.prisma.discount.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        orderId,
-        createdById: userId,
-        type: dto.type,
-        value: dto.value,
-        reason: dto.reason,
-        status,
-        approvedById: autoApprove ? userId : null,
-        approvedAt: autoApprove ? new Date() : null,
-        metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+    // T16A part 3 (S-33): the discount is for the lines on the bill now; they are stored with it.
+    const { discount, effectiveAmount, autoApprove, status } = await this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} FOR UPDATE`;
+        const lines = await snapshotLines(tx, orderId);
+        // What it takes from those lines (used for flagging and audit). For FIXED the threshold
+        // compares the value asked, not capped, so a large ask always needs approval.
+        const effective = previewDiscount(lines, dto.type, dto.value);
+        const thresholdAmount = dto.type === 'FIXED' ? new Decimal(dto.value) : effective;
+        const auto = thresholdAmount.lte(threshold);
+        const st = auto ? DiscountStatus.APPROVED : DiscountStatus.PENDING;
+        const d = await tx.discount.create({
+          data: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            orderId,
+            createdById: userId,
+            type: dto.type,
+            value: dto.value,
+            reason: dto.reason,
+            status: st,
+            approvedById: auto ? userId : null,
+            approvedAt: auto ? new Date() : null,
+            metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+          },
+        });
+        await saveSnapshot(tx, d.id, lines);
+        // If auto-approved, the bill is worked out again in the same transaction
+        if (auto) await recalcBill(tx, orderId);
+        return { discount: d, effectiveAmount: effective, autoApprove: auto, status: st };
       },
-    });
-
-    // If auto-approved, recalculate order totals
-    if (autoApprove) {
-      await this.recalcOrderDiscount(orderId);
-    }
+    );
 
     // Flag heavy discount anomaly if above threshold
     if (!autoApprove) {
@@ -399,51 +394,24 @@ export class DiscountsService {
   }
 
   // ── Discount Math ──
+  // T16A part 1: the one bill function works out what a discount takes (common/money/bill.ts).
 
-  computeDiscountAmount(type: string, value: Decimal, orderSubtotal: Decimal | number): Decimal {
-    const subtotal = new Decimal(orderSubtotal);
-    if (type === 'PERCENTAGE') {
-      return subtotal.mul(value).div(100).toDecimalPlaces(2);
-    }
-    // FIXED: cap at subtotal (never negative)
-    return Decimal.min(value, subtotal).toDecimalPlaces(2);
+  /** What the discount would take from the lines it is asked on. */
+  async discountAmountOn(
+    db: Prisma.TransactionClient,
+    orderId: string,
+    type: 'PERCENTAGE' | 'FIXED',
+    value: Decimal,
+  ): Promise<Decimal> {
+    const snapshot = await snapshotLines(db, orderId);
+    return previewDiscount(snapshot, type, value);
   }
 
   // ── Recalculate Order Discount ──
-  // Strategy: one active approved discount per order (latest approved wins)
+  // T16A: the newest discount asked that was approved, on the lines it was asked on (S-33).
 
   async recalcOrderDiscount(orderId: string): Promise<void> {
-    const order = await this.prisma.order.findUnique({
-      where: { id: orderId },
-      select: { subtotal: true },
-    });
-    if (!order) return;
-
-    // Get the latest approved discount for this order
-    const approvedDiscount = await this.prisma.discount.findFirst({
-      where: { orderId, status: 'APPROVED' },
-      orderBy: { approvedAt: 'desc' },
-    });
-
-    let discountAmount = new Decimal(0);
-    if (approvedDiscount) {
-      discountAmount = this.computeDiscountAmount(
-        approvedDiscount.type,
-        approvedDiscount.value,
-        order.subtotal,
-      );
-    }
-
-    // total = subtotal - discount (tax deferred to M13)
-    const total = new Decimal(order.subtotal).sub(discountAmount);
-
-    await this.prisma.order.update({
-      where: { id: orderId },
-      data: {
-        discount: discountAmount.toDecimalPlaces(2),
-        total: Decimal.max(total, new Decimal(0)).toDecimalPlaces(2),
-      },
-    });
+    await this.prisma.$transaction((tx) => recalcBill(tx, orderId));
   }
 
   // ── Heavy Discount Anomaly Flag ──

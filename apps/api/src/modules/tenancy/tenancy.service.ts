@@ -127,8 +127,9 @@ export class TenancyService {
         name: dto.name,
         code: dto.code,
         slug: dto.slug,
-        timezone: dto.timezone ?? 'UTC',
-        currencyCode: dto.currencyCode ?? 'USD',
+        // T16A part 4: a new business trades in Kampala time and shillings unless it says.
+        timezone: dto.timezone ?? 'Africa/Kampala',
+        currencyCode: dto.currencyCode ?? 'UGX',
         address: dto.address,
         phone: dto.phone,
         email: dto.email,

@@ -6,11 +6,12 @@ import {
   ConflictException,
   ForbiddenException,
 } from '@nestjs/common';
-import { partMetadata } from '../orders/line-lineage';
+import { keepOnTickets, partCarries, partMetadata } from '../orders/line-lineage';
 import { Prisma, OrderStatus } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { recalcBill } from '../../common/money/bill-store';
 import {
   SplitBillDto,
   SplitBillMode,
@@ -155,57 +156,15 @@ export class PosHandoffService {
     return order;
   }
 
-  private recomputeTotals(items: { price: Decimal | string; quantity: number }[]) {
-    let subtotal = new Decimal(0);
-    for (const it of items) {
-      subtotal = subtotal.add(new Decimal(it.price).mul(it.quantity));
-    }
-    return round2(subtotal);
-  }
-
   /**
-   * Recomputes `subtotal` and `total` for an order from its current
-   * items. Tax and discount are preserved (they are aggregate fields
-   * applied by other modules); only the line subtotal is recomputed.
-   * Total is `subtotal + tax - discount`.
-   *
-   * Per-row OrderItem.subtotal is left to the calling code (split /
-   * move loops always set it when they decrement or create rows). We
-   * deliberately avoid re-iterating every row here so the enclosing
-   * Prisma interactive transaction stays well under its 5s default
-   * window even on remote pooled Postgres.
+   * T16A part 1: a split or a move works both bills out again with the one bill function
+   * (common/money/bill-store.ts): lines, discount on the lines it was asked on, service charge and
+   * tax per line. Nothing is added up here.
    */
   private async recomputeAndSaveOrderTotals(tx: Prisma.TransactionClient, orderId: string) {
-    const [items, order] = await Promise.all([
-      tx.orderItem.findMany({
-        // Voided lines stay on the order but are not part of its total
-        where: { orderId, voidedAt: null },
-        select: { price: true, quantity: true },
-      }),
-      tx.order.findUnique({
-        where: { id: orderId },
-        select: { tax: true, discount: true, orgId: true },
-      }),
-    ]);
-    if (!order) return;
-    const subtotal = this.recomputeTotals(items);
-    const before = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
-    // The venue's service charge, as OrdersService.recalcOrderTotals adds it.
-    const sc = await tx.orgSettings.findUnique({
-      where: { orgId: order.orgId },
-      select: { serviceChargePct: true },
-    });
-    const serviceCharge = round2(before.mul(new Decimal(sc?.serviceChargePct ?? 0)).div(100));
-    const total = before.add(serviceCharge);
-    await tx.order.update({
-      where: { id: orderId },
-      data: {
-        subtotal: subtotal.toFixed(2),
-        serviceCharge: serviceCharge.toFixed(2),
-        total: total.toFixed(2),
-      },
-    });
-    return { subtotal, total };
+    const out = await recalcBill(tx, orderId);
+    if (!out) return;
+    return { subtotal: out.subtotal, total: out.total };
   }
 
   private async computeOutstanding(orderId: string): Promise<Decimal> {
@@ -527,8 +486,11 @@ export class PosHandoffService {
                   : null,
                 // A moved or split part of a sent line is still a sent line
                 sentAt: it.sentAt ?? null,
+                // T16A part 4: what was frozen at Send travels with the part.
+                ...partCarries(it),
               },
             });
+            await keepOnTickets(tx, it.id, childItem.id);
             movedSummaries.push({
               sourceItemId: it.id,
               childItemId: childItem.id,
@@ -1050,8 +1012,11 @@ export class PosHandoffService {
                   : null,
                 // A moved or split part of a sent line is still a sent line
                 sentAt: it.sentAt ?? null,
+                // T16A part 4: what was frozen at Send travels with the part.
+                ...partCarries(it),
               },
             });
+            await keepOnTickets(tx, it.id, targetItem.id);
             movedSummaries.push({
               sourceItemId: it.id,
               targetItemId: targetItem.id,

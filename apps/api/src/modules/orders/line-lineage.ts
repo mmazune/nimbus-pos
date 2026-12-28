@@ -41,3 +41,45 @@ export function lineageWhere(root: string): Prisma.OrderItemWhereInput {
     ],
   };
 }
+
+/**
+ * T16A part 4: what was frozen on a line at Send, and its times, travel with a part split off it
+ * (a move to another table, a split bill, a void of one of several). The cost and margin are
+ * shared by the caller; the tax is worked out again by the one bill function.
+ */
+export function partCarries(source: {
+  sentById?: string | null;
+  soldSectionId?: string | null;
+  madeSectionId?: string | null;
+  costState?: Prisma.OrderItemCreateInput['costState'];
+  readyAt?: Date | null;
+  readyById?: string | null;
+  collectedAt?: Date | null;
+  collectedById?: string | null;
+}) {
+  return {
+    sentById: source.sentById ?? null,
+    soldSectionId: source.soldSectionId ?? null,
+    madeSectionId: source.madeSectionId ?? null,
+    costState: source.costState ?? 'NOT_KNOWN',
+    readyAt: source.readyAt ?? null,
+    readyById: source.readyById ?? null,
+    collectedAt: source.collectedAt ?? null,
+    collectedById: source.collectedById ?? null,
+  };
+}
+
+/**
+ * T16A part 8: a part split off a line stays on every kitchen ticket the line is on (not where
+ * the line was voided there), so the kitchen sees it with its new table.
+ */
+export async function keepOnTickets(tx: Prisma.TransactionClient, fromLineId: string, toLineId: string) {
+  const on = await tx.kdsTicketItem.findMany({
+    where: { orderItemId: fromLineId, voidedAt: null },
+    select: { ticketId: true },
+  });
+  for (const t of on) {
+    await tx.kdsTicketItem.create({ data: { ticketId: t.ticketId, orderItemId: toLineId } });
+  }
+  return on.length;
+}

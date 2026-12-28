@@ -343,6 +343,13 @@ export class ReceiptsService {
             where: { orderId: order.id },
             orderBy: { postedAt: 'asc' },
         });
+        // T16A part 9: the VAT inside the bill by rate, from what the bill function wrote on its lines.
+        const byRate = await this.prisma.orderItem.groupBy({
+            by: ['taxRatePct'],
+            where: { orderId: order.id, voidedAt: null, taxRatePct: { not: null } },
+            _sum: { taxAmount: true },
+            orderBy: { taxRatePct: 'desc' },
+        });
         const branch = await this.prisma.branch.findUnique({ where: { id: order.branchId } });
         const org = await this.prisma.organization.findUnique({ where: { id: order.orgId } });
         const settings = await this.prisma.orgSettings.findUnique({ where: { orgId: order.orgId } });
@@ -402,6 +409,10 @@ export class ReceiptsService {
                 paid: completedTotal.toFixed(2),
                 outstanding: outstanding.lt(0) ? '0.00' : outstanding.toFixed(2),
                 currencyCode: branch?.currencyCode ?? settings?.currency ?? 'USD',
+                taxByRate: byRate.map((r) => ({
+                    ratePct: r.taxRatePct!.toString(),
+                    tax: (r._sum.taxAmount ?? new Decimal(0)).toFixed(2),
+                })),
             },
             items: items.map((it) => ({
                 id: it.id,

@@ -293,6 +293,9 @@ export class KdsService {
           allergy: ti.orderItem.allergy,
           takeaway: ti.orderItem.takeaway,
           guest: ti.orderItem.guest,
+          // T16A part 8: a dish moved to another table stays on its ticket, with its new table.
+          table: ti.orderItem.order?.table ?? ticket.order.table,
+          movedFromTicketOrder: ti.orderItem.order ? ti.orderItem.order.id !== ticket.orderId : false,
           // A voided line stays on the ticket, flagged
           voided: ti.voidedAt !== null,
           voidedAt: ti.voidedAt,
@@ -340,6 +343,12 @@ export class KdsService {
     });
     if (claimed.count !== 1) throw new ConflictException('Ticket is already READY');
     const updated = await this.prisma.kdsTicket.findUniqueOrThrow({ where: { id: ticketId } });
+    // T16A part 4: each line's first ready time and who said it, written once (a recall later
+    // keeps the line's first time; the ticket keeps its own).
+    await this.prisma.orderItem.updateMany({
+      where: { kdsTicketItems: { some: { ticketId } }, readyAt: null },
+      data: { readyAt: updated.readyAt ?? new Date(), readyById: userId },
+    });
 
     await this.audit.log({
       actorUserId: userId,

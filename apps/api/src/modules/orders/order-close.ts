@@ -97,6 +97,19 @@ export async function closeOrderInTx(
     throw new ConflictException(`Cannot close an order in ${order.status} state`);
   }
 
+  // T16A part 2: the tax of every line is frozen when the bill is paid. The lines were worked
+  // out by the one bill function at every change; here they are only stamped, never recounted,
+  // so a rate changed later never moves a paid bill.
+  await tx.orderItem.updateMany({
+    where: { orderId, taxFrozenAt: null },
+    data: { taxFrozenAt: new Date() },
+  });
+  // T16A part 4: paid, written once, and by whom (a bill opened again keeps its first time).
+  await tx.order.updateMany({
+    where: { id: orderId, paidAt: null },
+    data: { paidAt: new Date(), paidById: input.userId ?? null },
+  });
+
   // Lock order everywhere: order (claimed above), then reservation, then table (E1F, S2/P8).
   const completedIds = await completeSeatedReservationsInTx(tx, {
     orgId,

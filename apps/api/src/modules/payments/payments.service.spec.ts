@@ -45,6 +45,8 @@ describe('PaymentsService', () => {
       // one sent, live line by default so the E1 payable gate passes
       orderItem: {
         findMany: jest.fn().mockResolvedValue([{ sentAt: new Date() }]),
+        // T16A part 2: the lines' tax is frozen when the bill is paid
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       table: {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),

@@ -26,6 +26,7 @@ import { KdsModule } from './modules/kds/kds.module';
 import { DiscountsModule } from './modules/discounts/discounts.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { RefundsModule } from './modules/refunds/refunds.module';
+import { MoneyCaptureModule } from './modules/money-capture/money-capture.module';
 import { ShiftsModule } from './modules/shifts/shifts.module';
 import { TillsModule } from './modules/tills/tills.module';
 import { QuickSaleModule } from './modules/quick-sale/quick-sale.module';
@@ -92,6 +93,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     DiscountsModule,
     PaymentsModule,
     RefundsModule,
+    MoneyCaptureModule,
     ShiftsModule,
     TillsModule,
     QuickSaleModule,

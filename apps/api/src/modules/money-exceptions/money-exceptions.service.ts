@@ -15,6 +15,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { QuickPinService } from '../auth/quick-pin.service';
+import { claimDigits } from '../../common/money/digits';
 import { OrdersService } from '../orders/orders.service';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
@@ -549,6 +550,25 @@ export class MoneyExceptionsService {
         },
       });
       if (c.count !== 1) throw new ConflictException('This payment is not pending');
+      // T16A part 6 (S-3): a mobile-money reference's last 4 digits pay for one thing a day in
+      // the venue; a second use is refused here and named (who, for what). A named second person
+      // lets it through on the pay route, where the PIN is asked.
+      const digits = reference.trim().replace(/\D/g, '');
+      if (p.method === 'MOMO' && digits.length >= 4) {
+        const last4 = digits.slice(-4);
+        const order = await tx.order.findUniqueOrThrow({ where: { id: p.orderId }, select: { orderNumber: true } });
+        await tx.payment.update({ where: { id: p.id }, data: { momoLast4: last4 } });
+        await claimDigits(tx, ctx, {
+          kind: 'MOBILE',
+          last4,
+          use: 'BILL',
+          subjectId: p.orderId,
+          subjectLabel: `bill ${order.orderNumber}`,
+          amount: new Decimal(p.amount),
+          paymentId: p.id,
+          claimedById: me.id,
+        });
+      }
       await this.alerts.clear(tx, ctx, 'PAYMENT_PENDING', 'Payment', p.id, 'reference entered');
       return c;
     });

@@ -46,6 +46,8 @@ describe('closeOrderInTx', () => {
       },
       reservationEvent: { create: jest.fn().mockResolvedValue({}) },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
+      // T16A part 2: the lines' tax is frozen at pay
+      orderItem: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
       $queryRaw: jest.fn().mockResolvedValue([]),
     };
     // E1F (N1): the close door reads every SEATED reservation; the mock delegates to findFirst

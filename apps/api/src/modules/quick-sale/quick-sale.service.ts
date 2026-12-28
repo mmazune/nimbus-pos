@@ -15,6 +15,8 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { allocateOrderNumber } from '../orders/order-number';
+import { recalcBill } from '../../common/money/bill-store';
+import { freezeAtSend } from '../../common/money/line-cost';
 import { QuickSaleDto } from './dto';
 import { normalizeTillCode } from './till-code';
 
@@ -401,6 +403,15 @@ export class QuickSaleService {
       },
       select: { id: true },
     });
+    // T16A: the one bill function writes the tax of every line and freezes it (prices include
+    // VAT, no service charge at the counter, so the total stays the sum of the lines).
+    // T16A part 4: a quick sale's lines are costed and given their sections too.
+    const sold = await tx.orderItem.findMany({ where: { orderId: order.id }, select: { id: true } });
+    await freezeAtSend(tx, ctx, order.id, sold.map((l) => l.id), userId);
+    const worked = await recalcBill(tx, order.id, { noServiceCharge: true, freeze: true });
+    if (worked && !worked.total.eq(plan.total)) {
+      throw new ConflictException('The sale did not add up; nothing was saved');
+    }
 
     const p = dto.payment;
     const isCash = p.method === 'CASH';

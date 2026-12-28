@@ -1,9 +1,11 @@
 import { billFingerprint } from '../printing/bill-hash';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { assertDayOpen } from '../../common/day/day-open';
+import { recalcBill, tradingDayOf } from '../../common/money/bill-store';
+import { freezeAtSend } from '../../common/money/line-cost';
 import { assertNoPendingPayment } from '../../common/pay/payment-guards';
 import { allocateOrderNumber } from './order-number';
-import { partMetadata } from './line-lineage';
+import { partCarries, partMetadata } from './line-lineage';
 import { StockService } from '../stock/stock.service';
 import { happyHourPrice } from '../money-exceptions/happy-hour';
 import { StockAvailabilityService } from '../stock/stock-availability.service';
@@ -204,16 +206,33 @@ export class OrdersService {
           });
         }
       }
+      const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
+      // T16A part 7: a takeaway gets its own number of the day, from 101 (under the branch lock
+      // the allocator above holds).
+      const tradingDay = await tradingDayOf(tx, ctx.organizationId);
+      let takeawayNo: number | null = null;
+      if (dto.serviceType === 'TAKEAWAY') {
+        const last = await tx.order.aggregate({
+          where: { branchId: ctx.branchId, tradingDay, takeawayNo: { not: null } },
+          _max: { takeawayNo: true },
+        });
+        takeawayNo = Math.max(100, last._max.takeawayNo ?? 100) + 1;
+      }
       return tx.order.create({
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
           userId,
           tableId: dto.tableId ?? null,
-          orderNumber: await allocateOrderNumber(tx, ctx.branchId),
+          orderNumber,
           serviceType: dto.serviceType,
           notes: dto.notes ?? null,
           metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+          tradingDay,
+          guestCount: dto.guestCount ?? null,
+          takeawayNo,
+          takeawayName: dto.takeawayName?.trim() || null,
+          readyBy: dto.readyBy ? new Date(dto.readyBy) : null,
         },
       });
     });
@@ -552,58 +571,13 @@ export class OrdersService {
   // ── Recalculate Order Totals ──
 
   // Public so the seating moves recompute totals the same way.
+  // T16A part 1: the one bill function works it out (common/money/bill-store.ts).
   async recalcOrderTotals(orderId: string, client?: Prisma.TransactionClient): Promise<void> {
-    const db = client ?? this.prisma;
-    // A voided line stays on the order for the record but leaves the totals.
-    const items = await db.orderItem.findMany({
-      where: { orderId, voidedAt: null },
-      select: { subtotal: true },
-    });
-
-    let subtotal = new Decimal(0);
-    for (const item of items) {
-      subtotal = subtotal.add(item.subtotal);
+    if (client) {
+      await recalcBill(client, orderId);
+      return;
     }
-
-    // Compute discount from latest approved discount
-    const approvedDiscount = await db.discount.findFirst({
-      where: { orderId, status: 'APPROVED' },
-      orderBy: { approvedAt: 'desc' },
-    });
-
-    let discountAmount = new Decimal(0);
-    if (approvedDiscount) {
-      if (approvedDiscount.type === 'PERCENTAGE') {
-        discountAmount = subtotal.mul(approvedDiscount.value).div(100).toDecimalPlaces(2);
-      } else {
-        discountAmount = Decimal.min(approvedDiscount.value, subtotal).toDecimalPlaces(2);
-      }
-    }
-
-    const afterDiscount = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
-    // The venue's service charge, a percentage added to the bill (0 by default).
-    const orderRow = await db.order.findUnique({ where: { id: orderId }, select: { orgId: true } });
-    const sc = orderRow
-      ? await db.orgSettings.findUnique({
-          where: { orgId: orderRow.orgId },
-          select: { serviceChargePct: true },
-        })
-      : null;
-    const serviceCharge = afterDiscount
-      .mul(new Decimal(sc?.serviceChargePct ?? 0))
-      .div(100)
-      .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-    const total = afterDiscount.add(serviceCharge);
-
-    await db.order.update({
-      where: { id: orderId },
-      data: {
-        subtotal: subtotal.toDecimalPlaces(2),
-        discount: discountAmount.toDecimalPlaces(2),
-        serviceCharge,
-        total: total.toDecimalPlaces(2),
-      },
-    });
+    await this.prisma.$transaction((tx) => recalcBill(tx, orderId));
   }
 
   // ── Add Item ──
@@ -1258,6 +1232,8 @@ export class OrdersService {
         where: { id: { in: lineIds }, sentAt: null },
         data: { sentAt: new Date() },
       });
+      // T16A part 4: by whom, the two sections and the cost, frozen at Send.
+      await freezeAtSend(tx, ctx, orderId, lineIds, userId);
 
       firstSend = locked.status === OrderStatus.NEW;
       if (firstSend) {
@@ -1863,6 +1839,8 @@ export class OrdersService {
             ? new Decimal(item.costUnit).mul(voidQty).toDecimalPlaces(2)
             : null,
           sentAt: item.sentAt,
+          // T16A part 4: what was frozen at Send stays on the voided part too.
+          ...partCarries(item),
           ...voidFields,
         },
       });

@@ -18,6 +18,7 @@ import { ReportBookService } from '../stock/report-book.service';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { releaseTableIfIdleInTx } from '../orders/order-close';
 import { logChange, DEFAULT_LOW_AT } from '../menu/availability-engine';
+import { wipeWaitingPhones } from '../money-capture/waiting-list';
 
 type Ctx = { organizationId: string; branchId: string };
 type Me = { id: string; permissions: string[] };
@@ -324,6 +325,8 @@ export class DayCloseService {
           where: { branchId: ctx.branchId, businessDay: w.day, clearedAt: null },
           data: { clearedAt: now },
         });
+        // T16A part 10: the waiting list's phones are wiped when the day closes.
+        await wipeWaitingPhones(tx, ctx.branchId, w.day, now);
         await this.alerts.clear(tx, ctx, 'DAY_NOT_CLOSED', 'BusinessDay', w.day, 'closed');
         return { ...row, report };
       },

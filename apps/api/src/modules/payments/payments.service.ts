@@ -2,6 +2,7 @@ import { assertNoPendingPayment, assertReferenceFree } from '../../common/pay/pa
 import { assertDayOpen } from '../../common/day/day-open';
 import {
   Injectable,
+  Optional,
   NotFoundException,
   BadRequestException,
   ConflictException,
@@ -13,6 +14,14 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { MtnAdapter } from './adapters/mtn.adapter';
+import { QuickPinService } from '../auth/quick-pin.service';
+import {
+  SUPERVISOR_RIGHTS,
+  claimDigits,
+  judgeSeen,
+  lastFour,
+  personFromPin,
+} from '../../common/money/digits';
 import {
   CloseOrderDto,
   CreatePaymentIntentDto,
@@ -73,7 +82,25 @@ export class PaymentsService {
     private readonly audit: AuditService,
     private readonly mtnAdapter: MtnAdapter,
     private readonly eventEmitter: EventEmitter2,
+    // Needed only when a second person, a supervisor or a pays-later yes is named by PIN.
+    @Optional() private readonly quickPin?: QuickPinService,
   ) {}
+
+  /** T16A part 6 and 7: a named person by the PIN they type on this device. */
+  private pinPerson(ctx: BranchContext, pin: string, callerId: string, what: string, rights: string[] | null) {
+    return personFromPin(
+      this.prisma,
+      (b, x) => {
+        if (!this.quickPin) throw new Error('QuickPinService is not available');
+        return this.quickPin.derivePinLookupHash(b, x);
+      },
+      ctx,
+      pin,
+      callerId,
+      what,
+      rights,
+    );
+  }
 
   // ── Helpers ──
 
@@ -217,11 +244,48 @@ export class PaymentsService {
     });
     if (!found) throw new NotFoundException('Order not found');
 
+    // T16A parts 6 and 7: who said yes, by PIN on this device, before anything is written.
+    const people: { second: string | null; supervisor: string | null; allowedBy: string | null }[] = [];
     for (const p of dto.payments) {
       if (new Decimal(p.amount).lte(0)) {
         throw new BadRequestException('Payment amounts must be positive');
       }
-      if (p.method === 'MOMO') {
+      const who = { second: null as string | null, supervisor: null as string | null, allowedBy: null as string | null };
+      if (p.last4 !== undefined) lastFour(p.last4);
+      if (p.method === 'MOMO' && p.last4 && !p.seen) {
+        throw new BadRequestException({
+          code: 'SAY_SEEN_OR_NOT',
+          message: 'Say whether the message was seen on the venue phone',
+        });
+      }
+      if (p.secondPersonPin) {
+        who.second = await this.pinPerson(ctx, p.secondPersonPin, userId, 'DIGITS_LET_THROUGH', null);
+        if (who.second === userId) {
+          throw new BadRequestException({
+            code: 'SECOND_PERSON_IS_ANOTHER',
+            message: 'The second person is someone other than the one taking the money',
+          });
+        }
+      }
+      if (p.supervisorPin) {
+        who.supervisor = await this.pinPerson(ctx, p.supervisorPin, userId, 'NOT_SEEN_YES', SUPERVISOR_RIGHTS);
+      }
+      if (p.method === 'ON_ACCOUNT') {
+        if (!p.customerAccountId || !p.allowedByPin) {
+          throw new BadRequestException({
+            code: 'PAYS_LATER_NEEDS_ACCOUNT',
+            message: 'Pays later needs the customer account and the PIN of the manager who allows it',
+          });
+        }
+        who.allowedBy = await this.pinPerson(ctx, p.allowedByPin, userId, 'PAYS_LATER_ALLOWED', [
+          'pos:approvals:answer-manager',
+        ]);
+      }
+      if (p.method === 'APP' && !p.appName?.trim()) {
+        throw new BadRequestException({ code: 'APP_NAME', message: 'Name the app that pays us' });
+      }
+      people.push(who);
+      if (p.method === 'MOMO' && !p.last4) {
         const succeededIntent = await this.prisma.paymentIntent.findFirst({
           where: { orderId, branchId: ctx.branchId, status: PaymentIntentStatus.SUCCEEDED },
         });
@@ -258,6 +322,19 @@ export class PaymentsService {
       if (!order) throw new NotFoundException('Order not found');
       await this.assertOrderPayable(tx, order);
       await assertNoPendingPayment(tx, orderId); // Never paid twice
+      // T16A part 7 (S-56, S-60): a bill under what its party agreed to spend closes only when
+      // the rest is charged or a manager lets it go with a reason.
+      if (
+        order.agreedSpend != null &&
+        new Decimal(order.total).lt(order.agreedSpend) &&
+        !order.agreedLetGoById
+      ) {
+        throw new ConflictException({
+          code: 'UNDER_AGREED_SPEND',
+          message: `The party agreed to spend UGX ${new Decimal(order.agreedSpend).toFixed(0)}: charge the rest or a manager lets it go`,
+          rest: new Decimal(order.agreedSpend).sub(order.total).toFixed(2),
+        });
+      }
 
       const orderTotal = new Decimal(order.total);
       const alreadyPaid = order.payments
@@ -304,6 +381,27 @@ export class PaymentsService {
         const handed = new Decimal(p.amount);
         const changeHere = changeByIndex.get(i) ?? new Decimal(0);
         const applied = handed.sub(changeHere);
+        const who = people[i];
+        // T16A part 6 (V3-63): "not seen" above the limit needs the supervisor or an open
+        // "messages are slow".
+        const seenPath = (p.method === 'MOMO' || p.method === 'CARD') && !!p.last4;
+        const judged =
+          p.method === 'MOMO' && p.last4 && p.seen
+            ? await judgeSeen(tx, ctx, p.seen, applied, who.supervisor)
+            : { slowWindowId: null, supervisorId: null };
+        // T16A part 7: pays later goes on the account, never above its limit.
+        if (p.method === 'ON_ACCOUNT') {
+          const took = await tx.$executeRaw`
+            UPDATE "customer_accounts" SET "open_balance" = "open_balance" + ${applied}, "updated_at" = now()
+            WHERE "id" = ${p.customerAccountId} AND "org_id" = ${ctx.organizationId} AND "status" = 'ACTIVE'
+              AND ("credit_limit" IS NULL OR "open_balance" + ${applied} <= "credit_limit")`;
+          if (took !== 1) {
+            throw new ConflictException({
+              code: 'PAYS_LATER_REFUSED',
+              message: 'This account is not open here or the bill is above what it may owe',
+            });
+          }
+        }
         const payment = await tx.payment
           .create({
             data: {
@@ -315,10 +413,27 @@ export class PaymentsService {
               changeGiven: p.method === 'CASH' ? changeHere : null,
               method: p.method,
               status: PaymentStatus.COMPLETED,
-              captureMode: 'ONLINE_PROVIDER',
-              verificationStatus: 'NOT_REQUIRED',
+              captureMode: seenPath || p.method === 'ON_ACCOUNT' || p.method === 'APP' ? 'MANUAL_REFERENCE' : 'ONLINE_PROVIDER',
+              verificationStatus: seenPath
+                ? p.seen === 'SEEN'
+                  ? 'VERIFIED'
+                  : 'UNVERIFIED'
+                : 'NOT_REQUIRED',
               transactionId: p.transactionId ?? null,
               postedAt: new Date(),
+              momoNetwork: p.method === 'MOMO' ? (p.network ?? null) : null,
+              momoLast4: p.method === 'MOMO' ? (p.last4 ?? null) : null,
+              cardLast4: p.method === 'CARD' ? (p.last4 ?? null) : undefined,
+              seen: p.method === 'MOMO' ? (p.seen ?? null) : null,
+              seenById: p.method === 'MOMO' && p.seen ? userId : null,
+              seenAt: p.method === 'MOMO' && p.seen ? new Date() : null,
+              secondPersonId: who.second,
+              supervisorId: judged.supervisorId,
+              slowWindowId: judged.slowWindowId,
+              customerAccountId: p.method === 'ON_ACCOUNT' ? p.customerAccountId : null,
+              allowedById: who.allowedBy,
+              appName: p.method === 'APP' ? p.appName!.trim() : null,
+              enteredById: userId,
               metadata: p.metadata ? (p.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
             },
           })
@@ -332,6 +447,21 @@ export class PaymentsService {
             }
             throw e;
           });
+        // T16A part 6 (S-3): the digits pay for this one thing today, in the whole venue.
+        if (seenPath) {
+          await claimDigits(tx, ctx, {
+            kind: p.method === 'CARD' ? 'CARD' : 'MOBILE',
+            last4: p.last4!,
+            use: 'BILL',
+            subjectId: orderId,
+            subjectLabel: `bill ${order.orderNumber}`,
+            amount: applied,
+            network: p.network ?? null,
+            paymentId: payment.id,
+            claimedById: userId,
+            letThroughById: who.second,
+          });
+        }
         paymentRecords.push(payment);
       }
 
@@ -1007,7 +1137,14 @@ export class PaymentsService {
         );
       }
 
-      return tx.payment.create({
+      // T16A part 9: mobile money said seen or not seen keeps its last 4 digits and claims them
+      // for the day (the same digits a second time are refused, as at the close).
+      const said = dto.method === 'MOMO' && dto.seen ? dto.seen : null;
+      const digits = said ? (dto.externalTransactionId.match(/([0-9]{4})$/)?.[1] ?? null) : null;
+      const judged = said
+        ? await judgeSeen(tx, ctx, said, amount, null)
+        : { slowWindowId: null, supervisorId: null };
+      const made = await tx.payment.create({
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
@@ -1016,15 +1153,37 @@ export class PaymentsService {
           method: dto.method,
           status: PaymentStatus.COMPLETED,
           captureMode: 'MANUAL_REFERENCE',
-          verificationStatus: 'UNVERIFIED',
+          verificationStatus: said === 'SEEN' ? 'VERIFIED' : 'UNVERIFIED',
           externalTransactionId: dto.externalTransactionId,
           payerPhone: dto.payerPhone ?? null,
           postedAt: dto.postedAt ? new Date(dto.postedAt) : new Date(),
           enteredById: userId,
           verificationNote: dto.note ?? null,
           metadata: { provider: dto.provider ?? null, captureMode: 'MANUAL_REFERENCE' },
+          ...(said
+            ? {
+                seen: said,
+                seenById: userId,
+                seenAt: new Date(),
+                slowWindowId: judged.slowWindowId,
+                momoLast4: digits,
+              }
+            : {}),
         },
       });
+      if (digits) {
+        await claimDigits(tx, ctx, {
+          kind: 'MOBILE',
+          last4: digits,
+          use: 'BILL',
+          subjectId: order.id,
+          subjectLabel: `bill ${order.orderNumber}`,
+          amount,
+          paymentId: made.id,
+          claimedById: userId,
+        });
+      }
+      return made;
     });
 
     await this.audit.log({

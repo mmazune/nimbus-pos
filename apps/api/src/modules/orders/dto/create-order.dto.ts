@@ -1,4 +1,14 @@
-import { IsBoolean, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class CreateOrderDto {
   @IsEnum(['DINE_IN', 'TAKEAWAY'], { message: 'serviceType must be DINE_IN or TAKEAWAY' })
@@ -23,4 +33,21 @@ export class CreateOrderDto {
 
   @IsOptional()
   metadata?: Record<string, unknown>;
+
+  /** T16A part 4: how many sat down (asked at the first order, never blocking). */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(500)
+  guestCount?: number;
+
+  /** T16A part 7: the takeaway's name and when it should be ready. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  takeawayName?: string;
+
+  @IsOptional()
+  @IsDateString()
+  readyBy?: string;
 }

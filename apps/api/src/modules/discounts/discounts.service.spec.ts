@@ -4,6 +4,12 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { Decimal } from '@prisma/client/runtime/library';
 import * as bcrypt from 'bcrypt';
+import { previewDiscount } from '../../common/money/discount-snapshot';
+import { recalcBill } from '../../common/money/bill-store';
+
+// T16A: the bill is worked out by the one bill function (proved in bill.spec and the e2e); here
+// only that the service asks it, in the same transaction, is checked.
+jest.mock('../../common/money/bill-store', () => ({ recalcBill: jest.fn().mockResolvedValue(undefined) }));
 import {
   NotFoundException,
   ConflictException,
@@ -46,8 +52,17 @@ describe('DiscountsService', () => {
       user: {
         findUnique: jest.fn(),
       },
+      // T16A part 3: the lines on the bill when the discount is asked (one line of 50,000)
+      orderItem: {
+        findMany: jest.fn().mockResolvedValue([{ id: 'line-1', subtotal: new Decimal(50000), metadata: null }]),
+      },
+      discountLine: { createMany: jest.fn().mockResolvedValue({ count: 1 }) },
+      $queryRaw: jest.fn().mockResolvedValue([]),
     };
-    audit = { log: jest.fn().mockResolvedValue(undefined) };
+    prisma.discount.update.mockResolvedValue({});
+    prisma.$transaction = jest.fn((fn: any) => fn(prisma));
+    (recalcBill as jest.Mock).mockClear();
+    audit ={ log: jest.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -350,7 +365,8 @@ describe('DiscountsService', () => {
     const result = await service.approveDiscount('manager-1', ctx, 'disc-2', {}, meta);
 
     expect(result.status).toBe('APPROVED');
-    expect(prisma.order.update).toHaveBeenCalled();
+    // T16A: the totals are worked out again by the one bill function.
+    expect(recalcBill).toHaveBeenCalledWith(prisma, 'order-1');
   });
 
   // ── Approve Already Approved ──
@@ -583,16 +599,19 @@ describe('DiscountsService', () => {
     ).rejects.toThrow(UnauthorizedException);
   });
 
-  // ── computeDiscountAmount ──
+  // ── What a discount takes (T16A: the one bill function, on the lines it is asked on) ──
 
-  it('should compute FIXED discount capped at subtotal', () => {
-    const result = service.computeDiscountAmount('FIXED', new Decimal(60000), new Decimal(50000));
-    expect(result.toNumber()).toBe(50000);
+  it('should compute FIXED discount capped at the lines it is asked on', () => {
+    const lines = [{ id: 'l1', value: new Decimal(50000) }];
+    expect(previewDiscount(lines, 'FIXED', 60000).toNumber()).toBe(50000);
   });
 
   it('should compute PERCENTAGE discount correctly', () => {
-    const result = service.computeDiscountAmount('PERCENTAGE', new Decimal(15), new Decimal(40000));
-    expect(result.toNumber()).toBe(6000);
+    const lines = [
+      { id: 'l1', value: new Decimal(25000) },
+      { id: 'l2', value: new Decimal(15000) },
+    ];
+    expect(previewDiscount(lines, 'PERCENTAGE', 15).toNumber()).toBe(6000);
   });
 
   // ── List Order Discounts ──

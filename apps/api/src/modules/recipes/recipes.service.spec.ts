@@ -5,6 +5,13 @@ import { AuditService } from '../../common/audit';
 import { NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
 
+// T16A part 4: margins are on the price without VAT. These cases sell with no VAT (rate 0), so
+// the margin is the price less the cost as before; the 18 % case is proved in the t9 e2e.
+jest.mock('../../common/money/bill-store', () => ({
+  ...jest.requireActual('../../common/money/bill-store'),
+  saleRateOf: jest.fn().mockResolvedValue(new (jest.requireActual('@prisma/client/runtime/library').Decimal)(0)),
+}));
+
 describe('RecipesService', () => {
   let service: RecipesService;
   let prisma: Record<string, any>;

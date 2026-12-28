@@ -36,4 +36,10 @@ export class CreateManualReferencePaymentDto {
   @IsString()
   @MaxLength(500)
   note?: string;
+
+  // T16A part 9 (V3-63): mobile money seen or not seen on the venue's phone, said by the cashier.
+  // With it, the last 4 digits of the code are kept and claimed for the day.
+  @IsOptional()
+  @IsEnum(['SEEN', 'NOT_SEEN'])
+  seen?: 'SEEN' | 'NOT_SEEN';
 }

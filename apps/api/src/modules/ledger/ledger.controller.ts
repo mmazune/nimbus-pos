@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Patch, Body, Param, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  Query,
+  Req,
+  UseGuards,
+  GoneException,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
@@ -6,7 +17,6 @@ import { LedgerService } from './ledger.service';
 import {
   CreateJournalEntryDto,
   ReverseJournalDto,
-  ReplayPostingDto,
   ListJournalsQueryDto,
   ListPostingRunsQueryDto,
   ListPostingErrorsQueryDto,
@@ -85,20 +95,16 @@ export class LedgerController {
 
   // ── Posting Engine ──
 
+  // T16A part 0: the replay wrote a journal of UGX 0.01 and marked the paper as posted. It is
+  // gone: 410 before anything is read or written. The body is not even looked at. The books'
+  // poster (B2, docs/direction/v3/15_ACCOUNTING.md) replaces it.
   @Post('posting/replay')
   @Permissions('pos:accounting:posting:replay')
-  async replayPosting(
-    @Body() dto: ReplayPostingDto,
-    @CurrentUser() user: { id: string },
-    @Req() req: Request,
-  ) {
-    const ctx = (req as any).branchContext;
-    return this.ledgerService.replayPosting({
-      orgId: ctx.organizationId,
-      branchId: ctx.branchId,
-      userId: user.id,
-      sourceKey: dto.sourceKey,
-      sourceDocumentId: dto.sourceDocumentId,
+  replayPosting(): never {
+    throw new GoneException({
+      code: 'POSTING_REPLAY_GONE',
+      message:
+        'Posting replay is gone: it wrote false journals. Nothing was written. The books will post from the day close.',
     });
   }
 

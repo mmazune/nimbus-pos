@@ -9,6 +9,7 @@ import { allocateOrderNumber } from '../orders/order-number';
 import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
   Injectable,
+  Optional,
   NotFoundException,
   BadRequestException,
   ConflictException,
@@ -23,6 +24,8 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { QuickPinService } from '../auth/quick-pin.service';
+import { claimDigits, lastFour, personFromPin } from '../../common/money/digits';
 import {
   CreateReservationDto,
   ConfirmReservationDto,
@@ -91,6 +94,8 @@ export class ReservationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    // T16A part 6: names the second person who lets digits already used today through.
+    @Optional() private readonly quickPin?: QuickPinService,
   ) {}
 
   // ── Number Generation ──
@@ -291,6 +296,9 @@ export class ReservationsService {
             serviceType: 'DINE_IN',
             status: 'NEW',
             notes: dto.orderNotes || null,
+            // T16A part 4 and 7: the party's size and what it agreed to spend go to the bill.
+            guestCount: reservation.partySize,
+            agreedSpend: reservation.agreedSpend,
           },
         });
         orderId = order.id;
@@ -643,19 +651,58 @@ export class ReservationsService {
       throw new BadRequestException('Cannot record deposit for a cancelled or no-show reservation');
     }
 
-    const deposit = await this.prisma.reservationDeposit.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        reservationId,
-        amount: new Decimal(dto.amount),
-        status: ReservationDepositStatus.RECEIVED,
-        method: dto.method || null,
-        reference: dto.reference || null,
-        paymentId: dto.paymentId || null,
-        recordedById: userId,
-        notes: dto.notes || null,
-      },
+    // T16A part 6 (S-3): a deposit by mobile money keeps its 4 digits, and the same digits pay
+    // for one thing a day in the venue unless a named second person lets them through.
+    const last4 = dto.last4 ? lastFour(dto.last4) : null;
+    let letThroughById: string | null = null;
+    if (dto.secondPersonPin) {
+      if (!this.quickPin) throw new BadRequestException('A second person cannot be named here');
+      letThroughById = await personFromPin(
+        this.prisma,
+        (b, x) => this.quickPin!.derivePinLookupHash(b, x),
+        ctx,
+        dto.secondPersonPin,
+        userId,
+        'DIGITS_LET_THROUGH',
+        null,
+      );
+      if (letThroughById === userId) {
+        throw new BadRequestException({
+          code: 'SECOND_PERSON_IS_ANOTHER',
+          message: 'The second person is someone other than the one taking the money',
+        });
+      }
+    }
+    const deposit = await this.prisma.$transaction(async (tx) => {
+      const d = await tx.reservationDeposit.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          reservationId,
+          amount: new Decimal(dto.amount),
+          status: ReservationDepositStatus.RECEIVED,
+          method: dto.method || null,
+          // The full message reference is not kept when the digits are: only the last four.
+          reference: last4 ? `…${last4}` : dto.reference || null,
+          paymentId: dto.paymentId || null,
+          recordedById: userId,
+          notes: dto.notes || null,
+        },
+      });
+      if (last4) {
+        await claimDigits(tx, ctx, {
+          kind: 'MOBILE',
+          last4,
+          use: 'DEPOSIT',
+          subjectId: d.id,
+          subjectLabel: `deposit for booking ${reservation.reservationNumber}`,
+          amount: new Decimal(dto.amount),
+          network: dto.network ?? null,
+          claimedById: userId,
+          letThroughById,
+        });
+      }
+      return d;
     });
 
     await this.prisma.reservationEvent.create({
