@@ -1,0 +1,51 @@
+# K3 part 1: check:reach seen red on a planted file, then green. 2026-12-28T04:30:33Z, on 684dcae8
+$ node tools/check-web-reach.mjs   (with apps/web/src/components/K3Planted.tsx planted)
+UNREACHABLE src/components/K3Planted.tsx
+check:reach: 123 pages, 591 files under src, 585 reached from a page; 1 unreachable (2 lines), 6 kept with a reason (2679 lines), 0 broken imports, 0 stale allow entries
+exit 1
+
+$ node tools/check-web-reach.mjs   (planted file removed; a stale entry "src/lib/k3-gone.ts" planted in tools/check-web-reach.allow.json)
+STALE ALLOW src/lib/k3-gone.ts (no such file)
+check:reach: 123 pages, 590 files under src, 585 reached from a page; 0 unreachable (0 lines), 6 kept with a reason (2679 lines), 0 broken imports, 1 stale allow entries
+exit 1
+
+$ loadmaster run web-verify   (both plants removed; verify:web = web lint, web typecheck, check:ui, check:reach)
+loadmaster: #22473 `web-verify` started
+✔ No ESLint warnings or errors
+check:ui green
+check:reach: 123 pages, 590 files under src, 585 reached from a page; 0 unreachable (0 lines), 6 kept with a reason (2679 lines), 0 broken imports, 0 stale allow entries
+loadmaster: #22473 `web-verify` passed in 21s (exit 0)
+
+# Second walk: barrels followed by name (2026-12-28T04:33:28Z, on b29cf2f6 + the new walk)
+$ node tools/check-web-reach.mjs
+UNREACHABLE src/components/cashier/floor/CashierBillResolutionPanel.tsx
+UNREACHABLE src/components/cashier/floor/CashierBillSelector.tsx
+UNREACHABLE src/components/cashier/floor/CashierSelectedTablePanel.tsx
+UNREACHABLE src/components/cashier/floor/CashierSettlementActions.tsx
+UNREACHABLE src/components/cashier/floor/CashierSettlementWorkspace.tsx
+UNREACHABLE src/components/floor/OperationalFloor.tsx
+UNREACHABLE src/components/floor/OperationalFloorErrorState.tsx
+UNREACHABLE src/components/floor/OperationalFloorToolbar.tsx
+UNREACHABLE src/components/floor/OperationalTableCard.tsx
+UNREACHABLE src/components/floor/OperationalTableGrid.tsx
+UNREACHABLE src/components/floor/OperationalTableStatusBadge.tsx
+UNREACHABLE src/components/floor/index.ts
+UNREACHABLE src/components/manager/operations/ManagerTablesScreen.tsx
+UNREACHABLE src/components/manager/reports/ManagerReportParameterForm.tsx
+UNREACHABLE src/components/manager/staff/ManagerCredentialResetAction.tsx
+UNREACHABLE src/components/manager/staff/ManagerEmployeeDetailPanel.tsx
+UNREACHABLE src/components/manager/staff/ManagerEmployeeKanban.tsx
+UNREACHABLE src/components/manager/staff/ManagerEmployeeStatusAction.tsx
+UNREACHABLE src/components/manager/staff/ManagerInvitationsScreen.tsx
+UNREACHABLE src/components/manager/staff/ManagerOneTimeSecretPanel.tsx
+UNREACHABLE src/components/manager/staff/ManagerSensitiveFieldsCard.tsx
+UNREACHABLE src/components/ui/IconButton.tsx
+UNREACHABLE src/components/ui/StatusBadge.tsx
+UNREACHABLE src/lib/cashier/bill-resolution.ts
+UNREACHABLE src/lib/cashier/settlement-mutations.ts
+UNREACHABLE src/lib/manager/invitations-api.ts
+UNREACHABLE src/lib/manager/invitations-context.ts
+UNREACHABLE src/lib/manager/invitations-model.ts
+UNREACHABLE src/lib/manager/invitations-types.ts
+check:reach: 123 pages, 590 files under src, 556 reached from a page; 29 unreachable (3343 lines), 6 kept with a reason (2679 lines), 0 broken imports, 0 stale allow entries
+exit 1

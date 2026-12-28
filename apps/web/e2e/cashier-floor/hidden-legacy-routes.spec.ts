@@ -3,15 +3,14 @@ import { test, expect } from "@playwright/test";
 import { uiLogin } from "../supervisor-prompt3/fixtures";
 
 /**
- * Prompt C1 — Queue/Receipts are hidden compatibility routes: reachable by
- * direct URL (NOT redirected in C1), never surfaced in the shell navigation.
+ * Prompt C1 — Queue/Receipts are hidden compatibility routes, never surfaced in the shell navigation.
+ * K3 (28 Dec 2026): the old queue screen is gone; /cashier/queue now opens the Floor (e2e/k3/old-addresses).
  */
 test.describe("Cashier hidden compatibility routes", () => {
-  test("/cashier/queue still loads directly (not redirected)", async ({ page }) => {
+  test("/cashier/queue opens the Floor", async ({ page }) => {
     await uiLogin(page, "cashier");
     await page.goto("/cashier/queue");
-    await page.waitForURL(/\/cashier\/queue/, { timeout: 20_000 });
-    expect(page.url()).toContain("/cashier/queue");
+    await page.waitForURL(/\/cashier\/floor/, { timeout: 20_000 });
     await expect(page.locator("body")).not.toContainText(/Cannot reach Nimbus API/i);
   });
 

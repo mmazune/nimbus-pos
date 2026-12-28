@@ -1,0 +1,5 @@
+# K3: apps/web/scripts/manager-b5-assertions.ts run once on 7f38b66c, 2026-12-28T05:02:09Z
+# No package.json names a runner; run from the repo root with a transpile-on-require loader (TypeScript's transpileModule, no type check):
+#   node <scratch>/run-ts.cjs apps/web/scripts/manager-b5-assertions.ts
+Manager B5.1 + B5.2 + B5.3 + B5.4 + B5.5 + B5.6 + B5.7 assertions: all checks passed.
+exit 0

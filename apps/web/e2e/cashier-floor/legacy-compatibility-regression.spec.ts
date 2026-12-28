@@ -15,9 +15,9 @@ test.describe("Cashier legacy compatibility routes", () => {
     // Not in navigation.
     await expect(page.getByRole("link", { name: /^queue$/i })).toHaveCount(0);
 
+    // K3 (28 Dec 2026): the old queue screen is gone; its address opens the Floor.
     await page.goto("/cashier/queue");
-    await expect(page).toHaveURL(/\/cashier\/queue/);
-    await expect(page.getByRole("heading", { name: /^Queue$/i })).toBeVisible({ timeout: 20_000 });
+    await expect(page).toHaveURL(/\/cashier\/floor/, { timeout: 20_000 });
 
     await page.goto("/cashier/receipts");
     await expect(page).toHaveURL(/\/cashier\/receipts/);
