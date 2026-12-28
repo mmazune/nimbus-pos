@@ -127,8 +127,12 @@ export class DashboardsController {
 export class StreamController {
   constructor(private readonly dashboards: DashboardsService) {}
 
+  // K4 part 5 (D11): live sales figures are the manager dashboard's; before K4 any role in the
+  // branch could stream them. The key is the one the seed already gives Owner, Manager and
+  // Supervisor; no screen calls this stream.
   @Sse('metrics')
-  @UseGuards(BranchContextGuard)
+  @UseGuards(PermissionGuard, BranchContextGuard)
+  @Permissions('pos:dash:stream:read')
   @RequireBranchContext()
   metricsStream(@Req() req: Request): Observable<MessageEvent> {
     const ctx = (req as any).branchContext;

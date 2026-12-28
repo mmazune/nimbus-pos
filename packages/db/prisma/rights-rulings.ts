@@ -247,48 +247,65 @@ export const RIGHTS_RULINGS: Record<string, RightsRuling> = {
     holders: ['Owner', 'Manager'],
     why: 'R14: Manager has every right except pos:hr:compensation:read.',
   },
+
+  // ── K4 part 5: the 27 keys that had no row, holders exactly as 10-people-and-access.md §6 ──
+  ...Object.fromEntries(
+    [
+      'billing:pesapal:checkout',
+      'billing:read',
+      'billing:subscription:write',
+      'dev:api-key:read',
+      'dev:api-key:write',
+      'dev:usage:read',
+      'dev:webhook:read',
+      'dev:webhook:write',
+      'franchise:budget:read',
+      'franchise:digest:read',
+      'franchise:digest:write',
+      'franchise:overview:read',
+      'franchise:ranking:generate-deep',
+      'franchise:ranking:read',
+      'franchise:scorecard:read',
+      'franchise:transfer:approve',
+      'franchise:transfer:read',
+      'franchise:transfer:write',
+      'franchise:waste-benchmark:read',
+      'merchant:events:write',
+      'merchant:payment:write',
+      'merchant:public-profile:write',
+      'support:session:read',
+      'support:session:write',
+    ].map((k) => [
+      k,
+      {
+        holders: ['Owner', 'Manager'],
+        why: '10-people-and-access.md §6: the venue itself (subscription, developer portal, branches, public page, support). Owner, and Manager under R14.',
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    ['franchise:analytics:read', 'franchise:consolidation:generate', 'merchant:payment:read'].map(
+      (k) => [
+        k,
+        {
+          holders: ['Owner', 'Manager', 'Accountant'],
+          why: '10-people-and-access.md §6: finance across branches, or which provider the venue uses: Owner, Manager (R14) and Accountant (accounting).',
+        },
+      ],
+    ),
+  ),
 };
 
 /**
- * The 35 guard keys that have no permission row. rights-matrix.json proposes granting 27 of them
- * (billing, developer portal, franchise, merchant, support) to Owner and Manager, but the
- * product's rules forbid seeding these deferred modules (CLAUDE.md section 12, Track B6:
- * "Do not seed any of the 35 remaining C-22 deferred-module permissions (franchise:*, ops:*,
- * dev:*, merchant:*, billing:*, support:*)"; T6 prompt: "where the product's rules forbid
- * granting a key (billing, franchise, HMS), grant nothing"). So no row is made and no role
- * holds them; their routes stay closed and their specs run in the quarantine group
- * (docs/reviews/e2e-quarantine.md). The eight ops:* keys are, by the matrix's own ruling, not
- * role rights at all: the operator portal is behind the platform-operator guard. `hms:read:*`
- * stays an API-key scope. Decision D8 in reports/T6_REPORT.md.
+ * The guard keys that have no permission row. T6 (D8) left 35 here because an older CLAUDE.md
+ * forbade seeding them; that rule is gone, and K4 part 5 gave the 27 venue keys their rows and
+ * the holders 10-people-and-access.md §6 rules (above). The eight ops:* keys stay without a row:
+ * they are Nimbus's own operator portal across every customer, so no venue role may hold them,
+ * and the platform-operator role §6 points to does not exist yet (platform-access.guard.ts is a
+ * device guard that admits the venue Owner). Their routes stay closed to every role until the
+ * Nimbus console (T57 to T62). `hms:read:*` stays an API-key scope. K4 decision D5.
  */
 export const DEFERRED_KEYS = [
-  'billing:pesapal:checkout',
-  'billing:read',
-  'billing:subscription:write',
-  'dev:api-key:read',
-  'dev:api-key:write',
-  'dev:usage:read',
-  'dev:webhook:read',
-  'dev:webhook:write',
-  'franchise:analytics:read',
-  'franchise:budget:read',
-  'franchise:consolidation:generate',
-  'franchise:digest:read',
-  'franchise:digest:write',
-  'franchise:overview:read',
-  'franchise:ranking:generate-deep',
-  'franchise:ranking:read',
-  'franchise:scorecard:read',
-  'franchise:transfer:approve',
-  'franchise:transfer:read',
-  'franchise:transfer:write',
-  'franchise:waste-benchmark:read',
-  'merchant:events:write',
-  'merchant:payment:read',
-  'merchant:payment:write',
-  'merchant:public-profile:write',
-  'support:session:read',
-  'support:session:write',
   'ops:customers:read',
   'ops:merchant-payments:read',
   'ops:onboarding:read',

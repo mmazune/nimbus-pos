@@ -6,9 +6,10 @@
 //  3. Every endpoint a screen in apps/web calls is walked as every role: the permission guard
 //     refuses exactly the roles the matrix says lack its keys.
 import * as fs from 'fs';
+import * as http from 'http';
 import * as path from 'path';
 import { DiscoveryService, ModulesContainer, MetadataScanner } from '@nestjs/core';
-import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants';
+import { PATH_METADATA, METHOD_METADATA, SSE_METADATA } from '@nestjs/common/constants';
 import { RequestMethod } from '@nestjs/common';
 import { bootWorld, T2World } from './support/t2-helpers';
 import { makeEmployee } from './support/t6-helpers';
@@ -180,6 +181,8 @@ interface Route {
   method: string;
   path: string;
   keys: string[];
+  /** A server-sent stream: a holder's request never ends, so the walk cannot wait for it. */
+  sse: boolean;
 }
 
 function nestRoutes(): Route[] {
@@ -200,7 +203,12 @@ function nestRoutes(): Route[] {
       const full = ('/api/' + [base, sub].filter(Boolean).join('/'))
         .replace(/\/+/g, '/')
         .replace(/\/$/, '');
-      out.push({ method: RequestMethod[m], path: full, keys });
+      out.push({
+        method: RequestMethod[m],
+        path: full,
+        keys,
+        sse: !!Reflect.getMetadata(SSE_METADATA, fn),
+      });
     }
   }
   return out;
@@ -253,9 +261,11 @@ describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
       for (const h of hits)
         if (!walked.some((x) => x.method === h.method && x.path === h.path)) walked.push(h);
     }
-    // Requests that would end the test's own sessions are not walked.
+    // Requests that would end the test's own sessions are not walked. Nor are streams (K4): a
+    // holder's request never ends. GET /api/stream/metrics got its key in K4 (D11); its guard is
+    // proven by the test after this one.
     const skip = /^\/api\/auth\/(logout|logout-all|refresh)$/;
-    const toWalk = walked.filter((r) => !skip.test(r.path) && r.keys.length > 0);
+    const toWalk = walked.filter((r) => !skip.test(r.path) && !r.sse && r.keys.length > 0);
     expect(toWalk.length).toBeGreaterThan(60);
 
     const tokens: Record<string, string> = {};
@@ -302,5 +312,29 @@ describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
       ].join('\n') + '\n',
     );
     expect(wrong).toEqual([]);
+  });
+
+  // K4 D11: the live metrics stream needs pos:dash:stream:read. A stream never ends, so the walk
+  // above does not wait on it: here only the answer's head is read, then the request is dropped.
+  it('the live metrics stream: refused to a waiter, open to a manager (K4 D11)', async () => {
+    const head = (token: string) =>
+      new Promise<{ status: number; type: string }>((resolve, reject) => {
+        const port = (w.app.getHttpServer().address() as { port: number }).port;
+        const req = http.get(
+          { host: '127.0.0.1', port, path: '/api/stream/metrics', headers: w.as(token) },
+          (res) => {
+            resolve({ status: res.statusCode ?? 0, type: String(res.headers['content-type']) });
+            req.destroy();
+          },
+        );
+        req.on('error', (e) => (e.message.includes('socket hang up') ? undefined : reject(e)));
+        req.setTimeout(20000, () => req.destroy(new Error('no answer in 20 s')));
+      });
+    const waiter = await makeEmployee(w, 'Waiter', 'StreamWaiter');
+    const manager = await makeEmployee(w, 'Manager', 'StreamManager');
+    expect(await head(waiter.token)).toMatchObject({ status: 403 });
+    const open = await head(manager.token);
+    expect(open.status).toBe(200);
+    expect(open.type).toContain('text/event-stream');
   });
 });

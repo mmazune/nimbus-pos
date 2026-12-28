@@ -3,6 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
+import { testSubscription } from './support/k4-test-subscription';
 
 /**
  * BG7 — HMS Integration façade (e2e).
@@ -29,6 +30,7 @@ describe('BG7 HMS Integration (e2e)', () => {
     let branchScopedKey: string;
     let revokedKey: string;
     let orgWideKeyId: string;
+    let removeSubscription: (() => Promise<void>) | undefined;
 
     beforeAll(async () => {
         const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -60,6 +62,8 @@ describe('BG7 HMS Integration (e2e)', () => {
         const ctx = me.body.context ?? me.body.memberships?.[0];
         orgId = ctx.defaultOrganizationId ?? ctx.organizationId ?? ctx.orgId;
         branchId = ctx.defaultBranchId ?? ctx.branchId;
+        // K4: minting a key checks the plan; no seed makes one, so the spec brings its own.
+        removeSubscription = await testSubscription(prisma, orgId, 'bg7');
 
         // Mint three keys: org-wide, branch-scoped, and one we'll revoke.
         const k1 = await request(app.getHttpServer())
@@ -90,10 +94,12 @@ describe('BG7 HMS Integration (e2e)', () => {
         await request(app.getHttpServer())
             .post(`/api/dev/api-keys/${k3.body.id}/revoke`)
             .set('Authorization', `Bearer ${ownerToken}`)
-            .expect(201);
+            // K4: the route is @HttpCode(200), as billing.e2e expects; never reached before.
+            .expect(200);
     });
 
     afterAll(async () => {
+        await removeSubscription?.();
         await app.close();
     });
 

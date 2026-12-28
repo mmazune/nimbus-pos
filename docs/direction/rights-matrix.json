@@ -301,8 +301,9 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Approve or reject items in the unified approvals inbox (delegates to underlying domain service)"
+   "usedByGuard": false,
+   "description": "Approve or reject items in the unified approvals inbox (delegates to underlying domain service)",
+   "retired": "K4 part 2: its module (unified-approvals) is removed; each source decides on its own route."
   },
   "approvals:read": {
    "current": [
@@ -310,8 +311,9 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Read the unified cross-domain approvals inbox"
+   "usedByGuard": false,
+   "description": "Read the unified cross-domain approvals inbox",
+   "retired": "K4 part 2: its module (unified-approvals) is removed; approval-requests checks pos:approvals:answer in code."
   },
   "audit:read": {
    "current": [
@@ -363,8 +365,11 @@
    "description": "Reset / regenerate / enable / disable Quick PIN for a frontline staff member"
   },
   "billing:pesapal:checkout": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -374,11 +379,15 @@
    "endpoints": [
     "POST /api/billing/pesapal/checkout-session",
     "POST /api/billing/pesapal/reconcile-status"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "billing:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -389,11 +398,15 @@
     "GET /api/billing",
     "GET /api/billing/plans",
     "GET /api/dev/admins"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "billing:subscription:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -402,11 +415,15 @@
    "ruling": "The venue's own Nimbus subscription. Owner, and Manager under R14.",
    "endpoints": [
     "PATCH /api/billing/subscription"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "dev:api-key:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -415,11 +432,15 @@
    "ruling": "Developer portal: API keys and webhooks give outside systems the venue's data. Owner, and Manager under R14. Unblocks the bg7 HMS suite, which creates its key with dev:api-key:write.",
    "endpoints": [
     "GET /api/dev/api-keys"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "dev:api-key:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -429,11 +450,15 @@
    "endpoints": [
     "POST /api/dev/api-keys",
     "POST /api/dev/api-keys/:id/revoke"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "dev:usage:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -442,11 +467,15 @@
    "ruling": "Developer portal: API keys and webhooks give outside systems the venue's data. Owner, and Manager under R14. Unblocks the bg7 HMS suite, which creates its key with dev:api-key:write.",
    "endpoints": [
     "GET /api/dev/usage"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "dev:webhook:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -455,11 +484,15 @@
    "ruling": "Developer portal: API keys and webhooks give outside systems the venue's data. Owner, and Manager under R14. Unblocks the bg7 HMS suite, which creates its key with dev:api-key:write.",
    "endpoints": [
     "GET /api/dev/webhooks"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "dev:webhook:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -469,7 +502,8 @@
    "endpoints": [
     "POST /api/dev/webhooks",
     "PATCH /api/dev/webhooks/:id"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "devices:read": {
    "current": [
@@ -635,8 +669,12 @@
    "ruling": "R14: Manager has every right except pos:hr:compensation:read."
   },
   "franchise:analytics:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager",
+    "Accountant"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -648,11 +686,15 @@
     "GET /api/franchise/consolidated-finance",
     "GET /api/franchise/financial-comparison",
     "GET /api/franchise/drilldown"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:budget:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -661,11 +703,16 @@
    "ruling": "Multi-branch view. Owner, and Manager under R14.",
    "endpoints": [
     "GET /api/franchise/budgets"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:consolidation:generate": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager",
+    "Accountant"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -675,11 +722,15 @@
    "ruling": "Consolidated finance across branches: Owner, Manager (R14), and Accountant (accounting).",
    "endpoints": [
     "POST /api/franchise/consolidated-finance/generate"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:digest:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -688,11 +739,15 @@
    "ruling": "Multi-branch view. Owner, and Manager under R14.",
    "endpoints": [
     "GET /api/franchise/digests"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:digest:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -702,7 +757,8 @@
    "endpoints": [
     "POST /api/franchise/digests",
     "PATCH /api/franchise/digests/:id"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:forecast:read": {
    "current": [
@@ -715,8 +771,11 @@
    "description": "Read the finance forecast — GET /api/finance/forecast. Named for the franchise family but referenced ONLY by the budget controller"
   },
   "franchise:overview:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -726,11 +785,15 @@
    "endpoints": [
     "GET /api/franchise/overview",
     "GET /api/franchise/procurement-pressure"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:ranking:generate-deep": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -739,11 +802,15 @@
    "ruling": "Multi-branch writes. Owner, and Manager under R14.",
    "endpoints": [
     "POST /api/franchise/rankings/generate-deep"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:ranking:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -753,11 +820,15 @@
    "endpoints": [
     "GET /api/franchise/rankings",
     "POST /api/franchise/rankings/generate"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:scorecard:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -767,11 +838,15 @@
    "endpoints": [
     "GET /api/franchise/scorecards",
     "POST /api/franchise/scorecards/generate"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:transfer:approve": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -780,11 +855,15 @@
    "ruling": "Multi-branch writes. Owner, and Manager under R14.",
    "endpoints": [
     "PATCH /api/franchise/transfers/:id/status"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:transfer:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -794,11 +873,15 @@
    "endpoints": [
     "GET /api/franchise/transfers",
     "GET /api/franchise/transfers/:id"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:transfer:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -807,11 +890,15 @@
    "ruling": "Multi-branch writes. Owner, and Manager under R14.",
    "endpoints": [
     "POST /api/franchise/transfers"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "franchise:waste-benchmark:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -821,7 +908,8 @@
    "endpoints": [
     "GET /api/franchise/waste-benchmarks",
     "POST /api/franchise/waste-benchmarks/generate"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "hms:read:*": {
    "current": [],
@@ -893,7 +981,8 @@
     "Owner",
     "Manager"
    ],
-   "ruling": "R14: Manager has every right except pos:hr:compensation:read."
+   "ruling": "R14: Manager has every right except pos:hr:compensation:read.",
+   "retired": "K4: no route changes the access matrix; holders are set by the seed and its rulings."
   },
   "identity:session:read": {
    "current": [
@@ -907,7 +996,8 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": false,
-   "description": "View sessions"
+   "description": "View sessions",
+   "retired": "K4: no route reads another person's sessions; everyone reads their own at GET /api/auth/sessions with no key."
   },
   "identity:session:revoke": {
    "current": [
@@ -916,7 +1006,8 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": false,
-   "description": "Revoke sessions"
+   "description": "Revoke sessions",
+   "retired": "K4: no route ends another person's session; everyone ends their own (logout, logout-all) with no key."
   },
   "identity:user:read": {
    "current": [
@@ -969,8 +1060,11 @@
    "ruling": "R14: Manager has every right except pos:hr:compensation:read."
   },
   "merchant:events:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -983,11 +1077,16 @@
     "PATCH /api/merchant/events/:id/publish",
     "PATCH /api/merchant/events/:id/capacity",
     "PATCH /api/merchant/events/:id/pricing"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "merchant:payment:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager",
+    "Accountant"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -997,11 +1096,15 @@
    "ruling": "Which payment provider the venue is connected to: Owner, Manager, Accountant (read).",
    "endpoints": [
     "GET /api/merchant/payments/status"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "merchant:payment:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -1013,11 +1116,15 @@
     "PATCH /api/merchant/payments/config",
     "POST /api/merchant/payments/pesapal/connect",
     "PATCH /api/merchant/payments/pesapal/config"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "merchant:public-profile:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -1028,7 +1135,8 @@
     "PATCH /api/merchant/public-profile",
     "PATCH /api/merchant/public-profile/publish",
     "PATCH /api/merchant/booking-settings"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "onboarding:invitation:write": {
    "current": [
@@ -1071,7 +1179,8 @@
    "endpoints": [
     "GET /api/ops/customers",
     "GET /api/ops/customers/:orgId"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "ops:merchant-payments:read": {
    "current": [],
@@ -1081,7 +1190,8 @@
    "ruling": "Nimbus's own operator portal across ALL customers. No venue role may hold it: granting it to a venue Manager would show every other customer. Remove it from the role permissions model and gate these routes by the platform-operator guard (common/guards/platform-access.guard.ts) instead (track T2).",
    "endpoints": [
     "GET /api/ops/merchant-payments/status"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "ops:onboarding:read": {
    "current": [],
@@ -1091,7 +1201,8 @@
    "ruling": "Nimbus's own operator portal across ALL customers. No venue role may hold it: granting it to a venue Manager would show every other customer. Remove it from the role permissions model and gate these routes by the platform-operator guard (common/guards/platform-access.guard.ts) instead (track T2).",
    "endpoints": [
     "GET /api/ops/onboarding/pipeline"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "ops:plans:read": {
    "current": [],
@@ -1102,7 +1213,8 @@
    "endpoints": [
     "GET /api/ops/plans",
     "GET /api/ops/plans/:id/subscribers"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "ops:plans:write": {
    "current": [],
@@ -1114,7 +1226,8 @@
     "POST /api/ops/plans",
     "PATCH /api/ops/plans/:id",
     "PATCH /api/ops/plans/:id/status"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "ops:subscriptions:read": {
    "current": [],
@@ -1125,7 +1238,8 @@
    "endpoints": [
     "GET /api/ops/subscriptions/due",
     "GET /api/ops/subscriptions/grace-period"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "ops:support:read": {
    "current": [],
@@ -1135,7 +1249,8 @@
    "ruling": "Nimbus's own operator portal across ALL customers. No venue role may hold it: granting it to a venue Manager would show every other customer. Remove it from the role permissions model and gate these routes by the platform-operator guard (common/guards/platform-access.guard.ts) instead (track T2).",
    "endpoints": [
     "GET /api/ops/support/sessions"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "ops:support:write": {
    "current": [],
@@ -1146,7 +1261,8 @@
    "endpoints": [
     "POST /api/ops/support/sessions",
     "PATCH /api/ops/support/sessions/:id/close"
-   ]
+   ],
+   "noRow": "K4 D5: Nimbus's own operator portal across every customer; no venue role may hold it. The platform-operator role 10-people-and-access.md §6 points to does not exist (platform-access.guard.ts is a device guard that admits the venue Owner), so no row and no holder; the routes stay closed to every role until the Nimbus console (T57 to T62)."
   },
   "owner:live:read": {
    "current": [
@@ -1852,7 +1968,8 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": false,
-   "description": "Read event tickets"
+   "description": "Read event tickets",
+   "retired": "K4: no route checks it; tickets are read through the event and booking routes, which carry their own keys."
   },
   "pos:event:update": {
    "current": [
@@ -1882,7 +1999,8 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": false,
-   "description": "View feedback analytics and trends"
+   "description": "View feedback analytics and trends",
+   "retired": "K4: no route serves feedback analytics."
   },
   "pos:feedback:nps:read": {
    "current": [
@@ -1901,7 +2019,8 @@
    "hasPermissionRow": true,
    "usedByGuard": false,
    "description": "Public: look up feedback token (no auth)",
-   "ruling": "No role: it names a public, no-auth lookup (its own description), not a right a person holds."
+   "ruling": "No role: it names a public, no-auth lookup (its own description), not a right a person holds.",
+   "retired": "K4: the guest's token route (GET /api/feedback/public/token/:token) is public; no role reads it."
   },
   "pos:feedback:read": {
    "current": [
@@ -2467,7 +2586,8 @@
     "Manager",
     "Cashier"
    ],
-   "ruling": "Payment is taken by cashier and manager: R5/R9 give a waiter Send and Print bill; 01-decisions waiting point 2 (a supervisor takes payment) defaults to no. Supervisor keeps pos:payment:override (07: change a payment method by supervisor PIN before the count)."
+   "ruling": "Payment is taken by cashier and manager: R5/R9 give a waiter Send and Print bill; 01-decisions waiting point 2 (a supervisor takes payment) defaults to no. Supervisor keeps pos:payment:override (07: change a payment method by supervisor PIN before the count).",
+   "retired": "K4: no route checks it; a bill is closed under the order and payment keys."
   },
   "pos:payment:create": {
    "current": [
@@ -2531,7 +2651,8 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": false,
-   "description": "Override payment verification status"
+   "description": "Override payment verification status",
+   "retired": "K4: no route checks it; a payment override comes back with E9/E13."
   },
   "pos:payment:read": {
    "current": [
@@ -2796,8 +2917,9 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate anomaly summary report"
+   "usedByGuard": false,
+   "description": "Generate anomaly summary report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/anomaly-summary, high-risk-actors) is removed; no route checks it now."
   },
   "pos:reports:cash-movements:generate": {
    "current": [
@@ -2807,8 +2929,9 @@
     "Accountant"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate cash movements report"
+   "usedByGuard": false,
+   "description": "Generate cash movements report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/cash-movements) is removed; no route checks it now."
   },
   "pos:reports:cash-variance:generate": {
    "current": [
@@ -2840,8 +2963,9 @@
     "Accountant"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate daily sales report"
+   "usedByGuard": false,
+   "description": "Generate daily sales report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/daily-sales, open-closed-orders) is removed; no route checks it now."
   },
   "pos:reports:discounts:generate": {
    "current": [
@@ -2851,8 +2975,9 @@
     "Accountant"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate discounts summary report"
+   "usedByGuard": false,
+   "description": "Generate discounts summary report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/discounts-summary) is removed; no route checks it now."
   },
   "pos:reports:event-summary:generate": {
    "current": [
@@ -2912,8 +3037,9 @@
     "Supervisor"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate low stock / reorder report"
+   "usedByGuard": false,
+   "description": "Generate low stock / reorder report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/low-stock) is removed; no route checks it now."
   },
   "pos:reports:payment-mix:generate": {
    "current": [
@@ -2943,7 +3069,8 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": false,
-   "description": "Generate reservation summary report"
+   "description": "Generate reservation summary report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/reservation-summary) is removed; no route checks it now."
   },
   "pos:reports:reservations:generate": {
    "current": [
@@ -2962,8 +3089,9 @@
     "Accountant"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate sales by category / PMIX report"
+   "usedByGuard": false,
+   "description": "Generate sales by category / PMIX report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/sales-by-category) is removed; no route checks it now."
   },
   "pos:reports:sales-by-hour:generate": {
    "current": [
@@ -2973,8 +3101,9 @@
     "Accountant"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate sales by hour / daypart report"
+   "usedByGuard": false,
+   "description": "Generate sales by hour / daypart report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/sales-by-hour) is removed; no route checks it now."
   },
   "pos:reports:shift-end:generate": {
    "current": [
@@ -2983,8 +3112,9 @@
     "Supervisor"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate shift-end report"
+   "usedByGuard": false,
+   "description": "Generate shift-end report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/shift-end) is removed; no route checks it now."
   },
   "pos:reports:staff-operations:generate": {
    "current": [
@@ -2993,8 +3123,9 @@
     "Supervisor"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate staff / operator operations report"
+   "usedByGuard": false,
+   "description": "Generate staff / operator operations report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/staff-operations) is removed; no route checks it now."
   },
   "pos:reports:stock-variance:generate": {
    "current": [
@@ -3013,8 +3144,9 @@
     "Supervisor"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate top items report"
+   "usedByGuard": false,
+   "description": "Generate top items report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/top-items) is removed; no route checks it now."
   },
   "pos:reports:voids:generate": {
    "current": [
@@ -3023,8 +3155,9 @@
     "Supervisor"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate voids summary report"
+   "usedByGuard": false,
+   "description": "Generate voids summary report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/voids-summary) is removed; no route checks it now."
   },
   "pos:reports:wastage:generate": {
    "current": [
@@ -3032,8 +3165,9 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate wastage / shrinkage report"
+   "usedByGuard": false,
+   "description": "Generate wastage / shrinkage report",
+   "retired": "K4 part 4: its old generator (POST /api/reports/wastage-summary) is removed; no route checks it now."
   },
   "pos:reservation:cancel": {
    "current": [
@@ -3225,8 +3359,9 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Create staff awards"
+   "usedByGuard": false,
+   "description": "Create staff awards",
+   "retired": "K4 part 3: staff-insights is parked (code at archive/pre-cleanup-2026-12; tables stay)."
   },
   "pos:staff:awards:read": {
    "current": [
@@ -3235,8 +3370,9 @@
     "Supervisor"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "View staff awards"
+   "usedByGuard": false,
+   "description": "View staff awards",
+   "retired": "K4 part 3: staff-insights is parked (code at archive/pre-cleanup-2026-12; tables stay)."
   },
   "pos:staff:insights:read": {
    "current": [
@@ -3245,8 +3381,9 @@
     "Supervisor"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "View staff insight snapshots"
+   "usedByGuard": false,
+   "description": "View staff insight snapshots",
+   "retired": "K4 part 3: staff-insights is parked (code at archive/pre-cleanup-2026-12; tables stay)."
   },
   "pos:staff:promotions:decide": {
    "current": [
@@ -3254,8 +3391,9 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Accept or reject promotion suggestions"
+   "usedByGuard": false,
+   "description": "Accept or reject promotion suggestions",
+   "retired": "K4 part 3: staff-insights is parked (code at archive/pre-cleanup-2026-12; tables stay)."
   },
   "pos:staff:promotions:generate": {
    "current": [
@@ -3263,8 +3401,9 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "Generate promotion suggestions"
+   "usedByGuard": false,
+   "description": "Generate promotion suggestions",
+   "retired": "K4 part 3: staff-insights is parked (code at archive/pre-cleanup-2026-12; tables stay)."
   },
   "pos:staff:weights:read": {
    "current": [
@@ -3272,21 +3411,23 @@
     "Manager"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
-   "description": "View staff insight scoring weights"
+   "usedByGuard": false,
+   "description": "View staff insight scoring weights",
+   "retired": "K4 part 3: staff-insights is parked (code at archive/pre-cleanup-2026-12; tables stay)."
   },
   "pos:staff:weights:update": {
    "current": [
     "Owner"
    ],
    "hasPermissionRow": true,
-   "usedByGuard": true,
+   "usedByGuard": false,
    "description": "Update staff insight scoring weights",
    "proposed": [
     "Owner",
     "Manager"
    ],
-   "ruling": "R14: Manager has every right except pos:hr:compensation:read."
+   "ruling": "R14: Manager has every right except pos:hr:compensation:read.",
+   "retired": "K4 part 3: staff-insights is parked (code at archive/pre-cleanup-2026-12; tables stay)."
   },
   "pos:table:read": {
    "current": [
@@ -3500,8 +3641,11 @@
    "description": "Read procurement suggestions AND review (accept/reject) them — GET /api/finance/procurement-suggestions, PATCH /api/finance/procurement-suggestions/:id/review. NOTE: one string gates both a read and a write (finding PC-02)"
   },
   "support:session:read": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -3510,11 +3654,15 @@
    "ruling": "The venue opening or reading a Nimbus support session on its own data. Owner, and Manager under R14.",
    "endpoints": [
     "GET /api/support/sessions"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "support:session:write": {
-   "current": [],
-   "hasPermissionRow": false,
+   "current": [
+    "Owner",
+    "Manager"
+   ],
+   "hasPermissionRow": true,
    "usedByGuard": true,
    "proposed": [
     "Owner",
@@ -3524,7 +3672,8 @@
    "endpoints": [
     "POST /api/support/sessions",
     "PATCH /api/support/sessions/:id/close"
-   ]
+   ],
+   "k4": "K4 part 5: row seeded; holders are the ruling of 10-people-and-access.md §6."
   },
   "sync:conflicts:read": {
    "current": [
@@ -3589,7 +3738,8 @@
    ],
    "hasPermissionRow": true,
    "usedByGuard": false,
-   "description": "Read branches"
+   "description": "Read branches",
+   "retired": "K4 D12: every role held it, and the branch routes give only the caller's own branches (by membership)."
   },
   "tenancy:branch:write": {
    "current": [

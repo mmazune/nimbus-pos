@@ -574,6 +574,37 @@ const PERMISSIONS_DATA = [
   // including the review write it carries — splitting the string remains a backend
   // change nobody has requested.
   { action: 'procurement:advisory:read', description: 'Read procurement suggestions AND review (accept/reject) them — GET /api/finance/procurement-suggestions, PATCH /api/finance/procurement-suggestions/:id/review. NOTE: one string gates both a read and a write (finding PC-02)' },
+
+  // K4 part 5 · the 27 guard keys that had no row (docs/direction/10-people-and-access.md §6).
+  // Their holders are set exactly by RIGHTS_RULINGS (rights-rulings.ts); the eight ops:* keys
+  // still get no row: they are Nimbus's operator portal, not a venue role's right.
+  { action: 'billing:pesapal:checkout', description: "Pay the venue's own Nimbus subscription — POST /api/billing/pesapal/checkout-session, /reconcile-status" },
+  { action: 'billing:read', description: "Read the venue's own Nimbus subscription and plans — GET /api/billing, /api/billing/plans, /api/dev/admins" },
+  { action: 'billing:subscription:write', description: "Change the venue's own Nimbus subscription — PATCH /api/billing/subscription" },
+  { action: 'dev:api-key:read', description: 'Read the API keys outside systems use — GET /api/dev/api-keys' },
+  { action: 'dev:api-key:write', description: 'Make or revoke an API key — POST /api/dev/api-keys, /api/dev/api-keys/:id/revoke' },
+  { action: 'dev:usage:read', description: 'Read API usage — GET /api/dev/usage' },
+  { action: 'dev:webhook:read', description: 'Read webhooks — GET /api/dev/webhooks' },
+  { action: 'dev:webhook:write', description: 'Make or change a webhook — POST /api/dev/webhooks, PATCH /api/dev/webhooks/:id' },
+  { action: 'franchise:analytics:read', description: 'Consolidated finance across branches — GET /api/franchise/consolidated-finance, /financial-comparison, /drilldown' },
+  { action: 'franchise:budget:read', description: 'Budgets across branches — GET /api/franchise/budgets' },
+  { action: 'franchise:consolidation:generate', description: 'Make consolidated finance — POST /api/franchise/consolidated-finance/generate' },
+  { action: 'franchise:digest:read', description: 'Read multi-branch digests — GET /api/franchise/digests' },
+  { action: 'franchise:digest:write', description: 'Make or change a multi-branch digest — POST/PATCH /api/franchise/digests' },
+  { action: 'franchise:overview:read', description: 'Multi-branch overview — GET /api/franchise/overview, /procurement-pressure' },
+  { action: 'franchise:ranking:generate-deep', description: 'Make deep branch rankings — POST /api/franchise/rankings/generate-deep' },
+  { action: 'franchise:ranking:read', description: 'Branch rankings — GET /api/franchise/rankings, POST /api/franchise/rankings/generate' },
+  { action: 'franchise:scorecard:read', description: 'Branch scorecards — GET /api/franchise/scorecards, POST /api/franchise/scorecards/generate' },
+  { action: 'franchise:transfer:approve', description: 'Decide a transfer between branches — PATCH /api/franchise/transfers/:id/status' },
+  { action: 'franchise:transfer:read', description: 'Read transfers between branches — GET /api/franchise/transfers, /:id' },
+  { action: 'franchise:transfer:write', description: 'Ask for a transfer between branches — POST /api/franchise/transfers' },
+  { action: 'franchise:waste-benchmark:read', description: 'Waste benchmarks across branches — GET /api/franchise/waste-benchmarks, POST /generate' },
+  { action: 'merchant:events:write', description: 'Public events of the venue — POST/PATCH /api/merchant/events*' },
+  { action: 'merchant:payment:read', description: 'Which payment provider the venue is connected to — GET /api/merchant/payments/status' },
+  { action: 'merchant:payment:write', description: "Connect or change the venue's payment provider — /api/merchant/payments/connect, /config, /pesapal/*" },
+  { action: 'merchant:public-profile:write', description: "The venue's public page and booking settings — PATCH /api/merchant/public-profile*, /booking-settings" },
+  { action: 'support:session:read', description: 'Read Nimbus support sessions on the venue data — GET /api/support/sessions' },
+  { action: 'support:session:write', description: 'Open or close a Nimbus support session on the venue data — POST /api/support/sessions, PATCH /:id/close' },
 ];
 
 async function seedPermissions(): Promise<{ created: number; skipped: number }> {

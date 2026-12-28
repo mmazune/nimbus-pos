@@ -208,13 +208,23 @@ export class TenancyService {
       }));
   }
 
-  async getBranch(branchId: string, _actorUserId: string) {
+  async getBranch(branchId: string, actorUserId: string) {
     const branch = await this.prisma.branch.findUnique({
       where: { id: branchId },
       include: { organization: { select: { id: true, name: true, slug: true } } },
     });
     if (!branch) {
       throw new NotFoundException('Branch not found');
+    }
+
+    // K4 part 5 (D12): the route carries no key (its data is the caller's own), so it must be
+    // the caller's own: before K4 any signed-in user read any branch of any organisation by id.
+    // Same rule as getOrg: an active membership in the branch's organisation.
+    const membership = await this.prisma.membership.findFirst({
+      where: { userId: actorUserId, organizationId: branch.organizationId, status: 'ACTIVE' },
+    });
+    if (!membership) {
+      throw new ForbiddenException('No access to this branch');
     }
 
     return branch;

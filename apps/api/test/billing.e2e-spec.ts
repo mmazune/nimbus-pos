@@ -3,10 +3,12 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
+import { testSubscription } from './support/k4-test-subscription';
 
 describe('Billing + Subscription + Dev Portal (M39) – E2E', () => {
     let app: INestApplication;
     let prisma: PrismaService;
+    let removeSubscription: (() => Promise<void>) | undefined;
     let ownerToken: string;
     let chefToken: string;
     let orgId: string;
@@ -41,9 +43,12 @@ describe('Billing + Subscription + Dev Portal (M39) – E2E', () => {
             where: { userId: owner!.id, status: 'ACTIVE' },
         });
         orgId = membership!.organizationId;
+        // K4: no seed makes a plan or a subscription; the spec brings its own (removed after).
+        removeSubscription = await testSubscription(prisma, orgId, 'billing');
     }, 60000);
 
     afterAll(async () => {
+        await removeSubscription?.();
         await app.close();
     }, 30000);
 
