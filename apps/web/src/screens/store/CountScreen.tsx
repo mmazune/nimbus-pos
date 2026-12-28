@@ -45,9 +45,14 @@ export function CountScreen() {
       setCount(c);
       setTyped({});
     } catch (e) {
-      setNotice({ tone: "red", text: errorWords(e, "The count did not start. Try again.") });
-      // The refusal names the open count, so the way forward is to open it here.
       const { code, details } = codeOf(e);
+      // A store no item was ever put in has nothing on its list: say so, and how items get there.
+      setNotice(
+        code === "NOTHING_TO_COUNT"
+          ? { tone: "amber", text: `No item is kept in the ${store.name} yet, so there is nothing to count. Items join a store when a delivery or a move puts them there.` }
+          : { tone: "red", text: errorWords(e, "The count did not start. Try again.") },
+      );
+      // The refusal names the open count, so the way forward is to open it here.
       const busyOn = code === "ITEM_ON_OPEN_COUNT" ? (details?.items as Array<{ countId?: string; countNumber?: string | number }> | undefined)?.[0] : undefined;
       setOpenOne(busyOn?.countId ? { id: busyOn.countId, number: busyOn.countNumber != null ? String(busyOn.countNumber) : null } : null);
     } finally {

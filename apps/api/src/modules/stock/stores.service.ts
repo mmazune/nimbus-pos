@@ -908,7 +908,11 @@ export class StoresService {
       : (await this.prisma.storeLevel.findMany({ where: { storeId: dto.storeId } })).map(
           (l) => l.inventoryItemId,
         );
-    if (itemIds.length === 0) throw new BadRequestException('Nothing to count in this store');
+    if (itemIds.length === 0)
+      throw new BadRequestException({
+        code: 'NOTHING_TO_COUNT',
+        message: 'Nothing to count in this store',
+      });
     for (const id of itemIds) await this.item(ctx, id);
     // An item is on at most one open count per store, or each count's close posts its own
     // difference (1,000 g counted at 900 twice would end at 800). Checked and created under the

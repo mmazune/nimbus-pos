@@ -63,7 +63,7 @@ The seam is one-directional and read-only in BG7: the HMS pulls from the POS. Th
 - **Auth (machines, NEW in BG7):** opaque API key in `x-api-key` header (or `Authorization: ApiKey <key>`). Validated by `ApiKeyAuthGuard`. Synthesises a `req.user` so the same `PermissionGuard` works.
 - **Tenancy:** every operational table carries `orgId` + `branchId`. Two parent tables — `Organization` (the customer) and `Branch` (the physical site, e.g. one restaurant location).
 - **Audit:** `audit_logs` for human writes; `integration_access_logs` (NEW in BG7) for HMS reads.
-- **Idempotency:** `IdempotencyKey` table; `Bg3ReliabilityService.guard(...)` wraps risky writes. **Not used on `/api/hms/*` reads.**
+- **Idempotency:** `IdempotencyKey` table; `WriteGuardService.guard(...)` (`apps/api/src/modules/write-guard`) wraps risky writes. **Not used on `/api/hms/*` reads.**
 - **Money:** stored as `Decimal` (Prisma `Decimal`), serialized as JSON strings (e.g. `"123.45"`). The HMS must parse them as strings, not as JavaScript numbers.
 
 ## 4. Tenancy model — orgs, branches, scope

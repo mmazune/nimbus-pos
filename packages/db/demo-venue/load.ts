@@ -152,6 +152,38 @@ async function main() {
       });
       const scope = { orgId: org.id, branchId: branch.id };
 
+      // ── A test plan and subscription, so the screens that read the venue's plan have one.
+      // Named as a test, price 0, high limits: Nimbus's real prices are not set anywhere and are
+      // not invented here.
+      const testPlan = await tx.plan.upsert({
+        where: { code: 'demo-venue-test' },
+        update: {},
+        create: {
+          code: 'demo-venue-test',
+          name: 'Demo venue test plan, not a Nimbus price',
+          status: 'ACTIVE',
+          priceMonthly: D(0),
+          priceAnnual: D(0),
+          maxBranches: 1000,
+          maxUsers: 10000,
+          maxApiKeys: 100,
+          webhooksEnabled: true,
+          maxWebhookEndpoints: 100,
+          analyticsEnabled: true,
+          franchiseEnabled: true,
+        },
+      });
+      await tx.subscription.create({
+        data: {
+          orgId: org.id,
+          planId: testPlan.id,
+          status: 'ACTIVE',
+          currentPeriodStart: new Date(now),
+          currentPeriodEnd: new Date(now + 30 * 24 * 3600_000),
+        },
+      });
+      bump('testPlan');
+
       // ── Floor: one floor plan per area, tables labelled by area ──
       const planByArea = new Map<string, string>();
       for (const a of venue.areas) {
@@ -349,6 +381,22 @@ async function main() {
         }
         bump('recipes');
       }
+
+      // ── The Main store: every stock item kept there, at 0 on hand. Nothing has been received
+      // yet, so 0 is the true level (no stock is invented); it gives the store keeper a full
+      // list to count. The API would make this store on first use; it is made here so the count
+      // screen has items from the start.
+      const mainStore = await tx.store.create({
+        data: { ...scope, name: 'Main store', kind: 'MAIN' },
+      });
+      await tx.storeLevel.createMany({
+        data: [...stockIds.values()].map((s) => ({
+          storeId: mainStore.id,
+          inventoryItemId: s.id,
+        })),
+      });
+      bump('storeLevels', stockIds.size);
+
       const costOf = (itemName: string) => {
         const lines = recipes[itemName];
         if (!lines) return null;

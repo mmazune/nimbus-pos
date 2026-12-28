@@ -25,7 +25,8 @@ test.describe("Manager Staff — leave review", () => {
     await page.goto(MANAGER_STAFF_ROUTES.leave);
     await waitForListSettled(page);
 
-    await expect(page.getByRole("heading", { name: "Leave requests" })).toBeVisible();
+    // exact: on an empty branch the empty state's "No leave requests" is a heading too.
+    await expect(page.getByRole("heading", { name: "Leave requests", exact: true })).toBeVisible();
 
     // The endpoint DOES embed a full employee object. The proof is that the
     // projection dropped it before it could be rendered.
@@ -158,7 +159,7 @@ test.describe("Manager Staff — shift swaps (Outcome C: reject only)", () => {
     await page.goto(MANAGER_STAFF_ROUTES.shiftSwaps);
     await waitForListSettled(page);
 
-    await expect(page.getByRole("heading", { name: "Shift swaps" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Shift swaps", exact: true })).toBeVisible();
     await expect(page.locator("[data-manager-shift-swap-notice]")).toBeVisible();
     await expect(page.getByText(/Published rosters are read-only across the whole API/i)).toBeVisible();
     await expect(page.getByText("Reject only")).toBeVisible();
