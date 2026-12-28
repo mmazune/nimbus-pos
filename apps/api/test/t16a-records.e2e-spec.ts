@@ -70,8 +70,10 @@ describe('part 11: every write leaves one line in the change log', () => {
     expect(lines[0].orgId).toBe(w.orgId);
     expect(lines[0].columns).toEqual(expect.arrayContaining(['name', 'phone', 'guests']));
     // No value is kept: the line has no column for one, and the phone is nowhere in it.
-    expect(JSON.stringify(lines[0])).not.toContain('700 000 431');
-    expect(JSON.stringify(lines[0])).not.toContain('Amani');
+    // The transaction id is a bigint; written as text for the search.
+    const asText = JSON.stringify(lines[0], (_k, val) => (typeof val === 'bigint' ? val.toString() : val));
+    expect(asText).not.toContain('700 000 431');
+    expect(asText).not.toContain('Amani');
     // The same transaction as the write.
     const [same] = await w.prisma.$queryRaw<{ same: boolean }[]>`
       SELECT (SELECT xmin::text FROM waiting_entries WHERE id = ${r.body.id})::bigint

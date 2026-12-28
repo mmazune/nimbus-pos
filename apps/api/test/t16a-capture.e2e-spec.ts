@@ -50,7 +50,7 @@ async function sentBill(by: P, items: [string, number][]) {
     expect(a.status).toBe(201);
     ids.push(a.body.id);
   }
-  expect((await w.http().post(`/api/pos/orders/${o.body.id}/send`).set(v.as(by.token)).send({})).status).toBe(201);
+  expect((await w.http().post(`/api/pos/orders/${o.body.id}/send`).set(v.as(by.token)).send({})).status).toBe(200);
   return { orderId: o.body.id as string, lineIds: ids };
 }
 

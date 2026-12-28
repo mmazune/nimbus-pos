@@ -252,7 +252,7 @@ export function PhoneOrderScreen(p: Props) {
           }
         >
           <div className="flex flex-col" data-order-lines>
-            {p.guests}
+            {p.guests ? <div className="mb-kit-4 shadow-kit-line-bottom">{p.guests}</div> : null}
             {held.length ? (
               <section aria-label="Held for later" data-order-held>
                 <div className="flex items-center justify-between pb-kit-4 pt-kit-4">

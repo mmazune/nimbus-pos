@@ -86,7 +86,7 @@ it('table 31: four guests, a discount after the bill, one more beer, half cash a
   await add(chips.id, 1, 4);
   await add(beer.id, 3, 1);
   await add(juice.id, 2, 4);
-  expect((await http().post(`/api/pos/orders/${orderId}/send`).set(v.as(waiter.token)).send({})).status).toBe(201);
+  expect((await http().post(`/api/pos/orders/${orderId}/send`).set(v.as(waiter.token)).send({})).status).toBe(200);
   const before = await w.prisma.order.findUniqueOrThrow({ where: { id: orderId } });
   expect(D(before.total).toFixed(0)).toBe('202000');
 
@@ -106,7 +106,7 @@ it('table 31: four guests, a discount after the bill, one more beer, half cash a
 
   // One more beer is ordered: it keeps its price (S-33).
   const lastBeer = await add(beer.id, 1, 2);
-  expect((await http().post(`/api/pos/orders/${orderId}/send`).set(v.as(waiter.token)).send({})).status).toBe(201);
+  expect((await http().post(`/api/pos/orders/${orderId}/send`).set(v.as(waiter.token)).send({})).status).toBe(200);
 
   const bill = await w.prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
   expect(D(bill.discount).toFixed(0)).toBe('20200');

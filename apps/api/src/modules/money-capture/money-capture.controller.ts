@@ -66,7 +66,8 @@ export class MoneyCaptureController {
 
   /** Part 2: the tax of a trading day by rate, from its lines less what was given back. */
   @Get('money/day-tax')
-  @Permissions('pos:reports:daily-sales:generate')
+  // The people who read the day's money (owner, manager, accountant); K4 retired daily-sales:generate.
+  @Permissions('pos:reports:payment-mix:generate')
   dayTax(@Query('day') day: string, @Req() req: Request) {
     return this.svc.dayTax(ctxOf(req), day);
   }

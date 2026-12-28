@@ -96,7 +96,8 @@ describe('The seed matches rights.ts', () => {
   // pos:menu:availability:write has its line, with the five holders the seed gives; the two
   // till routes are guarded by the keys their screens need (read from the routes themselves).
   it('pos:menu:availability:write has its line and holders, and the two till routes ask for their keys', () => {
-    const five = ['Bartender', 'Chef', 'Manager', 'Owner', 'Supervisor'];
+    // T16A part 10 adds the Head Chef and the Head Bartender (they mark a dish sold out too).
+    const five = ['Bartender', 'Chef', 'Head Bartender', 'Head Chef', 'Manager', 'Owner', 'Supervisor'];
     const inFile = [...(expected.get('pos:menu:availability:write') ?? ['(no line)'])];
     const seeded = (actual.get('pos:menu:availability:write') ?? []).filter((r) =>
       FILE_ROLES.includes(r),

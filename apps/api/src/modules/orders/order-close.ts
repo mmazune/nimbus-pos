@@ -79,10 +79,19 @@ export async function closeOrderInTx(
   const { orderId, orgId, branchId } = input;
 
   // The guarded write: only an order that is still open can be closed, and only once.
-  const claimed = await tx.order.updateMany({
-    where: { id: orderId, orgId, branchId, status: OPEN_FILTER },
-    data: { status: OrderStatus.CLOSED },
-  });
+  // T16A part 4: paid, written once, and by whom, in the same statement (a bill opened again
+  // keeps its first time). One write of the order row: a second update of a row this
+  // transaction already wrote re-checks its foreign keys, which would take the table's row
+  // before the reservation and break the close door's lock order (E1F, S2/P8).
+  const claimedCount = await tx.$executeRaw`
+    UPDATE "orders"
+       SET "status" = 'CLOSED',
+           "paid_at" = COALESCE("paid_at", now()),
+           "paid_by_id" = COALESCE("paid_by_id", ${input.userId ?? null}),
+           "updated_at" = now()
+     WHERE "id" = ${orderId} AND "org_id" = ${orgId} AND "branch_id" = ${branchId}
+       AND "status" NOT IN ('CLOSED', 'VOIDED')`;
+  const claimed = { count: claimedCount };
 
   const order = await tx.order.findFirst({
     where: { id: orderId, orgId, branchId },
@@ -103,11 +112,6 @@ export async function closeOrderInTx(
   await tx.orderItem.updateMany({
     where: { orderId, taxFrozenAt: null },
     data: { taxFrozenAt: new Date() },
-  });
-  // T16A part 4: paid, written once, and by whom (a bill opened again keeps its first time).
-  await tx.order.updateMany({
-    where: { id: orderId, paidAt: null },
-    data: { paidAt: new Date(), paidById: input.userId ?? null },
   });
 
   // Lock order everywhere: order (claimed above), then reservation, then table (E1F, S2/P8).

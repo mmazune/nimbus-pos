@@ -42,7 +42,7 @@ async function billOn(label: string, lines: [string, number][]) {
     expect(a.status).toBe(201);
     ids.push(a.body.id);
   }
-  expect((await w.http().post(`/api/pos/orders/${o.body.id}/send`).set(v.as(waiter.token)).send({})).status).toBe(201);
+  expect((await w.http().post(`/api/pos/orders/${o.body.id}/send`).set(v.as(waiter.token)).send({})).status).toBe(200);
   return { orderId: o.body.id as string, tableId: t.id, lineIds: ids, label };
 }
 

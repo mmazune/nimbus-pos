@@ -517,6 +517,8 @@ describe('OrdersService', () => {
       });
       prisma.order.findUniqueOrThrow.mockResolvedValue({ id: 'order-1', status: 'CLOSED' });
       prisma.reservation = { findMany: jest.fn().mockResolvedValue([]), updateMany: jest.fn() };
+      // T16A: the claim is one raw UPDATE (status, paid at, paid by) answering the rows closed
+      prisma.$executeRaw.mockResolvedValue(1);
 
       const result = await (service as any).transitionOrder(
         'user-1',
@@ -527,9 +529,10 @@ describe('OrdersService', () => {
         mockMeta,
       );
 
-      expect(prisma.order.updateMany).toHaveBeenCalledWith(
-        expect.objectContaining({ data: { status: 'CLOSED' } }),
+      const claim = prisma.$executeRaw.mock.calls.find((c: any[]) =>
+        (c[0] as string[]).join('?').includes(`SET "status" = 'CLOSED'`),
       );
+      expect(claim).toBeDefined();
       expect(prisma.order.update).not.toHaveBeenCalled();
       expect(result.status).toBe('CLOSED');
       expect(emitter.emit).toHaveBeenCalledWith('order.closed', {
