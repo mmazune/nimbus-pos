@@ -1,2 +1,3 @@
 # K3 part 2: gates after each folder (web typecheck, check:ui, web build), last loadmaster line of each
 components/cashier/states: #22410 web-typecheck passed (exit 0); #22411 check-ui passed (exit 0); #22412 web-build passed (exit 0)
+components/manager/foundation: #22413 web-typecheck passed (exit 0); #22414 check-ui passed (exit 0); #22416 web-build passed (exit 0)
