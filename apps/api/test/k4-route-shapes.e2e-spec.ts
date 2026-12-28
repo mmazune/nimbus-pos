@@ -77,6 +77,15 @@ export const REMOVED_BY_K4: Record<string, string> = {
   ),
 };
 
+/**
+ * Differences in a kept route's answer that come from a removal, each with its cause. The key is
+ * the exact line the compare prints; the test fails if one is not seen (no stale entries).
+ */
+export const EXPECTED_BY_K4: Record<string, string> = {
+  'GET /api/audit/timeline: lost data[].metadataPreview.returned, data[].metadataPreview.status, data[].metadataPreview.total':
+    'those three fields were the metadata of UNIFIED_APPROVAL_VIEWED, the audit event only the removed GET /api/approvals wrote (unified-approvals.service.ts:131 at d12ae04f); the walk called it before, so its event was on the timeline',
+};
+
 interface Route {
   method: string;
   path: string;
@@ -280,19 +289,34 @@ describe('K4 route shapes (Done-when 3)', () => {
       answers: Record<string, { status: number; fields: string[] }>;
     };
     const lost: string[] = [];
+    const opened: string[] = [];
+    const expected: string[] = [];
     let compared = 0;
+    let skipped = 0;
     for (const [route, was] of Object.entries(before.answers)) {
-      if (REMOVED_BY_K4[route]) continue;
+      if (REMOVED_BY_K4[route]) {
+        skipped++;
+        continue;
+      }
       const is = got.answers[route];
       if (!is) {
         lost.push(`${route}: not walked after`);
         continue;
       }
       compared++;
+      // A refusal before (part 5: the key had no row, so even the owner got 403) carried no data
+      // to lose: its fields were the error body. Listed as opened, never as lost.
+      if (was.status === 403 && is.status !== 403) {
+        opened.push(`${route}: ${was.status} -> ${is.status}`);
+        continue;
+      }
       if (was.status !== is.status) lost.push(`${route}: status ${was.status} -> ${is.status}`);
       const have = new Set(is.fields);
       const missing = was.fields.filter((f) => !have.has(f));
-      if (missing.length) lost.push(`${route}: lost ${missing.join(', ')}`);
+      if (!missing.length) continue;
+      const line = `${route}: lost ${missing.join(', ')}`;
+      if (EXPECTED_BY_K4[line]) expected.push(`${line}  (${EXPECTED_BY_K4[line]})`);
+      else lost.push(line);
     }
     const out = path.join(ROOT, 'reports/proof/K4/route_shapes_compare.txt');
     fs.writeFileSync(
@@ -300,11 +324,20 @@ describe('K4 route shapes (Done-when 3)', () => {
       [
         `# K4 route shapes compared ${new Date().toISOString()}`,
         `GET routes compared: ${compared}; answered 200 now: ${ok}; with fields now: ${withFields}`,
-        `differences: ${lost.length}`,
+        `GET routes on the removed list, not compared: ${skipped}`,
+        `fields lost: ${lost.length}`,
         ...lost.map((x) => `  ${x}`),
+        `expected differences, each with its cause: ${expected.length}`,
+        ...expected.map((x) => `  ${x}`),
+        `opened by part 5 (refused with 403 before, answered now): ${opened.length}`,
+        ...opened.map((x) => `  ${x}`),
       ].join('\n') + '\n',
     );
-    expect(compared).toBeGreaterThan(300);
+    // Every route of the before-snapshot is either compared or on the removed list.
+    expect(compared + skipped).toBe(Object.keys(before.answers).length);
+    expect(compared).toBeGreaterThan(250);
     expect(lost).toEqual([]);
+    // Every expected difference was really seen (the list holds nothing stale).
+    expect(expected.length).toBe(Object.keys(EXPECTED_BY_K4).length);
   });
 });

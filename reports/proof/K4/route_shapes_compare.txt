@@ -1,0 +1,27 @@
+# K4 route shapes compared 2026-12-28T09:32:56.609Z
+GET routes compared: 295; answered 200 now: 186; with fields now: 249
+GET routes on the removed list, not compared: 7
+fields lost: 0
+expected differences, each with its cause: 1
+  GET /api/audit/timeline: lost data[].metadataPreview.returned, data[].metadataPreview.status, data[].metadataPreview.total  (those three fields were the metadata of UNIFIED_APPROVAL_VIEWED, the audit event only the removed GET /api/approvals wrote (unified-approvals.service.ts:131 at d12ae04f); the walk called it before, so its event was on the timeline)
+opened by part 5 (refused with 403 before, answered now): 20
+  GET /api/billing: 403 -> 200
+  GET /api/billing/plans: 403 -> 200
+  GET /api/dev/admins: 403 -> 200
+  GET /api/dev/api-keys: 403 -> 200
+  GET /api/dev/usage: 403 -> 200
+  GET /api/dev/webhooks: 403 -> 200
+  GET /api/franchise/budgets: 403 -> 200
+  GET /api/franchise/consolidated-finance: 403 -> 200
+  GET /api/franchise/digests: 403 -> 200
+  GET /api/franchise/drilldown: 403 -> 400
+  GET /api/franchise/financial-comparison: 403 -> 200
+  GET /api/franchise/overview: 403 -> 200
+  GET /api/franchise/procurement-pressure: 403 -> 200
+  GET /api/franchise/rankings: 403 -> 200
+  GET /api/franchise/scorecards: 403 -> 200
+  GET /api/franchise/transfers: 403 -> 200
+  GET /api/franchise/waste-benchmarks: 403 -> 200
+  GET /api/merchant/payments/status: 403 -> 200
+  GET /api/support/sessions: 403 -> 200
+  GET /api/franchise/transfers/:id: 403 -> 404

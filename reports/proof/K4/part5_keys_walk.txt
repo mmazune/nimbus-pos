@@ -1,0 +1,10 @@
+# K4 keys walk 2026-12-28T09:27:52.588Z
+seeded keys: 321
+routes: 652; with a key: 594; without: 58
+keys checked by a route guard, a code check or a report: 298
+retired in the matrix: 31
+seeded keys that guard nothing: 0
+retired keys still checked: 0
+route keys with no seeded row and not on the no-row list: 0
+routes with a key but no PermissionGuard: 0
+routes with no key, not on the written list: 0

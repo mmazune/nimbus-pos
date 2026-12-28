@@ -1,0 +1,16 @@
+# K4 planted fault: seeded key k4:planted:nothing, database nimbus_event_k4_final_a
+## with the planted key (expect FAIL)
+FAIL test/k4-keys-guard.e2e-spec.ts (7.178 s)
+    ✕ 0 seeded keys guard nothing, and no retired key is still checked (5 ms)
+    ✕ planted faults turn each check red
+    +   "k4:planted:nothing",
+    -   "k4:planted:nothing",
+    > 191 |     expect(added(planted.nothing, base.nothing)).toEqual(['k4:planted:nothing']);
+Tests:       2 failed, 4 passed, 6 total
+loadmaster: #22737 `api-e2e` failed in 8.5s (exit 1; waited 4m43s)
+rc=1
+## planted key taken out of the scratch database (expect PASS)
+PASS test/k4-keys-guard.e2e-spec.ts (7.166 s)
+Tests:       6 passed, 6 total
+loadmaster: #22741 `api-e2e` passed in 8.4s (exit 0; waited 1m14s)
+rc=0

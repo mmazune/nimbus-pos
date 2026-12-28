@@ -28,3 +28,6 @@ Only one new thing is built in K4: five reports moved into `report-book`. The re
 
 - G1. The old cross-source inbox (`unified-approvals`) listed leave, shift swaps, vendor bills and branch transfers next to discounts and refunds. `approval-requests` has none of the first four. No screen calls the inbox, so no person misses it today; the "needs me" list of C14 is the place it belongs (T40 per `13_WHOLE_APPLICATION.md` line 189).
 - G2. With the old generators gone, `GET /api/reports` and the exports can show only runs made before. New runs come from the report book's CSV.
+- G3. `docs/NIMBUS_POS_FOR_HMS_INTEGRATION_SPEC.md` line 66 still names `Bg3ReliabilityService`. It is outside K4's files; the class is now `WriteGuardService` in `modules/write-guard`.
+- G4. No seed makes a Nimbus plan or a subscription. On a fresh database, billing refuses every new API key, branch and webhook ("No active subscription"). Plan prices are Nimbus's to set; the specs bring a test plan of their own (D15).
+- G5. `accounts-receivable.controller.ts` imports `Req` and never uses it (eslint error, there since before K4). It was left alone, because K4 only renamed the write guard in that file.
