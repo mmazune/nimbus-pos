@@ -90,10 +90,10 @@ model VendorBill {
     servicePeriodStart DateTime?            @map("service_period_start") @db.Date
     servicePeriodEnd   DateTime?            @map("service_period_end") @db.Date
     currencyCode       String               @default("USD") @map("currency_code")
-    subtotal           Decimal              @default(0) @db.Decimal(12, 2)
-    taxAmount          Decimal              @default(0) @map("tax_amount") @db.Decimal(12, 2)
-    totalAmount        Decimal              @default(0) @map("total_amount") @db.Decimal(12, 2)
-    outstandingAmount  Decimal              @default(0) @map("outstanding_amount") @db.Decimal(12, 2)
+    subtotal           Decimal              @default(0) @db.Decimal(18, 2)
+    taxAmount          Decimal              @default(0) @map("tax_amount") @db.Decimal(18, 2)
+    totalAmount        Decimal              @default(0) @map("total_amount") @db.Decimal(18, 2)
+    outstandingAmount  Decimal              @default(0) @map("outstanding_amount") @db.Decimal(18, 2)
     approvedAt         DateTime?            @map("approved_at")
     approvedById       String?              @map("approved_by_id")
     notes              String?
@@ -132,10 +132,10 @@ model VendorBillLine {
     orgId        String   @map("org_id")
     description  String
     quantity     Decimal  @db.Decimal(10, 3)
-    unitPrice    Decimal  @map("unit_price") @db.Decimal(12, 2)
+    unitPrice    Decimal  @map("unit_price") @db.Decimal(18, 2)
     taxRate      Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
-    taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(12, 2)
-    lineTotal    Decimal  @map("line_total") @db.Decimal(12, 2)
+    taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(18, 2)
+    lineTotal    Decimal  @map("line_total") @db.Decimal(18, 2)
     accountId    String?  @map("account_id")
     costCenterId String?  @map("cost_center_id")
     itemId       String?  @map("item_id")
@@ -168,8 +168,8 @@ model VendorPayment {
     status          VendorPaymentStatus @default(PENDING)
     paymentDate     DateTime            @map("payment_date") @db.Date
     currencyCode    String              @default("USD") @map("currency_code")
-    amount          Decimal             @db.Decimal(12, 2)
-    remainingAmount Decimal             @map("remaining_amount") @db.Decimal(12, 2)
+    amount          Decimal             @db.Decimal(18, 2)
+    remainingAmount Decimal             @map("remaining_amount") @db.Decimal(18, 2)
     paymentMethod   String              @map("payment_method")
     reference       String?
     journalEntryId  String?             @map("journal_entry_id")
@@ -203,7 +203,7 @@ model VendorPaymentAllocation {
     vendorPaymentId String   @map("vendor_payment_id")
     vendorBillId    String   @map("vendor_bill_id")
     orgId           String   @map("org_id")
-    amount          Decimal  @db.Decimal(12, 2)
+    amount          Decimal  @db.Decimal(18, 2)
     createdAt       DateTime @default(now()) @map("created_at")
 
     vendorPayment VendorPayment @relation(fields: [vendorPaymentId], references: [id], onDelete: Cascade)
@@ -235,9 +235,9 @@ model CreditNote {
     issueDate        DateTime         @map("issue_date") @db.Date
     expiryDate       DateTime?        @map("expiry_date") @db.Date
     currencyCode     String           @default("USD") @map("currency_code")
-    totalAmount      Decimal          @map("total_amount") @db.Decimal(12, 2)
-    appliedAmount    Decimal          @default(0) @map("applied_amount") @db.Decimal(12, 2)
-    remainingAmount  Decimal          @map("remaining_amount") @db.Decimal(12, 2)
+    totalAmount      Decimal          @map("total_amount") @db.Decimal(18, 2)
+    appliedAmount    Decimal          @default(0) @map("applied_amount") @db.Decimal(18, 2)
+    remainingAmount  Decimal          @map("remaining_amount") @db.Decimal(18, 2)
     sourceBillId     String?          @map("source_bill_id")
     reason           String?
     notes            String?
@@ -275,7 +275,7 @@ model RecurringBillProfile {
     supplierId          String               @map("supplier_id")
     profileName         String               @map("profile_name")
     cadence             RecurrenceCadence
-    expectedAmount      Decimal              @map("expected_amount") @db.Decimal(12, 2)
+    expectedAmount      Decimal              @map("expected_amount") @db.Decimal(18, 2)
     currencyCode        String               @default("USD") @map("currency_code")
     nextDueDate         DateTime             @map("next_due_date") @db.Date
     leadDays            Int                  @default(7) @map("lead_days")
@@ -443,8 +443,8 @@ model ProcurementSuggestion {
     inboundStock          Decimal?                    @map("inbound_stock") @db.Decimal(12, 3)
     safetyStock           Decimal?                    @map("safety_stock") @db.Decimal(12, 3)
     leadTimeDays          Int?                        @map("lead_time_days")
-    estimatedUnitCost     Decimal?                    @map("estimated_unit_cost") @db.Decimal(12, 2)
-    estimatedTotalCost    Decimal?                    @map("estimated_total_cost") @db.Decimal(14, 2)
+    estimatedUnitCost     Decimal?                    @map("estimated_unit_cost") @db.Decimal(18, 2)
+    estimatedTotalCost    Decimal?                    @map("estimated_total_cost") @db.Decimal(18, 2)
     priority              Int                         @default(1)
     rationale             String
     suggestedAction       String?                     @map("suggested_action")

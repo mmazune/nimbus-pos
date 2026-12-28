@@ -6,7 +6,8 @@
     "license": "UNLICENSED",
     "main": "src/index.ts",
     "scripts": {
-        "build": "echo \"DB package — no compile step (consumed as TS)\"",
+        "build": "node prisma/check-owners.mjs",
+        "check:owners": "node prisma/check-owners.mjs",
         "lint": "echo \"No lint targets yet\"",
         "test": "echo \"No tests yet\"",
         "db:generate": "prisma generate",

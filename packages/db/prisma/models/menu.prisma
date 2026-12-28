@@ -31,11 +31,15 @@ model TaxCategory {
     rate         Decimal  @db.Decimal(5, 2)
     efirsTaxCode String?  @map("efirs_tax_code")
     isActive     Boolean  @default(true) @map("is_active")
+    // T16A part 2: the group points at its company's tax code; the rate comes from tax_rates by
+    // day. `rate` is kept for reading only.
+    taxCodeId    String?  @map("tax_code_id")
     createdAt    DateTime @default(now()) @map("created_at")
     updatedAt    DateTime @updatedAt @map("updated_at")
 
     organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
     branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    taxCode      TaxCode?     @relation(fields: [taxCodeId], references: [id], onDelete: Restrict)
     menuItems    MenuItem[]
 
     @@unique([branchId, name])
@@ -77,7 +81,7 @@ model MenuItem {
     sku              String?
     brand            String?
     description      String?
-    price            Decimal      @db.Decimal(10, 2)
+    price            Decimal      @db.Decimal(18, 2)
     itemType         MenuItemType @map("item_type")
     station          PrepStation  @default(NONE)
     // T6 — how it is sold: as bought (one stock item, one unit), a measure (each serving its own
@@ -92,7 +96,7 @@ model MenuItem {
     metadata         Json?
     // T2 phase 1 (E2) — offers of the day
     isOffer          Boolean      @default(false) @map("is_offer")
-    offerPrice       Decimal?     @map("offer_price") @db.Decimal(10, 2)
+    offerPrice       Decimal?     @map("offer_price") @db.Decimal(18, 2)
     offerNote        String?      @map("offer_note")
     createdAt        DateTime     @default(now()) @map("created_at")
     updatedAt        DateTime     @updatedAt @map("updated_at")
@@ -192,7 +196,7 @@ model MenuItemServing {
     menuItemId String        @map("menu_item_id")
     format     ServingFormat
     label      String?
-    price      Decimal       @db.Decimal(10, 2)
+    price      Decimal       @db.Decimal(18, 2)
     // T6 — for a measure: the whole base units this serving takes (a 30 ml tot = 30).
     stockAmount Int?    @map("stock_amount")
     volumeText String?       @map("volume_text")
@@ -243,7 +247,7 @@ model ModifierOption {
     id         String   @id @default(cuid())
     groupId    String   @map("group_id")
     name       String
-    priceDelta Decimal  @default(0) @map("price_delta") @db.Decimal(10, 2)
+    priceDelta Decimal  @default(0) @map("price_delta") @db.Decimal(18, 2)
     sortOrder  Int      @default(0) @map("sort_order")
     isActive   Boolean  @default(true) @map("is_active")
     metadata   Json?
@@ -353,7 +357,7 @@ model HappyHour {
     /// T15 phase 1 (b): null = the item sold without a serving; set = that serving only (a tot,
     /// a double, a bottle), each with its own happy price.
     menuItemServingId String? @map("menu_item_serving_id")
-    price       Decimal  @db.Decimal(12, 2)
+    price       Decimal  @db.Decimal(18, 2)
     /// 0 = Sunday … 6 = Saturday.
     days        Int[]
     startMinute Int      @map("start_minute")

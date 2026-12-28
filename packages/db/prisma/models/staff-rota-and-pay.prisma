@@ -100,7 +100,7 @@ model EmploymentContract {
     startsAt       DateTime       @map("starts_at")
     endsAt         DateTime?      @map("ends_at")
     salaryBasis    SalaryBasis    @map("salary_basis")
-    salaryAmount   Decimal?       @map("salary_amount") @db.Decimal(10, 2)
+    salaryAmount   Decimal?       @map("salary_amount") @db.Decimal(18, 2)
     termsSummary   String?        @map("terms_summary")
     createdById    String         @map("created_by_id")
     updatedById    String?        @map("updated_by_id")
@@ -162,7 +162,7 @@ model CompensationProfile {
     branchId    String?     @map("branch_id")
     code        String
     salaryBasis SalaryBasis @map("salary_basis")
-    baseAmount  Decimal?    @map("base_amount") @db.Decimal(10, 2)
+    baseAmount  Decimal?    @map("base_amount") @db.Decimal(18, 2)
     currency    String?
     allowances  Json?
     deductions  Json?
@@ -510,7 +510,7 @@ model PayComponent {
     name              String
     componentType     PayComponentType @map("component_type")
     calculationMethod String?          @map("calculation_method")
-    defaultAmount     Decimal?         @map("default_amount") @db.Decimal(10, 2)
+    defaultAmount     Decimal?         @map("default_amount") @db.Decimal(18, 2)
     taxable           Boolean          @default(false)
     active            Boolean          @default(true)
     metadata          Json?
@@ -548,7 +548,7 @@ model PayrollAdjustment {
     employeeId     String                @map("employee_id")
     payComponentId String?               @map("pay_component_id")
     adjustmentType PayrollAdjustmentType @map("adjustment_type")
-    amount         Decimal               @db.Decimal(10, 2)
+    amount         Decimal               @db.Decimal(18, 2)
     effectiveDate  DateTime              @map("effective_date") @db.Date
     notes          String?
     createdById    String                @map("created_by_id")
@@ -594,8 +594,8 @@ model PayRun {
     paidById       String?      @map("paid_by_id")
     paidAt         DateTime?    @map("paid_at")
     employeeCount  Int          @default(0) @map("employee_count")
-    grossTotal     Decimal      @default(0) @map("gross_total") @db.Decimal(10, 2)
-    netTotal       Decimal      @default(0) @map("net_total") @db.Decimal(10, 2)
+    grossTotal     Decimal      @default(0) @map("gross_total") @db.Decimal(18, 2)
+    netTotal       Decimal      @default(0) @map("net_total") @db.Decimal(18, 2)
     postingPayload Json?        @map("posting_payload")
     notes          String?
     createdAt      DateTime     @default(now()) @map("created_at")
@@ -636,9 +636,9 @@ model PaySlip {
     payRunId          String        @map("pay_run_id")
     employeeId        String        @map("employee_id")
     status            PaySlipStatus @default(DRAFT)
-    grossPay          Decimal       @map("gross_pay") @db.Decimal(10, 2)
-    totalDeductions   Decimal       @map("total_deductions") @db.Decimal(10, 2)
-    netPay            Decimal       @map("net_pay") @db.Decimal(10, 2)
+    grossPay          Decimal       @map("gross_pay") @db.Decimal(18, 2)
+    totalDeductions   Decimal       @map("total_deductions") @db.Decimal(18, 2)
+    netPay            Decimal       @map("net_pay") @db.Decimal(18, 2)
     componentSnapshot Json          @map("component_snapshot")
     generatedAt       DateTime      @default(now()) @map("generated_at")
     paidAt            DateTime?     @map("paid_at")

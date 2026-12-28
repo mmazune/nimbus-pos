@@ -93,6 +93,8 @@ model Reservation {
     customerPhone           String?           @map("customer_phone")
     customerEmail           String?           @map("customer_email")
     partySize               Int               @map("party_size")
+    // T16A part 7 (S-56, S-60): what the party agreed to spend; it goes with the booking to the bill.
+    agreedSpend             Decimal?          @map("agreed_spend") @db.Decimal(18, 2)
     reservationAt           DateTime          @map("reservation_at")
     expectedDurationMinutes Int?              @map("expected_duration_minutes")
     source                  ReservationSource @default(MANUAL)
@@ -101,7 +103,7 @@ model Reservation {
     specialRequests         String?           @map("special_requests")
     tableId                 String?           @map("table_id")
     seatedOrderId           String?           @map("seated_order_id")
-    depositRequired         Decimal?          @map("deposit_required") @db.Decimal(10, 2)
+    depositRequired         Decimal?          @map("deposit_required") @db.Decimal(18, 2)
     confirmedAt             DateTime?         @map("confirmed_at")
     seatedAt                DateTime?         @map("seated_at")
     cancelledAt             DateTime?         @map("cancelled_at")
@@ -156,7 +158,7 @@ model ReservationDeposit {
     branchId      String                   @map("branch_id")
     reservationId String                   @map("reservation_id")
     paymentId     String?                  @map("payment_id")
-    amount        Decimal                  @db.Decimal(10, 2)
+    amount        Decimal                  @db.Decimal(18, 2)
     status        ReservationDepositStatus @default(PENDING)
     method        String?
     reference     String?
@@ -164,6 +166,11 @@ model ReservationDeposit {
     recordedAt    DateTime                 @default(now()) @map("recorded_at")
     notes         String?
     metadata      Json?
+    // T16A part 7: how it went back (method and reference, when, by whom), beside how it came in.
+    returnedMethod    String?              @map("returned_method")
+    returnedReference String?              @map("returned_reference")
+    returnedAt        DateTime?            @map("returned_at")
+    returnedById      String?              @map("returned_by_id")
 
     organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
     branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -307,4 +314,36 @@ model TableHandover {
     @@index([branchId, toUserId, status])
     @@index([branchId, fromUserId, status])
     @@map("table_handovers")
+}
+
+/// T16A part 10: who is waiting for a table at the door. The phone is wiped when the day closes
+/// (day-close.service), and the line stays with its name, guests and what happened.
+enum WaitStatus {
+    WAITING
+    SEATED
+    LEFT
+}
+
+model WaitingEntry {
+    id           String     @id @default(cuid())
+    orgId        String     @map("org_id")
+    branchId     String     @map("branch_id")
+    tradingDay   String?    @map("trading_day")
+    name         String
+    guests       Int
+    phone        String?
+    /// what the guest was told, in minutes
+    toldMinutes  Int        @map("told_minutes")
+    status       WaitStatus @default(WAITING)
+    tableId      String?    @map("table_id")
+    addedById    String     @map("added_by_id")
+    seatedAt     DateTime?  @map("seated_at")
+    leftAt       DateTime?  @map("left_at")
+    doneById     String?    @map("done_by_id")
+    phoneWipedAt DateTime?  @map("phone_wiped_at")
+    createdAt    DateTime   @default(now()) @map("created_at")
+    updatedAt    DateTime   @updatedAt @map("updated_at")
+
+    @@index([branchId, tradingDay, status])
+    @@map("waiting_entries")
 }

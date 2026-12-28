@@ -172,8 +172,8 @@ model Plan {
     description         String?
     status              PlanStatus   @default(DRAFT)
     billingCycle        BillingCycle @default(MONTHLY) @map("billing_cycle")
-    priceMonthly        Decimal      @default(0) @map("price_monthly") @db.Decimal(10, 2)
-    priceAnnual         Decimal      @default(0) @map("price_annual") @db.Decimal(10, 2)
+    priceMonthly        Decimal      @default(0) @map("price_monthly") @db.Decimal(18, 2)
+    priceAnnual         Decimal      @default(0) @map("price_annual") @db.Decimal(18, 2)
     trialDays           Int          @default(14) @map("trial_days")
     gracePeriodDays     Int          @default(7) @map("grace_period_days")
     maxBranches         Int          @default(1) @map("max_branches")
@@ -247,8 +247,8 @@ model UsageMeter {
     id           String          @id @default(cuid())
     orgId        String          @map("org_id")
     metricType   UsageMetricType @map("metric_type")
-    currentValue Decimal         @default(0) @map("current_value") @db.Decimal(14, 2)
-    limitValue   Decimal?        @map("limit_value") @db.Decimal(14, 2)
+    currentValue Decimal         @default(0) @map("current_value") @db.Decimal(18, 2)
+    limitValue   Decimal?        @map("limit_value") @db.Decimal(18, 2)
     windowStart  DateTime        @map("window_start")
     windowEnd    DateTime        @map("window_end")
     metadata     Json?

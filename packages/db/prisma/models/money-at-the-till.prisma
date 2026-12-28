@@ -36,6 +36,90 @@ enum PaymentMethod {
     CARD
     MOMO
     BANK_TRANSFER
+    // T16A part 7: pays later (on a customer's account) and "the app pays us" (a delivery app).
+    ON_ACCOUNT
+    APP
+}
+
+// T16A part 6 (V3-63): what the cashier says about the message on the venue's phone.
+enum MoneySeen {
+    SEEN
+    NOT_SEEN
+}
+
+// T16A part 6 (S-3): a phone message's digits or a card slip's.
+enum DigitKind {
+    MOBILE
+    CARD
+}
+
+// T16A part 6 (S-3): what the digits paid for.
+enum DigitUse {
+    BILL
+    OLD_BILL
+    DEPOSIT
+    TAB
+}
+
+/// T16A part 6 (S-3): the same four digits pay for one thing a day in the whole venue, whatever
+/// network. The first use is claim 1; another needs a named second person and is claim 2, 3 ...
+/// Two people claiming the same digits at once both try claim 1: the unique key lets one through.
+model DigitClaim {
+    id             String    @id @default(cuid())
+    orgId          String    @map("org_id")
+    branchId       String    @map("branch_id")
+    tradingDay     String    @map("trading_day")
+    kind           DigitKind
+    last4          String    @db.VarChar(4)
+    claimNo        Int       @map("claim_no")
+    use            DigitUse
+    subjectId      String    @map("subject_id")
+    subjectLabel   String    @map("subject_label")
+    paymentId      String?   @map("payment_id")
+    amount         Decimal   @db.Decimal(18, 2)
+    network        String?
+    claimedById    String    @map("claimed_by_id")
+    letThroughById String?   @map("let_through_by_id")
+    createdAt      DateTime  @default(now()) @map("created_at")
+
+    @@unique([branchId, tradingDay, kind, last4, claimNo])
+    @@index([branchId, tradingDay])
+    @@map("digit_claims")
+}
+
+/// T16A part 6 (V3-63): "messages are slow", opened by a supervisor for 15 minutes. Every bill
+/// taken "not seen" in it is listed.
+model SlowMessageWindow {
+    id         String   @id @default(cuid())
+    orgId      String   @map("org_id")
+    branchId   String   @map("branch_id")
+    openedById String   @map("opened_by_id")
+    openedAt   DateTime @default(now()) @map("opened_at")
+    endsAt     DateTime @map("ends_at")
+    reason     String?
+
+    @@index([branchId, openedAt])
+    @@map("slow_message_windows")
+}
+
+/// T16A part 2 and 8: what a refund gave back, line by line, from what is stored on the line
+/// (its payable and its frozen tax), so a day's tax is the sum of its lines less these.
+model RefundLine {
+    id           String        @id @default(cuid())
+    refundId     String        @map("refund_id")
+    orderItemId  String        @map("order_item_id")
+    quantity     Int
+    amount       Decimal       @db.Decimal(18, 2)
+    tax          Decimal       @db.Decimal(18, 2)
+    taxRatePct   Decimal?      @map("tax_rate_pct") @db.Decimal(7, 4)
+    taxTreatment TaxTreatment? @map("tax_treatment")
+    createdAt    DateTime      @default(now()) @map("created_at")
+
+    refund Refund @relation(fields: [refundId], references: [id], onDelete: Restrict)
+
+    @@index([refundId])
+    @@index([orderItemId])
+    @@map("refund_lines")
 }
 
 enum PaymentStatus {
@@ -63,10 +147,10 @@ model Payment {
     orgId                 String                    @map("org_id")
     branchId              String                    @map("branch_id")
     orderId               String                    @map("order_id")
-    amount                Decimal                   @db.Decimal(12, 2)
+    amount                Decimal                   @db.Decimal(18, 2)
     // E1 — cash handed over and change returned (null for non-cash and for old rows)
-    tendered              Decimal?                  @db.Decimal(12, 2)
-    changeGiven           Decimal?                  @map("change_given") @db.Decimal(12, 2)
+    tendered              Decimal?                  @db.Decimal(18, 2)
+    changeGiven           Decimal?                  @map("change_given") @db.Decimal(18, 2)
     method                PaymentMethod
     status                PaymentStatus             @default(PENDING)
     captureMode           PaymentCaptureMode        @default(ONLINE_PROVIDER) @map("capture_mode")
@@ -84,6 +168,23 @@ model Payment {
     terminalId            String?                   @map("terminal_id")
     tillCode              String?                   @map("till_code")
     momoNetwork           MomoNetwork?              @map("momo_network")
+    // T16A: the trading day of the bill this payment pays (the day the bill opened on).
+    tradingDay            String?                   @map("trading_day")
+    // T16A part 6 (V3-63, S-3): the last 4 digits of the message, never the whole number;
+    // seen or not seen on the venue's phone, by whom; the second person who let the same
+    // digits through; the supervisor who said yes to "not seen" above the limit; the "messages
+    // are slow" window it was taken in.
+    momoLast4             String?                   @map("momo_last4") @db.VarChar(4)
+    seen                  MoneySeen?
+    seenById              String?                   @map("seen_by_id")
+    seenAt                DateTime?                 @map("seen_at")
+    secondPersonId        String?                   @map("second_person_id")
+    supervisorId          String?                   @map("supervisor_id")
+    slowWindowId          String?                   @map("slow_window_id")
+    // T16A part 7: pays later (a customer account, who allowed it) and "the app pays us".
+    customerAccountId     String?                   @map("customer_account_id")
+    allowedById           String?                   @map("allowed_by_id")
+    appName               String?                   @map("app_name")
     metadata              Json?
     createdAt             DateTime                  @default(now()) @map("created_at")
     updatedAt             DateTime                  @updatedAt @map("updated_at")
@@ -108,6 +209,7 @@ model Payment {
     @@index([externalTransactionId])
     @@index([orgId, branchId, tillCode, createdAt])
     @@index([orgId, cardScheme])
+    @@index([branchId, tradingDay])
     @@map("payments")
 }
 
@@ -126,15 +228,15 @@ model PaymentIntent {
     branchId              String              @map("branch_id")
     orderId               String              @map("order_id")
     provider              String
-    amount                Decimal             @db.Decimal(12, 2)
+    amount                Decimal             @db.Decimal(18, 2)
     currency              String              @default("UGX")
     status                PaymentIntentStatus @default(PENDING)
     providerRef           String?             @map("provider_ref")
     customerPhone         String?             @map("customer_phone")
     externalId            String?             @unique @map("external_id")
     providerTransactionId String?             @map("provider_transaction_id")
-    requestedAmount       Decimal             @default(0) @map("requested_amount") @db.Decimal(12, 2)
-    confirmedAmount       Decimal?            @map("confirmed_amount") @db.Decimal(12, 2)
+    requestedAmount       Decimal             @default(0) @map("requested_amount") @db.Decimal(18, 2)
+    confirmedAmount       Decimal?            @map("confirmed_amount") @db.Decimal(18, 2)
     requestedMsisdn       String?             @map("requested_msisdn")
     confirmedMsisdn       String?             @map("confirmed_msisdn")
     expiresAt             DateTime?           @map("expires_at")
@@ -198,7 +300,7 @@ model Refund {
     orderId      String       @map("order_id")
     paymentId    String       @map("payment_id")
     provider     String
-    amount       Decimal      @db.Decimal(10, 2)
+    amount       Decimal      @db.Decimal(18, 2)
     reason       String
     status       RefundStatus @default(PENDING)
     createdById  String       @map("created_by_id")
@@ -213,6 +315,7 @@ model Refund {
     payment      Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
     createdBy    User         @relation("RefundCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
     approvedBy   User?        @relation("RefundApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+    lines        RefundLine[]
 
     @@index([orgId])
     @@index([branchId])
@@ -290,10 +393,10 @@ model TillSession {
     openedAt       DateTime          @default(now()) @map("opened_at")
     reconciledAt   DateTime?         @map("reconciled_at")
     closedAt       DateTime?         @map("closed_at")
-    openingFloat   Decimal           @map("opening_float") @db.Decimal(10, 2)
-    expectedCash   Decimal           @default(0) @map("expected_cash") @db.Decimal(10, 2)
-    countedCash    Decimal?          @map("counted_cash") @db.Decimal(10, 2)
-    variance       Decimal?          @db.Decimal(10, 2)
+    openingFloat   Decimal           @map("opening_float") @db.Decimal(18, 2)
+    expectedCash   Decimal           @default(0) @map("expected_cash") @db.Decimal(18, 2)
+    countedCash    Decimal?          @map("counted_cash") @db.Decimal(18, 2)
+    variance       Decimal?          @db.Decimal(18, 2)
     varianceStatus VarianceStatus?   @map("variance_status")
     // T6 — a count over or short above the venue's limit waits for a supervisor's sign-off.
     varianceSignOffRequired Boolean   @default(false) @map("variance_sign_off_required")
@@ -343,11 +446,13 @@ model CashMovement {
     tillSessionId String           @map("till_session_id")
     shiftId       String?          @map("shift_id")
     type          CashMovementType
-    amount        Decimal          @db.Decimal(10, 2)
+    amount        Decimal          @db.Decimal(18, 2)
     reason        String
     reference     String?
     createdById   String           @map("created_by_id")
     approvedById  String?          @map("approved_by_id")
+    // T16A: the trading day this movement belongs to (for a bill's refund, the bill's day).
+    tradingDay    String?          @map("trading_day")
     metadata      Json?
     createdAt     DateTime         @default(now()) @map("created_at")
 
@@ -376,16 +481,16 @@ model ShiftCloseSummary {
     shiftId           String   @map("shift_id")
     tillSessionId     String?  @map("till_session_id")
     generatedById     String   @map("generated_by_id")
-    grossSales        Decimal  @default(0) @map("gross_sales") @db.Decimal(10, 2)
-    cashSales         Decimal  @default(0) @map("cash_sales") @db.Decimal(10, 2)
-    momoSales         Decimal  @default(0) @map("momo_sales") @db.Decimal(10, 2)
-    cardSales         Decimal  @default(0) @map("card_sales") @db.Decimal(10, 2)
-    refundCashOut     Decimal  @default(0) @map("refund_cash_out") @db.Decimal(10, 2)
-    safeDropTotal     Decimal  @default(0) @map("safe_drop_total") @db.Decimal(10, 2)
-    pickupTotal       Decimal  @default(0) @map("pickup_total") @db.Decimal(10, 2)
-    expectedCash      Decimal  @default(0) @map("expected_cash") @db.Decimal(10, 2)
-    countedCash       Decimal? @map("counted_cash") @db.Decimal(10, 2)
-    variance          Decimal? @db.Decimal(10, 2)
+    grossSales        Decimal  @default(0) @map("gross_sales") @db.Decimal(18, 2)
+    cashSales         Decimal  @default(0) @map("cash_sales") @db.Decimal(18, 2)
+    momoSales         Decimal  @default(0) @map("momo_sales") @db.Decimal(18, 2)
+    cardSales         Decimal  @default(0) @map("card_sales") @db.Decimal(18, 2)
+    refundCashOut     Decimal  @default(0) @map("refund_cash_out") @db.Decimal(18, 2)
+    safeDropTotal     Decimal  @default(0) @map("safe_drop_total") @db.Decimal(18, 2)
+    pickupTotal       Decimal  @default(0) @map("pickup_total") @db.Decimal(18, 2)
+    expectedCash      Decimal  @default(0) @map("expected_cash") @db.Decimal(18, 2)
+    countedCash       Decimal? @map("counted_cash") @db.Decimal(18, 2)
+    variance          Decimal? @db.Decimal(18, 2)
     ordersClosedCount Int      @default(0) @map("orders_closed_count")
     refundsCount      Int      @default(0) @map("refunds_count")
     metadata          Json?
@@ -428,7 +533,7 @@ model PesapalTransaction {
     orderTrackingId   String           @unique @map("order_tracking_id")
     merchantReference String           @map("merchant_reference")
     pesapalTxnId      String?          @map("pesapal_txn_id")
-    amount            Decimal          @map("amount") @db.Decimal(10, 2)
+    amount            Decimal          @map("amount") @db.Decimal(18, 2)
     currency          String           @default("USD")
     description       String?
     status            PesapalTxnStatus @default(INITIATED)
@@ -513,7 +618,7 @@ model PendingPaymentIntent {
     orgId       String               @map("org_id")
     paymentType PendingPaymentType   @map("payment_type")
     referenceId String               @map("reference_id")
-    amount      Decimal?             @map("amount") @db.Decimal(10, 2)
+    amount      Decimal?             @map("amount") @db.Decimal(18, 2)
     currency    String               @default("USD")
     status      PendingPaymentStatus @default(PENDING)
     reason      String?
@@ -571,7 +676,7 @@ model ApprovalRequest {
     subjectType   String                @map("subject_type")
     subjectId     String                @map("subject_id")
     summary       String
-    amount        Decimal?              @db.Decimal(12, 2)
+    amount        Decimal?              @db.Decimal(18, 2)
     payload       Json?
     requestedById String                @map("requested_by_id")
     requestedAt   DateTime              @default(now()) @map("requested_at")
@@ -613,7 +718,7 @@ model Tip {
     orgId     String        @map("org_id")
     branchId  String        @map("branch_id")
     orderId   String        @map("order_id")
-    amount    Decimal       @db.Decimal(12, 2)
+    amount    Decimal       @db.Decimal(18, 2)
     method    PaymentMethod
     byUserId  String        @map("by_user_id")
     createdAt DateTime      @default(now()) @map("created_at")
