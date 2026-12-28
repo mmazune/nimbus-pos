@@ -9,9 +9,9 @@ Model: Opus (claude-opus-5-5). Folder `~/Code/nimbus-k3`, branch `k3/web-clean-u
 | 1 The walk | done: `check:reach` in `verify:web`, seen red (`reports/K3/check-reach-red.txt`) | 27045129 |
 | 2 Take out what it finds | done: 102 files out, one commit per folder, gates in `reports/K3/part2-gates.txt` | 7f38b66c |
 | 3 Old addresses | done: `/cashier/queue` redirects to the Floor; the old queue's 54 files out; every address opened as its person, with a split table (two open orders) as the hard case; the waiter's Floor now opens the order the address names | a825f1ab |
-| 4 The inventory | in progress: code scan written; page crawl `e2e/k3/inventory.spec.ts` queued | |
+| 4 The inventory | done: 1,863 + 284 shared rows; 118 of 122 pages opened; fresh reader 18 of 20 on the first run, two rows corrected | e8cdcbf2 |
 | 5 The rest | done: 22 specs and 2 fixtures of gone screens out; pictures of every kind ignored in reports/proof; check:repo green | 4aa9cfcb |
-| Gates and report | todo | |
+| Gates and report | done: verify, verify:web, web build green; 137 of 137; k3 31/31 ×3; older suites 25/25 ×3; `reports/K3_REPORT.md` | (report commit) |
 
 ## Decisions taken
 
@@ -19,8 +19,8 @@ D1 to D5 are in `reports/K3_READ_BACK.md`; all of them, with the later ones, go 
 
 ## Left out, and why
 
-(filled as it happens)
+In `reports/K3_REPORT.md` § Left out.
 
 ## Next
 
-Part 4: the crawl, `design/screens/INVENTORY.md`, a fresh reader's twenty rows. Then the old suites run, the full browser run (A to E), k3 three times, gates, counts after, report, push.
+Nothing for K3: the branch is pushed; Moses merges.
