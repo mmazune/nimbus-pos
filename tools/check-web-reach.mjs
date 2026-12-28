@@ -75,41 +75,59 @@ const all = walk(SRC).filter((p) => EXT.some((e) => p.endsWith(e)));
 const pages = all.filter((p) => p.startsWith(PAGES + '/'));
 // TypeScript reads every .d.ts in the project without an import; they are roots too.
 const roots = pages.concat(all.filter((p) => p.endsWith('.d.ts')));
-const seen = new Set();
 const broken = [];
-const stack = [...roots];
-while (stack.length) {
-  const f = stack.pop();
-  if (seen.has(f)) continue;
-  seen.add(f);
-  for (const s of specifiers(f, readFileSync(f, 'utf8'))) {
-    const t = target(f, s);
-    if (t) {
-      if (t.startsWith(SRC + '/') && !seen.has(t)) stack.push(t);
-    } else if (s.startsWith('.') || s.startsWith('@/')) {
-      broken.push(`${relative(WEB, f)} → ${s}`);
+function reach(starts, seen) {
+  const stack = [...starts];
+  while (stack.length) {
+    const f = stack.pop();
+    if (seen.has(f)) continue;
+    seen.add(f);
+    for (const s of specifiers(f, readFileSync(f, 'utf8'))) {
+      const t = target(f, s);
+      if (t) {
+        if (t.startsWith(SRC + '/') && !seen.has(t)) stack.push(t);
+      } else if (s.startsWith('.') || s.startsWith('@/')) {
+        broken.push(`${relative(WEB, f)} → ${s}`);
+      }
     }
   }
+  return seen;
 }
+const seen = reach(roots, new Set());
 
+// A file kept for something other than a page (a script a report still names) is a root of its own,
+// with its reason. A stale entry (gone, or reached from a page anyway) is red, so the list stays true.
 const allowFile = join(ROOT, 'tools/check-web-reach.allow.json');
 const allow = rootArg < 0 && isFile(allowFile) ? JSON.parse(readFileSync(allowFile, 'utf8')) : {};
-const lost = all.filter((p) => !seen.has(p));
-const kept = lost.filter((p) => allow[relative(WEB, p)]);
-const red = lost.filter((p) => !allow[relative(WEB, p)]);
+const stale = [];
+const keptRoots = [];
+for (const [rel, why] of Object.entries(allow)) {
+  const p = join(WEB, rel);
+  if (!isFile(p) || seen.has(p)) stale.push(`${rel} (${!isFile(p) ? 'no such file' : 'a page reaches it'})`);
+  else keptRoots.push([p, why]);
+}
+const keptBy = new Map();
+for (const [p, why] of keptRoots) {
+  console.log(`kept    ${relative(WEB, p)}: ${why}`);
+  for (const f of reach([p], new Set(seen))) if (!seen.has(f) && !keptBy.has(f)) keptBy.set(f, relative(WEB, p));
+}
+const red = all.filter((p) => !seen.has(p) && !keptBy.has(p));
 // Lines as `wc -l` counts them (newline characters).
 const lines = (ps) => ps.reduce((n, p) => n + (readFileSync(p, 'utf8').match(/\n/g) || []).length, 0);
 
 if (LIST) for (const p of [...seen].sort()) console.log('reached ' + relative(WEB, p));
-for (const p of kept) console.log(`kept    ${relative(WEB, p)}: ${allow[relative(WEB, p)]}`);
+for (const [p, by] of keptBy) if (relative(WEB, p) !== by) console.log(`kept    ${relative(WEB, p)}: imported by ${by}`);
+for (const s of stale) console.log(`STALE ALLOW ${s}`);
 for (const p of red.sort()) console.log(`UNREACHABLE ${relative(WEB, p)}`);
 for (const b of broken) console.log(`BROKEN IMPORT ${b}`);
 console.log(
-  `check:reach: ${pages.length} pages, ${all.length} files under src, ${seen.size} reached; ` +
-    `${red.length} unreachable (${lines(red)} lines), ${kept.length} kept with a reason, ${broken.length} broken imports`,
+  `check:reach: ${pages.length} pages, ${all.length} files under src, ${seen.size} reached from a page; ` +
+    `${red.length} unreachable (${lines(red)} lines), ${keptBy.size} kept with a reason (${lines([...keptBy.keys()])} lines), ` +
+    `${broken.length} broken imports, ${stale.length} stale allow entries`,
 );
+if (stale.length) process.exitCode = 1;
 if (all.length === 0 || pages.length === 0) {
   console.log('check:reach: RED, nothing was walked');
   process.exit(1);
 }
-process.exit(red.length || broken.length ? 1 : 0);
+process.exit(red.length || broken.length || stale.length ? 1 : 0);
