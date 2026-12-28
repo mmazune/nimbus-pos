@@ -228,7 +228,8 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               </div>
             ))}
             {receipt.payments.map((p, i) => (
-              <div key={`p-${i}`} className="flex justify-between gap-kit-12">
+              // The first payment line starts below a rule when VAT rows sit above it (T16A review).
+              <div key={`p-${i}`} className={["flex justify-between gap-kit-12", i === 0 && (receipt.taxByRate ?? []).some((t) => t.taxMinor > 0) ? "border-t border-kit-line pt-kit-4" : ""].join(" ")}>
                 <Text variant="sup" tone="muted">{METHOD_WORD[p.method] ?? p.method}</Text>
                 <Text variant="sup" tone="muted">{groupShillings(p.amountMinor)}</Text>
               </div>
@@ -465,20 +466,6 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               <div className={method === "MOMO" ? "grid grid-cols-1 gap-kit-12 sm:grid-cols-2" : "flex flex-col"}>
                 <Field label={method === "CARD" ? "Approval code" : "Code from the guest’s message"} value={reference} onChange={(v) => setReference(v.toUpperCase().replace(/\s+/g, ""))} name="reference" autoComplete="off" required />
                 {method === "MOMO" ? <Field label="Their phone" value={phone} onChange={setPhone} inputMode="tel" placeholder="+256 7…" /> : null}
-                {method === "MOMO" ? (
-                  <div data-pay-seen>
-                    <Segmented
-                      label="On the venue's phone"
-                      options={[
-                        { key: "SEEN", label: "Seen" },
-                        { key: "NOT_SEEN", label: "Not seen" },
-                      ]}
-                      value={seen ?? ""}
-                      onChange={(k) => setSeen(k === "SEEN" ? "SEEN" : "NOT_SEEN")}
-                      fill
-                    />
-                  </div>
-                ) : null}
               </div>
               {shares.length > 1 ? (
                 <>
@@ -496,6 +483,22 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                   ? `Run ${formatMoney(shareMinor)} on the card machine, then type the approval code from its slip.`
                   : `The guest sends ${formatMoney(shareMinor)} from their phone. Type the code from their confirmation message.`}
               </Text>
+              {method === "MOMO" ? (
+                // T16A part 9: whether the money showed on the venue's own phone; nothing is chosen for the cashier.
+                <div className="flex flex-col gap-kit-8" data-pay-seen>
+                  <Text variant="sup" strong>Did it show on the venue’s phone?</Text>
+                  <Segmented
+                    label="Did it show on the venue’s phone?"
+                    options={[
+                      { key: "SEEN", label: "Seen" },
+                      { key: "NOT_SEEN", label: "Not seen" },
+                    ]}
+                    value={seen ?? ""}
+                    onChange={(k) => setSeen(k === "SEEN" ? "SEEN" : "NOT_SEEN")}
+                    fill
+                  />
+                </div>
+              ) : null}
               {method === "MOMO" && onPending ? (
                 <div className="flex">
                   <Button tone="tonal" disabled={extraBusy || !ready} data-order-mark-pending onClick={() => void extra(() => onPending({ amountMinor: shareMinor, payerPhone: phone.trim() || null }), "It was not recorded. Try again.")}>

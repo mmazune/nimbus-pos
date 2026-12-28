@@ -7,7 +7,7 @@
  * pay mode and the receipt show the VAT inside the prices by rate, equal to the server's figure.
  * Each state is saved for the look review (reports/qa/t16a) and measured by rule 10.
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
@@ -69,6 +69,13 @@ for (const s of SIZES) {
     await expect(guests).toBeVisible();
     for (let i = 0; i < 4; i += 1) await guests.getByRole("button", { name: "More guests" }).click();
     await expect(guests).toContainText("4");
+    // By keyboard as well: Fewer, then More, each by Enter; back at 4.
+    await guests.getByRole("button", { name: "Fewer guests" }).focus();
+    await w.page.keyboard.press("Enter");
+    await expect(guests).toContainText("3");
+    await guests.getByRole("button", { name: "More guests" }).focus();
+    await w.page.keyboard.press("Enter");
+    await expect(guests).toContainText("4");
     await shot(w.page, `Order-Guests-${s.tag}.png`);
     await rule10(w.page, `Order-Guests ${s.tag}`, log);
     // On a phone the order sheet holds Send; the foot's own Send sits behind the scrim.
@@ -106,6 +113,10 @@ for (const s of SIZES) {
     await expect(seen).toBeVisible();
     // The kit's Segmented is a tab list; no choice is made for the cashier.
     await expect(seen.getByRole("tab", { selected: true })).toHaveCount(0);
+    // By keyboard: Not seen by Space, then Seen by a tap.
+    await seen.getByRole("tab", { name: "Not seen", exact: true }).focus();
+    await c.page.keyboard.press("Space");
+    await expect(seen.getByRole("tab", { name: "Not seen", exact: true })).toHaveAttribute("aria-selected", "true");
     await seen.getByRole("tab", { name: "Seen", exact: true }).click();
     await expect(seen.getByRole("tab", { name: "Seen", exact: true })).toHaveAttribute("aria-selected", "true");
     await shot(c.page, `Pay-Mobile-Seen-${s.tag}.png`);
@@ -125,6 +136,7 @@ for (const s of SIZES) {
     expect(momo.momoLast4).toBe(s.digits);
     expect(momo.verificationStatus).toBe("VERIFIED");
     log.server = { guestCount: sent.guestCount, tax: bill.tax, total: bill.total, momo: { seen: momo.seen, last4: momo.momoLast4 } };
+    writeFileSync(join(SHOTS, `part9-${s.tag}.json`), JSON.stringify(log, null, 2));
     await c.ctx.close();
   });
 }

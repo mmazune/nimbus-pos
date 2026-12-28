@@ -49,6 +49,8 @@ type Props = {
   /** Lines that may be tapped: unsent ones always; sent ones when the role may void. */
   sentTappable: boolean;
   notice?: ReactNode;
+  /** T16A part 9: the guest count, above the lines while a free table's first order is taken. */
+  guests?: ReactNode;
   /** On the cashier's payment view the order column becomes "Bill" and keeps a tonal Print bill. */
   billMode?: boolean;
 };
@@ -92,6 +94,7 @@ export function OrderPanel(props: Props) {
       </div>
 
       <div className="flex min-h-kit-0 flex-1 flex-col overflow-y-auto pb-kit-12" data-order-lines>
+        {props.guests ? <div className="mx-kit-16 pt-kit-4 shadow-kit-line-bottom">{props.guests}</div> : null}
         {empty ? (
           <div className="flex flex-col items-center gap-kit-12 px-kit-24 pt-kit-44 text-center" data-order-empty>
             <span className="flex h-kit-bubble w-kit-bubble items-center justify-center rounded-kit-full bg-kit-tonal text-kit-primary" aria-hidden="true">

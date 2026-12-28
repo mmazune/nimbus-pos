@@ -1081,7 +1081,7 @@ export function OrderScreen(props: OrderScreenProps) {
       canSameAgain={canSameAgain && !paying}
       sentTappable={(rights.canVoidLine || rights.canAskVoidLine) && !paying}
       billMode={paying}
-      notice={guestsBlock ? <div className="px-kit-16 pt-kit-8">{guestsBlock}</div> : undefined}
+      guests={guestsBlock ?? undefined}
     />
   );
 
