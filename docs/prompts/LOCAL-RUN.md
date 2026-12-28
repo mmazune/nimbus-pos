@@ -1,19 +1,19 @@
-# Running a long run in a terminal on the owner's Mac (version 8, 28 Dec 2026)
+# Running a long run in a terminal on the owner's Mac (version 9, 28 Dec 2026)
 
 The owner runs the long runs as Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
-## Seventh run: two clean-ups, side by side
+## Eighth and ninth run: one session at a time
 
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
-| K3 web | `~/Code/nimbus-k3` | `K3-web-clean-up.md` | `k3/web-clean-up` | 3500 / 4500 | `k3_…` | 6305 |
-| K4 server and rights | `~/Code/nimbus-k4` | `K4-api-and-rights.md` | `k4/api-and-rights` | 3600 / 4600 | `k4_…` | 6306 |
+| K5 cheap to read | `~/Code/nimbus-k5` | `K5-cheap-to-read.md` | `k5/cheap-to-read` | 3700 / 4700 | `k5_…` | 6307 |
+| T16A capture, after K5 is merged | `~/Code/nimbus-t16a` | `T16A-capture-money-and-people.md` | `t16a/capture` | 3800 / 4800 | `t16a_…` | 6308 |
 
-The sixth run is finished: J1 (`06c164bd`) joined T14, T15 and RF and is merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
+The seventh run is finished: K3 (`a7ee0693`) and K4 (`e0975a3d`) are merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
 
-**The other session is working beside you.** K3 opens nothing under `apps/api` or `packages`; K4 opens nothing under `apps/web`. If you need a change on the other side, write it in your report.
+**No other session works on this repository beside you.** If a report from K3 or K4 says something was left for the other side, it is yours when your prompt names it.
 
-**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-67). Where an older document differs, they win. URA receipts are out (V3-57): build nothing for them.
+**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-81). Where an older document differs, they win. The screens of every role are drawn in `design/venue/` (rules in its `SCREENS.md`). URA receipts are out (V3-57): build nothing for them.
 
 ## The Mac
 

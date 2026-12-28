@@ -8,14 +8,14 @@ Written 26 Dec 2026 and rewritten 28 Dec 2026. The first version followed his wo
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| Done | 5 | | 5 |
-| From today to the first venue live | 34 | about 11 | about 45 |
+| Done | 7 | | 7 |
+| From today to the first venue live | 33 | about 11 | about 44 |
 | Everything after it | 32 | about 16 | about 48 |
 
-- **State on 28 Dec 2026:** K12, RF, T14, T15 and J1 are done. J1 is checked by the planner: all three branches are inside it and it merges into `rebuild/main` with nothing to settle. It waits for Moses's merge.
+- **State on 28 Dec 2026, evening:** K12, RF, T14, T15, J1, K3 and K4 are done. J1 is merged. K3 and K4 are checked by the planner: they share no file, nothing on the web calls what K4 took out, and both merge into `rebuild/main` with nothing to settle. **K5 and C1 are next.** Every role's screens are drawn on one page and wait for Moses's yes.
 - **Moses has said yes** to the dashboards ("no complaints") and to the reports ("gorgeous. They're fine").
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
-- **The planner draws; Terminal builds.** W1 to W4 are drawn in the planning chat, one working page each, and opened by Moses before their build run.
+- **The planner draws; Terminal builds.** W1 to W4 are drawn, on one working page, `design/venue/`. Moses opens it before S0 and T16B start.
 - **Two sessions at once**, one on the server and one on the screens, never two on the same files.
 - **A fix run is normal.** We count one for every three runs. A missed target gets a fix prompt, never a silent pass.
 
@@ -44,48 +44,49 @@ Size is in normal prompts. A step is two runs side by side, one on the server an
 | Step | No. | Run | What you get | Size | Waits for |
 |---|---|---|---|---|---|
 | | | **1. Clean, and a place to try things** | | | |
-| 1 | 6 | **K3** web clean-up | Dead pages gone; every old address leads somewhere; the list of every action and its home | 1 to 2 | J1 merged |
-| 1 | 7 | **K4** server and rights clean-up | Dead modules parked; every right guards something. Keeps the machine-key guard, which printing needs | 1 | J1 merged |
-| 2 | 8 | **K5** cheap to read | The database file split by subject, so that two server runs can work side by side | 1 | K3, K4 |
+| 1 | 6 | **K3** web clean-up. **Done** | 210 files and 21,003 lines out; every old address opens the screen that does the job; `design/screens/INVENTORY.md`, 1,855 rows, for S1 to S3 to be read against | 1 to 2 | |
+| 1 | 7 | **K4** server and rights clean-up. **Done** | Two dead modules and 24 old report makers out, five reports moved into the book; every key guards something or is retired; a test that fails on a route with no key | 1 | |
+| 2 | 8 | **K5** cheap to read | First K3 and K4 proven together. Then the database file split by subject, so that two server runs can work side by side; one place that says who may do what; the August demo out; the small faults the two runs found. `docs/prompts/K5-cheap-to-read.md` | 1 | K3, K4 merged |
 | 2 | 9 | **C1** the cloud online | The product on its own server and address, with a lock in the browser bar and a daily backup. A test copy: no real venue | 1 to 2 | Hosting and domain chosen |
 | | | **2. True records, and a new face** | | | |
-| 3 | 10 | **T16A** capture: money and people | Tax on every line; guests; sections; times; cost at the sale; takeaway and what an app owes us; mobile money seen or not seen; a drawer for each place that takes money; pays later; waiting list; the host, head chef and head bartender; Kampala time; the company behind a branch; the change log and the owner of each record (V3-58) | 5 to 6 | K5 |
+| 3 | 10 | **T16A** capture: money and people | Tax on every line; guests; sections; times; cost at the sale; takeaway and what an app owes us; mobile money seen or not seen; a drawer for each place that takes money; pays later; waiting list; the host, head chef and head bartender; Kampala time; the company behind a branch; the change log and the owner of each record (V3-58). **From W1 (V3-68):** the 4 digits kept for every message and slip and refused a second time anywhere; one of several on a line can be voided, moved or given back; a bill opened again keeps its payments; a deposit with how it came and how it went back | 5 to 6 | K5 |
 | 3 | 11 | **C2** the trial on real machines | Two cheap Android tablets, a small computer and one printer: does the tablet still reach them after a restart, an update, an hour with no internet. A short run with Moses at the desk | 1 | C1; the machines |
-| 4 | 12 | **T16B** capture: menu and stock | The venue's own stations; dish photo, kitchen name, allergies, minutes, hours; written, weighed, priced; staff food and buffet; a delivery with no order | 4 to 5 | T16A; drawing W2 |
-| 4 | 13 | **S0** the kit | One set of parts from the dashboards; the app opens with no server; one way to write and one way to listen; words in one file; text size | 3 to 4 | C2; drawing W1 |
+| 4 | 12 | **T16B** capture: menu and stock | The venue's own stations; dish photo, kitchen name, allergies, minutes, hours; written, weighed, priced; staff food and buffet; a delivery with no order | 4 to 5 | T16A; the drawing, accepted |
+| 4 | 13 | **S0** the kit | One set of parts from the dashboards; the app opens with no server; one way to write and one way to listen; words in one file; text size; **the page that grows with the screen, and the floor that never scrolls** (V3-69, V3-70) | 3 to 4 | C2; the drawing, accepted |
 | 5 | 14 | **T17** measures | One definition for each number; the nightly check; the job runner, email, the audit trail | 4 to 5 | T16A |
-| 5 | 15 | **S1** service screens | Waiter, cashier, supervisor, host: 18 screens | 4 to 5 | S0; drawing W1 |
-| 6 | 16 | **T19** rights | Hand a right down, with limits, for one night, and a stand-in; the supervisor takes over a till; the one list of what closes a day | 4 | T17 |
-| 6 | 17 | **S2** kitchen, bar and store | Chefs, bartenders, store keeper: 16 screens, with writing and weighing a dish | 4 to 5 | S1, T16B |
+| 5 | 15 | **S1** service screens | Waiter, runner, cashier, supervisor, host: 21 screens, with the rules S-1 to S-48. Read against K3's inventory before the first line | 5 | S0; the drawing, accepted |
+| 6 | 16 | **T19** rights | Hand a right down, with limits, for one night, and a stand-in; the supervisor takes over a till; the one list of what closes a day. **From W1 (V3-68):** a second name with a PIN on the safe, on pay-outs and on deposits; the evening's limit for one name and for a supervisor's own word | 4 | T17 |
+| 6 | 17 | **S2** kitchen and bar | Both walls with the number pad, tickets, pass, menu, writing and weighing a dish, station stock, tabs, bottles and kegs: 14 screens. Also puts right what today's screen does wrong: it asks only for the oldest 100 tickets, never shows a guest's choices, and makes no sound | 4 to 5 | S1, T16B |
 | 7 | 18 | **T18P** papers and printing | The print program, 22 papers, the logo, any printer, the drawer, what happens when a printer says nothing. The day slip and the safe papers print for real with T21 and T23 | 5 to 6 | T16B; a real printer |
-| 7 | 19 | **S3** office | Manager and accountant, with taxes, printers and papers. Not the people screens (T22), Close the day (T21) or the four money pages (T23, T25) | 4 to 5 | T19; drawings W3, W4 |
+| 7 | 19 | **S3** office | Manager and accountant, with taxes, printers and papers. Not the people screens (T22), Close the day (T21) or the four money pages (T23, T25) | 4 to 5 | T19; the drawing, accepted |
+| 8 | 20 | **S2B** store and buying | Requests, shelves, receive, count, crates, count days, to buy, orders, market, deliveries: 10 screens. Beside T18A, which touches other files. Takes most of what T41 was to bring | 3 to 4 | S2 |
 | | | **3. Together and alone** | | | |
-| 8 | 20 | **T18A** known and live | Every machine added, named and shut out; every screen told within a second; the three connection states | 4 to 5 | S3, T18P |
-| 9 | 21 | **T18B** alone | Each machine keeps selling with no network and catches up once | 4 to 5 | T18A |
-| 10 | 22 | **T20** sign-in and machines | Face, finger or app for owners; a lost machine shut out | 3 | T19, T18A |
-| 10 | 23 | **T18D** the desktop app | For Windows: till and printing, drawer, scanner; opens with no internet; updates by the Store | 3 to 4 | T18B, T18P |
-| 11 | 24 | **T21** days | Open to locked; the night that runs past the hour; the chain of handed-in reports with its first four forms, accepted by exception; owns the screen Close the day | 4 to 5 | T19, S3 |
-| 11 | 25 | **T22** people and rights screens | The screens the first venue needs | 1 to 2 | T20 |
-| 12 | 26 | **T18V** the Nimbus box | The venue's own server on a small computer: copying both ways, signing in, numbers | 4 to 5 | T18B, T21 |
-| 13 | 27 | **T18W** the Nimbus box, change-over | It dies, it is stolen, it is replaced in 20 minutes, it is updated; the outage drill three times | 4 to 5 | T18V |
-| 13 | 28 | **T26** owner's home | The dashboard as drawn, on real figures | 5 to 6 | T17, S0 |
-| 14 | 29 | **R1** second reader | Rights, sign-in, days, and the venue with no internet. Reads a fixed commit | 1 | T18W, T22 |
-| 14 | 30 | **T23** money map | Every shilling has a place, an age and a proof; the pages Money now, Who owes and Cash out of the safe; no mobile-money reference used twice | 5 | T21; drawing W3 |
-| 15 | 31 | **T31** the live server | The real one beside the test one; health page; secrets changed | 1 | T18W |
-| 15 | 32 | **T27** needs you, morning message | And staff cost and the five biggest bills | 3 | T26 |
+| 8 | 21 | **T18A** known and live | Every machine added, named and shut out; every screen told within a second; the three connection states | 4 to 5 | S3, T18P |
+| 9 | 22 | **T18B** alone | Each machine keeps selling with no network and catches up once | 4 to 5 | T18A |
+| 10 | 23 | **T20** sign-in and machines | Face, finger or app for owners; a lost machine shut out | 3 | T19, T18A |
+| 10 | 24 | **T18D** the desktop app | For Windows: till and printing, drawer, scanner; opens with no internet; updates by the Store | 3 to 4 | T18B, T18P |
+| 11 | 25 | **T21** days | Open to locked; the night that runs past the hour; the chain of handed-in reports with its first four forms, accepted by exception; owns the screen Close the day | 4 to 5 | T19, S3 |
+| 11 | 26 | **T22** people and rights screens | The screens the first venue needs | 1 to 2 | T20 |
+| 12 | 27 | **T18V** the Nimbus box | The venue's own server on a small computer: copying both ways, signing in, numbers | 4 to 5 | T18B, T21 |
+| 13 | 28 | **T18W** the Nimbus box, change-over | It dies, it is stolen, it is replaced in 20 minutes, it is updated; the outage drill three times | 4 to 5 | T18V |
+| 13 | 29 | **T26** owner's home | The dashboard as drawn, on real figures | 5 to 6 | T17, S0 |
+| 14 | 30 | **R1** second reader | Rights, sign-in, days, and the venue with no internet. Reads a fixed commit | 1 | T18W, T22 |
+| 14 | 31 | **T23** money map | Every shilling has a place, an age and a proof; the pages Money now, Who owes and Cash out of the safe; no mobile-money reference used twice; MTN, Airtel and the card machine read once for the house when the day closes (V3-80); what we owe suppliers | 5 | T21; the drawing, accepted |
+| 15 | 32 | **T31** the live server | The real one beside the test one; health page; secrets changed | 1 | T18W |
+| 15 | 33 | **T27** needs you, morning message | And staff cost and the five biggest bills | 3 | T26 |
 | | | **A quiet evening at one bar**, beside its old system, with its own waiters. No new run: what it finds goes into fixes before anything else is built. Before it: both registrations, the live server, its menu typed in by us, staff under first names, and its data wiped after | | | T23, T31; both registrations |
 | | | **4. The owner's side** | | | |
-| 16 | 33 | **T25** statement match | Mobile money matched to the wallet statement each morning, and its page | 2 | T23; one real MTN and one real Airtel statement |
-| 16 | 34 | **T28** Sales and Stock pages | As drawn | 3 | T26 |
-| 17 | 35 | **T29** drinks and food to pick from | 411 drinks, 85 dishes; the bartender and chef add, the office prices | 4 to 5 | T16B; a distributor's price list; a bartender |
-| 17 | 36 | **T28R** reports | 48 to read, PDF, Excel, CSV and slip, packs; five more forms to hand in. The other 18 forms follow the first venue | 4 to 5 | T21, T26 |
-| 18 | 37 | **R2** second reader | The money work, and one short outage drill. Reads a fixed commit | 1 | T23, T25 |
-| 18 | 38 | **T30** go-live kit | First-day steps, training mode, sample venue, import, full export, practised restore | 6 to 7 | T29, T28R |
+| 16 | 34 | **T25** statement match | Mobile money matched to the wallet statement each morning, and its page | 2 | T23; one real MTN and one real Airtel statement |
+| 16 | 35 | **T28** Sales and Stock pages | As drawn | 3 | T26 |
+| 17 | 36 | **T29** drinks and food to pick from | 411 drinks, 85 dishes; the bartender and chef add, the office prices | 4 to 5 | T16B; a distributor's price list; a bartender |
+| 17 | 37 | **T28R** reports | 48 to read, PDF, Excel, CSV and slip, packs; five more forms to hand in; the pages of the five reports K4 moved into the book (events, their bookings and check-ins, deposits, no-shows). The other 18 forms follow the first venue | 4 to 5 | T21, T26 |
+| 18 | 38 | **R2** second reader | The money work, and one short outage drill. Reads a fixed commit | 1 | T23, T25 |
+| 18 | 39 | **T30** go-live kit | First-day steps, training mode, sample venue, import, full export, practised restore | 6 to 7 | T29, T28R |
 | | | **5. Go live** | | | |
-| 19 | 39 | **T32** the real venue | Its menu, staff, floor and machines; one full night with its people; the outage drill | 2 to 3 | A signed venue; a second box; somebody who answers the phone at 11 pm |
+| 19 | 40 | **T32** the real venue | Its menu, staff, floor and machines; one full night with its people; the outage drill | 2 to 3 | A signed venue; a second box; somebody who answers the phone at 11 pm |
 | | | **Live** | The first night closed, tills counted, stock matching, and a named way back | | Moses's word |
 
-**The drawings:** W1 and W2 first (steps 4 and 5 wait for them), then W4 for printers and papers, then W3.
+**The drawing:** every role is on one page, `design/venue/` (28 Dec), and waits for Moses's yes. K5, C1, T16A and C2 do not wait for it; T16B and S0 do.
 
 **If the first venue must open sooner**, T18V and T18W can wait. The venue still sells when the internet drops, but each tablet is alone, a waiter's order can be paid at the till only from its printed bill, and nobody new can sign in. The planner advises against it.
 
@@ -113,7 +114,7 @@ The order is firm; the names and sizes may change with what the first venue teac
 | Group | Runs | Waits for |
 |---|---|---|
 | Finish stages 3 to 6 | **T18M** the Mac app, a second screen for the guest · **T37B** batches, prep list and labels · **T33** "who can…?", the other six screens · **T34** pay prompt from the till, MTN then Airtel · **T35** deposits and covered tabs · **T36** loss screen, people timeline, the rest of the alerts, "why was Friday down?" · **T37** Menu, Bar, Kitchen, People and Money pages · **T44** cocktails, happy hour, spreadsheet and SambaPOS import | The MTN contract for T34 |
-| Spending and requisitions (P6) | **T38** expenses and recurring bills · **T39** staff: pay, clock, rota · **T40** requests and approvals, the market run · **T41** purchasing, receiving, supplier invoices · **T42** profit and loss, cash bridge, books · **T43** VAT pack and budgets | |
+| Spending and requisitions (P6) | **T38** expenses and recurring bills · **T39** staff: pay, clock, rota · **T40** requests and approvals, the market run · **T41** supplier invoices and what is left of purchasing after S2B · **T42** profit and loss, cash bridge, books · **T43** VAT pack and budgets | |
 | Events and guests (P8) | **T45** the event and its report · **T46** the door and event stock · **T47** sponsor report, packages · **T48** house accounts, guests, feedback · **T49** loyalty, delivery orders | The lawyer, for T48 and T49 |
 | Command centre (P9) | **T50** foundations and scope · **T51** all branches, one branch · **T52** compare, group alerts · **T53** shared menu, changes sent out and rolled back · **T54** transfers, order once and distribute · **T55** group money · **T56** franchise | A tax adviser for T55; the lawyer for T56 |
 | Your console and the data (P10) | **T57** plans, invoices, who has paid · **T58** reminders, locks, device health · **T59** access the venue grants, releases, support · **T60** console home, catalogue care · **T61** consent and grouped data · **T62** named reports | The lawyer, for T61 and T62 |

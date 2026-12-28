@@ -689,3 +689,73 @@ Twelve lines; none of them stops the merge. Each has a default, so Moses does no
 | "000027" beside "27" (D31) | "27" everywhere | S1 |
 | Formatting of one file | Done while passing | K4 |
 | Proof files rewritten by each run | Nothing to do | |
+
+## Pass 5 (28 Dec 2026): the service screens, `design/service/`
+
+**Lenses:** a full evening worked by hand on a phone, a tablet and a till; three thieves (cashier, waiter, supervisor); a bad night; the look at four widths. Two readers in round one, one fresh reader in round two. None of them drew it.
+
+| | As the person who runs the place | As a designer |
+|---|---|---|
+| Round one | 5 | 7.3 |
+| Round two | 5.5 | 8 |
+| After round two | not marked | not marked |
+
+What round two found, all worked in the same day: 15 faults that cost money, 13 that stop service, 14 that confuse, 9 of look. The ones that change the build are rules S-10 to S-23 (V3-68) and stand in the rows of T16A, T19, T23 and S1 in `11_RUN_ORDER.md`.
+
+| Still open | Where |
+|---|---|
+| One bill taken on two tills that cannot see each other, and what happens when they meet | T18V, T18W; drawn with W4's connection states |
+| What a supervisor may answer for others is a limit in `04`; the drawing does not act it out | T19 |
+| The manager's side of every question, and the list of what a supervisor gave on her own word | W3, S3 |
+| A photo of the paper for a pay-out | T23 |
+| A course sent for the whole table at once (hold is for one dish at a time) | Ask the first venue |
+| "Safe rather than premium" | Moses's call, for all the drawings together |
+
+
+## Pass 6 (28 Dec 2026): every role on one page, `design/venue/`
+
+**Lenses:** the old screens read by four agents (service; kitchen, bar and store; office and roles; what others do); a whole evening worked by hand as every role, three times by three different people; the look at eight sizes, three times by three different designers; a bad hour (no network, one machine alone, a page that does not load); 75 tests that each began as a fault somebody found.
+
+| | Could we open on Friday? | The design as a whole |
+|---|---|---|
+| Round one | 5.5 | 6.5 |
+| Round two | 6 | 6.5 |
+| Round three | 6 | 6.5 |
+| After round three | not marked | not marked |
+
+The marks by area are in `design/venue/SCREENS.md`. Round three's 15 dangers from the operator and 6 from the designer were worked in the same day, each with a test. Then the tests themselves were tested: 74 faults planted, one at a time. Two of the tests turned out to prove nothing, and behind one of them stood a real fault (an order of 18 dishes was not shown on the wall in large letters). Put right, and seen. **No clean pass yet**, so the count of clean passes stays at nought.
+
+### Faults in the code of today that the build runs must close
+| What | Where in the code | Run |
+|---|---|---|
+| The kitchen screen asks only for the oldest 100 tickets, so on a full night new ones never show | `kitchen-data.ts:113`, `kds.service.ts:210` | S2 |
+| A guest's choices ("medium, no onions") never reach the cook; a dish written by hand shows as "Open item" | the ticket's payload | T16B, S2 |
+| Moving part of a sent line drops it from the ticket; one dish moved shows one table only | order moves | T16A |
+| No sound, no alert for late, and tickets of paid bills stay for ever | kitchen screen | S2 |
+| Four different times for "late" in four places | web and server | T16B (one number for each dish), T17 |
+| Waste at a station leaves the main store, not the station | stock moves | T16B |
+| A supplier's order closes at its first delivery | receiving | S2B |
+| "Suspend" does not end a sign-in that is open; a role can never be changed | `hr.service.ts:205`, `tenancy.service.ts:253` | T19, T22 |
+| A manager's rights open everybody's payslips | `rights-rulings.ts` | T19 |
+| A mobile money reference is refused twice only on the same bill | `payments.service.ts:330` | T16A |
+| The approval page calls a void "Request" | approvals | S1, S3 |
+| No screen makes a stock item, a menu group, a supplier or a role, takes a dish off or stops a happy hour | 352 of 686 routes were reached by no screen | S2B, S3, T22 |
+| "Count the Main store" answers 400 "Nothing to count in this store" and the keeper is told nothing (found by K3) | `stores.service.ts:911` | K5 (the words and the sample data), S2B (the new screen) |
+| The old inbox showed leave, swaps, supplier bills and branch transfers in one list; the new one shows none of them (K4, G1) | `approval-requests` | T19 (leave, swaps), T40 |
+| Billing refuses every new key, branch and webhook on a fresh database, because nothing makes a plan (K4, G4) | seed | K5 seeds a test plan; the prices are Moses's |
+| The eight `ops:*` keys belong to nobody (K4, D5) | rights | T57. Held by Nimbus, never by a venue |
+
+### Still open in the drawing
+| What | Where it goes |
+|---|---|
+| Fish by the kilo that is also counted by the fish; no way to hold both | T16B, S2B |
+| "Cold or warm" on beer and soda; which drinks it is asked for | The first venue; T16B as a choice on the item |
+| A new dish does not say which station cooks it | S2 |
+| Which dishes are in each share of a split bill | S1 |
+| The auditor reads one day only | T42 |
+| An evening's sum of voids as an alert, beside the single large one | T36 |
+| The refund page does not show the bill it is about | S3 |
+| Two tills that cannot see each other take one bill | T18V, T18W |
+| A phone shorter than 720 or with the largest letters shows the floor by area | Accepted; say so in training |
+| Real machines, grease, gloves, sun and a television on a wall | C2, and the quiet evening |
+| A photo of the paper for a pay-out; a course sent for a whole table | T23; ask the first venue |
