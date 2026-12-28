@@ -1,0 +1,52 @@
+pattern 1 (discount, service charge, tax added or taken away): (\.(add|sub)\([^)]*([dD]iscount|[sS]erviceCharge|service_charge|[tT]ax))|(([dD]iscount|[sS]erviceCharge|[tT]ax)[A-Za-z]*\)?\.(add|sub)\()
+pattern 2 (a bill's subtotal or total summed by hand): ([sS]ubtotal|[tT]otal)[A-Za-z]* *= *([sS]ubtotal|[tT]otal)[A-Za-z]*\.(add|sub)\(
+pattern 3 (a bill's tax written as a fixed 0): tax: *new (Prisma\.)?Decimal\(0\)
+scope: apps/api/src, bills only (orders, discounts, pos-handoff, quick-sale, payments, money-capture, money-exceptions, common/money), no *.spec.ts
+
+######## (\.(add|sub)\([^)]*([dD]iscount|[sS]erviceCharge|service_charge|[tT]ax))|(([dD]iscount|[sS]erviceCharge|[tT]ax)[A-Za-z]*\)?\.(add|sub)\()
+== at the base commit d95e399e
+d95e399e:apps/api/src/modules/discounts/discounts.service.ts:438:    const total = new Decimal(order.subtotal).sub(discountAmount);
+d95e399e:apps/api/src/modules/orders/orders.service.ts:583:    const afterDiscount = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
+d95e399e:apps/api/src/modules/orders/orders.service.ts:596:    const total = afterDiscount.add(serviceCharge);
+d95e399e:apps/api/src/modules/pos-handoff/pos-handoff.service.ts:192:    const before = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
+d95e399e:apps/api/src/modules/pos-handoff/pos-handoff.service.ts:199:    const total = before.add(serviceCharge);
+== now (HEAD and working tree)
+apps/api/src/common/money/bill.ts:187:  const afterDiscount = sold.map((l) => grossOf(l).sub(discountShare.get(l.id) ?? ZERO));
+apps/api/src/common/money/bill.ts:210:        net: payable.sub(tax),
+apps/api/src/common/money/bill.ts:228:      net: value.sub(tax),
+apps/api/src/common/money/bill.ts:247:      r.gross = r.gross.add(l.fate === 'SOLD' ? l.payable : l.net.add(l.tax));
+apps/api/src/common/money/bill.ts:249:      r.tax = r.tax.add(l.tax);
+apps/api/src/common/money/bill.ts:251:      r.taxShownNotOwed = r.taxShownNotOwed.add(l.tax);
+apps/api/src/modules/money-capture/money-capture.service.ts:347:      taxOwedNet: r.owed.sub(r.taxGivenBack).toFixed(2),
+
+######## ([sS]ubtotal|[tT]otal)[A-Za-z]* *= *([sS]ubtotal|[tT]otal)[A-Za-z]*\.(add|sub)\(
+== at the base commit d95e399e
+d95e399e:apps/api/src/modules/orders/orders.service.ts:565:      subtotal = subtotal.add(item.subtotal);
+d95e399e:apps/api/src/modules/pos-handoff/pos-handoff.service.ts:161:      subtotal = subtotal.add(new Decimal(it.price).mul(it.quantity));
+d95e399e:apps/api/src/modules/quick-sale/quick-sale.service.ts:331:      subtotal = subtotal.add(lineSubtotal);
+== now (HEAD and working tree)
+apps/api/src/common/money/line-cost.ts:40:    total = total.add(p.mul(i.amount));
+apps/api/src/modules/quick-sale/quick-sale.service.ts:333:      subtotal = subtotal.add(lineSubtotal);
+
+######## tax: *new (Prisma\.)?Decimal\(0\)
+== at the base commit d95e399e
+d95e399e:apps/api/src/modules/quick-sale/quick-sale.service.ts:376:        tax: new Decimal(0),
+== now (HEAD and working tree)
+apps/api/src/modules/money-capture/money-capture.service.ts:328:        tax: new Decimal(0),
+apps/api/src/modules/quick-sale/quick-sale.service.ts:378:        tax: new Decimal(0),
+
+== the whole API now, every module, pattern 1 (for the record; accounts payable/receivable are supplier and house invoices, not bills)
+apps/api/src/common/money/bill.ts:187:  const afterDiscount = sold.map((l) => grossOf(l).sub(discountShare.get(l.id) ?? ZERO));
+apps/api/src/common/money/bill.ts:210:        net: payable.sub(tax),
+apps/api/src/common/money/bill.ts:228:      net: value.sub(tax),
+apps/api/src/common/money/bill.ts:247:      r.gross = r.gross.add(l.fate === 'SOLD' ? l.payable : l.net.add(l.tax));
+apps/api/src/common/money/bill.ts:249:      r.tax = r.tax.add(l.tax);
+apps/api/src/common/money/bill.ts:251:      r.taxShownNotOwed = r.taxShownNotOwed.add(l.tax);
+apps/api/src/modules/accounts-payable/accounts-payable.service.ts:76:      taxAmount = taxAmount.add(lineTax);
+apps/api/src/modules/accounts-payable/accounts-payable.service.ts:82:      totalAmount: subtotal.add(taxAmount),
+apps/api/src/modules/accounts-payable/accounts-payable.service.ts:376:              lineTotal: lineCost.add(lineTax),
+apps/api/src/modules/accounts-receivable/accounts-receivable.service.ts:69:      taxAmount = taxAmount.add(lineTax);
+apps/api/src/modules/accounts-receivable/accounts-receivable.service.ts:75:      totalAmount: subtotal.add(taxAmount),
+apps/api/src/modules/accounts-receivable/accounts-receivable.service.ts:280:              lineTotal: lineCost.add(lineTax),
+apps/api/src/modules/dashboards/dashboards.service.ts:78:      netSales: grossSales.sub(taxTotal),
+apps/api/src/modules/money-capture/money-capture.service.ts:347:      taxOwedNet: r.owed.sub(r.taxGivenBack).toFixed(2),

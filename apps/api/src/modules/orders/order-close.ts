@@ -83,12 +83,14 @@ export async function closeOrderInTx(
   // keeps its first time). One write of the order row: a second update of a row this
   // transaction already wrote re-checks its foreign keys, which would take the table's row
   // before the reservation and break the close door's lock order (E1F, S2/P8).
+  // The columns are timestamps without a zone, stored in UTC as Prisma writes them: now() is
+  // turned to UTC so a database whose session zone is Kampala still writes UTC.
   const claimedCount = await tx.$executeRaw`
     UPDATE "orders"
        SET "status" = 'CLOSED',
-           "paid_at" = COALESCE("paid_at", now()),
+           "paid_at" = COALESCE("paid_at", (now() AT TIME ZONE 'UTC')),
            "paid_by_id" = COALESCE("paid_by_id", ${input.userId ?? null}),
-           "updated_at" = now()
+           "updated_at" = (now() AT TIME ZONE 'UTC')
      WHERE "id" = ${orderId} AND "org_id" = ${orgId} AND "branch_id" = ${branchId}
        AND "status" NOT IN ('CLOSED', 'VOIDED')`;
   const claimed = { count: claimedCount };

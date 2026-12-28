@@ -65,7 +65,7 @@ describe('closeOrderInTx', () => {
     const [sql, ...values] = tx.$executeRaw.mock.calls[0];
     const text = (sql as string[]).join('?');
     expect(text).toContain(`SET "status" = 'CLOSED'`);
-    expect(text).toContain(`"paid_at" = COALESCE("paid_at", now())`);
+    expect(text).toContain(`"paid_at" = COALESCE("paid_at", (now() AT TIME ZONE 'UTC'))`);
     expect(text).toContain(`"status" NOT IN ('CLOSED', 'VOIDED')`);
     expect(values).toEqual(['user-1', 'order-1', 'org-1', 'branch-1']);
     // The order row is written once in the close (no second update before the reservation).

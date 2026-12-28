@@ -485,17 +485,17 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               </Text>
               {method === "MOMO" ? (
                 // T16A part 9: whether the money showed on the venue's own phone; nothing is chosen for the cashier.
-                <div className="flex flex-col gap-kit-8" data-pay-seen>
-                  <Text variant="sup" strong>Did it show on the venue’s phone?</Text>
+                // One row, label and choice side by side, so the phone's form still fits its screen.
+                <div className="flex items-center justify-between gap-kit-12" data-pay-seen>
+                  <Text variant="sup" strong>On the venue’s phone?</Text>
                   <Segmented
-                    label="Did it show on the venue’s phone?"
+                    label="On the venue’s phone?"
                     options={[
                       { key: "SEEN", label: "Seen" },
                       { key: "NOT_SEEN", label: "Not seen" },
                     ]}
                     value={seen ?? ""}
                     onChange={(k) => setSeen(k === "SEEN" ? "SEEN" : "NOT_SEEN")}
-                    fill
                   />
                 </div>
               ) : null}
