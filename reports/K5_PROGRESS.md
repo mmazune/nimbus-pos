@@ -12,10 +12,10 @@ Branch `k5/cheap-to-read`, folder `~/Code/nimbus-k5`, base `f5502b32` (K3 `a7ee0
 | 1 Schema by subject | done | `e357f421` |
 | 2 One rights file | done, then the review's findings | `56f618bf`, `93600c0e` |
 | 3 August demo out | done | `52bbad98` |
-| 4 Comments | api and web; then e2e, packages/db, tools, deploy, and the first pass's damage repaired | `6d972d91`, part 4 (rest) |
+| 4 Comments | api and web; then e2e, packages/db, tools, deploy, and the first pass's damage repaired | `6d972d91`, `5be80509`, `436aab9d` (D18) |
 | 5 Maps at each door | done | `9457a524` |
 | 6 Small faults | done | `d32e43f3` |
-| Final gates and report | running | |
+| Final gates and report | done: see `reports/K5_REPORT.md` | `e3745a29`, the report commit |
 
 ## Before-copies (taken on `f5502b32`, before any change)
 
@@ -45,6 +45,11 @@ Branch `k5/cheap-to-read`, folder `~/Code/nimbus-k5`, base `f5502b32` (K3 `a7ee0
 - **D11** The store-count browser test waits on the counted figure ("· n counted"), not the item number: the screen moves a saved line to the end of the list, so "Item n" is not in order.
 - **D12** The Main store holds every stock item at zero; the loader does not set `InventoryItem.stockKind`, so the count screen calls kilogram items "pieces". Setting it would change the stock sums the suites prove; it is listed, not fixed.
 - **D13** Part 4's scope. Taken out: a milestone name that opens or closes a comment or a test title, with its date, when the rest of the line still says something; a comment line that says nothing without it. Left: a name in the middle of a sentence ("T8's stack", "since T6"), where taking it out needs the sentence rewritten by hand; a rewrite the tool would have left damaged (a dangling "by", empty brackets, an empty bold); the `///` comments in `prisma/models/` (they reach the generated client, whose types part 1 proves identical); `reports/`, file names and `docs/direction/`. Three test titles in `query-dtos.spec.ts` (AP twice, AR once) now read the same in two `describe` blocks: Jest names a test by its blocks and title, so the full names stay distinct. The first pass (`6d972d91`) also squeezed runs of spaces on lines it touched; part 4 (rest) puts the old spacing back on 681 lines and repairs 11 damaged comments by hand.
+- **D14** `e2e/manager-accounting` is listed, not rewritten: it asserts the August back office (a second branch, finding codes on screen, the old empty-state headings), which the kit screens replaced before K5. 27 of its 133 runs fail on that; K5 changed no element they look at (`reports/proof/K5/part3_old_folders.txt`).
+- **D15** Lint is compared, not cleaned: K5's changed API files give 11,772 findings at HEAD and 11,774 at `f5502b32` (almost all prettier indentation in files that already used four spaces); the 301 changed web files give 1 error and 1 warning, both on lines unchanged since `f5502b32`.
+- **D16** `nimbus-pg` stopped once (exit 255) and was started again; the browser run it broke was run again in full.
+- **D17** The end run's one red test (the t10 measure proof, `KIND_LOCKED`) came from part 6: the Main store's count now moves every item. The test makes its own poured item; the store stays countable and the lock stays. Only part D was run again, on a fresh venue: 13 of 13.
+- **D18** A last search of K5's added lines found 13 comments broken by a dropped possessive ("T6's") that D13's guard missed; repaired by hand, one of them a test title in `t9-contract`.
 
 ## Left out, and why
 
