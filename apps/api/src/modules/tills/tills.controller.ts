@@ -14,7 +14,7 @@ import { TillsService } from './tills.service';
 import { OpenTillDto, SafeDropDto, ReconcileTillDto } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 @Controller('tills')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -22,7 +22,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
 export class TillsController {
   constructor(
     private readonly tillsService: TillsService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Post('open')
@@ -33,7 +33,7 @@ export class TillsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'tills.open',
@@ -80,7 +80,7 @@ export class TillsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'tills.reconcile',

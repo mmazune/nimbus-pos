@@ -28,7 +28,7 @@ import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { StoresService } from './stores.service';
 import { keyed } from '../../common/idempotent/keyed';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 const AMOUNT = /^\d{1,9}(\.\d{1,3})?$/;
 const MONEY = /^\d{1,10}(\.\d{1,6})?$/;
@@ -216,7 +216,7 @@ const ctx = (req: Request) => (req as any).branchContext;
 export class StoresController {
   constructor(
     private readonly stores: StoresService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Get('stores')
@@ -330,7 +330,7 @@ export class StoresController {
   @Permissions('pos:delivery:receive')
   delivery(@Body() dto: DeliveryDto, @CurrentUser() u: Me, @Req() req: Request) {
     // RF S5: a resend with the same Idempotency-Key answers as the first and adds nothing
-    return keyed(this.bg3, req, 'stock.delivery.receive', dto, () =>
+    return keyed(this.writeGuard, req, 'stock.delivery.receive', dto, () =>
       this.stores.receiveDelivery(ctx(req), me(u), dto),
     );
   }

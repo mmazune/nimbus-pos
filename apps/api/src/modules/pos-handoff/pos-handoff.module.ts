@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PosHandoffController } from './pos-handoff.controller';
 import { PosHandoffService } from './pos-handoff.service';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 
 /**
  * BG4.B — POS Order Handoff module.
@@ -12,7 +12,7 @@ import { Bg3ReliabilityModule } from '../bg3-reliability';
  * AuditService are provided globally by the root AppModule.
  */
 @Module({
-    imports: [Bg3ReliabilityModule],
+    imports: [WriteGuardModule],
     controllers: [PosHandoffController],
     providers: [PosHandoffService],
     exports: [PosHandoffService],

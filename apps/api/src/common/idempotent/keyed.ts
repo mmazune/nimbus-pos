@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import type { Bg3ReliabilityService } from '../../modules/bg3-reliability/bg3-reliability.service';
+import type { WriteGuardService } from '../../modules/write-guard/write-guard.service';
 
 /**
  * T13 (phases 1 and 3): a write that accepts an `Idempotency-Key` header. Sent again with the
@@ -9,7 +9,7 @@ import type { Bg3ReliabilityService } from '../../modules/bg3-reliability/bg3-re
  * that failed runs again. Without the header the write runs as before.
  */
 export function keyed<T>(
-  bg3: Bg3ReliabilityService,
+  writeGuard: WriteGuardService,
   req: Request,
   scope: string,
   fingerprintSource: unknown,
@@ -19,7 +19,7 @@ export function keyed<T>(
     | { organizationId?: string; branchId?: string }
     | undefined;
   const user = (req as any).user as { id?: string } | undefined;
-  return bg3.guard<T>(
+  return writeGuard.guard<T>(
     {
       req,
       scope,

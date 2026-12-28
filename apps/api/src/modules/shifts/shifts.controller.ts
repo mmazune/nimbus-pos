@@ -14,7 +14,7 @@ import { ShiftsService } from './shifts.service';
 import { OpenShiftDto, CloseShiftDto } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 @Controller('shifts')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -22,7 +22,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
 export class ShiftsController {
   constructor(
     private readonly shiftsService: ShiftsService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Post('open')
@@ -33,7 +33,7 @@ export class ShiftsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'shifts.open',
@@ -64,7 +64,7 @@ export class ShiftsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'shifts.close',

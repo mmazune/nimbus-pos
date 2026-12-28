@@ -11,7 +11,7 @@ import {
 } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
+import { WriteGuardService, WRITE_CATEGORY } from '../write-guard';
 import { withholdPay } from './pay-privacy';
 
 @Controller('payroll')
@@ -20,7 +20,7 @@ import { withholdPay } from './pay-privacy';
 export class PayrollController {
   constructor(
     private readonly payrollService: PayrollService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   // ── Pay Components ──
@@ -123,13 +123,13 @@ export class PayrollController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    const answer = await this.bg3.guard(
+    const answer = await this.writeGuard.guard(
       {
         req,
         scope: 'payroll.runs.pay',
         routeMethod: 'PATCH',
         routePath: `/api/payroll/runs/${id}/pay`,
-        category: BG3_CATEGORY.ACCOUNTING,
+        category: WRITE_CATEGORY.ACCOUNTING,
         idempotencyMode: 'optional',
         fingerprintSource: { id, dto },
         actorUserId: user.id,

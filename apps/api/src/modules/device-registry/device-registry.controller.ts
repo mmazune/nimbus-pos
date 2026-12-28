@@ -26,7 +26,7 @@ import {
 } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 /**
  * BG5 — Device / Printer / Terminal Registry controller.
@@ -44,7 +44,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
 export class DeviceRegistryController {
     constructor(
         private readonly devices: DeviceRegistryService,
-        private readonly bg3: Bg3ReliabilityService,
+        private readonly writeGuard: WriteGuardService,
     ) { }
 
     // ── Activation ────────────────────────────────────────────────
@@ -58,7 +58,7 @@ export class DeviceRegistryController {
         @Req() req: Request,
     ) {
         const ctx = this.ctxOf(req);
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'devices.activate',
@@ -91,7 +91,7 @@ export class DeviceRegistryController {
         @Req() req: Request,
     ) {
         const ctx = this.ctxOf(req);
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'devices.kds.register',
@@ -124,7 +124,7 @@ export class DeviceRegistryController {
         @Req() req: Request,
     ) {
         const ctx = this.ctxOf(req);
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'devices.printers.routes.upsert',
@@ -164,7 +164,7 @@ export class DeviceRegistryController {
         @Req() req: Request,
     ) {
         const ctx = this.ctxOf(req);
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'devices.terminals.pair',
@@ -196,7 +196,7 @@ export class DeviceRegistryController {
         @Req() req: Request,
     ) {
         const ctx = this.ctxOf(req);
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'devices.terminals.unpair',
@@ -267,7 +267,7 @@ export class DeviceRegistryController {
         @Req() req: Request,
     ) {
         const ctx = this.ctxOf(req);
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'devices.status.write',

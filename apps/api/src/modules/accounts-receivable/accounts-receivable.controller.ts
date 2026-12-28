@@ -17,7 +17,7 @@ import { Permissions } from '../../common/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { BranchContextGuard } from '../../common/guards/branch-context.guard';
 import { RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
+import { WriteGuardService, WRITE_CATEGORY } from '../write-guard';
 
 @UseGuards(JwtAuthGuard, BranchContextGuard, PermissionGuard)
 @RequireBranchContext()
@@ -25,7 +25,7 @@ import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
 export class AccountsReceivableController {
   constructor(
     private readonly arService: AccountsReceivableService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   // ── Customer Accounts ──
@@ -106,13 +106,13 @@ export class AccountsReceivableController {
   ) {
     const orgId = req.branchContext.organizationId;
     const branchId = req.branchContext.branchId;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req: req as ExRequest,
         scope: 'accounting.ar.receipts.create',
         routeMethod: 'POST',
         routePath: '/api/accounting/ar/receipts',
-        category: BG3_CATEGORY.ACCOUNTING,
+        category: WRITE_CATEGORY.ACCOUNTING,
         idempotencyMode: 'optional',
         fingerprintSource: dto,
         actorUserId: user.id,

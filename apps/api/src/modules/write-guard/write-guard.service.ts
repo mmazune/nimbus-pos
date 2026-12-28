@@ -5,9 +5,9 @@ import { IdempotencyService } from '../reliability/idempotency.service';
 import { MaintenanceWindowService } from '../controlplane/maintenance-window.service';
 import { TrainingSessionService } from '../controlplane/training-session.service';
 import type { WriteBlockCategoryT } from '../controlplane/dto';
-import { BG3_ERROR_CODES, TrainingSimulationMarker } from './bg3-write-categories';
+import { WRITE_GUARD_ERROR_CODES, TrainingSimulationMarker } from './write-categories';
 
-export interface Bg3GuardOptions<T> {
+export interface WriteGuardOptions<T> {
   req: Request;
   /** logical scope for idempotency (e.g. 'payments.intents.create') */
   scope: string;
@@ -52,8 +52,8 @@ export interface Bg3GuardOptions<T> {
  *   - Missing header on `idempotencyMode='required'` → 400.
  */
 @Injectable()
-export class Bg3ReliabilityService {
-  private readonly log = new Logger('Bg3Reliability');
+export class WriteGuardService {
+  private readonly log = new Logger('WriteGuard');
 
   constructor(
     private readonly idempotency: IdempotencyService,
@@ -76,7 +76,7 @@ export class Bg3ReliabilityService {
     return typeof raw === 'string' ? raw : undefined;
   }
 
-  async guard<T>(opts: Bg3GuardOptions<T>, handler: () => Promise<T>): Promise<T> {
+  async guard<T>(opts: WriteGuardOptions<T>, handler: () => Promise<T>): Promise<T> {
     const { req, category, scope, routeMethod, routePath } = opts;
     const idempotencyMode = opts.idempotencyMode ?? 'optional';
 
@@ -90,7 +90,7 @@ export class Bg3ReliabilityService {
       if (blocking) {
         throw new HttpException(
           {
-            code: BG3_ERROR_CODES.MAINTENANCE_BLOCKED,
+            code: WRITE_GUARD_ERROR_CODES.MAINTENANCE_BLOCKED,
             message: `Write blocked by active maintenance window '${blocking.code}'`,
             category,
             window: {
@@ -109,7 +109,7 @@ export class Bg3ReliabilityService {
 
     // 2. Training mode short-circuit (only when simulator + active session)
     if (opts.trainingSimulator && opts.actorUserId && opts.orgId) {
-      const trainingId = Bg3ReliabilityService.readTrainingSessionId(req);
+      const trainingId = WriteGuardService.readTrainingSessionId(req);
       if (trainingId) {
         const session = await this.training.findActiveForActor(
           opts.orgId,
@@ -134,12 +134,12 @@ export class Bg3ReliabilityService {
     }
 
     // 3. Idempotency wrap
-    const rawKey = Bg3ReliabilityService.readIdempotencyKey(req);
+    const rawKey = WriteGuardService.readIdempotencyKey(req);
     if (!rawKey) {
       if (idempotencyMode === 'required') {
         throw new HttpException(
           {
-            code: BG3_ERROR_CODES.IDEMPOTENCY_BAD_KEY,
+            code: WRITE_GUARD_ERROR_CODES.IDEMPOTENCY_BAD_KEY,
             message: 'Idempotency-Key header is required for this write surface',
           },
           HttpStatus.BAD_REQUEST,
@@ -154,7 +154,7 @@ export class Bg3ReliabilityService {
     } catch (err: any) {
       throw new HttpException(
         {
-          code: BG3_ERROR_CODES.IDEMPOTENCY_BAD_KEY,
+          code: WRITE_GUARD_ERROR_CODES.IDEMPOTENCY_BAD_KEY,
           message: err?.message ?? 'Idempotency-Key invalid',
         },
         HttpStatus.BAD_REQUEST,
@@ -199,10 +199,10 @@ export class Bg3ReliabilityService {
         throw new HttpException(
           {
             code: unknown
-              ? BG3_ERROR_CODES.IDEMPOTENCY_OUTCOME_UNKNOWN
+              ? WRITE_GUARD_ERROR_CODES.IDEMPOTENCY_OUTCOME_UNKNOWN
               : inFlight
-                ? BG3_ERROR_CODES.IDEMPOTENCY_IN_FLIGHT
-                : BG3_ERROR_CODES.IDEMPOTENCY_CONFLICT,
+                ? WRITE_GUARD_ERROR_CODES.IDEMPOTENCY_IN_FLIGHT
+                : WRITE_GUARD_ERROR_CODES.IDEMPOTENCY_CONFLICT,
             message: msg,
             scope,
           },

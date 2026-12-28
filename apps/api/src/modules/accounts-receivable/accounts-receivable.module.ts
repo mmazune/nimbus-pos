@@ -2,10 +2,10 @@
 import { AccountsReceivableService } from './accounts-receivable.service';
 import { AccountsReceivableController } from './accounts-receivable.controller';
 import { LedgerModule } from '../ledger/ledger.module';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 
 @Module({
-  imports: [LedgerModule, Bg3ReliabilityModule],
+  imports: [LedgerModule, WriteGuardModule],
   controllers: [AccountsReceivableController],
   providers: [AccountsReceivableService],
   exports: [AccountsReceivableService],

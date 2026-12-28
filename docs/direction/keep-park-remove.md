@@ -121,3 +121,16 @@ modules: 61; reached by nothing at all: 6 — billing-pesapal, franchise-analyti
   - Nothing tracked calls the old back end "100%" any more. `git grep` found no such claim outside `docs/direction/research`, `docs/prompts` and `docs/direction/v3`, which quote it as history.
   - The `README.md:5` line that v3 `09` §A.3 named was already rewritten by K12.
   - `docs/direction/research/A3_backend_as_built.md:844` quotes the old claim in order to refute it, so it stays.
+
+## What K4 did (28 Dec 2026, branch `k4/api-and-rights`)
+
+Each line was first proven dead, with a proof per caller, in `reports/K4_PART1_TABLE.md`; the proofs are in `reports/proof/K4/`. Nothing was dropped from the database.
+
+| Module | Done | Where the proof is |
+|---|---|---|
+| `unified-approvals` | **Removed** (part 2). No screen, job, webhook or module called `/api/approvals`; each source it decided has its own route. The cross-source inbox it had is gap G1 (`reports/K4_GAPS.md`), for the "needs me" list | `K4_PART1_TABLE.md`; `e2e_after_part2.txt` |
+| `staff-insights` | **Parked** (part 3). Its code is at the tag `archive/pre-cleanup-2026-12`, byte for byte; its tables and their seed rows stay | `e2e_after_part3.txt` |
+| old `reports` | **24 generators removed** (part 4). Runs made before, their exports, the download and the catalogue stay. The catalogue marks the 24 `MOVED`, each with the report-book key that answers it (or none). Five were ported first, as reports 25 to 29 of the report book: event summary, event bookings, event check-ins, reservation deposits, no-shows | `apps/api/test/k4-ported-reports.e2e-spec.ts` |
+| `hms-integration` | **Stays**, as the prompt says: an outside key holder may exist | — |
+| `bg3-reliability` | **Renamed** `write-guard` (part 6): it wraps a risky write with its idempotency key, the maintenance window and training mode. The error codes it sends are unchanged | api typecheck, build, unit and e2e |
+| `common/guards/api-key-auth.guard.ts` | **Stays** | — |

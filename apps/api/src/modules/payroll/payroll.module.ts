@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { PayrollController } from './payroll.controller';
 import { PayrollService } from './payroll.service';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 
 @Module({
-  imports: [Bg3ReliabilityModule],
+  imports: [WriteGuardModule],
   controllers: [PayrollController],
   providers: [PayrollService],
   exports: [PayrollService],

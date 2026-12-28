@@ -4,7 +4,7 @@ import { InventoryService } from './inventory.service';
 import { CreateStockBatchDto, CreateStockAdjustmentDto, ListInventoryLevelsQueryDto } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 @Controller('inventory')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -12,7 +12,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
 export class InventoryController {
   constructor(
     private readonly inventoryService: InventoryService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   // ── Stock Levels ──
@@ -38,7 +38,7 @@ export class InventoryController {
     const trainingSessionId = Array.isArray(trainingHeader)
       ? trainingHeader[0]
       : (trainingHeader as string | undefined);
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'inventory.adjustments.create',

@@ -17,7 +17,7 @@ import { OrderItemVoidReason } from '@prisma/client';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { ActorLike } from '../../common/auth';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 import { OrderRequestsService } from './order-requests.service';
 
 export class VoidAskDto {
@@ -65,7 +65,7 @@ export class DiscountAskDto {
 export class OrderRequestsController {
   constructor(
     private readonly requests: OrderRequestsService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Post(':id/items/:itemId/void-request')
@@ -79,7 +79,7 @@ export class OrderRequestsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'orders.void-request',
@@ -105,7 +105,7 @@ export class OrderRequestsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'orders.discount-request',

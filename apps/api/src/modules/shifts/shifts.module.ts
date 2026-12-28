@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ShiftsController } from './shifts.controller';
 import { ShiftsService } from './shifts.service';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 
 @Module({
-  imports: [Bg3ReliabilityModule],
+  imports: [WriteGuardModule],
   controllers: [ShiftsController],
   providers: [ShiftsService],
   exports: [ShiftsService],

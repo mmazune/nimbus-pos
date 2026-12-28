@@ -26,14 +26,14 @@ import {
 } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
+import { WriteGuardService, WRITE_CATEGORY } from '../write-guard';
 
 @Controller()
 export class PaymentsController {
   constructor(
     private readonly paymentsService: PaymentsService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   // ── Close Order with Payment ──
@@ -49,13 +49,13 @@ export class PaymentsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'payments.order.close',
         routeMethod: 'POST',
         routePath: `/api/pos/orders/${id}/close`,
-        category: BG3_CATEGORY.BILLING,
+        category: WRITE_CATEGORY.BILLING,
         idempotencyMode: 'optional',
         fingerprintSource: { id, dto },
         actorUserId: user.id,
@@ -81,13 +81,13 @@ export class PaymentsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'payments.intents.create',
         routeMethod: 'POST',
         routePath: '/api/payments/intents',
-        category: BG3_CATEGORY.BILLING,
+        category: WRITE_CATEGORY.BILLING,
         idempotencyMode: 'optional',
         fingerprintSource: dto,
         actorUserId: user.id,
@@ -171,7 +171,7 @@ export class PaymentsController {
   ) {
     const ctx = (req as any).branchContext;
     // T13 phase 3: a payment sent again after a timeout, with its key, is taken once.
-    return keyed(this.bg3, req, 'payments.manual-reference', { dto }, () =>
+    return keyed(this.writeGuard, req, 'payments.manual-reference', { dto }, () =>
       this.paymentsService.createManualReferencePayment(user.id, ctx, dto, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],

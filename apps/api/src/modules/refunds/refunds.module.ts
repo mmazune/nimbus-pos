@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { RefundsController } from './refunds.controller';
 import { RefundsService } from './refunds.service';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 import { ApprovalRequestsModule } from '../approval-requests/approval-requests.module';
 
 @Module({
-  imports: [Bg3ReliabilityModule, ApprovalRequestsModule],
+  imports: [WriteGuardModule, ApprovalRequestsModule],
   controllers: [RefundsController],
   providers: [RefundsService],
   exports: [RefundsService],

@@ -21,7 +21,7 @@ import {
 import { keyed } from '../../common/idempotent/keyed';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
+import { WriteGuardService, WRITE_CATEGORY } from '../write-guard';
 
 @Controller('pos')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -29,7 +29,7 @@ import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
 export class RefundsController {
   constructor(
     private readonly refundsService: RefundsService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Post('orders/:id/refunds')
@@ -41,13 +41,13 @@ export class RefundsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'refunds.create',
         routeMethod: 'POST',
         routePath: `/api/pos/orders/${orderId}/refunds`,
-        category: BG3_CATEGORY.BILLING,
+        category: WRITE_CATEGORY.BILLING,
         idempotencyMode: 'optional',
         fingerprintSource: { orderId, dto },
         actorUserId: user.id,
@@ -110,7 +110,7 @@ export class RefundsController {
     @CurrentUser() user: { id: string },
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'refunds.not-sent', { refundId, dto }, () =>
+    return keyed(this.writeGuard, req, 'refunds.not-sent', { refundId, dto }, () =>
       this.refundsService.markNotSent(user.id, (req as any).branchContext, refundId, dto.reason, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],
@@ -127,7 +127,7 @@ export class RefundsController {
     @CurrentUser() user: { id: string },
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'refunds.reference', { refundId, dto }, () =>
+    return keyed(this.writeGuard, req, 'refunds.reference', { refundId, dto }, () =>
       this.refundsService.recordReference(
         user.id,
         (req as any).branchContext,

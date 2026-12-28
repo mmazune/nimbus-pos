@@ -58,7 +58,7 @@ import { OpsPortalModule } from './modules/ops-portal/ops-portal.module';
 import { AlertsModule } from './modules/alerts/alerts.module';
 import { ReliabilityModule } from './modules/reliability/reliability.module';
 import { ControlPlaneModule } from './modules/controlplane/controlplane.module';
-import { Bg3ReliabilityModule } from './modules/bg3-reliability';
+import { WriteGuardModule } from './modules/write-guard';
 import { AuditTimelineModule } from './modules/audit-timeline/audit-timeline.module';
 import { ReceiptsModule } from './modules/receipts/receipts.module';
 import { PosHandoffModule } from './modules/pos-handoff/pos-handoff.module';
@@ -124,7 +124,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     AlertsModule,
     ReliabilityModule,
     ControlPlaneModule,
-    Bg3ReliabilityModule,
+    WriteGuardModule,
     AuditTimelineModule,
     ReceiptsModule,
     PosHandoffModule,
