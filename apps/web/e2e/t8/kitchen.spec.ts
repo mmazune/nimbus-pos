@@ -1,5 +1,5 @@
 /**
- * T8 phase 4 — kitchen and bar, on the demo venue: the bar screen, Done with Bring back, Sold out
+ * Kitchen and bar, on the demo venue: the bar screen, Done with Bring back, Sold out
  * (mark, back on, set a number), the opening list "still sold out?" after the night's reset, all at
  * 1920 × 1080, 1280 × 800 and 390 × 844, each beside its drawing and measured by rule 10. (Remake
  * and the low-stock banner are proven inside the chains, chains.spec.ts.)

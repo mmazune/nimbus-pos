@@ -8,7 +8,7 @@ import { api, as, BRANCH, itemByName, REPO, terminal, venuePerson } from "../t8/
 import { castPerson } from "./cast";
 
 /**
- * J1 phase 4: the screens J1 changed, captured at the sizes the section-6 cases do not cover, for the
+ * The screens J1 changed, captured at the sizes the section-6 cases do not cover, for the
  * fresh reader to score beside the drawings in reports/drawings/J1/. Each capture first checks the
  * screen shows what it is for. Nothing here prints a PIN, a password or a token.
  */

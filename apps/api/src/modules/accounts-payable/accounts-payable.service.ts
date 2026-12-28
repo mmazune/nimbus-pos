@@ -1228,16 +1228,16 @@ export class AccountsPayableService {
    * anything is written:
    *
    * 1. **Cycle already billed.** Asks the bill table — "does a bill generated
-   * from this profile already carry the due date I am about to bill?" —
-   * instead of trusting the profile's own mutable pointer. This is the
-   * honest form of the original intent, and it survives a `PATCH` that
-   * rewinds `nextDueDate`.
+   *    from this profile already carry the due date I am about to bill?" —
+   *    instead of trusting the profile's own mutable pointer. This is the
+   *    honest form of the original intent, and it survives a `PATCH` that
+   *    rewinds `nextDueDate`.
    *
    * 2. **Cadence has not elapsed.** A profile may produce at most one bill per
-   * cadence period of real time, measured from `lastGeneratedAt`. This is
-   * the check that makes an immediate repeat a 409: after generation the
-   * profile has moved to the next cycle, so check 1 alone would happily let
-   * a double-click bill the supplier for next month too.
+   *    cadence period of real time, measured from `lastGeneratedAt`. This is
+   *    the check that makes an immediate repeat a 409: after generation the
+   *    profile has moved to the next cycle, so check 1 alone would happily let
+   *    a double-click bill the supplier for next month too.
    *
    * The escape hatch for a genuinely extra bill is the ad-hoc route,
    * `POST /api/accounting/ap/bills` — this endpoint enforces the cadence the

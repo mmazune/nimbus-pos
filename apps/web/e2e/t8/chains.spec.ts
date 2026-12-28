@@ -1,5 +1,5 @@
 /**
- * T8 phase 7 — the chains, through the screens, on the demo venue (with "A new waiter sets her own
+ * The chains, through the screens, on the demo venue (with "A new waiter sets her own
  * PIN" in shift.spec.ts). Each person signs in with their own PIN at their own terminal.
  *
  *  "Twelve buns short": the kitchen store falls below its minimum; the chef sees the banner, sends
@@ -125,10 +125,10 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   await banner.getByRole("button", { name: "Look at the request" }).click();
   await chef.page.waitForURL(/\/kitchen\/store/);
   const sug = chef.page.locator("[data-kitchen-store-suggestion]");
-  await expect(sug).toContainText("36 pieces"); // T11: the amount stands alone (it read as a button)
+  await expect(sug).toContainText("36 pieces"); // The amount stands alone (it read as a button)
   await shot8(chef.page, PHONE ? "phase5-Chef-Request-Phone-390x844.png" : "phase5-Kitchen-Store-1280x800.png");
   await rule10(chef.page, `Kitchen-Store ${TAG}`, log);
-  await sug.getByRole("button", { name: /^Ask for 1 item/ }).click(); // T14: the drawing's words (Kitchen-Store lift)
+  await sug.getByRole("button", { name: /^Ask for 1 item/ }).click(); // The drawing's words (Kitchen-Store lift)
   await expect(chef.page.getByText(/Asked the .* for 1 item/)).toBeVisible();
 
   // The store keeper signs in with a PIN and lands on Requests; issues 36.
@@ -179,7 +179,7 @@ test("Twelve buns short, through the screens", async ({ browser }) => {
   await expect(sk.page.locator("[data-store-counting]")).not.toContainText("35");
   await shot8(sk.page, `phase5-Store-Count-${TAG}.png`);
   await rule10(sk.page, `Store-Count ${TAG}`, log);
-  // T14: the list beside one entry pane with the kit's keypad (Store-Count lift).
+  // The list beside one entry pane with the kit's keypad (Store-Count lift).
   await line.getByRole("button").first().click();
   await expect(sk.page.locator("[data-count-pane]")).toHaveAttribute("data-count-item-now", "Brioche burger buns");
   await typeKeys(sk.page, "[data-count-keys]", "35");

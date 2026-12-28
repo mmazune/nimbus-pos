@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// check:ui — U0 (26 Nov 2026). Keeps new UI made from the kit and nothing else.
-//
+// check:ui — U0. Keeps new UI made from the kit and nothing else.
 // Scans: apps/web/src/components/kit/** and apps/web/src/screens/** (.ts .tsx .js .jsx .css).
 // Exits 1 on:
 //   colour        a hex or rgb()/hsl()/oklch() colour (colours are born only in kit-tokens.css)

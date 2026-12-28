@@ -78,7 +78,7 @@ test("waiter, 1280 × 800: Main hall is 8 × 4 roomy tiles with no scrolling", a
   expect(f.spaceScrolls).toBe(false);
   expect(f.visibleWithoutScrolling).toBe(32);
   if (onVenue()) {
-    // The demo venue's service has tickets at the pass and in the kitchen: Ready and Late come from the server (T5).
+    // The demo venue's service has tickets at the pass and in the kitchen: Ready and Late come from the server.
     expect(f.states).toEqual(expect.arrayContaining(["cleaning", "free", "reserved"]));
     expect(f.states.some((st) => ["open", "notSent", "ready", "late"].includes(st ?? ""))).toBe(true);
     for (const st of f.states) expect(["cleaning", "free", "notSent", "open", "reserved", "ready", "late"]).toContain(st);
@@ -162,7 +162,7 @@ test("tapping a table opens what it opened before, for each role", async ({ page
   for (const who of ["waiter", "cashier", "supervisor"] as const) {
     await openMainHall(page, who);
     const state = who === "waiter" ? "free" : "open";
-    // An occupied table: "open", or on the demo venue the server's Ready, Late or Not sent (T5).
+    // An occupied table: "open", or on the demo venue the server's Ready, Late or Not sent.
     const tile = (state === "open"
       ? page.locator('[data-floor-tile="open"], [data-floor-tile="ready"], [data-floor-tile="late"], [data-floor-tile="notSent"]')
       : page.locator(`[data-floor-tile="${state}"]`)).first();

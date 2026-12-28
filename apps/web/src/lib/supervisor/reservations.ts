@@ -737,10 +737,10 @@ export function countSupervisorReservations(reservations: SupervisorReservationV
 // (Supervisor block). These helpers therefore expose already-verified backend
 // endpoints; Prompt 4B adds NO permission and NO backend contract change.
 // Canonical transition map (apps/api reservations.service VALID_TRANSITIONS):
-// PENDING → CONFIRMED | CANCELLED | NO_SHOW
-// CONFIRMED → SEATED | CANCELLED | NO_SHOW
-// SEATED → COMPLETED
-// terminal → (none)
+//   PENDING   → CONFIRMED | CANCELLED | NO_SHOW
+//   CONFIRMED → SEATED    | CANCELLED | NO_SHOW
+//   SEATED    → COMPLETED
+//   terminal  → (none)
 // Seat additionally requires an assigned table. Overdue grace = 15 min and is
 // server-derived for PENDING/CONFIRMED only (SEATED is never `overdue`).
 // ============================================================================

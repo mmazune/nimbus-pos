@@ -1,5 +1,5 @@
 /**
- * T11 phase 6 — "Everything that bends", on the touch side, on the demo venue. Each money exception
+ * "Everything that bends", on the touch side, on the demo venue. Each money exception
  * T9 built is done from a touch screen by the person who would do it, then read back on the server
  * and on the Exceptions report (`GET /api/report-book/exceptions`, read as the manager).
  *
@@ -58,7 +58,7 @@ async function full(id: string): Promise<Json> {
 const nameOf = (i: Json) => i.menuItem?.name ?? i.name ?? "";
 
 async function search(page: Page, words: string) {
-  // As T8's chains do: on a phone the field is on the screen; on a terminal it opens from the header.
+  // As the chains do: on a phone the field is on the screen; on a terminal it opens from the header.
   const box = page.getByRole("textbox", { name: "Search the whole menu" });
   const opener = page.getByRole("button", { name: "Search the whole menu" });
   if (PHONE) await expect(box).toBeVisible();

@@ -8,18 +8,18 @@ import { PrismaService } from '../src/common/prisma';
  * Feature Flags + Maintenance Windows + Training Mode (e2e)
  *
  * Validates:
- * - GET /flags returns the seeded flags
- * - POST /flags creates a flag and writes a FLAG_CREATED audit row
- * - PATCH /flags/:key toggles status and writes a FLAG_DISABLED audit row
- * - GET /flags/audit lists the audit trail
- * - POST /maintenance-windows creates a SCHEDULED window and audits
- * - PATCH /maintenance-windows/:id → ACTIVE blocks INVENTORY writes (409),
- * then transition to COMPLETED unblocks (back to 201)
- * - POST /training/start happy path; second start for same actor → 403
- * - x-training-session-id header short-circuits inventory adjustment
- * (returns inTraining: true; no real StockAdjustment row persisted)
- * - POST /training/:id/end completes the session
- * - chef token cannot read/write flags (403)
+ *   - GET    /flags returns the seeded flags
+ *   - POST   /flags creates a flag and writes a FLAG_CREATED audit row
+ *   - PATCH  /flags/:key toggles status and writes a FLAG_DISABLED audit row
+ *   - GET    /flags/audit lists the audit trail
+ *   - POST   /maintenance-windows creates a SCHEDULED window and audits
+ *   - PATCH  /maintenance-windows/:id → ACTIVE blocks INVENTORY writes (409),
+ *     then transition to COMPLETED unblocks (back to 201)
+ *   - POST   /training/start happy path; second start for same actor → 403
+ *   - x-training-session-id header short-circuits inventory adjustment
+ *     (returns inTraining: true; no real StockAdjustment row persisted)
+ *   - POST   /training/:id/end completes the session
+ *   - chef token cannot read/write flags (403)
  */
 describe('M42 Control Plane (e2e)', () => {
     let app: INestApplication;

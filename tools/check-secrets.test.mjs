@@ -1,4 +1,4 @@
-// T15 phase 2b (e): each rule of check:secrets goes red on a planted fake, and leaves the
+// Each rule of check:secrets goes red on a planted fake, and leaves the
 // placeholders the repository really uses alone. Run: `loadmaster run check-secrets-test`
 // (node --test). The fakes are assembled at run time, so no key shape is written in this file.
 import { test } from 'node:test';

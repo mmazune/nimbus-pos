@@ -11,7 +11,7 @@ import { OperationalTopNavDropdown } from "./OperationalTopNavDropdown";
 import { operationalIcons, operationalIconSizes, operationalIconWeights } from "./role-icons";
 
 /**
- * Module top-bar (, D-MGRTOPNAV) — the additive top-nav variant of the
+ * Module top-bar (D-MGRTOPNAV) — the additive top-nav variant of the
  * shared operational shell. Odoo's module bar
  * (Odoo reference screenshots 03/04/17) is the
  * LAYOUT reference only — colours stay Nimbus navy/silver/graphite tokens.

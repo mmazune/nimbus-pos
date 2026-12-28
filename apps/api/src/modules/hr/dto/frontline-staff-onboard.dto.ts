@@ -44,15 +44,15 @@ export class FrontlineStaffOnboardEmployeePartDto {
  * POST /api/hr/frontline-staff/onboard
  *
  * BG1.1 PIN-first refinement:
- * - phone is now REQUIRED (frontline identity = name + phone).
- * - email is OPTIONAL — when omitted the service synthesises an internal
- * `pin-{cuid}@nimbus.pin.local` address so the underlying User row stays
- * unique without exposing a fake email to staff.
- * - issueQuickPin defaults to TRUE for frontline JobRoles.
- * - enablePasswordLogin defaults to FALSE; temporaryPassword is only
- * required (and only honoured) when password login is explicitly enabled.
- * - When PIN-only, the User is created with an unguessable random password
- * and mustChangePassword stays FALSE (no password to rotate).
+ *   - phone is now REQUIRED (frontline identity = name + phone).
+ *   - email is OPTIONAL — when omitted the service synthesises an internal
+ *     `pin-{cuid}@nimbus.pin.local` address so the underlying User row stays
+ *     unique without exposing a fake email to staff.
+ *   - issueQuickPin defaults to TRUE for frontline JobRoles.
+ *   - enablePasswordLogin defaults to FALSE; temporaryPassword is only
+ *     required (and only honoured) when password login is explicitly enabled.
+ *   - When PIN-only, the User is created with an unguessable random password
+ *     and mustChangePassword stays FALSE (no password to rotate).
  */
 export class FrontlineStaffOnboardDto {
   /** Optional for PIN-first frontline staff. Required when enablePasswordLogin=true. */

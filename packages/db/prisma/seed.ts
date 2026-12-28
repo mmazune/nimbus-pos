@@ -38,7 +38,7 @@ async function seedAppConfig(): Promise<{ created: number; skipped: number }> {
   return { created, skipped };
 }
 
-// ── M2: Roles ──
+// ── Roles ──
 
 const ROLES_DATA = [
   {
@@ -226,7 +226,7 @@ const DEMO_USERS: DemoUser[] = [
     roleName: 'Accountant',
   },
   {
-    // B5.7-GAP: added so Supervisor — the role closest to Manager and
+    // GAP: added so Supervisor — the role closest to Manager and
     // therefore the likeliest to hold an accidental grant — is reliably
     // available for cross-role testing without loading the demo venue.
     // Previously only Owner/Manager/Accountant/Cashier/Chef/Waiter were
@@ -317,7 +317,7 @@ async function recordSeedRun(seedName: string, details: string): Promise<void> {
   });
 }
 
-// ── M3: Organization + Branches + Memberships ──
+// ── Organization + Branches + Memberships ──
 
 const ORG_SEED = {
   name: 'Nimbus Restaurant Group',
@@ -493,7 +493,7 @@ async function seedMemberships(orgId: string): Promise<{ created: number; skippe
   return { created, skipped };
 }
 
-// ── M3.1: Quick PIN Seed ──
+// ── Quick PIN Seed ──
 
 const QUICK_PIN_PEPPER = process.env.QUICK_PIN_PEPPER || 'nimbus-dev-pin-pepper';
 
@@ -507,7 +507,7 @@ const DEMO_QUICK_PINS: {
     { email: 'waiter@demo.local', pin: '123456', tier: 'LOW_6', pinLength: 6 },
     { email: 'cashier@demo.local', pin: '654321', tier: 'LOW_6', pinLength: 6 },
     { email: 'manager@demo.local', pin: '12345678', tier: 'HIGH_8', pinLength: 8 },
-    // B5.7-GAP: supervisor@demo.local is now seeded above (DEMO_USERS); same
+    // GAP: supervisor@demo.local is now seeded above (DEMO_USERS); same
     // HIGH_8 tier as Manager, the role it sits closest to.
     { email: 'supervisor@demo.local', pin: '87654321', tier: 'HIGH_8', pinLength: 8 },
   ];
@@ -577,7 +577,7 @@ async function seedQuickPins(orgId: string): Promise<{ created: number; skipped:
   return { created, skipped };
 }
 
-// ── M4: OrgSettings Seed ──
+// ── OrgSettings Seed ──
 
 const ORG_SETTINGS_DEFAULTS = {
   vatPercent: 18.0,
@@ -647,7 +647,7 @@ async function seedExchangeRate(
   return { created: true };
 }
 
-// ── M5: Floor Plans + Tables Seed ──
+// ── Floor Plans + Tables Seed ──
 
 import {
   TableStatus,
@@ -843,7 +843,7 @@ async function seedFloorPlans(
 }
 
 /**
- * T2 phase 2 (E3): puts every table that has no area into the area named after its floor plan,
+ * Puts every table that has no area into the area named after its floor plan,
  * else a "Tables" area per branch, making those areas if needed. Idempotent: it only fills an
  * empty area_id, and the areas are found by (branch, name).
  */
@@ -919,7 +919,7 @@ async function seedTables(
   return { created, skipped };
 }
 
-// ── M6: Menu Catalog Seed ──
+// ── Menu Catalog Seed ──
 
 const CATEGORIES_SEED = [
   { name: 'Starters', sortOrder: 0 },
@@ -1305,7 +1305,7 @@ async function seedMenuItems(
   return { created, skipped };
 }
 
-// ── M6.1: Browse Groups, Subgroups, Servings ──
+// ── Browse Groups, Subgroups, Servings ──
 
 interface BrowseGroupSeed {
   name: string;
@@ -1658,7 +1658,7 @@ async function seedMenuItemServings(
   return { created, skipped };
 }
 
-// ── M7: Modifier Groups + Options ──
+// ── Modifier Groups + Options ──
 
 interface ModifierGroupSeed {
   name: string;
@@ -1854,7 +1854,7 @@ async function seedItemModifierAssignments(
   return { created, skipped };
 }
 
-// ── M8: Inventory Items + Recipe Ingredients ──
+// ── Inventory Items + Recipe Ingredients ──
 
 interface InventoryItemSeed {
   name: string;
@@ -2422,7 +2422,7 @@ async function seedRecipes(
   return { created, skipped };
 }
 
-// ── M9: Stock Batches Seed ──
+// ── Stock Batches Seed ──
 
 interface StockBatchSeed {
   inventoryItemName: string;
@@ -2717,7 +2717,7 @@ async function seedStockBatches(
   return { created, skipped };
 }
 
-// ── M10: POS Orders Seed ──
+// ── POS Orders Seed ──
 
 interface OrderSeed {
   orderNumber: string;
@@ -2929,7 +2929,7 @@ async function seedOrders(
   return { created, skipped };
 }
 
-// ── M11: KDS SLA Configs + Demo Tickets ──
+// ── KDS SLA Configs + Demo Tickets ──
 
 async function seedKdsData(
   orgId: string,
@@ -3026,7 +3026,7 @@ async function seedKdsData(
   return { created, skipped };
 }
 
-// ── M12: Demo Discounts ──
+// ── Demo Discounts ──
 
 async function seedDiscounts(
   orgId: string,
@@ -3124,7 +3124,7 @@ async function seedDiscounts(
   return { created, skipped };
 }
 
-// ── M13: Payments Demo Data ──
+// ── Payments Demo Data ──
 
 async function seedPayments(
   orgId: string,
@@ -3244,7 +3244,7 @@ async function seedPayments(
   return { created, skipped };
 }
 
-// ── Shifts + Tills (M15) ──
+// ── Shifts + Tills ──
 
 async function seedShiftsAndTills(
   orgId: string,
@@ -3426,7 +3426,7 @@ async function seedShiftsAndTills(
   return { created, skipped };
 }
 
-// ── M16: Demo Reservations + Deposits ──
+// ── Demo Reservations + Deposits ──
 
 async function seedReservations(
   orgId: string,
@@ -3675,7 +3675,7 @@ async function seedReservations(
   return { created, skipped };
 }
 
-// ── M17: Events + Booking Portal + Ticketing ──
+// ── Events + Booking Portal + Ticketing ──
 
 async function seedEvents(
   orgId: string,
@@ -3987,7 +3987,7 @@ async function seedEvents(
   return { created, skipped };
 }
 
-// ── M18: Anomaly Detection + Anti-Theft Signals ──
+// ── Anomaly Detection + Anti-Theft Signals ──
 
 async function seedAnalyticsData(
   orgId: string,
@@ -4215,7 +4215,7 @@ async function seedAnalyticsData(
   return { created, skipped };
 }
 
-// ── M19: Operational Dashboards Seed Data ──
+// ── Operational Dashboards Seed Data ──
 
 async function seedDashboardData(
   orgId: string,
@@ -4299,7 +4299,7 @@ async function seedDashboardData(
   return { created, skipped };
 }
 
-// ── M20: Reporting v1 + Exports Seed Data ──
+// ── Reporting v1 + Exports Seed Data ──
 
 async function seedReportsData(
   orgId: string,
@@ -4384,7 +4384,7 @@ async function seedReportsData(
   return { created, skipped };
 }
 
-// ── M22 — Documents + Uploads + Attachments ──
+// ── Documents + Uploads + Attachments ──
 
 async function seedDocumentsData(
   orgId: string,
@@ -4484,7 +4484,7 @@ async function seedDocumentsData(
   return { created, skipped };
 }
 
-// ── M23: Employees + Contracts + HR Core seed ──
+// ── Employees + Contracts + HR Core seed ──
 
 async function seedHrData(
   orgId: string,
@@ -4721,7 +4721,7 @@ async function seedHrData(
   return { created, skipped };
 }
 
-// ── M24: Attendance + Leave + Shift Swaps Seed ──
+// ── Attendance + Leave + Shift Swaps Seed ──
 
 async function seedAttendanceData(
   orgId: string,
@@ -4882,7 +4882,7 @@ async function seedAttendanceData(
   return { created, skipped };
 }
 
-// ── M25: Scheduling + Templates + Duty Roster Seed Data ──
+// ── Scheduling + Templates + Duty Roster Seed Data ──
 
 async function seedWorkforceData(
   orgId: string,
@@ -5070,7 +5070,7 @@ async function seedWorkforceData(
   return { created, skipped };
 }
 
-// ── M26: Payroll Seed ──
+// ── Payroll Seed ──
 
 async function seedPayrollData(
   orgId: string,
@@ -5198,7 +5198,7 @@ async function seedPayrollData(
   return { created, skipped };
 }
 
-// ── M27: Staff Insights + Awards + Promotion Suggestions seed ──
+// ── Staff Insights + Awards + Promotion Suggestions seed ──
 
 async function seedStaffInsightsData(
   orgId: string,
@@ -5332,7 +5332,7 @@ async function seedStaffInsightsData(
   return { created, skipped };
 }
 
-// ── M28: Accounting Foundation ──
+// ── Accounting Foundation ──
 
 async function seedAccountingFoundationData(
   orgId: string,
@@ -5521,7 +5521,7 @@ async function seedAccountingFoundationData(
   return { created, skipped };
 }
 
-// ── M29: General Ledger Seed Data ──
+// ── General Ledger Seed Data ──
 
 async function seedLedgerData(
   orgId: string,
@@ -5705,7 +5705,7 @@ async function seedLedgerData(
   return { created, skipped };
 }
 
-// ── M40: Alerts + Digests + Real-Time Owner Views ──
+// ── Alerts + Digests + Real-Time Owner Views ──
 
 async function seedAlertsData(
   _orgId: string,
@@ -6131,7 +6131,7 @@ async function seedAlertsData(
 }
 
 // ─────────────────────────────────────────────────────────────
-// M41 — Reliability Layer (Idempotency + Sync Jobs + Conflicts)
+// Reliability Layer (Idempotency + Sync Jobs + Conflicts)
 // ─────────────────────────────────────────────────────────────
 
 async function seedReliabilityData(): Promise<{ created: number; skipped: number }> {
@@ -6309,7 +6309,7 @@ async function seedReliabilityData(): Promise<{ created: number; skipped: number
   return { created, skipped };
 }
 
-// ── M42: Feature Flags + Maintenance Windows + Training Mode ──
+// ── Feature Flags + Maintenance Windows + Training Mode ──
 
 async function seedControlPlaneData(): Promise<{ created: number; skipped: number }> {
   let created = 0;
@@ -6494,59 +6494,59 @@ async function main(): Promise<void> {
   const usersResult = await seedUsers();
   console.log(`   Created: ${usersResult.created}, Skipped: ${usersResult.skipped}\n`);
 
-  // 6) Seed Organization (M3)
+  // 6) Seed Organization
   console.log('── Organization (M3) ──');
   const orgResult = await seedOrganization();
   console.log(`   Org ID: ${orgResult.orgId}, Created: ${orgResult.created}\n`);
 
-  // 7) Seed Branches (M3)
+  // 7) Seed Branches
   console.log('── Branches (M3) ──');
   const branchesResult = await seedBranches(orgResult.orgId);
   console.log(`   Created: ${branchesResult.created}, Skipped: ${branchesResult.skipped}\n`);
 
-  // 8) Seed Memberships (M3)
+  // 8) Seed Memberships
   console.log('── Memberships (M3) ──');
   const membershipsResult = await seedMemberships(orgResult.orgId);
   console.log(`   Created: ${membershipsResult.created}, Skipped: ${membershipsResult.skipped}\n`);
 
-  // 9) Seed Quick PINs (M3.1)
+  // 9) Seed Quick PINs
   console.log('── Quick PINs (M3.1) ──');
   const quickPinResult = await seedQuickPins(orgResult.orgId);
   console.log(`   Created: ${quickPinResult.created}, Skipped: ${quickPinResult.skipped}\n`);
 
-  // 10) Seed OrgSettings (M4)
+  // 10) Seed OrgSettings
   console.log('── OrgSettings (M4) ──');
   const settingsResult = await seedOrgSettings(orgResult.orgId);
   console.log(`   Created: ${settingsResult.created ? 1 : 0}\n`);
 
-  // 11) Seed ExchangeRate (M4)
+  // 11) Seed ExchangeRate
   console.log('── ExchangeRate (M4) ──');
   const exchangeRateResult = await seedExchangeRate(orgResult.orgId, 'owner@demo.local');
   console.log(`   Created: ${exchangeRateResult.created ? 1 : 0}\n`);
 
-  // 12) Seed Floor Plans (M5)
+  // 12) Seed Floor Plans
   console.log('── Floor Plans (M5) ──');
   const floorResult = await seedFloorPlans(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${floorResult.created}, Skipped: ${floorResult.skipped}\n`);
 
-  // 13) Seed Tables (M5)
+  // 13) Seed Tables
   console.log('── Tables (M5) ──');
   const tablesResult = await seedTables(orgResult.orgId, 'MAIN', floorResult.floorPlanIds);
   console.log(`   Created: ${tablesResult.created}, Skipped: ${tablesResult.skipped}\n`);
-  // T2 phase 2 (E3): every table sits in an area (same rule as the phase 2 migration).
+  // Every table sits in an area (same rule as the phase 2 migration).
   await assignTableAreas();
 
-  // 14) Seed Categories (M6)
+  // 14) Seed Categories
   console.log('── Categories (M6) ──');
   const catResult = await seedCategories(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${catResult.created}, Skipped: ${catResult.skipped}\n`);
 
-  // 15) Seed Tax Categories (M6)
+  // 15) Seed Tax Categories
   console.log('── Tax Categories (M6) ──');
   const taxCatResult = await seedTaxCategories(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${taxCatResult.created}, Skipped: ${taxCatResult.skipped}\n`);
 
-  // 16) Seed Menu Items (M6)
+  // 16) Seed Menu Items
   console.log('── Menu Items (M6) ──');
   const menuItemResult = await seedMenuItems(
     orgResult.orgId,
@@ -6556,17 +6556,17 @@ async function main(): Promise<void> {
   );
   console.log(`   Created: ${menuItemResult.created}, Skipped: ${menuItemResult.skipped}\n`);
 
-  // 17) Seed Browse Groups (M6.1)
+  // 17) Seed Browse Groups
   console.log('── Browse Groups (M6.1) ──');
   const bgResult = await seedBrowseGroups(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${bgResult.created}, Skipped: ${bgResult.skipped}\n`);
 
-  // 18) Seed Browse Subgroups (M6.1)
+  // 18) Seed Browse Subgroups
   console.log('── Browse Subgroups (M6.1) ──');
   const bsgResult = await seedBrowseSubgroups(bgResult.groupIds);
   console.log(`   Created: ${bsgResult.created}, Skipped: ${bsgResult.skipped}\n`);
 
-  // 19) Seed Browse Assignments (M6.1)
+  // 19) Seed Browse Assignments
   console.log('── Browse Assignments (M6.1) ──');
   const assignResult = await seedBrowseAssignments(
     orgResult.orgId,
@@ -6576,22 +6576,22 @@ async function main(): Promise<void> {
   );
   console.log(`   Updated: ${assignResult.updated}, Skipped: ${assignResult.skipped}\n`);
 
-  // 20) Seed Menu Item Servings (M6.1)
+  // 20) Seed Menu Item Servings
   console.log('── Menu Item Servings (M6.1) ──');
   const servingsResult = await seedMenuItemServings(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${servingsResult.created}, Skipped: ${servingsResult.skipped}\n`);
 
-  // 21) Seed Modifier Groups (M7)
+  // 21) Seed Modifier Groups
   console.log('── Modifier Groups (M7) ──');
   const modGroupResult = await seedModifierGroups(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${modGroupResult.created}, Skipped: ${modGroupResult.skipped}\n`);
 
-  // 22) Seed Modifier Options (M7)
+  // 22) Seed Modifier Options
   console.log('── Modifier Options (M7) ──');
   const modOptionResult = await seedModifierOptions(modGroupResult.groupIds);
   console.log(`   Created: ${modOptionResult.created}, Skipped: ${modOptionResult.skipped}\n`);
 
-  // 23) Seed Item ↔ Modifier Group Assignments (M7)
+  // 23) Seed Item ↔ Modifier Group Assignments
   console.log('── Item Modifier Assignments (M7) ──');
   const modAssignResult = await seedItemModifierAssignments(
     orgResult.orgId,
@@ -6600,130 +6600,130 @@ async function main(): Promise<void> {
   );
   console.log(`   Created: ${modAssignResult.created}, Skipped: ${modAssignResult.skipped}\n`);
 
-  // 24) Seed Inventory Items (M8)
+  // 24) Seed Inventory Items
   console.log('── Inventory Items (M8) ──');
   const invItemResult = await seedInventoryItems(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${invItemResult.created}, Skipped: ${invItemResult.skipped}\n`);
 
-  // 25) Seed Recipes (M8)
+  // 25) Seed Recipes
   console.log('── Recipes (M8) ──');
   const recipeResult = await seedRecipes(orgResult.orgId, 'MAIN', invItemResult.itemIds);
   console.log(`   Created: ${recipeResult.created}, Skipped: ${recipeResult.skipped}\n`);
 
-  // 26) Seed Stock Batches (M9)
+  // 26) Seed Stock Batches
   console.log('── Stock Batches (M9) ──');
   const stockBatchResult = await seedStockBatches(orgResult.orgId, 'MAIN', invItemResult.itemIds);
   console.log(`   Created: ${stockBatchResult.created}, Skipped: ${stockBatchResult.skipped}\n`);
 
-  // 27) Seed Orders (M10)
+  // 27) Seed Orders
   console.log('── Orders (M10) ──');
   const ordersResult = await seedOrders(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${ordersResult.created}, Skipped: ${ordersResult.skipped}\n`);
 
-  // 28) Seed KDS Data (M11)
+  // 28) Seed KDS Data
   console.log('── KDS Data (M11) ──');
   const kdsResult = await seedKdsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${kdsResult.created}, Skipped: ${kdsResult.skipped}\n`);
 
-  // 29) Seed Discounts (M12)
+  // 29) Seed Discounts
   console.log('── Discounts (M12) ──');
   const discountsResult = await seedDiscounts(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${discountsResult.created}, Skipped: ${discountsResult.skipped}\n`);
 
-  // 30) Seed Payments (M13)
+  // 30) Seed Payments
   console.log('── Payments (M13) ──');
   const paymentsResult = await seedPayments(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${paymentsResult.created}, Skipped: ${paymentsResult.skipped}\n`);
 
-  // 31) Seed Shifts + Tills (M15)
+  // 31) Seed Shifts + Tills
   console.log('── Shifts + Tills (M15) ──');
   const shiftsResult = await seedShiftsAndTills(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${shiftsResult.created}, Skipped: ${shiftsResult.skipped}\n`);
 
-  // 32) Seed Reservations + Deposits (M16)
+  // 32) Seed Reservations + Deposits
   console.log('── Reservations + Deposits (M16) ──');
   const reservationsResult = await seedReservations(orgResult.orgId, 'MAIN');
   console.log(
     `   Created: ${reservationsResult.created}, Skipped: ${reservationsResult.skipped}\n`,
   );
 
-  // 33) Seed Events + Booking Portal + Ticketing (M17)
+  // 33) Seed Events + Booking Portal + Ticketing
   console.log('── Events + Booking Portal + Ticketing (M17) ──');
   const eventsResult = await seedEvents(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${eventsResult.created}, Skipped: ${eventsResult.skipped}\n`);
 
-  // 34) Seed Anomaly Detection + Anti-Theft Signals (M18)
+  // 34) Seed Anomaly Detection + Anti-Theft Signals
   console.log('── Anomaly Detection + Anti-Theft Signals (M18) ──');
   const analyticsResult = await seedAnalyticsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${analyticsResult.created}, Skipped: ${analyticsResult.skipped}\n`);
 
-  // 35) Seed Operational Dashboards + KPI Streams (M19)
+  // 35) Seed Operational Dashboards + KPI Streams
   console.log('── Operational Dashboards + KPI Streams (M19) ──');
   const dashboardResult = await seedDashboardData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${dashboardResult.created}, Skipped: ${dashboardResult.skipped}\n`);
 
-  // 36) Seed Reporting v1 + Exports (M20)
+  // 36) Seed Reporting v1 + Exports
   console.log('── Reporting v1 + Exports (M20) ──');
   const reportsResult = await seedReportsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${reportsResult.created}, Skipped: ${reportsResult.skipped}\n`);
 
-  // 37) Seed Documents + Uploads + Attachments (M22)
+  // 37) Seed Documents + Uploads + Attachments
   console.log('── Documents + Uploads + Attachments (M22) ──');
   const documentsResult = await seedDocumentsData(orgResult.orgId, 'main');
   console.log(`   Created: ${documentsResult.created}, Skipped: ${documentsResult.skipped}\n`);
 
-  // 38) Seed Employees + Contracts + HR Core (M23)
+  // 38) Seed Employees + Contracts + HR Core
   console.log('── Employees + Contracts + HR Core (M23) ──');
   const hrResult = await seedHrData(orgResult.orgId, 'main');
   console.log(`   Created: ${hrResult.created}, Skipped: ${hrResult.skipped}\n`);
 
-  // 39) Seed Attendance + Leave + Shift Swaps (M24)
+  // 39) Seed Attendance + Leave + Shift Swaps
   console.log('── Attendance + Leave + Shift Swaps (M24) ──');
   const attendanceResult = await seedAttendanceData(orgResult.orgId, 'main');
   console.log(`   Created: ${attendanceResult.created}, Skipped: ${attendanceResult.skipped}\n`);
 
-  // 40) Seed Workforce / Scheduling (M25)
+  // 40) Seed Workforce / Scheduling
   console.log('── Scheduling + Templates + Duty Roster (M25) ──');
   const workforceResult = await seedWorkforceData(orgResult.orgId, 'main');
   console.log(`   Created: ${workforceResult.created}, Skipped: ${workforceResult.skipped}\n`);
 
-  // 41) Seed Payroll (M26)
+  // 41) Seed Payroll
   console.log('── Payroll Engine + Pay Runs + Payslips (M26) ──');
   const payrollResult = await seedPayrollData(orgResult.orgId, 'main');
   console.log(`   Created: ${payrollResult.created}, Skipped: ${payrollResult.skipped}\n`);
 
-  // 42) Seed Staff Insights + Awards + Promotions (M27)
+  // 42) Seed Staff Insights + Awards + Promotions
   console.log('── Staff Insights + Awards + Promotion Suggestions (M27) ──');
   const staffInsightsResult = await seedStaffInsightsData(orgResult.orgId, 'main');
   console.log(
     `   Created: ${staffInsightsResult.created}, Skipped: ${staffInsightsResult.skipped}\n`,
   );
 
-  // 43) Seed Accounting Foundation (M28)
+  // 43) Seed Accounting Foundation
   console.log('── Accounting Foundation — COA + Cost Centers + Fiscal Periods (M28) ──');
   const accountingResult = await seedAccountingFoundationData(orgResult.orgId, 'main');
   console.log(
     `   Created: ${accountingResult.created}, Skipped: ${accountingResult.skipped}\n`,
   );
 
-  // 44) Seed General Ledger + Journal Entries + Posting Engine (M29)
+  // 44) Seed General Ledger + Journal Entries + Posting Engine
   console.log('── General Ledger + Journal Entries + Posting Engine (M29) ──');
   const ledgerResult = await seedLedgerData(orgResult.orgId, 'main');
   console.log(
     `   Created: ${ledgerResult.created}, Skipped: ${ledgerResult.skipped}\n`,
   );
 
-  // 45) Seed Alerts + Digests + Owner Live Views (M40)
+  // 45) Seed Alerts + Digests + Owner Live Views
   console.log('── Alerts + Digests + Owner Live Views (M40) ──');
   const alertsResult = await seedAlertsData(orgResult.orgId, 'MAIN');
   console.log(`   Created: ${alertsResult.created}, Skipped: ${alertsResult.skipped}\n`);
 
-  // 46) Seed Reliability Layer (M41)
+  // 46) Seed Reliability Layer
   console.log('── Reliability: Idempotency + Sync Jobs + Conflicts (M41) ──');
   const reliabilityResult = await seedReliabilityData();
   console.log(`   Created: ${reliabilityResult.created}, Skipped: ${reliabilityResult.skipped}\n`);
 
-  // 47) Seed Control Plane (M42)
+  // 47) Seed Control Plane
   console.log('── Control Plane: Feature Flags + Maintenance Windows + Training Mode (M42) ──');
   const controlPlaneResult = await seedControlPlaneData();
   console.log(`   Created: ${controlPlaneResult.created}, Skipped: ${controlPlaneResult.skipped}\n`);

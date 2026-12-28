@@ -13,7 +13,7 @@
  * Standing rules (docs/direction/01-decisions.md R14, CLAUDE.md): Manager holds every right but
  * pos:hr:compensation:read; waiter, cashier and supervisor never hold accounting or procurement
  * rights. Rulings: 01-decisions (R…), 03-stock-stores-availability (03 §…), 07-scenarios-and-rules
- * (07 …), 10-people-and-access (10-people §…), K4's decisions (reports/K4_PROGRESS.md).
+ * (07 …), 10-people-and-access (10-people §…), the decisions (reports/K4_PROGRESS.md).
  */
 export type RoleName =
   | 'Owner'

@@ -98,7 +98,7 @@ export class QuickSaleService {
     const dto: QuickSaleDto = { ...rawDto, tillCode: normalizeTillCode(rawDto.tillCode) };
 
     // 1. Replay check, first: a retry of a sale that already landed never re-validates or re-prices.
-    // It is a replay only if it is the SAME sale; otherwise it is a 409 and nothing is written.
+    //    It is a replay only if it is the SAME sale; otherwise it is a 409 and nothing is written.
     const existing = await this.findExisting(ctx, dto.clientSaleId);
     if (existing) return this.replayOf(existing, ctx, dto);
 

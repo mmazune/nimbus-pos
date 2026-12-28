@@ -95,7 +95,7 @@ export async function gotoReservations(page: Page) {
 }
 
 /**
- * The kit Reservations screen (T1, 26 Nov 2026) shows a guest as "P. Confirm 123"
+ * The kit Reservations screen shows a guest as "P. Confirm 123"
  * (first initial, then the rest), as the drawing does.
  */
 export function shownName(name: string): string {
@@ -112,7 +112,7 @@ export async function openReservationByName(page: Page, name: string) {
 }
 
 /**
- * T1 (26 Nov 2026): the kit Reservations screen offers only tables that are free
+ * The kit Reservations screen offers only tables that are free
  * now and seat the party. A test that seats creates its own free QA table through
  * the manager's API (no password is written here: it reuses the configured one).
  */

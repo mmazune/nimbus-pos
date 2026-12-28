@@ -20,7 +20,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.2 — Manager Accounting → Customers (AR): Invoices, Customer
+ * Manager Accounting → Customers (AR): Invoices, Customer
  * accounts, Credit notes. Frontend-only, strictly READ-ONLY (PC-01/PC-02).
  *
  * Runs against the isolated local Docker stack only (never shared Neon).

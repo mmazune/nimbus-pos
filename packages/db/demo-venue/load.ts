@@ -3,7 +3,7 @@
  *
  *   eval "$(tools/test-env.sh)"; packages/db/demo-venue/run.sh      (the one command)
  *
- * Needs a database already migrated (with E1's migration) and seeded (db:seed makes the global
+ * Needs a database already migrated (with the migration) and seeded (db:seed makes the global
  * roles and permissions this venue's people are given). Refuses: a non-local or non-throwaway
  * database, data that fails the validator, a database that already holds the venue.
  *

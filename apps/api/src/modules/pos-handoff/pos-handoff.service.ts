@@ -79,23 +79,23 @@ const round2 = (d: Decimal): Decimal => d.toDecimalPlaces(2, Decimal.ROUND_HALF_
  * BG4.B — POS Order Handoff service.
  *
  * Surfaces six operational endpoints for the POS frontend:
- * 1. POST /api/pos/orders/:id/split-bill — non-physical bill split
- * 2. POST /api/pos/orders/:id/split-items — physical split into child order
- * 3. POST /api/pos/orders/merge — absorb source into target
- * 4. POST /api/pos/orders/:id/transfer-table — change Order.tableId
- * 5. POST /api/pos/orders/:id/transfer-server — change Order.userId
- * 6. POST /api/pos/orders/:id/move-items — move items to existing order
+ *   1. POST /api/pos/orders/:id/split-bill        — non-physical bill split
+ *   2. POST /api/pos/orders/:id/split-items       — physical split into child order
+ *   3. POST /api/pos/orders/merge                 — absorb source into target
+ *   4. POST /api/pos/orders/:id/transfer-table    — change Order.tableId
+ *   5. POST /api/pos/orders/:id/transfer-server   — change Order.userId
+ *   6. POST /api/pos/orders/:id/move-items        — move items to existing order
  *
  * KDS strategy (uniform for split-items / merge / move-items):
- * - Existing KDS tickets that already fired against the source order
- * are NOT republished. Kitchen completes what was already prepared.
- * - Affected tickets get a metadata marker (`bg4bSuperseded` or
- * `bg4bMergedInto` / `bg4bMovedTo`) so kitchen / support can see
- * the cross-order relationship.
- * - The destination order (split child or merge target) must be
- * re-sent explicitly via POST /api/pos/orders/:id/send by the
- * operator if items still need preparation. This avoids any
- * possibility of double-firing the same dish.
+ *   - Existing KDS tickets that already fired against the source order
+ *     are NOT republished. Kitchen completes what was already prepared.
+ *   - Affected tickets get a metadata marker (`bg4bSuperseded` or
+ *     `bg4bMergedInto` / `bg4bMovedTo`) so kitchen / support can see
+ *     the cross-order relationship.
+ *   - The destination order (split child or merge target) must be
+ *     re-sent explicitly via POST /api/pos/orders/:id/send by the
+ *     operator if items still need preparation. This avoids any
+ *     possibility of double-firing the same dish.
  *
  * All write paths are wrapped at the controller via WriteGuardService
  * with `category: null` (handoff is operational POS, not billing /
@@ -359,7 +359,7 @@ export class PosHandoffService {
     const existingChildCount = await tx.order.count({
       where: { splitFromOrderId: parentId },
     });
-    // ${parent}-S1, -S2,... — keeps split lineage visible at a glance. T9 phase 1: the
+    // ${parent}-S1, -S2, ... — keeps split lineage visible at a glance. T9 phase 1: the
     // allocator (orders/order-number.ts) reads only `ORD-<digits>`, so a child number is never
     // taken for the sequence; the count is read under the parent's order lock.
     return `${parentOrderNumber}-S${existingChildCount + 1}`;

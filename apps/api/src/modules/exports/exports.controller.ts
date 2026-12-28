@@ -31,21 +31,21 @@ import { WriteGuardService } from '../write-guard';
  * Unified export/download facade controller.
  *
  * Surface:
- * POST /api/exports — request a new export (delegates)
- * GET /api/exports — list/history (unifies reports + documents)
- * GET /api/exports/:id — normalized export detail
- * GET /api/exports/:id/download — stream the underlying file
+ *   POST   /api/exports               — request a new export (delegates)
+ *   GET    /api/exports               — list/history (unifies reports + documents)
+ *   GET    /api/exports/:id           — normalized export detail
+ *   GET    /api/exports/:id/download  — stream the underlying file
  *
  * Locked rules:
- * - `/api/auth/me` remains the canonical context source.
- * - The facade is normalisation only — no shadow generation logic.
- * - POST goes through `WriteGuardService.guard` with
- * `category: null` (the export *request* itself is a metadata
- * artefact; downstream report/document generators carry their own
- * domain-level guards). M42 maintenance windows therefore do not
- * block facade-level export requests by default.
- * - Downloads are pure reads → no idempotency.
- * - Public diner payments / hotel structures are untouched.
+ *   - `/api/auth/me` remains the canonical context source.
+ *   - The facade is normalisation only — no shadow generation logic.
+ *   - POST goes through `WriteGuardService.guard` with
+ *     `category: null` (the export *request* itself is a metadata
+ *     artefact; downstream report/document generators carry their own
+ *     domain-level guards). M42 maintenance windows therefore do not
+ *     block facade-level export requests by default.
+ *   - Downloads are pure reads → no idempotency.
+ *   - Public diner payments / hotel structures are untouched.
  */
 @Controller('exports')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)

@@ -6,7 +6,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { api, as, pinSignIn, REPO, terminal, venuePerson } from "../t8/support";
 
 /**
- * K3 part 3: every old address opens the screen that does its job now, as the person it belongs to,
+ * Every old address opens the screen that does its job now, as the person it belongs to,
  * on the same order when the address names one. Two open orders share one table, each with its own
  * dish, so "the same order" is checked by what the screen shows, not only by the URL.
  * Results (addresses, landing paths, the dish seen: no PIN, password or token) go to reports/K3/.

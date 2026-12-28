@@ -91,7 +91,7 @@ export async function mainItemId(): Promise<string> {
   return hit.id;
 }
 
-/** The waiter's own open tables: T1's fixture numbers, or the demo venue's (waiter1 holds M01…M15). */
+/** The waiter's own open tables: the fixture numbers, or the demo venue's (waiter1 holds M01…M15). */
 export const WAITER_OWN_TABLES = () => (onVenue() ? ["M01", "M04", "M07", "M09", "M12", "M15"] : ["2", "6", "9", "12", "17"]);
 
 const pins = new Map<Person, string>();

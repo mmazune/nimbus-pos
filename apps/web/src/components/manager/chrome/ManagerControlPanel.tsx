@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils/cn";
 /**
  * The control-panel row ( (d)) — the single most reusable primitive in
  * the whole Odoo reference (`docs/direction/v3/reference/odoo/`, screenshots
- * 05/12/17): `[New] [secondary] Title ⚙ [search] 1-25/312 ‹ › [views]`.
+ * 05/12/17): `[New] [secondary]  Title ⚙   [search]   1-25/312 ‹ ›   [views]`.
  *
  * Every slot is OPTIONAL and omitted (not disabled/greyed) when the surface
  * has nothing to back it — B1 mounts this on every Manager page with ONLY

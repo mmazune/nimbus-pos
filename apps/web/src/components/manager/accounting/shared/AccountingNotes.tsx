@@ -10,20 +10,20 @@ import type { FiscalPeriodStatus, PeriodCloseRunStatus } from "@/lib/accounting/
  * components so that no sub-phase has to remember to say them:
  *
  * - **Which scope a figure describes** (`AccountingScopeNote`). Four accounting
- * surfaces are organisation-level BY DESIGN — `periods`, `period-close-runs`,
- * `posting-source-maps` and `tax-config` have no `branch_id` column at all,
- * or never stamp one. Backend gap batch 2 ruled that B5 must LABEL them, not
- * "fix" them, and a branch-labelled workspace that silently shows org-wide
- * numbers is exactly the untruth PC-03 was about.
+ *   surfaces are organisation-level BY DESIGN — `periods`, `period-close-runs`,
+ *   `posting-source-maps` and `tax-config` have no `branch_id` column at all,
+ *   or never stamp one. Backend gap batch 2 ruled that B5 must LABEL them, not
+ *   "fix" them, and a branch-labelled workspace that silently shows org-wide
+ *   numbers is exactly the untruth PC-03 was about.
  * - **That this role cannot write** (`AccountingReadOnlyNote`). Manager holds
- * 15 read strings and zero writes (PC-01/PC-02). The owner's ruling is that
- * no write affordance renders — not even disabled — so where an Odoo user
- * would reach for `New` / `Post` / `Approve` / `Match`, this names the action
- * in prose instead.
+ *   15 read strings and zero writes (PC-01/PC-02). The owner's ruling is that
+ *   no write affordance renders — not even disabled — so where an Odoo user
+ *   would reach for `New` / `Post` / `Approve` / `Match`, this names the action
+ *   in prose instead.
  * - **That a count came from a bare array** (`AccountingUnpaginatedNote`).
- * PC-06: ten list routes return a bare JSON array with no `total`. The array
- * IS the complete result set, so its length is exact — but it is a CLIENT
- * count, and the rule stands: never present one as a server total.
+ *   PC-06: ten list routes return a bare JSON array with no `total`. The array
+ *   IS the complete result set, so its length is exact — but it is a CLIENT
+ *   count, and the rule stands: never present one as a server total.
  */
 
 export function AccountingScopeNote({ scope }: { scope: "branch" | "organization" }) {

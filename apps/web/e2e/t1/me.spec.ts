@@ -4,7 +4,7 @@ import { ensureFloorFixture } from "./floor-fixture";
 import { apiCall, expectRules, makePins, pageRules, pinSignIn, saveJson, shot, mainItemId } from "./support";
 
 /**
- * T1 phase 3: Me for waiter, cashier and supervisor (drawing Waiter-Me), by PIN.
+ * Me for waiter, cashier and supervisor (drawing Waiter-Me), by PIN.
  * Fixture database (T1_FLOOR_FIXTURE=1).
  */
 test.skip(process.env.T1_FLOOR_FIXTURE !== "1", "needs the fixture database (T1_FLOOR_FIXTURE=1)");

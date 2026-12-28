@@ -82,7 +82,7 @@ export type OrderAction =
  *
  * Buttons the list does not name (T8 decisions 3–5):
  * - before the first line there is no order and so no list: ordering follows `pos:orders:write`
- * and nothing else is offered;
+ *   and nothing else is offered;
  * - Change waiter is the transfer route (`TRANSFER_TABLE`), shown to supervisor and manager only;
  * - Hand over is the waiter's own `ADD_ITEMS`; table status is the table's key, not the order's.
  */

@@ -151,6 +151,13 @@ cmd = ["corepack", "pnpm@8.15.0", "db:seed"]
 # to compile (this one, or a `git archive` of an older commit with node_modules linked in) and the
 # output folder, both outside the repo for the old one. Two builds, before and after a comment-only
 # change, must be identical (diff -r).
+# The same files linted at another root (an older commit's archive), to tell an error a change made
+# from one that was there before. Args after --: the root, then paths under apps/api.
+[tasks.api-eslint-at]
+description = "eslint (never --fix) in <root>/apps/api; args: <root> <paths under apps/api>"
+weight = 1
+cmd = ["sh", "-c", "cd \"$1/apps/api\" && shift && exec ./node_modules/.bin/eslint --format unix \"$@\"", "api-eslint-at"]
+
 [tasks.api-js-nocomments]
 description = "tsc of <root>/apps/api (tsconfig.build.json) with removeComments, no maps, into <out>; args: <root> <out>"
 weight = 1

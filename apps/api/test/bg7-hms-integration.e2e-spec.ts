@@ -10,11 +10,11 @@ import { testSubscription } from './support/k4-test-subscription';
  *
  * Validates the inbound API-key auth path and the read-only /api/hms/*
  * façade. Covers:
- * - 401 with no key, bad key, revoked key, expired key
- * - org-wide key sees all branches
- * - branch-scoped key forces filter (cannot see other branches)
- * - whoami / branches / orders list / payments / sales summary / shifts
- * - access logs are written and visible via /api/hms/access-logs
+ *   - 401 with no key, bad key, revoked key, expired key
+ *   - org-wide key sees all branches
+ *   - branch-scoped key forces filter (cannot see other branches)
+ *   - whoami / branches / orders list / payments / sales summary / shifts
+ *   - access logs are written and visible via /api/hms/access-logs
  *
  * Requires `pnpm db:seed` (M39 owner role + BG7 marker).
  */

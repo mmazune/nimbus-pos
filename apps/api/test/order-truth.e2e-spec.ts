@@ -10,10 +10,10 @@ assertDisposableEventDb();
 
 /**
  * "Table 12's evening": one table, one seated reservation, four things the old code got wrong.
- * 1. 19:42 kitchen food is sent -> a kitchen ticket.
- * 2. 20:15 drinks are added and sent -> the BAR gets its own ticket (it got nothing before).
- * 3. The guest sends back the wings -> a supervisor voids that one line.
- * 4. The guest pays cash with change -> the order closes, the table frees, the reservation completes.
+ *  1. 19:42 kitchen food is sent -> a kitchen ticket.
+ *  2. 20:15 drinks are added and sent -> the BAR gets its own ticket (it got nothing before).
+ *  3. The guest sends back the wings -> a supervisor voids that one line.
+ *  4. The guest pays cash with change -> the order closes, the table frees, the reservation completes.
  */
 describe('E1 order truth (e2e)', () => {
   let app: INestApplication;

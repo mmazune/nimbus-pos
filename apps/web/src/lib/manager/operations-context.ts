@@ -26,17 +26,17 @@ import { managerQueryKey } from "@/lib/manager/state";
  * Performance contract (CLAUDE.md §15):
  *
  * - **One query per surface.** Orders = 1 list read; a selected row adds exactly
- * 1 detail read. Reservations = 1 read. Tables = 1 query that fans out to the
- * 3 canonical Floor endpoints inside a single `queryFn`, so React Query sees
- * one cache entry and one refetch, not three.
+ *   1 detail read. Reservations = 1 read. Tables = 1 query that fans out to the
+ *   3 canonical Floor endpoints inside a single `queryFn`, so React Query sees
+ *   one cache entry and one refetch, not three.
  * - **No polling.** Operations is oversight, not a service screen — a manager
- * reading a list does not need a 60s heartbeat, and a background poll on three
- * surfaces would triple the traffic B2 was tuned for. Refetch is on mount and
- * on explicit user action only.
+ *   reading a list does not need a 60s heartbeat, and a background poll on three
+ *   surfaces would triple the traffic B2 was tuned for. Refetch is on mount and
+ *   on explicit user action only.
  * - **Every key is `["manager", …, branchId]`** via `managerQueryKey`, so the
- * existing narrow branch-switch invalidation re-scopes these surfaces with no
- * new invalidation code, and a stale branch's rows can never paint under a new
- * branch's name.
+ *   existing narrow branch-switch invalidation re-scopes these surfaces with no
+ *   new invalidation code, and a stale branch's rows can never paint under a new
+ *   branch's name.
  */
 
 /** Lists are user-driven; a page that has not changed does not need re-reading. */

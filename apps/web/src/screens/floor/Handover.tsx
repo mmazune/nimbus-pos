@@ -1,8 +1,8 @@
 /**
  * Hand-overs (T2 E3; drawings Handover-Offer and Handover-Accept).
- * HandoverOfferSheet "Hand over your tables": every open table of mine to one colleague, who accepts.
- * useIncomingHandover the colleague's Floor asks every few seconds whether a hand-over waits for them,
- * and shows it: "Amina K. offers you 6 tables", Say no or Accept.
+ *   HandoverOfferSheet  "Hand over your tables": every open table of mine to one colleague, who accepts.
+ *   useIncomingHandover the colleague's Floor asks every few seconds whether a hand-over waits for them,
+ *                       and shows it: "Amina K. offers you 6 tables", Say no or Accept.
  * Colleagues are the people holding tables now (a waiter can read the open orders, not a staff list);
  * someone on shift with no table yet is not offered (listed in the T5 report).
  */

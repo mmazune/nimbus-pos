@@ -1,0 +1,14 @@
+folder                 c-base    c-now   t-base    t-now
+apps/api/src              524      143       41       10
+apps/api/test             158       73       78       29
+apps/web/src              818      378        0        0
+apps/web/scripts           99       73        0        0
+apps/web/e2e              378      192       30       17
+packages/db                42        1        0        0
+tools                      23       14        0        0
+deploy                      4        2        0        0
+
+c = comment lines naming a milestone (T.., K.., J1, RF.., B.., Prompt .., Track ..); t = test titles naming one.
+base = f5502b32; now = the tree at the part 4 (rest) commit. prisma/models, schema.prisma and migrations are not counted (D13).
+What is left is a name in the middle of a sentence, or a line the tool refused because the rewrite would be damaged.
+Script: the pattern lives in the report.

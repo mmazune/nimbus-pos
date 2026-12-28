@@ -9,12 +9,12 @@ import { PrismaService } from '../src/common/prisma';
  * BG4.B — POS Order Handoff Operations (e2e).
  *
  * Covers the six new endpoints under /api/pos/orders/*:
- * 1. POST /:id/split-bill (non-physical bill split)
- * 2. POST /:id/split-items (physical split → child order)
- * 3. POST /merge (absorb source into target)
- * 4. POST /:id/transfer-table
- * 5. POST /:id/transfer-server
- * 6. POST /:id/move-items
+ *   1. POST /:id/split-bill        (non-physical bill split)
+ *   2. POST /:id/split-items       (physical split → child order)
+ *   3. POST /merge                 (absorb source into target)
+ *   4. POST /:id/transfer-table
+ *   5. POST /:id/transfer-server
+ *   6. POST /:id/move-items
  *
  * Plus permission denial (Chef → 403), validation failures, conflict
  * states (closed/voided orders) and idempotency replay against the

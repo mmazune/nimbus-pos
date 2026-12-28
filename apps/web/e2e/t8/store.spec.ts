@@ -1,5 +1,5 @@
 /**
- * T8 phase 5 — the store keeper's screens at both sizes: Requests (sign in with a PIN lands here),
+ * The store keeper's screens at both sizes: Requests (sign in with a PIN lands here),
  * Stock with minimum and fill-to (set here), Take out, Receive a delivery (in full and dearer),
  * Count (blind) and To buy. Each beside its drawing, measured by rule 10; the delivery and the
  * levels are checked on the server. ("Twelve buns short" and the burger chain prove the rest.)
@@ -42,7 +42,7 @@ for (const s of SIZES) {
 
     // Stock: tomatoes in the main store; set minimum 5 kg and fill-to 12 kg.
     await page.goto("/store/stock");
-    // T11: with one store there is no chooser, only its name.
+    // With one store there is no chooser, only its name.
     if (await page.getByRole("group", { name: "Stores" }).count()) await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
     await page.getByRole("button", { name: /^Tomatoes/ }).first().click();
     const item = page.locator('[data-store-item="Tomatoes"]');
@@ -85,7 +85,7 @@ for (const s of SIZES) {
 
     // Count (blind) and To buy.
     await page.goto("/store/count");
-    // T11: with one store there is no chooser, only its name.
+    // With one store there is no chooser, only its name.
     if (await page.getByRole("group", { name: "Stores" }).count()) await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
     await shot8(page, `phase5-Store-Count-start-${s.tag}.png`);
     await rule10(page, `Store-Count start ${s.tag}`, log);

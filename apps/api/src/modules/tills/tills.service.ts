@@ -484,7 +484,7 @@ export class TillsService implements OnModuleInit {
    * - safeDrops: CashMovement rows of type SAFE_DROP for this till session
    * - cashPickups: CashMovement rows of type CASH_PICKUP for this till session
    * - refundCashOut: completed refunds in the branch during the till session's open period
-   * (assumes cash refunds — all refunds counted for simplicity since provider tracking is pending)
+   *   (assumes cash refunds — all refunds counted for simplicity since provider tracking is pending)
    * - paidOut: CashMovement rows of type PAID_OUT for this till session
    */
   async computeExpectedCash(

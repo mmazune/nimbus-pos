@@ -48,7 +48,7 @@ function formatDetailsJson(details: unknown): string {
  * Review → Posting errors (list+detail), **write-enabled by
  * **. `GET /accounting/posting-errors` +
  * `GET /accounting/posting-errors/:id` +
- * `PATCH.../:id/resolve` + `PATCH.../:id/dismiss`.
+ * `PATCH .../:id/resolve` + `PATCH .../:id/dismiss`.
  *
  * 🟢 **B5.4-D1 was fixed at the backend in backend gap batch 4**
  * — `PATCH /accounting/posting-errors/:id/resolve` and `.../dismiss` are real

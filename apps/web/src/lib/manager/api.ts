@@ -6,10 +6,10 @@ import { apiRequest } from "@/lib/api/client";
  * Only two, and both are M-P0-verified GREEN with a permission the Manager holds:
  *
  * - `GET /api/reports/catalog` — 37 entries with truthful IMPLEMENTED (24) /
- * CONDITIONAL (1) / PENDING_LATER (12) statuses. This is the honest
- * generator-availability source (MANAGER-GAP-008), not a guess.
+ *   CONDITIONAL (1) / PENDING_LATER (12) statuses. This is the honest
+ *   generator-availability source (MANAGER-GAP-008), not a guess.
  * - `GET /api/devices` — branch-scoped, `{data, total, page, pageSize}`; verified live
- * to re-scope on `X-Branch-Id` (Tapas POS 1 vs Rooftop POS 1).
+ *   to re-scope on `X-Branch-Id` (Tapas POS 1 vs Rooftop POS 1).
  *
  * Deliberately NOT called here: `/api/tills` and `/api/shifts` (they do not exist —
  * MP0-02) and `/api/approvals` (only partly branch-scoped — MP0-05, handled in M-P2).

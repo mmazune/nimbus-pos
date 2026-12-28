@@ -1,4 +1,4 @@
-// T10 — Done-when 4: the words no back-office screen may show. Used by the sweep and the specs.
+// Done-when 4: the words no back-office screen may show. Used by the sweep and the specs.
 // T12 added the 24 report routes, day close and the new settings pages to the sweep (rule 23).
 export const REPORT_KEYS = "day till sales-by-item sales-by-hour sales-by-waiter payments-by-method voids discounts refunds exceptions approvals ticket-times sold-out stock-on-hand to-buy stock-movements requests waste staff-meals count-differences used-against-sold cost-and-margin purchases bookings".split(" ");
 const MANAGER_REPORTS = REPORT_KEYS.map((k) => `manager/reports/${k}`);

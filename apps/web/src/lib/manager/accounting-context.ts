@@ -37,19 +37,19 @@ import { managerQueryKey } from "@/lib/manager/state";
  * Performance contract (CLAUDE.md §15, and the same shape B2 committed to):
  *
  * - **Nine bounded requests**, issued once per branch on mount. Nothing fans out
- * per card, per row or per render.
+ *   per card, per row or per render.
  * - Every key is `["manager", "accounting-<surface>", branchId]` via
- * `managerQueryKey`, so a branch switch re-scopes through the existing NARROW
- * `invalidateQueries({ queryKey: ["manager"] })` in `ManagerBranchProvider` and
- * one branch's money can never paint under another branch's name.
+ *   `managerQueryKey`, so a branch switch re-scopes through the existing NARROW
+ *   `invalidateQueries({ queryKey: ["manager"] })` in `ManagerBranchProvider` and
+ *   one branch's money can never paint under another branch's name.
  * - **Polled, not streamed.** There is no SSE client in this app and none is
- * added here (MP0-07 / NG-14 → Track C-04). The interval is deliberately
- * SLOWER than the Overview's 60s: accounting balances move on the timescale of
- * invoices and bills, not orders, so polling them every minute would be traffic
- * without information.
+ *   added here (MP0-07 / NG-14 → Track C-04). The interval is deliberately
+ *   SLOWER than the Overview's 60s: accounting balances move on the timescale of
+ *   invoices and bills, not orders, so polling them every minute would be traffic
+ *   without information.
  * - Each card owns its own query, so one failing endpoint degrades ONE card
- * rather than blanking the page — and a failed card shows its error state,
- * never a stale or zeroed figure.
+ *   rather than blanking the page — and a failed card shows its error state,
+ *   never a stale or zeroed figure.
  */
 
 /** 5 minutes. Accounting balances change on a document cadence, not a service one. */

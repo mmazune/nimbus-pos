@@ -12,12 +12,12 @@ import { Prisma } from '@prisma/client';
  * already on the wire.
  *
  * The contract is now:
- * * DEFAULT (no `view` parameter) — the SAFE projection, for every caller including
- * Owner. Compensation, bank/tax-adjacent and personal fields are never selected from
- * the database, so they cannot be returned by accident.
- * * `?view=full` — the historical full payload, allowed ONLY for a token holding
- * `pos:hr:compensation:read` (the existing compensation-grade permission that already
- * gates `GET /api/hr/compensation-profiles`). No new permission was invented or seeded.
+ *   * DEFAULT (no `view` parameter) — the SAFE projection, for every caller including
+ *     Owner. Compensation, bank/tax-adjacent and personal fields are never selected from
+ *     the database, so they cannot be returned by accident.
+ *   * `?view=full` — the historical full payload, allowed ONLY for a token holding
+ *     `pos:hr:compensation:read` (the existing compensation-grade permission that already
+ *     gates `GET /api/hr/compensation-profiles`). No new permission was invented or seeded.
  *
  * `pos:hr:compensation:read` is held by Owner and Accountant only, never Manager (its line in
  * packages/db/prisma/rights.ts), so `?view=full` answers 403 to a Manager. What this module

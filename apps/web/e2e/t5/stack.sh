@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T5 — one browser run on a fresh demo venue, from one shell, with no credential in any file.
+# One browser run on a fresh demo venue, from one shell, with no credential in any file.
 #
 #   apps/web/e2e/t5/stack.sh <command…>       e.g.  stack.sh npx playwright test e2e/t5 --project=t5-1280
 #

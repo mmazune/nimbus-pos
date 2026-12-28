@@ -54,7 +54,7 @@ import { managerQueryKey } from "@/lib/manager/state";
  * dividing line `scripts/manager-b5-assertions.ts` uses to scope the write
  * ban to exactly the seven B5.6 surfaces. Same contract as every other
  * accounting surface file otherwise: every key is
- * `["manager", "accounting-<surface>", branchId,...params]` via
+ * `["manager", "accounting-<surface>", branchId, ...params]` via
  * `managerQueryKey`, reads are NOT polled (`refetchInterval: false` — a list a
  * manager is actively editing should not reshuffle under them), and every
  * mutation invalidates only its OWN surface's query-key prefix — never a

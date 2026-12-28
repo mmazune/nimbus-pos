@@ -937,7 +937,7 @@ describe('AccountsPayable (e2e)', () => {
       const after = await prisma.vendorBill.count({ where: { recurringProfileId } });
       expect(after).toBe(2);
 
-      //...and the two bills cover DIFFERENT cycles.
+      // ...and the two bills cover DIFFERENT cycles.
       const bills = await prisma.vendorBill.findMany({
         where: { recurringProfileId },
         select: { dueDate: true },

@@ -32,7 +32,7 @@ test.describe.serial("Supervisor Reservations — seated & manual completion", (
     await page.getByRole("tab", { name: /seated/i }).click();
     await openReservationByName(page, res.customerName);
 
-    // T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+    // The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
     await page.getByRole("button", { name: "Complete booking" }).click();
     await expect(page.getByText("Booking completed.").first()).toBeVisible();
 

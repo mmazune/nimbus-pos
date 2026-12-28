@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T6 — proof that the corrected E1 migration applies to a database built by the pre-E1 code
+# Proof that the corrected E1 migration applies to a database built by the pre-E1 code
 # with lines already on two kitchen tickets, and stamps the right sent times.
 #
 #   tools/probes/e1-correction-proof.sh <old-worktree> <new-worktree>

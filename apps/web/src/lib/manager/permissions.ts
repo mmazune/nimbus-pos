@@ -10,9 +10,9 @@ import type { AuthMeResponse } from "@/lib/auth/types";
  * documented Manager API-matrix permission strings are HELD. Crucially it ALSO holds
  * strings the approved MVP explicitly forbids the UI from exposing:
  *
- * pos:hr:contracts:read, pos:hr:contracts:create, pos:hr:compensation:read,
- * pos:hr:positions:read, tenancy:membership:manage, devices:status:write,
- * pos:receipt:read / reprint / send, audit:read, approvals:read, approvals:decide
+ *   pos:hr:contracts:read, pos:hr:contracts:create, pos:hr:compensation:read,
+ *   pos:hr:positions:read, tenancy:membership:manage, devices:status:write,
+ *   pos:receipt:read / reprint / send, audit:read, approvals:read, approvals:decide
  *
  * A `hasPermission()`-driven UI would therefore happily open payroll-adjacent and
  * out-of-scope surfaces, because the backend says "yes". **Every Manager MVP
@@ -23,9 +23,9 @@ import type { AuthMeResponse } from "@/lib/auth/types";
  * Rules for future phases:
  * - Never replace `isManagerSurfaceAllowed()` with a permission lookup.
  * - Adding a surface requires an owner decision recorded in
- * `MANAGER_APPROVAL_DECISIONS.md`, not merely a permission that happens to be held.
+ *   `MANAGER_APPROVAL_DECISIONS.md`, not merely a permission that happens to be held.
  * - `permissions` below is documentation of the backing route's guard (for the API
- * matrix), NOT the gate.
+ *   matrix), NOT the gate.
  */
 
 export type ManagerSurfaceKey =

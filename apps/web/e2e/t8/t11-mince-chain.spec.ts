@@ -1,5 +1,5 @@
 /**
- * T11 phase 6 — "Mince runs out", through the screens, on the demo venue, on two terminals at once.
+ * "Mince runs out", through the screens, on the demo venue, on two terminals at once.
  *
  *  A plain burger takes 150 g of mince; the kitchen store holds 1,050 g (7 burgers).
  *  1. Waiter A sends four burgers: both terminals show "3 left" (the low mark is 5).
@@ -79,7 +79,7 @@ async function freeTable(not: string[] = []): Promise<{ id: string; label: strin
 
 /** The item's tile on the order screen (the search finds it on any group). */
 async function findItem(page: Page, words: string, name: RegExp) {
-  // As T8's chains do: on a phone the field is on the screen; on a terminal it opens from the header.
+  // As the chains do: on a phone the field is on the screen; on a terminal it opens from the header.
   const box = page.getByRole("textbox", { name: "Search the whole menu" });
   const opener = page.getByRole("button", { name: "Search the whole menu" });
   if (PHONE) await expect(box).toBeVisible();
@@ -124,7 +124,7 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
   // Levels are whole base units: grams for a weight.
   if (have < 1050) await api(await m(), "POST", "/stock/opening", { inventoryItemId: mince, amount: String(1050 - have), unit: "g", storeId: kitchenId });
   else if (have > 1050) {
-    // Another case on this venue left more (T8's burger chain): a spot count by the manager sets it.
+    // Another case on this venue left more (the burger chain): a spot count by the manager sets it.
     const count = await api<Json>(await m(), "POST", "/stock-counts", { storeId: kitchenId, kind: "SPOT", blind: true, inventoryItemIds: [mince] });
     await api(await m(), "PUT", `/stock-counts/${count.id}/lines/${mince}`, { amount: "1050", unit: "g" });
     // The difference is above the venue's limit, so the manager writes a note before it closes.
@@ -136,7 +136,7 @@ test("Mince runs out, through the screens, on two terminals at once", async ({ b
   const burger = await plainBurger();
   await api(await m(), "POST", `/inventory/recipes/${burger.id}`, { ingredients: [{ inventoryItemId: mince, qtyPerUnit: "150", unit: "g" }, { inventoryItemId: bun, qtyPerUnit: "1", unit: "piece" }] });
   await api(await m(), "PATCH", `/menu/items/${burger.id}/sold-as`, { soldAs: "RECIPE" });
-  // The venue warns (T9's default); the burger keeps the venue's mode and the low mark of 5.
+  // The venue warns (the default); the burger keeps the venue's mode and the low mark of 5.
   await api(await m(), "PATCH", "/settings", { stockAvailabilityMode: "WARN" });
   await api(await m(), "PUT", `/menu/items/${burger.id}/stock-mode`, { mode: null, lowServings: 5 });
 

@@ -44,11 +44,11 @@ import { describeRequest, REQUEST_ICON, REQUEST_WORD, RequestPanel, requestSince
  * Approvals (T1 phase 5, drawing Supervisor-Approvals) on the approval routes
  * that exist, through the 5A contract (fetchNeedsAction, fetchTerminalPage and
  * each domain's own decision call):
- * Discount Approve / Decline (reason); approve is blocked once the order has
- * taken money, and says so when you asked for it yourself
- * Leave Approve / Decline
- * Shift swap Decline only — approving cannot change the roster (Outcome C)
- * Alert Acknowledge, then Mark resolved (notes)
+ *   Discount     Approve / Decline (reason); approve is blocked once the order has
+ *                taken money, and says so when you asked for it yourself
+ *   Leave        Approve / Decline
+ *   Shift swap   Decline only — approving cannot change the roster (Outcome C)
+ *   Alert        Acknowledge, then Mark resolved (notes)
  * Waiting = what needs a decision now; Done today = decided since midnight (leave,
  * swaps and alerts; discounts have no branch-wide list once decided).
  * the requests for approval (till differences, refunds after the day, take-outs

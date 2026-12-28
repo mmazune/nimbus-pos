@@ -52,8 +52,8 @@ const RECONCILIATION_PIPELINE_LABELS = RECONCILIATION_PIPELINE.map(titleCaseAcco
 /**
  * Bank → Reconciliation (list+detail read), **write-enabled by
  * **. `GET /accounting/reconciliation` +
- * `GET /accounting/reconciliation/:id` + `PATCH.../:id/match` +
- * `PATCH.../:id/skip` + `POST.../:id/complete`.
+ * `GET /accounting/reconciliation/:id` + `PATCH .../:id/match` +
+ * `PATCH .../:id/skip` + `POST .../:id/complete`.
  *
  * Nimbus's honest analogue of Odoo's match/skip/complete workbench
  * shipped it read-only because Manager held `:read` but neither `:match` nor

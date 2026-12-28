@@ -77,7 +77,7 @@ async function ensureMenu(token: string) {
   const list = (await must(token, "GET", "/api/menu/items")) as Json[] | Json;
   const rows: Json[] = Array.isArray(list) ? list : list.data ?? [];
   const item = async (name: string, price: number, itemType: "FOOD" | "DRINK", station: string, browseGroupId: string): Promise<Json> => {
-    // The demo venue sells its own "Beef burger" at another price (T5): reuse only an item at this price.
+    // The demo venue sells its own "Beef burger" at another price: reuse only an item at this price.
     let it: Json | undefined = rows.find((r) => r.name === name && Number(r.price) === price);
     if (!it) {
       it = (await must(token, "POST", "/api/menu/items", { name, price, itemType, station, categoryId: cat.id })) as Json;
@@ -111,7 +111,7 @@ async function ensureMenu(token: string) {
   const mgs = (await must(token, "GET", "/api/menu/modifier-groups")) as Json[];
   const mg = async (name: string, body: Json, options: Array<[string, string?]>): Promise<Json> => {
     // Reuse a group only when it holds the fixture's own options: the demo venue has groups with the
-    // same names and other options (T5), and the evening's money depends on these exact choices.
+    // same names and other options, and the evening's money depends on these exact choices.
     let g: Json | undefined = mgs.find(
       (x) => (x.name === name || x.name === `${name} (house)`) && (!Array.isArray(x.options) || options.every(([opt]) => x.options.some((o: Json) => o.name === opt))),
     );

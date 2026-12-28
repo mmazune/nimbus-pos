@@ -12,11 +12,11 @@ import {
  * a token whose key id is retired, unknown or missing is refused.
  *
  * Settings (names only; the values live in the server's environment, never in a file):
- * JWT_SIGNING_KEY the private key, PEM (EC P-256 → ES256, or RSA → RS256)
- * JWT_SIGNING_KID its key id, written into every token's header
- * JWT_VERIFY_KEYS JSON {"<kid>": "<public PEM>", …}: the keys still trusted. The signing
- * key's own public half is always trusted and need not be listed
- * JWT_RETIRED_KIDS comma-separated key ids that are refused even if still listed
+ *   JWT_SIGNING_KEY      the private key, PEM (EC P-256 → ES256, or RSA → RS256)
+ *   JWT_SIGNING_KID      its key id, written into every token's header
+ *   JWT_VERIFY_KEYS      JSON {"<kid>": "<public PEM>", …}: the keys still trusted. The signing
+ *                        key's own public half is always trusted and need not be listed
+ *   JWT_RETIRED_KIDS     comma-separated key ids that are refused even if still listed
  *
  * Rotation: add the new key as JWT_SIGNING_KEY/KID and keep the old public key in
  * JWT_VERIFY_KEYS for one access-token lifetime (JWT_ACCESS_TTL), then remove it or name it in

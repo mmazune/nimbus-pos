@@ -4,14 +4,14 @@
 // 0. every key a route, a code check or a report asks for, and every seeded key, has its line
 // in rights.ts (the file is read on its own here, so a deleted line is seen even though the
 // seed, reading the same file, would no longer make its row).
-// 1. every seeded key is checked by a route's PermissionGuard, by a check in code
-// (CODE_CHECKS, each proven against its file), or by a report of the report book;
+//   1. every seeded key is checked by a route's PermissionGuard, by a check in code
+//      (CODE_CHECKS, each proven against its file), or by a report of the report book;
 // or it is retired in rights.ts. A retired key that is checked is an error too.
 // 2. every key a route asks for has a seeded row, or is `no row` in rights.ts
-// (ops:* for Nimbus's own staff; hms:read:* is an API-key scope).
-// 3. every route with a key has PermissionGuard in its guard chain (a key without the guard
-// guards nothing).
-// 4. every route without a key matches ROUTES_WITHOUT_KEY.
+//      (ops:* for Nimbus's own staff; hms:read:* is an API-key scope).
+//   3. every route with a key has PermissionGuard in its guard chain (a key without the guard
+//      guards nothing).
+//   4. every route without a key matches ROUTES_WITHOUT_KEY.
 // Each check is also run on a planted fault inside the test, so it is seen red on every run.
 import * as fs from 'fs';
 import * as path from 'path';

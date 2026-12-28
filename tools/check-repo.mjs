@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// check:repo — K12 (26 Dec 2026). Keeps the repository light and the agent memory to one file.
-//
+// check:repo — K12. Keeps the repository light and the agent memory to one file.
 // Scans every file git would commit: tracked files plus untracked files that are not ignored
 // (`git ls-files --cached --others --exclude-standard`), so a fault is caught before it is added.
 // Exits 1 on:
@@ -11,7 +10,7 @@
 //                  CLAUDE.md anywhere but the root, .claude/CLAUDE.md included)
 //   claude-length  the root CLAUDE.md over 200 lines, or missing
 //   lint-fix       a package.json `lint*` script that rewrites files (`--fix`, `--write`): lint
-//                  reads, it never edits files nobody touched (T15 phase 2b (d))
+//                  reads, it never edits files nobody touched
 // Also fails when git cannot list the files or 0 files were listed.
 // A new root file or a big file is a decision: add it to the list below in the same change,
 // with the reason in the commit message.

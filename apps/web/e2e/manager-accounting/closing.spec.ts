@@ -16,7 +16,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.5 — Manager Accounting → Closing: Fiscal periods, Period close
+ * Manager Accounting → Closing: Fiscal periods, Period close
  * runs. List READS stay read-only (Period close runs has no write route at
  * all); Fiscal periods gained real create/open/close/lock controls in
  * **Track B5.7** (2026-08-22).
@@ -25,8 +25,8 @@ import {
  * `pos:accounting:periods:create` — a pre-existing M28-era grant the
  * 2026-08-20 permissions cutover never revoked. B5.5 disclosed the finding
  * and deliberately rendered no create control despite the token technically
- * permitting one. PERMS-2 (2026-08-21) made that grant deliberate (plus
- * `:open`/`:close`/`:lock`), and Track B5.7 built the controls on top of it —
+ * permitting one. PERMS-2 made that grant deliberate (plus
+ * `:open`/`:close`/`:lock`), and built the controls on top of it —
  * this spec's own C-27 test is INVERTED below to assert the controls exist,
  * not that they're absent.
  *
@@ -64,7 +64,7 @@ test.describe("Manager accounting — Fiscal periods", () => {
     await expect(page.getByText(/organisation-wide/i)).toBeVisible();
   });
 
-  test("INVERTED (Track B5.7) — the C-27 finding is still disclosed by name, and the screen now offers the real create control it grants", async ({
+  test("INVERTED — the C-27 finding is still disclosed by name, and the screen now offers the real create control it grants", async ({
     page,
   }) => {
     await managerLogin(page);
@@ -184,7 +184,7 @@ test.describe("Manager accounting — Period close runs", () => {
     await expect(page.getByText(/organisation-wide/i)).toBeVisible();
   });
 
-  test("the B5.5-F1 finding is disclosed — FAILED and PENDING are unreachable through the live API", async ({ page }) => {
+  test("F1 finding is disclosed — FAILED and PENDING are unreachable through the live API", async ({ page }) => {
     await managerLogin(page);
     await page.goto(ACCOUNTING_ROUTES.periodCloseRuns);
     await waitForManagerListSettled(page);
@@ -279,7 +279,7 @@ test.describe("Manager accounting — Period close runs", () => {
 
 /**
  * Read-only guarantee re-proven on Period close runs ONLY — Fiscal periods
- * is write-enabled by Track B5.7 (below); Period close runs still has no
+ * is write-enabled by (below); Period close runs still has no
  * write route at all (a close run is a byproduct of Close, not its own
  * writeable surface), so it keeps the original ban.
  */
@@ -324,13 +324,13 @@ test.describe("Manager accounting is read-only on Period close runs (Fiscal peri
 });
 
 /**
- * Track B5.7 (2026-08-22) — Fiscal periods write coverage. A fresh DRAFT
+ * Fiscal periods write coverage. A fresh DRAFT
  * period is created via the API (self-contained QA data, not committed
  * seed rows), then driven through its full lifecycle THROUGH THE REAL UI —
  * create is the only step exercised via API, so the spec proves the create
  * dialog too without a lifecycle-mutation race against itself.
  */
-test.describe.serial("Manager accounting — Fiscal periods write lifecycle (Track B5.7)", () => {
+test.describe.serial("Manager accounting — Fiscal periods write lifecycle", () => {
   test("create a period through the real dialog, then open, close and lock it through the UI", async ({ page }) => {
     await managerLogin(page);
     await page.goto(ACCOUNTING_ROUTES.fiscalPeriods);

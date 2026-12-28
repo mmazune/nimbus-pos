@@ -9,11 +9,11 @@ import { PrismaService } from '../src/common/prisma';
  * Reliability Rollout (e2e).
  *
  * Validates the BG3 facade behaviour across the risky write surfaces:
- * - Idempotency-Key replay & payload-mismatch conflict on shifts.open
- * - Idempotency does not create duplicate rows
- * - Maintenance window blocks inventory.adjustments with 423
- * - Training session short-circuits inventory.adjustments
- * - Permission denial path still works (chef → 403)
+ *  - Idempotency-Key replay & payload-mismatch conflict on shifts.open
+ *  - Idempotency does not create duplicate rows
+ *  - Maintenance window blocks inventory.adjustments with 423
+ *  - Training session short-circuits inventory.adjustments
+ *  - Permission denial path still works (chef → 403)
  *
  * Runs against the seeded Neon DB. Requires `pnpm db:seed` to have completed.
  * BG3 introduces NO new permissions, so existing role grants are sufficient.

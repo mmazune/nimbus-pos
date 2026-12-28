@@ -3,7 +3,7 @@ import { operationalIcons, operationalIconSizes, operationalIconWeights } from "
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The Odoo **C13 record-cog actions menu** (, reference screenshot
+ * The Odoo **C13 record-cog actions menu** (reference screenshot
  * `11-user-actions-cog-password.jpg`) — the ⚙ beside a record title that opens
  * the actions available on that record.
  *

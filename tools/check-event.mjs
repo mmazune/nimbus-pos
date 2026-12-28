@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // check:event — fails when source declares a field or column that could hold a
 // full card number, CVV, expiry or magnetic-stripe track data.
-//
 // Allowed on purpose: cardLast4, cardScheme, authCode, terminalId.
 // Scans: source under apps/, the schema (the models under packages/db/prisma/models/ and the
 // schema.prisma built from them), packages/db/prisma/migrations/.

@@ -1,10 +1,10 @@
 // Sold out, back on, a number left.
 // Pure transaction helpers shared by the menu availability endpoints and by the send path.
 // Rules (docs/direction/03-stock-stores-availability.md §6, sources 1 and 2 of R19):
-// * one row per menu item; no row = available, no number;
-// * a number is taken with a guarded UPDATE, so two sends in the same instant cannot both
-// take the last one; reaching zero marks the item sold out (source COUNT);
-// * crossing `lowAt` writes a LOW log row; every change writes an append-only log row.
+//   * one row per menu item; no row = available, no number;
+//   * a number is taken with a guarded UPDATE, so two sends in the same instant cannot both
+//     take the last one; reaching zero marks the item sold out (source COUNT);
+//   * crossing `lowAt` writes a LOW log row; every change writes an append-only log row.
 import {
   Prisma,
   MenuAvailabilityChange,

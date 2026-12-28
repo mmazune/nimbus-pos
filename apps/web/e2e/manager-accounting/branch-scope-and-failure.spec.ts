@@ -13,7 +13,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.1 — branch re-scoping (the visible proof that backend gap batch 2's
+ * Branch re-scoping (the visible proof that backend gap batch 2's
  * PC-03 fix reached the UI) and fail-closed card states.
  */
 test.describe("Accounting re-scopes on a branch switch", () => {

@@ -504,7 +504,7 @@ export function sumJournalLineAmounts(
 }
 
 /**
- * 🔴 C-25 fail-safe (, found by this pass): `getJournal` resolves by
+ * 🔴 C-25 fail-safe: `getJournal` resolves by
  * `{id, orgId}` alone — no branch predicate — unlike every other accounting
  * detail route in this registry. A journal id copied from one branch's list
  * is still readable by id under a DIFFERENT branch's `X-Branch-Id` header.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T8 — one browser run on a fresh demo venue, on the owner's Mac (docs/prompts/LOCAL-RUN.md).
+# One browser run on a fresh demo venue, on the owner's Mac (docs/prompts/LOCAL-RUN.md).
 #
 #   apps/web/e2e/t8/stack.sh <command…>   e.g. stack.sh npx playwright test e2e/t8 --project=vp-1440x900
 #
@@ -21,8 +21,8 @@ root="$(cd "$(dirname "$0")/../../../.." && pwd)"
 cd "$root"
 
 PG="postgresql://postgres@127.0.0.1:55432"
-# J1: STACK_API_PORT, STACK_WEB_PORT and STACK_TRACK choose the ports and the database's track name
-# (J1 runs on API :4400, web :3400, databases nimbus_event_j1_*). The defaults are T8's own.
+# STACK_API_PORT, STACK_WEB_PORT and STACK_TRACK choose the ports and the database's track name
+# (J1 runs on API :4400, web :3400, databases nimbus_event_j1_*). The defaults are its own.
 ap="${STACK_API_PORT:-4100}"; wp="${STACK_WEB_PORT:-3100}"; trk="${STACK_TRACK:-t8}"
 case "$trk" in *[!a-z0-9]*) echo "t8-stack: STACK_TRACK a-z 0-9 only" >&2; exit 1 ;; esac
 if curl -s -o /dev/null "http://localhost:$ap/api/health"; then
@@ -69,7 +69,7 @@ export T8_DB_URL="$DATABASE_URL"
 unset DATABASE_URL DIRECT_DATABASE_URL
 echo "t8-stack: API pid $api_pid on :$ap, branch $branch" >&2
 
-# T8 decision 3: a Chromium of T8's own. Another session's `playwright install` removed the shared
+# T8 decision 3: a Chromium of its own. Another session's `playwright install` removed the shared
 # copy mid-run, so the browser lives where no other session's install will tidy it away.
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright-t8}"
 export PW_API_URL="http://localhost:$ap" PW_BRANCH_ID="$branch" T5_SIGNIN T5_DB="$db"

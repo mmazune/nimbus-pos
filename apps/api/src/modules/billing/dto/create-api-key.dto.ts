@@ -11,10 +11,10 @@ export class CreateApiKeyDto {
 
     /**
      * Optional branch restriction.
-     * - Omit / null → org-wide key (sees ALL branches in the org)
-     * - Set → key restricted to a single branch (HMS will only
-     * see orders / payments / reservations / etc. for
-     * this branch through `/api/hms/*`).
+     *   - Omit / null  → org-wide key (sees ALL branches in the org)
+     *   - Set           → key restricted to a single branch (HMS will only
+     *                     see orders / payments / reservations / etc. for
+     *                     this branch through `/api/hms/*`).
      */
     @IsOptional()
     @IsString()

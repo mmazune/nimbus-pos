@@ -10,13 +10,13 @@
  * live decisions land in Prompt 5B2).
  *
  * Queue model (all bounded, no browser storms):
- * - NEEDS ACTION: one bounded (≤100) needs-action fetch per domain, merged for
- * "All", client-paginated for display. Counts come from those bounded sets /
- * server totals — never a full-list count fetch.
- * - RESOLVED / HISTORY: server-paginated terminal windows for leave / shift-swap /
- * anomaly. **Discounts have NO branch-wide list endpoint** (SUP-RG-035), so
- * discount Resolved/History is not a branch-wide queue — the UI omits discount
- * from those scopes and shows truthful "available from the related order" copy.
+ *  - NEEDS ACTION: one bounded (≤100) needs-action fetch per domain, merged for
+ *    "All", client-paginated for display. Counts come from those bounded sets /
+ *    server totals — never a full-list count fetch.
+ *  - RESOLVED / HISTORY: server-paginated terminal windows for leave / shift-swap /
+ *    anomaly. **Discounts have NO branch-wide list endpoint** (SUP-RG-035), so
+ *    discount Resolved/History is not a branch-wide queue — the UI omits discount
+ *    from those scopes and shows truthful "available from the related order" copy.
  */
 
 import { apiRequest, ApiError } from "@/lib/api/client";

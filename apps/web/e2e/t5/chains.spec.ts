@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { api, as, ensureLambChops, openTable, pinSignIn, rule10, saveJson, shot, tableByLabel, terminal } from "./support";
 
 /**
- * T5 phase 6 — the chains, as real people, on the demo venue (fresh each run through stack.sh).
+ * The chains, as real people, on the demo venue (fresh each run through stack.sh).
  * Every chain runs with the waiters at 1280 × 800 and again at 390 × 844; the chef and the
  * supervisor work at 1280 × 800. Each size uses its own free tables.
  */

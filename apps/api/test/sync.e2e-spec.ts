@@ -8,13 +8,13 @@ import { PrismaService } from '../src/common/prisma';
  * Reliability Layer (Idempotency + Sync Jobs + Conflicts) — e2e
  *
  * Validates:
- * - POST /sync/replay creates a SyncJob and runs the GENERIC_REPLAY handler
- * - Resubmitting the same clientMutationId returns the same job (no duplicate)
- * - GET /sync/jobs lists jobs for the active org
- * - POST /sync/jobs/:id/retry refuses already-SUCCEEDED jobs (409)
- * - GET /sync/conflicts returns seeded conflict
- * - PATCH /sync/conflicts/:id/resolve transitions OPEN → RESOLVED
- * - chef token cannot access /sync/replay (403)
+ *   - POST /sync/replay creates a SyncJob and runs the GENERIC_REPLAY handler
+ *   - Resubmitting the same clientMutationId returns the same job (no duplicate)
+ *   - GET /sync/jobs lists jobs for the active org
+ *   - POST /sync/jobs/:id/retry refuses already-SUCCEEDED jobs (409)
+ *   - GET /sync/conflicts returns seeded conflict
+ *   - PATCH /sync/conflicts/:id/resolve transitions OPEN → RESOLVED
+ *   - chef token cannot access /sync/replay (403)
  */
 describe('M41 Reliability Layer (e2e)', () => {
     let app: INestApplication;

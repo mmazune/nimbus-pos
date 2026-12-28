@@ -12,7 +12,7 @@ test.describe.serial("Supervisor → Waiter visibility", () => {
     // Waiter's today view, with a late-evening time that is still in the future at run time.
     await uiLogin(page, "supervisor");
     await gotoReservations(page);
-    // T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+    // The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
     await page.getByRole("button", { name: "New reservation" }).click();
     const dialog = page.getByRole("dialog", { name: "New reservation" });
     await dialog.getByLabel(/guest's name/i).fill(label);

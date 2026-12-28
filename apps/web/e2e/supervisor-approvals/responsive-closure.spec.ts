@@ -5,7 +5,7 @@ import { domainRows, gotoApprovals } from "./approvals-fixtures";
 
 /** Runs under all four viewport projects — shift-swap + anomaly details and their dialogs fit. */
 
-// T1 (26 Nov 2026): Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
+// Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
 // History, one list, a side panel). Same routes and decisions; selectors updated.
 
 test.describe("Approvals — responsive closure (shift-swap + anomaly)", () => {

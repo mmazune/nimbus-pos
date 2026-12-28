@@ -1,0 +1,19 @@
+Model: Opus (claude-opus-5-5). Skills loaded first: build-start, data-money, slow-qa, pipeline; `connected-systems` read as a file.
+
+# K5 read-back: the code becomes cheap to read
+
+**What I am asked.** Make the repository cheap for the next sessions to read, without changing what the system does, and prove K3 and K4 work together. Branch `k5/cheap-to-read` (cut from `f5502b32`, K3 and K4 both ancestors: checked). Web 3700, API 4700, databases `nimbus_event_k5_*`. Push only this branch; never merge, never deploy. Off limits: every existing migration, `docs/direction/v3/**`, `docs/prompts/**`, `design/**`.
+
+**The parts, as I will do them.**
+
+0. Baseline on the tree as received: `pnpm verify` (check-secrets, check-repo, check-event), `verify:web`, the API e2e in order A and in Jest's order (each on its own freshly seeded database), the 20 probes (rf-momo, rf-money, rf-rights, rf-stock) counted from those runs, and the browser run A to E (137 of 137 on J1 and K3) on web 3700 / API 4700, track `k5`, through the tasks that take the ports from the shell. Numbers in the report; anything red is traced to K3 or K4 and fixed first in its own commit.
+1. `schema.prisma` keeps only the generator and the datasource; the 192 models and 195 enums go to about 12 subject files in `prisma/models/` (enum beside the model that uses it first; each file opens with what is in it); the 38-line milestone list goes. `package.json` says `"schema": "./prisma"`. Preview flag `prismaSchemaFolder` (Prisma 5.22, no upgrade). Proven with: `prisma validate`; `migrate diff` old file ↔ new set empty both ways; the generated client's types compared; `migrate deploy` on an empty database from the shell and from the built Docker image. If the flag fails any command: fallback, a small build script and a check. Every reader of the old path follows.
+2. One rights file in `packages/db`, one line per key (key, holders, plain words, ruling). The seed and the tests read it; `rights-matrix.json`, `rights-rulings.ts`, `ROLE_PERM_MATRIX` and the revoke list go. Under 700 lines. The (role, key) pairs of a freshly seeded database before (`reports/proof/K5/rights_before_pairs.txt`, taken at the base) and after are identical; a test that fails when a key is missing from the file is seen red once. Manager never holds `pos:hr:compensation:read`; the eight `ops:*` keys keep no holder.
+3. `demo-import.ts` and `demo-data/` leave (they stay at `archive/pre-cleanup-2026-12`; the credentials file is never opened). The two web e2e folders that used them run on the demo venue or are listed with a reason; the runbook, `CLAUDE.md` and scripts name only the demo venue.
+4. Milestone names out of comments and test titles, the reason kept; the API's compiled JavaScript with comments stripped is byte-identical before and after (command in the report).
+5. A `README.md` of at most 30 lines at each door (`apps/api`, `apps/web`, `packages/db`, `tools`, `deploy`); `docs/MODULES.md` rewritten, one line per module that exists; `.loadmaster.toml` keeps one set of browser tasks reading ports from the shell.
+6. The store count on the demo venue works for the storekeeper (words on screen when there is nothing to count; the Main store gets items), proven in a browser at 1280 × 800 and 390 × 844; the demo venue brings a test plan and subscription (no real prices); the manager-staff spec's double heading; the unused `Req` import; the hotel doc's `Bg3ReliabilityService`.
+
+**Not in it.** No feature, table or column; no Prisma upgrade; no screen redraw; `seed.ts` is not split beyond part 2; no rights for new roles.
+
+**How I will work.** Commit after each part; push once at the end (the router allows one push an hour on a branch, and K3 did the same). Checks through loadmaster only. Decisions under "Decisions taken" in `reports/K5_PROGRESS.md`. A subagent that wrote none of it reviews the rights diff.

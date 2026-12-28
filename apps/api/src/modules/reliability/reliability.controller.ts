@@ -28,13 +28,13 @@ import {
  * Reliability Layer Controller
  *
  * Endpoints:
- * POST /api/sync/replay
- * GET /api/sync/jobs
- * GET /api/sync/jobs/:id
- * POST /api/sync/jobs/:id/retry
- * GET /api/sync/conflicts
- * PATCH /api/sync/conflicts/:id/resolve
- * POST /api/idempotency/inspect (debug)
+ *   POST   /api/sync/replay
+ *   GET    /api/sync/jobs
+ *   GET    /api/sync/jobs/:id
+ *   POST   /api/sync/jobs/:id/retry
+ *   GET    /api/sync/conflicts
+ *   PATCH  /api/sync/conflicts/:id/resolve
+ *   POST   /api/idempotency/inspect   (debug)
  */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard)

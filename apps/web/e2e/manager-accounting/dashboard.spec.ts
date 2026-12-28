@@ -13,7 +13,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.1 — the Accounting dashboard renders LIVE figures, read-only, from
+ * The Accounting dashboard renders LIVE figures, read-only, from
  * verified endpoints.
  *
  * Runs against the isolated local Docker stack only (never shared Neon).

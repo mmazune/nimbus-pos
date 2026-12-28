@@ -11,12 +11,12 @@ import { AuditService } from '../../common/audit/audit.service';
  * diner flows. The broader behavioral coverage lives in
  * `public-commerce.service.spec.ts`. Here we lock down
  * additions only:
- * - PUBLIC_RESERVATION_HOLD_CREATED
- * - PUBLIC_RESERVATION_HOLD_EXPIRED
- * - PUBLIC_RESERVATION_CONFIRMED
- * - PUBLIC_EVENT_BOOKING_HOLD_CREATED
- * - PUBLIC_EVENT_BOOKING_HOLD_EXPIRED
- * - PUBLIC_EVENT_BOOKING_CONFIRMED
+ *  - PUBLIC_RESERVATION_HOLD_CREATED
+ *  - PUBLIC_RESERVATION_HOLD_EXPIRED
+ *  - PUBLIC_RESERVATION_CONFIRMED
+ *  - PUBLIC_EVENT_BOOKING_HOLD_CREATED
+ *  - PUBLIC_EVENT_BOOKING_HOLD_EXPIRED
+ *  - PUBLIC_EVENT_BOOKING_CONFIRMED
  */
 
 const PROFILE = {

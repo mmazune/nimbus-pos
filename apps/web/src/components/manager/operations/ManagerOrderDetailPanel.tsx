@@ -25,14 +25,14 @@ import { cn } from "@/lib/utils/cn";
  * does not exist here rather than because it was skipped:
  *
  * - **No statusbar ACTION buttons** (Odoo's `Send`, `Print`, `Credit Note`,
- * `Reset to Draft`). Operations is read-only oversight; the owner decision
- * locks Manager out of order writes, and payment/close is Cashier-owned.
+ *   `Reset to Draft`). Operations is read-only oversight; the owner decision
+ *   locks Manager out of order writes, and payment/close is Cashier-owned.
  * - **No smart-button strip.** Odoo's `Payments 1` button opens a related-record
- * list. Nimbus has `GET /pos/orders/:id/refunds` but no branch-wide payments
- * read for Manager, so a strip would be one real button beside empty space.
+ *   list. Nimbus has `GET /pos/orders/:id/refunds` but no branch-wide payments
+ *   read for Manager, so a strip would be one real button beside empty space.
  * - **No chatter rail.** It is backed by `GET /api/audit/timeline`, whose shape
- * and permission are gated on **B0**, which has not run. Building the rail
- * against an unverified endpoint is exactly what the roadmap forbids.
+ *   and permission are gated on **B0**, which has not run. Building the rail
+ *   against an unverified endpoint is exactly what the roadmap forbids.
  */
 type ManagerOrderDetailPanelProps = {
   snapshot: ManagerOrdersSnapshot;

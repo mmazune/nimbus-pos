@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 // Executable, fail-closed database-identity preflight (Supervisor Prompt 4D).
-//
 // Uses the SAME generated Prisma client the API uses (resolved from packages/db), so it proves
 // identity for the exact datasource the API will connect to. Exits non-zero on ANY mismatch and
 // NEVER prints credentials. Health checks alone cannot prove branch identity — this can.
-//
 // Required env (set by the launcher into the child environment):
 //   DATABASE_URL              the disposable connection string under test
 //   QA_EXPECTED_HOST_SUBSTR   disposable endpoint id that MUST appear in the host

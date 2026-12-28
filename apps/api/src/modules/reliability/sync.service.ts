@@ -152,8 +152,8 @@ export class SyncService {
 
     /**
      * Execute (or re-execute) a single SyncJob. Idempotent by design:
-     * - already SUCCEEDED returns DUPLICATE_SUPPRESSED outcome and is not retried
-     * - already CONFLICT returns the existing conflict id
+     *   - already SUCCEEDED returns DUPLICATE_SUPPRESSED outcome and is not retried
+     *   - already CONFLICT returns the existing conflict id
      */
     async executeJob(
         actorUserId: string,

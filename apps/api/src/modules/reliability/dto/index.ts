@@ -15,7 +15,7 @@ import {
 import { Type } from 'class-transformer';
 
 // ── Const arrays mirror schema enums (string unions kept loose so
-// unit tests don't need the Prisma client) ──
+//    unit tests don't need the Prisma client) ──
 export const SYNC_JOB_TYPES = [
     'ORDER_DRAFT_UPDATE',
     'ORDER_SUBMIT',

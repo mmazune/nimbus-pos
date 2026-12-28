@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { LAPTOP, PHONE, costTheBurger, prove, signIn, venue } from "./helpers";
 
 /**
- * T12 — the screens T12 changed that the journeys do not photograph (Done-when 5), each measured for
+ * The screens T12 changed that the journeys do not photograph (Done-when 5), each measured for
  * rule 10: the owner's branch, the item screen's saved cost, the accountant's and owner's phone
  * pages, the date sheet on both sizes (the phone's other periods live there), and the day-close
  * sheets, with one loose end cleared on a phone. It runs before journeys.spec.ts (the file name

@@ -23,7 +23,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.4 — Manager Accounting → Accounting core (Journal entries) +
+ * Manager Accounting → Accounting core (Journal entries) +
  * Review (Posting runs, Posting errors, Audit trail). Posting runs and Audit
  * trail stay list-only/read-only. **Journal entries gained Reverse and
  * Posting errors gained Resolve/Dismiss in Track B5.7** (2026-08-22) —
@@ -104,7 +104,7 @@ test.describe("Manager accounting — Journal entries", () => {
     await expect(page.getByText("Header total credit")).toBeVisible();
     await expect(page.getByText("Sum of credit lines")).toBeVisible();
 
-    // INVERTED (Track B5.7): the sidebar renders EITHER a real Reverse
+    // INVERTED: the sidebar renders EITHER a real Reverse
     // control (POSTED) or the "Posting a new journal entry"/"replaying a
     // posting run" disclosure (any other status) — never both, never
     // neither. Which one depends on the FIRST row's own status, so this
@@ -183,7 +183,7 @@ test.describe("Manager accounting — Posting errors", () => {
     }
   });
 
-  test("INVERTED (Track B5.7) — a row's detail offers real Resolve/Dismiss controls (OPEN) or a real resolution record (RESOLVED/DISMISSED), never the old 'no endpoint exists' disclosure", async ({
+  test("INVERTED — a row's detail offers real Resolve/Dismiss controls (OPEN) or a real resolution record (RESOLVED/DISMISSED), never the old 'no endpoint exists' disclosure", async ({
     page,
   }) => {
     await managerLogin(page);
@@ -194,8 +194,8 @@ test.describe("Manager accounting — Posting errors", () => {
     await listRows(page).first().click();
     await expect(recordPager(page)).toBeVisible();
 
-    // B5.4-D1 was fixed at the backend in batch 4 and built on by Track
-    // B5.7 — the old "no endpoint exists anywhere in this API" claim must
+    // D1 was fixed at the backend in batch 4 and built on by Track
+    // The old "no endpoint exists anywhere in this API" claim must
     // never render again.
     await expect(page.getByText(/no endpoint exists/i)).toHaveCount(0);
     await expect(page.getByText(/^No role can act/i)).toHaveCount(0);
@@ -206,7 +206,7 @@ test.describe("Manager accounting — Posting errors", () => {
     const hasResolution = await page.getByText("Resolution", { exact: true }).count();
     expect(hasActions + hasResolution).toBeGreaterThan(0);
     // This is NOT the "an Owner or Accountant performs this" read-only card —
-    // that wording would be false here (see B5.4-D1).
+    // that wording would be false here.
     await expect(page.getByText(/an Owner or Accountant/i)).toHaveCount(0);
   });
 });
@@ -221,7 +221,7 @@ test.describe("Manager accounting — Audit trail", () => {
     await expect(page.getByRole("heading", { name: /unavailable/i })).toHaveCount(0);
     expect(errors).toEqual([]);
 
-    // C-26 (Track B5.4 finding): ledger.service.ts never stamps
+    // C-26 ( finding): ledger.service.ts never stamps
     // metadata.branchId, so this branch-scoped rail cannot currently surface
     // a journal/posting-run/posting-error event — proven live, disclosed here
     // rather than left to read as "nothing happened".
@@ -248,7 +248,7 @@ test.describe("Manager accounting — Audit trail", () => {
  * Read-only guarantees, re-proven on all four B5.4 surfaces at LIST level —
  * same shape as the B5.2/B5.3 sweeps in `menu-and-read-only.spec.ts`.
  * Journal entries and Posting errors gained real detail-level write controls
- * in Track B5.7 (Reverse, Resolve/Dismiss) — this sweep still holds for them
+ * in (Reverse, Resolve/Dismiss) — this sweep still holds for them
  * because none of those controls render on the LIST view, only inside a
  * selected record; the dedicated write-lifecycle describe blocks below open
  * a record and positively assert the controls exist there instead.
@@ -297,12 +297,12 @@ test.describe("Manager accounting is read-only on the B5.4 Accounting core + Rev
 });
 
 /**
- * Track B5.7 (2026-08-22) — Posting errors write coverage. A fresh OPEN
+ * Posting errors write coverage. A fresh OPEN
  * error is raised via `posting/replay` with an unknown sourceKey (the
  * documented way to raise one — self-contained QA data, not committed
  * seed rows), then resolved/dismissed through the real UI.
  */
-test.describe("Manager accounting — Posting errors write lifecycle (Track B5.7)", () => {
+test.describe("Manager accounting — Posting errors write lifecycle", () => {
   test("resolve an OPEN posting error through the real dialog; a repeat attempt is refused", async ({ page }) => {
     const token = await apiLoginManager();
     const { errorId } = await apiCreatePostingError(token, MANAGER_CFG.defaultBranchId);
@@ -352,12 +352,12 @@ test.describe("Manager accounting — Posting errors write lifecycle (Track B5.7
 });
 
 /**
- * Track B5.7 (2026-08-22) — Journal reverse coverage. Demo-import seeds
+ * Journal reverse coverage. Demo-import seeds
  * several POSTED journals on Tapas Downtown; this picks one live rather
  * than assuming a specific journal number, so the spec survives a stack
  * where an earlier run already reversed the "first" one.
  */
-test.describe("Manager accounting — Journal reverse (Track B5.7)", () => {
+test.describe("Manager accounting — Journal reverse", () => {
   test("reverse a POSTED journal through the real dialog; a repeat attempt is refused", async ({ page }) => {
     const token = await apiLoginManager();
     const journalId = await apiFindReversibleJournal(token, MANAGER_CFG.defaultBranchId);

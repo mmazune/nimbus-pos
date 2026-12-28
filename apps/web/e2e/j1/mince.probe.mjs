@@ -1,4 +1,4 @@
-// J1 phase 3: "Used against sold" answered 0 kg mince for burgers that sold (T14 decision 24).
+// "Used against sold" answered 0 kg mince for burgers that sold (T14 decision 24).
 // Run on a fresh Tapas Downtown (ports in the shell): loadmaster run browser-probe -- e2e/j1/mince.probe.mjs
 // It sells one Beef burger on a free table as waiter1, sends it, then reads the report for today
 // as manager1 and prints what the recipes say for the mince. Exit 1 when the recipes say 0.
@@ -46,7 +46,7 @@ const day = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
 const r = await call(manager, "GET", `/report-book/used-against-sold?from=${day}&to=${day}`);
 const mince = (r.rows ?? []).find((x) => /mince/i.test(String(x.item)));
 console.log(`used-against-sold on ${day}: mince recipesSay=${mince?.recipesSay ?? "(no row)"} leftTheStore=${mince?.leftTheStore ?? "(no row)"} (base units, g)`);
-// The demo venue loads its dishes NOT_TRACKED (J1 D13): a send writes no stock movement, so the
+// The demo venue loads its dishes NOT_TRACKED: a send writes no stock movement, so the
 // report has no mince row at all. That is the finding; the report and the recipe are right.
 const found = { burgerSoldAs: burger.soldAs ?? null, minceRowBefore: mince ?? null };
 console.log(`finding: the burger is ${found.burgerSoldAs ?? "not tracked (soldAs not set)"}; the report's mince row before: ${mince ? "present" : "none"}`);

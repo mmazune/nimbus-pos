@@ -76,7 +76,7 @@ export function pdf80mm(lines: string[], title: string): Buffer {
   return Buffer.from(body, 'latin1');
 }
 
-/** "Name......... 18,000" fitted to the 32-character line. */
+/** "Name ......... 18,000" fitted to the 32-character line. */
 export function row(left: string, right: string, width = CHARS_PER_LINE): string {
   const r = right.slice(0, width);
   const room = Math.max(1, width - r.length - 1);

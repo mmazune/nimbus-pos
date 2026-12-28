@@ -19,10 +19,10 @@ export interface RaiseInput {
 
 /**
  * The alert engine of docs/direction/04-alerts.md.
- * 1. Once per crossing: `raise` inserts only if no OPEN alert of that kind exists for the
- * subject (a partial unique index, ON CONFLICT DO NOTHING), so the next sale repeats nothing.
- * 2. It clears itself: the engine that knows the cause is gone calls `clear`.
- * 3. It climbs: `climbs_at` is set from the kind's wait; it is applied on read (no queue).
+ *  1. Once per crossing: `raise` inserts only if no OPEN alert of that kind exists for the
+ *     subject (a partial unique index, ON CONFLICT DO NOTHING), so the next sale repeats nothing.
+ *  2. It clears itself: the engine that knows the cause is gone calls `clear`.
+ *  3. It climbs: `climbs_at` is set from the kind's wait; it is applied on read (no queue).
  * Both are safe inside another transaction (no statement can abort it).
  */
 @Injectable()

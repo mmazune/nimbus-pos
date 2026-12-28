@@ -315,3 +315,19 @@ apps/api/test/t9-mince-runs-out.e2e-spec.ts
 apps/api/test/t9-split-then-new-table.e2e-spec.ts
   - describe('Split, then a new table (T9 phase 1)', () => {
   + describe('Split, then a new table', () => {
+
+## Again on the final tree (part 4 rest: spacing put back, 11 comments repaired, e2e/db/tools/deploy comments)
+$ loadmaster run api-js-nocomments -- <repo> <scratch>/js-final                     # #23118 passed
+js files: before 563, final 563
+$ diff -r js-before js-final
+diff -r js-before/modules/stock/stores.service.js js-final/modules/stock/stores.service.js
+818c818,821
+<             throw new common_1.BadRequestException('Nothing to count in this store');
+---
+>             throw new common_1.BadRequestException({
+>                 code: 'NOTHING_TO_COUNT',
+>                 message: 'Nothing to count in this store',
+>             });
+exit 1: the one difference is part 6's code change (the refusal gains its code, D7). Part 6's other
+API change, the unused `Req` import, leaves no trace in the compiled JavaScript. No comment change
+reaches the compiled code.

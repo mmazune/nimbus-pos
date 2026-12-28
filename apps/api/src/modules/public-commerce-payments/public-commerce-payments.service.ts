@@ -15,17 +15,17 @@ import {
  * Public commerce payment service — SCAFFOLD ONLY.
  *
  * IMPORTANT BUSINESS RULE:
- * These endpoints exist to define the public-diner payment contract,
- * but they DO NOT execute any payment.
+ *   These endpoints exist to define the public-diner payment contract,
+ *   but they DO NOT execute any payment.
  *
- * Public diner payments (reservation deposits, event tickets) are
- * pending the MTN / Airtel mobile-money integration. They are NOT
- * handled by PesaPal. PesaPal in this repo is reserved exclusively
- * for owner SaaS subscription billing — see `billing-pesapal/`.
+ *   Public diner payments (reservation deposits, event tickets) are
+ *   pending the MTN / Airtel mobile-money integration. They are NOT
+ *   handled by PesaPal. PesaPal in this repo is reserved exclusively
+ *   for owner SaaS subscription billing — see `billing-pesapal/`.
  *
- * Until the mobile-money integration is finalised, every endpoint here
- * validates input, persists a PendingPaymentIntent row for traceability,
- * and returns a uniform pending-integration response.
+ *   Until the mobile-money integration is finalised, every endpoint here
+ *   validates input, persists a PendingPaymentIntent row for traceability,
+ *   and returns a uniform pending-integration response.
  */
 const PENDING_RESPONSE = {
     status: 'PENDING_INTEGRATION' as const,

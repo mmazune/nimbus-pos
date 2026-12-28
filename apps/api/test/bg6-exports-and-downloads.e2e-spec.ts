@@ -9,22 +9,22 @@ import { PrismaService } from '../src/common/prisma';
  * Export / Download Consistency + AP Supplier Detail (e2e).
  *
  * Covers:
- * - GET /api/accounting/ap/suppliers/:id (closes BG0 missing route)
- * - POST /api/exports (facade → ReportsService)
- * - GET /api/exports (history list)
- * - GET /api/exports/:id (normalized detail envelope)
- * - GET /api/exports/:id/download (stream the artefact)
+ *   - GET  /api/accounting/ap/suppliers/:id (closes BG0 missing route)
+ *   - POST /api/exports                     (facade → ReportsService)
+ *   - GET  /api/exports                     (history list)
+ *   - GET  /api/exports/:id                 (normalized detail envelope)
+ *   - GET  /api/exports/:id/download        (stream the artefact)
  *
  * Plus:
- * - validation failure (missing reportRunId)
- * - permission denial (Chef → 403 across all 4 facade routes + AP detail)
- * - download conflict (decoding errors + not-found)
- * - BG3 idempotency replay on POST /api/exports
+ *   - validation failure (missing reportRunId)
+ *   - permission denial (Chef → 403 across all 4 facade routes + AP detail)
+ *   - download conflict (decoding errors + not-found)
+ *   - BG3 idempotency replay on POST /api/exports
  *
  * Requires `pnpm db:seed` to have applied:
- * - exports:read|write|download granted to Owner/Manager/Accountant
- * (Chef intentionally denied).
- * - accounting:ap:bill:read granted to Owner.
+ *   - exports:read|write|download granted to Owner/Manager/Accountant
+ *     (Chef intentionally denied).
+ *   - accounting:ap:bill:read granted to Owner.
  */
 describe('BG6 Exports / Downloads + AP Supplier Detail (e2e)', () => {
     let app: INestApplication;

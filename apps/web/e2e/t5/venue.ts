@@ -1,5 +1,5 @@
 /**
- * T5 — the demo venue's people, as `e2e/t5/stack.sh` hands them over.
+ * The demo venue's people, as `e2e/t5/stack.sh` hands them over.
  *
  * T5_SIGNIN is `key=email|password|pin,…`, read by stack.sh from the loader's stderr into this
  * process's environment. Nothing here writes, logs or prints a password or a PIN.

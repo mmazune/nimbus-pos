@@ -1,8 +1,8 @@
 /**
  * The kitchen and bar screen's data (T2 E5 tickets, E2 availability).
- * tickets GET /api/kds/queue (each ticket's lines, voided lines kept and flagged, allergies)
- * Ready POST /api/kds/tickets/:id/mark-ready · bring back: POST /api/kds/tickets/:id/recall
- * sold out POST /api/menu/items/:id/sold-out · back on: …/available · a number: PUT …/left
+ *   tickets      GET /api/kds/queue (each ticket's lines, voided lines kept and flagged, allergies)
+ *   Ready        POST /api/kds/tickets/:id/mark-ready · bring back: POST /api/kds/tickets/:id/recall
+ *   sold out     POST /api/menu/items/:id/sold-out · back on: …/available · a number: PUT …/left
  * A chef works the kitchen, cold kitchen and dessert stations; a bartender the bar (the rule;
  * the server refuses anything else with NOT_YOUR_STATION).
  */

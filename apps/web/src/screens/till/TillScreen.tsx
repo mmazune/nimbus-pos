@@ -26,7 +26,7 @@ import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
 /**
  * Till (T1 phase 4, drawing Cashier-Till) on the existing till routes, with the
  * cashier's own validation and idempotency keys reused as they are:
- * open the till (float), drop to the safe, count and close (reconcile).
+ *   open the till (float), drop to the safe, count and close (reconcile).
  * Shown only from what the till summary returns: the float, each cash movement,
  * and the cash the server expects in the drawer.
  * Left out (no source yet): the Cash / Mobile money / Card tiles and the cash

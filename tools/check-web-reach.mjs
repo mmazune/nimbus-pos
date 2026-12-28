@@ -1,15 +1,12 @@
 #!/usr/bin/env node
-// K3 part 1: the walk. Every file under apps/web/src must be reached from a page.
-//
+// The walk. Every file under apps/web/src must be reached from a page.
 // Starts from every file in apps/web/src/pages (each one is a route, `_app` and the kit gallery included)
 // and follows what each file imports: `import … from`, `import '…'`, `export … from`, `import()`,
 // `require()`, the `@/` alias (apps/web/tsconfig.json), `index` files, and `@import` inside CSS. A file
 // nobody reaches is printed and the check is red (exit 1). Read-only; it removes nothing.
-//
 //   node tools/check-web-reach.mjs            the check (`pnpm check:reach`)
 //   node tools/check-web-reach.mjs --list     also print every reached file
 //   node tools/check-web-reach.mjs --root <dir>   walk another tree laid out like apps/web (the test)
-//
 // Imports are read from TypeScript's own syntax tree, so an import inside a comment or a string does not
 // count, and `import()` does. An `index` file that only re-exports (a barrel) is followed by name: what it
 // lists is reached only if someone imports that name through it. A file kept for a reason other than a

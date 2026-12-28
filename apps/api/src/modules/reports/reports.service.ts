@@ -72,7 +72,7 @@ export class ReportsService {
   }
 
   // ═══════════════════════════════════════════
-  // REPORT CATALOG
+  //  REPORT CATALOG
   // ═══════════════════════════════════════════
 
   getReportCatalog(): CatalogEntry[] {
@@ -425,7 +425,7 @@ export class ReportsService {
   }
 
   // ═══════════════════════════════════════════
-  // LIST / HISTORY / EXPORT
+  //  LIST / HISTORY / EXPORT
   // ═══════════════════════════════════════════
 
   async listReports(

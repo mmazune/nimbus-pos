@@ -65,7 +65,7 @@ async function drawnCondition() {
 /**
  * On the T5 demo venue (64 tables in Main hall, Terrace, Bar and VIP, a service in progress), the
  * states the venue does not already hold are made through the API as staff would: table M30 is
- * being cleaned, M31 is booked for later today, and a real "Tabs" area (T2) holds six open tabs.
+ * being cleaned, M31 is booked for later today, and a real "Tabs" area holds six open tabs.
  */
 async function venueCondition(): Promise<"made" | "present"> {
   const { areas } = await apiCall<{ areas: Array<{ id: string; name: string; kind: string; tables: Array<{ id: string; label: string }> }> }>("manager", "/areas");

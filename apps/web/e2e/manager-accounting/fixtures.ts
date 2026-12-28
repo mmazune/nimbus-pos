@@ -16,12 +16,12 @@ export const ACCOUNTING_ROUTES = {
   root: "/manager/accounting",
   dashboard: "/manager/accounting/dashboard",
 
-  // Customers (AR) — Track B5.2
+  // Customers (AR) 
   customerInvoices: "/manager/accounting/customers/invoices",
   customerAccounts: "/manager/accounting/customers/accounts",
   customerCreditNotes: "/manager/accounting/customers/credit-notes",
 
-  // Vendors (AP) — Track B5.2
+  // Vendors (AP) 
   vendorBills: "/manager/accounting/vendors/bills",
   vendorSuppliers: "/manager/accounting/vendors/suppliers",
   vendorCreditNotes: "/manager/accounting/vendors/credit-notes",
@@ -29,26 +29,26 @@ export const ACCOUNTING_ROUTES = {
   vendorRecurringProfiles: "/manager/accounting/vendors/recurring",
   vendorReminders: "/manager/accounting/vendors/reminders",
 
-  // Reporting (aging) — Track B5.2
+  // Reporting (aging) 
   agedReceivable: "/manager/accounting/reporting/aged-receivable",
   agedPayable: "/manager/accounting/reporting/aged-payable",
 
-  // Bank — Track B5.3
+  // Bank 
   bankAccounts: "/manager/accounting/bank/accounts",
   bankStatements: "/manager/accounting/bank/statements",
   bankReconciliation: "/manager/accounting/bank/reconciliation",
 
-  // Accounting core + Review — Track B5.4
+  // Accounting core + Review 
   journals: "/manager/accounting/journals",
   postingRuns: "/manager/accounting/review/posting-runs",
   postingErrors: "/manager/accounting/review/posting-errors",
   auditTrail: "/manager/accounting/review/audit-trail",
 
-  // Closing — Track B5.5
+  // Closing 
   fiscalPeriods: "/manager/accounting/closing/fiscal-periods",
   periodCloseRuns: "/manager/accounting/closing/period-close-runs",
 
-  // Reporting (Budgets/Demand calendar/Forecast) + Configuration — Track B5.6 (write-enabled)
+  // Reporting (Budgets/Demand calendar/Forecast) + Configuration (write-enabled)
   budgets: "/manager/accounting/reporting/budgets",
   demandCalendar: "/manager/accounting/reporting/demand-calendar",
   forecast: "/manager/accounting/reporting/forecast",
@@ -60,7 +60,7 @@ export const ACCOUNTING_ROUTES = {
 
 /**
  * The 28 rows that are `available: true` in `lib/accounting/menu.ts` — ALL of
- * them, as of Track B5.6 (2026-08-22) — in DOM order. The Bank group sits
+ * them, as of in DOM order. The Bank group sits
  * BEFORE "Accounting" and "Review" in the menu tree (Customers → Vendors →
  * Bank → Accounting → Review → Reporting → Configuration). Within
  * "Accounting", Fiscal periods/Period close runs sit AFTER Journal entries.
@@ -182,7 +182,7 @@ export function accountingMenuTrigger(page: Page) {
     .getByRole("menuitem", { name: /^accounting$/i });
 }
 
-// ── Track B5.2 — Customers/Vendors list + detail + aging-report helpers ─────
+// ── Customers/Vendors list + detail + aging-report helpers ─────
 
 /** The `ManagerListTable` wrapper (present only once the list has settled with rows). */
 export function listTable(page: Page) {
@@ -282,7 +282,7 @@ export function listFilterOption(page: Page, label: string) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// B5.7-GAP (2026-08-22) — API fixture helpers for the write-enabled surfaces.
+// GAP — API fixture helpers for the write-enabled surfaces.
 // Same pattern as `e2e/supervisor-reservations/fixtures.ts`'s
 // `apiLoginRole`/`apiCreateReservation`: self-contained QA data created live
 // via the API, not committed seed rows, so these specs never depend on a

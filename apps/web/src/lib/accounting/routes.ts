@@ -48,7 +48,7 @@ export const ACCOUNTING_ROUTES = {
   auditTrail: "/manager/accounting/review/audit-trail",
 
   // Closing. Both are list-only: `accounting.controller.ts` /
-  // `bank-rec.controller.ts` declare no `GET.../:id` for either entity, the
+  // `bank-rec.controller.ts` declare no `GET .../:id` for either entity, the
   // same shape B5.4 found for Posting runs, so there is no detail route to
   // promise here.
   fiscalPeriods: "/manager/accounting/closing/fiscal-periods",

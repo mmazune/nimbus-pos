@@ -9,16 +9,16 @@ import { PrismaService } from '../src/common/prisma';
  * Device / Printer / Terminal Registry (e2e).
  *
  * Covers the ten endpoints under /api/devices/*:
- * - POST /activate
- * - POST /kds/register
- * - POST /printers/routes
- * - GET /printers/routes
- * - POST /terminals/pair
- * - PATCH /terminals/:id/unpair
- * - GET /
- * - GET /:id
- * - GET /:id/history
- * - PATCH /:id/status
+ *   - POST   /activate
+ *   - POST   /kds/register
+ *   - POST   /printers/routes
+ *   - GET    /printers/routes
+ *   - POST   /terminals/pair
+ *   - PATCH  /terminals/:id/unpair
+ *   - GET    /
+ *   - GET    /:id
+ *   - GET    /:id/history
+ *   - PATCH  /:id/status
  *
  * Plus permission denial (Chef → 403), validation failures, conflicts
  * (duplicate names, RETIRED transitions, wrong device types), and

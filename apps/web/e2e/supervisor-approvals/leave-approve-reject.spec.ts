@@ -9,7 +9,7 @@ import { apiCreatePendingLeave, domainRows, gotoApprovals } from "./approvals-fi
  * QA branch seeds PENDING leave rows — see the QA record register.)
  */
 
-// T1 (26 Nov 2026): Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
+// Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
 // History, one list, a side panel). Same routes and decisions; selectors updated.
 
 test.describe("Approvals — leave decisions", () => {

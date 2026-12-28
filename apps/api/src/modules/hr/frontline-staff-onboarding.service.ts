@@ -15,13 +15,13 @@ import { JobRole } from '@prisma/client';
  * Prisma transaction, then (optionally, post-commit) issues a Quick PIN.
  *
  * BG1.1 refinements:
- * - phone is the primary identity; email is optional. When email is omitted
- * we synthesise an internal `pin-{cuid}@nimbus.pin.local` address so the
- * unique-email constraint is preserved without exposing a fake address.
- * - issueQuickPin defaults to TRUE for frontline JobRoles.
- * - enablePasswordLogin defaults to FALSE — PIN-only users get a random
- * unguessable passwordHash and mustChangePassword stays FALSE.
- * - Response separates loginMode / quickPin / password / mustChangePassword.
+ *   - phone is the primary identity; email is optional. When email is omitted
+ *     we synthesise an internal `pin-{cuid}@nimbus.pin.local` address so the
+ *     unique-email constraint is preserved without exposing a fake address.
+ *   - issueQuickPin defaults to TRUE for frontline JobRoles.
+ *   - enablePasswordLogin defaults to FALSE — PIN-only users get a random
+ *     unguessable passwordHash and mustChangePassword stays FALSE.
+ *   - Response separates loginMode / quickPin / password / mustChangePassword.
  */
 @Injectable()
 export class FrontlineStaffOnboardingService {

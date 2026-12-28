@@ -24,8 +24,8 @@ const PIPELINE_STAGES = FISCAL_PERIOD_STATUSES.map((status) => status.charAt(0) 
 
 /**
  * Accounting → Fiscal periods (Closing, list-only read).
- * **Write-enabled by **: `POST /accounting/periods`
- * (create) + `PATCH.../:id/open` + `.../close` + `.../lock`.
+ * **Write-enabled**: `POST /accounting/periods`
+ * (create) + `PATCH .../:id/open` + `.../close` + `.../lock`.
  *
  * Still list-only for READS, the same shape B5.4 shipped Posting runs in:
  * `accounting.controller.ts` declares no `GET /periods/:id`, so there is

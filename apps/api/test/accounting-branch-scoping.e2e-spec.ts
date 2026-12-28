@@ -245,7 +245,7 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
         .send();
       expect(foreign.status).toBe(404);
 
-      //...and the bill is untouched.
+      // ...and the bill is untouched.
       const stillDraft = await prisma.vendorBill.findUniqueOrThrow({ where: { id: billAId } });
       expect(stillDraft.status).toBe('DRAFT');
 

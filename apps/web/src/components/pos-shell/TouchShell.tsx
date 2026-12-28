@@ -21,8 +21,8 @@ import { touchSectionKey, touchSections, type TouchRole } from "./touch-sections
 /**
  * The touch shell for waiter, cashier and supervisor (T1 / U1 part a, R8, R13).
  *
- * ≥ 640 px kit TouchHeader (64) + kit BottomBar (76)
- * < 640 px kit HeaderBand + kit TabBar (84)
+ *   ≥ 640 px  kit TouchHeader (64) + kit BottomBar (76)
+ *   < 640 px  kit HeaderBand + kit TabBar (84)
  *
  * The screen inside sets its own title, one summary line, search and phone
  * actions with `useTouchHeader`; the shell adds "as at HH:MM" to the summary.

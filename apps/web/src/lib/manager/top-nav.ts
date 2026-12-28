@@ -19,11 +19,11 @@ type ManagerMenuGroupsByKey = Record<string, readonly OperationalTopNavGroup[] |
  * hand-written here, for two reasons the other four modules do not have:
  *
  * 1. Every row must cite a live-verified endpoint, and that check
- * (`assertAccountingMenuIsBacked`) has to run over the SAME data the nav
- * renders — not a parallel copy that could drift from it.
+ *    (`assertAccountingMenuIsBacked`) has to run over the SAME data the nav
+ *    renders — not a parallel copy that could drift from it.
  * 2. OD-2 asks that the accounting module stay self-contained so an Accountant
- * role can later mount it behind its own allow-list. This adapter is the only
- * Manager-shaped thing about it.
+ *    role can later mount it behind its own allow-list. This adapter is the only
+ *    Manager-shaped thing about it.
  *
  * The assertion runs at module scope: a menu row citing an unknown endpoint, or
  * one a Manager token cannot read, fails the build rather than shipping.

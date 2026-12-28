@@ -10,10 +10,10 @@ import { PrismaService } from '../src/common/prisma';
  * decide). Runs against the seeded throwaway database.
  *
  * Strategy:
- * - Create real Discount approval rows via the POS endpoints and decide them on the
- * discount's own routes.
- * - Confirm the audit timeline read API surfaces the resulting events.
- * - Confirm permission denial for a role without `audit:read`.
+ *  - Create real Discount approval rows via the POS endpoints and decide them on the
+ *    discount's own routes.
+ *  - Confirm the audit timeline read API surfaces the resulting events.
+ *  - Confirm permission denial for a role without `audit:read`.
  */
 describe('BG2 Audit Timeline (e2e)', () => {
     let app: INestApplication;

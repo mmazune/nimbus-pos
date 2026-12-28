@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 /**
- * T12 — the back office's second browser run: reports, day close, alerts, settings, costs.
+ * The back office's second browser run: reports, day close, alerts, settings, costs.
  * Run on a fresh demo venue, ports in the shell (STACK_API_PORT, STACK_WEB_PORT, STACK_TRACK):
  *   loadmaster run browser -- -c e2e/t12/playwright.config.ts <spec or -g …>
  * after `loadmaster run web-rebuild` (a production build served on the web port).

@@ -45,18 +45,18 @@ export interface CompleteOptions {
  * Generic idempotency layer for risky write surfaces.
  *
  * Usage:
- * const hit = await idem.begin(ctx);
- * if (hit.outcome === 'replay') return hit.replay.body;
- * if (hit.outcome === 'conflict') throw new ConflictException(hit.conflictReason);
- * if (hit.outcome === 'in_flight') throw new ConflictException('Request already in flight');
- * try {
- * const result = await doRealWork();
- * await idem.complete(hit.recordId, { statusCode: 200, body: result });
- * return result;
- * } catch (err) {
- * await idem.complete(hit.recordId, { statusCode: 500, failed: true, failureSummary: String(err) });
- * throw err;
- * }
+ *   const hit = await idem.begin(ctx);
+ *   if (hit.outcome === 'replay') return hit.replay.body;
+ *   if (hit.outcome === 'conflict') throw new ConflictException(hit.conflictReason);
+ *   if (hit.outcome === 'in_flight') throw new ConflictException('Request already in flight');
+ *   try {
+ *     const result = await doRealWork();
+ *     await idem.complete(hit.recordId, { statusCode: 200, body: result });
+ *     return result;
+ *   } catch (err) {
+ *     await idem.complete(hit.recordId, { statusCode: 500, failed: true, failureSummary: String(err) });
+ *     throw err;
+ *   }
  */
 @Injectable()
 export class IdempotencyService {

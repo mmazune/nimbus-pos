@@ -9,13 +9,13 @@
  * all. That fixed the biggest leak — but it did **not** fix the others:
  *
  * - `GET /api/hr/leave` embeds a FULL nested `employee` object (`include:
- * { employee: true, requestedBy: true, reviewedBy: true }`,
- * `attendance.service.ts:308`) carrying every field C-02 removed from the
- * employee endpoint.
+ *   { employee: true, requestedBy: true, reviewedBy: true }`,
+ *   `attendance.service.ts:308`) carrying every field C-02 removed from the
+ *   employee endpoint.
  * - `GET /api/hr/shift-swaps` does the same for `requester` and `target`
- * (`attendance.service.ts:544`).
+ *   (`attendance.service.ts:544`).
  * - `GET /hr/frontline-staff/:id/quick-pin-status` returns contact PII plus PIN
- * metadata.
+ *   metadata.
  *
  * A render-time whitelist does not help: the payload is already in the browser,
  * in React state, and — critically — in the React Query cache, where it survives

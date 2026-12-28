@@ -1,4 +1,4 @@
-// T10 — probe the endpoints the back office builds on, as each real role on the demo venue.
+// Probe the endpoints the back office builds on, as each real role on the demo venue.
 // Runs inside stack.sh (reads T10_SIGNIN from the environment; prints statuses and shapes, never a
 // credential or a token).
 //   node e2e/t10/probe.mjs <key> <METHOD> <path> [json-body]   … repeated groups separated by --

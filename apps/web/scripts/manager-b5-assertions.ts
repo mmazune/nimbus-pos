@@ -60,19 +60,19 @@ import { managerTopNavMenus } from "../src/lib/manager/top-nav";
  * Encodes the owner's four binding rulings plus the roadmap's own B5 acceptance
  * gates as executable checks:
  *
- * 1. **READ-ONLY** — no POST/PATCH/PUT/DELETE to any accounting route from
- * `components/manager` or `lib/manager`, and no write affordance at all
- * (not even a disabled one);
- * 2. **no charting dependency** and no SSE client;
- * 3. **query-key discipline** — every read is branch-scoped, bounded and keyed
- * under `["manager", …]`;
- * 4. **no fabricated totals** — PC-06's bare arrays are labelled as client
- * counts and never bound to a pager;
+ *   1. **READ-ONLY** — no POST/PATCH/PUT/DELETE to any accounting route from
+ *      `components/manager` or `lib/manager`, and no write affordance at all
+ *      (not even a disabled one);
+ *   2. **no charting dependency** and no SSE client;
+ *   3. **query-key discipline** — every read is branch-scoped, bounded and keyed
+ *      under `["manager", …]`;
+ *   4. **no fabricated totals** — PC-06's bare arrays are labelled as client
+ *      counts and never bound to a pager;
  *
- * plus: every menu item resolves to a live-verified endpoint Manager can
- * actually read; no financial statement is offered; every rendered figure is
- * registry-bound; money goes through the ONE shared UGX formatter; and the
- * F1 partial-page guard actually fails closed.
+ *   plus: every menu item resolves to a live-verified endpoint Manager can
+ *   actually read; no financial statement is offered; every rendered figure is
+ *   registry-bound; money goes through the ONE shared UGX formatter; and the
+ *   F1 partial-page guard actually fails closed.
  */
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -160,8 +160,8 @@ assert(
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 1. RULING 2 — MANAGER ACCOUNTING WAS READ-ONLY THROUGH B5.1–B5.5. NO WRITE
-// AFFORDANCE ANYWHERE EXCEPT THE SEVEN TRACK B5.6 SURFACES PLUS THE EIGHT
-// TRACK B5.7 RETROFIT SURFACES — see the B57 allow-list below.
+//    AFFORDANCE ANYWHERE EXCEPT THE SEVEN TRACK B5.6 SURFACES PLUS THE EIGHT
+//    TRACK B5.7 RETROFIT SURFACES — see the B57 allow-list below.
 // ═══════════════════════════════════════════════════════════════════════════
 
 const WRITE_METHODS = /method:\s*["'](POST|PATCH|PUT|DELETE)["']/;
@@ -755,10 +755,10 @@ assert(formatAccountingCount(1198) === "1,198", "counts are grouped");
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 8. B5-F1 — FIXED (backend gap batch 3, 2026-08-21): the AR aging summary is
-// now correct regardless of page size, so `isArAgingComplete` is a
-// well-formed-response guard only, not a page-completeness threshold.
-// Two assertions below are INVERTED, not deleted, per house style — each
-// names the date and the reason the contract changed.
+//    now correct regardless of page size, so `isArAgingComplete` is a
+//    well-formed-response guard only, not a page-completeness threshold.
+//    Two assertions below are INVERTED, not deleted, per house style — each
+//    names the date and the reason the contract changed.
 // ═══════════════════════════════════════════════════════════════════════════
 
 const completePage = {
@@ -936,7 +936,7 @@ assert(
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 12. TRACK B5.2 — CUSTOMERS + VENDORS LIST/DETAIL SURFACES
-// (server-total pagination, enum-only filters, clamp-aware paging)
+//     (server-total pagination, enum-only filters, clamp-aware paging)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const B52_LIST_SCREEN_FILES = accountingComponentFiles.filter((file) =>
@@ -1041,8 +1041,8 @@ for (const key of [
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 13. TRACK B5.3 — BANK RECONCILIATION SURFACES
-// (read-only guard over the bank tree, no fabricated match states,
-// enum-only status filters, no fabricated list total on a bare array)
+//     (read-only guard over the bank tree, no fabricated match states,
+//     enum-only status filters, no fabricated list total on a bare array)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const BANK_DIR_FILES = accountingComponentFiles.filter((file) => file.includes("/accounting/bank/"));
@@ -1152,9 +1152,9 @@ assert(!/BankAccountRow[\s\S]{0,400}currentBalance/.test(typesSource), "BankAcco
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 14. TRACK B5.4 — ACCOUNTING CORE (JOURNALS) + REVIEW
-// (server-total pagination, balance tie-out, the C-25 branch fail-safe;
-// D1's "no resolve/dismiss endpoint" gap was FIXED at the backend in
-// batch 4 and BUILT ON by see the inverted checks below)
+//     (server-total pagination, balance tie-out, the C-25 branch fail-safe;
+//     D1's "no resolve/dismiss endpoint" gap was FIXED at the backend in
+//     batch 4 and BUILT ON by see the inverted checks below)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const CORE_DIR_FILES = accountingComponentFiles.filter((file) => file.includes("/accounting/core/"));
@@ -1297,9 +1297,9 @@ assert(/a known gap/.test(auditTrailSource), "AuditTrailScreen discloses the C-2
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 15. TRACK B5.5 — CLOSING (FISCAL PERIODS + PERIOD CLOSE RUNS)
-// (read-only guard over the closing tree, org-level labelling, fail-closed
-// status rendering, no fabricated list total on either bare array, the
-// F1 "FAILED/PENDING are unreachable" disclosure)
+//     (read-only guard over the closing tree, org-level labelling, fail-closed
+//     status rendering, no fabricated list total on either bare array, the
+//     F1 "FAILED/PENDING are unreachable" disclosure)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const CLOSING_DIR_FILES = accountingComponentFiles.filter((file) => file.includes("/accounting/closing/"));
@@ -1331,7 +1331,7 @@ assert(
   "both Closing screens label their organisation scope through the shared scope note, not bespoke prose",
 );
 
-/** Neither entity has a detail route — no `?periodId=`/`?runId=` state, no `GET.../:id` call, matching the B5.4 Posting-runs precedent exactly. */
+/** Neither entity has a detail route — no `?periodId=`/`?runId=` state, no `GET .../:id` call, matching the B5.4 Posting-runs precedent exactly. */
 for (const key of ["accounting.period", "accounting.periodCloseRun"]) {
   assert(
     ACCOUNTING_ROUTE_REGISTRY.every((entry) => entry.key !== key),
@@ -1463,9 +1463,9 @@ for (const file of CLOSING_DIR_FILES) {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 16. TRACK B5.6 — CONFIGURATION + REPORTING, WRITE-ENABLED
-// (the write route registry, confirm-before-destroy, the always-explicit
-// boolean footguns, model-helper correctness, no hard delete anywhere,
-// and the seven-file write-affordance allow-list closes exactly here)
+//     (the write route registry, confirm-before-destroy, the always-explicit
+//     boolean footguns, model-helper correctness, no hard delete anywhere,
+//     and the seven-file write-affordance allow-list closes exactly here)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const B56_REPORTING_FILES = [
@@ -1603,10 +1603,10 @@ for (const file of B56_ALL_SCREEN_FILES) {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 17. TRACK B5.7 — RETROFIT WRITES OVER
-// (posting-error resolve/dismiss, fiscal period create/open/close/lock,
-// bank reconciliation match/skip/complete, journal reverse — confirm-
-// before-destroy, the Lock-requires-typed-name friction, C-28 audit
-// branch-stamping already verified at the backend layer in the API suite)
+//     (posting-error resolve/dismiss, fiscal period create/open/close/lock,
+//     bank reconciliation match/skip/complete, journal reverse — confirm-
+//     before-destroy, the Lock-requires-typed-name friction, C-28 audit
+//     branch-stamping already verified at the backend layer in the API suite)
 // ═══════════════════════════════════════════════════════════════════════════
 
 assert(existsSync(join(process.cwd(), `${MANAGER_LIB_DIR}/accounting-transitions-queries.ts`)), "the B5.7 mutation-hook file exists");

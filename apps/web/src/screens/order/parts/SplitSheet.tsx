@@ -1,10 +1,10 @@
 /**
  * Split the bill four ways (drawings Split-Guest, Split-Item, Split-Amount, Split-Even), inside the
  * table actions sheet: one Sheet, a segmented control for the way, one filled button.
- * By guest the guest each line was ordered for → one bill per guest (T2 split-by-guest).
- * By item tap lines onto a second bill → a second bill on the table (split-items).
- * By amount a sum for bill 1, the rest on bill 2 → shares recorded for the cashier (split-bill).
- * Evenly 2–8 people → equal shares recorded for the cashier (split-bill).
+ *   By guest   the guest each line was ordered for → one bill per guest (T2 split-by-guest).
+ *   By item    tap lines onto a second bill → a second bill on the table (split-items).
+ *   By amount  a sum for bill 1, the rest on bill 2 → shares recorded for the cashier (split-bill).
+ *   Evenly     2–8 people → equal shares recorded for the cashier (split-bill).
  * A line's guest is set when it is ordered (the Guest button on the order); a sent line cannot be
  * given a guest afterwards (no route), so "tap a line, then the guest" is left out and listed.
  */

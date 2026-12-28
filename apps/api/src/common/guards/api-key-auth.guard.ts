@@ -17,13 +17,13 @@ import { PrismaService } from '../prisma';
  * then populates `req.user` with a synthetic principal so that the standard
  * `PermissionGuard` continues to work downstream.
  *
- * req.user = {
- * id: `apikey:<apiKeyId>`,
- * orgId,
- * branchId, // null = org-wide key, set = single-branch key
- * permissions, // ['hms:read:*', plus key.scopes]
- * source: 'API_KEY',
- * }
+ *   req.user = {
+ *     id: `apikey:<apiKeyId>`,
+ *     orgId,
+ *     branchId,        // null = org-wide key, set = single-branch key
+ *     permissions,     // ['hms:read:*', plus key.scopes]
+ *     source: 'API_KEY',
+ *   }
  *
  * Also touches `lastUsedAt` / `lastUsedIp` (best-effort, fire-and-forget).
  *

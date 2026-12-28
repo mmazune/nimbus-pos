@@ -9,14 +9,14 @@ import { REPO } from "../t5/support";
 
 /**
  * T8 shared e2e support, on the demo venue only (run through e2e/t8/stack.sh). It re-uses T5's
- * helpers (sign-in by the venue's load-time PINs, kept in memory only) and saves T8's proof under
+ * helpers (sign-in by the venue's load-time PINs, kept in memory only) and saves the proof under
  * reports/proof/T8. Nothing here writes, logs or prints a password or a PIN.
  */
 export * from "../t5/support";
 export { pageRules } from "../t1/support";
 export { venuePerson, type VenueKey } from "../t5/venue";
 
-// T11: runs write T8's screens under reports/proof/T11/t8 (T8's own proof stays as T8 left it).
+// Runs write the screens under reports/proof/T11/t8 (its own proof stays as T8 left it).
 export const PROOF8 = process.env.T8_PROOF_DIR || join(REPO, "reports", "proof", "T8");
 mkdirSync(PROOF8, { recursive: true });
 
@@ -46,7 +46,7 @@ export function expectNoPin(text: string, pins: string[], where: string) {
 }
 
 /**
- * Rule 10 on what is on screen now, as T5's rule10 does, with one change: T1's "measurer not
+ * Rule 10 on what is on screen now, as the rule10 does, with one change: the "measurer not
  * blind" floor (more than 3 targets) is 1 here, because some T8 screens truly hold two buttons
  * (Start my shift; the setup-code step). Every other rule is the same.
  */
@@ -189,7 +189,7 @@ export async function rule10(page: Page, label: string, log: Record<string, unkn
   return r;
 }
 
-// T11 — T11's own proof folder.
+// its own proof folder.
 export const PROOF11 = join(REPO, "reports", "proof", "T11");
 mkdirSync(PROOF11, { recursive: true });
 

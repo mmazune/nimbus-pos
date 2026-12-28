@@ -91,7 +91,7 @@ import { managerQueryKey } from "@/lib/manager/state";
  * never shows.
  *
  * Same contract as the dashboard hook: every key is
- * `["manager", "accounting-<surface>", branchId,...params]` via
+ * `["manager", "accounting-<surface>", branchId, ...params]` via
  * `managerQueryKey`, so a branch switch re-scopes through the existing narrow
  * `invalidateQueries({ queryKey: ["manager"] })` and a list request is disabled
  * outright with no branch/session. Unlike the dashboard these are NOT polled —

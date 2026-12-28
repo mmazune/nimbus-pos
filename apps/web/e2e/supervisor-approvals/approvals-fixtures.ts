@@ -144,7 +144,7 @@ export async function gotoApprovals(page: Page) {
 
 const WORD: Record<string, string> = { discounts: "Discount", leave: "Leave", "shift swaps": "Shift swap", anomalies: "Alert" };
 
-/** T1: no domain chips any more; the rows of one kind are those whose title starts with its word. */
+/** No domain chips any more; the rows of one kind are those whose title starts with its word. */
 export function domainRows(page: Page, label: RegExp) {
   const key = label.source.replace(/[\^$]/g, "").toLowerCase();
   const word = WORD[key] ?? key;

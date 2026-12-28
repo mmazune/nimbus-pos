@@ -2,7 +2,7 @@ import { expect, Page } from "@playwright/test";
 
 export { MANAGER_CFG, MANAGER_BRANCH_STORAGE_KEY, branchSwitcher, captureBranchHeaders, managerLogin } from "../manager-shell/fixtures";
 
-/** The eight cards the Track B2 Overview grid ships, in render order. */
+/** The eight cards the Overview grid ships, in render order. */
 export const DASHBOARD_CARDS = [
   "sales-today",
   "orders-today",

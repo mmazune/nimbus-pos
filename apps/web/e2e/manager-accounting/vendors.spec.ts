@@ -16,7 +16,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B5.2 — Manager Accounting → Vendors (AP): Bills, Suppliers, Credit
+ * Manager Accounting → Vendors (AP): Bills, Suppliers, Credit
  * notes, Payments, Recurring profiles, Reminders. Frontend-only, strictly
  * READ-ONLY (PC-01/PC-02) — mirrors `customers.spec.ts`'s AR coverage.
  *

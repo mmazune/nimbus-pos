@@ -47,9 +47,9 @@ function extractBalancedCall(src: string, openParenIdx: number): string {
 }
 
 function spreadIdentifierHasBranchId(fileSrc: string, identifier: string): boolean {
-  // Best-effort resolution of `metadata: {...someVar,... }` /
+  // Best-effort resolution of `metadata: { ...someVar, ... }` /
   // `metadata: someVar` where someVar is a locally-built object assigned
-  // earlier in the same file, e.g. `const someVar = {..., branchId: x };`.
+  // earlier in the same file, e.g. `const someVar = { ..., branchId: x };`.
   // This is intentionally conservative (whole-file scan, not scope-aware) —
   // it only exists to avoid false positives on a known, verified pattern
   // (pos-handoff.service.ts's `auditMeta`); it does not attempt full
@@ -92,7 +92,7 @@ function metadataHasBranchId(callText: string, fileSrc: string): boolean {
     if (block.includes('branchId')) return true;
     // No literal branchId key in this object literal — but it may spread a
     // locally-built variable that already carries one, e.g.
-    // `{...auditMeta, role: 'source' }`.
+    // `{ ...auditMeta, role: 'source' }`.
     const spreadNames = [...block.matchAll(/\.\.\.(\w+)/g)].map((m) => m[1]);
     return spreadNames.some((name) => spreadIdentifierHasBranchId(fileSrc, name));
   }

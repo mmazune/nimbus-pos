@@ -17,7 +17,7 @@ export class ReportsController {
   constructor(private readonly reports: ReportsService) {}
 
   // ═══════════════════════════════════════════
-  // CATALOG (must be above parameterised routes)
+  //  CATALOG (must be above parameterised routes)
   // ═══════════════════════════════════════════
 
   @Get('catalog')
@@ -29,7 +29,7 @@ export class ReportsController {
   }
 
   // ═══════════════════════════════════════════
-  // LIST / HISTORY / EXPORT
+  //  LIST / HISTORY / EXPORT
   // ═══════════════════════════════════════════
 
   @Get()

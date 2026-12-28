@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T10 — one run on a fresh demo venue, on this Mac, from one shell, with no credential in any file.
+# One run on a fresh demo venue, on this Mac, from one shell, with no credential in any file.
 #
 #   apps/web/e2e/t10/stack.sh <command…>
 #
@@ -8,7 +8,7 @@
 #      LOCAL-RUN.md). The name starts nimbus_event_ because the venue loader refuses any other (D1).
 #   2. packages/db/demo-venue/run.sh loads Tapas Downtown. Its sign-in table (stderr, shown once)
 #      is read into a shell variable here, never written; it reaches the command only as T10_SIGNIN.
-#   3. db:seed runs again so the venue's tables join their areas (as T5's stack does).
+#   3. db:seed runs again so the venue's tables join their areas (as the stack does).
 #   4. The built API (apps/api/dist) starts on :4200 with JWT secrets minted for this boot.
 #   5. The command runs with PW_API_URL, PW_BRANCH_ID, T10_SIGNIN and T10_DB set.
 #   6. The API this script started is stopped by its PID; the database is dropped unless T10_KEEP=1.
@@ -52,7 +52,7 @@ no_area="$(q "select count(*) from tables where branch_id='$branch' and area_id 
 [ "$no_area" = "0" ] || { echo "t10-stack: $no_area venue tables have no area" >&2; exit 1; }
 
 export JWT_ACCESS_SECRET="$(openssl rand -hex 32)" JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
-# T14: STACK_API_PORT chooses the API's port (T14 runs on :4100; :4200 now belongs to the RF session).
+# STACK_API_PORT chooses the API's port (T14 runs on :4100; :4200 now belongs to the RF session).
 port="${STACK_API_PORT:-4200}"
 if curl -s -o /dev/null "http://localhost:$port/api/health"; then
   echo "t10-stack: something already answers on :$port; refusing (a stale API would run on the wrong database)" >&2

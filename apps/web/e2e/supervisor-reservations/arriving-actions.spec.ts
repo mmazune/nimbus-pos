@@ -9,7 +9,7 @@ import {
   uiLogin,
 } from "./fixtures";
 
-// T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+// The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
 // Lifecycle mutations share table/reservation state → serialise.
 test.describe.serial("Supervisor Reservations — arriving actions", () => {
   let token: string;

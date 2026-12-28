@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { P4B_MARKER, gotoReservations, shownName, uiLogin } from "./fixtures";
 
-// T1 (26 Nov 2026): the Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
+// The Reservations screen was rebuilt to the drawing Reservations-Supervisor; same endpoints and transitions.
 // The new-booking sheet types the day as 2026-11-26 and the time as 20:30 (kit Fields, no native pickers).
 test.describe("Supervisor Reservations — create", () => {
   test.beforeEach(async ({ page }) => {

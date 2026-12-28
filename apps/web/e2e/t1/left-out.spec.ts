@@ -58,7 +58,7 @@ test("3. a same-day refund is paid at once and the cashier cannot read the limit
   proof.orgLimit = limit;
 
   const tables = await apiCall<Array<{ id: string; label?: string; name?: string; floorPlan?: { name?: string } | null }>>("manager", "/tables");
-  // T5's menu case opens T03, V06, M03, M08 and M14 for its own waiters: never take them here (T8 decision 30).
+  // the menu case opens T03, V06, M03, M08 and M14 for its own waiters: never take them here (T8 decision 30).
   const terrace = tables.filter((t) => t.floorPlan?.name === "Terrace" && !T5_TABLES.includes(String(t.label ?? t.name ?? "")));
   const order = await apiCall<{ id: string }>("waiter", "/pos/orders", "POST", { serviceType: "DINE_IN", tableId: terrace[(Date.now() + 3) % terrace.length].id, secondBill: true });
   await apiCall("waiter", `/pos/orders/${order.id}/items`, "POST", { menuItemId: await mainItemId(), quantity: 1 });

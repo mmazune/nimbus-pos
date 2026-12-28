@@ -1,9 +1,9 @@
 // The four gaps T11 found, and the payslip ruling R29.
-// (a) Switching the whole venue's stock mode raises (and clears) the sold-out alerts it should.
-// (b) Happy-hour prices apply to servings too, each serving at its own happy price.
-// (c) The open-item route takes a seat number, and split by seat carries the open item.
-// (d) Reservations read and store days in the branch's own time zone (Africa/Kampala).
-// R29 A manager does not see payslip amounts; the owner and the payroll right do; as every role.
+//   (a) Switching the whole venue's stock mode raises (and clears) the sold-out alerts it should.
+//   (b) Happy-hour prices apply to servings too, each serving at its own happy price.
+//   (c) The open-item route takes a seat number, and split by seat carries the open item.
+//   (d) Reservations read and store days in the branch's own time zone (Africa/Kampala).
+//   R29 A manager does not see payslip amounts; the owner and the payroll right do; as every role.
 // A fresh fictional branch for each part; fictional cast only; passwords made here, never kept.
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, openShifts, P, Venue } from './support/t13-helpers';

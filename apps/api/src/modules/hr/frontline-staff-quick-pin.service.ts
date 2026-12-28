@@ -22,10 +22,10 @@ interface RequestMeta {
  * Sits on top of the existing QuickPinService and exposes employee-id-keyed
  * endpoints under /api/hr/frontline-staff/:id/quick-pin*. Resolves Employee →
  * User, enforces tenancy + branch scope, and supports:
- * - GET quick-pin-status (does not return the PIN)
- * - POST quick-pin/reset (returns a fresh PIN ONCE)
- * - PATCH quick-pin/disable (idempotent)
- * - PATCH quick-pin/enable (rejects if no valid PIN exists)
+ *   - GET    quick-pin-status   (does not return the PIN)
+ *   - POST   quick-pin/reset    (returns a fresh PIN ONCE)
+ *   - PATCH  quick-pin/disable  (idempotent)
+ *   - PATCH  quick-pin/enable   (rejects if no valid PIN exists)
  *
  * The stored Quick PIN itself is NEVER returned by any of these endpoints —
  * only at issuance / reset time, exactly once.
@@ -52,11 +52,11 @@ export class FrontlineStaffQuickPinService {
    *
    * The guard mirrors the branch-scoped HR pattern already used by shift-swap approve
    * (`where: { id, orgId, branchId, … }` → 404). It fails CLOSED in two ways:
-   * - a cross-branch employee is indistinguishable from a missing one (404, never a
-   * 403 that would confirm the id exists elsewhere);
-   * - an employee with a NULL `branchId` (an org-level record with no home branch)
-   * is also refused, because there is no branch to check them against and Quick PIN
-   * issuance is inherently branch-scoped — the PIN lookup hash includes a branchId.
+   *   - a cross-branch employee is indistinguishable from a missing one (404, never a
+   *     403 that would confirm the id exists elsewhere);
+   *   - an employee with a NULL `branchId` (an org-level record with no home branch)
+   *     is also refused, because there is no branch to check them against and Quick PIN
+   *     issuance is inherently branch-scoped — the PIN lookup hash includes a branchId.
    */
   private async loadEmployeeForBranch(
     employeeId: string,

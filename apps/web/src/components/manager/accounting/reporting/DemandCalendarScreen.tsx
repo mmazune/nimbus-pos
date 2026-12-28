@@ -73,7 +73,7 @@ function toDraft(entry: DemandCalendarEntryRow): DraftEntry {
  *: full create/edit/archive. There is a real hard `DELETE` route,
  * but it is deliberately never called from this screen — a deleted entry can
  * leave a dangling id inside a persisted `ForecastRun.assumptions
- *.calendarEntriesUsed` JSON blob (no FK, so nothing enforces referential
+ * .calendarEntriesUsed` JSON blob (no FK, so nothing enforces referential
  * integrity there). Archive (`PATCH {isActive:false}`) is the only
  * destructive affordance, confirmed before it runs.
  */

@@ -2,17 +2,17 @@ import { Badge } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The Odoo **C14 statusbar pipeline** (, reference screenshots `06`/`09`:
+ * The Odoo **C14 statusbar pipeline** (reference screenshots `06`/`09`:
  * `Draft ▸ Posted` with the reached stage highlighted).
  *
  * Two honesty rules the reference does not impose on itself:
  *
  * - The stages are the **real backend lifecycle**, never a borrowed one. Odoo's
- * employee statusbar reads `Invited ▸ Confirmed`; Nimbus has no invite-by-email
- * flow at all (NG-08), so Staff renders its own real states instead.
+ *   employee statusbar reads `Invited ▸ Confirmed`; Nimbus has no invite-by-email
+ *   flow at all (NG-08), so Staff renders its own real states instead.
  * - A record that is **off the pipeline** — a voided order, an archived employee —
- * renders as an explicit exit chip rather than being forced onto a stage it
- * never reached. `currentIndex: -1` is what asks for that.
+ *   renders as an explicit exit chip rather than being forced onto a stage it
+ *   never reached. `currentIndex: -1` is what asks for that.
  *
  * This is **presentation only**: unlike Odoo's, no stage here is clickable,
  * because Operations is read-only oversight and clicking a stage in Odoo performs

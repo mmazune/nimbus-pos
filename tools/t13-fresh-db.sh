@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T13 — a fresh throwaway database on the owner's Mac (docs/prompts/LOCAL-RUN.md, Mac rule 4).
+# A fresh throwaway database on the owner's Mac (docs/prompts/LOCAL-RUN.md, Mac rule 4).
 #   tools/t9-fresh-db.sh <suffix>      # drops and recreates nimbus_event_t13_<suffix>, migrates, seeds
 # Postgres 16 in Docker on 127.0.0.1:55432, user postgres, no password, local only.
 # The name keeps the `nimbus_event_` prefix the e2e guard requires; `t13_` marks the track.

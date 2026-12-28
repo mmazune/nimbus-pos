@@ -7,14 +7,14 @@ import { AppModule } from '../src/app.module';
  * WAITER-MVP — Waiter Backend Hardening e2e tests.
  *
  * Verifies:
- * 1. Waiter ownership guard (cannot read or mutate orders owned by others)
- * 2. Auto-occupy table on SENT
- * 3. Auto-occupy table on reservation seat
- * 4. List filters: ?userId=me, ?excludeStatus=NEW
- * 5. POST /pos/orders/:id/request-bill audit + 200 + idempotent
- * 6. Removed reservation/handoff permissions return 403 for waiter
- * 7. Shift gating returns 409 SHIFT_NOT_OPEN for waiter without open shift
- * 8. HR ?mine=true filters to actor's own employee record
+ *   1. Waiter ownership guard (cannot read or mutate orders owned by others)
+ *   2. Auto-occupy table on SENT
+ *   3. Auto-occupy table on reservation seat
+ *   4. List filters: ?userId=me, ?excludeStatus=NEW
+ *   5. POST /pos/orders/:id/request-bill audit + 200 + idempotent
+ *   6. Removed reservation/handoff permissions return 403 for waiter
+ *   7. Shift gating returns 409 SHIFT_NOT_OPEN for waiter without open shift
+ *   8. HR ?mine=true filters to actor's own employee record
  *
  * Run: pnpm exec jest --config test/jest-e2e.json waiter-mvp
  *

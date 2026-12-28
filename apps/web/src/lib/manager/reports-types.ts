@@ -6,14 +6,14 @@
  * assumptions did not survive that check and the types below encode reality:
  *
  * 1. `GET /api/reports` is **not** the catalog. It is the paginated list of
- * persisted report RUNS — `{data,total,page,pageSize}`. The catalog lives at
- * `GET /api/reports/catalog` and returns a **bare array** of 37 entries.
+ *    persisted report RUNS — `{data,total,page,pageSize}`. The catalog lives at
+ *    `GET /api/reports/catalog` and returns a **bare array** of 37 entries.
  * 2. A run carries **no rows**. `rowCount` + an aggregate `summary` is the whole
- * payload (MP0-08 / C-03). What the docs do not record is that 16 of the 24
- * summaries embed a **real array** — `topItems`, `hourlyBreakdown`,
- * `lowStockItems`, `categories`, `actors`, `staffBreakdown`, `breakdown` —
- * and that this array is exactly what the CSV export is built from. B4 may
- * therefore render it, because it is returned data, not invented data.
+ *    payload (MP0-08 / C-03). What the docs do not record is that 16 of the 24
+ *    summaries embed a **real array** — `topItems`, `hourlyBreakdown`,
+ *    `lowStockItems`, `categories`, `actors`, `staffBreakdown`, `breakdown` —
+ *    and that this array is exactly what the CSV export is built from. B4 may
+ *    therefore render it, because it is returned data, not invented data.
  */
 
 // ── Catalog ─────────────────────────────────────────────────────────────────

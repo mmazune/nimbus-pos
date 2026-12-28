@@ -10,7 +10,7 @@ import { api, apiRaw, as, BRANCH, itemByName, openTable, pinSignIn, REPO, termin
 import { castPerson } from "./cast";
 
 /**
- * J1 phase 2: the 14 lines of T15's report section 6, each driven on the demo venue (Tapas
+ * The 14 lines of the report section 6, each driven on the demo venue (Tapas
  * Downtown) as the real person, against this branch's API (:4400) and web build (:3400).
  * Screenshots go to reports/proof/J1/section6/. Nothing here prints a token, a PIN or a password;
  * the passwords chosen on the till are made here, used once and never written down.
@@ -267,7 +267,7 @@ test("line 3: forgot password shows the plain message and 'Ask your manager at t
 test("line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed", async ({ browser }) => {
   test.setTimeout(240_000);
   const a = await paidByMomo();
-  // T6: the cashier no longer refunds; the supervisor does, from the paid bill on the floor (D23).
+  // The cashier no longer refunds; the supervisor does, from the paid bill on the floor (D23).
   const page = await station(browser, "supervisor1");
   const money = page.locator("[data-money-to-send-back]");
   // the refund, made on the bill without a reference
@@ -546,7 +546,7 @@ test("the token search: apps/web/src names no invitation token, no delivery prev
   const out = execFileSync("grep", ["-rnE", "invitationToken|setupToken|_devOnlyDeliveryPreview", join(REPO, "apps", "web", "src")], { encoding: "utf8" }).trim();
   const hits = out.split("\n").filter(Boolean);
   expect(hits.filter((h) => /invitationToken|_devOnlyDeliveryPreview/.test(h))).toEqual([]);
-  // D6: what remains is the PIN path's request field and its answer type (T15 D11), never shown.
+  // D6: what remains is the PIN path's request field and its answer type, never shown.
   for (const h of hits) expect(h).toMatch(/SetPinScreen\.tsx|StaffScreen\.tsx|staff-api\.ts|staff-context\.ts|types\.ts/);
   writeFileSync(join(PROOF, "token-search.txt"), `${out}\n`);
 });

@@ -28,12 +28,12 @@ import {
  * HMS Integration façade.
  *
  * All routes are exclusively API-key authenticated via `ApiKeyAuthGuard`.
- * The guard populates `req.user.permissions = ['hms:read:*',...keyScopes]`
+ * The guard populates `req.user.permissions = ['hms:read:*', ...keyScopes]`
  * so the standard `PermissionGuard` continues to enforce coarse access.
  *
  * Tenancy is bound by the API key:
- * - key.branchId === null → org-wide read across all branches
- * - key.branchId !== null → restricted to that single branch
+ *   - key.branchId === null → org-wide read across all branches
+ *   - key.branchId !== null → restricted to that single branch
  *
  * Every request is journaled to `integration_access_logs` by the
  * `HmsAccessLogInterceptor`.

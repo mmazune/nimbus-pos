@@ -7,10 +7,10 @@ import { PrismaService } from '../../common/prisma/prisma.service';
  * Maps every supported AlertRuleType to a real, existing source module
  * via deterministic SQL aggregations. Each `evaluate*` returns concrete
  * occurrences justifying an alert. Locked rules:
- * - Owner SaaS billing payment-failure signals are LIVE
- * (Subscription.status = PAST_DUE / GRACE_PERIOD).
- * - Public diner payment-execution signals are EXPLICITLY excluded
- * while public mobile-money execution remains pending (M13.x).
+ *   - Owner SaaS billing payment-failure signals are LIVE
+ *     (Subscription.status = PAST_DUE / GRACE_PERIOD).
+ *   - Public diner payment-execution signals are EXPLICITLY excluded
+ *     while public mobile-money execution remains pending (M13.x).
  */
 
 export interface SignalOccurrence {

@@ -46,7 +46,7 @@ export class PosHandoffController {
     ) { }
 
     // ── C) Merge two orders — registered first so `merge` is treated as
-    // a literal path segment rather than a `:id` parameter. ──
+    //    a literal path segment rather than a `:id` parameter. ──
 
     @Post('merge')
     @HttpCode(HttpStatus.OK)

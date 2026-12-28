@@ -8,7 +8,7 @@ import { uiLogin } from "../supervisor-prompt3/fixtures";
  * since no employee-facing schedule UI exists.)
  */
 
-// T1 (26 Nov 2026): Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
+// Approvals rebuilt to the drawing Supervisor-Approvals (Waiting / Done today /
 // History, one list, a side panel). Same routes and decisions; selectors updated.
 
 test.describe("Approvals — cross-role visibility", () => {

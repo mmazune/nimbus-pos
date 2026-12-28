@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// T15 phase 3: docs/deploy/RUNBOOK.md names every setting the code reads, and holds no value.
+// Docs/deploy/RUNBOOK.md names every setting the code reads, and holds no value.
 // Names are collected from: the API's sources (process.env.X, env.X, config.get('X')), the Prisma
 // schema (env("X")), the db package's loaders, deploy/compose.yml (${X}) and deploy/backup.sh,
 // and the web app (process.env.NEXT_PUBLIC_X). Every one must appear in the runbook in backticks.

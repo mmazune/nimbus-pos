@@ -31,10 +31,10 @@ import { serverCode } from "../order/data/order";
 
 /**
  * Me, for waiter, cashier and supervisor (T1 phase 3, drawing Waiter-Me).
- * My shift /api/shifts/active, open and close; today's attendance, clock in or out
- * My day only numbers the orders endpoint gives for this person today
- * My requests /api/hr/leave and /api/hr/shift-swaps (mine), ask for leave
- * Log out
+ *   My shift     /api/shifts/active, open and close; today's attendance, clock in or out
+ *   My day       only numbers the orders endpoint gives for this person today
+ *   My requests  /api/hr/leave and /api/hr/shift-swaps (mine), ask for leave
+ *   Log out
  * Left out, with the reason in the T1 report: "Items voided" (no per-person
  * void count), "Ask to swap" (a swap needs a colleague the person cannot list),
  * "Change my PIN" (no endpoint lets a person set their own PIN).

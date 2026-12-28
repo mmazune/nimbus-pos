@@ -1,5 +1,4 @@
 // Fail-closed isolation helpers for disposable-branch QA (Supervisor Prompt 4D).
-//
 // Root cause this addresses (Prompt 4C incident): an inherited shell/profile DATABASE_URL
 // overrode a swapped apps/api/.env, so an "isolated" API silently connected to shared Neon.
 // `dotenv` never overrides an already-set process.env var, so the ONLY safe isolation is to

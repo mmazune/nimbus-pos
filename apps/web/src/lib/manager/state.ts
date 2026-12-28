@@ -14,9 +14,9 @@ export type ManagerReadinessItem = {
  * and MUST carry the active `branchId`. Two reasons:
  *
  * 1. Switching branch invalidates exactly this namespace — never a blanket
- * `queryClient.clear()` and never the auth/profile caches (MANAGER-GAP-016).
+ *    `queryClient.clear()` and never the auth/profile caches (MANAGER-GAP-016).
  * 2. Keys carrying the branch id keep per-branch results separate, so a switch can
- * never render another branch's data while a refetch is in flight.
+ *    never render another branch's data while a refetch is in flight.
  */
 export const MANAGER_QUERY_NAMESPACE = "manager" as const;
 

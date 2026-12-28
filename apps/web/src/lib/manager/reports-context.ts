@@ -30,17 +30,17 @@ import { managerQueryKey } from "@/lib/manager/state";
  * Performance contract (CLAUDE.md §15):
  *
  * - **One query per surface.** Catalog = 1 read. Runs = 1 list read; a selected
- * run adds exactly 1 detail read. Nothing fans out.
+ *   run adds exactly 1 detail read. Nothing fans out.
  * - **No polling.** Generation is synchronous — the POST response already
- * carries `status: COMPLETED` and its summary — so there is no job to watch
- * and no interval is started. A polling loop here would be inventing an async
- * pipeline the backend does not have.
+ *   carries `status: COMPLETED` and its summary — so there is no job to watch
+ *   and no interval is started. A polling loop here would be inventing an async
+ *   pipeline the backend does not have.
  * - **Every key is `["manager", …, branchId]`** via `managerQueryKey`, so the
- * existing narrow branch-switch invalidation re-scopes Reports with no new
- * invalidation code.
+ *   existing narrow branch-switch invalidation re-scopes Reports with no new
+ *   invalidation code.
  * - **Post-generate refresh is narrow.** Generating invalidates the Reports run
- * keys only. It never sweeps the Manager namespace and never touches the
- * Overview dashboard's nine keys, Operations, Staff or another role's cache.
+ *   keys only. It never sweeps the Manager namespace and never touches the
+ *   Overview dashboard's nine keys, Operations, Staff or another role's cache.
  */
 
 const CATALOG_STALE_TIME = 5 * 60_000; // The catalog is a static contract, not live data.
@@ -240,7 +240,7 @@ export type ManagerReportExportState = {
  * The export flow, which is two calls the user experiences as one action:
  *
  * 1. `POST /api/reports/export` creates the CSV artifact (or, for a run that
- * already has one, is skipped entirely).
+ *    already has one, is skipped entirely).
  * 2. `GET /api/reports/exports/:id/download` returns the file.
  *
  * **CSV only.** There is no format argument anywhere in this hook, so no PDF

@@ -107,7 +107,7 @@ test("Done-when 2: every touch role sees exactly the order buttons the server al
       // What the server allows and this screen draws is shown (Discount is not offered once paid).
       for (const a of drawn) {
         if (a === "SEND") continue; // nothing unsent on these bills
-        // T14: where both come back, the one Discount button asks a supervisor (REQUEST_DISCOUNT).
+        // Where both come back, the one Discount button asks a supervisor (REQUEST_DISCOUNT).
         if (a === "DISCOUNT" && allowed.includes("REQUEST_DISCOUNT")) {
           expect(shown, `${role} on ${state}: Discount (asks) is allowed but not shown`).toContain("REQUEST_DISCOUNT");
           continue;

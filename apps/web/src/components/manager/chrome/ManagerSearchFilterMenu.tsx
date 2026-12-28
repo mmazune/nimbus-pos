@@ -15,11 +15,11 @@ import { cn } from "@/lib/utils/cn";
  * Columns are OMITTED, not empty-rendered, when a surface has nothing to
  * offer them:
  * - **Group By** is absent on most Nimbus list endpoints (they cannot
- * group server-side) — pass no `groupBy` and the column disappears.
+ *   group server-side) — pass no `groupBy` and the column disappears.
  * - **Favorites** (NG-11/OD-7): Nimbus has no saved-view/filter concept in
- * the API. When `favorites` is supplied it is understood to be
- * **localStorage-only** and the column says so explicitly — this
- * component never calls a save-search endpoint, because none exists.
+ *   the API. When `favorites` is supplied it is understood to be
+ *   **localStorage-only** and the column says so explicitly — this
+ *   component never calls a save-search endpoint, because none exists.
  */
 export type ManagerSearchFilterOption = {
   key: string;

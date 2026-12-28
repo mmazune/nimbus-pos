@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { api, apiRaw, as, ensureLambChops, openTable, pinSignIn, recordApi, rule10, saveJson, shot, tableByLabel, terminal } from "./support";
 
 /**
- * T5 phase 2 — the menu knows what is left, on the demo venue, on terminals open at once.
+ * The menu knows what is left, on the demo venue, on terminals open at once.
  *   Terminal A: waiter1 (Sanyu) on M14.   Terminal B: waiter2 (Brian) on T03.   Terminal C: waiter3 on V06.
- * The chef sets a number and marks sold out through T2's routes (the kitchen screen is phase 5;
+ * The chef sets a number and marks sold out through the routes (the kitchen screen is phase 5;
  * the chain in phase 6 does the same from that screen).
  */
 test.describe.configure({ mode: "serial" });
@@ -13,7 +13,7 @@ test.describe.configure({ mode: "serial" });
 const log: Record<string, unknown> = {};
 test.afterAll(() => saveJson("phase2-menu-measured.json", log));
 
-// J1 (RF S23): each case voids the orders it opened (voided, never deleted), as
+// Each case voids the orders it opened (voided, never deleted), as
 // e2e/rf/decision35.spec.ts does, so a second run on the same database starts from the same
 // tables and counts one round, and later suites find these tables free.
 const TABLES = ["M14", "T03", "V06", "M03", "M08"];

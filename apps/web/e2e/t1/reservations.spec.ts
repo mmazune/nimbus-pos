@@ -4,7 +4,7 @@ import { ensureFloorFixture } from "./floor-fixture";
 import { apiCall, expectRules, makePins, pageRules, pinSignIn, saveJson, shot, WAITER_OWN_TABLES } from "./support";
 
 /**
- * T1 phase 2: Reservations for the waiter and the supervisor, driven by PIN in
+ * Reservations for the waiter and the supervisor, driven by PIN in
  * the browser (drawings Reservations-Waiter and Reservations-Supervisor).
  * Same fixture database as floor.spec.ts (T1_FLOOR_FIXTURE=1).
  */
@@ -113,7 +113,7 @@ test("supervisor creates, confirms, moves, completes and cancels bookings (1280 
   await expect(page.getByRole("tab", { name: /^Arriving/ })).toBeVisible();
 
   // create
-  // T11: never past midnight (the form books today), as T1's floor fixture does.
+  // Never past midnight (the form books today), as the floor fixture does.
   const later = new Date(Math.min(Date.now() + 90 * 60_000, new Date().setHours(23, 45, 0, 0)));
   const hh = String(later.getHours()).padStart(2, "0");
   const mm = String(later.getMinutes()).padStart(2, "0");

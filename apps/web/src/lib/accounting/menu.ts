@@ -13,13 +13,13 @@ import { getAccountingRoute } from "./route-registry";
  * So there are exactly three states a row can be in, and no fourth:
  *
  * 1. **Available** — a real link to a shipped surface. B5.1 has exactly one:
- * the dashboard.
+ *    the dashboard.
  * 2. **Not yet** — Nimbus has a live-verified endpoint for it and a named
- * sub-phase will build the surface. Rendered inert with the phase tag, the
- * same honest pattern B1 used for Operations/Staff/Reports/Settings.
+ *    sub-phase will build the surface. Rendered inert with the phase tag, the
+ *    same honest pattern B1 used for Operations/Staff/Reports/Settings.
  * 3. **Absent** — no backing endpoint, or the endpoint exists but Manager is
- * 403 on it. These are recorded in `ACCOUNTING_OMITTED_ITEMS` with the
- * reason, so the omission is auditable rather than merely invisible.
+ *    403 on it. These are recorded in `ACCOUNTING_OMITTED_ITEMS` with the
+ *    reason, so the omission is auditable rather than merely invisible.
  *
  * Every row in states 1 and 2 cites `routeKeys` into
  * `ACCOUNTING_ROUTE_REGISTRY`, and `assertAccountingMenuIsBacked()` below fails
@@ -37,13 +37,13 @@ import { getAccountingRoute } from "./route-registry";
  * dashboard ship first so the module has a landing page and a menu before any
  * list exists. Everything else shifts by one:
  *
- * | Tag | Scope | Was (roadmap) |
- * | B5.1 | module shell + menu tree + dashboard | B5.6 |
- * | B5.2 | Customers + Vendors lists | B5.1 |
- * | B5.3 | Bank reconciliation workbench | B5.2 |
- * | B5.4 | Accounting core + Review | B5.3 |
- * | B5.5 | Closing (fiscal periods) | B5.4 |
- * | B5.6 | Reporting + Configuration | B5.5 |
+ * | Tag  | Scope                                    | Was (roadmap) |
+ * | B5.1 | module shell + menu tree + dashboard      | B5.6          |
+ * | B5.2 | Customers + Vendors lists                 | B5.1          |
+ * | B5.3 | Bank reconciliation workbench             | B5.2          |
+ * | B5.4 | Accounting core + Review                  | B5.3          |
+ * | B5.5 | Closing (fiscal periods)                  | B5.4          |
+ * | B5.6 | Reporting + Configuration                 | B5.5          |
  *
  * B5.2 also pulled the two Reporting → "Aged receivable" / "Aged
  * payable" rows forward out of B5.6: they cite the SAME `ar.aging`/`ap.aging`
@@ -74,7 +74,7 @@ import { getAccountingRoute } from "./route-registry";
  * B5.5 (2026-08-21, Closing) turns the exact two rows this file already
  * tagged "B5.5" live — Fiscal periods and Period close runs, both under the
  * "Accounting" heading. Both ship LIST-ONLY: `accounting.controller.ts` /
- * `bank-rec.controller.ts` declare no `GET.../:id` for either entity — the
+ * `bank-rec.controller.ts` declare no `GET .../:id` for either entity — the
  * same "no detail route, so no detail page" shape B5.4 found for Posting
  * runs. Chart of accounts, Cost centres, Posting source maps and Tax
  * configuration stay tagged B5.6 (Configuration), untouched by this phase.

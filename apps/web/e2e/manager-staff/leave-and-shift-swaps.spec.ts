@@ -12,7 +12,7 @@ import {
 } from "./fixtures";
 
 /**
- * Track B3 — leave review and shift-swap review.
+ * Leave review and shift-swap review.
  *
  * ⚠️ The decision specs MUTATE REAL RECORDS. They run only against the isolated
  * disposable stack — never shared Neon.

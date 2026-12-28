@@ -16,32 +16,32 @@ import {
  * Merchant Payment Connectivity service.
  *
  * BUSINESS MEANING:
- * This module records a restaurant's *readiness* to one day accept public
- * diner payments (reservation deposits, event tickets) via mobile money.
+ *   This module records a restaurant's *readiness* to one day accept public
+ *   diner payments (reservation deposits, event tickets) via mobile money.
  *
- * It is NOT a live PesaPal integration for diner-to-restaurant payments.
- * It is NOT used for SaaS subscription billing — that is handled by the
- * `billing-pesapal/` module, which is the only live PesaPal integration
- * in this codebase.
+ *   It is NOT a live PesaPal integration for diner-to-restaurant payments.
+ *   It is NOT used for SaaS subscription billing — that is handled by the
+ *   `billing-pesapal/` module, which is the only live PesaPal integration
+ *   in this codebase.
  *
- * The service is deliberately storage-only: connect / update / status.
- * No external API calls are made.
+ *   The service is deliberately storage-only: connect / update / status.
+ *   No external API calls are made.
  *
  * READINESS LIFECYCLE:
- * NOT_CONFIGURED →  PENDING_MTN | PENDING_AIRTEL →  READY_FOR_INTEGRATION
- * →  LIVE (only after a Nimbus
- * engineer wires the
- * mobile-money adapter)
- * any state →  DISABLED (operator opt-out)
+ *   NOT_CONFIGURED  →  PENDING_MTN | PENDING_AIRTEL  →  READY_FOR_INTEGRATION
+ *                                                  →  LIVE  (only after a Nimbus
+ *                                                            engineer wires the
+ *                                                            mobile-money adapter)
+ *   any state       →  DISABLED   (operator opt-out)
  *
- * The DB enum (`MerchantPaymentConfigStatus`) only has PENDING / CONNECTED /
- * FAILED / DISABLED, so we map readiness onto it:
- * PENDING_MTN, PENDING_AIRTEL -> PENDING
- * READY_FOR_INTEGRATION, LIVE -> CONNECTED
- * DISABLED -> DISABLED
- * The fine-grained readiness label is persisted in the `notes` field as
- * a JSON-ish prefix `[readiness=...]` so that it survives without a
- * schema change.
+ *   The DB enum (`MerchantPaymentConfigStatus`) only has PENDING / CONNECTED /
+ *   FAILED / DISABLED, so we map readiness onto it:
+ *     PENDING_MTN, PENDING_AIRTEL          -> PENDING
+ *     READY_FOR_INTEGRATION, LIVE           -> CONNECTED
+ *     DISABLED                              -> DISABLED
+ *   The fine-grained readiness label is persisted in the `notes` field as
+ *   a JSON-ish prefix `[readiness=...]` so that it survives without a
+ *   schema change.
  */
 
 const READINESS_PREFIX = '[readiness=';

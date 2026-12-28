@@ -23,9 +23,9 @@ export type ManagerDecimal = string | number | null | undefined;
  * ⚠️ SALES VOCABULARY — re-verified against `dashboards.service.ts` after backend
  * gap batch 1 (2026-08-20, MP0-10). `Order.total = subtotal + tax − discount`, so:
  *
- * grossSales = SUM(order.total) TAX-INCLUSIVE
- * netSales = grossSales − taxTotal EX-tax
- * subtotalSales = SUM(order.subtotal) ex-tax, BEFORE discount
+ *     grossSales    = SUM(order.total)              TAX-INCLUSIVE
+ *     netSales      = grossSales − taxTotal         EX-tax
+ *     subtotalSales = SUM(order.subtotal)           ex-tax, BEFORE discount
  *
  * and the invariant is `grossSales >= netSales`. This is the OPPOSITE of the
  * pre-batch meaning B2 was written against, where `grossSales` was `SUM(subtotal)`

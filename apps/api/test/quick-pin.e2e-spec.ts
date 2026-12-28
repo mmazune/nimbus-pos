@@ -9,9 +9,9 @@ import { AppModule } from '../src/app.module';
  * Seed must have been run before executing these tests.
  *
  * Demo quick PINs from seed:
- * waiter@demo.local → 123456 (6-digit, LOW_6)
- * cashier@demo.local → 654321 (6-digit, LOW_6)
- * manager@demo.local → 12345678 (8-digit, HIGH_8)
+ *   waiter@demo.local  → 123456  (6-digit, LOW_6)
+ *   cashier@demo.local → 654321  (6-digit, LOW_6)
+ *   manager@demo.local → 12345678 (8-digit, HIGH_8)
  */
 describe('Quick PIN Login (e2e)', () => {
   let app: INestApplication;

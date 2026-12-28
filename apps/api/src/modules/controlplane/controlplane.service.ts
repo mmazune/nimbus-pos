@@ -29,13 +29,13 @@ export interface TrainingShortCircuit {
  * never need to reach into the M42 services directly.
  *
  * Locked rules:
- * - `assertWriteAllowed` throws `409 Conflict` when an ACTIVE
- * BLOCK_WRITES maintenance window currently covers the operation's
- * category. The block is recorded via `FlagAuditService` so any blocked
- * attempt is auditable.
- * - `checkTrainingMode` returns a non-null short-circuit object when the
- * caller supplied a header-bound active TrainingSession id. Callers
- * MUST NOT persist real domain rows when this object is returned.
+ *   - `assertWriteAllowed` throws `409 Conflict` when an ACTIVE
+ *     BLOCK_WRITES maintenance window currently covers the operation's
+ *     category. The block is recorded via `FlagAuditService` so any blocked
+ *     attempt is auditable.
+ *   - `checkTrainingMode` returns a non-null short-circuit object when the
+ *     caller supplied a header-bound active TrainingSession id. Callers
+ *     MUST NOT persist real domain rows when this object is returned.
  */
 @Injectable()
 export class ControlPlaneService {

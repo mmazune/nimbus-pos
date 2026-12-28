@@ -15,9 +15,9 @@ import { ForgotPasswordDto, ResetPasswordDto, ForcePasswordChangeDto } from './d
 
 /**
  * Password lifecycle.
- * - forgotPassword (public) → issues a single-use reset token
- * - resetPassword (public) → consumes a reset token + sets new password
- * - forcePasswordChange (auth) → for must_change_password=true users on first login
+ *  - forgotPassword (public)  → issues a single-use reset token
+ *  - resetPassword (public)   → consumes a reset token + sets new password
+ *  - forcePasswordChange (auth) → for must_change_password=true users on first login
  *
  * AdminForceReset / getForceResetStatus (auth) → Manager/Owner-triggered
  * credential reset. Design rationale: reuse of PasswordResetToken/FORCE_RESET_BY_ADMIN, the

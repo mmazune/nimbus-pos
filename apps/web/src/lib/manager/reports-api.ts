@@ -19,20 +19,20 @@ import type {
  * Four rules, the same shape as `operations-api.ts`:
  *
  * 1. **Bounded, always.** `/api/reports` has `@Min(1)` and **no `@Max`** on
- * `pageSize` and no service clamp (MP0-11 / C-12), so every call here sends
- * one constant page size that never comes from user input.
+ *    `pageSize` and no service clamp (MP0-11 / C-12), so every call here sends
+ *    one constant page size that never comes from user input.
  * 2. **Branch-scoped, always.** Every request passes `branchId` →
- * `X-Branch-Id`. The list endpoint really is branch-scoped; `GET /reports/:id`
- * and the download are **org-scoped only** (MP0-12, re-verified live for B4:
- * a Tapas run returned 200 under a Rooftop header), so this module ALSO
- * re-checks the run's own `branchId` at the boundary — see `getManagerReportRun`.
+ *    `X-Branch-Id`. The list endpoint really is branch-scoped; `GET /reports/:id`
+ *    and the download are **org-scoped only** (MP0-12, re-verified live for B4:
+ *    a Tapas run returned 200 under a Rooftop header), so this module ALSO
+ *    re-checks the run's own `branchId` at the boundary — see `getManagerReportRun`.
  * 3. **Projected at the boundary**, so a summary shape the UI has not been
- * taught about cannot leak into state or the cache unexamined.
+ *    taught about cannot leak into state or the cache unexamined.
  * 4. **No file is ever built in the browser.** The CSV download streams the
- * server's own bytes via `response.blob()`. There is no `new Blob([...])`
- * over client data anywhere in the Manager tree, and the B4 assertion script
- * proves it — a client-synthesised CSV would be a fabricated artifact
- * wearing a real filename.
+ *    server's own bytes via `response.blob()`. There is no `new Blob([...])`
+ *    over client data anywhere in the Manager tree, and the B4 assertion script
+ *    proves it — a client-synthesised CSV would be a fabricated artifact
+ *    wearing a real filename.
  */
 
 /** One page size for the run history. */

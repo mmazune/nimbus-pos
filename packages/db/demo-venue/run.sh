@@ -41,7 +41,7 @@ echo "== validate the data files"
 pnpm_ exec ts-node --project tsconfig.seed.json demo-venue/validate.ts
 echo "== migrate (prisma migrate deploy)"
 pnpm_ exec prisma migrate deploy >/dev/null
-# Proof that the migration reached THIS database (not one an env file named): E1's row is there.
+# Proof that the migration reached THIS database (not one an env file named): the row is there.
 if [ "$(psql_here "select count(*) from _prisma_migrations where migration_name = '20261126000000_e1_order_truth' and finished_at is not null")" != "1" ]; then
   echo "demo-venue: refusing: the guarded database has no finished E1 migration after migrate deploy" >&2
   exit 1

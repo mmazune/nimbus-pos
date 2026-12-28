@@ -2,7 +2,7 @@ import { operationalIconNames } from "../../components/pos-shell/role-icon-confi
 import type { OperationalNavItem } from "../../components/pos-shell/types";
 
 /**
- * Manager visible navigation (M-P1, extended by).
+ * Manager visible navigation (M-P1).
  *
  * LOCKED by the 2026-08-20 owner approval (`MANAGER_APPROVAL_DECISIONS.md` §2):
  * Overview · Operations · Staff · Reports · Settings · Me. There is **no More

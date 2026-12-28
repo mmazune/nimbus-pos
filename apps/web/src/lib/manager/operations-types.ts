@@ -4,11 +4,11 @@
  * Two layers on purpose:
  *
  * - `*Api` types describe what the endpoint actually sends. They exist so the
- * projection functions in `operations-api.ts` can be typed against reality
- * rather than against what we wish the payload were.
+ *   projection functions in `operations-api.ts` can be typed against reality
+ *   rather than against what we wish the payload were.
  * - `Manager*Row` types are what the rest of the app is allowed to see. Every
- * field is constructed explicitly at the API-client boundary, so an endpoint
- * that grows a field tomorrow cannot silently widen a Manager surface.
+ *   field is constructed explicitly at the API-client boundary, so an endpoint
+ *   that grows a field tomorrow cannot silently widen a Manager surface.
  *
  * Operations is READ-ONLY oversight. Nothing in this module models a mutation:
  * there is no tender, no order-builder line edit, no table-status write, no

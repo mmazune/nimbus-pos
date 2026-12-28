@@ -15,7 +15,7 @@ import { ConnectMerchantPaymentDto, UpdateMerchantPaymentConfigDto } from './dto
  * Merchant Payment Connectivity controller.
  *
  * AUDIENCE: restaurant owners / managers configuring whether their venue
- * plans to accept public-diner payments via mobile money.
+ *           plans to accept public-diner payments via mobile money.
  *
  * THIS IS NOT a live PesaPal integration. PesaPal is reserved for the
  * Nimbus SaaS subscription billing flow (see `billing-pesapal/`).
@@ -26,9 +26,9 @@ import { ConnectMerchantPaymentDto, UpdateMerchantPaymentConfigDto } from './dto
  * provision a real PesaPal merchant account.
  *
  * Generic endpoints (preferred going forward):
- * POST /merchant/payments/connect
- * PATCH /merchant/payments/config
- * GET /merchant/payments/status
+ *   POST  /merchant/payments/connect
+ *   PATCH /merchant/payments/config
+ *   GET   /merchant/payments/status
  */
 @Controller('merchant/payments')
 @UseGuards(JwtAuthGuard, PermissionGuard)

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { applyAvailability, buildFromWorkspace, toAvailability } from "../../src/screens/order/data/menu";
 import { evenShares } from "../../src/screens/order/data/seating";
 
-/** T5 phase 2 — the workspace answer as the order screen reads it (no browser, no API). */
+/** The workspace answer as the order screen reads it (no browser, no API). */
 const ws = {
   version: "v1",
   sections: [

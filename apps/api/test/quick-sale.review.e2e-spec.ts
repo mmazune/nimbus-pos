@@ -601,7 +601,7 @@ describe('R review probes: quick sale (e2e)', () => {
       return seen[0];
     };
     const runReal = async (q: Prisma.Sql) =>
-      //.text is the Postgres form ($1 placeholders);.sql is the '?' form.
+      // .text is the Postgres form ($1 placeholders); .sql is the '?' form.
       (await prisma.$queryRawUnsafe<{ max: string | null }[]>(q.text, ...q.values))[0].max;
 
     type PlanNode = {
@@ -664,7 +664,7 @@ describe('R review probes: quick sale (e2e)', () => {
       );
       // Control: the plan really touched orders (a plan that reads nothing must not pass).
       expect(e.nodes.length).toBeGreaterThan(0);
-      //...and its answer agrees with the maximum computed in JS over every row of the branch.
+      // ...and its answer agrees with the maximum computed in JS over every row of the branch.
       const all = await prisma.order.findMany({
         where: { branchId: branch.perf },
         select: { orderNumber: true },

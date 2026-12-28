@@ -6,13 +6,13 @@ import * as venue from "./venue.mjs";
 import { findBanned, REPORT_KEYS, ROUTES } from "./words.mjs";
 
 /**
- * T10 phase 7: the back office driven as a manager, an owner and an accountant on the demo
+ * The back office driven as a manager, an owner and an accountant on the demo
  * venue, at 1440 × 900 and 390 × 844. Six journeys (T10 prompt), the three landings, and rule 10
  * measured on every screen a journey shows. Screenshots go to reports/proof/T10/<drawing>.png.
  */
 const LAPTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-// T12 reruns name their own folder (T10_PROOF_DIR) so T10's record stays as it was proven.
+// T12 reruns name their own folder (T10_PROOF_DIR) so the record stays as it was proven.
 const PROOF = process.env.T10_PROOF_DIR || `${__dirname}/../../../../reports/proof/T10/`;
 
 async function signIn(browser: Browser, key: string, viewport = LAPTOP): Promise<Page> {
@@ -146,7 +146,7 @@ test("writes from the screens reach the server", async ({ browser }) => {
   await lap.getByLabel("Hot kitchen").selectOption({ label: "Kitchen store" });
   await expect(lap.getByText("Hot kitchen now takes from Kitchen store.")).toBeVisible();
   expect((await venue.ok("manager1", "GET", "stores")).stations.find((l: { station: string }) => l.station === "KITCHEN")?.storeId).toBe(kitchen.id);
-  // T14: the journeys before this spec put mince in the main store on the same venue (an opening and a
+  // The journeys before this spec put mince in the main store on the same venue (an opening and a
   // delivery), so the minimum is set above what the server says is there: mince is then below it.
   const lv = await venue.ok("manager1", "GET", "stock/levels");
   const inMain = ((lv.levels ?? []) as Array<{ inventoryItemId: string; storeId?: string; onHand: number | string }>)
@@ -168,7 +168,7 @@ test("writes from the screens reach the server", async ({ browser }) => {
   await expect(lap.getByText(/Order to Lakeview Butchery saved with 1 lines?\./)).toBeVisible();
 
   // A report download.
-  // T12: the list no longer downloads; each report has its own Download (rule 23).
+  // The list no longer downloads; each report has its own Download (rule 23).
   await lap.goto("/manager/reports/voids");
   const download = lap.waitForEvent("download");
   await lap.getByRole("button", { name: "Download", exact: true }).click();

@@ -1,10 +1,10 @@
 // The rights matrix.
 // 1. The seeded database matches packages/db/prisma/rights.ts: each key held by exactly the roles
 // its line names (`no row` keys: no row, no holder).
-// 2. R14: the manager holds every right but pos:hr:compensation:read; waiter, cashier and
-// supervisor hold no accounting, finance, procurement or payroll right.
-// 3. Every endpoint a screen in apps/web calls is walked as every role: the permission guard
-// refuses exactly the roles the matrix says lack its keys.
+//  2. R14: the manager holds every right but pos:hr:compensation:read; waiter, cashier and
+//     supervisor hold no accounting, finance, procurement or payroll right.
+//  3. Every endpoint a screen in apps/web calls is walked as every role: the permission guard
+//     refuses exactly the roles the matrix says lack its keys.
 import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
