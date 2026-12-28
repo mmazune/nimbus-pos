@@ -43,7 +43,14 @@ const CODE = [
 ];
 scan(files(['apps/api/src/**/*.ts']), CODE);
 scan(files(['packages/db/prisma/*.ts', 'packages/db/demo-venue/*.ts']), CODE);
-scan(files(['packages/db/prisma/schema.prisma']), [/env\("([A-Z][A-Z0-9_]+)"\)/g]);
+// the datasource (and so every env("…") the schema reads) is in schema.prisma; the models are
+// in prisma/models/ and are read too, so a setting moved there is still found
+const schemaFiles = files(['packages/db/prisma/schema.prisma', 'packages/db/prisma/models/*.prisma']);
+if (!schemaFiles.includes('packages/db/prisma/schema.prisma')) {
+  console.error('check:runbook-env: packages/db/prisma/schema.prisma not found');
+  process.exit(1);
+}
+scan(schemaFiles, [/env\("([A-Z][A-Z0-9_]+)"\)/g]);
 scan(files(['deploy/compose.yml']), [/\$\{([A-Z][A-Z0-9_]+)/g]);
 scan(files(['deploy/backup.sh']), [/\$\{([A-Z][A-Z0-9_]+)[:}]/g]);
 scan(files(['apps/web/src/**/*.ts', 'apps/web/src/**/*.tsx']), [/process\.env\.(NEXT_PUBLIC_[A-Z0-9_]+)/g]);

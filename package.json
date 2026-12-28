@@ -29,7 +29,8 @@
         "verify:web": "pnpm --filter @nimbus-pos/web lint && pnpm --filter @nimbus-pos/web typecheck && node tools/check-ui.mjs && node tools/check-web-reach.mjs",
         "check:repo": "node tools/check-repo.mjs",
         "check:secrets": "node tools/check-secrets.mjs",
-        "verify": "node tools/check-secrets.mjs && node tools/check-repo.mjs && node tools/check-event.mjs"
+        "check:schema": "node tools/build-schema.mjs --check",
+        "verify": "node tools/check-secrets.mjs && node tools/check-repo.mjs && node tools/check-event.mjs && node tools/build-schema.mjs --check"
     },
     "devDependencies": {
         "prettier": "^3.2.5",

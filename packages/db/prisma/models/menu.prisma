@@ -1,0 +1,367 @@
+// The menu: categories and tax categories, items, servings, browse groups, modifiers,
+// availability (sold out and back) and happy hours.
+
+/// A menu grouping within a branch (e.g., Starters, Mains, Drinks).
+model Category {
+    id        String   @id @default(cuid())
+    orgId     String   @map("org_id")
+    branchId  String   @map("branch_id")
+    name      String
+    sortOrder Int      @default(0) @map("sort_order")
+    isActive  Boolean  @default(true) @map("is_active")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    menuItems    MenuItem[]
+
+    @@unique([branchId, name])
+    @@index([orgId])
+    @@index([branchId])
+    @@map("categories")
+}
+
+/// Tax classification for menu items within a branch (e.g., VAT Standard 18%).
+model TaxCategory {
+    id           String   @id @default(cuid())
+    orgId        String   @map("org_id")
+    branchId     String   @map("branch_id")
+    name         String
+    rate         Decimal  @db.Decimal(5, 2)
+    efirsTaxCode String?  @map("efirs_tax_code")
+    isActive     Boolean  @default(true) @map("is_active")
+    createdAt    DateTime @default(now()) @map("created_at")
+    updatedAt    DateTime @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    menuItems    MenuItem[]
+
+    @@unique([branchId, name])
+    @@index([orgId])
+    @@index([branchId])
+    @@map("tax_categories")
+}
+
+enum MenuItemType {
+    FOOD
+    DRINK
+}
+
+enum PrepStation {
+    KITCHEN
+    BAR
+    COLD_KITCHEN
+    DESSERT
+    NONE
+}
+
+enum SoldAs {
+    AS_BOUGHT
+    MEASURE
+    RECIPE
+    NOT_TRACKED
+}
+
+/// A sellable product on the branch menu.
+model MenuItem {
+    id               String       @id @default(cuid())
+    orgId            String       @map("org_id")
+    branchId         String       @map("branch_id")
+    categoryId       String       @map("category_id")
+    taxCategoryId    String?      @map("tax_category_id")
+    browseGroupId    String?      @map("browse_group_id")
+    browseSubgroupId String?      @map("browse_subgroup_id")
+    name             String
+    sku              String?
+    brand            String?
+    description      String?
+    price            Decimal      @db.Decimal(10, 2)
+    itemType         MenuItemType @map("item_type")
+    station          PrepStation  @default(NONE)
+    // T6 — how it is sold: as bought (one stock item, one unit), a measure (each serving its own
+    // amount of stockItemId), from a recipe, or not tracked.
+    soldAs           SoldAs       @default(NOT_TRACKED) @map("sold_as")
+    stockItemId      String?      @map("stock_item_id")
+    // T9 phase 2 — this item's own stock mode (null = the venue's) and its low mark in servings.
+    stockAvailabilityMode StockAvailabilityMode? @map("stock_availability_mode")
+    lowServings      Int?         @map("low_servings")
+    sortOrder        Int          @default(0) @map("sort_order")
+    isActive         Boolean      @default(true) @map("is_active")
+    metadata         Json?
+    // T2 phase 1 (E2) — offers of the day
+    isOffer          Boolean      @default(false) @map("is_offer")
+    offerPrice       Decimal?     @map("offer_price") @db.Decimal(10, 2)
+    offerNote        String?      @map("offer_note")
+    createdAt        DateTime     @default(now()) @map("created_at")
+    updatedAt        DateTime     @updatedAt @map("updated_at")
+
+    organization      Organization        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch            Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    category          Category            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    availability      MenuItemAvailability?
+    availabilityLogs  MenuAvailabilityLog[]
+    taxCategory       TaxCategory?        @relation(fields: [taxCategoryId], references: [id], onDelete: SetNull)
+    browseGroup       MenuBrowseGroup?    @relation(fields: [browseGroupId], references: [id], onDelete: SetNull)
+    browseSubgroup    MenuBrowseSubgroup? @relation(fields: [browseSubgroupId], references: [id], onDelete: SetNull)
+    servings          MenuItemServing[]
+    menuItemOnGroups  MenuItemOnGroup[]
+    recipeIngredients RecipeIngredient[]
+    orderItems        OrderItem[]
+
+    @@unique([categoryId, name])
+    @@index([orgId, sku])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([categoryId])
+    @@index([taxCategoryId])
+    @@index([browseGroupId])
+    @@index([browseSubgroupId])
+    @@map("menu_items")
+}
+
+enum MenuSection {
+    FOOD
+    DRINKS
+}
+
+/// POS-facing browse group for waiter navigation (e.g., Starters, Cocktails, Wine).
+/// Labels are fully restaurant-configurable — not hardcoded by cuisine.
+model MenuBrowseGroup {
+    id          String      @id @default(cuid())
+    orgId       String      @map("org_id")
+    branchId    String      @map("branch_id")
+    section     MenuSection
+    name        String
+    internalKey String?     @map("internal_key")
+    sortOrder   Int         @default(0) @map("sort_order")
+    isActive    Boolean     @default(true) @map("is_active")
+    createdAt   DateTime    @default(now()) @map("created_at")
+    updatedAt   DateTime    @updatedAt @map("updated_at")
+
+    organization Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch               @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    subgroups    MenuBrowseSubgroup[]
+    menuItems    MenuItem[]
+
+    @@unique([branchId, name])
+    @@index([orgId])
+    @@index([branchId])
+    @@map("menu_browse_groups")
+}
+
+/// Optional drilldown within a browse group (e.g., Red/White/Rosé under Wine).
+model MenuBrowseSubgroup {
+    id          String   @id @default(cuid())
+    groupId     String   @map("group_id")
+    name        String
+    internalKey String?  @map("internal_key")
+    sortOrder   Int      @default(0) @map("sort_order")
+    isActive    Boolean  @default(true) @map("is_active")
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+
+    group     MenuBrowseGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+    menuItems MenuItem[]
+
+    @@unique([groupId, name])
+    @@index([groupId])
+    @@map("menu_browse_subgroups")
+}
+
+enum ServingFormat {
+    GLASS
+    BOTTLE
+    JUG
+    PINT
+    HALF_PINT
+    SHOT
+    SINGLE
+    DOUBLE
+    CARAFE
+    FLIGHT
+    CUP
+    CUSTOM
+}
+
+/// A sellable serving format for a menu item (e.g., Glass, Bottle, Shot, Plate).
+/// Uniqueness: one format+label combination per menu item.
+model MenuItemServing {
+    id         String        @id @default(cuid())
+    menuItemId String        @map("menu_item_id")
+    format     ServingFormat
+    label      String?
+    price      Decimal       @db.Decimal(10, 2)
+    // T6 — for a measure: the whole base units this serving takes (a 30 ml tot = 30).
+    stockAmount Int?    @map("stock_amount")
+    volumeText String?       @map("volume_text")
+    isDefault  Boolean       @default(false) @map("is_default")
+    sortOrder  Int           @default(0) @map("sort_order")
+    isActive   Boolean       @default(true) @map("is_active")
+    metadata   Json?
+    createdAt  DateTime      @default(now()) @map("created_at")
+    updatedAt  DateTime      @updatedAt @map("updated_at")
+
+    menuItem          MenuItem           @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+    recipeIngredients RecipeIngredient[]
+    orderItems        OrderItem[]
+
+    @@unique([menuItemId, format, label])
+    @@index([menuItemId])
+    @@map("menu_item_servings")
+}
+
+/// A group of modifier options (e.g., "Cooking Temp", "Extra Toppings", "Size").
+/// Branch-scoped. `min`/`max` define selection rules (max=0 means unlimited).
+model ModifierGroup {
+    id        String   @id @default(cuid())
+    orgId     String   @map("org_id")
+    branchId  String   @map("branch_id")
+    name      String
+    min       Int      @default(0)
+    max       Int      @default(0)
+    required  Boolean  @default(false)
+    sortOrder Int      @default(0) @map("sort_order")
+    isActive  Boolean  @default(true) @map("is_active")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    organization     Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch           Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    options          ModifierOption[]
+    menuItemOnGroups MenuItemOnGroup[]
+
+    @@unique([branchId, name])
+    @@index([orgId])
+    @@index([branchId])
+    @@map("modifier_groups")
+}
+
+/// A selectable option within a modifier group (e.g., "Extra Cheese +1500", "Medium Rare +0").
+model ModifierOption {
+    id         String   @id @default(cuid())
+    groupId    String   @map("group_id")
+    name       String
+    priceDelta Decimal  @default(0) @map("price_delta") @db.Decimal(10, 2)
+    sortOrder  Int      @default(0) @map("sort_order")
+    isActive   Boolean  @default(true) @map("is_active")
+    metadata   Json?
+    createdAt  DateTime @default(now()) @map("created_at")
+    updatedAt  DateTime @updatedAt @map("updated_at")
+
+    group             ModifierGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+    recipeIngredients RecipeIngredient[]
+
+    @@unique([groupId, name])
+    @@index([groupId])
+    @@map("modifier_options")
+}
+
+/// Many-to-many: MenuItem ↔ ModifierGroup assignment.
+model MenuItemOnGroup {
+    id        String   @id @default(cuid())
+    itemId    String   @map("item_id")
+    groupId   String   @map("group_id")
+    sortOrder Int      @default(0) @map("sort_order")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    menuItem      MenuItem      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    modifierGroup ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+    @@unique([itemId, groupId])
+    @@index([itemId])
+    @@index([groupId])
+    @@map("menu_item_on_groups")
+}
+
+enum MenuAvailabilityState {
+    AVAILABLE
+    SOLD_OUT
+}
+
+enum MenuAvailabilitySource {
+    MANUAL
+    COUNT
+    STOCK
+}
+
+/// One row per menu item (a menu item belongs to one branch): the hand-set state and the counted-down number.
+model MenuItemAvailability {
+    id         String                 @id @default(cuid())
+    orgId      String                 @map("org_id")
+    branchId   String                 @map("branch_id")
+    menuItemId String                 @unique @map("menu_item_id")
+    state      MenuAvailabilityState  @default(AVAILABLE)
+    source     MenuAvailabilitySource @default(MANUAL)
+    left       Int?
+    lowAt      Int                    @default(5) @map("low_at")
+    since      DateTime               @default(now())
+    byUserId   String?                @map("by_user_id")
+    createdAt  DateTime               @default(now()) @map("created_at")
+    updatedAt  DateTime               @updatedAt @map("updated_at")
+
+    menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+    @@index([branchId])
+    @@map("menu_item_availability")
+}
+
+enum MenuAvailabilityChange {
+    SOLD_OUT
+    AVAILABLE
+    SET_LEFT
+    TAKEN
+    LOW
+    GIVEN_BACK
+    RESET
+}
+
+/// Append-only: every change of a menu item's availability (the sold-out log).
+model MenuAvailabilityLog {
+    id          String                  @id @default(cuid())
+    orgId       String                  @map("org_id")
+    branchId    String                  @map("branch_id")
+    menuItemId  String                  @map("menu_item_id")
+    change      MenuAvailabilityChange
+    fromState   MenuAvailabilityState   @map("from_state")
+    toState     MenuAvailabilityState   @map("to_state")
+    source      MenuAvailabilitySource
+    leftBefore  Int?                    @map("left_before")
+    leftAfter   Int?                    @map("left_after")
+    byUserId    String?                 @map("by_user_id")
+    orderId     String?                 @map("order_id")
+    orderItemId String?                 @map("order_item_id")
+    batchId     String?                 @map("batch_id")
+    createdAt   DateTime                @default(now()) @map("created_at")
+
+    menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+    @@index([branchId, createdAt])
+    @@index([menuItemId, createdAt])
+    @@index([batchId])
+    @@map("menu_availability_logs")
+}
+
+/// T9 phase 5 — happy hour: a price for one item between set hours on set days (Kampala).
+model HappyHour {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    menuItemId  String   @map("menu_item_id")
+    /// T15 phase 1 (b): null = the item sold without a serving; set = that serving only (a tot,
+    /// a double, a bottle), each with its own happy price.
+    menuItemServingId String? @map("menu_item_serving_id")
+    price       Decimal  @db.Decimal(12, 2)
+    /// 0 = Sunday … 6 = Saturday.
+    days        Int[]
+    startMinute Int      @map("start_minute")
+    endMinute   Int      @map("end_minute")
+    isActive    Boolean  @default(true) @map("is_active")
+    createdById String   @map("created_by_id")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    @@index([branchId, menuItemId])
+    @@map("happy_hours")
+}

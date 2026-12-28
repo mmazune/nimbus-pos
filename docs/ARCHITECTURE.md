@@ -21,7 +21,7 @@ nimbus-pos/
 
 The Prisma schema, migrations, client, and seed all live in `packages/db`.
 
-- Schema: `packages/db/prisma/schema.prisma`
+- Schema: the models by subject in `packages/db/prisma/models/*.prisma`; `packages/db/prisma/schema.prisma` is built from them by `tools/build-schema.mjs` (`pnpm check:schema` keeps the two equal)
 - Migrations: `packages/db/prisma/migrations/`
 - Seed: `packages/db/prisma/seed.ts` — idempotent by design
 - Client: `packages/db/src/client.ts` — singleton Prisma client export

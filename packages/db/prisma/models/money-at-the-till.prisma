@@ -1,0 +1,623 @@
+// Money at the till: payments and payment intents, refunds, tips, approvals asked at the till,
+// shifts, till sessions and cash movements, the business day, exchange rates, and online
+// payment (Pesapal, merchant set-up, payments waiting for confirmation, webhook events).
+
+/// Exchange rate for multi-currency orgs. One row per currency pair per effective date.
+model ExchangeRate {
+    id                String   @id @default(cuid())
+    orgId             String   @map("org_id")
+    baseCurrencyCode  String   @map("base_currency_code")
+    quoteCurrencyCode String   @map("quote_currency_code")
+    rate              Decimal  @map("rate") @db.Decimal(18, 6)
+    effectiveAt       DateTime @map("effective_at")
+    createdAt         DateTime @default(now()) @map("created_at")
+    createdById       String?  @map("created_by_id")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([orgId, baseCurrencyCode, quoteCurrencyCode, effectiveAt])
+    @@map("exchange_rates")
+}
+
+enum CardScheme {
+    VISA
+    MASTERCARD
+    OTHER
+}
+
+enum MomoNetwork {
+    MTN
+    AIRTEL
+}
+
+enum PaymentMethod {
+    CASH
+    CARD
+    MOMO
+    BANK_TRANSFER
+}
+
+enum PaymentStatus {
+    PENDING
+    COMPLETED
+    FAILED
+    REFUNDED
+}
+
+enum PaymentCaptureMode {
+    ONLINE_PROVIDER
+    MANUAL_REFERENCE
+}
+
+enum PaymentVerificationStatus {
+    NOT_REQUIRED
+    UNVERIFIED
+    VERIFIED
+    REJECTED
+}
+
+/// A completed or pending payment against an order. Immutable for audit.
+model Payment {
+    id                    String                    @id @default(cuid())
+    orgId                 String                    @map("org_id")
+    branchId              String                    @map("branch_id")
+    orderId               String                    @map("order_id")
+    amount                Decimal                   @db.Decimal(12, 2)
+    // E1 — cash handed over and change returned (null for non-cash and for old rows)
+    tendered              Decimal?                  @db.Decimal(12, 2)
+    changeGiven           Decimal?                  @map("change_given") @db.Decimal(12, 2)
+    method                PaymentMethod
+    status                PaymentStatus             @default(PENDING)
+    captureMode           PaymentCaptureMode        @default(ONLINE_PROVIDER) @map("capture_mode")
+    verificationStatus    PaymentVerificationStatus @default(NOT_REQUIRED) @map("verification_status")
+    transactionId         String?                   @map("transaction_id")
+    externalTransactionId String?                   @map("external_transaction_id")
+    payerPhone            String?                   @map("payer_phone")
+    postedAt              DateTime                  @default(now()) @map("posted_at")
+    enteredById           String?                   @map("entered_by_id")
+    verificationNote      String?                   @map("verification_note")
+    // Event till quick sale (H1): brand, last four, approval code, terminal only. Never a card number.
+    cardScheme            CardScheme?               @map("card_scheme")
+    cardLast4             String?                   @map("card_last4") @db.VarChar(4)
+    authCode              String?                   @map("auth_code")
+    terminalId            String?                   @map("terminal_id")
+    tillCode              String?                   @map("till_code")
+    momoNetwork           MomoNetwork?              @map("momo_network")
+    metadata              Json?
+    createdAt             DateTime                  @default(now()) @map("created_at")
+    updatedAt             DateTime                  @updatedAt @map("updated_at")
+
+    organization        Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch              Branch               @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    order               Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    enteredBy           User?                @relation("PaymentEnteredBy", fields: [enteredById], references: [id], onDelete: SetNull)
+    refunds             Refund[]
+    reservationDeposits ReservationDeposit[]
+    eventBookings       EventBooking[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([orderId])
+    @@index([method])
+    @@index([status])
+    @@index([captureMode])
+    @@index([verificationStatus])
+    @@index([createdAt])
+    @@index([transactionId])
+    @@index([externalTransactionId])
+    @@index([orgId, branchId, tillCode, createdAt])
+    @@index([orgId, cardScheme])
+    @@map("payments")
+}
+
+enum PaymentIntentStatus {
+    PENDING
+    REQUIRES_ACTION
+    SUCCEEDED
+    FAILED
+    CANCELLED
+}
+
+/// An asynchronous payment intent for MOMO / external providers.
+model PaymentIntent {
+    id                    String              @id @default(cuid())
+    orgId                 String              @map("org_id")
+    branchId              String              @map("branch_id")
+    orderId               String              @map("order_id")
+    provider              String
+    amount                Decimal             @db.Decimal(12, 2)
+    currency              String              @default("UGX")
+    status                PaymentIntentStatus @default(PENDING)
+    providerRef           String?             @map("provider_ref")
+    customerPhone         String?             @map("customer_phone")
+    externalId            String?             @unique @map("external_id")
+    providerTransactionId String?             @map("provider_transaction_id")
+    requestedAmount       Decimal             @default(0) @map("requested_amount") @db.Decimal(12, 2)
+    confirmedAmount       Decimal?            @map("confirmed_amount") @db.Decimal(12, 2)
+    requestedMsisdn       String?             @map("requested_msisdn")
+    confirmedMsisdn       String?             @map("confirmed_msisdn")
+    expiresAt             DateTime?           @map("expires_at")
+    webhookEventIdLast    String?             @map("webhook_event_id_last")
+    idempotencyKey        String?             @map("idempotency_key")
+    failureReason         String?             @map("failure_reason")
+    metadata              Json?
+    createdAt             DateTime            @default(now()) @map("created_at")
+    updatedAt             DateTime            @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([orderId])
+    @@index([provider])
+    @@index([providerRef])
+    @@index([providerTransactionId])
+    @@index([status])
+    @@index([createdAt])
+    @@index([idempotencyKey])
+    @@map("payment_intents")
+}
+
+/// Persisted webhook event from external payment providers.
+model WebhookEvent {
+    id              String    @id @default(cuid())
+    provider        String
+    eventType       String    @map("event_type")
+    raw             Json
+    verified        Boolean   @default(false)
+    signature       String?
+    headers         Json?
+    processingError String?   @map("processing_error")
+    receivedAt      DateTime  @default(now()) @map("received_at")
+    processedAt     DateTime? @map("processed_at")
+    metadata        Json?
+
+    @@index([provider])
+    @@index([eventType])
+    @@index([receivedAt])
+    @@map("webhook_events")
+}
+
+enum RefundStatus {
+    PENDING
+    APPROVED
+    COMPLETED
+    FAILED
+    DECLINED
+}
+
+/// A refund against a completed payment on an order.
+/// Requires linked Order + Payment. High-value refunds require manager PIN approval.
+model Refund {
+    id           String       @id @default(cuid())
+    orgId        String       @map("org_id")
+    branchId     String       @map("branch_id")
+    orderId      String       @map("order_id")
+    paymentId    String       @map("payment_id")
+    provider     String
+    amount       Decimal      @db.Decimal(10, 2)
+    reason       String
+    status       RefundStatus @default(PENDING)
+    createdById  String       @map("created_by_id")
+    approvedById String?      @map("approved_by_id")
+    metadata     Json?
+    createdAt    DateTime     @default(now()) @map("created_at")
+    updatedAt    DateTime     @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    payment      Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+    createdBy    User         @relation("RefundCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+    approvedBy   User?        @relation("RefundApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([orderId])
+    @@index([paymentId])
+    @@index([status])
+    @@index([createdById])
+    @@index([approvedById])
+    @@index([createdAt])
+    @@map("refunds")
+}
+
+enum ShiftStatus {
+    OPEN
+    CLOSED
+}
+
+/// Represents a staff member's operational duty period at a branch.
+model Shift {
+    id          String      @id @default(cuid())
+    orgId       String      @map("org_id")
+    branchId    String      @map("branch_id")
+    shiftNumber String      @map("shift_number")
+    openedById  String      @map("opened_by_id")
+    closedById  String?     @map("closed_by_id")
+    openedAt    DateTime    @default(now()) @map("opened_at")
+    closedAt    DateTime?   @map("closed_at")
+    status      ShiftStatus @default(OPEN)
+    notes       String?
+    metadata    Json?
+    createdAt   DateTime    @default(now()) @map("created_at")
+    updatedAt   DateTime    @updatedAt @map("updated_at")
+
+    organization   Organization        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch         Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    openedBy       User                @relation("ShiftOpenedBy", fields: [openedById], references: [id], onDelete: Cascade)
+    closedBy       User?               @relation("ShiftClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+    tillSessions   TillSession[]
+    cashMovements  CashMovement[]
+    closeSummaries ShiftCloseSummary[]
+
+    @@unique([branchId, shiftNumber])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([openedById])
+    @@index([closedById])
+    @@index([status])
+    @@index([branchId, status])
+    @@index([createdAt])
+    @@map("shifts")
+}
+
+enum TillSessionStatus {
+    OPEN
+    RECONCILED
+    CLOSED
+}
+
+enum VarianceStatus {
+    MATCHED
+    SHORT
+    OVER
+}
+
+/// Represents custody of a cash drawer / register during a shift.
+model TillSession {
+    id             String            @id @default(cuid())
+    orgId          String            @map("org_id")
+    branchId       String            @map("branch_id")
+    shiftId        String            @map("shift_id")
+    tillCode       String            @map("till_code")
+    operatorUserId String            @map("operator_user_id")
+    openedById     String            @map("opened_by_id")
+    closedById     String?           @map("closed_by_id")
+    openedAt       DateTime          @default(now()) @map("opened_at")
+    reconciledAt   DateTime?         @map("reconciled_at")
+    closedAt       DateTime?         @map("closed_at")
+    openingFloat   Decimal           @map("opening_float") @db.Decimal(10, 2)
+    expectedCash   Decimal           @default(0) @map("expected_cash") @db.Decimal(10, 2)
+    countedCash    Decimal?          @map("counted_cash") @db.Decimal(10, 2)
+    variance       Decimal?          @db.Decimal(10, 2)
+    varianceStatus VarianceStatus?   @map("variance_status")
+    // T6 — a count over or short above the venue's limit waits for a supervisor's sign-off.
+    varianceSignOffRequired Boolean   @default(false) @map("variance_sign_off_required")
+    varianceSignedOffById   String?   @map("variance_signed_off_by_id")
+    varianceSignedOffAt     DateTime? @map("variance_signed_off_at")
+    status         TillSessionStatus @default(OPEN)
+    notes          String?
+    metadata       Json?
+    createdAt      DateTime          @default(now()) @map("created_at")
+    updatedAt      DateTime          @updatedAt @map("updated_at")
+
+    organization   Organization        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch         Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    shift          Shift               @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+    operatorUser   User                @relation("TillOperator", fields: [operatorUserId], references: [id], onDelete: Cascade)
+    openedBy       User                @relation("TillOpenedBy", fields: [openedById], references: [id], onDelete: Cascade)
+    closedBy       User?               @relation("TillClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+    cashMovements  CashMovement[]
+    closeSummaries ShiftCloseSummary[]
+
+    @@index([branchId, tillCode])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([shiftId])
+    @@index([operatorUserId])
+    @@index([openedById])
+    @@index([status])
+    @@index([branchId, status])
+    @@index([createdAt])
+    @@map("till_sessions")
+}
+
+enum CashMovementType {
+    OPENING_FLOAT
+    SAFE_DROP
+    CASH_PICKUP
+    PAID_IN
+    PAID_OUT
+    REFUND_PAYOUT
+}
+
+/// Append-only cash movement record for audit trail.
+model CashMovement {
+    id            String           @id @default(cuid())
+    orgId         String           @map("org_id")
+    branchId      String           @map("branch_id")
+    tillSessionId String           @map("till_session_id")
+    shiftId       String?          @map("shift_id")
+    type          CashMovementType
+    amount        Decimal          @db.Decimal(10, 2)
+    reason        String
+    reference     String?
+    createdById   String           @map("created_by_id")
+    approvedById  String?          @map("approved_by_id")
+    metadata      Json?
+    createdAt     DateTime         @default(now()) @map("created_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    tillSession  TillSession  @relation(fields: [tillSessionId], references: [id], onDelete: Cascade)
+    shift        Shift?       @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+    createdBy    User         @relation("CashMovementCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+    approvedBy   User?        @relation("CashMovementApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([tillSessionId])
+    @@index([shiftId])
+    @@index([type])
+    @@index([createdById])
+    @@index([createdAt])
+    @@map("cash_movements")
+}
+
+/// Summary record generated when a shift is closed.
+model ShiftCloseSummary {
+    id                String   @id @default(cuid())
+    orgId             String   @map("org_id")
+    branchId          String   @map("branch_id")
+    shiftId           String   @map("shift_id")
+    tillSessionId     String?  @map("till_session_id")
+    generatedById     String   @map("generated_by_id")
+    grossSales        Decimal  @default(0) @map("gross_sales") @db.Decimal(10, 2)
+    cashSales         Decimal  @default(0) @map("cash_sales") @db.Decimal(10, 2)
+    momoSales         Decimal  @default(0) @map("momo_sales") @db.Decimal(10, 2)
+    cardSales         Decimal  @default(0) @map("card_sales") @db.Decimal(10, 2)
+    refundCashOut     Decimal  @default(0) @map("refund_cash_out") @db.Decimal(10, 2)
+    safeDropTotal     Decimal  @default(0) @map("safe_drop_total") @db.Decimal(10, 2)
+    pickupTotal       Decimal  @default(0) @map("pickup_total") @db.Decimal(10, 2)
+    expectedCash      Decimal  @default(0) @map("expected_cash") @db.Decimal(10, 2)
+    countedCash       Decimal? @map("counted_cash") @db.Decimal(10, 2)
+    variance          Decimal? @db.Decimal(10, 2)
+    ordersClosedCount Int      @default(0) @map("orders_closed_count")
+    refundsCount      Int      @default(0) @map("refunds_count")
+    metadata          Json?
+    createdAt         DateTime @default(now()) @map("created_at")
+    updatedAt         DateTime @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    shift        Shift        @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+    tillSession  TillSession? @relation(fields: [tillSessionId], references: [id], onDelete: SetNull)
+    generatedBy  User         @relation("ShiftSummaryGeneratedBy", fields: [generatedById], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([shiftId])
+    @@index([tillSessionId])
+    @@index([generatedById])
+    @@index([createdAt])
+    @@map("shift_close_summaries")
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// M39 Reconstruction — SaaS Billing + Onboarding + Merchant Payments
+//                      + Public Commerce + Ops Portal
+// ══════════════════════════════════════════════════════════════════════
+enum PesapalTxnStatus {
+    INITIATED
+    REDIRECTED
+    COMPLETED
+    FAILED
+    CANCELLED
+    INVALID
+}
+
+/// PesaPal SaaS payment transaction for Nimbus subscription billing.
+model PesapalTransaction {
+    id                String           @id @default(cuid())
+    orgId             String           @map("org_id")
+    subscriptionId    String?          @map("subscription_id")
+    orderTrackingId   String           @unique @map("order_tracking_id")
+    merchantReference String           @map("merchant_reference")
+    pesapalTxnId      String?          @map("pesapal_txn_id")
+    amount            Decimal          @map("amount") @db.Decimal(10, 2)
+    currency          String           @default("USD")
+    description       String?
+    status            PesapalTxnStatus @default(INITIATED)
+    callbackUrl       String?          @map("callback_url")
+    ipnId             String?          @map("ipn_id")
+    redirectUrl       String?          @map("redirect_url")
+    paymentMethod     String?          @map("payment_method")
+    paymentAccount    String?          @map("payment_account")
+    confirmedAt       DateTime?        @map("confirmed_at")
+    failedAt          DateTime?        @map("failed_at")
+    metadata          Json?
+    createdAt         DateTime         @default(now()) @map("created_at")
+    updatedAt         DateTime         @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([status])
+    @@index([pesapalTxnId])
+    @@index([orgId, status])
+    @@map("pesapal_transactions")
+}
+
+/// IPN log entries from PesaPal for SaaS billing.
+model PesapalIpnLog {
+    id                String   @id @default(cuid())
+    orderTrackingId   String   @map("order_tracking_id")
+    notificationType  String   @map("notification_type")
+    pesapalTxnId      String?  @map("pesapal_txn_id")
+    paymentStatusCode String?  @map("payment_status_code")
+    rawPayload        Json?    @map("raw_payload")
+    processedAt       DateTime @default(now()) @map("processed_at")
+    createdAt         DateTime @default(now()) @map("created_at")
+
+    @@index([orderTrackingId])
+    @@index([pesapalTxnId])
+    @@map("pesapal_ipn_logs")
+}
+
+enum MerchantPaymentConfigStatus {
+    PENDING
+    CONNECTED
+    FAILED
+    DISABLED
+}
+
+/// Merchant-side payment configuration for future public commerce.
+model MerchantPaymentConfig {
+    id            String                      @id @default(cuid())
+    orgId         String                      @unique @map("org_id")
+    provider      String                      @default("pesapal")
+    status        MerchantPaymentConfigStatus @default(PENDING)
+    configData    Json?                       @map("config_data")
+    connectedAt   DateTime?                   @map("connected_at")
+    lastCheckedAt DateTime?                   @map("last_checked_at")
+    notes         String?
+    metadata      Json?
+    createdAt     DateTime                    @default(now()) @map("created_at")
+    updatedAt     DateTime                    @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@map("merchant_payment_configs")
+}
+
+enum PendingPaymentType {
+    RESERVATION
+    EVENT_BOOKING
+}
+
+enum PendingPaymentStatus {
+    PENDING
+    NOT_ENABLED
+    COMPLETED
+    EXPIRED
+    CANCELLED
+}
+
+/// Pending payment intent for public commerce (scaffold — not yet operational).
+model PendingPaymentIntent {
+    id          String               @id @default(cuid())
+    orgId       String               @map("org_id")
+    paymentType PendingPaymentType   @map("payment_type")
+    referenceId String               @map("reference_id")
+    amount      Decimal?             @map("amount") @db.Decimal(10, 2)
+    currency    String               @default("USD")
+    status      PendingPaymentStatus @default(PENDING)
+    reason      String?
+    metadata    Json?
+    createdAt   DateTime             @default(now()) @map("created_at")
+    updatedAt   DateTime             @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([paymentType])
+    @@index([status])
+    @@index([referenceId])
+    @@map("pending_payment_intents")
+}
+
+enum ApprovalKind {
+    REFUND
+    TILL_VARIANCE
+    // T13 phase 1: a waiter or cashier asks; a supervisor answers.
+    VOID_LINE
+    DISCOUNT
+}
+
+enum ApprovalRequestStatus {
+    PENDING
+    APPROVED
+    DECLINED
+    CANCELLED
+}
+
+enum ApprovalLevel {
+    SUPERVISOR
+    MANAGER
+}
+
+enum ApprovalChannel {
+    PIN_ON_DEVICE
+    APPROVALS
+}
+
+/// T6 — a request for approval. Answered by a supervisor's PIN typed on the device that asked,
+/// or from Approvals; after the venue's wait (OrgSettings.approvalClimbMinutes) it climbs, so
+/// managers are asked too. `level` is who may answer: SUPERVISOR means a supervisor, manager or
+/// owner; MANAGER means a manager or owner (a refund on an earlier business day).
+model ApprovalRequest {
+    id            String                @id @default(cuid())
+    orgId         String                @map("org_id")
+    branchId      String                @map("branch_id")
+    /// T13 phase 2: its number from the one allocator (null on rows made before).
+    number        String?
+    kind          ApprovalKind
+    status        ApprovalRequestStatus @default(PENDING)
+    level         ApprovalLevel
+    subjectType   String                @map("subject_type")
+    subjectId     String                @map("subject_id")
+    summary       String
+    amount        Decimal?              @db.Decimal(12, 2)
+    payload       Json?
+    requestedById String                @map("requested_by_id")
+    requestedAt   DateTime              @default(now()) @map("requested_at")
+    climbsAt      DateTime?             @map("climbs_at")
+    climbedAt     DateTime?             @map("climbed_at")
+    decidedById   String?               @map("decided_by_id")
+    decidedAt     DateTime?             @map("decided_at")
+    decidedVia    ApprovalChannel?      @map("decided_via")
+    decisionNote  String?               @map("decision_note")
+    createdAt     DateTime              @default(now()) @map("created_at")
+    updatedAt     DateTime              @updatedAt @map("updated_at")
+
+    @@index([orgId, branchId, status])
+    @@index([subjectType, subjectId])
+    @@unique([branchId, number])
+    @@map("approval_requests")
+}
+
+/// T9 phase 4 — a business day closed (02-life-cycles.md section 11): no loose end left, then
+/// the day report is made and kept here.
+model BusinessDay {
+    id         String    @id @default(cuid())
+    orgId      String    @map("org_id")
+    branchId   String    @map("branch_id")
+    day        String
+    status     String    @default("CLOSED")
+    closedById String    @map("closed_by_id")
+    closedAt   DateTime  @default(now()) @map("closed_at")
+    report     Json
+    resetBatch String?   @map("reset_batch")
+
+    @@unique([branchId, day])
+    @@map("business_days")
+}
+
+/// T9 phase 5 — a tip given at payment: kept apart from sales, tied to the bill and the method.
+model Tip {
+    id        String        @id @default(cuid())
+    orgId     String        @map("org_id")
+    branchId  String        @map("branch_id")
+    orderId   String        @map("order_id")
+    amount    Decimal       @db.Decimal(12, 2)
+    method    PaymentMethod
+    byUserId  String        @map("by_user_id")
+    createdAt DateTime      @default(now()) @map("created_at")
+
+    @@index([branchId, createdAt])
+    @@map("tips")
+}

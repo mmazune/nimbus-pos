@@ -1,0 +1,1028 @@
+// The platform: plans, subscriptions and usage, API keys and webhooks, support sessions,
+// devices, printers and print jobs, sync and idempotency, feature flags, maintenance and training,
+// documents and storage, numbering, onboarding and the public profile.
+
+/// Key/value configuration store for system bootstrap.
+model AppConfig {
+    id        String   @id @default(cuid())
+    key       String   @unique
+    value     String
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@map("app_config")
+}
+
+/// Records idempotent seed runs so seeds can detect prior execution.
+model SeedHistory {
+    id       String   @id @default(cuid())
+    seedName String   @map("seed_name")
+    runAt    DateTime @default(now()) @map("run_at")
+    status   String   @default("completed")
+    details  String?
+
+    @@unique([seedName])
+    @@map("seed_history")
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// M22 — Documents + Uploads + Attachments
+// ═══════════════════════════════════════════════════════════════════
+enum DocumentStatus {
+    ACTIVE
+    DELETED
+}
+
+enum DocumentType {
+    RECEIPT
+    INVOICE
+    CONTRACT
+    PAYSLIP
+    REPORT_EXPORT
+    ATTACHMENT
+    OTHER
+}
+
+enum StorageProviderType {
+    LOCAL
+    S3
+    GCS
+    OTHER
+}
+
+/// Uploaded document / file with checksum-based deduplication.
+model Document {
+    id               String              @id @default(cuid())
+    orgId            String              @map("org_id")
+    branchId         String?             @map("branch_id")
+    fileName         String              @map("file_name")
+    originalFileName String              @map("original_file_name")
+    mimeType         String              @map("mime_type")
+    fileExtension    String?             @map("file_extension")
+    fileSizeBytes    Int                 @map("file_size_bytes")
+    checksum         String
+    storageProvider  StorageProviderType @map("storage_provider")
+    storagePath      String              @map("storage_path")
+    documentType     DocumentType        @map("document_type")
+    status           DocumentStatus      @default(ACTIVE)
+    uploadedById     String              @map("uploaded_by_id")
+    uploadedAt       DateTime            @default(now()) @map("uploaded_at")
+    deletedAt        DateTime?           @map("deleted_at")
+    deletedById      String?             @map("deleted_by_id")
+    metadata         Json?
+    createdAt        DateTime            @default(now()) @map("created_at")
+    updatedAt        DateTime            @updatedAt @map("updated_at")
+
+    organization Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    uploadedBy   User           @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: Cascade)
+    deletedBy    User?          @relation("DocumentDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+    links        DocumentLink[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([documentType])
+    @@index([status])
+    @@index([checksum])
+    @@index([uploadedById])
+    @@index([orgId, branchId, status])
+    @@index([orgId, checksum])
+    @@map("documents")
+}
+
+enum DocumentLinkType {
+    ORDER
+    RESERVATION
+    EVENT
+    REPORT_RUN
+    EXPORT_ARTIFACT
+    USER
+    EMPLOYEE
+    VENDOR
+    CUSTOMER
+    OTHER
+}
+
+/// Link between a document and a business record (order, reservation, etc.).
+model DocumentLink {
+    id                String           @id @default(cuid())
+    orgId             String           @map("org_id")
+    branchId          String?          @map("branch_id")
+    documentId        String           @map("document_id")
+    linkType          DocumentLinkType @map("link_type")
+    linkedRecordId    String           @map("linked_record_id")
+    linkedRecordLabel String?          @map("linked_record_label")
+    createdById       String           @map("created_by_id")
+    metadata          Json?
+    createdAt         DateTime         @default(now()) @map("created_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+    createdBy    User         @relation("DocumentLinkCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+    @@unique([documentId, linkType, linkedRecordId])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([documentId])
+    @@index([linkType])
+    @@index([linkedRecordId])
+    @@index([linkType, linkedRecordId])
+    @@map("document_links")
+}
+
+/// Per-org storage provider configuration (LOCAL for v1).
+model StorageProviderConfig {
+    id                String              @id @default(cuid())
+    orgId             String              @map("org_id")
+    providerType      StorageProviderType @map("provider_type")
+    enabled           Boolean             @default(true)
+    bucketOrContainer String?             @map("bucket_or_container")
+    basePath          String?             @map("base_path")
+    publicBaseUrl     String?             @map("public_base_url")
+    metadata          Json?
+    createdAt         DateTime            @default(now()) @map("created_at")
+    updatedAt         DateTime            @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, providerType])
+    @@index([orgId])
+    @@index([providerType])
+    @@map("storage_provider_configs")
+}
+
+enum PlanStatus {
+    ACTIVE
+    ARCHIVED
+    DRAFT
+}
+
+enum BillingCycle {
+    MONTHLY
+    QUARTERLY
+    ANNUAL
+}
+
+/// Commercial plan catalog entry.
+model Plan {
+    id                  String       @id @default(cuid())
+    code                String       @unique
+    name                String
+    description         String?
+    status              PlanStatus   @default(DRAFT)
+    billingCycle        BillingCycle @default(MONTHLY) @map("billing_cycle")
+    priceMonthly        Decimal      @default(0) @map("price_monthly") @db.Decimal(10, 2)
+    priceAnnual         Decimal      @default(0) @map("price_annual") @db.Decimal(10, 2)
+    trialDays           Int          @default(14) @map("trial_days")
+    gracePeriodDays     Int          @default(7) @map("grace_period_days")
+    maxBranches         Int          @default(1) @map("max_branches")
+    maxUsers            Int          @default(5) @map("max_users")
+    maxApiKeys          Int          @default(0) @map("max_api_keys")
+    webhooksEnabled     Boolean      @default(false) @map("webhooks_enabled")
+    maxWebhookEndpoints Int          @default(0) @map("max_webhook_endpoints")
+    analyticsEnabled    Boolean      @default(false) @map("analytics_enabled")
+    franchiseEnabled    Boolean      @default(false) @map("franchise_enabled")
+    supportTier         String       @default("basic") @map("support_tier")
+    limits              Json?
+    sortOrder           Int          @default(0) @map("sort_order")
+    createdAt           DateTime     @default(now()) @map("created_at")
+    updatedAt           DateTime     @updatedAt @map("updated_at")
+
+    subscriptions Subscription[]
+
+    @@index([status])
+    @@index([code])
+    @@map("plans")
+}
+
+enum SubscriptionStatus {
+    PENDING_PAYMENT
+    TRIAL
+    ACTIVE
+    GRACE_PERIOD
+    PAST_DUE
+    SUSPENDED
+    CANCELLED
+}
+
+/// Links an organization to a plan with lifecycle state.
+model Subscription {
+    id                 String             @id @default(cuid())
+    orgId              String             @map("org_id")
+    planId             String             @map("plan_id")
+    status             SubscriptionStatus @default(TRIAL)
+    billingCycle       BillingCycle       @default(MONTHLY) @map("billing_cycle")
+    currentPeriodStart DateTime           @map("current_period_start")
+    currentPeriodEnd   DateTime           @map("current_period_end")
+    trialEndsAt        DateTime?          @map("trial_ends_at")
+    graceEndsAt        DateTime?          @map("grace_ends_at")
+    cancelledAt        DateTime?          @map("cancelled_at")
+    cancelReason       String?            @map("cancel_reason")
+    metadata           Json?
+    createdAt          DateTime           @default(now()) @map("created_at")
+    updatedAt          DateTime           @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    plan         Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+    @@unique([orgId])
+    @@index([orgId, status])
+    @@index([planId])
+    @@index([status])
+    @@map("subscriptions")
+}
+
+enum UsageMetricType {
+    BRANCHES
+    ACTIVE_USERS
+    API_KEYS
+    WEBHOOK_ENDPOINTS
+    ORDERS_PROCESSED
+    EVENTS_PROCESSED
+}
+
+/// Measured consumption record per org/metric/window.
+model UsageMeter {
+    id           String          @id @default(cuid())
+    orgId        String          @map("org_id")
+    metricType   UsageMetricType @map("metric_type")
+    currentValue Decimal         @default(0) @map("current_value") @db.Decimal(14, 2)
+    limitValue   Decimal?        @map("limit_value") @db.Decimal(14, 2)
+    windowStart  DateTime        @map("window_start")
+    windowEnd    DateTime        @map("window_end")
+    metadata     Json?
+    measuredAt   DateTime        @default(now()) @map("measured_at")
+    createdAt    DateTime        @default(now()) @map("created_at")
+    updatedAt    DateTime        @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, metricType, windowStart, windowEnd])
+    @@index([orgId])
+    @@index([metricType])
+    @@index([orgId, metricType, windowStart])
+    @@map("usage_meters")
+}
+
+enum ApiKeyStatus {
+    ACTIVE
+    REVOKED
+}
+
+/// Programmatic API key for org integrations.
+///
+/// BG7 — adds optional `branchId` (null = org-wide key, set = restricted to a
+/// single branch) and `lastUsedIp` for inbound HMS-integration audit. The FK
+/// to `Branch` is enforced at the DB layer only (no `@relation` here, no
+/// back-relation on `Branch`) to keep `Branch` byte-stable, mirroring the
+/// BG1/BG5 precedent for byte-stable parent models.
+model ApiKey {
+    id          String       @id @default(cuid())
+    orgId       String       @map("org_id")
+    branchId    String?      @map("branch_id")
+    name        String
+    keyPrefix   String       @map("key_prefix")
+    keyHash     String       @map("key_hash")
+    status      ApiKeyStatus @default(ACTIVE)
+    scopes      String[]     @default([])
+    lastUsedAt  DateTime?    @map("last_used_at")
+    lastUsedIp  String?      @map("last_used_ip")
+    expiresAt   DateTime?    @map("expires_at")
+    createdById String       @map("created_by_id")
+    revokedAt   DateTime?    @map("revoked_at")
+    revokedById String?      @map("revoked_by_id")
+    metadata    Json?
+    createdAt   DateTime     @default(now()) @map("created_at")
+    updatedAt   DateTime     @updatedAt @map("updated_at")
+
+    organization    Organization           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    createdBy       User                   @relation("ApiKeyCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+    revokedBy       User?                  @relation("ApiKeyRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
+    integrationLogs IntegrationAccessLog[]
+
+    @@index([orgId])
+    @@index([keyPrefix])
+    @@index([orgId, status])
+    @@index([status])
+    @@index([branchId])
+    @@map("api_keys")
+}
+
+/// BG7 — Append-only access journal for inbound API-key authenticated HMS
+/// reads. One row per request. The FK to `Branch` is enforced at the DB
+/// layer only (no `@relation`) to keep `Branch` byte-stable.
+model IntegrationAccessLog {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    apiKeyId    String   @map("api_key_id")
+    branchId    String?  @map("branch_id")
+    routeMethod String   @map("route_method")
+    routePath   String   @map("route_path")
+    statusCode  Int      @map("status_code")
+    durationMs  Int      @map("duration_ms")
+    ipAddress   String?  @map("ip_address")
+    userAgent   String?  @map("user_agent")
+    requestId   String?  @map("request_id")
+    metadata    Json?
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    apiKey       ApiKey       @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+    @@index([orgId, createdAt(sort: Desc)])
+    @@index([apiKeyId, createdAt(sort: Desc)])
+    @@index([branchId])
+    @@index([statusCode])
+    @@map("integration_access_logs")
+}
+
+enum WebhookStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum WebhookEventType {
+    ORDER_CREATED
+    ORDER_CLOSED
+    PAYMENT_RECEIVED
+    REFUND_CREATED
+    INVENTORY_LOW
+    SHIFT_OPENED
+    SHIFT_CLOSED
+    RESERVATION_CREATED
+    EVENT_BOOKED
+    ANOMALY_DETECTED
+    SUBSCRIPTION_CHANGED
+    USAGE_LIMIT_APPROACHING
+}
+
+/// Outbound webhook registration.
+model WebhookEndpoint {
+    id              String             @id @default(cuid())
+    orgId           String             @map("org_id")
+    url             String
+    description     String?
+    status          WebhookStatus      @default(ACTIVE)
+    signingSecret   String             @map("signing_secret")
+    events          WebhookEventType[]
+    failureCount    Int                @default(0) @map("failure_count")
+    lastDeliveredAt DateTime?          @map("last_delivered_at")
+    lastFailedAt    DateTime?          @map("last_failed_at")
+    createdById     String             @map("created_by_id")
+    metadata        Json?
+    createdAt       DateTime           @default(now()) @map("created_at")
+    updatedAt       DateTime           @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    createdBy    User         @relation("WebhookEndpointCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+    @@index([orgId])
+    @@index([orgId, status])
+    @@index([status])
+    @@map("webhook_endpoints")
+}
+
+enum SupportSessionStatus {
+    OPEN
+    CLOSED
+    EXPIRED
+}
+
+/// Tracks controlled support/admin access sessions.
+model SupportSession {
+    id           String               @id @default(cuid())
+    orgId        String               @map("org_id")
+    reason       String
+    status       SupportSessionStatus @default(OPEN)
+    startedAt    DateTime             @default(now()) @map("started_at")
+    expiresAt    DateTime             @map("expires_at")
+    closedAt     DateTime?            @map("closed_at")
+    closedReason String?              @map("closed_reason")
+    openedById   String               @map("opened_by_id")
+    closedById   String?              @map("closed_by_id")
+    notes        String?
+    metadata     Json?
+    createdAt    DateTime             @default(now()) @map("created_at")
+    updatedAt    DateTime             @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    openedBy     User         @relation("SupportSessionOpenedBy", fields: [openedById], references: [id], onDelete: Restrict)
+    closedBy     User?        @relation("SupportSessionClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([orgId, status])
+    @@index([status])
+    @@index([orgId, startedAt])
+    @@map("support_sessions")
+}
+
+/// System-protected dev admin identity.
+model DevAdmin {
+    id          String   @id @default(cuid())
+    userId      String   @unique @map("user_id")
+    label       String
+    isProtected Boolean  @default(true) @map("is_protected")
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+
+    user User @relation("DevAdminUser", fields: [userId], references: [id], onDelete: Restrict)
+
+    @@map("dev_admins")
+}
+
+enum OnboardingStepStatus {
+    NOT_STARTED
+    IN_PROGRESS
+    COMPLETED
+    SKIPPED
+}
+
+/// Tracks guided onboarding progress for a new org after SaaS payment.
+model OnboardingProgress {
+    id                  String               @id @default(cuid())
+    orgId               String               @unique @map("org_id")
+    accountCreated      OnboardingStepStatus @default(COMPLETED) @map("account_created")
+    subscriptionPaid    OnboardingStepStatus @default(NOT_STARTED) @map("subscription_paid")
+    organizationCreated OnboardingStepStatus @default(NOT_STARTED) @map("organization_created")
+    firstBranchCreated  OnboardingStepStatus @default(NOT_STARTED) @map("first_branch_created")
+    businessProfileDone OnboardingStepStatus @default(NOT_STARTED) @map("business_profile_done")
+    coreSettingsDone    OnboardingStepStatus @default(NOT_STARTED) @map("core_settings_done")
+    teamInvited         OnboardingStepStatus @default(NOT_STARTED) @map("team_invited")
+    completedAt         DateTime?            @map("completed_at")
+    metadata            Json?
+    createdAt           DateTime             @default(now()) @map("created_at")
+    updatedAt           DateTime             @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@map("onboarding_progress")
+}
+
+enum PublicProfileStatus {
+    DRAFT
+    PUBLISHED
+    UNPUBLISHED
+}
+
+/// Public-facing restaurant profile for booking/event discovery.
+model PublicProfile {
+    id            String              @id @default(cuid())
+    orgId         String              @map("org_id")
+    branchId      String              @map("branch_id")
+    slug          String              @unique
+    displayName   String              @map("display_name")
+    description   String?
+    cuisineType   String?             @map("cuisine_type")
+    address       String?
+    phone         String?
+    email         String?
+    logoUrl       String?             @map("logo_url")
+    coverImageUrl String?             @map("cover_image_url")
+    openingHours  Json?               @map("opening_hours")
+    status        PublicProfileStatus @default(DRAFT)
+    publishedAt   DateTime?           @map("published_at")
+    metadata      Json?
+    createdAt     DateTime            @default(now()) @map("created_at")
+    updatedAt     DateTime            @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, branchId])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([status])
+    @@map("public_profiles")
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// M41 — Reliability Layer (Idempotency + Offline Contracts + Sync)
+// ══════════════════════════════════════════════════════════════════════
+enum IdempotencyStatus {
+    IN_FLIGHT
+    SUCCEEDED
+    FAILED
+    CONFLICT
+}
+
+/// Generic idempotency record. Captures actor + endpoint + key + request hash and
+/// the linked result so that repeated requests with the same key and same payload
+/// return the same effective response. A repeat with a *different* payload is a
+/// conflict and must be rejected.
+model IdempotencyKey {
+    id             String            @id @default(cuid())
+    orgId          String?           @map("org_id")
+    actorUserId    String?           @map("actor_user_id")
+    routeMethod    String            @map("route_method")
+    routePath      String            @map("route_path")
+    scope          String            @default("default")
+    key            String
+    requestHash    String            @map("request_hash")
+    status         IdempotencyStatus @default(IN_FLIGHT)
+    statusCode     Int?              @map("status_code")
+    responseBody   Json?             @map("response_body")
+    responseRef    String?           @map("response_ref")
+    failureSummary String?           @map("failure_summary")
+    expiresAt      DateTime?         @map("expires_at")
+    completedAt    DateTime?         @map("completed_at")
+    createdAt      DateTime          @default(now()) @map("created_at")
+    updatedAt      DateTime          @updatedAt @map("updated_at")
+
+    organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+    @@unique([scope, key, routeMethod, routePath])
+    @@index([orgId, actorUserId, routePath])
+    @@index([status, createdAt])
+    @@index([expiresAt])
+    @@map("idempotency_keys")
+}
+
+enum SyncJobType {
+    ORDER_DRAFT_UPDATE
+    ORDER_SUBMIT
+    PAYMENT_CAPTURE
+    REFUND_CREATE
+    AR_RECEIPT_CREATE
+    AP_PAYMENT_CREATE
+    RESERVATION_HOLD
+    RESERVATION_CONFIRM
+    EVENT_BOOKING_HOLD
+    EVENT_BOOKING_CONFIRM
+    STOCK_ADJUSTMENT
+    ATTENDANCE_EVENT
+    SHIFT_ACTION
+    GENERIC_REPLAY
+}
+
+enum SyncJobStatus {
+    QUEUED
+    IN_PROGRESS
+    SUCCEEDED
+    FAILED
+    RETRYABLE
+    CONFLICT
+    CANCELLED
+}
+
+enum SyncJobOrigin {
+    OFFLINE_CLIENT
+    SERVICE_WORKER
+    SUPPORT_REPLAY
+    SYSTEM_RETRY
+}
+
+/// A queued offline-safe write job. Created by a client / service-worker that
+/// captured the user intent while offline (or by a support tool replaying a
+/// failed write) and is later replayed against the live service. Replay always
+/// invokes the existing domain service — SyncJob never reimplements business
+/// rules.
+model SyncJob {
+    id               String        @id @default(cuid())
+    orgId            String        @map("org_id")
+    branchId         String?       @map("branch_id")
+    actorUserId      String?       @map("actor_user_id")
+    type             SyncJobType
+    status           SyncJobStatus @default(QUEUED)
+    origin           SyncJobOrigin @default(OFFLINE_CLIENT)
+    clientMutationId String        @map("client_mutation_id")
+    idempotencyKey   String?       @map("idempotency_key")
+    routeMethod      String?       @map("route_method")
+    routePath        String?       @map("route_path")
+    requestBody      Json          @map("request_body")
+    requestHeaders   Json?         @map("request_headers")
+    intentSummary    String?       @map("intent_summary")
+    capturedAt       DateTime      @map("captured_at")
+    queuedAt         DateTime      @default(now()) @map("queued_at")
+    lastAttemptAt    DateTime?     @map("last_attempt_at")
+    nextRetryAt      DateTime?     @map("next_retry_at")
+    completedAt      DateTime?     @map("completed_at")
+    attemptCount     Int           @default(0) @map("attempt_count")
+    maxAttempts      Int           @default(5) @map("max_attempts")
+    resultRef        String?       @map("result_ref")
+    resultSummary    Json?         @map("result_summary")
+    lastError        String?       @map("last_error")
+    failureReason    String?       @map("failure_reason")
+    metadata         Json?
+    createdAt        DateTime      @default(now()) @map("created_at")
+    updatedAt        DateTime      @updatedAt @map("updated_at")
+
+    organization Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    attempts     SyncJobAttempt[]
+    conflicts    SyncConflict[]
+
+    @@unique([orgId, clientMutationId])
+    @@index([orgId, status, type, createdAt])
+    @@index([orgId, branchId, status])
+    @@index([status, nextRetryAt])
+    @@index([type])
+    @@map("sync_jobs")
+}
+
+enum RetryDisposition {
+    RETRYABLE
+    PERMANENT_FAILURE
+    CONFLICT
+    DUPLICATE_SUPPRESSED
+}
+
+/// Per-attempt audit record for a SyncJob replay. Preserves the disposition
+/// (retryable vs permanent vs conflict) and any error payload.
+model SyncJobAttempt {
+    id          String           @id @default(cuid())
+    jobId       String           @map("job_id")
+    attemptNo   Int              @map("attempt_no")
+    startedAt   DateTime         @default(now()) @map("started_at")
+    finishedAt  DateTime?        @map("finished_at")
+    disposition RetryDisposition @default(RETRYABLE)
+    statusCode  Int?             @map("status_code")
+    error       String?
+    metadata    Json?
+
+    job SyncJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+    @@unique([jobId, attemptNo])
+    @@index([jobId])
+    @@index([disposition])
+    @@map("sync_job_attempts")
+}
+
+enum SyncConflictStatus {
+    OPEN
+    RESOLVED
+    DISMISSED
+}
+
+enum SyncConflictResolution {
+    SERVER_TRUTH_KEPT
+    CLIENT_PAYLOAD_APPLIED
+    MANUAL_MERGE
+    DISCARDED
+}
+
+/// Captures a server-vs-client divergence detected during sync replay.
+/// Server truth is preferred but the conflict record keeps the client's
+/// attempted payload, the server state at decision time, the chosen
+/// resolution, and a free-form diff summary so it stays auditable.
+model SyncConflict {
+    id             String                  @id @default(cuid())
+    orgId          String                  @map("org_id")
+    jobId          String?                 @map("job_id")
+    type           SyncJobType
+    status         SyncConflictStatus      @default(OPEN)
+    resolution     SyncConflictResolution? @map("resolution")
+    targetEntity   String?                 @map("target_entity")
+    targetEntityId String?                 @map("target_entity_id")
+    clientPayload  Json                    @map("client_payload")
+    serverState    Json                    @map("server_state")
+    diffSummary    String                  @map("diff_summary")
+    reason         String
+    detectedAt     DateTime                @default(now()) @map("detected_at")
+    resolvedAt     DateTime?               @map("resolved_at")
+    resolvedById   String?                 @map("resolved_by_id")
+    resolutionNote String?                 @map("resolution_note")
+    createdAt      DateTime                @default(now()) @map("created_at")
+    updatedAt      DateTime                @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    job          SyncJob?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+    @@index([orgId, status, createdAt])
+    @@index([orgId, jobId])
+    @@index([type])
+    @@map("sync_conflicts")
+}
+
+// ----------------------------------------------------------------------
+// M42 — Feature Flags + Maintenance Windows + Training Mode
+// ----------------------------------------------------------------------
+//
+// Operational control plane for staged rollout, demo safety, and training
+// / sandbox modes. The primitives are deliberately small:
+//
+//   - FeatureFlag        — named switch with scope (GLOBAL/ORG/BRANCH).
+//   - MaintenanceWindow  — time-bounded window that may BLOCK_WRITES
+//                          for a set of WriteBlockCategory values.
+//   - TrainingSession    — explicit sandbox session that prevents real
+//                          posting to accounting / inventory tables.
+//   - FlagAudit          — append-only audit of control-plane changes
+//                          and any blocks emitted by the control plane.
+//
+// Locked rules:
+//   - Training mode must NEVER post to real accounting or inventory tables.
+//     The control-plane facade short-circuits flagged write surfaces.
+//   - Maintenance windows can optionally block writes by category.
+//   - No hotel / property-group concept is introduced.
+enum FeatureFlagScope {
+    GLOBAL
+    ORG
+    BRANCH
+}
+
+enum FeatureFlagStatus {
+    ENABLED
+    DISABLED
+    ARCHIVED
+}
+
+/// A named feature switch. Scope determines whether the switch applies
+/// globally, to a specific org, or to a specific branch (most-specific
+/// scope wins at resolution time). Targeting metadata lives in `targeting`
+/// (JSON) for forward-compat experiments without requiring a migration.
+model FeatureFlag {
+    id             String            @id @default(cuid())
+    key            String
+    name           String
+    description    String?
+    scope          FeatureFlagScope  @default(ORG)
+    orgId          String?           @map("org_id")
+    branchId       String?           @map("branch_id")
+    status         FeatureFlagStatus @default(DISABLED)
+    rolloutPercent Int               @default(0) @map("rollout_percent")
+    targeting      Json?
+    metadata       Json?
+    createdById    String?           @map("created_by_id")
+    updatedById    String?           @map("updated_by_id")
+    createdAt      DateTime          @default(now()) @map("created_at")
+    updatedAt      DateTime          @updatedAt @map("updated_at")
+
+    organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    audits       FlagAudit[]
+
+    @@unique([scope, key, orgId, branchId])
+    @@index([key])
+    @@index([orgId, status])
+    @@index([branchId, status])
+    @@index([scope, status])
+    @@map("feature_flags")
+}
+
+enum MaintenanceWindowStatus {
+    SCHEDULED
+    ACTIVE
+    COMPLETED
+    CANCELLED
+}
+
+enum MaintenanceWindowMode {
+    ANNOUNCEMENT_ONLY
+    BLOCK_WRITES
+}
+
+enum WriteBlockCategory {
+    BILLING_WRITES
+    INVENTORY_WRITES
+    ACCOUNTING_WRITES
+    PUBLIC_BOOKING_WRITES
+    ADMIN_CONFIGURATION_WRITES
+    ALL_WRITES
+}
+
+/// A time-bounded operational window. When `mode` is BLOCK_WRITES and the
+/// current time is between startsAt/endsAt while status is ACTIVE, the
+/// control-plane facade refuses writes whose category appears in
+/// `blockCategories`. ANNOUNCEMENT_ONLY windows are advisory only.
+model MaintenanceWindow {
+    id              String                  @id @default(cuid())
+    orgId           String?                 @map("org_id")
+    branchId        String?                 @map("branch_id")
+    code            String
+    title           String
+    message         String?
+    mode            MaintenanceWindowMode   @default(ANNOUNCEMENT_ONLY)
+    status          MaintenanceWindowStatus @default(SCHEDULED)
+    blockCategories WriteBlockCategory[]    @default([]) @map("block_categories")
+    startsAt        DateTime                @map("starts_at")
+    endsAt          DateTime                @map("ends_at")
+    activatedAt     DateTime?               @map("activated_at")
+    deactivatedAt   DateTime?               @map("deactivated_at")
+    createdById     String?                 @map("created_by_id")
+    updatedById     String?                 @map("updated_by_id")
+    metadata        Json?
+    createdAt       DateTime                @default(now()) @map("created_at")
+    updatedAt       DateTime                @updatedAt @map("updated_at")
+
+    organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    audits       FlagAudit[]
+
+    @@unique([orgId, code])
+    @@index([orgId, status, startsAt])
+    @@index([branchId, status])
+    @@index([status, startsAt, endsAt])
+    @@map("maintenance_windows")
+}
+
+enum TrainingSessionStatus {
+    ACTIVE
+    COMPLETED
+    EXPIRED
+    CANCELLED
+}
+
+enum TrainingSessionMode {
+    SANDBOX_ISOLATED
+    SIMULATION_ONLY
+}
+
+/// A safe sandbox / training session. While ACTIVE for an actor, eligible
+/// write surfaces short-circuit into a simulated response and never persist
+/// real accounting / inventory rows. The session is explicitly time-bounded
+/// (`expiresAt`) and auditable.
+model TrainingSession {
+    id          String                @id @default(cuid())
+    orgId       String                @map("org_id")
+    branchId    String?               @map("branch_id")
+    actorUserId String                @map("actor_user_id")
+    label       String
+    purpose     String?
+    mode        TrainingSessionMode   @default(SIMULATION_ONLY)
+    status      TrainingSessionStatus @default(ACTIVE)
+    startedAt   DateTime              @default(now()) @map("started_at")
+    expiresAt   DateTime              @map("expires_at")
+    endedAt     DateTime?             @map("ended_at")
+    endedById   String?               @map("ended_by_id")
+    metadata    Json?
+    createdAt   DateTime              @default(now()) @map("created_at")
+    updatedAt   DateTime              @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+    @@index([orgId, status, createdAt])
+    @@index([orgId, branchId, status])
+    @@index([actorUserId, status])
+    @@index([expiresAt])
+    @@map("training_sessions")
+}
+
+enum FlagAuditAction {
+    FLAG_CREATED
+    FLAG_UPDATED
+    FLAG_ENABLED
+    FLAG_DISABLED
+    FLAG_ARCHIVED
+    MAINTENANCE_WINDOW_CREATED
+    MAINTENANCE_WINDOW_UPDATED
+    MAINTENANCE_WINDOW_ACTIVATED
+    MAINTENANCE_WINDOW_DEACTIVATED
+    TRAINING_SESSION_STARTED
+    TRAINING_SESSION_ENDED
+    WRITE_BLOCKED_BY_MAINTENANCE
+    REAL_POST_BLOCKED_BY_TRAINING
+}
+
+/// Append-only audit trail for control-plane changes (flag CRUD,
+/// maintenance lifecycle, training start/end) and for blocks emitted
+/// by the control-plane facade (e.g. WRITE_BLOCKED_BY_MAINTENANCE,
+/// REAL_POST_BLOCKED_BY_TRAINING).
+model FlagAudit {
+    id                  String          @id @default(cuid())
+    orgId               String?         @map("org_id")
+    action              FlagAuditAction
+    flagId              String?         @map("flag_id")
+    maintenanceWindowId String?         @map("maintenance_window_id")
+    trainingSessionId   String?         @map("training_session_id")
+    actorUserId         String?         @map("actor_user_id")
+    beforeState         Json?           @map("before_state")
+    afterState          Json?           @map("after_state")
+    note                String?
+    metadata            Json?
+    createdAt           DateTime        @default(now()) @map("created_at")
+
+    organization Organization?      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    flag         FeatureFlag?       @relation(fields: [flagId], references: [id], onDelete: SetNull)
+    window       MaintenanceWindow? @relation(fields: [maintenanceWindowId], references: [id], onDelete: SetNull)
+
+    @@index([orgId, createdAt])
+    @@index([flagId, createdAt])
+    @@index([maintenanceWindowId, createdAt])
+    @@index([action, createdAt])
+    @@map("flag_audits")
+}
+
+// ============================================================
+// BG5 — Device / Printer / Terminal Registry
+// ------------------------------------------------------------
+// Per the BG1 Invitation pattern: FK columns reference orgs/branches at the
+// DB level (enforced via the migration SQL) but no Prisma back-relations are
+// declared on Organization / Branch so those models stay byte-stable. This
+// is purely additive — two new models (Device, PrinterRoute) and three new
+// enums (DeviceType, DeviceStatus, PrinterRouteType).
+// ============================================================
+enum DeviceType {
+    POS_TERMINAL
+    KDS_SCREEN
+    PRINTER
+    PAYMENT_TERMINAL_STUB
+}
+
+enum DeviceStatus {
+    ACTIVE
+    INACTIVE
+    DISABLED
+    RETIRED
+}
+
+/// BG5 — Operational device registry (POS terminals, KDS screens, printers,
+/// and payment-terminal stubs). One row per registered device. Physical hardware
+/// integration is intentionally out of scope; this is a configuration/registry
+/// surface only. `pairedToDeviceId` is a self-FK used by the terminal-pairing
+/// stub to associate a PAYMENT_TERMINAL_STUB with a POS_TERMINAL.
+model Device {
+    id               String       @id @default(cuid())
+    orgId            String       @map("org_id")
+    branchId         String       @map("branch_id")
+    type             DeviceType
+    name             String
+    station          String?
+    activationCode   String       @unique @map("activation_code")
+    status           DeviceStatus @default(ACTIVE)
+    pairedToDeviceId String?      @map("paired_to_device_id")
+    capabilities     Json?
+    metadata         Json?
+    lastSeenAt       DateTime?    @map("last_seen_at")
+    createdAt        DateTime     @default(now()) @map("created_at")
+    updatedAt        DateTime     @updatedAt @map("updated_at")
+
+    @@unique([branchId, name])
+    @@index([orgId, branchId])
+    @@index([type])
+    @@index([status])
+    @@index([pairedToDeviceId])
+    @@map("devices")
+}
+
+enum PrinterRouteType {
+    RECEIPT
+    KITCHEN
+    BAR
+}
+
+/// BG5 — Printer routing configuration. Maps a printer Device to a route type
+/// (cashier receipt, kitchen prep, bar) optionally further qualified by station.
+/// Branch-scoped. Disabling is soft (`enabled = false`) so the audit trail
+/// retains the historical assignment.
+model PrinterRoute {
+    id        String           @id @default(cuid())
+    orgId     String           @map("org_id")
+    branchId  String           @map("branch_id")
+    printerId String           @map("printer_id")
+    routeType PrinterRouteType @map("route_type")
+    station   String?
+    enabled   Boolean          @default(true)
+    priority  Int              @default(100)
+    createdAt DateTime         @default(now()) @map("created_at")
+    updatedAt DateTime         @updatedAt @map("updated_at")
+
+    @@unique([branchId, routeType, station, printerId], name: "branch_route_station_printer_unique")
+    @@index([branchId, routeType])
+    @@index([printerId])
+    @@map("printer_routes")
+}
+
+/// T13 phase 2 — one counter per numbered kind and scope (branch or organisation). The next
+/// number is the counter moved by one UPDATE that also takes the highest number already in the
+/// table (common/numbering/allocate.ts).
+model NumberCounter {
+    scopeKey  String   @map("scope_key")
+    kind      String
+    last      BigInt
+    updatedAt DateTime @map("updated_at")
+
+    @@id([scopeKey, kind])
+    @@map("number_counters")
+}
+
+enum PrintJobStatus {
+    QUEUED
+    PRINTING
+    PRINTED
+    FAILED
+}
+
+/// T13 phase 4 — a print job in a station's queue (no device driver: the station's own screen
+/// or agent takes the next job, prints the HTML or PDF, and says printed or failed).
+model PrintJob {
+    id            String         @id @default(cuid())
+    orgId         String         @map("org_id")
+    branchId      String         @map("branch_id")
+    station       String
+    kind          String
+    documentId    String         @map("document_id")
+    orderId       String?        @map("order_id")
+    status        PrintJobStatus @default(QUEUED)
+    attempts      Int            @default(0)
+    lastError     String?        @map("last_error")
+    copyOfJobId   String?        @map("copy_of_job_id")
+    requestedById String         @map("requested_by_id")
+    claimedById   String?        @map("claimed_by_id")
+    createdAt     DateTime       @default(now()) @map("created_at")
+    updatedAt     DateTime       @updatedAt @map("updated_at")
+    printedAt     DateTime?      @map("printed_at")
+
+    @@index([branchId, station, status])
+    @@map("print_jobs")
+}

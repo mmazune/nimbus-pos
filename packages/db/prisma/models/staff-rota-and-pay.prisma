@@ -1,0 +1,799 @@
+// Staff, rota and pay: employees, contracts, positions and compensation, attendance, leave,
+// shift swaps, schedules and coverage rules, pay components, pay runs and payslips, awards.
+
+enum EmployeeStatus {
+    ACTIVE
+    ON_LEAVE
+    SUSPENDED
+    TERMINATED
+}
+
+enum EmploymentType {
+    PERMANENT
+    TEMPORARY
+    CASUAL
+    CONTRACTOR
+}
+
+/// Employee master record. Separate from auth User — supports staff without system login.
+model Employee {
+    id                    String         @id @default(cuid())
+    orgId                 String         @map("org_id")
+    branchId              String?        @map("branch_id")
+    userId                String?        @unique @map("user_id")
+    employeeCode          String         @map("employee_code")
+    firstName             String         @map("first_name")
+    lastName              String         @map("last_name")
+    middleName            String?        @map("middle_name")
+    phone                 String?
+    email                 String?
+    dateOfBirth           DateTime?      @map("date_of_birth")
+    hireDate              DateTime       @map("hire_date")
+    status                EmployeeStatus @default(ACTIVE)
+    employmentType        EmploymentType @map("employment_type")
+    positionId            String?        @map("position_id")
+    compensationProfileId String?        @map("compensation_profile_id")
+    emergencyContactName  String?        @map("emergency_contact_name")
+    emergencyContactPhone String?        @map("emergency_contact_phone")
+    address               Json?
+    notes                 String?
+    metadata              Json?
+    createdAt             DateTime       @default(now()) @map("created_at")
+    updatedAt             DateTime       @updatedAt @map("updated_at")
+
+    organization         Organization           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch               Branch?                @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    user                 User?                  @relation("EmployeeUser", fields: [userId], references: [id], onDelete: SetNull)
+    position             Position?              @relation(fields: [positionId], references: [id], onDelete: SetNull)
+    compensationProfile  CompensationProfile?   @relation(fields: [compensationProfileId], references: [id], onDelete: SetNull)
+    contracts            EmploymentContract[]
+    // M24 — Attendance + Leave + Shift Swaps
+    attendanceRecords    AttendanceRecord[]
+    leaveRequests        LeaveRequest[]         @relation("LeaveRequestEmployee")
+    shiftSwapsRequested  ShiftSwapRequest[]     @relation("ShiftSwapRequester")
+    shiftSwapsTargeted   ShiftSwapRequest[]     @relation("ShiftSwapTarget")
+    // M25 — Scheduling + Templates + Duty Roster
+    scheduleAssignments  ScheduleAssignment[]
+    // M26 — Payroll Engine + Pay Runs + Payslips
+    payrollAdjustments   PayrollAdjustment[]
+    paySlips             PaySlip[]
+    // M27 — Staff Insights + Awards + Promotion Suggestions
+    insightSnapshots     StaffInsightSnapshot[]
+    staffAwards          StaffAward[]
+    promotionSuggestions PromotionSuggestion[]
+
+    @@unique([orgId, employeeCode])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([userId])
+    @@index([status])
+    @@index([employmentType])
+    @@index([positionId])
+    @@index([compensationProfileId])
+    @@index([orgId, branchId, status])
+    @@map("employees")
+}
+
+enum ContractStatus {
+    DRAFT
+    ACTIVE
+    ENDED
+    TERMINATED
+}
+
+enum SalaryBasis {
+    MONTHLY
+    DAILY
+    HOURLY
+    SHIFT
+    OTHER
+}
+
+/// Employment contract for an employee. Tracks terms, duration, compensation basis.
+model EmploymentContract {
+    id             String         @id @default(cuid())
+    orgId          String         @map("org_id")
+    branchId       String?        @map("branch_id")
+    employeeId     String         @map("employee_id")
+    contractNumber String         @map("contract_number")
+    contractStatus ContractStatus @default(DRAFT) @map("contract_status")
+    startsAt       DateTime       @map("starts_at")
+    endsAt         DateTime?      @map("ends_at")
+    salaryBasis    SalaryBasis    @map("salary_basis")
+    salaryAmount   Decimal?       @map("salary_amount") @db.Decimal(10, 2)
+    termsSummary   String?        @map("terms_summary")
+    createdById    String         @map("created_by_id")
+    updatedById    String?        @map("updated_by_id")
+    metadata       Json?
+    createdAt      DateTime       @default(now()) @map("created_at")
+    updatedAt      DateTime       @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    createdBy    User         @relation("ContractCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+    updatedBy    User?        @relation("ContractUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+    @@unique([orgId, contractNumber])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([employeeId])
+    @@index([contractStatus])
+    @@index([salaryBasis])
+    @@index([createdById])
+    @@map("employment_contracts")
+}
+
+/// Reusable position / job title master data.
+model Position {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String?  @map("branch_id")
+    code        String
+    title       String
+    department  String?
+    level       String?
+    description String?
+    active      Boolean  @default(true)
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+
+    organization        Organization          @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch              Branch?               @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employees           Employee[]
+    // M25 — Scheduling + Templates + Duty Roster
+    shiftTemplates      ShiftTemplate[]
+    coverageRules       CoverageRule[]
+    // M27 — Staff Insights + Awards + Promotion Suggestions
+    promotionsCurrent   PromotionSuggestion[] @relation("PromotionCurrentPosition")
+    promotionsSuggested PromotionSuggestion[] @relation("PromotionSuggestedPosition")
+
+    @@unique([orgId, code])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([active])
+    @@map("positions")
+}
+
+/// Compensation profile / pay grade for grouping salary basis and allowances.
+model CompensationProfile {
+    id          String      @id @default(cuid())
+    orgId       String      @map("org_id")
+    branchId    String?     @map("branch_id")
+    code        String
+    salaryBasis SalaryBasis @map("salary_basis")
+    baseAmount  Decimal?    @map("base_amount") @db.Decimal(10, 2)
+    currency    String?
+    allowances  Json?
+    deductions  Json?
+    notes       String?
+    active      Boolean     @default(true)
+    createdAt   DateTime    @default(now()) @map("created_at")
+    updatedAt   DateTime    @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employees    Employee[]
+
+    @@unique([orgId, code])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([active])
+    @@index([salaryBasis])
+    @@map("compensation_profiles")
+}
+
+enum AttendanceStatus {
+    CLOCKED_IN
+    CLOCKED_OUT
+    LATE
+    ABSENT
+    ON_LEAVE
+}
+
+/// Attendance record for a single employee on a date. Tracks clock in/out, lateness, and policy.
+model AttendanceRecord {
+    id             String           @id @default(cuid())
+    orgId          String           @map("org_id")
+    branchId       String           @map("branch_id")
+    employeeId     String           @map("employee_id")
+    userId         String?          @map("user_id")
+    attendanceDate DateTime         @map("attendance_date") @db.Date
+    clockInAt      DateTime?        @map("clock_in_at")
+    clockOutAt     DateTime?        @map("clock_out_at")
+    status         AttendanceStatus
+    lateMinutes    Int              @default(0) @map("late_minutes")
+    policyId       String?          @map("policy_id")
+    notes          String?
+    metadata       Json?
+    createdAt      DateTime         @default(now()) @map("created_at")
+    updatedAt      DateTime         @updatedAt @map("updated_at")
+
+    organization Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    employee     Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    user         User?             @relation("AttendanceUser", fields: [userId], references: [id], onDelete: SetNull)
+    policy       AttendancePolicy? @relation(fields: [policyId], references: [id], onDelete: SetNull)
+
+    @@unique([employeeId, attendanceDate])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([employeeId])
+    @@index([userId])
+    @@index([attendanceDate])
+    @@index([status])
+    @@index([policyId])
+    @@index([orgId, branchId, attendanceDate])
+    @@map("attendance_records")
+}
+
+enum LeaveRequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+    CANCELLED
+}
+
+enum LeaveType {
+    ANNUAL
+    SICK
+    UNPAID
+    EMERGENCY
+    OTHER
+}
+
+/// Leave request submitted by an employee.
+model LeaveRequest {
+    id            String             @id @default(cuid())
+    orgId         String             @map("org_id")
+    branchId      String?            @map("branch_id")
+    employeeId    String             @map("employee_id")
+    leaveType     LeaveType          @map("leave_type")
+    startsAt      DateTime           @map("starts_at") @db.Date
+    endsAt        DateTime           @map("ends_at") @db.Date
+    reason        String?
+    status        LeaveRequestStatus @default(PENDING)
+    requestedById String             @map("requested_by_id")
+    reviewedById  String?            @map("reviewed_by_id")
+    reviewedAt    DateTime?          @map("reviewed_at")
+    reviewNotes   String?            @map("review_notes")
+    metadata      Json?
+    createdAt     DateTime           @default(now()) @map("created_at")
+    updatedAt     DateTime           @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employee     Employee     @relation("LeaveRequestEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+    requestedBy  User         @relation("LeaveRequestedBy", fields: [requestedById], references: [id], onDelete: Cascade)
+    reviewedBy   User?        @relation("LeaveReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([employeeId])
+    @@index([leaveType])
+    @@index([status])
+    @@index([requestedById])
+    @@index([orgId, branchId, status])
+    @@map("leave_requests")
+}
+
+enum ShiftSwapStatus {
+    PENDING
+    APPROVED
+    REJECTED
+    CANCELLED
+}
+
+/// Shift swap request between two employees.
+model ShiftSwapRequest {
+    id                  String          @id @default(cuid())
+    orgId               String          @map("org_id")
+    branchId            String          @map("branch_id")
+    requesterEmployeeId String          @map("requester_employee_id")
+    targetEmployeeId    String          @map("target_employee_id")
+    shiftDate           DateTime        @map("shift_date") @db.Date
+    reason              String?
+    status              ShiftSwapStatus @default(PENDING)
+    approvedById        String?         @map("approved_by_id")
+    approvedAt          DateTime?       @map("approved_at")
+    reviewNotes         String?         @map("review_notes")
+    metadata            Json?
+    createdAt           DateTime        @default(now()) @map("created_at")
+    updatedAt           DateTime        @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    requester    Employee     @relation("ShiftSwapRequester", fields: [requesterEmployeeId], references: [id], onDelete: Cascade)
+    target       Employee     @relation("ShiftSwapTarget", fields: [targetEmployeeId], references: [id], onDelete: Cascade)
+    approvedBy   User?        @relation("ShiftSwapApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([requesterEmployeeId])
+    @@index([targetEmployeeId])
+    @@index([shiftDate])
+    @@index([status])
+    @@index([orgId, branchId, status])
+    @@map("shift_swap_requests")
+}
+
+/// Attendance policy for an organization or branch. Defines grace/late rules.
+model AttendancePolicy {
+    id                   String   @id @default(cuid())
+    orgId                String   @map("org_id")
+    branchId             String?  @map("branch_id")
+    name                 String
+    graceMinutes         Int      @default(0) @map("grace_minutes")
+    autoLateAfterMinutes Int?     @map("auto_late_after_minutes")
+    allowSelfClockOutFix Boolean  @default(false) @map("allow_self_clock_out_fix")
+    active               Boolean  @default(true)
+    metadata             Json?
+    createdAt            DateTime @default(now()) @map("created_at")
+    updatedAt            DateTime @updatedAt @map("updated_at")
+
+    organization      Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch            Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    attendanceRecords AttendanceRecord[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([active])
+    @@index([orgId, branchId, active])
+    @@map("attendance_policies")
+}
+
+/// Reusable shift template defining a time window, expected headcount, and optional role/position scope.
+model ShiftTemplate {
+    id                String   @id @default(cuid())
+    orgId             String   @map("org_id")
+    branchId          String?  @map("branch_id")
+    code              String
+    name              String
+    startsAtTime      String   @map("starts_at_time")
+    endsAtTime        String   @map("ends_at_time")
+    roleKey           String?  @map("role_key")
+    positionId        String?  @map("position_id")
+    expectedHeadcount Int      @default(1) @map("expected_headcount")
+    active            Boolean  @default(true)
+    notes             String?
+    metadata          Json?
+    createdAt         DateTime @default(now()) @map("created_at")
+    updatedAt         DateTime @updatedAt @map("updated_at")
+
+    organization        Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch              Branch?              @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    position            Position?            @relation(fields: [positionId], references: [id], onDelete: SetNull)
+    scheduleAssignments ScheduleAssignment[]
+
+    @@unique([orgId, code])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([code])
+    @@index([roleKey])
+    @@index([positionId])
+    @@index([active])
+    @@index([orgId, branchId, active])
+    @@map("shift_templates")
+}
+
+enum ScheduleStatus {
+    DRAFT
+    PUBLISHED
+    ARCHIVED
+}
+
+/// A schedule covering a date range for a branch, with versioned publish flow.
+model Schedule {
+    id            String         @id @default(cuid())
+    orgId         String         @map("org_id")
+    branchId      String         @map("branch_id")
+    name          String
+    dateFrom      DateTime       @map("date_from") @db.Date
+    dateTo        DateTime       @map("date_to") @db.Date
+    status        ScheduleStatus @default(DRAFT)
+    version       Int            @default(1)
+    publishedAt   DateTime?      @map("published_at")
+    publishedById String?        @map("published_by_id")
+    notes         String?
+    metadata      Json?
+    createdAt     DateTime       @default(now()) @map("created_at")
+    updatedAt     DateTime       @updatedAt @map("updated_at")
+
+    organization Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch               @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    publishedBy  User?                @relation("SchedulePublishedBy", fields: [publishedById], references: [id], onDelete: SetNull)
+    assignments  ScheduleAssignment[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([status])
+    @@index([dateFrom])
+    @@index([dateTo])
+    @@index([orgId, branchId, status])
+    @@index([orgId, branchId, dateFrom, dateTo])
+    @@map("schedules")
+}
+
+/// Assignment of an employee to a shift within a schedule.
+model ScheduleAssignment {
+    id              String    @id @default(cuid())
+    orgId           String    @map("org_id")
+    branchId        String    @map("branch_id")
+    scheduleId      String    @map("schedule_id")
+    shiftTemplateId String    @map("shift_template_id")
+    employeeId      String    @map("employee_id")
+    shiftDate       DateTime  @map("shift_date") @db.Date
+    startsAt        DateTime? @map("starts_at")
+    endsAt          DateTime? @map("ends_at")
+    roleKey         String?   @map("role_key")
+    status          String?
+    notes           String?
+    metadata        Json?
+    createdAt       DateTime  @default(now()) @map("created_at")
+    updatedAt       DateTime  @updatedAt @map("updated_at")
+
+    organization  Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch        Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    schedule      Schedule      @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+    shiftTemplate ShiftTemplate @relation(fields: [shiftTemplateId], references: [id], onDelete: Cascade)
+    employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+    @@unique([scheduleId, shiftTemplateId, employeeId, shiftDate])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([scheduleId])
+    @@index([shiftTemplateId])
+    @@index([employeeId])
+    @@index([shiftDate])
+    @@index([status])
+    @@index([roleKey])
+    @@index([orgId, branchId, shiftDate])
+    @@map("schedule_assignments")
+}
+
+enum CoverageRuleStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum CoverageSeverity {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+}
+
+/// Coverage rule defining minimum headcount requirements for a role/position in a time window.
+model CoverageRule {
+    id               String             @id @default(cuid())
+    orgId            String             @map("org_id")
+    branchId         String?            @map("branch_id")
+    name             String
+    roleKey          String?            @map("role_key")
+    positionId       String?            @map("position_id")
+    minimumHeadcount Int                @default(1) @map("minimum_headcount")
+    appliesFromTime  String?            @map("applies_from_time")
+    appliesToTime    String?            @map("applies_to_time")
+    status           CoverageRuleStatus @default(ACTIVE)
+    severity         CoverageSeverity   @default(MEDIUM)
+    notes            String?
+    metadata         Json?
+    createdAt        DateTime           @default(now()) @map("created_at")
+    updatedAt        DateTime           @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    position     Position?    @relation(fields: [positionId], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([roleKey])
+    @@index([positionId])
+    @@index([status])
+    @@index([orgId, branchId, status])
+    @@map("coverage_rules")
+}
+
+enum PayComponentType {
+    EARNING
+    DEDUCTION
+    EMPLOYER_COST
+    OTHER
+}
+
+/// Master data for pay components (earnings, deductions, employer costs).
+model PayComponent {
+    id                String           @id @default(cuid())
+    orgId             String           @map("org_id")
+    branchId          String?          @map("branch_id")
+    code              String
+    name              String
+    componentType     PayComponentType @map("component_type")
+    calculationMethod String?          @map("calculation_method")
+    defaultAmount     Decimal?         @map("default_amount") @db.Decimal(10, 2)
+    taxable           Boolean          @default(false)
+    active            Boolean          @default(true)
+    metadata          Json?
+    createdAt         DateTime         @default(now()) @map("created_at")
+    updatedAt         DateTime         @updatedAt @map("updated_at")
+
+    organization       Organization        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch             Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    payrollAdjustments PayrollAdjustment[]
+
+    @@unique([orgId, code])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([code])
+    @@index([componentType])
+    @@index([active])
+    @@index([orgId, branchId, active])
+    @@map("pay_components")
+}
+
+enum PayrollAdjustmentType {
+    BONUS
+    OVERTIME
+    ADVANCE
+    DEDUCTION
+    PENALTY
+    OTHER
+}
+
+/// Explicit payroll adjustment for an employee (bonus, overtime, advance, deduction, penalty).
+model PayrollAdjustment {
+    id             String                @id @default(cuid())
+    orgId          String                @map("org_id")
+    branchId       String?               @map("branch_id")
+    employeeId     String                @map("employee_id")
+    payComponentId String?               @map("pay_component_id")
+    adjustmentType PayrollAdjustmentType @map("adjustment_type")
+    amount         Decimal               @db.Decimal(10, 2)
+    effectiveDate  DateTime              @map("effective_date") @db.Date
+    notes          String?
+    createdById    String                @map("created_by_id")
+    createdAt      DateTime              @default(now()) @map("created_at")
+    metadata       Json?
+
+    organization Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employee     Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    payComponent PayComponent? @relation(fields: [payComponentId], references: [id], onDelete: SetNull)
+    createdBy    User          @relation("PayrollAdjustmentCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([employeeId])
+    @@index([payComponentId])
+    @@index([adjustmentType])
+    @@index([effectiveDate])
+    @@index([createdById])
+    @@index([orgId, branchId, effectiveDate])
+    @@map("payroll_adjustments")
+}
+
+enum PayRunStatus {
+    DRAFT
+    APPROVED
+    PAID
+    CANCELLED
+}
+
+/// A pay run covering a payroll period for an org/branch. Contains aggregated gross/net totals.
+model PayRun {
+    id             String       @id @default(cuid())
+    orgId          String       @map("org_id")
+    branchId       String?      @map("branch_id")
+    name           String
+    periodStart    DateTime     @map("period_start") @db.Date
+    periodEnd      DateTime     @map("period_end") @db.Date
+    status         PayRunStatus @default(DRAFT)
+    builtById      String       @map("built_by_id")
+    approvedById   String?      @map("approved_by_id")
+    approvedAt     DateTime?    @map("approved_at")
+    paidById       String?      @map("paid_by_id")
+    paidAt         DateTime?    @map("paid_at")
+    employeeCount  Int          @default(0) @map("employee_count")
+    grossTotal     Decimal      @default(0) @map("gross_total") @db.Decimal(10, 2)
+    netTotal       Decimal      @default(0) @map("net_total") @db.Decimal(10, 2)
+    postingPayload Json?        @map("posting_payload")
+    notes          String?
+    createdAt      DateTime     @default(now()) @map("created_at")
+    updatedAt      DateTime     @updatedAt @map("updated_at")
+    metadata       Json?
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    builtBy      User         @relation("PayRunBuiltBy", fields: [builtById], references: [id], onDelete: Cascade)
+    approvedBy   User?        @relation("PayRunApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+    paidBy       User?        @relation("PayRunPaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+    paySlips     PaySlip[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([status])
+    @@index([periodStart])
+    @@index([periodEnd])
+    @@index([builtById])
+    @@index([approvedById])
+    @@index([paidById])
+    @@index([orgId, branchId, status])
+    @@index([orgId, branchId, periodStart, periodEnd])
+    @@map("pay_runs")
+}
+
+enum PaySlipStatus {
+    DRAFT
+    FINAL
+    PAID
+}
+
+/// Individual payslip for an employee within a pay run. Stores frozen component snapshot.
+model PaySlip {
+    id                String        @id @default(cuid())
+    orgId             String        @map("org_id")
+    branchId          String?       @map("branch_id")
+    payRunId          String        @map("pay_run_id")
+    employeeId        String        @map("employee_id")
+    status            PaySlipStatus @default(DRAFT)
+    grossPay          Decimal       @map("gross_pay") @db.Decimal(10, 2)
+    totalDeductions   Decimal       @map("total_deductions") @db.Decimal(10, 2)
+    netPay            Decimal       @map("net_pay") @db.Decimal(10, 2)
+    componentSnapshot Json          @map("component_snapshot")
+    generatedAt       DateTime      @default(now()) @map("generated_at")
+    paidAt            DateTime?     @map("paid_at")
+    metadata          Json?
+    createdAt         DateTime      @default(now()) @map("created_at")
+    updatedAt         DateTime      @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    payRun       PayRun       @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+    employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([payRunId])
+    @@index([employeeId])
+    @@index([status])
+    @@index([orgId, branchId, status])
+    @@index([payRunId, employeeId])
+    @@map("pay_slips")
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// M27 — Staff Insights + Awards + Promotion Suggestions
+// ═══════════════════════════════════════════════════════════════════
+enum StaffInsightStatus {
+    ACTIVE
+    ARCHIVED
+}
+
+/// Composite staff insight snapshot for a period. Stores explainable scoring breakdown.
+model StaffInsightSnapshot {
+    id               String             @id @default(cuid())
+    orgId            String             @map("org_id")
+    branchId         String?            @map("branch_id")
+    employeeId       String             @map("employee_id")
+    periodStart      DateTime           @map("period_start") @db.Date
+    periodEnd        DateTime           @map("period_end") @db.Date
+    status           StaffInsightStatus @default(ACTIVE)
+    salesScore       Decimal            @default(0) @map("sales_score") @db.Decimal(10, 2)
+    reliabilityScore Decimal            @default(0) @map("reliability_score") @db.Decimal(10, 2)
+    attendanceScore  Decimal            @default(0) @map("attendance_score") @db.Decimal(10, 2)
+    wastageScore     Decimal            @default(0) @map("wastage_score") @db.Decimal(10, 2)
+    riskPenalty      Decimal            @default(0) @map("risk_penalty") @db.Decimal(10, 2)
+    compositeScore   Decimal            @default(0) @map("composite_score") @db.Decimal(10, 2)
+    weights          Json
+    sourceSummary    Json               @map("source_summary")
+    generatedAt      DateTime           @default(now()) @map("generated_at")
+    generatedById    String             @map("generated_by_id")
+    metadata         Json?
+    createdAt        DateTime           @default(now()) @map("created_at")
+    updatedAt        DateTime           @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    generatedBy  User         @relation("InsightGeneratedBy", fields: [generatedById], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, employeeId, periodStart, periodEnd])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([employeeId])
+    @@index([status])
+    @@index([periodStart])
+    @@index([periodEnd])
+    @@index([compositeScore])
+    @@index([orgId, branchId, status])
+    @@index([orgId, branchId, periodStart, periodEnd])
+    @@map("staff_insight_snapshots")
+}
+
+enum AwardType {
+    EMPLOYEE_OF_MONTH
+    RELIABILITY
+    SALES_EXCELLENCE
+    CUSTOMER_DELIGHT
+    TEAMWORK
+    OTHER
+}
+
+/// Award given to a staff member for a recognized achievement.
+model StaffAward {
+    id          String    @id @default(cuid())
+    orgId       String    @map("org_id")
+    branchId    String?   @map("branch_id")
+    employeeId  String    @map("employee_id")
+    awardType   AwardType @map("award_type")
+    periodStart DateTime  @map("period_start") @db.Date
+    periodEnd   DateTime  @map("period_end") @db.Date
+    title       String
+    reason      String?
+    createdById String    @map("created_by_id")
+    createdAt   DateTime  @default(now()) @map("created_at")
+    metadata    Json?
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    createdBy    User         @relation("AwardCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([employeeId])
+    @@index([awardType])
+    @@index([periodStart])
+    @@index([periodEnd])
+    @@index([createdById])
+    @@index([orgId, branchId, awardType])
+    @@map("staff_awards")
+}
+
+enum PromotionSuggestionStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+    DISMISSED
+}
+
+/// Promotion suggestion generated from staff insight data.
+model PromotionSuggestion {
+    id                  String                    @id @default(cuid())
+    orgId               String                    @map("org_id")
+    branchId            String?                   @map("branch_id")
+    employeeId          String                    @map("employee_id")
+    currentPositionId   String?                   @map("current_position_id")
+    suggestedPositionId String?                   @map("suggested_position_id")
+    periodStart         DateTime                  @map("period_start") @db.Date
+    periodEnd           DateTime                  @map("period_end") @db.Date
+    status              PromotionSuggestionStatus @default(PENDING)
+    generatedById       String                    @map("generated_by_id")
+    decidedById         String?                   @map("decided_by_id")
+    decidedAt           DateTime?                 @map("decided_at")
+    decisionNotes       String?                   @map("decision_notes")
+    rationale           Json
+    createdAt           DateTime                  @default(now()) @map("created_at")
+    updatedAt           DateTime                  @updatedAt @map("updated_at")
+    metadata            Json?
+
+    organization      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch            Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+    employee          Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    currentPosition   Position?    @relation("PromotionCurrentPosition", fields: [currentPositionId], references: [id], onDelete: SetNull)
+    suggestedPosition Position?    @relation("PromotionSuggestedPosition", fields: [suggestedPositionId], references: [id], onDelete: SetNull)
+    generatedBy       User         @relation("PromotionGeneratedBy", fields: [generatedById], references: [id], onDelete: Cascade)
+    decidedBy         User?        @relation("PromotionDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([employeeId])
+    @@index([status])
+    @@index([periodStart])
+    @@index([periodEnd])
+    @@index([generatedById])
+    @@index([decidedById])
+    @@index([orgId, branchId, status])
+    @@index([orgId, branchId, periodStart, periodEnd])
+    @@map("promotion_suggestions")
+}

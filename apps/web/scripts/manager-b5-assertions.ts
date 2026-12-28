@@ -1580,7 +1580,7 @@ assert(
 
 /** Budget/demand-calendar/account/cost-centre enums are real, closed sets — not hand-typed strings. */
 assert(BUDGET_TYPES.join(",") === "OPERATIONAL,FINANCIAL", "the budget type enum has exactly two members");
-assert(DEMAND_CALENDAR_TYPES.length === 8, "the demand calendar type enum has exactly 8 members, matching DemandCalendarType in schema.prisma");
+assert(DEMAND_CALENDAR_TYPES.length === 8, "the demand calendar type enum has exactly 8 members, matching DemandCalendarType in packages/db/prisma/models/");
 
 /** The seven B5.6 pages exist at the routes menu.ts cites, and ACCOUNTING_ROUTES declares no stray extra path. */
 for (const key of ["budgets", "demandCalendar", "forecast", "chartOfAccounts", "costCentres", "postingSourceMaps", "taxConfig"] as const) {

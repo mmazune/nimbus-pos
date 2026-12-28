@@ -148,6 +148,11 @@ description = "pnpm check:repo"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "check:repo"]
 
+[tasks.check-schema]
+description = "pnpm check:schema (schema.prisma is what packages/db/prisma/models builds)"
+weight = 1
+cmd = ["node", "tools/build-schema.mjs", "--check"]
+
 [tasks.db-generate]
 description = "prisma generate"
 weight = 1

@@ -142,7 +142,7 @@ describe('audit.log call sites must stamp metadata.branchId or be exempted', () 
           `and carry no "// C-28-EXEMPT: <reason>" comment on the line above:\n` +
           violations.map((v) => `  - ${v}`).join('\n') +
           `\n\nEither add branchId to the call's metadata object, or — only if the entity/action is ` +
-          `genuinely organisation-level with no branch concept (verify against schema.prisma; do not ` +
+          `genuinely organisation-level with no branch concept (verify against packages/db/prisma/models/; do not ` +
           `guess) — add a "// C-28-EXEMPT: <concrete reason>" comment directly above the audit.log( call.`,
       );
     }

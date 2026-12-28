@@ -3,7 +3,8 @@
 // full card number, CVV, expiry or magnetic-stripe track data.
 //
 // Allowed on purpose: cardLast4, cardScheme, authCode, terminalId.
-// Scans: source under apps/, packages/db/prisma/schema.prisma, packages/db/prisma/migrations/.
+// Scans: source under apps/, the schema (the models under packages/db/prisma/models/ and the
+// schema.prisma built from them), packages/db/prisma/migrations/.
 // Skips: node_modules, dist, .next.
 // Exits 1 on any hit not in tools/check-event.allow.json, on a stale allow entry,
 // on a missing scan root, or when 0 files were scanned.
@@ -61,6 +62,7 @@ const roots = [
   { path: join(ROOT, 'apps'), kind: 'dir' },
   { path: join(ROOT, 'packages/db/prisma/migrations'), kind: 'dir' },
   { path: join(ROOT, 'packages/db/prisma/schema.prisma'), kind: 'file' },
+  { path: join(ROOT, 'packages/db/prisma/models'), kind: 'dir' },
 ];
 for (const r of roots) {
   if (!existsSync(r.path)) {
@@ -105,6 +107,10 @@ allow.forEach((a, idx) => {
 });
 
 console.log(`check:event scanned ${files.length} files`);
+// The schema lives in several files: a scan that found none of them would pass on nothing.
+const schemaFiles = files.filter((f) => f.endsWith('.prisma')).length;
+console.log(`check:event scanned ${schemaFiles} schema files`);
+if (schemaFiles < 2) fail.push(`only ${schemaFiles} schema file(s) scanned under packages/db/prisma`);
 console.log(`check:event allowed ${allowedCount} hit(s) via ${allow.length} allow entr${allow.length === 1 ? 'y' : 'ies'}`);
 if (files.length === 0) fail.push('0 files scanned');
 for (const h of hits) console.log(`HIT ${h}`);

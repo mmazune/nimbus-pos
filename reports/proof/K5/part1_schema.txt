@@ -1,0 +1,72 @@
+# K5 part 1: the schema by subject (packages/db/prisma/models), schema.prisma built from it
+
+## Why not prismaSchemaFolder (decision D9)
+With previewFeatures = ["prismaSchemaFolder"] and package.json "schema": "./prisma" (models in prisma/models), validate and migrate diff were clean, but:
+$ prisma migrate deploy   (#23032, schema ./prisma, empty database)
+Prisma schema loaded from prisma
+No migration found in prisma/migrations
+No pending migrations to apply.   -> exit 0 with 78 migrations on disk: a release would apply nothing.
+$ prisma migrate status --schema prisma         -> "No migration found in prisma/migrations"
+$ prisma migrate status --schema prisma/schema.prisma -> lists 20261226120000_t15_rf_momo_one_payment ...
+So the prompt's fallback: parts in prisma/models/, tools/build-schema.mjs builds schema.prisma, pnpm check:schema fails when they differ. No Prisma upgrade.
+
+## Files
+      11 packages/db/prisma/models/_head.prisma
+     952 packages/db/prisma/models/books-and-tax.prisma
+     368 packages/db/prisma/models/branches-in-a-group.prisma
+     363 packages/db/prisma/models/events.prisma
+     367 packages/db/prisma/models/menu.prisma
+     623 packages/db/prisma/models/money-at-the-till.prisma
+     318 packages/db/prisma/models/orders-and-kitchen.prisma
+    1028 packages/db/prisma/models/platform.prisma
+     931 packages/db/prisma/models/reports-and-alerts.prisma
+     799 packages/db/prisma/models/staff-rota-and-pay.prisma
+     397 packages/db/prisma/models/stock-and-stores.prisma
+     604 packages/db/prisma/models/suppliers-and-buying.prisma
+     310 packages/db/prisma/models/tables-and-bookings.prisma
+     854 packages/db/prisma/models/venue-and-people.prisma
+    7968 packages/db/prisma/schema.prisma
+   15893 total
+
+## validate and migrate diff (old = schema.prisma at f5502b32)
+$ prisma validate --schema prisma/schema.prisma
+Prisma schema loaded from prisma/schema.prisma
+The schema at prisma/schema.prisma is valid 🚀
+exit 0
+$ prisma migrate diff --from-schema-datamodel <old schema.prisma at f5502b32> --to-schema-datamodel prisma/schema.prisma --script --exit-code
+-- This is an empty migration.
+
+exit 0
+$ prisma migrate diff --from-schema-datamodel prisma/schema.prisma --to-schema-datamodel <old schema.prisma at f5502b32> --script --exit-code
+-- This is an empty migration.
+
+exit 0
+
+## migrate diff seen red: old file against a copy with plans.trialDays @default(15)
+ALTER TABLE "plans" ALTER COLUMN "trial_days" SET DEFAULT 15;  exit 2
+
+## migrate deploy on an empty database, from the shell (#23033, package.json schema prisma/schema.prisma)
+loadmaster: #23033 `db-migrate-deploy` started
+78 migrations found in prisma/migrations
+All migrations have been successfully applied.
+loadmaster: #23033 `db-migrate-deploy` passed in 3.8s (exit 0)
+applied rows in _prisma_migrations: 78
+
+## The migrated database against the schema: the same drift for the old file and the new (pre-existing, not K5's)
+migrate diff --from-url <migrated db> --to-schema-datamodel <new> : exit 2; to <old> : exit 2; the two scripts are byte-identical (cmp).
+
+## The generated client (prisma generate, #23034) against the one generated at f5502b32
+diff -rq: index.d.ts, index.js, edge.js, wasm.js, index-browser.js, schema.prisma, package.json differ (model order, the embedded schema text and its hash).
+Types compared as a multiset of lines, order-only differences normalised (union members sorted, trailing commas, the first enum's indent, the usage example naming the first model):
+index.d.ts: 628910 lines old, 628910 new: identical (order aside)
+default.d.ts: 1 lines old, 1 new: identical (order aside)
+edge.d.ts: 1 lines old, 1 new: identical (order aside)
+wasm.d.ts: 1 lines old, 1 new: identical (order aside)
+exit 0
+Seen red: trialDays: number -> string in a copy of index.d.ts: index.d.ts DIFFERENT (+3 trialDays: string / -3 trialDays: number), exit 1.
+
+## check:schema
+check:schema green: schema.prisma matches _head.prisma and 13 model files
+Seen red: a line added to models/menu.prisma without rebuilding -> check:schema RED, exit 1; removed -> green.
+
+## Studio: prisma studio --port 5747 loaded prisma/schema.prisma and answered HTTP 200.

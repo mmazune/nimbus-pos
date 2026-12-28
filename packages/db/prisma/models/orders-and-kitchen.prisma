@@ -1,0 +1,318 @@
+// Orders and the kitchen: orders and their lines, discounts, printed bills,
+// and the kitchen display (tickets, set-aside items, how long a ticket may wait).
+
+enum OrderStatus {
+    NEW
+    SENT
+    IN_KITCHEN
+    READY
+    SERVED
+    VOIDED
+    CLOSED
+}
+
+enum ServiceType {
+    DINE_IN
+    TAKEAWAY
+}
+
+/// A POS order. Branch-scoped with lifecycle state machine.
+/// orderNumber is unique per branch (e.g. ORD-000001).
+model Order {
+    id                String      @id @default(cuid())
+    orgId             String      @map("org_id")
+    branchId          String      @map("branch_id")
+    tableId           String?     @map("table_id")
+    userId            String      @map("user_id")
+    orderNumber       String      @map("order_number")
+    status            OrderStatus @default(NEW)
+    serviceType       ServiceType @map("service_type")
+    subtotal          Decimal     @default(0) @db.Decimal(12, 2)
+    tax               Decimal     @default(0) @db.Decimal(12, 2)
+    discount          Decimal     @default(0) @db.Decimal(10, 2)
+    total             Decimal     @default(0) @db.Decimal(12, 2)
+    // T9 phase 5 — the venue's service charge on this bill (included in total).
+    serviceCharge     Decimal     @default(0) @map("service_charge") @db.Decimal(12, 2)
+    anomalyFlags      Json?       @map("anomaly_flags")
+    notes             String?
+    metadata          Json?
+    // BG4.B — POS Order Handoff. Nullable self-references so that:
+    //   * a child order produced by /api/pos/orders/:id/split-items
+    //     records its source via splitFromOrderId
+    //   * a source order voided by /api/pos/orders/merge records the
+    //     target it was absorbed into via mergedIntoOrderId
+    splitFromOrderId  String?     @map("split_from_order_id")
+    mergedIntoOrderId String?     @map("merged_into_order_id")
+    // Event till quick sale (H1)
+    tillCode          String?     @map("till_code")
+    clientSaleId      String?     @map("client_sale_id")
+    // T2 phase 3 (E5) — allergies said at this table, shown on every later ticket
+    allergies         String[]    @default([])
+    createdAt         DateTime    @default(now()) @map("created_at")
+    updatedAt         DateTime    @updatedAt @map("updated_at")
+
+    organization     Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch           Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    table            Table?            @relation(fields: [tableId], references: [id], onDelete: SetNull)
+    user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+    items            OrderItem[]
+    kdsTickets       KdsTicket[]
+    discounts        Discount[]
+    payments         Payment[]
+    paymentIntents   PaymentIntent[]
+    refunds          Refund[]
+    reservations     Reservation[]
+    // M21 — Feedback
+    feedbacks        Feedback[]
+    feedbackRequests FeedbackRequest[]
+    // BG4.B — Order handoff self-relations
+    splitFromOrder   Order?            @relation("OrderSplitFrom", fields: [splitFromOrderId], references: [id], onDelete: SetNull)
+    splitChildren    Order[]           @relation("OrderSplitFrom")
+    mergedIntoOrder  Order?            @relation("OrderMergedInto", fields: [mergedIntoOrderId], references: [id], onDelete: SetNull)
+    mergedSources    Order[]           @relation("OrderMergedInto")
+
+    @@unique([branchId, orderNumber])
+    @@unique([orgId, clientSaleId])
+    @@index([orgId, branchId, tillCode, createdAt])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([tableId])
+    @@index([userId])
+    @@index([status])
+    @@index([createdAt])
+    @@index([branchId, status])
+    @@index([splitFromOrderId])
+    @@index([mergedIntoOrderId])
+    @@map("orders")
+}
+
+/// A line item on an order, with price/cost snapshot at time of sale.
+enum OrderItemVoidReason {
+    GUEST_CHANGED_MIND
+    WRONG_ITEM
+    KITCHEN_RAN_OUT
+    TOOK_TOO_LONG
+    GUEST_COMPLAINT
+    OTHER
+
+    @@map("order_item_void_reason")
+}
+
+model OrderItem {
+    id                String   @id @default(cuid())
+    orderId           String   @map("order_id")
+    menuItemId        String   @map("menu_item_id")
+    menuItemServingId String?  @map("menu_item_serving_id")
+    quantity          Int      @default(1)
+    price             Decimal  @db.Decimal(10, 2)
+    subtotal          Decimal  @db.Decimal(12, 2)
+    notes             String?
+    metadata          Json?
+    costUnit          Decimal? @map("cost_unit") @db.Decimal(10, 2)
+    costTotal         Decimal? @map("cost_total") @db.Decimal(12, 2)
+    marginTotal       Decimal? @map("margin_total") @db.Decimal(12, 2)
+    marginPct         Decimal? @map("margin_pct") @db.Decimal(5, 2)
+    // E1 — send by line, void by line
+    sentAt            DateTime?              @map("sent_at")
+    voidedAt          DateTime?              @map("voided_at")
+    voidedById        String?                @map("voided_by_id")
+    voidReason        OrderItemVoidReason?   @map("void_reason")
+    voidNote          String?                @map("void_note")
+    wasMade           Boolean?               @map("was_made")
+    // T2 phase 2 (E3) — which guest at the table, for a split by guest
+    guest             Int?
+    // T2 phase 3 (E5) — hold and fire, allergy, takeaway
+    heldAt            DateTime?              @map("held_at")
+    fireAt            DateTime?              @map("fire_at")
+    fireId            String?                @map("fire_id")
+    allergy           String?
+    takeaway          Boolean                @default(false)
+    // T2 phase 1 (E2) — an offer line keeps the normal unit price beside it
+    normalPrice       Decimal?               @map("normal_price") @db.Decimal(10, 2)
+    offerBasePrice    Decimal?               @map("offer_base_price") @db.Decimal(10, 2)
+    createdAt         DateTime @default(now()) @map("created_at")
+    updatedAt         DateTime @updatedAt @map("updated_at")
+
+    order           Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    menuItem        MenuItem         @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+    menuItemServing MenuItemServing? @relation(fields: [menuItemServingId], references: [id], onDelete: SetNull)
+    kdsTicketItems  KdsTicketItem[]
+
+    @@index([orderId])
+    @@index([menuItemId])
+    @@index([menuItemServingId])
+    @@index([fireAt])
+    @@map("order_items")
+}
+
+enum KdsTicketStatus {
+    QUEUED
+    READY
+    RECALLED
+}
+
+enum KdsUrgencyState {
+    GREEN
+    AMBER
+    RED
+}
+
+model KdsTicket {
+    id         String          @id @default(cuid())
+    orgId      String          @map("org_id")
+    branchId   String          @map("branch_id")
+    orderId    String          @map("order_id")
+    station    String
+    status     KdsTicketStatus @default(QUEUED)
+    startedAt  DateTime        @default(now()) @map("started_at")
+    readyAt    DateTime?       @map("ready_at")
+    recalledAt DateTime?       @map("recalled_at")
+    // T2 phase 3 (E5) — the waiter took it from the pass
+    collectedAt   DateTime?    @map("collected_at")
+    collectedById String?      @map("collected_by_id")
+    fireId        String?      @map("fire_id")
+    metadata   Json?
+    createdAt  DateTime        @default(now()) @map("created_at")
+    updatedAt  DateTime        @updatedAt @map("updated_at")
+
+    organization Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch          @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    items        KdsTicketItem[]
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([orderId])
+    @@index([station])
+    @@index([status])
+    @@index([branchId, station, status])
+    @@index([createdAt])
+    @@map("kds_tickets")
+}
+
+model KdsTicketItem {
+    id          String   @id @default(cuid())
+    ticketId    String   @map("ticket_id")
+    orderItemId String   @map("order_item_id")
+    // E1 — a voided line stays on the ticket so the station sees it was cancelled
+    voidedAt    DateTime? @map("voided_at")
+    voidReason  OrderItemVoidReason? @map("void_reason")
+    wasMade     Boolean?  @map("was_made")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    ticket    KdsTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+    orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+    // E1 — a line gets a ticket once; the database refuses a second.
+    @@unique([orderItemId])
+    @@index([ticketId])
+    @@index([orderItemId])
+    @@map("kds_ticket_items")
+}
+
+/// E1 (corrected by T6) — ticket lines that pre-E1 concurrent sends had put on a second
+/// ticket. Kept whole for the record; taken out of kds_ticket_items so a line has one ticket.
+model KdsTicketItemSetAside {
+    id          String   @id
+    ticketId    String   @map("ticket_id")
+    orderItemId String   @map("order_item_id")
+    createdAt   DateTime @map("created_at")
+    keptId      String   @map("kept_id")
+    setAsideAt  DateTime @default(now()) @map("set_aside_at")
+    reason      String   @default("DUPLICATE_TICKET_LINE")
+
+    @@map("kds_ticket_items_set_aside")
+}
+
+model KdsSlaConfig {
+    id           String   @id @default(cuid())
+    orgId        String   @map("org_id")
+    branchId     String   @map("branch_id")
+    station      String
+    greenSeconds Int      @map("green_seconds")
+    amberSeconds Int      @map("amber_seconds")
+    redSeconds   Int      @map("red_seconds")
+    createdAt    DateTime @default(now()) @map("created_at")
+    updatedAt    DateTime @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+    @@unique([branchId, station])
+    @@index([orgId])
+    @@index([branchId])
+    @@map("kds_sla_configs")
+}
+
+enum DiscountType {
+    PERCENTAGE
+    FIXED
+}
+
+enum DiscountStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+/// A discount applied (or requested) on an order.
+/// Auto-approved if value <= OrgSettings.discountApprovalThreshold, otherwise PENDING.
+model Discount {
+    id                 String         @id @default(cuid())
+    orgId              String         @map("org_id")
+    branchId           String         @map("branch_id")
+    orderId            String         @map("order_id")
+    createdById        String         @map("created_by_id")
+    type               DiscountType
+    value              Decimal        @db.Decimal(10, 2)
+    reason             String
+    status             DiscountStatus @default(PENDING)
+    approvedById       String?        @map("approved_by_id")
+    approvedAt         DateTime?      @map("approved_at")
+    rejectedById       String?        @map("rejected_by_id")
+    rejectedAt         DateTime?      @map("rejected_at")
+    rejectionReason    String?        @map("rejection_reason")
+    managerPinVerified Boolean        @default(false) @map("manager_pin_verified")
+    metadata           Json?
+    createdAt          DateTime       @default(now()) @map("created_at")
+    updatedAt          DateTime       @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    createdBy    User         @relation("DiscountCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+    approvedBy   User?        @relation("DiscountApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+    rejectedBy   User?        @relation("DiscountRejectedBy", fields: [rejectedById], references: [id], onDelete: SetNull)
+
+    @@index([orgId])
+    @@index([branchId])
+    @@index([orderId])
+    @@index([createdById])
+    @@index([approvedById])
+    @@index([status])
+    @@index([createdAt])
+    @@index([branchId, status])
+    @@map("discounts")
+}
+
+/// T13 phase 4 — a printed bill. The first print of an order's bill takes a number from the
+/// allocator; printing again after lines were added makes the next version under the same
+/// number ("Bill changed"); printing again with nothing changed keeps the version. The snapshot
+/// is what was printed (lines and totals), so a reprint shows the same paper.
+model BillPrint {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    orderId     String   @map("order_id")
+    billNumber  String   @map("bill_number")
+    version     Int
+    total       Decimal  @db.Decimal(12, 2)
+    linesHash   String   @map("lines_hash")
+    snapshot    Json
+    printedById String   @map("printed_by_id")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    @@unique([orderId, version])
+    @@index([branchId, billNumber])
+    @@map("bill_prints")
+}

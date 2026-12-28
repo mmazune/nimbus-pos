@@ -1,0 +1,368 @@
+// Branches in a group (franchise): rankings, KPI snapshots, consolidation runs, scorecards,
+// waste benchmarks, budget roll-ups, transfers between branches and head-office digests.
+
+// ══════════════════════════════════════════════════════════════════════
+// M38 — Franchise + Multi-Branch Suite
+// ══════════════════════════════════════════════════════════════════════
+enum FranchiseRankingType {
+    REVENUE
+    BUDGET_VARIANCE
+    FORECAST_ACCURACY
+    PROCUREMENT_PREPAREDNESS
+    STOCK_HEALTH
+    DEMAND_READINESS
+    // M38.1 — Franchise Analytics + Consolidation
+    PRIME_COST
+    WASTE_EFFICIENCY
+    THEORETICAL_VARIANCE
+    GROSS_MARGIN
+    LABOR_EFFICIENCY
+    OVERALL_FINANCIAL_DISCIPLINE
+}
+
+enum FranchiseWindowType {
+    DAILY
+    WEEKLY
+    MONTHLY
+    QUARTERLY
+    CUSTOM
+}
+
+/// Persists a normalized branch ranking for a metric family over a defined window.
+model FranchiseRanking {
+    id                 String               @id @default(cuid())
+    orgId              String               @map("org_id")
+    branchId           String               @map("branch_id")
+    rankingType        FranchiseRankingType @map("ranking_type")
+    windowType         FranchiseWindowType  @map("window_type")
+    windowStart        DateTime             @map("window_start")
+    windowEnd          DateTime             @map("window_end")
+    rank               Int
+    score              Decimal              @db.Decimal(14, 4)
+    normalizationBasis String?              @map("normalization_basis")
+    sourceSignals      Json?                @map("source_signals")
+    branchCount        Int                  @default(0) @map("branch_count")
+    metadata           Json?
+    generatedAt        DateTime             @default(now()) @map("generated_at")
+    createdAt          DateTime             @default(now()) @map("created_at")
+    updatedAt          DateTime             @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, branchId, rankingType, windowType, windowStart, windowEnd])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([rankingType])
+    @@index([windowStart, windowEnd])
+    @@index([orgId, rankingType, windowStart, windowEnd])
+    @@index([orgId, branchId, rankingType])
+    @@map("franchise_rankings")
+}
+
+/// Multi-branch budget rollup aggregation per window for HQ review.
+model BranchBudgetRollup {
+    id              String              @id @default(cuid())
+    orgId           String              @map("org_id")
+    windowType      FranchiseWindowType @map("window_type")
+    windowStart     DateTime            @map("window_start")
+    windowEnd       DateTime            @map("window_end")
+    version         Int                 @default(1)
+    totalBudget     Decimal             @default(0) @map("total_budget") @db.Decimal(14, 2)
+    totalActual     Decimal             @default(0) @map("total_actual") @db.Decimal(14, 2)
+    totalVariance   Decimal             @default(0) @map("total_variance") @db.Decimal(14, 2)
+    variancePct     Decimal             @default(0) @map("variance_pct") @db.Decimal(8, 4)
+    branchCount     Int                 @default(0) @map("branch_count")
+    branchSummaries Json?               @map("branch_summaries")
+    metadata        Json?
+    generatedById   String?             @map("generated_by_id")
+    generatedAt     DateTime            @default(now()) @map("generated_at")
+    createdAt       DateTime            @default(now()) @map("created_at")
+    updatedAt       DateTime            @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    generatedBy  User?        @relation("BranchBudgetRollupGeneratedBy", fields: [generatedById], references: [id], onDelete: SetNull)
+
+    @@unique([orgId, windowType, windowStart, windowEnd, version])
+    @@index([orgId])
+    @@index([windowType])
+    @@index([windowStart, windowEnd])
+    @@index([orgId, windowType, windowStart, windowEnd])
+    @@map("branch_budget_rollups")
+}
+
+enum InterBranchTransferStatus {
+    REQUESTED
+    APPROVED
+    IN_TRANSIT
+    COMPLETED
+    REJECTED
+    CANCELLED
+}
+
+enum InterBranchTransferType {
+    STOCK
+    VALUE
+}
+
+enum TransferUrgency {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+}
+
+/// Inter-branch transfer request / record with lifecycle state.
+model InterBranchTransfer {
+    id              String                    @id @default(cuid())
+    orgId           String                    @map("org_id")
+    fromBranchId    String                    @map("from_branch_id")
+    toBranchId      String                    @map("to_branch_id")
+    transferType    InterBranchTransferType   @default(STOCK) @map("transfer_type")
+    status          InterBranchTransferStatus @default(REQUESTED)
+    urgency         TransferUrgency           @default(MEDIUM)
+    inventoryItemId String?                   @map("inventory_item_id")
+    itemCategory    String?                   @map("item_category")
+    quantity        Decimal?                  @db.Decimal(12, 3)
+    estimatedValue  Decimal?                  @map("estimated_value") @db.Decimal(14, 2)
+    rationale       String
+    transferNumber  String                    @map("transfer_number")
+    requestedById   String                    @map("requested_by_id")
+    approvedById    String?                   @map("approved_by_id")
+    approvedAt      DateTime?                 @map("approved_at")
+    completedAt     DateTime?                 @map("completed_at")
+    rejectionReason String?                   @map("rejection_reason")
+    notes           String?
+    metadata        Json?
+    createdAt       DateTime                  @default(now()) @map("created_at")
+    updatedAt       DateTime                  @updatedAt @map("updated_at")
+
+    organization  Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    fromBranch    Branch         @relation("TransferFromBranch", fields: [fromBranchId], references: [id], onDelete: Cascade)
+    toBranch      Branch         @relation("TransferToBranch", fields: [toBranchId], references: [id], onDelete: Cascade)
+    inventoryItem InventoryItem? @relation(fields: [inventoryItemId], references: [id], onDelete: SetNull)
+    requestedBy   User           @relation("TransferRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+    approvedBy    User?          @relation("TransferApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+    @@unique([orgId, transferNumber])
+    @@index([orgId])
+    @@index([fromBranchId])
+    @@index([toBranchId])
+    @@index([status])
+    @@index([urgency])
+    @@index([inventoryItemId])
+    @@index([orgId, status])
+    @@index([orgId, fromBranchId, status])
+    @@index([orgId, toBranchId, status])
+    @@index([orgId, fromBranchId, toBranchId, status])
+    @@map("inter_branch_transfers")
+}
+
+enum HqDigestFrequency {
+    DAILY
+    WEEKLY
+    MONTHLY
+    ON_DEMAND
+}
+
+/// HQ/franchise digest subscription preferences for alerting integration.
+model HqDigestSubscription {
+    id          String            @id @default(cuid())
+    orgId       String            @map("org_id")
+    userId      String            @map("user_id")
+    channel     String            @default("email")
+    frequency   HqDigestFrequency @default(WEEKLY)
+    digestType  String            @map("digest_type")
+    isActive    Boolean           @default(true) @map("is_active")
+    preferences Json?
+    metadata    Json?
+    createdAt   DateTime          @default(now()) @map("created_at")
+    updatedAt   DateTime          @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    user         User         @relation("HqDigestSubscriptionUser", fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, userId, channel, digestType])
+    @@index([orgId])
+    @@index([userId])
+    @@index([frequency])
+    @@index([isActive])
+    @@index([orgId, userId])
+    @@index([orgId, digestType, isActive])
+    @@map("hq_digest_subscriptions")
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// M38.1 — Franchise Analytics + Consolidation
+// ══════════════════════════════════════════════════════════════════════
+enum FranchiseMetricFamily {
+    REVENUE
+    COGS
+    GROSS_PROFIT
+    LABOR
+    PRIME_COST
+    OVERHEAD
+    UTILITIES
+    REPAIRS
+    BUDGET_VARIANCE
+    AP_EXPOSURE
+}
+
+enum WasteMetricType {
+    WASTE_VALUE
+    WASTE_PCT_COGS
+    WASTE_PCT_SALES
+    ACTUAL_VS_THEORETICAL
+    WASTE_TREND
+}
+
+/// Point-in-time consolidated KPI snapshot for the whole franchise.
+model FranchiseKpiSnapshot {
+    id                 String                @id @default(cuid())
+    orgId              String                @map("org_id")
+    consolidationRunId String?               @map("consolidation_run_id")
+    metricFamily       FranchiseMetricFamily @map("metric_family")
+    windowType         FranchiseWindowType   @map("window_type")
+    windowStart        DateTime              @map("window_start")
+    windowEnd          DateTime              @map("window_end")
+    value              Decimal               @db.Decimal(14, 2)
+    previousValue      Decimal?              @map("previous_value") @db.Decimal(14, 2)
+    changePercent      Decimal?              @map("change_percent") @db.Decimal(8, 4)
+    branchBreakdown    Json?                 @map("branch_breakdown")
+    calculationBasis   String?               @map("calculation_basis")
+    sourceQuery        String?               @map("source_query")
+    metadata           Json?
+    generatedAt        DateTime              @default(now()) @map("generated_at")
+    createdAt          DateTime              @default(now()) @map("created_at")
+    updatedAt          DateTime              @updatedAt @map("updated_at")
+
+    organization     Organization               @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    consolidationRun FranchiseConsolidationRun? @relation(fields: [consolidationRunId], references: [id], onDelete: SetNull)
+
+    @@unique([orgId, metricFamily, windowType, windowStart, windowEnd])
+    @@index([orgId])
+    @@index([metricFamily])
+    @@index([windowStart, windowEnd])
+    @@index([orgId, metricFamily, windowStart])
+    @@index([consolidationRunId])
+    @@map("franchise_kpi_snapshots")
+}
+
+enum ConsolidationRunStatus {
+    PENDING
+    COMPLETED
+    FAILED
+}
+
+/// Audit trail for franchise consolidation runs.
+model FranchiseConsolidationRun {
+    id            String                 @id @default(cuid())
+    orgId         String                 @map("org_id")
+    windowType    FranchiseWindowType    @map("window_type")
+    windowStart   DateTime               @map("window_start")
+    windowEnd     DateTime               @map("window_end")
+    status        ConsolidationRunStatus @default(PENDING)
+    branchCount   Int                    @default(0) @map("branch_count")
+    metricsCount  Int                    @default(0) @map("metrics_count")
+    errorMessage  String?                @map("error_message")
+    summary       Json?
+    generatedById String?                @map("generated_by_id")
+    startedAt     DateTime               @default(now()) @map("started_at")
+    completedAt   DateTime?              @map("completed_at")
+    createdAt     DateTime               @default(now()) @map("created_at")
+    updatedAt     DateTime               @updatedAt @map("updated_at")
+
+    organization Organization           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    generatedBy  User?                  @relation("ConsolidationRunGeneratedBy", fields: [generatedById], references: [id], onDelete: SetNull)
+    kpiSnapshots FranchiseKpiSnapshot[]
+
+    @@unique([orgId, windowType, windowStart, windowEnd])
+    @@index([orgId])
+    @@index([status])
+    @@index([orgId, windowType, windowStart])
+    @@map("franchise_consolidation_runs")
+}
+
+enum ScorecardDomain {
+    FINANCIAL
+    PRIME_COST
+    WASTE_VARIANCE
+    STOCK_HEALTH
+    PROCUREMENT_READINESS
+    DEMAND_READINESS
+    OPERATIONAL_RISK
+}
+
+enum PerformanceTier {
+    STRONG
+    WATCH
+    AT_RISK
+}
+
+/// Branch performance scorecard.
+model BranchPerformanceScorecard {
+    id            String              @id @default(cuid())
+    orgId         String              @map("org_id")
+    branchId      String              @map("branch_id")
+    domain        ScorecardDomain
+    windowType    FranchiseWindowType @map("window_type")
+    windowStart   DateTime            @map("window_start")
+    windowEnd     DateTime            @map("window_end")
+    tier          PerformanceTier     @default(WATCH)
+    rank          Int?
+    percentile    Decimal?            @db.Decimal(5, 2)
+    kpiValues     Json                @map("kpi_values")
+    thresholds    Json?
+    drilldownHint Json?               @map("drilldown_hint")
+    metadata      Json?
+    generatedAt   DateTime            @default(now()) @map("generated_at")
+    createdAt     DateTime            @default(now()) @map("created_at")
+    updatedAt     DateTime            @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, branchId, domain, windowType, windowStart, windowEnd])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([domain])
+    @@index([tier])
+    @@index([orgId, branchId, domain])
+    @@index([orgId, windowStart, windowEnd])
+    @@map("branch_performance_scorecards")
+}
+
+/// Waste and actual-vs-theoretical variance benchmark per branch per window.
+model WasteBenchmarkSnapshot {
+    id                   String              @id @default(cuid())
+    orgId                String              @map("org_id")
+    branchId             String              @map("branch_id")
+    windowType           FranchiseWindowType @map("window_type")
+    windowStart          DateTime            @map("window_start")
+    windowEnd            DateTime            @map("window_end")
+    wasteValue           Decimal             @default(0) @map("waste_value") @db.Decimal(14, 2)
+    wastePctCogs         Decimal             @default(0) @map("waste_pct_cogs") @db.Decimal(8, 4)
+    wastePctSales        Decimal             @default(0) @map("waste_pct_sales") @db.Decimal(8, 4)
+    theoreticalCogs      Decimal             @default(0) @map("theoretical_cogs") @db.Decimal(14, 2)
+    actualCogs           Decimal             @default(0) @map("actual_cogs") @db.Decimal(14, 2)
+    varianceAmount       Decimal             @default(0) @map("variance_amount") @db.Decimal(14, 2)
+    variancePct          Decimal             @default(0) @map("variance_pct") @db.Decimal(8, 4)
+    topWasteReasons      Json?               @map("top_waste_reasons")
+    topWastedItems       Json?               @map("top_wasted_items")
+    portfolioAvgWastePct Decimal?            @map("portfolio_avg_waste_pct") @db.Decimal(8, 4)
+    rank                 Int?
+    metadata             Json?
+    generatedAt          DateTime            @default(now()) @map("generated_at")
+    createdAt            DateTime            @default(now()) @map("created_at")
+    updatedAt            DateTime            @updatedAt @map("updated_at")
+
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+    @@unique([orgId, branchId, windowType, windowStart, windowEnd])
+    @@index([orgId])
+    @@index([branchId])
+    @@index([orgId, branchId, windowStart])
+    @@index([orgId, windowStart, windowEnd])
+    @@map("waste_benchmark_snapshots")
+}
