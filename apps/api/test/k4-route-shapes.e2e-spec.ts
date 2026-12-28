@@ -46,6 +46,35 @@ export const REMOVED_BY_K4: Record<string, string> = {
   'POST /api/staff/promotion-suggestions/generate': 'part 3',
   'GET /api/staff/promotion-suggestions': 'part 3',
   'PATCH /api/staff/promotion-suggestions/:id/decision': 'part 3',
+  // Part 4: the 24 old report generators (no screen called them; the report book answers them)
+  ...Object.fromEntries(
+    [
+      'shift-end',
+      'daily-sales',
+      'payment-mix',
+      'top-items',
+      'sales-by-category',
+      'sales-by-hour',
+      'open-closed-orders',
+      'discounts-summary',
+      'voids-summary',
+      'refunds-summary',
+      'cash-variance',
+      'cash-movements',
+      'stock-variance',
+      'wastage-summary',
+      'low-stock',
+      'reservation-summary',
+      'reservation-deposits',
+      'reservation-no-shows',
+      'event-summary',
+      'event-bookings',
+      'event-checkins',
+      'anomaly-summary',
+      'high-risk-actors',
+      'staff-operations',
+    ].map((p) => [`POST /api/reports/${p}`, 'part 4']),
+  ),
 };
 
 interface Route {
@@ -71,7 +100,11 @@ function nestRoutes(w: T2World): Route[] {
       const full = ('/api/' + [base, sub].filter(Boolean).join('/'))
         .replace(/\/+/g, '/')
         .replace(/\/$/, '');
-      out.push({ method: RequestMethod[m], path: full, sse: !!Reflect.getMetadata(SSE_METADATA, fn) });
+      out.push({
+        method: RequestMethod[m],
+        path: full,
+        sse: !!Reflect.getMetadata(SSE_METADATA, fn),
+      });
     }
   }
   return out.sort((a, b) => `${a.method} ${a.path}`.localeCompare(`${b.method} ${b.path}`));

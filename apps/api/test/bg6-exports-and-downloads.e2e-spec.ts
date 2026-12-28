@@ -127,19 +127,36 @@ describe('BG6 Exports / Downloads + AP Supplier Detail (e2e)', () => {
         return { id, name, code };
     }
 
-    // Helper — generate a daily-sales report run (status COMPLETED).
+    // Helper — a COMPLETED daily-sales run, written as the old generator left one. K4 part 4
+    // removed POST /api/reports/daily-sales (no screen called it); exports of runs stay.
     async function generateDailySalesRun() {
-        const today = new Date().toISOString().slice(0, 10);
-        const res = await request(app.getHttpServer())
-            .post('/api/reports/daily-sales')
-            .set('Authorization', `Bearer ${ownerToken}`)
-            .set('X-Branch-Id', branchId)
-            .send({ reportWindow: 'DAY', dateFrom: today, dateTo: today });
-        expect([200, 201]).toContain(res.status);
-        const id = res.body?.id ?? res.body?.run?.id;
-        expect(typeof id).toBe('string');
-        createdReportRunIds.push(id);
-        return id;
+        const now = new Date();
+        const run = await prisma.reportRun.create({
+            data: {
+                orgId,
+                branchId,
+                reportType: 'DAILY_SALES',
+                reportWindow: 'DAY',
+                requestedById: ownerUserId,
+                status: 'COMPLETED',
+                dateFrom: new Date(now.getTime() - 24 * 3600_000),
+                dateTo: now,
+                rowCount: 1,
+                summary: {
+                    grossSales: '59000.00',
+                    netSales: '50000.00',
+                    taxTotal: '9000.00',
+                    discountTotal: '0.00',
+                    orderCount: 1,
+                    avgOrderValue: '59000.00',
+                    refundTotal: '0.00',
+                    refundCount: 0,
+                },
+                generatedAt: now,
+            },
+        });
+        createdReportRunIds.push(run.id);
+        return run.id;
     }
 
     // ───────────────────────── A) AP Supplier Detail ─────────────────────────
