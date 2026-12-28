@@ -7,3 +7,4 @@ components/profile: #22426 web-typecheck passed (exit 0); #22427 check-ui passed
 components/supervisor/floor: #22429 web-typecheck passed (exit 0); #22430 check-ui passed (exit 0); #22431 web-build passed (exit 0)
 components/supervisor/orders: #22433 web-typecheck passed (exit 0); #22434 check-ui passed (exit 0); #22435 web-build passed (exit 0)
 components/waiter/receipts: #22436 web-typecheck passed (exit 0); #22437 check-ui passed (exit 0); #22438 web-build passed (exit 0)
+lib/cashier: #22439 web-typecheck passed (exit 0); #22440 check-ui passed (exit 0); #22441 web-build passed (exit 0)
