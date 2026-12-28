@@ -1,4 +1,7 @@
 # 09 · Landing what exists, the deep clean, the UI scope, offline and devices
+
+> **28 Dec 2026, V3-57: URA receipts (EFRIS) are out for now.** Skip every line below about EFRIS, fiscal numbers, the URA queue, its alarms, its day-close gate and URA's acceptance of the till. VAT, the TIN on the paper and the company record stay. The newest rulings are in `13_WHOLE_APPLICATION.md`.
+
 Direction v3, written 26 Dec 2026. Nothing here was built or run. Read `00_DIRECTION.md` first. Rules are numbered 09-1 onward. Marks: [V] seen · [2H] second-hand · [PK] from memory · [P] our proposal · UNKNOWN.
 
 ## In short
@@ -183,7 +186,7 @@ One session each, one commit per removal, gates after each (09-5). Deleted mater
 | 25 | Notes on the day (weather, pay week, event) | Lightspeed [V W2 §7] | Day flags, by tap or from the calendar | P2 |
 | 26 | Remote stop of one till | Simphony [V W1 §8 no. 25] | "Suspend" on the device's row | P3 |
 | 27 | Named courses; fire by prep time | Toast [V W1 §6.1 nos. 8, 9]; Square [V] | Hold and fire reach the screen in T14 | Later: when a kitchen asks |
-| 28 | Time-billed items (pool table, shisha, booth) | SambaPOS [V W2 §8 no. 19] | A timer on the line; the bill waits for it | Later: after the SambaPOS visit shows it in use |
+| 28 | Time-billed items (pool table, booth; never shisha, which the Tobacco Control Act bans, V3-54) | SambaPOS [V W2 §8 no. 19] | A timer on the line; the bill waits for it | Later: after the SambaPOS visit shows it in use |
 | 29 | A free rule engine, custom screens and a report language | SambaPOS: about 60 events, 110 action types [V W2 §7] | A short fixed list of owner switches may come later | Never: it trades simplicity for an installer [W2 §5.9] |
 | 30 | A best-deal discount engine, six nested price strategies, about 70 kitchen-screen functions | Simphony [V]; Toast's price strategies [2H] (W1 §6, §7) | Scheduled prices and four reasons cover the need | Never: depth nobody at a 60-table venue will set up |
 
@@ -277,7 +280,7 @@ Two hours a venue, read-only, nothing changed, no guest or staff names in any no
 - **09-27 One authority per branch at a time.** A venue with a hub is hub-first even when the internet is fine. The cloud keeps `holder` and `epoch`; a hub that wakes with an old epoch may only hand over. If the hub dies, tablets go red within 15 seconds and keep selling; "Work without the hub" moves authority to the cloud; a device keeps each command until the cloud tick, so a dead hub loses nothing.
 - Tablets reach it at a reserved private address. Chrome 142 and later let an `https` page call such an address after one "local network" permission [V GB §0 item 6]; a spike on real Kampala devices comes before any printing or hub work.
 - Updates are pulled and signed, go out in rings, never between 16:00 and 04:00 and never from Thursday to Sunday. A stolen hub is retired remotely and forces a PIN change for that branch.
-- **09-28 When.** Before the third venue. Sooner for a kitchen with screens and no printer, internet down more than about 30 minutes of service hours a week, more than about 8 ordering devices, or an event bar with no network [P GB §4.8]. Sooner also if the tax adviser says URA's offline enabler must sit in the venue: a receipt it signs has 5 days to upload, a receipt without it is "manual" and has 24 hours [V GC §2.5]. GB left those two limits open; GC settled that both are real.
+- **09-28 When.** Before the first venue (changed on 28 Dec 2026, V3-46). It was: before the third venue. Sooner for a kitchen with screens and no printer, internet down more than about 30 minutes of service hours a week, more than about 8 ordering devices, or an event bar with no network [P GB §4.8]. Sooner also if the tax adviser says URA's offline enabler must sit in the venue: a receipt it signs has 5 days to upload, a receipt without it is "manual" and has 24 hours [V GC §2.5]. GB left those two limits open; GC settled that both are real.
 
 **G.8 Power (09-29).** Sourced: about 4,487 hours of outages network-wide from May 2025 to March 2026; planned daytime cuts of up to 11 hours in July 2026 [V GB §5.1]; a national blackout on a Friday night, 5 June 2026 [2H]. Hours without power at a given venue: UNKNOWN; the heartbeat log measures it for nothing. Router, switch, access point and hub draw about 30 W; a 650 VA UPS bridges a generator's start (about 1 hour) and no more [P arithmetic on PK battery sizes]. Printers go on their own UPS. A venue with no generator needs an inverter and battery for the network core. Stations are tablets, not a wall screen on mains. The router has a 4G way out. Charge every device before service; keep one spare per six.
 

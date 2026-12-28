@@ -1,4 +1,7 @@
 # Nimbus console and the market (direction v3, document 07)
+
+> **28 Dec 2026, V3-57: URA receipts (EFRIS) are out for now.** Skip every line below about EFRIS, fiscal numbers, the URA queue, its alarms, its day-close gate and URA's acceptance of the till. VAT, the TIN on the paper and the company record stay. The newest rulings are in `13_WHOLE_APPLICATION.md`.
+
 Written 26 Dec 2026. Nothing here is built. It answers I1 to I3 and decision V3-23, and gives the market facts behind owner decision O8. Words: the **Business** is the client that is billed; a **venue** is one branch of a Business, a word used only in this console and the data product (GG §2.1 row 5); the bare word "account" is not used (GG §2.1 row 10). Grades: [V] seen, [2H] second-hand, [PK] from memory, [P] proposal, UNKNOWN.
 
 ## In short

@@ -1,18 +1,23 @@
 # The run order: every session, in order
 
-Written 26 Dec 2026, after Moses saw the working prototype: "This I can proceed. We shall edit as we go." It turns the phases of `10_MILESTONES_AND_PROMPTS.md` into named long runs for Terminal. A run is one session with one prompt file, one folder and one branch.
+Written 26 Dec 2026 and rewritten 28 Dec 2026. The first version followed his words on the working prototype: "This I can proceed. We shall edit as we go." It turns the phases of `10_MILESTONES_AND_PROMPTS.md` into named long runs for Terminal. A run is one session with one prompt file, one folder and one branch.
 
 ## In short
 
+*Rewritten 28 Dec 2026 for `13_WHOLE_APPLICATION.md`: every screen drawn again, printing, the desktop app and the Nimbus box join the first venue; URA receipts leave. Corrected the same day after an engineer who took no part read the first version against the code and gave its order 4 of 10: three runs stood before something they needed, and four were half their real size.*
+
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| To the first venue live | 31 | about 9 | about 40 |
-| Everything after it | 32 | about 17 | about 49 |
+| Done | 5 | | 5 |
+| From today to the first venue live | 34 | about 11 | about 45 |
+| Everything after it | 32 | about 16 | about 48 |
 
-- **State on 27 Dec 2026:** K12 is merged. RF, T14 and T15 are done and checked by the planner. J1 is running on `j1/join`. Moses said yes to the dashboards on 27 Dec ("we have no complaints"), so T26's gate is met. The reports section is drawn (`12_REPORTS.md`); it adds one run, T28R, and makes T21 larger.
+- **State on 28 Dec 2026:** K12, RF, T14, T15 and J1 are done. J1 is checked by the planner: all three branches are inside it and it merges into `rebuild/main` with nothing to settle. It waits for Moses's merge.
+- **Moses has said yes** to the dashboards ("no complaints") and to the reports ("gorgeous. They're fine").
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
-- **Two or three sessions at once at most**, never two on the same files.
-- **A fix run is normal.** The sister product needed about one follow-up for every two prompts. A missed target gets a fix prompt, never a silent pass.
+- **The planner draws; Terminal builds.** W1 to W4 are drawn in the planning chat, one working page each, and opened by Moses before their build run.
+- **Two sessions at once**, one on the server and one on the screens, never two on the same files.
+- **A fix run is normal.** We count one for every three runs. A missed target gets a fix prompt, never a silent pass.
 
 ## How every run works
 
@@ -28,67 +33,78 @@ Written 26 Dec 2026, after Moses saw the working prototype: "This I can proceed.
 | `anticipate-gaps` (small mode) | Every run that builds something new | The grid of states by actors, the word check and the four closing questions, before the first code |
 | `connected-systems` | Every run that adds or changes a record, an action, an alert or a link | A connection row for each record, and the connected score |
 | `dashboard-craft` (the version of 26 Dec, evening), with `dataviz` | Every run that puts a number, a chart or a report on a screen | `check.js` printing "no faults" on that screen at 15 widths, and a side-by-side with the prototype |
+| `report-craft` | T21, T28R, T18P | Its four laws as tests, each seen red once |
 | `ui-sources` | Any run that wants an outside part | A ledger row for the part |
 | A fresh reader | Every screen (opened as a page, every fault closed, the mark reported as given; the gate is 9 or Moses's own yes) and every money, rights or stock run | A review by a session that built none of it |
 
 ## To the first venue
 
-Size is in normal prompts. "Beside" means the runs that can share the time.
+Size is in normal prompts. A step is two runs side by side, one on the server and one on the screens, or one alone where both would touch the same files. A drawing named under "Waits for" has been opened and accepted by Moses.
 
-| No. | Run | What you get | Steps | Size | Beside | Before it starts |
-|---|---|---|---|---|---|---|
-| | **1. Clean and join** | | | | | |
-| 1 | **K12** clean-up, junk and memory | About 770,000 lines gone; a session starts for under 4,000 tokens, not 52,000 | `09` K1, K2 | 2 | alone | The documents committed (in the block) |
-| 2 | **RF** second reader | An honest review of the money, rights and stock work already built | `09` A.1 | 1 | T14, T15 | K12 merged |
-| 3 | **T14** screens final | One screens branch; every touch screen at the mark; a whole night at Tapas Downtown | P0 | 3 to 4 | RF, T15 | K12 merged |
-| 4 | **T15** engines final | The reviewer's faults fixed; secrets and reset tokens safe; ready to deploy | P0 | 3 to 4 | RF, T14 | K12 merged |
-| 5 | **J1** join | One tree with everything built since November; the whole night again | P0 | 1 to 2 | alone | T14, T15 done. Then Moses's word to merge, and he rotates the signing secrets |
-| 5b | **T14F** screens lift | 22 of the 28 screen sizes that stayed under the mark, from T14's six rewrite notes. The other 6 are reports and owner pages that are being redrawn anyway | T14 decision 32 | 2 | K4 | J1 merged |
-| 6 | **K3** web clean-up | Dead pages gone; every old address leads somewhere; the list of every action and its home | `09` K3 | 1 to 2 | alone | T14F, K4 merged |
-| 7 | **K4** API and rights clean-up | Dead modules parked; every right guards something | `09` K4 | 1 | T14F | J1 merged |
-| 8 | **K5** cheap to read | The database file split by subject, so that two engine runs can work side by side | `09` K5 | 1 | alone | K3, K4 merged |
-| | **2. The truth under the numbers** | | | | | |
-| 9 | **T16** capture | Guests per table, seats per table, sent and ready times, section sold and section made, cost frozen at the sale, reasons, the business day, day flags, the company behind each branch | OM-B1, OM-B2, `08` S1, V3-28 | 4 to 5 | D1 | K5 merged |
-| 10 | **D1** drawings: people, rights, days, money | The screens of stages 3 and 4 as one working page, for Moses to press | `04` step 10; OM-B6, OM-B8 | 2 | T16 | The prototype as its base |
-| 11 | **T17** measures | One definition for each number, its rows, the nightly check that reports agree; the job runner, email and the audit trail | OM-B3, OM-B4 | 4 to 5 | T18 | T16 merged |
-| 12 | **T18** selling alone | Tills keep selling with no internet; each device is enrolled; tickets still print; the outage drill | `09` P2 rows | 4 | T17 | T16 merged; a printer chosen |
-| | **3. Rights, sign-in and days** | | | | | |
-| 13 | **T19** rights | Hand a right down, with limits and a second person; nobody gives what he does not hold; the one list of what closes a day | `04` steps 2 to 4 | 3 | D2 | T17 merged |
-| 14 | **D2** drawings: stock, needs you, staff cost, morning message | The rest of the first venue's owner screens | `02` | 1 to 2 | T19 | D1 approved |
-| 15 | **T20** sign-in and devices | Face, fingerprint or authenticator for owners; a lost device shut out | `04` steps 6 to 8 | 3 | T21 | T19 merged |
-| 16 | **T21** days | Open to locked; late and back-dated entries; the chain of handed-in reports with its first four: drawer count, shift report, manager's day report, incident | `04` step 9; OM-B5; `12` | 4 to 5 | T20 | T19 merged |
-| 17 | **T22** people and rights screens | The seven screens the first venue needs | `04` step 10 | 1 to 2 | R1 | T20, T21 merged |
-| 18 | **R1** second reader | A review of rights, sign-in and days | `04` step 11 | 1 | T22 | T20, T21 merged |
-| | **4. Proof of money** | | | | | |
-| 19 | **T23** money map | Every shilling has a place, an age and a proof; no reused mobile-money reference | OM-B6, OM-B7 | 3 | T24 | T21 merged |
-| 20 | **T24** e-receipts | URA receipts, credit notes and their queue | OM-B10 | 2 | T23 | The tax adviser's answers |
-| 21 | **T25** statement match | Mobile money matched to the wallet statement each morning | OM-B8 | 2 | T26 | One real MTN and one real Airtel statement |
-| 22 | **R2** second reader | A review of the money work | P4 | 1 | T27 | T23 to T25 merged |
-| | **5. The dashboards** | | | | | |
-| 23 | **T26** kit and owner's home | The prototype built into the product, on phone and laptop, on real figures: the lead card with tonight's forecast, needs you, the floor, running out, each 1,000 shillings, clean nights | OM-B11, OM-B12 | 5 to 6 | T25 | T17 merged; Moses's yes given on 27 Dec 2026 |
-| 24 | **T27** needs you and the morning message | What needs the owner, the message after close, staff cost and the five biggest bills | OM-B13, OM-B14, V3-35 | 3 | R2 | T26 merged; D2 approved |
-| 25 | **T28** Sales and Stock pages | Both pages, with "Every number", every bill as a dot and "What to keep, and what to change" | OM-B15 | 3 | T29 | T26 merged |
-| 25b | **T28R** reports | The reports section as drawn: 48 to read, the other forms to hand in, PDF, Excel, CSV and till slip, packs, sending | `12`; `design/reports/` | 4 to 5 | T29 | T21, T26 merged |
-| | **6. The catalogue** | | | | | |
-| 26 | **T29** drinks catalogue | The bartender adds, finance prices; nothing without a price can be sold | `06` steps 1 to 4 | 4 to 5 | T28 | A distributor's price list; a bartender's check |
-| | **7. Go live** | | | | | |
-| 27 | **T30** go-live kit | Demo venue, training mode, import, set-up checklist, full export, restore drill | `07`, P12 | 5 | T31 | T27 to T29 merged |
-| 28 | **T31** staging | The whole product on its own server, with backups and a health page | D1 of the old roadmap | 1 to 2 | T30 | Hosting and domain chosen; secrets rotated |
-| 29 | **T32** the real venue, and the rehearsal night | The venue's own menu, staff and floor; one full night with its people; the outage drill | P12 | 2 to 3 | alone | URA has accepted the till; both registrations done; a venue signed |
-| | **Live** | The first night closed, tills counted, stock matching, and a named way back | | | | Moses's word |
+| Step | No. | Run | What you get | Size | Waits for |
+|---|---|---|---|---|---|
+| | | **1. Clean, and a place to try things** | | | |
+| 1 | 6 | **K3** web clean-up | Dead pages gone; every old address leads somewhere; the list of every action and its home | 1 to 2 | J1 merged |
+| 1 | 7 | **K4** server and rights clean-up | Dead modules parked; every right guards something. Keeps the machine-key guard, which printing needs | 1 | J1 merged |
+| 2 | 8 | **K5** cheap to read | The database file split by subject, so that two server runs can work side by side | 1 | K3, K4 |
+| 2 | 9 | **C1** the cloud online | The product on its own server and address, with a lock in the browser bar and a daily backup. A test copy: no real venue | 1 to 2 | Hosting and domain chosen |
+| | | **2. True records, and a new face** | | | |
+| 3 | 10 | **T16A** capture: money and people | Tax on every line; guests; sections; times; cost at the sale; takeaway and what an app owes us; mobile money seen or not seen; a drawer for each place that takes money; pays later; waiting list; the host, head chef and head bartender; Kampala time; the company behind a branch; the change log and the owner of each record (V3-58) | 5 to 6 | K5 |
+| 3 | 11 | **C2** the trial on real machines | Two cheap Android tablets, a small computer and one printer: does the tablet still reach them after a restart, an update, an hour with no internet. A short run with Moses at the desk | 1 | C1; the machines |
+| 4 | 12 | **T16B** capture: menu and stock | The venue's own stations; dish photo, kitchen name, allergies, minutes, hours; written, weighed, priced; staff food and buffet; a delivery with no order | 4 to 5 | T16A; drawing W2 |
+| 4 | 13 | **S0** the kit | One set of parts from the dashboards; the app opens with no server; one way to write and one way to listen; words in one file; text size | 3 to 4 | C2; drawing W1 |
+| 5 | 14 | **T17** measures | One definition for each number; the nightly check; the job runner, email, the audit trail | 4 to 5 | T16A |
+| 5 | 15 | **S1** service screens | Waiter, cashier, supervisor, host: 18 screens | 4 to 5 | S0; drawing W1 |
+| 6 | 16 | **T19** rights | Hand a right down, with limits, for one night, and a stand-in; the supervisor takes over a till; the one list of what closes a day | 4 | T17 |
+| 6 | 17 | **S2** kitchen, bar and store | Chefs, bartenders, store keeper: 16 screens, with writing and weighing a dish | 4 to 5 | S1, T16B |
+| 7 | 18 | **T18P** papers and printing | The print program, 22 papers, the logo, any printer, the drawer, what happens when a printer says nothing. The day slip and the safe papers print for real with T21 and T23 | 5 to 6 | T16B; a real printer |
+| 7 | 19 | **S3** office | Manager and accountant, with taxes, printers and papers. Not the people screens (T22), Close the day (T21) or the four money pages (T23, T25) | 4 to 5 | T19; drawings W3, W4 |
+| | | **3. Together and alone** | | | |
+| 8 | 20 | **T18A** known and live | Every machine added, named and shut out; every screen told within a second; the three connection states | 4 to 5 | S3, T18P |
+| 9 | 21 | **T18B** alone | Each machine keeps selling with no network and catches up once | 4 to 5 | T18A |
+| 10 | 22 | **T20** sign-in and machines | Face, finger or app for owners; a lost machine shut out | 3 | T19, T18A |
+| 10 | 23 | **T18D** the desktop app | For Windows: till and printing, drawer, scanner; opens with no internet; updates by the Store | 3 to 4 | T18B, T18P |
+| 11 | 24 | **T21** days | Open to locked; the night that runs past the hour; the chain of handed-in reports with its first four forms, accepted by exception; owns the screen Close the day | 4 to 5 | T19, S3 |
+| 11 | 25 | **T22** people and rights screens | The screens the first venue needs | 1 to 2 | T20 |
+| 12 | 26 | **T18V** the Nimbus box | The venue's own server on a small computer: copying both ways, signing in, numbers | 4 to 5 | T18B, T21 |
+| 13 | 27 | **T18W** the Nimbus box, change-over | It dies, it is stolen, it is replaced in 20 minutes, it is updated; the outage drill three times | 4 to 5 | T18V |
+| 13 | 28 | **T26** owner's home | The dashboard as drawn, on real figures | 5 to 6 | T17, S0 |
+| 14 | 29 | **R1** second reader | Rights, sign-in, days, and the venue with no internet. Reads a fixed commit | 1 | T18W, T22 |
+| 14 | 30 | **T23** money map | Every shilling has a place, an age and a proof; the pages Money now, Who owes and Cash out of the safe; no mobile-money reference used twice | 5 | T21; drawing W3 |
+| 15 | 31 | **T31** the live server | The real one beside the test one; health page; secrets changed | 1 | T18W |
+| 15 | 32 | **T27** needs you, morning message | And staff cost and the five biggest bills | 3 | T26 |
+| | | **A quiet evening at one bar**, beside its old system, with its own waiters. No new run: what it finds goes into fixes before anything else is built. Before it: both registrations, the live server, its menu typed in by us, staff under first names, and its data wiped after | | | T23, T31; both registrations |
+| | | **4. The owner's side** | | | |
+| 16 | 33 | **T25** statement match | Mobile money matched to the wallet statement each morning, and its page | 2 | T23; one real MTN and one real Airtel statement |
+| 16 | 34 | **T28** Sales and Stock pages | As drawn | 3 | T26 |
+| 17 | 35 | **T29** drinks and food to pick from | 411 drinks, 85 dishes; the bartender and chef add, the office prices | 4 to 5 | T16B; a distributor's price list; a bartender |
+| 17 | 36 | **T28R** reports | 48 to read, PDF, Excel, CSV and slip, packs; five more forms to hand in. The other 18 forms follow the first venue | 4 to 5 | T21, T26 |
+| 18 | 37 | **R2** second reader | The money work, and one short outage drill. Reads a fixed commit | 1 | T23, T25 |
+| 18 | 38 | **T30** go-live kit | First-day steps, training mode, sample venue, import, full export, practised restore | 6 to 7 | T29, T28R |
+| | | **5. Go live** | | | |
+| 19 | 39 | **T32** the real venue | Its menu, staff, floor and machines; one full night with its people; the outage drill | 2 to 3 | A signed venue; a second box; somebody who answers the phone at 11 pm |
+| | | **Live** | The first night closed, tills counted, stock matching, and a named way back | | Moses's word |
+
+**The drawings:** W1 and W2 first (steps 4 and 5 wait for them), then W4 for printers and papers, then W3.
+
+**If the first venue must open sooner**, T18V and T18W can wait. The venue still sells when the internet drops, but each tablet is alone, a waiter's order can be paid at the till only from its printed bill, and nobody new can sign in. The planner advises against it.
+
+**Every run from T16A on** names who owns each new record (V3-58), or its build fails. **Two runs in one step** name their folders in their prompts, so that neither opens the other's.
 
 ## What Moses starts now, because runs wait for it
 
 | Needed by | What |
 |---|---|
-| T18 (no. 12) | Which receipt printer the first venue will use |
-| T24 (no. 20) | A tax adviser, for the 20 written questions; URA's steps for accepting a new till |
-| T25 (no. 21) | One real MTN and one real Airtel wallet statement, as files |
-| T29 (no. 26) | One drinks distributor's price list; an hour with a bartender |
-| T31 (no. 28) | Where it is hosted, and the domain |
-| T32 (no. 29) | A signed venue; Nimbus and the venue registered with the data protection office; five venue interviews |
+| C1 (step 2) | Where it is hosted, and the domain |
+| C2 (step 3) | Two cheap Android tablets of the kind a venue would buy, one small computer, one Epson network receipt printer (TM-T20III or like it). The same machines later serve T18P to T18W |
+| T18D (step 10) | One ordinary Windows 11 PC; a free company account at the Microsoft Store |
+| Step 15, for the quiet evening | Nimbus and that bar registered with the data protection office. This has the longest unknown wait, so it starts now |
+| Now, not at the end | Five venue interviews: does the bar take money, how do they give credit, when does their night end. And one bar that will try it for a quiet evening after step 15 |
+| T25 (step 16) | One real MTN and one real Airtel wallet statement, as files |
+| T29 (step 17) | One drinks distributor's price list; an hour with a bartender and a chef |
+| T32 (step 19) | A signed venue, registered as well; a second box for its office; who answers the phone at night for the first four weekends |
 
-URA and the two registrations have the longest and least known waits, so they come first.
+Off this list since 28 Dec: URA's acceptance of the till, and the 20 questions for a tax adviser. One meeting with an accountant about VAT on service charge and deposits is enough.
 
 ## After the first venue
 
@@ -96,11 +112,12 @@ The order is firm; the names and sizes may change with what the first venue teac
 
 | Group | Runs | Waits for |
 |---|---|---|
-| Finish stages 3 to 6 | **T33** timed rights, stand-ins, the other six screens · **T34** pay prompt from the till, MTN then Airtel · **T35** deposits and covered tabs · **T36** loss screen, people timeline, the rest of the alerts, "why was Friday down?" · **T37** Menu, Bar, Kitchen, People and Money pages · **T44** cocktails, happy hour, spreadsheet and SambaPOS import | The MTN contract for T34 |
+| Finish stages 3 to 6 | **T18M** the Mac app, a second screen for the guest · **T37B** batches, prep list and labels · **T33** "who can…?", the other six screens · **T34** pay prompt from the till, MTN then Airtel · **T35** deposits and covered tabs · **T36** loss screen, people timeline, the rest of the alerts, "why was Friday down?" · **T37** Menu, Bar, Kitchen, People and Money pages · **T44** cocktails, happy hour, spreadsheet and SambaPOS import | The MTN contract for T34 |
 | Spending and requisitions (P6) | **T38** expenses and recurring bills · **T39** staff: pay, clock, rota · **T40** requests and approvals, the market run · **T41** purchasing, receiving, supplier invoices · **T42** profit and loss, cash bridge, books · **T43** VAT pack and budgets | |
 | Events and guests (P8) | **T45** the event and its report · **T46** the door and event stock · **T47** sponsor report, packages · **T48** house accounts, guests, feedback · **T49** loyalty, delivery orders | The lawyer, for T48 and T49 |
 | Command centre (P9) | **T50** foundations and scope · **T51** all branches, one branch · **T52** compare, group alerts · **T53** shared menu, changes sent out and rolled back · **T54** transfers, order once and distribute · **T55** group money · **T56** franchise | A tax adviser for T55; the lawyer for T56 |
 | Your console and the data (P10) | **T57** plans, invoices, who has paid · **T58** reminders, locks, device health · **T59** access the venue grants, releases, support · **T60** console home, catalogue care · **T61** consent and grouped data · **T62** named reports | The lawyer, for T61 and T62 |
-| The venue box (P11) | **T63** the box · **T64** printing through it, the outage drill | Before the third venue |
 
 A second reader follows every group that touches money, rights or stock.
+
+**Parked:** T24, URA receipts. It starts only when Moses says so (V3-57); the tax it needs is already on every line from T16.

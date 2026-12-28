@@ -111,3 +111,24 @@ Source: four voice notes (see `transcripts/`). N = the long recording, L5, L6, L
 | K4 | "what you have done, rate it. Does it meet perfection?" | L7 02:12 |
 | K5 | "document everything and then give me a detailed summary. Create documents for everything, for the direction forward, the milestones, the prompts. How many prompts… as long as we do not rush… Give me a detailed summary of everything we're going to do and we start" | N 18:51 |
 | K6 | "Come up with a direct plan and a way forward" | N 06:27 |
+
+## L. The whole application (typed, 28 Dec 2026)
+
+Every line is answered in `13_WHOLE_APPLICATION.md`.
+
+| No. | His words | Where it is answered |
+|---|---|---|
+| L1 | "make sure you cover every single part of the application. From all users" | Parts 3 and 4 |
+| L2 | "we'll need to redesign screens to make sure they meet the standards of the new skills. That is fine" | V3-42, part 8 |
+| L3 | "printing receipts, receipts coming with our logo, taxes, everything" | V3-48, V3-49, part 7, `design/papers/` |
+| L4 | "All this should be implemented and done within the queue of all the milestones that are left" | `11_RUN_ORDER.md` |
+| L5 | "Fill the gaps, research again, rank. For the entire application, so that we do not miss a single thing" | The ten that matter; `GAPS.md` pass 4 |
+| L6 | "for our chef's user interface, they can add menu items… The waiter's interface, manager's interface, store manager, and all other roles" | V3-44, part 3 |
+| L7 | "list all the roles, the plan… How many roles we'll have, features, etc." | In short; parts 3 and 4 |
+| L8 | "later it has to be like a desktop. We have to convert it into a desktop application" | V3-45, V3-56; T18D |
+| L9 | "It has to be able to have some sort of offline functionability" | V3-46, V3-60; T18B, T18V |
+| L10 | "How do we connect one POS to the other so that when something is punched here, it's whatever there?" | V3-46, V3-47, part 6 |
+| L11 | "cover every single life cycle, every single decision, every single section of the POS, like from the machine itself to the users to all scenarios that could occur" | Parts 5, 6 and 12 |
+| L12 | "remove the URA receipt. We are not integrating that now" | V3-57 |
+| L13 | "Reports look gorgeous. They're fine… two, I also add whatever you think is best" (how long a report may wait) | `12`; V3-55 |
+

@@ -315,7 +315,7 @@ Severity: **money** = stops money or makes a money figure wrong · **service** =
 | 21 | Yesterday's walk-out comes back and pays | `02` | Money |
 | 23 | The cashier goes home sick and the manager is off | `04` | Service |
 | 24 | One bottle split over four bills paid four ways | `08` | Annoyance |
-| 26 | A timed item (pool table, shisha) runs past day close | `08` | Annoyance |
+| 26 | A timed item (a pool table) runs past day close | `08` | Annoyance |
 | 28 | Forty receipts with no fiscal number after an outage | `02` | Legal |
 | 29 | A tax rate changes at midnight with bills open | `02` | Legal |
 | 31 | The landlord wants a certified turnover figure | `02` | Annoyance |
@@ -416,11 +416,11 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-3 | Money | The pay prompt's fee, time-out, limit, first-payment step and contract shape are unknown | GC §6.5, §12.3 | MTN, Airtel; P4 | Open |
 | G-4 | Money | Money sent to a staff number, or reversed days later, has no rule | Grid 3 | `02`; P4 | Open |
 | G-5 | Money | A card payment with no bill code sits unmatched with no owner and no age limit | GC §7 | P4 | Open |
-| G-6 | Money | Cost is frozen at Send before recipes exist (N42) | V3-7; GF §4.5 | P2 | Open |
-| G-7 | Money | The 04:00 cut-off splits a late bar's night (N40) | V3-5; GF §12.4 | Venue interviews; P2 | Open |
+| G-6 | Money | Cost is frozen at Send before recipes exist (N42) | V3-7; GF §4.5 | P2 | Settled by V3-44: no recipe means "not known", never zero |
+| G-7 | Money | The 04:00 cut-off splits a late bar's night (N40) | V3-5; GF §12.4 | Venue interviews; P2 | Settled by V3-66 |
 | G-8 | Money | Purchase approval bands differ 25 times between two reports | GG row 27 | Moses; P6 | Open |
-| G-9 | Money | Whether waiters hold cash is undecided; the offline rules assume they may. Sharper after pass 3: with the waiter bank off by default and no hub, an order rung on a waiter's tablet cannot be paid during an outage at all (`09` G.4 rows 2 and 7); that is the pilot's own kit | GG row 53; GB §8; `REVIEW_PASS_3` §3 | Moses; P4 | Open |
-| G-10 | Money | Robbery, a bad note, a bounced cheque, a returning walk-out: no record type | Section 5.2 | `02`, `05`; P4, P6 | Open |
+| G-9 | Money | Whether waiters hold cash is undecided; the offline rules assume they may. Sharper after pass 3: with the waiter bank off by default and no hub, an order rung on a waiter's tablet cannot be paid during an outage at all (`09` G.4 rows 2 and 7); that is the pilot's own kit | GG row 53; GB §8; `REVIEW_PASS_3` §3 | Moses; P4 | Settled by V3-46: the Nimbus box comes before the first venue |
+| G-10 | Money | Robbery, a bad note, a bounced cheque, a returning walk-out: no record type | Section 5.2 | `02`, `05`; P4, P6 | Settled in part: a returning walk-out (V3-64); robbery and a false note have entries (`13` part 5) |
 | G-11 | Money | A failed supplier, a dead staff member with an advance: no write-off path | Grid 7; section 5.2 | `05`; P6 | Open |
 | G-12 | Money | The cheaper plan has no stock or recipes, so no margin and no loss screen | GF §5.2; V3-7 | Moses (O8) | Open |
 | G-13 | Money | How Nimbus collects its own fees is open: card-only recurring, no known mobile-money debit | GC §8; D1 §5.9 | MTN; P10 | Open |
@@ -430,26 +430,26 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-17 | Money | Mixed VAT status across branches makes "before VAT" comparisons wrong (N32) | V3-3 | `03`; P9 | Open |
 | G-18 | Service | A device alone stops after a day plus 6 hours, or 12 hours; a long cut stops the venue (N1) | GB §11.6; GE §3.4 | Moses; P2 | Settled by V3-27 (the business day's end plus 6 hours; a "long outage" setting, off by default) |
 | G-19 | Service | No ruling on approvals during an outage; a wrong item cannot be removed (N12) | Section 3.3 row 1 | Moses; P2, P3 | Settled by V3-26 (blocked by default; one owner switch, 10 per device per outage, a manager confirms) |
-| G-20 | Service | Printing from a tablet with no hub is unproven on local devices and impossible on raw printers | GB §0 item 6, §12 item 1 | A spike before P2; hardware list | Open |
-| G-21 | Service | URA's acceptance test: steps, time, cost, per vendor or per venue, all unknown | GC §2.3; GF §13 item 6 | URA test portal; adviser | Open |
-| G-22 | Service | EFRIS may refuse a receipt for short stock while the till never blocks a sale (N6) | GC §2.8 | Adviser (T1); P4 | Open |
+| G-20 | Service | Printing from a tablet with no hub is unproven on local devices and impossible on raw printers | GB §0 item 6, §12 item 1 | A spike before P2; hardware list | Settled by V3-45: printing goes through the desktop app or the Nimbus box, any make of printer |
+| G-21 | Service | URA's acceptance test: steps, time, cost, per vendor or per venue, all unknown | GC §2.3; GF §13 item 6 | URA test portal; adviser | Closed by V3-57 |
+| G-22 | Service | EFRIS may refuse a receipt for short stock while the till never blocks a sale (N6) | GC §2.8 | Adviser (T1); P4 | Closed by V3-57 |
 | G-23 | Service | Passkeys untested on the phones owners and managers carry | GE §3.3 | Hand test before P3 | Open |
 | G-24 | Service | No rule for when the live rights check is itself down | V3-9 | `04`; P3 | Open |
 | G-25 | Service | Training mode, demo data, import, the set-up checklist and full export are in no phase | GF §12.5 | Planner; P12 | Settled in part by V3-35: training mode, demo data, import and the set-up checklist are part of go-live (P12); full export is not named there, and who may switch training mode on is G-77 |
 | G-26 | Service | Device enrolment is in P3 but the P2 outbox needs it, and it is not in the first-venue cut | GB §11.5; `10` | Planner | Settled by V3-29 (device key, heartbeat and enrolment land in P2) |
 | G-27 | Service | The merged tree does not exist; its three prompts point at removed folders | `10` "Not verified" | P0 | Open |
-| G-28 | Service | A day that is never closed: no rule, and no morning message. Sharper after pass 3: made likely on any night with one stuck gate, because force-close needs a second person (G-82) | GG row 15; `REVIEW_PASS_3` §3 | Moses; P3 | Open |
-| G-29 | Service | Nobody on shift may take payment or approve (situations 23, 61, 70) | Section 5.2 | `04`; P3 | Open |
+| G-28 | Service | A day that is never closed: no rule, and no morning message. Sharper after pass 3: made likely on any night with one stuck gate, because force-close needs a second person (G-82) | GG row 15; `REVIEW_PASS_3` §3 | Moses; P3 | Settled by V3-66 |
+| G-29 | Service | Nobody on shift may take payment or approve (situations 23, 61, 70) | Section 5.2 | `04`; P3 | Settled by V3-62 |
 | G-30 | Service | Covered tabs and house accounts on a till that is alone (N13, N14) | GD §2.1; GB §8 | `08`; P8 | Open |
 | G-31 | Service | Night support and on-site go-live are promised with no team | GF §12.4 | Moses; P12 | Open |
-| G-32 | Service | Row security goes under live routes and under workers that cross tenants | GE §0.1 item 4; `10` P2 | P2, with its own review | Open |
+| G-32 | Service | Row security goes under live routes and under workers that cross tenants | GE §0.1 item 4; `10` P2 | P2, with its own review | Open; now also V3-58 |
 | G-33 | Service | Session version and live checks are outside the first-venue cut: a sacked cashier keeps rights for up to 15 minutes on line, a day off line | GE §0.1 item 3; `10` | Planner | Settled by V3-29 (live rights checks are in the first venue's cut of P3) |
 | G-34 | Service | Moving live venues to the new rights model has no plan (situation 94) | V3-8 | `04`; P3 | Open |
 | G-35 | Service | An event off the premises: every till alone (situation 91) | GB §13 item 14 | P8, P11 | Open |
-| G-36 | Legal | A cloud till with no enabler on site can issue only manual receipts off line: 24 hours | GC §2.5; V3-20 | Adviser (T4); P4, P11 | Open |
-| G-37 | Legal | Credit notes: approver, delay and time limit unknown; void and refund after payment hang on it | GC §2.7 | Adviser (T7); P4 | Open |
-| G-38 | Legal | Deposits, vouchers, service charge, tips, tickets and comps in EFRIS: unknown | GC §2.9, §2.10 | Adviser (T8 to T12) | Open |
-| G-39 | Legal | The rounding rule is unknown; totals may differ from URA's | GC T5 | Test portal; P4 | Open |
+| G-36 | Legal | A cloud till with no enabler on site can issue only manual receipts off line: 24 hours | GC §2.5; V3-20 | Adviser (T4); P4, P11 | Closed by V3-57 |
+| G-37 | Legal | Credit notes: approver, delay and time limit unknown; void and refund after payment hang on it | GC §2.7 | Adviser (T7); P4 | Closed by V3-57 |
+| G-38 | Legal | Deposits, vouchers, service charge, tips, tickets and comps in EFRIS: unknown | GC §2.9, §2.10 | Adviser (T8 to T12) | Closed by V3-57 for URA; VAT on a deposit and on service charge is one question for an accountant |
+| G-39 | Legal | The rounding rule is unknown; totals may differ from URA's | GC T5 | Test portal; P4 | Closed by V3-57 |
 | G-40 | Legal | Penalty per receipt or per period: unknown, though `00` states it | GC §2.6 | Adviser (T6) | Open |
 | G-41 | Legal | Nimbus and each venue must register with the data protection office before the first staff or guest record. The plan gates it at P8 and P10 | GC §9.1; GD §15; O11 | Moses; gate before P12 | Settled by V3-33 and O11 as a plan fault: registration is a go-live gate (P12) in `10`. The registration itself is not done |
 | G-42 | Legal | Hosting country not chosen | GC §9.3; GE §4.8 | Moses (O11); lawyer (L2) | Open |
@@ -464,7 +464,7 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-51 | Legal | Performer withholding: scope and date of assent unclear | GC T13 | Adviser; P8 | Open |
 | G-52 | Legal | Stock between two companies of one owner | GC T18, T2 | Adviser; P9 | Open |
 | G-53 | Legal | The data product: sole traders, consent, contract, competition | GC L4, L5; O12 | Lawyer; P10 | Open |
-| G-54 | Legal | Nimbus must invoice through EFRIS from its first invoice; the console comes in P10 | GC §8 | Moses: by hand on URA's portal until then | Open |
+| G-54 | Legal | Nimbus must invoice through EFRIS from its first invoice; the console comes in P10 | GC §8 | Moses: by hand on URA's portal until then | Moses: outside the system |
 | G-55 | Legal | Withholding on foreign software and by clients changes Nimbus's costs and cash | GC T14, T15 | Adviser; O8 | Open |
 | G-56 | Legal | Every law was read through a summarising tool | GC limits; GE §11 | Lawyer reads the originals | Open |
 | G-57 | Legal | Device-prefixed bill numbers on a tax receipt; clock photos; PIN approvals as evidence | GB §12 item 11; GA §2.4 row 11; GC L10 | Adviser; lawyer | Open |
@@ -475,7 +475,7 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-62 | Annoyance | Drawings scored only by their builder. After pass 3: two fresh reviews have been done (6.0 to 7.5, then 8.0 to 8.5 after a redraw); no screen is at 9 of 10 and a finish round is under way | `design/REVIEW.md`; `design/LOOK_REVIEW_1.md`, `LOOK_REVIEW_2.md` | Planner | Open until a fresh review passes each screen |
 | G-63 | Annoyance | The one-venue bottom bar differs between the drawing and `03` | Section 3.2 row 20 | Planner | Settled by V3-30 (Today · Sections · Reports · Alerts · More for one venue; Branches replaces Sections from the second branch) |
 | G-64 | Annoyance | Loose words: area, place, module, store keeper, venue, account, entry | Section 3.2 | Planner | Open |
-| G-65 | Annoyance | No role table and no key map | V3-8 | P3, first prompt | Open |
+| G-65 | Annoyance | No role table and no key map | V3-8 | P3, first prompt | Settled in part: the role table is `13` part 3; the key map is T19 |
 | G-66 | Annoyance | Tables not written: days back, approval waits, tolerances, where limits live, sold-out source, subscription states, plan limits, trial | Sections 3.2, 3.3 | Planner | Open |
 | G-67 | Annoyance | No tap budget | GG row 49 | Planner | Open |
 | G-68 | Annoyance | The morning message has no channel an owner reads: email now, push unproven, WhatsApp undecided | GG row 52; GD §1.5 | Moses; P5 | Open |
@@ -487,21 +487,21 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-74 | Annoyance | No lane recorded its model (K3); no East African benchmark | GG; GA §12 item 14 | Planner; venue data | Open |
 | G-75 | Annoyance | Five domain documents were not on disk; `06` is 549 lines against the 420 limit of its brief | `research/DRAFTER.md` | Planner | Settled: all eight domain documents are on disk, each at 420 lines or fewer, and harmonised (V3-37; `HARMONISE_LOG.md`) |
 | G-76 | Money | Mobile money can never read "matched" on the night. The match is the next morning's import, `money.momo_unmatched` counts every Claimed payment and the morning message leaves 30 minutes after close; at the first venue (no pay prompt) every morning says all of last night's mobile money is not matched, and nobody is named to import at the weekend. The drawing shows "61 of 63 matched" | `REVIEW_PASS_3` §3 no. 1 | `02` scenario 24; planner and owner; P4 | Open |
-| G-77 | Money, legal | Training mode keeps a sale out of the kitchen, stock, EFRIS and every report. No document says who may switch it on, on which device, in which hours, or who is told; W11 scheme 40's controls reached none of `02`, `04`, `07` | `REVIEW_PASS_3` §3 no. 2 | `02` scenario 35 (an exception kind), `04` (a key), `07` scenario 29; planner; P3 for the key, P12 for the mode | Open |
+| G-77 | Money, legal | Training mode keeps a sale out of the kitchen, stock, EFRIS and every report. No document says who may switch it on, on which device, in which hours, or who is told; W11 scheme 40's controls reached none of `02`, `04`, `07` | `REVIEW_PASS_3` §3 no. 2 | `02` scenario 35 (an exception kind), `04` (a key), `07` scenario 29; planner; P3 for the key, P12 for the mode | Settled by V3-67 |
 | G-78 | Money | A frozen cost has no way to be put right: a crate price typed as a bottle price is frozen on every line sent that night. `05` says cost is reworked, `04` that stock is recalculated forward, `02`'s gate that a past day's margin must not move. No "cost restated" entry exists | `REVIEW_PASS_3` §3 no. 3 | `02` scenario 12, `05` scenario 17; planner; P2 | Open |
 | G-79 | Money | Bonus stock in ordinary trade ("buy ten, one free", a rep's promotion bottles) has a rule only for events (`08` EG-15, P8). At the first venue it drags the average cost, or shows as stock "found" | `REVIEW_PASS_3` §3 no. 4 | `05` scenario 37, `06` scenario 37; planner; P2 or P7 | Open |
 | G-80 | Money | Person-level loss scoring has no rule for a person's first twelve weeks (OM-38 needs "their own 12-week level"), the weeks when staff test a new system | `REVIEW_PASS_3` §3 no. 5 | `02` scenario 5; planner; P5 | Open |
 | G-81 | Service | The first-venue cut of P3 had the rights engine and not the means to use it: no screens, no review, a strong sign-in for the Owner only, though adding a device and importing a statement are office acts | `REVIEW_PASS_3` §3 no. 6 | `04` build steps; `10`, whose corrected cut (11 prompts) adds the screens, the review and a manager's strong sign-in. The accountant's sign-in for the statement import is still unnamed; planner; P3 | Open |
-| G-82 | Service | Force-close needs a second person. At 05:00 a venue with one manager has nobody who can be that person; the day stays open | `REVIEW_PASS_3` §3 no. 7 | `04` scenario 10; owner decision; P3 | Open |
-| G-83 | Service | A device alone lets in only people who signed in on it that business day. The spare tablet and the late shift cannot sign in during an outage, and the first venue has no hub | `REVIEW_PASS_3` §3 no. 8 | `09` G.4 row 1; planner; P2, and the decision on a hub at the first venue | Open |
+| G-82 | Service | Force-close needs a second person. At 05:00 a venue with one manager has nobody who can be that person; the day stays open | `REVIEW_PASS_3` §3 no. 7 | `04` scenario 10; owner decision; P3 | Settled by V3-66: the owner by phone before noon |
+| G-83 | Service | A device alone lets in only people who signed in on it that business day. The spare tablet and the late shift cannot sign in during an outage, and the first venue has no hub | `REVIEW_PASS_3` §3 no. 8 | `09` G.4 row 1; planner; P2, and the decision on a hub at the first venue | Settled by V3-46 for a venue with a Nimbus box; alone, the rule in `09` stands |
 | G-84 | Service | "Shift" carries four rules in P3 (RS24, RS28, RS46, RS53). A person's shift record arrives with the clock in P6, and the first venue starts at labour level 0 | `REVIEW_PASS_3` §3 no. 9 | `04` scenario 32; planner; P3 | Open |
 | G-85 | Legal | Before P10 there is no venue grant, no access page and no console role; Nimbus's people will read production directly on the first Friday. V3-23 and the contract wording promise what the first venues cannot be given | `REVIEW_PASS_3` §3 no. 10 | `07` scenario 34; planner: pull a minimum into P12. Until then by hand and in writing (`10`) | Open |
-| G-86 | Service | After go-live every later phase lands on a live venue, and no phase has a migration or rehearsal prompt; release rings are P10 work | `REVIEW_PASS_3` §3 no. 11 | `09` scenario 31; `10` now counts a "Later go-lives" row (6 to 8 prompts) with no content yet; planner; before P6 | Open |
+| G-86 | Service | After go-live every later phase lands on a live venue, and no phase has a migration or rehearsal prompt; release rings are P10 work | `REVIEW_PASS_3` §3 no. 11 | `09` scenario 31; `10` now counts a "Later go-lives" row (6 to 8 prompts) with no content yet; planner; before P6 | Open; T18W rehearses an update on a live box |
 | G-87 | Service | The venue's URA and EFRIS sign-in is usually held by an outside accountant. No rule says who must hold it at set-up, how long regaining it takes, or what happens when that person leaves | `REVIEW_PASS_3` §3 no. 12 | `07` scenario 33, `02` scenario 24; planner and owner; before the first survey | Open |
-| G-88 | Service, money | Tills, tablets and printers on the same Wi-Fi as guests and former staff: a network printer prints for anyone, so a false bill can be printed. "Tills off the guest Wi-Fi" is in neither the 20 checklist items nor the kit | `REVIEW_PASS_3` §3 no. 13 | `09` G.9, `07` §15; planner; P12 | Open |
+| G-88 | Service, money | Tills, tablets and printers on the same Wi-Fi as guests and former staff: a network printer prints for anyone, so a false bill can be printed. "Tills off the guest Wi-Fi" is in neither the 20 checklist items nor the kit | `REVIEW_PASS_3` §3 no. 13 | `09` G.9, `07` §15; planner; P12 | Settled in part: only enrolled machines may print (V3-61); T32: a staff network |
 | G-89 | Annoyance, sales | At the day-14 sign-off the dashboard's selling points are dark: no comparison for two weeks, alerts learning for eight, labour and profit not set up. Nobody proposes seeding the baseline from the old system's daily totals | `REVIEW_PASS_3` §3 no. 14 | `02` scenario 5, `07` scenario 27; planner and owner; P5, P12 | Open |
-| G-90 | Legal | A business guest asks for a receipt bearing the company's TIN or registration number (GC §1.2). No field at payment, and no rule once the receipt is fiscalised | `REVIEW_PASS_3` §3 no. 15 | `02` scenario 36; adviser; P4 | Open |
-| G-91 | Legal | A daily Z report at close and a price look-up report for EFRIS downtime (GC §4.1, regulation 10) are in no document | `REVIEW_PASS_3` §3 no. 16 | `02` scenario 36, `05` scenario 38; adviser; P4 | Open |
+| G-90 | Legal | A business guest asks for a receipt bearing the company's TIN or registration number (GC §1.2). No field at payment, and no rule once the receipt is fiscalised | `REVIEW_PASS_3` §3 no. 15 | `02` scenario 36; adviser; P4 | Closed by V3-57 |
+| G-91 | Legal | A daily Z report at close and a price look-up report for EFRIS downtime (GC §4.1, regulation 10) are in no document | `REVIEW_PASS_3` §3 no. 16 | `02` scenario 36, `05` scenario 38; adviser; P4 | Half closed: the day report slip is numbered (`13` part 7); the price look-up for URA is closed by V3-57 |
 | G-92 | Legal | Figures on a locked screen and in email: the morning message and the approval pushes carried amounts anyone holding the phone can read | `REVIEW_PASS_3` §3 no. 17 | Ruled on paper on 26 Dec in `04` part 12, `02` OM-17 and `05` Design 5 (no amount before sign-in); Moses has not confirmed it; P5, P6 | Open |
 | G-93 | Money | The Owner's passkey step-up is the phone's own unlock: whoever knows it holds the six owner-only acts, and "owner acted alone" cannot tell them apart. No standing view-only role for family exists | `REVIEW_PASS_3` §3 no. 18 | `04` scenario 23; owner decision; P3 | Open |
 | G-94 | Annoyance | Days that are Closed and never Signed: nobody is told that 30 days wait, and the month cannot lock | `REVIEW_PASS_3` §3 no. 19 | `04` RS37; planner; P3 | Open |
@@ -513,6 +513,50 @@ One row per open gap, most severe first. Every later pass edits this list. "Wher
 | G-100 | Annoyance | "Clean nights" can be gamed by closing late or not at all | [me] | T21, T23: a day not closed by its cut-off breaks the run and is named | Open |
 | G-101 | Annoyance | Sales by waiter on the owner's page can turn into a public league table | V3-24 | T26: owner and manager only; no rank number, no badge; a waiter sees only his own | Open |
 | G-102 | Annoyance | No reader has seen the last round of fixes, and none gave the set 9 | `design/v2/GAPS_VS_THE_BEST.md` | Moses opened it on 27 Dec 2026: "Yes, we have no complaints" | Closed |
+| G-103 | Stops money | No tax is worked out on any sale; "net sales" is the full price | `13` part 1, fact 1 | V3-49; T16 | Ruled |
+| G-104 | Stops service | Nothing takes a paper to a printer; the kitchen gets no paper at all | Fact 2 | V3-48; T18P, T18D | Ruled |
+| G-105 | Annoyance | No logo, and nowhere to keep one | Fact 3 | T16 (the file), T18P | Ruled, drawn |
+| G-106 | Service | A change on one screen takes up to 30 seconds to reach another | Fact 4 | V3-47; T18A | Ruled |
+| G-107 | Service | The chef cannot write a dish, start a shift or ask for leave | Fact 6 | V3-44; T16, S2 | Ruled |
+| G-108 | Money | The supervisor may change the menu and the tax by the seed (`pos:menu:write`, `pos:tax:write`) | `rights-matrix.json` | T16 for the two keys; T19 for the rest | Ruled |
+| G-109 | Service | Four fixed stations: two bars or a grill cannot be told apart | Fact 7 | V3-51; T16 | Ruled |
+| G-110 | Money | A takeaway cannot be started, so it is sold on a false table or not at all | Fact 8 | V3-50; T16, S1 | Ruled |
+| G-111 | Money | The cashier sees what should be in the drawer before counting | Fact 9 | S1, T23 | Ruled |
+| G-112 | Annoyance | A new business starts on London time and US dollars | Fact 10 | T16 | Ruled |
+| G-113 | Annoyance | The manager's bar has different words on a laptop and a phone | `bars.ts`, `sections.ts` | V3-52; W3, S3 | Ruled |
+| G-114 | Annoyance | No second language, no text size, colour alone in places | No word of it in 00 to 12 | V3-53; S0 | Ruled |
+| G-115 | Legal | Alcohol hours were found in research and never reached a run | `research/GC` question L7 | V3-54; T16, S3 | Ruled; the lawyer still answers which hours bind |
+| G-116 | Legal | Two documents offered shisha for sale by the hour; it is banned | Tobacco Control Act, 2015 | V3-54 | Closed |
+| G-117 | Service | No waiting list for walk-ins, so lost guests are not counted | Life of a walk-in, `13` part 5 | S1 | Ruled |
+| G-118 | Service | No screen for whoever puts a table's plates together | Role 11 | V3-51; S2 | Ruled |
+| G-119 | Money | Sauces, dough and stock are made in batches and the system cannot say so, so ingredient counts never agree | No sub-recipe in the schema | V3-44; T16, S2 | Ruled |
+| G-120 | Service | A Windows PC sleeps, restarts for updates at 8 pm, and has a wrong clock | `13` part 6 | T18D | Ruled |
+| G-121 | Stops service | The Nimbus box is stolen or its disk dies | `09` G.7; `13` part 6 | T18V: the locked disk, a new one in under 20 minutes, the cloud takes over | Ruled |
+| G-122 | Money | A false bill can be printed by anyone on the Wi-Fi (G-88) | G-88 | T18P: only the Nimbus box may print; T32: a staff network | Ruled: only enrolled machines may print (V3-61); T32: a staff network |
+| G-123 | Annoyance | Cleaners, guards and porters have no place in the roles | Role 14 | T39 | Ruled |
+| G-124 | Service | A report nobody checks waits for ever | R-8 in `12` | V3-55; T21 | Ruled |
+| G-125 | Legal | A venue that URA requires to issue e-receipts will not get them from us | V3-57 | Moses decided; the seller tells the venue | Accepted |
+| G-126 | Stops the build | Nothing said how the Nimbus box and the cloud copy each other: ids, numbers, who owns which record | Reader B, A1 | V3-58; T16A, T18V | Ruled |
+| G-127 | Stops service | A dead Nimbus box meant no paper, though the plan promised paper | B, A2 | V3-61; T18P | Ruled |
+| G-128 | Stops service | A change of who is in charge would sign the whole floor out, and one stolen box would open every venue | B, A3 | V3-59; T18V | Ruled |
+| G-129 | Stops the build | No page opens without the web server, and no run owned that | B, A4 | V3-60; S0 | Ruled |
+| G-130 | Stops service | A newer app against an older Nimbus box is refused; a changed database cannot go back | B, A5 | `13` part 5, App version; T18W | Ruled |
+| G-131 | Stops the build | The Nimbus box inside a Store app loses its data when the app is removed | B, A6 | V3-46: a small computer of its own | Ruled |
+| G-132 | Stops the build | Printing stood before anything that could drive a printer; the cloud came last though every trial needs it | B, A7, A8 | `11`: T18P builds the program; C1 and C2 come first | Ruled |
+| G-133 | Stops service | The cashier goes home and nobody can take money | Reader A, 1 | V3-62 | Ruled |
+| G-134 | Money | Whether the bar takes money had no default | A, 2 | V3-62 | Ruled |
+| G-135 | Stops service | The kitchen screen locks after 45 seconds | A, 3 | V3-67; `04` part 8 to be read with it | Ruled |
+| G-136 | Money | Mobile money closes on a typed number and nobody owns the weekend statement | A, 4 | V3-63 | Ruled |
+| G-137 | Money | A guest who pays on Monday cannot be closed honestly | A, 5 | V3-64 | Ruled |
+| G-138 | Money | Market cash and the owner's takings leave the safe with no record | A, 7 | V3-64; T23 | Ruled |
+| G-139 | Money | The head chef writes his own recipe weights and nobody checks | A, 10 | V3-44 | Ruled |
+| G-140 | Money | A store-to-kitchen shortage belonged to nobody | A, 18 | V3-65; three names on the note | Ruled |
+| G-141 | Money | Staff food and a buffet had no way out of stock | A, 19 | V3-65 | Ruled |
+| G-142 | Money | The refund and deposit papers helped a thief | A, 12 | `design/papers/`: number, time, phone, reference, name | Closed in the drawing |
+| G-143 | Service | The first real waiter touched it at the last step | A, 23 | `11`: a quiet evening at one bar after step 14; interviews now | Ruled |
+| G-144 | Service | PINs would cross the Wi-Fi in the open | B, B5 | V3-59 | Ruled |
+| G-145 | Service | A tablet asleep in a pocket cannot be woken with no internet | B, B8 | Role 6 says so | Accepted |
+| G-146 | Legal | A VAT venue's receipt looks like a tax receipt and is not a URA one; reader A asked for the words "Not a URA receipt" on it | A, 6 | Moses took URA out; the words are his to add | Open, Moses |
 
 ## 7. Claims that decisions rest on and that are still unproven
 
@@ -605,3 +649,43 @@ The order is right in outline: land the code, clean, truth under the numbers, ri
 **How far is this from "99 %"?** Far. The research is about three quarters complete and no pass has yet come back clean. The first two phases can be prompted now with care. Everything after them rests on answers that only people outside this folder hold: an adviser, a lawyer, two networks, the tax authority, five venues and three products nobody has signed in to. A rating of 99 cannot honestly be claimed before the code is merged and run, those answers are in, and one real night has been walked by hand in a real venue. Until then the true statement is: the direction is sound, the first two phases are ready, and 75 named gaps stand between this plan and a venue that can legally trade on it.
 
 **Loop state.** Pass 2 of the gap loop, by the "round 2 against the register" lens. Not clean. Clean passes in a row: 0 of 5. Lenses still unused: the merged code; each role's night walked by hand; the domain documents `02` to `09` read against this register; an outside red team.
+
+## Pass 4 (28 Dec 2026): the whole application, `13_WHOLE_APPLICATION.md`
+
+**Lenses:** every role through a Friday and a Sunday; the machine from the box to the bin; the code against the claims; the paper as a thief would use it; the queue against what each run needs. Two readers who took no part, one an operator, one an engineer who had the code. They read the first version of 28 Dec; what they found is above as G-126 to G-146 and is worked into the version that stands.
+
+| Asked | First version |
+|---|---|
+| Roles | 7 |
+| Features | 6 |
+| Life cycles | 6 |
+| Machines, as a venue sees them | 7 |
+| Papers | 6 |
+| Truth of the claims against the code | 7.5 |
+| Nimbus box | 4 |
+| Desktop app | 5 |
+| Printing | 5 |
+| Live and alone | 5 |
+| Order of the queue | 4 to 5 |
+| Sizes | 4 |
+| **Overall** | **6 from the operator, 5 from the engineer** |
+
+**The third reader**, fresh, marked the corrected version before opening this part: coverage 7 · roles 8 · features 6.5 · life cycles 7 · machines and offline 6.5 · papers 8 · queue 6 · plain English 6 · **overall 6.5**. One fault that stops money (the box dies and a waiter's table cannot be paid), 18 that hurt and 11 small; every one is worked into `13`, `11` and the papers except the words of part 2, which are still written for a builder. **Nobody has marked it since.** Clean passes so far: 0 of the 5 the stop rule asks for. What is left needs the real machines (C2), the venue interviews and a real evening, not more reading.
+
+What moved after the first two: ten new decisions (V3-58 to V3-67); the Nimbus box became a computer of its own; T16, T18A and T18V were each split in two; the cloud test server and a trial on real machines moved to the front; three papers were added and every weekday corrected; batches, the Mac app and the guest screen moved behind the first venue; nine "today" marks were corrected against the code.
+
+### J1's list for the owner, settled (28 Dec 2026)
+Twelve lines; none of them stops the merge. Each has a default, so Moses does not have to go through it.
+
+| J1's line | What we do | Where |
+|---|---|---|
+| Its 21 drawings; R1 to R8; the "not sent" banner nobody scored | Answered by the new drawings (V3-42) | W1 to W4 |
+| Demo venue tracks no dish, so no mince line (D17) | It will track the ten best sellers | T16B |
+| A refund left waiting does not stop the day closing (D20) | Agreed. It stays on the manager's list and in the day report | T21 |
+| The manager reaches "Stop waiting" on the floor (D13) | Agreed | W1 |
+| The rights read under load (D37) | Measured again on a quiet machine | C2 |
+| Two faults fixed in the day-close page (D36) | A second reader looks at it | R1 |
+| A wrong mobile money reference cannot be corrected | Can be corrected by a second person, with both kept | T23 |
+| "000027" beside "27" (D31) | "27" everywhere | S1 |
+| Formatting of one file | Done while passing | K4 |
+| Proof files rewritten by each run | Nothing to do | |

@@ -1,18 +1,19 @@
-# Running a long run in a terminal on the owner's Mac (version 7, 27 Dec 2026)
+# Running a long run in a terminal on the owner's Mac (version 8, 28 Dec 2026)
 
 The owner runs the long runs as Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
-## Sixth run: the join
+## Seventh run: two clean-ups, side by side
 
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
-| J1 join, alone | `~/Code/nimbus-j1` | `J1-join.md` | `j1/join` | 3400 / 4400 | `nimbus_event_j1_…` | 6304 |
+| K3 web | `~/Code/nimbus-k3` | `K3-web-clean-up.md` | `k3/web-clean-up` | 3500 / 4500 | `k3_…` | 6305 |
+| K4 server and rights | `~/Code/nimbus-k4` | `K4-api-and-rights.md` | `k4/api-and-rights` | 3600 / 4600 | `k4_…` | 6306 |
 
-The fifth run is finished: K12 is merged; RF (`411db22d`), T14 (`854764f9`) and T15 (`317d42b7`) are done and pushed. J1 joins them.
+The sixth run is finished: J1 (`06c164bd`) joined T14, T15 and RF and is merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
 
-**Your prompt is not on your branch.** Read it, this file and `LONG-RUN-RULES.md` with `git show rebuild/main:docs/prompts/<file>`. Never check out or edit `rebuild/main`.
+**The other session is working beside you.** K3 opens nothing under `apps/api` or `packages`; K4 opens nothing under `apps/web`. If you need a change on the other side, write it in your report.
 
-**Everything you build on is already on this Mac**: `rf/final-review`, `t14/screens-final`, `t15/engines-final` and every earlier track are local branches in the shared git store. Read them with `git show`, with no fetch. Do not run a plain `git fetch origin`.
+**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-67). Where an older document differs, they win. URA receipts are out (V3-57): build nothing for them.
 
 ## The Mac
 

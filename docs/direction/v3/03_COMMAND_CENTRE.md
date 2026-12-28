@@ -1,5 +1,7 @@
 # 03 · The command centre: two or more branches, up to a chain or franchise
 
+> **28 Dec 2026, V3-57: URA receipts (EFRIS) are out for now.** Skip every line below about EFRIS, fiscal numbers, the URA queue, its alarms, its day-close gate and URA's acceptance of the till. VAT, the TIN on the paper and the company record stay. The newest rulings are in `13_WHOLE_APPLICATION.md`.
+
 Direction v3 · written 26 Dec 2026 · for builders of phase P9 · read `00_DIRECTION.md` first. Rules here carry the prefix CC. Marks: [V] seen, [2H] second-hand, [PK] from memory, [P] our proposal. Venue names are samples: Tapas Downtown, Tapas Kololo, Harbour Grill.
 
 ## In short

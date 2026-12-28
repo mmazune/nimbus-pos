@@ -12,6 +12,8 @@ One prompt is one session, run in a terminal on the owner's Mac: `Implement docs
 | `T14-screens-final.md` | T14: screens final (P0) |
 | `T15-engines-final.md` | T15: engines final (P0) |
 | `J1-join.md` | J1: the join of T14, T15 and RF, and the whole night again (P0) |
+| `K3-web-clean-up.md` | K3: what nobody can reach leaves the web app; every action of today is written down |
+| `K4-api-and-rights.md` | K4: dead modules leave the server; every right guards something |
 | `E2-menu-and-availability.md`, `RE1-review-order-truth.md`, `U1-shell-and-floor.md` | Earlier prompts kept for now; see `REBUILD.md` |
 
 Finished prompts (H0 to H1F2, U0, E1, T1 to T13, RT6) were removed in K12 on 26 Dec 2026 and stay readable at the tag: `git show archive/pre-cleanup-2026-12:docs/prompts/<file>`.

@@ -1,5 +1,7 @@
 # 08 Events and guests
 
+> **28 Dec 2026, V3-57: URA receipts (EFRIS) are out for now.** Skip every line below about EFRIS, fiscal numbers, the URA queue, its alarms, its day-close gate and URA's acceptance of the till. VAT, the TIN on the paper and the company record stay. The newest rulings are in `13_WHOLE_APPLICATION.md`.
+
 Written 26 Dec 2026 for direction v3. Nothing here is built. Marks: [V] seen, [2H] second-hand, [PK] from memory, [P] proposal, UNKNOWN. Three flags run all through: **[5V]** = reasoned, not observed; the five venue interviews settle it (GD §14, W10 §11). **[TAX]** = waits for the tax adviser (T-numbers are in GC §12.1). **[LAW]** = waits for the Ugandan lawyer (O12; L-numbers are in GC §12.2).
 
 ## In short

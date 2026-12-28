@@ -1,5 +1,7 @@
 # 04 Rights and sign-in: who may see, who may do, who may hand on, who may write into the past
 
+> **28 Dec 2026, V3-57: URA receipts (EFRIS) are out for now.** Skip every line below about EFRIS, fiscal numbers, the URA queue, its alarms, its day-close gate and URA's acceptance of the till. VAT, the TIN on the paper and the company record stay. The newest rulings are in `13_WHOLE_APPLICATION.md`.
+
 Written 26 Dec 2026 from the reports in `research/`. Nothing here is built. Marks: [V] seen · [2H] second-hand · [PK] from memory · [P] proposal · UNKNOWN. Words follow V3-2. Rules carry the prefix RS; unless a source is named beside it, a rule or a scenario ruling is [P]. Keys proposed by W5 are written without the `pos:` prefix; the map (design part 2) fixes the final spelling.
 
 ## In short

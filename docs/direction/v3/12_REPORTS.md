@@ -36,7 +36,7 @@ The full list of questions in each form is in `design/reports/pos-hand.js`; what
 | R-5 | Guests who left without paying: somebody else confirms it, the manager decides who carries the loss, the bill leaves the open bills and stays in every total as "Left without paying". Nothing comes off a person's pay without their written agreement |
 | R-6 | What cannot wait is listed for each form: people first, then safety, then money by size. The owner sees each one until he says he has |
 | R-7 | The manager's day and week reports list what went wrong by themselves. She may add words, not leave a line out |
-| R-8 | A stand-in may check for somebody who is away, and the report says so. Nobody is reminded yet (`GAPS.md` 6: Moses to choose the hours) |
+| R-8 | A stand-in may check for somebody who is away, and the report says so. A report nobody has checked goes to the next person up after 12 hours, or at the next opening if that is sooner; money and safety after 1 hour (V3-55, 28 Dec 2026) |
 | R-9 | A staff note is known only to the writer, the manager and the owner. A guest's name and phone sit in a private box |
 | R-10 | The front page of Reports is the list of questions with today's answer beside each. The grid of measures by week, month and year (V3-38) becomes one report inside it |
 
@@ -64,6 +64,6 @@ Read on `j1/join` (27 Dec): `Shift`, `TillSession`, `ShiftCloseSummary`, `Attend
 | **R2** second reader | Lives the bad night on a phone and tries to cheat at each step |
 
 ## How it was marked
-Three rounds of readers who had not seen it before. Round 1: 6.5 for people, 6.8 for design, 5.5 for coverage and control. Round 2: 6, 7.8 and 6. Round 3, the restaurant alone, one reader for everything: **7.5** (laptop 9, files 8.5, finding a report 8.5, phone 7, urgent 6, control 6). What round 3 found was then changed: the walk-out, the recount, the order of what is urgent, real reasons, what went wrong in the manager's reports, the filters, the phone rows, one page per person. **Nobody has marked it since.** The gate for the build is still 9, or Moses's own yes.
+Three rounds of readers who had not seen it before. Round 1: 6.5 for people, 6.8 for design, 5.5 for coverage and control. Round 2: 6, 7.8 and 6. Round 3, the restaurant alone, one reader for everything: **7.5** (laptop 9, files 8.5, finding a report 8.5, phone 7, urgent 6, control 6). What round 3 found was then changed: the walk-out, the recount, the order of what is urgent, real reasons, what went wrong in the manager's reports, the filters, the phone rows, one page per person. **Nobody has marked it since.** **Moses said yes on 28 Dec 2026: "Reports look gorgeous. They're fine."** The gate for the build is met. The two lines about receipts sent to URA were taken out the same day (V3-57).
 
 `node check.js` in `design/reports/` ends with "no faults": 1,212 figures added up again, 2,364 views at 12 widths, 63 forms written, sent and checked, 187 files opened by other programs. `plant.sh` puts twelve faults in, one by one, and every one is caught.

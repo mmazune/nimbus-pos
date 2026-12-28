@@ -1,4 +1,7 @@
 # 02 · The owner's dashboard, the numbers under it, proof of money and loss control
+
+> **28 Dec 2026, V3-57: URA receipts (EFRIS) are out for now.** Skip every line below about EFRIS, fiscal numbers, the URA queue, its alarms, its day-close gate and URA's acceptance of the till. VAT, the TIN on the paper and the company record stay. The newest rulings are in `13_WHOLE_APPLICATION.md`.
+
 For one venue: one Branch of a Business. Several branches are in `03_COMMAND_CENTRE.md`. Written 26 Dec 2026; nothing here is built. Rules in this document are numbered OM-1 onwards.
 
 ## In short
