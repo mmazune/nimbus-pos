@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DeviceRegistryController } from './device-registry.controller';
 import { DeviceRegistryService } from './device-registry.service';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 
 /**
  * BG5 — Device / Printer / Terminal Registry module.
@@ -11,7 +11,7 @@ import { Bg3ReliabilityModule } from '../bg3-reliability';
  * Mutating endpoints reuse the BG3 reliability facade for idempotency.
  */
 @Module({
-    imports: [Bg3ReliabilityModule],
+    imports: [WriteGuardModule],
     controllers: [DeviceRegistryController],
     providers: [DeviceRegistryService],
     exports: [DeviceRegistryService],

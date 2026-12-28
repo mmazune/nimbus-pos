@@ -205,8 +205,10 @@ describe('Franchise + Multi-Branch Suite (e2e)', () => {
                     toBranchId: downtownBranchId,
                     transferType: 'STOCK',
                     urgency: 'MEDIUM',
-                    quantity: 5,
-                    estimatedValue: 60000,
+                    // K4: the DTO takes exact decimals as strings (IsDecimal); numbers were
+                    // refused with 400, hidden while the route answered 403 to everyone.
+                    quantity: '5',
+                    estimatedValue: '60000',
                     rationale: 'E2E test transfer',
                 })
                 .expect(201);

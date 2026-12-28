@@ -25,7 +25,7 @@ import {
   Permissions,
   RequireBranchContext,
 } from '../../common/decorators';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 /**
  * BG6 — Unified export/download facade controller.
@@ -39,7 +39,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
  * Locked rules:
  *   - `/api/auth/me` remains the canonical context source.
  *   - The facade is normalisation only — no shadow generation logic.
- *   - POST goes through `Bg3ReliabilityService.guard` with
+ *   - POST goes through `WriteGuardService.guard` with
  *     `category: null` (the export *request* itself is a metadata
  *     artefact; downstream report/document generators carry their own
  *     domain-level guards). M42 maintenance windows therefore do not
@@ -53,7 +53,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
 export class ExportsController {
   constructor(
     private readonly exports: ExportsFacadeService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Post()
@@ -65,7 +65,7 @@ export class ExportsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req,
         scope: 'exports.create',

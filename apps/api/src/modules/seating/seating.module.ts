@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { OrdersModule } from '../orders/orders.module';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 import { SeatingController } from './seating.controller';
 import { SeatingService } from './seating.service';
 
 @Module({
-  imports: [OrdersModule, Bg3ReliabilityModule],
+  imports: [OrdersModule, WriteGuardModule],
   controllers: [SeatingController],
   providers: [SeatingService],
   exports: [SeatingService],

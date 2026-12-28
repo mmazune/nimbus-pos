@@ -39,14 +39,24 @@ const money = (d: Decimal | number | string | null | undefined) =>
   new Decimal(d ?? 0).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
 const sum = (xs: (Decimal | number | string | null | undefined)[]) =>
   xs.reduce<Decimal>((s, x) => s.add(new Decimal(x ?? 0)), new Decimal(0));
+/** part of whole as a percentage with two places, '0.00' when there is no whole (counts, not money). */
+const percent = (part: number, whole: number) =>
+  whole > 0
+    ? new Decimal(part).div(whole).mul(100).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2)
+    : '0.00';
 
-/** The 24 reports of docs/direction/05-reports.md: key, number, title, the question, who reads. */
+/**
+ * The 24 reports of docs/direction/05-reports.md: key, number, title, the question, who reads;
+ * then 25 to 29, ported in K4 from the old reports module. Those five are `undrawn`: they answer
+ * at GET /api/report-book/:key, and the list keeps them apart until their screens are drawn.
+ */
 export const REPORTS: {
   key: string;
   number: number;
   title: string;
   question: string;
   key2: string;
+  undrawn?: true;
 }[] = [
   {
     key: 'day',
@@ -217,6 +227,47 @@ export const REPORTS: {
     question: 'Seated, no-shows, cancelled, deposits',
     key2: 'pos:dash:manager:read',
   },
+  // K4 part 4: ported from the old reports module, each on the right its old route asked for.
+  {
+    key: 'event-summary',
+    number: 25,
+    title: 'Event summary',
+    question: 'Each event made in the range: capacity, sold, checked in',
+    key2: 'pos:reports:event-summary:generate',
+    undrawn: true,
+  },
+  {
+    key: 'event-bookings',
+    number: 26,
+    title: 'Event bookings',
+    question: 'Every event booking made: tickets, value, deposit, status',
+    key2: 'pos:reports:events:generate',
+    undrawn: true,
+  },
+  {
+    key: 'event-check-ins',
+    number: 27,
+    title: 'Event check-ins',
+    question: 'Every check-in at the door, let in, refused or a second scan',
+    key2: 'pos:reports:events:generate',
+    undrawn: true,
+  },
+  {
+    key: 'reservation-deposits',
+    number: 28,
+    title: 'Reservation deposits',
+    question: 'Every deposit recorded, its amount and what became of it',
+    key2: 'pos:reports:reservations:generate',
+    undrawn: true,
+  },
+  {
+    key: 'no-shows',
+    number: 29,
+    title: 'No-shows',
+    question: 'Who booked and never came, the guests and the deposits held',
+    key2: 'pos:reports:reservations:generate',
+    undrawn: true,
+  },
 ];
 
 const COST_MASKED = new Set([
@@ -261,14 +312,16 @@ export class ReportBookService {
   ) {}
 
   list() {
+    const entry = ({ key, number, title, question, key2 }: (typeof REPORTS)[number]) => ({
+      key,
+      number,
+      title,
+      question,
+      right: key2,
+    });
     return {
-      reports: REPORTS.map(({ key, number, title, question, key2 }) => ({
-        key,
-        number,
-        title,
-        question,
-        right: key2,
-      })),
+      reports: REPORTS.filter((r) => !r.undrawn).map(entry),
+      undrawn: REPORTS.filter((r) => r.undrawn).map(entry),
     };
   }
 
@@ -1163,6 +1216,176 @@ export class ReportBookService {
           bookings: rs.length,
           deposits: money(sum(rs.flatMap((r: any) => r.deposits.map((d: any) => d.amount)))),
         };
+        break;
+      }
+      // ── K4 part 4: five reports ported from the old reports module, each a sum of its rows ──
+      case 'event-summary': {
+        // As the old EVENT_SUMMARY counted: the events created in the range (K4 D8).
+        const evs = await this.prisma.event.findMany({
+          where: { ...b, createdAt: range },
+          orderBy: { createdAt: 'asc' },
+        });
+        columns = ['eventNumber', 'title', 'startsAt', 'status', 'capacity', 'sold', 'checkedIn'];
+        rows = evs.map((e) => ({
+          eventNumber: e.eventNumber,
+          title: e.title,
+          startsAt: e.startsAt.toISOString(),
+          status: e.status,
+          capacity: e.capacity,
+          sold: e.soldCount,
+          checkedIn: e.checkedInCount,
+        }));
+        const capacity = evs.reduce((s, e) => s + e.capacity, 0);
+        const sold = evs.reduce((s, e) => s + e.soldCount, 0);
+        totals = {
+          events: rows.length,
+          capacity,
+          sold,
+          checkedIn: evs.reduce((s, e) => s + e.checkedInCount, 0),
+          utilizationPercent: percent(sold, capacity),
+        };
+        if (!rows.length) notes.push('No events were created in this range.');
+        notes.push('Events created in the range, as the old event summary counted them.');
+        break;
+      }
+      case 'event-bookings': {
+        const bks = await this.prisma.eventBooking.findMany({
+          where: { ...b, createdAt: range },
+          include: {
+            event: { select: { eventNumber: true, title: true } },
+            ticketClass: { select: { name: true } },
+          },
+          orderBy: { createdAt: 'asc' },
+        });
+        columns = [
+          'bookingNumber',
+          'eventNumber',
+          'event',
+          'ticketClass',
+          'status',
+          'quantity',
+          'value',
+          'deposit',
+          'bookedAt',
+        ];
+        rows = bks.map((x) => ({
+          bookingNumber: x.bookingNumber,
+          eventNumber: x.event.eventNumber,
+          event: x.event.title,
+          ticketClass: x.ticketClass.name,
+          status: x.status,
+          quantity: x.quantity,
+          value: money(x.subtotal),
+          deposit: x.depositAmount === null ? null : money(x.depositAmount),
+          bookedAt: x.createdAt.toISOString(),
+        }));
+        totals = {
+          bookings: rows.length,
+          quantity: bks.reduce((s, x) => s + x.quantity, 0),
+          value: money(sum(bks.map((x) => x.subtotal))),
+          deposit: money(sum(bks.map((x) => x.depositAmount))),
+        };
+        if (!rows.length) notes.push('No event bookings were made in this range.');
+        notes.push(
+          'Value and deposit count every booking made in the range, cancelled ones too, as the old report did; the status column says which.',
+        );
+        break;
+      }
+      case 'event-check-ins': {
+        const cis = await this.prisma.eventCheckIn.findMany({
+          where: { ...b, createdAt: range },
+          include: {
+            event: { select: { eventNumber: true, title: true } },
+            booking: { select: { bookingNumber: true } },
+          },
+          orderBy: { createdAt: 'asc' },
+        });
+        columns = ['at', 'eventNumber', 'event', 'bookingNumber', 'status', 'message'];
+        rows = cis.map((c) => ({
+          at: c.createdAt.toISOString(),
+          eventNumber: c.event.eventNumber,
+          event: c.event.title,
+          bookingNumber: c.booking?.bookingNumber ?? null,
+          status: c.status,
+          message: c.message,
+        }));
+        totals = {
+          checkIns: rows.length,
+          SUCCESS: cis.filter((c) => c.status === 'SUCCESS').length,
+          DENIED: cis.filter((c) => c.status === 'DENIED').length,
+          DUPLICATE: cis.filter((c) => c.status === 'DUPLICATE').length,
+        };
+        if (!rows.length) notes.push('No check-ins in this range.');
+        break;
+      }
+      case 'reservation-deposits': {
+        const ds = await this.prisma.reservationDeposit.findMany({
+          where: { ...b, recordedAt: range },
+          include: { reservation: { select: { reservationNumber: true, reservationAt: true } } },
+          orderBy: { recordedAt: 'asc' },
+        });
+        columns = [
+          'recordedAt',
+          'reservationNumber',
+          'reservationAt',
+          'status',
+          'method',
+          'amount',
+        ];
+        rows = ds.map((d) => ({
+          recordedAt: d.recordedAt.toISOString(),
+          reservationNumber: d.reservation.reservationNumber,
+          reservationAt: d.reservation.reservationAt.toISOString(),
+          status: d.status,
+          method: d.method,
+          amount: money(d.amount),
+        }));
+        const statuses = [...new Set(ds.map((d) => d.status))].sort();
+        totals = {
+          deposits: rows.length,
+          amount: money(sum(ds.map((d) => d.amount))),
+          ...Object.fromEntries(
+            statuses.map((s) => [
+              s,
+              money(sum(ds.filter((d) => d.status === s).map((d) => d.amount))),
+            ]),
+          ),
+        };
+        if (!rows.length) notes.push('No deposits were recorded in this range.');
+        break;
+      }
+      case 'no-shows': {
+        const ns = await this.prisma.reservation.findMany({
+          where: { ...b, status: 'NO_SHOW', noShowAt: range },
+          include: { deposits: true },
+          orderBy: { noShowAt: 'asc' },
+        });
+        columns = ['reservationNumber', 'reservationAt', 'noShowAt', 'partySize', 'deposit'];
+        rows = ns.map((r) => ({
+          reservationNumber: r.reservationNumber,
+          reservationAt: r.reservationAt.toISOString(),
+          noShowAt: r.noShowAt ? r.noShowAt.toISOString() : null,
+          partySize: r.partySize,
+          deposit: money(sum(r.deposits.map((d) => d.amount))),
+        }));
+        const [cancelled, made] = await Promise.all([
+          this.prisma.reservation.count({
+            where: { ...b, status: 'CANCELLED', cancelledAt: range },
+          }),
+          this.prisma.reservation.count({ where: { ...b, createdAt: range } }),
+        ]);
+        totals = {
+          noShows: rows.length,
+          guests: ns.reduce((s, r) => s + r.partySize, 0),
+          deposit: money(sum(ns.flatMap((r) => r.deposits.map((d) => d.amount)))),
+          cancelledInRange: cancelled,
+          bookingsMadeInRange: made,
+          noShowRatePercent: percent(rows.length, made),
+        };
+        if (!rows.length) notes.push('No no-shows in this range.');
+        notes.push(
+          'Deposit is every deposit row recorded against the reservation, whatever its status. cancelledInRange and bookingsMadeInRange are counts beside the rows, not sums of them; the rate is no-shows over bookings made, as the old report gave it.',
+        );
         break;
       }
     }

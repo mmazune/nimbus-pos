@@ -16,7 +16,7 @@ import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { ActorLike } from '../../common/auth';
 import { keyed } from '../../common/idempotent/keyed';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 import { PrintingService } from './printing.service';
 
 export class PrintDto {
@@ -46,7 +46,7 @@ const format = (f?: string) => (f === 'pdf' ? 'pdf' : 'html');
 export class PrintingController {
   constructor(
     private readonly printing: PrintingService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Get('pos/orders/:id/bill')
@@ -64,7 +64,7 @@ export class PrintingController {
     @CurrentUser() u: ActorLike,
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'print.bill', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'print.bill', { id, dto }, () =>
       this.printing.printBill(ctx(req), u, id, dto.station || 'BILL'),
     );
   }
@@ -78,7 +78,7 @@ export class PrintingController {
     @CurrentUser() u: ActorLike,
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'print.receipt', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'print.receipt', { id, dto }, () =>
       this.printing.printReceipt(ctx(req), u, id, dto.station || 'RECEIPT'),
     );
   }
@@ -160,6 +160,8 @@ export class PrintingController {
   @HttpCode(201)
   @Permissions('pos:orders:write')
   again(@Param('id') id: string, @CurrentUser() u: ActorLike, @Req() req: Request) {
-    return keyed(this.bg3, req, 'print.again', { id }, () => this.printing.again(ctx(req), u, id));
+    return keyed(this.writeGuard, req, 'print.again', { id }, () =>
+      this.printing.again(ctx(req), u, id),
+    );
   }
 }

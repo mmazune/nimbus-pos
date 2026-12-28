@@ -1,0 +1,3 @@
+# K4 route shapes compared 2026-12-28T05:00:31.297Z
+GET routes compared: 302; answered 200 now: 173; with fields now: 263
+differences: 0

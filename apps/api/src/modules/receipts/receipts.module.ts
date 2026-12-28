@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ReceiptsController } from './receipts.controller';
 import { ReceiptsService } from './receipts.service';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 
 /**
  * BG4.A — Receipts surface module.
@@ -11,7 +11,7 @@ import { Bg3ReliabilityModule } from '../bg3-reliability';
  * reprint / send operations.
  */
 @Module({
-    imports: [Bg3ReliabilityModule],
+    imports: [WriteGuardModule],
     controllers: [ReceiptsController],
     providers: [ReceiptsService],
     exports: [ReceiptsService],

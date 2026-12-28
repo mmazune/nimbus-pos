@@ -11,7 +11,7 @@ import {
   HttpCode,
 } from '@nestjs/common';
 import { AccountsPayableService } from './accounts-payable.service';
-import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
+import { WriteGuardService, WRITE_CATEGORY } from '../write-guard';
 import type { Request as ExRequest } from 'express';
 import {
   CreateSupplierDto,
@@ -40,7 +40,7 @@ import { RequireBranchContext } from '../../common/decorators';
 export class AccountsPayableController {
   constructor(
     private readonly apService: AccountsPayableService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   // ── Suppliers ──
@@ -135,13 +135,13 @@ export class AccountsPayableController {
   ) {
     const orgId = req.branchContext.organizationId;
     const branchId = req.branchContext.branchId;
-    return this.bg3.guard(
+    return this.writeGuard.guard(
       {
         req: req as ExRequest,
         scope: 'accounting.ap.payments.create',
         routeMethod: 'POST',
         routePath: '/api/accounting/ap/payments',
-        category: BG3_CATEGORY.ACCOUNTING,
+        category: WRITE_CATEGORY.ACCOUNTING,
         idempotencyMode: 'optional',
         fingerprintSource: dto,
         actorUserId: user.id,

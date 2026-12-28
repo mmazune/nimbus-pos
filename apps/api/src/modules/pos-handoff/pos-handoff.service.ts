@@ -97,7 +97,7 @@ const round2 = (d: Decimal): Decimal => d.toDecimalPlaces(2, Decimal.ROUND_HALF_
  *     operator if items still need preparation. This avoids any
  *     possibility of double-firing the same dish.
  *
- * All write paths are wrapped at the controller via Bg3ReliabilityService
+ * All write paths are wrapped at the controller via WriteGuardService
  * with `category: null` (handoff is operational POS, not billing /
  * accounting / inventory). `idempotencyMode: 'optional'`.
  */

@@ -2,6 +2,12 @@
 
 > All modules listed below are **planned**. Only modules marked as implemented
 > have actual code. See [ROADMAP.md](../ROADMAP.md) for milestone details.
+>
+> **K4 (2026-12-28)**: this table is the old milestone plan. What each module is for now, and
+> what K4 removed, parked or renamed, is in `docs/direction/keep-park-remove.md`; who calls each
+> module is measured in `reports/proof/K4/reach_before.md`. K4 removed `unified-approvals` and
+> the 24 old report generators, parked `staff-insights` (code at the tag
+> `archive/pre-cleanup-2026-12`, tables kept), and renamed `bg3-reliability` to `write-guard`.
 
 ## Module → Milestone Map
 
@@ -32,15 +38,15 @@
 | **Events / Ticketing**              | `apps/api/src/modules/events/`       | M17       | ✅ Implemented |
 | **Anomaly Detection**               | `apps/api/src/modules/analytics/`    | M18       | ✅ Implemented |
 | **Dashboards / KPIs**               | `apps/api/src/modules/dashboards/`   | M19       | ✅ Implemented |
-| **Reports / Exports**               | `apps/api/src/modules/reports/`      | M20       | ✅ Implemented |
-| **Reports — Depth Expansion**       | `apps/api/src/modules/reports/`      | M20.1     | ✅ Implemented |
+| **Reports / Exports**               | `apps/api/src/modules/reports/`      | M20       | ✅ Runs, exports and catalogue only (K4); reports are in the report book (`stock/report-book.service.ts`) |
+| **Reports — Depth Expansion**       | `apps/api/src/modules/reports/`      | M20.1     | ❌ Generators removed in K4; five ported to the report book (25 to 29) |
 | **Feedback / NPS**                  | `apps/api/src/modules/feedback/`     | M21       | ✅ Implemented |
 | **Documents / Uploads**             | `apps/api/src/modules/documents/`    | M22       | ✅ Implemented |
 | **HR / Employees + Contracts**      | `apps/api/src/modules/hr/`           | M23       | ✅ Implemented |
 | **HR / Attendance + Leave + Swaps** | `apps/api/src/modules/attendance/`   | M24       | ✅ Implemented |
 | **Scheduling + Templates + Roster** | `apps/api/src/modules/workforce/`    | M25       | ✅ Implemented |
 | **Payroll Engine + Pay Runs + Payslips** | `apps/api/src/modules/payroll/` | M26       | ✅ Implemented |
-| **Staff Insights + Awards + Promotions** | `apps/api/src/modules/staff-insights/` | M27 | ✅ Implemented |
+| **Staff Insights + Awards + Promotions** | tag `archive/pre-cleanup-2026-12` | M27 | ⏸ Parked in K4 (no caller; tables kept) |
 | **Accounting Foundation (COA + Cost Centers + Periods)** | `apps/api/src/modules/accounting/` | M28 | ✅ Implemented |
 | **General Ledger + Journals + Posting Engine** | `apps/api/src/modules/ledger/` | M29 | ✅ Implemented |
 | **Staff Insights**                  | `apps/api/src/modules/hr/`           | M31       | ⬜ Planned     |

@@ -2,10 +2,10 @@ import { Module } from '@nestjs/common';
 import { InventoryController } from './inventory.controller';
 import { InventoryService } from './inventory.service';
 import { ControlPlaneModule } from '../controlplane/controlplane.module';
-import { Bg3ReliabilityModule } from '../bg3-reliability';
+import { WriteGuardModule } from '../write-guard';
 
 @Module({
-  imports: [ControlPlaneModule, Bg3ReliabilityModule],
+  imports: [ControlPlaneModule, WriteGuardModule],
   controllers: [InventoryController],
   providers: [InventoryService],
   exports: [InventoryService],

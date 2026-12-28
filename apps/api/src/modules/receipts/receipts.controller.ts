@@ -15,7 +15,7 @@ import { ReceiptsService } from './receipts.service';
 import { ReprintReceiptDto, SendReceiptDto, ReceiptHistoryQueryDto } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 /**
  * BG4.A — Receipts surface.
@@ -33,7 +33,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
 export class ReceiptsController {
     constructor(
         private readonly receipts: ReceiptsService,
-        private readonly bg3: Bg3ReliabilityService,
+        private readonly writeGuard: WriteGuardService,
     ) { }
 
     @Get(':id')
@@ -75,7 +75,7 @@ export class ReceiptsController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'receipts.reprint',
@@ -108,7 +108,7 @@ export class ReceiptsController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'receipts.send',

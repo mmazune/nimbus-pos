@@ -1,0 +1,984 @@
+[
+  {
+    "module": "accounting",
+    "lines": 777,
+    "routes": 11,
+    "callers": [],
+    "screens": 1,
+    "screenFiles": [
+      "apps/web/src/lib/accounting/route-registry.ts"
+    ],
+    "tests": 3,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "accounts-payable",
+    "lines": 2571,
+    "routes": 19,
+    "callers": [
+      "unified-approvals"
+    ],
+    "screens": 1,
+    "screenFiles": [
+      "apps/web/src/lib/accounting/route-registry.ts"
+    ],
+    "tests": 4,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "accounts-receivable",
+    "lines": 1586,
+    "routes": 10,
+    "callers": [],
+    "screens": 2,
+    "screenFiles": [
+      "apps/web/src/lib/accounting/menu.ts",
+      "apps/web/src/lib/accounting/route-registry.ts"
+    ],
+    "tests": 3,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "alerts",
+    "lines": 1704,
+    "routes": 15,
+    "callers": [],
+    "screens": 4,
+    "screenFiles": [
+      "apps/web/src/lib/alerts/alerts.ts",
+      "apps/web/src/lib/backoffice/alerts.ts",
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/screens/owner/OwnerScreens.tsx"
+    ],
+    "tests": 9,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "analytics",
+    "lines": 1236,
+    "routes": 13,
+    "callers": [],
+    "screens": 3,
+    "screenFiles": [
+      "apps/web/src/lib/manager/dashboard-api.ts",
+      "apps/web/src/lib/supervisor/approvals-workspace.ts",
+      "apps/web/src/lib/supervisor/approvals.ts"
+    ],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "approval-requests",
+    "lines": 643,
+    "routes": 4,
+    "callers": [
+      "day-close",
+      "money-exceptions",
+      "orders",
+      "refunds",
+      "stock",
+      "tills"
+    ],
+    "screens": 5,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/screens/backoffice/BackOfficeShell.tsx",
+      "apps/web/src/screens/manager/ApprovalsScreen.tsx",
+      "apps/web/src/screens/manager/TodayScreen.tsx",
+      "apps/web/src/screens/shared/approval-requests.ts"
+    ],
+    "tests": 10,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "attendance",
+    "lines": 1228,
+    "routes": 11,
+    "callers": [
+      "unified-approvals"
+    ],
+    "screens": 6,
+    "screenFiles": [
+      "apps/web/src/lib/manager/dashboard-api.ts",
+      "apps/web/src/lib/manager/staff-api.ts",
+      "apps/web/src/lib/supervisor/approvals-workspace.ts",
+      "apps/web/src/lib/supervisor/approvals.ts",
+      "apps/web/src/lib/supervisor/workforce.ts",
+      "apps/web/src/lib/waiter/me-api.ts"
+    ],
+    "tests": 4,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "audit-timeline",
+    "lines": 297,
+    "routes": 1,
+    "callers": [],
+    "screens": 1,
+    "screenFiles": [
+      "apps/web/src/lib/accounting/route-registry.ts"
+    ],
+    "tests": 2,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "auth",
+    "lines": 3196,
+    "routes": 19,
+    "callers": [
+      "approval-requests",
+      "client-onboarding",
+      "hr",
+      "money-exceptions",
+      "stock"
+    ],
+    "screens": 5,
+    "screenFiles": [
+      "apps/web/src/lib/auth/auth-api.ts",
+      "apps/web/src/screens/backoffice/ForgotPasswordScreen.tsx",
+      "apps/web/src/screens/lock/SetPinScreen.tsx",
+      "apps/web/src/screens/manager/StaffScreen.tsx",
+      "apps/web/src/screens/order/data/order.ts"
+    ],
+    "tests": 66,
+    "ignoredTests": 4,
+    "browserSuites": 2
+  },
+  {
+    "module": "bank-rec",
+    "lines": 1321,
+    "routes": 15,
+    "callers": [],
+    "screens": 2,
+    "screenFiles": [
+      "apps/web/src/lib/accounting/menu.ts",
+      "apps/web/src/lib/accounting/route-registry.ts"
+    ],
+    "tests": 2,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "bg3-reliability",
+    "lines": 277,
+    "routes": 0,
+    "callers": [
+      "accounts-payable",
+      "accounts-receivable",
+      "device-registry",
+      "exports",
+      "inventory",
+      "money-exceptions",
+      "orders",
+      "payments",
+      "payroll",
+      "pos-handoff",
+      "printing",
+      "public-commerce",
+      "receipts",
+      "refunds",
+      "seating",
+      "shifts",
+      "stock",
+      "tills"
+    ],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "billing",
+    "lines": 1217,
+    "routes": 14,
+    "callers": [
+      "client-onboarding",
+      "tenancy"
+    ],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 2,
+    "browserSuites": 0
+  },
+  {
+    "module": "billing-pesapal",
+    "lines": 501,
+    "routes": 4,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "budget",
+    "lines": 1994,
+    "routes": 12,
+    "callers": [],
+    "screens": 1,
+    "screenFiles": [
+      "apps/web/src/lib/accounting/route-registry.ts"
+    ],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "client-onboarding",
+    "lines": 902,
+    "routes": 10,
+    "callers": [],
+    "screens": 3,
+    "screenFiles": [
+      "apps/web/src/lib/manager/invitations-api.ts",
+      "apps/web/src/screens/manager/InvitationsScreen.tsx",
+      "apps/web/src/screens/manager/TillPasswordStep.tsx"
+    ],
+    "tests": 7,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "controlplane",
+    "lines": 1267,
+    "routes": 12,
+    "callers": [
+      "bg3-reliability",
+      "inventory"
+    ],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "dashboards",
+    "lines": 851,
+    "routes": 9,
+    "callers": [],
+    "screens": 3,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/lib/manager/dashboard-api.ts",
+      "apps/web/src/screens/manager/TodayScreen.tsx"
+    ],
+    "tests": 2,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "day-close",
+    "lines": 620,
+    "routes": 7,
+    "callers": [],
+    "screens": 8,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/lib/backoffice/reports.ts",
+      "apps/web/src/screens/backoffice/DayReportScreen.tsx",
+      "apps/web/src/screens/backoffice/ReportScreen.tsx",
+      "apps/web/src/screens/manager/DayCloseScreen.tsx",
+      "apps/web/src/screens/manager/TodayScreen.tsx",
+      "apps/web/src/screens/order/data/exceptions.ts",
+      "apps/web/src/screens/owner/OwnerScreens.tsx"
+    ],
+    "tests": 10,
+    "ignoredTests": 0,
+    "browserSuites": 2
+  },
+  {
+    "module": "device-registry",
+    "lines": 1283,
+    "routes": 10,
+    "callers": [],
+    "screens": 1,
+    "screenFiles": [
+      "apps/web/src/lib/manager/api.ts"
+    ],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "discounts",
+    "lines": 658,
+    "routes": 6,
+    "callers": [
+      "unified-approvals"
+    ],
+    "screens": 4,
+    "screenFiles": [
+      "apps/web/src/lib/manager/dashboard-api.ts",
+      "apps/web/src/lib/supervisor/approvals.ts",
+      "apps/web/src/lib/supervisor/orders.ts",
+      "apps/web/src/screens/order/data/order.ts"
+    ],
+    "tests": 3,
+    "ignoredTests": 0,
+    "browserSuites": 1
+  },
+  {
+    "module": "documents",
+    "lines": 774,
+    "routes": 10,
+    "callers": [
+      "exports"
+    ],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "events",
+    "lines": 1584,
+    "routes": 17,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 4,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "exports",
+    "lines": 573,
+    "routes": 4,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "feedback",
+    "lines": 905,
+    "routes": 12,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "floor",
+    "lines": 616,
+    "routes": 10,
+    "callers": [],
+    "screens": 8,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/resolution.ts",
+      "apps/web/src/lib/manager/operations-api.ts",
+      "apps/web/src/lib/supervisor/floor.ts",
+      "apps/web/src/lib/waiter/floor-api.ts",
+      "apps/web/src/screens/manager/FloorSetupScreen.tsx",
+      "apps/web/src/screens/order/data/order.ts",
+      "apps/web/src/screens/order/data/seating.ts",
+      "apps/web/src/screens/reservations/ReservationsScreen.tsx"
+    ],
+    "tests": 5,
+    "ignoredTests": 0,
+    "browserSuites": 3
+  },
+  {
+    "module": "franchise",
+    "lines": 1357,
+    "routes": 12,
+    "callers": [
+      "unified-approvals"
+    ],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 2,
+    "browserSuites": 0
+  },
+  {
+    "module": "franchise-analytics",
+    "lines": 1897,
+    "routes": 9,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 1,
+    "browserSuites": 0
+  },
+  {
+    "module": "hms-integration",
+    "lines": 898,
+    "routes": 18,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 1,
+    "browserSuites": 0
+  },
+  {
+    "module": "hr",
+    "lines": 2457,
+    "routes": 18,
+    "callers": [],
+    "screens": 5,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/people.ts",
+      "apps/web/src/lib/manager/staff-api.ts",
+      "apps/web/src/screens/manager/StaffScreen.tsx",
+      "apps/web/src/screens/manager/TillPasswordStep.tsx",
+      "apps/web/src/screens/order/data/order.ts"
+    ],
+    "tests": 8,
+    "ignoredTests": 0,
+    "browserSuites": 1
+  },
+  {
+    "module": "inventory",
+    "lines": 541,
+    "routes": 5,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 3,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "kds",
+    "lines": 761,
+    "routes": 6,
+    "callers": [
+      "orders"
+    ],
+    "screens": 3,
+    "screenFiles": [
+      "apps/web/src/screens/kitchen/kitchen-data.ts",
+      "apps/web/src/screens/manager/SettingsScreen.tsx",
+      "apps/web/src/screens/order/data/order.ts"
+    ],
+    "tests": 2,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "ledger",
+    "lines": 1137,
+    "routes": 10,
+    "callers": [
+      "accounts-payable",
+      "accounts-receivable"
+    ],
+    "screens": 1,
+    "screenFiles": [
+      "apps/web/src/lib/accounting/route-registry.ts"
+    ],
+    "tests": 3,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "menu",
+    "lines": 3635,
+    "routes": 42,
+    "callers": [
+      "day-close",
+      "kds",
+      "orders",
+      "stock"
+    ],
+    "screens": 8,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/lib/backoffice/menu.ts",
+      "apps/web/src/lib/waiter/order-api.ts",
+      "apps/web/src/screens/kitchen/KitchenExtras.tsx",
+      "apps/web/src/screens/kitchen/kitchen-data.ts",
+      "apps/web/src/screens/manager/MenuItemScreen.tsx",
+      "apps/web/src/screens/manager/SettingsScreen.tsx",
+      "apps/web/src/screens/order/data/menu.ts"
+    ],
+    "tests": 32,
+    "ignoredTests": 0,
+    "browserSuites": 2
+  },
+  {
+    "module": "merchant-payments",
+    "lines": 404,
+    "routes": 5,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "money-exceptions",
+    "lines": 1136,
+    "routes": 11,
+    "callers": [
+      "orders"
+    ],
+    "screens": 3,
+    "screenFiles": [
+      "apps/web/src/screens/manager/DayCloseScreen.tsx",
+      "apps/web/src/screens/manager/SettingsScreen.tsx",
+      "apps/web/src/screens/order/data/exceptions.ts"
+    ],
+    "tests": 10,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "ops-portal",
+    "lines": 698,
+    "routes": 14,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "orders",
+    "lines": 3459,
+    "routes": 16,
+    "callers": [
+      "day-close",
+      "money-exceptions",
+      "payments",
+      "pos-handoff",
+      "quick-sale",
+      "reservations",
+      "seating",
+      "stock",
+      "tickets"
+    ],
+    "screens": 20,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/orders.ts",
+      "apps/web/src/lib/cashier/payments.ts",
+      "apps/web/src/lib/cashier/refunds.ts",
+      "apps/web/src/lib/cashier/resolution.ts",
+      "apps/web/src/lib/manager/operations-api.ts",
+      "apps/web/src/lib/supervisor/orders.ts",
+      "apps/web/src/lib/waiter/floor-api.ts",
+      "apps/web/src/lib/waiter/order-api.ts",
+      "apps/web/src/lib/waiter/receipt-api.ts",
+      "apps/web/src/screens/floor/Handover.tsx",
+      "apps/web/src/screens/floor/floor-data.ts",
+      "apps/web/src/screens/kitchen/KitchenExtras.tsx",
+      "apps/web/src/screens/manager/DayCloseScreen.tsx",
+      "apps/web/src/screens/order/data/exceptions.ts",
+      "apps/web/src/screens/order/data/order.ts",
+      "apps/web/src/screens/order/data/printing.ts",
+      "apps/web/src/screens/order/data/seating.ts",
+      "apps/web/src/screens/printing/PrintQueueScreen.tsx",
+      "apps/web/src/screens/receipts/ReceiptsScreen.tsx",
+      "apps/web/src/screens/team/TeamScreen.tsx"
+    ],
+    "tests": 59,
+    "ignoredTests": 0,
+    "browserSuites": 7
+  },
+  {
+    "module": "payments",
+    "lines": 1831,
+    "routes": 12,
+    "callers": [],
+    "screens": 5,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/orders.ts",
+      "apps/web/src/lib/cashier/payments.ts",
+      "apps/web/src/lib/supervisor/orders.ts",
+      "apps/web/src/screens/order/data/exceptions.ts",
+      "apps/web/src/screens/order/data/order.ts"
+    ],
+    "tests": 27,
+    "ignoredTests": 0,
+    "browserSuites": 6
+  },
+  {
+    "module": "payroll",
+    "lines": 1176,
+    "routes": 15,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 6,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "pos-handoff",
+    "lines": 1639,
+    "routes": 6,
+    "callers": [],
+    "screens": 4,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/resolution.ts",
+      "apps/web/src/lib/supervisor/orders.ts",
+      "apps/web/src/screens/order/data/order.ts",
+      "apps/web/src/screens/order/data/seating.ts"
+    ],
+    "tests": 8,
+    "ignoredTests": 0,
+    "browserSuites": 1
+  },
+  {
+    "module": "printing",
+    "lines": 977,
+    "routes": 11,
+    "callers": [
+      "orders"
+    ],
+    "screens": 1,
+    "screenFiles": [
+      "apps/web/src/screens/order/data/printing.ts"
+    ],
+    "tests": 6,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "public-commerce",
+    "lines": 1049,
+    "routes": 19,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "public-commerce-payments",
+    "lines": 235,
+    "routes": 5,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 0,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "quick-sale",
+    "lines": 790,
+    "routes": 1,
+    "callers": [
+      "tills"
+    ],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 3,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "receipts",
+    "lines": 668,
+    "routes": 4,
+    "callers": [],
+    "screens": 3,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/receipts.ts",
+      "apps/web/src/lib/waiter/receipt-api.ts",
+      "apps/web/src/screens/order/data/order.ts"
+    ],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "recipes",
+    "lines": 804,
+    "routes": 7,
+    "callers": [],
+    "screens": 2,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/stock.ts",
+      "apps/web/src/screens/manager/MenuItemScreen.tsx"
+    ],
+    "tests": 22,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "refunds",
+    "lines": 896,
+    "routes": 8,
+    "callers": [
+      "unified-approvals"
+    ],
+    "screens": 4,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/refunds.ts",
+      "apps/web/src/lib/supervisor/approvals.ts",
+      "apps/web/src/lib/supervisor/orders.ts",
+      "apps/web/src/screens/receipts/MoneyToSendBack.tsx"
+    ],
+    "tests": 11,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "reliability",
+    "lines": 1201,
+    "routes": 7,
+    "callers": [
+      "bg3-reliability"
+    ],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "reports",
+    "lines": 3472,
+    "routes": 29,
+    "callers": [
+      "exports"
+    ],
+    "screens": 2,
+    "screenFiles": [
+      "apps/web/src/lib/manager/api.ts",
+      "apps/web/src/lib/manager/reports-api.ts"
+    ],
+    "tests": 2,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "reservations",
+    "lines": 1449,
+    "routes": 13,
+    "callers": [],
+    "screens": 5,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/floor-api.ts",
+      "apps/web/src/lib/manager/operations-api.ts",
+      "apps/web/src/lib/supervisor/reservations.ts",
+      "apps/web/src/lib/waiter/floor-api.ts",
+      "apps/web/src/lib/waiter/reservation-api.ts"
+    ],
+    "tests": 11,
+    "ignoredTests": 0,
+    "browserSuites": 2
+  },
+  {
+    "module": "seating",
+    "lines": 1590,
+    "routes": 20,
+    "callers": [
+      "floor"
+    ],
+    "screens": 4,
+    "screenFiles": [
+      "apps/web/src/screens/floor/floor-data.ts",
+      "apps/web/src/screens/manager/FloorSetupScreen.tsx",
+      "apps/web/src/screens/manager/SettingsScreen.tsx",
+      "apps/web/src/screens/order/data/seating.ts"
+    ],
+    "tests": 10,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "settings",
+    "lines": 881,
+    "routes": 14,
+    "callers": [],
+    "screens": 9,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/lib/manager/settings-api.ts",
+      "apps/web/src/screens/backoffice/ReportScreen.tsx",
+      "apps/web/src/screens/manager/DayCloseScreen.tsx",
+      "apps/web/src/screens/manager/SettingsScreen.tsx",
+      "apps/web/src/screens/manager/TodayScreen.tsx",
+      "apps/web/src/screens/order/data/exceptions.ts",
+      "apps/web/src/screens/reservations/ReservationsScreen.tsx",
+      "apps/web/src/screens/shared/useBusinessDay.ts"
+    ],
+    "tests": 10,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "shifts",
+    "lines": 563,
+    "routes": 6,
+    "callers": [],
+    "screens": 7,
+    "screenFiles": [
+      "apps/web/src/lib/auth/auth-api.ts",
+      "apps/web/src/lib/cashier/api.ts",
+      "apps/web/src/lib/cashier/shifts.ts",
+      "apps/web/src/lib/waiter/me-api.ts",
+      "apps/web/src/screens/lock/LockScreen.tsx",
+      "apps/web/src/screens/lock/ShiftStartScreen.tsx",
+      "apps/web/src/screens/team/TeamScreen.tsx"
+    ],
+    "tests": 11,
+    "ignoredTests": 0,
+    "browserSuites": 2
+  },
+  {
+    "module": "staff-alerts",
+    "lines": 445,
+    "routes": 5,
+    "callers": [
+      "approval-requests",
+      "day-close",
+      "money-exceptions",
+      "orders",
+      "printing",
+      "stock"
+    ],
+    "screens": 4,
+    "screenFiles": [
+      "apps/web/src/lib/alerts/alerts.ts",
+      "apps/web/src/lib/backoffice/alerts.ts",
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/screens/owner/OwnerScreens.tsx"
+    ],
+    "tests": 8,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "staff-insights",
+    "lines": 985,
+    "routes": 10,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "stock",
+    "lines": 5183,
+    "routes": 38,
+    "callers": [
+      "day-close",
+      "menu",
+      "orders",
+      "recipes",
+      "settings"
+    ],
+    "screens": 16,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/lib/backoffice/stock.ts",
+      "apps/web/src/screens/accountant/CostsScreen.tsx",
+      "apps/web/src/screens/accountant/PurchasesScreen.tsx",
+      "apps/web/src/screens/backoffice/ReportScreen.tsx",
+      "apps/web/src/screens/kitchen/KitchenExtras.tsx",
+      "apps/web/src/screens/kitchen/kitchen-data.ts",
+      "apps/web/src/screens/manager/DayCloseScreen.tsx",
+      "apps/web/src/screens/manager/MenuItemScreen.tsx",
+      "apps/web/src/screens/manager/SettingsScreen.tsx",
+      "apps/web/src/screens/manager/StockActionsScreens.tsx",
+      "apps/web/src/screens/manager/StockScreen.tsx",
+      "apps/web/src/screens/manager/StoresSetupScreen.tsx",
+      "apps/web/src/screens/manager/WasteReportScreen.tsx",
+      "apps/web/src/screens/order/data/menu.ts",
+      "apps/web/src/screens/store/stock-data.ts"
+    ],
+    "tests": 21,
+    "ignoredTests": 0,
+    "browserSuites": 1
+  },
+  {
+    "module": "tenancy",
+    "lines": 688,
+    "routes": 10,
+    "callers": [],
+    "screens": 3,
+    "screenFiles": [
+      "apps/web/src/lib/backoffice/branches.ts",
+      "apps/web/src/screens/backoffice/ReportScreen.tsx",
+      "apps/web/src/screens/manager/StaffScreen.tsx"
+    ],
+    "tests": 32,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "tickets",
+    "lines": 393,
+    "routes": 7,
+    "callers": [],
+    "screens": 5,
+    "screenFiles": [
+      "apps/web/src/screens/floor/floor-data.ts",
+      "apps/web/src/screens/manager/DayCloseScreen.tsx",
+      "apps/web/src/screens/manager/SettingsScreen.tsx",
+      "apps/web/src/screens/order/data/order.ts",
+      "apps/web/src/screens/ready/ReadyScreen.tsx"
+    ],
+    "tests": 2,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "tills",
+    "lines": 804,
+    "routes": 6,
+    "callers": [],
+    "screens": 5,
+    "screenFiles": [
+      "apps/web/src/lib/cashier/api.ts",
+      "apps/web/src/lib/cashier/tills.ts",
+      "apps/web/src/screens/manager/DayCloseScreen.tsx",
+      "apps/web/src/screens/order/data/exceptions.ts",
+      "apps/web/src/screens/order/data/order.ts"
+    ],
+    "tests": 15,
+    "ignoredTests": 0,
+    "browserSuites": 1
+  },
+  {
+    "module": "unified-approvals",
+    "lines": 1149,
+    "routes": 3,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  },
+  {
+    "module": "workforce",
+    "lines": 983,
+    "routes": 11,
+    "callers": [],
+    "screens": 0,
+    "screenFiles": [],
+    "tests": 1,
+    "ignoredTests": 0,
+    "browserSuites": 0
+  }
+]

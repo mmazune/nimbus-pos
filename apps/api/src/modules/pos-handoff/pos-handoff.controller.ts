@@ -20,7 +20,7 @@ import {
 } from './dto';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 
 /**
  * BG4.B — POS Order Handoff Operations.
@@ -42,7 +42,7 @@ import { Bg3ReliabilityService } from '../bg3-reliability';
 export class PosHandoffController {
     constructor(
         private readonly handoff: PosHandoffService,
-        private readonly bg3: Bg3ReliabilityService,
+        private readonly writeGuard: WriteGuardService,
     ) { }
 
     // ── C) Merge two orders — registered first so `merge` is treated as
@@ -58,7 +58,7 @@ export class PosHandoffController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'pos.orders.merge',
@@ -93,7 +93,7 @@ export class PosHandoffController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'pos.orders.split-bill',
@@ -128,7 +128,7 @@ export class PosHandoffController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'pos.orders.split-items',
@@ -163,7 +163,7 @@ export class PosHandoffController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'pos.orders.transfer-table',
@@ -198,7 +198,7 @@ export class PosHandoffController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'pos.orders.transfer-server',
@@ -233,7 +233,7 @@ export class PosHandoffController {
     ) {
         const ctx = (req as { branchContext?: { branchId: string; organizationId: string } })
             .branchContext!;
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'pos.orders.move-items',

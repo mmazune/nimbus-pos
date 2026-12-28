@@ -11,7 +11,7 @@ import {
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { Permissions, CurrentUser, RequireBranchContext } from '../../common/decorators';
 import { PublicCommerceService } from './public-commerce.service';
-import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
+import { WriteGuardService, WRITE_CATEGORY } from '../write-guard';
 import {
     UpdatePublicProfileDto,
     CreatePublicEventDto,
@@ -136,7 +136,7 @@ export class MerchantCommerceController {
 export class PublicCommerceController {
     constructor(
         private readonly service: PublicCommerceService,
-        private readonly bg3: Bg3ReliabilityService,
+        private readonly writeGuard: WriteGuardService,
     ) { }
 
     @Get('plans')
@@ -215,13 +215,13 @@ export class PublicCommerceController {
 
     @Post('reservations/hold')
     async holdReservation(@Body() dto: HoldReservationDto, @Req() req: Request) {
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'public.reservations.hold',
                 routeMethod: 'POST',
                 routePath: '/api/public/reservations/hold',
-                category: BG3_CATEGORY.PUBLIC_BOOKING,
+                category: WRITE_CATEGORY.PUBLIC_BOOKING,
                 idempotencyMode: 'optional',
                 fingerprintSource: dto,
                 orgId: null,
@@ -233,13 +233,13 @@ export class PublicCommerceController {
 
     @Post('reservations/confirm')
     async confirmReservation(@Body() dto: ConfirmReservationDto, @Req() req: Request) {
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'public.reservations.confirm',
                 routeMethod: 'POST',
                 routePath: '/api/public/reservations/confirm',
-                category: BG3_CATEGORY.PUBLIC_BOOKING,
+                category: WRITE_CATEGORY.PUBLIC_BOOKING,
                 idempotencyMode: 'optional',
                 fingerprintSource: dto,
                 orgId: null,
@@ -251,13 +251,13 @@ export class PublicCommerceController {
 
     @Post('event-bookings/hold')
     async holdEventBooking(@Body() dto: HoldEventBookingDto, @Req() req: Request) {
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'public.event-bookings.hold',
                 routeMethod: 'POST',
                 routePath: '/api/public/event-bookings/hold',
-                category: BG3_CATEGORY.PUBLIC_BOOKING,
+                category: WRITE_CATEGORY.PUBLIC_BOOKING,
                 idempotencyMode: 'optional',
                 fingerprintSource: dto,
                 orgId: null,
@@ -269,13 +269,13 @@ export class PublicCommerceController {
 
     @Post('event-bookings/confirm')
     async confirmEventBooking(@Body() dto: ConfirmEventBookingDto, @Req() req: Request) {
-        return this.bg3.guard(
+        return this.writeGuard.guard(
             {
                 req,
                 scope: 'public.event-bookings.confirm',
                 routeMethod: 'POST',
                 routePath: '/api/public/event-bookings/confirm',
-                category: BG3_CATEGORY.PUBLIC_BOOKING,
+                category: WRITE_CATEGORY.PUBLIC_BOOKING,
                 idempotencyMode: 'optional',
                 fingerprintSource: dto,
                 orgId: null,

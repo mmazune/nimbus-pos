@@ -1,5 +1,5 @@
 import { keyed } from '../../common/idempotent/keyed';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 import { Body, Controller, Get, HttpCode, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { Request } from 'express';
 import {
@@ -92,7 +92,7 @@ export class MoneyExceptionsController {
   constructor(
     private readonly svc: MoneyExceptionsService,
     // T13 phases 1 and 3: payment writes take an Idempotency-Key.
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Post('pos/orders/:id/open-item')
@@ -135,7 +135,7 @@ export class MoneyExceptionsController {
   @Post('pos/orders/:id/tip')
   @Permissions('pos:payment:create')
   tip(@Param('id') id: string, @Body() dto: TipDto, @CurrentUser() u: Me, @Req() req: Request) {
-    return keyed(this.bg3, req, 'pos.tip', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.tip', { id, dto }, () =>
       this.svc.tip(ctx(req), me(u), id, dto),
     );
   }
@@ -148,7 +148,7 @@ export class MoneyExceptionsController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'pos.payment.pending', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.payment.pending', { id, dto }, () =>
       this.svc.pendingPayment(ctx(req), me(u), id, dto),
     );
   }
@@ -162,7 +162,7 @@ export class MoneyExceptionsController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'pos.payment.confirm-pending', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.payment.confirm-pending', { id, dto }, () =>
       this.svc.confirmPending(ctx(req), me(u), id, dto.reference),
     );
   }
@@ -178,7 +178,7 @@ export class MoneyExceptionsController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'pos.payment.cancel-pending', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.payment.cancel-pending', { id, dto }, () =>
       this.svc.cancelPending(ctx(req), me(u), id, dto.reason),
     );
   }
@@ -193,7 +193,7 @@ export class MoneyExceptionsController {
     @CurrentUser() u: Me,
     @Req() req: Request,
   ) {
-    return keyed(this.bg3, req, 'pos.payment.change-method', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.payment.change-method', { id, dto }, () =>
       this.svc.changeMethod(ctx(req), me(u), id, dto),
     );
   }

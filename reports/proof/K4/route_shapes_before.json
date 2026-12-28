@@ -1,0 +1,4147 @@
+{
+ "recordedAt": "2026-12-28T04:37:40.699Z",
+ "note": "K4 before-snapshot: GET answers as the demo venue owner; fields are paths",
+ "getRoutesWalked": 302,
+ "answered200": 173,
+ "answersWithFields": 263,
+ "routes": [
+  "DELETE /api/documents/:id",
+  "DELETE /api/finance/demand-calendar/:id",
+  "DELETE /api/pos/orders/:id/items/:itemId",
+  "GET /api/accounting/accounts",
+  "GET /api/accounting/ap/aging",
+  "GET /api/accounting/ap/bills",
+  "GET /api/accounting/ap/bills/:id",
+  "GET /api/accounting/ap/credit-notes",
+  "GET /api/accounting/ap/payments",
+  "GET /api/accounting/ap/recurring-profiles",
+  "GET /api/accounting/ap/reminders",
+  "GET /api/accounting/ap/suppliers",
+  "GET /api/accounting/ap/suppliers/:id",
+  "GET /api/accounting/ar/accounts",
+  "GET /api/accounting/ar/accounts/:id",
+  "GET /api/accounting/ar/aging",
+  "GET /api/accounting/ar/credit-notes",
+  "GET /api/accounting/ar/invoices",
+  "GET /api/accounting/ar/invoices/:id",
+  "GET /api/accounting/bank-accounts",
+  "GET /api/accounting/bank-statements",
+  "GET /api/accounting/bank-statements/:id",
+  "GET /api/accounting/cost-centers",
+  "GET /api/accounting/journals",
+  "GET /api/accounting/journals/:id",
+  "GET /api/accounting/period-close-runs",
+  "GET /api/accounting/periods",
+  "GET /api/accounting/posting-errors",
+  "GET /api/accounting/posting-errors/:id",
+  "GET /api/accounting/posting-runs",
+  "GET /api/accounting/posting-source-maps",
+  "GET /api/accounting/reconciliation",
+  "GET /api/accounting/reconciliation/:id",
+  "GET /api/accounting/tax-config",
+  "GET /api/alerts",
+  "GET /api/alerts/channels",
+  "GET /api/alerts/counts",
+  "GET /api/alerts/deliveries",
+  "GET /api/alerts/digests",
+  "GET /api/alerts/kinds",
+  "GET /api/alerts/mine",
+  "GET /api/alerts/needs-you",
+  "GET /api/alerts/rules",
+  "GET /api/analytics/anomalies",
+  "GET /api/analytics/anomalies/:id",
+  "GET /api/analytics/anomaly-rules",
+  "GET /api/analytics/anomaly-rules/:id",
+  "GET /api/analytics/risk-dashboard",
+  "GET /api/analytics/staff-risk/:userId",
+  "GET /api/analytics/thresholds",
+  "GET /api/approval-requests",
+  "GET /api/approval-requests/:id",
+  "GET /api/approvals",
+  "GET /api/approvals/:id",
+  "GET /api/areas",
+  "GET /api/audit/timeline",
+  "GET /api/auth/_perm-test",
+  "GET /api/auth/me",
+  "GET /api/auth/sessions",
+  "GET /api/auth/users/:id/quick-pin-status",
+  "GET /api/billing",
+  "GET /api/billing/pesapal/callback",
+  "GET /api/billing/plans",
+  "GET /api/branch-test",
+  "GET /api/branches",
+  "GET /api/branches/:branchId",
+  "GET /api/cost-changes",
+  "GET /api/cost/items",
+  "GET /api/cost/items/:id",
+  "GET /api/cost/no-cost",
+  "GET /api/dash/low-stock",
+  "GET /api/dash/manager",
+  "GET /api/dash/open-orders",
+  "GET /api/dash/owner",
+  "GET /api/dash/payment-mix",
+  "GET /api/dash/snapshots",
+  "GET /api/dash/today-summary",
+  "GET /api/day-close",
+  "GET /api/day-close/report",
+  "GET /api/dev/admins",
+  "GET /api/dev/api-keys",
+  "GET /api/dev/usage",
+  "GET /api/dev/webhooks",
+  "GET /api/devices",
+  "GET /api/devices/:id",
+  "GET /api/devices/:id/history",
+  "GET /api/devices/printers/routes",
+  "GET /api/documents",
+  "GET /api/documents/:id",
+  "GET /api/documents/:id/download",
+  "GET /api/documents/:id/links",
+  "GET /api/documents/storage-config",
+  "GET /api/events",
+  "GET /api/events/:id",
+  "GET /api/events/:id/bookings",
+  "GET /api/events/:id/ticket-classes",
+  "GET /api/events/bookings/:bookingId",
+  "GET /api/events/portal/:portalKey",
+  "GET /api/events/upcoming",
+  "GET /api/exports",
+  "GET /api/exports/:id",
+  "GET /api/exports/:id/download",
+  "GET /api/feedback",
+  "GET /api/feedback/:id",
+  "GET /api/feedback/nps-summary",
+  "GET /api/feedback/public/token/:token",
+  "GET /api/feedback/requests",
+  "GET /api/feedback/tags",
+  "GET /api/finance/budgets",
+  "GET /api/finance/budgets/:id",
+  "GET /api/finance/demand-calendar",
+  "GET /api/finance/demand-calendar/:id",
+  "GET /api/finance/procurement-suggestions",
+  "GET /api/flags",
+  "GET /api/flags/:key",
+  "GET /api/flags/audit",
+  "GET /api/floor-plans",
+  "GET /api/floor-plans/:id",
+  "GET /api/floor/availability",
+  "GET /api/floor/state",
+  "GET /api/franchise/budgets",
+  "GET /api/franchise/consolidated-finance",
+  "GET /api/franchise/digests",
+  "GET /api/franchise/drilldown",
+  "GET /api/franchise/financial-comparison",
+  "GET /api/franchise/forecast",
+  "GET /api/franchise/overview",
+  "GET /api/franchise/procurement-pressure",
+  "GET /api/franchise/rankings",
+  "GET /api/franchise/scorecards",
+  "GET /api/franchise/transfers",
+  "GET /api/franchise/transfers/:id",
+  "GET /api/franchise/waste-benchmarks",
+  "GET /api/handovers",
+  "GET /api/happy-hours",
+  "GET /api/health",
+  "GET /api/hms/access-logs",
+  "GET /api/hms/accounting/accounts",
+  "GET /api/hms/accounting/invoices",
+  "GET /api/hms/accounting/vendor-bills",
+  "GET /api/hms/branches",
+  "GET /api/hms/event-bookings",
+  "GET /api/hms/events",
+  "GET /api/hms/inventory",
+  "GET /api/hms/menu",
+  "GET /api/hms/orders",
+  "GET /api/hms/orders/:id",
+  "GET /api/hms/organization",
+  "GET /api/hms/payments",
+  "GET /api/hms/refunds",
+  "GET /api/hms/reservations",
+  "GET /api/hms/sales/summary",
+  "GET /api/hms/shifts",
+  "GET /api/hms/whoami",
+  "GET /api/hr/attendance",
+  "GET /api/hr/attendance/policies",
+  "GET /api/hr/compensation-profiles",
+  "GET /api/hr/contracts",
+  "GET /api/hr/employees",
+  "GET /api/hr/employees/:id",
+  "GET /api/hr/employees/:id/credential-reset",
+  "GET /api/hr/frontline-staff/:id/quick-pin-status",
+  "GET /api/hr/leave",
+  "GET /api/hr/positions",
+  "GET /api/hr/shift-swaps",
+  "GET /api/inventory/batches",
+  "GET /api/inventory/items",
+  "GET /api/inventory/items/:id",
+  "GET /api/inventory/items/:id/batches",
+  "GET /api/inventory/levels",
+  "GET /api/inventory/recipes/:menuItemId",
+  "GET /api/inventory/recipes/:menuItemId/cost",
+  "GET /api/kds/queue",
+  "GET /api/kds/ready",
+  "GET /api/kds/sla-config/:station",
+  "GET /api/kds/stations",
+  "GET /api/maintenance-windows",
+  "GET /api/maintenance-windows/:id",
+  "GET /api/me",
+  "GET /api/menu/availability",
+  "GET /api/menu/availability/stock",
+  "GET /api/menu/availability/unavailable",
+  "GET /api/menu/availability/yesterday",
+  "GET /api/menu/browse-groups",
+  "GET /api/menu/browse-groups/:id",
+  "GET /api/menu/browse-groups/:id/subgroups",
+  "GET /api/menu/catalog",
+  "GET /api/menu/categories",
+  "GET /api/menu/categories/:id",
+  "GET /api/menu/items",
+  "GET /api/menu/items/:id",
+  "GET /api/menu/items/:id/modifier-groups",
+  "GET /api/menu/items/:id/servings",
+  "GET /api/menu/modifier-groups",
+  "GET /api/menu/modifier-groups/:id",
+  "GET /api/menu/modifier-groups/:id/options",
+  "GET /api/menu/navigation",
+  "GET /api/menu/tax-categories",
+  "GET /api/menu/tax-categories/:id",
+  "GET /api/menu/workspace",
+  "GET /api/merchant/payments/status",
+  "GET /api/onboarding/invitations",
+  "GET /api/onboarding/status",
+  "GET /api/ops/customers",
+  "GET /api/ops/customers/:orgId",
+  "GET /api/ops/merchant-payments/status",
+  "GET /api/ops/onboarding/pipeline",
+  "GET /api/ops/plans",
+  "GET /api/ops/plans/:id/subscribers",
+  "GET /api/ops/subscriptions/due",
+  "GET /api/ops/subscriptions/grace-period",
+  "GET /api/ops/support/sessions",
+  "GET /api/orgs",
+  "GET /api/orgs/:orgId",
+  "GET /api/orgs/:orgId/branches/:branchId/memberships",
+  "GET /api/owner/live",
+  "GET /api/payments/intents/:intentId",
+  "GET /api/payments/intents/:intentId/status",
+  "GET /api/payments/manual-reference",
+  "GET /api/payments/manual-reference/:paymentId",
+  "GET /api/payroll/adjustments",
+  "GET /api/payroll/components",
+  "GET /api/payroll/my-slips",
+  "GET /api/payroll/my-slips/:id",
+  "GET /api/payroll/payslips",
+  "GET /api/payroll/payslips/:id",
+  "GET /api/payroll/runs",
+  "GET /api/payroll/runs/:id",
+  "GET /api/payroll/slips",
+  "GET /api/payroll/slips/:id",
+  "GET /api/pos/discounts/:id",
+  "GET /api/pos/discounts/pending",
+  "GET /api/pos/orders",
+  "GET /api/pos/orders/:id",
+  "GET /api/pos/orders/:id/bill",
+  "GET /api/pos/orders/:id/discounts",
+  "GET /api/pos/orders/:id/payments",
+  "GET /api/pos/orders/:id/refunds",
+  "GET /api/pos/refunds/:id",
+  "GET /api/pos/refunds/awaiting-reference",
+  "GET /api/print-jobs",
+  "GET /api/print/bills/:id",
+  "GET /api/print/receipts/:orderId",
+  "GET /api/public/events",
+  "GET /api/public/events/:slug",
+  "GET /api/public/payments/callback",
+  "GET /api/public/plans",
+  "GET /api/public/restaurants",
+  "GET /api/public/restaurants/:slug",
+  "GET /api/public/restaurants/:slug/availability",
+  "GET /api/public/restaurants/:slug/events",
+  "GET /api/receipts/:id",
+  "GET /api/receipts/:id/history",
+  "GET /api/report-book",
+  "GET /api/report-book/:key",
+  "GET /api/reports",
+  "GET /api/reports/:id",
+  "GET /api/reports/catalog",
+  "GET /api/reports/exports/:id/download",
+  "GET /api/reservations",
+  "GET /api/reservations/:id",
+  "GET /api/reservations/:id/deposits",
+  "GET /api/reservations/:id/events",
+  "GET /api/reservations/upcoming",
+  "GET /api/settings",
+  "GET /api/settings/currency",
+  "GET /api/settings/exchange-rates",
+  "GET /api/settings/platform-access",
+  "GET /api/settings/rounding",
+  "GET /api/settings/tax-matrix",
+  "GET /api/shifts/:id",
+  "GET /api/shifts/:id/summary",
+  "GET /api/shifts/active",
+  "GET /api/shifts/on-now",
+  "GET /api/staff/awards",
+  "GET /api/staff/insights",
+  "GET /api/staff/insights/:employeeId",
+  "GET /api/staff/promotion-suggestions",
+  "GET /api/staff/weights",
+  "GET /api/stock-counts/:id",
+  "GET /api/stock/count-tasks",
+  "GET /api/stock/levels",
+  "GET /api/stock/movements",
+  "GET /api/stock/servings-left",
+  "GET /api/store-requests",
+  "GET /api/stores",
+  "GET /api/stores/:storeId/suggestion",
+  "GET /api/stream/kds",
+  "GET /api/stream/metrics",
+  "GET /api/stream/payments",
+  "GET /api/support/sessions",
+  "GET /api/sync/conflicts",
+  "GET /api/sync/jobs",
+  "GET /api/sync/jobs/:id",
+  "GET /api/tables",
+  "GET /api/tables/:id",
+  "GET /api/thresholds",
+  "GET /api/tills/:id",
+  "GET /api/tills/:id/summary",
+  "GET /api/tills/active",
+  "GET /api/to-buy",
+  "GET /api/training/sessions",
+  "GET /api/workforce/coverage-gaps",
+  "GET /api/workforce/coverage-rules",
+  "GET /api/workforce/roster",
+  "GET /api/workforce/schedules",
+  "GET /api/workforce/schedules/:id",
+  "GET /api/workforce/templates",
+  "PATCH /api/accounting/ap/recurring-profiles/:id",
+  "PATCH /api/accounting/periods/:id/close",
+  "PATCH /api/accounting/periods/:id/lock",
+  "PATCH /api/accounting/periods/:id/open",
+  "PATCH /api/accounting/posting-errors/:id/dismiss",
+  "PATCH /api/accounting/posting-errors/:id/resolve",
+  "PATCH /api/accounting/posting-source-maps/:id",
+  "PATCH /api/accounting/reconciliation/:id/match",
+  "PATCH /api/accounting/reconciliation/:id/skip",
+  "PATCH /api/accounting/tax-config",
+  "PATCH /api/alerts/channels/:id",
+  "PATCH /api/alerts/digests/:id",
+  "PATCH /api/alerts/rules/:id",
+  "PATCH /api/analytics/anomalies/:id/acknowledge",
+  "PATCH /api/analytics/anomalies/:id/resolve",
+  "PATCH /api/analytics/anomaly-rules/:id",
+  "PATCH /api/analytics/thresholds/:id",
+  "PATCH /api/areas/:id",
+  "PATCH /api/auth/users/:id/quick-pin-settings",
+  "PATCH /api/billing/subscription",
+  "PATCH /api/dev/webhooks/:id",
+  "PATCH /api/devices/:id/status",
+  "PATCH /api/devices/terminals/:id/unpair",
+  "PATCH /api/documents/:id/metadata",
+  "PATCH /api/documents/storage-config/:providerType",
+  "PATCH /api/events/:id",
+  "PATCH /api/events/:id/close",
+  "PATCH /api/events/:id/open",
+  "PATCH /api/events/:id/publish",
+  "PATCH /api/events/bookings/:bookingId/cancel",
+  "PATCH /api/feedback/:id/acknowledge",
+  "PATCH /api/feedback/:id/resolve",
+  "PATCH /api/feedback/:id/tag",
+  "PATCH /api/feedback/requests/:id/cancel",
+  "PATCH /api/finance/demand-calendar/:id",
+  "PATCH /api/finance/procurement-suggestions/:id/review",
+  "PATCH /api/flags/:key",
+  "PATCH /api/floor-plans/:id",
+  "PATCH /api/franchise/digests/:id",
+  "PATCH /api/franchise/transfers/:id/status",
+  "PATCH /api/hr/attendance/policies/:id",
+  "PATCH /api/hr/employees/:id",
+  "PATCH /api/hr/frontline-staff/:id/quick-pin/disable",
+  "PATCH /api/hr/frontline-staff/:id/quick-pin/enable",
+  "PATCH /api/hr/leave/:id/review",
+  "PATCH /api/hr/shift-swaps/:id/approve",
+  "PATCH /api/inventory/items/:id",
+  "PATCH /api/kds/sla-config/:station",
+  "PATCH /api/maintenance-windows/:id",
+  "PATCH /api/menu/browse-groups/:groupId/subgroups/:subgroupId",
+  "PATCH /api/menu/browse-groups/:id",
+  "PATCH /api/menu/categories/:id",
+  "PATCH /api/menu/items/:id",
+  "PATCH /api/menu/items/:id/browse",
+  "PATCH /api/menu/items/:id/sold-as",
+  "PATCH /api/menu/items/:itemId/servings/:servingId",
+  "PATCH /api/menu/modifier-groups/:groupId/options/:optionId",
+  "PATCH /api/menu/modifier-groups/:id",
+  "PATCH /api/menu/tax-categories/:id",
+  "PATCH /api/merchant/booking-settings",
+  "PATCH /api/merchant/events/:id",
+  "PATCH /api/merchant/events/:id/capacity",
+  "PATCH /api/merchant/events/:id/pricing",
+  "PATCH /api/merchant/events/:id/publish",
+  "PATCH /api/merchant/payments/config",
+  "PATCH /api/merchant/payments/pesapal/config",
+  "PATCH /api/merchant/public-profile",
+  "PATCH /api/merchant/public-profile/publish",
+  "PATCH /api/onboarding/business-profile",
+  "PATCH /api/onboarding/invitations/:id/revoke",
+  "PATCH /api/onboarding/settings",
+  "PATCH /api/ops/plans/:id",
+  "PATCH /api/ops/plans/:id/status",
+  "PATCH /api/ops/support/sessions/:id/close",
+  "PATCH /api/payroll/runs/:id/approve",
+  "PATCH /api/payroll/runs/:id/pay",
+  "PATCH /api/pos/orders/:id/items/:itemId",
+  "PATCH /api/reservations/:id/assign-table",
+  "PATCH /api/reservations/:id/cancel",
+  "PATCH /api/reservations/:id/confirm",
+  "PATCH /api/reservations/:id/no-show",
+  "PATCH /api/reservations/:id/seat",
+  "PATCH /api/settings",
+  "PATCH /api/staff/promotion-suggestions/:id/decision",
+  "PATCH /api/staff/weights",
+  "PATCH /api/stock/items/:id",
+  "PATCH /api/support/sessions/:id/close",
+  "PATCH /api/sync/conflicts/:id/resolve",
+  "PATCH /api/tables/:id",
+  "PATCH /api/tables/:id/seats",
+  "PATCH /api/tables/:id/status",
+  "PATCH /api/thresholds",
+  "PATCH /api/workforce/schedules/:id/archive",
+  "PATCH /api/workforce/schedules/:id/publish",
+  "POST /api/accounting/accounts",
+  "POST /api/accounting/ap/bills",
+  "POST /api/accounting/ap/bills/:id/approve",
+  "POST /api/accounting/ap/credit-notes",
+  "POST /api/accounting/ap/payments",
+  "POST /api/accounting/ap/recurring-profiles",
+  "POST /api/accounting/ap/recurring-profiles/:id/generate-bill",
+  "POST /api/accounting/ap/reminders/:id/dismiss",
+  "POST /api/accounting/ap/reminders/generate",
+  "POST /api/accounting/ap/suppliers",
+  "POST /api/accounting/ar/accounts",
+  "POST /api/accounting/ar/credit-notes",
+  "POST /api/accounting/ar/invoices",
+  "POST /api/accounting/ar/receipts",
+  "POST /api/accounting/bank-accounts",
+  "POST /api/accounting/bank-statements/import",
+  "POST /api/accounting/cost-centers",
+  "POST /api/accounting/journals",
+  "POST /api/accounting/journals/:id/reverse",
+  "POST /api/accounting/manual-bank-entries",
+  "POST /api/accounting/periods",
+  "POST /api/accounting/posting/replay",
+  "POST /api/accounting/reconciliation",
+  "POST /api/accounting/reconciliation/:id/complete",
+  "POST /api/alerts/:id/seen",
+  "POST /api/alerts/channels",
+  "POST /api/alerts/deliveries/:id/retry",
+  "POST /api/alerts/digests",
+  "POST /api/alerts/digests/:id/run",
+  "POST /api/alerts/rules",
+  "POST /api/alerts/test",
+  "POST /api/analytics/anomalies/recalculate",
+  "POST /api/analytics/anomaly-rules",
+  "POST /api/approval-requests/:id/decide",
+  "POST /api/approval-requests/:id/pin",
+  "POST /api/approvals/:id/decide",
+  "POST /api/areas",
+  "POST /api/areas/:id/put-away",
+  "POST /api/areas/:id/tables",
+  "POST /api/areas/:id/tabs",
+  "POST /api/auth/force-password-change",
+  "POST /api/auth/forgot-password",
+  "POST /api/auth/invitations/accept",
+  "POST /api/auth/login",
+  "POST /api/auth/logout",
+  "POST /api/auth/logout-all",
+  "POST /api/auth/pin-login",
+  "POST /api/auth/pin-setup",
+  "POST /api/auth/pin-setup/check",
+  "POST /api/auth/quick-pin-login",
+  "POST /api/auth/refresh",
+  "POST /api/auth/reset-password",
+  "POST /api/auth/users/:id/issue-quick-pin",
+  "POST /api/auth/users/:id/reset-quick-pin",
+  "POST /api/billing/pesapal/checkout-session",
+  "POST /api/billing/pesapal/ipn",
+  "POST /api/billing/pesapal/reconcile-status",
+  "POST /api/dash/kpi/refresh",
+  "POST /api/day-close",
+  "POST /api/deliveries",
+  "POST /api/dev/api-keys",
+  "POST /api/dev/api-keys/:id/revoke",
+  "POST /api/dev/webhooks",
+  "POST /api/devices/activate",
+  "POST /api/devices/kds/register",
+  "POST /api/devices/printers/routes",
+  "POST /api/devices/terminals/pair",
+  "POST /api/documents/:id/link",
+  "POST /api/documents/upload",
+  "POST /api/events",
+  "POST /api/events/:id/bookings",
+  "POST /api/events/:id/ticket-classes",
+  "POST /api/events/bookings/:bookingId/tickets/issue",
+  "POST /api/events/tickets/:ticketId/check-in",
+  "POST /api/exports",
+  "POST /api/feedback/public",
+  "POST /api/feedback/requests",
+  "POST /api/finance/budgets",
+  "POST /api/finance/budgets/:id/update-actuals",
+  "POST /api/finance/demand-calendar",
+  "POST /api/flags",
+  "POST /api/floor-plans",
+  "POST /api/franchise/consolidated-finance/generate",
+  "POST /api/franchise/digests",
+  "POST /api/franchise/rankings/generate",
+  "POST /api/franchise/rankings/generate-deep",
+  "POST /api/franchise/scorecards/generate",
+  "POST /api/franchise/transfers",
+  "POST /api/franchise/waste-benchmarks/generate",
+  "POST /api/handovers",
+  "POST /api/handovers/:id/accept",
+  "POST /api/handovers/:id/cancel",
+  "POST /api/handovers/:id/decline",
+  "POST /api/happy-hours",
+  "POST /api/hr/attendance/clock",
+  "POST /api/hr/attendance/policies",
+  "POST /api/hr/compensation-profiles",
+  "POST /api/hr/contracts",
+  "POST /api/hr/employees",
+  "POST /api/hr/employees/:id/credential-reset",
+  "POST /api/hr/employees/:id/credential-reset/complete-on-till",
+  "POST /api/hr/frontline-staff/:id/quick-pin/reset",
+  "POST /api/hr/frontline-staff/onboard",
+  "POST /api/hr/leave",
+  "POST /api/hr/positions",
+  "POST /api/hr/shift-swaps",
+  "POST /api/idempotency/inspect",
+  "POST /api/inventory/adjustments",
+  "POST /api/inventory/batches",
+  "POST /api/inventory/items",
+  "POST /api/inventory/recipes/:menuItemId",
+  "POST /api/kds/tickets/:id/collected",
+  "POST /api/kds/tickets/:id/mark-ready",
+  "POST /api/kds/tickets/:id/recall",
+  "POST /api/maintenance-windows",
+  "POST /api/menu/availability/reset",
+  "POST /api/menu/browse-groups",
+  "POST /api/menu/browse-groups/:id/subgroups",
+  "POST /api/menu/categories",
+  "POST /api/menu/items",
+  "POST /api/menu/items/:id/available",
+  "POST /api/menu/items/:id/modifier-groups",
+  "POST /api/menu/items/:id/servings",
+  "POST /api/menu/items/:id/sold-out",
+  "POST /api/menu/items/:id/we-have-it",
+  "POST /api/menu/modifier-groups",
+  "POST /api/menu/modifier-groups/:id/options",
+  "POST /api/menu/tax-categories",
+  "POST /api/merchant/events",
+  "POST /api/merchant/payments/connect",
+  "POST /api/merchant/payments/pesapal/connect",
+  "POST /api/onboarding/branches",
+  "POST /api/onboarding/invitations",
+  "POST /api/onboarding/invitations/:id/accept-on-till",
+  "POST /api/onboarding/invitations/:id/resend",
+  "POST /api/onboarding/organization",
+  "POST /api/ops/plans",
+  "POST /api/ops/support/sessions",
+  "POST /api/orders/:orderId/items/:itemId/void",
+  "POST /api/orgs",
+  "POST /api/orgs/:orgId/branches",
+  "POST /api/orgs/:orgId/branches/:branchId/memberships",
+  "POST /api/payments/:id/cancel-pending",
+  "POST /api/payments/:id/change-method",
+  "POST /api/payments/:id/confirm-pending",
+  "POST /api/payments/intents",
+  "POST /api/payments/intents/:intentId/cancel",
+  "POST /api/payments/manual-reference",
+  "POST /api/payroll/adjustments",
+  "POST /api/payroll/components",
+  "POST /api/payroll/runs/build",
+  "POST /api/pos/discounts/:id/approve",
+  "POST /api/pos/discounts/:id/reject",
+  "POST /api/pos/orders",
+  "POST /api/pos/orders/:id/bill/print",
+  "POST /api/pos/orders/:id/carry-over",
+  "POST /api/pos/orders/:id/close",
+  "POST /api/pos/orders/:id/discount-request",
+  "POST /api/pos/orders/:id/discounts",
+  "POST /api/pos/orders/:id/fire",
+  "POST /api/pos/orders/:id/fire/:fireId/undo",
+  "POST /api/pos/orders/:id/in-kitchen",
+  "POST /api/pos/orders/:id/items",
+  "POST /api/pos/orders/:id/items/:itemId/void",
+  "POST /api/pos/orders/:id/items/:itemId/void-request",
+  "POST /api/pos/orders/:id/lines/:itemId/give",
+  "POST /api/pos/orders/:id/lines/:itemId/hold",
+  "POST /api/pos/orders/:id/lines/:itemId/move",
+  "POST /api/pos/orders/:id/lines/:itemId/price",
+  "POST /api/pos/orders/:id/mark-served",
+  "POST /api/pos/orders/:id/move-items",
+  "POST /api/pos/orders/:id/open-item",
+  "POST /api/pos/orders/:id/payments/pending",
+  "POST /api/pos/orders/:id/post-close-void",
+  "POST /api/pos/orders/:id/ready",
+  "POST /api/pos/orders/:id/receipt/print",
+  "POST /api/pos/orders/:id/refunds",
+  "POST /api/pos/orders/:id/request-bill",
+  "POST /api/pos/orders/:id/send",
+  "POST /api/pos/orders/:id/split-bill",
+  "POST /api/pos/orders/:id/split-by-guest",
+  "POST /api/pos/orders/:id/split-items",
+  "POST /api/pos/orders/:id/tip",
+  "POST /api/pos/orders/:id/transfer-server",
+  "POST /api/pos/orders/:id/transfer-table",
+  "POST /api/pos/orders/:id/void",
+  "POST /api/pos/orders/:id/walk-out",
+  "POST /api/pos/orders/:orderId/lines/:itemId/remake",
+  "POST /api/pos/orders/merge",
+  "POST /api/pos/quick-sale",
+  "POST /api/pos/refunds/:id/approve",
+  "POST /api/pos/refunds/:id/not-sent",
+  "POST /api/pos/refunds/:id/reference",
+  "POST /api/print-jobs/:id/again",
+  "POST /api/print-jobs/:id/failed",
+  "POST /api/print-jobs/:id/printed",
+  "POST /api/print-jobs/:id/retry",
+  "POST /api/print-jobs/next",
+  "POST /api/public/event-bookings/confirm",
+  "POST /api/public/event-bookings/hold",
+  "POST /api/public/payments/event-bookings/checkout-session",
+  "POST /api/public/payments/ipn",
+  "POST /api/public/payments/reconcile-status",
+  "POST /api/public/payments/reservations/checkout-session",
+  "POST /api/public/reservations/confirm",
+  "POST /api/public/reservations/hold",
+  "POST /api/purchase-orders",
+  "POST /api/receipts/:id/reprint",
+  "POST /api/receipts/:id/send",
+  "POST /api/reports/anomaly-summary",
+  "POST /api/reports/cash-movements",
+  "POST /api/reports/cash-variance",
+  "POST /api/reports/daily-sales",
+  "POST /api/reports/discounts-summary",
+  "POST /api/reports/event-bookings",
+  "POST /api/reports/event-checkins",
+  "POST /api/reports/event-summary",
+  "POST /api/reports/export",
+  "POST /api/reports/high-risk-actors",
+  "POST /api/reports/low-stock",
+  "POST /api/reports/open-closed-orders",
+  "POST /api/reports/payment-mix",
+  "POST /api/reports/refunds-summary",
+  "POST /api/reports/reservation-deposits",
+  "POST /api/reports/reservation-no-shows",
+  "POST /api/reports/reservation-summary",
+  "POST /api/reports/sales-by-category",
+  "POST /api/reports/sales-by-hour",
+  "POST /api/reports/shift-end",
+  "POST /api/reports/staff-operations",
+  "POST /api/reports/stock-variance",
+  "POST /api/reports/top-items",
+  "POST /api/reports/voids-summary",
+  "POST /api/reports/wastage-summary",
+  "POST /api/reservations",
+  "POST /api/reservations/:id/complete",
+  "POST /api/reservations/:id/deposits",
+  "POST /api/settings/exchange-rate",
+  "POST /api/shifts/:id/close",
+  "POST /api/shifts/open",
+  "POST /api/staff/awards",
+  "POST /api/staff/insights/generate",
+  "POST /api/staff/promotion-suggestions/generate",
+  "POST /api/stock-counts",
+  "POST /api/stock-counts/:id/close",
+  "POST /api/stock-counts/:id/manager-note",
+  "POST /api/stock/found",
+  "POST /api/stock/opening",
+  "POST /api/stock/take-out",
+  "POST /api/store-requests",
+  "POST /api/store-requests/:id/decline",
+  "POST /api/store-requests/:id/issue",
+  "POST /api/store-requests/:id/not-arrived",
+  "POST /api/store-requests/:id/receive",
+  "POST /api/stores",
+  "POST /api/support/sessions",
+  "POST /api/sync/jobs/:id/retry",
+  "POST /api/sync/replay",
+  "POST /api/tables",
+  "POST /api/tables/:id/change-waiter",
+  "POST /api/tables/:id/join",
+  "POST /api/tables/:id/move",
+  "POST /api/tables/:id/put-away",
+  "POST /api/tables/:id/split",
+  "POST /api/tabs/:id/put-away",
+  "POST /api/tills/:id/no-sale",
+  "POST /api/tills/:id/reconcile",
+  "POST /api/tills/:id/safe-drop",
+  "POST /api/tills/open",
+  "POST /api/training/:id/end",
+  "POST /api/training/start",
+  "POST /api/webhooks/airtel",
+  "POST /api/webhooks/mtn",
+  "POST /api/workforce/coverage-rules",
+  "POST /api/workforce/schedules",
+  "POST /api/workforce/templates",
+  "PUT /api/menu/items/:id/left",
+  "PUT /api/menu/items/:id/stock-mode",
+  "PUT /api/menu/servings/:id/stock-amount",
+  "PUT /api/settings/currency",
+  "PUT /api/settings/platform-access",
+  "PUT /api/settings/rounding",
+  "PUT /api/settings/tax-matrix",
+  "PUT /api/stock-counts/:id/lines/:itemId",
+  "PUT /api/stock/items/:id/cost",
+  "PUT /api/stores/:storeId/levels/:itemId",
+  "PUT /api/stores/stations/:station"
+ ],
+ "answers": {
+  "GET /api/accounting/accounts": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ap/aging": {
+   "status": 200,
+   "fields": [
+    "asOf",
+    "billCount",
+    "buckets",
+    "buckets.current",
+    "buckets.days1to30",
+    "buckets.days31to60",
+    "buckets.days61to90",
+    "buckets.days90plus",
+    "buckets.total",
+    "bySupplier"
+   ]
+  },
+  "GET /api/accounting/ap/bills": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ap/credit-notes": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ap/payments": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ap/recurring-profiles": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ap/reminders": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ap/suppliers": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ar/accounts": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ar/aging": {
+   "status": 200,
+   "fields": [
+    "accounts",
+    "asOf",
+    "skip",
+    "summary",
+    "summary.bucket_1_30",
+    "summary.bucket_31_60",
+    "summary.bucket_61_90",
+    "summary.bucket_90_plus",
+    "summary.current",
+    "summary.totalOutstanding",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ar/credit-notes": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ar/invoices": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/bank-accounts": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/accounting/bank-statements": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/accounting/cost-centers": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/accounting/journals": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/period-close-runs": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/accounting/periods": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/accounting/posting-errors": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/posting-runs": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/accounting/posting-source-maps": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/accounting/reconciliation": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/accounting/tax-config": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/alerts": {
+   "status": 200,
+   "fields": [
+    "channels",
+    "recentDeliveries",
+    "rules"
+   ]
+  },
+  "GET /api/alerts/channels": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/alerts/counts": {
+   "status": 200,
+   "fields": [
+    "bySection",
+    "open",
+    "unseen"
+   ]
+  },
+  "GET /api/alerts/deliveries": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/alerts/digests": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/alerts/kinds": {
+   "status": 200,
+   "fields": [
+    "kinds",
+    "kinds[].climbAfterMin",
+    "kinds[].climbsTo",
+    "kinds[].firstTold",
+    "kinds[].kind",
+    "kinds[].section",
+    "kinds[].waitsFor",
+    "kinds[].wired"
+   ]
+  },
+  "GET /api/alerts/mine": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/alerts/needs-you": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/alerts/rules": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/analytics/anomalies": {
+   "status": 200,
+   "fields": [
+    "data",
+    "limit",
+    "offset",
+    "total"
+   ]
+  },
+  "GET /api/analytics/anomaly-rules": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/analytics/risk-dashboard": {
+   "status": 200,
+   "fields": [
+    "openAnomalies",
+    "severityBreakdown",
+    "topStaffByAnomalies",
+    "typeBreakdown",
+    "windowEnd",
+    "windowStart"
+   ]
+  },
+  "GET /api/analytics/thresholds": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/approval-requests": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/approvals": {
+   "status": 200,
+   "fields": [
+    "data",
+    "filters",
+    "filters.branchId",
+    "filters.status",
+    "page",
+    "pageSize",
+    "registry",
+    "registry.wiredSources",
+    "total"
+   ]
+  },
+  "GET /api/areas": {
+   "status": 200,
+   "fields": [
+    "areas"
+   ]
+  },
+  "GET /api/audit/timeline": {
+   "status": 200,
+   "fields": [
+    "data",
+    "data[].action",
+    "data[].actorId",
+    "data[].actorName",
+    "data[].branchId",
+    "data[].branchName",
+    "data[].entityId",
+    "data[].entityType",
+    "data[].id",
+    "data[].ipAddress",
+    "data[].metadataPreview",
+    "data[].metadataPreview.branchId",
+    "data[].metadataPreview.changeDue",
+    "data[].metadataPreview.closedVia",
+    "data[].metadataPreview.newStatus",
+    "data[].metadataPreview.orderStatus",
+    "data[].metadataPreview.orgId",
+    "data[].metadataPreview.previousStatus",
+    "data[].metadataPreview.returned",
+    "data[].metadataPreview.source",
+    "data[].metadataPreview.status",
+    "data[].metadataPreview.total",
+    "data[].orgId",
+    "data[].sourceModule",
+    "data[].summary",
+    "data[].timestamp",
+    "data[].userAgent",
+    "filters",
+    "filters.resolvedOrgId",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/auth/_perm-test": {
+   "status": 200,
+   "fields": [
+    "email",
+    "grantedPermissions",
+    "message",
+    "userId"
+   ]
+  },
+  "GET /api/auth/me": {
+   "status": 200,
+   "fields": [
+    "context",
+    "context.branchCount",
+    "context.defaultBranchId",
+    "context.defaultMembershipId",
+    "context.defaultOrganizationId",
+    "context.organizationCount",
+    "context.requiresContextSelection",
+    "displayName",
+    "email",
+    "employee",
+    "firstName",
+    "id",
+    "isActive",
+    "lastName",
+    "memberships",
+    "memberships[].branchCurrencyCode",
+    "memberships[].branchId",
+    "memberships[].branchName",
+    "memberships[].branchSlug",
+    "memberships[].branchStatus",
+    "memberships[].id",
+    "memberships[].isDefaultBranch",
+    "memberships[].jobRole",
+    "memberships[].organizationId",
+    "memberships[].organizationName",
+    "memberships[].organizationSlug",
+    "memberships[].organizationStatus",
+    "memberships[].roleId",
+    "memberships[].roleLevel",
+    "memberships[].roleName",
+    "memberships[].status",
+    "permissions",
+    "roles",
+    "roles[].id",
+    "roles[].jobRole",
+    "roles[].level",
+    "roles[].name",
+    "session",
+    "session.createdAt",
+    "session.id",
+    "session.lastActivityAt",
+    "session.platform",
+    "session.source"
+   ]
+  },
+  "GET /api/auth/sessions": {
+   "status": 200,
+   "fields": [
+    "sessions",
+    "sessions[].createdAt",
+    "sessions[].expiresAt",
+    "sessions[].id",
+    "sessions[].ipAddress",
+    "sessions[].lastActivityAt",
+    "sessions[].platform",
+    "sessions[].source",
+    "sessions[].userAgent"
+   ]
+  },
+  "GET /api/billing": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/billing/pesapal/callback": {
+   "status": 500,
+   "fields": [
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/billing/plans": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/branch-test": {
+   "status": 200,
+   "fields": [
+    "branchContext",
+    "branchContext.branchId",
+    "branchContext.membershipId",
+    "branchContext.organizationId",
+    "branchContext.roleId",
+    "message",
+    "userId"
+   ]
+  },
+  "GET /api/branches": {
+   "status": 200,
+   "fields": [
+    "[].address",
+    "[].code",
+    "[].createdAt",
+    "[].currencyCode",
+    "[].email",
+    "[].id",
+    "[].isDefaultBranch",
+    "[].membershipRole",
+    "[].name",
+    "[].organization",
+    "[].organization.id",
+    "[].organization.name",
+    "[].organization.slug",
+    "[].organizationId",
+    "[].phone",
+    "[].slug",
+    "[].status",
+    "[].timezone",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/cost-changes": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/cost/items": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/cost/no-cost": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/dash/low-stock": {
+   "status": 200,
+   "fields": [
+    "count",
+    "items",
+    "items[].currentStock",
+    "items[].id",
+    "items[].name",
+    "items[].reorderLevel",
+    "items[].reorderQty",
+    "items[].sku",
+    "items[].unit"
+   ]
+  },
+  "GET /api/dash/manager": {
+   "status": 200,
+   "fields": [
+    "anomalySummary",
+    "anomalySummary.highCount",
+    "anomalySummary.openCount",
+    "calculatedAt",
+    "lowStockCount",
+    "openOrders",
+    "reservationsTodayCount",
+    "shiftSummary",
+    "shiftSummary.activeShifts",
+    "shiftSummary.activeTills",
+    "today",
+    "today.avgOrderValue",
+    "today.grossSales",
+    "today.netSales",
+    "today.orderCount",
+    "today.subtotalSales",
+    "today.taxTotal"
+   ]
+  },
+  "GET /api/dash/open-orders": {
+   "status": 200,
+   "fields": [
+    "count",
+    "limit",
+    "orders",
+    "orders[].createdAt",
+    "orders[].id",
+    "orders[].orderNumber",
+    "orders[].serviceType",
+    "orders[].status",
+    "orders[].total",
+    "total",
+    "truncated"
+   ]
+  },
+  "GET /api/dash/owner": {
+   "status": 200,
+   "fields": [
+    "anomalySummary",
+    "anomalySummary.highCount",
+    "anomalySummary.openCount",
+    "calculatedAt",
+    "eventsTodayCount",
+    "lowStockCount",
+    "mtd",
+    "mtd.avgOrderValue",
+    "mtd.grossSales",
+    "mtd.netSales",
+    "mtd.orderCount",
+    "mtd.refundsTotal",
+    "mtd.subtotalSales",
+    "mtd.taxTotal",
+    "openOrders",
+    "paymentMix",
+    "paymentMix.card",
+    "paymentMix.cash",
+    "paymentMix.momo",
+    "reservationsTodayCount",
+    "today",
+    "today.avgOrderValue",
+    "today.grossSales",
+    "today.netSales",
+    "today.orderCount",
+    "today.refundsTotal",
+    "today.subtotalSales",
+    "today.taxTotal"
+   ]
+  },
+  "GET /api/dash/payment-mix": {
+   "status": 200,
+   "fields": [
+    "calculatedAt",
+    "card",
+    "cash",
+    "date",
+    "momo",
+    "total"
+   ]
+  },
+  "GET /api/dash/snapshots": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/dash/today-summary": {
+   "status": 200,
+   "fields": [
+    "anomalyHighCount",
+    "anomalyOpenCount",
+    "avgOrderValue",
+    "calculatedAt",
+    "closedOrders",
+    "date",
+    "discountTotal",
+    "grossSales",
+    "lowStockCount",
+    "netSales",
+    "openOrders",
+    "paymentMix",
+    "paymentMix.card",
+    "paymentMix.cash",
+    "paymentMix.momo",
+    "refundsTotal",
+    "subtotalSales",
+    "taxTotal"
+   ]
+  },
+  "GET /api/day-close": {
+   "status": 200,
+   "fields": [
+    "canClose",
+    "closed",
+    "closedAt",
+    "day",
+    "looseEnds",
+    "looseEnds[].kind",
+    "looseEnds[].subjectId",
+    "looseEnds[].subjectType",
+    "looseEnds[].summary",
+    "looseEnds[].waysOut",
+    "window",
+    "window.end",
+    "window.start"
+   ]
+  },
+  "GET /api/day-close/report": {
+   "status": 500,
+   "fields": [
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/dev/admins": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/dev/api-keys": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/dev/usage": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/dev/webhooks": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/devices": {
+   "status": 200,
+   "fields": [
+    "data",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/devices/printers/routes": {
+   "status": 200,
+   "fields": [
+    "data",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/documents": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/documents/storage-config": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/events": {
+   "status": 200,
+   "fields": [
+    "data",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/events/upcoming": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/exports": {
+   "status": 200,
+   "fields": [
+    "data",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/feedback": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/feedback/nps-summary": {
+   "status": 200,
+   "fields": [
+    "avgRating",
+    "criticalCount",
+    "detractors",
+    "negativeCount",
+    "npsScore",
+    "passives",
+    "promoters",
+    "totalResponses",
+    "windowEnd",
+    "windowStart"
+   ]
+  },
+  "GET /api/feedback/requests": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/feedback/tags": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/finance/budgets": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/finance/demand-calendar": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/finance/procurement-suggestions": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].createdAt",
+    "[].currentStock",
+    "[].daypart",
+    "[].demandCalendarEntry",
+    "[].demandCalendarEntryId",
+    "[].estimatedTotalCost",
+    "[].estimatedUnitCost",
+    "[].forecastRunId",
+    "[].id",
+    "[].inboundStock",
+    "[].inventoryItem",
+    "[].inventoryItem.id",
+    "[].inventoryItem.name",
+    "[].inventoryItem.unit",
+    "[].inventoryItemId",
+    "[].leadTimeDays",
+    "[].metadata",
+    "[].orgId",
+    "[].priority",
+    "[].projectedUsage",
+    "[].rationale",
+    "[].reviewNotes",
+    "[].reviewedAt",
+    "[].reviewedBy",
+    "[].reviewedById",
+    "[].safetyStock",
+    "[].status",
+    "[].suggestedAction",
+    "[].suggestedQty",
+    "[].supplierId",
+    "[].updatedAt",
+    "[].urgency"
+   ]
+  },
+  "GET /api/flags": {
+   "status": 200,
+   "fields": [
+    "items",
+    "total"
+   ]
+  },
+  "GET /api/flags/audit": {
+   "status": 200,
+   "fields": [
+    "items",
+    "total"
+   ]
+  },
+  "GET /api/floor-plans": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].createdAt",
+    "[].data",
+    "[].data.area",
+    "[].id",
+    "[].isActive",
+    "[].name",
+    "[].orgId",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/floor/availability": {
+   "status": 200,
+   "fields": [
+    "summary",
+    "summary.available",
+    "summary.cleaning",
+    "summary.occupied",
+    "summary.reserved",
+    "summary.total",
+    "tables",
+    "tables[].capacity",
+    "tables[].floorPlanId",
+    "tables[].id",
+    "tables[].label",
+    "tables[].status"
+   ]
+  },
+  "GET /api/floor/state": {
+   "status": 200,
+   "fields": [
+    "at",
+    "tables",
+    "tables[].areaId",
+    "tables[].counts",
+    "tables[].counts.held",
+    "tables[].counts.late",
+    "tables[].counts.notSent",
+    "tables[].counts.ready",
+    "tables[].counts.tickets",
+    "tables[].isTab",
+    "tables[].joinedToTableId",
+    "tables[].label",
+    "tables[].orderIds",
+    "tables[].state",
+    "tables[].tableId",
+    "tables[].waiterUserIds"
+   ]
+  },
+  "GET /api/franchise/budgets": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/consolidated-finance": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/digests": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/drilldown": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/financial-comparison": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/forecast": {
+   "status": 200,
+   "fields": [
+    "assumptions",
+    "assumptions.branchId",
+    "assumptions.calendarEntriesUsed",
+    "assumptions.forecastType",
+    "assumptions.horizonDays",
+    "assumptions.reservationCount",
+    "assumptions.sourceWindowDays",
+    "branchId",
+    "completedAt",
+    "createdAt",
+    "createdById",
+    "daypartSummaries",
+    "daypartSummaries[].baselineCovers",
+    "daypartSummaries[].busyReason",
+    "daypartSummaries[].calendarUplift",
+    "daypartSummaries[].date",
+    "daypartSummaries[].daypart",
+    "daypartSummaries[].demandDrivers",
+    "daypartSummaries[].isBusy",
+    "daypartSummaries[].projectedCovers",
+    "daypartSummaries[].reservationCovers",
+    "demandSignals",
+    "demandSignals[].dateRange",
+    "demandSignals[].description",
+    "demandSignals[].impact",
+    "demandSignals[].source",
+    "demandSignals[].type",
+    "errorMessage",
+    "fiscalPeriodId",
+    "forecastHorizonEnd",
+    "forecastHorizonStart",
+    "forecastType",
+    "id",
+    "orgId",
+    "outputs",
+    "outputs.financialSummary",
+    "outputs.financialSummary.dailyExpense",
+    "outputs.financialSummary.dailyRevenue",
+    "outputs.financialSummary.historicalExpense",
+    "outputs.financialSummary.historicalRevenue",
+    "outputs.financialSummary.projectedExpense",
+    "outputs.financialSummary.projectedNetIncome",
+    "outputs.financialSummary.projectedRevenue",
+    "outputs.horizonDays",
+    "outputs.operationalSummary",
+    "outputs.operationalSummary.busyPeriods",
+    "outputs.operationalSummary.demandDriverCount",
+    "outputs.operationalSummary.totalProjectedCovers",
+    "outputs.operationalSummary.upcomingReservationCovers",
+    "outputs.sourceWindowDays",
+    "outputs.stockRiskCount",
+    "procurementSuggestions",
+    "procurementSuggestions[].branchId",
+    "procurementSuggestions[].createdAt",
+    "procurementSuggestions[].currentStock",
+    "procurementSuggestions[].daypart",
+    "procurementSuggestions[].demandCalendarEntryId",
+    "procurementSuggestions[].estimatedTotalCost",
+    "procurementSuggestions[].estimatedUnitCost",
+    "procurementSuggestions[].forecastRunId",
+    "procurementSuggestions[].id",
+    "procurementSuggestions[].inboundStock",
+    "procurementSuggestions[].inventoryItemId",
+    "procurementSuggestions[].leadTimeDays",
+    "procurementSuggestions[].metadata",
+    "procurementSuggestions[].orgId",
+    "procurementSuggestions[].priority",
+    "procurementSuggestions[].projectedUsage",
+    "procurementSuggestions[].rationale",
+    "procurementSuggestions[].reviewNotes",
+    "procurementSuggestions[].reviewedAt",
+    "procurementSuggestions[].reviewedById",
+    "procurementSuggestions[].safetyStock",
+    "procurementSuggestions[].status",
+    "procurementSuggestions[].suggestedAction",
+    "procurementSuggestions[].suggestedQty",
+    "procurementSuggestions[].supplierId",
+    "procurementSuggestions[].updatedAt",
+    "procurementSuggestions[].urgency",
+    "sourceWindowEnd",
+    "sourceWindowStart",
+    "status",
+    "updatedAt"
+   ]
+  },
+  "GET /api/franchise/overview": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/procurement-pressure": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/rankings": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/scorecards": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/transfers": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/franchise/waste-benchmarks": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/handovers": {
+   "status": 200,
+   "fields": [
+    "incoming",
+    "outgoing"
+   ]
+  },
+  "GET /api/happy-hours": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/health": {
+   "status": 200,
+   "fields": [
+    "db",
+    "status",
+    "timestamp"
+   ]
+  },
+  "GET /api/hms/access-logs": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/accounting/accounts": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/accounting/invoices": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/accounting/vendor-bills": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/branches": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/event-bookings": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/events": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/inventory": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/menu": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/orders": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/organization": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/payments": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/refunds": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/reservations": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/sales/summary": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/shifts": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hms/whoami": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hr/attendance": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/hr/attendance/policies": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/hr/compensation-profiles": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/hr/contracts": {
+   "status": 200,
+   "fields": [
+    "data",
+    "skip",
+    "take",
+    "total"
+   ]
+  },
+  "GET /api/hr/employees": {
+   "status": 200,
+   "fields": [
+    "data",
+    "data[].branchId",
+    "data[].compensationProfileId",
+    "data[].createdAt",
+    "data[].email",
+    "data[].employeeCode",
+    "data[].employmentType",
+    "data[].firstName",
+    "data[].hireDate",
+    "data[].id",
+    "data[].lastName",
+    "data[].middleName",
+    "data[].orgId",
+    "data[].phone",
+    "data[].position",
+    "data[].positionId",
+    "data[].status",
+    "data[].updatedAt",
+    "data[].userId",
+    "skip",
+    "take",
+    "total",
+    "view"
+   ]
+  },
+  "GET /api/hr/leave": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/hr/positions": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/hr/shift-swaps": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/inventory/batches": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/inventory/items": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].category",
+    "[].costPerBase",
+    "[].createdAt",
+    "[].id",
+    "[].isActive",
+    "[].metadata",
+    "[].name",
+    "[].orgId",
+    "[].packSize",
+    "[].reorderLevel",
+    "[].reorderQty",
+    "[].sku",
+    "[].stockKind",
+    "[].theoreticalUnitCost",
+    "[].unit",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/inventory/levels": {
+   "status": 200,
+   "fields": [
+    "[].belowReorder",
+    "[].category",
+    "[].itemId",
+    "[].itemName",
+    "[].onHandQty",
+    "[].reorderLevel",
+    "[].reorderQty",
+    "[].unit"
+   ]
+  },
+  "GET /api/kds/queue": {
+   "status": 200,
+   "fields": [
+    "data",
+    "data[].allergies",
+    "data[].amberAtSeconds",
+    "data[].collectedAt",
+    "data[].createdAt",
+    "data[].elapsedSeconds",
+    "data[].fireId",
+    "data[].id",
+    "data[].isNew",
+    "data[].isRecalled",
+    "data[].items",
+    "data[].items[].allergy",
+    "data[].items[].guest",
+    "data[].items[].id",
+    "data[].items[].menuItemId",
+    "data[].items[].menuItemName",
+    "data[].items[].notes",
+    "data[].items[].orderItemId",
+    "data[].items[].quantity",
+    "data[].items[].serving",
+    "data[].items[].serving.format",
+    "data[].items[].serving.id",
+    "data[].items[].serving.label",
+    "data[].items[].takeaway",
+    "data[].items[].voidReason",
+    "data[].items[].voided",
+    "data[].items[].voidedAt",
+    "data[].items[].wasMade",
+    "data[].orderId",
+    "data[].orderNotes",
+    "data[].orderNumber",
+    "data[].readyAt",
+    "data[].recalledAt",
+    "data[].redAtSeconds",
+    "data[].remainingSecondsToAmber",
+    "data[].remainingSecondsToRed",
+    "data[].serviceType",
+    "data[].startedAt",
+    "data[].station",
+    "data[].status",
+    "data[].table",
+    "data[].table.id",
+    "data[].table.label",
+    "data[].ticketOrderId",
+    "data[].urgencyState",
+    "data[].waiterUserId",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/kds/ready": {
+   "status": 200,
+   "fields": [
+    "scope",
+    "tickets"
+   ]
+  },
+  "GET /api/kds/stations": {
+   "status": 200,
+   "fields": [
+    "stations",
+    "stations[].amberSeconds",
+    "stations[].configured",
+    "stations[].greenSeconds",
+    "stations[].redSeconds",
+    "stations[].station"
+   ]
+  },
+  "GET /api/maintenance-windows": {
+   "status": 200,
+   "fields": [
+    "items",
+    "total"
+   ]
+  },
+  "GET /api/me": {
+   "status": 200,
+   "fields": [
+    "defaultBranch",
+    "defaultBranch.code",
+    "defaultBranch.currencyCode",
+    "defaultBranch.id",
+    "defaultBranch.isDefaultBranch",
+    "defaultBranch.name",
+    "defaultBranch.role",
+    "defaultBranch.role.id",
+    "defaultBranch.role.jobRole",
+    "defaultBranch.role.level",
+    "defaultBranch.role.name",
+    "defaultBranch.slug",
+    "defaultBranch.status",
+    "defaultBranch.timezone",
+    "email",
+    "firstName",
+    "id",
+    "isActive",
+    "lastName",
+    "organizations",
+    "organizations[].branches",
+    "organizations[].branches[].code",
+    "organizations[].branches[].currencyCode",
+    "organizations[].branches[].id",
+    "organizations[].branches[].isDefaultBranch",
+    "organizations[].branches[].name",
+    "organizations[].branches[].role",
+    "organizations[].branches[].role.id",
+    "organizations[].branches[].role.jobRole",
+    "organizations[].branches[].role.level",
+    "organizations[].branches[].role.name",
+    "organizations[].branches[].slug",
+    "organizations[].branches[].status",
+    "organizations[].branches[].timezone",
+    "organizations[].id",
+    "organizations[].name",
+    "organizations[].slug",
+    "organizations[].status",
+    "permissions",
+    "roles",
+    "roles[].id",
+    "roles[].jobRole",
+    "roles[].level",
+    "roles[].name",
+    "session",
+    "session.branchId",
+    "session.createdAt",
+    "session.id",
+    "session.lastActivityAt",
+    "session.orgId",
+    "session.platform",
+    "session.source"
+   ]
+  },
+  "GET /api/menu/availability": {
+   "status": 200,
+   "fields": [
+    "cursor",
+    "items"
+   ]
+  },
+  "GET /api/menu/availability/stock": {
+   "status": 200,
+   "fields": [
+    "items"
+   ]
+  },
+  "GET /api/menu/availability/unavailable": {
+   "status": 200,
+   "fields": [
+    "items"
+   ]
+  },
+  "GET /api/menu/availability/yesterday": {
+   "status": 200,
+   "fields": [
+    "batchId",
+    "cleared",
+    "resetAt"
+   ]
+  },
+  "GET /api/menu/browse-groups": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].createdAt",
+    "[].id",
+    "[].internalKey",
+    "[].isActive",
+    "[].name",
+    "[].orgId",
+    "[].section",
+    "[].sortOrder",
+    "[].subgroups",
+    "[].subgroups[].createdAt",
+    "[].subgroups[].groupId",
+    "[].subgroups[].id",
+    "[].subgroups[].internalKey",
+    "[].subgroups[].isActive",
+    "[].subgroups[].name",
+    "[].subgroups[].sortOrder",
+    "[].subgroups[].updatedAt",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/menu/catalog": {
+   "status": 200,
+   "fields": [
+    "categories",
+    "categories[].id",
+    "categories[].items",
+    "categories[].items[].browseGroup",
+    "categories[].items[].browseGroup.id",
+    "categories[].items[].browseGroup.name",
+    "categories[].items[].browseGroup.section",
+    "categories[].items[].browseSubgroup",
+    "categories[].items[].browseSubgroup.id",
+    "categories[].items[].browseSubgroup.name",
+    "categories[].items[].description",
+    "categories[].items[].id",
+    "categories[].items[].itemType",
+    "categories[].items[].name",
+    "categories[].items[].price",
+    "categories[].items[].servings",
+    "categories[].items[].servings[].format",
+    "categories[].items[].servings[].id",
+    "categories[].items[].servings[].isDefault",
+    "categories[].items[].servings[].label",
+    "categories[].items[].servings[].price",
+    "categories[].items[].servings[].sortOrder",
+    "categories[].items[].servings[].volumeText",
+    "categories[].items[].sku",
+    "categories[].items[].sortOrder",
+    "categories[].items[].station",
+    "categories[].items[].taxCategory",
+    "categories[].name",
+    "categories[].sortOrder",
+    "taxCategories"
+   ]
+  },
+  "GET /api/menu/categories": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].createdAt",
+    "[].id",
+    "[].isActive",
+    "[].name",
+    "[].orgId",
+    "[].sortOrder",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/menu/items": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].brand",
+    "[].browseGroupId",
+    "[].browseSubgroupId",
+    "[].category",
+    "[].category.id",
+    "[].category.name",
+    "[].categoryId",
+    "[].createdAt",
+    "[].description",
+    "[].id",
+    "[].isActive",
+    "[].isOffer",
+    "[].itemType",
+    "[].lowServings",
+    "[].metadata",
+    "[].name",
+    "[].offerNote",
+    "[].offerPrice",
+    "[].orgId",
+    "[].price",
+    "[].sku",
+    "[].soldAs",
+    "[].sortOrder",
+    "[].station",
+    "[].stockAvailabilityMode",
+    "[].stockItemId",
+    "[].taxCategory",
+    "[].taxCategoryId",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/menu/modifier-groups": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].createdAt",
+    "[].id",
+    "[].isActive",
+    "[].max",
+    "[].min",
+    "[].name",
+    "[].options",
+    "[].options[].id",
+    "[].options[].isActive",
+    "[].options[].name",
+    "[].options[].priceDelta",
+    "[].options[].sortOrder",
+    "[].orgId",
+    "[].required",
+    "[].sortOrder",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/menu/navigation": {
+   "status": 200,
+   "fields": [
+    "[].groups",
+    "[].groups[].id",
+    "[].groups[].internalKey",
+    "[].groups[].isActive",
+    "[].groups[].name",
+    "[].groups[].sortOrder",
+    "[].groups[].subgroups",
+    "[].groups[].subgroups[].id",
+    "[].groups[].subgroups[].internalKey",
+    "[].groups[].subgroups[].isActive",
+    "[].groups[].subgroups[].name",
+    "[].groups[].subgroups[].sortOrder",
+    "[].section"
+   ]
+  },
+  "GET /api/menu/tax-categories": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/menu/workspace": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "items",
+    "items[].availability",
+    "items[].availability.byUserId",
+    "items[].availability.left",
+    "items[].availability.lowAt",
+    "items[].availability.since",
+    "items[].availability.source",
+    "items[].availability.state",
+    "items[].choiceGroups",
+    "items[].choiceGroups[].id",
+    "items[].choiceGroups[].max",
+    "items[].choiceGroups[].min",
+    "items[].choiceGroups[].name",
+    "items[].choiceGroups[].options",
+    "items[].choiceGroups[].options[].id",
+    "items[].choiceGroups[].options[].name",
+    "items[].choiceGroups[].options[].priceDelta",
+    "items[].choiceGroups[].required",
+    "items[].description",
+    "items[].groupId",
+    "items[].id",
+    "items[].initials",
+    "items[].itemType",
+    "items[].name",
+    "items[].offer",
+    "items[].price",
+    "items[].section",
+    "items[].servings",
+    "items[].servings[].format",
+    "items[].servings[].id",
+    "items[].servings[].isDefault",
+    "items[].servings[].label",
+    "items[].servings[].price",
+    "items[].servings[].volumeText",
+    "items[].station",
+    "items[].subgroupId",
+    "items[].tax",
+    "sections",
+    "sections[].groups",
+    "sections[].groups[].id",
+    "sections[].groups[].itemIds",
+    "sections[].groups[].name",
+    "sections[].groups[].sortOrder",
+    "sections[].groups[].subgroups",
+    "sections[].groups[].subgroups[].id",
+    "sections[].groups[].subgroups[].itemIds",
+    "sections[].groups[].subgroups[].name",
+    "sections[].groups[].subgroups[].sortOrder",
+    "sections[].offers",
+    "sections[].popular",
+    "sections[].popularFrom",
+    "sections[].section",
+    "sections[].ungroupedItemIds",
+    "version"
+   ]
+  },
+  "GET /api/merchant/payments/status": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/onboarding/invitations": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/onboarding/status": {
+   "status": 200,
+   "fields": [
+    "completedAt",
+    "completedSteps",
+    "isComplete",
+    "orgId",
+    "progressPercent",
+    "steps",
+    "steps[].status",
+    "steps[].step",
+    "totalSteps"
+   ]
+  },
+  "GET /api/ops/customers": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/merchant-payments/status": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/onboarding/pipeline": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/plans": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/subscriptions/due": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/subscriptions/grace-period": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/support/sessions": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/orgs": {
+   "status": 200,
+   "fields": [
+    "[].createdAt",
+    "[].id",
+    "[].legalName",
+    "[].name",
+    "[].slug",
+    "[].status",
+    "[].taxId",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/owner/live": {
+   "status": 200,
+   "fields": [
+    "counts",
+    "counts.billingPaymentFailures",
+    "counts.cashVariance",
+    "counts.events",
+    "counts.lowStock",
+    "counts.upcomingReservations",
+    "events",
+    "generatedAt",
+    "live",
+    "live.billingPaymentFailures",
+    "live.cashVariance",
+    "live.lowStock",
+    "live.lowStock[].message",
+    "live.lowStock[].payload",
+    "live.lowStock[].payload.branchId",
+    "live.lowStock[].payload.itemId",
+    "live.lowStock[].payload.itemName",
+    "live.lowStock[].payload.onHand",
+    "live.lowStock[].payload.sku",
+    "live.lowStock[].payload.threshold",
+    "live.lowStock[].sourceModule",
+    "live.lowStock[].sourceRef",
+    "live.lowStock[].title",
+    "live.upcomingReservations",
+    "live.upcomingReservations[].message",
+    "live.upcomingReservations[].payload",
+    "live.upcomingReservations[].payload.branchId",
+    "live.upcomingReservations[].payload.customerName",
+    "live.upcomingReservations[].payload.partySize",
+    "live.upcomingReservations[].payload.reservationAt",
+    "live.upcomingReservations[].payload.reservationId",
+    "live.upcomingReservations[].sourceModule",
+    "live.upcomingReservations[].sourceRef",
+    "live.upcomingReservations[].title",
+    "notes",
+    "notes.publicDinerPaymentExecution"
+   ]
+  },
+  "GET /api/payments/manual-reference": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/payroll/adjustments": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/payroll/components": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/payroll/my-slips": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/payroll/payslips": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/payroll/runs": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/payroll/slips": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/pos/discounts/pending": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/pos/orders": {
+   "status": 200,
+   "fields": [
+    "data",
+    "data[].allergies",
+    "data[].anomalyFlags",
+    "data[].branchId",
+    "data[].clientSaleId",
+    "data[].createdAt",
+    "data[].discount",
+    "data[].id",
+    "data[].items",
+    "data[].items[].id",
+    "data[].mergedIntoOrderId",
+    "data[].metadata",
+    "data[].notes",
+    "data[].orderNumber",
+    "data[].orgId",
+    "data[].serviceCharge",
+    "data[].serviceType",
+    "data[].splitFromOrderId",
+    "data[].status",
+    "data[].subtotal",
+    "data[].table",
+    "data[].table.id",
+    "data[].table.label",
+    "data[].tableId",
+    "data[].tax",
+    "data[].tillCode",
+    "data[].total",
+    "data[].updatedAt",
+    "data[].user",
+    "data[].user.firstName",
+    "data[].user.id",
+    "data[].user.lastName",
+    "data[].userId",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/pos/refunds/awaiting-reference": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/print-jobs": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/public/events": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/public/payments/callback": {
+   "status": 200,
+   "fields": [
+    "message",
+    "provider",
+    "status"
+   ]
+  },
+  "GET /api/public/plans": {
+   "status": 200,
+   "fields": [
+    "plans",
+    "policy",
+    "policy.enforcedMetric",
+    "policy.featureGating",
+    "policy.note"
+   ]
+  },
+  "GET /api/public/restaurants": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/report-book": {
+   "status": 200,
+   "fields": [
+    "reports",
+    "reports[].key",
+    "reports[].number",
+    "reports[].question",
+    "reports[].right",
+    "reports[].title"
+   ]
+  },
+  "GET /api/reports": {
+   "status": 200,
+   "fields": [
+    "data",
+    "page",
+    "pageSize",
+    "total"
+   ]
+  },
+  "GET /api/reports/catalog": {
+   "status": 200,
+   "fields": [
+    "[].dependencyMilestone",
+    "[].description",
+    "[].formats",
+    "[].key",
+    "[].notes",
+    "[].permission",
+    "[].status",
+    "[].title"
+   ]
+  },
+  "GET /api/reservations": {
+   "status": 200,
+   "fields": [
+    "data",
+    "data[].branchId",
+    "data[].cancelledAt",
+    "data[].completedAt",
+    "data[].confirmedAt",
+    "data[].createdAt",
+    "data[].createdById",
+    "data[].customerEmail",
+    "data[].customerName",
+    "data[].customerPhone",
+    "data[].depositRequired",
+    "data[].deposits",
+    "data[].expectedDurationMinutes",
+    "data[].id",
+    "data[].localDay",
+    "data[].metadata",
+    "data[].noShowAt",
+    "data[].notes",
+    "data[].orgId",
+    "data[].overdue",
+    "data[].overdueByMinutes",
+    "data[].partySize",
+    "data[].reservationAt",
+    "data[].reservationNumber",
+    "data[].seatedAt",
+    "data[].seatedOrder",
+    "data[].seatedOrder.id",
+    "data[].seatedOrder.orderNumber",
+    "data[].seatedOrder.status",
+    "data[].seatedOrderId",
+    "data[].source",
+    "data[].specialRequests",
+    "data[].status",
+    "data[].table",
+    "data[].table.areaId",
+    "data[].table.branchId",
+    "data[].table.capacity",
+    "data[].table.createdAt",
+    "data[].table.floorPlanId",
+    "data[].table.id",
+    "data[].table.isActive",
+    "data[].table.isTab",
+    "data[].table.joinedToTableId",
+    "data[].table.label",
+    "data[].table.metadata",
+    "data[].table.metadata.area",
+    "data[].table.orgId",
+    "data[].table.putAwayAt",
+    "data[].table.status",
+    "data[].table.tabNote",
+    "data[].table.tabNumber",
+    "data[].table.updatedAt",
+    "data[].tableId",
+    "data[].updatedAt",
+    "data[].updatedById",
+    "page",
+    "pageSize",
+    "scope",
+    "total",
+    "totalPages"
+   ]
+  },
+  "GET /api/reservations/upcoming": {
+   "status": 200,
+   "fields": [
+    "[].branchId",
+    "[].cancelledAt",
+    "[].completedAt",
+    "[].confirmedAt",
+    "[].createdAt",
+    "[].createdById",
+    "[].customerEmail",
+    "[].customerName",
+    "[].customerPhone",
+    "[].depositRequired",
+    "[].deposits",
+    "[].expectedDurationMinutes",
+    "[].id",
+    "[].metadata",
+    "[].noShowAt",
+    "[].notes",
+    "[].orgId",
+    "[].partySize",
+    "[].reservationAt",
+    "[].reservationNumber",
+    "[].seatedAt",
+    "[].seatedOrderId",
+    "[].source",
+    "[].specialRequests",
+    "[].status",
+    "[].table",
+    "[].table.areaId",
+    "[].table.branchId",
+    "[].table.capacity",
+    "[].table.createdAt",
+    "[].table.floorPlanId",
+    "[].table.id",
+    "[].table.isActive",
+    "[].table.isTab",
+    "[].table.joinedToTableId",
+    "[].table.label",
+    "[].table.metadata",
+    "[].table.metadata.area",
+    "[].table.orgId",
+    "[].table.putAwayAt",
+    "[].table.status",
+    "[].table.tabNote",
+    "[].table.tabNumber",
+    "[].table.updatedAt",
+    "[].tableId",
+    "[].updatedAt",
+    "[].updatedById"
+   ]
+  },
+  "GET /api/settings": {
+   "status": 200,
+   "fields": [
+    "anomalyThresholds",
+    "approvalClimbMinutes",
+    "attendance",
+    "baseCurrencyCode",
+    "bookingPolicies",
+    "businessDayEndsHour",
+    "costChangePct",
+    "countVariancePct",
+    "countVarianceValue",
+    "createdAt",
+    "currency",
+    "defaults",
+    "discountApprovalThreshold",
+    "franchiseWeights",
+    "id",
+    "inventoryTolerance",
+    "metadata",
+    "openItemCap",
+    "orgId",
+    "platformAccess",
+    "receiptFooter",
+    "receiptHeader",
+    "reservationHoldMinutes",
+    "rounding",
+    "serviceChargePct",
+    "showCostToChef",
+    "stockAvailabilityMode",
+    "taxMatrix",
+    "tillVarianceLimit",
+    "tipsAtPayment",
+    "updatedAt",
+    "vatPercent",
+    "wasteValueLimit"
+   ]
+  },
+  "GET /api/settings/currency": {
+   "status": 200,
+   "fields": [
+    "baseCurrencyCode",
+    "currency"
+   ]
+  },
+  "GET /api/settings/exchange-rates": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/settings/platform-access": {
+   "status": 200,
+   "fields": [
+    "platformAccess"
+   ]
+  },
+  "GET /api/settings/rounding": {
+   "status": 200,
+   "fields": [
+    "rounding"
+   ]
+  },
+  "GET /api/settings/tax-matrix": {
+   "status": 200,
+   "fields": [
+    "taxMatrix",
+    "vatPercent"
+   ]
+  },
+  "GET /api/shifts/active": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/shifts/on-now": {
+   "status": 200,
+   "fields": [
+    "at",
+    "data",
+    "data[].jobRoles",
+    "data[].name",
+    "data[].roles",
+    "data[].shiftId",
+    "data[].shiftNumber",
+    "data[].since",
+    "data[].userId",
+    "total"
+   ]
+  },
+  "GET /api/staff/awards": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/staff/insights": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/staff/promotion-suggestions": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/staff/weights": {
+   "status": 200,
+   "fields": [
+    "attendanceWeight",
+    "reliabilityWeight",
+    "riskPenaltyWeight",
+    "salesWeight",
+    "wastageWeight"
+   ]
+  },
+  "GET /api/stock/count-tasks": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/stock/levels": {
+   "status": 200,
+   "fields": [
+    "levels",
+    "stores",
+    "stores[].feedsFromStoreId",
+    "stores[].id",
+    "stores[].kind",
+    "stores[].name"
+   ]
+  },
+  "GET /api/stock/movements": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/stock/servings-left": {
+   "status": 500,
+   "fields": [
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/store-requests": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/stores": {
+   "status": 200,
+   "fields": [
+    "stations",
+    "stores",
+    "stores[].branchId",
+    "stores[].createdAt",
+    "stores[].feedsFromStoreId",
+    "stores[].id",
+    "stores[].isActive",
+    "stores[].kind",
+    "stores[].name",
+    "stores[].orgId",
+    "stores[].updatedAt"
+   ]
+  },
+  "GET /api/support/sessions": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/sync/conflicts": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/sync/jobs": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/tables": {
+   "status": 200,
+   "fields": [
+    "[].areaId",
+    "[].branchId",
+    "[].capacity",
+    "[].createdAt",
+    "[].floorPlan",
+    "[].floorPlan.id",
+    "[].floorPlan.name",
+    "[].floorPlanId",
+    "[].id",
+    "[].isActive",
+    "[].isTab",
+    "[].joinedToTableId",
+    "[].label",
+    "[].metadata",
+    "[].metadata.area",
+    "[].orgId",
+    "[].putAwayAt",
+    "[].status",
+    "[].tabNote",
+    "[].tabNumber",
+    "[].updatedAt"
+   ]
+  },
+  "GET /api/thresholds": {
+   "status": 200,
+   "fields": [
+    "anomalyThresholds",
+    "discountApprovalThreshold"
+   ]
+  },
+  "GET /api/tills/active": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/to-buy": {
+   "status": 200,
+   "fields": [
+    "lines",
+    "storeId"
+   ]
+  },
+  "GET /api/training/sessions": {
+   "status": 200,
+   "fields": [
+    "items",
+    "total"
+   ]
+  },
+  "GET /api/workforce/coverage-gaps": {
+   "status": 400,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/workforce/coverage-rules": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/workforce/roster": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/workforce/schedules": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/workforce/templates": {
+   "status": 200,
+   "fields": [
+    "data",
+    "total"
+   ]
+  },
+  "GET /api/accounting/ap/bills/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/accounting/ap/suppliers/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/accounting/ar/accounts/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/accounting/ar/invoices/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/accounting/bank-statements/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/accounting/journals/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/accounting/posting-errors/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/accounting/reconciliation/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/analytics/anomalies/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/analytics/anomaly-rules/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/analytics/staff-risk/:userId": {
+   "status": 200,
+   "fields": [
+    "recentAnomalies",
+    "snapshot"
+   ]
+  },
+  "GET /api/approval-requests/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/approvals/:id": {
+   "status": 400,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/auth/users/:id/quick-pin-status": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/branches/:branchId": {
+   "status": 200,
+   "fields": [
+    "address",
+    "code",
+    "createdAt",
+    "currencyCode",
+    "email",
+    "id",
+    "name",
+    "organization",
+    "organization.id",
+    "organization.name",
+    "organization.slug",
+    "organizationId",
+    "phone",
+    "slug",
+    "status",
+    "timezone",
+    "updatedAt"
+   ]
+  },
+  "GET /api/cost/items/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/devices/:id": {
+   "status": 404,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/devices/:id/history": {
+   "status": 404,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/documents/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/documents/:id/download": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/documents/:id/links": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/events/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/events/:id/bookings": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/events/:id/ticket-classes": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/events/bookings/:bookingId": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/events/portal/:portalKey": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/exports/:id": {
+   "status": 400,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/exports/:id/download": {
+   "status": 400,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/feedback/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/feedback/public/token/:token": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/finance/budgets/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/finance/demand-calendar/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/flags/:key": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/floor-plans/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "createdAt",
+    "data",
+    "data.area",
+    "id",
+    "isActive",
+    "name",
+    "orgId",
+    "tables",
+    "tables[].areaId",
+    "tables[].branchId",
+    "tables[].capacity",
+    "tables[].createdAt",
+    "tables[].floorPlanId",
+    "tables[].id",
+    "tables[].isActive",
+    "tables[].isTab",
+    "tables[].joinedToTableId",
+    "tables[].label",
+    "tables[].metadata",
+    "tables[].metadata.area",
+    "tables[].orgId",
+    "tables[].putAwayAt",
+    "tables[].status",
+    "tables[].tabNote",
+    "tables[].tabNumber",
+    "tables[].updatedAt",
+    "updatedAt"
+   ]
+  },
+  "GET /api/franchise/transfers/:id": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/hms/orders/:id": {
+   "status": 401,
+   "fields": [
+    "code",
+    "message"
+   ]
+  },
+  "GET /api/hr/employees/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "compensationProfileId",
+    "contracts",
+    "createdAt",
+    "email",
+    "employeeCode",
+    "employmentType",
+    "firstName",
+    "hireDate",
+    "id",
+    "lastName",
+    "middleName",
+    "orgId",
+    "phone",
+    "position",
+    "positionId",
+    "status",
+    "updatedAt",
+    "userId"
+   ]
+  },
+  "GET /api/hr/employees/:id/credential-reset": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/hr/frontline-staff/:id/quick-pin-status": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/inventory/items/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "category",
+    "costPerBase",
+    "createdAt",
+    "id",
+    "isActive",
+    "metadata",
+    "name",
+    "orgId",
+    "packSize",
+    "reorderLevel",
+    "reorderQty",
+    "sku",
+    "stockKind",
+    "theoreticalUnitCost",
+    "unit",
+    "updatedAt"
+   ]
+  },
+  "GET /api/inventory/items/:id/batches": {
+   "status": 200,
+   "fields": []
+  },
+  "GET /api/inventory/recipes/:menuItemId": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/inventory/recipes/:menuItemId/cost": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/kds/sla-config/:station": {
+   "status": 200,
+   "fields": [
+    "amberSeconds",
+    "branchId",
+    "greenSeconds",
+    "isDefault",
+    "redSeconds",
+    "station"
+   ]
+  },
+  "GET /api/maintenance-windows/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/menu/browse-groups/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "createdAt",
+    "id",
+    "internalKey",
+    "isActive",
+    "name",
+    "orgId",
+    "section",
+    "sortOrder",
+    "subgroups",
+    "subgroups[].createdAt",
+    "subgroups[].groupId",
+    "subgroups[].id",
+    "subgroups[].internalKey",
+    "subgroups[].isActive",
+    "subgroups[].name",
+    "subgroups[].sortOrder",
+    "subgroups[].updatedAt",
+    "updatedAt"
+   ]
+  },
+  "GET /api/menu/browse-groups/:id/subgroups": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/menu/categories/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "createdAt",
+    "id",
+    "isActive",
+    "menuItems",
+    "menuItems[].branchId",
+    "menuItems[].brand",
+    "menuItems[].browseGroupId",
+    "menuItems[].browseSubgroupId",
+    "menuItems[].categoryId",
+    "menuItems[].createdAt",
+    "menuItems[].description",
+    "menuItems[].id",
+    "menuItems[].isActive",
+    "menuItems[].isOffer",
+    "menuItems[].itemType",
+    "menuItems[].lowServings",
+    "menuItems[].metadata",
+    "menuItems[].name",
+    "menuItems[].offerNote",
+    "menuItems[].offerPrice",
+    "menuItems[].orgId",
+    "menuItems[].price",
+    "menuItems[].sku",
+    "menuItems[].soldAs",
+    "menuItems[].sortOrder",
+    "menuItems[].station",
+    "menuItems[].stockAvailabilityMode",
+    "menuItems[].stockItemId",
+    "menuItems[].taxCategoryId",
+    "menuItems[].updatedAt",
+    "name",
+    "orgId",
+    "sortOrder",
+    "updatedAt"
+   ]
+  },
+  "GET /api/menu/items/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "brand",
+    "browseGroup",
+    "browseGroup.id",
+    "browseGroup.name",
+    "browseGroup.section",
+    "browseGroupId",
+    "browseSubgroup",
+    "browseSubgroup.id",
+    "browseSubgroup.name",
+    "browseSubgroupId",
+    "category",
+    "category.id",
+    "category.name",
+    "categoryId",
+    "createdAt",
+    "description",
+    "id",
+    "isActive",
+    "isOffer",
+    "itemType",
+    "lowServings",
+    "metadata",
+    "modifierGroups",
+    "name",
+    "offerNote",
+    "offerPrice",
+    "orgId",
+    "price",
+    "servings",
+    "sku",
+    "soldAs",
+    "sortOrder",
+    "station",
+    "stockAvailabilityMode",
+    "stockItemId",
+    "taxCategory",
+    "taxCategoryId",
+    "updatedAt"
+   ]
+  },
+  "GET /api/menu/items/:id/modifier-groups": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/menu/items/:id/servings": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/menu/modifier-groups/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "createdAt",
+    "id",
+    "isActive",
+    "max",
+    "min",
+    "name",
+    "options",
+    "options[].id",
+    "options[].isActive",
+    "options[].name",
+    "options[].priceDelta",
+    "options[].sortOrder",
+    "orgId",
+    "required",
+    "sortOrder",
+    "updatedAt"
+   ]
+  },
+  "GET /api/menu/modifier-groups/:id/options": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/menu/tax-categories/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/customers/:orgId": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/ops/plans/:id/subscribers": {
+   "status": 403,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/orgs/:orgId": {
+   "status": 200,
+   "fields": [
+    "createdAt",
+    "id",
+    "legalName",
+    "name",
+    "slug",
+    "status",
+    "taxId",
+    "updatedAt"
+   ]
+  },
+  "GET /api/payments/intents/:intentId": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/payments/intents/:intentId/status": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/payments/manual-reference/:paymentId": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/payroll/my-slips/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/payroll/payslips/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/payroll/runs/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/payroll/slips/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/pos/discounts/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/pos/orders/:id": {
+   "status": 200,
+   "fields": [
+    "allergies",
+    "allowedActions",
+    "anomalyFlags",
+    "bill",
+    "branchId",
+    "clientSaleId",
+    "createdAt",
+    "discount",
+    "id",
+    "items",
+    "items[].allergy",
+    "items[].costTotal",
+    "items[].costUnit",
+    "items[].createdAt",
+    "items[].fireAt",
+    "items[].fireId",
+    "items[].guest",
+    "items[].heldAt",
+    "items[].id",
+    "items[].marginPct",
+    "items[].marginTotal",
+    "items[].menuItem",
+    "items[].menuItem.id",
+    "items[].menuItem.name",
+    "items[].menuItem.station",
+    "items[].menuItemId",
+    "items[].menuItemServing",
+    "items[].menuItemServing.format",
+    "items[].menuItemServing.id",
+    "items[].menuItemServing.label",
+    "items[].menuItemServingId",
+    "items[].metadata",
+    "items[].normalPrice",
+    "items[].notes",
+    "items[].offerBasePrice",
+    "items[].orderId",
+    "items[].price",
+    "items[].quantity",
+    "items[].sentAt",
+    "items[].subtotal",
+    "items[].takeaway",
+    "items[].unsendable",
+    "items[].updatedAt",
+    "items[].voidNote",
+    "items[].voidReason",
+    "items[].voidedAt",
+    "items[].voidedById",
+    "items[].wasMade",
+    "mergedIntoOrderId",
+    "metadata",
+    "notes",
+    "orderNumber",
+    "orgId",
+    "serviceCharge",
+    "serviceType",
+    "splitFromOrderId",
+    "status",
+    "subtotal",
+    "table",
+    "table.id",
+    "table.label",
+    "tableId",
+    "tax",
+    "tillCode",
+    "total",
+    "updatedAt",
+    "user",
+    "user.email",
+    "user.firstName",
+    "user.id",
+    "user.lastName",
+    "userId"
+   ]
+  },
+  "GET /api/pos/orders/:id/bill": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/pos/orders/:id/discounts": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/pos/orders/:id/payments": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/pos/orders/:id/refunds": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/pos/refunds/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/print/bills/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/print/receipts/:orderId": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/public/events/:slug": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/public/restaurants/:slug": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/public/restaurants/:slug/availability": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/public/restaurants/:slug/events": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/receipts/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/receipts/:id/history": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/report-book/:key": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/reports/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/reports/exports/:id/download": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/reservations/:id": {
+   "status": 200,
+   "fields": [
+    "branchId",
+    "cancelledAt",
+    "completedAt",
+    "confirmedAt",
+    "createdAt",
+    "createdById",
+    "customerEmail",
+    "customerName",
+    "customerPhone",
+    "depositRequired",
+    "deposits",
+    "events",
+    "events[].actorUserId",
+    "events[].branchId",
+    "events[].createdAt",
+    "events[].id",
+    "events[].message",
+    "events[].metadata",
+    "events[].metadata.source",
+    "events[].orgId",
+    "events[].reservationId",
+    "events[].type",
+    "expectedDurationMinutes",
+    "id",
+    "metadata",
+    "noShowAt",
+    "notes",
+    "orgId",
+    "partySize",
+    "reservationAt",
+    "reservationNumber",
+    "seatedAt",
+    "seatedOrder",
+    "seatedOrder.allergies",
+    "seatedOrder.anomalyFlags",
+    "seatedOrder.branchId",
+    "seatedOrder.clientSaleId",
+    "seatedOrder.createdAt",
+    "seatedOrder.discount",
+    "seatedOrder.id",
+    "seatedOrder.mergedIntoOrderId",
+    "seatedOrder.metadata",
+    "seatedOrder.notes",
+    "seatedOrder.orderNumber",
+    "seatedOrder.orgId",
+    "seatedOrder.serviceCharge",
+    "seatedOrder.serviceType",
+    "seatedOrder.splitFromOrderId",
+    "seatedOrder.status",
+    "seatedOrder.subtotal",
+    "seatedOrder.tableId",
+    "seatedOrder.tax",
+    "seatedOrder.tillCode",
+    "seatedOrder.total",
+    "seatedOrder.updatedAt",
+    "seatedOrder.userId",
+    "seatedOrderId",
+    "source",
+    "specialRequests",
+    "status",
+    "table",
+    "table.areaId",
+    "table.branchId",
+    "table.capacity",
+    "table.createdAt",
+    "table.floorPlanId",
+    "table.id",
+    "table.isActive",
+    "table.isTab",
+    "table.joinedToTableId",
+    "table.label",
+    "table.metadata",
+    "table.metadata.area",
+    "table.orgId",
+    "table.putAwayAt",
+    "table.status",
+    "table.tabNote",
+    "table.tabNumber",
+    "table.updatedAt",
+    "tableId",
+    "updatedAt",
+    "updatedById"
+   ]
+  },
+  "GET /api/reservations/:id/deposits": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/reservations/:id/events": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/shifts/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/shifts/:id/summary": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/staff/insights/:employeeId": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/stock-counts/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/stores/:storeId/suggestion": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/sync/jobs/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/tables/:id": {
+   "status": 200,
+   "fields": [
+    "areaId",
+    "branchId",
+    "capacity",
+    "createdAt",
+    "floorPlan",
+    "floorPlan.id",
+    "floorPlan.name",
+    "floorPlanId",
+    "id",
+    "isActive",
+    "isTab",
+    "joinedToTableId",
+    "label",
+    "metadata",
+    "metadata.area",
+    "orgId",
+    "putAwayAt",
+    "status",
+    "tabNote",
+    "tabNumber",
+    "updatedAt"
+   ]
+  },
+  "GET /api/tills/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/tills/:id/summary": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/workforce/schedules/:id": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  "GET /api/orgs/:orgId/branches/:branchId/memberships": {
+   "status": 404,
+   "fields": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  }
+ }
+}

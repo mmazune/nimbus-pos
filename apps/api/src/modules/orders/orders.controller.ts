@@ -1,5 +1,5 @@
 import { keyed } from '../../common/idempotent/keyed';
-import { Bg3ReliabilityService } from '../bg3-reliability';
+import { WriteGuardService } from '../write-guard';
 import {
   Controller,
   Get,
@@ -37,7 +37,7 @@ export class OrdersController {
   constructor(
     private readonly ordersService: OrdersService,
     // T13 phase 3: open, add, send and void take an Idempotency-Key (a dropped connection).
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   // E1F (review ruling 4): the line void under the same prefix as every other order route.
@@ -53,7 +53,7 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return keyed(this.bg3, req, 'pos.orders.void-line', { orderId, itemId, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.orders.void-line', { orderId, itemId, dto }, () =>
       this.ordersService.voidOrderItem(user.id, ctx, orderId, itemId, dto, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],
@@ -70,7 +70,7 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return keyed(this.bg3, req, 'pos.orders.open', { dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.orders.open', { dto }, () =>
       this.ordersService.createOrder(user.id, ctx, dto, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],
@@ -106,7 +106,7 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return keyed(this.bg3, req, 'pos.orders.add', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.orders.add', { id, dto }, () =>
       this.ordersService.addOrderItem(user.id, ctx, id, dto, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],
@@ -158,7 +158,7 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return keyed(this.bg3, req, 'pos.orders.send', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.orders.send', { id, dto }, () =>
       this.ordersService.sendOrder(user.id, ctx, id, dto, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],
@@ -248,7 +248,7 @@ export class OrdersController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return keyed(this.bg3, req, 'pos.orders.void', { id, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.orders.void', { id, dto }, () =>
       this.ordersService.voidOrder(user.id, ctx, id, dto, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],
@@ -269,7 +269,7 @@ export class OrdersController {
 export class OrderItemVoidController {
   constructor(
     private readonly ordersService: OrdersService,
-    private readonly bg3: Bg3ReliabilityService,
+    private readonly writeGuard: WriteGuardService,
   ) {}
 
   @Post(':orderId/items/:itemId/void')
@@ -283,7 +283,7 @@ export class OrderItemVoidController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return keyed(this.bg3, req, 'pos.orders.void-line', { orderId, itemId, dto }, () =>
+    return keyed(this.writeGuard, req, 'pos.orders.void-line', { orderId, itemId, dto }, () =>
       this.ordersService.voidOrderItem(user.id, ctx, orderId, itemId, dto, {
         ipAddress: req.ip,
         userAgent: req.headers['user-agent'],
