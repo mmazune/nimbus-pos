@@ -2,9 +2,9 @@ import { defineConfig } from "@playwright/test";
 
 /**
  * T12 — the back office's second browser run: reports, day close, alerts, settings, costs.
- * Run inside T10's stack.sh (a fresh demo venue, API on :4200), through loadmaster:
- *   loadmaster run t12-browser -- <spec or -g …>
- * The web app is a production build on :3290 (next start; :3200 belongs to another project here).
+ * Run on a fresh demo venue, ports in the shell (STACK_API_PORT, STACK_WEB_PORT, STACK_TRACK):
+ *   loadmaster run browser -- -c e2e/t12/playwright.config.ts <spec or -g …>
+ * after `loadmaster run web-rebuild` (a production build served on the web port).
  */
 export default defineConfig({
   testDir: ".",

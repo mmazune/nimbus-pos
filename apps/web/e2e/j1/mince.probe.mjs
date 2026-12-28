@@ -1,5 +1,5 @@
 // J1 phase 3: "Used against sold" answered 0 kg mince for burgers that sold (T14 decision 24).
-// Run inside J1's stack (a fresh Tapas Downtown): loadmaster run j1-probe -- e2e/j1/mince.probe.mjs
+// Run on a fresh Tapas Downtown (ports in the shell): loadmaster run browser-probe -- e2e/j1/mince.probe.mjs
 // It sells one Beef burger on a free table as waiter1, sends it, then reads the report for today
 // as manager1 and prints what the recipes say for the mince. Exit 1 when the recipes say 0.
 // Prints figures only: never a token, a PIN or a body that could hold one.
