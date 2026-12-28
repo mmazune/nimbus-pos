@@ -14,3 +14,4 @@ lib/supervisor: #22451 web-typecheck passed (exit 0); #22454 check-ui passed (ex
 lib/utils: #22461 web-typecheck passed (exit 0); #22462 check-ui passed (exit 0); #22463 web-build passed (exit 0)
 lib/waiter: #22465 web-typecheck passed (exit 0); #22467 check-ui passed (exit 0); #22468 web-build passed (exit 0)
 components/cashier/floor: #22476 web-typecheck passed (exit 0); #22477 check-ui passed (exit 0); #22478 web-build passed (exit 0)
+components/manager/operations: #22479 web-typecheck passed (exit 0); #22480 check-ui passed (exit 0); #22481 web-build passed (exit 0)
