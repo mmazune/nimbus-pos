@@ -87,8 +87,7 @@ Which server and which deploy project Nimbus goes on is the owner's choice. Do n
 ### Loaders and the seed (never in the API's environment)
 | Name | Purpose |
 |---|---|
-| `SEED_SCOPE` | `rights` limits `prisma/seed.ts` to AppConfig, roles, rights and the rights rulings (the image's `rights` command). Unset, the seed also writes the demo organisation and people, which never goes near a real database. |
-| `DEMO_DATA_DIR`, `DEMO_DATA_WRITE`, `DEMO_IMPORT_SKIP_EXISTING` | `prisma/demo-import.ts` (the CSV demo) only. It refuses anything but a throwaway local database. |
+| `SEED_SCOPE` | `rights` limits `prisma/seed.ts` to AppConfig, roles and rights, from `prisma/rights.ts` (the image's `rights` command). Unset, the seed also writes the demo organisation and people, which never goes near a real database. |
 
 ### Web app (Vercel, section 8)
 | Name | Purpose |
@@ -115,7 +114,8 @@ Under Dokploy, the same compose file is a compose app with the same settings in 
 
 - Every release: **take a backup** (`docker compose … exec backup nimbus-backup once`), then `run --rm migrate`, then restart `api`.
 - Never `migrate dev`, `db push`, or a hand `ALTER TABLE`. Never edit a migration that has run. A wrong migration is fixed by a new one.
-- Then `run --rm api rights`: a release that changed rights (`rights-rulings.ts`) needs it, and it is safe to run every time.
+- Then `run --rm api rights`: a release that changed rights (`packages/db/prisma/rights.ts`) needs it, and it is safe to run every time. It makes each right's holders exactly the roles its line names, among the eleven roles that file knows; a role a venue made itself is not touched. The first time it runs on a database that an older seed (before K5) wrote, it also takes away any grant to those eleven roles that `rights.ts` does not list; it prints how many (`Holders … Revoked: N`). Before that first run, list the database's pairs through the database tunnel and compare them with the pairs a fresh seed gives (`reports/proof/K5/rights_after_pairs.txt`, same `role|key` form with `psql -At -F '|'`); every extra pair of one of the eleven roles is one it would take:
+  `select r.name, p.action from role_permissions rp join roles r on r.id = rp.role_id join permissions p on p.id = rp.permission_id order by 1, 2;`
 - **Before the first release with T15** (migration `20261226120000_t15_rf_momo_one_payment` adds a unique index on mobile-money payments): check that no bill already holds two MOMO payments with one reference. The migration fails, and changes nothing, if one does. The check must return no rows:
   ```sql
   SELECT order_id, transaction_id, count(*) FROM payments

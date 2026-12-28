@@ -84,7 +84,8 @@ export async function apiFirstAvailableTable(token: string): Promise<string> {
     status: string;
   }>;
   const free = tables.find((t) => String(t.status).toUpperCase() === "AVAILABLE");
-  return free ? free.id : CFG.availableTables[0];
+  if (!free) throw new Error("no free table on the venue");
+  return free.id;
 }
 
 /** Navigate to the Supervisor Reservations page and wait for the view selector. */

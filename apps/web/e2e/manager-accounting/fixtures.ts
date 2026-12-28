@@ -286,8 +286,8 @@ export function listFilterOption(page: Page, label: string) {
 // Same pattern as `e2e/supervisor-reservations/fixtures.ts`'s
 // `apiLoginRole`/`apiCreateReservation`: self-contained QA data created live
 // via the API, not committed seed rows, so these specs never depend on a
-// specific stack's exact fixture state beyond what demo-import already
-// guarantees (branches, a handful of POSTED journals).
+// specific stack's exact fixture state beyond what the demo venue already
+// carries (its branch and its people).
 // ═══════════════════════════════════════════════════════════════════════════
 
 function accountingHeaders(token: string, branchId: string) {

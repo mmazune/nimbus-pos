@@ -33,8 +33,8 @@ export class DashboardsService {
    * MP0-10 — sales aggregation with a stated, order-preserving definition.
    *
    * The persisted money model is `Order.total = Order.subtotal + Order.tax -
-   * Order.discount` (asserted by `packages/db/prisma/demo-import.ts:443`; the POS write
-   * path in `OrdersService.recalcOrderTotals` is the same identity with `tax = 0`).
+   * Order.discount` (the POS write path in `OrdersService.recalcOrderTotals` is that
+   * identity with `tax = 0`).
    * `subtotal` is therefore EX-tax and `total` is TAX-INCLUSIVE.
    *
    * Before this fix `grossSales` was `SUM(subtotal)` and `netSales` was `SUM(total)`, so

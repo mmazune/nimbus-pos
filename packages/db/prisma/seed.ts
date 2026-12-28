@@ -228,7 +228,7 @@ const DEMO_USERS: DemoUser[] = [
   {
     // B5.7-GAP: added so Supervisor — the role closest to Manager and
     // therefore the likeliest to hold an accidental grant — is reliably
-    // available for cross-role testing without a separate demo-import step.
+    // available for cross-role testing without loading the demo venue.
     // Previously only Owner/Manager/Accountant/Cashier/Chef/Waiter were
     // seeded here; this file already carried an acknowledging comment near
     // DEMO_QUICK_PINS ("We don't seed a supervisor user in M2").

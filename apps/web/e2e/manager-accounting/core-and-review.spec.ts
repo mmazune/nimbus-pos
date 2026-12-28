@@ -40,9 +40,8 @@ import {
  * Fixtures: `B5.4-QA-*`-referenced journals/posting-runs/posting-errors were
  * created live via the Owner token on the isolated stack's Tapas Downtown
  * branch (see the completion report) — every row-dependent assertion below
- * still tolerates an honest empty state via `test.skip`, matching the B5.3
- * `bank.spec.ts` pattern, since a from-scratch seed/demo-import alone already
- * carries real journal data without the QA fixtures.
+ * still tolerates an honest empty state via `test.skip`, matching the
+ * `bank.spec.ts` pattern, since the demo venue carries no journal QA fixtures.
  */
 test.describe("Manager accounting — Journal entries", () => {
   test("journals list renders live balanced rows with a real server total", async ({ page }) => {

@@ -37,14 +37,9 @@ import {
  * matching every other accounting surface's invalidation contract) but the
  * RESULT must be byte-identical.
  *
- * Fixtures created live via the Owner token on the isolated B5.5 QA stack
- * (see the completion report): two DRAFT periods, two OPEN (FY2026-Q3,
- * FY2026-07, from demo-import), two CLOSED (FY2026-05 from demo-import,
- * FY2026-06 closed live through `PATCH .../close` — the one real
- * `PeriodCloseRun`), one LOCKED (FY2026-04, via `PATCH .../lock`). Every
- * row-dependent assertion below still tolerates an honest empty state via
- * `test.skip`, matching the B5.3/B5.4 pattern, since this phase's own
- * fixtures may not exist on every stack this spec runs against.
+ * The periods are not committed seed rows: on a stack without fiscal periods
+ * (the demo venue carries none) every row-dependent assertion below meets an
+ * honest empty state and is skipped with `test.skip`, as bank.spec.ts does.
  */
 test.describe("Manager accounting — Fiscal periods", () => {
   test("fiscal periods list renders without a crash, live rows or an honest empty state", async ({ page }) => {

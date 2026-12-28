@@ -1,0 +1,10 @@
+$ git grep -n -E "demo-data|demo-import|rights-rulings|rights-matrix\.json" -- ":!reports/" ":!docs/direction/" ":!docs/prompts/"
+docs/DECISIONS.md:339:**Owner:** Moses. **Status:** locked. **Display-side only — no backend/API/schema/demo-data change.**
+docs/reviews/final-review.md:79:| S22 | T15 | `docs/direction/rights-matrix.json` (no row), `packages/db/prisma/seed.ts:156, 705, 981, 1360, 1585, 1672`, `menu/menu-availability.controller.ts:67-87` | `pos:menu:availabil
+docs/reviews/final-review.md:196:## T13's new routes against `docs/direction/rights-matrix.json` [code]
+docs/reviews/final-review.md:201:| `approval-requests` (list, decide, pin) | gated in the service on `pos:approvals:answer` and `-manager` | the keys are **absent** from the matrix file; `rights-rulings.ts:39-46` gives O
+docs/reviews/t6-engines-2.md:52:| R27 | note | `rights-rulings.ts:23-26`; seed | Manager holds `pos:payroll:slips:read`, whose slips carry gross and net pay, while contracts hide salary without `pos:hr:compensation:read`
+matches: 3 files
+
+$ the same, records left out by decision D5 (docs/reviews/ review records, docs/DECISIONS.md)
+matches: 0 files
