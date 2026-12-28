@@ -8,17 +8,17 @@ How to read a row. **Says**: the words on the control, as seen on screen (or as 
 
 | Person | Rows on their pages | Rows on shared screens they reach | Of all their rows, covered by a browser test |
 |---|---|---|---|
-| Waiter | 97 | 233 | 127 |
-| Cashier | 95 | 212 | 123 |
-| Supervisor | 143 | 238 | 145 |
-| Kitchen (chef) | 30 | 10 | 14 |
-| Bar (bartender) | 52 | 0 | 23 |
-| Store | 38 | 25 | 26 |
-| Accountant | 66 | 20 | 13 |
-| Manager | 1274 | 218 | 177 |
-| Owner | 72 | 15 | 17 |
-| Signed out | 25 | 0 | 9 |
-| **All** | **1892** | **284** (each written once) | **393** |
+| Waiter | 99 | 234 | 125 |
+| Cashier | 95 | 214 | 124 |
+| Supervisor | 143 | 240 | 146 |
+| Kitchen (chef) | 27 | 10 | 15 |
+| Bar (bartender) | 52 | 0 | 24 |
+| Store | 38 | 25 | 28 |
+| Accountant | 66 | 20 | 15 |
+| Manager | 1275 | 219 | 181 |
+| Owner | 72 | 15 | 29 |
+| Signed out | 25 | 0 | 8 |
+| **All** | **1892** | **284** (each written once) | **412** |
 
 Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). Not opened by the crawl, rows from the code only: /kit (the kit gallery, a page for builders, not a person); /manager/approvals/[id] (opens only from a pending request on a phone; the venue had none pending when the crawl ran); /waiter/orders/[orderId] (an old address: opened as waiter1 and waiter2 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with that order open); /waiter/orders/new (an old address: opened as waiter1 by `e2e/k3/old-addresses.spec.ts`, it lands on the Floor with the table chosen).
 
@@ -162,6 +162,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /waiter/floor | Main hall 32 | not read from the code | — | — | none | seen; not matched in the code |
 | /waiter/floor | Terrace 16 | not read from the code | — | — | none | seen; not matched in the code |
 | /waiter/floor | VIP 6 | not read from the code | — | — | none | seen; not matched in the code |
+| /waiter/floor | My tables · 6 | shows the "My tables · 6" tab | — | — | none | seen; not matched in the code |
 | /waiter/floor | each operational table (6 on screen, e.g. M01, Ready, 2 ready · 2 h 11, You, 225,000, M04, Ready, 2 ready · 1 h 58, You, 110,000, M07, Ready, 2 ready · 1 h 04, You, 104,000) | runs: onPick?.(m.key) | — | — | e2e/order/actions.spec.ts | seen; components/kit/MeasureRow.tsx:36 |
 | /waiter/floor | Return to login | goes to "/login?reason=waiter_only" | — | — | none | code only, not on screen at load; components/waiter/shell/WaiterSessionGuard.tsx:46 |
 | /waiter/floor | Close | runs handleCloseWorkspace (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+5) | code only, not on screen at load: shown if selectedTableId && !floorQuery.isLoading && !selectedTable && !floorQuery.isError; components/waiter/floor/WaiterFloorScreen.tsx:204 |
@@ -175,10 +176,10 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /waiter/ready | Return to login | goes to "/login?reason=waiter_only" | — | — | none | code only, not on screen at load; components/waiter/shell/WaiterSessionGuard.tsx:46 |
 | /waiter/me | Return to login | goes to "/login?reason=waiter_only" | — | — | none | code only, not on screen at load; components/waiter/shell/WaiterSessionGuard.tsx:46 |
 | /waiter/orders | (the address itself) | opens /waiter/floor | — | — | e2e/k3/old-addresses.spec.ts | seen: opened as this person |
-| /shift/start | Start my shift | sends it | POST /api/shifts/open | pos:shift:open | e2e/t8/shift.spec.ts | seen; screens/lock/ShiftStartScreen.tsx:83 |
+| /shift/start | Start my shift (in the code: Starting… / Start my shift, the words come from data) | sends it | POST /api/shifts/open | pos:shift:open | none | seen; screens/lock/ShiftStartScreen.tsx:83 |
 | /shift/start | Only look for now | runs: window.location.replace(home) | — | — | none | seen; screens/lock/ShiftStartScreen.tsx:86 |
 | /pin/set | Back to the lock screen | goes to "/lock" | — | — | none | seen; screens/lock/SetPinScreen.tsx:142 |
-| /pin/set | Sign in | goes to "/lock" | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+5) | code only, not on screen at load; screens/lock/SetPinScreen.tsx:152 |
+| /pin/set | Sign in | goes to "/lock" | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+6) | code only, not on screen at load; screens/lock/SetPinScreen.tsx:152 |
 | /pin/set | Start over | setStep("first") | — | — | none | code only, not on screen at load; screens/lock/SetPinScreen.tsx:176 |
 | /pin/set | Back to the lock screen | goes to "/lock" | — | — | none | code only, not on screen at load; screens/lock/SetPinScreen.tsx:188 |
 | /lock | 1 | not read from the code | — | — | none | seen; not matched in the code |
@@ -193,18 +194,19 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /lock | Clear the PIN | not read from the code | — | — | e2e/t8/shift.spec.ts | seen; not matched in the code |
 | /lock | 0 | not read from the code | — | — | none | seen; not matched in the code |
 | /lock | Delete one digit | not read from the code | — | — | none | seen; not matched in the code |
-| /lock | Sign in | sends it | GET /api/shifts/active | pos:shift:read | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+5) | seen; screens/lock/LockScreen.tsx:106 |
-| /lock | Forgot your PIN? | runs: setForgot(true) | — | — | none | seen; screens/lock/LockScreen.tsx:115 |
+| /lock | Sign in (in the code: Checking… / Sign in, the words come from data) | sends it | GET /api/shifts/active | pos:shift:read | none | seen; screens/lock/LockScreen.tsx:106 |
+| /lock | Forgot your PIN? | runs: setForgot(true) | — | — | e2e/k3/reader.spec.ts | seen; screens/lock/LockScreen.tsx:115 |
 | /lock | Set your own PIN | goes to "/pin/set" | — | — | none | seen; screens/lock/LockScreen.tsx:118 |
 | /lock | Set up this terminal | goes to "/login" | — | — | none | code only, not on screen at load: shown if !branchId; screens/lock/LockScreen.tsx:152 |
 | / | (the address itself) | opens /waiter/floor | — | — | none | seen: opened as this person |
 | every page with the bar (5 pages) | Nimbus POS, home | opens /waiter/floor | — | — | e2e/t1/floor.spec.ts, e2e/t1/reservations.spec.ts (+6) | seen; components/kit/TouchHeader.tsx:51 |
 | /waiter/floor + a table with an order | Find a table | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/floor.spec.ts | seen; words written at screens/floor/FloorScreen.tsx:187 |
-| every page with the bar (5 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | none | seen; components/kit/TouchHeader.tsx:66 |
+| every page with the bar (5 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | seen; components/kit/TouchHeader.tsx:66 |
 | /waiter/floor + a table with an order | Bar 10 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/ready/ReadyScreen.tsx:37 |
 | /waiter/floor + a table with an order | Main hall 32 | not read from the code | — | — | none | seen; not matched in the code |
 | /waiter/floor + a table with an order | Terrace 16 | not read from the code | — | — | none | seen; not matched in the code |
 | /waiter/floor + a table with an order | VIP 6 | not read from the code | — | — | none | seen; not matched in the code |
+| /waiter/floor + a table with an order | My tables · 6 | shows the "My tables · 6" tab | — | — | none | seen; not matched in the code |
 | /waiter/floor + a table with an order | Floor | not read from the code (its words are given as data or a prop) | — | — | e2e/order/actions.spec.ts, e2e/order/kept.spec.ts (+7) | seen; words written at screens/floor/FloorScreen.tsx:183 |
 | /waiter/floor + a table with an order | Search the whole menu | not read from the code (its words are given as data or a prop) | — | — | e2e/order/evening.spec.ts, e2e/order/phone.spec.ts (+6) | seen; words written at screens/order/OrderScreen.tsx:1114 |
 | /waiter/floor + a table with an order | Food | shows the "Food" tab | — | — | e2e/order/data.spec.ts, e2e/order/evening.spec.ts (+2) | seen; not matched in the code |
@@ -242,11 +244,11 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /waiter/floor + a table with an order | Ham croquetas, 18,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /waiter/floor + a table with an order | Sirloin steak 300 g, 68,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /waiter/floor + a table with an order | Fillet steak 250 g, 85,000 | not read from the code | — | — | none | seen; not matched in the code |
-| /waiter/floor + a table with an order | 2 Cola, 8,000, not sent | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
-| /waiter/floor + a table with an order | 1 Marinated olives, 12,000, not sent | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
+| /waiter/floor + a table with an order | 2 Cola, 8,000, not sent (in the code: …, …, …, the words come from data) | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
+| /waiter/floor + a table with an order | 1 Marinated olives, 12,000, not sent (in the code: …, …, …, the words come from data) | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
 | every page with the bar (5 pages) | Floor | opens /waiter/floor | — | — | e2e/t1/floor.spec.ts, e2e/t1/reservations.spec.ts (+12) | seen; words written at screens/floor/FloorScreen.tsx:183 |
 | every page with the bar (5 pages) | Reservations | opens /waiter/reservations | — | — | e2e/t1/reservations.spec.ts, e2e/t1/sweep.spec.ts | seen; not matched in the code |
-| every page with the bar (5 pages) | Ready, 10 | opens /waiter/ready | — | — | e2e/t1/sweep.spec.ts, e2e/t5/chains.spec.ts (+1) | seen; not matched in the code |
+| every page with the bar (5 pages) | Ready, 10 | opens /waiter/ready | — | — | e2e/t1/sweep.spec.ts, e2e/t5/chains.spec.ts (+2) | seen; not matched in the code |
 | every page with the bar (5 pages) | Me | opens /waiter/me | — | — | e2e/t1/me.spec.ts, e2e/t1/sweep.spec.ts (+2) | seen; not matched in the code |
 | /waiter/floor + a table with an order | each operational table (6 on screen, e.g. M01, Ready, 2 ready · 2 h 11, You, 225,000, M04, Ready, 2 ready · 1 h 58, You, 110,000, M07, Ready, 2 ready · 1 h 04, You, 104,000) | runs: onPick?.(m.key) | — | — | e2e/order/actions.spec.ts | seen; components/kit/MeasureRow.tsx:36 |
 | /waiter/orders/[orderId] | Return to login | goes to "/login?reason=waiter_only" | — | — | none | code only, page not opened: components/waiter/shell/WaiterSessionGuard.tsx:46 |
@@ -281,17 +283,17 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /cashier/receipts | Return to login | goes to "/login?reason=cashier_only" | — | — | none | code only, not on screen at load; components/cashier/shell/CashierSessionGuard.tsx:46 |
 | /cashier/receipts | Return to login | goes to "/login?reason=session_required" | — | — | none | code only, not on screen at load; components/cashier/shell/CashierSessionGuard.tsx:69 |
 | /cashier/till | Drop to the safe | runs: { setFailure(null); setPending("safeDrop"); } | — | — | e2e/t1/receipts-till.spec.ts | seen; screens/till/TillScreen.tsx:283 |
-| /cashier/till | Open the drawer | runs: { setFailure(null); setNoSaleWhy(""); setPending("noSale"); } | — | — | e2e/t8/t11-bends-chain.spec.ts | seen; screens/till/TillScreen.tsx:287 |
+| /cashier/till | Open the drawer | runs: { setFailure(null); setNoSaleWhy(""); setPending("noSale"); } | — | — | e2e/t8/t11-bends-chain.spec.ts, e2e/k3/reader.spec.ts | seen; screens/till/TillScreen.tsx:287 |
 | /cashier/till | Count and close | runs: { setTried(true); if (!reconcile.canSubmit // !reconcile.value // !til | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/till.spec.ts (+2) | seen; screens/till/TillScreen.tsx:385 |
 | /cashier/till | A supervisor signs here | runs: { setSignOff({ requestId: waitingReq.id, state: "waiting", limit: null | — | — | e2e/t8/till.spec.ts | code only, not on screen at load; screens/till/TillScreen.tsx:208 |
-| /cashier/till | Cancel | runs: setPending(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if pending === "noSale" && tillId; screens/till/TillScreen.tsx:309 |
+| /cashier/till | Cancel | runs: setPending(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if pending === "noSale" && tillId; screens/till/TillScreen.tsx:309 |
 | /cashier/till | Saving… / Open the drawer | sends it | POST /api/tills/:/no-sale | pos:till:open | none | code only, not on screen at load: shown if pending === "noSale" && tillId; screens/till/TillScreen.tsx:311 |
 | /cashier/till | A supervisor signs here | runs: setPinOpen(true) | — | — | e2e/t8/till.spec.ts | code only, not on screen at load: shown if signOff?.state === "waiting" && signOff.requestId and closed // !isOpen; screens/till/TillScreen.tsx:346 |
 | /cashier/till | Open a new till | runs: { setSignOff(null); setClosed(null); setCounted(""); setVarianceReason | — | — | e2e/t1/receipts-till.spec.ts | code only, not on screen at load: shown if closed // !isOpen; screens/till/TillScreen.tsx:350 |
 | /cashier/till | Keep it open | runs: setPending(null) | — | — | e2e/t1/receipts-till.spec.ts | code only, not on screen at load: shown if pending === "close" && tillId && reconcile.value; screens/till/TillScreen.tsx:421 |
 | /cashier/till | Close the till | sends it | POST /api/tills/:/reconcile | pos:till:reconcile | e2e/t1/receipts-till.spec.ts, e2e/t8/till.spec.ts | code only, not on screen at load: shown if pending === "close" && tillId && reconcile.value; screens/till/TillScreen.tsx:424 |
 | /cashier/till | Opening… / Open the till | sends it | POST /api/tills/open | pos:till:open | none | code only, not on screen at load; screens/till/TillScreen.tsx:559 |
-| /cashier/till | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/till/TillScreen.tsx:587 |
+| /cashier/till | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/till/TillScreen.tsx:587 |
 | /cashier/till | Record the drop | sends it | POST /api/tills/:/safe-drop | pos:till:safe-drop | e2e/t1/receipts-till.spec.ts | code only, not on screen at load; screens/till/TillScreen.tsx:590 |
 | /cashier/till | Return to login | goes to "/login?reason=cashier_only" | — | — | none | code only, not on screen at load; components/cashier/shell/CashierSessionGuard.tsx:46 |
 | /cashier/till | Return to login | goes to "/login?reason=session_required" | — | — | none | code only, not on screen at load; components/cashier/shell/CashierSessionGuard.tsx:69 |
@@ -304,7 +306,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /cashier/queue | (the address itself) | opens /cashier/floor | — | — | e2e/k3/old-addresses.spec.ts | seen: opened as this person |
 | every page with the bar (6 pages) | Nimbus POS, home | opens /cashier/floor | — | — | e2e/t1/sweep.spec.ts, e2e/order/actions.spec.ts (+4) | seen; components/kit/TouchHeader.tsx:51 |
 | /cashier/floor + a table with an order | Find a table | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/floor.spec.ts | seen; words written at screens/floor/FloorScreen.tsx:187 |
-| every page with the bar (6 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | none | seen; components/kit/TouchHeader.tsx:66 |
+| every page with the bar (6 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | seen; components/kit/TouchHeader.tsx:66 |
 | /cashier/floor + a table with an order | Bar 10 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/order/parts/ExceptionSteps.tsx:157 |
 | /cashier/floor + a table with an order | Main hall 32 | not read from the code | — | — | none | seen; not matched in the code |
 | /cashier/floor + a table with an order | Terrace 16 | not read from the code | — | — | none | seen; not matched in the code |
@@ -347,10 +349,10 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /cashier/floor + a table with an order | Ham croquetas, 18,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /cashier/floor + a table with an order | Sirloin steak 300 g, 68,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /cashier/floor + a table with an order | Fillet steak 250 g, 85,000 | not read from the code | — | — | none | seen; not matched in the code |
-| /cashier/floor + a table with an order | 4 House lager, Bottle 500 ml, 28,000, not sent | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
+| /cashier/floor + a table with an order | 4 House lager, Bottle 500 ml, 28,000, not sent (in the code: …, …, …, the words come from data) | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
 | every page with the bar (6 pages) | Floor | opens /cashier/floor | — | — | e2e/t1/sweep.spec.ts, e2e/order/actions.spec.ts (+10) | seen; words written at screens/order/OrderScreen.tsx:1081 |
 | every page with the bar (6 pages) | Receipts | opens /cashier/receipts | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/sweep.spec.ts (+1) | seen; words written at screens/receipts/ReceiptsScreen.tsx:160 |
-| every page with the bar (6 pages) | Till | opens /cashier/till | — | — | e2e/t1/left-out.spec.ts, e2e/t1/receipts-till.spec.ts (+5) | seen; not matched in the code |
+| every page with the bar (6 pages) | Till | opens /cashier/till | — | — | e2e/t1/left-out.spec.ts, e2e/t1/receipts-till.spec.ts (+6) | seen; not matched in the code |
 | every page with the bar (6 pages) | Me | opens /cashier/me | — | — | e2e/t1/sweep.spec.ts | seen; not matched in the code |
 | /cashier/floor + a table with an order | each operational table (32 on screen, e.g. M01, Ready, 2 ready · 2 h 11, Sanyu A., 225,000, M02, Free, 4 seats, M03, Free, 4 seats) | runs: onPick?.(m.key) | — | — | e2e/order/actions.spec.ts | seen; components/kit/MeasureRow.tsx:36 |
 
@@ -406,7 +408,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /supervisor/approvals | Requests | runs: go({ view: k as View, id: null }) | — | — | none | code only, not on screen at load; screens/approvals/ApprovalsScreen.tsx:553 |
 | /supervisor/approvals | Newer | runs: setHistoryPage((p) => p - 1) | — | — | none | code only, not on screen at load: shown if view === "history"; screens/approvals/ApprovalsScreen.tsx:569 |
 | /supervisor/approvals | Older | runs: setHistoryPage((p) => p + 1) | — | — | none | code only, not on screen at load: shown if view === "history"; screens/approvals/ApprovalsScreen.tsx:573 |
-| /supervisor/approvals | Cancel | setSheet(wide.phone ? "detail" : null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/approvals/ApprovalsScreen.tsx:734 |
+| /supervisor/approvals | Cancel | setSheet(wide.phone ? "detail" : null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/approvals/ApprovalsScreen.tsx:734 |
 | /supervisor/approvals | … | sends it | POST /api/pos/discounts/:/reject, PATCH /api/hr/leave/:/review, PATCH /api/hr/shift-swaps/:/approve, PATCH /api/analytics/anomalies/:/resolve | pos:discount:approve, pos:hr:leave:review, pos:hr:shift-swaps:approve, pos:analytics:anomalies:acknowledge | none | code only, not on screen at load; screens/approvals/ApprovalsScreen.tsx:737 |
 | /supervisor/approvals | Decline | sends it | POST /api/approval-requests/:/decide | signed in (no right named on the route) | e2e/t1/approvals.spec.ts, e2e/t8/till.spec.ts | code only, not on screen at load: shown if !mine; screens/approvals/RequestPanel.tsx:162 |
 | /supervisor/approvals | Answering… | sends it | POST /api/approval-requests/:/decide | signed in (no right named on the route) | none | code only, not on screen at load: shown if !mine; screens/approvals/RequestPanel.tsx:166 |
@@ -451,7 +453,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /supervisor/orders | (the address itself) | opens /supervisor/floor | — | — | e2e/k3/old-addresses.spec.ts | seen: opened as this person |
 | every page with the bar (7 pages) | Nimbus POS, home | opens /supervisor/floor | — | — | e2e/t1/floor.spec.ts, e2e/t1/receipts-till.spec.ts (+10) | seen; components/kit/TouchHeader.tsx:51 |
 | /supervisor/floor + a table with an order | Find a table | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/floor.spec.ts | seen; words written at screens/floor/FloorScreen.tsx:187 |
-| every page with the bar (7 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | none | seen; components/kit/TouchHeader.tsx:66 |
+| every page with the bar (7 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | seen; components/kit/TouchHeader.tsx:66 |
 | /supervisor/floor + a table with an order | Bar 10 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/order/parts/ExceptionSteps.tsx:157 |
 | /supervisor/floor + a table with an order | Main hall 32 | not read from the code | — | — | none | seen; not matched in the code |
 | /supervisor/floor + a table with an order | Terrace 16 | not read from the code | — | — | none | seen; not matched in the code |
@@ -494,9 +496,9 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /supervisor/floor + a table with an order | Ham croquetas, 18,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /supervisor/floor + a table with an order | Sirloin steak 300 g, 68,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /supervisor/floor + a table with an order | Fillet steak 250 g, 85,000 | not read from the code | — | — | none | seen; not matched in the code |
-| /supervisor/floor + a table with an order | 4 House lager, Bottle 500 ml, 28,000, not sent | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
+| /supervisor/floor + a table with an order | 4 House lager, Bottle 500 ml, 28,000, not sent (in the code: …, …, …, the words come from data) | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
 | every page with the bar (7 pages) | Floor | opens /supervisor/floor | — | — | e2e/t1/floor.spec.ts, e2e/t1/receipts-till.spec.ts (+16) | seen; words written at screens/order/OrderScreen.tsx:1081 |
-| every page with the bar (7 pages) | Reservations | opens /supervisor/reservations | — | — | e2e/t1/reservations.spec.ts, e2e/t1/sweep.spec.ts (+1) | seen; not matched in the code |
+| every page with the bar (7 pages) | Reservations | opens /supervisor/reservations | — | — | e2e/t1/reservations.spec.ts, e2e/t1/sweep.spec.ts (+2) | seen; not matched in the code |
 | every page with the bar (7 pages) | Approvals | opens /supervisor/approvals | — | — | e2e/t1/approvals.spec.ts, e2e/t1/sweep.spec.ts (+6) | seen; not matched in the code |
 | every page with the bar (7 pages) | Team | opens /supervisor/team | — | — | e2e/t8/supervisor.spec.ts | seen; not matched in the code |
 | every page with the bar (7 pages) | Me | opens /supervisor/me | — | — | e2e/t1/sweep.spec.ts, e2e/t8/supervisor.spec.ts | seen; not matched in the code |
@@ -506,30 +508,27 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 
 | Page | Says | Does | Call | Right | Test | Source |
 |---|---|---|---|---|---|---|
-| /kitchen | Lock the screen | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen | All stations 9 | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen | Kitchen 8 | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen | Cold kitchen 1 | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
+| /kitchen | All stations 9 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/TicketsScreen.tsx:138 |
+| /kitchen | Kitchen 8 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/TicketsScreen.tsx:113 |
+| /kitchen | Cold kitchen 1 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/ready/ReadyScreen.tsx:34 |
 | /kitchen | Remake | runs onRemake (given by the screen that holds it) | — | — | e2e/t8/chains.spec.ts | seen; screens/kitchen/TicketsScreen.tsx:64 |
 | /kitchen | Ready | not read from the code (its words are given as data or a prop) | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+1) | seen; words written at screens/kitchen/TicketsScreen.tsx:69 |
-| /kitchen/done | Lock the screen | runs onLock (given by the screen that holds it) | — | — | none | seen; components/kit/TouchHeader.tsx:66 |
 | /kitchen/done | Last hour | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/DoneScreen.tsx:72 |
 | /kitchen/done | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/kitchen/DoneScreen.tsx:73 |
 | /kitchen/done | T11 Done 09:01 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
 | /kitchen/done | M07 Done 08:52 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
-| /kitchen/sold-out | Lock the screen | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen/sold-out | Out or low · 0 | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen/sold-out | All 132 items | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| every page with the bar (4 pages) | Nimbus POS, home | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+3) | seen; components/kit/TouchHeader.tsx:51 |
-| /kitchen/store | Lock the screen | runs onLock (given by the screen that holds it) | — | — | none | seen; components/kit/TouchHeader.tsx:66 |
+| /kitchen/sold-out | Out or low · 0 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/SoldOutScreen.tsx:85 |
+| /kitchen/sold-out | All 132 items | shows the "All 132 items" tab | — | — | none | seen; not matched in the code |
+| every page with the bar (4 pages) | Nimbus POS, home | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+4) | seen; components/kit/TouchHeader.tsx:51 |
+| every page with the bar (4 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | seen; components/kit/TouchHeader.tsx:66 |
 | /kitchen/store | Low and out · 0 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/store/KitchenStoreScreen.tsx:208 |
 | /kitchen/store | Everything · 0 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/store/KitchenStoreScreen.tsx:209 |
-| /kitchen/store | Take out of stock | runs: { setNotice(null); setTakingOut(true); } | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts | seen; screens/store/KitchenStoreScreen.tsx:163 |
+| /kitchen/store | Take out of stock | runs: { setNotice(null); setTakingOut(true); } | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts (+1) | seen; screens/store/KitchenStoreScreen.tsx:163 |
 | /kitchen/store | Ask for 0 items | not read from the code | — | — | none | seen; not matched in the code |
-| every page with the bar (4 pages) | Tickets, 9 | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+3) | seen; not matched in the code |
+| every page with the bar (4 pages) | Tickets, 9 | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+4) | seen; not matched in the code |
 | every page with the bar (4 pages) | Done | opens /kitchen/done | — | — | e2e/t1/approvals.spec.ts, e2e/t5/kitchen.spec.ts (+2) | seen; not matched in the code |
-| every page with the bar (4 pages) | Sold out | opens /kitchen/sold-out | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+5) | seen; not matched in the code |
-| every page with the bar (4 pages) | Store | opens /kitchen/store | — | — | e2e/t5/kitchen.spec.ts, e2e/t8/chains.spec.ts (+3) | seen; words written at screens/store/KitchenStoreScreen.tsx:89 |
+| every page with the bar (4 pages) | Sold out | opens /kitchen/sold-out | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+6) | seen; not matched in the code |
+| every page with the bar (4 pages) | Store | opens /kitchen/store | — | — | e2e/t5/kitchen.spec.ts, e2e/t8/chains.spec.ts (+4) | seen; words written at screens/store/KitchenStoreScreen.tsx:89 |
 | /kitchen/store | Try again | runs: void q.refetch() | — | — | none | code only, not on screen at load; screens/store/KitchenStoreScreen.tsx:119 |
 | /kitchen/store | Asking… / Ask for … items`} | sends it | POST /api/store-requests | pos:store:request | none | code only, not on screen at load: shown if canAsk; screens/store/KitchenStoreScreen.tsx:165 |
 | /kitchen/store | Receive | runs: { setNotice(null); setReceiving(r); } | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts (+3) | code only, not on screen at load: shown if r.status === "ISSUED" && canAsk; screens/store/KitchenStoreScreen.tsx:189 |
@@ -541,21 +540,20 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 
 | Page | Says | Does | Call | Right | Test | Source |
 |---|---|---|---|---|---|---|
-| /kitchen | Lock the screen | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
 | /kitchen | Remake | runs onRemake (given by the screen that holds it) | — | — | e2e/t8/chains.spec.ts | seen; screens/kitchen/TicketsScreen.tsx:64 |
 | /kitchen | Ready | not read from the code (its words are given as data or a prop) | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+1) | seen; words written at screens/kitchen/TicketsScreen.tsx:69 |
 | /kitchen | Saving… | sends it | POST /api/kds/tickets/:/mark-ready | pos:kds:write | none | code only, not on screen at load; screens/kitchen/TicketsScreen.tsx:68 |
 | /kitchen | All stations | runs: setStation(null) | — | — | e2e/t5/kitchen.spec.ts | code only, not on screen at load: shown if stations.length > 1; screens/kitchen/TicketsScreen.tsx:138 |
 | /kitchen | … | runs: setStation(s) | — | — | none | code only, not on screen at load: shown if stations.length > 1; screens/kitchen/TicketsScreen.tsx:139 |
 | /kitchen | Try again | runs: void q.refetch() | — | — | none | code only, not on screen at load: shown if q.isError; screens/kitchen/TicketsScreen.tsx:154 |
-| /kitchen | … today | sends it | POST /api/menu/items/:/available, POST /api/menu/items/:/sold-out | pos:menu:availability:write | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+1) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:144 |
+| /kitchen | … today | sends it | POST /api/menu/items/:/available, POST /api/menu/items/:/sold-out | pos:menu:availability:write | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+2) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:144 |
 | /kitchen | Not now | runs done (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:175 |
 | /kitchen | Done… still out` : ""} | runs done (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:177 |
-| /kitchen | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:213 |
+| /kitchen | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:213 |
 | /kitchen | Saving… | sends it | POST /api/pos/orders/:/lines/:/remake | pos:stock:remake | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:215 |
+| /kitchen | … … | runs: setLine(l) | — | — | none | code only, not on screen at load: shown if live.length > 1; screens/kitchen/KitchenExtras.tsx:227 |
 | /kitchen | … | runs: setReason(r) | — | — | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:235 |
 | /kitchen | Back to sign in | goes to "/login" | — | — | none | code only, not on screen at load; components/kitchen/KitchenShell.tsx:43 |
-| /kitchen/done | Lock the screen | runs onLock (given by the screen that holds it) | — | — | none | seen; components/kit/TouchHeader.tsx:66 |
 | /kitchen/done | Last hour | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/DoneScreen.tsx:72 |
 | /kitchen/done | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/kitchen/DoneScreen.tsx:73 |
 | /kitchen/done | T11 Done 09:01 · took 14 min Ready | not read from the code | — | — | none | seen; not matched in the code |
@@ -565,20 +563,20 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /kitchen/done | Close | setOpen(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+5) | code only, not on screen at load: shown if open; screens/kitchen/DoneScreen.tsx:106 |
 | /kitchen/done | Bring back to Tickets | closes | POST /api/kds/tickets/:/recall | pos:kds:write | e2e/t5/kitchen.spec.ts | code only, not on screen at load: shown if open; screens/kitchen/DoneScreen.tsx:108 |
 | /kitchen/done | Back to sign in | goes to "/login" | — | — | none | code only, not on screen at load; components/kitchen/KitchenShell.tsx:43 |
-| every page with the bar (3 pages) | Nimbus POS, home | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+3) | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen/sold-out | Lock the screen | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen/sold-out | Out or low · 0 | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| /kitchen/sold-out | All 110 items | runs: setLine(l) | — | — | none | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| every page with the bar (3 pages) | Tickets, 8 | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+3) | seen; screens/kitchen/KitchenExtras.tsx:227 |
+| every page with the bar (3 pages) | Nimbus POS, home | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+4) | seen; components/kit/TouchHeader.tsx:51 |
+| every page with the bar (3 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | seen; components/kit/TouchHeader.tsx:66 |
+| /kitchen/sold-out | Out or low · 0 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/kitchen/SoldOutScreen.tsx:85 |
+| /kitchen/sold-out | All 110 items | shows the "All 110 items" tab | — | — | none | seen; not matched in the code |
+| every page with the bar (3 pages) | Tickets, 8 | opens /kitchen | — | — | e2e/t5/chains.spec.ts, e2e/t5/sweep.spec.ts (+4) | seen; not matched in the code |
 | every page with the bar (3 pages) | Done | opens /kitchen/done | — | — | e2e/t1/approvals.spec.ts, e2e/t5/kitchen.spec.ts (+2) | seen; words written at screens/kitchen/KitchenExtras.tsx:177 |
-| every page with the bar (3 pages) | Sold out | opens /kitchen/sold-out | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+5) | seen; screens/kitchen/KitchenExtras.tsx:227 |
-| every page with the bar (3 pages) | Store | opens /kitchen/store | — | — | e2e/t5/kitchen.spec.ts, e2e/t8/chains.spec.ts (+3) | seen; not matched in the code |
+| every page with the bar (3 pages) | Sold out | opens /kitchen/sold-out | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+6) | seen; words written at screens/kitchen/SoldOutScreen.tsx:59 |
+| every page with the bar (3 pages) | Store | opens /kitchen/store | — | — | e2e/t5/kitchen.spec.ts, e2e/t8/chains.spec.ts (+4) | seen; not matched in the code |
 | /kitchen/sold-out | Which items | setView(k as "out" / "all") | — | — | e2e/t8/kitchen.spec.ts | code only, not on screen at load; screens/kitchen/SoldOutScreen.tsx:80 |
 | /kitchen/sold-out | Set a number | runs: { setSetting(i); setCount(a.state === "low" ? String(a.left) : ""); } | — | — | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts | code only, not on screen at load: shown if !listed.length === 0 and !!q.data; screens/kitchen/SoldOutScreen.tsx:124 |
 | /kitchen/sold-out | We have it | sends it | POST /api/menu/items/:/we-have-it | pos:menu:availability:write | e2e/t8/t11-mince-chain.spec.ts | code only, not on screen at load: shown if fromStock and !listed.length === 0 and !!q.data; screens/kitchen/SoldOutScreen.tsx:128 |
 | /kitchen/sold-out | Back on | sends it | POST /api/menu/items/:/available | pos:menu:availability:write | e2e/t5/chains.spec.ts, e2e/t5/kitchen.spec.ts (+2) | code only, not on screen at load: shown if a.state === "soldOut" and !fromStock and !listed.length === 0; screens/kitchen/SoldOutScreen.tsx:130 |
-| /kitchen/sold-out | Mark sold out | sends it | POST /api/menu/items/:/sold-out | pos:menu:availability:write | e2e/t5/kitchen.spec.ts, e2e/t12/journeys.spec.ts | code only, not on screen at load: shown if !a.state === "soldOut" and !fromStock and !listed.length === 0; screens/kitchen/SoldOutScreen.tsx:132 |
-| /kitchen/sold-out | Cancel | runs: setSetting(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if setting; screens/kitchen/SoldOutScreen.tsx:150 |
+| /kitchen/sold-out | Mark sold out | sends it | POST /api/menu/items/:/sold-out | pos:menu:availability:write | e2e/t5/kitchen.spec.ts, e2e/t12/journeys.spec.ts (+1) | code only, not on screen at load: shown if !a.state === "soldOut" and !fromStock and !listed.length === 0; screens/kitchen/SoldOutScreen.tsx:132 |
+| /kitchen/sold-out | Cancel | runs: setSetting(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if setting; screens/kitchen/SoldOutScreen.tsx:150 |
 | /kitchen/sold-out | Set … left / Type a number | sends it | PUT /api/menu/items/:/left | pos:menu:availability:write | none | code only, not on screen at load: shown if setting; screens/kitchen/SoldOutScreen.tsx:152 |
 | /kitchen/sold-out | … | runs: setCount(String(k)) | — | — | none | code only, not on screen at load: shown if setting; screens/kitchen/SoldOutScreen.tsx:160 |
 | /kitchen/sold-out | Remake | runs onRemake (given by the screen that holds it) | — | — | e2e/t8/chains.spec.ts | code only, not on screen at load: shown if onRemake; screens/kitchen/TicketsScreen.tsx:64 |
@@ -586,11 +584,12 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /kitchen/sold-out | All stations | runs: setStation(null) | — | — | e2e/t5/kitchen.spec.ts | code only, not on screen at load: shown if stations.length > 1; screens/kitchen/TicketsScreen.tsx:138 |
 | /kitchen/sold-out | … | runs: setStation(s) | — | — | none | code only, not on screen at load: shown if stations.length > 1; screens/kitchen/TicketsScreen.tsx:139 |
 | /kitchen/sold-out | Try again | runs: void q.refetch() | — | — | none | code only, not on screen at load: shown if q.isError; screens/kitchen/TicketsScreen.tsx:154 |
-| /kitchen/sold-out | … today | sends it | POST /api/menu/items/:/available, POST /api/menu/items/:/sold-out | pos:menu:availability:write | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+1) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:144 |
+| /kitchen/sold-out | … today | sends it | POST /api/menu/items/:/available, POST /api/menu/items/:/sold-out | pos:menu:availability:write | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+2) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:144 |
 | /kitchen/sold-out | Not now | runs done (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:175 |
 | /kitchen/sold-out | Done… still out` : ""} | runs done (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:177 |
-| /kitchen/sold-out | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:213 |
+| /kitchen/sold-out | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:213 |
 | /kitchen/sold-out | Saving… | sends it | POST /api/pos/orders/:/lines/:/remake | pos:stock:remake | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:215 |
+| /kitchen/sold-out | … … | runs: setLine(l) | — | — | none | code only, not on screen at load: shown if live.length > 1; screens/kitchen/KitchenExtras.tsx:227 |
 | /kitchen/sold-out | … | runs: setReason(r) | — | — | none | code only, not on screen at load; screens/kitchen/KitchenExtras.tsx:235 |
 | /kitchen/sold-out | Back to sign in | goes to "/login" | — | — | none | code only, not on screen at load; components/kitchen/KitchenShell.tsx:43 |
 
@@ -599,14 +598,14 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Page | Says | Does | Call | Right | Test | Source |
 |---|---|---|---|---|---|---|
 | /store | (the address itself) | opens /store/requests | — | — | e2e/t8/chains.spec.ts, e2e/t8/t11-alerts-chain.spec.ts (+1) | seen: opened as this person |
-| /store/stock | To buy | goes to "/store/to-buy" | — | — | none | seen; screens/store/StockScreen.tsx:113 |
-| /store/stock | Take out of stock | runs: { setNotice(null); setTakingOut(true); } | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts | seen; screens/store/StockScreen.tsx:114 |
+| /store/stock | To buy | goes to "/store/to-buy" | — | — | e2e/k3/reader.spec.ts | seen; screens/store/StockScreen.tsx:113 |
+| /store/stock | Take out of stock | runs: { setNotice(null); setTakingOut(true); } | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts (+1) | seen; screens/store/StockScreen.tsx:114 |
 | /store/stock | … | runs: { setStoreId(s.id); setItemId(null); } | — | — | none | code only, not on screen at load: shown if stores.length > 1; screens/store/StockScreen.tsx:106 |
 | /store/stock | … | runs: setItemId(l.inventoryItemId) | — | — | none | code only, not on screen at load; screens/store/StockScreen.tsx:126 |
 | /store/stock | Back to the items | runs: setItemId(null) | — | — | e2e/t8/store.spec.ts | code only, not on screen at load: shown if item and wide.phone; screens/store/StockScreen.tsx:143 |
 | /store/stock | Save the levels | sends it | PUT /api/stores/:/levels/: | pos:store:levels:write | e2e/t8/store.spec.ts | code only, not on screen at load: shown if canLevels; screens/store/StockScreen.tsx:188 |
 | /store/stock | Back to sign in | goes to "/lock" | — | — | none | code only, not on screen at load; screens/store/StoreShell.tsx:37 |
-| /store/count | Count the Main store | sends it | POST /api/stock-counts | pos:stock:count | none | seen; screens/store/CountScreen.tsx:151 |
+| /store/count | Count the Main store (in the code: Count the …, the words come from data) | sends it (reader, 28 Dec: on the second run no store had loaded for store1, the button said "Count the store" and stayed disabled; on the first it sent the call and the API answered 400: a fault in the page or the venue data, listed in the report, not fixed here) | POST /api/stock-counts | pos:stock:count | none | seen; screens/store/CountScreen.tsx:151 |
 | /store/count | … | runs: setStoreId(s.id) | — | — | none | code only, not on screen at load: shown if stores.length > 1 and !count; screens/store/CountScreen.tsx:143 |
 | /store/count | Open count … and finish it / Open the count still open | sends it | GET /api/stock-counts/: | pos:stock:count | none | code only, not on screen at load: shown if openOne and !count; screens/store/CountScreen.tsx:149 |
 | /store/count | … | runs: setPicked(id) | — | — | none | code only, not on screen at load: shown if !wide.phone and !!count; screens/store/CountScreen.tsx:167 |
@@ -621,19 +620,19 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /store/requests | Decline | runs: setDeclining(r) | — | — | e2e/t1/approvals.spec.ts, e2e/t8/till.spec.ts | code only, not on screen at load: shown if canIssue; screens/store/RequestsScreen.tsx:62 |
 | /store/requests | Issue | runs: setIssuing(r) | — | — | e2e/t8/chains.spec.ts | code only, not on screen at load: shown if canIssue; screens/store/RequestsScreen.tsx:63 |
 | /store/requests | … | runs: setChosen(r.id) | — | — | none | code only, not on screen at load; screens/store/RequestsScreen.tsx:75 |
-| /store/requests | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/store/RequestsScreen.tsx:168 |
+| /store/requests | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/store/RequestsScreen.tsx:168 |
 | /store/requests | Issuing… | sends it | POST /api/store-requests/:/issue | pos:store:issue | none | code only, not on screen at load; screens/store/RequestsScreen.tsx:170 |
-| /store/requests | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/store/RequestsScreen.tsx:220 |
+| /store/requests | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/store/RequestsScreen.tsx:220 |
 | /store/requests | Decline | sends it | POST /api/store-requests/:/decline | pos:store:issue | e2e/t1/approvals.spec.ts, e2e/t8/till.spec.ts | code only, not on screen at load; screens/store/RequestsScreen.tsx:222 |
 | /store/requests | Back to sign in | goes to "/lock" | — | — | none | code only, not on screen at load; screens/store/StoreShell.tsx:37 |
 | /store/to-buy | Back to Stock | goes to "/store/stock" | — | — | none | seen; screens/store/ToBuyScreen.tsx:35 |
 | /store/to-buy | Back to sign in | goes to "/lock" | — | — | none | code only, not on screen at load; screens/store/StoreShell.tsx:37 |
 | every page with the bar (6 pages) | Nimbus POS, home | opens /store/requests | — | — | none | seen; components/kit/TouchHeader.tsx:51 |
-| every page with the bar (6 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | none | seen; components/kit/TouchHeader.tsx:66 |
+| every page with the bar (6 pages) | Lock the screen | runs onLock (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | seen; components/kit/TouchHeader.tsx:66 |
 | every page with the bar (6 pages) | Requests | opens /store/requests | — | — | none | seen; not matched in the code |
-| every page with the bar (6 pages) | Stock | opens /store/stock | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts (+2) | seen; not matched in the code |
+| every page with the bar (6 pages) | Stock | opens /store/stock | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts (+3) | seen; not matched in the code |
 | every page with the bar (5 pages) | Receive | opens /store/receive | — | — | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts (+3) | seen; not matched in the code |
-| every page with the bar (6 pages) | Count | opens /store/count | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/chains.spec.ts (+6) | seen; not matched in the code |
+| every page with the bar (6 pages) | Count | opens /store/count | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/chains.spec.ts (+7) | seen; not matched in the code |
 | every page with the bar (6 pages) | Me | opens /store/me | — | — | none | seen; not matched in the code |
 | /store/me | Back to sign in | goes to "/lock" | — | — | none | code only, not on screen at load; screens/store/StoreShell.tsx:37 |
 
@@ -667,7 +666,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /accounting/costs | Beef stewing cuts | not read from the code | — | — | none | seen; not matched in the code |
 | /accounting/costs | Beef T-bone | not read from the code | — | — | none | seen; not matched in the code |
 | /accounting/costs | Beef tomahawk | not read from the code | — | — | none | seen; not matched in the code |
-| /accounting/costs | Show 15 more | setShownCount(shownCount + 15) | — | — | none | seen; screens/accountant/CostsScreen.tsx:60 |
+| /accounting/costs | Show 15 more (in the code: Show … more, the words come from data) | setShownCount(shownCount + 15) | — | — | none | seen; screens/accountant/CostsScreen.tsx:60 |
 | /accounting/costs | Saving… / Save cost | runs: void save() | — | — | none | code only, not on screen at load; screens/accountant/CostsScreen.tsx:129 |
 | /accounting/costs | View | runs: go({ view: k === "all" ? undefined : k, item: undefined }) | — | — | none | code only, not on screen at load; screens/accountant/CostsScreen.tsx:137 |
 | /accounting/costs | All | runs: go({ view: undefined, item: undefined }) | — | — | none | code only, not on screen at load; screens/accountant/CostsScreen.tsx:147 |
@@ -695,12 +694,12 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /accounting/reports | Waste by reason What we threw away, why, and what it cost | not read from the code | — | — | none | seen; not matched in the code |
 | /accounting/reports | Staff meals What staff ate and its cost | not read from the code | — | — | none | seen; not matched in the code |
 | every page with the bar (6 pages) | Nimbus POS, Today | opens /accounting/today | — | — | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+1) | seen; components/kit/laptop/AppBar.tsx:56 |
-| every page with the bar (6 pages) | Costs | opens /accounting/costs | — | — | e2e/t10/journeys.spec.ts, e2e/t12/journeys.spec.ts | seen; not matched in the code |
+| every page with the bar (6 pages) | Costs | opens /accounting/costs | — | — | e2e/t10/journeys.spec.ts, e2e/t12/journeys.spec.ts (+1) | seen; not matched in the code |
 | every page with the bar (6 pages) | Stock value | opens /accounting/stock-value | — | — | e2e/t10/journeys.spec.ts | seen; words written at screens/backoffice/MoreScreen.tsx:83 |
 | every page with the bar (6 pages) | Purchases | opens /accounting/purchases | — | — | e2e/t10/journeys.spec.ts | seen; words written at screens/backoffice/MoreScreen.tsx:84 |
 | every page with the bar (6 pages) | Reports | opens /accounting/reports | — | — | e2e/t10/journeys.spec.ts | seen; words written at screens/backoffice/MoreScreen.tsx:23 |
 | every page with the bar (6 pages) | Alerts | opens /accounting/today | — | — | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+1) | seen; components/kit/laptop/AppBar.tsx:99 |
-| every page with the bar (6 pages) | Samuel B., my account | opens /accounting/more | — | — | none | seen; components/kit/laptop/AppBar.tsx:115 |
+| every page with the bar (6 pages) | Samuel B., my account (in the code: …, my account, the words come from data) | opens /accounting/more | — | — | none | seen; components/kit/laptop/AppBar.tsx:115 |
 | /accounting/more | Today Costs to set and costs that changed | not read from the code | — | — | none | seen; not matched in the code |
 | /accounting/more | Item costs What each ingredient and bottle costs | not read from the code | — | — | none | seen; not matched in the code |
 | /accounting/more | Stock value By store | not read from the code | — | — | none | seen; not matched in the code |
@@ -712,13 +711,13 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 
 | Page | Says | Does | Call | Right | Test | Source |
 |---|---|---|---|---|---|---|
-| /manager/reports/day | Reports › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /manager/reports/day | Reports › | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/reports/day | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/backoffice/ReportScreen.tsx:72 |
 | /manager/reports/day | Yesterday | not read from the code | — | — | e2e/t12/journeys.spec.ts | seen; not matched in the code |
 | /manager/reports/day | This week | not read from the code (its words are given as data or a prop) | — | — | e2e/t12/0-shots.spec.ts | seen; words written at screens/backoffice/ReportScreen.tsx:237 |
 | /manager/reports/day | Last week | not read from the code | — | — | e2e/t12/0-shots.spec.ts | seen; not matched in the code |
 | /manager/reports/day | This month | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/backoffice/ReportScreen.tsx:72 |
-| /manager/staff/directory/: | Staff › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /manager/staff/directory/: | Staff › | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/staff/directory/: | Finish on this till | runs: setOnTill(true) | — | — | e2e/j1/section6.spec.ts | code only, not on screen at load: shown if pending and can; screens/manager/StaffScreen.tsx:112 |
 | /manager/staff/directory/: | Starting… / Start a password reset | runs: void start() | — | — | none | code only, not on screen at load: shown if !pending and can; screens/manager/StaffScreen.tsx:114 |
 | /manager/staff/directory/: | Open on this till | goes to "/pin/set" | — | — | e2e/t8/shift.spec.ts, e2e/t10/journeys.spec.ts (+2) | code only, not on screen at load: shown if code; screens/manager/StaffScreen.tsx:237 |
@@ -726,27 +725,27 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/staff/directory/: | Discard changes | runs: setEdit(null) | — | — | none | code only, not on screen at load: shown if edit; screens/manager/StaffScreen.tsx:272 |
 | /manager/staff/directory/: | Save | runs: void saveDetails(person) | — | — | e2e/order/waiter.spec.ts, e2e/t5/chains.spec.ts (+8) | code only, not on screen at load: shown if edit; screens/manager/StaffScreen.tsx:273 |
 | /manager/staff/directory/: | Send … a PIN reset / Let … choose a PIN | runs: void resetPin(person, Boolean(pin.pinExists)) | — | — | none | code only, not on screen at load: shown if pin?.eligibleForPin; screens/manager/StaffScreen.tsx:294 |
-| /manager/staff/directory/: | Suspend | setActive(person) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts | code only, not on screen at load: shown if person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:313 |
-| /manager/staff/directory/: | Make active again | setActive(person) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts | code only, not on screen at load: shown if !person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:315 |
-| /manager/staff/directory/: | Cancel | runs: setAdding(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:334 |
+| /manager/staff/directory/: | Suspend | setActive(person) (reader, 28 Dec: pressing it sends PATCH /api/hr/employees/: and PATCH /api/hr/frontline-staff/:/quick-pin/disable; the scan saw only the status read) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts, e2e/k3/reader.spec.ts | code only, not on screen at load: shown if person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:313 |
+| /manager/staff/directory/: | Make active again | setActive(person) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts, e2e/k3/reader.spec.ts | code only, not on screen at load: shown if !person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:315 |
+| /manager/staff/directory/: | Cancel | runs: setAdding(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:334 |
 | /manager/staff/directory/: | Adding… / Add as … | runs: void onboard() | — | — | none | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:335 |
 | /manager/staff/directory/: | … | runs: setDraft({ ...draft, role: r.name }) | — | — | none | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:347 |
-| /manager/staff/directory/: | Add a person | runs: { setSaid(null); setAdding(true); } | — | — | e2e/t10/journeys.spec.ts | code only, not on screen at load; screens/manager/StaffScreen.tsx:357 |
+| /manager/staff/directory/: | Add a person | runs: { setSaid(null); setAdding(true); } | — | — | e2e/t10/journeys.spec.ts, e2e/k3/reader.spec.ts | code only, not on screen at load; screens/manager/StaffScreen.tsx:357 |
 | /manager/staff/directory/: | … | goes to `/manager/staff/directory/${e.id}` | — | — | none | code only, not on screen at load: shown if phone and !!people.data and !people.isError; screens/manager/StaffScreen.tsx:414 |
 | /manager/staff/directory/: | Back to invitations / Back to the person | closes | — | — | none | code only, not on screen at load; screens/manager/TillPasswordStep.tsx:112 |
 | /manager/staff/directory/: | Give the screen back | closes | — | — | e2e/j1/section6.spec.ts | code only, not on screen at load; screens/manager/TillPasswordStep.tsx:124 |
 | /manager/staff/directory/: | Saving… / Save my password | sends it | POST /api/onboarding/invitations/:/accept-on-till, POST /api/hr/employees/:/credential-reset/complete-on-till | onboarding:invitation:write, auth:credential-reset:write | none | code only, not on screen at load; screens/manager/TillPasswordStep.tsx:143 |
 | /manager/staff/directory/: | Give the screen back | closes | — | — | e2e/j1/section6.spec.ts | code only, not on screen at load; screens/manager/TillPasswordStep.tsx:144 |
 | /manager | (the address itself) | opens /manager/overview | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+7) | seen: opened as this person |
-| /manager/overview | Day report so far | goes to "/manager/reports/day" | — | — | none | seen; screens/manager/TodayScreen.tsx:91 |
+| /manager/overview | Day report so far | goes to "/manager/reports/day" | — | — | e2e/k3/reader.spec.ts | seen; screens/manager/TodayScreen.tsx:91 |
 | /manager/overview | Close the day | goes to "/manager/overview/close" | — | — | e2e/t12/journeys.spec.ts | seen; screens/manager/TodayScreen.tsx:92 |
 | /manager/overview | Paid today UGX 402,000 5 payments | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/overview | Open now 17 bills UGX 2,982,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/overview | Voids 0 UGX 0 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/overview | Discounts UGX 0 Today | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/overview/close | Today › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /manager/overview/close | Today › | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/overview/close | Close the day · 26 loose ends left | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/overview/close | Carry all 17 to tomorrow | runs: void carryAll(ofKind) | — | — | none | seen; screens/manager/DayCloseScreen.tsx:362 |
+| /manager/overview/close | Carry all 17 to tomorrow (in the code: Carry all … to tomorrow, the words come from data) | runs: void carryAll(ofKind) | — | — | none | seen; screens/manager/DayCloseScreen.tsx:362 |
 | /manager/overview/close | Other ways | setSheet({ end: e, way: "choose" }) | — | — | e2e/t12/journeys.spec.ts | seen; screens/manager/DayCloseScreen.tsx:380 |
 | /manager/overview/close | Carry to tomorrow | not read from the code (its words are given as data or a prop) | — | — | e2e/t12/0-shots.spec.ts, e2e/t12/journeys.spec.ts | seen; words written at screens/manager/DayCloseScreen.tsx:37 |
 | /manager/overview/close | Send it | not read from the code (its words are given as data or a prop) | — | — | e2e/t12/journeys.spec.ts | seen; words written at screens/manager/DayCloseScreen.tsx:39 |
@@ -754,7 +753,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/overview/close | Count and close | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/till.spec.ts (+2) | seen; words written at screens/manager/DayCloseScreen.tsx:41 |
 | /manager/overview/close | … | closes | — | — | none | code only, not on screen at load; screens/manager/DayCloseScreen.tsx:226 |
 | /manager/overview/close | … | setSheet({ end: e, way: w }) | DELETE /api/pos/orders/:/items/: | pos:orders:write | none | code only, not on screen at load; screens/manager/DayCloseScreen.tsx:245 |
-| /manager/overview/close | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/manager/DayCloseScreen.tsx:274 |
+| /manager/overview/close | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/manager/DayCloseScreen.tsx:274 |
 | /manager/overview/close | Saving… | sends it | DELETE /api/pos/orders/:/items/: | pos:orders:write | none | code only, not on screen at load; screens/manager/DayCloseScreen.tsx:275 |
 | /manager/overview/close | Paid by | runs setMethod (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if way === "method"; screens/manager/DayCloseScreen.tsx:282 |
 | /manager/overview/close | … | setSheet({ end: e, way: "choose" }) | — | — | none | code only, not on screen at load: shown if phone and !left === 0 and !!status.data; screens/manager/DayCloseScreen.tsx:348 |
@@ -840,19 +839,19 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/approvals | Saving… | runs: answer(r, "APPROVE") | — | — | none | code only, not on screen at load: shown if r && pending && !done; screens/manager/ApprovalsScreen.tsx:139 |
 | /manager/approvals | … | runs: open(x.id, phone) | — | — | none | code only, not on screen at load: shown if !list.length === 0; screens/manager/ApprovalsScreen.tsx:157 |
 | /manager/approvals | Which requests | setView(k as View) | — | — | none | code only, not on screen at load; screens/manager/ApprovalsScreen.tsx:183 |
-| /manager/menu | Menu › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /manager/menu | Menu › | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at components/kit/laptop/ControlPanel.tsx:8 |
 | /manager/menu | New item | goes to "/manager/menu/items/new" | — | — | e2e/t10/journeys.spec.ts | seen; screens/manager/MenuListScreen.tsx:75 |
-| /manager/menu | Food · 132 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Drinks · 110 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | All · 132 | runs: go({ group: "", state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:150 |
-| /manager/menu | Tapas · 36 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Starters and soups · 13 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Grill · 26 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Mains · 29 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Sides · 10 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Desserts · 10 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Breakfast · 8 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
-| /manager/menu | Sold out and low · 0 | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:152 |
+| /manager/menu | Food · 132 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/manager/MenuListScreen.tsx:97 |
+| /manager/menu | Drinks · 110 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/manager/MenuListScreen.tsx:98 |
+| /manager/menu | All · 132 (in the code: All · …, the words come from data) | runs: go({ group: "", state: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:150 |
+| /manager/menu | Tapas · 36 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/menu | Starters and soups · 13 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/menu | Grill · 26 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/menu | Mains · 29 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/menu | Sides · 10 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/menu | Desserts · 10 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/menu | Breakfast · 8 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/menu | Sold out and low · 0 (in the code: Sold out and low · …, the words come from data) | runs: go({ state: SOLD_OUT, group: "", q: "" }) | — | — | none | seen; screens/manager/MenuListScreen.tsx:155 |
 | /manager/menu | Marinated olives | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/menu | Roasted pepper and almond dip | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/menu | Tomato bread with garlic | not read from the code | — | — | none | seen; not matched in the code |
@@ -878,11 +877,11 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/menu | Spinach and cheese parcels | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/menu | Pan-fried tilapia bites | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/menu | Pork belly cubes with glaze | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/menu | Show 25 more of 132 | runs: setLimit(limit + 25) | — | — | none | seen; screens/manager/MenuListScreen.tsx:60 |
+| /manager/menu | Show 25 more of 132 (in the code: Show … more of …, the words come from data) | runs: setLimit(limit + 25) | — | — | none | seen; screens/manager/MenuListScreen.tsx:60 |
 | /manager/menu | Food or drinks | runs: go({ section: k, group: "", state: "", q: "" }) | — | — | none | code only, not on screen at load; screens/manager/MenuListScreen.tsx:91 |
 | /manager/menu | New item | goes to "/manager/menu/items/new" | — | — | e2e/t10/journeys.spec.ts | code only, not on screen at load; screens/manager/MenuListScreen.tsx:106 |
 | /manager/menu | … | runs: open(i.id) | — | — | none | code only, not on screen at load: shown if !items.length === 0; screens/manager/MenuListScreen.tsx:126 |
-| /manager/menu | Sold out and low · … | runs: go({ state: SOLD_OUT, group: "", q: "" }) | — | — | none | code only, not on screen at load; screens/manager/MenuListScreen.tsx:155 |
+| /manager/menu | … · … | runs: go({ group: g.id, state: "", q: "" }) | — | — | none | code only, not on screen at load; screens/manager/MenuListScreen.tsx:152 |
 | /manager/stock | Main store, UGX 0 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/stock | All stores | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/manager/StockScreen.tsx:123 |
 | /manager/stock | Main store | shows the "Main store" tab | — | — | none | seen; not matched in the code |
@@ -909,7 +908,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/stock/stores | Choose an item Almonds · kg Aromatic bitters · L Aubergines · kg Avocados · piece Bacon · kg Baguett | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/stock/stores | Save minimum and fill-to | runs: void run( { method: "PUT", path: `/api/stores/${chosen.id}/levels/${lv | — | — | none | seen; screens/manager/StoresSetupScreen.tsx:114 |
 | /manager/stock/stores | … | goes to { pathname: router.pathname, query: { store: s.id } } | — | — | none | code only, not on screen at load; screens/manager/StoresSetupScreen.tsx:60 |
-| /manager/stock/stores | Cancel | setSheet(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if sheet; screens/manager/StoresSetupScreen.tsx:190 |
+| /manager/stock/stores | Cancel | setSheet(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if sheet; screens/manager/StoresSetupScreen.tsx:190 |
 | /manager/stock/stores | Add the store | setSheet(false) | — | — | none | code only, not on screen at load: shown if sheet; screens/manager/StoresSetupScreen.tsx:191 |
 | /manager/stock/stores | Point store | runs: setKind("POINT") | — | — | none | code only, not on screen at load: shown if sheet; screens/manager/StoresSetupScreen.tsx:204 |
 | /manager/stock/stores | Second store | runs: setKind("SECONDARY") | — | — | none | code only, not on screen at load: shown if sheet; screens/manager/StoresSetupScreen.tsx:205 |
@@ -922,7 +921,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/stock/to-buy | Start the count | runs: void open() | — | — | e2e/t10/journeys.spec.ts | code only, not on screen at load; screens/manager/StockActionsScreens.tsx:327 |
 | /manager/stock/to-buy | Closing… / Close the count | closes | — | — | none | code only, not on screen at load: shown if !closed; screens/manager/StockActionsScreens.tsx:428 |
 | /manager/staff | (the address itself) | opens /manager/staff/directory | — | — | e2e/t8/shift.spec.ts, e2e/t12/0-shots.spec.ts (+3) | seen: opened as this person |
-| /manager/staff/directory | Add a person | runs: { setSaid(null); setAdding(true); } | — | — | e2e/t10/journeys.spec.ts | seen; screens/manager/StaffScreen.tsx:357 |
+| /manager/staff/directory | Add a person | runs: { setSaid(null); setAdding(true); } | — | — | e2e/t10/journeys.spec.ts, e2e/k3/reader.spec.ts | seen; screens/manager/StaffScreen.tsx:357 |
 | /manager/staff/directory | Faith Nansubuga | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/staff/directory | Samuel Byaruhanga | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/staff/directory | Lydia Achieng | not read from the code | — | — | none | seen; not matched in the code |
@@ -951,9 +950,9 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/staff/directory | Discard changes | runs: setEdit(null) | — | — | none | code only, not on screen at load: shown if edit; screens/manager/StaffScreen.tsx:272 |
 | /manager/staff/directory | Save | runs: void saveDetails(person) | — | — | e2e/order/waiter.spec.ts, e2e/t5/chains.spec.ts (+8) | code only, not on screen at load: shown if edit; screens/manager/StaffScreen.tsx:273 |
 | /manager/staff/directory | Send … a PIN reset / Let … choose a PIN | runs: void resetPin(person, Boolean(pin.pinExists)) | — | — | none | code only, not on screen at load: shown if pin?.eligibleForPin; screens/manager/StaffScreen.tsx:294 |
-| /manager/staff/directory | Suspend | setActive(person) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts | code only, not on screen at load: shown if person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:313 |
-| /manager/staff/directory | Make active again | setActive(person) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts | code only, not on screen at load: shown if !person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:315 |
-| /manager/staff/directory | Cancel | runs: setAdding(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:334 |
+| /manager/staff/directory | Suspend | setActive(person) (reader, 28 Dec: pressing it sends PATCH /api/hr/employees/: and PATCH /api/hr/frontline-staff/:/quick-pin/disable; the scan saw only the status read) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts, e2e/k3/reader.spec.ts | code only, not on screen at load: shown if person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:313 |
+| /manager/staff/directory | Make active again | setActive(person) | GET /api/hr/frontline-staff/:/quick-pin-status | auth:quick-pin:read | e2e/t12/0-shots.spec.ts, e2e/k3/reader.spec.ts | code only, not on screen at load: shown if !person.status === "ACTIVE"; screens/manager/StaffScreen.tsx:315 |
+| /manager/staff/directory | Cancel | runs: setAdding(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:334 |
 | /manager/staff/directory | Adding… / Add as … | runs: void onboard() | — | — | none | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:335 |
 | /manager/staff/directory | … | runs: setDraft({ ...draft, role: r.name }) | — | — | none | code only, not on screen at load: shown if adding; screens/manager/StaffScreen.tsx:347 |
 | /manager/staff/directory | … | goes to `/manager/staff/directory/${e.id}` | — | — | none | code only, not on screen at load: shown if phone and !!people.data and !people.isError; screens/manager/StaffScreen.tsx:414 |
@@ -961,15 +960,15 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/staff/directory | Give the screen back | closes | — | — | e2e/j1/section6.spec.ts | code only, not on screen at load; screens/manager/TillPasswordStep.tsx:124 |
 | /manager/staff/directory | Saving… / Save my password | sends it | POST /api/onboarding/invitations/:/accept-on-till, POST /api/hr/employees/:/credential-reset/complete-on-till | onboarding:invitation:write, auth:credential-reset:write | none | code only, not on screen at load; screens/manager/TillPasswordStep.tsx:143 |
 | /manager/staff/directory | Give the screen back | closes | — | — | e2e/j1/section6.spec.ts | code only, not on screen at load; screens/manager/TillPasswordStep.tsx:144 |
-| /manager/staff/invitations | Staff › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
-| /manager/staff/invitations | Invite someone | runs: { setSaid(null); setInviting(true); } | — | — | e2e/j1/section6.spec.ts | seen; screens/manager/InvitationsScreen.tsx:195 |
-| /manager/staff/invitations | Cancel | setOpen(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if live and open; screens/manager/InvitationsScreen.tsx:131 |
+| /manager/staff/invitations | Staff › | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/staff/invitations | Invite someone | runs: { setSaid(null); setInviting(true); } | — | — | e2e/j1/section6.spec.ts, e2e/k3/reader.spec.ts | seen; screens/manager/InvitationsScreen.tsx:195 |
+| /manager/staff/invitations | Cancel | setOpen(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if live and open; screens/manager/InvitationsScreen.tsx:131 |
 | /manager/staff/invitations | Open on this till | runs: openOnTill(open) | — | — | e2e/t8/shift.spec.ts, e2e/t10/journeys.spec.ts (+2) | code only, not on screen at load: shown if live and open; screens/manager/InvitationsScreen.tsx:132 |
 | /manager/staff/invitations | Done | setOpen(null) | — | — | e2e/t1/approvals.spec.ts, e2e/t5/kitchen.spec.ts (+1) | code only, not on screen at load: shown if !live and open; screens/manager/InvitationsScreen.tsx:135 |
 | /manager/staff/invitations | Send again | runs: void again(open) | — | — | none | code only, not on screen at load: shown if live and open; screens/manager/InvitationsScreen.tsx:146 |
 | /manager/staff/invitations | Stop this invitation | runs: void stop(open) | — | — | none | code only, not on screen at load: shown if live and open; screens/manager/InvitationsScreen.tsx:148 |
 | /manager/staff/invitations | Send again | runs: void again(open) | — | — | none | code only, not on screen at load: shown if open.status === "PENDING" and !live and open; screens/manager/InvitationsScreen.tsx:153 |
-| /manager/staff/invitations | Cancel | runs: setInviting(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if inviting; screens/manager/InvitationsScreen.tsx:172 |
+| /manager/staff/invitations | Cancel | runs: setInviting(false) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if inviting; screens/manager/InvitationsScreen.tsx:172 |
 | /manager/staff/invitations | Inviting… / Invite as … | runs: void invite() | — | — | none | code only, not on screen at load: shown if inviting; screens/manager/InvitationsScreen.tsx:173 |
 | /manager/staff/invitations | … | runs: setDraft({ ...draft, role: r }) | — | — | none | code only, not on screen at load: shown if inviting; screens/manager/InvitationsScreen.tsx:183 |
 | /manager/staff/invitations | … | setOpen(i) | — | — | none | code only, not on screen at load: shown if phone and !rows.length === 0 and !!list.data; screens/manager/InvitationsScreen.tsx:228 |
@@ -1076,8 +1075,8 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/reports/runs | … | opens … | — | — | none | code only, not on screen at load; components/manager/chrome/ManagerBreadcrumbs.tsx:35 |
 | /manager/reports/runs | Previous record | runs pager.onPrevious (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if pager; components/manager/chrome/ManagerBreadcrumbs.tsx:52 |
 | /manager/reports/runs | Next record | runs pager.onNext (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if pager; components/manager/chrome/ManagerBreadcrumbs.tsx:61 |
-| every page with the bar (5 pages) | Stock › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
-| /manager/reports/waste | Reports › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| every page with the bar (5 pages) | Stock › | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/reports/waste | Reports › | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/reports/waste | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/backoffice/ReportScreen.tsx:72 |
 | /manager/reports/waste | Yesterday | not read from the code | — | — | e2e/t12/journeys.spec.ts | seen; not matched in the code |
 | /manager/reports/waste | This week | not read from the code (its words are given as data or a prop) | — | — | e2e/t12/0-shots.spec.ts | seen; words written at screens/backoffice/ReportScreen.tsx:237 |
@@ -1137,27 +1136,27 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/settings/general | … | opens … | — | — | none | code only, not on screen at load; components/manager/chrome/ManagerBreadcrumbs.tsx:35 |
 | /manager/settings/general | Previous record | runs pager.onPrevious (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if pager; components/manager/chrome/ManagerBreadcrumbs.tsx:52 |
 | /manager/settings/general | Next record | runs pager.onNext (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if pager; components/manager/chrome/ManagerBreadcrumbs.tsx:61 |
-| /manager/settings/floor | Settings › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /manager/settings/floor | Settings › | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/settings/floor | New area | setSheet({ kind: "area" }) | — | — | none | seen; screens/manager/FloorSetupScreen.tsx:207 |
 | /manager/settings/floor | Bar 10 tables | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/settings/floor | Main hall 32 tables | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/settings/floor | Terrace 16 tables | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/settings/floor | VIP 6 tables | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/settings/floor | Add tables | setSheet({ kind: "add" }) | — | — | e2e/t10/journeys.spec.ts | seen; screens/manager/FloorSetupScreen.tsx:175 |
-| /manager/settings/floor | Table B01, 2 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B02, 2 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B03, 3 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B04, 4 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B05, 2 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B06, 2 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B07, 3 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B08, 4 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B09, 2 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
-| /manager/settings/floor | Table B10, 2 seats | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B01, 2 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B02, 2 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B03, 3 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B04, 4 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B05, 2 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B06, 2 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B07, 3 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B08, 4 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B09, 2 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
+| /manager/settings/floor | Table B10, 2 seats (in the code: Table …, …, the words come from data) | setSheet({ kind: "table", table: t }) | — | — | none | seen; components/kit/laptop/SetupTile.tsx:10 |
 | /manager/settings/floor | Put this area away | runs: void run({ method: "POST", path: `/api/areas/${area.id}/put-away` }, ` | — | — | none | seen; screens/manager/FloorSetupScreen.tsx:191 |
-| /manager/settings/floor | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:76 |
+| /manager/settings/floor | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:76 |
 | /manager/settings/floor | Adding… / Add … tables | runs: void run({ method: "POST", path: `/api/areas/${area.id}/tables`, body: | — | — | none | code only, not on screen at load: shown if sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:77 |
-| /manager/settings/floor | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if sheet?.kind === "area" and !sheet?.kind === "table" and !sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:126 |
+| /manager/settings/floor | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if sheet?.kind === "area" and !sheet?.kind === "table" and !sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:126 |
 | /manager/settings/floor | Add the area | runs: void run({ method: "POST", path: "/api/areas", body: { name: areaName. | — | — | none | code only, not on screen at load: shown if sheet?.kind === "area" and !sheet?.kind === "table" and !sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:127 |
 | /manager/settings/floor | Tables | runs: setAreaKind("TABLES") | — | — | none | code only, not on screen at load: shown if sheet?.kind === "area" and !sheet?.kind === "table" and !sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:140 |
 | /manager/settings/floor | Tabs | runs: setAreaKind("TABS") | — | — | e2e/t1/floor.spec.ts, e2e/t5/chains.spec.ts (+2) | code only, not on screen at load: shown if sheet?.kind === "area" and !sheet?.kind === "table" and !sheet?.kind === "add" && area; screens/manager/FloorSetupScreen.tsx:141 |
@@ -1215,7 +1214,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/more | Tax configuration Configuration | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/more | Sign out Daudi M. · Tapas Downtown | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/accounting | (the address itself) | opens /manager/accounting/dashboard | — | — | none | seen: opened as this person |
-| /manager/accounting/dashboard | 0 | opens /manager/accounting/journals | — | — | none | seen; not matched in the code |
+| /manager/accounting/dashboard | 0 | opens /manager/accounting/journals | — | — | e2e/k3/reader.spec.ts | seen; not matched in the code |
 | /manager/accounting/dashboard | 0 | opens /manager/accounting/review/posting-runs | — | — | none | seen; not matched in the code |
 | /manager/accounting/dashboard | 0 | opens /manager/accounting/review/posting-errors | — | — | none | seen; not matched in the code |
 | /manager/accounting/dashboard | Return to login | goes to "/login?reason=manager_only" | — | — | none | code only, not on screen at load; components/manager/shell/ManagerSessionGuard.tsx:55 |
@@ -1354,9 +1353,9 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/accounting/closing/fiscal-periods | Return to login | goes to "/login?reason=manager_only" | — | — | none | code only, not on screen at load; components/manager/shell/ManagerSessionGuard.tsx:55 |
 | /manager/accounting/closing/fiscal-periods | Return to login | goes to "/login?reason=session_required" | — | — | none | code only, not on screen at load; components/manager/shell/ManagerSessionGuard.tsx:78 |
 | /manager/accounting/closing/fiscal-periods | Return to login | goes to "/login?reason=session_required" | — | — | none | code only, not on screen at load; components/manager/shell/ManagerSessionGuard.tsx:101 |
-| /manager/accounting/closing/fiscal-periods | Open | runs: openTransition("open", row) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+6) | code only, not on screen at load; components/manager/accounting/closing/FiscalPeriodsScreen.tsx:182 |
+| /manager/accounting/closing/fiscal-periods | Open | runs: openTransition("open", row) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+7) | code only, not on screen at load; components/manager/accounting/closing/FiscalPeriodsScreen.tsx:182 |
 | /manager/accounting/closing/fiscal-periods | Close | runs: openTransition("close", row) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t5/chains.spec.ts (+5) | code only, not on screen at load; components/manager/accounting/closing/FiscalPeriodsScreen.tsx:189 |
-| /manager/accounting/closing/fiscal-periods | Lock | runs: openTransition("lock", row) | — | — | none | code only, not on screen at load; components/manager/accounting/closing/FiscalPeriodsScreen.tsx:196 |
+| /manager/accounting/closing/fiscal-periods | Lock | runs: openTransition("lock", row) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load; components/manager/accounting/closing/FiscalPeriodsScreen.tsx:196 |
 | /manager/accounting/closing/fiscal-periods | … | setDialog(null) | — | — | none | code only, not on screen at load; components/pos-shell/ActionConfirmDialog.tsx:199 |
 | /manager/accounting/closing/fiscal-periods | Working… | sends it | PATCH /api/hr/shift-swaps/:/approve | pos:hr:shift-swaps:approve | none | code only, not on screen at load; components/pos-shell/ActionConfirmDialog.tsx:202 |
 | /manager/accounting/closing/fiscal-periods | … | runs onChange (given by the screen that holds it) | — | — | none | code only, not on screen at load; components/manager/chrome/ManagerViewSwitcher.tsx:46 |
@@ -1907,10 +1906,10 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/accounting/vendors/suppliers | Previous record | runs pager.onPrevious (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if pager; components/manager/chrome/ManagerBreadcrumbs.tsx:52 |
 | /manager/accounting/vendors/suppliers | Next record | runs pager.onNext (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if pager; components/manager/chrome/ManagerBreadcrumbs.tsx:61 |
 | /manager/accounting/vendors/suppliers | … | opens … | — | — | none | code only, not on screen at load; components/manager/accounting/shared/AccountingDetailPrimitives.tsx:45 |
-| /manager/menu/items/: | Menu › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /manager/menu/items/: | Menu › | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at components/kit/laptop/ControlPanel.tsx:8 |
 | /manager/menu/items/: | Discard changes | runs discard (given by the screen that holds it) | — | — | none | seen; screens/manager/MenuItemScreen.tsx:526 |
-| /manager/menu/items/: | Save item | runs: void save() | — | — | e2e/t10/journeys.spec.ts | seen; screens/manager/MenuItemScreen.tsx:527 |
-| /manager/menu/items/: | Food › Tapas Food › Starters and soups Food › Grill Food › Mains Food › Sides Food › Desserts Food › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /manager/menu/items/: | Save item (in the code: Saving… / Save item, the words come from data) | runs: void save() | — | — | none | seen; screens/manager/MenuItemScreen.tsx:527 |
+| /manager/menu/items/: | Food › Tapas Food › Starters and soups Food › Grill Food › Mains Food › Sides Food › Desserts Food › | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/menu/items/: | Hot kitchen Cold kitchen Bar Desserts No station | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/menu/items/: | None Cold tapas Hot tapas Croquetas and fritters | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/menu/items/: | As bought A bottle, a packet | not read from the code | — | — | none | seen; not matched in the code |
@@ -1942,14 +1941,15 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | every page with the bar (55 pages) | Floor | opens /manager/operations/floor | — | — | e2e/order/actions.spec.ts, e2e/order/kept.spec.ts (+10) | seen; words written at screens/order/OrderScreen.tsx:1081 |
 | every page with the bar (55 pages) | Menu | opens /manager/menu | — | — | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+1) | seen; not matched in the code |
 | every page with the bar (55 pages) | Stock | opens /manager/stock | — | — | e2e/t8/t11-mince-chain.spec.ts, e2e/t10/journeys.spec.ts | seen; not matched in the code |
-| every page with the bar (55 pages) | Staff | opens /manager/staff/directory | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+5) | seen; not matched in the code |
+| every page with the bar (55 pages) | Staff | opens /manager/staff/directory | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+6) | seen; not matched in the code |
 | every page with the bar (55 pages) | More | opens /manager/more | — | — | e2e/order/actions.spec.ts, e2e/order/evening.spec.ts (+9) | seen; words written at screens/order/phone/PhoneOrderScreen.tsx:179 |
 | every page with the bar (21 pages) | Alerts | opens /manager/overview | — | — | e2e/t10/journeys.spec.ts, e2e/t12/journeys.spec.ts | seen; components/kit/laptop/AppBar.tsx:99 |
-| every page with the bar (55 pages) | Daudi M., my account | opens /manager/more | — | — | e2e/t10/journeys.spec.ts | seen; components/kit/laptop/AppBar.tsx:115 |
+| every page with the bar (55 pages) | Daudi M., my account (in the code: …, my account, the words come from data) | opens /manager/more | — | — | e2e/t10/journeys.spec.ts | seen; components/kit/laptop/AppBar.tsx:115 |
 | /manager/operations/floor + a table with an order | Bar 10 | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/order/parts/ExceptionSteps.tsx:157 |
 | /manager/operations/floor + a table with an order | Main hall 32 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/operations/floor + a table with an order | Terrace 16 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/operations/floor + a table with an order | VIP 6 | not read from the code | — | — | none | seen; not matched in the code |
+| /manager/operations/floor + a table with an order | Floor › | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/operations/floor + a table with an order | Food | shows the "Food" tab | — | — | e2e/order/data.spec.ts, e2e/order/evening.spec.ts (+2) | seen; not matched in the code |
 | /manager/operations/floor + a table with an order | Drinks | shows the "Drinks" tab | — | — | e2e/order/data.spec.ts, e2e/order/evening.spec.ts (+5) | seen; not matched in the code |
 | /manager/operations/floor + a table with an order | Popular | not read from the code | — | — | e2e/order/data.spec.ts, e2e/order/evening.spec.ts (+3) | seen; not matched in the code |
@@ -1980,7 +1980,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /manager/operations/floor + a table with an order | Ham croquetas, 18,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/operations/floor + a table with an order | Sirloin steak 300 g, 68,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /manager/operations/floor + a table with an order | Fillet steak 250 g, 85,000 | not read from the code | — | — | none | seen; not matched in the code |
-| /manager/operations/floor + a table with an order | 4 House lager, Bottle 500 ml, 28,000, not sent | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
+| /manager/operations/floor + a table with an order | 4 House lager, Bottle 500 ml, 28,000, not sent (in the code: …, …, …, the words come from data) | runs: onPick?.(m.key) | — | — | none | seen; components/kit/MeasureRow.tsx:36 |
 | /manager/operations/floor + a table with an order | each operational table (32 on screen, e.g. M01, Ready, 2 ready · 2 h 13, Sanyu A., 225,000, M02, Free, 4 seats, M03, Free, 4 seats) | runs: onPick?.(m.key) | — | — | e2e/order/actions.spec.ts | seen; components/kit/MeasureRow.tsx:36 |
 | /manager/approvals/[id] | Decline | runs: answer(r, "DECLINE") | — | — | e2e/t1/approvals.spec.ts, e2e/t8/till.spec.ts | code only, page not opened: screens/manager/ApprovalsScreen.tsx:136 |
 | /manager/approvals/[id] | Saving… | runs: answer(r, "APPROVE") | — | — | none | code only, page not opened: screens/manager/ApprovalsScreen.tsx:139 |
@@ -1991,40 +1991,40 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 
 | Page | Says | Does | Call | Right | Test | Source |
 |---|---|---|---|---|---|---|
-| /owner/reports/day | Reports › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
+| /owner/reports/day | Reports › | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/reports/day | Today | not read from the code (its words are given as data or a prop) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/backoffice/ReportScreen.tsx:72 |
 | /owner/reports/day | Yesterday | not read from the code | — | — | e2e/t12/journeys.spec.ts | seen; not matched in the code |
 | /owner/reports/day | This week | not read from the code (its words are given as data or a prop) | — | — | e2e/t12/0-shots.spec.ts | seen; words written at screens/backoffice/ReportScreen.tsx:237 |
 | /owner/reports/day | Last week | not read from the code | — | — | e2e/t12/0-shots.spec.ts | seen; not matched in the code |
 | /owner/reports/day | This month | not read from the code (its words are given as data or a prop) | — | — | none | seen; words written at screens/backoffice/ReportScreen.tsx:72 |
-| /owner/branches/: | Branches › | runs c.onClick (given by the screen that holds it) | — | — | none | seen; components/kit/laptop/ControlPanel.tsx:30 |
-| /owner/branches/: | Day report so far | goes to "/owner/reports/day" | — | — | none | seen; screens/owner/OwnerScreens.tsx:131 |
+| /owner/branches/: | Branches › | not read from the code | — | — | none | seen; not matched in the code |
+| /owner/branches/: | Day report so far | goes to "/owner/reports/day" | — | — | e2e/k3/reader.spec.ts | seen; screens/owner/OwnerScreens.tsx:131 |
 | /owner/branches/: | … · ` : ""}…, closed … | runs: go(`/owner/reports/day?from=${c.day}&to=${c.day}&branch=${r.branch.id} | — | — | none | code only, not on screen at load: shown if !closed.length === 0; screens/owner/OwnerScreens.tsx:65 |
 | /owner/branches/: | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:114 |
 | /owner/branches/: | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load: shown if phone and !!t.list.data and !t.list.isError; screens/owner/OwnerScreens.tsx:192 |
-| /owner/branches/: | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
-| /owner/branches/: | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
+| /owner/branches/: | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
+| /owner/branches/: | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
 | /owner | (the address itself) | opens /owner/today | — | — | e2e/t12/0-shots.spec.ts | seen: opened as this person |
-| /owner/today | Day report so far | goes to "/owner/reports/day" | — | — | none | seen; screens/owner/OwnerScreens.tsx:131 |
+| /owner/today | Day report so far | goes to "/owner/reports/day" | — | — | e2e/k3/reader.spec.ts | seen; screens/owner/OwnerScreens.tsx:131 |
 | /owner/today | Tapas Downtown 17 open · 0 voids 402,000 | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/today | … · ` : ""}…, closed … | runs: go(`/owner/reports/day?from=${c.day}&to=${c.day}&branch=${r.branch.id} | — | — | none | code only, not on screen at load: shown if !closed.length === 0; screens/owner/OwnerScreens.tsx:65 |
 | /owner/today | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:114 |
 | /owner/today | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load: shown if phone and !!t.list.data and !t.list.isError; screens/owner/OwnerScreens.tsx:192 |
-| /owner/today | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
-| /owner/today | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
+| /owner/today | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
+| /owner/today | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
 | /owner/alerts | … · ` : ""}…, closed … | runs: go(`/owner/reports/day?from=${c.day}&to=${c.day}&branch=${r.branch.id} | — | — | none | code only, not on screen at load: shown if !closed.length === 0; screens/owner/OwnerScreens.tsx:65 |
 | /owner/alerts | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:114 |
-| /owner/alerts | Day report so far | goes to "/owner/reports/day" | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:131 |
+| /owner/alerts | Day report so far | goes to "/owner/reports/day" | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load; screens/owner/OwnerScreens.tsx:131 |
 | /owner/alerts | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load: shown if phone and !!t.list.data and !t.list.isError; screens/owner/OwnerScreens.tsx:192 |
-| /owner/alerts | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
-| /owner/alerts | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
+| /owner/alerts | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
+| /owner/alerts | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
 | /owner/branches | Tapas Downtown | not read from the code | — | — | e2e/t8/shift.spec.ts, e2e/t10/journeys.spec.ts | seen; not matched in the code |
 | /owner/branches | … · ` : ""}…, closed … | runs: go(`/owner/reports/day?from=${c.day}&to=${c.day}&branch=${r.branch.id} | — | — | none | code only, not on screen at load: shown if !closed.length === 0; screens/owner/OwnerScreens.tsx:65 |
 | /owner/branches | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:114 |
-| /owner/branches | Day report so far | goes to "/owner/reports/day" | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:131 |
+| /owner/branches | Day report so far | goes to "/owner/reports/day" | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load; screens/owner/OwnerScreens.tsx:131 |
 | /owner/branches | … | goes to `/owner/branches/${r.branch.id}` | — | — | none | code only, not on screen at load: shown if phone and !!t.list.data and !t.list.isError; screens/owner/OwnerScreens.tsx:192 |
-| /owner/branches | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
-| /owner/branches | Day report so far | runs dayReport (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
+| /owner/branches | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load; screens/owner/OwnerScreens.tsx:287 |
+| /owner/branches | Day report so far | runs dayReport (given by the screen that holds it) | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load: shown if phone and !!r and !!t.list.data; screens/owner/OwnerScreens.tsx:326 |
 | /owner/reports | Day report What we sold, how it was paid, what went wrong | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/reports | Sales by item and group What sells, what does not | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/reports | Voids What was voided, by whom, why, made or not | not read from the code | — | — | none | seen; not matched in the code |
@@ -2049,13 +2049,13 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /owner/reports | Cost and margin Cost, price and margin per item; items with no cost | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/reports | Purchases What was bought, from whom, price changes | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/reports | Bookings Seated, no-shows, cancelled, deposits | not read from the code | — | — | none | seen; not matched in the code |
-| every page with the bar (7 pages) | Nimbus POS, Today | opens /owner/today | — | — | e2e/t10/journeys.spec.ts, e2e/t12/journeys.spec.ts | seen; components/kit/laptop/AppBar.tsx:56 |
-| every page with the bar (7 pages) | Today | opens /owner/today | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+1) | seen; words written at screens/backoffice/MoreScreen.tsx:19 |
+| every page with the bar (7 pages) | Nimbus POS, Today | opens /owner/today | — | — | e2e/t10/journeys.spec.ts, e2e/t12/journeys.spec.ts (+1) | seen; components/kit/laptop/AppBar.tsx:56 |
+| every page with the bar (7 pages) | Today | opens /owner/today | — | — | e2e/t1/receipts-till.spec.ts, e2e/t10/journeys.spec.ts (+2) | seen; words written at screens/backoffice/MoreScreen.tsx:19 |
 | every page with the bar (7 pages) | Branches | opens /owner/branches | — | — | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+1) | seen; words written at screens/backoffice/MoreScreen.tsx:63 |
 | every page with the bar (7 pages) | Reports | opens /owner/reports | — | — | e2e/t10/journeys.spec.ts | seen; words written at screens/backoffice/MoreScreen.tsx:23 |
 | every page with the bar (7 pages) | Alerts | opens /owner/alerts | — | — | e2e/t10/journeys.spec.ts, e2e/t12/0-shots.spec.ts (+1) | seen; components/kit/laptop/AppBar.tsx:99 |
-| every page with the bar (7 pages) | More | opens /owner/more | — | — | e2e/order/actions.spec.ts, e2e/order/evening.spec.ts (+10) | seen; words written at screens/backoffice/MoreScreen.tsx:96 |
-| every page with the bar (7 pages) | Amani K., my account | opens /owner/more | — | — | e2e/j1/screens.spec.ts | seen; components/kit/laptop/AppBar.tsx:115 |
+| every page with the bar (7 pages) | More | opens /owner/more | — | — | e2e/order/actions.spec.ts, e2e/order/evening.spec.ts (+11) | seen; words written at screens/backoffice/MoreScreen.tsx:96 |
+| every page with the bar (7 pages) | Amani K., my account (in the code: …, my account, the words come from data) | opens /owner/more | — | — | e2e/j1/screens.spec.ts, e2e/k3/reader.spec.ts | seen; components/kit/laptop/AppBar.tsx:115 |
 | /owner/more | Today Every branch so far today | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/more | Branches One branch at a time | not read from the code | — | — | none | seen; not matched in the code |
 | /owner/more | Alerts What needs the owner | not read from the code | — | — | none | seen; not matched in the code |
@@ -2069,7 +2069,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Page | Says | Does | Call | Right | Test | Source |
 |---|---|---|---|---|---|---|
 | /login | Quick PIN | setMode("pin") | — | — | e2e/j1/night-acts.spec.ts, e2e/j1/screens.spec.ts | seen; pages/login.tsx:299 |
-| /login | Email | setMode("password") | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+5) | seen; pages/login.tsx:314 |
+| /login | Email | setMode("password") | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+6) | seen; pages/login.tsx:314 |
 | /login | 1 | not read from the code | — | — | none | seen; not matched in the code |
 | /login | 2 | not read from the code | — | — | none | seen; not matched in the code |
 | /login | 3 | not read from the code | — | — | none | seen; not matched in the code |
@@ -2083,23 +2083,23 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | /login | 0 | not read from the code | — | — | none | seen; not matched in the code |
 | /login | Backspace | runs: handlePinKey(key) | — | — | none | seen; pages/login.tsx:366 |
 | /login | Enter | not read from the code | — | — | e2e/t12/0-shots.spec.ts, e2e/t12/journeys.spec.ts | seen; pages/login.tsx:382 |
-| /login | Sign in | not read from the code | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+5) | code only, not on screen at load: shown if !mode === "pin"; pages/login.tsx:420 |
-| /owner/sign-in | Sign in | not read from the code | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+5) | seen; screens/backoffice/SignInScreen.tsx:58 |
+| /login | Sign in | not read from the code | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+6) | code only, not on screen at load: shown if !mode === "pin"; pages/login.tsx:420 |
+| /owner/sign-in | Sign in (in the code: Signing in… / Sign in, the words come from data) | not read from the code | — | — | none | seen; screens/backoffice/SignInScreen.tsx:58 |
 | /owner/sign-in | Forgot your password? | goes to "/owner/forgot-password" | — | — | e2e/j1/section6.spec.ts | seen; screens/backoffice/SignInScreen.tsx:61 |
-| /owner/sign-in | Sign in on a terminal instead | goes to "/login" | — | — | none | seen; screens/backoffice/SignInScreen.tsx:62 |
-| /owner/forgot-password | Continue | not read from the code | — | — | e2e/j1/section6.spec.ts | seen; screens/backoffice/ForgotPasswordScreen.tsx:55 |
+| /owner/sign-in | Sign in on a terminal instead | goes to "/login" | — | — | e2e/k3/reader.spec.ts | seen; screens/backoffice/SignInScreen.tsx:62 |
+| /owner/forgot-password | Continue (in the code: Sending… / Continue, the words come from data) | not read from the code | — | — | none | seen; screens/backoffice/ForgotPasswordScreen.tsx:55 |
 | /owner/forgot-password | Back to sign in | goes to "/owner/sign-in" | — | — | none | seen; screens/backoffice/ForgotPasswordScreen.tsx:49 |
 | /owner/forgot-password | Back to sign in | goes to "/owner/sign-in" | — | — | none | code only, not on screen at load: shown if !asked; screens/backoffice/ForgotPasswordScreen.tsx:58 |
-| /accounting/sign-in | Sign in | not read from the code | — | — | e2e/t8/shift.spec.ts, e2e/t8/t11-bends-chain.spec.ts (+5) | seen; screens/backoffice/SignInScreen.tsx:58 |
+| /accounting/sign-in | Sign in (in the code: Signing in… / Sign in, the words come from data) | not read from the code | — | — | none | seen; screens/backoffice/SignInScreen.tsx:58 |
 | /accounting/sign-in | Forgot your password? | goes to "/owner/forgot-password" | — | — | e2e/j1/section6.spec.ts | seen; screens/backoffice/SignInScreen.tsx:61 |
-| /accounting/sign-in | Sign in on a terminal instead | goes to "/login" | — | — | none | seen; screens/backoffice/SignInScreen.tsx:62 |
+| /accounting/sign-in | Sign in on a terminal instead | goes to "/login" | — | — | e2e/k3/reader.spec.ts | seen; screens/backoffice/SignInScreen.tsx:62 |
 
 ## Shared screens (the order screen, the Floor, sheets and guards that several people reach)
 
 | Who reaches it | Says | Does | Call | Right | Test | Source |
 |---|---|---|---|---|---|---|
 | Accountant, Manager, Owner | … | goes to p.href | — | — | none | code only, not on screen at load; screens/backoffice/MoreScreen.tsx:106 |
-| Accountant, Manager, Owner | Sign out | sends it | POST /api/auth/logout | signed in (no right named on the route) | none | code only, not on screen at load; screens/backoffice/MoreScreen.tsx:113 |
+| Accountant, Manager, Owner | Sign out | sends it | POST /api/auth/logout | signed in (no right named on the route) | e2e/k3/reader.spec.ts | code only, not on screen at load; screens/backoffice/MoreScreen.tsx:113 |
 | Accountant, Manager, Owner | Try again | runs onRetry (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/backoffice/parts.tsx:68 |
 | Accountant, Manager, Owner | … | runs: frame.choosePeriod(p.key) | — | — | none | code only, not on screen at load; screens/backoffice/ReportScreen.tsx:158 |
 | Accountant, Manager, Owner | Open my reports | goes to REPORTS_PATH[role] | — | — | none | code only, not on screen at load; screens/backoffice/ReportScreen.tsx:364 |
@@ -2109,17 +2109,17 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | … | runs onOpen (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/floor/FloorScreen.tsx:90 |
 | Cashier, Store, Supervisor, Waiter | Say no | sends it | POST /api/handovers/:/: | signed in (no right named on the route) | none | code only, not on screen at load; screens/floor/Handover.tsx:125 |
 | Cashier, Store, Supervisor, Waiter | Accept … tables`} | sends it | POST /api/handovers/:/: | signed in (no right named on the route) | none | code only, not on screen at load; screens/floor/Handover.tsx:127 |
-| Cashier, Store, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/floor/Handover.tsx:51 |
+| Cashier, Store, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/floor/Handover.tsx:51 |
 | Cashier, Store, Supervisor, Waiter | Offer … tables`} to … / Choose who | sends it | POST /api/handovers | pos:orders:write | none | code only, not on screen at load; screens/floor/Handover.tsx:53 |
 | Cashier, Store, Supervisor, Waiter | … | runs: setTo(c.userId) | — | — | none | code only, not on screen at load; screens/floor/Handover.tsx:83 |
 | Accountant, Manager | Store | runs: go({ store: k === "ALL" ? undefined : k, item: undefined }) | — | — | e2e/t5/kitchen.spec.ts, e2e/t8/chains.spec.ts (+3) | code only, not on screen at load; screens/manager/StockScreen.tsx:118 |
-| Cashier, Store, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/me/MeScreen.tsx:505 |
+| Cashier, Store, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/me/MeScreen.tsx:505 |
 | Cashier, Store, Supervisor, Waiter | Send the request | sends it | POST /api/hr/leave | pos:hr:leave:create | e2e/t1/me.spec.ts | code only, not on screen at load; screens/me/MeScreen.tsx:508 |
 | Cashier, Store, Supervisor, Waiter | … | runs: setType(t.key) | — | — | none | code only, not on screen at load; screens/me/MeScreen.tsx:538 |
 | Cashier, Manager, Supervisor, Waiter | Save as PDF | runs: void readDocument(ctx as Ctx, job.pdf, "pdf").then((blob) => savePdf(b | — | — | none | code only, not on screen at load; screens/order/parts/BillSheet.tsx:147 |
 | Cashier, Manager, Supervisor, Waiter | Print here | sends it | POST /api/pos/orders/:/bill/print | pos:orders:write | none | code only, not on screen at load; screens/order/parts/BillSheet.tsx:163 |
 | Cashier, Manager, Supervisor, Waiter | Done | setSheet(null) | — | — | e2e/t1/approvals.spec.ts, e2e/t5/kitchen.spec.ts (+1) | code only, not on screen at load; screens/order/parts/BillSheet.tsx:166 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/order/parts/BillSheet.tsx:206 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/order/parts/BillSheet.tsx:206 |
 | Cashier, Manager, Supervisor, Waiter | Printing… | sends it | POST /api/pos/orders/:/bill/print | pos:orders:write | none | code only, not on screen at load; screens/order/parts/BillSheet.tsx:210 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setLine(l) | — | — | none | code only, not on screen at load; screens/order/parts/ExceptionSteps.tsx:115 |
 | Cashier, Manager, Supervisor, Waiter | Saving… | sends it | POST /api/pos/orders/:/open-item | pos:orders:write | none | code only, not on screen at load; screens/order/parts/ExceptionSteps.tsx:138 |
@@ -2136,6 +2136,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Takeaway | runs: setTakeaway(true) | — | — | e2e/t5/chains.spec.ts | code only, not on screen at load; screens/order/parts/ItemSheet.tsx:173 |
 | Cashier, Manager, Supervisor, Waiter | All | runs: setGuest(null) | — | — | none | code only, not on screen at load; screens/order/parts/ItemSheet.tsx:188 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setGuest(g) | — | — | none | code only, not on screen at load; screens/order/parts/ItemSheet.tsx:189 |
+| Cashier, Manager, Supervisor, Waiter | … · … | setSheet(null) | PATCH /api/pos/orders/:/items/: | pos:orders:write | none | code only, not on screen at load; screens/order/parts/ItemSheet.tsx:96 |
 | Cashier, Manager, Supervisor, Waiter | … | not read from the code | — | — | none | code only, not on screen at load; screens/order/parts/OrderPanel.tsx:159 |
 | Cashier, Manager, Supervisor, Waiter | Back to the floor | setPaying(false); closes | — | — | e2e/order/evening.spec.ts | code only, not on screen at load; screens/order/parts/PayPane.tsx:249 |
 | Cashier, Manager, Supervisor, Waiter | They paid … in cash / Cash needs your till open | sends it | POST /api/payments/:/change-method | pos:payment:create | none | code only, not on screen at load; screens/order/parts/PayPane.tsx:308 |
@@ -2161,7 +2162,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Take … % off / Choose how much | sends it | POST /api/pos/orders/:/discounts | pos:discount:request | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:233 |
 | Cashier, Manager, Supervisor, Waiter | …% | runs: setPercent(p) | — | — | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:236 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setReason(r) | — | — | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:240 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:256 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:256 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setTarget(o.tableId) | — | — | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:261 |
 | Cashier, Manager, Supervisor, Waiter | Split … off / Choose a table | sends it | POST /api/tables/:/split | pos:order:merge | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:285 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setTarget(t.id) | — | — | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:287 |
@@ -2176,7 +2177,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | … | runs: setStatus(st) | — | — | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:365 |
 | Cashier, Manager, Supervisor, Waiter | … | sends it | GET /api/menu/items/: | pos:menu:read | none | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:381 |
 | Cashier, Manager, Supervisor, Waiter | Cancel the order | sends it | POST /api/pos/orders/:/void | pos:orders:void | e2e/order/actions.spec.ts | code only, not on screen at load; screens/order/parts/TableActionsSheet.tsx:392 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/order/parts/TakeOverSheet.tsx:52 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/order/parts/TakeOverSheet.tsx:52 |
 | Cashier, Manager, Supervisor, Waiter | Checking… / Take it over | runs submit (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/order/parts/TakeOverSheet.tsx:56 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setReason(r.key) | — | — | none | code only, not on screen at load; screens/order/parts/VoidSheet.tsx:102 |
 | Cashier, Manager, Supervisor, Waiter | … | setSheet(null) | POST /api/orders/:/items/:/void, POST /api/pos/orders/:/items/:/void-request | pos:order:item:void, pos:orders:write | none | code only, not on screen at load; screens/order/parts/VoidSheet.tsx:69 |
@@ -2184,12 +2185,12 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Back to the order / Back to the floor | runs p.onBack (given by the screen that holds it) | — | — | none | code only, not on screen at load; screens/order/phone/PhoneOrderScreen.tsx:147 |
 | Cashier, Supervisor | … | setOpen(null) | — | — | none | code only, not on screen at load; screens/printing/PrintQueueScreen.tsx:129 |
 | Cashier, Supervisor | … | setOpen(j.id) | — | — | none | code only, not on screen at load; screens/printing/PrintQueueScreen.tsx:139 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/receipts/ChangeMethodSheet.tsx:67 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/receipts/ChangeMethodSheet.tsx:67 |
 | Cashier, Manager, Supervisor, Waiter | Saving… | sends it | POST /api/payments/:/change-method | pos:payment:create | none | code only, not on screen at load; screens/receipts/ChangeMethodSheet.tsx:69 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setTo(m) | — | — | none | code only, not on screen at load; screens/receipts/ChangeMethodSheet.tsx:93 |
 | Cashier, Manager, Supervisor, Waiter | Which bills | runs: setWhen(k as "today" / "earlier") | — | — | none | code only, not on screen at load; screens/receipts/ReceiptsScreen.tsx:298 |
 | Supervisor, Waiter | Seat at … | sends it | PATCH /api/reservations/:/seat | pos:reservation:seat | e2e/t1/reservations.spec.ts | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:277 |
-| Supervisor, Waiter | Confirm booking | sends it | PATCH /api/reservations/:/confirm | pos:reservation:confirm | e2e/t1/reservations.spec.ts | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:283 |
+| Supervisor, Waiter | Confirm booking | sends it | PATCH /api/reservations/:/confirm | pos:reservation:confirm | e2e/t1/reservations.spec.ts, e2e/k3/reader.spec.ts | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:283 |
 | Supervisor, Waiter | Complete booking | sends it | POST /api/reservations/:/complete | pos:reservation:update | e2e/t1/reservations.spec.ts | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:289 |
 | Supervisor, Waiter | Bookings | runs: { setNotice(null); go({ view: k as ResView, id: null }); } | — | — | none | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:437 |
 | Supervisor, Waiter | Keep it | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/supervisor.spec.ts | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:500 |
@@ -2199,18 +2200,18 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Supervisor, Waiter | Mark as no-show | sends it | PATCH /api/reservations/:/no-show | pos:reservation:no-show | none | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:531 |
 | Supervisor, Waiter | Keep booking | setSheet(null) | — | — | none | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:650 |
 | Supervisor, Waiter | Cancel booking | sends it | PATCH /api/reservations/:/cancel | pos:reservation:cancel | e2e/t1/reservations.spec.ts, e2e/t8/supervisor.spec.ts | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:653 |
-| Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:717 |
+| Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:717 |
 | Supervisor, Waiter | Create booking | setSheet(null) | POST /api/reservations | pos:reservation:create | e2e/t1/reservations.spec.ts, e2e/t8/supervisor.spec.ts | code only, not on screen at load; screens/reservations/ReservationsScreen.tsx:720 |
 | Cashier, Manager, Supervisor, Waiter | Later, in Approvals / Send to Approvals instead | setSheet(null) | — | — | none | code only, not on screen at load; screens/shared/PinSheet.tsx:89 |
 | Cashier, Manager, Supervisor, Waiter | Checking… / Approve | sends it | POST /api/approval-requests/:/pin | signed in (no right named on the route) | none | code only, not on screen at load; screens/shared/PinSheet.tsx:93 |
 | Kitchen (chef), Store | Back | runs: setNeedPin(null) | — | — | e2e/order/evening.spec.ts, e2e/order/waiter.spec.ts (+6) | code only, not on screen at load; screens/store/StockSheets.tsx:172 |
 | Kitchen (chef), Store | Checking… / Take it out | sends it | POST /api/stock/take-out | pos:stock:take-out | none | code only, not on screen at load; screens/store/StockSheets.tsx:174 |
-| Kitchen (chef), Store | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load; screens/store/StockSheets.tsx:199 |
+| Kitchen (chef), Store | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load; screens/store/StockSheets.tsx:199 |
 | Kitchen (chef), Store | Saving… | sends it | POST /api/stock/take-out | pos:stock:take-out | none | code only, not on screen at load; screens/store/StockSheets.tsx:201 |
 | Kitchen (chef), Store | … | runs: setReason(r) | — | — | none | code only, not on screen at load; screens/store/StockSheets.tsx:225 |
 | Kitchen (chef), Store | Back / Cancel | setStep("check") | — | — | none | code only, not on screen at load; screens/store/StockSheets.tsx:73 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: setPaymentId(p.id) | — | — | none | code only, not on screen at load: shown if !blocked and !loading and !done; screens/receipts/ReceiptsScreen.tsx:602 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if !done; screens/receipts/ReceiptsScreen.tsx:578 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | runs onClose (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if !done; screens/receipts/ReceiptsScreen.tsx:578 |
 | Cashier, Manager, Supervisor, Waiter | Ask for the refund | sends it | POST /api/pos/orders/:/refunds | pos:refund:create | e2e/t1/receipts-till.spec.ts, e2e/t8/chains.spec.ts (+2) | code only, not on screen at load: shown if !done; screens/receipts/ReceiptsScreen.tsx:581 |
 | Kitchen (chef), Store | … | runs: setItem(i) | — | — | none | code only, not on screen at load: shown if !item; screens/store/StockSheets.tsx:216 |
 | Cashier, Manager, Supervisor, Waiter | … | sends it | GET /api/menu/items/: | pos:menu:read | none | code only, not on screen at load: shown if !l.unsendable and unsent.length and orderOpen; screens/order/phone/PhoneOrderScreen.tsx:278 |
@@ -2245,7 +2246,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Supervisor | Print here | sends it | POST /api/pos/orders/:/bill/print | pos:orders:write | none | code only, not on screen at load: shown if chosen; screens/printing/PrintQueueScreen.tsx:166 |
 | Cashier, Supervisor | Retry | sends it | POST /api/print-jobs/:/retry | pos:orders:read | none | code only, not on screen at load: shown if chosen.status === "FAILED" and chosen; screens/printing/PrintQueueScreen.tsx:170 |
 | Cashier, Supervisor | Print again | sends it | POST /api/print-jobs/:/again | pos:orders:write | none | code only, not on screen at load: shown if chosen.status === "PRINTED" and !chosen.status === "FAILED" and chosen; screens/printing/PrintQueueScreen.tsx:174 |
-| Accountant, Manager, Owner | Cancel | runs: setDates(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if dates; screens/backoffice/ReportScreen.tsx:172 |
+| Accountant, Manager, Owner | Cancel | runs: setDates(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if dates; screens/backoffice/ReportScreen.tsx:172 |
 | Accountant, Manager, Owner | Show these days | runs: { frame.chooseDates(dates.from, dates.to); setDates(null); } | — | — | e2e/t12/0-shots.spec.ts | code only, not on screen at load: shown if dates; screens/backoffice/ReportScreen.tsx:173 |
 | Cashier, Manager, Supervisor, Waiter | … | runs onArm (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if density === "touch" and !searching; screens/order/parts/MenuPane.tsx:159 |
 | Cashier, Manager, Supervisor, Waiter | Leave it in Approvals / Done | runs onClose (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if done; screens/receipts/ReceiptsScreen.tsx:567 |
@@ -2257,6 +2258,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Sending… | sends it | GET /api/pos/orders, POST /api/pos/orders, POST /api/pos/orders/:/items, POST /api/pos/orders/:/send | pos:orders:read, pos:orders:write | e2e/order/data.spec.ts, e2e/t8/rights.spec.ts | code only, not on screen at load: shown if filled === "send"; screens/order/parts/OrderPanel.tsx:70 |
 | Cashier, Manager, Supervisor, Waiter | Take payment | setPaying(true) | — | — | e2e/order/actions.spec.ts, e2e/order/data.spec.ts (+6) | code only, not on screen at load: shown if filled === "takePayment" and !filled === "send"; screens/order/parts/OrderPanel.tsx:74 |
 | Cashier, Manager, Supervisor, Waiter | (Tile with no words) | runs open (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if found.length and query.trim() and searching; screens/floor/FloorScreen.tsx:225 |
+| Cashier, Manager, Supervisor, Waiter | … › | runs back (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if frame === "laptop"; screens/order/OrderScreen.tsx:1080 |
 | Cashier, Manager, Supervisor, Waiter | All | runs onNav (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if group && group.subgroups.length > 1 and !query.trim() and !!menu // !nav; screens/order/phone/PhoneOrderScreen.tsx:183 |
 | Cashier, Manager, Supervisor, Waiter | … | runs onNav (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if group && group.subgroups.length > 1 and !query.trim() and !!menu // !nav; screens/order/phone/PhoneOrderScreen.tsx:185 |
 | Cashier, Manager, Supervisor, Waiter | … | runs onNav (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if group && group.subgroups.length > 1 and !searching; screens/order/parts/MenuPane.tsx:179 |
@@ -2296,7 +2298,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Change a price | setStep("price") | — | shown with pos:orders:write | e2e/t8/t11-bends-chain.spec.ts | code only, not on screen at load: shown if orderId && rights.canOrder && savedLines > 0; screens/order/parts/TableActionsSheet.tsx:413 |
 | Cashier, Manager, Supervisor, Waiter | Open item | setStep("openItem") | — | shown with pos:orders:write | e2e/t8/t11-bends-chain.spec.ts | code only, not on screen at load: shown if orderId && rights.canOrder; screens/order/parts/TableActionsSheet.tsx:412 |
 | Cashier, Manager, Supervisor, Waiter | … | not read from the code | — | — | none | code only, not on screen at load: shown if orderOpen; screens/order/phone/PhoneOrderScreen.tsx:291 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | runs onArm (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if p.armedQty and !!menu // !nav and !p.readOnly; screens/order/phone/PhoneOrderScreen.tsx:194 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | runs onArm (given by the screen that holds it) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if p.armedQty and !!menu // !nav and !p.readOnly; screens/order/phone/PhoneOrderScreen.tsx:194 |
 | Cashier, Manager, Supervisor, Waiter | Print bill | runs p.onPrintBill (given by the screen that holds it) | — | — | e2e/order/data.spec.ts, e2e/t8/pay.spec.ts | code only, not on screen at load: shown if p.filled === "printBill" and !p.filled === "takePayment" and !p.filled === "send"; screens/order/phone/PhoneOrderScreen.tsx:141 |
 | Cashier, Manager, Supervisor, Waiter | Take payment | runs p.onTakePayment (given by the screen that holds it) | — | — | e2e/order/actions.spec.ts, e2e/order/data.spec.ts (+6) | code only, not on screen at load: shown if p.filled === "takePayment" and !p.filled === "send"; screens/order/phone/PhoneOrderScreen.tsx:139 |
 | Cashier, Manager, Supervisor, Waiter | … | sends it | PATCH /api/pos/orders/:/items/: | pos:orders:write | none | code only, not on screen at load: shown if p.mixer and !!menu // !nav and !p.readOnly; screens/order/phone/PhoneOrderScreen.tsx:204 |
@@ -2320,8 +2322,8 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Split bill | setStep("split") | — | shown with pos:order:split | e2e/order/actions.spec.ts, e2e/t5/sweep.spec.ts (+2) | code only, not on screen at load: shown if rights.canSplit; screens/order/parts/TableActionsSheet.tsx:406 |
 | Cashier, Manager, Supervisor, Waiter | Void an item | setStep("voidPick") | — | shown with pos:order:item:void | e2e/order/evening.spec.ts, e2e/order/phone.spec.ts (+1) | code only, not on screen at load: shown if rights.canVoidLine; screens/order/parts/TableActionsSheet.tsx:410 |
 | Cashier, Manager, Supervisor, Waiter | Cancel the order | setStep("cancel") | — | shown with pos:orders:void | e2e/order/actions.spec.ts | code only, not on screen at load: shown if rights.canVoidOrder && !hasPayment; screens/order/parts/TableActionsSheet.tsx:417 |
-| Accountant, Manager | To buy | goes to "/manager/stock/to-buy" | — | — | none | code only, not on screen at load: shown if role === "manager"; screens/manager/StockScreen.tsx:164 |
-| Accountant, Manager | Count | goes to "/manager/stock/count" | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/chains.spec.ts (+4) | code only, not on screen at load: shown if role === "manager"; screens/manager/StockScreen.tsx:165 |
+| Accountant, Manager | To buy | goes to "/manager/stock/to-buy" | — | — | e2e/k3/reader.spec.ts | code only, not on screen at load: shown if role === "manager"; screens/manager/StockScreen.tsx:164 |
+| Accountant, Manager | Count | goes to "/manager/stock/count" | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/chains.spec.ts (+5) | code only, not on screen at load: shown if role === "manager"; screens/manager/StockScreen.tsx:165 |
 | Accountant, Manager | Receive a delivery | goes to "/manager/stock/receive" | — | — | none | code only, not on screen at load: shown if role === "manager"; screens/manager/StockScreen.tsx:167 |
 | Cashier, Manager, Supervisor, Waiter | Whose tables | runs: setWhosePick(k as "mine" / "all") | — | — | none | code only, not on screen at load: shown if role === "waiter" and terminal && source && tiles.length; screens/floor/FloorScreen.tsx:416 |
 | Cashier, Manager, Supervisor, Waiter | Whose tables | runs: setWhosePick(k as "mine" / "all") | — | — | none | code only, not on screen at load: shown if role === "waiter"; screens/floor/FloorScreen.tsx:336 |
@@ -2336,7 +2338,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | … | runs onPick (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if single.length; screens/order/parts/MenuPane.tsx:80 |
 | Cashier, Manager, Supervisor, Waiter | … | runs onPick (given by the screen that holds it) | — | — | none | code only, not on screen at load: shown if single.length; screens/order/phone/PhoneOrderScreen.tsx:78 |
 | Kitchen (chef), Store | Received short / Received in full | setStep("pin") | — | — | none | code only, not on screen at load: shown if step === "check"; screens/store/StockSheets.tsx:76 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if stock && canAnswer; screens/order/parts/SoldOutItemSheet.tsx:62 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | setSheet(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if stock && canAnswer; screens/order/parts/SoldOutItemSheet.tsx:62 |
 | Cashier, Manager, Supervisor, Waiter | Saving… / We have it | sends it | POST /api/menu/items/:/we-have-it | pos:menu:availability:write | none | code only, not on screen at load: shown if stock && canAnswer; screens/order/parts/SoldOutItemSheet.tsx:64 |
 | Cashier, Manager, Supervisor, Waiter | Keep waiting | runs: { setStopping(false); setStopReason(""); } | — | — | none | code only, not on screen at load: shown if stopping and onCancelPending; screens/order/parts/PayPane.tsx:325 |
 | Cashier, Manager, Supervisor, Waiter | Stop waiting for … | sends it | POST /api/payments/:/cancel-pending | pos:payment:cancel | e2e/j1/night-acts.spec.ts, e2e/j1/section6.spec.ts | code only, not on screen at load: shown if stopping and onCancelPending; screens/order/parts/PayPane.tsx:326 |
@@ -2345,7 +2347,7 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Join tables | setStep("join") | — | shown with pos:order:merge | e2e/order/actions.spec.ts, e2e/t5/chains.spec.ts (+2) | code only, not on screen at load: shown if tableId && rights.canJoin; screens/order/parts/TableActionsSheet.tsx:403 |
 | Cashier, Manager, Supervisor, Waiter | Move a line | setStep("linePick") | — | shown with pos:order:move-items | e2e/t5/sweep.spec.ts, e2e/t5/tables.spec.ts | code only, not on screen at load: shown if tableId && rights.canMoveLine; screens/order/parts/TableActionsSheet.tsx:405 |
 | Cashier, Manager, Supervisor, Waiter | Move table | setStep("move") | — | shown with pos:order:transfer | e2e/order/actions.spec.ts, e2e/t5/chains.spec.ts (+2) | code only, not on screen at load: shown if tableId && rights.canMoveTable; screens/order/parts/TableActionsSheet.tsx:402 |
-| Cashier, Manager, Supervisor, Waiter | Cancel | setTabNote(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+3) | code only, not on screen at load: shown if tabNote !== null && tabsArea && onNewTab; screens/floor/FloorScreen.tsx:263 |
+| Cashier, Manager, Supervisor, Waiter | Cancel | setTabNote(null) | — | — | e2e/t1/receipts-till.spec.ts, e2e/t1/reservations.spec.ts (+4) | code only, not on screen at load: shown if tabNote !== null && tabsArea && onNewTab; screens/floor/FloorScreen.tsx:263 |
 | Cashier, Manager, Supervisor, Waiter | Opening… / Open Tab … | setTabBusy(true); setTabError(null); setTabNote(null) | POST /api/areas/:/tabs | pos:orders:write | none | code only, not on screen at load: shown if tabNote !== null && tabsArea && onNewTab; screens/floor/FloorScreen.tsx:265 |
 | Cashier, Manager, Supervisor, Waiter | … | setTabNote(n) | — | — | none | code only, not on screen at load: shown if tabNote !== null && tabsArea && onNewTab; screens/floor/FloorScreen.tsx:290 |
 | Cashier, Manager, Supervisor, Waiter | … | runs: { setAreaPick(a.key); setWhosePick("all"); } | — | — | none | code only, not on screen at load: shown if terminal && source && tiles.length; screens/floor/FloorScreen.tsx:402 |
@@ -2358,27 +2360,25 @@ Pages opened as their person by the crawl: 118 of 122 (`_app` is not a page). No
 | Cashier, Manager, Supervisor, Waiter | Older | runs: setEarlierPage((p) => p + 1) | — | — | none | code only, not on screen at load: shown if when === "earlier"; screens/receipts/ReceiptsScreen.tsx:319 |
 | Accountant | Open my Today | goes to TODAY_PATH[s.role as BackOfficeRole] | — | — | none | seen; screens/backoffice/BackOfficeShell.tsx:72 |
 | Manager, Owner | Choose dates | runs: setDates({ from: frame.from ?? "", to: frame.to ?? "" }) | — | — | e2e/t12/0-shots.spec.ts | seen; screens/backoffice/ReportScreen.tsx:160 |
-| Manager, Owner | Download | runs onDownload (given by the screen that holds it) | — | — | e2e/t12/journeys.spec.ts | seen; screens/backoffice/ReportScreen.tsx:211 |
+| Manager, Owner | Download (in the code: Downloading… / Download, the words come from data) | runs onDownload (given by the screen that holds it) | — | — | none | seen; screens/backoffice/ReportScreen.tsx:211 |
 | Manager | Reports made before | goes to "/manager/reports/runs" | — | — | none | seen; screens/backoffice/ReportsScreen.tsx:70 |
-| Manager | To buy | goes to "/manager/stock/to-buy" | — | — | none | seen; screens/manager/StockScreen.tsx:97 |
-| Manager | Count | goes to "/manager/stock/count" | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/chains.spec.ts (+4) | seen; screens/manager/StockScreen.tsx:98 |
+| Manager | To buy | goes to "/manager/stock/to-buy" | — | — | e2e/k3/reader.spec.ts | seen; screens/manager/StockScreen.tsx:97 |
+| Manager | Count | goes to "/manager/stock/count" | — | — | e2e/t1/receipts-till.spec.ts, e2e/t8/chains.spec.ts (+5) | seen; screens/manager/StockScreen.tsx:98 |
 | Manager | Receive a delivery | goes to "/manager/stock/receive" | — | — | none | seen; screens/manager/StockScreen.tsx:99 |
 | Cashier, Store, Supervisor, Waiter | Clock in | sends it | POST /api/shifts/:/close, POST /api/shifts/open, POST /api/hr/attendance/clock | pos:shift:close, pos:shift:open, pos:hr:attendance:clock | e2e/t1/me.spec.ts | seen; screens/me/MeScreen.tsx:308 |
 | Cashier, Supervisor, Waiter | End my shift | sends it | POST /api/shifts/:/close, POST /api/shifts/open | pos:shift:close, pos:shift:open | e2e/t1/me.spec.ts, e2e/t5/chains.spec.ts (+1) | seen; screens/me/MeScreen.tsx:342 |
-| Store | Start my shift | sends it | POST /api/shifts/:/close, POST /api/shifts/open | pos:shift:close, pos:shift:open | e2e/t8/shift.spec.ts | seen; screens/me/MeScreen.tsx:342 |
+| Store | Start my shift | sends it | POST /api/shifts/:/close, POST /api/shifts/open | pos:shift:close, pos:shift:open | e2e/t8/shift.spec.ts, e2e/k3/reader.spec.ts | seen; screens/me/MeScreen.tsx:342 |
 | Cashier, Store, Supervisor, Waiter | Ask for leave | runs: setAsking(true) | — | — | e2e/t1/me.spec.ts | seen; screens/me/MeScreen.tsx:406 |
 | Cashier, Supervisor | Print queue | goes to `/${role}/printing` | — | — | none | seen; screens/me/MeScreen.tsx:418 |
 | Cashier, Store, Supervisor, Waiter | Log out | runs: void doLogout() | — | — | e2e/t1/me.spec.ts | seen; screens/me/MeScreen.tsx:422 |
-| Manager | Floor › | runs back (given by the screen that holds it) | — | — | none | seen; screens/order/OrderScreen.tsx:1080 |
 | Manager | Move table | setSheet({ kind: "actions", step: "move" }) | — | shown with pos:order:transfer | e2e/order/actions.spec.ts, e2e/t5/chains.spec.ts (+2) | seen; screens/order/OrderScreen.tsx:1090 |
 | Manager | Split bill | setSheet({ kind: "actions", step: "split" }) | — | shown with pos:order:split | e2e/order/actions.spec.ts, e2e/t5/sweep.spec.ts (+2) | seen; screens/order/OrderScreen.tsx:1095 |
 | Manager | Discount | setSheet({ kind: "actions", step: "discount" }) | — | shown with pos:discount:request | e2e/order/actions.spec.ts, e2e/t8/rights.spec.ts | seen; screens/order/OrderScreen.tsx:1100 |
 | Cashier, Manager, Supervisor, Waiter | More for this table | setSheet({ kind: "actions" }) | — | — | e2e/order/actions.spec.ts, e2e/order/evening.spec.ts (+8) | seen; screens/order/OrderScreen.tsx:1106 |
-| Waiter | My tables · 6 | setSheet(null) | PATCH /api/pos/orders/:/items/: | pos:orders:write | none | seen; screens/order/parts/ItemSheet.tsx:96 |
-| Waiter | All tables | runs onNav (given by the screen that holds it) | — | — | e2e/t8/shift.spec.ts | seen; screens/order/parts/MenuPane.tsx:177 |
-| Cashier, Manager, Supervisor | Send 4 items | runs p.onSend (given by the screen that holds it) | — | — | e2e/order/data.spec.ts, e2e/order/evening.spec.ts (+3) | seen; screens/order/phone/PhoneOrderScreen.tsx:135 |
-| Waiter | Send 3 items | runs p.onSend (given by the screen that holds it) | — | — | e2e/order/data.spec.ts, e2e/t8/rights.spec.ts | seen; screens/order/phone/PhoneOrderScreen.tsx:135 |
-| Cashier, Supervisor | Nothing waiting | sends it | POST /api/print-jobs/next, POST /api/pos/orders/:/bill/print, POST /api/print-jobs/:/printed | pos:orders:read, pos:orders:write | none | seen; screens/printing/PrintQueueScreen.tsx:194 |
-| Waiter | Collected | sends it | POST /api/kds/tickets/:/collected | pos:orders:write | e2e/t5/chains.spec.ts | seen; screens/ready/ReadyScreen.tsx:148 |
+| Waiter | All tables (in the code: All …, the words come from data) | runs onNav (given by the screen that holds it) | — | — | none | seen; screens/order/parts/MenuPane.tsx:177 |
+| Cashier, Manager, Supervisor | Send 4 items (in the code: Sending…, the words come from data) | runs p.onSend (given by the screen that holds it) | — | — | e2e/order/data.spec.ts, e2e/t8/rights.spec.ts | seen; screens/order/phone/PhoneOrderScreen.tsx:135 |
+| Waiter | Send 3 items (in the code: Sending…, the words come from data) | runs p.onSend (given by the screen that holds it) | — | — | e2e/order/data.spec.ts, e2e/t8/rights.spec.ts | seen; screens/order/phone/PhoneOrderScreen.tsx:135 |
+| Cashier, Supervisor | Nothing waiting (in the code: Print the next one here · … waiting / Nothing waiting, the words come from data) | sends it | POST /api/print-jobs/next, POST /api/pos/orders/:/bill/print, POST /api/print-jobs/:/printed | pos:orders:read, pos:orders:write | none | seen; screens/printing/PrintQueueScreen.tsx:194 |
+| Waiter | Collected (in the code: Saving… / Collected, the words come from data) | sends it | POST /api/kds/tickets/:/collected | pos:orders:write | none | seen; screens/ready/ReadyScreen.tsx:148 |
 | Supervisor | New reservation | setSheet("create") | — | — | e2e/t1/reservations.spec.ts, e2e/t8/supervisor.spec.ts | seen; screens/reservations/ReservationsScreen.tsx:576 |
-| Store | Receive | opens /store/receive | POST /api/store-requests/:/receive | pos:store:request | e2e/t8/chains.spec.ts, e2e/t8/store.spec.ts (+3) | seen; screens/store/StockSheets.tsx:78 |
+| Store | Receive (in the code: Checking… / Receive, the words come from data) | opens /store/receive | POST /api/store-requests/:/receive | pos:store:request | e2e/t8/store.spec.ts, e2e/t8/t11-mince-chain.spec.ts | seen; screens/store/StockSheets.tsx:78 |

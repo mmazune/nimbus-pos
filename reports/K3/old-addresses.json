@@ -19,19 +19,31 @@
     {
       "who": "waiter1",
       "old": "/waiter/orders/<second order>",
-      "landed": "/waiter/floor?tableId=<second table>&orderId=<second order>",
+      "landed": "/waiter/floor?tableId=<second table>&orderId=<second>",
       "shows": "order screen on table B02, showing Tomato bread with garlic, not Marinated olives"
     },
     {
       "who": "waiter1",
       "old": "/waiter/orders/<first order>",
-      "landed": "/waiter/floor?tableId=<first table>&orderId=<first order>",
+      "landed": "/waiter/floor?tableId=<first table>&orderId=<first>",
       "shows": "order screen on table B01, showing Marinated olives, not Tomato bread with garlic"
+    },
+    {
+      "who": "waiter1",
+      "old": "/waiter/orders/<bill on the split table>",
+      "landed": "/waiter/floor?tableId=<split table>&orderId=<bill on the split table>",
+      "shows": "order screen on table B04, showing Marinated olives, not Tomato bread with garlic"
+    },
+    {
+      "who": "waiter1",
+      "old": "/waiter/orders/<split-off order>",
+      "landed": "/waiter/floor?tableId=<split table>&orderId=<split-off order>",
+      "shows": "order screen on table B04, showing Tomato bread with garlic, not Marinated olives"
     },
     {
       "who": "waiter2",
       "old": "/waiter/orders/<waiter1's order>",
-      "landed": "/waiter/orders/<second order>",
+      "landed": "/waiter/orders/<second>",
       "shows": "refused: “Waiter cannot access another waiter’s order”, with Go to Floor"
     },
     {
@@ -43,14 +55,26 @@
     {
       "who": "supervisor1",
       "old": "/supervisor/orders?orderId=<second order>",
-      "landed": "/supervisor/floor?tableId=<second table>&orderId=<second order>",
+      "landed": "/supervisor/floor?tableId=<second table>&orderId=<second>",
       "shows": "order screen on table B02, showing Tomato bread with garlic, not Marinated olives"
     },
     {
       "who": "supervisor1",
       "old": "/supervisor/orders?orderId=<first order>",
-      "landed": "/supervisor/floor?tableId=<first table>&orderId=<first order>",
+      "landed": "/supervisor/floor?tableId=<first table>&orderId=<first>",
       "shows": "order screen on table B01, showing Marinated olives, not Tomato bread with garlic"
+    },
+    {
+      "who": "supervisor1",
+      "old": "/supervisor/orders?orderId=<bill on the split table>",
+      "landed": "/supervisor/floor?tableId=<split table>&orderId=<bill on the split table>",
+      "shows": "order screen on table B04, showing Marinated olives, not Tomato bread with garlic"
+    },
+    {
+      "who": "supervisor1",
+      "old": "/supervisor/orders?orderId=<split-off order>",
+      "landed": "/supervisor/floor?tableId=<split table>&orderId=<split-off order>",
+      "shows": "order screen on table B04, showing Tomato bread with garlic, not Marinated olives"
     },
     {
       "who": "cashier1",
@@ -61,14 +85,26 @@
     {
       "who": "cashier1",
       "old": "/cashier/queue?orderId=<second order>",
-      "landed": "/cashier/floor?orderId=<second order>",
+      "landed": "/cashier/floor?orderId=<second>",
       "shows": "order screen opened by the order (as Find bill does), showing Tomato bread with garlic, not Marinated olives"
     },
     {
       "who": "cashier1",
       "old": "/cashier/queue?orderId=<first order>",
-      "landed": "/cashier/floor?orderId=<first order>",
+      "landed": "/cashier/floor?orderId=<first>",
       "shows": "order screen opened by the order (as Find bill does), showing Marinated olives, not Tomato bread with garlic"
+    },
+    {
+      "who": "cashier1",
+      "old": "/cashier/queue?orderId=<bill on the split table>",
+      "landed": "/cashier/floor?orderId=<bill on the split table>",
+      "shows": "order screen opened by the order (as Find bill does), showing Marinated olives, not Tomato bread with garlic"
+    },
+    {
+      "who": "cashier1",
+      "old": "/cashier/queue?orderId=<split-off order>",
+      "landed": "/cashier/floor?orderId=<split-off order>",
+      "shows": "order screen opened by the order (as Find bill does), showing Tomato bread with garlic, not Marinated olives"
     },
     {
       "who": "manager1",
@@ -79,8 +115,14 @@
     {
       "who": "manager1",
       "old": "/manager/operations/orders?orderId=<second order>",
-      "landed": "/manager/operations/orders?orderId=<second order>",
+      "landed": "/manager/operations/orders?orderId=<second>",
       "shows": "that order's detail (ORD-000023 on screen)"
+    },
+    {
+      "who": "manager1",
+      "old": "/manager/operations/orders?orderId=<split-off order>",
+      "landed": "/manager/operations/orders?orderId=<split-off order>",
+      "shows": "that order's detail (ORD-000024-S1 on screen)"
     }
   ]
 }

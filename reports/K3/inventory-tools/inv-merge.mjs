@@ -63,7 +63,7 @@ const testFor = (row) => {
 
 // ── matching a seen control to a code control
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const pat = (label) => label.split(' / ').filter((x) => x && x !== '…').map((x) => new RegExp('^' + esc(x).replace(/…/g, '.+?') + '$', 'i'));
+const pat = (label) => label.split(' / ').filter((x) => x && x.replace(/[…\s]/g, '').length >= 2).map((x) => new RegExp('^' + esc(x).replace(/…/g, '.+?') + '$', 'i'));
 const codeFor = (pageFile) => (pageFiles[pageFile] ?? []).flatMap((f) => controls[f] ?? []);
 const matchCode = (c, pool) =>
   pool.find((k) => k.dataAction && c.action && k.dataAction === c.action) ||
@@ -131,7 +131,8 @@ for (const [who, log] of Object.entries(live)) {
       }
       const k = matchCode(c, pool);
       if (k) used.add(k);
-      const row = { role, page: pg.page, says: c.name || `(${c.tag} with no words${c.action ? ', ' + c.action : ''})`, does: doesText(c, k), call: k?.calls?.join(', ') || '—', right: rightText(k, c), action: c.action, href: c.href, source: k ? `seen; ${k.file.replace(/^src\//, '')}:${k.line}` : 'seen; not matched in the code', file: k?.file };
+      const says0 = c.name || `(${c.tag} with no words${c.action ? ', ' + c.action : ''})`;
+      const row = { role, page: pg.page, says: k?.label?.includes('…') && k.label !== c.name ? `${says0} (in the code: ${k.label}, the words come from data)` : says0, does: doesText(c, k), call: k?.calls?.join(', ') || '—', right: rightText(k, c), action: c.action, href: c.href, source: k ? `seen; ${k.file.replace(/^src\//, '')}:${k.line}` : 'seen; not matched in the code', file: k?.file };
       if (!k) {
         const at = pf && wordsAt(pf, c.name);
         if (at) row.source = `seen; words written at ${at}`;
@@ -189,6 +190,12 @@ for (const p of notOpened) {
   }
 }
 
+// ── what the fresh reader found when pressing (reports/K3/reader-check.md), written into the rows it corrects
+const READER = [
+  [/^\/store\/count$/, /^Count the/, ' (reader, 28 Dec: on the second run no store had loaded for store1, the button said "Count the store" and stayed disabled; on the first it sent the call and the API answered 400: a fault in the page or the venue data, listed in the report, not fixed here)'],
+  [/directory/, /^Suspend$/, ' (reader, 28 Dec: pressing it sends PATCH /api/hr/employees/: and PATCH /api/hr/frontline-staff/:/quick-pin/disable; the scan saw only the status read)'],
+];
+for (const r of rows) for (const [pg, says, note] of READER) if (pg.test(r.page) && says.test(r.says)) r.does += note;
 // ── the bar: a control one person sees on three or more of their pages is written once, as "every page"
 {
   const seenOn = new Map();
