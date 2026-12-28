@@ -25,3 +25,4 @@ components/cashier/queue (+ /cashier/queue now redirects to /cashier/floor): #22
 components/cashier/checkout: #22533 web-typecheck passed (exit 0); #22534 check-ui passed (exit 0); #22535 web-build passed (exit 0)
 components/cashier/refunds: #22537 web-typecheck passed (exit 0); #22538 check-ui passed (exit 0); #22539 web-build passed (exit 0)
 components/cashier/resolution: #22540 web-typecheck passed (exit 0); #22541 check-ui passed (exit 0); #22542 web-build passed (exit 0)
+lib/cashier: #22544 web-typecheck passed (exit 0); #22545 check-ui passed (exit 0); #22546 web-build passed (exit 0)
