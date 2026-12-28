@@ -18,7 +18,7 @@ export class CreateRefundDto {
   provider?: string;
 
   /**
-   * T15 (RF S16): the mobile-money send's reference, when the money was sent back from the
+   * The mobile-money send's reference, when the money was sent back from the
    * venue's wallet. Kept on the refund; a mobile-money refund without one is marked as
    * waiting for it (D-S16 in reports/T15_REPORT.md).
    */

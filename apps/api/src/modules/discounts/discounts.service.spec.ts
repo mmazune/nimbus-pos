@@ -24,7 +24,7 @@ describe('DiscountsService', () => {
 
   beforeEach(async () => {
     prisma = {
-      // T15: a discount asked on a request is refused by the old routes; none here
+      // A discount asked on a request is refused by the old routes; none here
       approvalRequest: { findFirst: jest.fn().mockResolvedValue(null) },
       order: {
         findFirst: jest.fn(),

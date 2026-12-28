@@ -3,7 +3,7 @@
  *
  * ## Why this exists
  *
- * Track B0 proved live that four
+ * proved live that four
  * accounting reads returned another branch's rows regardless of `X-Branch-Id`,
  * and that several list/detail pairs disagreed about scope. The cause was not a
  * missing feature — every affected Prisma model already carries `branch_id` —
@@ -18,23 +18,23 @@
  * preference:
  *
  * 1. **`branchId` is NOT NULL** (`BankAccount`, `BankStatement`,
- *    `BankReconciliation`, `ManualBankEntry`) — every row belongs to exactly
- *    one branch and there is no "org-level" row to accommodate. Use
- *    {@link strictBranchScope}.
+ * `BankReconciliation`, `ManualBankEntry`) — every row belongs to exactly
+ * one branch and there is no "org-level" row to accommodate. Use
+ * {@link strictBranchScope}.
  *
  * 2. **`branchId` is nullable** (`Supplier`, `VendorBill`, `VendorPayment`,
- *    `CreditNote`, `PayableReminder`, `RecurringBillProfile`,
- *    `CustomerAccount`, `Invoice`, `ArReceipt`, `ArCreditNote`,
- *    `PostingError`, `PeriodCloseRun`) — a row is branch-owned when stamped and
- *    org-level when `NULL`. Use {@link branchOrOrgScope}, which returns the
- *    acting branch's rows **plus** unattributed org-level rows.
+ * `CreditNote`, `PayableReminder`, `RecurringBillProfile`,
+ * `CustomerAccount`, `Invoice`, `ArReceipt`, `ArCreditNote`,
+ * `PostingError`, `PeriodCloseRun`) — a row is branch-owned when stamped and
+ * org-level when `NULL`. Use {@link branchOrOrgScope}, which returns the
+ * acting branch's rows **plus** unattributed org-level rows.
  *
- *    Rule 2 is not invented here. It is the repo's established predicate for
- *    nullable-branch models — `OR: [{ branchId }, { branchId: null }]` already
- *    appears in `attendance`, `workforce`, `payroll`, `staff-insights` and
- *    `analytics`. Using strict equality on a nullable column would orphan every
- *    `NULL`-branch row from **every** branch, which is a data-hiding defect
- *    rather than a scoping fix.
+ * Rule 2 is not invented here. It is the repo's established predicate for
+ * nullable-branch models — `OR: [{ branchId }, { branchId: null }]` already
+ * appears in `attendance`, `workforce`, `payroll`, `staff-insights` and
+ * `analytics`. Using strict equality on a nullable column would orphan every
+ * `NULL`-branch row from **every** branch, which is a data-hiding defect
+ * rather than a scoping fix.
  *
  * A model with **no** `branchId` column at all (`FiscalPeriod`,
  * `PostingSourceMap`, `Account`, `TaxLedgerConfig`) is org-level by design.

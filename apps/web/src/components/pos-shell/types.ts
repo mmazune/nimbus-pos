@@ -40,7 +40,7 @@ export type OperationalShellProps = {
   idleHandler?: ReactNode;
   readiness: ReactNode;
   /**
-   * Additive shell variant (Track B1, D-MGRTOPNAV / OD-5). Defaults to "bottom" —
+   * Additive shell variant (, D-MGRTOPNAV / OD-5). Defaults to "bottom" —
    * the shell Waiter/Cashier/Supervisor have always rendered. "top" is Manager-only:
    * it omits the fixed bottom bar and the bottom content clearance, and expects the
    * `header` slot to render a top-module-bar component instead of the shared

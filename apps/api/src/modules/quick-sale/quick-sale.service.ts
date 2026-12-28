@@ -98,7 +98,7 @@ export class QuickSaleService {
     const dto: QuickSaleDto = { ...rawDto, tillCode: normalizeTillCode(rawDto.tillCode) };
 
     // 1. Replay check, first: a retry of a sale that already landed never re-validates or re-prices.
-    //    It is a replay only if it is the SAME sale (H1F); otherwise it is a 409 and nothing is written.
+    // It is a replay only if it is the SAME sale; otherwise it is a 409 and nothing is written.
     const existing = await this.findExisting(ctx, dto.clientSaleId);
     if (existing) return this.replayOf(existing, ctx, dto);
 
@@ -258,7 +258,7 @@ export class QuickSaleService {
       if (cardFields)
         this.bad('QUICK_SALE_MOMO_FIELDS', 'Card fields are not allowed on a mobile-money sale.');
     }
-    // H1F: mobile-money slip fields belong to a mobile-money sale only. The message names the
+    // Mobile-money slip fields belong to a mobile-money sale only. The message names the
     // field, never its value.
     if (
       p.method !== 'MOMO' &&
@@ -362,7 +362,7 @@ export class QuickSaleService {
     dto: QuickSaleDto,
     plan: Plan,
   ) {
-    await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+    await assertDayOpen(tx, ctx); // A closed day takes no more sales
     const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
     const order = await tx.order.create({
       data: {
@@ -386,7 +386,7 @@ export class QuickSaleService {
           tendered: plan.tendered ? plan.tendered.toString() : null,
           changeDue: plan.changeDue.toString(),
           // What was asked for, as sent: a later request with the same clientSaleId is a replay
-          // only if it matches (H1F).
+          // only if it matches.
           fingerprint: fingerprintOf(dto),
         },
         items: {

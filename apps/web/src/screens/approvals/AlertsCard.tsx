@@ -1,5 +1,5 @@
 /**
- * T11 phase 3 — what the alert engine tells a supervisor that is not an approval request:
+ * What the alert engine tells a supervisor that is not an approval request:
  * a store request nobody answered for 15 minutes, mobile money not confirmed for 10, a store below
  * zero, a ticket or a booking running late (once those are wired). Each row says what and how long;
  * it goes away by itself when its cause is gone (the request answered, the payment confirmed).

@@ -6,8 +6,8 @@ export type TouchRole = "waiter" | "cashier" | "supervisor" | "kitchen" | "store
  * The sections each touch role shows today (T1 / U1 part a). The full list
  * per role lives in `kit/sections.ts` (decision R9); a section whose screen is
  * not built yet is left out here, never faked:
- * (T5 built the waiter's Ready on T2's ready list, and the kitchen and bar screen. T8 built the
- * supervisor's Team, the kitchen's Store and the store keeper's sections on T6's stock engine.)
+ * (T5 built the waiter's Ready on the ready list, and the kitchen and bar screen. T8 built the
+ * supervisor's Team, the kitchen's Store and the store keeper's sections on the stock engine.)
  */
 const BUILT: Record<TouchRole, readonly string[]> = {
   waiter: ["floor", "reservations", "ready", "me"],

@@ -1,4 +1,4 @@
-// T2 — shared helpers for the T2 e2e specs (new file; existing helpers are not edited).
+// Shared helpers for the T2 e2e specs (new file; existing helpers are not edited).
 import { Test } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';

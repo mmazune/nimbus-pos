@@ -14,7 +14,7 @@ describe('QuickPinService', () => {
     branch: { findUnique: jest.fn() },
     user: { findUnique: jest.fn(), update: jest.fn() },
     membership: { findUnique: jest.fn(), findFirst: jest.fn() },
-    // T15 (RF R2): the actor's rights in the PIN's branch (a manager who may manage people)
+    // The actor's rights in the PIN's branch (a manager who may manage people)
     userRole: {
       findMany: jest.fn().mockResolvedValue([
         {
@@ -424,7 +424,7 @@ describe('QuickPinService', () => {
     ).rejects.toThrow('Not a member of this branch');
   });
 
-  // ── T6: issuing or resetting a PIN starts a setup; no PIN is ever returned ──
+  // ── issuing or resetting a PIN starts a setup; no PIN is ever returned ──
 
   const memberOf = (id: string, jobRole: string, extra: any = {}) => ({
     id,

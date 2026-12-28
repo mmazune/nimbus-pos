@@ -26,7 +26,7 @@ type Props = {
   session: OrderSession;
   rights: OrderRights;
   readOnly: boolean;
-  /** T8: a paid or cancelled bill shows this card in place of the menu (with Refund where allowed). */
+  /** A paid or cancelled bill shows this card in place of the menu (with Refund where allowed). */
   closedCard?: ReactNode;
   /** The header while paying: "Take payment", then "Paid · receipt". */
   payTitle?: string;
@@ -116,7 +116,7 @@ export function PhoneOrderScreen(p: Props) {
       ? (nav?.subgroupId ? group.subgroups.find((s) => s.id === nav.subgroupId)?.itemIds ?? group.itemIds : group.itemIds).map((id) => (menu as MenuWorkspace).items[id]).filter(Boolean)
       : [];
 
-  // A line not sent whose item has since sold out is red, with Remove (T5).
+  // A line not sent whose item has since sold out is red, with Remove.
   // Held on the server (saved, waiting to be fired) or fired and inside the undo window.
   const held = session.lines.filter((l) => l.state === "unsent" && l.serverId && (l.held || l.fireAt));
   const unsent = session.lines

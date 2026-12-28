@@ -30,7 +30,7 @@ export interface AuditTimelineResult {
 }
 
 /**
- * BG2 — Global Audit Timeline (read-only).
+ * Global Audit Timeline (read-only).
  *
  * Reuses the existing `AuditLog` table that every domain already writes to.
  * No schema change. Filters use Prisma JSON-path filtering on `metadata.orgId`
@@ -71,7 +71,7 @@ export class AuditTimelineReadService {
         // metadata.orgId / metadata.branchId JSON-path filters.
         ANDs.push({ metadata: { path: ['orgId'], equals: resolvedOrgId } });
 
-        // B5-F4 (backend gap batch 3): this endpoint used to honour a branch
+        // F4 (backend gap batch 3): this endpoint used to honour a branch
         // only via the OPTIONAL `?branchId=` query param and ignored
         // `X-Branch-Id` entirely, so the default read was every branch in the
         // org mixed together — the same shape PC-03 fixed across accounting.

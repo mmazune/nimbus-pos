@@ -1,0 +1,317 @@
+# K5 part 4: the API compiled with comments stripped, before and after (apps/api, apps/web)
+# before = git archive of f5502b32 (apps/api packages tsconfig.base.json package.json) with node_modules linked
+# after  = this tree with the comment and title changes
+
+$ loadmaster run api-js-nocomments -- <archive of f5502b32> <scratch>/js-before   # #23019 passed
+$ loadmaster run api-js-nocomments -- <repo> <scratch>/js-after                      # #23020 passed
+  task: cd <root>/apps/api && tsc -p tsconfig.build.json --removeComments --sourceMap false --declaration false --incremental false --outDir <out>
+js files: before 563, after 563
+$ diff -r js-before js-after
+exit 0  (0 = byte for byte identical)
+
+## Seen red: 'error' changed to 'error-planted' in the archive's app.service.ts, compiled (#23021)
+$ diff -r js-planted js-after
+diff -r /private/tmp/claude-501/s/128476389553/scratchpad/js-planted/app.service.js /private/tmp/claude-501/s/128476389553/scratchpad/js-after/app.service.js
+26c26
+<             dbStatus = 'error-planted';
+---
+>             dbStatus = 'error';
+exit 1
+
+## Comments are really stripped: files of the compiled before holding 'T13 phase': 0; source files at f5502b32 holding it: 42
+
+## Every changed .ts/.tsx file under apps/api (src and test) and apps/web (src, scripts), transpiled old and new with removeComments (TypeScript transpileModule)
+538 files compared: 477 identical, 61 differ
+apps/api/src/app.controller.spec.ts
+  - it('T15: answers 503 with db error when the database is unreachable', async () => {
+  + it('answers 503 with db error when the database is unreachable', async () => {
+apps/api/src/common/audit/audit-branchid-guard.spec.ts
+  - describe('C-28 — audit.log call sites must stamp metadata.branchId or be exempted', () => {
+  + describe('audit.log call sites must stamp metadata.branchId or be exempted', () => {
+apps/api/src/modules/accounting/dto/query-dtos.spec.ts
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+apps/api/src/modules/accounts-payable/dto/query-dtos.spec.ts
+  - it('B5-F2: rejects an invalid counterpartyType', () => {
+  + it('rejects an invalid counterpartyType', () => {
+  - it('B5-F3: rejects take above the max — previously unbounded (raw @Query)', () => {
+  + it('rejects take above the max — previously unbounded (raw @Query)', () => {
+  - it('B5-F2: rejects an invalid status', () => {
+  + it('rejects an invalid status', () => {
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+  - it('B5-F2: rejects an invalid status', () => {
+  + it('rejects an invalid status', () => {
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+  - it('B5-F3: rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
+  + it('rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+apps/api/src/modules/accounts-receivable/accounts-receivable.service.spec.ts
+  - it('B5-F1: summary is page-size independent — identical at take=1, take=3, and unpaginated', async () => {
+  + it('summary is page-size independent — identical at take=1, take=3, and unpaginated', async () => {
+apps/api/src/modules/accounts-receivable/dto/query-dtos.spec.ts
+  - it('B5-F2: rejects an invalid status — VendorBillStatus has OVERDUE, InvoiceStatus does not', () => {
+  + it('rejects an invalid status — VendorBillStatus has OVERDUE, InvoiceStatus does not', () => {
+  - it('B5-F3: rejects take above the max of 100 — previously unbounded', () => {
+  + it('rejects take above the max of 100 — previously unbounded', () => {
+  - it('B5-F2: rejects an invalid status', () => {
+  + it('rejects an invalid status', () => {
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+  - it('B5-F3: rejects take above the max — B0 measured take=5000 returning 200 with no bound', () => {
+  + it('rejects take above the max — B0 measured take=5000 returning 200 with no bound', () => {
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+apps/api/src/modules/approval-requests/approval-requests.spec.ts
+  - describe('mayAnswer (T6)', () => {
+  + describe('mayAnswer', () => {
+  - describe('business day in Africa/Kampala (T6)', () => {
+  + describe('business day in Africa/Kampala', () => {
+apps/api/src/modules/billing/billing.service.spec.ts
+  - it('M39.1: transitions PENDING_PAYMENT → ACTIVE after PesaPal verification', async () => {
+  + it('transitions PENDING_PAYMENT → ACTIVE after PesaPal verification', async () => {
+  - it('M39.1: SOLO → GROWTH allowed regardless of user/api-key/webhook count', async () => {
+  + it('SOLO → GROWTH allowed regardless of user/api-key/webhook count', async () => {
+  - it('M39.1: FRANCHISE → GROWTH blocked when active locations exceed 3', async () => {
+  + it('FRANCHISE → GROWTH blocked when active locations exceed 3', async () => {
+  - it('M39.1: GROWTH at cap returns upgradeRequired=true with recommendedNextPlan=franchise', async () => {
+  + it('GROWTH at cap returns upgradeRequired=true with recommendedNextPlan=franchise', async () => {
+  - it('M39.1: getUsage emphasizes location capacity at the top level', async () => {
+  + it('getUsage emphasizes location capacity at the top level', async () => {
+apps/api/src/modules/client-onboarding/client-onboarding.service.spec.ts
+  - it('creates User + Membership + UserRole and never returns a password for a new invitee (T6)', async () => {
+  + it('creates User + Membership + UserRole and never returns a password for a new invitee', async () => {
+apps/api/src/modules/hr/employee-credential-reset.service.spec.ts
+  - describe('EmployeeCredentialResetService — B6.7', () => {
+  + describe('EmployeeCredentialResetService', () => {
+apps/api/src/modules/ledger/dto/query-dtos.spec.ts
+  - it('B5-F3: rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
+  + it('rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
+  - it('B5-F3: rejects take above the max — previously a raw unbounded @Query', () => {
+  + it('rejects take above the max — previously a raw unbounded @Query', () => {
+  - it('B5-F2: rejects an invalid status', () => {
+  + it('rejects an invalid status', () => {
+  - it('B5-F3: rejects take above the max', () => {
+  + it('rejects take above the max', () => {
+apps/api/src/modules/ledger/ledger.service.spec.ts
+  - it('B5-F3: clamps an oversized take to the 100-row maximum', async () => {
+  + it('clamps an oversized take to the 100-row maximum', async () => {
+apps/api/src/modules/menu/availability-engine.spec.ts
+  - describe('availabilityView (T2 phase 1)', () => {
+  + describe('availabilityView', () => {
+apps/api/src/modules/orders/allowed-actions.spec.ts
+  - describe('allowedActions (T6)', () => {
+  + describe('allowedActions', () => {
+  - it('T13: a waiter may not ask on a bill that has money on it', () => {
+  + it('a waiter may not ask on a bill that has money on it', () => {
+apps/api/src/modules/orders/order-number.spec.ts
+  - describe('allocateOrderNumber (H1F)', () => {
+  + describe('allocateOrderNumber', () => {
+apps/api/src/modules/orders/orders.service.spec.ts
+  - it('E1F (B4): an order with a completed payment is not voided', async () => {
+  + it('an order with a completed payment is not voided', async () => {
+apps/api/src/modules/public-commerce/public-commerce.service.spec.ts
+  - describe('updateBookingSettings (M39.2)', () => {
+  + describe('updateBookingSettings', () => {
+  - describe('updateEventCapacity (M39.2)', () => {
+  + describe('updateEventCapacity', () => {
+  - describe('updateEventPricing (M39.2)', () => {
+  + describe('updateEventPricing', () => {
+apps/api/src/modules/quick-sale/quick-sale.service.spec.ts
+  - describe('H1F: a replay must be the same sale', () => {
+  + describe('a replay must be the same sale', () => {
+  - describe('H1F: mobile-money slip fields belong to a mobile-money sale', () => {
+  + describe('mobile-money slip fields belong to a mobile-money sale', () => {
+  - describe('H1F: a failed audit write after the commit', () => {
+  + describe('a failed audit write after the commit', () => {
+apps/api/src/modules/stock/stores.count-close.spec.ts
+  - describe('count close, limit checked under the lock (RF S6)', () => {
+  + describe('count close, limit checked under the lock', () => {
+apps/api/src/modules/stock/stores.service.spec.ts
+  - describe('stores maths (T6)', () => {
+  + describe('stores maths', () => {
+apps/api/src/modules/stock/units.spec.ts
+  - describe('stock units (T6)', () => {
+  + describe('stock units', () => {
+apps/api/src/modules/tills/tills.service.spec.ts
+  - it('H1F: a session opened as "drk-02 " also matches payments stored as DRK-02', async () => {
+  + it('a session opened as "drk-02 " also matches payments stored as DRK-02', async () => {
+apps/api/test/accounting-branch-scoping.e2e-spec.ts
+  - describe('C-26 — ledger audit events carry metadata.branchId', () => {
+  + describe('ledger audit events carry metadata.branchId', () => {
+  - describe('PERMS-2 — Manager holds full accounting read+write', () => {
+  + describe('Manager holds full accounting read+write', () => {
+  - it('C-27: Manager POST /accounting/periods succeeds (201) with a branch-stamped audit event', async () => {
+  + it('Manager POST /accounting/periods succeeds (201) with a branch-stamped audit event', async () => {
+apps/api/test/app.e2e-spec.ts
+  - it('/api/health (GET) — answers 503 with error when DB is down (T15 phase 3)', async () => {
+  + it('/api/health (GET) — answers 503 with error when DB is down', async () => {
+apps/api/test/bg1-onboarding.e2e-spec.ts
+  - it('POST /api/auth/forgot-password — no token in the answer unless the dev stub is on (T6)', async () => {
+  + it('POST /api/auth/forgot-password — no token in the answer unless the dev stub is on', async () => {
+  - it('POST /api/hr/frontline-staff/onboard — creates user+membership+employee; PIN and password are set up by the person (T6)', async () => {
+  + it('POST /api/hr/frontline-staff/onboard — creates user+membership+employee; PIN and password are set up by the person', async () => {
+apps/api/test/bg1.1-frontline-pin-admin.e2e-spec.ts
+  - describe('B3-F1 Quick PIN admin branch guard', () => {
+  + describe('F1 Quick PIN admin branch guard', () => {
+apps/api/test/billing.e2e-spec.ts
+  - describe('Billing + Subscription + Dev Portal (M39) – E2E', () => {
+  + describe('Billing + Subscription + Dev Portal – E2E', () => {
+apps/api/test/franchise-analytics.e2e-spec.ts
+  - describe('Franchise Analytics (M38.1) – E2E', () => {
+  + describe('Franchise Analytics – E2E', () => {
+apps/api/test/j1-join.e2e-spec.ts
+  - describe('RF S16 strict (J1): a mobile-money refund is done only when its reference is typed', () => {
+  + describe('RF S16 strict: a mobile-money refund is done only when its reference is typed', () => {
+  - describe('S1 way out (J1): stopping a pending payment says why it cannot when it is not pending', () => {
+  + describe('S1 way out: stopping a pending payment says why it cannot when it is not pending', () => {
+  - describe('Letting a person in (J1 phase 4): a new person without their job part is refused, not a crash', () => {
+  + describe('Letting a person in: a new person without their job part is refused, not a crash', () => {
+  - describe('T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string', () => {
+  + describe('T14 asked: CreateRefundDto.amount accepts a string', () => {
+  - describe('T14 asked (J1 phase 3): a print job carries its bill number, version and total', () => {
+  + describe('T14 asked: a print job carries its bill number, version and total', () => {
+  - describe('T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill', () => {
+  + describe('T14 asked: a second open order on an occupied table is refused unless it is a second bill', () => {
+  - describe("T14 asked (J1 phase 3): a reservation's day is the branch's business day", () => {
+  + describe("T14 asked: a reservation's day is the branch's business day", () => {
+  - describe('T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key', () => {
+  + describe('T14 asked: the seating moves and split take an Idempotency-Key', () => {
+apps/api/test/k4-keys-guard.e2e-spec.ts
+  - describe('K4: every right guards something (part 5)', () => {
+  + describe('every right guards something (part 5)', () => {
+apps/api/test/k4-ported-reports.e2e-spec.ts
+  - describe('K4 part 4: five ported reports, each a sum of its own rows', () => {
+  + describe('five ported reports, each a sum of its own rows', () => {
+apps/api/test/quick-sale.h1f.e2e-spec.ts
+  - describe('H1F: quick sale fixes (e2e)', () => {
+  + describe('quick sale fixes (e2e)', () => {
+apps/api/test/quick-sale.review.e2e-spec.ts
+  - describe('H1-R review probes: quick sale (e2e)', () => {
+  + describe('R review probes: quick sale (e2e)', () => {
+  - describe('B5: odd and large order numbers', () => {
+  + describe('odd and large order numbers', () => {
+  - describe('B6: the retry after an order_number violation runs in a new transaction', () => {
+  + describe('the retry after an order_number violation runs in a new transaction', () => {
+  - describe('E12: validation', () => {
+  + describe('validation', () => {
+  - describe('H1-R2', () => {
+  + describe('R2', () => {
+apps/api/test/refunds.e2e-spec.ts
+  - it("POST /pos/orders/:id/refunds — a supervisor's refund on a bill paid on an earlier day goes to PENDING (T6)", async () => {
+  + it("POST /pos/orders/:id/refunds — a supervisor's refund on a bill paid on an earlier day goes to PENDING", async () => {
+apps/api/test/reports.e2e-spec.ts
+  - it('the 24 old generator routes answer 404 (K4 part 4)', async () => {
+  + it('the 24 old generator routes answer 404', async () => {
+apps/api/test/rt6-privacy.e2e-spec.ts
+  - it('D8 (K4): billing, franchise, developer, merchant and support keys are held only as ruled; ops keys by no one', async () => {
+  + it('D8: billing, franchise, developer, merchant and support keys are held only as ruled; ops keys by no one', async () => {
+apps/api/test/t13-amina-asks.e2e-spec.ts
+  - describe('Amina asks, Grace answers (T13 phase 1)', () => {
+  + describe('Amina asks, Grace answers', () => {
+apps/api/test/t13-followups.e2e-spec.ts
+  - describe('RT9 F22: event seats and tickets', () => {
+  + describe('event seats and tickets', () => {
+apps/api/test/t13-line-drops.e2e-spec.ts
+  - describe('The line drops at Send (T13 phase 3)', () => {
+  + describe('The line drops at Send', () => {
+apps/api/test/t13-numbers.e2e-spec.ts
+  - describe('No number clashes anywhere (T13 phase 2)', () => {
+  + describe('No number clashes anywhere', () => {
+apps/api/test/t13-phase1.e2e-spec.ts
+  - describe('T13 phase 1 — the smaller asks', () => {
+  + describe('the smaller asks', () => {
+apps/api/test/t13-printing.e2e-spec.ts
+  - describe('A bill printed, a round added, printed again, paid, the receipt printed (T13 phase 4)', () => {
+  + describe('A bill printed, a round added, printed again, paid, the receipt printed', () => {
+apps/api/test/t15-contract.e2e-spec.ts
+  - it('the answers T15 changed keep every field they had before T15', async () => {
+  + it('the answers T15 changed keep every field they had before', async () => {
+apps/api/test/t15-rf-fixes.e2e-spec.ts
+  - describe('RF S8: the receipt prints each refund', () => {
+  + describe('the receipt prints each refund', () => {
+  - describe('RF S7: a job whose taker went quiet is a waiting job again', () => {
+  + describe('a job whose taker went quiet is a waiting job again', () => {
+apps/api/test/t15-rf-r1r2.e2e-spec.ts
+  - describe('RF R1: rights are the ones held in the branch the request is for', () => {
+  + describe('rights are the ones held in the branch the request is for', () => {
+  - describe('RF R2: an owner of another organisation is not an owner here', () => {
+  + describe('an owner of another organisation is not an owner here', () => {
+apps/api/test/t15-rf-races.e2e-spec.ts
+  - describe('RF S9: sends at once never take the shelves in opposite orders', () => {
+  + describe('sends at once never take the shelves in opposite orders', () => {
+  - describe('RF S15: the "not made" give-back is part of the void', () => {
+  + describe('the "not made" give-back is part of the void', () => {
+apps/api/test/t15-tokens.e2e-spec.ts
+  - describe('T15 phase 2b: tokens', () => {
+  + describe('tokens', () => {
+apps/api/test/t2-busy-friday.e2e-spec.ts
+  - describe('T2 phase 2: A busy Friday (e2e)', () => {
+  + describe('A busy Friday (e2e)', () => {
+apps/api/test/t2-lamb-chops.e2e-spec.ts
+  - describe('T2 phase 1: Lamb chops, 2 left, then gone (e2e)', () => {
+  + describe('Lamb chops, 2 left, then gone (e2e)', () => {
+apps/api/test/t2-starters-mains.e2e-spec.ts
+  - describe('T2 phase 3: Starters now, mains later (e2e)', () => {
+  + describe('Starters now, mains later (e2e)', () => {
+apps/api/test/t6-approvals.e2e-spec.ts
+  - describe('Till over or short: a supervisor signs (T6 phase 2)', () => {
+  + describe('Till over or short: a supervisor signs', () => {
+  - describe('The climb: after the wait, managers are asked too (T6 phase 2)', () => {
+  + describe('The climb: after the wait, managers are asked too', () => {
+  - describe('The wait is a venue setting (T6 phase 2)', () => {
+  + describe('The wait is a venue setting', () => {
+  - describe('Refunds: a supervisor on the same day, a manager after (T6 phase 2)', () => {
+  + describe('Refunds: a supervisor on the same day, a manager after', () => {
+  - describe('allowedActions: the order says what this person may do (T6 phase 2)', () => {
+  + describe('allowedActions: the order says what this person may do', () => {
+apps/api/test/t6-private.e2e-spec.ts
+  - describe('The payslip stays private (T6 phase 1a)', () => {
+  + describe('The payslip stays private', () => {
+  - describe('A new waiter sets her own PIN (T6 phase 1b)', () => {
+  + describe('A new waiter sets her own PIN', () => {
+apps/api/test/t6-rights-matrix.e2e-spec.ts
+  - describe('The seed matches rights-matrix.json (T6 phase 2)', () => {
+  + describe('The seed matches rights-matrix.json', () => {
+  - describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
+  + describe('Every endpoint a screen calls, as every role', () => {
+  - it('the live metrics stream: refused to a waiter, open to a manager (K4 D11)', async () => {
+  + it('the live metrics stream: refused to a waiter, open to a manager', async () => {
+apps/api/test/t6-stock.e2e-spec.ts
+  - describe('A burger takes 150 g of mince (T6 phase 4)', () => {
+  + describe('A burger takes 150 g of mince', () => {
+  - describe('Take out of stock: the limit, the PIN, the fixed reasons (T6 phase 4)', () => {
+  + describe('Take out of stock: the limit, the PIN, the fixed reasons', () => {
+  - describe('The servings fault: a double costs and takes what a double does (T6 phase 4)', () => {
+  + describe('The servings fault: a double costs and takes what a double does', () => {
+apps/api/test/t6-stores.e2e-spec.ts
+  - describe('Twelve buns short (T6 phase 5)', () => {
+  + describe('Twelve buns short', () => {
+  - describe("Counts: the limit and the manager's note (T6 phase 5)", () => {
+  + describe("Counts: the limit and the manager's note", () => {
+  - describe('Deliveries and the average cost (T6 phase 5)', () => {
+  + describe('Deliveries and the average cost', () => {
+  - describe('Two people at once (T6 phase 5)', () => {
+  + describe('Two people at once', () => {
+apps/api/test/t9-burger-cost.e2e-spec.ts
+  - describe('The beef burger costs UGX 5,700 (T9 phase 3)', () => {
+  + describe('The beef burger costs UGX 5,700', () => {
+apps/api/test/t9-contract.e2e-spec.ts
+  - it('the documented answers keep every field they had at T6', async () => {
+  + it('the documented answers keep every field they had at', async () => {
+apps/api/test/t9-day-will-not-close.e2e-spec.ts
+  - describe('A day that will not close (T9 phase 4)', () => {
+  + describe('A day that will not close', () => {
+apps/api/test/t9-everything-that-bends.e2e-spec.ts
+  - describe('Everything that bends, written down (T9 phase 5)', () => {
+  + describe('Everything that bends, written down', () => {
+apps/api/test/t9-mince-runs-out.e2e-spec.ts
+  - describe('Mince runs out (T9 phase 2)', () => {
+  + describe('Mince runs out', () => {
+apps/api/test/t9-split-then-new-table.e2e-spec.ts
+  - describe('Split, then a new table (T9 phase 1)', () => {
+  + describe('Split, then a new table', () => {

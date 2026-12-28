@@ -9,9 +9,9 @@ import { usePeriodCloseRunsList } from "@/lib/manager/accounting-surface-queries
 import { useManagerBranch } from "@/lib/manager/branch-context";
 
 /**
- * Accounting → Period close runs — Track B5.5 (Closing). `GET /accounting/period-close-runs`.
+ * Accounting → Period close runs (Closing). `GET /accounting/period-close-runs`.
  *
- * List-only, same shape as Fiscal periods and B5.4's Posting runs: there is no
+ * List-only, same shape as Fiscal periods and the Posting runs: there is no
  * `GET /period-close-runs/:id` anywhere in the API, so there is no detail
  * route to promise and no `?runId=` state here.
  *

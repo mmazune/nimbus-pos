@@ -64,9 +64,9 @@ function consequence(r: ApprovalRequest): string {
 
 /**
  * Approvals (drawings Manager-Approvals, Manager-Approvals-Phone, Manager-Phone-Approve)
- * on T6's requests for approval. Two kinds exist today: a till difference and a
+ * on the requests for approval. Two kinds exist today: a till difference and a
  * refund. A void, a discount above the cap and a take-over have no request kind
- * yet (E9); they are left out and listed in the T10 report.
+ * yet; they are left out and listed in the T10 report.
  */
 export function ManagerApprovalsScreen({ recordId }: { recordId?: string }) {
   const router = useRouter();

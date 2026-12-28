@@ -72,7 +72,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     StaffAlertsModule,
     DayCloseModule,
     MoneyExceptionsModule,
-    // T13 phase 4: bills, receipts and print queues
+    // Bills, receipts and print queues
     PrintingModule,
     StockModule,
     ConfigModule.forRoot({ isGlobal: true }),
@@ -134,7 +134,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
   ],
   controllers: [AppController],
   providers: [
-    // T6: no answer ever carries a password, PIN or token hash.
+    // No answer ever carries a password, PIN or token hash.
     { provide: APP_INTERCEPTOR, useClass: SecretScrubInterceptor },
     AppService,
   ],

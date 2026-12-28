@@ -32,12 +32,12 @@ import {
 import type { ManagerOrderRow } from "@/lib/manager/operations-types";
 
 /**
- * Operations → Orders (Track B3). The Odoo **C4 list view** over
+ * Operations → Orders. The Odoo **C4 list view** over
  * `GET /api/pos/orders`, and the first Manager surface with a real record list.
  *
  * READ-ONLY, by design and by construction: this screen renders no tender panel,
  * no order-builder control, no status transition, no close, no void and no
- * discount affordance. Selecting a row opens a read-only C5 record. The B3
+ * discount affordance. Selecting a row opens a read-only C5 record. The
  * assertion script proves no mutation verb reaches this directory.
  *
  * Pagination is SERVER-side and fed by the endpoint's own `total` — the control

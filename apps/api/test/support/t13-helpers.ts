@@ -1,4 +1,4 @@
-// T13 — a fresh fictional branch inside the test database, with its own people, items and
+// A fresh fictional branch inside the test database, with its own people, items and
 // tables, so a probe that closes a day or counts every number in a branch is not disturbed by
 // other specs' rows. Fictional cast only; passwords and PINs are made here and never written.
 import * as bcrypt from 'bcrypt';

@@ -31,23 +31,23 @@ import {
 } from './dto';
 
 /**
- * M42 — Feature Flags + Maintenance Windows + Training Mode controller.
+ * Feature Flags + Maintenance Windows + Training Mode controller.
  *
  * Endpoints:
- *   GET    /api/flags
- *   POST   /api/flags
- *   GET    /api/flags/:key
- *   PATCH  /api/flags/:key
- *   GET    /api/flags/audit
+ * GET /api/flags
+ * POST /api/flags
+ * GET /api/flags/:key
+ * PATCH /api/flags/:key
+ * GET /api/flags/audit
  *
- *   GET    /api/maintenance-windows
- *   POST   /api/maintenance-windows
- *   GET    /api/maintenance-windows/:id
- *   PATCH  /api/maintenance-windows/:id
+ * GET /api/maintenance-windows
+ * POST /api/maintenance-windows
+ * GET /api/maintenance-windows/:id
+ * PATCH /api/maintenance-windows/:id
  *
- *   POST   /api/training/start
- *   POST   /api/training/:id/end
- *   GET    /api/training/sessions
+ * POST /api/training/start
+ * POST /api/training/:id/end
+ * GET /api/training/sessions
  */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard)

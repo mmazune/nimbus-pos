@@ -6,19 +6,19 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * BG5 — Device / Printer / Terminal Registry (e2e).
+ * Device / Printer / Terminal Registry (e2e).
  *
  * Covers the ten endpoints under /api/devices/*:
- *   - POST   /activate
- *   - POST   /kds/register
- *   - POST   /printers/routes
- *   - GET    /printers/routes
- *   - POST   /terminals/pair
- *   - PATCH  /terminals/:id/unpair
- *   - GET    /
- *   - GET    /:id
- *   - GET    /:id/history
- *   - PATCH  /:id/status
+ * - POST /activate
+ * - POST /kds/register
+ * - POST /printers/routes
+ * - GET /printers/routes
+ * - POST /terminals/pair
+ * - PATCH /terminals/:id/unpair
+ * - GET /
+ * - GET /:id
+ * - GET /:id/history
+ * - PATCH /:id/status
  *
  * Plus permission denial (Chef → 403), validation failures, conflicts
  * (duplicate names, RETIRED transitions, wrong device types), and
@@ -59,7 +59,7 @@ describe('BG5 Device / Printer / Terminal Registry (e2e)', () => {
       }),
     );
     await app.init();
-    // T13: listen once on a real port; supertest on a server that is not listening opens a
+    // Listen once on a real port; supertest on a server that is not listening opens a
     // throwaway listener per request, and on a machine shared with other test runs those
     // requests were once answered 404 by something else.
     await app.listen(0, '127.0.0.1');

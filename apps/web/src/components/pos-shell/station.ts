@@ -8,9 +8,9 @@
  * identity written on it, so the shell now shows a deterministic station label
  * instead of an unavailable-fallback:
  *
- *   1. `localStorage["nimbus.stationTerminalLabel"]`, if an installer/operator has
- *      set one for this physical station; otherwise
- *   2. the constant `DEFAULT_TERMINAL_LABEL` ("Terminal 01").
+ * 1. `localStorage["nimbus.stationTerminalLabel"]`, if an installer/operator has
+ * set one for this physical station; otherwise
+ * 2. the constant `DEFAULT_TERMINAL_LABEL` ("Terminal 01").
  *
  * It is NOT derived from, and never claims to be, a server-side workstation
  * record. When a real workstation/service-area contract lands, replace

@@ -186,7 +186,7 @@ export function DayCloseScreen() {
     }
   }
 
-  /** T14 (T12 D18): carry every open table to tomorrow, one after the other; stops at the first refusal. */
+  /** Carry every open table to tomorrow, one after the other; stops at the first refusal. */
   async function carryAll(list: typeof ends) {
     setSaid(null);
     let n = 0;
@@ -354,7 +354,7 @@ export function DayCloseScreen() {
                         const d = describe(e);
                         // A small heading before each kind, so a long list reads by kind.
                         const ofKind = ends.filter((x) => x.kind === e.kind);
-                        // T14 (T12 D18): one way out for the whole group of open tables, not three buttons on every row.
+                        // One way out for the whole group of open tables, not three buttons on every row.
                         const head = i === 0 || ends[i - 1].kind !== e.kind ? (
                           <div className="flex items-center justify-between gap-kit-12 px-kit-16 pb-kit-4 pt-kit-12">
                             <Text variant="cap" tone="muted" as="h3">{`${KIND_HEAD[e.kind] ?? "Other"} · ${ofKind.length}`}</Text>
@@ -375,7 +375,7 @@ export function DayCloseScreen() {
                             </div>
                             <div className="flex flex-none flex-wrap justify-end gap-kit-8">
                               {e.kind === "OPEN_TABLE" && d.ways.length > 2 ? (
-                                // T14 (T12 D18): the usual way out on the row; the rarer ones one tap away.
+                                // The usual way out on the row; the rarer ones one tap away.
                                 <>
                                   <Button tone="text" size="laptop" disabled={write.isPending} onClick={() => setSheet({ end: e, way: "choose" })}>
                                     Other ways

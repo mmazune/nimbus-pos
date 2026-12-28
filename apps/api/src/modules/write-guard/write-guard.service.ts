@@ -39,17 +39,17 @@ export interface WriteGuardOptions<T> {
  * risky write surface gets the same hardening with a one-call wrap.
  *
  * Contract:
- *   - Maintenance window blocking → 423 Locked, body includes
- *     { code: MAINTENANCE_WINDOW_BLOCKED, window: {...}, category }.
- *   - Training simulator path → 200/whatever the real handler returns,
- *     body augmented with `_training: TrainingSimulationMarker`.
- *   - Idempotency replay → cached body returned as-is (status 200).
- *   - Idempotency conflict (same key, different payload) → 409 Conflict
- *     with body { code: IDEMPOTENCY_KEY_PAYLOAD_MISMATCH, ... }.
- *   - Idempotency in-flight (concurrent same key) → 409 with code
- *     IDEMPOTENCY_IN_FLIGHT.
- *   - Bad key (present but malformed) → 400 with IDEMPOTENCY_KEY_INVALID.
- *   - Missing header on `idempotencyMode='required'` → 400.
+ * - Maintenance window blocking → 423 Locked, body includes
+ * { code: MAINTENANCE_WINDOW_BLOCKED, window: {...}, category }.
+ * - Training simulator path → 200/whatever the real handler returns,
+ * body augmented with `_training: TrainingSimulationMarker`.
+ * - Idempotency replay → cached body returned as-is (status 200).
+ * - Idempotency conflict (same key, different payload) → 409 Conflict
+ * with body { code: IDEMPOTENCY_KEY_PAYLOAD_MISMATCH,... }.
+ * - Idempotency in-flight (concurrent same key) → 409 with code
+ * IDEMPOTENCY_IN_FLIGHT.
+ * - Bad key (present but malformed) → 400 with IDEMPOTENCY_KEY_INVALID.
+ * - Missing header on `idempotencyMode='required'` → 400.
  */
 @Injectable()
 export class WriteGuardService {

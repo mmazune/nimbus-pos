@@ -12,7 +12,7 @@ import { SourceSignalService } from './source-signal.service';
 import { CreateDigestScheduleDto, UpdateDigestScheduleDto } from './dto';
 
 /**
- * M40 — Digest Service
+ * Digest Service
  *
  * Manages DigestSchedule CRUD plus a synchronous `runDigest` method that
  * aggregates signals across the configured digestType, formats a single
@@ -91,7 +91,7 @@ export class DigestService {
                 code: created.code,
                 frequency: created.frequency,
                 digestType: created.digestType,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: created.branchId ?? null,
@@ -137,7 +137,7 @@ export class DigestService {
             metadata: {
                 code: updated.code,
                 status: updated.status,
-                // C-28: see DIGEST_SCHEDULE_CREATED above.
+                // See DIGEST_SCHEDULE_CREATED above.
                 branchId: updated.branchId ?? null,
             },
         });
@@ -218,7 +218,7 @@ export class DigestService {
                 code: schedule.code,
                 digestType: schedule.digestType,
                 deliveries: deliveries.length,
-                // C-28: see DIGEST_SCHEDULE_CREATED above.
+                // See DIGEST_SCHEDULE_CREATED above.
                 branchId: schedule.branchId ?? null,
             },
         });

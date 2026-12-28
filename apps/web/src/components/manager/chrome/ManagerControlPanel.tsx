@@ -4,9 +4,9 @@ import { operationalIcons, operationalIconSizes, operationalIconWeights } from "
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The control-panel row (Track B1(d)) — the single most reusable primitive in
+ * The control-panel row ( (d)) — the single most reusable primitive in
  * the whole Odoo reference (`docs/direction/v3/reference/odoo/`, screenshots
- * 05/12/17): `[New] [secondary]  Title ⚙   [search]   1-25/312 ‹ ›   [views]`.
+ * 05/12/17): `[New] [secondary] Title ⚙ [search] 1-25/312 ‹ › [views]`.
  *
  * Every slot is OPTIONAL and omitted (not disabled/greyed) when the surface
  * has nothing to back it — B1 mounts this on every Manager page with ONLY
@@ -32,7 +32,7 @@ export type ManagerControlPanelPager = {
  * The chip-search box.
  *
  * `value`/`onChange` are OPTIONAL and the text input renders only when both are
- * supplied (Track B3). Not every list endpoint has a text-search parameter —
+ * supplied. Not every list endpoint has a text-search parameter —
  * `/pos/orders` and `/api/reservations` have none, while `/hr/employees` has a
  * real `?search=`. On the endpoints without one the box still hosts the filter
  * chips and the Filters menu, but the input is **omitted**, never rendered
@@ -66,7 +66,7 @@ type ManagerControlPanelProps = {
 
 /**
  * One applied filter, rendered inside the chip-search box with a ✕ that clears
- * it (Odoo screenshot `05`: the teal `Invoices or Receipts ✕` facet). Track B3
+ * it (Odoo screenshot `05`: the teal `Invoices or Receipts ✕` facet).
  * adds it as the counterpart to `ManagerSearchFilterMenu` — the menu applies a
  * filter, the chip shows and removes it.
  */

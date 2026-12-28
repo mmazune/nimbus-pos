@@ -32,22 +32,22 @@ import { MANAGER_REVIEW_TAKE } from "@/lib/manager/staff-api";
 import type { ManagerLeaveRow } from "@/lib/manager/staff-types";
 
 /**
- * Staff → Leave requests (Track B3), over `GET /api/hr/leave` +
+ * Staff → Leave requests, over `GET /api/hr/leave` +
  * `PATCH /api/hr/leave/:id/review` (`pos:hr:leave:review`).
  *
  * ## Two things this screen must be honest about
  *
  * 1. **The decision is ORGANIZATION-scoped, not branch-scoped.** Leave has a
- *    nullable `branchId` and the service looks a record up by `{ id, orgId }`
- *    alone (`attendance.service.ts:330`) — by design, because an employee's leave
- *    is reviewed at org level. The LIST is branch-filtered server-side, so what
- *    is shown is this branch's; but the review itself is not branch-guarded, and
- *    the screen says so instead of implying a boundary that is not enforced.
+ * nullable `branchId` and the service looks a record up by `{ id, orgId }`
+ * alone (`attendance.service.ts:330`) — by design, because an employee's leave
+ * is reviewed at org level. The LIST is branch-filtered server-side, so what
+ * is shown is this branch's; but the review itself is not branch-guarded, and
+ * the screen says so instead of implying a boundary that is not enforced.
  * 2. **Approving leave changes nothing but the leave record.** The service
- *    writes `status`, `reviewedById`, `reviewedAt` and `reviewNotes`, and one
- *    audit row. **No payroll entry and no roster row is touched** — the same
- *    limitation Supervisor documented. The confirmation says exactly that, so a
- *    manager does not assume a shift has been backfilled.
+ * writes `status`, `reviewedById`, `reviewedAt` and `reviewNotes`, and one
+ * audit row. **No payroll entry and no roster row is touched** — the same
+ * limitation Supervisor documented. The confirmation says exactly that, so a
+ * manager does not assume a shift has been backfilled.
  *
  * Terminal records render read-only: the service rejects a second review with a
  * 400, so offering the buttons would be offering a guaranteed error.

@@ -7,10 +7,10 @@ import { formatMinutes, type FloorTile } from "../floor/floor-model";
  * Reservations, read for the two touch roles (T1 phase 2; drawings
  * Reservations-Waiter and Reservations-Supervisor). Views are groupings of
  * real statuses, never new statuses:
- *   Arriving   PENDING and CONFIRMED, today
- *   Seated     SEATED
- *   Attention  overdue (server flag) or a SEATED booking with no table or order
- *   History    COMPLETED, CANCELLED, NO_SHOW
+ * Arriving PENDING and CONFIRMED, today
+ * Seated SEATED
+ * Attention overdue (server flag) or a SEATED booking with no table or order
+ * History COMPLETED, CANCELLED, NO_SHOW
  * Actions mirror the API's own transitions exactly (lifecycle doc, 4B).
  */
 export type ResView = "arriving" | "seated" | "attention" | "history";

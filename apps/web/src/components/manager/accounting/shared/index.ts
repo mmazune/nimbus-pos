@@ -1,5 +1,5 @@
 /**
- * Shared accounting primitives (Track B5.1).
+ * Shared accounting primitives.
  *
  * Every later B5 sub-phase composes its surfaces from these rather than
  * re-deriving money formatting, bucket geometry, scope labelling or the

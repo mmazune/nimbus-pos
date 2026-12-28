@@ -1,4 +1,4 @@
-// T13 — follow-up probes from the final review: event seats and tickets under a race (RT9 F22);
+// Follow-up probes from the final review: event seats and tickets under a race;
 // a "We have it" vouch and a stock-mode change reach the changed-since poll (phase 1); a void
 // asked as "not made" gives its stock back once approved; a cashier asks too. Fictional cast.
 import { bootWorld, T2World } from './support/t2-helpers';
@@ -58,7 +58,7 @@ const levelOf = async (inv: string) =>
     0,
   );
 
-describe('RT9 F22: event seats and tickets', () => {
+describe('event seats and tickets', () => {
   let eventId: string;
   let classId: string;
   beforeAll(async () => {

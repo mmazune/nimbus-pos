@@ -30,7 +30,7 @@ describe('TillsService', () => {
         findUnique: jest.fn(),
         create: jest.fn(),
         update: jest.fn(),
-        // T6: reconcile claims the till with a conditional update inside a transaction.
+        // Reconcile claims the till with a conditional update inside a transaction.
         updateMany: jest.fn(({ data }: { data: any }) => {
           lastTillWrite = data;
           return Promise.resolve({ count: 1 });
@@ -334,7 +334,7 @@ describe('TillsService', () => {
     expect(result.varianceStatus).toBe('OVER');
   });
 
-  // ── T6: a difference above the venue's limit waits for a supervisor's sign-off ──
+  // ── a difference above the venue's limit waits for a supervisor's sign-off ──
 
   const openTill = () => {
     prisma.tillSession.findFirst.mockResolvedValue({
@@ -571,7 +571,7 @@ describe('TillsService', () => {
       expect(where.OR).toEqual([{ tillCode: { in: ['DRK-01'] } }, { tillCode: null }]);
     });
 
-    it('H1F: a session opened as "drk-02 " also matches payments stored as DRK-02', async () => {
+    it('a session opened as "drk-02 " also matches payments stored as DRK-02', async () => {
       till('t2', 'drk-02 ');
       const expected = await service.computeExpectedCash('t2', 5000, ctx);
       expect(expected.toString()).toBe('62000'); // 5,000 + DRK-02's 50,000 + the no-till 7,000

@@ -1,5 +1,5 @@
 /**
- * T15 phase 1 (d) — a branch's own calendar day, in its own time zone (Africa/Kampala for every
+ * A branch's own calendar day, in its own time zone (Africa/Kampala for every
  * venue so far), never the server's and never UTC by accident.
  *
  * A guest books "today at 01:30": in Kampala that is 22:30 UTC the evening before. Day edges
@@ -111,7 +111,7 @@ export function businessDayRange(
   return { gte, lte: new Date(end.getTime() - 1) };
 }
 
-/** J1: the business day (YYYY-MM-DD) a moment belongs to at the branch, the day ending at `endsHour`. */
+/** The business day (YYYY-MM-DD) a moment belongs to at the branch, the day ending at `endsHour`. */
 export function businessDayAt(at: Date, zone: string, endsHour: number): string {
   return localDayOf(new Date(at.getTime() - endsHour * 3600_000), zone);
 }

@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils/cn";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared high-impact confirmation dialog for operational actions.
-//
 // Composable and presentation-only: it owns focus/Escape/validation/pending/error
 // plumbing but NOT any action-specific mutation logic. Prompt 3A uses it for
 // Mark served; Prompt 3B will reuse it for void/split/merge/transfer/etc. by

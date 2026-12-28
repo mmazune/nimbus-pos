@@ -61,7 +61,7 @@ export class CreateMenuItemDto {
   @IsObject()
   metadata?: Record<string, unknown>;
 
-  // T2 phase 1 (E2) — offers of the day
+  // Offers of the day
   @IsOptional()
   @IsBoolean()
   isOffer?: boolean;

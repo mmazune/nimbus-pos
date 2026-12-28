@@ -1,4 +1,4 @@
-// RT9 probes (T13 phase 0): block mode and "We have it" racing with sends; an alert raised
+// RT9 probes: block mode and "We have it" racing with sends; an alert raised
 // twice at once; an alert cleared while it climbs. Fictional cast only.
 import { bootWorld, T2World, makeItem, makeTable, ensureShift } from './support/t2-helpers';
 import { makeEmployee } from './support/t6-helpers';

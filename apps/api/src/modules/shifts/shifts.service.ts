@@ -39,7 +39,7 @@ export class ShiftsService {
       throw new ConflictException('User already has an active shift in this branch');
     }
 
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     const shiftNumber = await allocateNumber(this.prisma, 'shift', ctx.branchId);
 
     const shift = await this.prisma.shift.create({
@@ -103,7 +103,7 @@ export class ShiftsService {
       );
     }
 
-    // T2 phase 2 (E3): a waiter's shift does not end while they still hold open tables; they
+    // A waiter's shift does not end while they still hold open tables; they
     // are handed over to a colleague first (POST /api/handovers). Rule 07 "People": a waiter
     // goes home with open tables. Cashiers, supervisors and managers are not held back here.
     const openerRoles = await this.prisma.userRole.findMany({
@@ -164,7 +164,7 @@ export class ShiftsService {
   }
 
   /**
-   * T13 phase 1 — who is on shift now (GET /api/shifts/on-now): every open shift in this branch,
+   * Who is on shift now (GET /api/shifts/on-now): every open shift in this branch,
    * oldest first, with the person's short name (first name and initial), their job roles here and
    * when they started. Nothing private: no phone, no pay.
    */
@@ -314,7 +314,7 @@ export class ShiftsService {
     }
 
     // Refunds during the shift window that took cash out of a drawer: refunds of cash payments
-    // only (RF B4). A mobile-money or card refund never touches the drawers.
+    // only. A mobile-money or card refund never touches the drawers.
     const refunds = await this.prisma.refund.findMany({
       where: {
         branchId: ctx.branchId,

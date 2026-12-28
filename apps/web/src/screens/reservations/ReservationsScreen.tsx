@@ -119,7 +119,7 @@ export function ReservationsScreen({ role }: { role: Role }) {
   const ready = Boolean(accessToken && branchId);
   const token = accessToken as string;
   const branch = branchId as string;
-  // T14: "Today" is the venue's business day (Kampala time, it ends at the settings' hour), as the
+  // "Today" is the venue's business day (Kampala time, it ends at the settings' hour), as the
   // server counts the night: after midnight tonight's bookings stay on Today. The list asks for that
   // window by from/to: the API's `date` is a UTC day (03:00 to 03:00 here), which lost them 00:00–03:00.
   const settingsQ = useQuery({

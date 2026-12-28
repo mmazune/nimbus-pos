@@ -24,19 +24,19 @@ export function normalizeOperationalText(value: unknown) {
  * available through `title` / `aria-label`.
  *
  * Rule (deterministic):
- *   1. Labels of `OPERATIONAL_TABLE_LABEL_MAX_CHARS` (7) characters or fewer are
- *      returned unchanged ("TD-01", "T-12", "BAR-3").
- *   2. Longer labels are split on `-`, `_`, `/`, `.` and whitespace.
- *   3. If the LAST segment starts with a digit it is kept whole as the trailing
- *      number ("…-1440" stays "1440"); otherwise there is no trailing number.
- *   4. Every remaining (leading) segment collapses to its first character plus
- *      any digits it contains, in order: "QA"→"Q", "P4"→"P4", "PASS2"→"P2".
- *   5. The collapsed head is concatenated, then joined to the tail with "-".
+ * 1. Labels of `OPERATIONAL_TABLE_LABEL_MAX_CHARS` (7) characters or fewer are
+ * returned unchanged ("TD-01", "T-12", "BAR-3").
+ * 2. Longer labels are split on `-`, `_`, `/`, `.` and whitespace.
+ * 3. If the LAST segment starts with a digit it is kept whole as the trailing
+ * number ("…-1440" stays "1440"); otherwise there is no trailing number.
+ * 4. Every remaining (leading) segment collapses to its first character plus
+ * any digits it contains, in order: "QA"→"Q", "P4"→"P4", "PASS2"→"P2".
+ * 5. The collapsed head is concatenated, then joined to the tail with "-".
  *
- *   QA-OPEN-01       → QO-01
- *   QA-P4-CLEAN-02   → QP4C-02
- *   QA-P4-PASS2-1440 → QP4P2-1440
- *   QA-PRE-BILL-01   → QPB-01
+ * QA-OPEN-01 → QO-01
+ * QA-P4-CLEAN-02 → QP4C-02
+ * QA-P4-PASS2-1440 → QP4P2-1440
+ * QA-PRE-BILL-01 → QPB-01
  *
  * A single long segment with no separator keeps its first three letters plus its
  * trailing digits ("TERRACELARGE12" → "TER12").

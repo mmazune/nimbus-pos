@@ -33,23 +33,23 @@ import type {
 import { managerQueryKey } from "@/lib/manager/state";
 
 /**
- * Manager Staff — React Query binding (Track B3).
+ * Manager Staff — React Query binding.
  *
  * ## The cache rules that matter here
  *
  * - **One-time secrets never enter the cache.** Onboarding and PIN reset are
- *   `useMutation`, not `useQuery`. React Query keeps no cache entry for a
- *   mutation result beyond the hook's own lifetime, so the plaintext PIN cannot
- *   outlive the dialog that showed it, cannot be re-read from another component,
- *   and cannot appear in a cache dump. It is also never part of any query key.
+ * `useMutation`, not `useQuery`. React Query keeps no cache entry for a
+ * mutation result beyond the hook's own lifetime, so the plaintext PIN cannot
+ * outlive the dialog that showed it, cannot be re-read from another component,
+ * and cannot appear in a cache dump. It is also never part of any query key.
  * - **Every key is `["manager", …, branchId]`**, so the existing narrow
- *   branch-switch invalidation re-scopes Staff too. The directory is the one
- *   surface where the branch is applied in the BROWSER (the endpoint is
- *   org-scoped, MP0-06), so its key still carries the branch id — otherwise two
- *   branches would share one cache entry and the filter would fight the cache.
+ * branch-switch invalidation re-scopes Staff too. The directory is the one
+ * surface where the branch is applied in the BROWSER (the endpoint is
+ * org-scoped, MP0-06), so its key still carries the branch id — otherwise two
+ * branches would share one cache entry and the filter would fight the cache.
  * - **Post-decision refresh is narrow.** Approving leave invalidates the leave
- *   keys; it does not sweep the Manager namespace and it never touches the
- *   Overview dashboard's nine keys or another role's cache.
+ * keys; it does not sweep the Manager namespace and it never touches the
+ * Overview dashboard's nine keys or another role's cache.
  * - **No polling.** Review queues are decided by a person, not watched.
  */
 
@@ -105,7 +105,7 @@ export function useManagerDirectory(query: ManagerDirectoryQuery): ManagerDirect
   };
 }
 
-// ── Employee status (Track B6) ──────────────────────────────────────────────
+// ── Employee status ──────────────────────────────────────────────
 
 export type ManagerEmployeeStatusSnapshot = {
   isEnabled: boolean;
@@ -151,7 +151,7 @@ export function useManagerEmployeeStatus(): ManagerEmployeeStatusSnapshot {
   };
 }
 
-// ── Credential (password) reset — Track B6.7 ────────────────────────────────
+// ── Credential (password) reset ────────────────────────────────
 // The trigger mutation's
 // result is read for `expiresAt` ONLY; `triggerManagerCredentialReset` in
 // staff-api.ts drops the rest before it reaches this hook. Nothing here ever

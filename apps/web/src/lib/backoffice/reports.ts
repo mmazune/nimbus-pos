@@ -159,7 +159,7 @@ export const WORDS: Record<string, Record<string, string>> = {
     MISSING: "Missing",
     RETURNED_TO_SUPPLIER: "Back to the supplier",
     REMAKE: "Remade",
-    // J1 (RF S18): stock that left one store and never reached the other.
+    // Stock that left one store and never reached the other.
     TRANSIT_LOSS: "Lost between stores",
   },
   requestStatus: { REQUESTED: "Asked", ISSUED: "On its way", RECEIVED: "Received", RECEIVED_SHORT: "Received short", DECLINED: "Declined", NOT_ARRIVED: "Did not arrive" },

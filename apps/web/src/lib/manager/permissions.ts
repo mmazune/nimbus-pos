@@ -10,9 +10,9 @@ import type { AuthMeResponse } from "@/lib/auth/types";
  * documented Manager API-matrix permission strings are HELD. Crucially it ALSO holds
  * strings the approved MVP explicitly forbids the UI from exposing:
  *
- *   pos:hr:contracts:read, pos:hr:contracts:create, pos:hr:compensation:read,
- *   pos:hr:positions:read, tenancy:membership:manage, devices:status:write,
- *   pos:receipt:read / reprint / send, audit:read, approvals:read, approvals:decide
+ * pos:hr:contracts:read, pos:hr:contracts:create, pos:hr:compensation:read,
+ * pos:hr:positions:read, tenancy:membership:manage, devices:status:write,
+ * pos:receipt:read / reprint / send, audit:read, approvals:read, approvals:decide
  *
  * A `hasPermission()`-driven UI would therefore happily open payroll-adjacent and
  * out-of-scope surfaces, because the backend says "yes". **Every Manager MVP
@@ -23,9 +23,9 @@ import type { AuthMeResponse } from "@/lib/auth/types";
  * Rules for future phases:
  * - Never replace `isManagerSurfaceAllowed()` with a permission lookup.
  * - Adding a surface requires an owner decision recorded in
- *   `MANAGER_APPROVAL_DECISIONS.md`, not merely a permission that happens to be held.
+ * `MANAGER_APPROVAL_DECISIONS.md`, not merely a permission that happens to be held.
  * - `permissions` below is documentation of the backing route's guard (for the API
- *   matrix), NOT the gate.
+ * matrix), NOT the gate.
  */
 
 export type ManagerSurfaceKey =
@@ -47,7 +47,7 @@ export type ManagerSurface = {
   /**
    * The phase that puts live data behind this surface.
    *
-   * Track B2 (2026-08-20) re-tagged the not-yet surfaces from the superseded
+   * re-tagged the not-yet surfaces from the superseded
    * M-P* numbering to the enterprise UI roadmap's Track B phases,
    * so the on-screen badge names the phase that will actually build them — the
    * same phase labels the B1 top-nav tree already shows. `"live"` marks a surface
@@ -207,7 +207,7 @@ export const managerExcludedSurfaces = [
     permissions: ["billing:*", "developer:*"],
   },
   {
-    // Track B5.1 replaces the blanket "accounting is excluded" entry above: the
+    // replaces the blanket "accounting is excluded" entry above: the
     // 2026-08-20 permissions cutover granted Manager 15 accounting READ strings
     // and deliberately no writes, so accounting is now a live read-only module
     // and it is the WRITES that are the honest exclusion.

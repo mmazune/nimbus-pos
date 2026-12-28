@@ -1,9 +1,9 @@
 // T15 phase 2b, at the API's boundary (written before the fix, run red first):
-//  (a) access tokens are signed by a key pair with a key id; a token signed with a retired key,
-//      an unknown key, the old shared secret, no key id or no signature is refused;
-//  (b) production refuses to start with NIMBUS_EXPOSE_RESET_TOKENS on, or with sandbox MTN;
-//  (c) no answer carries an invitation or reset token, even with the old switch on; both are
-//      spent on a venue device by a signed-in manager with the person present.
+// (a) access tokens are signed by a key pair with a key id; a token signed with a retired key,
+// an unknown key, the old shared secret, no key id or no signature is refused;
+// (b) production refuses to start with NIMBUS_EXPOSE_RESET_TOKENS on, or with sandbox MTN;
+// (c) no answer carries an invitation or reset token, even with the old switch on; both are
+// spent on a venue device by a signed-in manager with the person present.
 // Keys are made here, in memory, for this run; nothing is written anywhere.
 import {
   generateKeyPairSync,
@@ -54,7 +54,7 @@ const tokensIn = (body: unknown) =>
   JSON.stringify(body ?? null).match(/\b(?:inv|prt)_[0-9a-f]{16,}/g) ?? [];
 const strong = () => `T15-${randomBytes(9).toString('base64url')}#9a`;
 
-describe('T15 phase 2b: tokens', () => {
+describe('tokens', () => {
   let w: T2World;
   const saved: Partial<Record<(typeof KEYS)[number], string | undefined>> = {};
   const current = ec();

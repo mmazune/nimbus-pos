@@ -1,4 +1,4 @@
-// T13 phase 1 — real case "Amina asks, Grace answers".
+// Real case "Amina asks, Grace answers".
 // Friday, 21:05, table 4. Amina (waiter) sent two plates of wings; the guest says one was the
 // wrong order, and it was already made. Amina may not void a sent line, so she asks, with the
 // reason and "made". Grace (supervisor) answers with her PIN on Amina's terminal. Later Amina
@@ -62,7 +62,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('Amina asks, Grace answers (T13 phase 1)', () => {
+describe('Amina asks, Grace answers', () => {
   let voidReq: string;
   let discountReq: string;
 

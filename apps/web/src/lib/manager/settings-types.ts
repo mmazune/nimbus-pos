@@ -1,5 +1,5 @@
 /**
- * Manager Settings — types (Track B6).
+ * Manager Settings — types.
  *
  * Mirrors the real `SettingsController` DTOs 1:1 (`apps/api/src/modules/settings/dto/`)
  * — no field is modelled here that the backend does not accept, and no field the

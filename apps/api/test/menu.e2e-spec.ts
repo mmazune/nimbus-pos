@@ -243,7 +243,7 @@ describe('Menu (e2e)', () => {
     }
   }, 30000);
 
-  // ── Browse Groups (M6.1) ──
+  // ── Browse Groups ──
 
   it('POST /api/menu/browse-groups — create browse group (happy path)', async () => {
     const res = await request(app.getHttpServer())
@@ -300,7 +300,7 @@ describe('Menu (e2e)', () => {
       .expect(409);
   }, 30000);
 
-  // ── Browse Subgroups (M6.1) ──
+  // ── Browse Subgroups ──
 
   it('POST /api/menu/browse-groups/:id/subgroups — create subgroup (happy path)', async () => {
     const res = await request(app.getHttpServer())
@@ -337,7 +337,7 @@ describe('Menu (e2e)', () => {
     expect(res.body.sortOrder).toBe(5);
   }, 30000);
 
-  // ── Menu Item Servings (M6.1) ──
+  // ── Menu Item Servings ──
 
   it('POST /api/menu/items/:id/servings — create serving (happy path)', async () => {
     const res = await request(app.getHttpServer())
@@ -375,7 +375,7 @@ describe('Menu (e2e)', () => {
     expect(Number(res.body.price)).toBe(14.5);
   }, 30000);
 
-  // ── Assign Browse (M6.1) ──
+  // ── Assign Browse ──
 
   it('PATCH /api/menu/items/:id/browse — assign browse group + subgroup', async () => {
     const res = await request(app.getHttpServer())
@@ -401,7 +401,7 @@ describe('Menu (e2e)', () => {
     expect(res.body.browseSubgroupId).toBeNull();
   }, 30000);
 
-  // ── Navigation (M6.1) ──
+  // ── Navigation ──
 
   it('GET /api/menu/navigation — POS browse tree', async () => {
     const res = await request(app.getHttpServer())
@@ -431,7 +431,7 @@ describe('Menu (e2e)', () => {
     }
   }, 30000);
 
-  // ── Modifier Groups (M7) ──
+  // ── Modifier Groups ──
 
   it('POST /api/menu/modifier-groups — create modifier group (happy path)', async () => {
     const res = await request(app.getHttpServer())
@@ -500,7 +500,7 @@ describe('Menu (e2e)', () => {
     expect(res.body.max).toBe(3);
   }, 30000);
 
-  // ── Modifier Options (M7) ──
+  // ── Modifier Options ──
 
   it('POST /api/menu/modifier-groups/:id/options — create option (happy path)', async () => {
     const res = await request(app.getHttpServer())
@@ -547,7 +547,7 @@ describe('Menu (e2e)', () => {
     expect(Number(res.body.priceDelta)).toBe(2.5);
   }, 30000);
 
-  // ── Item ↔ Modifier Group Assignment (M7) ──
+  // ── Item ↔ Modifier Group Assignment ──
 
   it('POST /api/menu/items/:id/modifier-groups — assign modifier groups', async () => {
     const res = await request(app.getHttpServer())

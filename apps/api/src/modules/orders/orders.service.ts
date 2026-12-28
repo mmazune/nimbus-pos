@@ -85,8 +85,8 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
   CLOSED: [],
 };
 
-// E1 — lines may be added, and sent, while the order is in any of these states.
-// T2 phase 3 (E5): a fire can be undone for this long, on the server clock.
+// Lines may be added, and sent, while the order is in any of these states.
+// A fire can be undone for this long, on the server clock.
 export const FIRE_UNDO_MS = 3000;
 
 const SENDABLE_STATES: OrderStatus[] = [
@@ -106,16 +106,16 @@ export class OrdersService {
     private readonly audit: AuditService,
     private readonly kdsService: KdsService,
     private readonly eventEmitter: EventEmitter2,
-    // RT6 R13: the send writes its stock rows in its own transaction. Optional so unit tests
+    // The send writes its stock rows in its own transaction. Optional so unit tests
     // that build OrdersService alone still can.
     @Optional() private readonly stock?: StockService,
     @Optional() private readonly stockAvailability?: StockAvailabilityService,
-    // T13 phase 4: "Bill changed" (global module; optional for unit tests built alone).
+    // "Bill changed" (global module; optional for unit tests built alone).
     @Optional() private readonly alerts?: StaffAlertsService,
   ) {}
 
   // ── Order Number Generation ──
-  // T9 phase 1: every order is numbered by allocateOrderNumber (branch advisory lock + numeric
+  // Every order is numbered by allocateOrderNumber (branch advisory lock + numeric
   // MAX over `ORD-<digits>` only), inside the transaction that creates it. The old "newest by
   // created_at, plus one" read a split child `ORD-n-S1` as n and proposed a number that existed,
   // so every later order answered 500 (T5 decision 20, RT6 R2).
@@ -181,7 +181,7 @@ export class OrdersService {
     }
 
     const order = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+      await assertDayOpen(tx, ctx); // A closed day takes no more sales
       // J1 (T14 asked, D12): a table with an open bill takes no second order unless the person
       // says it is a second bill (`secondBill: true`, kept in the ORDER_CREATED audit row). A
       // split (split-items, split by guest) makes a second bill by its own routes. The table's
@@ -260,7 +260,7 @@ export class OrdersService {
     if (!order) throw new NotFoundException('Order not found');
     if (actor) assertWaiterOrderOwnership(actor, order);
 
-    // T2 phase 1 (E2): an unsent line whose item is sold out is flagged; Send will skip it.
+    // An unsent line whose item is sold out is flagged; Send will skip it.
     const unsentItemIds = [
       ...new Set(order.items.filter((i) => !i.sentAt && !i.voidedAt).map((i) => i.menuItemId)),
     ];
@@ -270,7 +270,7 @@ export class OrdersService {
         })
       : [];
     const byItem = new Map(rows.map((r) => [r.menuItemId, availabilityView(r)]));
-    // T6: what this person may do to this order now (screens stop guessing).
+    // What this person may do to this order now (screens stop guessing).
     const paidCount = await this.prisma.payment.count({
       where: { orderId: order.id, status: 'COMPLETED' },
     });
@@ -373,9 +373,9 @@ export class OrdersService {
     menuItemServingId: string | null | undefined,
     quantity: number,
     modifierMeta?: Record<string, unknown>,
-    // Optional transaction client (H1). Existing callers omit it and keep using db.
+    // Optional transaction client. Existing callers omit it and keep using db.
     client?: Prisma.TransactionClient,
-    // T2 phase 1 (E2): an offer price agreed when the line was added stays on later edits.
+    // An offer price agreed when the line was added stays on later edits.
     lockedOfferBase?: Decimal | string | null,
   ): Promise<{
     price: Decimal;
@@ -402,7 +402,7 @@ export class OrdersService {
 
     // Determine base price from serving or item
     let unitPrice = menuItem.price;
-    // T2 phase 1 (E2): offers. The offer replaces the item's own price; a chosen serving keeps
+    // Offers. The offer replaces the item's own price; a chosen serving keeps
     // its serving price. The normal price is kept beside the line.
     let offerBase: Decimal | null = null;
     if (lockedOfferBase !== undefined && lockedOfferBase !== null) {
@@ -413,13 +413,13 @@ export class OrdersService {
       if (menuItem.isOffer && menuItem.offerPrice !== null) {
         offerBase = new Decimal(menuItem.offerPrice);
       } else {
-        // T9 phase 5: a happy-hour price for this item now is an offer like any other; the
+        // A happy-hour price for this item now is an offer like any other; the
         // normal price stays beside the line and the price is locked on later edits.
         const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date());
         if (hh) offerBase = hh.price;
       }
     } else {
-      // T15 phase 1 (b): a serving takes the happy price set for that serving, never the
+      // A serving takes the happy price set for that serving, never the
       // item's (a double is not charged the single's happy price). The serving's own price
       // stays beside the line as its normal price.
       const hh = await happyHourPrice(db, ctx.branchId, menuItemId, new Date(), menuItemServingId);
@@ -517,7 +517,7 @@ export class OrdersService {
     if (recipeIngredients.length > 0) {
       let baseCost = new Decimal(0);
       for (const ri of recipeIngredients) {
-        // T6: an item with a stock kind is costed like the ledger (whole base units x the
+        // An item with a stock kind is costed like the ledger (whole base units x the
         // average cost of one), so the line's cost and its stock rows agree.
         if (ri.amountBase != null && ri.inventoryItem.stockKind) {
           baseCost = baseCost.add(new Decimal(ri.inventoryItem.costPerBase).mul(ri.amountBase));
@@ -551,10 +551,10 @@ export class OrdersService {
 
   // ── Recalculate Order Totals ──
 
-  // T2 phase 2: public so the seating moves recompute totals the same way.
+  // Public so the seating moves recompute totals the same way.
   async recalcOrderTotals(orderId: string, client?: Prisma.TransactionClient): Promise<void> {
     const db = client ?? this.prisma;
-    // E1 — a voided line stays on the order for the record but leaves the totals.
+    // A voided line stays on the order for the record but leaves the totals.
     const items = await db.orderItem.findMany({
       where: { orderId, voidedAt: null },
       select: { subtotal: true },
@@ -565,7 +565,7 @@ export class OrdersService {
       subtotal = subtotal.add(item.subtotal);
     }
 
-    // M12: Compute discount from latest approved discount
+    // Compute discount from latest approved discount
     const approvedDiscount = await db.discount.findFirst({
       where: { orderId, status: 'APPROVED' },
       orderBy: { approvedAt: 'desc' },
@@ -581,7 +581,7 @@ export class OrdersService {
     }
 
     const afterDiscount = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
-    // T9 phase 5: the venue's service charge, a percentage added to the bill (0 by default).
+    // The venue's service charge, a percentage added to the bill (0 by default).
     const orderRow = await db.order.findUnique({ where: { id: orderId }, select: { orgId: true } });
     const sc = orderRow
       ? await db.orgSettings.findUnique({
@@ -623,7 +623,7 @@ export class OrdersService {
     await this.assertWaiterShiftOpen(meta.actor, ctx);
 
     const quantity = dto.quantity ?? 1;
-    // T13 phase 3: a line taken on the device while the connection was down keeps its own time.
+    // A line taken on the device while the connection was down keeps its own time.
     let takenAt: Date | null = null;
     if (dto.takenAt) {
       takenAt = new Date(dto.takenAt);
@@ -636,11 +636,11 @@ export class OrdersService {
       }
     }
 
-    // E1F (B2): the status is judged under the order's row lock, and the line and the new
+    // The status is judged under the order's row lock, and the line and the new
     // totals are written in the same transaction, so a line cannot land on an order that a
     // payment is closing at that moment.
     const { item, pricing } = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5): a closed day takes no more sales
+      await assertDayOpen(tx, ctx, { orderId }); // A closed day takes no more sales
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const locked = await tx.order.findFirst({
         where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -650,7 +650,7 @@ export class OrdersService {
         throw new ConflictException(`Cannot add items to a ${locked.status} order`);
       }
 
-      // T2 phase 1 (E2): a sold-out item cannot be added; its button is grey for everyone.
+      // A sold-out item cannot be added; its button is grey for everyone.
       const availability = await tx.menuItemAvailability.findUnique({
         where: { menuItemId: dto.menuItemId },
         select: { state: true, since: true },
@@ -697,7 +697,7 @@ export class OrdersService {
         },
       });
       await this.recalcOrderTotals(orderId, tx);
-      // T2 phase 3 (E5): an allergy said at this table is kept for every later round.
+      // An allergy said at this table is kept for every later round.
       const allergy = dto.allergy?.trim().toLowerCase();
       if (allergy && !locked.allergies.includes(allergy)) {
         await tx.order.update({
@@ -708,7 +708,7 @@ export class OrdersService {
       return { item: created, pricing: linePricing };
     });
 
-    // T13 phase 4: a line added after the bill was printed — the tile says "Bill changed".
+    // A line added after the bill was printed — the tile says "Bill changed".
     if (this.alerts && (await this.prisma.billPrint.count({ where: { orderId } })) > 0) {
       await this.alerts.raise(this.prisma, ctx, {
         kind: 'BILL_CHANGED',
@@ -726,7 +726,7 @@ export class OrdersService {
       entityId: item.id,
       metadata: {
         orderId,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -739,7 +739,7 @@ export class OrdersService {
       userAgent: meta.userAgent,
     });
 
-    // T9 phase 5: a line priced by a happy hour is written down (Exceptions report).
+    // A line priced by a happy hour is written down (Exceptions report).
     if (pricing.offerBasePrice && pricing.normalPrice) {
       const hh = await happyHourPrice(
         this.prisma,
@@ -806,7 +806,7 @@ export class OrdersService {
     if (existingItem.voidedAt) {
       throw new ConflictException('This item was voided and cannot be changed');
     }
-    // E1F (B1): a sent line is changed only by a void (pos:order:item:void, with a reason).
+    // A sent line is changed only by a void (pos:order:item:void, with a reason).
     if (existingItem.sentAt) {
       throw new ConflictException({
         code: 'ITEM_ALREADY_SENT',
@@ -815,7 +815,7 @@ export class OrdersService {
     }
 
     const quantity = dto.quantity ?? existingItem.quantity;
-    // T13 (RT9 F6): a price set by an exception (a supervisor's price change, an on-the-house or
+    // A price set by an exception (a supervisor's price change, an on-the-house or
     // staff-meal line, an open item) is the line's price; an edit never re-prices it from the
     // menu, and the edit's metadata never drops the record of it.
     const before = (existingItem.metadata as Record<string, unknown> | null) ?? {};
@@ -894,7 +894,7 @@ export class OrdersService {
       entityId: itemId,
       metadata: {
         orderId,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -950,7 +950,7 @@ export class OrdersService {
       entityId: itemId,
       metadata: {
         orderId,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -968,7 +968,7 @@ export class OrdersService {
    * the last unsent line is sent or removed and the payments cover the bill, it closes here,
    * through the close door, so it never sits paid and open with no way out.
    */
-  /** T9 phase 5: a pending payment confirmed or its method changed may settle the bill. */
+  /** A pending payment confirmed or its method changed may settle the bill. */
   async settleIfPaid(userId: string, ctx: BranchContext, orderId: string, meta: RequestMeta) {
     return this.closeIfSettled(userId, ctx, orderId, meta);
   }
@@ -1046,7 +1046,7 @@ export class OrdersService {
 
     this.validateTransition(order.status, targetStatus);
 
-    // E1 — closing goes through the one close door (table, reservation, audit, all in one
+    // Closing goes through the one close door (table, reservation, audit, all in one
     // transaction). It writes its own audit row, so this method returns straight after it.
     if (targetStatus === OrderStatus.CLOSED) {
       const closed = await this.prisma.$transaction((tx) =>
@@ -1097,7 +1097,7 @@ export class OrdersService {
   }
 
   /**
-   * E1 — send by line. Stamps every line that is not yet sent and not voided, moves
+   * Send by line. Stamps every line that is not yet sent and not voided, moves
    * NEW → SENT the first time (later sends leave the status alone) and makes kitchen/bar
    * tickets for exactly the lines just sent. Everything happens under a row lock on the
    * order, and `kds_ticket_items.order_item_id` is unique, so a doubled or retried send
@@ -1144,7 +1144,7 @@ export class OrdersService {
     mode: { kind: 'send'; reason: string | null } | { kind: 'fire'; now: Date },
     meta: RequestMeta,
   ) {
-    // T13 (RT9 F5): a closed day takes no more sends. A held line firing on its own clock is
+    // A closed day takes no more sends. A held line firing on its own clock is
     // not refused here: the day close lists unsent lines as loose ends, so none is left.
     if (mode.kind === 'send') await assertDayOpen(tx, ctx, { orderId });
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
@@ -1196,7 +1196,7 @@ export class OrdersService {
       });
     }
 
-    // T2 phase 1 (E2): sold-out lines are skipped and reported; counted items lose portions
+    // Sold-out lines are skipped and reported; counted items lose portions
     // with a guarded update, so two sends racing for the last one cannot both take it.
     // T9 phase 2 (03 section 6): in BLOCK mode a line whose dish cannot be made from the
     // station's store is refused — only that line — before any counted portion is taken.
@@ -1276,7 +1276,7 @@ export class OrdersService {
       const fireId = mode.kind === 'fire' ? (unsent.find((l) => l.fireId)?.fireId ?? null) : null;
       tickets = await this.kdsService.createTicketsForLines(tx, ctx, orderId, lineIds, { fireId });
 
-      // RT6 R13: stock leaves with the send, in this transaction. A stock fault never stops a
+      // Stock leaves with the send, in this transaction. A stock fault never stops a
       // dish reaching the kitchen (R18): it rolls back to the savepoint, is logged, and the
       // after-commit listener tries again (idempotent).
       if (this.stock) {
@@ -1285,7 +1285,7 @@ export class OrdersService {
           await this.stock.recordSaleInTx(tx, ctx, lineIds);
           await tx.$executeRawUnsafe('RELEASE SAVEPOINT stock_on_send');
         } catch (err) {
-          // RF S9: a line checked against the shelf (BLOCK) never goes without its stock: the
+          // A line checked against the shelf (BLOCK) never goes without its stock: the
           // send is refused and nothing of it is written. Other lines keep R18 (the dish goes,
           // the listener writes the stock after).
           if (lineIds.some((id) => blockChecked.has(id))) {
@@ -1359,7 +1359,7 @@ export class OrdersService {
     await this.closeIfSettled(userId, ctx, orderId, meta);
   }
 
-  // ── Hold and fire (T2 phase 3, E5) ──
+  // ── Hold and fire ──
 
   /** A held line waits; Send skips it. Hold or unhold an unsent line. */
   async setLineHeld(
@@ -1528,7 +1528,7 @@ export class OrdersService {
       return { undone: true, fireId, itemIds: lines.map((l) => l.id) };
     });
     if (res) return res;
-    // T15 phase 4: the window has passed. "Gone to the kitchen" must be true when it is said,
+    // The window has passed. "Gone to the kitchen" must be true when it is said,
     // so what is due on this order is sent out before the answer, not by the timer or the
     // next read of the queue a moment later.
     await this.releaseDueFires(ctx.branchId, orderId);
@@ -1664,7 +1664,7 @@ export class OrdersService {
           message: 'This order already has a payment, so it cannot be voided.',
         });
       }
-      // T13 (RT9 F7): a mobile-money payment still waiting would be taken on a voided bill.
+      // A mobile-money payment still waiting would be taken on a voided bill.
       const waiting = await tx.payment.count({ where: { orderId: orderId, status: 'PENDING' } });
       if (waiting > 0) {
         throw new ConflictException({
@@ -1723,8 +1723,7 @@ export class OrdersService {
     return result;
   }
 
-  // ── Void one line (E1) ──
-  //
+  // ── Void one line ──
   // A sent line is never deleted: it stays on the order with who, when, why and whether it
   // was made, leaves the totals, and shows as voided on its ticket. Part of a quantity splits
   // the line in two. Refused: a line never sent (remove it instead), an order that is closed or
@@ -1748,7 +1747,7 @@ export class OrdersService {
   }
 
   /**
-   * T13 phase 1: the void itself, in the caller's transaction (a void approved on a request runs
+   * The void itself, in the caller's transaction (a void approved on a request runs
    * inside the approval's transaction, so it applies exactly once). `asked` names the asker and
    * the request on the audit row. The caller emits the events after commit (afterLineVoid).
    */
@@ -1788,7 +1787,7 @@ export class OrdersService {
         message: 'This order already has a payment, so a line cannot be voided.',
       });
     }
-    // RF S1: a payment marked pending asks the old total; lowering the bill under it would leave
+    // A payment marked pending asks the old total; lowering the bill under it would leave
     // it with no way to settle. Confirm it, change its method or cancel it first.
     await assertNoPendingPayment(tx, orderId);
     // E1F (S11): a payment already asked of the guest's phone would settle the old total.
@@ -1852,9 +1851,9 @@ export class OrdersService {
           allergy: item.allergy,
           takeaway: item.takeaway,
           notes: item.notes,
-          // RT6 R14: the voided part names the line it came from, so its stock is given
+          // The voided part names the line it came from, so its stock is given
           // back as its share of that line's own sale rows.
-          // T13 (RT9 F9): and names the line that was sent (its stock root).
+          // And names the line that was sent (its stock root).
           metadata: {
             ...(partMetadata(item) as Prisma.JsonObject),
             voidedFrom: item.id,
@@ -1884,12 +1883,12 @@ export class OrdersService {
 
     await this.recalcOrderTotals(orderId, tx);
 
-    // T2 phase 1 (E2): "not made" gives the portions back to the number, if there is one.
+    // "not made" gives the portions back to the number, if there is one.
     const gaveBack =
       dto.wasMade === false
         ? await giveBackForVoid(tx, ctx, item.menuItemId, voidQty, userId, orderId, voided.id)
         : false;
-    // RF S15: the stock a "not made" line took comes back in this same transaction; if it cannot,
+    // The stock a "not made" line took comes back in this same transaction; if it cannot,
     // the void does not happen (before, a fault after commit was only logged).
     if (dto.wasMade === false && this.stock) {
       await this.stock.reverseIfNotMadeInTx(tx, ctx, voided.id);
@@ -1902,7 +1901,7 @@ export class OrdersService {
         entityType: 'orderItem',
         entityId: voided.id,
         metadata: {
-          // T13 phase 1: a void approved on a request names who asked and the request.
+          // A void approved on a request names who asked and the request.
           ...(asked ?? {}),
           orderId,
           orgId: ctx.organizationId,

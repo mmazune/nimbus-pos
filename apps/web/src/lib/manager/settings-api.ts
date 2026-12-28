@@ -6,7 +6,7 @@ import type {
 } from "@/lib/manager/settings-types";
 
 /**
- * Manager Settings — request layer (Track B6).
+ * Manager Settings — request layer.
  *
  * Every route here was verified
  * against a live isolated stack. `platformAccess` is read (so it round-trips

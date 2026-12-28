@@ -9,7 +9,7 @@ import {
 import { OrderClosedEvent } from './order-events';
 
 /**
- * E1 — the ONE door through which an order becomes CLOSED.
+ * The ONE door through which an order becomes CLOSED.
  *
  * Runs inside the caller's transaction, so the order, the table, the reservation and the
  * audit rows commit together or not at all. Called by the payment close, the payment
@@ -142,7 +142,7 @@ export async function closeOrderInTx(
 }
 
 /**
- * The one place a table goes back to AVAILABLE after an order ends (W2): the table row is
+ * The one place a table goes back to AVAILABLE after an order ends: the table row is
  * locked first, so two orders ending on one table at the same moment cannot both see the
  * other as open. Called by the close door, the whole-order void and the table moves.
  */
@@ -165,7 +165,7 @@ export async function releaseTableIfIdleInTx(
     data: { status: TableStatus.AVAILABLE },
   });
 
-  // T2 phase 2: tables joined to this one are free again with it, unless they hold an order.
+  // Tables joined to this one are free again with it, unless they hold an order.
   const joined = await tx.table.findMany({
     where: { joinedToTableId: tableId },
     select: { id: true },
@@ -183,7 +183,7 @@ export async function releaseTableIfIdleInTx(
     });
   }
 
-  // T2 phase 2: a tab is put away once nothing is open on it (paid or voided). Its number is
+  // A tab is put away once nothing is open on it (paid or voided). Its number is
   // freed for the next tab; the row is kept, never deleted.
   const table = await tx.table.findUniqueOrThrow({
     where: { id: tableId },

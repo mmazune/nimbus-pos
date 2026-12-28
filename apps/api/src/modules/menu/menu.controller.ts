@@ -169,7 +169,7 @@ export class MenuController {
     return this.menuService.getCatalog((req as any).branchContext);
   }
 
-  // ── Browse Groups (M6.1) ──
+  // ── Browse Groups ──
 
   @Post('browse-groups')
   @Permissions('pos:menu:write')
@@ -212,7 +212,7 @@ export class MenuController {
     });
   }
 
-  // ── Browse Subgroups (M6.1) ──
+  // ── Browse Subgroups ──
 
   @Post('browse-groups/:id/subgroups')
   @Permissions('pos:menu:write')
@@ -251,7 +251,7 @@ export class MenuController {
     });
   }
 
-  // ── Menu Item Servings (M6.1) ──
+  // ── Menu Item Servings ──
 
   @Post('items/:id/servings')
   @Permissions('pos:menu:write')
@@ -290,7 +290,7 @@ export class MenuController {
     });
   }
 
-  // ── Assign Browse (M6.1) ──
+  // ── Assign Browse ──
 
   @Patch('items/:id/browse')
   @Permissions('pos:menu:write')
@@ -307,7 +307,7 @@ export class MenuController {
     });
   }
 
-  // ── Navigation Tree (M6.1) ──
+  // ── Navigation Tree ──
 
   @Get('navigation')
   @Permissions('pos:menu:read')
@@ -315,7 +315,7 @@ export class MenuController {
     return this.menuService.getNavigation((req as any).branchContext, query);
   }
 
-  // ── Modifier Groups (M7) ──
+  // ── Modifier Groups ──
 
   @Post('modifier-groups')
   @Permissions('pos:menu:write')
@@ -358,7 +358,7 @@ export class MenuController {
     });
   }
 
-  // ── Modifier Options (M7) ──
+  // ── Modifier Options ──
 
   @Post('modifier-groups/:id/options')
   @Permissions('pos:menu:write')
@@ -397,7 +397,7 @@ export class MenuController {
     });
   }
 
-  // ── Item ↔ Modifier Group Assignment (M7) ──
+  // ── Item ↔ Modifier Group Assignment ──
 
   @Post('items/:id/modifier-groups')
   @Permissions('pos:menu:write')

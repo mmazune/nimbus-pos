@@ -1,12 +1,12 @@
 /**
- * T8 phase 5 — the store keeper's Stock (drawings Store-Stock, Take-Out-Terminal; phone sizes).
+ * The store keeper's Stock (drawings Store-Stock, Take-Out-Terminal; phone sizes).
  * One store at a time: each item's amount on hand; a chosen item opens beside the list with its
  * minimum and fill to (set them here) and every movement that moved it in any store (sale, remake,
  * take-out, issue, receive, count), newest first, each with its store. Take out of stock and To buy are one tap away.
  *
  * Left out (T8 decision 20): the minimum and fill to of an item that is not below its minimum are
  * not shown — `GET /api/stock/levels` does not answer them (only the suggestion does, for the low
- * ones); setting them works for every item. Listed for T9.
+ * ones); setting them works for every item. Listed.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
@@ -60,7 +60,7 @@ export function StockScreen() {
   const q = useQuery({ queryKey: ["store", "levels", branchId], enabled: Boolean(ctx), refetchInterval: 15_000, queryFn: () => loadLevels(ctx!) });
   const stores = q.data?.stores ?? [];
   const store = stores.find((s) => s.id === storeId) ?? stores.find((s) => s.kind === "MAIN") ?? stores[0] ?? null;
-  // T11: an item below its minimum in this store is also told by the alert engine (STORE_LOW, TO_BUY).
+  // An item below its minimum in this store is also told by the alert engine (STORE_LOW, TO_BUY).
   const alerts = useMyAlerts();
   const lowAlerts = new Set(
     alertsOf(alerts.data, "STORE_LOW", "TO_BUY")
@@ -100,7 +100,7 @@ export function StockScreen() {
     <div className="flex min-h-0 flex-1 flex-col gap-kit-14 px-kit-16 pb-kit-16 pt-kit-14 sm:px-kit-32 sm:pt-kit-16" data-store-stock>
       {notice ? <Banner tone="green" title={notice} /> : null}
       <div className="flex flex-col gap-kit-8 sm:flex-row sm:items-center">
-        {/* T11: one store is a name, not a choice (a lone chip read as a button). */}
+        {/* One store is a name, not a choice (a lone chip read as a button). */}
         {stores.length > 1 ? (
           <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stores">
             {stores.map((s) => <Chip key={s.id} label={s.name} current={s.id === store?.id} onClick={() => { setStoreId(s.id); setItemId(null); }} />)}

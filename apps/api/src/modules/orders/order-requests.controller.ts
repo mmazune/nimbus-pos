@@ -54,7 +54,7 @@ export class DiscountAskDto {
 }
 
 /**
- * T13 phase 1 — a waiter or cashier asks for what they may not do alone. Anyone who writes
+ * A waiter or cashier asks for what they may not do alone. Anyone who writes
  * orders may ask (`pos:orders:write`: waiter, cashier, supervisor, manager, owner); a waiter
  * only on their own order. The answer comes through /api/approval-requests (PIN on this device,
  * or from Approvals). An `Idempotency-Key` header makes a resend answer the same way.

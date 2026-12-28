@@ -24,7 +24,7 @@ describe('FloorService', () => {
         findFirst: jest.fn(),
         update: jest.fn(),
       },
-      // T2 phase 2: a new table goes into an area (found here)
+      // A new table goes into an area (found here)
       area: {
         findUnique: jest.fn().mockResolvedValue({ id: 'area-1' }),
         findFirst: jest.fn().mockResolvedValue({ id: 'area-1', isActive: true }),
@@ -37,7 +37,7 @@ describe('FloorService', () => {
         findUnique: jest.fn(),
         update: jest.fn(),
       },
-      // T13 (RT9 F28): a table is made under the branch's tables lock, in a transaction.
+      // A table is made under the branch's tables lock, in a transaction.
       $executeRaw: jest.fn().mockResolvedValue(1),
       $transaction: jest.fn((cb: any) => cb(prisma)),
     };

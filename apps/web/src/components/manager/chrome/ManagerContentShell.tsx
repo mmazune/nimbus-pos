@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Manager content-region wrapper (Track B1). `OperationalShell`'s `<main>` is
+ * Manager content-region wrapper. `OperationalShell`'s `<main>` is
  * already the single scroll owner (max-width 1600px, top/bottom padding) —
  * this component standardizes the per-page container inside it (gap +
  * min-w-0 for truncation-safe grids) and MUST NOT add its own

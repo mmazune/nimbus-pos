@@ -4,7 +4,7 @@ import { DeviceRegistryService } from './device-registry.service';
 import { WriteGuardModule } from '../write-guard';
 
 /**
- * BG5 — Device / Printer / Terminal Registry module.
+ * Device / Printer / Terminal Registry module.
  *
  * Pure registry/configuration layer over two new tables (Device, PrinterRoute).
  * No physical hardware integration; pairing and routing are metadata only.

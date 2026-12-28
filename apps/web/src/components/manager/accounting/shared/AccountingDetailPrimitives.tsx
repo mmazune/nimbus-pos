@@ -6,7 +6,7 @@ import { Card } from "@/components/ui";
 import { AccountingReadOnlyNote } from "./AccountingNotes";
 
 /**
- * Shared record-detail primitives — Track B5.2.
+ * Shared record-detail primitives.
  *
  * The four AR/AP detail views (invoice, customer account, bill, supplier) all
  * follow the same B3 `ManagerOrderDetailPanel` skeleton (breadcrumb + record

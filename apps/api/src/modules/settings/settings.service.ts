@@ -27,7 +27,7 @@ export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
-    // T15 phase 1 (a): tells stock that the venue's mode changed. Optional so the unit specs
+    // Tells stock that the venue's mode changed. Optional so the unit specs
     // that build this service alone keep working; the app always has it.
     @Optional() private readonly events?: EventEmitter2,
   ) {}
@@ -87,7 +87,6 @@ export class SettingsService {
     if (dto.reservationHoldMinutes !== undefined)
       data.reservationHoldMinutes = dto.reservationHoldMinutes;
     if (dto.receiptFooter !== undefined) data.receiptFooter = dto.receiptFooter;
-    // T13 phase 4
     if (dto.receiptHeader !== undefined) data.receiptHeader = dto.receiptHeader;
     if (dto.approvalClimbMinutes !== undefined)
       data.approvalClimbMinutes = dto.approvalClimbMinutes;
@@ -134,7 +133,7 @@ export class SettingsService {
       userAgent: meta.userAgent,
     });
 
-    // T15 phase 1 (a): a venue-wide switch raises and clears the sold-out and low alerts of
+    // A venue-wide switch raises and clears the sold-out and low alerts of
     // every item that follows the venue's mode before this answer returns (as PUT stock-mode
     // does for one item). An alert never breaks the change that caused it: the listener
     // catches its own errors. Sent whenever the field is sent, even unchanged: with two

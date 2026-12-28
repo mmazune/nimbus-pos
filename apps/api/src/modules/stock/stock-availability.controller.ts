@@ -37,7 +37,7 @@ export class SetStockModeDto {
 type Me = { id: string; permissions?: string[]; roles?: ({ jobRole?: JobRole | null } | null)[] };
 const rolesOf = (u: Me) => (u.roles ?? []).map((r) => r?.jobRole).filter((r): r is JobRole => !!r);
 
-/** T9 phase 2 — sold out from stock: modes, "We have it", the stock answer, count tasks. */
+/** Sold out from stock: modes, "We have it", the stock answer, count tasks. */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()

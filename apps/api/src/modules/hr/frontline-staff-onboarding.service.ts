@@ -9,19 +9,19 @@ import { FrontlineStaffOnboardDto } from './dto';
 import { JobRole } from '@prisma/client';
 
 /**
- * BG1 / BG1.1 — Frontline Staff One-Call Onboarding (PIN-first).
+ * Frontline Staff One-Call Onboarding (PIN-first).
  *
  * Orchestrates User + UserRole + Membership + Employee creation in a single
  * Prisma transaction, then (optionally, post-commit) issues a Quick PIN.
  *
  * BG1.1 refinements:
- *   - phone is the primary identity; email is optional. When email is omitted
- *     we synthesise an internal `pin-{cuid}@nimbus.pin.local` address so the
- *     unique-email constraint is preserved without exposing a fake address.
- *   - issueQuickPin defaults to TRUE for frontline JobRoles.
- *   - enablePasswordLogin defaults to FALSE — PIN-only users get a random
- *     unguessable passwordHash and mustChangePassword stays FALSE.
- *   - Response separates loginMode / quickPin / password / mustChangePassword.
+ * - phone is the primary identity; email is optional. When email is omitted
+ * we synthesise an internal `pin-{cuid}@nimbus.pin.local` address so the
+ * unique-email constraint is preserved without exposing a fake address.
+ * - issueQuickPin defaults to TRUE for frontline JobRoles.
+ * - enablePasswordLogin defaults to FALSE — PIN-only users get a random
+ * unguessable passwordHash and mustChangePassword stays FALSE.
+ * - Response separates loginMode / quickPin / password / mustChangePassword.
  */
 @Injectable()
 export class FrontlineStaffOnboardingService {
@@ -68,7 +68,7 @@ export class FrontlineStaffOnboardingService {
       if (!dto.email) {
         throw new BadRequestException('email is required when enablePasswordLogin=true');
       }
-      // T6: nobody sets another person's password. The person sets it themselves with
+      // Nobody sets another person's password. The person sets it themselves with
       // the one-time password-setup token this call returns.
       if (dto.temporaryPassword) {
         throw new BadRequestException({
@@ -104,7 +104,7 @@ export class FrontlineStaffOnboardingService {
         include: { memberships: true, userRoles: { include: { role: true } } } as any,
       });
       if (existingUser) {
-        // RT6 R24: frontline onboarding hands the manager the person's PIN and password setup
+        // Frontline onboarding hands the manager the person's PIN and password setup
         // tokens, so it never takes an existing person who holds any other kind of role (an
         // owner, a manager, an accountant): their session would carry those rights.
         const roles = ((existingUser as any).userRoles ?? []) as Array<{

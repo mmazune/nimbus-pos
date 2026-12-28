@@ -9,7 +9,7 @@ export class ListPostingRunsQueryDto {
   @Min(0)
   skip?: number;
 
-  /** B5-F3 (backend gap batch 3): previously unbounded. */
+  /** F3 (backend gap batch 3): previously unbounded. */
   @IsOptional()
   @Type(() => Number)
   @IsInt()

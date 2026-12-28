@@ -6,7 +6,7 @@ import { CustomerAccountTypeEnum } from './dto/create-customer-account.dto';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { LedgerService } from '../ledger/ledger.service';
-// T13 phase 2: numbers come from the one allocator (proven against the database by
+// Numbers come from the one allocator (proven against the database by
 // test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
 jest.mock('../../common/numbering/allocate', () => {
   const seen = new Map<string, number>();
@@ -556,14 +556,14 @@ describe('AccountsReceivableService', () => {
       expect(result.summary.totalOutstanding).toBe('0');
     });
 
-    // B5-F1 (backend gap batch 3): `summary.*` used to be reduced from the
+    // F1 (backend gap batch 3): `summary.*` used to be reduced from the
     // PAGINATED `openInvoices` fetch, so a bounded read understated the
-    // branch total. Live repro from Track B5.1: on Tapas
+    // branch total. Live repro from on Tapas
     // Downtown, `?take=1` returned `summary.totalOutstanding: 599,800`
     // against a true branch figure of `9,106,400`. This test builds a
     // five-invoice dataset that sums to the identical 9,106,400 and proves
     // `summary` no longer depends on `take` while `accounts`/`total` still do.
-    it('B5-F1: summary is page-size independent — identical at take=1, take=3, and unpaginated', async () => {
+    it('summary is page-size independent — identical at take=1, take=3, and unpaginated', async () => {
       const allInvoices = [
         {
           ...mockInvoiceIssued,
@@ -606,7 +606,7 @@ describe('AccountsReceivableService', () => {
           customerAccount: { id: 'acct-5', name: 'E', code: 'E', type: 'CORPORATE' },
         },
       ];
-      const trueTotal = '9106400'; // matches the live branch figure cited in B5-F1
+      const trueTotal = '9106400'; // matches the live branch figure cited
 
       prisma.invoice.findMany.mockImplementation((args: any) => {
         // The full-set summary query selects minimal columns only (no

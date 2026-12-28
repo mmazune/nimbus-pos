@@ -46,7 +46,7 @@ export function CountScreen() {
       setTyped({});
     } catch (e) {
       setNotice({ tone: "red", text: errorWords(e, "The count did not start. Try again.") });
-      // J1: the refusal names the open count (RF S4), so the way forward is to open it here.
+      // The refusal names the open count, so the way forward is to open it here.
       const { code, details } = codeOf(e);
       const busyOn = code === "ITEM_ON_OPEN_COUNT" ? (details?.items as Array<{ countId?: string; countNumber?: string | number }> | undefined)?.[0] : undefined;
       setOpenOne(busyOn?.countId ? { id: busyOn.countId, number: busyOn.countNumber != null ? String(busyOn.countNumber) : null } : null);

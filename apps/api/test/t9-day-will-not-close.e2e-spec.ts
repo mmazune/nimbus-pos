@@ -1,4 +1,4 @@
-// T9 phase 4 — real case "A day that will not close".
+// Real case "A day that will not close".
 // A small fictional branch, its own day. Two tables pay (one with a line voided as made), a kilo of
 // spoiled beef goes in the bin, the chef marks the fish sold out by hand. At closing three loose
 // ends stand in the way: table 3 is still open (the guests walked out), Kato's till is not counted,
@@ -143,7 +143,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('A day that will not close (T9 phase 4)', () => {
+describe('A day that will not close', () => {
   it('the day: two bills paid (one with a line voided as made), 1 kg of beef spoiled, fish sold out by hand', async () => {
     const stew = (await item('Beef stew', 22000)).id;
     const soda = (await item('Soda', 3000)).id;

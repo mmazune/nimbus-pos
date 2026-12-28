@@ -15,7 +15,7 @@ import {
 import { Type } from 'class-transformer';
 
 // ── String unions mirror schema enums (kept loose so tests don't need
-//    the Prisma client) ──
+// the Prisma client) ──
 export const FEATURE_FLAG_SCOPES = ['GLOBAL', 'ORG', 'BRANCH'] as const;
 export type FeatureFlagScopeT = (typeof FEATURE_FLAG_SCOPES)[number];
 

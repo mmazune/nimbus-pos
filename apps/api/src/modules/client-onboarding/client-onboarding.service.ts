@@ -128,7 +128,7 @@ export class ClientOnboardingService {
       throw new ConflictException('First branch already created during onboarding');
     }
 
-    // ── M39 PLAN-CATALOG CORRECTION ──
+    // ── PLAN-CATALOG CORRECTION ──
     // Onboarding only ever creates the FIRST branch (Solo allows 1) — but
     // we still defer to the central plan-cap check so the rule lives in
     // exactly one place. If no subscription is attached yet (e.g. before
@@ -160,7 +160,7 @@ export class ClientOnboardingService {
       entityId: branch.id,
       metadata: {
         name: dto.name,
-        // C-28: this used to omit branchId entirely, making the event
+        // This used to omit branchId entirely, making the event
         // structurally invisible to the branch-scoped audit-timeline
         // endpoint (which unconditionally ANDs metadata.branchId = X-Branch-Id).
         branchId: branch.id,
@@ -219,7 +219,7 @@ export class ClientOnboardingService {
       throw new BadRequestException('At least one invitation is required');
     }
 
-    // M39.2 — owner only invites the CORE TEAM here. Other staff (Cashier,
+    // Owner only invites the CORE TEAM here. Other staff (Cashier,
     // Waiter, Chef, etc.) are added later from inside the app, not as part
     // of onboarding.
     for (const inv of dto.invitations) {
@@ -275,7 +275,7 @@ export class ClientOnboardingService {
       metadata: {
         invitationCount: dto.invitations.length,
         invitedEmails: dto.invitations.map((i) => i.email),
-        // C-28: this used to omit branchId entirely, making the event
+        // This used to omit branchId entirely, making the event
         // structurally invisible to the branch-scoped audit-timeline
         // endpoint (which unconditionally ANDs metadata.branchId = X-Branch-Id).
         // targetBranch is already resolved above in this same method.
@@ -314,7 +314,7 @@ export class ClientOnboardingService {
     let wasNewUser = false;
 
     if (!user) {
-      // T6: nobody sets or sees another person's password. The account starts with a
+      // Nobody sets or sees another person's password. The account starts with a
       // random password nobody knows; the invitee sets their own when they accept the
       // invitation token (POST /api/auth/invitations/accept). tempPassword stays null.
       const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
@@ -357,7 +357,7 @@ export class ClientOnboardingService {
       membershipStatus = 'ALREADY_MEMBER';
     }
 
-    // BG1 — persist a tracked Invitation row so resend/revoke have a target.
+    // Persist a tracked Invitation row so resend/revoke have a target.
     // The plaintext token is returned ONCE; only its SHA-256 hash is stored.
     const invitationToken = `inv_${crypto.randomBytes(16).toString('hex')}`;
     const tokenHash = sha256(invitationToken);
@@ -425,7 +425,7 @@ export class ClientOnboardingService {
     };
   }
 
-  // ── BG1: Resend / Revoke ──
+  // ── Resend / Revoke ──
 
   /**
    * POST /api/onboarding/invitations/:id/resend
@@ -470,7 +470,7 @@ export class ClientOnboardingService {
       metadata: {
         email: inv.email,
         resendCount: updated.resendCount,
-        // C-28: this used to omit branchId entirely, making the event
+        // This used to omit branchId entirely, making the event
         // structurally invisible to the branch-scoped audit-timeline
         // endpoint (which unconditionally ANDs metadata.branchId = X-Branch-Id).
         // inv is already loaded above in this same method (Invitation.branchId
@@ -537,7 +537,7 @@ export class ClientOnboardingService {
       metadata: {
         email: inv.email,
         reason: reason ?? null,
-        // C-28: this used to omit branchId entirely, making the event
+        // This used to omit branchId entirely, making the event
         // structurally invisible to the branch-scoped audit-timeline
         // endpoint (which unconditionally ANDs metadata.branchId = X-Branch-Id).
         // inv is already loaded above in this same method (Invitation.branchId
@@ -556,7 +556,7 @@ export class ClientOnboardingService {
   /**
    * GET /api/onboarding/invitations
    *
-   * B6 — added because Manager holds `onboarding:invitation:write` (resend/revoke)
+   * Added because Manager holds `onboarding:invitation:write` (resend/revoke)
    * but had no way to discover an invitation's id: there was no list endpoint, and
    * Manager cannot call `POST /onboarding/invitations` (gated on `onboarding:write`,
    * Owner-only), so it never sees a creation response either. Read-only, org-scoped
@@ -591,7 +591,7 @@ export class ClientOnboardingService {
         updatedAt: true,
       },
     });
-    // J1: each row names its role, so the invitations screen says "Accountant", not an id.
+    // Each row names its role, so the invitations screen says "Accountant", not an id.
     const roleIds = [...new Set(rows.map((r) => r.roleId))];
     const roles = roleIds.length
       ? await this.prisma.role.findMany({

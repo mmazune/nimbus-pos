@@ -19,9 +19,9 @@ export class AgingQueryDto {
   skip?: number;
 
   /**
-   * Bounds the PAGE fed into the `accounts` display breakdown only — B5-F1
+   * Bounds the PAGE fed into the `accounts` display breakdown only
    * (backend gap batch 3) made `summary.*` independent of this value by
-   * computing the grand totals from a separate unpaginated query. B5-F3
+   * computing the grand totals from a separate unpaginated query.
    * (backend gap batch 3): previously unbounded — `take` alone accepted any
    * value.
    */

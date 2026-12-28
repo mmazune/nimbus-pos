@@ -1,4 +1,4 @@
-// RT6 review probes (phase 0 of T9) — T2's engines and order numbering (review step 7).
+// RT6 review probes (phase 0 of T9) — the engines and order numbering (review step 7).
 // Each test states the CORRECT behaviour; it fails while the fault named in
 // docs/reviews/t6-engines-2.md is there. Fictional cast only.
 import {

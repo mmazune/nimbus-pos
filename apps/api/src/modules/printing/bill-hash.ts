@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 
 /**
- * T13 phase 4 — what a printed bill showed, reduced to one fingerprint: its live lines (id,
+ * What a printed bill showed, reduced to one fingerprint: its live lines (id,
  * quantity, price) and its total. A bill whose fingerprint changed since its last print is
  * "Bill changed"; printing it again makes the next version.
  */

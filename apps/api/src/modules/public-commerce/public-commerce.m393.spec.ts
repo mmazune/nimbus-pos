@@ -5,18 +5,18 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 
 /**
- * M39.3 — Public Booking + Public Commerce Payment Skeleton + Ops Portal
+ * Public Booking + Public Commerce Payment Skeleton + Ops Portal
  *
  * This spec is the M39.3-owned audit-coverage contract for the public
  * diner flows. The broader behavioral coverage lives in
- * `public-commerce.service.spec.ts`. Here we lock down the M39.3
+ * `public-commerce.service.spec.ts`. Here we lock down
  * additions only:
- *  - PUBLIC_RESERVATION_HOLD_CREATED
- *  - PUBLIC_RESERVATION_HOLD_EXPIRED
- *  - PUBLIC_RESERVATION_CONFIRMED
- *  - PUBLIC_EVENT_BOOKING_HOLD_CREATED
- *  - PUBLIC_EVENT_BOOKING_HOLD_EXPIRED
- *  - PUBLIC_EVENT_BOOKING_CONFIRMED
+ * - PUBLIC_RESERVATION_HOLD_CREATED
+ * - PUBLIC_RESERVATION_HOLD_EXPIRED
+ * - PUBLIC_RESERVATION_CONFIRMED
+ * - PUBLIC_EVENT_BOOKING_HOLD_CREATED
+ * - PUBLIC_EVENT_BOOKING_HOLD_EXPIRED
+ * - PUBLIC_EVENT_BOOKING_CONFIRMED
  */
 
 const PROFILE = {

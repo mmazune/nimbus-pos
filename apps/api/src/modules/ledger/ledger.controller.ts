@@ -138,7 +138,7 @@ export class LedgerController {
     });
   }
 
-  // B5.4-D1 (backend gap batch 4): there was previously no resolve/dismiss endpoint
+  // D1 (backend gap batch 4): there was previously no resolve/dismiss endpoint
   // for a PostingError anywhere in the API, for any role.
   @Patch('posting-errors/:id/resolve')
   @Permissions('pos:accounting:posting-errors:resolve')

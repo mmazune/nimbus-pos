@@ -6,7 +6,7 @@ import type {
 } from "./reports-types";
 
 /**
- * Manager Reports — the catalog model (Track B4).
+ * Manager Reports — the catalog model.
  *
  * ## The availability rule
  *
@@ -150,7 +150,7 @@ export function projectManagerReportCatalogEntry(
   const status = readStatus(entry.status);
   const generatorPath = MANAGER_REPORT_GENERATOR_PATHS[entry.key] ?? null;
 
-  // Every format the catalog advertises is CSV since C-01 (2026-08-20). The UI
+  // Every format the catalog advertises is CSV since C-01. The UI
   // still renders what the endpoint actually says rather than a hard-coded
   // "CSV" badge, so if a format is ever added the badge tells the truth — but
   // PDF is filtered out here regardless, because the backend 501s on it and a

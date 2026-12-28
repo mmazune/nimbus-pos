@@ -7,7 +7,7 @@ import { AcceptInvitationDto } from './dto';
 import { assertActorCoversTarget } from '../../common/auth/covers-target';
 
 /**
- * BG1 — Invitation lifecycle (accept-side).
+ * Invitation lifecycle (accept-side).
  * Resend / revoke live in ClientOnboardingService alongside the create path.
  *
  * Token model: caller passes plaintext `inv_<hex>` token; we SHA-256 it and
@@ -109,7 +109,7 @@ export class InvitationLifecycleService {
       throw new NotFoundException('User attached to invitation no longer exists');
     }
 
-    // RT6 R23: an invitation sets a password only for an account it made itself that has
+    // An invitation sets a password only for an account it made itself that has
     // never been signed in to. An existing person invited by email keeps their own password
     // (the inviter holds the token, so the token must never be able to change it).
     const wasNewUser =
@@ -120,7 +120,7 @@ export class InvitationLifecycleService {
     const madeByAnInvitation =
       wasNewUser ||
       (await this.prisma.invitation.count({
-        // T13 (RT9 F2): only an invitation of THIS organisation that made the account; another
+        // Only an invitation of THIS organisation that made the account; another
         // organisation's invitation to it must never set its password (the R23 takeover).
         where: {
           userId: user.id,
@@ -134,7 +134,7 @@ export class InvitationLifecycleService {
       : undefined;
 
     const updatedUser = await this.prisma.$transaction(async (tx) => {
-      // T15: accepted once, even from two places at the same moment.
+      // Accepted once, even from two places at the same moment.
       const taken = await tx.invitation.updateMany({
         where: { id: invitation.id, status: { notIn: ['ACCEPTED', 'REVOKED', 'EXPIRED'] } },
         data: {

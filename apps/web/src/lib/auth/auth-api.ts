@@ -19,7 +19,7 @@ export function loginWithPinRequest(branchId: string, pin: string) {
 }
 
 /**
- * J1 (T15 R1): with a branch, the answer's roles and permissions are those that apply in that branch
+ * With a branch, the answer's roles and permissions are those that apply in that branch
  * (`X-Branch-Id`), never the token's union over every branch. Menus and buttons read only that answer.
  */
 export function getMeRequest(token: string, branchId?: string | null) {

@@ -17,7 +17,7 @@ export function groupDigits(whole: string): string {
 
 /**
  * "1,140,000" — the bare figure (tiles that carry the currency in their label). Shillings have no
- * cents in use, so the figure is shown in whole shillings, rounded half up (T12); every sum is still
+ * cents in use, so the figure is shown in whole shillings, rounded half up; every sum is still
  * made in exact cents before it is shown.
  */
 export function figure(cents: bigint): string {

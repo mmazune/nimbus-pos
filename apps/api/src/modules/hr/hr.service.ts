@@ -35,14 +35,14 @@ export class HrService {
   // ── Employee Code Generation ──
 
   private async generateEmployeeCode(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'employee', orgId);
   }
 
   // ── Contract Number Generation ──
 
   private async generateContractNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'contract', orgId);
   }
 
@@ -141,7 +141,7 @@ export class HrService {
       entityType: 'Employee',
       entityId: employee.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId,
@@ -152,7 +152,7 @@ export class HrService {
       },
     });
 
-    // C-02: write echoes carry the safe projection too — a create/update response is not
+    // Write echoes carry the safe projection too — a create/update response is not
     // a compensation channel. `compensationProfileId` is still returned so a caller can
     // confirm the link it just made.
     return projectEmployeeSafe(employee);
@@ -227,7 +227,7 @@ export class HrService {
       entityType: 'Employee',
       entityId: updated.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: employee.branchId,
@@ -266,7 +266,7 @@ export class HrService {
     const skip = query.skip ? Number(query.skip) : 0;
     const take = query.take ? Number(query.take) : 50;
 
-    // C-02: the default projection never selects compensation or personal columns.
+    // The default projection never selects compensation or personal columns.
     const projection =
       view === 'full' ? { include: FULL_EMPLOYEE_INCLUDE } : { select: SAFE_EMPLOYEE_SELECT };
 
@@ -293,7 +293,7 @@ export class HrService {
     employeeId: string,
     view: EmployeeView = 'safe',
   ): Promise<any> {
-    // C-02: `contracts[]` carries `salaryBasis` + `salaryAmount`, so the safe detail
+    // `contracts[]` carries `salaryBasis` + `salaryAmount`, so the safe detail
     // payload lists the contracts without any salary field.
     const projection =
       view === 'full'
@@ -367,7 +367,7 @@ export class HrService {
         createdById: userId,
         metadata: dto.metadata || Prisma.JsonNull,
       },
-      // C-02: the contract keeps its own salary fields (this route is gated by
+      // The contract keeps its own salary fields (this route is gated by
       // pos:hr:contracts:*), but the embedded employee is projected — a contract
       // response is not a channel for date of birth, address or private HR notes.
       include: { employee: { select: SAFE_EMPLOYEE_SELECT } },
@@ -379,7 +379,7 @@ export class HrService {
       entityType: 'EmploymentContract',
       entityId: contract.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: contract.branchId,
@@ -411,7 +411,7 @@ export class HrService {
     const [data, total] = await Promise.all([
       this.prisma.employmentContract.findMany({
         where,
-        // C-02: same projection as createContract — see the note there.
+        // Same projection as createContract — see the note there.
         include: { employee: { select: SAFE_EMPLOYEE_SELECT } },
         orderBy: { createdAt: 'desc' },
         skip,
@@ -463,7 +463,7 @@ export class HrService {
       entityType: 'Position',
       entityId: position.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: position.branchId,
@@ -524,7 +524,7 @@ export class HrService {
       entityType: 'CompensationProfile',
       entityId: profile.id,
       metadata: {
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: profile.branchId,

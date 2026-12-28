@@ -259,7 +259,7 @@ describe('POS Orders (e2e)', () => {
   }, 30000);
 
   it('POST /api/pos/orders/:id/close — SERVED → CLOSED', async () => {
-    // T6 (T4 F4): pay the order's own total, not a fixed 9,999 on whatever the seed lists first.
+    // Pay the order's own total, not a fixed 9,999 on whatever the seed lists first.
     const current = await request(app.getHttpServer())
       .get(`/api/pos/orders/${orderId}`)
       .set('Authorization', `Bearer ${ownerToken}`)
@@ -305,7 +305,7 @@ describe('POS Orders (e2e)', () => {
       .send({ serviceType: 'TAKEAWAY' });
     const id = createRes.body.id;
 
-    // E1: a send with nothing on the order is a 409, so put one item on it first.
+    // A send with nothing on the order is a 409, so put one item on it first.
     await request(app.getHttpServer())
       .post(`/api/pos/orders/${id}/items`)
       .set('Authorization', `Bearer ${ownerToken}`)

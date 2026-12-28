@@ -178,7 +178,7 @@ describe('ReportsService', () => {
     expect(fs.writeFileSync).toHaveBeenCalled();
   });
 
-  // ── C-01 (NG-01 / MP0-03): the fake PDF export is withdrawn ──
+  // ── (NG-01 / MP0-03): the fake PDF export is withdrawn ──
 
   describe('C-01 export formats', () => {
     function mockCompletedRun() {
@@ -320,7 +320,7 @@ describe('ReportsService', () => {
     const catalog = service.getReportCatalog();
     expect(Array.isArray(catalog)).toBe(true);
     expect(catalog.length).toBeGreaterThan(20);
-    // K4: the 24 old generators are MOVED, each naming its report-book key or null.
+    // The 24 old generators are MOVED, each naming its report-book key or null.
     const moved = catalog.filter((c: any) => c.status === 'MOVED');
     expect(moved.map((c: any) => c.key).sort()).toEqual(Object.keys(MOVED_TO_REPORT_BOOK).sort());
     expect(moved).toHaveLength(24);

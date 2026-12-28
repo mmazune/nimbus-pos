@@ -30,7 +30,7 @@ import {
 import type { ManagerShiftSwapRow } from "@/lib/manager/staff-types";
 
 /**
- * Staff → Shift swaps (Track B3) — **REJECT ONLY (Outcome C)**.
+ * Staff → Shift swaps — **REJECT ONLY (Outcome C)**.
  *
  * ## Why there is no Approve button, and why that is the correct build
  *

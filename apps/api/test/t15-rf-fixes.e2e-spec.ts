@@ -1,4 +1,4 @@
-// T15: the RF should-fix findings that came with no probe of their own (S7's lease, S8, S15, S16),
+// The RF should-fix findings that came with no probe of their own (S7's lease, S8, S15, S16),
 // each written as the behaviour the review asked for. Fictional cast only; PINs and passwords are
 // made at run time and never written down. The race on the send's locks (S9) and the count close
 // (S6) are in t15-rf-races.e2e-spec.ts and stores.count-close.spec.ts.
@@ -82,7 +82,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('RF S8: the receipt prints each refund', () => {
+describe('the receipt prints each refund', () => {
   it('a part refund: the payment, its refund and what was kept; nothing "still to pay"', async () => {
     const p = await paid('CASH', 20000);
     expect((await refund(p.orderId, p.paymentId, 5000)).status).toBe(201);
@@ -128,7 +128,7 @@ describe('RF S16 (answered by decision): a mobile-money refund keeps its referen
   });
 });
 
-describe('RF S7: a job whose taker went quiet is a waiting job again', () => {
+describe('a job whose taker went quiet is a waiting job again', () => {
   it('another station takes it after 2 minutes [emulation: the clock moved by SQL], and only it says printed', async () => {
     const station = `T15-LEASE-${w.run}`;
     const o = await orderWith(w, v, waiter, await table(), [[dish, 1]]);

@@ -5,23 +5,23 @@ import { getAccountingKpi } from "@/lib/accounting/model";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Shared accounting figure primitives — Track B5.1, drill-in wired in B5.2.
+ * Shared accounting figure primitives, drill-in wired.
  *
  * Every sub-phase of B5 renders money and counts, and every one of them must
  * obey the same three rules, so they live here once rather than being restated
  * per surface:
  *
  * 1. **Registry-bound.** `kpiKey` is REQUIRED and must exist in
- *    `ACCOUNTING_KPI_BINDINGS`; `getAccountingKpi` throws otherwise. A figure
- *    with no verified backing field cannot render even by accident. (The B2
- *    precedent, applied to a second registry rather than widening the first —
- *    OD-2 keeps the accounting module self-contained.)
+ * `ACCOUNTING_KPI_BINDINGS`; `getAccountingKpi` throws otherwise. A figure
+ * with no verified backing field cannot render even by accident. (The
+ * precedent, applied to a second registry rather than widening the first —
+ * OD-2 keeps the accounting module self-contained.)
  * 2. **A figure links only when its binding names a real `drillIn`.** B5.1 had
- *    nowhere to link, so every figure was inert and the registry recorded WHY.
- *    B5.2 shipped the Customers/Vendors lists and the two aging reports those
- *    bindings pointed at, so `drillIn` is now non-null for every AR/AP KPI —
- *    this component renders a `Link` for those and plain text for anything
- *    still `noDrillInReason`'d (Bank, Journals, Closing — B5.3+).
+ * nowhere to link, so every figure was inert and the registry recorded WHY.
+ * B5.2 shipped the Customers/Vendors lists and the two aging reports those
+ * bindings pointed at, so `drillIn` is now non-null for every AR/AP KPI —
+ * this component renders a `Link` for those and plain text for anything
+ * still `noDrillInReason`'d (Bank, Journals, Closing — B5.3+).
  * 3. **Never colour alone.** Tone is always paired with a word.
  */
 

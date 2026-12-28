@@ -12,7 +12,7 @@ import { DismissPostingErrorDto } from './dismiss-posting-error.dto';
 describe('ListJournalsQueryDto (GET /accounting/journals)', () => {
   const build = (query: Record<string, unknown>) => plainToInstance(ListJournalsQueryDto, query);
 
-  it('B5-F3: rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
+  it('rejects take=5000 — B0 measured this returning 200 with no server maximum', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 
@@ -35,7 +35,7 @@ describe('ListJournalsQueryDto (GET /accounting/journals)', () => {
 describe('ListPostingRunsQueryDto (GET /accounting/posting-runs)', () => {
   const build = (query: Record<string, unknown>) => plainToInstance(ListPostingRunsQueryDto, query);
 
-  it('B5-F3: rejects take above the max — previously a raw unbounded @Query', () => {
+  it('rejects take above the max — previously a raw unbounded @Query', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 
@@ -48,7 +48,7 @@ describe('ListPostingErrorsQueryDto (GET /accounting/posting-errors)', () => {
   const build = (query: Record<string, unknown>) =>
     plainToInstance(ListPostingErrorsQueryDto, query);
 
-  it('B5-F2: rejects an invalid status', () => {
+  it('rejects an invalid status', () => {
     expect(validateSync(build({ status: 'BOGUS' })).length).toBeGreaterThan(0);
   });
 
@@ -58,7 +58,7 @@ describe('ListPostingErrorsQueryDto (GET /accounting/posting-errors)', () => {
     }
   });
 
-  it('B5-F3: rejects take above the max', () => {
+  it('rejects take above the max', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 });

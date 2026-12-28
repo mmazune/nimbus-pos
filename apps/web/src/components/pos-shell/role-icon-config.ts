@@ -1,5 +1,5 @@
 export const operationalIconNames = {
-  // Track B5.1 (Manager Accounting module): the seventh module's nav glyph.
+  // (Manager Accounting module): the seventh module's nav glyph.
   // Added HERE rather than imported ad hoc — this file
   // stays the only place a glyph is chosen.
   accounting: "accounting",
@@ -12,7 +12,7 @@ export const operationalIconNames = {
   cashierTill: "cashierTill",
   close: "close",
   floor: "floor",
-  // Track B2 (Manager Overview dashboard): two card glyphs with no existing
+  // (Manager Overview dashboard): two card glyphs with no existing
   // equivalent in the registry. Added HERE rather than imported ad hoc, per
   // the rule that this file stays the only place a glyph is chosen.
   inventory: "inventory",
@@ -33,7 +33,7 @@ export const operationalIconNames = {
   time: "time",
   warning: "warning",
   workstation: "workstation",
-  // U0 kit (26 Nov 2026): the bar sections in R9 and the phone bars drawn for
+  // U0 kit: the bar sections in R9 and the phone bars drawn for
   // manager, owner and accountant, plus the few glyphs kit pieces need. Added
   // HERE so this file stays the only place a glyph is chosen.
   alerts: "alerts",

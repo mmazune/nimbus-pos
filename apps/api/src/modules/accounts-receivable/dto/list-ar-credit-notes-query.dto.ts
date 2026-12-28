@@ -4,7 +4,7 @@ import { ArCreditNoteStatus } from '@prisma/client';
 import { MAX_ACCOUNTING_LIST_PAGE_SIZE } from '../../../common/pagination';
 
 /**
- * B5-F2 (backend gap batch 3): sibling of `ar/invoices` — `status` was a raw
+ * F2 (backend gap batch 3): sibling of `ar/invoices` — `status` was a raw
  * `@Query()` string handed to Prisma with no validation.
  */
 export class ListArCreditNotesQueryDto {
@@ -22,7 +22,7 @@ export class ListArCreditNotesQueryDto {
   @Min(0)
   skip?: number;
 
-  /** B5-F3 (backend gap batch 3): previously unbounded. */
+  /** F3 (backend gap batch 3): previously unbounded. */
   @IsOptional()
   @Type(() => Number)
   @IsInt()

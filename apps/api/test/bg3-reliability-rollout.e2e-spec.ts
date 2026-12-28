@@ -6,14 +6,14 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * BG3 — Reliability Rollout (e2e).
+ * Reliability Rollout (e2e).
  *
  * Validates the BG3 facade behaviour across the risky write surfaces:
- *  - Idempotency-Key replay & payload-mismatch conflict on shifts.open
- *  - Idempotency does not create duplicate rows
- *  - Maintenance window blocks inventory.adjustments with 423
- *  - Training session short-circuits inventory.adjustments
- *  - Permission denial path still works (chef → 403)
+ * - Idempotency-Key replay & payload-mismatch conflict on shifts.open
+ * - Idempotency does not create duplicate rows
+ * - Maintenance window blocks inventory.adjustments with 423
+ * - Training session short-circuits inventory.adjustments
+ * - Permission denial path still works (chef → 403)
  *
  * Runs against the seeded Neon DB. Requires `pnpm db:seed` to have completed.
  * BG3 introduces NO new permissions, so existing role grants are sufficient.
@@ -67,7 +67,7 @@ describe('BG3 Reliability Rollout (e2e)', () => {
 
     const chefLogin = await request(app.getHttpServer())
       .post('/api/auth/login')
-      .send({ email: 'accountant@demo.local', password: 'Accountant#123' }); // T6: chefs now start shifts (rights matrix); the accountant does not
+      .send({ email: 'accountant@demo.local', password: 'Accountant#123' }); // Chefs now start shifts (rights matrix); the accountant does not
     expect([200, 201]).toContain(chefLogin.status);
     chefToken = chefLogin.body.accessToken;
   }, 90000);

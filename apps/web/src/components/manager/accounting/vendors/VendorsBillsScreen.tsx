@@ -34,7 +34,7 @@ import {
 } from "@/lib/manager/accounting-route";
 
 /**
- * Vendors → Bills — Track B5.2. The Odoo C4/C5 list+form pair over
+ * Vendors → Bills. The Odoo C4/C5 list+form pair over
  * `GET /accounting/ap/bills` and `GET /accounting/ap/bills/:id`, and AP's
  * direct analogue of `CustomersInvoicesScreen`.
  *

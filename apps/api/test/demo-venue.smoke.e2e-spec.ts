@@ -5,10 +5,10 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 import { assertDisposableEventDb } from './support/event-db-guard';
 
-// T4 — smoke through the real API on a database loaded with the Tapas Downtown demo venue
+// Smoke through the real API on a database loaded with the Tapas Downtown demo venue
 // (packages/db/demo-venue/run.sh). The sign-ins are passed in the shell that ran the loader,
 // never through a file:
-//   DEMO_SIGNIN='waiter1=PIN,cashier1=PIN,…,owner1=pw:EMAIL:PASSWORD' npx jest … demo-venue.smoke
+// DEMO_SIGNIN='waiter1=PIN,cashier1=PIN,…,owner1=pw:EMAIL:PASSWORD' npx jest … demo-venue.smoke
 // Without DEMO_SIGNIN (the normal suite run) every test is skipped.
 assertDisposableEventDb();
 

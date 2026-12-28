@@ -2,7 +2,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 /**
- * RT6 R17 — a PIN typed on someone else's device (take-out above the limit, receiving a store
+ * A PIN typed on someone else's device (take-out above the limit, receiving a store
  * request) is limited per asking session: five wrong PINs in fifteen minutes, then the device
  * waits. A wrong PIN matches nobody, so it cannot count against "the owner's" lockout; it
  * counts against the person who keeps typing. Each refusal is an audit row (never the PIN).
@@ -71,7 +71,7 @@ type TxRunner = {
 };
 
 /**
- * T13 (RT9 F14, F15): one PIN check at a time per asking person and branch. Under a transaction
+ * One PIN check at a time per asking person and branch. Under a transaction
  * advisory lock the refusals are counted, the check runs, and a refusal (any refusal: a PIN that
  * matches nobody, or a colleague's PIN without the right) is recorded before the lock goes, so
  * PINs sent at once cannot all pass a count read before any of them was recorded, and a valid PIN

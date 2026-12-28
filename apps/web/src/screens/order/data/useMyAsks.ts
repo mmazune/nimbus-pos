@@ -1,5 +1,5 @@
 /**
- * T14 phase 2: what this person asked a supervisor for on this order (a void after sending, a
+ * What this person asked a supervisor for on this order (a void after sending, a
  * discount), read from `/api/approval-requests?scope=mine` every 5 seconds while one is waiting.
  * When a request that was waiting is answered, `answered` carries it once (Approved, Declined, or
  * out of date) so the screen says so and re-reads the order.

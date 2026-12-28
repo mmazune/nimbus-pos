@@ -12,15 +12,15 @@ import { getManagerKpiBinding } from "@/lib/manager/dashboard-model";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Manager dashboard card (Track B2) — the Odoo **C10 journal-card** skeleton
+ * Manager dashboard card — the Odoo **C10 journal-card** skeleton
  * (Odoo reference screenshots `02` / `16`), rebuilt
  * natively in Nimbus tokens. Observed skeleton, cloned faithfully:
  *
- *     ▌ Title                                       [action] [action]
- *     ▌ PRIMARY KPI
- *     ▌ <count label — the drill-in link>    <amount — plain data>
- *     ▌ <count label>                        <amount>
- *     ▌ ──────────── mini chart OR checklist OR nothing ────────────
+ * ▌ Title [action] [action]
+ * ▌ PRIMARY KPI
+ * ▌ <count label — the drill-in link> <amount — plain data>
+ * ▌ <count label> <amount>
+ * ▌ ──────────── mini chart OR checklist OR nothing ────────────
  *
  * Faithful details kept: a **coloured left accent bar**; **counts are the
  * drill-in links and amounts are plain data**; mixed-weight actions (one

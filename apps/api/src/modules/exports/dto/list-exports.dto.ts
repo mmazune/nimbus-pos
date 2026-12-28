@@ -11,7 +11,7 @@ export enum ExportFacadeStatus {
 }
 
 /**
- * BG6 — query parameters for `GET /api/exports`.
+ * Query parameters for `GET /api/exports`.
  *
  * The facade unions across (a) report export artefacts and (b) document
  * uploads (which are persistent downloadable artefacts — the existing

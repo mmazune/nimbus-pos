@@ -1,5 +1,5 @@
 /**
- * T8 — T6's stock and stores (03-stock-stores-availability.md) for the touch screens: levels, the
+ * the stock and stores (03-stock-stores-availability.md) for the touch screens: levels, the
  * suggested request, requests between stores, take-out, counts, deliveries, To buy.
  *
  * Amounts travel in whole base units (thousandths of a piece, grams, millilitres) and are shown in
@@ -45,7 +45,7 @@ export async function loadStores(ctx: Ctx): Promise<{ stores: Store[]; stations:
   return apiRequest(`/api/stores`, ctx);
 }
 
-/** The store a station takes from: its link, else the main store (T6 D20). */
+/** The store a station takes from: its link, else the main store. */
 export function storeForStations(data: { stores: Store[]; stations: StationLink[] } | undefined, stations: readonly string[]): Store | null {
   if (!data) return null;
   for (const s of stations) {

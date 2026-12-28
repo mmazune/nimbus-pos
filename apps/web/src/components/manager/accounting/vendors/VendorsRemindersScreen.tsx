@@ -25,7 +25,7 @@ import { buildManagerListQuery, readManagerEnum, readManagerPage } from "@/lib/m
  */
 const AP_REMINDER_STATUSES = ["PENDING", "DISMISSED", "AUTO_RESOLVED"] as const;
 
-/** Vendors → Reminders — Track B5.2. List-only over `GET /accounting/ap/reminders`. */
+/** Vendors → Reminders. List-only over `GET /accounting/ap/reminders`. */
 export function VendorsRemindersScreen() {
   const router = useRouter();
   const page = readManagerPage(router.query.page);

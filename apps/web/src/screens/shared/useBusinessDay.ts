@@ -1,5 +1,5 @@
 /**
- * T14 — the business day the touch screens count "today" by: Kampala time, ending at the settings'
+ * The business day the touch screens count "today" by: Kampala time, ending at the settings'
  * hour (5 when unset, as the server counts it). After midnight the night is still today: a calendar
  * day reset "sold today" to nothing at 00:00 (Team, Me) while the venue was still open.
  */

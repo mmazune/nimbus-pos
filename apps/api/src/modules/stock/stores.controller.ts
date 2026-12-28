@@ -209,7 +209,7 @@ type Me = { id: string; permissions?: string[] };
 const me = (u: Me) => ({ id: u.id, permissions: u.permissions ?? [] });
 const ctx = (req: Request) => (req as any).branchContext;
 
-/** T6 phase 5 — stores, requests, deliveries, To buy and counts (03 sections 2, 7–10). */
+/** Stores, requests, deliveries, To buy and counts (03 sections 2, 7–10). */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
@@ -329,7 +329,7 @@ export class StoresController {
   @Post('deliveries')
   @Permissions('pos:delivery:receive')
   delivery(@Body() dto: DeliveryDto, @CurrentUser() u: Me, @Req() req: Request) {
-    // RF S5: a resend with the same Idempotency-Key answers as the first and adds nothing
+    // A resend with the same Idempotency-Key answers as the first and adds nothing
     return keyed(this.writeGuard, req, 'stock.delivery.receive', dto, () =>
       this.stores.receiveDelivery(ctx(req), me(u), dto),
     );

@@ -1,7 +1,7 @@
 import type { WriteBlockCategoryT } from '../controlplane/dto';
 
 /**
- * BG3 — write surface → maintenance category mapping.
+ * Write surface → maintenance category mapping.
  *
  * These constants are intentionally exported so tests, postman docs, and
  * the completion-report write-surface matrix all reference exactly the

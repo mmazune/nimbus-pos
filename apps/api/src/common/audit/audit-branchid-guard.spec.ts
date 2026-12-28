@@ -2,14 +2,14 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
- * C-28 — repo-wide regression guard.
+ * Repo-wide regression guard.
  *
  * apps/api/src/modules/audit-timeline/audit-timeline.service.ts unconditionally
  * filters `metadata.branchId = callerCtx.branchId` on every read. Any
  * `audit.log(...)` call whose `metadata` object never includes a `branchId` key
  * is therefore invisible to that branch-scoped trail forever — the defect class
  * found (and partially fixed) across Batch 4, B5.6 and finally swept
- * repo-wide in B5.7 (C-28).
+ * repo-wide.
  *
  * This test re-derives every `audit.log(`/`this.audit.log(` call site in
  * apps/api/src, and fails if one is missing `branchId` in its `metadata` block
@@ -47,9 +47,9 @@ function extractBalancedCall(src: string, openParenIdx: number): string {
 }
 
 function spreadIdentifierHasBranchId(fileSrc: string, identifier: string): boolean {
-  // Best-effort resolution of `metadata: { ...someVar, ... }` /
+  // Best-effort resolution of `metadata: {...someVar,... }` /
   // `metadata: someVar` where someVar is a locally-built object assigned
-  // earlier in the same file, e.g. `const someVar = { ..., branchId: x };`.
+  // earlier in the same file, e.g. `const someVar = {..., branchId: x };`.
   // This is intentionally conservative (whole-file scan, not scope-aware) —
   // it only exists to avoid false positives on a known, verified pattern
   // (pos-handoff.service.ts's `auditMeta`); it does not attempt full
@@ -95,7 +95,7 @@ function metadataHasBranchId(callText: string, fileSrc: string): boolean {
     if (block.includes('branchId')) return true;
     // No literal branchId key in this object literal — but it may spread a
     // locally-built variable that already carries one, e.g.
-    // `{ ...auditMeta, role: 'source' }`.
+    // `{...auditMeta, role: 'source' }`.
     const spreadNames = [...block.matchAll(/\.\.\.(\w+)/g)].map((m) => m[1]);
     return spreadNames.some((name) => spreadIdentifierHasBranchId(fileSrc, name));
   }
@@ -107,7 +107,7 @@ function metadataHasBranchId(callText: string, fileSrc: string): boolean {
   return false;
 }
 
-describe('C-28 — audit.log call sites must stamp metadata.branchId or be exempted', () => {
+describe('audit.log call sites must stamp metadata.branchId or be exempted', () => {
   it('has no unstamped, unexempted audit.log call sites', () => {
     const files = walk(SRC_ROOT).filter((f) => {
       const rel = path.relative(SRC_ROOT, f);

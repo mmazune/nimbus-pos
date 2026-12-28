@@ -1,24 +1,24 @@
 import type { ManagerExchangeRateDraft, ManagerTaxCategory } from "@/lib/manager/settings-types";
 
 /**
- * Manager Settings — pure model (Track B6). No React, no network.
+ * Manager Settings — pure model. No React, no network.
  *
  * ## What is deliberately NOT in this UI, and why
  *
  * - **Platform access** (`useRoleDefaults`/`overrides`) — stored, but has ZERO
- *   consumers anywhere in `apps/api/src` (repo-wide grep). Building a
- *   toggle for it would visually imply a permission-override capability that does
- *   not exist.
+ * consumers anywhere in `apps/api/src` (repo-wide grep). Building a
+ * toggle for it would visually imply a permission-override capability that does
+ * not exist.
  * - **Booking policies** — the DTO accepts an arbitrary object; nothing in the
- *   codebase reads `bookingPolicies` at all (confirmed by grep). No shape to build
- *   a typed form against, and no consumer to justify a raw-JSON editor.
+ * codebase reads `bookingPolicies` at all (confirmed by grep). No shape to build
+ * a typed form against, and no consumer to justify a raw-JSON editor.
  * - **Franchise weights** — real and consumed (`staff-insights.service.ts`), but
- *   gated on `pos:staff:weights:update`, which Manager does not hold (only
- *   `:read`). Editing it via the general `/settings` PATCH would bypass that
- *   domain's own permission gate and its own audit event.
+ * gated on `pos:staff:weights:update`, which Manager does not hold (only
+ * `:read`). Editing it via the general `/settings` PATCH would bypass that
+ * domain's own permission gate and its own audit event.
  * - **`metadata` / `defaults`** — free-form, unstructured, zero consumers found.
- *   Matches the project's standing "no free-form parameters editor" rule (B4-F6,
- *   B5.6).
+ * Matches the project's standing "no free-form parameters editor" rule (B4-F6,
+ * B5.6).
  */
 
 export const MANAGER_SETTINGS_SECTIONS = [

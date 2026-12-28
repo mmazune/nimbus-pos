@@ -21,8 +21,8 @@ import { touchSectionKey, touchSections, type TouchRole } from "./touch-sections
 /**
  * The touch shell for waiter, cashier and supervisor (T1 / U1 part a, R8, R13).
  *
- *   ≥ 640 px  kit TouchHeader (64) + kit BottomBar (76)
- *   < 640 px  kit HeaderBand + kit TabBar (84)
+ * ≥ 640 px kit TouchHeader (64) + kit BottomBar (76)
+ * < 640 px kit HeaderBand + kit TabBar (84)
  *
  * The screen inside sets its own title, one summary line, search and phone
  * actions with `useTouchHeader`; the shell adds "as at HH:MM" to the summary.
@@ -114,7 +114,7 @@ export function TouchShell({ role, roleWord, children, notice, idleHandler, coun
   const [config, setConfig] = useState<TouchHeaderConfig | null>(null);
   const slot = useMemo<Slot>(() => ({ set: setConfig }), []);
   const [locking, setLocking] = useState(false);
-  // T11 phase 3: the bar's badges also count this person's open alerts (one shared poll).
+  // The bar's badges also count this person's open alerts (one shared poll).
   const alerts = useMyAlerts();
   const shown = useMemo(() => mergeCounts(counts, badgeCounts(role, alerts.data), role === "supervisor" ? ["approvals"] : []), [alerts.data, counts, role]);
 
@@ -133,7 +133,7 @@ export function TouchShell({ role, roleWord, children, notice, idleHandler, coun
     station,
   };
 
-  // T8: locking keeps the terminal's branch and says who locked it; the next person types a PIN.
+  // Locking keeps the terminal's branch and says who locked it; the next person types a PIN.
   async function lock() {
     if (locking) return;
     setLocking(true);

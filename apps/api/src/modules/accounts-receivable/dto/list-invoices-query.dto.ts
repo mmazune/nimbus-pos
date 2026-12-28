@@ -4,7 +4,7 @@ import { InvoiceStatus } from '@prisma/client';
 import { MAX_ACCOUNTING_LIST_PAGE_SIZE } from '../../../common/pagination';
 
 /**
- * B5-F2 (backend gap batch 3): `GET /ar/invoices?status=<invalid>` used to
+ * F2 (backend gap batch 3): `GET /ar/invoices?status=<invalid>` used to
  * take `status` as a raw `@Query()` string and hand it straight to Prisma —
  * an unrecognised value (e.g. `OVERDUE`, which `VendorBillStatus` has but
  * `InvoiceStatus` does not) threw and surfaced as a 500. Validated the same
@@ -25,7 +25,7 @@ export class ListInvoicesQueryDto {
   @Min(0)
   skip?: number;
 
-  /** B5-F3 (backend gap batch 3): previously unbounded. */
+  /** F3 (backend gap batch 3): previously unbounded. */
   @IsOptional()
   @Type(() => Number)
   @IsInt()

@@ -10,13 +10,13 @@
  * live decisions land in Prompt 5B2).
  *
  * Queue model (all bounded, no browser storms):
- *  - NEEDS ACTION: one bounded (≤100) needs-action fetch per domain, merged for
- *    "All", client-paginated for display. Counts come from those bounded sets /
- *    server totals — never a full-list count fetch.
- *  - RESOLVED / HISTORY: server-paginated terminal windows for leave / shift-swap /
- *    anomaly. **Discounts have NO branch-wide list endpoint** (SUP-RG-035), so
- *    discount Resolved/History is not a branch-wide queue — the UI omits discount
- *    from those scopes and shows truthful "available from the related order" copy.
+ * - NEEDS ACTION: one bounded (≤100) needs-action fetch per domain, merged for
+ * "All", client-paginated for display. Counts come from those bounded sets /
+ * server totals — never a full-list count fetch.
+ * - RESOLVED / HISTORY: server-paginated terminal windows for leave / shift-swap /
+ * anomaly. **Discounts have NO branch-wide list endpoint** (SUP-RG-035), so
+ * discount Resolved/History is not a branch-wide queue — the UI omits discount
+ * from those scopes and shows truthful "available from the related order" copy.
  */
 
 import { apiRequest, ApiError } from "@/lib/api/client";
@@ -449,7 +449,6 @@ export function reviewLeave(
 }
 
 // ── Shift-swap (Prompt 5B2, Outcome C: REJECT only — no roster reassignment) ──
-//
 // Approval is intentionally NOT exposed: `PATCH /hr/shift-swaps/:id/approve` writes status + audit
 // only and does not reassign the roster (there is no runtime roster-mutation service; the request
 // references only a date, not a specific ScheduleAssignment). Rejecting is truthful and safe — it
@@ -465,7 +464,6 @@ export function rejectShiftSwap(token: string, branchId: string, id: string, rev
 }
 
 // ── Anomaly (Prompt 5B2: acknowledge + resolve) ──
-//
 // PATCH /analytics/anomalies/:id/acknowledge — OPEN → ACKNOWLEDGED, notes optional (400 if not OPEN).
 export function acknowledgeAnomaly(token: string, branchId: string, id: string, resolutionNotes?: string) {
   const trimmed = resolutionNotes?.trim();

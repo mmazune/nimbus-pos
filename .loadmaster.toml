@@ -254,3 +254,12 @@ description = "J1: a node script against a fresh demo venue through T8's stack (
 weight = 1
 cmd = ["sh", "-c", "STACK_API_PORT=4400 STACK_WEB_PORT=3400 STACK_TRACK=j1 PW_BASE_URL=http://localhost:3400 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 exec apps/web/e2e/t8/stack.sh node \"$@\"", "j1-probe"]
 uses = { j1-api-4400 = 1 }
+
+# K5 (28 Dec 2026): the API compiled with every comment stripped. Args after --: the repository root
+# to compile (this one, or a `git archive` of an older commit with node_modules linked in) and the
+# output folder, both outside the repo for the old one. Two builds, before and after a comment-only
+# change, must be identical (diff -r).
+[tasks.api-js-nocomments]
+description = "tsc of <root>/apps/api (tsconfig.build.json) with removeComments, no maps, into <out>; args: <root> <out>"
+weight = 1
+cmd = ["sh", "-c", "cd \"$1/apps/api\" && exec ./node_modules/.bin/tsc -p tsconfig.build.json --removeComments --sourceMap false --declaration false --incremental false --outDir \"$2\"", "api-js-nocomments"]

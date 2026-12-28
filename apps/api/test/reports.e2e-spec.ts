@@ -193,9 +193,9 @@ describe('Reports (e2e)', () => {
     expect(res.status).toBe(404);
   });
 
-  // ── K4: the old generators are gone ──
+  // ── the old generators are gone ──
 
-  it('the 24 old generator routes answer 404 (K4 part 4)', async () => {
+  it('the 24 old generator routes answer 404', async () => {
     for (const p of [
       'shift-end',
       'daily-sales',

@@ -100,7 +100,7 @@ export function ReceiptsScreen() {
   const branch = branchId as string;
   const ready = Boolean(accessToken && branchId);
   const canRefund = Boolean(user?.permissions?.includes("pos:refund:create"));
-  // T11: a payment recorded as the wrong method (a payment write: cashier, manager).
+  // A payment recorded as the wrong method (a payment write: cashier, manager).
   const canChangeMethod = Boolean(user?.permissions?.includes("pos:payment:create"));
   const [changing, setChanging] = useState(false);
   const [changedWords, setChangedWords] = useState<string | null>(null);
@@ -174,7 +174,7 @@ export function ReceiptsScreen() {
     .filter((r) => ["APPROVED", "COMPLETED"].includes(deriveRefundStatus(r.status).status))
     .reduce((n, r) => n + toCents(r.amount ?? 0), 0n);
   const lastPaid = paid.map((p) => p.postedAt).filter(Boolean).sort().pop();
-  // RF S17: what was taken counts every payment the guest made, a refunded one too (its status
+  // What was taken counts every payment the guest made, a refunded one too (its status
   // leaves COMPLETED once refunded); the money given back comes off that once.
   const taken = (receipt?.payments ?? [])
     .filter((p) => ["COMPLETED", "REFUNDED", "PARTIALLY_REFUNDED"].includes(String(p.status ?? "").toUpperCase()))
@@ -223,7 +223,7 @@ export function ReceiptsScreen() {
         <div className="flex flex-col gap-kit-4">
           {(billRefundsQ.data ?? []).map((r) => {
             const st = deriveRefundStatus(r.status);
-            // J1 (RF S16): a mobile-money refund agreed but not yet sent back waits for its reference.
+            // A mobile-money refund agreed but not yet sent back waits for its reference.
             const awaiting = Boolean((r as { metadata?: { awaitingReference?: boolean } | null }).metadata?.awaitingReference) && st.status === "PENDING";
             const approved = Boolean((r as { approvedById?: string | null }).approvedById);
             return (
@@ -261,7 +261,7 @@ export function ReceiptsScreen() {
           Refund
         </Button>
       ) : (
-        // T6: a cashier no longer refunds; a supervisor does (and a manager after the day).
+        // A cashier no longer refunds; a supervisor does (and a manager after the day).
         <Text variant="sup" tone="muted" data-refund-needs="SUPERVISOR">
           Refund · needs a supervisor
         </Text>
@@ -465,14 +465,14 @@ export function RefundSheet({
   const chosen = usable.find((p) => p.id === paymentId) ?? usable[0];
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  // J1 (RF S16): a mobile-money refund asks for the network's reference of the send.
+  // A mobile-money refund asks for the network's reference of the send.
   const [reference, setReference] = useState("");
   const mobile = ["MOMO", "MOBILE_MONEY"].includes(String(chosen?.method ?? "").toUpperCase());
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  // T6: a refund on a later business day waits for a manager (PIN on this device, or Approvals).
+  // A refund on a later business day waits for a manager (PIN on this device, or Approvals).
   const [waiting, setWaiting] = useState<{ requestId: string; amount: string } | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
   const keys = useAttemptKey();
@@ -553,7 +553,7 @@ export function RefundSheet({
       placement={place}
       title={waiting ? `Refund · needs a manager` : `Refund · bill ${bill}`}
       summary={
-        // T9: a refund never exceeds what is left on the one payment it goes back to.
+        // A refund never exceeds what is left on the one payment it goes back to.
         usable.length > 1 && chosen?.refundableAmount !== undefined
           ? `Up to UGX ${groupCents(toCents(String(chosen.refundableAmount)))} from this payment.`
           : summary.remainingRefundable !== undefined

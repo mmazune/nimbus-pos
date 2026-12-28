@@ -1,4 +1,4 @@
-// K4 part 4: the five reports ported from the old reports module into the report book. Each test
+// The five reports ported from the old reports module into the report book. Each test
 // puts known rows in a fresh branch, reads the report for today, and adds its rows up again to
 // the totals it prints; rows of another branch never count. Fictional cast only.
 import { Prisma } from '@prisma/client';
@@ -154,7 +154,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('K4 part 4: five ported reports, each a sum of its own rows', () => {
+describe('five ported reports, each a sum of its own rows', () => {
   it('the five are in the book, outside the drawn list, each behind its own right', async () => {
     const list = await http().get('/api/report-book').set(v.as(manager.token));
     expect(list.status).toBe(200);

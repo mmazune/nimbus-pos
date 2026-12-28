@@ -22,22 +22,22 @@ import type {
 export type { ManagerFloorOrder, ManagerFloorReservation };
 
 /**
- * Manager Operations — request layer (Track B3).
+ * Manager Operations — request layer.
  *
  * Four rules this module exists to enforce:
  *
  * 1. **Bounded, always.** `/pos/orders` has no `@Max` and no server clamp
- *    (MP0-11 / C-12) — `?pageSize=500` really did return 303 rows in the M-P0
- *    audit. Every call here sends an explicit page size from one constant, and
- *    the page size is never taken from user input.
+ * (MP0-11 / C-12) — `?pageSize=500` really did return 303 rows in the M
+ * audit. Every call here sends an explicit page size from one constant, and
+ * the page size is never taken from user input.
  * 2. **Branch-scoped, always.** Every request passes `branchId`, which
- *    `apiRequest` turns into `X-Branch-Id`. No Operations endpoint is org-scoped,
- *    so unlike Staff there is no client-side re-filter here.
+ * `apiRequest` turns into `X-Branch-Id`. No Operations endpoint is org-scoped,
+ * so unlike Staff there is no client-side re-filter here.
  * 3. **Projected at the boundary.** The row types are built field by field, so
- *    guest contact details, raw metadata and anything else the endpoint adds
- *    later never reach React state or the query cache.
+ * guest contact details, raw metadata and anything else the endpoint adds
+ * later never reach React state or the query cache.
  * 4. **Read-only.** There is no exported function in this module that issues a
- *    POST, PATCH, PUT or DELETE. The B3 assertion script proves it.
+ * POST, PATCH, PUT or DELETE. The B3 assertion script proves it.
  */
 
 /**

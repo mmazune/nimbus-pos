@@ -6,25 +6,25 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * BG6 — Export / Download Consistency + AP Supplier Detail (e2e).
+ * Export / Download Consistency + AP Supplier Detail (e2e).
  *
  * Covers:
- *   - GET  /api/accounting/ap/suppliers/:id (closes BG0 missing route)
- *   - POST /api/exports                     (facade → ReportsService)
- *   - GET  /api/exports                     (history list)
- *   - GET  /api/exports/:id                 (normalized detail envelope)
- *   - GET  /api/exports/:id/download        (stream the artefact)
+ * - GET /api/accounting/ap/suppliers/:id (closes BG0 missing route)
+ * - POST /api/exports (facade → ReportsService)
+ * - GET /api/exports (history list)
+ * - GET /api/exports/:id (normalized detail envelope)
+ * - GET /api/exports/:id/download (stream the artefact)
  *
  * Plus:
- *   - validation failure (missing reportRunId)
- *   - permission denial (Chef → 403 across all 4 facade routes + AP detail)
- *   - download conflict (decoding errors + not-found)
- *   - BG3 idempotency replay on POST /api/exports
+ * - validation failure (missing reportRunId)
+ * - permission denial (Chef → 403 across all 4 facade routes + AP detail)
+ * - download conflict (decoding errors + not-found)
+ * - BG3 idempotency replay on POST /api/exports
  *
  * Requires `pnpm db:seed` to have applied:
- *   - exports:read|write|download granted to Owner/Manager/Accountant
- *     (Chef intentionally denied).
- *   - accounting:ap:bill:read granted to Owner.
+ * - exports:read|write|download granted to Owner/Manager/Accountant
+ * (Chef intentionally denied).
+ * - accounting:ap:bill:read granted to Owner.
  */
 describe('BG6 Exports / Downloads + AP Supplier Detail (e2e)', () => {
     let app: INestApplication;
@@ -127,7 +127,7 @@ describe('BG6 Exports / Downloads + AP Supplier Detail (e2e)', () => {
         return { id, name, code };
     }
 
-    // Helper — a COMPLETED daily-sales run, written as the old generator left one. K4 part 4
+    // Helper — a COMPLETED daily-sales run, written as the old generator left one.
     // removed POST /api/reports/daily-sales (no screen called it); exports of runs stay.
     async function generateDailySalesRun() {
         const now = new Date();
@@ -246,7 +246,7 @@ describe('BG6 Exports / Downloads + AP Supplier Detail (e2e)', () => {
             expect(res.status).toBe(403);
         });
 
-        // C-01: this replay previously used format: 'PDF', which the reports service
+        // This replay previously used format: 'PDF', which the reports service
         // silently satisfied with a plain-text file. The replay behaviour it actually
         // tests is format-agnostic, so it now runs on the one format Nimbus can really
         // produce; the PDF contract is asserted directly in the test below.

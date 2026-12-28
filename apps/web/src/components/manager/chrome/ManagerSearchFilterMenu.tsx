@@ -5,21 +5,21 @@ import { OperationalTopNavDropdown } from "@/components/pos-shell/OperationalTop
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The three-column Filters / Group By / Favorites dropdown (Track B1(e),
+ * The three-column Filters / Group By / Favorites dropdown ( (e),
  * Odoo reference screenshot 15). Built as a complete
  * primitive in B1 but NOT mounted on any B1 page — every current Manager
  * surface is the honest M-P1 foundation screen with no list to filter or
  * group, and rendering a live-looking search/filter box over no data would
- * itself be a soft untruth. B3's list views are the first real consumer.
+ * itself be a soft untruth. the list views are the first real consumer.
  *
  * Columns are OMITTED, not empty-rendered, when a surface has nothing to
  * offer them:
  * - **Group By** is absent on most Nimbus list endpoints (they cannot
- *   group server-side) — pass no `groupBy` and the column disappears.
+ * group server-side) — pass no `groupBy` and the column disappears.
  * - **Favorites** (NG-11/OD-7): Nimbus has no saved-view/filter concept in
- *   the API. When `favorites` is supplied it is understood to be
- *   **localStorage-only** and the column says so explicitly — this
- *   component never calls a save-search endpoint, because none exists.
+ * the API. When `favorites` is supplied it is understood to be
+ * **localStorage-only** and the column says so explicitly — this
+ * component never calls a save-search endpoint, because none exists.
  */
 export type ManagerSearchFilterOption = {
   key: string;

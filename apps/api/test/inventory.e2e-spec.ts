@@ -54,7 +54,7 @@ describe('Inventory (e2e)', () => {
       me.body.branches?.[0]?.id ||
       me.body.memberships?.[0]?.branchId;
 
-    // Create a test inventory item via recipes endpoint (M8)
+    // Create a test inventory item via recipes endpoint
     const itemRes = await request(app.getHttpServer())
       .post('/api/inventory/items')
       .set('Authorization', `Bearer ${ownerToken}`)

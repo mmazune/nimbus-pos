@@ -44,7 +44,7 @@ export type OrderLineModel = {
   soldOutAt?: string;
   /** Refused at Send: not enough in stock to make it (T9 BLOCK). */
   noStock?: boolean;
-  /** T11: given away, not charged: "On the house" or "Staff meal, …". */
+  /** Given away, not charged: "On the house" or "Staff meal, …". */
   given?: string;
   /** Held back (starters now, mains later): Send skips it until it is fired. */
   held?: boolean;
@@ -69,7 +69,7 @@ export type OrderModel = {
   /** Discount taken off the bill (approved discounts only; the server keeps the sum). */
   discountMinor: Minor;
   lines: OrderLineModel[];
-  /** T6: what the signed-in person may do to this order now; null when the answer carried none. */
+  /** What the signed-in person may do to this order now; null when the answer carried none. */
   allowedActions: string[] | null;
 };
 
@@ -105,7 +105,7 @@ type ApiLine = {
   metadata?: {
     selectedModifiers?: ApiChoiceMeta[];
     servingLabel?: string;
-    /** T9: an open item's own name; a line given away (on the house, staff meal); a changed price. */
+    /** An open item's own name; a line given away (on the house, staff meal); a changed price. */
     openItem?: { name?: string | null } | null;
     given?: { kind?: string | null; forWhom?: string | null } | null;
   } | null;
@@ -300,7 +300,7 @@ export async function getOrder(ctx: Ctx, orderId: string): Promise<OrderModel> {
   return mapOrder(await apiRequest<ApiOrder>(`/api/pos/orders/${orderId}`, ctx));
 }
 
-/** T14 phase 4: the Idempotency-Key header, when the write has one (T13 accepts it on every order write). */
+/** The Idempotency-Key header, when the write has one (T13 accepts it on every order write). */
 export function keyed(key?: string | null): Record<string, string> | undefined {
   return key ? { "Idempotency-Key": key } : undefined;
 }
@@ -311,7 +311,7 @@ export async function createOrder(ctx: Ctx, tableId: string, key?: string | null
   );
 }
 
-/** T14: the body of an added line, the same bytes on every resend (a held line keeps its `takenAt`). */
+/** The body of an added line, the same bytes on every resend (a held line keeps its `takenAt`). */
 export function addLineBody(line: OrderLineModel, takenAt?: string | null) {
   const meta = choicesMeta(line);
   return {
@@ -347,11 +347,11 @@ export async function deleteLine(ctx: Ctx, orderId: string, serverId: string): P
   await apiRequest(`/api/pos/orders/${orderId}/items/${serverId}`, { ...ctx, method: "DELETE" });
 }
 
-/** A line Send could not send (T2): its item sold out, or fewer left than asked for. */
+/** A line Send could not send: its item sold out, or fewer left than asked for. */
 export type SkippedLine = {
   name: string;
   quantity: number;
-  /** NO_STOCK: a block-mode item the store cannot make (T9). */
+  /** NO_STOCK: a block-mode item the store cannot make. */
   reason: "SOLD_OUT" | "NOT_ENOUGH_LEFT" | "NO_STOCK" | string;
   left?: number | null;
   /** The saved line the server refused to send (it stays on the order, not sent). */
@@ -470,7 +470,7 @@ export async function askForDiscount(ctx: Ctx, orderId: string, percent: number,
   return res?.status ?? "PENDING";
 }
 
-/** T14 phase 2: what T13's void-request and discount-request answer (an approval request). */
+/** What the void-request and discount-request answer (an approval request). */
 export type AskedRequest = {
   id: string;
   number?: string | null;
@@ -595,7 +595,7 @@ export async function setTableStatus(ctx: Ctx, tableId: string, status: TableSta
  * Another waiter's lines, as the kitchen sees them. The order read refuses a waiter
  * (`assertWaiterOrderOwnership`), but `pos:kds:read` lists every ticket with its
  * order lines; this keeps the lines of one order. Sent lines only (unsent lines
- * have no ticket). Stopgap until a waiter-readable order view exists (T2).
+ * have no ticket). Stopgap until a waiter-readable order view exists.
  */
 export async function linesFromKitchen(ctx: Ctx, orderId: string): Promise<OrderLineModel[]> {
   type Item = {
@@ -673,7 +673,7 @@ export async function takeOverWithSupervisorPin(ctx: Ctx, orderId: string, pin: 
   }
 }
 
-// ── Hold and fire (T2 E5): starters now, mains later ──
+// ── Hold and fire: starters now, mains later ──
 
 export async function holdLine(ctx: Ctx, orderId: string, itemId: string, held: boolean) {
   return apiRequest(`/api/pos/orders/${orderId}/lines/${itemId}/hold`, { ...ctx, method: "POST", body: { held } });
@@ -690,7 +690,7 @@ export async function undoFire(ctx: Ctx, orderId: string, fireId: string) {
   return apiRequest(`/api/pos/orders/${orderId}/fire/${fireId}/undo`, { ...ctx, method: "POST", body: {} });
 }
 
-// ── T8 phase 3: paying by reference, shares, the receipt, the printed bill ──
+// ── paying by reference, shares, the receipt, the printed bill ──
 
 export type ReferencePayResult = { remainingMinor: Minor; autoSettled: boolean; verification: string | null };
 

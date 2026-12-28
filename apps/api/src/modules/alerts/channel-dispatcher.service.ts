@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { AlertChannel } from '@prisma/client';
 
 /**
- * M40 — Channel Dispatcher
+ * Channel Dispatcher
  *
  * Provider-agnostic abstraction over EMAIL / SMS / SLACK delivery.
  *

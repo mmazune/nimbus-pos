@@ -34,7 +34,7 @@ export class PinApprovalDto extends DecideApprovalDto {
 type Me = { id: string; permissions?: string[] };
 
 /**
- * T6 — requests for approval. Anyone signed in may read their own (`?scope=mine`) and hand
+ * Requests for approval. Anyone signed in may read their own (`?scope=mine`) and hand
  * their device to an approver (`/pin`); the service decides who may answer by level.
  */
 @Controller('approval-requests')

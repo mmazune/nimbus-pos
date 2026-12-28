@@ -4,7 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
-describe('Franchise Analytics (M38.1) – E2E', () => {
+describe('Franchise Analytics – E2E', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let ownerToken: string;

@@ -20,7 +20,7 @@ const run = (max: string | null) => {
   return allocateOrderNumber(tx as never, 'branch-1').then((n) => ({ n, tx, queries }));
 };
 
-describe('allocateOrderNumber (H1F)', () => {
+describe('allocateOrderNumber', () => {
   it('starts at ORD-000001 for an empty branch or one with no ORD- numbers', async () => {
     expect((await run(null)).n).toBe('ORD-000001');
   });

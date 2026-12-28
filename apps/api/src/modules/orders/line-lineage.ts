@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 /**
- * T13 (RT9 F1, F9): a sent line's stock is taken once, as SALE rows on the line that was sent
+ * A sent line's stock is taken once, as SALE rows on the line that was sent
  * (its "stock root"). A part split, moved or voided off it later is a new line with no SALE rows
  * of its own; it names its root in `metadata.stockFrom` (older void parts name it in
  * `voidedFrom`). A "not made" void gives back its share of the root's rows over the whole

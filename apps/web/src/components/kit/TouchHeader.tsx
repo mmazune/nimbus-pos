@@ -78,7 +78,7 @@ export type SlimHeaderProps = {
 };
 
 /**
- * The slim navy header of the screens before anyone is signed in (Lock-PIN, PIN-Set-Own; T7
+ * The slim navy header of the screens before anyone is signed in (Lock-PIN, PIN-Set-Own
  * decision 1): the mark, the venue and the terminal, the time. No sections, no lock.
  */
 export function SlimHeader({ title, context, end }: SlimHeaderProps) {

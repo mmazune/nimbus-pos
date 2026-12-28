@@ -1,5 +1,5 @@
 /**
- * T13 phase 4 — an 80 mm receipt as a real PDF, with no new dependency.
+ * An 80 mm receipt as a real PDF, with no new dependency.
  *
  * A single page 80 mm wide (226.77 pt) and as tall as its lines, in the built-in Courier font
  * (every PDF reader has it; nothing is embedded). Lines are plain text in a monospaced grid of
@@ -76,7 +76,7 @@ export function pdf80mm(lines: string[], title: string): Buffer {
   return Buffer.from(body, 'latin1');
 }
 
-/** "Name ......... 18,000" fitted to the 32-character line. */
+/** "Name......... 18,000" fitted to the 32-character line. */
 export function row(left: string, right: string, width = CHARS_PER_LINE): string {
   const r = right.slice(0, width);
   const room = Math.max(1, width - r.length - 1);

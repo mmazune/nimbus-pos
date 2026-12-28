@@ -4,7 +4,7 @@ import { VendorPaymentStatus } from '@prisma/client';
 import { MAX_ACCOUNTING_LIST_PAGE_SIZE } from '../../../common/pagination';
 
 /**
- * B5-F2 (backend gap batch 3): `status` was a raw `@Query()` string handed
+ * F2 (backend gap batch 3): `status` was a raw `@Query()` string handed
  * straight to Prisma — same unvalidated-enum-filter class as `ar/invoices`.
  */
 export class ListApPaymentsQueryDto {
@@ -22,7 +22,7 @@ export class ListApPaymentsQueryDto {
   @Min(0)
   skip?: number;
 
-  /** B5-F3 (backend gap batch 3): previously unbounded. */
+  /** F3 (backend gap batch 3): previously unbounded. */
   @IsOptional()
   @Type(() => Number)
   @IsInt()

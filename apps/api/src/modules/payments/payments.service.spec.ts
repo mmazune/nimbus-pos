@@ -6,7 +6,7 @@ import { MtnAdapter } from './adapters/mtn.adapter';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Decimal } from '@prisma/client/runtime/library';
 import { NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
-// T13: the day lock (RT9 F5) and the payment guards (F8) are proven against the database in
+// The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
   assertDayOpen: jest.fn().mockResolvedValue(undefined),
@@ -35,7 +35,7 @@ describe('PaymentsService', () => {
       order: {
         findFirst: jest.fn(),
         update: jest.fn(),
-        // E1 — the close door
+        // The close door
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         count: jest.fn().mockResolvedValue(0),
         findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'order-1', status: 'CLOSED' }),
@@ -48,7 +48,7 @@ describe('PaymentsService', () => {
       },
       table: {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
-        // T2 phase 2: no table joined to this one, and it is not a tab
+        // No table joined to this one, and it is not a tab
         findMany: jest.fn().mockResolvedValue([]),
         findUniqueOrThrow: jest
           .fn()
@@ -174,7 +174,7 @@ describe('PaymentsService', () => {
     expect(result.changeDue).toBe('20.00');
   });
 
-  // ── E1 part c — pay with change, and the payable gate ──
+  // ── part c — pay with change, and the payable gate ──
 
   describe('E1 pay with change', () => {
     const openOrder = (total: number, status = 'SERVED') => ({
@@ -1319,7 +1319,7 @@ describe('PaymentsService', () => {
       meta,
     );
 
-    // E1 — the order's close audit row is written by the close door, inside the transaction
+    // The order's close audit row is written by the close door, inside the transaction
     expect(prisma.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         action: 'ORDER_PAID_AND_CLOSED',

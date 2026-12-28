@@ -361,8 +361,8 @@ describe('PublicCommerceService', () => {
         });
     });
 
-    // ── M39.2 — Booking settings persistence ──
-    describe('updateBookingSettings (M39.2)', () => {
+    // ── Booking settings persistence ──
+    describe('updateBookingSettings', () => {
         it('persists settings into PublicProfile.metadata.bookingSettings and audits', async () => {
             prisma.publicProfile.upsert.mockResolvedValue({ id: 'prof-1' });
             const settings = { requireDeposit: true, maxPartySize: 12, holdMinutes: 15 };
@@ -387,8 +387,8 @@ describe('PublicCommerceService', () => {
         });
     });
 
-    // ── M39.2 — Event capacity / pricing flows ──
-    describe('updateEventCapacity (M39.2)', () => {
+    // ── Event capacity / pricing flows ──
+    describe('updateEventCapacity', () => {
         it('refuses to drop capacity below bookedCount', async () => {
             prisma.publicEvent.findFirst.mockResolvedValue({ ...EVENT, capacity: 50, bookedCount: 30 });
             await expect(
@@ -408,7 +408,7 @@ describe('PublicCommerceService', () => {
         });
     });
 
-    describe('updateEventPricing (M39.2)', () => {
+    describe('updateEventPricing', () => {
         it('audits pricing change', async () => {
             prisma.publicEvent.findFirst.mockResolvedValue(EVENT);
             prisma.publicEvent.update.mockResolvedValue({ ...EVENT, isFree: false, priceAmount: 25 });

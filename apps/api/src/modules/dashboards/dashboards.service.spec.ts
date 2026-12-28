@@ -264,9 +264,9 @@ describe('DashboardsService', () => {
     /**
      * Controlled fixture reproducing the live inversion.
      * subtotal 28,107,000 (ex-tax) · tax 5,059,260 · discount 152,160
-     *   → total = 28,107,000 + 5,059,260 - 152,160 = 33,014,100
+     * → total = 28,107,000 + 5,059,260 - 152,160 = 33,014,100
      * Before the fix: grossSales = 28,107,000 and netSales = 33,014,100 → net > gross.
-     * After the fix:  grossSales = 33,014,100 and netSales = 27,954,840 (= gross - tax).
+     * After the fix: grossSales = 33,014,100 and netSales = 27,954,840 (= gross - tax).
      */
     const SUBTOTAL = new Decimal(28107000);
     const TAX = new Decimal(5059260);

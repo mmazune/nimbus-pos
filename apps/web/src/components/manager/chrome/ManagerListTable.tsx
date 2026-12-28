@@ -6,7 +6,7 @@ import { operationalIcons, operationalIconSizes, operationalIconWeights } from "
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The Odoo **C4 list view** rebuilt natively (Track B3, reference screenshot
+ * The Odoo **C4 list view** rebuilt natively (, reference screenshot
  * `05-invoices-list-view.jpg`): a dense header row, right-aligned numerics, a
  * status pill column, an **optional-column gear at the far right of the header**,
  * and a column-totals row where — and only where — a total can be computed
@@ -15,12 +15,12 @@ import { cn } from "@/lib/utils/cn";
  * Deliberately **NOT** cloned from the reference:
  *
  * - The **leading checkbox column.** Odoo's exists to drive bulk actions.
- *   Nimbus has no bulk action on any Manager surface, so a checkbox column would
- *   be furniture that promises a capability the product does not have. The
- *   roadmap says "only if a bulk action actually exists — otherwise omit"; it
- *   does not, so it is omitted.
+ * Nimbus has no bulk action on any Manager surface, so a checkbox column would
+ * be furniture that promises a capability the product does not have. The
+ * roadmap says "only if a bulk action actually exists — otherwise omit"; it
+ * does not, so it is omitted.
  * - **Inline editing.** Every B3 list is oversight or review; rows open a
- *   read-only record or a confirmed decision, never an editable cell.
+ * read-only record or a confirmed decision, never an editable cell.
  *
  * Column totals take a `total()` function per column rather than summing
  * automatically: only the caller knows whether a column's sum is meaningful and

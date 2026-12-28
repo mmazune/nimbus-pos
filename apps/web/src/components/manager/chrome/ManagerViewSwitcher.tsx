@@ -3,7 +3,7 @@ import type { OperationalIconName } from "@/components/pos-shell/role-icons";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The control panel's right-hand **view switcher** (Track B3, reference
+ * The control panel's right-hand **view switcher** (, reference
  * screenshots `05`/`12`: the list / kanban / calendar / graph / pivot button
  * group at the far right).
  *

@@ -49,7 +49,7 @@ export type CreateCashierRefundInput = {
   amount: string;
   reason: string;
   provider?: string;
-  /** J1 (RF S16): the network's reference for a mobile-money send, up to 64 characters. */
+  /** The network's reference for a mobile-money send, up to 64 characters. */
   reference?: string;
   metadata?: Record<string, unknown>;
 };

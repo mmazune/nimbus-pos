@@ -24,7 +24,7 @@ export function initialsOf(name: string): string {
 }
 
 /**
- * T2 phase 1 (E2) part a — the waiter's whole menu in one call.
+ * T2 phase 1 part a — the waiter's whole menu in one call.
  * `version` is a hash of the answer itself (no clock in it), so it changes exactly when
  * something in the answer would.
  */

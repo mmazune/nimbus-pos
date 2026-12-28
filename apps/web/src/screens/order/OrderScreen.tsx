@@ -84,7 +84,7 @@ export type SheetState =
   | { kind: "orders" }
   | { kind: "takeover" }
   | { kind: "soldOut"; item: MenuItem }
-  /** T14 phase 2: a supervisor's PIN on this device, for what this person just asked. */
+  /** A supervisor's PIN on this device, for what this person just asked. */
   | { kind: "askPin"; requestId: string; summary: string; facts: PinFact[] }
   | null;
 
@@ -104,7 +104,7 @@ export function changedWords(printedAt: string | null, printedTotal: string | nu
   return `${head} ${said.join(", ")}${added.length > 3 ? ` and ${added.length - 3} more` : ""} ${one ? "was" : "were"} added at ${timeOf(last)}.`;
 }
 
-/** T14: the facts the PIN pad shows for a void or discount request (drawing Supervisor-PIN-Pad). */
+/** The facts the PIN pad shows for a void or discount request (drawing Supervisor-PIN-Pad). */
 export function askFacts(r: Pick<ApprovalRequest, "kind" | "payload" | "amount">): PinFact[] {
   const p = (r.payload ?? {}) as Record<string, unknown>;
   const ugx = (v: unknown) => {
@@ -163,7 +163,7 @@ export function OrderScreen(props: OrderScreenProps) {
   const serverActions = session.order?.allowedActions ?? null;
   const rights = useMemo(() => withAllowedActions(baseRights, session.order ? serverActions : null), [baseRights, serverActions, session.order]);
   const menuQ = useMenu(ctx);
-  // T11: happy-hour prices that are on now (re-read every minute, so a window that opens or ends shows).
+  // Happy-hour prices that are on now (re-read every minute, so a window that opens or ends shows).
   const happyQ = useQuery({
     queryKey: ["order-screen", "happy-hours", branchId],
     enabled: Boolean(ctx),
@@ -187,7 +187,7 @@ export function OrderScreen(props: OrderScreenProps) {
   const [sheet, setSheet] = useState<SheetState>(null);
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
-  // T11: the service charge, the tip switch and any pending mobile money, read when paying.
+  // The service charge, the tip switch and any pending mobile money, read when paying.
   const payExtrasQ = useQuery({
     queryKey: ["order-screen", "pay-extras", branchId, session.order?.id],
     enabled: Boolean(ctx && paying && session.order?.id),
@@ -196,7 +196,7 @@ export function OrderScreen(props: OrderScreenProps) {
   });
   const [refundOpen, setRefundOpen] = useState(false);
   const [paidDone, setPaidDone] = useState(false);
-  // T8 phase 3: the shares a split recorded, read when payment opens (they live on the order's metadata).
+  // The shares a split recorded, read when payment opens (they live on the order's metadata).
   const rawQ = useQuery({
     queryKey: ["order-screen", "raw", branchId, session.order?.id],
     enabled: Boolean(ctx && paying && session.order?.id),
@@ -205,7 +205,7 @@ export function OrderScreen(props: OrderScreenProps) {
   });
   const shares = useMemo(() => sharesOf(rawQ.data), [rawQ.data]);
   const [billAsked, setBillAsked] = useState(false);
-  // T14 phase 3: the server's printed bill (number, version, "changed") for this order.
+  // The server's printed bill (number, version, "changed") for this order.
   const billQ = useQuery({
     queryKey: ["order-screen", "bill-state", branchId, session.order?.id],
     enabled: Boolean(ctx && session.order?.id),
@@ -215,7 +215,7 @@ export function OrderScreen(props: OrderScreenProps) {
   });
   const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<string | null>(null);
-  // T14 phase 2: what this person asked a supervisor for on this order, and the answer arriving.
+  // What this person asked a supervisor for on this order, and the answer arriving.
   const mayOnlyAsk = !(user?.permissions ?? []).includes("pos:order:item:void") || !(user?.permissions ?? []).includes("pos:discount:approve");
   const asks = useMyAsks(ctx, session.order?.id ?? null, mayOnlyAsk);
   const askAttempt = useAttemptKey();
@@ -299,7 +299,7 @@ export function OrderScreen(props: OrderScreenProps) {
   const summary = session.summary;
   const hasSent = session.lines.some((l) => l.state !== "unsent");
   const localUnsent = session.lines.filter((l) => l.state === "unsent" && !l.serverId);
-  // T8: an existing order still loading shows no filled button (a disabled Send would flash on a
+  // An existing order still loading shows no filled button (a disabled Send would flash on a
   // closed bill whose list holds no SEND).
   const filled = (orderId || session.summary) && session.status === "loading" ? "none" : filledAction(rights, session.unsentCount, hasSent, readOnly);
 
@@ -330,7 +330,7 @@ export function OrderScreen(props: OrderScreenProps) {
 
   const pick = useCallback(
     async (item: MenuItem, pickedServing: MenuServing | null) => {
-      // T11: T9 prices a happy hour only on a line sent without a serving, so an item on happy hour
+      // T9 prices a happy hour only on a line sent without a serving, so an item on happy hour
       // (sold as one thing) goes without its one serving and is charged what its tile says.
       const serving = item.happyUntil && item.servings.length <= 1 ? null : pickedServing;
       // A grey item says why and since when (and offers "We have it" to those who may).
@@ -447,7 +447,7 @@ export function OrderScreen(props: OrderScreenProps) {
   // Print bill: the terminal's own print dialog prints the order as shown. On the waiter's
   // own table the bill request is also recorded; on another waiter's table the API refuses
   // that request to a waiter, so only the print happens (nothing is recorded, and the sheet says so).
-  // T14 phase 3: the bill sheet prints through T13 (a numbered, versioned bill on the station's
+  // The bill sheet prints through T13 (a numbered, versioned bill on the station's
   // queue); on the waiter's own table the bill request is recorded too, as before.
   const printBill = async () => {
     if (!order) return;
@@ -1055,7 +1055,7 @@ export function OrderScreen(props: OrderScreenProps) {
       onFire={readOnly || !rights.canOrder ? undefined : () => void doFire()}
       onSend={doSend}
       onPrintBill={printBill}
-      // T11: a paid bill offers no Print bill (Pay-Paid finding); the receipt is on the pay pane. T14: nor
+      // A paid bill offers no Print bill (Pay-Paid finding); the receipt is on the pay pane. T14: nor
       // does a changed bill while paying: the banner prints its next version (one print button).
       printAllowed={rights.canRequestBill && !paidDone && !(paying && billQ.data?.changed)}
       onTakePayment={() => setPaying(true)}

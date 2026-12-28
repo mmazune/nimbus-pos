@@ -1,16 +1,16 @@
 /**
- * T11 phase 4 — the money exceptions a table can take (07 "Sensitive actions": flexible, but never
+ * The money exceptions a table can take (07 "Sensitive actions": flexible, but never
  * silent), as steps inside the table actions sheet (never a sheet from a sheet). No drawing exists
  * for the first three, so each is a kit sheet with one filled button (T11 decision 12):
  *
- *   Open item     a name and a price; a waiter adds it up to the venue's cap, above it a supervisor
- *                 types their PIN on this screen (the server answers NEEDS_SUPERVISOR_PIN with the cap).
- *   Change price  one line, the new price and why, always with a supervisor's PIN.
- *   On the house  one line, given away with a reason (supervisor, manager); a staff meal also names
- *   Staff meal    who ate it. Neither is a discount.
- *   Walk-out      the manager closes an unpaid table with a reason; what was left is its own total.
- *                 This one has a drawing (Walk-Out, Walk-Out-Phone) and is built to it; the manager
- *                 reaches it from T10's floor, which mounts this order screen.
+ * Open item a name and a price; a waiter adds it up to the venue's cap, above it a supervisor
+ * types their PIN on this screen (the server answers NEEDS_SUPERVISOR_PIN with the cap).
+ * Change price one line, the new price and why, always with a supervisor's PIN.
+ * On the house one line, given away with a reason (supervisor, manager); a staff meal also names
+ * Staff meal who ate it. Neither is a discount.
+ * Walk-out the manager closes an unpaid table with a reason; what was left is its own total.
+ * This one has a drawing (Walk-Out, Walk-Out-Phone) and is built to it; the manager
+ * reaches it from the floor, which mounts this order screen.
  *
  * Each is recorded by the server with who, why and the amounts, and shows on the Exceptions report.
  */

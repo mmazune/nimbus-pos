@@ -6,12 +6,12 @@
  * invalidates. C2 is read-only — mutation invalidation is defined in C3.
  *
  * Domains:
- *  - floor            : the shared Floor snapshot (tables + orders + reservations)
- *  - tableBills       : bounded order list for ONE selected table
- *  - orderDetail      : canonical order detail for ONE selected bill
- *  - orderPayments    : canonical payment summary for ONE selected bill
- *  - findBills        : bounded Find-bill search results
- *  - findBillDirect   : exact order-id direct lookup fallback
+ * - floor : the shared Floor snapshot (tables + orders + reservations)
+ * - tableBills : bounded order list for ONE selected table
+ * - orderDetail : canonical order detail for ONE selected bill
+ * - orderPayments : canonical payment summary for ONE selected bill
+ * - findBills : bounded Find-bill search results
+ * - findBillDirect : exact order-id direct lookup fallback
  */
 export const cashierBillQueryKeys = {
   floor: (branchId: string | null | undefined) => ["cashier", "floor", branchId] as const,

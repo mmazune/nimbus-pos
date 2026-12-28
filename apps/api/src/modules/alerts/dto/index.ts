@@ -13,7 +13,7 @@ import {
     MaxLength,
 } from 'class-validator';
 
-// ── M40 enums (string unions kept loose so tests don't need Prisma client) ──
+// ── enums (string unions kept loose so tests don't need Prisma client) ──
 
 export const ALERT_RULE_TYPES = [
     'LOW_STOCK',

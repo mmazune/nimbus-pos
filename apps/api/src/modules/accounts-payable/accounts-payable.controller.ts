@@ -72,7 +72,7 @@ export class AccountsPayableController {
     });
   }
 
-  // BG6 — AP supplier detail (closes BG0 missing route).
+  // AP supplier detail (closes BG0 missing route).
   @Get('suppliers/:id')
   @Permissions('accounting:ap:bill:read')
   async getSupplier(@Request() req: any, @Param('id') supplierId: string) {

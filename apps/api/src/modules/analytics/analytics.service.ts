@@ -87,7 +87,7 @@ export class AnalyticsService {
       metadata: {
         code: dto.code,
         type: dto.type,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -136,7 +136,7 @@ export class AnalyticsService {
       entityId: ruleId,
       metadata: {
         changes: Object.keys(dto),
-        // C-28: see anomaly-rule.create above.
+        // See anomaly-rule.create above.
         branchId: rule.branchId ?? null,
       },
       ipAddress: meta.ipAddress,
@@ -269,7 +269,7 @@ export class AnalyticsService {
       entityId: anomalyId,
       metadata: {
         previousStatus: anomaly.status,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,
@@ -328,7 +328,7 @@ export class AnalyticsService {
       entityId: anomalyId,
       metadata: {
         previousStatus: anomaly.status,
-        // C-28: see anomaly-event.acknowledge above.
+        // See anomaly-event.acknowledge above.
         branchId: ctx.branchId,
       },
       ipAddress: meta.ipAddress,
@@ -486,7 +486,7 @@ export class AnalyticsService {
       metadata: {
         key: threshold.key,
         changes: Object.keys(dto),
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: threshold.branchId ?? null,
@@ -547,7 +547,7 @@ export class AnalyticsService {
       metadata: {
         rulesEvaluated: rules.length,
         results,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: ctx.branchId,

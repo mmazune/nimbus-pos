@@ -232,10 +232,10 @@ describe('Rights (step 4)', () => {
     expect([403, 404]).toContain(r.status);
   });
 
-  // K4 part 5 replaced T6's D8 ("no role holds them"): the billing, franchise, developer,
+  // K4 part 5 replaced the D8 ("no role holds them"): the billing, franchise, developer,
   // merchant and support keys now have the holders 10-people-and-access §6 rules (RIGHTS_RULINGS),
-  // and the ops keys still have none (K4 D5). Each key is held by exactly its ruled roles.
-  it('D8 (K4): billing, franchise, developer, merchant and support keys are held only as ruled; ops keys by no one', async () => {
+  // and the ops keys still have none. Each key is held by exactly its ruled roles.
+  it('D8: billing, franchise, developer, merchant and support keys are held only as ruled; ops keys by no one', async () => {
     const rows = await w.prisma.$queryRaw<{ action: string; role: string }[]>`
       SELECT DISTINCT p.action, r.name AS role FROM role_permissions rp
       JOIN permissions p ON p.id = rp.permission_id JOIN roles r ON r.id = rp.role_id

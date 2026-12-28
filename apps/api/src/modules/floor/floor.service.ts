@@ -140,7 +140,7 @@ export class FloorService {
       throw new ConflictException(`Table label "${dto.label}" already exists in this branch`);
     }
 
-    // T13 (RT9 F28): under the branch's tables lock (as bulk add and put-away), and only into an
+    // Under the branch's tables lock (as bulk add and put-away), and only into an
     // area that is not put away.
     const table = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;

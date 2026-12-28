@@ -1,7 +1,7 @@
 import type { ManagerSafeEmployee, ManagerStaffIdentity } from "./staff-projection";
 
 /**
- * Manager Staff — the projected shapes the UI is allowed to see (Track B3).
+ * Manager Staff — the projected shapes the UI is allowed to see.
  *
  * There is deliberately no `*Api` type for the leave / shift-swap / quick-pin
  * responses. Those payloads carry PII that must never be modelled as something
@@ -118,7 +118,7 @@ export type ManagerOnboardResult = {
 };
 
 /**
- * Credential (password) reset — Track B6.7. Never carries a token value; the
+ * Credential (password) reset. Never carries a token value; the
  * plaintext exists for exactly one instant server-side and is never returned
  * to any Manager-facing response.
  */

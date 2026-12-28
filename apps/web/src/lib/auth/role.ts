@@ -75,7 +75,7 @@ export function isManagerCompatible(user: AuthMeResponse | null) {
   });
 }
 
-/** Chef and bartender (T5): the kitchen and bar screen, on their own stations. */
+/** Chef and bartender: the kitchen and bar screen, on their own stations. */
 const KITCHEN_COMPATIBLE_JOB_ROLES = new Set(["CHEF", "BARTENDER"]);
 
 export function isKitchenCompatible(user: AuthMeResponse | null) {

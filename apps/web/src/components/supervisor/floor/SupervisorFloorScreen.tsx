@@ -221,7 +221,7 @@ export function SupervisorFloorScreen() {
 
       {(selectedTable || requestedOrderId) && !invalidSelectedTable && (!isResolvingSelectedTable || requestedOrderId) ? (
         <OrderScreen
-          // RF S11: keyed on the order when one is shown, so resolving its table does not mount it a
+          // Keyed on the order when one is shown, so resolving its table does not mount it a
           // second time (which dropped an open Refund sheet); a table without an order keys on the table.
           key={requestedOrderId ?? selectedTable?.id ?? "none"}
           role="supervisor"

@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * M40 — Alerts + Digests + Real-Time Owner Views — e2e
+ * Alerts + Digests + Real-Time Owner Views — e2e
  *
  * Requires seeded DB with M40 permissions, alert channels, alert rules,
  * and at least one DigestSchedule (see seed.ts seedAlertsData).

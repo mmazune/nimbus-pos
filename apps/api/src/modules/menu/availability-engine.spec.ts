@@ -11,7 +11,7 @@ const base = {
   byUserId: 'u1',
 };
 
-describe('availabilityView (T2 phase 1)', () => {
+describe('availabilityView', () => {
   it('no row is available with no number', () => {
     expect(availabilityView(null)).toMatchObject({ state: 'AVAILABLE', left: null, lowAt: 5 });
   });

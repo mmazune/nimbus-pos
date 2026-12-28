@@ -1,12 +1,12 @@
 /**
- * T8 phase 5 — Receive a delivery (drawings Store-Receive, Store-Receive-Phone): the supplier, then
+ * Receive a delivery (drawings Store-Receive, Store-Receive-Phone): the supplier, then
  * each line as it comes off the van — the item, how much, the price on the invoice. The server
  * answers each line's outcome: in full, short of the order, or dearer (more than 10% over the last
  * price), which goes on the accountant's Cost changed list.
  *
  * Left out (T8 decision 21): picking the purchase order the delivery answers — no route lists open
  * purchase orders yet, so a delivery is received against its supplier, and "short of the order"
- * shows only when the server has an order to compare. Listed for T9.
+ * shows only when the server has an order to compare. Listed.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";

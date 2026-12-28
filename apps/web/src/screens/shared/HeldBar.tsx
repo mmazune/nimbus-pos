@@ -1,5 +1,5 @@
 /**
- * T14 phase 4 — "Not connected" (drawings Offline-Held, Offline-Held-Phone), and the sender of
+ * "Not connected" (drawings Offline-Held, Offline-Held-Phone), and the sender of
  * orders held on this terminal.
  *
  * The line is down when the API does not answer (lib/api/client signals it on every call); while

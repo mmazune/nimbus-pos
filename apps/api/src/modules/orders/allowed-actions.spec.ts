@@ -14,9 +14,9 @@ const waiter = {
   permissions: ['pos:orders:write'],
 };
 
-describe('allowedActions (T6)', () => {
+describe('allowedActions', () => {
   it('a waiter on her own sent order: add and print, nothing about money', () => {
-    // T13 phase 1: and she may ASK for a void or a discount (a supervisor answers).
+    // And she may ASK for a void or a discount (a supervisor answers).
     expect(allowedActions(order(), waiter)).toEqual([
       'ADD_ITEMS',
       'PRINT_BILL',
@@ -25,7 +25,7 @@ describe('allowedActions (T6)', () => {
       'REQUEST_DISCOUNT',
     ]);
   });
-  it('T13: a waiter may not ask on a bill that has money on it', () => {
+  it('a waiter may not ask on a bill that has money on it', () => {
     expect(allowedActions(order({ paidCount: 1 }), waiter)).not.toContain('REQUEST_VOID_LINE');
     expect(allowedActions(order({ paidCount: 1 }), waiter)).not.toContain('REQUEST_DISCOUNT');
   });

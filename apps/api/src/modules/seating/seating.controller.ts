@@ -31,7 +31,7 @@ import {
   UpdateAreaDto,
 } from './dto/seating.dto';
 
-/** T2 phase 2 (E3): areas, tabs, and moving people around. */
+/** Areas, tabs, and moving people around. */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()

@@ -14,25 +14,25 @@ import type {
 } from "./reports-types";
 
 /**
- * Manager Reports — request layer (Track B4).
+ * Manager Reports — request layer.
  *
  * Four rules, the same shape as `operations-api.ts`:
  *
  * 1. **Bounded, always.** `/api/reports` has `@Min(1)` and **no `@Max`** on
- *    `pageSize` and no service clamp (MP0-11 / C-12), so every call here sends
- *    one constant page size that never comes from user input.
+ * `pageSize` and no service clamp (MP0-11 / C-12), so every call here sends
+ * one constant page size that never comes from user input.
  * 2. **Branch-scoped, always.** Every request passes `branchId` →
- *    `X-Branch-Id`. The list endpoint really is branch-scoped; `GET /reports/:id`
- *    and the download are **org-scoped only** (MP0-12, re-verified live for B4:
- *    a Tapas run returned 200 under a Rooftop header), so this module ALSO
- *    re-checks the run's own `branchId` at the boundary — see `getManagerReportRun`.
+ * `X-Branch-Id`. The list endpoint really is branch-scoped; `GET /reports/:id`
+ * and the download are **org-scoped only** (MP0-12, re-verified live for B4:
+ * a Tapas run returned 200 under a Rooftop header), so this module ALSO
+ * re-checks the run's own `branchId` at the boundary — see `getManagerReportRun`.
  * 3. **Projected at the boundary**, so a summary shape the UI has not been
- *    taught about cannot leak into state or the cache unexamined.
+ * taught about cannot leak into state or the cache unexamined.
  * 4. **No file is ever built in the browser.** The CSV download streams the
- *    server's own bytes via `response.blob()`. There is no `new Blob([...])`
- *    over client data anywhere in the Manager tree, and the B4 assertion script
- *    proves it — a client-synthesised CSV would be a fabricated artifact
- *    wearing a real filename.
+ * server's own bytes via `response.blob()`. There is no `new Blob([...])`
+ * over client data anywhere in the Manager tree, and the B4 assertion script
+ * proves it — a client-synthesised CSV would be a fabricated artifact
+ * wearing a real filename.
  */
 
 /** One page size for the run history. */
@@ -42,7 +42,7 @@ export const MANAGER_REPORTS_PAGE_SIZE = 25;
  * The catalog is NOT fetched here.
  *
  * `GET /api/reports/catalog` already has exactly one caller in this app —
- * `getManagerReportCatalogRequest` in `lib/manager/api.ts`, which the M-P1
+ * `getManagerReportCatalogRequest` in `lib/manager/api.ts`, which the M
  * readiness strip issues on EVERY Manager page to count ready generators. Adding
  * a second fetcher under a second query key made the Reports catalog page issue
  * the same request twice (measured live: `2x GET /api/reports/catalog` on one
@@ -102,7 +102,7 @@ export async function listManagerReportRuns(
  * ⚠️ **The cross-branch guard is here, not in a component.** The route resolves
  * by `orgId` alone, so a run id belonging to another branch of the same
  * organization returns **200** with that branch's money in it. Reading it under
- * the current branch's heading would be a silent mislabel of the kind B3-D1
+ * the current branch's heading would be a silent mislabel of the kind
  * warned about, so a run whose own `branchId` is not the active branch is
  * rejected at the boundary and never reaches the cache.
  */
@@ -183,7 +183,7 @@ export async function generateManagerReport(
  * Create a CSV export artifact for a run.
  *
  * **CSV is hard-coded and there is no format parameter on this function.**
- * Since C-01 (2026-08-20) the backend returns **501** for `format: PDF` before
+ * Since C-01 the backend returns **501** for `format: PDF` before
  * any artifact row is created, and the catalog advertises `['CSV']` on all 37
  * entries. Making the format a parameter would put a PDF request one caller
  * away; making it a constant means no code path in this app can ask for one.

@@ -5,11 +5,11 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * BG1.1 — Frontline PIN-first onboarding + manager Quick PIN admin (e2e).
+ * Frontline PIN-first onboarding + manager Quick PIN admin (e2e).
  * Runs against the seeded Neon DB. Requires `pnpm db:seed` to have completed
  * (BG1.1 perms `auth:quick-pin:read|write` must be granted to Owner).
  */
-// T6: issuing or resetting a PIN starts a one-time setup; nobody is shown a PIN. The person
+// Issuing or resetting a PIN starts a one-time setup; nobody is shown a PIN. The person
 // (here, the test) types their own PIN with the setup token, the way a new waiter would.
 let t6PinSeq = 0;
 async function setOwnPin(app: INestApplication, pinSetup: { setupToken: string }, len: number) {
@@ -102,7 +102,7 @@ describe('BG1.1 Frontline PIN-first + Quick PIN admin (e2e)', () => {
       expect(res.body.user.hasSyntheticEmail).toBe(true);
       expect(res.body.user.phone).toBe(phone);
       expect(res.body.passwordLogin.enabled).toBe(false);
-      // T6: no PIN in the answer; a one-time setup token instead.
+      // No PIN in the answer; a one-time setup token instead.
       expect(res.body.quickPin.pin).toBeUndefined();
       expect(res.body.quickPin.setupPending).toBe(true);
       expect(res.body.quickPin.pinSetup.setupToken).toMatch(/^pst_/);
@@ -278,7 +278,7 @@ describe('BG1.1 Frontline PIN-first + Quick PIN admin (e2e)', () => {
         })
         .expect(201);
       expect(res.body.authMode).toBe('PIN_PLUS_PASSWORD');
-      // T6: the manager sets no password; the person sets it with the setup token.
+      // The manager sets no password; the person sets it with the setup token.
       expect(res.body.mustChangePassword).toBe(false);
       expect(res.body.passwordLogin.enabled).toBe(true);
       // T15 2b(c): no token in the answer; the person sets the password on a venue till
@@ -351,18 +351,16 @@ describe('BG1.1 Frontline PIN-first + Quick PIN admin (e2e)', () => {
     });
   });
 
-  // ── B3-F1 (permissions cutover, 2026-08-20): branch guard on Quick PIN admin ──
-  //
+  // ── (permissions cutover, 2026-08-20): branch guard on Quick PIN admin ──
   // Before the fix these four routes resolved the target employee by `{ id, orgId }`
   // only. BranchContextGuard proved the CALLER belongs to the X-Branch-Id they sent,
   // but nothing tied the TARGET to it, so an administrator of branch A could read and
   // rotate the Quick PIN of a frontline employee in branch B. Verified live before the
   // fix: 200 on status, disable and enable from a second branch.
-  //
   // These tests are written against a purpose-created employee in a SECOND branch, so
   // they hold regardless of what the demo dataset contains.
 
-  describe('B3-F1 Quick PIN admin branch guard', () => {
+  describe('F1 Quick PIN admin branch guard', () => {
     let otherBranchId: string;
     let sameBranchEmployeeId: string;
     let otherBranchEmployeeId: string;

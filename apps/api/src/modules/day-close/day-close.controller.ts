@@ -39,7 +39,7 @@ export class WalkOutDto {
 type Me = { id: string; permissions?: string[] };
 const ctx = (req: Request) => (req as any).branchContext;
 
-/** T9 phase 4 — closing the day, its loose ends' ways out, and the report book (05-reports.md). */
+/** Closing the day, its loose ends' ways out, and the report book (05-reports.md). */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()

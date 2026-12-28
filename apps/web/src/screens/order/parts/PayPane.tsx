@@ -1,6 +1,6 @@
 /**
  * Take payment (drawings Cashier-Pay; T8 phase 3: Pay-Card, Pay-Mobile-Money, Pay-Mobile-Pending,
- * Pay-Split-Part, Pay-Paid, Pay-Bill-Changed; R7, E1's close route and T6's manual reference).
+ * Pay-Split-Part, Pay-Paid, Pay-Bill-Changed; R7, the close route and the manual reference).
  *
  * Cash may be more than the bill: the change shows before the payment and again, as the server
  * recorded it, after; cash pays what is left in one close. Card and mobile money are taken on the
@@ -8,13 +8,13 @@
  * all that is left, or one share of a split, then the next method for the rest. The last part
  * settles the bill. The paid screen shows the receipt as the server holds it.
  *
- * T11 (T9's money exceptions): the service charge inside the total is named; a tip is recorded at
+ * T11 (the money exceptions): the service charge inside the total is named; a tip is recorded at
  * payment when the venue takes tips, kept apart from the sale; mobile money with no message yet is
  * recorded as pending (the table stays open, the cashier is told), then settled by its code or
  * changed to cash.
  *
  * Left out and listed: paying one share in cash before the rest (the cash close takes the whole
- * remainder); a request sent to the guest's phone that waits for the network (E13).
+ * remainder); a request sent to the guest's phone that waits for the network.
  */
 import { useEffect, useState } from "react";
 
@@ -38,39 +38,39 @@ type Props = {
   error: string | null;
   onPay: (payments: Array<{ method: PayMethod; amountMinor: Minor }>) => Promise<PayResult | null>;
   onDone: () => void;
-  /** T8: card and mobile money by reference; resolves after the server answers. */
+  /** Card and mobile money by reference; resolves after the server answers. */
   onReference?: (p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null }) => Promise<ReferencePayResult | null>;
-  /** T8: the shares a split recorded (amounts), to pay one at a time. */
+  /** The shares a split recorded (amounts), to pay one at a time. */
   shares?: Minor[];
-  /** T8: the bill's whole total now, and the total printed on this terminal (if it printed one). */
+  /** The bill's whole total now, and the total printed on this terminal (if it printed one). */
   billTotalMinor?: Minor;
   printedMinor?: Minor | null;
-  /** T8: read the receipt once paid. */
+  /** Read the receipt once paid. */
   loadReceipt?: () => Promise<ReceiptView | null>;
-  /** T8: tells the screen the bill is paid (its title becomes "Paid"). */
+  /** Tells the screen the bill is paid (its title becomes "Paid"). */
   onPaid?: () => void;
-  /** T11: the service charge inside the total, and the venue's percentage. */
+  /** The service charge inside the total, and the venue's percentage. */
   serviceChargeMinor?: Minor;
   serviceChargePct?: string | null;
-  /** T11: the venue takes tips at payment. */
+  /** The venue takes tips at payment. */
   tipsOn?: boolean;
   onTip?: (p: { amountMinor: Minor; method: PayMethod }) => Promise<boolean>;
-  /** T11: mobile money with no message yet, recorded as pending; settled by its code or changed to cash. */
+  /** Mobile money with no message yet, recorded as pending; settled by its code or changed to cash. */
   pending?: Array<{ id: string; amountMinor: Minor; createdAt: string | null }>;
   onPending?: (p: { amountMinor: Minor; payerPhone: string | null }) => Promise<boolean>;
   onConfirmPending?: (id: string, reference: string) => Promise<boolean>;
   onPendingToCash?: (id: string, reason: string) => Promise<boolean>;
-  /** J1 (RF S1): a manager stops waiting for a payment that will never arrive, with a reason; absent without the right. */
+  /** A manager stops waiting for a payment that will never arrive, with a reason; absent without the right. */
   onCancelPending?: (id: string, reason: string) => Promise<boolean>;
-  /** T11: the parts already paid, listed above what is left (Pay-Split-Part). */
+  /** The parts already paid, listed above what is left (Pay-Split-Part). */
   paidParts?: Array<{ id: string; method: string; amountMinor: Minor; checked: boolean }>;
-  /** T11: print the bill again when it changed after printing (Pay-Bill-Changed). */
+  /** Print the bill again when it changed after printing (Pay-Bill-Changed). */
   onPrintAgain?: () => void;
-  /** T14: the version of the bill the server printed last ("Bill changed after version 1"). */
+  /** The version of the bill the server printed last ("Bill changed after version 1"). */
   printedVersion?: number | null;
-  /** T14: what changed since the print, in words ("Printed at 20:47 for UGX 98,000. 1 Chocolate cake was added at 20:55."). */
+  /** What changed since the print, in words ("Printed at 20:47 for UGX 98,000. 1 Chocolate cake was added at 20:55."). */
   changedWords?: string | null;
-  /** T14 phase 3: print the receipt of the paid bill (T13 receipt/print); resolves to words for the person. */
+  /** Print the receipt of the paid bill (T13 receipt/print); resolves to words for the person. */
   onPrintReceipt?: () => Promise<string>;
 };
 
@@ -280,7 +280,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
       if (!ok) setExtraError(fail);
       return ok;
     } catch (e) {
-      // J1: a refusal the server names is said in its own words (T15's codes among them).
+      // A refusal the server names is said in its own words (the codes among them).
       setExtraError(refusalSentence(e) ?? fail);
       return false;
     } finally {
@@ -314,7 +314,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
             </Button>
           </div>
           {onCancelPending ? (
-            // J1 (RF S1): the manager's way out when the guest's phone never paid. The payment is
+            // The manager's way out when the guest's phone never paid. The payment is
             // marked failed with the reason and the bill can be paid another way, changed or closed.
             stopping ? (
               // flex-none: in this scroller a long pane must scroll, never squash the step's buttons.

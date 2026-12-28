@@ -17,7 +17,7 @@ import type { ManagerReportRun } from "@/lib/manager/reports-types";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * A generated run, rendered (Track B4).
+ * A generated run, rendered.
  *
  * ## What may be shown, and why
  *

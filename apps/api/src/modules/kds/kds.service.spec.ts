@@ -26,7 +26,7 @@ describe('KdsService', () => {
         create: jest.fn(),
         update: jest.fn(),
         count: jest.fn(),
-        // T2 phase 3: Ready and recall are guarded updates; the answer is read back
+        // Ready and recall are guarded updates; the answer is read back
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         findUniqueOrThrow: jest.fn((...a: any[]) => prisma.kdsTicket.update(...a)),
       },
@@ -53,7 +53,7 @@ describe('KdsService', () => {
     service = module.get<KdsService>(KdsService);
   });
 
-  // ── Create Tickets for lines (E1) ──
+  // ── Create Tickets for lines ──
 
   describe('createTicketsForLines', () => {
     const line = (id: string, station: string) => ({ id, menuItem: { station } });

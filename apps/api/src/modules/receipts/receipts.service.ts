@@ -28,7 +28,7 @@ interface ActorMeta {
 
 /**
  * Audit actions emitted by the BG4.A receipt surface. The BG2 audit
- * timeline ( /api/audit/timeline ) automatically picks these up because
+ * timeline ( /api/audit/timeline) automatically picks these up because
  * they share the same `AuditLog` table.
  */
 export const RECEIPT_AUDIT_ACTIONS = {

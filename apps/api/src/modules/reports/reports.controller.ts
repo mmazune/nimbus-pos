@@ -7,7 +7,7 @@ import { CurrentUser, Permissions, RequireBranchContext } from '../../common/dec
 import { ReportsService } from './reports.service';
 import { CreateExportDto, ListReportsQueryDto } from './dto';
 
-// K4 part 4: the 24 POST generators are gone (no screen called them; reports/K4_PART1_TABLE.md).
+// The 24 POST generators are gone (no screen called them; reports/K4_PART1_TABLE.md).
 // Five of their questions moved to the report book (reports 25 to 29); the others were already
 // answered there. Runs made before stay readable and exportable here.
 
@@ -17,7 +17,7 @@ export class ReportsController {
   constructor(private readonly reports: ReportsService) {}
 
   // ═══════════════════════════════════════════
-  //  CATALOG (must be above parameterised routes)
+  // CATALOG (must be above parameterised routes)
   // ═══════════════════════════════════════════
 
   @Get('catalog')
@@ -29,7 +29,7 @@ export class ReportsController {
   }
 
   // ═══════════════════════════════════════════
-  //  LIST / HISTORY / EXPORT
+  // LIST / HISTORY / EXPORT
   // ═══════════════════════════════════════════
 
   @Get()

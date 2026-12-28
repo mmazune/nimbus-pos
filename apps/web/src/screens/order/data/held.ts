@@ -1,5 +1,5 @@
 /**
- * T14 phase 4 — orders held on this terminal when the line drops (drawings Offline-Held,
+ * Orders held on this terminal when the line drops (drawings Offline-Held,
  * Offline-Held-Phone).
  *
  * When Send cannot reach the API, the order is not lost: its plan is kept in this terminal's

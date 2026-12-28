@@ -36,7 +36,7 @@ type WaiterActor = ActorLike & { id: string; email?: string };
 export class OrdersController {
   constructor(
     private readonly ordersService: OrdersService,
-    // T13 phase 3: open, add, send and void take an Idempotency-Key (a dropped connection).
+    // Open, add, send and void take an Idempotency-Key (a dropped connection).
     private readonly writeGuard: WriteGuardService,
   ) {}
 
@@ -236,7 +236,7 @@ export class OrdersController {
     });
   }
 
-  // M13: close-order endpoint moved to PaymentsController (POST /pos/orders/:id/close with payment body)
+  // Close-order endpoint moved to PaymentsController (POST /pos/orders/:id/close with payment body)
 
   @Post(':id/void')
   @HttpCode(HttpStatus.OK)
@@ -259,7 +259,7 @@ export class OrdersController {
 }
 
 /**
- * E1 — void one sent line. `POST /api/orders/:orderId/items/:itemId/void`.
+ * Void one sent line. `POST /api/orders/:orderId/items/:itemId/void`.
  * Separate from `pos/orders` so the path is exactly the one the contract names. Needs
  * `pos:order:item:void` (Owner, Manager, Supervisor); a waiter or cashier gets 403.
  */

@@ -53,10 +53,10 @@ function getErrorCopy(error: unknown) {
  *
  * Cashier is the third consumer of the shared `OperationalFloor`. Behaviour
  * differs from Waiter/Supervisor ONLY after selection:
- *  - selecting a table opens `CashierBillResolutionPanel` (zero / one / multiple
- *    payable bill resolution → the canonical settlement workspace);
- *  - a compact Cashier-only **Find bill** sibling (never inside the shared Floor)
- *    opens tableless/takeaway/closed bills into the SAME workspace via orderId.
+ * - selecting a table opens `CashierBillResolutionPanel` (zero / one / multiple
+ * payable bill resolution → the canonical settlement workspace);
+ * - a compact Cashier-only **Find bill** sibling (never inside the shared Floor)
+ * opens tableless/takeaway/closed bills into the SAME workspace via orderId.
  *
  * URL state: `?tableId=` (table context) and `?orderId=` (selected bill), both
  * refresh / Back / Forward safe. Floor and resolution stay read-only; payment,

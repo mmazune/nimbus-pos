@@ -32,7 +32,7 @@ import { useManagerBranch } from "@/lib/manager/branch-context";
 import { buildManagerListQuery, firstManagerQueryValue, readManagerEnum } from "@/lib/manager/accounting-route";
 
 /**
- * Bank → Bank statements — Track B5.3. `GET /accounting/bank-statements` +
+ * Bank → Bank statements. `GET /accounting/bank-statements` +
  * `GET /accounting/bank-statements/:id`.
  *
  * PC-06: the list is a bare array with no server total and no server-side

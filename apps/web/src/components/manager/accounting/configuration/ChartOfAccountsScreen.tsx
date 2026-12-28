@@ -14,12 +14,12 @@ import { CHART_ACCOUNT_TYPES, type ChartAccountRow } from "@/lib/accounting/type
 import { useChartOfAccountsList, useCreateAccount } from "@/lib/manager/accounting-configuration-queries";
 
 /**
- * Accounting → Configuration → Chart of accounts — Track B5.6 (2026-08-22).
+ * Accounting → Configuration → Chart of accounts.
  *
  * `GET /accounting/accounts` — `{data, total}`, a real server total
  * (`data-total-unpaged`). ORGANISATION data: `listAccounts` filters on
  * `orgId` alone, even though `branchId` is stamped on create. **Write-
- * enabled** (PERMS-2): `pos:accounting:accounts:create` creates a new GL
+ * enabled**: `pos:accounting:accounts:create` creates a new GL
  * account. There is genuinely no edit/archive route for an account once
  * created — `AccountStatus` is stuck at the DB default `ACTIVE` for every
  * account this API creates — so this screen offers exactly Create, nothing

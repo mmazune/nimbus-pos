@@ -6,7 +6,7 @@ import { KdsService } from '../kds/kds.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
-// T13: the day lock (RT9 F5) and the payment guards (F8) are proven against the database in
+// The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
   assertDayOpen: jest.fn().mockResolvedValue(undefined),
@@ -33,7 +33,7 @@ describe('OrdersService', () => {
 
   beforeEach(async () => {
     prisma = {
-      // T13 phase 4: the order answer carries its printed bill (none here).
+      // The order answer carries its printed bill (none here).
       billPrint: {
         findFirst: jest.fn().mockResolvedValue(null),
         count: jest.fn().mockResolvedValue(0),
@@ -46,10 +46,10 @@ describe('OrdersService', () => {
         count: jest.fn(),
         findUniqueOrThrow: jest.fn(),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
-        // T9 phase 5: the service charge reads the order's organisation.
+        // The service charge reads the order's organisation.
         findUnique: jest.fn().mockResolvedValue({ orgId: 'org-1' }),
       },
-      // T9 phase 5: no service charge set, and no happy hour.
+      // No service charge set, and no happy hour.
       orgSettings: { findUnique: jest.fn().mockResolvedValue(null) },
       happyHour: { findMany: jest.fn().mockResolvedValue([]) },
       orderItem: {
@@ -72,7 +72,7 @@ describe('OrdersService', () => {
       reservation: { findMany: jest.fn().mockResolvedValue([]), updateMany: jest.fn() },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
       $queryRaw: jest.fn().mockResolvedValue([]),
-      // T9 phase 1: orders are numbered under a branch lock inside a transaction.
+      // Orders are numbered under a branch lock inside a transaction.
       $executeRaw: jest.fn().mockResolvedValue(0),
       table: {
         findFirst: jest.fn(),
@@ -89,7 +89,7 @@ describe('OrdersService', () => {
       discount: {
         findFirst: jest.fn().mockResolvedValue(null),
       },
-      // T2 phase 1 (E2): no availability row = available, no number
+      // No availability row = available, no number
       menuItemAvailability: {
         findUnique: jest.fn().mockResolvedValue(null),
         findMany: jest.fn().mockResolvedValue([]),
@@ -386,7 +386,7 @@ describe('OrdersService', () => {
       const result = await service.sendOrder('user-1', mockCtx, 'order-1', {}, mockMeta);
 
       expect(prisma.orderItem.findMany).toHaveBeenCalledWith(
-        // T2 phase 3: Send skips held lines
+        // Send skips held lines
         expect.objectContaining({
           where: { orderId: 'order-1', sentAt: null, voidedAt: null, heldAt: null },
         }),
@@ -688,7 +688,7 @@ describe('OrdersService', () => {
   // ── Void ──
 
   describe('voidOrder', () => {
-    // E1F (B4): judged and written under the order lock; the audit row is written in the
+    // Judged and written under the order lock; the audit row is written in the
     // same transaction, so the assertion reads auditLog.create instead of audit.log.
     beforeEach(() => {
       prisma.order.updateMany = jest.fn().mockResolvedValue({ count: 1 });
@@ -761,7 +761,7 @@ describe('OrdersService', () => {
       expect(result.status).toBe('VOIDED');
     });
 
-    it('E1F (B4): an order with a completed payment is not voided', async () => {
+    it('an order with a completed payment is not voided', async () => {
       prisma.order.findFirst.mockResolvedValue({
         id: 'order-1',
         status: 'SENT',

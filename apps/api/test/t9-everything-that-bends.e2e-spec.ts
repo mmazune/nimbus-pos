@@ -1,4 +1,4 @@
-// T9 phase 5 — real case "Everything that bends, written down".
+// Real case "Everything that bends, written down".
 // One evening in a small fictional branch, every money rule bends once: a guest's own cake as an
 // open item (under the waiter's cap), a goat roast above it (the supervisor's PIN), a cold stew
 // re-priced (PIN), a soda on the house, the cook's staff meal, beer at the happy-hour price, the
@@ -143,7 +143,7 @@ afterAll(async () => {
   await w?.app.close();
 });
 
-describe('Everything that bends, written down (T9 phase 5)', () => {
+describe('Everything that bends, written down', () => {
   let orderA: string;
   let stewLine: string;
 

@@ -34,7 +34,7 @@ import {
 } from "@/lib/manager/accounting-route";
 
 /**
- * Customers → Invoices — Track B5.2. The Odoo C4/C5 list+form pair over
+ * Customers → Invoices. The Odoo C4/C5 list+form pair over
  * `GET /accounting/ar/invoices` and `GET /accounting/ar/invoices/:id`.
  *
  * `status` is validated against `AR_INVOICE_STATUSES` before it ever reaches

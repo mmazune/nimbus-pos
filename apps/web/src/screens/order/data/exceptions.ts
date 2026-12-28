@@ -1,5 +1,5 @@
 /**
- * T11 phase 4 — T9's money-exception routes, as the touch screens call them. Money goes as a
+ * the money-exception routes, as the touch screens call them. Money goes as a
  * decimal string of whole shillings; a PIN goes in one request body and nowhere else.
  */
 import { apiRequest } from "@/lib/api/client";
@@ -8,7 +8,7 @@ import { toMinor } from "./money";
 
 type Ctx = { token: string; branchId: string };
 
-/** T14 phase 4: every money write carries an Idempotency-Key (T13); a double tap is also stopped by the busy button. */
+/** Every money write carries an Idempotency-Key; a double tap is also stopped by the busy button. */
 function oneKey(what: string) {
   const r = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
   return `t14:${what}:${r}`;
@@ -49,7 +49,7 @@ export function confirmPending(ctx: Ctx, paymentId: string, reference: string) {
   return apiRequest(`/api/payments/${paymentId}/confirm-pending`, { ...ctx, method: "POST", body: { reference }, headers: { "Idempotency-Key": stableKey("confirm", paymentId, reference) } });
 }
 
-/** J1 (RF S1): a manager's way out of a payment that will never arrive; it becomes FAILED with the reason. */
+/** A manager's way out of a payment that will never arrive; it becomes FAILED with the reason. */
 export function cancelPending(ctx: Ctx, paymentId: string, reason: string) {
   return apiRequest<{ paymentId: string; status: string }>(`/api/payments/${paymentId}/cancel-pending`, { ...ctx, method: "POST", body: { reason }, headers: { "Idempotency-Key": stableKey("stop-waiting", paymentId, reason.slice(0, 40)) } });
 }
@@ -99,7 +99,7 @@ export type PayExtras = {
   serviceChargePct: string | null;
   tipsOn: boolean;
   pending: Array<{ id: string; amountMinor: number; createdAt: string | null }>;
-  /** T11: the parts already paid (Pay-Split-Part): method, amount, and whether the network confirmed it. */
+  /** The parts already paid (Pay-Split-Part): method, amount, and whether the network confirmed it. */
   paid: Array<{ id: string; method: string; amountMinor: number; checked: boolean }>;
 };
 

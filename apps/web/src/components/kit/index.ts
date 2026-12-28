@@ -1,5 +1,5 @@
 /**
- * The Nimbus POS kit (U0, 26 Nov 2026). Every new screen is made from these
+ * The Nimbus POS kit. Every new screen is made from these
  * pieces only; `pnpm check:ui` refuses anything else in `src/screens/**`.
  * Values come from `src/styles/kit-tokens.css` (from design/screens/kit.css).
  */

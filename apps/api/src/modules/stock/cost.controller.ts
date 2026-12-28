@@ -5,7 +5,7 @@ import { Permissions, RequireBranchContext } from '../../common/decorators';
 import { CostService } from './cost.service';
 
 /**
- * T9 phase 3 — cost and margin (05 report 22). `pos:cost:read`: Owner, Manager and Accountant
+ * Cost and margin (05 report 22). `pos:cost:read`: Owner, Manager and Accountant
  * only (rights-matrix.json); the accountant sees costs and stock and sells nothing.
  */
 @Controller('cost')

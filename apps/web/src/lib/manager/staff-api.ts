@@ -21,29 +21,29 @@ import {
 } from "@/lib/manager/staff-model";
 
 /**
- * Manager Staff — request layer (Track B3).
+ * Manager Staff — request layer.
  *
  * ## The four things this module guarantees
  *
  * 1. **`?view=full` is never sent.** `GET /hr/employees` still accepts it, and
- *    the seeded Manager role still holds `pos:hr:compensation:read` (FU-1, a
- *    seed change nobody authorised), so a Manager token *could* fetch salary.
- *    The frontend simply never asks. There is no code path, no flag and no
- *    parameter in this file that can produce `view=full`; the B3 assertion
- *    script greps for it across `lib/manager` and `components/manager`.
+ * the seeded Manager role still holds `pos:hr:compensation:read` (FU-1, a
+ * seed change nobody authorised), so a Manager token *could* fetch salary.
+ * The frontend simply never asks. There is no code path, no flag and no
+ * parameter in this file that can produce `view=full`; the B3 assertion
+ * script greps for it across `lib/manager` and `components/manager`.
  * 2. **Every response is projected before it is returned.** `/hr/leave` and
- *    `/hr/shift-swaps` embed full `employee` objects with `address`,
- *    `dateOfBirth`, `emergencyContact*` and private `notes`. Those objects are
- *    read as `unknown`, narrowed by the allow-list, and dropped — so nothing
- *    forbidden ever enters React state or the React Query cache.
+ * `/hr/shift-swaps` embed full `employee` objects with `address`,
+ * `dateOfBirth`, `emergencyContact*` and private `notes`. Those objects are
+ * read as `unknown`, narrowed by the allow-list, and dropped — so nothing
+ * forbidden ever enters React state or the React Query cache.
  * 3. **Every list sends an explicit bound.** `/hr/employees` has no `@Max` and
- *    no clamp (C-12); leave and shift-swaps clamp at 100 but are still asked
- *    explicitly.
+ * no clamp; leave and shift-swaps clamp at 100 but are still asked
+ * explicitly.
  * 4. **The one-time secret is returned from a MUTATION only.** Onboarding and
- *    PIN reset return the plaintext PIN once (MP0-14). Mutations have no cache
- *    in React Query, so the value has nowhere to persist; the caller holds it in
- *    component state for the life of one dialog and never writes it anywhere.
- *    It is never logged — this module contains no `console.*` call.
+ * PIN reset return the plaintext PIN once (MP0-14). Mutations have no cache
+ * in React Query, so the value has nowhere to persist; the caller holds it in
+ * component state for the life of one dialog and never writes it anywhere.
+ * It is never logged — this module contains no `console.*` call.
  */
 
 /** Explicit bound for the org-wide employee read (C-12: no server-side `@Max`). */
@@ -81,7 +81,7 @@ export type ManagerDirectoryQuery = {
 
 export function buildManagerDirectoryPath({ search, status }: ManagerDirectoryQuery) {
   const params = new URLSearchParams();
-  // Explicit bound — `take` is unbounded server-side (C-12).
+  // Explicit bound — `take` is unbounded server-side.
   params.set("take", String(MANAGER_DIRECTORY_TAKE));
   params.set("skip", "0");
   if (status) params.set("status", status);
@@ -348,7 +348,7 @@ export async function enableManagerQuickPin(token: string, branchId: string, emp
   );
 }
 
-// ── Employee status (Track B6) ──────────────────────────────────────────────
+// ── Employee status ──────────────────────────────────────────────
 
 /**
  * `PATCH /hr/employees/:id` — `pos:hr:employees:update`, status-only write.
@@ -372,11 +372,11 @@ export async function updateManagerEmployeeStatus(
   return projectManagerEmployee(raw);
 }
 
-// ── Credential (password) reset — Track B6.7 ────────────────────────────────
+// ── Credential (password) reset ────────────────────────────────
 // Never a Manager-set
 // secret, and no token reaches this caller: the person types their new password
 // on the till (complete-on-till). Any QA-only preview field the API may add is
-// never read here; J1's search proves no such name is in this tree.
+// never read here; the search proves no such name is in this tree.
 
 function projectCredentialResetStatus(raw: unknown): ManagerCredentialResetStatus {
   const source = (raw || {}) as Record<string, unknown>;

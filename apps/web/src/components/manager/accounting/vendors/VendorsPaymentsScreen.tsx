@@ -18,7 +18,7 @@ import { useApPaymentsList } from "@/lib/manager/accounting-surface-queries";
 import { useManagerBranch } from "@/lib/manager/branch-context";
 import { buildManagerListQuery, readManagerEnum, readManagerPage } from "@/lib/manager/accounting-route";
 
-/** Vendors → Payments — Track B5.2. List-only over `GET /accounting/ap/payments`. */
+/** Vendors → Payments. List-only over `GET /accounting/ap/payments`. */
 export function VendorsPaymentsScreen() {
   const router = useRouter();
   const page = readManagerPage(router.query.page);

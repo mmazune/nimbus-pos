@@ -1,5 +1,5 @@
 /**
- * T8 phase 2 — "Start my shift" (drawings Shift-Start, Shift-Start-Phone), straight after the PIN
+ * "Start my shift" (drawings Shift-Start, Shift-Start-Phone), straight after the PIN
  * when the person works in shifts and none is open. "Start my shift" is `POST /api/shifts/open`;
  * "Only look for now" goes home without one, where the Floor says the shift has not started.
  *

@@ -5,15 +5,15 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 
 /**
- * BG2 — Global Audit Timeline (e2e). The unified approvals inbox this file also tested was
+ * Global Audit Timeline (e2e). The unified approvals inbox this file also tested was
  * removed in K4 part 2 (no screen called it; `approval-requests` and each source's own route
  * decide). Runs against the seeded throwaway database.
  *
  * Strategy:
- *  - Create real Discount approval rows via the POS endpoints (M12) and decide them on the
- *    discount's own routes.
- *  - Confirm the audit timeline read API surfaces the resulting events.
- *  - Confirm permission denial for a role without `audit:read`.
+ * - Create real Discount approval rows via the POS endpoints and decide them on the
+ * discount's own routes.
+ * - Confirm the audit timeline read API surfaces the resulting events.
+ * - Confirm permission denial for a role without `audit:read`.
  */
 describe('BG2 Audit Timeline (e2e)', () => {
     let app: INestApplication;
@@ -101,7 +101,7 @@ describe('BG2 Audit Timeline (e2e)', () => {
         return discountRes.body.id as string;
     }
 
-    // K4 part 2: the unified inbox (/api/approvals) is removed. Every source it decided has its
+    // The unified inbox (/api/approvals) is removed. Every source it decided has its
     // own route; the discount's are used here, so the audit timeline below still has decisions
     // to read: DISCOUNT_REJECTED and DISCOUNT_APPROVED, written by the discounts module itself.
 

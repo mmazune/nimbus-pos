@@ -5,15 +5,15 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 import { assertDisposableEventDb } from './support/event-db-guard';
 
-// E1 — order truth. Refuses anything but a disposable local nimbus_event_* database.
+// Order truth. Refuses anything but a disposable local nimbus_event_* database.
 assertDisposableEventDb();
 
 /**
  * "Table 12's evening": one table, one seated reservation, four things the old code got wrong.
- *  1. 19:42 kitchen food is sent -> a kitchen ticket.
- *  2. 20:15 drinks are added and sent -> the BAR gets its own ticket (it got nothing before).
- *  3. The guest sends back the wings -> a supervisor voids that one line.
- *  4. The guest pays cash with change -> the order closes, the table frees, the reservation completes.
+ * 1. 19:42 kitchen food is sent -> a kitchen ticket.
+ * 2. 20:15 drinks are added and sent -> the BAR gets its own ticket (it got nothing before).
+ * 3. The guest sends back the wings -> a supervisor voids that one line.
+ * 4. The guest pays cash with change -> the order closes, the table frees, the reservation completes.
  */
 describe('E1 order truth (e2e)', () => {
   let app: INestApplication;
@@ -262,7 +262,7 @@ describe('E1 order truth (e2e)', () => {
       const o = await http()
         .post('/api/pos/orders')
         .set(as(owner))
-        .send({ serviceType: 'DINE_IN', tableId: table.id, secondBill: true }); // J1 D12: said
+        .send({ serviceType: 'DINE_IN', tableId: table.id, secondBill: true }); // Said
       await addLine(o.body.id, dish.id, 1);
       expect((await send(o.body.id)).status).toBe(200);
       ids.push(o.body.id);

@@ -102,7 +102,7 @@ beforeAll(async () => {
     .send({ storeId: kitchenId });
 });
 afterAll(async () => {
-  // hand the kitchen's store link back, so later specs sell where they expect (T13 D7)
+  // hand the kitchen's store link back, so later specs sell where they expect
   if (kitchenLinkBefore)
     await http()
       .put('/api/stores/stations/KITCHEN')

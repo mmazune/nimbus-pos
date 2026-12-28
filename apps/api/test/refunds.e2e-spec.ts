@@ -221,7 +221,7 @@ describe('Refunds (e2e)', () => {
 
   // ── 6. Create high-value refund (PENDING) ──
 
-  it("POST /pos/orders/:id/refunds — a supervisor's refund on a bill paid on an earlier day goes to PENDING (T6)", async () => {
+  it("POST /pos/orders/:id/refunds — a supervisor's refund on a bill paid on an earlier day goes to PENDING", async () => {
     // T6 (07-scenarios-and-rules.md, Money): the rule is the business day, not an amount. A
     // supervisor refunds at once on the day the bill was paid; on a later day a manager answers.
     const prisma = app.get(PrismaService);

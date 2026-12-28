@@ -235,7 +235,7 @@ describe('Tenancy (e2e)', () => {
       .expect(403);
   });
 
-  // ── M2 regression: health still works ──
+  // ── regression: health still works ──
 
   it('GET /api/health — still returns ok', async () => {
     await request(app.getHttpServer())

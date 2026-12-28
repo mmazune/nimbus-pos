@@ -7,7 +7,7 @@ import {
 import type { ManagerReservationScope } from "./operations-types";
 
 /**
- * Manager Operations routing + URL state (Track B3).
+ * Manager Operations routing + URL state.
  *
  * Every list surface persists its scope/filters/page/selection in the URL, so
  * refresh, Back and Forward all restore the same view — the same rule Supervisor
@@ -16,10 +16,10 @@ import type { ManagerReservationScope } from "./operations-types";
  * Two hard rules encoded here rather than in components:
  *
  * - **Every value read from the URL is validated against the endpoint's own
- *   enum.** A hand-edited `?status=DEFINITELY_NOT_A_STATUS` resolves to "no
- *   filter" instead of being forwarded to the API and 400-ing the page.
+ * enum.** A hand-edited `?status=DEFINITELY_NOT_A_STATUS` resolves to "no
+ * filter" instead of being forwarded to the API and 400-ing the page.
  * - **Page numbers are clamped to >= 1.** `?page=0` and `?page=-4` are the same
- *   bounded first page, never an unbounded or negative `skip`.
+ * bounded first page, never an unbounded or negative `skip`.
  */
 
 export const MANAGER_OPERATIONS_ROUTES = {

@@ -1,6 +1,6 @@
 /**
- * Tables and people (T2 E3): move, join and split again, move a line, the four bill splits,
- * change waiter, hand-overs and tabs. Each call is T2's locked route; nothing is decided here.
+ * Tables and people: move, join and split again, move a line, the four bill splits,
+ * change waiter, hand-overs and tabs. Each call is the locked route; nothing is decided here.
  */
 import { ApiError, apiRequest } from "@/lib/api/client";
 

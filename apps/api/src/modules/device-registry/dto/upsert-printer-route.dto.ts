@@ -2,7 +2,7 @@ import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min, Mi
 import type { PrinterRouteType } from '@prisma/client';
 
 /**
- * BG5 — Upsert a printer route. Uniqueness key is
+ * Upsert a printer route. Uniqueness key is
  * (branchId, routeType, station, printerId). Re-posting the same combination
  * is duplicate-safe (returns the existing row with `enabled` / `priority`
  * patched if changed). The endpoint is also BG3-wrapped for `Idempotency-Key`.

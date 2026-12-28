@@ -1,6 +1,6 @@
 import { toBase, recipeLineBase, unitInfo } from './units';
 
-describe('stock units (T6)', () => {
+describe('stock units', () => {
   it('turns display amounts into whole base units', () => {
     expect(toBase('1.5', 'kg', 'WEIGHT')).toBe(1500);
     expect(toBase('150', 'g', 'WEIGHT')).toBe(150);

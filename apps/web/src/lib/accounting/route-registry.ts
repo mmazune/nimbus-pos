@@ -1,5 +1,5 @@
 /**
- * Accounting route registry — Track B5.1.
+ * Accounting route registry.
  *
  * The machine-checkable contract for the whole Accounting module: every route the
  * UI may reference, with the permission that guards it, whether the **Manager**
@@ -22,20 +22,20 @@
  * NO WRITES (B5.1–B5.5 ONLY). Manager held 15 accounting read strings and zero
  * writes when B5.1–B5.5 shipped (PC-01/PC-02, re-verified live: 5/5 representative
  * writes → 403). This registry therefore contains **only GET routes**, and every
- * B5.1–B5.5 surface still renders zero write affordances (Track B5.7 gates that).
+ * B5.5 surface still renders zero write affordances ( gates that).
  * The writes an Odoo user would expect from those surfaces are listed separately
  * in `ACCOUNTING_DENIED_WRITES` so the UI can *name* what it cannot do instead of
  * rendering a disabled button for it.
  *
- * ⚠️ **PERMS-2 (2026-08-21) changed the permission story, and Track B5.6
- * (2026-08-22) is the first surface to act on it.** Manager now holds the full
+ * ⚠️ **PERMS-2 changed the permission story, and
+ * is the first surface to act on it.** Manager now holds the full
  * 36-string `C21_ACCOUNTING_FINANCE_ALL` set plus the widened M28/M29 block —
  * matching Accountant/Owner — so PC-01/PC-02 are resolved. B5.6 builds exactly
  * seven WRITE-ENABLED surfaces (Budgets, Demand calendar, Forecast, Chart of
  * accounts, Cost centres, Posting source maps, Tax configuration). Their write
  * routes live in the separate `ACCOUNTING_WRITE_ROUTE_REGISTRY` below — this
  * array (`ACCOUNTING_ROUTE_REGISTRY`) stays GET-only by construction, so the
- * B5.1–B5.5 "no write route in the read registry" invariant keeps holding.
+ * B5.5 "no write route in the read registry" invariant keeps holding.
  *
  * RELATIVE IMPORTS on purpose: this module is executed directly by the assertion
  * script under `tsx`, which does not resolve the Next.js `@/` alias at runtime.
@@ -594,7 +594,7 @@ export const ACCOUNTING_DENIED_WRITES: readonly {
     finding: "PC-01 SUPERSEDED by PERMS-2 — deferred to B5.7b, same reason as the vendor-bill row above.",
   },
   // ⚠️ "Match, skip or complete a bank reconciliation" was removed from this
-  // list in Track B5.7 (2026-08-22, NOT deleted silently — see the git
+  // list in (2026-08-22, NOT deleted silently — see the git
   // history of this file): PERMS-2 resolved PC-01 for
   // `pos:accounting:reconciliation:match`/`:create`, and B5.7 built the
   // Reconciliation detail screen with real Match/Skip/Complete controls. It
@@ -614,7 +614,7 @@ export const ACCOUNTING_DENIED_WRITES: readonly {
       "OD-9 / B0 §3.4 SUPERSEDED by PERMS-2 (Manager holds posting:replay now) but still undeferred: the Posting runs screen is list-only with no detail route (an existing, pre-B5.7 constraint — see the B5.4 completion report), so there is no natural per-row entry point for a 'replay this run' action without first designing one; deferred to B5.7b.",
   },
   // ⚠️ "Open, close or lock a fiscal period" was removed from this list in
-  // Track B5.7 (2026-08-22, NOT deleted silently): PERMS-2 resolved PC-01 for
+  // (2026-08-22, NOT deleted silently): PERMS-2 resolved PC-01 for
   // `pos:accounting:periods:open`/`:close`/`:lock` (and `:create` was already
   // a live, C-27-disclosed stray grant), and B5.7 built the Fiscal periods
   // screen with a real Create control and real Open/Close/Lock transitions
@@ -630,18 +630,16 @@ export const ACCOUNTING_DENIED_WRITES: readonly {
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Track B5.6 — the WRITE route registry.
-//
+// The WRITE route registry.
 // Deliberately a SEPARATE array from `ACCOUNTING_ROUTE_REGISTRY` (which stays
 // GET-only by construction — see the module docblock) rather than widening
 // that type to allow a write method: every B5.1–B5.5 assertion that loops over
 // `ACCOUNTING_ROUTE_REGISTRY` and asserts `entry.method === "GET"` keeps
 // meaning exactly what it always meant. A write route Manager can reach lives
 // here instead, named plainly as a write.
-//
 // All nine entries were live-verified reachable for a Manager token on the
 // isolated B5.6 QA stack —
-// PERMS-2 (2026-08-21) already put every one of these permission strings on
+// PERMS-2 already put every one of these permission strings on
 // Manager's token; B5.6 is the first phase to build a UI that calls them.
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -744,9 +742,9 @@ export const ACCOUNTING_WRITE_ROUTE_REGISTRY: readonly AccountingWriteRouteEntry
   },
 
   // ═══════════════════════════════════════════════════════════════════════
-  // Track B5.7 (2026-08-22) — the retrofit write pass over B5.1–B5.5's
+  // The retrofit write pass over
   // surfaces. Every string below was already on Manager's token as of
-  // PERMS-2 (2026-08-21); B5.7 is the first phase authorised to build UI on
+  // PERMS-2; B5.7 is the first phase authorised to build UI on
   // top of these specific eight. Live-verified reachable on the isolated
   // B5.7 QA stack.
   // ═══════════════════════════════════════════════════════════════════════

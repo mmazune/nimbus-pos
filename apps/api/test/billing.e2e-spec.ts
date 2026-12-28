@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
 import { testSubscription } from './support/k4-test-subscription';
 
-describe('Billing + Subscription + Dev Portal (M39) – E2E', () => {
+describe('Billing + Subscription + Dev Portal – E2E', () => {
     let app: INestApplication;
     let prisma: PrismaService;
     let removeSubscription: (() => Promise<void>) | undefined;
@@ -43,7 +43,7 @@ describe('Billing + Subscription + Dev Portal (M39) – E2E', () => {
             where: { userId: owner!.id, status: 'ACTIVE' },
         });
         orgId = membership!.organizationId;
-        // K4: no seed makes a plan or a subscription; the spec brings its own (removed after).
+        // No seed makes a plan or a subscription; the spec brings its own (removed after).
         removeSubscription = await testSubscription(prisma, orgId, 'billing');
     }, 60000);
 

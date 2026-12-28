@@ -14,7 +14,7 @@ import {
     UpdateOpsPlanStatusDto,
 } from './dto';
 
-// ── M39 Plan-Catalog Correction ──
+// ── Plan-Catalog Correction ──
 // All plans grant the full Nimbus feature set. The only commercial cap is
 // the location count, mapped to Plan.maxBranches in the schema. The DTOs
 // expose this as `maxLocations` to match the locked product wording.

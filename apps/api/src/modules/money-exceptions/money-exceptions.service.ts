@@ -32,7 +32,7 @@ const OPEN = ['NEW', 'SENT', 'IN_KITCHEN', 'READY', 'SERVED'] as const;
 const money = (d: Decimal) => d.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
 /**
- * T9 phase 5 — money exceptions (docs/direction/07-scenarios-and-rules.md, tables "Money" and
+ * Money exceptions (docs/direction/07-scenarios-and-rules.md, tables "Money" and
  * "Sensitive actions"). Flexible, but never silent: every action here writes an audit row with
  * who, why and the value, and lands on the Exceptions report (report 10).
  */
@@ -46,7 +46,7 @@ export class MoneyExceptionsService {
     private readonly alerts: StaffAlertsService,
   ) {}
 
-  /** T13 (RT9 F25): answer rights from the roles that apply in this branch, not the token's. */
+  /** Answer rights from the roles that apply in this branch, not the token's. */
   private async permsHere(ctx: Ctx, me: { id: string }) {
     return (await rightsHere(this.prisma, me.id, ctx)).permissions;
   }
@@ -102,7 +102,7 @@ export class MoneyExceptionsService {
   }
 
   private async lockOpen(tx: Tx, ctx: Ctx, orderId: string, me?: Me) {
-    await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5): a closed day takes no more sales
+    await assertDayOpen(tx, ctx, { orderId }); // A closed day takes no more sales
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const o = await tx.order.findFirst({
       where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -137,14 +137,14 @@ export class MoneyExceptionsService {
         message: 'This bill already has a payment',
       });
     }
-    // RF S1: a pending payment asks the bill's present total; no change to the bill under it.
+    // A pending payment asks the bill's present total; no change to the bill under it.
     await assertNoPendingPayment(tx, orderId);
     return o;
   }
 
-  /** T13 (RT9 F7): money is taken only on a bill that still stands (never a voided one). */
+  /** Money is taken only on a bill that still stands (never a voided one). */
   private async lockPayableOrder(tx: Tx, ctx: Ctx, orderId: string) {
-    await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5)
+    await assertDayOpen(tx, ctx, { orderId });
     await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
     const o = await tx.order.findFirst({ where: { id: orderId, branchId: ctx.branchId } });
     if (!o || o.status === 'VOIDED') {
@@ -156,7 +156,7 @@ export class MoneyExceptionsService {
     return o;
   }
 
-  /** T13 (RT9 F8): a waiting payment never takes more than the bill has left. */
+  /** A waiting payment never takes more than the bill has left. */
   private async assertBillNotPaid(tx: Tx, orderId: string, amount: Prisma.Decimal) {
     const o = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { total: true } });
     const paid = await tx.payment.aggregate({
@@ -232,7 +232,7 @@ export class MoneyExceptionsService {
       quantity?: number;
       station?: PrepStation;
       supervisorPin?: string;
-      /** T15 phase 1 (c): the seat (guest at the table), as on any line, for a split by seat. */
+      /** The seat (guest at the table), as on any line, for a split by seat. */
       guest?: number;
     },
   ) {
@@ -244,7 +244,7 @@ export class MoneyExceptionsService {
     const answers =
       (await this.permsHere(ctx, me)).includes(ANSWER_KEY) ||
       (await this.permsHere(ctx, me)).includes(ANSWER_MANAGER_KEY);
-    // T13 (RT9 F10): the cap is on what the line adds to the bill, price × quantity.
+    // The cap is on what the line adds to the bill, price × quantity.
     if (price.mul(qty).gt(cap) && !answers) {
       if (!dto.supervisorPin) {
         throw new ForbiddenException({
@@ -374,7 +374,7 @@ export class MoneyExceptionsService {
     const res = await this.prisma.$transaction(async (tx) => {
       await this.lockOpen(tx, ctx, orderId, me);
       const l = await this.line(tx, orderId, itemId);
-      // T13 (RT9 F13): given once; a second give would overwrite the first (value 0.00).
+      // Given once; a second give would overwrite the first (value 0.00).
       if ((l.metadata as { given?: unknown } | null)?.given) {
         throw new ConflictException({
           code: 'ALREADY_GIVEN',
@@ -433,7 +433,7 @@ export class MoneyExceptionsService {
       where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
     });
     if (!o) throw new NotFoundException('Order not found');
-    // T13 (RT9 F12): a tip belongs to a bill that was served: never a voided or unsent one.
+    // A tip belongs to a bill that was served: never a voided or unsent one.
     const sent = await this.prisma.orderItem.count({
       where: { orderId, sentAt: { not: null }, voidedAt: null },
     });
@@ -471,7 +471,7 @@ export class MoneyExceptionsService {
     const amount = new Decimal(dto.amount);
     if (amount.lte(0)) throw new BadRequestException('An amount above zero');
     const p = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx, { orderId }); // T13 (RT9 F5)
+      await assertDayOpen(tx, ctx, { orderId });
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const o = await tx.order.findFirst({
         where: { id: orderId, branchId: ctx.branchId, orgId: ctx.organizationId },
@@ -479,7 +479,7 @@ export class MoneyExceptionsService {
       if (!o) throw new NotFoundException('Order not found');
       if (!(OPEN as readonly string[]).includes(o.status))
         throw new ConflictException(`A ${o.status} order takes no payment`);
-      // T13 (RT9 F8): never more than the bill has left after what is paid and what is waiting.
+      // Never more than the bill has left after what is paid and what is waiting.
       const taken = await tx.payment.aggregate({
         where: { orderId, status: { in: ['COMPLETED', 'PENDING'] } },
         _sum: { amount: true },
@@ -563,7 +563,7 @@ export class MoneyExceptionsService {
   }
 
   /**
-   * RF S1: a pending payment the guest never made is cancelled (FAILED, with the reason), under
+   * A pending payment the guest never made is cancelled (FAILED, with the reason), under
    * the order lock; nothing is deleted. The bill can then be changed, paid another way or voided.
    */
   async cancelPending(ctx: Ctx, me: Me, paymentId: string, reason: string) {
@@ -585,7 +585,7 @@ export class MoneyExceptionsService {
           } as Prisma.InputJsonValue,
         },
       });
-      // J1: the refusal carries a code, so the screen can say it in plain words.
+      // The refusal carries a code, so the screen can say it in plain words.
       if (c.count !== 1)
         throw new ConflictException({
           code: 'PAYMENT_NOT_PENDING',
@@ -617,7 +617,7 @@ export class MoneyExceptionsService {
     const p = await this.payment(ctx, paymentId);
     if (p.method === dto.method) throw new BadRequestException('That is already the method');
     if (p.status === 'PENDING') {
-      // T13 (RT9 F11): a card, bank or mobile-money payment is taken with its reference.
+      // A card, bank or mobile-money payment is taken with its reference.
       if (dto.method !== 'CASH' && !dto.reference?.trim()) {
         throw new BadRequestException({
           code: 'REFERENCE_NEEDED',
@@ -692,7 +692,7 @@ export class MoneyExceptionsService {
         me.id,
         'change-method',
       );
-      // T13 (RT9 F21): the till is locked and read again with the write, so a count that
+      // The till is locked and read again with the write, so a count that
       // lands after the check above cannot let a change through without a manager.
       await this.prisma.$transaction(async (tx) => {
         if (till) {
@@ -795,7 +795,7 @@ export class MoneyExceptionsService {
       days: number[];
       from: string;
       to: string;
-      /** T15 phase 1 (b): this serving only, at its own happy price. */
+      /** This serving only, at its own happy price. */
       menuItemServingId?: string;
     },
   ) {

@@ -64,7 +64,7 @@ export interface MovementInput {
 }
 
 /**
- * T6 — stock that moves (03-stock-stores-availability.md sections 3, 4, 5, 7).
+ * Stock that moves (03-stock-stores-availability.md sections 3, 4, 5, 7).
  *
  * One append-only ledger (stock_movements; a database trigger refuses UPDATE and DELETE). A
  * store's level is the sum of its rows, kept beside the ledger in store_levels in the same
@@ -80,7 +80,7 @@ export class StockService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly quickPin: QuickPinService,
-    // T9 phase 2: every stock row raises or clears the stock alerts (04-alerts.md).
+    // Every stock row raises or clears the stock alerts (04-alerts.md).
     @Optional() private readonly availability?: StockAvailabilityService,
     @Optional() private readonly alerts?: StaffAlertsService,
   ) {}
@@ -93,7 +93,7 @@ export class StockService {
       orderBy: { createdAt: 'asc' },
     });
     if (found) return found;
-    // RT6 R16: one main store per branch is a unique index (migration t9_phase1); two first
+    // One main store per branch is a unique index (migration t9_phase1); two first
     // uses at once insert one row, and ON CONFLICT never aborts a surrounding transaction.
     await db.$executeRaw`
       INSERT INTO "stores" ("id", "org_id", "branch_id", "name", "kind", "is_active", "created_at", "updated_at")
@@ -181,7 +181,7 @@ export class StockService {
   }
 
   /**
-   * RT6 R13: the send writes its SALE rows inside its own transaction (OrdersService.sendInTx),
+   * The send writes its SALE rows inside its own transaction (OrdersService.sendInTx),
    * so no void can land between the send and its stock. One row per line and ingredient
    * (dedupe key), so hearing it again (the listener above, a retry) writes nothing.
    */
@@ -228,7 +228,7 @@ export class StockService {
   }
 
   /**
-   * RF S15: the void's own transaction gives the stock back (OrdersService.voidOrderItemInTx),
+   * The void's own transaction gives the stock back (OrdersService.voidOrderItemInTx),
    * so a fault there undoes the void instead of being only logged after commit. The listener
    * above hears the void again and writes nothing (one row per line and ingredient).
    */
@@ -351,7 +351,7 @@ export class StockService {
   // ── Take out of stock, and we found more (R21) ──
 
   private async approverFromPin(ctx: Ctx, pin: string, callerId: string) {
-    // T13 (RT9 F14, F15): one check at a time per device; every refusal counts as a try.
+    // One check at a time per device; every refusal counts as a try.
     return underPinTries(this.prisma, callerId, ctx.branchId, 'take-out', async (tx) => {
       const approver = await tx.user.findUnique({
         where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
@@ -454,7 +454,7 @@ export class StockService {
     }
     const row = await this.prisma.$transaction(async (tx) => {
       const store = await this.mainStore(tx, ctx);
-      // T9 phase 2: stock that went missing tells the manager and opens a count task.
+      // Stock that went missing tells the manager and opens a count task.
       if (dto.reason === 'MISSING') {
         await this.alerts?.raise(tx, ctx, {
           kind: 'STOCK_MISSING',
@@ -609,11 +609,11 @@ export class StockService {
     const perDisplay = new Decimal(unitCost);
     if (perDisplay.isNegative()) throw new BadRequestException('A cost is not negative');
     const costPerBase = perDisplay.div(1000).toDecimalPlaces(6);
-    // RT6 R15: the same row lock as a delivery, so a cost set and a delivery cannot cross.
+    // The same row lock as a delivery, so a cost set and a delivery cannot cross.
     const updated = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "inventory_items" WHERE "id" = ${id} FOR UPDATE`;
       const u = await tx.inventoryItem.update({ where: { id }, data: { costPerBase } });
-      // T9 phase 2: a cost set answers the accountant's COST_CHANGED alert.
+      // A cost set answers the accountant's COST_CHANGED alert.
       await this.alerts?.clear(tx, ctx, 'COST_CHANGED', 'InventoryItem', id, 'cost set');
       return u;
     });
@@ -736,7 +736,7 @@ export class StockService {
       select: { id: true, station: true, soldAs: true },
     });
     if (!item) throw new NotFoundException('Menu item not found');
-    // RT6 R22: the serving must be one of this item's.
+    // The serving must be one of this item's.
     if (
       servingId &&
       !(await this.prisma.menuItemServing.findFirst({

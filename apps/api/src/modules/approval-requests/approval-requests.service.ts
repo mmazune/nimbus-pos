@@ -41,14 +41,14 @@ export interface ApprovalEffect {
   approve(tx: Tx, req: ApprovalRequest, approverId: string): Promise<void>;
   decline(tx: Tx, req: ApprovalRequest, approverId: string): Promise<void>;
   /**
-   * T13 phase 1: why the thing asked about can no longer be done (the line was voided or
+   * Why the thing asked about can no longer be done (the line was voided or
    * paid, the bill closed), checked under the same transaction before an approval. A reason
    * cancels the request instead of leaving it waiting and climbing for ever.
    */
   stale?(tx: Tx, req: ApprovalRequest): Promise<string | null>;
-  /** T13 phase 1: when the request is cancelled as stale, inside that transaction. */
+  /** When the request is cancelled as stale, inside that transaction. */
   cancel?(tx: Tx, req: ApprovalRequest): Promise<void>;
-  /** T13 phase 1: after the answer commits (events that must follow the write). */
+  /** After the answer commits (events that must follow the write). */
   after?(req: ApprovalRequest, decision: 'APPROVE' | 'DECLINE', approverId: string): Promise<void>;
 }
 
@@ -66,7 +66,7 @@ export function mayAnswer(permissions: string[], level: ApprovalLevel): boolean 
 }
 
 /**
- * T6 — requests for approval (07-scenarios-and-rules.md, Sensitive actions; 04-alerts.md
+ * Requests for approval (07-scenarios-and-rules.md, Sensitive actions; 04-alerts.md
  * APPROVAL_WAITING). A request is answered either by a supervisor typing their PIN on the
  * device that asked, or from Approvals. A supervisor-level request climbs after the venue's
  * wait: from then on managers are asked too. The climb is worked out when anyone reads or
@@ -116,7 +116,7 @@ export class ApprovalRequestsService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
-        number: await allocateNumber(tx, 'approvalRequest', ctx.branchId), // T13 phase 2
+        number: await allocateNumber(tx, 'approvalRequest', ctx.branchId),
         kind: args.kind,
         level: args.level,
         subjectType: args.subjectType,
@@ -209,7 +209,7 @@ export class ApprovalRequestsService {
     user: { id: string; permissions: string[] },
     scope: 'waiting' | 'mine' | 'all' = 'waiting',
   ) {
-    // T13 (RT9 F25): who may answer is judged on the roles of this branch.
+    // Who may answer is judged on the roles of this branch.
     user = { id: user.id, permissions: (await rightsHere(this.prisma, user.id, ctx)).permissions };
     await this.sweepClimbs(ctx);
     const base: Prisma.ApprovalRequestWhereInput = {
@@ -255,7 +255,7 @@ export class ApprovalRequestsService {
       where: { id, orgId: ctx.organizationId, branchId: ctx.branchId },
     });
     if (!r) throw new NotFoundException('Request not found');
-    // RT6 R8: the person who asked, or someone who may answer; nobody else reads a request
+    // The person who asked, or someone who may answer; nobody else reads a request
     // (a till's holds the counted and expected cash). 404, so its existence is not confirmed.
     if (
       viewer &&
@@ -282,7 +282,7 @@ export class ApprovalRequestsService {
     decision: 'APPROVE' | 'DECLINE',
     note?: string,
   ) {
-    // T13 (RT9 F25): the approver's rights in this branch, not every role in the token.
+    // The approver's rights in this branch, not every role in the token.
     const here = await rightsHere(this.prisma, approver.id, ctx);
     return this.answer(ctx, id, approver.id, here.permissions, decision, 'APPROVALS', note);
   }
@@ -310,7 +310,7 @@ export class ApprovalRequestsService {
       throw new ForbiddenException('Only the person who asked can take a PIN for this request');
     }
     if (req.status !== 'PENDING') throw new ConflictException(`Request is ${req.status}`);
-    // RT6 R5: a try is taken atomically BEFORE the PIN is checked, so PINs sent at once cannot
+    // A try is taken atomically BEFORE the PIN is checked, so PINs sent at once cannot
     // all pass a count read earlier. Every PIN typed on the device uses one of the five.
     const taken = await this.prisma.$queryRaw<{ tries: number }[]>`
       UPDATE "approval_requests"
@@ -327,7 +327,7 @@ export class ApprovalRequestsService {
     }
     const tries = taken[0].tries;
 
-    // T13 (RT9 F15): the device's own limit too (five wrong PINs in fifteen minutes, one check
+    // The device's own limit too (five wrong PINs in fifteen minutes, one check
     // at a time), so a waiter who may now ask freely cannot try five PINs per request.
     const approver = await underPinTries(
       this.prisma,
@@ -378,7 +378,7 @@ export class ApprovalRequestsService {
     const perms = [
       ...new Set(
         approver!.userRoles
-          // RT6 R10: only roles that apply here (no org/branch on the role = everywhere).
+          // Only roles that apply here (no org/branch on the role = everywhere).
           .filter(
             (ur) =>
               (!ur.orgId || ur.orgId === ctx.organizationId) &&
@@ -455,7 +455,7 @@ export class ApprovalRequestsService {
       });
     } catch (e) {
       if (!(e instanceof StaleRequest)) throw e;
-      // T13 phase 1: the thing asked about changed meanwhile; the request is cancelled with the
+      // The thing asked about changed meanwhile; the request is cancelled with the
       // reason (never left PENDING and climbing), its alert cleared, and the answer says why.
       await this.prisma.$transaction(async (tx) => {
         const c = await tx.approvalRequest.updateMany({

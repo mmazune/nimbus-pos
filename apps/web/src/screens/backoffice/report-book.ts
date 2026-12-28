@@ -45,7 +45,7 @@ export type ReportSpec = {
   line: string;
   /** Needs one stock item (report 16). */
   needsItem?: boolean;
-  /** T14 (T12 D18): what is true now, with no period (the to-buy list). */
+  /** What is true now, with no period (the to-buy list). */
   now?: boolean;
   view: (a: ReportAnswer, l: Lookups) => View;
 };
@@ -255,7 +255,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
           return h(x) - h(y);
         }),
         phone: (r) => ({ title: hourRange(r.hour), line: `${intCell(r.quantity)} items`, value: moneyCell(r.value) }),
-        // T14 (T12 D18): not the table again in another order — the quietest hour with a sale, beside the busiest tile.
+        // Not the table again in another order — the quietest hour with a sale, beside the busiest tile.
         // T14 (review round 1): no side panel; any order of these hours repeats the table.
         side: [],
         note: "Each line counts in the hour it was sent, Kampala time.",
@@ -271,7 +271,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     view: (a) => ({
       tiles: [
         { key: "value", label: "Paid, UGX", value: moneyCell(a.totals.value), line: plural(n(a.totals.bills), "bill") },
-        // J1 (RF S3): what went back, and what was kept, beside what was paid.
+        // What went back, and what was kept, beside what was paid.
         { key: "refunded", label: "Given back, UGX", value: moneyCell(a.totals.refunded ?? 0), line: `kept ${moneyCell(a.totals.net ?? a.totals.value)}` },
         { key: "people", label: "Waiters", value: String(a.rows.length), line: "with a paid bill" },
         { key: "avg", label: "Usual bill, UGX", value: n(a.totals.bills) ? figure(cents(a.totals.value) / BigInt(n(a.totals.bills))) : "—", line: "average" },
@@ -602,7 +602,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
         ],
         rows: a.rows,
         phone: (r) => ({ title: word("moveType", r.type), line: `${when(r.at, l.multiDay)} · ${l.staff(r.byUserId)}`, value: signedAmount(r.amount, l.itemByName(r.item)) }),
-        // T14 (T12 D18): how much each kind of movement came to, not "1 movement" on every line.
+        // How much each kind of movement came to, not "1 movement" on every line.
         side: [{
           label: "By what happened",
           lines: [...a.rows.reduce((m, r) => m.set(word("moveType", r.type), (m.get(word("moveType", r.type)) ?? 0) + n(r.amount)), new Map<string, number>()).entries()].map(([k, v]) => ({ key: k, label: k, value: signedAmount(v, item) })),
@@ -650,7 +650,7 @@ export const REPORT_SPECS: readonly ReportSpec[] = [
     line: "What we threw away, why, and what it cost",
     view: (a, l) => ({
       tiles: (() => {
-        // J1 (RF S18): stock lost between stores is waste too, and is named apart.
+        // Stock lost between stores is waste too, and is named apart.
         const lost = a.rows.filter((r) => r.reason === "TRANSIT_LOSS");
         const lostSum = lost.reduce((s, r) => s + abs(cents(r.value)), 0n);
         return [

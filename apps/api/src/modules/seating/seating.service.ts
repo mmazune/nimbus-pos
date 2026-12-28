@@ -14,7 +14,7 @@ import { allocateOrderNumber } from '../orders/order-number';
 import { partMetadata } from '../orders/line-lineage';
 
 /**
- * T2 phase 2 (E3) — areas, tabs, and moving people around.
+ * Areas, tabs, and moving people around.
  *
  * Every write here runs in one transaction and takes its locks in the order the close door
  * uses: orders (sorted by id), then reservations, then tables (sorted by id). A table goes
@@ -259,7 +259,7 @@ export class SeatingService {
   /** Put away, never delete: refused while any table in it has an open order. */
   async putAwayArea(ctx: Ctx, actor: SeatingActor, id: string, meta: Meta) {
     return this.prisma.$transaction(async (tx) => {
-      // RT6 R9: the same branch lock as bulk add, so tables added at that moment are either
+      // The same branch lock as bulk add, so tables added at that moment are either
       // all in before this reads them, or see the area put away and are refused.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;
       const area = await tx.area.findFirst({ where: { id, branchId: ctx.branchId } });
@@ -437,7 +437,7 @@ export class SeatingService {
   /** A tab for standing guests: the next free number in the branch, an optional note. */
   async openTab(ctx: Ctx, actor: SeatingActor, areaId: string, dto: { note?: string }, meta: Meta) {
     return this.prisma.$transaction(async (tx) => {
-      // T13 (RT9 F28): the put-away lock first (as bulk add), so a tab cannot land in an area
+      // The put-away lock first (as bulk add), so a tab cannot land in an area
       // being put away; then the tab numbering lock.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tables:' + ctx.branchId}))`;
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'tabs:' + ctx.branchId}))`;
@@ -585,7 +585,7 @@ export class SeatingService {
       await tx.order.update({
         where: { id: target.id },
         data: {
-          // T2 phase 3: allergies said at either table stay on every later ticket
+          // Allergies said at either table stay on every later ticket
           allergies: {
             set: [...new Set([...target.allergies, ...(source?.allergies ?? [])])].sort(),
           },
@@ -1015,7 +1015,7 @@ export class SeatingService {
           tableIds: notMine,
         });
       }
-      // RT6 R12: the offered tables are locked before the "already offered" check, so two
+      // The offered tables are locked before the "already offered" check, so two
       // offers of one table at the same instant cannot both pass it.
       await this.lockTables(tx, tableIds);
       const pending = await tx.tableHandover.findMany({

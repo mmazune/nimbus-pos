@@ -3,7 +3,7 @@ import { BadRequestException, ConflictException, NotFoundException } from '@nest
 import { LedgerService } from './ledger.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
-// T13 phase 2: numbers come from the one allocator (proven against the database by
+// Numbers come from the one allocator (proven against the database by
 // test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
 jest.mock('../../common/numbering/allocate', () => {
   const seen = new Map<string, number>();
@@ -226,7 +226,7 @@ describe('LedgerService', () => {
       expect(audit.log).toHaveBeenCalledWith(
         expect.objectContaining({
           action: 'JOURNAL_CREATED',
-          // C-26: this event used to omit branchId entirely, making it structurally
+          // This event used to omit branchId entirely, making it structurally
           // invisible to the branch-scoped audit-timeline endpoint.
           metadata: expect.objectContaining({ branchId: ctx.branchId }),
         }),
@@ -453,7 +453,7 @@ describe('LedgerService', () => {
       ).rejects.toThrow(NotFoundException);
     });
 
-    // C-25: getJournal used to resolve by `{id, orgId}` alone with NO branch
+    // GetJournal used to resolve by `{id, orgId}` alone with NO branch
     // predicate at all — a journal id from one branch's list stayed readable by
     // the same id under a different branch's header.
     describe('C-25 branch scoping', () => {
@@ -532,7 +532,7 @@ describe('LedgerService', () => {
       expect(audit.log).toHaveBeenCalledWith(
         expect.objectContaining({
           action: 'JOURNAL_REVERSED',
-          // C-26: stamps the original journal's own branchId.
+          // Stamps the original journal's own branchId.
           metadata: expect.objectContaining({ branchId: postedJournal.branchId }),
         }),
       );
@@ -640,7 +640,7 @@ describe('LedgerService', () => {
           data: expect.objectContaining({ status: 'SUCCEEDED' }),
         }),
       );
-      // C-26: POSTING_RUN_STARTED and the success-path POSTING_RUN_FINISHED both
+      // POSTING_RUN_STARTED and the success-path POSTING_RUN_FINISHED both
       // used to omit branchId entirely.
       expect(audit.log).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -719,7 +719,7 @@ describe('LedgerService', () => {
           data: expect.objectContaining({ status: 'FAILED' }),
         }),
       );
-      // C-26: POSTING_ERROR_CREATED and the failure-path POSTING_RUN_FINISHED both
+      // POSTING_ERROR_CREATED and the failure-path POSTING_RUN_FINISHED both
       // used to omit branchId entirely.
       expect(audit.log).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -808,11 +808,11 @@ describe('LedgerService', () => {
       );
     });
 
-    // B5-F3 (backend gap batch 3): the DTO already rejects take > 100, but the
+    // F3 (backend gap batch 3): the DTO already rejects take > 100, but the
     // service clamps defensively too (mirrors MAX_LEAVE_PAGE_SIZE in
     // attendance.service.ts) so no caller — validated or not — forces an
     // unbounded read.
-    it('B5-F3: clamps an oversized take to the 100-row maximum', async () => {
+    it('clamps an oversized take to the 100-row maximum', async () => {
       prisma.postingError.findMany.mockResolvedValue([]);
       prisma.postingError.count.mockResolvedValue(0);
 

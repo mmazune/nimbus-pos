@@ -7,7 +7,7 @@ export const getServerSideProps: GetServerSideProps = async () => ({
   props: {},
 });
 
-/** T14 phase 3: the print queue of each station (reached from Me). */
+/** The print queue of each station (reached from Me). */
 export default function SupervisorPrintingPage() {
   return (
     <SupervisorShell bare>

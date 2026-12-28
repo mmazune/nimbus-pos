@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 
 /**
- * T2 phase 2 (E3): every table sits in an area, or the Floor never shows it. A table made
+ * Every table sits in an area, or the Floor never shows it. A table made
  * without one goes into the area named after its floor plan, else the branch's "Tables" area;
  * either is made if it does not exist yet (the same rule the phase 2 migration backfilled).
  */

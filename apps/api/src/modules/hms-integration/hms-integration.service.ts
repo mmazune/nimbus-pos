@@ -13,7 +13,7 @@ import {
 } from './dto';
 
 /**
- * BG7 — HMS Integration read façade.
+ * HMS Integration read façade.
  *
  * Direct Prisma reads scoped to the calling API key's `(orgId, branchId?)`
  * pair. If `branchId` is null on the key the caller sees ALL branches in the

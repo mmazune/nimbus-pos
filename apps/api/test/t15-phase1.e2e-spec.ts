@@ -1,9 +1,9 @@
-// T15 phase 1 — the four gaps T11 found, and the payslip ruling R29.
-//   (a) Switching the whole venue's stock mode raises (and clears) the sold-out alerts it should.
-//   (b) Happy-hour prices apply to servings too, each serving at its own happy price.
-//   (c) The open-item route takes a seat number, and split by seat carries the open item.
-//   (d) Reservations read and store days in the branch's own time zone (Africa/Kampala).
-//   R29 A manager does not see payslip amounts; the owner and the payroll right do; as every role.
+// The four gaps T11 found, and the payslip ruling R29.
+// (a) Switching the whole venue's stock mode raises (and clears) the sold-out alerts it should.
+// (b) Happy-hour prices apply to servings too, each serving at its own happy price.
+// (c) The open-item route takes a seat number, and split by seat carries the open item.
+// (d) Reservations read and store days in the branch's own time zone (Africa/Kampala).
+// R29 A manager does not see payslip amounts; the owner and the payroll right do; as every role.
 // A fresh fictional branch for each part; fictional cast only; passwords made here, never kept.
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, openShifts, P, Venue } from './support/t13-helpers';
@@ -319,7 +319,7 @@ describe("(d) reservations keep the branch's own days (Africa/Kampala)", () => {
   });
 
   // J1 (T14 asked) replaced the calendar day with the business day (it ends at 05:00 when
-  // unset): a booking between midnight and 05:00 lists under the night before. Rule 23: J1
+  // unset): a booking between midnight and 05:00 lists under the night before. Rule 23
   // updated these two cases; the instants they create are unchanged.
   it("the 01:30 booking lists on the Kampala business day it belongs to (the night before), not on UTC's", async () => {
     const night = await day('2027-03-09');

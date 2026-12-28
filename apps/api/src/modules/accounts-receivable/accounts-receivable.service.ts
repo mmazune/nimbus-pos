@@ -31,17 +31,17 @@ export class AccountsReceivableService {
   // ───────────────────────────────────────────
 
   private async nextInvoiceNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'invoice', orgId);
   }
 
   private async nextReceiptNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'arReceipt', orgId);
   }
 
   private async nextCreditNoteNumber(orgId: string): Promise<string> {
-    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    // One allocator for every number (never "the newest row, plus one").
     return allocateNumber(this.prisma, 'arCreditNote', orgId);
   }
 
@@ -142,7 +142,7 @@ export class AccountsReceivableService {
       entityId: account.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         name: account.name,
         code: account.code,
@@ -303,7 +303,7 @@ export class AccountsReceivableService {
       entityId: invoice.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         invoiceNumber,
         customerAccountId: dto.customerAccountId,
@@ -546,7 +546,7 @@ export class AccountsReceivableService {
         entityId: receipt.id,
         metadata: {
           orgId,
-          // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+          // Audit event previously never stamped branchId — see the C-26 defect class.
           branchId: branchId || null,
           receiptNumber,
           error: glErr?.message || String(glErr),
@@ -561,7 +561,7 @@ export class AccountsReceivableService {
       entityId: receipt.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         receiptNumber,
         customerAccountId: dto.customerAccountId,
@@ -662,7 +662,7 @@ export class AccountsReceivableService {
    * invoice list beneath it could not be reconciled. Now computed over the
    * same scope as the list.
    *
-   * B5-F1 (backend gap batch 3): `summary.*` used to be reduced from
+   * F1 (backend gap batch 3): `summary.*` used to be reduced from
    * `openInvoices` — the paginated page fetched below for the `accounts`
    * breakdown — while `total` came from a separate full-`where` count. A
    * bounded read (`?take=1`) therefore printed an understated branch
@@ -702,7 +702,7 @@ export class AccountsReceivableService {
         take,
       }),
       this.prisma.invoice.count({ where }),
-      // B5-F1: unpaginated — every open invoice in `where`, minimal columns
+      // Unpaginated — every open invoice in `where`, minimal columns
       // only, used SOLELY to compute the grand-total buckets below. Never
       // exposed row-by-row; the paginated `openInvoices` above still backs
       // the `accounts`/`invoices` display breakdown.
@@ -793,7 +793,7 @@ export class AccountsReceivableService {
     }
 
     // Per-account rows for the CURRENT page only — display breakdown, not the
-    // source of the grand totals below (B5-F1).
+    // source of the grand totals below.
     const accounts = Array.from(accountMap.values()).map((a) => ({
       ...a,
       current: a.current.toString(),
@@ -804,7 +804,7 @@ export class AccountsReceivableService {
       totalOutstanding: a.totalOutstanding.toString(),
     }));
 
-    // B5-F1: grand totals reduced from `allOpenInvoicesForSummary` — the
+    // Grand totals reduced from `allOpenInvoicesForSummary` — the
     // UNPAGINATED fetch over the identical `where` — so `summary.*` is
     // identical no matter what `skip`/`take` the caller asked for.
     let grandCurrent = new Prisma.Decimal(0);
@@ -932,7 +932,7 @@ export class AccountsReceivableService {
       entityId: creditNote.id,
       metadata: {
         orgId,
-        // C-28: audit event previously never stamped branchId — see the C-26 defect class.
+        // Audit event previously never stamped branchId — see the C-26 defect class.
         branchId: branchId || null,
         creditNoteNumber,
         customerAccountId: dto.customerAccountId,

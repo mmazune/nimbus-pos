@@ -170,7 +170,7 @@ export class PayrollController {
     return withholdPay(run, 'run', await this.payrollService.seesPay(ctx, user.id));
   }
 
-  // ── Own pay slips (T6): any signed-in person, own slips only ──
+  // ── Own pay slips: any signed-in person, own slips only ──
 
   @Get('my-slips')
   async listOwnPaySlips(

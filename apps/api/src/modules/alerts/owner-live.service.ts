@@ -4,13 +4,13 @@ import { SourceSignalService } from './source-signal.service';
 import { OwnerLiveQueryDto } from './dto';
 
 /**
- * M40 — Owner Live Service
+ * Owner Live Service
  *
  * Read-only projection of "what's happening right now" for an owner.
  * Combines:
- *   - the persistent owner_live_events log (append-only)
- *   - live aggregations from existing source modules (low stock, cash
- *     variance, billing payment failures, upcoming reservations).
+ * - the persistent owner_live_events log (append-only)
+ * - live aggregations from existing source modules (low stock, cash
+ * variance, billing payment failures, upcoming reservations).
  *
  * Designed to be safe to poll every few seconds — bounded `take` and
  * indexed queries on (orgId, createdAt).

@@ -7,7 +7,7 @@ import * as bcrypt from 'bcrypt';
 import { plantInvitationToken, plantResetToken } from './support/t15-tokens';
 
 /**
- * BG1 — Invitation Acceptance + Password Lifecycle + Frontline Staff Onboarding e2e.
+ * Invitation Acceptance + Password Lifecycle + Frontline Staff Onboarding e2e.
  * Runs against the seeded Neon DB. Requires `pnpm db:seed` to have completed.
  */
 describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
@@ -151,7 +151,7 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
   // ── Password lifecycle ──
 
   describe('Password lifecycle', () => {
-    // T6: a user made for this spec (was the shared cashier@demo.local, whose password this
+    // A user made for this spec (was the shared cashier@demo.local, whose password this
     // spec changed for every later spec — T4 finding C2).
     const targetEmail = `bg1-reset-${uniq}@example.test`;
     let resetToken: string;
@@ -175,7 +175,7 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
       else process.env.NIMBUS_EXPOSE_RESET_TOKENS = exposeBefore;
     });
 
-    it('POST /api/auth/forgot-password — no token in the answer unless the dev stub is on (T6)', async () => {
+    it('POST /api/auth/forgot-password — no token in the answer unless the dev stub is on', async () => {
       process.env.NIMBUS_EXPOSE_RESET_TOKENS = 'false';
       const res = await request(app.getHttpServer())
         .post('/api/auth/forgot-password')
@@ -234,7 +234,7 @@ describe('BG1 Invitation + Password + Frontline Onboarding (e2e)', () => {
     const staffEmail = `cashier-${uniq}@demo.local`;
     const staffPwd = 'Frontline#Cashier2026';
 
-    it('POST /api/hr/frontline-staff/onboard — creates user+membership+employee; PIN and password are set up by the person (T6)', async () => {
+    it('POST /api/hr/frontline-staff/onboard — creates user+membership+employee; PIN and password are set up by the person', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/hr/frontline-staff/onboard')
         .set('Authorization', `Bearer ${ownerAccessToken}`)

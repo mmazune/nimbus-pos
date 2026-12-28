@@ -1,4 +1,4 @@
-// T15: the RF findings on the send's locks (S9) and the "not made" give-back (S15), which came
+// The RF findings on the send's locks (S9) and the "not made" give-back (S15), which came
 // with no probe. Written after the fix (no red-first run: the review asked for none here).
 // Fictional cast only.
 import { bootWorld, T2World, makeItem, makeTable, ensureShift } from './support/t2-helpers';
@@ -105,7 +105,7 @@ afterAll(async () => {
   await w?.app.close();
 });
 
-describe('RF S9: sends at once never take the shelves in opposite orders', () => {
+describe('sends at once never take the shelves in opposite orders', () => {
   it('10 sends at once of two dishes that share two items in opposite recipe order: all sent, every gram written in the send [race]', async () => {
     const rice = await stockItem('T15 rice', 5000);
     const beans = await stockItem('T15 beans', 5000);
@@ -141,7 +141,7 @@ describe('RF S9: sends at once never take the shelves in opposite orders', () =>
   });
 });
 
-describe('RF S15: the "not made" give-back is part of the void', () => {
+describe('the "not made" give-back is part of the void', () => {
   it('the SALE_REVERSAL row is written by the same transaction as the void [code: one transaction id]', async () => {
     const maize = await stockItem('T15 maize flour', 2000);
     const dish = await dishOf('T15 posho', [maize], 250);

@@ -30,7 +30,7 @@ import { WriteGuardService } from '../write-guard';
  * Mounted as a separate controller alongside the existing OrdersController
  * (Nest merges multiple controllers sharing the same prefix). All routes
  * are wrapped through the BG3 reliability facade with `category: null`
- * (handoff is operational POS, not billing/accounting/inventory; M42
+ * (handoff is operational POS, not billing/accounting/inventory
  * maintenance windows do not apply) and `idempotencyMode: 'optional'`.
  *
  * NOTE: The static segment `/merge` is registered before any `:id`-based
@@ -46,7 +46,7 @@ export class PosHandoffController {
     ) { }
 
     // ── C) Merge two orders — registered first so `merge` is treated as
-    //    a literal path segment rather than a `:id` parameter. ──
+    // a literal path segment rather than a `:id` parameter. ──
 
     @Post('merge')
     @HttpCode(HttpStatus.OK)

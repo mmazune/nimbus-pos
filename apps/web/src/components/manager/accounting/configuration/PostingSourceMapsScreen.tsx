@@ -20,10 +20,10 @@ import {
 } from "@/lib/manager/accounting-configuration-queries";
 
 /**
- * Accounting → Configuration → Posting source maps — Track B5.6 (2026-08-22).
+ * Accounting → Configuration → Posting source maps.
  *
  * `GET /accounting/posting-source-maps` — a PC-06 bare array. ORGANISATION
- * data. **Write-enabled** (PERMS-2): `pos:accounting:posting-source-maps:
+ * data. **Write-enabled**: `pos:accounting:posting-source-maps:
  * update` edits an existing row (debit/credit account, cost-centre
  * requirement, active, notes). **There is no create route** — rows are
  * seed/system-created against a fixed `sourceKey` (e.g. `POS_SALE`,

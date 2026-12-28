@@ -40,7 +40,7 @@ type AuthContextValue = WaiterSessionState & {
   loginWithPassword: (email: string, password: string) => Promise<AuthMeResponse>;
   loginWithPin: (branchId: string, pin: string) => Promise<AuthMeResponse>;
   loadMe: (tokenOverride?: string, options?: { keepAuthenticated?: boolean }) => Promise<AuthMeResponse>;
-  /** J1: read the rights of another branch the person works in (the manager's branch switch). */
+  /** Read the rights of another branch the person works in (the manager's branch switch). */
   readRightsOf: (branchId: string) => Promise<void>;
   logout: () => Promise<void>;
   clearSession: () => void;
@@ -84,7 +84,7 @@ function authMeFromBranchLogin(response: LoginResponse): AuthMeResponse | null {
 }
 
 /**
- * J1 (T15 R1): the rights of the branch in use. The API narrows `/api/auth/me` to the branch named in
+ * The rights of the branch in use. The API narrows `/api/auth/me` to the branch named in
  * `X-Branch-Id`, so a person who is a Waiter here and a Supervisor in another branch sees a waiter's
  * menus here. The token's own list (the union over every branch) is never used for a menu or a button.
  */
@@ -162,7 +162,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (options?.useBranchSession) {
         const immediateSession = authMeFromBranchLogin(response);
         if (immediateSession) {
-          // J1: the session's branch is known from the sign-in, so its rights are read before the
+          // The session's branch is known from the sign-in, so its rights are read before the
           // first screen draws: no button appears from the token's list and then goes away.
           const branchSession = await withBranchRights(nextTokens.accessToken, immediateSession, response.session?.branchId);
           setUser(branchSession);

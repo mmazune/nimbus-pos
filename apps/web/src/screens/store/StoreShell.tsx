@@ -1,5 +1,5 @@
 /**
- * T8 phase 5 — the store keeper's terminal: Requests · Stock · Receive · Count · Me (R9). A store
+ * The store keeper's terminal: Requests · Stock · Receive · Count · Me (R9). A store
  * keeper signs in with a PIN and lands on Requests; a manager may open it too.
  */
 import { useQuery } from "@tanstack/react-query";
@@ -24,7 +24,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
     queryKey: ["store", "requests", branchId, "REQUESTED"],
     enabled: Boolean(accessToken && branchId && allowed),
     queryFn: () => listRequests({ token: accessToken as string, branchId: branchId as string }, { status: "REQUESTED" }),
-    refetchInterval: 5_000, // T11: as often as the alerts
+    refetchInterval: 5_000, // As often as the alerts
   });
   if (isLoading || !accessToken || !isAuthenticated) return null;
   if (!allowed) {

@@ -239,7 +239,7 @@ describe('Requests for approval (step 5)', () => {
   });
 
   it('one request answered twice at the same instant (decide and PIN): exactly one wins', async () => {
-    // T13 (RT9 F15): the PIN limit is per device too; the cashier above used theirs up on
+    // The PIN limit is per device too; the cashier above used theirs up on
     // purpose, so this race is asked from a fresh device (another cashier).
     const asker = await makeEmployee(w, 'Cashier', 'Gloria');
     const till = await openTill(asker.token, `RT6-2X-${w.run}`);

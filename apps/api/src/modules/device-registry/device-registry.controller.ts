@@ -29,7 +29,7 @@ import { CurrentUser, Permissions, RequireBranchContext } from '../../common/dec
 import { WriteGuardService } from '../write-guard';
 
 /**
- * BG5 — Device / Printer / Terminal Registry controller.
+ * Device / Printer / Terminal Registry controller.
  *
  * All routes are branch-scoped via BranchContextGuard. Mutating routes wrap
  * through the BG3 reliability facade with `category: null` (registry writes

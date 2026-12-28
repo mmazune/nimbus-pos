@@ -1,15 +1,14 @@
-// K4 part 5: every right guards something, and every route checks a right or is on a written list.
-//
+// Every right guards something, and every route checks a right or is on a written list.
 // Read from the running app (Nest's own route metadata, as t6-rights-matrix does), the seeded
 // database and docs/direction/rights-matrix.json:
-//   1. every seeded key is checked by a route's PermissionGuard, by a check in code
-//      (CODE_CHECKS, each proven against its file), or by a report of the report book;
-//      or it is retired in the matrix. A retired key that is checked is an error too.
-//   2. every key a route asks for has a seeded row, or is on the no-row list of the matrix
-//      (ops:* for Nimbus's own staff; hms:read:* is an API-key scope).
-//   3. every route with a key has PermissionGuard in its guard chain (a key without the guard
-//      guards nothing).
-//   4. every route without a key matches ROUTES_WITHOUT_KEY.
+// 1. every seeded key is checked by a route's PermissionGuard, by a check in code
+// (CODE_CHECKS, each proven against its file), or by a report of the report book;
+// or it is retired in the matrix. A retired key that is checked is an error too.
+// 2. every key a route asks for has a seeded row, or is on the no-row list of the matrix
+// (ops:* for Nimbus's own staff; hms:read:* is an API-key scope).
+// 3. every route with a key has PermissionGuard in its guard chain (a key without the guard
+// guards nothing).
+// 4. every route without a key matches ROUTES_WITHOUT_KEY.
 // Each check is also run on a planted fault inside the test, so it is seen red on every run.
 import * as fs from 'fs';
 import * as path from 'path';
@@ -124,7 +123,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('K4: every right guards something (part 5)', () => {
+describe('every right guards something (part 5)', () => {
   it('each check in code is really in the file it names', () => {
     const wrong = CODE_CHECKS.filter(
       (c) => !fs.readFileSync(path.join(ROOT, c.file), 'utf8').includes(c.needle),

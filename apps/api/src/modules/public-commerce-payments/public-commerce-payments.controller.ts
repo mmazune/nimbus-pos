@@ -24,7 +24,7 @@ import {
  *
  * Until mobile-money integration is finalised, every endpoint here returns
  * a uniform response of:
- *   { status: "PENDING_INTEGRATION", provider: "MOBILE_MONEY", message: "..." }
+ * { status: "PENDING_INTEGRATION", provider: "MOBILE_MONEY", message: "..." }
  *
  * Do NOT describe these endpoints as live PesaPal checkout in any docs,
  * Postman descriptions, or completion reports.

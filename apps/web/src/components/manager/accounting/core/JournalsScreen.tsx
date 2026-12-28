@@ -42,9 +42,9 @@ import {
 import { useReverseJournal } from "@/lib/manager/accounting-transitions-queries";
 
 /**
- * Accounting → Journal entries — Track B5.4 (list+detail read), **reverse
- * write-enabled by Track B5.7** (2026-08-22). `GET /accounting/journals` +
- * `GET /accounting/journals/:id` + `POST .../:id/reverse`. Nimbus's "General
+ * Accounting → Journal entries (list+detail read), **reverse
+ * write-enabled by **. `GET /accounting/journals` +
+ * `GET /accounting/journals/:id` + `POST.../:id/reverse`. Nimbus's "General
  * ledger" surface (there is no separate general-ledger or trial-balance
  * endpoint anywhere in the API — `ACCOUNTING_OMITTED_ITEMS` already records
  * why: NG-07 → C-11. This list IS what the B5.1 dashboard's "General ledger"

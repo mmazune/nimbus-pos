@@ -19,7 +19,7 @@ import { MenuWorkspaceService } from './menu-workspace.service';
 import { AvailabilityActor, MenuAvailabilityService } from './menu-availability.service';
 import { AvailabilitySinceQueryDto, SetMenuItemLeftDto } from './dto';
 
-/** T2 phase 1 (E2): the waiter's menu in one call, and sold out / back on / a number left. */
+/** The waiter's menu in one call, and sold out / back on / a number left. */
 @Controller('menu')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()

@@ -1,5 +1,5 @@
 /**
- * T11 phase 2 — a waiter taps a grey item: why it is out and since when (02 section 5, point 3).
+ * A waiter taps a grey item: why it is out and since when (02 section 5, point 3).
  * When the stock record is the reason (T9 block mode) a person with the availability right
  * (supervisor, manager; chef and bartender on their own screen) can answer "We have it": it sells
  * until the day closes and the store is asked for a count.

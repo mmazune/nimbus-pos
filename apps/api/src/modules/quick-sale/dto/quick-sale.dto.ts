@@ -69,7 +69,7 @@ export class QuickSalePaymentDto {
   @Matches(/^\d{4}$/, { message: 'cardLast4 must be exactly 4 digits' })
   cardLast4?: string;
 
-  /** Letters and digits, at most 8: a 16-digit card number cannot be typed in here (H1F). */
+  /** Letters and digits, at most 8: a 16-digit card number cannot be typed in here. */
   @IsOptional()
   @IsString()
   @Matches(/^[A-Za-z0-9]{1,8}$/, {
@@ -77,7 +77,7 @@ export class QuickSalePaymentDto {
   })
   authCode?: string;
 
-  /** Letters, digits and dashes, at most 12 (H1F). */
+  /** Letters, digits and dashes, at most 12. */
   @IsOptional()
   @IsString()
   @Matches(/^[A-Za-z0-9-]{1,12}$/, {
@@ -112,7 +112,7 @@ export class QuickSaleDto {
   })
   clientSaleId!: string;
 
-  /** Stored trimmed and upper-cased (H1F): `drk-03` and `DRK-03 ` are the till `DRK-03`. */
+  /** Stored trimmed and upper-cased: `drk-03` and `DRK-03 ` are the till `DRK-03`. */
   @Transform(({ value }) => normalizeTillCode(value))
   @IsString()
   @MinLength(1)

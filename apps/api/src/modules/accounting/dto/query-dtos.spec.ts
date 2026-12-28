@@ -8,7 +8,7 @@ import { ListAccountsQueryDto } from './list-accounts-query.dto';
 describe('ListAccountsQueryDto — chart of accounts (GET /accounting/accounts)', () => {
   const build = (query: Record<string, unknown>) => plainToInstance(ListAccountsQueryDto, query);
 
-  it('B5-F3: rejects take above the max', () => {
+  it('rejects take above the max', () => {
     expect(validateSync(build({ take: 5000 })).length).toBeGreaterThan(0);
   });
 

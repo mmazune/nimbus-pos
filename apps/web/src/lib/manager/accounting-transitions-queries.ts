@@ -24,14 +24,14 @@ import { useManagerBranch } from "@/lib/manager/branch-context";
 import { managerQueryKey } from "@/lib/manager/state";
 
 /**
- * Accounting TRANSITION writes — Track B5.7 (2026-08-22).
+ * Accounting TRANSITION writes.
  *
  * A deliberately separate file from `accounting-configuration-queries.ts`
- * (Track B5.6's own write file, scoped to exactly its seven Configuration +
+ * ( own write file, scoped to exactly its seven Configuration +
  * Reporting surfaces — untouched by this phase) and from
- * `accounting-surface-queries.ts` (read-only, B5.2's Customers/Vendors
+ * `accounting-surface-queries.ts` (read-only, the Customers/Vendors
  * adapter). This one mounts `useMutation` for the eight B5.7 write routes
- * retrofitted onto B5.3/B5.4/B5.5's previously read-only surfaces: posting-
+ * retrofitted onto B5.3/B5.4/the previously read-only surfaces: posting-
  * error resolve/dismiss, fiscal period create/open/close/lock, bank
  * reconciliation match/skip/complete, and journal reverse.
  *
@@ -54,7 +54,7 @@ function useAccountingAuth(): EnabledParams {
   };
 }
 
-// ── Posting errors (B5.4) ────────────────────────────────────────────────────
+// ── Posting errors ────────────────────────────────────────────────────
 
 export function useResolvePostingError() {
   const { token, scope, branchId } = useAccountingAuth();
@@ -86,7 +86,7 @@ export function useDismissPostingError() {
   });
 }
 
-// ── Fiscal periods (B5.5) ────────────────────────────────────────────────────
+// ── Fiscal periods ────────────────────────────────────────────────────
 
 function invalidateFiscalPeriods(
   queryClient: ReturnType<typeof useQueryClient>,
@@ -138,7 +138,7 @@ export function useLockFiscalPeriod() {
   });
 }
 
-// ── Bank reconciliation (B5.3) ───────────────────────────────────────────────
+// ── Bank reconciliation ───────────────────────────────────────────────
 
 function invalidateReconciliation(
   queryClient: ReturnType<typeof useQueryClient>,

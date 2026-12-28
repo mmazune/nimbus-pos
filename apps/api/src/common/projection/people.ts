@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 /**
- * T6 — the only fields of another person that a list or a record may carry.
+ * The only fields of another person that a list or a record may carry.
  *
  * A bare `include: { user: true }` returns the whole User row, password hash, PIN hashes and
  * lookup hash included; a bare `include: { employee: true }` returns date of birth, address,

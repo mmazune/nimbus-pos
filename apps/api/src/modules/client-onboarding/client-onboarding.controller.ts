@@ -94,9 +94,9 @@ export class ClientOnboardingController {
     return this.onboardingService.createInvitations(ctx.organizationId, dto, user.id);
   }
 
-  // ── BG1: Resend / Revoke ──
+  // ── Resend / Revoke ──
 
-  // B6 — read-only list, org-scoped, gated on the same permission as
+  // Read-only list, org-scoped, gated on the same permission as
   // resend/revoke (no new permission string). See client-onboarding.service.ts
   // listInvitations() docblock for why this was added.
   @Get('invitations')

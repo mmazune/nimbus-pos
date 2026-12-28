@@ -1,4 +1,4 @@
-// RF probes (the second reader, 26 Dec 2026): rights and requests on T13's new routes — who may say
+// RF probes (the second reader, 26 Dec 2026): rights and requests on the new routes — who may say
 // a print job was printed, whether a discount asked on the device can be approved around its stale
 // check, a void request whose line moved, and a reprint of an old bill version. Each test states the
 // CORRECT behaviour; a red is a finding in docs/reviews/final-review.md. Fictional cast only.

@@ -31,10 +31,10 @@ import { serverCode } from "../order/data/order";
 
 /**
  * Me, for waiter, cashier and supervisor (T1 phase 3, drawing Waiter-Me).
- *   My shift     /api/shifts/active, open and close; today's attendance, clock in or out
- *   My day       only numbers the orders endpoint gives for this person today
- *   My requests  /api/hr/leave and /api/hr/shift-swaps (mine), ask for leave
- *   Log out
+ * My shift /api/shifts/active, open and close; today's attendance, clock in or out
+ * My day only numbers the orders endpoint gives for this person today
+ * My requests /api/hr/leave and /api/hr/shift-swaps (mine), ask for leave
+ * Log out
  * Left out, with the reason in the T1 report: "Items voided" (no per-person
  * void count), "Ask to swap" (a swap needs a colleague the person cannot list),
  * "Change my PIN" (no endpoint lets a person set their own PIN).
@@ -228,7 +228,7 @@ export function MeScreen({ role }: { role: Role }) {
       setNotice(shift ? "Your shift has ended." : "Your shift has started.");
     },
     onError: (e) => {
-      // A waiter still holding tables cannot end the shift (T2): show the way out, not a dead end.
+      // A waiter still holding tables cannot end the shift: show the way out, not a dead end.
       if (serverCode(e) === "OPEN_TABLES") {
         setEnding(false);
         setFailure("You still have open tables. Hand them over to a colleague; your shift ends when every table is taken.");
@@ -364,7 +364,7 @@ export function MeScreen({ role }: { role: Role }) {
             {role === "waiter" ? <Fact label="Sales so far" value={day.sales} /> : null}
             {role === "supervisor" ? (
               <>
-                {/* T8 phase 6 (Supervisor-Me): the requests this supervisor answered today (T6). */}
+                {/* T8 phase 6 (Supervisor-Me): the requests this supervisor answered today. */}
                 <Fact label="Approvals answered" value={supDay.answered} />
                 <Fact label="Approved" value={supDay.approved} />
                 <Fact label="Declined" value={supDay.declined} />
@@ -413,7 +413,7 @@ export function MeScreen({ role }: { role: Role }) {
 
   const actions = (
     <div className="flex flex-col gap-kit-16">
-      {/* T14 phase 3: the stations' print queues (status, retry, print again, print here). */}
+      {/* The stations' print queues (status, retry, print again, print here). */}
       {role === "cashier" || role === "supervisor" ? (
         <Button tone="tonal" data-me-print-queue onClick={() => void router.push(`/${role}/printing`)}>
           Print queue

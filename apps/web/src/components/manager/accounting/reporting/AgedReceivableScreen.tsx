@@ -18,7 +18,7 @@ import { useArAgingReport } from "@/lib/manager/accounting-surface-queries";
 import { useManagerBranch } from "@/lib/manager/branch-context";
 
 /**
- * Reporting → Aged receivable — Track B5.2. The full-page counterpart to the
+ * Reporting → Aged receivable. The full-page counterpart to the
  * B5.1 dashboard's Receivable card, over the SAME `GET /accounting/ar/aging`
  * route. Post backend gap batch 3 the headline `summary.totalOutstanding` is a
  * true branch total regardless of page size (B5-F1 fixed), so

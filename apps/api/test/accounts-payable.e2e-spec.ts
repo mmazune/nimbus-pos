@@ -888,14 +888,13 @@ describe('AccountsPayable (e2e)', () => {
       generatedRecurringBillId = res.body.id;
     });
 
-    // PC-04 — RESOLVED in backend gap batch 2 (2026-08-21). This test was
+    // PC-04 — RESOLVED in backend gap batch 2. This test was
     // deliberately left RED by B0 because it documented the correct contract
     // while the source did not honour it: the old guard compared
     // `lastBill.dueDate === profile.nextDueDate`, but the generating
     // transaction ADVANCES `nextDueDate` in the same breath, so the two could
     // never be equal again and the ConflictException was unreachable dead code.
     // A second call issued a second bill for the same supplier.
-    //
     // It now passes. Do NOT "fix" it by relaxing the expectation to 200 — that
     // would encode a duplicate-billing bug as the contract.
     it('should return 409 when generating duplicate for same cycle', async () => {
@@ -938,7 +937,7 @@ describe('AccountsPayable (e2e)', () => {
       const after = await prisma.vendorBill.count({ where: { recurringProfileId } });
       expect(after).toBe(2);
 
-      // ...and the two bills cover DIFFERENT cycles.
+      //...and the two bills cover DIFFERENT cycles.
       const bills = await prisma.vendorBill.findMany({
         where: { recurringProfileId },
         select: { dueDate: true },

@@ -16,7 +16,7 @@ export interface CatalogEntry {
   key: string;
   title: string;
   description: string;
-  /** MOVED (K4): no longer generated here; `reportBook` names the report that answers it now. */
+  /** MOVED: no longer generated here; `reportBook` names the report that answers it now. */
   status: 'IMPLEMENTED' | 'CONDITIONAL' | 'PENDING_LATER' | 'MOVED';
   formats: string[];
   permission: string;
@@ -26,7 +26,7 @@ export interface CatalogEntry {
 }
 
 /**
- * K4 part 4: the 24 old generators were removed (no screen called them). Each catalogue entry
+ * The 24 old generators were removed (no screen called them). Each catalogue entry
  * stays, marked MOVED, with the report-book key that answers the same question, or null where
  * the book has no such report yet. Runs made before stay readable and exportable.
  */
@@ -72,7 +72,7 @@ export class ReportsService {
   }
 
   // ═══════════════════════════════════════════
-  //  REPORT CATALOG
+  // REPORT CATALOG
   // ═══════════════════════════════════════════
 
   getReportCatalog(): CatalogEntry[] {
@@ -425,7 +425,7 @@ export class ReportsService {
   }
 
   // ═══════════════════════════════════════════
-  //  LIST / HISTORY / EXPORT
+  // LIST / HISTORY / EXPORT
   // ═══════════════════════════════════════════
 
   async listReports(
@@ -516,7 +516,7 @@ export class ReportsService {
       metadata: {
         reportRunId,
         format,
-        // C-28: this used to omit branchId entirely, making the event structurally
+        // This used to omit branchId entirely, making the event structurally
         // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
         // ANDs `metadata.branchId = X-Branch-Id`).
         branchId: artifact.branchId ?? null,
@@ -542,7 +542,7 @@ export class ReportsService {
         metadata: {
           fileName,
           fileSizeBytes: stats.size,
-          // C-28: see EXPORT_ARTIFACT_CREATED above.
+          // See EXPORT_ARTIFACT_CREATED above.
           branchId: artifact.branchId ?? null,
         },
       });
@@ -560,7 +560,7 @@ export class ReportsService {
   // ── Export Content Generation ──
 
   /**
-   * C-01: CSV is the only format Nimbus can actually produce. `createExport` refuses
+   * CSV is the only format Nimbus can actually produce. `createExport` refuses
    * anything else with a 501 before reaching this point; the guard here keeps that true
    * for any future caller.
    */
@@ -799,7 +799,7 @@ export class ReportsService {
     return lines.join('\n');
   }
 
-  // C-01: `generateTextPdf` was deleted. It rendered a plain-text document that was
+  // `generateTextPdf` was deleted. It rendered a plain-text document that was
   // written to a `.pdf` file and served as `application/pdf`. Nimbus has no PDF renderer;
   // adding one is a separate owner decision (OD-10).
 

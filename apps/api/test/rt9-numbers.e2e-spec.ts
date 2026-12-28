@@ -1,4 +1,4 @@
-// RT9 probe (T13 phase 0): the order-number allocator under 50 opens at once, and 50 splits at
+// RT9 probe: the order-number allocator under 50 opens at once, and 50 splits at
 // once mixed with new opens, on one fresh branch. No duplicate, no 500, no gap in the plain
 // ORD- numbers. Fictional cast only.
 import { bootWorld, T2World } from './support/t2-helpers';

@@ -20,7 +20,7 @@ const STATIONS = ["KITCHEN", "COLD_KITCHEN", "BAR", "DESSERT"] as const;
  * Stores set-up (drawings Stores-Setup, Stores-Setup-Phone): the chain of stores
  * (main, an optional second, point stores) and what feeds each; which station
  * takes from which store; and an item's minimum and fill-to in a store, with the
- * items below their minimum now. On T6's stores routes.
+ * items below their minimum now. On the stores routes.
  */
 export function StoresSetupScreen() {
   const router = useRouter();

@@ -19,7 +19,7 @@ import { useManagerBranch } from "@/lib/manager/branch-context";
 import { buildManagerListQuery, readManagerEnum, readManagerPage } from "@/lib/manager/accounting-route";
 
 /**
- * Vendors → Credit notes — Track B5.2. List-only over `GET /accounting/ap/credit-notes`.
+ * Vendors → Credit notes. List-only over `GET /accounting/ap/credit-notes`.
  * On the live dataset this route returned `total: 0` — the empty state names that
  * honestly rather than implying a filter is hiding rows.
  */

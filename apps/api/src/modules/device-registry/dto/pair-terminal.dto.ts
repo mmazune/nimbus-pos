@@ -1,7 +1,7 @@
 import { IsObject, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 /**
- * BG5 — Pair a PAYMENT_TERMINAL_STUB device to a POS_TERMINAL device.
+ * Pair a PAYMENT_TERMINAL_STUB device to a POS_TERMINAL device.
  * Stub-only: this is registry/configuration metadata. No live card-terminal
  * traffic is attempted. The response makes the stub nature explicit
  * (`mode: 'STUB'`).

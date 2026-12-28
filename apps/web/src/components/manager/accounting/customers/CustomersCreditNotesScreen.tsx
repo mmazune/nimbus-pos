@@ -26,7 +26,7 @@ import {
 } from "@/lib/manager/accounting-route";
 
 /**
- * Customers → Credit notes — Track B5.2. The Odoo C4 list view over
+ * Customers → Credit notes. The Odoo C4 list view over
  * `GET /accounting/ar/credit-notes`.
  *
  * LIST ONLY: the route registry has no `ar.creditNote` singular key, so this

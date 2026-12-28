@@ -1,4 +1,4 @@
-// T13 phase 3 — real case "The line drops at Send".
+// Real case "The line drops at Send".
 // Saturday, 13:10, table 9. Brian (waiter) adds two plates of pilau and taps Send; the kitchen
 // gets it, but the answer never reaches his phone. His phone sends it again with the same key.
 // One ticket, one set of stock movements, one alert, and Brian sees the same answer he would
@@ -59,7 +59,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('The line drops at Send (T13 phase 3)', () => {
+describe('The line drops at Send', () => {
   it('the table is opened and two plates added — each add sent twice with its key is one line', async () => {
     const tableId = (await v.table('9')).id;
     const o1 = await http()

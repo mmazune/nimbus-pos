@@ -47,7 +47,7 @@ function pinWord(p: PinStatus | undefined): { tone: "green" | "amber" | "neutral
 /**
  * Staff (drawings Manager-Staff, Manager-Person and their phone versions) on
  * the safe people list (no private fields, no pay: R14), the branch's
- * memberships for each person's role, and T6's PIN routes. A PIN is only ever
+ * memberships for each person's role, and the PIN routes. A PIN is only ever
  * set by its owner: adding a person or sending a reset opens the PIN step on
  * this till for them (J1: the code itself is never shown), never a PIN. Suspend stops the PIN at once; nothing is deleted.
  */
@@ -296,7 +296,7 @@ export function StaffScreen({ personId }: { personId?: string }) {
                   </Button>
                 </>
               ) : pin ? (
-                // J1: only once the PIN facts are read, so a PIN person never flashes the password step
+                // Only once the PIN facts are read, so a PIN person never flashes the password step
                 <PasswordAccess person={person} role={roleOf(person.userId)} phone={phone} />
               ) : (
                 <Text variant="sup" tone="muted">Reading how this person signs in…</Text>

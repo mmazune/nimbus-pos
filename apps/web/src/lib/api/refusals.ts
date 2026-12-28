@@ -1,7 +1,7 @@
 import { ApiError } from "./client";
 
 /**
- * RF S13: T13's refusals, each as a sentence and the way forward. Read by code, never shown as one.
+ * the refusals, each as a sentence and the way forward. Read by code, never shown as one.
  * The server's own message is kept where it carries a figure the sentence cannot (OVER_BALANCE).
  */
 export const REFUSAL_WORDS: Readonly<Record<string, string>> = {
@@ -16,7 +16,7 @@ export const REFUSAL_WORDS: Readonly<Record<string, string>> = {
   TILL_COUNTED: "The till was counted meanwhile. A manager writes a correction now.",
   PAYMENT_PENDING: "A payment is waiting on this bill. Confirm it or change its method first.",
   IDEMPOTENCY_KEY_PAYLOAD_MISMATCH: "This was already sent with other details. Look at the bill before trying again.",
-  // J1: T15's refusals (T15 report, section 6), each as a sentence and the way forward.
+  // the refusals (T15 report, section 6), each as a sentence and the way forward.
   INTENT_ABOVE_BALANCE: "That is more than the bill has left to pay. Ask the guest's phone for the amount left, or less.",
   MOMO_REFERENCE_USED: "That mobile money reference already paid this bill. Check the code on the guest's message.",
   ITEM_ON_OPEN_COUNT: "Some of this store's items are on a count that is still open. Open that count and finish it.",

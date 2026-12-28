@@ -16,7 +16,7 @@ import { usePhone } from "@/screens/backoffice/usePhone";
 const VIEWER = { ownership: "names" as const };
 
 /**
- * The manager's floor (R1, R11): the same Floor every role has (T1), read the
+ * The manager's floor (R1, R11): the same Floor every role has, read the
  * way a supervisor reads it (names on tables, every area), and one tap on a
  * table opens the same order screen (T3, drawing Order-Laptop) with the
  * manager's rights. Only data loading lives here; screens/floor and

@@ -10,26 +10,26 @@ import type { Request } from 'express';
 import { PrismaService } from '../prisma';
 
 /**
- * BG7 — Inbound API-key authentication for the HMS-integration façade.
+ * Inbound API-key authentication for the HMS-integration façade.
  *
  * Reads the plaintext key from header `x-api-key` (or `Authorization: ApiKey <key>`).
  * Looks the key up by SHA-256 hash, verifies status = ACTIVE and not expired,
  * then populates `req.user` with a synthetic principal so that the standard
  * `PermissionGuard` continues to work downstream.
  *
- *   req.user = {
- *     id: `apikey:<apiKeyId>`,
- *     orgId,
- *     branchId,        // null = org-wide key, set = single-branch key
- *     permissions,     // ['hms:read:*', plus key.scopes]
- *     source: 'API_KEY',
- *   }
+ * req.user = {
+ * id: `apikey:<apiKeyId>`,
+ * orgId,
+ * branchId, // null = org-wide key, set = single-branch key
+ * permissions, // ['hms:read:*', plus key.scopes]
+ * source: 'API_KEY',
+ * }
  *
  * Also touches `lastUsedAt` / `lastUsedIp` (best-effort, fire-and-forget).
  *
  * NOTE: this guard is intentionally a *replacement* for `JwtAuthGuard` on
  * routes it protects — it does NOT chain JWT auth. Routes that should accept
- * BOTH user-JWT and API-key auth need a future composite guard (out of BG7
+ * BOTH user-JWT and API-key auth need a future composite guard (out of
  * scope; HMS reads are exclusively key-authenticated).
  */
 @Injectable()

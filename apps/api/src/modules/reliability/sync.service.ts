@@ -152,8 +152,8 @@ export class SyncService {
 
     /**
      * Execute (or re-execute) a single SyncJob. Idempotent by design:
-     *   - already SUCCEEDED returns DUPLICATE_SUPPRESSED outcome and is not retried
-     *   - already CONFLICT returns the existing conflict id
+     * - already SUCCEEDED returns DUPLICATE_SUPPRESSED outcome and is not retried
+     * - already CONFLICT returns the existing conflict id
      */
     async executeJob(
         actorUserId: string,
@@ -246,7 +246,7 @@ export class SyncService {
                 entityType: 'SyncJob',
                 entityId: job.id,
                 metadata: {
-                    // C-28: branchId was missing, making this event invisible to the
+                    // BranchId was missing, making this event invisible to the
                     // branch-scoped audit-timeline endpoint (unconditionally ANDs
                     // `metadata.branchId = X-Branch-Id`).
                     branchId: job.branchId ?? null,
@@ -298,7 +298,7 @@ export class SyncService {
                 entityType: 'SyncConflict',
                 entityId: conflict.id,
                 metadata: {
-                    // C-28: branchId was missing, making this event invisible to the
+                    // BranchId was missing, making this event invisible to the
                     // branch-scoped audit-timeline endpoint (unconditionally ANDs
                     // `metadata.branchId = X-Branch-Id`). SyncConflict itself has no
                     // branch_id column; the owning SyncJob's branchId is used instead.
@@ -411,7 +411,7 @@ export class SyncService {
             entityType: 'SyncJob',
             entityId: job.id,
             metadata: {
-                // C-28: branchId was missing, making this event invisible to the
+                // BranchId was missing, making this event invisible to the
                 // branch-scoped audit-timeline endpoint (unconditionally ANDs
                 // `metadata.branchId = X-Branch-Id`).
                 branchId: job.branchId ?? null,

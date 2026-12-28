@@ -150,7 +150,7 @@ export default function LoginPage() {
 
     try {
       const me = await resolveLogin();
-      // T8: one landing for every touch role, the store keeper's Requests included.
+      // One landing for every touch role, the store keeper's Requests included.
       const landingPath = landingFor(me);
       if (!landingPath) {
         clearSession();

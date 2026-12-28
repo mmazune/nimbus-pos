@@ -1,7 +1,7 @@
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 /**
- * BG6 — supported source domains for the unified export facade.
+ * Supported source domains for the unified export facade.
  *
  * Only `reports` currently supports POST-time generation; documents and
  * other artefact-producing domains are listed via GET only (see
@@ -17,7 +17,7 @@ export enum ExportFacadeFormat {
 }
 
 /**
- * BG6 — request body for `POST /api/exports`.
+ * Request body for `POST /api/exports`.
  *
  * The facade does not own any export-generation logic. It delegates to
  * the underlying domain service (`ReportsService.createExport(...)`).

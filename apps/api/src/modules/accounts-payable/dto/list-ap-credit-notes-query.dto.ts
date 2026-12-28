@@ -4,7 +4,7 @@ import { CreditNoteStatus } from '@prisma/client';
 import { MAX_ACCOUNTING_LIST_PAGE_SIZE } from '../../../common/pagination';
 
 /**
- * B5-F2 (backend gap batch 3): sibling of `ar/credit-notes` — `status` was a
+ * F2 (backend gap batch 3): sibling of `ar/credit-notes` — `status` was a
  * raw `@Query()` string handed straight to Prisma.
  */
 export class ListApCreditNotesQueryDto {
@@ -22,7 +22,7 @@ export class ListApCreditNotesQueryDto {
   @Min(0)
   skip?: number;
 
-  /** B5-F3 (backend gap batch 3): previously unbounded. */
+  /** F3 (backend gap batch 3): previously unbounded. */
   @IsOptional()
   @Type(() => Number)
   @IsInt()

@@ -25,11 +25,11 @@ const ACCOUNT_FIELDS = [
 ] as const;
 
 /**
- * Accounting → Configuration → Tax configuration — Track B5.6 (2026-08-22).
+ * Accounting → Configuration → Tax configuration.
  *
  * `GET /accounting/tax-config` — a SINGLETON object; 404 if none configured
  * yet (never an empty array — a genuinely distinct state from "loading" or
- * "read failed"). ORGANISATION data. **Write-enabled** (PERMS-2):
+ * "read failed"). ORGANISATION data. **Write-enabled**:
  * `pos:accounting:tax-config:update` upserts the singleton — updates the
  * existing active row if one exists, else creates one; the same PATCH form
  * handles both the "not yet configured" and "edit existing" cases. `active`

@@ -45,12 +45,12 @@ function formatDetailsJson(details: unknown): string {
 }
 
 /**
- * Review → Posting errors — Track B5.4 (list+detail), **write-enabled by
- * Track B5.7** (2026-08-22). `GET /accounting/posting-errors` +
+ * Review → Posting errors (list+detail), **write-enabled by
+ * **. `GET /accounting/posting-errors` +
  * `GET /accounting/posting-errors/:id` +
- * `PATCH .../:id/resolve` + `PATCH .../:id/dismiss`.
+ * `PATCH.../:id/resolve` + `PATCH.../:id/dismiss`.
  *
- * 🟢 **B5.4-D1 was fixed at the backend in backend gap batch 4 (2026-08-21)**
+ * 🟢 **B5.4-D1 was fixed at the backend in backend gap batch 4**
  * — `PATCH /accounting/posting-errors/:id/resolve` and `.../dismiss` are real
  * routes now, gated on `pos:accounting:posting-errors:resolve` (Owner,
  * Manager, Accountant). B5.4 shipped before that fix landed and correctly

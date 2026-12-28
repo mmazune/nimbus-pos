@@ -1,12 +1,12 @@
 /**
- * T8 phase 4 — the kitchen's three additions (drawings Kitchen-Low-Stock, Kitchen-Opening,
+ * The kitchen's three additions (drawings Kitchen-Low-Stock, Kitchen-Opening,
  * Kitchen-Remake; phone sizes too).
  *
- * Low stock: one banner on Tickets when the station's store is below its minimums (T6's levels and
+ * Low stock: one banner on Tickets when the station's store is below its minimums (the levels and
  * the suggested request); it names the items and opens the store, where the request is ready.
- * Opening: yesterday's sold-out list (T2's reset) — "still sold out?" — Still out marks it sold out
+ * Opening: yesterday's sold-out list (the reset) — "still sold out?" — Still out marks it sold out
  * again, Back on leaves it on. Remake: a sent line made again; its ingredients leave the store again
- * with the reason (T6's remake), the guest is not charged twice.
+ * with the reason (the remake), the guest is not charged twice.
  *
  * Differences from the drawings (T8 decisions 18–19): remake makes the whole line again (the route
  * takes a line, not a number of portions, so "How many 1 of 2" is left out); the opening list shows
@@ -26,7 +26,7 @@ import { errorWords } from "../shared/words";
 import { markAvailable, markSoldOut, type KitchenLine, type KitchenTicket } from "./kitchen-data";
 
 /**
- * T11 phase 3: the banner reads the alert engine (T9). STORE_LOW is raised once when an item of
+ * The banner reads the alert engine. STORE_LOW is raised once when an item of
  * this station's store falls below its minimum and clears itself when it is back above, so the
  * banner comes and goes with no one dismissing it. A request this station sent that the store
  * keeper has not answered yet shows as a second line ("requests waiting", 04-alerts.md).

@@ -1,5 +1,5 @@
 /**
- * T11 phase 3 — the alert engine's answers (T9 `GET /api/alerts/mine`), read once per terminal.
+ * The alert engine's answers (T9 `GET /api/alerts/mine`), read once per terminal.
  *
  * The server already filters the list to the person's roles (04-alerts.md "first told", and
  * "climbs to" once the wait has passed), and clears a row itself when its cause is gone. The
@@ -80,7 +80,7 @@ export function badgeKeyFor(role: BadgeRole, a: Pick<StaffAlert, "kind" | "secti
       return a.section === "Till" ? "till" : a.section === "Floor" ? "floor" : null;
     case "supervisor":
       // A request or a payment passed up to the supervisor is listed in Approvals ("Also needs you").
-      // RF S12: an approval waiting is already counted from the Approvals list itself (the shell's
+      // An approval waiting is already counted from the Approvals list itself (the shell's
       // own count): its alert is not counted a second time.
       if (a.kind === "APPROVAL_WAITING" || a.kind === "TILL_DIFFERENCE") return null;
       return a.section === "Approvals" || a.section === "Store" || a.section === "Till" ? "approvals" : a.section === "Floor" ? "floor" : null;

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils/cn";
 
 /**
  * Generic click-to-open dropdown for the Manager top-nav module bar
- * (Track B1, D-MGRTOPNAV). Odoo's reference
+ * (, D-MGRTOPNAV). Odoo's reference
  * is the LAYOUT reference only — the interaction contract below (full
  * keyboard operation, focus return, route-change close) is our own, since the
  * roadmap explicitly requires it regardless of what Odoo itself does.
@@ -15,10 +15,10 @@ import { cn } from "@/lib/utils/cn";
  * - `Escape` closes and returns focus to the trigger
  * - outside click closes
  * - a route change closes every open dropdown (never leaves one open on the
- *   next page)
+ * next page)
  * - opening focuses the first `[role="menuitem"]` inside the panel; ArrowDown/
- *   ArrowUp/Home/End move focus among menu items; `Tab` closes the panel
- *   (native focus order continues, it does not trap focus)
+ * ArrowUp/Home/End move focus among menu items; `Tab` closes the panel
+ * (native focus order continues, it does not trap focus)
  *
  * Reused for both the grouped menu dropdowns and the identity/logout menu —
  * `renderTrigger` gives full control of trigger markup (icon-only avatar vs.

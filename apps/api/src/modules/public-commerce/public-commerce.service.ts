@@ -74,7 +74,7 @@ export class PublicCommerceService {
             entityId: profile.id,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: branchId || null,
@@ -105,7 +105,7 @@ export class PublicCommerceService {
             entityId: profile.id,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: branchId || null,
@@ -145,7 +145,7 @@ export class PublicCommerceService {
             entityId: event.id,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: branchId || null,
@@ -181,7 +181,7 @@ export class PublicCommerceService {
             entityId: eventId,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: event.branchId || null,
@@ -209,7 +209,7 @@ export class PublicCommerceService {
             entityId: eventId,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: event.branchId || null,
@@ -243,7 +243,7 @@ export class PublicCommerceService {
             entityId: eventId,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: event.branchId || null,
@@ -285,7 +285,7 @@ export class PublicCommerceService {
             entityId: eventId,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: event.branchId || null,
@@ -296,7 +296,7 @@ export class PublicCommerceService {
         return updated;
     }
 
-    // ── Merchant: Booking Settings (M39.2) ──
+    // ── Merchant: Booking Settings ──
     // Persisted on the branch's PublicProfile.metadata.bookingSettings JSON
     // blob. Auto-creates the profile in DRAFT if it doesn't exist yet so the
     // owner can configure booking rules before publishing.
@@ -327,7 +327,7 @@ export class PublicCommerceService {
             entityId: profile.id,
             metadata: {
                 orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: branchId || null,
@@ -464,14 +464,14 @@ export class PublicCommerceService {
             },
         });
 
-        // M39.3: audit public hold creation (no actor — public/anonymous)
+        // Audit public hold creation (no actor — public/anonymous)
         await this.audit.log({
             action: 'PUBLIC_RESERVATION_HOLD_CREATED',
             entityType: 'ReservationHold',
             entityId: hold.id,
             metadata: {
                 orgId: profile.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: profile.branchId || null,
@@ -509,7 +509,7 @@ export class PublicCommerceService {
                 entityId: hold.id,
                 metadata: {
                     orgId: hold.orgId,
-                    // C-28: this used to omit branchId entirely, making the event structurally
+                    // This used to omit branchId entirely, making the event structurally
                     // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                     // ANDs `metadata.branchId = X-Branch-Id`).
                     branchId: hold.branchId || null,
@@ -529,7 +529,7 @@ export class PublicCommerceService {
             entityId: updated.id,
             metadata: {
                 orgId: updated.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: updated.branchId || null,
@@ -569,14 +569,14 @@ export class PublicCommerceService {
             },
         });
 
-        // M39.3: audit public event-booking hold creation
+        // Audit public event-booking hold creation
         await this.audit.log({
             action: 'PUBLIC_EVENT_BOOKING_HOLD_CREATED',
             entityType: 'EventBookingHold',
             entityId: hold.id,
             metadata: {
                 orgId: event.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: event.branchId || null,
@@ -616,7 +616,7 @@ export class PublicCommerceService {
                 entityId: hold.id,
                 metadata: {
                     orgId: hold.orgId,
-                    // C-28: this used to omit branchId entirely, making the event structurally
+                    // This used to omit branchId entirely, making the event structurally
                     // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                     // ANDs `metadata.branchId = X-Branch-Id`).
                     branchId: hold.branchId || null,
@@ -652,7 +652,7 @@ export class PublicCommerceService {
             entityId: updated.id,
             metadata: {
                 orgId: hold.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`).
                 branchId: hold.branchId || null,

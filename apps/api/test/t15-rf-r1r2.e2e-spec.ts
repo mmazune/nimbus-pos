@@ -1,4 +1,4 @@
-// T15: the review's v2 rights findings R1 and R2, which came with "probe to write before the fix".
+// The review's v2 rights findings R1 and R2, which came with "probe to write before the fix".
 // Written before the fix and run red first. People with roles in two branches, or in two
 // organisations, are set up by Prisma [emulation by SQL], as the review asks. Fictional cast only;
 // passwords are made here at load time and never written anywhere.
@@ -34,7 +34,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('RF R1: rights are the ones held in the branch the request is for', () => {
+describe('rights are the ones held in the branch the request is for', () => {
   it("a Waiter in branch A who is a Supervisor in branch B cannot, in A, void another waiter's line", async () => {
     const kato = await vA.person('Waiter', 'Kato');
     const lule = await vA.person('Waiter', 'Lule');
@@ -67,7 +67,7 @@ describe('RF R1: rights are the ones held in the branch the request is for', () 
   });
 });
 
-describe('RF R2: an owner of another organisation is not an owner here', () => {
+describe('an owner of another organisation is not an owner here', () => {
   it("the Owner of venue B, a Waiter in venue A, cannot reset the PIN of A's supervisor", async () => {
     const org2 = await w.prisma.organization.create({
       data: { name: `T15 Far Venue ${w.run}`, slug: `t15-far-${w.run}` } as any,

@@ -13,7 +13,7 @@ import {
 } from './dto';
 
 /**
- * M38.1 — Franchise Analytics & Consolidation controller.
+ * Franchise Analytics & Consolidation controller.
  * Operates at org level — no X-Branch-Id required.
  * Org is resolved from the user's active membership.
  */

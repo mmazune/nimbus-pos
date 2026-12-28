@@ -11,11 +11,11 @@ import { ConfigService } from '@nestjs/config';
  * - Sandbox API User provisioning helper
  *
  * Auth flow (MTN Collections v1):
- *   1. POST /v1_0/apiuser                         → create API User (sandbox only)
- *   2. POST /v1_0/apiuser/{apiUserId}/apikey       → get API Key   (sandbox only)
- *   3. POST /collection/token/                     → get Bearer token (Basic auth = apiUser:apiKey)
- *   4. POST /collection/v1_0/requesttopay          → initiate payment
- *   5. GET  /collection/v1_0/requesttopay/{refId}  → check status
+ * 1. POST /v1_0/apiuser → create API User (sandbox only)
+ * 2. POST /v1_0/apiuser/{apiUserId}/apikey → get API Key (sandbox only)
+ * 3. POST /collection/token/ → get Bearer token (Basic auth = apiUser:apiKey)
+ * 4. POST /collection/v1_0/requesttopay → initiate payment
+ * 5. GET /collection/v1_0/requesttopay/{refId} → check status
  *
  * All outbound calls are server-side only.
  */

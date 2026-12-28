@@ -1,4 +1,4 @@
-// T13 phase 4 — real case: a bill printed, a round added, the bill printed again as version 2,
+// Real case: a bill printed, a round added, the bill printed again as version 2,
 // paid, the receipt printed. No device driver: the bill station's screen takes each job from
 // its queue, prints the 80 mm HTML (or PDF), and says printed or failed. Fictional venue, cast
 // and header only.
@@ -49,7 +49,7 @@ afterAll(async () => {
   await w?.app.close();
 });
 
-describe('A bill printed, a round added, printed again, paid, the receipt printed (T13 phase 4)', () => {
+describe('A bill printed, a round added, printed again, paid, the receipt printed', () => {
   it('Esther prints the bill of table 2: number, version 1, a job in the BILL queue', async () => {
     const o = await orderWith(w, v, esther, (await v.table('2')).id, [
       [tilapia, 1],

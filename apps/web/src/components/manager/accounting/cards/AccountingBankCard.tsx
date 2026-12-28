@@ -22,13 +22,13 @@ import type { AccountingDashboardSnapshot } from "@/lib/manager/accounting-conte
  * **PC-06 applies to both reads.** `bank-accounts` and `reconciliation` return
  * bare JSON arrays: no envelope, no `total`, no server-side pagination bound.
  * The array IS the complete result set, so counting it is exact — but it is a
- * CLIENT count, and B4-D1's rule stands that a page length is never dressed up
+ * CLIENT count, and the rule stands that a page length is never dressed up
  * as a server total. The footnote says which kind of count this is, in words.
  *
  * **No balance is shown.** Odoo's card leads with a bank balance; `BankAccount`
  * carries no balance column at all (verified against the Prisma schema in
- * Track B5.3 — there is no reconciled-balance figure to read, not merely an
- * unverified one), so this card leads with counts instead, same as B5.1.
+ * There is no reconciled-balance figure to read, not merely an
+ * unverified one), so this card leads with counts instead, same as.
  */
 export function AccountingBankCard({ snapshot }: { snapshot: AccountingDashboardSnapshot }) {
   const { bankAccountsQuery, reconciliationsQuery } = snapshot;

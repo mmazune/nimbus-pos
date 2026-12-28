@@ -14,9 +14,9 @@ export type ManagerReadinessItem = {
  * and MUST carry the active `branchId`. Two reasons:
  *
  * 1. Switching branch invalidates exactly this namespace — never a blanket
- *    `queryClient.clear()` and never the auth/profile caches (MANAGER-GAP-016).
+ * `queryClient.clear()` and never the auth/profile caches (MANAGER-GAP-016).
  * 2. Keys carrying the branch id keep per-branch results separate, so a switch can
- *    never render another branch's data while a refetch is in flight.
+ * never render another branch's data while a refetch is in flight.
  */
 export const MANAGER_QUERY_NAMESPACE = "manager" as const;
 
@@ -44,9 +44,9 @@ export const managerCaveats = {
     "The employee endpoint is organization-scoped and cannot be filtered by branch, so the directory reads the organization and filters to the selected branch in the browser.",
   approvals:
     "The approvals list is only partly branch-scoped, so approval counts must be filtered client-side before they are shown.",
-  // Refreshed by Track B4. This previously said the PDF export "returns a
+  // Refreshed by. This previously said the PDF export "returns a
   // plain-text file" — true before 2026-08-20, stale after it. Backend gap
-  // batch 1 (C-01) deleted that writer: `format: PDF` now returns 501 before
+  // batch 1 deleted that writer: `format: PDF` now returns 501 before
   // any artifact row is created, and all 37 catalog entries advertise CSV only.
   // The conclusion is unchanged, but the reason had to stop being wrong.
   exports:

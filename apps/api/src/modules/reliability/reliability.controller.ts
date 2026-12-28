@@ -25,16 +25,16 @@ import {
 } from './dto';
 
 /**
- * M41 — Reliability Layer Controller
+ * Reliability Layer Controller
  *
  * Endpoints:
- *   POST   /api/sync/replay
- *   GET    /api/sync/jobs
- *   GET    /api/sync/jobs/:id
- *   POST   /api/sync/jobs/:id/retry
- *   GET    /api/sync/conflicts
- *   PATCH  /api/sync/conflicts/:id/resolve
- *   POST   /api/idempotency/inspect   (debug)
+ * POST /api/sync/replay
+ * GET /api/sync/jobs
+ * GET /api/sync/jobs/:id
+ * POST /api/sync/jobs/:id/retry
+ * GET /api/sync/conflicts
+ * PATCH /api/sync/conflicts/:id/resolve
+ * POST /api/idempotency/inspect (debug)
  */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard)
@@ -57,7 +57,7 @@ export class ReliabilityController {
         }
         const { organizationId } = await this.sync.resolveOrgContext(user.id);
 
-        // BG3: optional Idempotency-Key support — if header present, wrap
+        // Optional Idempotency-Key support — if header present, wrap
         // the replay in IdempotencyService.wrap so the same batch + key
         // returns the cached batch result on retry.
         const rawKey =

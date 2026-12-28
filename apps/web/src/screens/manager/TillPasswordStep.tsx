@@ -5,7 +5,7 @@
  * The manager opens it on this till ("Open on this till" on an invitation, "Finish on this till"
  * after a reset) and hands the screen over. The password goes once to the API and nowhere else:
  * it is held only in this component's state while typed, never logged, stored or shown. No token
- * is read, held or shown: the API answers none (T15), and both routes take the record's id.
+ * is read, held or shown: the API answers none, and both routes take the record's id.
  *
  * Refusals before the hand-over: 403 TARGET_HOLDS_MORE_RIGHTS (the account will hold rights the
  * manager does not: the Owner opens it) and 409 NO_LIVE_RESET (start a reset first).

@@ -1,5 +1,5 @@
 /**
- * T14 phase 3: printing through T13's print queue. A bill is saved as a numbered version on the
+ * Printing through the print queue. A bill is saved as a numbered version on the
  * server (BIL-…, version 1, 2, …); "Bill changed" is the server's own comparison of what was
  * printed with the order now. Every print is a job on a station's queue; a print agent (or a
  * person at the station's screen) takes it. The 80 mm document itself is read with the person's
@@ -20,7 +20,7 @@ export type PrintJob = {
   orderId: string | null;
   documentId: string;
   copyOfJobId: string | null;
-  /** J1: the bill this paper was (BILL jobs; null for receipts). */
+  /** The bill this paper was (BILL jobs; null for receipts). */
   billNumber?: string | null;
   version?: number | null;
   total?: string | null;

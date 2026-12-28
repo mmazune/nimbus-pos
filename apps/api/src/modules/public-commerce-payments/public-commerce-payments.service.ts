@@ -15,17 +15,17 @@ import {
  * Public commerce payment service — SCAFFOLD ONLY.
  *
  * IMPORTANT BUSINESS RULE:
- *   These endpoints exist to define the public-diner payment contract,
- *   but they DO NOT execute any payment.
+ * These endpoints exist to define the public-diner payment contract,
+ * but they DO NOT execute any payment.
  *
- *   Public diner payments (reservation deposits, event tickets) are
- *   pending the MTN / Airtel mobile-money integration. They are NOT
- *   handled by PesaPal. PesaPal in this repo is reserved exclusively
- *   for owner SaaS subscription billing — see `billing-pesapal/`.
+ * Public diner payments (reservation deposits, event tickets) are
+ * pending the MTN / Airtel mobile-money integration. They are NOT
+ * handled by PesaPal. PesaPal in this repo is reserved exclusively
+ * for owner SaaS subscription billing — see `billing-pesapal/`.
  *
- *   Until the mobile-money integration is finalised, every endpoint here
- *   validates input, persists a PendingPaymentIntent row for traceability,
- *   and returns a uniform pending-integration response.
+ * Until the mobile-money integration is finalised, every endpoint here
+ * validates input, persists a PendingPaymentIntent row for traceability,
+ * and returns a uniform pending-integration response.
  */
 const PENDING_RESPONSE = {
     status: 'PENDING_INTEGRATION' as const,
@@ -67,7 +67,7 @@ export class PublicCommercePaymentsService {
             entityId: intent.id,
             metadata: {
                 orgId: hold.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`). PendingPaymentIntent itself has no
                 // branchId column (org-level by schema), but the reservation hold it references
@@ -108,7 +108,7 @@ export class PublicCommercePaymentsService {
             entityId: intent.id,
             metadata: {
                 orgId: hold.orgId,
-                // C-28: this used to omit branchId entirely, making the event structurally
+                // This used to omit branchId entirely, making the event structurally
                 // invisible to the branch-scoped audit-timeline endpoint (which unconditionally
                 // ANDs `metadata.branchId = X-Branch-Id`). PendingPaymentIntent itself has no
                 // branchId column (org-level by schema), but the event-booking hold it references

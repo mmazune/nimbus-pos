@@ -11,7 +11,7 @@ import {
 } from './support/t2-helpers';
 import { buildTestMenu } from './support/t2-menu-fixture';
 
-// T2 phase 1 (E2). Refuses anything but a disposable local nimbus_event_* database.
+// T2 phase 1. Refuses anything but a disposable local nimbus_event_* database.
 assertDisposableEventDb();
 
 /**
@@ -22,7 +22,7 @@ assertDisposableEventDb();
  * at once and the rest of their order still goes. The button is grey for everyone. Next
  * morning the manager resets and the chef sees what was cleared.
  */
-describe('T2 phase 1: Lamb chops, 2 left, then gone (e2e)', () => {
+describe('Lamb chops, 2 left, then gone (e2e)', () => {
   let w: T2World;
 
   beforeAll(async () => {

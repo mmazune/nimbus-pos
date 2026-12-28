@@ -29,7 +29,7 @@ import {
   ListProcurementSuggestionsQueryDto,
 } from './dto';
 
-// ── Finance: Budget Endpoints  /finance/budgets/* ──
+// ── Finance: Budget Endpoints /finance/budgets/* ──
 @Controller('finance')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
@@ -111,7 +111,7 @@ export class BudgetController {
   }
 }
 
-// ── Finance: Demand Calendar Endpoints  /finance/demand-calendar/* ──
+// ── Finance: Demand Calendar Endpoints /finance/demand-calendar/* ──
 @Controller('finance')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
@@ -172,7 +172,7 @@ export class DemandCalendarController {
   }
 }
 
-// ── Franchise: Forecast Endpoint  /franchise/forecast ──
+// ── Franchise: Forecast Endpoint /franchise/forecast ──
 @Controller('franchise')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()

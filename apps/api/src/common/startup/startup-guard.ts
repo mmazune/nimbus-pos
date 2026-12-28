@@ -1,5 +1,5 @@
 /**
- * T15 phase 2b (b): settings that must never reach production. `main.ts` calls this before the
+ * Settings that must never reach production. `main.ts` calls this before the
  * app is made; in production any problem stops the start with exit code 1, naming the setting,
  * never its value. Outside production it returns the same list for a warning.
  */

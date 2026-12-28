@@ -8,7 +8,7 @@ export const getServerSideProps: GetServerSideProps = async () => ({
 });
 
 /**
- * T1 phase 5: the kit Approvals screen (drawing Supervisor-Approvals) on the
+ * The kit Approvals screen (drawing Supervisor-Approvals) on the
  * 5A approvals contract and each domain's own decision route.
  */
 export default function SupervisorApprovalsPage() {

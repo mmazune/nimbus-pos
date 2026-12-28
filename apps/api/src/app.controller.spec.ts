@@ -36,7 +36,7 @@ describe('AppController', () => {
       expect(result.timestamp).toBeDefined();
     });
 
-    it('T15: answers 503 with db error when the database is unreachable', async () => {
+    it('answers 503 with db error when the database is unreachable', async () => {
       mockPrismaService.$queryRaw.mockRejectedValueOnce(new Error('Connection failed'));
       const err = await controller.getHealth().catch((e) => e);
       expect(err).toBeInstanceOf(ServiceUnavailableException);

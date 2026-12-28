@@ -2,13 +2,13 @@ import { IsEnum, IsInt, IsObject, IsOptional, IsString, MaxLength, Min, MinLengt
 import type { DeviceType } from '@prisma/client';
 
 /**
- * BG5 — Activate (register) a new operational device.
+ * Activate (register) a new operational device.
  *
  * Activation is duplicate-safe in two ways:
- *   1. `activationCode` is globally unique. A repeat activation with the same
- *      code returns the existing device row instead of erroring.
- *   2. The endpoint is wrapped by the BG3 facade so an `Idempotency-Key`
- *      header replays the same response body byte-for-byte.
+ * 1. `activationCode` is globally unique. A repeat activation with the same
+ * code returns the existing device row instead of erroring.
+ * 2. The endpoint is wrapped by the BG3 facade so an `Idempotency-Key`
+ * header replays the same response body byte-for-byte.
  */
 export class ActivateDeviceDto {
     @IsEnum([

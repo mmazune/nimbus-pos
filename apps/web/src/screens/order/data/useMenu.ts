@@ -13,7 +13,7 @@ import { applyAvailability, loadAvailabilityChanges, loadMenu, loadStockAvailabi
 /** How often the terminal asks what changed. Two polls fit inside the 10-second promise. */
 export const AVAILABILITY_POLL_MS = 4_000;
 
-/** T11: how often the stock answers are read (sold out from stock: warn, block, "We have it"). */
+/** How often the stock answers are read (sold out from stock: warn, block, "We have it"). */
 export const STOCK_POLL_MS = 5_000;
 
 /**

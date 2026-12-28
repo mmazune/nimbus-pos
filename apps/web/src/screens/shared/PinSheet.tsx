@@ -1,5 +1,5 @@
 /**
- * T8 — "A supervisor's PIN is needed" (drawing Supervisor-PIN-Pad), for any T6 request for
+ * "A supervisor's PIN is needed" (drawing Supervisor-PIN-Pad), for any T6 request for
  * approval: a till difference, a refund, a take-out above the limit. Any supervisor on shift types
  * their own PIN on this device; their name goes on the action with the asker's. "Send to Approvals
  * instead" leaves the request waiting where every supervisor sees it (and, after the climb, a
@@ -99,7 +99,7 @@ export function PinSheet({ placement, requestId, title, summary, facts, who = "s
     >
       <div className="grid grid-cols-1 gap-kit-16 sm:grid-cols-2 sm:gap-kit-24">
         {phone ? null : <div className="flex flex-col gap-kit-8">
-          {/* T11: the facts sit in their own grey block, so the PIN pad is not alone on a white sheet. */}
+          {/* The facts sit in their own grey block, so the PIN pad is not alone on a white sheet. */}
           <div className="flex flex-col rounded-kit-control bg-kit-canvas px-kit-16 py-kit-8" data-pin-facts>
             {facts.map((f) => (
               <div key={f.label} className="flex min-h-kit-row-s items-center justify-between gap-kit-12">

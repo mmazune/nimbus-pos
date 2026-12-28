@@ -14,7 +14,7 @@ export type MeasureRowProps = {
   left?: number;
   /** Stock says none left but the venue only warns: an amber "Check stock"; it still sells. */
   check?: boolean;
-  /** T11: an offer's usual price and word; measure rows keep their own prices, so only the word shows. */
+  /** An offer's usual price and word; measure rows keep their own prices, so only the word shows. */
   was?: string;
   offer?: string;
   /** Gallery only: force a look on one measure. */
@@ -37,7 +37,7 @@ export function MeasureRow({ name, measures, onPick, soldOut, left, check = fals
             key={m.key}
             type="button"
             aria-label={`${name}, ${m.label}, ${soldOut ?? m.price}`}
-            // T11: a sold-out measure is tappable too: the screen says why and since when.
+            // A sold-out measure is tappable too: the screen says why and since when.
             onClick={() => onPick?.(m.key)}
             className={[
               "flex h-kit-measure-h min-w-kit-measure-w flex-none flex-col items-center justify-center rounded-kit-seg px-kit-10 text-kit-measure text-kit-primary",

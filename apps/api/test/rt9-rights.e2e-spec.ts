@@ -1,4 +1,4 @@
-// RT9 probes (T13 phase 0): the fix(rt6f) commits against the findings they claim to close —
+// RT9 probes: the fix(rt6f) commits against the findings they claim to close —
 // R23 across organisations, R26 across branches, R6 on decline, R1 with a post-close void.
 // Each test states the correct behaviour. Fictional cast; passwords and PINs made here only.
 import * as bcrypt from 'bcrypt';

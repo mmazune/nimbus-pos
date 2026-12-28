@@ -4,9 +4,9 @@
  * The waiter role gets ordinary POS permissions (e.g. `pos:orders:write`)
  * but the MVP business rules constrain how a waiter can use them:
  *
- *   - waiter cannot read/mutate another waiter's order (ownership rule)
- *   - waiter cannot drive kitchen-side state transitions
- *   - waiter operational writes require an OPEN shift on the active branch
+ * - waiter cannot read/mutate another waiter's order (ownership rule)
+ * - waiter cannot drive kitchen-side state transitions
+ * - waiter operational writes require an OPEN shift on the active branch
  *
  * Owners, managers and cashiers keep their existing overrides — these
  * helpers ONLY tighten behaviour when the actor is exclusively a waiter.

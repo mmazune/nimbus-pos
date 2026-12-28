@@ -4,7 +4,7 @@ import { Input } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Shared presentational form primitives for the Track B5.6 write-enabled
+ * Shared presentational form primitives for the write-enabled
  * surfaces (Budgets, Demand calendar, Chart of accounts, Cost centres,
  * Posting source maps, Tax configuration).
  *

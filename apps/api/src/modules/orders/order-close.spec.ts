@@ -33,7 +33,7 @@ describe('closeOrderInTx', () => {
       },
       table: {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
-        // T2 phase 2: no table joined to this one, and it is not a tab
+        // No table joined to this one, and it is not a tab
         findMany: jest.fn().mockResolvedValue([]),
         findUniqueOrThrow: jest
           .fn()

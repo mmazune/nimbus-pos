@@ -36,7 +36,7 @@ class HoldDto {
 
 type Actor = ActorLike & { id: string };
 
-/** T2 phase 3 (E5): kitchen and bar tickets that close the loop. */
+/** Kitchen and bar tickets that close the loop. */
 @Controller()
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()

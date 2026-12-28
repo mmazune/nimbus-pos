@@ -32,7 +32,7 @@ import { readManagerPage } from "@/lib/manager/operations-route";
 import type { ManagerReportRun } from "@/lib/manager/reports-types";
 
 /**
- * Reports → Report runs (Track B4).
+ * Reports → Report runs.
  *
  * **History is genuinely persisted** — this was verified before it was built,
  * because the prompt required an honest session-only fallback if it were not.

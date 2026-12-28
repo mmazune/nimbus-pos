@@ -37,7 +37,7 @@ type Form = {
 
 const SERVING_FORMATS = ["SHOT", "SINGLE", "DOUBLE", "GLASS", "BOTTLE", "PINT", "HALF_PINT", "JUG", "CARAFE", "CUP", "FLIGHT", "CUSTOM"].map((v) => ({ value: v, label: v.charAt(0) + v.slice(1).toLowerCase().replace("_", " ") }));
 const UNITS: Record<"COUNT" | "WEIGHT" | "VOLUME", readonly string[]> = { COUNT: ["piece"], WEIGHT: ["g", "kg"], VOLUME: ["ml", "l"] };
-// Every unit the API knows (apps/api units.ts): a recipe line in "pc" or "cl" gets its exact cost too (T12).
+// Every unit the API knows (apps/api units.ts): a recipe line in "pc" or "cl" gets its exact cost too.
 const PER_BASE: Record<string, bigint> = {
   g: 1n, gram: 1n, grams: 1n, kg: 1000n,
   ml: 1n, cl: 10n, l: 1000n, litre: 1000n,
@@ -67,7 +67,7 @@ const newKey = () => `l${(keySeq += 1)}`;
  * A menu item (drawings Manager-Item, Manager-Item-Servings and their phone
  * versions): name, price, group, station, how it is sold, the recipe with its
  * units and cost, servings with their stock amounts, the choices, the offer and
- * today's state. On T2's menu routes and T6's sold-as, recipe and serving routes.
+ * today's state. On the menu routes and the sold-as, recipe and serving routes.
  * The cost shown is the server's, after saving (03 section 5, D18).
  */
 export function MenuItemScreen({ itemId }: { itemId: string }) {
@@ -78,7 +78,7 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
   const row = m.byId.get(itemId);
   const ws = m.wsById.get(itemId);
   const recipe = useBoQuery<Recipe>(["menu", "recipe", itemId], isNew ? null : `/api/inventory/recipes/${itemId}`);
-  // T9's cost per serving for the saved item: the recipe at each ingredient's moving average, waste included.
+  // the cost per serving for the saved item: the recipe at each ingredient's moving average, waste included.
   const served = useBoQuery<{ servings: Array<{ servingId: string | null; servingLabel: string | null; cost: string | null; margin: string | null; marginPercent: string | null }> }>(["cost", "item", itemId], isNew ? null : `/api/cost/items/${itemId}`);
   const stores = useBoQuery<{ stores: Array<{ id: string; name: string; kind: string }>; stations: Array<{ station: string; storeId: string }> }>(["stock", "stores"], "/api/stores");
   const write = useBoWrite([["menu"], ["cost"]]);
@@ -465,7 +465,7 @@ export function MenuItemScreen({ itemId }: { itemId: string }) {
         </div>
       </Section>
       <Section label="Choices the guest can make" phone={phone}>
-        {/* T12: one row per group with a plain word for whether the guest gets it on this item; a tap
+        {/* One row per group with a plain word for whether the guest gets it on this item; a tap
             switches it (the filled tiles read as buttons and broke the one-filled-button rule). */}
         {(allGroups.data ?? []).filter((g) => g.isActive).length === 0 ? (
           <div className="px-kit-20 pb-kit-8 pt-kit-8"><Text variant="sup" tone="muted">No choice groups are set up yet.</Text></div>

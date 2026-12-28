@@ -144,7 +144,7 @@ export function ReportControls({
   showBranch?: boolean;
   /** On a phone the period sits at the top and Download at the foot (drawing Report-Day-Phone). */
   part?: "all" | "period" | "download";
-  /** T14 (T12 D18): a list of what is true now (to buy) has no period to choose. */
+  /** A list of what is true now (to buy) has no period to choose. */
   noPeriod?: boolean;
 }) {
   const [dates, setDates] = useState<{ from: string; to: string } | null>(null);
@@ -224,7 +224,7 @@ export function ReportControls({
   );
 }
 
-/** T14: "As at 19:42" for a list of what is true now. */
+/** "As at 19:42" for a list of what is true now. */
 function asAtWords(at: number | undefined): string {
   return at ? `As at ${new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kampala" })}` : "As at now";
 }
@@ -422,7 +422,7 @@ export function ReportScreen({ reportKey }: { reportKey: string }) {
         if (allowed === false) return <NotYours role={role} />;
         return (
           <>
-            {/* T14 (T12 D18): the download's word first; the item picker then sits right on what it filters. */}
+            {/* The download's word first; the item picker then sits right on what it filters. */}
             {download.said ? <Banner tone={download.said.tone} title={download.said.text} /> : null}
             {phone ? (
               <div className="flex flex-col gap-kit-12">

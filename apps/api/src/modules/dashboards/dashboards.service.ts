@@ -42,11 +42,11 @@ export class DashboardsService {
    * (live: net 33,014,100 > gross 28,107,000). The labels were inverted, not the maths.
    *
    * The definition is now:
-   *   grossSales    = SUM(order.total)               — billed to the guest, tax included
-   *   netSales      = grossSales - SUM(order.tax)    — revenue excluding tax
-   *   subtotalSales = SUM(order.subtotal)            — ex-tax, BEFORE discount (additive;
-   *                                                    this is the value that used to be
-   *                                                    published as `grossSales`)
+   * grossSales = SUM(order.total) — billed to the guest, tax included
+   * netSales = grossSales - SUM(order.tax) — revenue excluding tax
+   * subtotalSales = SUM(order.subtotal) — ex-tax, BEFORE discount (additive;
+   * this is the value that used to be
+   * published as `grossSales`)
    *
    * Invariant: `grossSales = netSales + taxTotal`, and tax is never negative, so
    * `grossSales >= netSales` always holds.
@@ -440,12 +440,12 @@ export class DashboardsService {
    *
    * Additive only — `count` and `orders` keep their existing meaning so today's Manager
    * Overview keeps working:
-   *   `count`     — rows returned in THIS response (page length; equals `total` only when
-   *                 the branch has 50 or fewer open orders). Retained for compatibility;
-   *                 prefer `total`.
-   *   `total`     — every open order matching the shared definition (not capped).
-   *   `limit`     — the page cap applied (50).
-   *   `truncated` — `total > count`, i.e. the rows are a preview.
+   * `count` — rows returned in THIS response (page length; equals `total` only when
+   * the branch has 50 or fewer open orders). Retained for compatibility;
+   * prefer `total`.
+   * `total` — every open order matching the shared definition (not capped).
+   * `limit` — the page cap applied (50).
+   * `truncated` — `total > count`, i.e. the rows are a preview.
    */
   async getOpenOrders(orgId: string, branchId: string | null) {
     const where = this.openOrdersWhere(orgId, branchId);

@@ -1,5 +1,5 @@
 /**
- * T11 phase 4 — "Wrong method recorded" (07 Money): a paid bill's payment was put down as the wrong
+ * "Wrong method recorded" (07 Money): a paid bill's payment was put down as the wrong
  * method. Before the till is counted a supervisor confirms with their PIN on this screen; after the
  * count only a manager writes a correction beside the payment (the row itself keeps its method).
  * The server decides which: the first try goes without a PIN and the answer says what is needed.

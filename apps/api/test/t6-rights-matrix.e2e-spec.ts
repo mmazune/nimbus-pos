@@ -1,10 +1,10 @@
-// T6 phase 2 — the rights matrix.
-//  1. The seeded database matches docs/direction/rights-matrix.json (`proposed`, else `current`),
-//     with the rulings recorded in packages/db/prisma/rights-rulings.ts (DEFERRED_KEYS: no row).
-//  2. R14: the manager holds every right but pos:hr:compensation:read; waiter, cashier and
-//     supervisor hold no accounting, finance, procurement or payroll right.
-//  3. Every endpoint a screen in apps/web calls is walked as every role: the permission guard
-//     refuses exactly the roles the matrix says lack its keys.
+// The rights matrix.
+// 1. The seeded database matches docs/direction/rights-matrix.json (`proposed`, else `current`),
+// with the rulings recorded in packages/db/prisma/rights-rulings.ts (DEFERRED_KEYS: no row).
+// 2. R14: the manager holds every right but pos:hr:compensation:read; waiter, cashier and
+// supervisor hold no accounting, finance, procurement or payroll right.
+// 3. Every endpoint a screen in apps/web calls is walked as every role: the permission guard
+// refuses exactly the roles the matrix says lack its keys.
 import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
@@ -58,7 +58,7 @@ beforeAll(async () => {
 });
 afterAll(async () => w?.app.close());
 
-describe('The seed matches rights-matrix.json (T6 phase 2)', () => {
+describe('The seed matches rights-matrix.json', () => {
   let actual: Map<string, string[]>;
   let rows: Set<string>;
 
@@ -246,7 +246,7 @@ function matches(route: string, screen: string) {
   );
 }
 
-describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
+describe('Every endpoint a screen calls, as every role', () => {
   it('the permission guard refuses exactly the roles the matrix says lack the keys', async () => {
     const routes = nestRoutes();
     const screens = screenPaths();
@@ -261,7 +261,7 @@ describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
       for (const h of hits)
         if (!walked.some((x) => x.method === h.method && x.path === h.path)) walked.push(h);
     }
-    // Requests that would end the test's own sessions are not walked. Nor are streams (K4): a
+    // Requests that would end the test's own sessions are not walked. Nor are streams: a
     // holder's request never ends. GET /api/stream/metrics got its key in K4 (D11); its guard is
     // proven by the test after this one.
     const skip = /^\/api\/auth\/(logout|logout-all|refresh)$/;
@@ -314,9 +314,9 @@ describe('Every endpoint a screen calls, as every role (T6 phase 2)', () => {
     expect(wrong).toEqual([]);
   });
 
-  // K4 D11: the live metrics stream needs pos:dash:stream:read. A stream never ends, so the walk
+  // The live metrics stream needs pos:dash:stream:read. A stream never ends, so the walk
   // above does not wait on it: here only the answer's head is read, then the request is dropped.
-  it('the live metrics stream: refused to a waiter, open to a manager (K4 D11)', async () => {
+  it('the live metrics stream: refused to a waiter, open to a manager', async () => {
     const head = (token: string) =>
       new Promise<{ status: number; type: string }>((resolve, reject) => {
         const port = (w.app.getHttpServer().address() as { port: number }).port;

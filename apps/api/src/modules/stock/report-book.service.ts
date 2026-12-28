@@ -24,10 +24,10 @@ export interface ReportAnswer {
 }
 
 const KAMPALA_MS = 3 * 3600_000;
-/** RF S3: money taken, in every report: a payment later refunded was still taken. */
+/** Money taken, in every report: a payment later refunded was still taken. */
 const TAKEN_STATUSES: ('COMPLETED' | 'REFUNDED')[] = ['COMPLETED', 'REFUNDED'];
 /**
- * RF S18: waste is WASTE and REMAKE as before, plus stock lost between stores (a MISSING movement
+ * Waste is WASTE and REMAKE as before, plus stock lost between stores (a MISSING movement
  * with reason TRANSIT_LOSS). A MISSING take-out by hand stays out, as it was before T15: it opens
  * a count task and an alert, and is not called waste until the count says so.
  */
@@ -227,7 +227,7 @@ export const REPORTS: {
     question: 'Seated, no-shows, cancelled, deposits',
     key2: 'pos:dash:manager:read',
   },
-  // K4 part 4: ported from the old reports module, each on the right its old route asked for.
+  // Ported from the old reports module, each on the right its old route asked for.
   {
     key: 'event-summary',
     number: 25,
@@ -276,7 +276,7 @@ const COST_MASKED = new Set([
   'waste',
   'staff-meals',
   'requests',
-  // T13 (RT9 F18): a delivery's cost per unit and value are cost too.
+  // A delivery's cost per unit and value are cost too.
   'purchases',
 ]);
 
@@ -300,7 +300,7 @@ export const EXCEPTION_ACTIONS = [
 ];
 
 /**
- * T9 phase 4 — the report book (05-reports.md). Every report has a date range (business days),
+ * The report book (05-reports.md). Every report has a date range (business days),
  * a branch (the caller's), CSV, and is built only from events: a number with no events behind
  * it is left out and named in `notes`, never estimated.
  */
@@ -477,7 +477,7 @@ export class ReportBookService {
         break;
       }
       case 'sales-by-waiter': {
-        // RF S3: "taken" means one thing in every report: payments COMPLETED or REFUNDED in the
+        // "taken" means one thing in every report: payments COMPLETED or REFUNDED in the
         // range (TAKEN_STATUSES), whatever became of the bill afterwards, as the day's paidTotal
         // and payments-by-method's taken count it. Refunds made in the range are their own
         // column, and net = value − refunded.
@@ -488,7 +488,7 @@ export class ReportBookService {
           },
           include: {
             user: { select: { firstName: true, lastName: true } },
-            // T13 (RT9 F18): what was paid in this range, not the whole bill in every range
+            // What was paid in this range, not the whole bill in every range
             // that holds one of its payments.
             payments: {
               where: { status: { in: TAKEN_STATUSES }, createdAt: range },
@@ -576,7 +576,7 @@ export class ReportBookService {
           include: { menuItem: { select: { name: true } } },
           orderBy: { voidedAt: 'asc' },
         });
-        // T13 (RT9 F18): a whole bill voided after sending voids its live sent lines too (the
+        // A whole bill voided after sending voids its live sent lines too (the
         // void marks only the order): they are listed at the order's void time.
         const voidedOrders = await this.prisma.auditLog.findMany({
           where: {
@@ -1009,7 +1009,7 @@ export class ReportBookService {
           note: m.note,
         }));
         if (key === 'staff-meals') {
-          // T13 (RT9 F18): a staff meal given on a bill left stock as its sale; it is listed here
+          // A staff meal given on a bill left stock as its sale; it is listed here
           // from its own event, with who it was for.
           const given = await this.prisma.auditLog.findMany({
             where: {
@@ -1141,7 +1141,7 @@ export class ReportBookService {
           const g = by.get(m.inventoryItemId) ?? { sold: 0, left: 0 };
           if (m.type === 'SALE' || m.type === 'SALE_REVERSAL') g.sold -= m.amount;
           if (m.amount < 0 && m.type !== 'ISSUE_OUT') g.left -= m.amount;
-          // T13 (RT9 F18): a not-made void put it back; it never left (no false gap).
+          // A not-made void put it back; it never left (no false gap).
           if (m.type === 'SALE_REVERSAL') g.left -= m.amount;
           if (m.type === 'COUNT_ADJUST' && m.amount > 0) g.left -= m.amount;
           by.set(m.inventoryItemId, g);
@@ -1218,9 +1218,9 @@ export class ReportBookService {
         };
         break;
       }
-      // ── K4 part 4: five reports ported from the old reports module, each a sum of its rows ──
+      // ── five reports ported from the old reports module, each a sum of its rows ──
       case 'event-summary': {
-        // As the old EVENT_SUMMARY counted: the events created in the range (K4 D8).
+        // As the old EVENT_SUMMARY counted: the events created in the range.
         const evs = await this.prisma.event.findMany({
           where: { ...b, createdAt: range },
           orderBy: { createdAt: 'asc' },
@@ -1445,7 +1445,7 @@ export class ReportBookService {
         }),
       ],
     );
-    // T13 (RT9 F18): a whole bill voided after sending counts its live sent lines as voided.
+    // A whole bill voided after sending counts its live sent lines as voided.
     const voidedOrderIds = (
       await db.auditLog.findMany({
         where: {

@@ -4,7 +4,7 @@ import { EmployeeCredentialResetService } from './employee-credential-reset.serv
 import { PrismaService } from '../../common/prisma';
 import { PasswordLifecycleService } from '../auth/password-lifecycle.service';
 
-describe('EmployeeCredentialResetService — B6.7', () => {
+describe('EmployeeCredentialResetService', () => {
   let service: EmployeeCredentialResetService;
 
   const mockPrisma = {

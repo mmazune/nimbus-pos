@@ -46,7 +46,7 @@ function formatAuditTimestamp(value: string | null | undefined) {
 }
 
 /**
- * Review → Audit trail — Track B5.4. `GET /api/audit/timeline` (BG2, reused
+ * Review → Audit trail. `GET /api/audit/timeline` (BG2, reused
  * across every domain), scoped here to the three accounting-adjacent entity
  * types (`entityType` restricted to a curated set, not the full org-wide
  * feed — a "Review" rail belongs to the Accounting module, not a general

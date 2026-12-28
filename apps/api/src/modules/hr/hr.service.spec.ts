@@ -9,7 +9,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { FORBIDDEN_SAFE_EMPLOYEE_KEYS, resolveEmployeeView } from './employee-projection';
-// T13 phase 2: numbers come from the one allocator (proven against the database by
+// Numbers come from the one allocator (proven against the database by
 // test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
 jest.mock('../../common/numbering/allocate', () => {
   const seen = new Map<string, number>();
@@ -640,7 +640,7 @@ describe('HrService', () => {
     });
   });
 
-  // ── C-02 (NG-02 / MP0-01): compensation + PII projection ──
+  // ── (NG-02 / MP0-01): compensation + PII projection ──
 
   describe('C-02 employee projection', () => {
     /**

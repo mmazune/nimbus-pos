@@ -31,7 +31,7 @@ export interface DiscountAsk {
 const OPEN = new Set<OrderStatus>(['NEW', 'SENT', 'IN_KITCHEN', 'READY', 'SERVED']);
 
 /**
- * T13 phase 1 — asking for permission (docs/direction/02-life-cycles.md section 10). A waiter or
+ * Asking for permission (docs/direction/02-life-cycles.md section 10). A waiter or
  * cashier who may not void a sent line or give a discount asks; the request carries the line,
  * the reason and "was it made?"; a supervisor answers with a PIN on the asking device or from
  * Approvals; it climbs to the managers after the venue's wait. The answer applies the void or

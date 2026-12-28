@@ -1,5 +1,5 @@
 /**
- * T6 — the business day a moment belongs to, in Africa/Kampala (UTC+3, no daylight saving).
+ * The business day a moment belongs to, in Africa/Kampala (UTC+3, no daylight saving).
  * A business day ends at the hour the venue sets (R24, OrgSettings.businessDayEndsHour): with
  * 5, a sale at 01:30 belongs to the day before.
  */
