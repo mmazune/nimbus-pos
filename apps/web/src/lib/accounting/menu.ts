@@ -83,9 +83,8 @@ import { getAccountingRoute } from "./route-registry";
  * rows live — Budgets vs actuals, Demand calendar, Forecast (Reporting) and
  * Chart of accounts, Cost centres, Posting source maps, Tax configuration
  * (Configuration) — taking the menu to **28 of 28 rows live**. Unlike every
- * prior sub-phase, this one is WRITE-ENABLED: PERMS-2 (2026-08-21, commit
- * `dbb5e25`) granted Manager the full 36-string `C21_ACCOUNTING_FINANCE_ALL`
- * set plus the widened M28/M29 block — matching Accountant/Owner — resolving
+ * prior sub-phase, this one is WRITE-ENABLED: Manager holds every accounting
+ * and finance key (`packages/db/prisma/rights.ts`), as Accountant and Owner do, resolving
  * PC-01 and PC-02. These seven surfaces carry real create/edit/archive
  * affordances; every earlier surface (B5.1–B5.5) stays exactly as read-only
  * as it shipped — see `scripts/manager-b5-assertions.ts` for the write ban's

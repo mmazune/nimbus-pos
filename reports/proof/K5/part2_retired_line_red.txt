@@ -1,0 +1,91 @@
+qrun: `api-e2e` is a short task (usually 22s): starting at once, alongside what is running.
+loadmaster: #23059 `api-e2e` started
+FAIL test/k4-keys-guard.e2e-spec.ts (12.442 s)
+  every right guards something (part 5)
+    ✕ every key a route, a code check or a report asks for, and every seeded key, has its line in rights.ts (5 ms)
+    ✕ rights.ts holds 329 keys: 321 with a row, 8 without, 31 of them retired (1 ms)
+    ✓ each check in code is really in the file it names (2 ms)
+    ✕ 0 seeded keys guard nothing, and no retired key is still checked (3 ms)
+    ✓ every key a route asks for has a row, or is on the no-row list
+    ✓ every route with a key has PermissionGuard in its chain
+    ✓ every route with no key is on the written list (1 ms)
+    ✓ planted faults turn each check red (1 ms)
+
+  ● every right guards something (part 5) › every key a route, a code check or a report asks for, and every seeded key, has its line in rights.ts
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "tenancy:branch:read (a seeded row)",
+    + ]
+
+      132 |   it('every key a route, a code check or a report asks for, and every seeded key, has its line in rights.ts', () => {
+      133 |     expect(RIGHTS.length).toBeGreaterThan(300);
+    > 134 |     expect(keysNotInFile(routes, codeKeys, seeded, inFile)).toEqual([]);
+          |                                                             ^
+      135 |   });
+      136 |
+      137 |   // A retired key has no route and the seed reads the same file, so the test above cannot see
+
+      at Object.<anonymous> (k4-keys-guard.e2e-spec.ts:134:61)
+
+  ● every right guards something (part 5) › rights.ts holds 329 keys: 321 with a row, 8 without, 31 of them retired
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "keys": 329,
+    +   "keys": 328,
+        "noRow": 8,
+    -   "retired": 31,
+    -   "withRow": 321,
+    +   "retired": 30,
+    +   "withRow": 320,
+      }
+
+      143 |       noRow: noRow.size,
+      144 |       retired: retired.size,
+    > 145 |     }).toEqual({ keys: 329, withRow: 321, noRow: 8, retired: 31 });
+          |        ^
+      146 |   });
+      147 |
+      148 |   it('each check in code is really in the file it names', () => {
+
+      at Object.<anonymous> (k4-keys-guard.e2e-spec.ts:145:8)
+
+  ● every right guards something (part 5) › 0 seeded keys guard nothing, and no retired key is still checked
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "tenancy:branch:read",
+    + ]
+
+      179 |     );
+      180 |     expect(seeded.length).toBeGreaterThan(250);
+    > 181 |     expect(r.nothing).toEqual([]);
+          |                       ^
+      182 |     expect(r.retiredButChecked).toEqual([]);
+      183 |   });
+      184 |
+
+      at Object.<anonymous> (k4-keys-guard.e2e-spec.ts:181:23)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 5 passed, 8 total
+Snapshots:   0 total
+Time:        12.656 s
+Ran all test suites matching /k4-keys-guard/i.
+loadmaster: #23059 `api-e2e` failed in 13s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-k5/20261228T141753Z-api-e2e.log

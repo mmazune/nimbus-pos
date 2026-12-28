@@ -663,9 +663,8 @@ export type ApReminderRow = {
 // ── Configuration + Reporting (write-enabled) ──────────────────
 // Live-verified against `budget.service.ts` / `demand-calendar.service.ts` /
 // `forecast.service.ts` / `accounting.service.ts`. Unlike every
-// surface, this module IS permitted to write — PERMS-2 granted
-// Manager the full 36-string `C21_ACCOUNTING_FINANCE_ALL` set plus the widened
-// M28/M29 block, matching Accountant/Owner. See `write-api.ts` for the
+// surface, this module IS permitted to write: Manager holds every accounting
+// and finance key (`packages/db/prisma/rights.ts`), as Accountant and Owner do. See `write-api.ts` for the
 // mutations; this file stays reads-only in SHAPE (it declares no method).
 
 export const BUDGET_STATUSES = ["DRAFT", "ACTIVE", "FINALIZED", "ARCHIVED"] as const;

@@ -134,6 +134,17 @@ describe('every right guards something (part 5)', () => {
     expect(keysNotInFile(routes, codeKeys, seeded, inFile)).toEqual([]);
   });
 
+  // A retired key has no route and the seed reads the same file, so the test above cannot see
+  // its line go. The counts are pinned instead: adding or removing a key changes them here too.
+  it('rights.ts holds 329 keys: 321 with a row, 8 without, 31 of them retired', () => {
+    expect({
+      keys: RIGHTS.length,
+      withRow: RIGHTS.filter((r) => r.hasRow).length,
+      noRow: noRow.size,
+      retired: retired.size,
+    }).toEqual({ keys: 329, withRow: 321, noRow: 8, retired: 31 });
+  });
+
   it('each check in code is really in the file it names', () => {
     const wrong = CODE_CHECKS.filter(
       (c) => !fs.readFileSync(path.join(ROOT, c.file), 'utf8').includes(c.needle),

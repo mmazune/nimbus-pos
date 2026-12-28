@@ -70,7 +70,7 @@ const ROWS: readonly Row[] = [
   ['billing:read', 'Ow Ma', 'Read the venue\'s own Nimbus subscription and plans — GET /api/billing, /api/billing/plans, /api/dev/admins', '10-people §6: the venue itself; Owner, and Manager under R14'],
   ['billing:subscription:write', 'Ow Ma', 'Change the venue\'s own Nimbus subscription — PATCH /api/billing/subscription', '10-people §6: the venue itself; Owner, and Manager under R14'],
   ['dev:api-key:read', 'Ow Ma', 'Read the API keys outside systems use — GET /api/dev/api-keys', '10-people §6: the venue itself; Owner, and Manager under R14'],
-  ['dev:api-key:write', 'Ow Ma', 'Make or revoke an API key — POST /api/dev/api-keys, /api/dev/api-keys/:id/revoke', '10-people §6: the venue itself; Owner, and Manager under R14'],
+  ['dev:api-key:write', 'Ow Ma', 'Make or revoke an API key — POST /api/dev/api-keys, /api/dev/api-keys/:id/revoke', '10-people §6: the venue itself; Owner, and Manager under R14; the bg7 HMS suite makes its key with this'],
   ['dev:usage:read', 'Ow Ma', 'Read API usage — GET /api/dev/usage', '10-people §6: the venue itself; Owner, and Manager under R14'],
   ['dev:webhook:read', 'Ow Ma', 'Read webhooks — GET /api/dev/webhooks', '10-people §6: the venue itself; Owner, and Manager under R14'],
   ['dev:webhook:write', 'Ow Ma', 'Make or change a webhook — POST /api/dev/webhooks, PATCH /api/dev/webhooks/:id', '10-people §6: the venue itself; Owner, and Manager under R14'],
@@ -122,7 +122,7 @@ const ROWS: readonly Row[] = [
   ['onboarding:invitation:write', 'Ow Ma', 'Resend or revoke org invitations'],
   ['onboarding:read', 'Ow Ma', 'Read client-onboarding wizard progress/status'],
   ['onboarding:write', 'Ow Ma', 'Create org/branch during onboarding; update business profile/settings; create invitations'],
-  ['ops:customers:read', 'no row', '', 'K4 D5: no row; Nimbus\'s own operator portal across every customer, no venue role may hold it'],
+  ['ops:customers:read', 'no row', '', 'K4 D5: no row; Nimbus\'s own operator portal across every customer, no venue role may hold it. The eight ops:* keys wait for a platform-operator role and guard (10-people §6; T57 to T62)'],
   ['ops:merchant-payments:read', 'no row', '', 'K4 D5: no row; Nimbus\'s own operator portal across every customer, no venue role may hold it'],
   ['ops:onboarding:read', 'no row', '', 'K4 D5: no row; Nimbus\'s own operator portal across every customer, no venue role may hold it'],
   ['ops:plans:read', 'no row', '', 'K4 D5: no row; Nimbus\'s own operator portal across every customer, no venue role may hold it'],
@@ -217,7 +217,7 @@ const ROWS: readonly Row[] = [
   ['pos:hr:attendance-policy:update', 'Ow Ma', 'Update attendance policies', 'R14: Manager holds every right but pos:hr:compensation:read'],
   ['pos:hr:attendance:clock', 'Ow Ma Su Ca Wa', 'Clock in/out attendance'],
   ['pos:hr:attendance:read', 'Ow Ma Ac Su Ca Wa', 'List and view attendance records'],
-  ['pos:hr:compensation:create', 'Ow Ma', 'Create compensation profiles', 'R14: Manager holds every right but pos:hr:compensation:read'],
+  ['pos:hr:compensation:create', 'Ow Ma', 'Create compensation profiles', 'R14: Manager holds every right but pos:hr:compensation:read (Owner-only today is an open question for the owner, see R14)'],
   ['pos:hr:compensation:read', 'Ow Ac', 'List and view compensation profiles', 'R14, FU-1: the one right Manager never holds (pay, date of birth, address)'],
   ['pos:hr:contracts:create', 'Ow Ma', 'Create employment contracts'],
   ['pos:hr:contracts:read', 'Ow Ma Ac Su', 'List and view employment contracts'],
@@ -238,7 +238,7 @@ const ROWS: readonly Row[] = [
   ['pos:kds:read', 'Ow Ma Su Ca Wa Ch Ba', 'Read KDS queue and tickets'],
   ['pos:kds:sla:write', 'Ow Ma Su', 'Update KDS SLA configuration'],
   ['pos:kds:write', 'Ow Ma Su Ca Wa Ch Ba', 'Mark ready / recall KDS tickets'],
-  ['pos:menu:availability:write', 'Ow Ma Su Ch Ba', 'Mark a menu item sold out or back on, or set a number left (T2 phase 1 / E2)', 'E2: the station that runs out (chef, bartender) marks sold out or back; supervisor and manager too'],
+  ['pos:menu:availability:write', 'Ow Ma Su Ch Ba', 'Mark a menu item sold out or back on, or set a number left (T2 phase 1 / E2)', 'E2: the station that runs out (chef, bartender) marks sold out or back; supervisor and manager too; the holders the seed has given since T2'],
   ['pos:menu:read', 'Ow Ma Su Ca Wa Ch Ba', 'Read menu categories and items'],
   ['pos:menu:write', 'Ow Ma Su', 'Create/update menu categories and items'],
   ['pos:order:item:void', 'Ow Ma Su', 'Void one sent line of an open POS order — POST /api/orders/:orderId/items/:itemId/void (E1)'],
@@ -246,15 +246,15 @@ const ROWS: readonly Row[] = [
   ['pos:order:move-items', 'Ow Ma Su Ca', 'Move selected items between two open POS orders — POST /api/pos/orders/:id/move-items', 'Waiter MVP: taken from the waiter'],
   ['pos:order:split', 'Ow Ma Su Ca', 'Split an open POS order — covers POST /api/pos/orders/:id/split-bill (non-physical bill split) and POST /api/pos/orders/:id/split-items (physical split into a child order)'],
   ['pos:order:transfer', 'Ow Ma Su Ca', 'Transfer an open POS order to another table or server — POST /api/pos/orders/:id/transfer-table or /transfer-server', 'Waiter MVP: taken from the waiter'],
-  ['pos:orders:close', 'Ow Ma Ca', 'Close orders', 'R5/R9: payment is taken by cashier and manager; a supervisor does not take payment'],
+  ['pos:orders:close', 'Ow Ma Ca', 'Close orders', 'R5/R9: payment is taken by cashier and manager; 01-decisions waiting point 2 (a supervisor takes payment) defaults to no; a supervisor keeps pos:payment:override (07: change a method by supervisor PIN before the count)'],
   ['pos:orders:read', 'Ow Ma Su Ca Wa Ch Ba', 'Read orders'],
   ['pos:orders:void', 'Ow Ma Su', 'Void orders'],
   ['pos:orders:write', 'Ow Ma Su Ca Wa', 'Create/update orders and items'],
-  ['pos:payment:cancel', 'Ow Ma Ca', 'Cancel pending MOMO payment intents', 'R5/R9: payment is taken by cashier and manager; a supervisor does not take payment'],
+  ['pos:payment:cancel', 'Ow Ma Ca', 'Cancel pending MOMO payment intents', 'R5/R9: payment is taken by cashier and manager; 01-decisions waiting point 2 (a supervisor takes payment) defaults to no'],
   ['pos:payment:close', 'Ow Ma Ca', 'Close orders with payment', 'Retired (K4): no route checks it; a bill is closed under the order and payment keys. Was: R5/R9: payment is taken by cashier and manager; a supervisor does not take payment'],
-  ['pos:payment:create', 'Ow Ma Ca', 'Create payment records on orders', 'R5/R9: payment is taken by cashier and manager; a supervisor does not take payment'],
-  ['pos:payment:intent', 'Ow Ma Ca', 'Create/cancel MOMO payment intents', 'R5/R9: payment is taken by cashier and manager; a supervisor does not take payment'],
-  ['pos:payment:manual-reference', 'Ow Ma Ca', 'Record manual reference payments (offline fallback)', 'R5/R9: payment is taken by cashier and manager; a supervisor does not take payment'],
+  ['pos:payment:create', 'Ow Ma Ca', 'Create payment records on orders', 'R5/R9: payment is taken by cashier and manager; 01-decisions waiting point 2 (a supervisor takes payment) defaults to no'],
+  ['pos:payment:intent', 'Ow Ma Ca', 'Create/cancel MOMO payment intents', 'R5/R9: payment is taken by cashier and manager; 01-decisions waiting point 2 (a supervisor takes payment) defaults to no'],
+  ['pos:payment:manual-reference', 'Ow Ma Ca', 'Record manual reference payments (offline fallback)', 'R5/R9: payment is taken by cashier and manager; 01-decisions waiting point 2 (a supervisor takes payment) defaults to no'],
   ['pos:payment:override', 'Ow Ma Su', 'Override payment verification status', 'Retired (K4): no route checks it; a payment override comes back with E9/E13.'],
   ['pos:payment:read', 'Ow Ma Ac Su Ca Wa Ch Ba', 'Read payment and intent records'],
   ['pos:payroll:adjustments:create', 'Ow Ma', 'Create payroll adjustments', 'R14: payroll is finance; waiter, cashier and supervisor never hold it'],
@@ -265,7 +265,7 @@ const ROWS: readonly Row[] = [
   ['pos:payroll:runs:build', 'Ow Ma', 'Build a new pay run'],
   ['pos:payroll:runs:pay', 'Ow Ma', 'Mark a pay run as paid', 'R14: Manager holds every right but pos:hr:compensation:read'],
   ['pos:payroll:runs:read', 'Ow Ma Ac', 'List and view pay runs', 'R14: payroll is finance; waiter, cashier and supervisor never hold it'],
-  ['pos:payroll:slips:read', 'Ow Ma Ac', 'List and view pay slips', 'R14 and privacy: the list is branch-wide; everyone reads their own at GET /api/payroll/my-slips'],
+  ['pos:payroll:slips:read', 'Ow Ma Ac', 'List and view pay slips', 'R14 and privacy: the list is branch-wide, so a waiter read everyone\'s pay (probe A1); everyone reads their own at GET /api/payroll/my-slips'],
   ['pos:purchasing:read', 'Ow Ma Ac St', 'See what to buy — GET /api/to-buy', '03 §9: To buy: store keeper and manager; accountant sees cost; never waiter, cashier, supervisor (R14)'],
   ['pos:purchasing:write', 'Ow Ma', 'Turn To buy lines into a purchase order — POST /api/purchase-orders', '03 §9: the manager turns To buy lines into a purchase order'],
   ['pos:receipt:read', 'Ow Ma Ca Wa', 'Read a normalized receipt for a closed/voided order plus its print/send history'],
@@ -409,3 +409,9 @@ function parse([key, holders, allows, ruling]: Row): Right {
 
 export const RIGHTS: readonly Right[] = ROWS.map(parse);
 export const RIGHTS_BY_KEY: ReadonlyMap<string, Right> = new Map(RIGHTS.map((r) => [r.key, r]));
+// A second line for one key would silently win; refuse it.
+if (RIGHTS_BY_KEY.size !== RIGHTS.length) {
+  const seen = new Set<string>();
+  const twice = RIGHTS.filter((r) => seen.size === seen.add(r.key).size).map((r) => r.key);
+  throw new Error(`rights.ts: a key has two lines: ${twice.join(', ')}`);
+}
