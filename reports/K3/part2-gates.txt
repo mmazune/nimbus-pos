@@ -3,3 +3,4 @@ components/cashier/states: #22410 web-typecheck passed (exit 0); #22411 check-ui
 components/manager/foundation: #22413 web-typecheck passed (exit 0); #22414 check-ui passed (exit 0); #22416 web-build passed (exit 0)
 components/manager/me: #22418 web-typecheck passed (exit 0); #22419 check-ui passed (exit 0); #22420 web-build passed (exit 0)
 components/pos-shell: #22421 web-typecheck passed (exit 0); #22422 check-ui passed (exit 0); #22423 web-build passed (exit 0)
+components/profile: #22426 web-typecheck passed (exit 0); #22427 check-ui passed (exit 0); #22428 web-build passed (exit 0)
