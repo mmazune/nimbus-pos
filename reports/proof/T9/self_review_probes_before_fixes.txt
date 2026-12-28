@@ -1,0 +1,179 @@
+loadmaster: #9447 `api-e2e` started
+[31m[Nest] 37092  - [39m01/12/2026, 3:49:03 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.businessDay.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/day-close/day-close.service.ts:220:40
+
+  217 const report = await this.reports.dayFigures(ctx, w.start, w.end);
+  218 const batchId = randomUUID();
+  219 const closed = await this.prisma.$transaction(async (tx) => {
+→ 220   const row = await tx.businessDay.create(
+Unique constraint failed on the fields: (`branch_id`,`day`)[39m
+PrismaClientKnownRequestError: 
+Invalid `tx.businessDay.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/day-close/day-close.service.ts:220:40
+
+  217 const report = await this.reports.dayFigures(ctx, w.start, w.end);
+  218 const batchId = randomUUID();
+  219 const closed = await this.prisma.$transaction(async (tx) => {
+→ 220   const row = await tx.businessDay.create(
+Unique constraint failed on the fields: (`branch_id`,`day`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at /Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/day-close/day-close.service.ts:220:19
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at DayCloseService.close (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/day-close/day-close.service.ts:219:20)
+FAIL test/t9-self-review.e2e-spec.ts (13.974 s)
+  Money and rights (phase 5)
+    ✕ a waiter cannot settle or change a payment; pending confirmed twice at once settles once (113 ms)
+    ✕ a waiter adds no open item to another waiter's order (20 ms)
+  Cost stays with those who read cost (phase 4)
+    ✕ the chef reads stock on hand without values; the manager with them (8 ms)
+  Sold out from stock reaches the menu workspace (phase 2)
+    ✕ in BLOCK mode an item with no stock reads SOLD_OUT, source STOCK, in /api/menu/workspace (53 ms)
+  Alerts are read by their audience only (phase 2)
+    ✕ a waiter cannot mark (or read) a till-difference alert (33 ms)
+  Invitations (R23 follow-up)
+    ✕ a person invited twice before ever signing in sets their password with the second token (263 ms)
+  Day close (phase 4)
+    ✕ two closes of the same quiet day at once: one 200, one 409, one row (63 ms)
+
+  ● Money and rights (phase 5) › a waiter cannot settle or change a payment; pending confirmed twice at once settles once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 200
+
+      40 |     expect(p.status).toBe(201);
+      41 |     const byWaiter = await http().post(`/api/payments/${p.body.id}/change-method`).set(w.as(waiter.token)).send({ method: 'CASH', reason: 'paid cash' });
+    > 42 |     expect(byWaiter.status).toBe(403);
+         |                             ^
+      43 |     const confirm = () =>
+      44 |       http().post(`/api/payments/${p.body.id}/confirm-pending`).set(w.as(cashier.token)).send({ reference: 'MP-SR-000001' });
+      45 |     const res = await Promise.all([confirm(), confirm()]);
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:42:29)
+
+  ● Money and rights (phase 5) › a waiter adds no open item to another waiter's order
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 201
+
+      51 |     const o = await openOrder(w, waiter2.token, (await makeTable(w, 'SR2')).id);
+      52 |     const r = await http().post(`/api/pos/orders/${o}/open-item`).set(w.as(waiter.token)).send({ name: 'Cake cutting', price: '5000' });
+    > 53 |     expect(r.status).toBe(403);
+         |                      ^
+      54 |   });
+      55 | });
+      56 |
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:53:22)
+
+  ● Cost stays with those who read cost (phase 4) › the chef reads stock on hand without values; the manager with them
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "value"
+    Received array:     ["store", "item", "onHand", "value"]
+
+      59 |     const chefView = await http().get('/api/report-book/stock-on-hand').set(w.as(chef.token));
+      60 |     expect(chefView.status).toBe(200);
+    > 61 |     expect(chefView.body.columns).not.toContain('value');
+         |                                       ^
+      62 |     expect(JSON.stringify(chefView.body.rows)).not.toContain('"value"');
+      63 |     const mgr = await http().get('/api/report-book/stock-on-hand').set(w.as(manager.token));
+      64 |     expect(mgr.body.columns).toContain('value');
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:61:39)
+
+  ● Sold out from stock reaches the menu workspace (phase 2) › in BLOCK mode an item with no stock reads SOLD_OUT, source STOCK, in /api/menu/workspace
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "source": "STOCK",
+    -   "state": "SOLD_OUT",
+    +   "source": null,
+    +   "state": "AVAILABLE",
+      }
+
+      82 |       ? (ws.body.items ?? []).find((x: any) => x.id === drink.id)
+      83 |       : null;
+    > 84 |     expect(it?.availability).toMatchObject({ state: 'SOLD_OUT', source: 'STOCK' });
+         |                              ^
+      85 |   });
+      86 | });
+      87 |
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:84:30)
+
+  ● Alerts are read by their audience only (phase 2) › a waiter cannot mark (or read) a till-difference alert
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      91 |     await http().post(`/api/tills/${till.body.id}/reconcile`).set(w.as(cashier.token)).send({ countedCash: 10000, varianceReason: 'short' });
+      92 |     const a = await w.prisma.staffAlert.findFirstOrThrow({ where: { kind: 'TILL_DIFFERENCE', state: 'OPEN', branchId: w.branchId }, orderBy: { raisedAt: 'desc' } });
+    > 93 |     expect((await http().post(`/api/alerts/${a.id}/seen`).set(w.as(waiter.token))).status).toBe(404);
+         |                                                                                            ^
+      94 |   });
+      95 | });
+      96 |
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:93:92)
+
+  ● Invitations (R23 follow-up) › a person invited twice before ever signing in sets their password with the second token
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 401
+
+      106 |     const acc = await http().post('/api/auth/invitations/accept').send({ invitationToken: token, newPassword: chosen });
+      107 |     expect(acc.status).toBeLessThan(300);
+    > 108 |     expect((await http().post('/api/auth/login').send({ email, password: chosen })).status).toBe(201);
+          |                                                                                             ^
+      109 |   });
+      110 | });
+      111 |
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:108:93)
+
+  ● Day close (phase 4) › two closes of the same quiet day at once: one 200, one 409, one row
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        200,
+    -   409,
+    +   500,
+      ]
+
+      126 |       http().post('/api/day-close').set(h).send({}),
+      127 |     ]);
+    > 128 |     expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
+          |                                             ^
+      129 |     expect(await w.prisma.businessDay.count({ where: { branchId: B } })).toBe(1);
+      130 |   });
+      131 | });
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:128:45)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 7 total
+Snapshots:   0 total
+Time:        14.243 s
+Ran all test suites matching /t9-self-review/i.
+loadmaster: #9447 `api-e2e` failed in 15s (exit 1)

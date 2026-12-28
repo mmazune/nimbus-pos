@@ -50,12 +50,12 @@ describe('AppController (e2e)', () => {
       });
   });
 
-  it('/api/health (GET) — returns error when DB is down', async () => {
+  it('/api/health (GET) — answers 503 with error when DB is down (T15 phase 3)', async () => {
     mockPrismaService.$queryRaw.mockRejectedValueOnce(new Error('DB down'));
 
     return request(app.getHttpServer())
       .get('/api/health')
-      .expect(200)
+      .expect(503)
       .expect((res: request.Response) => {
         expect(res.body.status).toBe('error');
         expect(res.body.db).toBe('error');

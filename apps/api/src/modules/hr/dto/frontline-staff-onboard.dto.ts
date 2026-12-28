@@ -5,6 +5,7 @@ import {
     IsString,
     IsBoolean,
     IsDateString,
+    IsDefined,
     IsEnum,
     Matches,
     MaxLength,
@@ -113,6 +114,8 @@ export class FrontlineStaffOnboardDto {
     @MaxLength(128)
     temporaryPassword?: string;
 
+    // J1: the job part is required; without it the service read `employee.positionId` and answered 500.
+    @IsDefined()
     @ValidateNested()
     @Type(() => FrontlineStaffOnboardEmployeePartDto)
     employee!: FrontlineStaffOnboardEmployeePartDto;

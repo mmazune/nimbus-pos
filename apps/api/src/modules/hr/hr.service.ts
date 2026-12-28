@@ -1,3 +1,4 @@
+import { allocateNumber } from '../../common/numbering/allocate';
 import {
   Injectable,
   BadRequestException,
@@ -34,15 +35,15 @@ export class HrService {
   // ── Employee Code Generation ──
 
   private async generateEmployeeCode(orgId: string): Promise<string> {
-    const count = await this.prisma.employee.count({ where: { orgId } });
-    return `EMP-${String(count + 1).padStart(5, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'employee', orgId);
   }
 
   // ── Contract Number Generation ──
 
   private async generateContractNumber(orgId: string): Promise<string> {
-    const count = await this.prisma.employmentContract.count({ where: { orgId } });
-    return `CTR-${String(count + 1).padStart(5, '0')}`;
+    // T13 phase 2: one allocator for every number (never "the newest row, plus one").
+    return allocateNumber(this.prisma, 'contract', orgId);
   }
 
   // ── Employees ──
@@ -395,6 +396,7 @@ export class HrService {
   async listContracts(
     ctx: { branchId: string; organizationId: string },
     query: ListContractsQueryDto,
+    showPay = true,
   ) {
     const orgId = ctx.organizationId;
     const where: any = { orgId };
@@ -418,7 +420,8 @@ export class HrService {
       this.prisma.employmentContract.count({ where }),
     ]);
 
-    return { data, total, skip, take };
+    const shown = showPay ? data : data.map((c) => ({ ...c, salaryAmount: null }));
+    return { data: shown, total, skip, take };
   }
 
   // ── Positions ──

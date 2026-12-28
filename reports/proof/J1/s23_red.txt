@@ -1,0 +1,423 @@
+qrun: `j1-browser` is a short task (usually 2 min): starting at once, alongside what is running.
+loadmaster: #21620 `j1-browser` started
+t8-stack: database nimbus_event_j1_022c3607
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 19263 on :4400, branch cmy5djgjl00039qn2rfic4hea
+
+Running 20 tests using 1 worker
+
+[1/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[2/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[3/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+[4/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[5/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  1) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 3
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 2 elements
+          - unexpected value "2"
+        31 × locator resolved to 3 elements
+           - unexpected value "3"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat2/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat2/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat2/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat2/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat2/error-context.md
+
+
+[6/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[7/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  2) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 4
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 3 elements
+          - unexpected value "3"
+        31 × locator resolved to 4 elements
+           - unexpected value "4"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat3/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat3/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat3/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat3/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat3/error-context.md
+
+
+[8/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[9/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  3) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 5
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 4 elements
+          - unexpected value "4"
+        31 × locator resolved to 5 elements
+           - unexpected value "5"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat4/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat4/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat4/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat4/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat4/error-context.md
+
+
+[10/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[11/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  4) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 6
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 5 elements
+          - unexpected value "5"
+        31 × locator resolved to 6 elements
+           - unexpected value "6"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat5/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat5/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat5/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat5/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat5/error-context.md
+
+
+[12/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[13/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  5) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 7
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 6 elements
+          - unexpected value "6"
+        31 × locator resolved to 7 elements
+           - unexpected value "7"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat6/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat6/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat6/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat6/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat6/error-context.md
+
+
+[14/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[15/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  6) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 8
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 7 elements
+          - unexpected value "7"
+        31 × locator resolved to 8 elements
+           - unexpected value "8"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat7/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat7/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat7/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat7/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat7/error-context.md
+
+
+[16/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[17/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  7) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 9
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 8 elements
+          - unexpected value "8"
+        31 × locator resolved to 9 elements
+           - unexpected value "9"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat8/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat8/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat8/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat8/error-context.md
+
+
+[18/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+[19/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped
+  8) [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-order-round]')
+    Expected: 1
+    Received: 10
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 15000ms
+      - waiting for locator('[data-order-round]')
+        3 × locator resolved to 9 elements
+          - unexpected value "9"
+        31 × locator resolved to 10 elements
+           - unexpected value "10"
+
+
+      58 |   if (await sheet.count()) await sheet.getByRole("button", { name: /^Add/ }).click();
+      59 |   await A.page.getByRole("button", { name: /^Send/ }).click();
+    > 60 |   await expect(A.page.locator("[data-order-round]")).toHaveCount(1, { timeout: 15_000 });
+         |                                                      ^
+      61 |   for (const t of [B, C]) await expect(lamb(t.page)).toHaveAttribute("aria-label", /1 left/, { timeout: 10_000 });
+      62 |
+      63 |   // B puts the last one on the order (not sent) with a cola; then the chef marks it sold out.
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t5/menu-before-s23.spec.ts:60:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat9/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat9/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat9/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t5-menu-before-s23-one-men-4526f-e-Send-says-what-it-skipped-vp-1440x900-repeat9/error-context.md
+
+
+[20/20] [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:124:5 › phone, 390 × 844: 3 left and sold out read on a phone tile
+  8 failed
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+    [vp-1440x900] › e2e/t5/menu-before-s23.spec.ts:24:5 › one menu call; 2 left, then sold out, on three terminals within 10 seconds; the red line; Send says what it skipped 
+  8 did not run
+  4 passed (4.0m)
+loadmaster: #21620 `j1-browser` failed in 4m40s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T045850Z-j1-browser.log

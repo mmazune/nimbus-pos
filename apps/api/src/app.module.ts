@@ -1,4 +1,12 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { SecretScrubInterceptor } from './common/interceptors/secret-scrub.interceptor';
+import { ApprovalRequestsModule } from './modules/approval-requests/approval-requests.module';
+import { StockModule } from './modules/stock/stock.module';
+import { StaffAlertsModule } from './modules/staff-alerts/staff-alerts.module';
+import { DayCloseModule } from './modules/day-close/day-close.module';
+import { MoneyExceptionsModule } from './modules/money-exceptions/money-exceptions.module';
+import { PrintingModule } from './modules/printing/printing.module';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -12,6 +20,8 @@ import { MenuModule } from './modules/menu/menu.module';
 import { RecipesModule } from './modules/recipes/recipes.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { SeatingModule } from './modules/seating/seating.module';
+import { TicketsModule } from './modules/tickets/tickets.module';
 import { KdsModule } from './modules/kds/kds.module';
 import { DiscountsModule } from './modules/discounts/discounts.module';
 import { PaymentsModule } from './modules/payments/payments.module';
@@ -60,6 +70,13 @@ import { HmsIntegrationModule } from './modules/hms-integration';
 
 @Module({
   imports: [
+    ApprovalRequestsModule,
+    StaffAlertsModule,
+    DayCloseModule,
+    MoneyExceptionsModule,
+    // T13 phase 4: bills, receipts and print queues
+    PrintingModule,
+    StockModule,
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     AuditModule,
@@ -71,6 +88,8 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     RecipesModule,
     InventoryModule,
     OrdersModule,
+    SeatingModule,
+    TicketsModule,
     KdsModule,
     DiscountsModule,
     PaymentsModule,
@@ -118,6 +137,10 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     HmsIntegrationModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    // T6: no answer ever carries a password, PIN or token hash.
+    { provide: APP_INTERCEPTOR, useClass: SecretScrubInterceptor },
+    AppService,
+  ],
 })
-export class AppModule { }
+export class AppModule {}

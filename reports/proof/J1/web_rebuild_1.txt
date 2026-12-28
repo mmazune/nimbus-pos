@@ -1,0 +1,17 @@
+loadmaster: #21489 `j1-web-rebuild` is waiting (weight 2, 1 job ahead) for 2 cores (4 of 3 in use); running: #21463 `api-e2e` for 4m29s, #21486 `test-unit` for 2m06s (usually 2m03s)
+qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 2m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 3m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 4m00s)
+loadmaster: #21489 `j1-web-rebuild` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 5m00s)
+loadmaster: #21489 `j1-web-rebuild` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run j1-web-rebuild` again from /Users/mosesmazune/Code/nimbus-j1 within 120s: it resumes its place in line
+loadmaster: #21489 `j1-web-rebuild` resumed its place in line
+loadmaster: #21489 `j1-web-rebuild` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21463 `api-e2e` for 9m29s
+qrun: queued, 0 ahead, ~2 min (waiting 6m00s)
+loadmaster: #21489 `j1-web-rebuild` started after waiting 1m04s
+web.sh: :3400 answers 200
+web.sh: pids 71564 71570 
+loadmaster: warning: `j1-web-rebuild` exited, but processes it started outside its process group are still running (71564 `node` and 71570 `node`); nothing holds a slot for them, and they may hold ports or files that a later run needs
+loadmaster: #21489 `j1-web-rebuild` passed in 1m03s (exit 0; waited 1m04s)

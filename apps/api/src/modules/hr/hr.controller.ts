@@ -11,6 +11,7 @@ import {
   HttpCode,
 } from '@nestjs/common';
 import { Request } from 'express';
+import { IsString, MaxLength, MinLength } from 'class-validator';
 import { HrService } from './hr.service';
 import { FrontlineStaffOnboardingService } from './frontline-staff-onboarding.service';
 import { FrontlineStaffQuickPinService } from './frontline-staff-quick-pin.service';
@@ -29,6 +30,14 @@ import {
 import { resolveEmployeeView } from './employee-projection';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
+
+/** T15 2b(c): what the person types on the till. Declared before the controller that reads it. */
+class CompleteOnTillDto {
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  newPassword!: string;
+}
 
 @Controller('hr')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -119,9 +128,18 @@ export class HrController {
 
   @Get('contracts')
   @Permissions('pos:hr:contracts:read')
-  async listContracts(@Query() query: ListContractsQueryDto, @Req() req: Request) {
+  async listContracts(
+    @Query() query: ListContractsQueryDto,
+    @CurrentUser() user: { id: string; permissions?: string[] },
+    @Req() req: Request,
+  ) {
     const ctx = (req as any).branchContext;
-    return this.hrService.listContracts(ctx, query);
+    // T6: the salary on a contract is compensation; only pos:hr:compensation:read sees it.
+    return this.hrService.listContracts(
+      ctx,
+      query,
+      (user.permissions ?? []).includes('pos:hr:compensation:read'),
+    );
   }
 
   // ── Positions ──
@@ -273,6 +291,24 @@ export class HrController {
     return this.employeeCredentialReset.trigger(user.id, ctx, employeeId, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
+    });
+  }
+
+  /** T15 2b(c): the reset (or first password) finished on a venue till, the person present. */
+  @Post('employees/:id/credential-reset/complete-on-till')
+  @Permissions('auth:credential-reset:write')
+  @HttpCode(200)
+  async employeeCredentialResetOnTill(
+    @Param('id') employeeId: string,
+    @Body() dto: CompleteOnTillDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    const ctx = (req as any).branchContext;
+    return this.employeeCredentialReset.completeOnTill(user.id, ctx, employeeId, dto.newPassword, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+      deviceSessionId: (req.headers['x-device-session-id'] as string | undefined) ?? null,
     });
   }
 }

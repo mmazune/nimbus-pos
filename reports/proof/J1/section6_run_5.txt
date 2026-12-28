@@ -1,0 +1,143 @@
+loadmaster: #21579 `j1-browser` started
+t8-stack: database nimbus_event_j1_1d0a4639
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 59914 on :4400, branch cmy5agxqt0003nji53dp8ua4u
+
+Running 19 tests using 1 worker
+
+[1/19] [vp-1440x900] › e2e/j1/night-acts.spec.ts:149:5 › act A — before the doors open: a new cashier is let in on the till and signs in with the PIN they chose
+[2/19] [vp-1440x900] › e2e/j1/night-acts.spec.ts:181:5 › act B — a mobile-money refund waits for the network's reference; another one was never sent
+[vp-1440x900] › e2e/j1/night-acts.spec.ts:181:5 › act B — a mobile-money refund waits for the network's reference; another one was never sent
+
+
+
+
+[3/19] [vp-1440x900] › e2e/j1/night-acts.spec.ts:217:5 › act C — a mobile-money payment never arrives; the manager stops waiting, and the bill is paid in cash
+[4/19] [vp-1440x900] › e2e/j1/section6.spec.ts:125:5 › line 1: an invitation is opened on this till (no token box); one for an accountant is the Owner's to open
+[5/19] [vp-1440x900] › e2e/j1/section6.spec.ts:181:5 › line 2: a password reset is started, then finished on this till; without a reset waiting the till says start one first
+[6/19] [vp-1440x900] › e2e/j1/section6.spec.ts:225:5 › line 2 (frontline): a new waiter's PIN step opens on this till; no code on the screen
+[7/19] [vp-1440x900] › e2e/j1/section6.spec.ts:244:5 › line 3: forgot password shows the plain message and 'Ask your manager at the till'
+[8/19] [vp-1440x900] › e2e/j1/section6.spec.ts:262:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+[vp-1440x900] › e2e/j1/section6.spec.ts:262:5 › line 4: a mobile-money refund asks for the network's reference; without it, it waits in Money to send back until the reference is typed
+
+
+[9/19] [vp-1440x900] › e2e/j1/section6.spec.ts:296:5 › line 10: a pending payment gets 'Stop waiting for this payment', with a reason
+[10/19] [vp-1440x900] › e2e/j1/section6.spec.ts:320:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+[vp-1440x900] › e2e/j1/section6.spec.ts:320:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id)
+
+
+  1) [vp-1440x900] › e2e/j1/section6.spec.ts:320:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('group', { name: 'Requests' }).or(getByRole('radiogroup', { name: 'Requests' })).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 15000ms
+      - waiting for getByRole('group', { name: 'Requests' }).or(getByRole('radiogroup', { name: 'Requests' })).first()
+
+
+      345 |   expect(await refundOn(t.page), "no Refund once the branch's rights lack it").toBe(0);
+      346 |   await t.page.goto("/supervisor/approvals");
+    > 347 |   await expect(t.page.getByRole("group", { name: "Requests" }).or(t.page.getByRole("radiogroup", { name: "Requests" })).first()).toBeVisible({ timeout: 15_000 });
+          |                                                                                                                                  ^
+      348 |   await expect(t.page.locator("[data-money-to-send-back]")).toHaveCount(0);
+      349 |   expect(asked.filter(Boolean), "asked with the branch in use").toContain(BRANCH());
+      350 |   await shot(t.page, "Rights-By-Branch");
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/j1/section6.spec.ts:347:130
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-8.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-7.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-10.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-9.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: screenshot (image/png) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/test-failed-6.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/j1-section6-line-8-what-a--6e9f1--branch-in-use-X-Branch-Id--vp-1440x900/error-context.md
+
+
+[11/19] [vp-1440x900] › e2e/j1/section6.spec.ts:354:5 › lines 5 and 6: Sales by waiter shows given back and kept; Waste shows what was lost between stores
+[12/19] [vp-1440x900] › e2e/j1/section6.spec.ts:365:5 › line 7: a receipt prints its refunds and what was kept
+[vp-1440x900] › e2e/j1/section6.spec.ts:365:5 › line 7: a receipt prints its refunds and what was kept
+
+
+[13/19] [vp-1440x900] › e2e/j1/section6.spec.ts:375:5 › lines 9, 11 to 14: the seven codes are said in plain words on a screen, never as the code
+[14/19] [vp-1440x900] › e2e/j1/section6.spec.ts:429:5 › line 11: a count of an item already on an open count is refused in words on the store's Count screen
+[15/19] [vp-1440x900] › e2e/j1/section6.spec.ts:437:5 › line 12: a delivery already received is refused in words on the manager's Receive screen
+[16/19] [vp-1440x900] › e2e/j1/section6.spec.ts:449:5 › line 13: an old discount answered from the wrong door is refused in words in Approvals
+[17/19] [vp-1440x900] › e2e/j1/section6.spec.ts:461:5 › line 14: a print job another station took is refused in words on the print queue
+[18/19] [vp-1440x900] › e2e/j1/section6.spec.ts:475:5 › phase 3: a table move whose answer was lost is sent again with the same Idempotency-Key, and moves once
+[19/19] [vp-1440x900] › e2e/j1/section6.spec.ts:509:5 › the token search: apps/web/src names no invitation token, no delivery preview; setupToken only as the PIN path's own field
+  1 failed
+    [vp-1440x900] › e2e/j1/section6.spec.ts:320:5 › line 8: what a screen offers follows /api/auth/me for the branch in use (X-Branch-Id) 
+  18 passed (1.2m)
+loadmaster: #21579 `j1-browser` failed in 1m51s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T033003Z-j1-browser.log

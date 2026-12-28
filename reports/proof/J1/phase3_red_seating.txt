@@ -1,0 +1,62 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #21422 `api-e2e` started
+FAIL test/j1-join.e2e-spec.ts (9.236 s)
+  RF S16 strict (J1): a mobile-money refund is done only when its reference is typed
+    ○ skipped without a reference it stays PENDING, is listed in Money to send back, and completes when the reference is typed
+    ○ skipped with its reference a mobile-money refund is COMPLETED at once; a cash refund is unchanged
+  S1 way out (J1): stopping a pending payment says why it cannot when it is not pending
+    ○ skipped a second stop is refused with PAYMENT_NOT_PENDING
+  T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string
+    ○ skipped a refund of "2500" (a decimal string) is taken as 2,500 exactly
+  T14 asked (J1 phase 3): a print job carries its bill number, version and total
+    ○ skipped the queue shows which bill the paper was, its version and its total
+  T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill
+    ○ skipped a new order on a table with an open bill answers 409 TABLE_HAS_OPEN_ORDER; a split onto a second bill still works
+  T14 asked (J1 phase 3): a reservation's day is the branch's business day
+    ○ skipped a booking at 01:30 belongs to the business day before (the day ends at 05:00)
+  T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key
+    ✕ moving a table twice with one key moves it once and answers the second as the first (151 ms)
+    ✕ a split by guest sent twice with one key splits once (114 ms)
+    ✓ a refund sent twice with one key refunds once (180 ms)
+
+  ● T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key › moving a table twice with one key moves it once and answers the second as the first
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      228 |     expect(first.status).toBe(200);
+      229 |     // without a key the second move would be refused (nothing is left on the first table)
+    > 230 |     expect(second.status).toBe(200);
+          |                           ^
+      231 |     expect(second.body).toEqual(first.body);
+      232 |     // control: a new key really runs again, and is refused
+      233 |     const third = await http().post(`/api/tables/${from}/move`).set(v.as(supervisor.token)).set('Idempotency-Key', `${key}-b`).send({ toTableId: to });
+
+      at Object.<anonymous> (j1-join.e2e-spec.ts:230:27)
+
+  ● T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key › a split by guest sent twice with one key splits once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 400
+
+      247 |     const second = await http().post(`/api/pos/orders/${o.orderId}/split-by-guest`).set(v.as(supervisor.token)).set('Idempotency-Key', key).send({});
+      248 |     expect(first.status).toBe(200);
+    > 249 |     expect(second.status).toBe(200);
+          |                           ^
+      250 |     expect(second.body).toEqual(first.body);
+      251 |     const children = await w.prisma.order.count({ where: { splitFromOrderId: o.orderId } });
+      252 |     expect(children).toBe(1);
+
+      at Object.<anonymous> (j1-join.e2e-spec.ts:249:27)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 7 skipped, 1 passed, 10 total
+Snapshots:   0 total
+Time:        9.472 s
+Ran all test suites matching /j1-join/i with tests matching "Idempotency-Key".
+loadmaster: #21422 `api-e2e` failed in 10s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T013442Z-api-e2e.log

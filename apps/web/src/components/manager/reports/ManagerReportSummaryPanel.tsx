@@ -120,7 +120,7 @@ export function ManagerReportSummaryPanel({
 
       {run.status === "FAILED" ? (
         <StatusMessage tone="danger" title="This report failed to generate">
-          {run.failureReason || "The API recorded a failure but returned no reason."}
+          {run.failureReason || "The report failed and no reason was given."}
         </StatusMessage>
       ) : null}
 
@@ -133,7 +133,7 @@ export function ManagerReportSummaryPanel({
       {lastDownloadedFileName ? (
         <StatusMessage tone="success" title="CSV downloaded">
           Saved {lastDownloadedFileName} ({formatManagerFileSize(lastDownloadedBytes)}) — the file is
-          produced by the API, not assembled in this browser.
+          made by the system, not assembled in this browser.
         </StatusMessage>
       ) : null}
 
@@ -142,7 +142,7 @@ export function ManagerReportSummaryPanel({
           {run.withdrawnPdfCount === 1 ? "One PDF export was" : `${run.withdrawnPdfCount} PDF exports were`}{" "}
           recorded before 2026-08-20, when Nimbus withdrew its PDF writer — it stamped plain text as
           a PDF. Those files are not downloadable and no PDF export is offered. CSV is the only
-          format this backend can produce.
+          format the system can produce.
         </StatusMessage>
       ) : null}
 

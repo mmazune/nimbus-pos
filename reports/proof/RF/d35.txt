@@ -1,0 +1,1041 @@
+loadmaster: #21062 `rf-browser` is waiting (weight 2, 4 jobs ahead) for 2 cores (3 of 3 in use); running: #21061 `lint-eslint` for 46s (usually 1m11s)
+loadmaster: #21062 `rf-browser` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21062 `rf-browser` started after waiting 4m57s
+rf-stack: database nimbus_event_rf_0be0e2af
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-rf/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+rf-stack: API pid 85813 on :4200, branch cmy4ls26w0003x8z3io6tjkx4
+
+Running 40 tests using 1 worker
+
+[1/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  1) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  2) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  3) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  4) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  5) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[6/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  6) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[7/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  7) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  8) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[9/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  9) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/40] [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  10) [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1024x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[11/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  11) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  12) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  13) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[14/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  14) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[15/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  15) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[16/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  16) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[17/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  17) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[18/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  18) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[19/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  19) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[20/40] [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  20) [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1366x768-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[21/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  21) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[22/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  22) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[23/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  23) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[24/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  24) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[25/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  25) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[26/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  26) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[27/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  27) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[28/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  28) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[29/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  29) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[30/40] [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  30) [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1440x900-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[31/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  31) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[32/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  32) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[33/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  33) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[34/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  34) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat3/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat3/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat3/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[35/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  35) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[36/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  36) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat5/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat5/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[37/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  37) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat6/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat6/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat6/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[38/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  38) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat7/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat7/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat7/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[39/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  39) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat8/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat8/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat8/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[40/40] [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter
+  40) [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/mosesmazune/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat9/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat9/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision35-decision-35--724a9-3-belongs-to-another-waiter-vp-1920x1080-repeat9/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  40 failed
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1024x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1366x768] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1440x900] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+    [vp-1920x1080] › e2e/rf/decision35.spec.ts:16:5 › decision 35: the Grill button is missing exactly when T03 belongs to another waiter 
+loadmaster: #21062 `rf-browser` failed in 1m36s (exit 1; waited 4m57s)

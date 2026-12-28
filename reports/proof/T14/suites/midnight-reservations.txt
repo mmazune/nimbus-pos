@@ -1,0 +1,46 @@
+loadmaster: #21262 `t14-browser` started
+t8-stack: database nimbus_event_t8_4bbd376c
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 59410 on :4100, branch cmy4x41x40003qkhupn92aw9o
+
+Running 6 tests using 1 worker
+
+[1/6] [vp-1440x900] › e2e/t1/reservations.spec.ts:45:5 › waiter seats a late booking at another free table (1280 × 800)
+[2/6] [vp-1440x900] › e2e/t1/reservations.spec.ts:109:5 › supervisor creates, confirms, moves, completes and cancels bookings (1280 × 800)
+[3/6] [vp-1440x900] › e2e/t1/reservations.spec.ts:184:5 › both roles at 390 × 844 and the supervisor History
+[4/6] [vp-1440x900] › e2e/t1/reservations.spec.ts:199:5 › at 390 × 844: the waiter seats from the booking sheet; the supervisor creates and cancels
+[5/6] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 1280x800: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+[6/6] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 390x844: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+  4 skipped
+  2 passed (6.3s)
+loadmaster: #21262 `t14-browser` passed in 28s (exit 0)

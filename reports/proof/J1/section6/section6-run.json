@@ -1,0 +1,53 @@
+{
+  "line1": {
+    "managerSignedIn": 201,
+    "accountantRefused": true
+  },
+  "line1-Phone": {
+    "managerSignedIn": 201,
+    "accountantRefused": true
+  },
+  "line2": {
+    "refused": "NO_LIVE_RESET",
+    "reset": "done",
+    "restored": true
+  },
+  "line2frontline": {
+    "handedOver": true
+  },
+  "line4": {
+    "refunds": [
+      "COMPLETED"
+    ]
+  },
+  "line10": [
+    {
+      "method": "MOMO",
+      "status": "FAILED"
+    }
+  ],
+  "line8": {
+    "asked": 6,
+    "withBranch": 3
+  },
+  "words": {
+    "INTENT_ABOVE_BALANCE": true,
+    "MOMO_REFERENCE_USED": true,
+    "ITEM_ON_OPEN_COUNT": true,
+    "PO_ALREADY_RECEIVED": true,
+    "ANSWER_THE_REQUEST": true,
+    "JOB_TAKEN_BY_ANOTHER": true,
+    "IDEMPOTENCY_OUTCOME_UNKNOWN": true,
+    "PAYMENT_NOT_PENDING": true
+  },
+  "screens": {
+    "ITEM_ON_OPEN_COUNT": true,
+    "PO_ALREADY_RECEIVED": true,
+    "ANSWER_THE_REQUEST": true,
+    "JOB_TAKEN_BY_ANOTHER": true
+  },
+  "sameKey": {
+    "first": "j1:move:cmy5",
+    "same": true
+  }
+}

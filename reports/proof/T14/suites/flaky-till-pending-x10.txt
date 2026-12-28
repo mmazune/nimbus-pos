@@ -1,0 +1,49 @@
+loadmaster: #21254 `t14-browser` started
+t8-stack: database nimbus_event_t8_b711493b
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 31196 on :4100, branch cmy4v7fiv0003lwn8ml282n1k
+
+Running 10 tests using 1 worker
+
+[1/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[2/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[3/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[4/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[5/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[6/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[7/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[8/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[9/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[10/10] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+  10 passed (2.0m)
+loadmaster: #21254 `t14-browser` passed in 2m23s (exit 0)

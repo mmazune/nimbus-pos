@@ -1,0 +1,20 @@
+loadmaster: #10019 `web-verify` started
+
+> nimbus-pos@0.0.0 verify:web /Users/mosesmazune/Code/nimbus-t10
+> pnpm --filter @nimbus-pos/web lint && pnpm --filter @nimbus-pos/web typecheck && node tools/check-ui.mjs
+
+
+> @nimbus-pos/web@0.0.0 lint /Users/mosesmazune/Code/nimbus-t10/apps/web
+> next lint
+
+✔ No ESLint warnings or errors
+
+> @nimbus-pos/web@0.0.0 typecheck /Users/mosesmazune/Code/nimbus-t10/apps/web
+> tsc --noEmit
+
+check:ui apps/web/src/components/kit: 39 file(s)
+check:ui apps/web/src/screens: 81 file(s)
+check:ui scanned 120 files with 6 rules; 61 kit colour and type names
+check:ui allowed 0 hit(s) via 0 allow entries
+check:ui green
+loadmaster: #10019 `web-verify` passed in 8.9s (exit 0)

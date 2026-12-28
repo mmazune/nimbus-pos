@@ -1,14 +1,6 @@
-import type { GetServerSideProps } from "next";
+import { InvitationsScreen } from "@/screens/manager/InvitationsScreen";
 
-import { ManagerInvitationsScreen } from "@/components/manager/staff";
-import { ManagerShell } from "@/components/manager/shell";
-
-export const getServerSideProps: GetServerSideProps = async () => ({ props: {} });
-
+/** Invitations (J1 drawings Manager-Invitations, Manager-Invitations-Phone; the till step Till-Password). */
 export default function ManagerStaffInvitationsPage() {
-  return (
-    <ManagerShell>
-      <ManagerInvitationsScreen />
-    </ManagerShell>
-  );
+  return <InvitationsScreen />;
 }

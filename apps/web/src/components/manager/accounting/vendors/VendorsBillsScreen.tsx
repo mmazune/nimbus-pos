@@ -124,7 +124,7 @@ export function VendorsBillsScreen() {
       title="Bills"
       routeKey="ap.bills"
       search={{
-        emptyHint: "This endpoint has no text search — filter by status.",
+        emptyHint: "Filter by status.",
         filterChips: status ? (
           <ManagerFilterChip label={titleCaseAccountingStatus(status)} onClear={() => patchQuery({ status: null })} />
         ) : null,
@@ -148,7 +148,7 @@ export function VendorsBillsScreen() {
       emptyMessage="No vendor bills in this branch match the current filters."
       pager={{ ...pager, onPrevious: () => patchQuery({ page: Math.max(1, page - 1) }), onNext: () => patchQuery({ page: page + 1 }) }}
       totalsLabel="This page"
-      footnote={`The outstanding total sums the ${rows.length} bills on this page only — this endpoint returns no branch aggregate. For the branch total, see Aged payable.`}
+      footnote={`The outstanding total sums the ${rows.length} bills on this page only; there is no branch total here. For the branch total, see Aged payable.`}
     />
   );
 }

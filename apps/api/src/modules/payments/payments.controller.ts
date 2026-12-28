@@ -1,3 +1,4 @@
+import { keyed } from '../../common/idempotent/keyed';
 import {
   Controller,
   Get,
@@ -33,7 +34,7 @@ export class PaymentsController {
     private readonly paymentsService: PaymentsService,
     private readonly eventEmitter: EventEmitter2,
     private readonly bg3: Bg3ReliabilityService,
-  ) { }
+  ) {}
 
   // ── Close Order with Payment ──
   @Post('pos/orders/:id/close')
@@ -169,10 +170,13 @@ export class PaymentsController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.paymentsService.createManualReferencePayment(user.id, ctx, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+    // T13 phase 3: a payment sent again after a timeout, with its key, is taken once.
+    return keyed(this.bg3, req, 'payments.manual-reference', { dto }, () =>
+      this.paymentsService.createManualReferencePayment(user.id, ctx, dto, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      }),
+    );
   }
 
   // ── Get Manual Reference Payment ──

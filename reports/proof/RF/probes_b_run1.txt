@@ -1,0 +1,5 @@
+loadmaster: #20948 `api-e2e` is waiting (weight 2, 5 jobs ahead) for 2 cores (3 of 3 in use); running: #20938 `test` for 1m24s (usually 9m19s), #20944 `test-files` for 0.0s (usually 1m39s)
+loadmaster: #20948 `api-e2e` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #20948 `api-e2e` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #20948 `api-e2e` gave up after waiting 10m00s (3 jobs ahead) for 2 cores (4 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-e2e -- rf- --forceExit` again from /Users/mosesmazune/Code/nimbus-rf within 120s: it resumes its place in line

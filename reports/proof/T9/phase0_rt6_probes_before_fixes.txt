@@ -1,0 +1,933 @@
+loadmaster: #9343 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #9342 `e2e` for 36s
+loadmaster: #9343 `api-e2e` started after waiting 0.5s
+FAIL test/rt6-money.e2e-spec.ts (10.284 s)
+  R1/R4 refunds: two at once never return more than was paid
+    ✕ R1: two same-day refunds of 30,000 on a 50,000 payment, sent at once — at most 50,000 back (90 ms)
+    ✕ R4: a payment refunded in full by two refunds at once is marked REFUNDED (70 ms)
+  Refund by business day (step 5)
+    ✓ the business-day hour and midnight fall where the venue says (endsHour 5, Kampala)
+    ✓ [emulation] a supervisor refunds a bill paid one minute after the last 05:00 at once, and one paid one minute before it waits for a manager (111 ms)
+  Till sign-off (step 5)
+    ✓ a difference exactly at the limit (10,000) closes without a sign-off; one shilling above needs one (62 ms)
+    ✕ R6: the till's own operator cannot sign off the shortage on their own till (34 ms)
+    ✓ R7: a declined count does not leave two open sessions on one till code (33 ms)
+  Requests for approval (step 5)
+    ✕ R8: a waiter cannot read a till request (it holds the counted and expected cash) (6 ms)
+    ✕ R5: ten wrong PINs at once use up the five tries — the right PIN is then refused (436 ms)
+    ✓ one request answered twice at the same instant (decide and PIN): exactly one wins (372 ms)
+
+  ● R1/R4 refunds: two at once never return more than was paid › R1: two same-day refunds of 30,000 on a 50,000 payment, sent at once — at most 50,000 back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 3
+
+      66 |     const refunds = await w.prisma.refund.findMany({ where: { paymentId } });
+      67 |     const total = refunds.reduce((s, r) => s + Number(r.amount), 0);
+    > 68 |     expect(ok.length).toBe(1);
+         |                       ^
+      69 |     expect(total).toBeLessThanOrEqual(PRICE);
+      70 |   });
+      71 |
+
+      at Object.<anonymous> (rt6-money.e2e-spec.ts:68:23)
+
+  ● R1/R4 refunds: two at once never return more than was paid › R4: a payment refunded in full by two refunds at once is marked REFUNDED
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "REFUNDED"
+    Received: "COMPLETED"
+
+      88 |     expect(res.map((r) => r.status).sort()).toEqual([201, 201]);
+      89 |     const p = await w.prisma.payment.findUniqueOrThrow({ where: { id: paymentId } });
+    > 90 |     expect(p.status).toBe('REFUNDED');
+         |                      ^
+      91 |   });
+      92 | });
+      93 |
+
+      at Object.<anonymous> (rt6-money.e2e-spec.ts:90:22)
+
+  ● Till sign-off (step 5) › R6: the till's own operator cannot sign off the shortage on their own till
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 200
+
+      173 |       .set(w.as(supervisor.token))
+      174 |       .send({ decision: 'APPROVE' });
+    > 175 |     expect(self.status).toBe(403);
+          |                         ^
+      176 |   });
+      177 |
+      178 |   it('R7: a declined count does not leave two open sessions on one till code', async () => {
+
+      at Object.<anonymous> (rt6-money.e2e-spec.ts:175:25)
+
+  ● Requests for approval (step 5) › R8: a waiter cannot read a till request (it holds the counted and expected cash)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 404]
+
+      217 |   it('R8: a waiter cannot read a till request (it holds the counted and expected cash)', async () => {
+      218 |     const r = await w.http().get(`/api/approval-requests/${reqId}`).set(w.as(waiter.token));
+    > 219 |     expect([403, 404]).toContain(r.status);
+          |                        ^
+      220 |   });
+      221 |
+      222 |   it('R5: ten wrong PINs at once use up the five tries — the right PIN is then refused', async () => {
+
+      at Object.<anonymous> (rt6-money.e2e-spec.ts:219:24)
+
+  ● Requests for approval (step 5) › R5: ten wrong PINs at once use up the five tries — the right PIN is then refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 429
+    Received: 200
+
+      233 |       .set(w.as(cashier.token))
+      234 |       .send({ pin: supPin, decision: 'APPROVE' });
+    > 235 |     expect(right.status).toBe(429);
+          |                          ^
+      236 |   });
+      237 |
+      238 |   it('one request answered twice at the same instant (decide and PIN): exactly one wins', async () => {
+
+      at Object.<anonymous> (rt6-money.e2e-spec.ts:235:26)
+
+FAIL test/rt6-privacy.e2e-spec.ts (5.435 s)
+  Credentials (step 3)
+    ✕ R23: a manager's invitation to an existing person's email cannot be used to set that person's password (1091 ms)
+    ✕ R24: frontline onboarding refuses an existing person who holds a non-frontline role (an owner) (610 ms)
+    ✕ R25: a PIN setup (which ends the old PIN) by the identity route acts only on people of the caller's branch (28 ms)
+    ✕ R26: quick-PIN settings and status of a person in another organisation are not reachable (27 ms)
+    ✓ [emulation] a setup token after 15 minutes, or after a newer setup, sets no PIN (66 ms)
+    ✓ forgot-password never answers a token on this (non-production) server with the stub off (13 ms)
+    ✓ no list a waiter, cashier or supervisor can read carries a hash, a PIN or another person's pay (239 ms)
+  Rights (step 4)
+    ✓ a manager reads no compensation by any route (28 ms)
+    ✓ a supervisor of this branch cannot act in the other branch by changing the header (12 ms)
+    ✓ D8: no role holds a billing, franchise, developer, merchant, support or ops key (3 ms)
+    ✓ D9: the operator portal answers no venue role (4 ms)
+
+  ● Credentials (step 3) › R23: a manager's invitation to an existing person's email cannot be used to set that person's password
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 201
+
+      67 |     }
+      68 |     const login = await w.http().post('/api/auth/login').send({ email: owner.email, password: chosen });
+    > 69 |     expect(login.status).toBe(401);
+         |                          ^
+      70 |   });
+      71 |
+      72 |   it('R24: frontline onboarding refuses an existing person who holds a non-frontline role (an owner)', async () => {
+
+      at Object.<anonymous> (rt6-privacy.e2e-spec.ts:69:26)
+
+  ● Credentials (step 3) › R24: frontline onboarding refuses an existing person who holds a non-frontline role (an owner)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 201
+    Received array: [400, 403, 409]
+
+      84 |         employee: { hireDate: '2026-11-26', employmentType: 'PERMANENT' },
+      85 |       });
+    > 86 |     expect([400, 403, 409]).toContain(r.status);
+         |                             ^
+      87 |   });
+      88 |
+      89 |   it("R25: a PIN setup (which ends the old PIN) by the identity route acts only on people of the caller's branch", async () => {
+
+      at Object.<anonymous> (rt6-privacy.e2e-spec.ts:86:29)
+
+  ● Credentials (step 3) › R25: a PIN setup (which ends the old PIN) by the identity route acts only on people of the caller's branch
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 201
+    Received array: [403, 404]
+
+      94 |       .set(w.as(manager.token))
+      95 |       .send({ branchId: otherBranchId });
+    > 96 |     expect([403, 404]).toContain(r.status);
+         |                        ^
+      97 |   });
+      98 |
+      99 |   it('R26: quick-PIN settings and status of a person in another organisation are not reachable', async () => {
+
+      at Object.<anonymous> (rt6-privacy.e2e-spec.ts:96:24)
+
+  ● Credentials (step 3) › R26: quick-PIN settings and status of a person in another organisation are not reachable
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 404]
+
+      130 |       .set(w.as(manager.token))
+      131 |       .send({ quickPinEnabled: false });
+    > 132 |     expect([403, 404]).toContain(status.status);
+          |                        ^
+      133 |     expect([400, 403, 404]).toContain(settings.status);
+      134 |   });
+      135 |
+
+      at Object.<anonymous> (rt6-privacy.e2e-spec.ts:132:24)
+
+FAIL test/rt6-stock.e2e-spec.ts (12.074 s)
+  Sends and voids (R13, R14)
+    ✓ two sends of the same order at once write one sale row per ingredient (1534 ms)
+    ✕ [emulation] R13: a "not made" void that lands before the sale is written never adds stock (11 ms)
+    ✕ R14: a recipe changed between send and a "not made" void gives back what was taken (3113 ms)
+    ✓ a void "not made" after a remake gives back the first serving once (the remake stays used) (3567 ms)
+  Take-out and PINs (R17)
+    ✕ R17: wrong supervisor PINs on take-out count against the PIN; after the lockout the right PIN is refused (707 ms)
+  Deliveries and the average (R15)
+    ✓ R15: two deliveries at once give the same moving average as one after the other (114 ms)
+  Stores (R16)
+    ✕ R16: two first uses of a new branch at once make one main store (12 ms)
+  The ledger cannot be changed (step 6)
+    ✕ UPDATE, DELETE and TRUNCATE of stock_movements are refused (R20) (32 ms)
+  Servings left (R22)
+    ✕ R22: another item's serving id is refused (27 ms)
+
+  ● Sends and voids (R13, R14) › [emulation] R13: a "not made" void that lands before the sale is written never adds stock
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 150
+
+      142 |     await svc.reverseIfNotMade(ctx, line.id);
+      143 |     await svc.recordSale(ctx, [line.id]);
+    > 144 |     expect(await ledger(line.id)).toBe(0);
+          |                                   ^
+      145 |   });
+      146 |
+      147 |   it('R14: a recipe changed between send and a "not made" void gives back what was taken', async () => {
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:144:35)
+
+  ● Sends and voids (R13, R14) › R14: a recipe changed between send and a "not made" void gives back what was taken
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 50
+
+      161 |       expect(v.status).toBeLessThan(300);
+      162 |       await new Promise((res) => setTimeout(res, 1500));
+    > 163 |       expect(await ledger(lineId)).toBe(0);
+          |                                    ^
+      164 |     } finally {
+      165 |       await http()
+      166 |         .post(`/api/inventory/recipes/${burger}`)
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:163:36)
+
+  ● Take-out and PINs (R17) › R17: wrong supervisor PINs on take-out count against the PIN; after the lockout the right PIN is refused
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not 201
+
+      215 |         supervisorPin: supPin,
+      216 |       });
+    > 217 |     expect(right.status).not.toBe(201);
+          |                              ^
+      218 |   });
+      219 | });
+      220 |
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:217:30)
+
+  ● Stores (R16) › R16: two first uses of a new branch at once make one main store
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 3
+
+      250 |       svc.mainStore(w.prisma as any, ctx),
+      251 |     ]);
+    > 252 |     expect(await w.prisma.store.count({ where: { branchId: b.id, kind: 'MAIN' } })).toBe(1);
+          |                                                                                     ^
+      253 |   });
+      254 | });
+      255 |
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:252:85)
+
+  ● The ledger cannot be changed (step 6) › UPDATE, DELETE and TRUNCATE of stock_movements are refused (R20)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      272 |     }
+      273 |     expect(await w.prisma.stockMovement.count()).toBe(before);
+    > 274 |     expect(truncated).toBe(false);
+          |                       ^
+      275 |   });
+      276 | });
+      277 |
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:274:23)
+
+  ● Servings left (R22) › R22: another item's serving id is refused
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [400, 404]
+
+      285 |       .get(`/api/stock/servings-left?menuItemId=${burger}&servingId=${sv.id}`)
+      286 |       .set(w.as(manager.token));
+    > 287 |     expect([400, 404]).toContain(r.status);
+          |                        ^
+      288 |   });
+      289 | });
+      290 |
+
+      at Object.<anonymous> (rt6-stock.e2e-spec.ts:287:24)
+
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `prisma.order.create()` invocation:
+
+
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at result.prisma.$transaction.timeout (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:392:23)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at PosHandoffService.splitItems (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/pos-handoff/pos-handoff.service.ts:384:20)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+[31m[Nest] 97340  - [39m01/12/2026, 2:05:21 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)[39m
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:43
+
+  178 
+  179 const orderNumber = await this.generateOrderNumber(ctx.branchId);
+  180 
+→ 181 const order = await this.prisma.order.create(
+Unique constraint failed on the fields: (`branch_id`,`order_number`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t9/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at OrdersService.createOrder (/Users/mosesmazune/Code/nimbus-t9/apps/api/src/modules/orders/orders.service.ts:181:19)
+FAIL test/rt6-orders.e2e-spec.ts (6.58 s)
+  Split items (R3)
+    ✓ R3: two splits of one 2-portion line at once never make a third portion (five tries) (364 ms)
+  Order numbers (R2)
+    ✕ R2: after split-items, the next new order opens (no 500) (44 ms)
+    ✕ ten orders opened at the same instant all open, with ten different numbers (68 ms)
+  The last serving (step 7)
+    ✕ five sends racing for one serving: exactly one gets it (41 ms)
+  Hold, fire and send at once (step 7)
+    ✕ a held line fired while the order is sent reaches the kitchen once (12 ms)
+  Tables (R9, R12)
+    ✕ R9: a bulk add racing a put-away of the same area leaves no active table in a put-away area (185 ms)
+    ✕ R12: the same table offered to two colleagues at once — one offer only (8 ms)
+
+  ● Order numbers (R2) › R2: after split-items, the next new order opens (no 500)
+
+    open order gave 500 {"statusCode":500,"message":"Internal server error"}
+
+      147 |     .set(w.as(token))
+      148 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 149 |   if (r.status !== 201) throw new Error(`open order gave ${r.status} ${JSON.stringify(r.body)}`);
+          |                               ^
+      150 |   return r.body.id as string;
+      151 | }
+      152 |
+
+      at openOrder (support/t2-helpers.ts:149:31)
+      at Object.<anonymous> (rt6-orders.e2e-spec.ts:82:15)
+
+  ● Order numbers (R2) › ten orders opened at the same instant all open, with ten different numbers
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 10
+    + Received  + 10
+
+      Array [
+    -   201,
+    -   201,
+    -   201,
+    -   201,
+    -   201,
+    -   201,
+    -   201,
+    -   201,
+    -   201,
+    -   201,
+    +   500,
+    +   500,
+    +   500,
+    +   500,
+    +   500,
+    +   500,
+    +   500,
+    +   500,
+    +   500,
+    +   500,
+      ]
+
+      110 |       ),
+      111 |     );
+    > 112 |     expect(res.map((r) => r.status)).toEqual(Array(10).fill(201));
+          |                                      ^
+      113 |     expect(new Set(res.map((r) => r.body.orderNumber)).size).toBe(10);
+      114 |   });
+      115 | });
+
+      at Object.<anonymous> (rt6-orders.e2e-spec.ts:112:38)
+
+  ● The last serving (step 7) › five sends racing for one serving: exactly one gets it
+
+    open order gave 500 {"statusCode":500,"message":"Internal server error"}
+
+      147 |     .set(w.as(token))
+      148 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 149 |   if (r.status !== 201) throw new Error(`open order gave ${r.status} ${JSON.stringify(r.body)}`);
+          |                               ^
+      150 |   return r.body.id as string;
+      151 | }
+      152 |
+
+      at openOrder (support/t2-helpers.ts:149:31)
+      at Object.<anonymous> (rt6-orders.e2e-spec.ts:129:17)
+
+  ● Hold, fire and send at once (step 7) › a held line fired while the order is sent reaches the kitchen once
+
+    open order gave 500 {"statusCode":500,"message":"Internal server error"}
+
+      147 |     .set(w.as(token))
+      148 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 149 |   if (r.status !== 201) throw new Error(`open order gave ${r.status} ${JSON.stringify(r.body)}`);
+          |                               ^
+      150 |   return r.body.id as string;
+      151 | }
+      152 |
+
+      at openOrder (support/t2-helpers.ts:149:31)
+      at Object.<anonymous> (rt6-orders.e2e-spec.ts:151:15)
+
+  ● Tables (R9, R12) › R9: a bulk add racing a put-away of the same area leaves no active table in a put-away area
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 60
+
+      192 |       }
+      193 |     }
+    > 194 |     expect(bad).toBe(0);
+          |                 ^
+      195 |   });
+      196 |
+      197 |   it('R12: the same table offered to two colleagues at once — one offer only', async () => {
+
+      at Object.<anonymous> (rt6-orders.e2e-spec.ts:194:17)
+
+  ● Tables (R9, R12) › R12: the same table offered to two colleagues at once — one offer only
+
+    open order gave 500 {"statusCode":500,"message":"Internal server error"}
+
+      147 |     .set(w.as(token))
+      148 |     .send({ serviceType: 'DINE_IN', tableId });
+    > 149 |   if (r.status !== 201) throw new Error(`open order gave ${r.status} ${JSON.stringify(r.body)}`);
+          |                               ^
+      150 |   return r.body.id as string;
+      151 | }
+      152 |
+
+      at openOrder (support/t2-helpers.ts:149:31)
+      at Object.<anonymous> (rt6-orders.e2e-spec.ts:199:5)
+
+Test Suites: 4 failed, 4 total
+Tests:       21 failed, 16 passed, 37 total
+Snapshots:   0 total
+Time:        34.642 s
+Ran all test suites matching /rt6-/i.
+loadmaster: #9343 `api-e2e` failed in 35s (exit 1)

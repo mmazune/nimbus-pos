@@ -1,0 +1,9 @@
+loadmaster: #22015 `j1-web-stop` started
+loadmaster: #22015 `j1-web-stop` passed in 2.1s (exit 0)
+Tests:       14 passed, 14 total
+== run 1 exit 0
+loadmaster: #22021 `j1-web-rebuild` started
+web.sh: :3400 answers 200
+web.sh: pids 84850 85652 
+loadmaster: warning: `j1-web-rebuild` exited, but processes it started outside its process group are still running (84850 `node` and 85652 `node`); nothing holds a slot for them, and they may hold ports or files that a later run needs
+loadmaster: #22021 `j1-web-rebuild` passed in 1m04s (exit 0)

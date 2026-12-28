@@ -18,8 +18,12 @@ export function loginWithPinRequest(branchId: string, pin: string) {
   });
 }
 
-export function getMeRequest(token: string) {
-  return apiRequest<AuthMeResponse>("/api/auth/me", { token });
+/**
+ * J1 (T15 R1): with a branch, the answer's roles and permissions are those that apply in that branch
+ * (`X-Branch-Id`), never the token's union over every branch. Menus and buttons read only that answer.
+ */
+export function getMeRequest(token: string, branchId?: string | null) {
+  return apiRequest<AuthMeResponse>("/api/auth/me", branchId ? { token, branchId } : { token });
 }
 
 export function logoutRequest(token: string) {

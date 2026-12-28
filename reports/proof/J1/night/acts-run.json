@@ -1,0 +1,21 @@
+{
+  "actA": {
+    "onboarded": true,
+    "pinChosenOnTill": true,
+    "signedInAs": "cashier"
+  },
+  "actB": {
+    "sent": "COMPLETED",
+    "notSent": "DECLINED"
+  },
+  "actC": {
+    "stoppedBy": "manager",
+    "payments": [
+      {
+        "method": "MOMO",
+        "status": "FAILED"
+      }
+    ],
+    "closed": "CLOSED"
+  }
+}

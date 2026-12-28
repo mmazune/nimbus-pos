@@ -1,0 +1,2 @@
+=== p1first run 1 part D on 6a77cef1 2026-12-26T15:06:22Z
+specs: e2e/t10 journeys + proof

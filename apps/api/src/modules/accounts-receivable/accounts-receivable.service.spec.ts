@@ -6,6 +6,37 @@ import { CustomerAccountTypeEnum } from './dto/create-customer-account.dto';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { LedgerService } from '../ledger/ledger.service';
+// T13 phase 2: numbers come from the one allocator (proven against the database by
+// test/t13-numbers.e2e-spec.ts); here each kind counts up from 1, as the old generators did.
+jest.mock('../../common/numbering/allocate', () => {
+  const seen = new Map<string, number>();
+  const prefixes: Record<string, string> = {
+    journal: 'JNL',
+    invoice: 'INV',
+    arReceipt: 'RCP',
+    arCreditNote: 'AR-CN',
+    apBill: 'BILL',
+    apPayment: 'AP-PAY',
+    apCreditNote: 'CN',
+    shift: 'SHF',
+    employee: 'EMP',
+    contract: 'CTR',
+    transfer: 'TRF',
+    reservation: 'RES',
+    event: 'EVT',
+    booking: 'BKG',
+    ticket: 'TKT',
+  };
+  const width: Record<string, number> = { employee: 5, contract: 5 };
+  return {
+    allocateNumber: jest.fn(async (_db: unknown, kind: string, scope: string, prefix?: string) => {
+      const p = prefix ?? prefixes[kind];
+      const n = (seen.get(`${kind}:${scope}:${p}`) ?? 0) + 1;
+      seen.set(`${kind}:${scope}:${p}`, n);
+      return `${p}-${String(n).padStart(width[kind] ?? 6, '0')}`;
+    }),
+  };
+});
 
 const ORG = 'org-1';
 const BRANCH = 'branch-1';
@@ -60,7 +91,7 @@ const mockInvoiceIssued = {
   updatedAt: new Date(),
 };
 
-const mockInvoicePartiallyPaid = {
+const _mockInvoicePartiallyPaid = {
   ...mockInvoiceIssued,
   id: 'inv-2',
   invoiceNumber: 'INV-000002',
@@ -485,7 +516,7 @@ describe('AccountsReceivableService', () => {
 
   describe('getAgingSummary', () => {
     it('should return bucketed aging with grand totals', async () => {
-      const asOf = new Date('2025-04-01');
+      const _asOf = new Date('2025-04-01');
       const overdueInvoice = {
         ...mockInvoiceIssued,
         dueDate: new Date('2025-03-15'), // 17 days ago → bucket 1_30

@@ -1,0 +1,5 @@
+loadmaster: #21016 `api-build` resumed its place in line
+loadmaster: #21016 `api-build` is waiting (weight 2, 2 jobs ahead) for 2 cores (3 of 3 in use); running: #21012 `test-load` for 6m34s, #21013 `test` for 6m33s (usually 9m19s)
+loadmaster: #21016 `api-build` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21016 `api-build` started after waiting 5m10s
+loadmaster: #21016 `api-build` passed in 16s (exit 0; waited 5m10s)

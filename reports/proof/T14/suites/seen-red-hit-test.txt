@@ -1,0 +1,216 @@
+loadmaster: #21267 `t14-browser` started
+t8-stack: database nimbus_event_t8_42bb4356
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 69404 on :4100, branch cmy4xibo90003wrbbn1keys03
+
+Running 8 tests using 1 worker
+
+[1/8] [vp-1440x900] › e2e/t14/screens.spec.ts:86:5 › phase 2: a waiter asks to void a sent line; the supervisor types a PIN on the waiter's terminal
+  1) [vp-1440x900] › e2e/t14/screens.spec.ts:86:5 › phase 2: a waiter asks to void a sent line; the supervisor types a PIN on the waiter's terminal 
+
+    Error: Ask PIN 390: the filled button or a sheet's footer is off screen, or a field is cut
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "covered: Clear the PIN at y 753 by section",
+    +   "covered: 0 at y 753 by section",
+    +   "covered: Delete one digit at y 753 by section",
+    + ]
+
+       at t8/support.ts:147
+
+      145 |   const off = await offScreenActions(page);
+      146 |   log[`${label} · actions off screen`] = off;
+    > 147 |   expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
+          |                                                                                                   ^
+      148 |   if (await page.locator("[data-order-screen]").count()) {
+      149 |     await settle(page);
+      150 |     const m = await measurePage(page);
+        at rule10 (/Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t8/support.ts:147:99)
+        at /Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t14/screens.spec.ts:106:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-2-a-wait-43ed7-IN-on-the-waiter-s-terminal-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-2-a-wait-43ed7-IN-on-the-waiter-s-terminal-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-2-a-wait-43ed7-IN-on-the-waiter-s-terminal-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-2-a-wait-43ed7-IN-on-the-waiter-s-terminal-vp-1440x900/error-context.md
+
+
+[2/8] [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive
+  2) [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive 
+
+    Error: Approvals request 1280: the filled button or a sheet's footer is off screen, or a field is cut
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "covered: Approve the discount at y 738 by a",
+    + ]
+
+       at t8/support.ts:147
+
+      145 |   const off = await offScreenActions(page);
+      146 |   log[`${label} · actions off screen`] = off;
+    > 147 |   expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
+          |                                                                                                   ^
+      148 |   if (await page.locator("[data-order-screen]").count()) {
+      149 |     await settle(page);
+      150 |     const m = await measurePage(page);
+        at rule10 (/Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t8/support.ts:147:99)
+        at /Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t14/screens.spec.ts:149:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-2-a-disc-bd83a-iter-sees-the-answer-arrive-vp-1440x900/error-context.md
+
+
+[3/8] [vp-1440x900] › e2e/t14/screens.spec.ts:163:5 › phase 2: a request whose bill changed after it was asked says so, and nothing changes
+[4/8] [vp-1440x900] › e2e/t14/screens.spec.ts:188:5 › phase 2: Team shows who is on shift now
+[5/8] [vp-1440x900] › e2e/t14/screens.spec.ts:205:5 › phase 3: Print bill, Bill changed and version 2, Print receipt; the print queue shows each, with Print again
+  3) [vp-1440x900] › e2e/t14/screens.spec.ts:205:5 › phase 3: Print bill, Bill changed and version 2, Print receipt; the print queue shows each, with Print again 
+
+    Error: Bill changed 1280: the filled button or a sheet's footer is off screen, or a field is cut
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 49
+
+    - Array []
+    + Array [
+    +   "covered: Nimbus POS, home at y 32 by svg",
+    +   "covered: Find a table at y 32 by header",
+    +   "covered: Lock the screen at y 32 by span",
+    +   "covered: Bar10 at y 106 by span",
+    +   "covered: Main hall32 at y 90 by div",
+    +   "covered: Terrace16 at y 106 by span",
+    +   "covered: VIP6 at y 106 by span",
+    +   "covered: Find bill at y 106 by div",
+    +   "covered: M01, Ready, 2 ready · 2 h 11, Sanyu A.,  at y 202 by s",
+    +   "covered: M02, Open, 0 min, Sanyu A. at y 202 by s",
+    +   "covered: M03, Open, 0 min, Sanyu A., 8,000 at y 202 by s",
+    +   "covered: M04, Ready, 2 ready · 1 h 58, Sanyu A.,  at y 202 by s",
+    +   "covered: M05, Open, 0 min, Brian O., 16,000 at y 202 by div",
+    +   "covered: M06, Open, 0 min, Gloria N., 12,000 at y 202 by button",
+    +   "covered: M07, Ready, 2 ready · 1 h 04, Sanyu A.,  at y 202 by div",
+    +   "covered: M08, Open, 0 min, Sanyu A., 12,000 at y 202 by div",
+    +   "covered: M09, Late, 2 late · 22 min, Sanyu A., 90 at y 322 by div",
+    +   "covered: M10, Free, 4 seats at y 322 by div",
+    +   "covered: M11, Free, 4 seats at y 322 by div",
+    +   "covered: M12, Not sent, 2 items not sent, Sanyu A at y 322 by button",
+    +   "covered: M13, Free, 6 seats at y 322 by button",
+    +   "covered: M14, Free, 2 seats at y 322 by button",
+    +   "covered: M15, Late, 2 late · 47 min, Sanyu A., 12 at y 322 by div",
+    +   "covered: M16, Free, 8 seats at y 322 by div",
+    +   "covered: M17, Free, 2 seats at y 442 by span",
+    +   "covered: M18, Free, 4 seats at y 442 by span",
+    +   "covered: M19, Free, 4 seats at y 442 by span",
+    +   "covered: M20, Not sent, 1 item not sent, Gloria N at y 442 by button",
+    +   "covered: M21, Free, 6 seats at y 442 by button",
+    +   "covered: M22, Late, 2 late · 51 min, Gloria N., 1 at y 442 by button",
+    +   "covered: M23, Free, 4 seats at y 442 by div",
+    +   "covered: M24, Free, 8 seats at y 442 by div",
+    +   "covered: M25, Free, 2 seats at y 562 by div",
+    +   "covered: M26, Free, 4 seats at y 562 by div",
+    +   "covered: M27, Free, 4 seats at y 562 by div",
+    +   "covered: M28, Free, 4 seats at y 562 by button",
+    +   "covered: M29, Free, 6 seats at y 562 by button",
+    +   "covered: M30, Free, 2 seats at y 562 by button",
+    +   "covered: M31, Free, 4 seats at y 562 by div",
+    +   "covered: M32, Free, 8 seats at y 562 by div",
+    +   "covered: 000 at y 736 by button",
+    +   "covered: 0 at y 736 by button",
+    +   "covered: Delete one digit at y 736 by button",
+    +   "covered: Floor at y 762 by div",
+    +   "covered: Receipts at y 762 by div",
+    +   "covered: Till, 1 at y 762 by div",
+    +   "covered: Me at y 762 by button",
+    + ]
+
+       at t8/support.ts:147
+
+      145 |   const off = await offScreenActions(page);
+      146 |   log[`${label} · actions off screen`] = off;
+    > 147 |   expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
+          |                                                                                                   ^
+      148 |   if (await page.locator("[data-order-screen]").count()) {
+      149 |     await settle(page);
+      150 |     const m = await measurePage(page);
+        at rule10 (/Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t8/support.ts:147:99)
+        at /Users/mosesmazune/Code/nimbus-t14/apps/web/e2e/t14/screens.spec.ts:245:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-3-Print--12dad-shows-each-with-Print-again-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-screens-phase-3-Print--12dad-shows-each-with-Print-again-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-3-Print--12dad-shows-each-with-Print-again-vp-1440x900/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-3-Print--12dad-shows-each-with-Print-again-vp-1440x900/error-context.md
+
+
+[6/8] [vp-1440x900] › e2e/t14/screens.spec.ts:289:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[7/8] [vp-1440x900] › e2e/t14/screens.spec.ts:342:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[8/8] [vp-1440x900] › e2e/t14/screens.spec.ts:370:5 › phase 4: a payment whose answer was lost is asked again with the same key and taken once
+  3 failed
+    [vp-1440x900] › e2e/t14/screens.spec.ts:86:5 › phase 2: a waiter asks to void a sent line; the supervisor types a PIN on the waiter's terminal 
+    [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive 
+    [vp-1440x900] › e2e/t14/screens.spec.ts:205:5 › phase 3: Print bill, Bill changed and version 2, Print receipt; the print queue shows each, with Print again 
+  5 passed (48.1s)
+loadmaster: #21267 `t14-browser` failed in 1m10s (exit 1)

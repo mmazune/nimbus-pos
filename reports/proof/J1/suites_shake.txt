@@ -1,0 +1,21 @@
+loadmaster: #21600 `j1-suites` started
+shake run 1 A:   3 failed
+shake run 1 A:   12 skipped
+shake run 1 A:   81 passed (4.9m)
+shake run 1 A: pin-scan: 17 PINs, 135 files scanned, 0 found
+shake run 1 A: exit 1
+shake run 1 B:   1 failed
+shake run 1 B:   19 passed (2.9m)
+shake run 1 B: pin-scan: 17 PINs, 133 files scanned, 0 found
+shake run 1 B: exit 1
+shake run 1 C:   8 passed (1.9m)
+shake run 1 C: pin-scan: 17 PINs, 132 files scanned, 0 found
+shake run 1 C: exit 0
+shake run 1 D:   3 passed (33.7s)
+shake run 1 D:   4 passed (5.3m)
+shake run 1 D: exit 1
+shake run 1 E:   1 failed
+shake run 1 E:   4 passed (1.4m)
+shake run 1 E: exit 1
+loadmaster: #21600 `j1-suites` failed in 20m29s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T041849Z-j1-suites.log

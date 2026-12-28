@@ -1,3 +1,12 @@
+import { assertDayOpen } from '../../common/day/day-open';
+import {
+  businessDayAt,
+  businessDayRange,
+  parseBranchDateTime,
+  resolveZone,
+} from '../../common/day/branch-time';
+import { allocateOrderNumber } from '../orders/order-number';
+import { nextNumber, retryOnUnique } from '../../common/numbering/next-number';
 import {
   Injectable,
   NotFoundException,
@@ -82,29 +91,38 @@ export class ReservationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
-  ) { }
+  ) {}
 
   // ── Number Generation ──
 
   private async generateReservationNumber(branchId: string): Promise<string> {
-    const last = await this.prisma.reservation.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { reservationNumber: true },
-    });
-
-    let nextSeq = 1;
-    if (last?.reservationNumber) {
-      const match = last.reservationNumber.match(/RES-(\d+)/);
-      if (match) nextSeq = parseInt(match[1], 10) + 1;
-    }
-
-    return `RES-${String(nextSeq).padStart(6, '0')}`;
+    return nextNumber(this.prisma, 'reservations', branchId, 'RES');
   }
 
   // ── Create ──
 
+  /** T15 phase 1 (d): the branch's own time zone (Africa/Kampala), for its calendar days. */
+  private async branchZone(ctx: BranchContext): Promise<string> {
+    const b = await this.prisma.branch.findUnique({
+      where: { id: ctx.branchId },
+      select: { timezone: true },
+    });
+    return resolveZone(b?.timezone);
+  }
+
+  /** J1: the hour the venue's business day ends (5 when unset), as `assertDayOpen` reads it. */
+  private async businessDayEndsHour(ctx: BranchContext): Promise<number> {
+    const s = await this.prisma.orgSettings.findUnique({
+      where: { orgId: ctx.organizationId },
+      select: { businessDayEndsHour: true },
+    });
+    return s?.businessDayEndsHour ?? 5;
+  }
+
   async create(userId: string, ctx: BranchContext, dto: CreateReservationDto, meta: RequestMeta) {
+    // T15 phase 1 (d): a time typed without an offset is a time at the branch, not the server's.
+    const zone = await this.branchZone(ctx);
+    const reservationAt = parseBranchDateTime(dto.reservationAt, zone);
     // Validate table if provided
     if (dto.tableId) {
       const table = await this.prisma.table.findFirst({
@@ -116,34 +134,37 @@ export class ReservationsService {
       await this.checkTableConflict(
         ctx.branchId,
         dto.tableId,
-        new Date(dto.reservationAt),
+        reservationAt,
         dto.expectedDurationMinutes,
       );
     }
 
-    const reservationNumber = await this.generateReservationNumber(ctx.branchId);
-
-    const reservation = await this.prisma.reservation.create({
-      data: {
-        orgId: ctx.organizationId,
-        branchId: ctx.branchId,
-        reservationNumber,
-        customerName: dto.customerName,
-        customerPhone: dto.customerPhone || null,
-        customerEmail: dto.customerEmail || null,
-        partySize: dto.partySize,
-        reservationAt: new Date(dto.reservationAt),
-        expectedDurationMinutes: dto.expectedDurationMinutes || null,
-        source: (dto.source as ReservationSource) || ReservationSource.MANUAL,
-        status: ReservationStatus.PENDING,
-        notes: dto.notes || null,
-        specialRequests: dto.specialRequests || null,
-        tableId: dto.tableId || null,
-        depositRequired: dto.depositRequired != null ? new Decimal(dto.depositRequired) : null,
-        createdById: userId,
-      },
-      include: { table: true, deposits: true, events: true },
+    // T9: numbered by the numeric MAX, retried if two are made at the same instant.
+    const reservation = await retryOnUnique(async () => {
+      const reservationNumber = await this.generateReservationNumber(ctx.branchId);
+      return this.prisma.reservation.create({
+        data: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          reservationNumber,
+          customerName: dto.customerName,
+          customerPhone: dto.customerPhone || null,
+          customerEmail: dto.customerEmail || null,
+          partySize: dto.partySize,
+          reservationAt,
+          expectedDurationMinutes: dto.expectedDurationMinutes || null,
+          source: (dto.source as ReservationSource) || ReservationSource.MANUAL,
+          status: ReservationStatus.PENDING,
+          notes: dto.notes || null,
+          specialRequests: dto.specialRequests || null,
+          tableId: dto.tableId || null,
+          depositRequired: dto.depositRequired != null ? new Decimal(dto.depositRequired) : null,
+          createdById: userId,
+        },
+        include: { table: true, deposits: true, events: true },
+      });
     });
+    const reservationNumber = reservation.reservationNumber;
 
     // Record creation event
     await this.prisma.reservationEvent.create({
@@ -197,9 +218,7 @@ export class ReservationsService {
       notes: dto.notes ?? reservation.notes,
     });
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     await this.prisma.reservationEvent.create({
@@ -255,37 +274,49 @@ export class ReservationsService {
     });
     if (!table) throw new NotFoundException('Table not found in this branch');
 
-    let seatedOrderId: string | null = null;
-
-    if (dto.createOrder) {
-      // Create a new DINE_IN order linked to this reservation
-      const orderNumber = await this.generateOrderNumber(ctx.branchId);
-      const order = await this.prisma.order.create({
-        data: {
-          orgId: ctx.organizationId,
+    // T13 (RT9 F26): the seat and its order are one transaction, so two seats at once leave one
+    // order (the loser's order rolls back with its refused transition).
+    const { seatedOrderId, applied } = await this.prisma.$transaction(async (tx) => {
+      let orderId: string | null = null;
+      if (dto.createOrder) {
+        // T9 phase 1: numbered by the one allocator, under the branch lock (RT6 R2).
+        await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+        const order = await tx.order.create({
+          data: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            userId,
+            tableId: seatTableId,
+            orderNumber: await allocateOrderNumber(tx, ctx.branchId),
+            serviceType: 'DINE_IN',
+            status: 'NEW',
+            notes: dto.orderNotes || null,
+          },
+        });
+        orderId = order.id;
+      }
+      const res = await tx.reservation.updateMany({
+        where: {
+          id,
           branchId: ctx.branchId,
-          userId,
+          orgId: ctx.organizationId,
+          status: { in: [ReservationStatus.CONFIRMED] },
+        },
+        data: {
+          status: ReservationStatus.SEATED,
+          seatedAt: new Date(),
           tableId: seatTableId,
-          orderNumber,
-          serviceType: 'DINE_IN',
-          status: 'NEW',
-          notes: dto.orderNotes || null,
+          seatedOrderId: orderId,
+          updatedById: userId,
         },
       });
-      seatedOrderId = order.id;
-    }
-
-    const applied = await this.applyGuardedTransition(id, ctx, ReservationStatus.CONFIRMED, {
-      status: ReservationStatus.SEATED,
-      seatedAt: new Date(),
-      tableId: seatTableId,
-      seatedOrderId,
-      updatedById: userId,
+      if (res.count === 0) {
+        throw new ConflictException('Reservation was modified concurrently; refresh and retry');
+      }
+      return { seatedOrderId: orderId, applied: true };
     });
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     // Waiter MVP — auto-occupy the table once the party is seated, regardless of
@@ -352,9 +383,7 @@ export class ReservationsService {
       },
     );
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     // Handle deposit outcome
@@ -418,9 +447,7 @@ export class ReservationsService {
       },
     );
     if (!applied) {
-      throw new ConflictException(
-        'Reservation was modified concurrently; refresh and retry',
-      );
+      throw new ConflictException('Reservation was modified concurrently; refresh and retry');
     }
 
     // Handle deposit outcome
@@ -768,20 +795,20 @@ export class ReservationsService {
 
     if (query.tableId) where.tableId = query.tableId;
 
-    // Date filtering. `date` = single branch operational day; `from`/`to` = an
-    // explicit range. Boundaries are computed server-side (UTC day edges —
-    // see the timezone note in the query DTO / lifecycle docs), never in the
-    // browser and never against an unbounded default window.
+    // Date filtering. `date` = one calendar day at the branch; `from`/`to` = an
+    // explicit range. T15 phase 1 (d): the day's edges are the branch's own midnights
+    // (Africa/Kampala), not UTC's, so a booking at 01:30 for today lists under today.
+    // A `from`/`to` without an offset is a wall-clock time at the branch.
+    // J1 (T14 asked): `date` is the branch's business day, which ends at the settings'
+    // `businessDayEndsHour` (5 when unset): a booking at 01:30 lists under the night before.
+    const zone = await this.branchZone(ctx);
+    const endsHour = await this.businessDayEndsHour(ctx);
     if (query.date) {
-      const dayStart = new Date(query.date);
-      dayStart.setUTCHours(0, 0, 0, 0);
-      const dayEnd = new Date(query.date);
-      dayEnd.setUTCHours(23, 59, 59, 999);
-      where.reservationAt = { gte: dayStart, lte: dayEnd };
+      where.reservationAt = businessDayRange(query.date, zone, endsHour);
     } else if (query.from || query.to) {
       where.reservationAt = {};
-      if (query.from) where.reservationAt.gte = new Date(query.from);
-      if (query.to) where.reservationAt.lte = new Date(query.to);
+      if (query.from) where.reservationAt.gte = parseBranchDateTime(query.from, zone);
+      if (query.to) where.reservationAt.lte = parseBranchDateTime(query.to, zone);
     }
 
     // Legacy convenience: `upcoming` forces the future PENDING/CONFIRMED window.
@@ -815,7 +842,13 @@ export class ReservationsService {
     // Non-breaking derived Attention signal. `overdue` is derived at read
     // time, never persisted; terminal rows are always overdue:false. Prompt 4B
     // renders the Attention grouping from this without a client-side merge.
-    const data = rows.map((r) => ({ ...r, ...this.computeOverdue(r) }));
+    // T15 phase 1 (d), additive: `localDay` = the day the booking lists under. J1: the
+    // business day, the same day `?date=` answers with.
+    const data = rows.map((r) => ({
+      ...r,
+      ...this.computeOverdue(r),
+      localDay: businessDayAt(r.reservationAt, zone, endsHour),
+    }));
 
     return {
       data,
@@ -903,10 +936,10 @@ export class ReservationsService {
   }
 
   /** Whether a scheduled active reservation has passed its grace window. */
-  private computeOverdue(row: {
-    status: string;
-    reservationAt: Date | string;
-  }): { overdue: boolean; overdueByMinutes: number } {
+  private computeOverdue(row: { status: string; reservationAt: Date | string }): {
+    overdue: boolean;
+    overdueByMinutes: number;
+  } {
     if (row.status !== ReservationStatus.PENDING && row.status !== ReservationStatus.CONFIRMED) {
       return { overdue: false, overdueByMinutes: 0 };
     }
@@ -966,21 +999,5 @@ export class ReservationsService {
       },
       data: { status: newStatus },
     });
-  }
-
-  private async generateOrderNumber(branchId: string): Promise<string> {
-    const lastOrder = await this.prisma.order.findFirst({
-      where: { branchId },
-      orderBy: { createdAt: 'desc' },
-      select: { orderNumber: true },
-    });
-
-    let nextSeq = 1;
-    if (lastOrder?.orderNumber) {
-      const match = lastOrder.orderNumber.match(/ORD-(\d+)/);
-      if (match) nextSeq = parseInt(match[1], 10) + 1;
-    }
-
-    return `ORD-${String(nextSeq).padStart(6, '0')}`;
   }
 }

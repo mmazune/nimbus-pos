@@ -1,0 +1,7 @@
+loadmaster: #21024 `rf-web-rebuild` resumed its place in line
+loadmaster: #21024 `rf-web-rebuild` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21056 `test-unit` for 1m54s (usually 2m00s)
+loadmaster: #21024 `rf-web-rebuild` started after waiting 1m41s
+rf web.sh: :3200 answers 200
+rf web.sh: pids 61533 61539 
+loadmaster: warning: `rf-web-rebuild` exited, but processes it started outside its process group are still running (61533 `node` and 61539 `node`); nothing holds a slot for them, and they may hold ports or files that a later run needs
+loadmaster: #21024 `rf-web-rebuild` passed in 1m13s (exit 0; waited 1m41s)

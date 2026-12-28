@@ -138,7 +138,7 @@ export function ManagerLeaveReviewScreen() {
         title="Leave requests"
         badge={<Badge variant="info">{branch.branchName}</Badge>}
         search={{
-          emptyHint: "This endpoint has no text search — filter by status.",
+          emptyHint: "Filter by status.",
           filterChips: status ? (
             <ManagerFilterChip
               label={titleCaseManagerStatus(status)}
@@ -277,7 +277,7 @@ export function ManagerLeaveReviewScreen() {
 
               <p className="mt-5 text-xs leading-5 text-text-muted">
                 Reviewing writes the decision, the reviewer and the note to the leave record only. No
-                payroll entry is created or changed, and no shift is reassigned — this backend has no
+                payroll entry is created or changed, and no shift is reassigned — the system has no
                 roster write at all.
                 {selected.branchId
                   ? " Leave is reviewed at organization level, so this decision is not branch-guarded."

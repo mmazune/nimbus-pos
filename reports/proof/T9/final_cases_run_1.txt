@@ -1,0 +1,144 @@
+loadmaster: #9455 `api-e2e` started
+PASS test/rt6-money.e2e-spec.ts (7.51 s)
+  R1/R4 refunds: two at once never return more than was paid
+    ✓ R1: two same-day refunds of 30,000 on a 50,000 payment, sent at once — at most 50,000 back (54 ms)
+    ✓ R4: a payment refunded in full by two refunds at once is marked REFUNDED (42 ms)
+  Refund by business day (step 5)
+    ✓ the business-day hour and midnight fall where the venue says (endsHour 5, Kampala)
+    ✓ [emulation] a supervisor refunds a bill paid one minute after the last 05:00 at once, and one paid one minute before it waits for a manager (67 ms)
+  Till sign-off (step 5)
+    ✓ a difference exactly at the limit (10,000) closes without a sign-off; one shilling above needs one (24 ms)
+    ✓ R6: the till's own operator cannot sign off the shortage on their own till (16 ms)
+    ✓ R7: a declined count does not leave two open sessions on one till code (20 ms)
+  Requests for approval (step 5)
+    ✓ R8: a waiter cannot read a till request (it holds the counted and expected cash) (3 ms)
+    ✓ R5: ten wrong PINs at once use up the five tries — the right PIN is then refused (14 ms)
+    ✓ one request answered twice at the same instant (decide and PIN): exactly one wins (264 ms)
+
+PASS test/rt6-orders.e2e-spec.ts
+  Split items (R3)
+    ✓ R3: two splits of one 2-portion line at once never make a third portion (five tries) (139 ms)
+  Order numbers (R2)
+    ✓ R2: after split-items, the next new order opens (no 500) (29 ms)
+    ✓ ten orders opened at the same instant all open, with ten different numbers (30 ms)
+  The last serving (step 7)
+    ✓ five sends racing for one serving: exactly one gets it (89 ms)
+  Hold, fire and send at once (step 7)
+    ✓ a held line fired while the order is sent reaches the kitchen once (35 ms)
+  Tables (R9, R12)
+    ✓ R9: a bulk add racing a put-away of the same area leaves no active table in a put-away area (64 ms)
+    ✓ R12: the same table offered to two colleagues at once — one offer only (20 ms)
+
+PASS test/rt6-privacy.e2e-spec.ts
+  Credentials (step 3)
+    ✓ R23: a manager's invitation to an existing person's email cannot be used to set that person's password (22 ms)
+    ✓ R24: frontline onboarding refuses an existing person who holds a non-frontline role (an owner) (7 ms)
+    ✓ R25: a PIN setup (which ends the old PIN) by the identity route acts only on people of the caller's branch (4 ms)
+    ✓ R26: quick-PIN settings and status of a person in another organisation are not reachable (9 ms)
+    ✓ [emulation] a setup token after 15 minutes, or after a newer setup, sets no PIN (15 ms)
+    ✓ forgot-password never answers a token on this (non-production) server with the stub off (2 ms)
+    ✓ no list a waiter, cashier or supervisor can read carries a hash, a PIN or another person's pay (62 ms)
+  Rights (step 4)
+    ✓ a manager reads no compensation by any route (3 ms)
+    ✓ a supervisor of this branch cannot act in the other branch by changing the header (2 ms)
+    ✓ D8: no role holds a billing, franchise, developer, merchant, support or ops key (1 ms)
+    ✓ D9: the operator portal answers no venue role (1 ms)
+
+PASS test/rt6-stock.e2e-spec.ts (11.833 s)
+  Sends and voids (R13, R14)
+    ✓ two sends of the same order at once write one sale row per ingredient (1536 ms)
+    ✓ [emulation] R13: a "not made" void that lands before the sale is written never adds stock (7 ms)
+    ✓ R14: a recipe changed between send and a "not made" void gives back what was taken (3102 ms)
+    ✓ a void "not made" after a remake gives back the first serving once (the remake stays used) (3063 ms)
+    ✓ a "not made" void of one of two burgers on a line gives back one portion (150 g) (2043 ms)
+  Take-out and PINs (R17)
+    ✓ R17: wrong supervisor PINs on take-out count against the PIN; after the lockout the right PIN is refused (53 ms)
+  Deliveries and the average (R15)
+    ✓ R15: two deliveries at once give the same moving average as one after the other (three rounds) (73 ms)
+  Stores (R16)
+    ✓ R16: two first uses of a new branch at once make one main store (2 ms)
+  The ledger cannot be changed (step 6)
+    ✓ UPDATE, DELETE and TRUNCATE of stock_movements are refused (R20) (14 ms)
+  Servings left (R22)
+    ✓ R22: another item's serving id is refused (6 ms)
+
+PASS test/t9-burger-cost.e2e-spec.ts
+  The beef burger costs UGX 5,700 (T9 phase 3)
+    ✓ before any cost is set: no cost and no margin, and every ingredient is on "No cost yet" (16 ms)
+    ✓ Sarah sets the drawing's prices: the burger costs 5,700 and earns 22,300 (31 ms)
+    ✓ a dearer mince delivery: average 21,000 a kilo, the burger 6,150, mince on "Cost changed" (21 ms)
+    ✓ Sarah sees costs and stock and sells nothing; the chef and the waiter see no cost (9 ms)
+    ✓ setting mince's cost again answers the COST_CHANGED alert (3 ms)
+
+PASS test/t9-contract.e2e-spec.ts
+  ✓ the documented answers keep every field they had at T6 (513 ms)
+
+PASS test/t9-day-will-not-close.e2e-spec.ts
+  A day that will not close (T9 phase 4)
+    ✓ the day: two bills paid (one with a line voided as made), 1 kg of beef spoiled, fish sold out by hand (608 ms)
+    ✓ three loose ends: an open table, an uncounted till, a request on its way (119 ms)
+    ✓ each is cleared its own way: a walk-out with a reason, the till counted, the request received (467 ms)
+    ✓ the day closes; its report matches the day's payments, voids and waste to the shilling (37 ms)
+    ✓ closed: kept with its report, cannot close twice, the sold-out mark reset and listed for the morning (24 ms)
+    ✓ the report book: all 24 reports answer for the day, in JSON and CSV; a waiter reads none of the money ones (156 ms)
+
+PASS test/t9-everything-that-bends.e2e-spec.ts
+  Everything that bends, written down (T9 phase 5)
+    ✓ venue settings: a 10% service charge and tips at payment (4 ms)
+    ✓ open items: the cake under the cap by the waiter; the goat roast above it needs the supervisor's PIN (265 ms)
+    ✓ a cold stew re-priced from 22,000 to 18,000 with the supervisor's PIN; old and new kept (241 ms)
+    ✓ a soda on the house and the cook's staff meal: their own actions, never a 100% discount (21 ms)
+    ✓ happy hour: a Nile beer at 4,000 instead of 6,000, the normal price kept beside it (9 ms)
+    ✓ the bill: lines 15,000 + 45,000 + 18,000 + 0 + 0 + 8,000 = 86,000, plus 10% service charge = 94,600 (18 ms)
+    ✓ mobile money pending: the cashier sees it, the day lists it; the reference settles and closes the bill; a tip (24 ms)
+    ✓ a cash payment switched to mobile money before the count (PIN), and corrected after it (manager only) (291 ms)
+    ✓ a walk-out (manager, with a reason) and a bill split by seat (51 ms)
+    ✓ the Exceptions report lists every one of them, with who and why (8 ms)
+
+PASS test/t9-mince-runs-out.e2e-spec.ts
+  Mince runs out (T9 phase 2)
+    ✓ 600 g of mince, 150 g a burger: four servings left, BLOCK mode, limited by the mince (12 ms)
+    ✓ two burgers: two left — ITEM_LOW at the low mark, STORE_LOW below the 400 g minimum (80 ms)
+    ✓ a third burger: one left, and still one ITEM_LOW (raised once per crossing) (29 ms)
+    ✓ the fourth: zero — ITEM_SOLD_OUT (source STOCK) for the waiters and the manager; ITEM_LOW gives way (39 ms)
+    ✓ a fifth burger with chips: the burger is refused, the chips go to the kitchen (24 ms)
+    ✓ Queen says "We have it": back on for the day, a count task for the mince, the sold-out alert clears (35 ms)
+    ✓ 2 kg of mince delivered to the kitchen store: the alerts clear themselves (14 ms)
+    ✓ race: two sends at once for the last serving from stock — one goes, one is refused (42 ms)
+
+[31m[Nest] 54033  - [39m01/12/2026, 4:03:41 pm [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmx4pk4hi0212tp1v4odils89: Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+  console.log
+    T9 timing: send of 8 tracked lines took 278 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:253:13)
+
+PASS test/t9-self-review.e2e-spec.ts
+  Money and rights (phase 5)
+    ✓ a waiter cannot settle or change a payment; pending confirmed twice at once settles once (42 ms)
+    ✓ a waiter adds no open item to another waiter's order (7 ms)
+  Cost stays with those who read cost (phase 4)
+    ✓ the chef reads stock on hand without values; the manager with them (6 ms)
+  Sold out from stock reaches the menu workspace (phase 2)
+    ✓ in BLOCK mode an item with no stock reads SOLD_OUT, source STOCK, in /api/menu/workspace (40 ms)
+  Alerts are read by their audience only (phase 2)
+    ✓ a waiter cannot mark (or read) a till-difference alert (15 ms)
+  Invitations (R23 follow-up)
+    ✓ a person invited twice before ever signing in sets their password with the second token (565 ms)
+  Day close (phase 4)
+    ✓ two closes of the same quiet day at once: one 200, one 409, one row (33 ms)
+  A send with shared tracked ingredients stays well inside the transaction limit
+    ✓ 8 lines over 4 dishes sharing 3 stock items: sent, stock written, under 2.5 s (Prisma limit 5 s) (400 ms)
+
+PASS test/t9-split-then-new-table.e2e-spec.ts
+  Split, then a new table (T9 phase 1)
+    ✓ table 7: two sodas split off onto their own bill (31 ms)
+    ✓ then Ama opens table 8: a new number, no 500 (3 ms)
+    ✓ twenty tables opened by four waiters at once: twenty bills, twenty different numbers (55 ms)
+    ✓ a second split of the same bill is numbered -S2, and the next table still opens (32 ms)
+
+Test Suites: 11 passed, 11 total
+Tests:       80 passed, 80 total
+Snapshots:   0 total
+Time:        40.984 s
+Ran all test suites matching /t9-|rt6-/i.
+loadmaster: #9455 `api-e2e` passed in 42s (exit 0)

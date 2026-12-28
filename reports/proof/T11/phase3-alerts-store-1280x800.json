@@ -1,0 +1,41 @@
+{
+  "Kitchen store low 1280x800 · actions off screen": [],
+  "Kitchen store low 1280x800 · controls hit-tested": 21,
+  "Kitchen store low 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Done"
+    ],
+    "checkedText": 220,
+    "checkedTargets": 58
+  },
+  "requests": {
+    "before": 0,
+    "during": 1
+  },
+  "climbMoved": 1,
+  "Supervisor also needs you 1280x800 · actions off screen": [],
+  "Supervisor also needs you 1280x800 · controls hit-tested": 10,
+  "Supervisor also needs you 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 19,
+    "checkedTargets": 10
+  },
+  "chefStore": {
+    "before": 1,
+    "after": 0
+  }
+}

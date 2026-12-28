@@ -1,14 +1,8 @@
 import type { GetServerSideProps } from "next";
 
-import { ManagerQuickPinScreen } from "@/components/manager/staff";
-import { ManagerShell } from "@/components/manager/shell";
+/** Replaced by a person's PIN card: Send a PIN reset (T10). */
+export const getServerSideProps: GetServerSideProps = async () => ({ redirect: { destination: "/manager/staff/directory", permanent: false } });
 
-export const getServerSideProps: GetServerSideProps = async () => ({ props: {} });
-
-export default function ManagerStaffQuickPinPage() {
-  return (
-    <ManagerShell>
-      <ManagerQuickPinScreen />
-    </ManagerShell>
-  );
+export default function RedirectPage() {
+  return null;
 }

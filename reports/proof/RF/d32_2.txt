@@ -1,0 +1,395 @@
+loadmaster: #21181 `rf-browser` resumed its place in line
+loadmaster: #21181 `rf-browser` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21179 `api-e2e-jest-order` for 1m27s
+loadmaster: #21181 `rf-browser` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21181 `rf-browser` started after waiting 6m30s
+rf-stack: database nimbus_event_rf_084f069e
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-rf/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+rf-stack: API pid 91581 on :4200, branch cmy4qqo9z0003ul3guqspgn0q
+
+Running 80 tests using 1 worker
+
+[1/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=false stillOpenAfter4s=false orderScreenMounts=2
+
+  1) [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      80 |     console.log(`rf-32 ${variant}: opened=${opened} stillOpenAfter4s=${stillOpen} orderScreenMounts=${mounts}`);
+      81 |     await s.ctx.close();
+    > 82 |     expect(opened).toBe(true);
+         |                    ^
+      83 |     expect(stillOpen).toBe(true);
+      84 |   });
+      85 | }
+        at /Users/mosesmazune/Code/nimbus-rf/apps/web/e2e/rf/decision32.spec.ts:82:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768/trace.zip
+    Usage:
+
+        npx playwright show-trace e2e/.evidence/test-output/rf-decision32-decision-32--768cb-on-the-first-tap-stays-open-vp-1024x768/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[3/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[4/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[5/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[6/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[7/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[8/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[9/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[10/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[11/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[12/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[13/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[14/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[15/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[16/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[17/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[18/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[19/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[20/80] [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[21/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[22/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[23/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[24/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[25/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[26/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[27/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[28/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[29/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[30/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[31/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[32/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[33/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[34/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[35/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[36/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[37/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[38/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[39/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[40/80] [vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1366x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[41/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[42/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[43/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[44/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[45/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[46/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[47/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[48/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[49/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[50/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[51/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[52/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[53/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[54/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[55/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[56/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[57/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[58/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[59/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[60/80] [vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1440x900] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[61/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[62/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[63/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[64/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[65/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[66/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[67/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[68/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[69/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[70/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[71/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[72/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[73/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[74/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[75/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[76/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[77/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[78/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[79/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open
+rf-32 as is: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+[80/80] [vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+[vp-1920x1080] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (slow floor): the Refund sheet opened on the first tap stays open
+rf-32 slow floor: opened=true stillOpenAfter4s=true orderScreenMounts=2
+
+  1 failed
+    [vp-1024x768] › e2e/rf/decision32.spec.ts:60:7 › decision 32 (as is): the Refund sheet opened on the first tap stays open 
+  79 passed (9.5m)
+loadmaster: #21181 `rf-browser` failed in 9m54s (exit 1; waited 6m30s)

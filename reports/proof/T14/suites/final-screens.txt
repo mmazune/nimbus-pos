@@ -1,0 +1,47 @@
+loadmaster: #21313 `t14-browser` started
+t8-stack: database nimbus_event_t8_815d1df9
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 48412 on :4100, branch cmy5211wt00036dnjtilzffr0
+
+Running 8 tests using 1 worker
+
+[1/8] [vp-1440x900] › e2e/t14/screens.spec.ts:86:5 › phase 2: a waiter asks to void a sent line; the supervisor types a PIN on the waiter's terminal
+[2/8] [vp-1440x900] › e2e/t14/screens.spec.ts:116:5 › phase 2: a discount asked waits in Approvals; the supervisor approves it there; the waiter sees the answer arrive
+[3/8] [vp-1440x900] › e2e/t14/screens.spec.ts:163:5 › phase 2: a request whose bill changed after it was asked says so, and nothing changes
+[4/8] [vp-1440x900] › e2e/t14/screens.spec.ts:190:5 › phase 2: Team shows who is on shift now
+[5/8] [vp-1440x900] › e2e/t14/screens.spec.ts:207:5 › phase 3: Print bill, Bill changed and version 2, Print receipt; the print queue shows each, with Print again
+[6/8] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[7/8] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[8/8] [vp-1440x900] › e2e/t14/screens.spec.ts:374:5 › phase 4: a payment whose answer was lost is asked again with the same key and taken once
+  8 passed (1.0m)
+loadmaster: #21313 `t14-browser` passed in 1m24s (exit 0)

@@ -104,7 +104,7 @@ export function TabBar({ sections, currentKey, counts, label = "Main", demo }: B
             ].join(" ")}
           >
             <KitIcon name={s.icon} current={on} />
-            {s.label}
+            {s.short ?? s.label}
             {count ? (
               <span
                 aria-hidden="true"

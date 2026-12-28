@@ -10,13 +10,16 @@ export type OptionTileProps = {
   /** 96 px tile: an icon over the word (and an optional second line). */
   icon?: OperationalIconName;
   current?: boolean;
+  /** One of several picks (T7 decision 9): chosen shows a check on a deeper tint, never navy, so the
+   * screen's one filled button stays alone. */
+  pick?: boolean;
   disabled?: boolean;
   onClick?: () => void;
   demo?: KitDemo;
 };
 
 /** A short choice in a grid: 48 plain, 64 with a second line, 96 with an icon. The chosen one filled navy. */
-export function OptionTile({ label, second, icon, current = false, disabled, onClick, demo }: OptionTileProps) {
+export function OptionTile({ label, second, icon, current = false, pick = false, disabled, onClick, demo }: OptionTileProps) {
   const height = icon ? "h-kit-option-xl gap-kit-4" : second ? "h-kit-option-tall" : "h-kit-option gap-kit-6";
   const type = icon ? "text-kit-action" : "text-kit-option";
   return (
@@ -27,12 +30,14 @@ export function OptionTile({ label, second, icon, current = false, disabled, onC
       onClick={onClick}
       className={[
         "flex w-full min-w-0 items-center justify-center rounded-kit-seg px-kit-8 text-center font-kit",
-        icon || second ? "flex-col" : "whitespace-nowrap",
+        icon || second ? "flex-col" : "text-balance leading-tight",
         height,
         type,
         disabled
           ? "bg-kit-neutral-t text-kit-muted cursor-not-allowed"
-          : current
+          : current && pick
+            ? "bg-kit-tonal-2 text-kit-primary font-kit-bold shadow-kit-focus"
+            : current
             ? "bg-kit-primary text-kit-on-primary font-kit-bold"
             : demo === "pressed"
               ? "bg-kit-tonal-2 text-kit-primary"
@@ -44,7 +49,14 @@ export function OptionTile({ label, second, icon, current = false, disabled, onC
       ].join(" ")}
     >
       {icon ? <KitIcon name={icon} size="bar" current={current} /> : null}
-      <span>{label}</span>
+      {current && pick ? (
+        <span className="flex items-center gap-kit-4">
+          <KitIcon name="done" size="inButton" />
+          <span>{label}</span>
+        </span>
+      ) : (
+        <span>{label}</span>
+      )}
       {second ? <span className="text-kit-small font-kit-regular opacity-kit-second-line">{second}</span> : null}
     </button>
   );

@@ -1,0 +1,116 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #21417 `api-e2e` started
+[31m[Nest] 81158  - [39m27/12/2026, 4:28:06 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy54ydpf014e144925ej1ujy",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy54ydpf014e144925ej1ujy",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.
+    at wn (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at DayCloseService.report (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:15)
+[31m[Nest] 81158  - [39m27/12/2026, 4:28:06 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy54ydpf014e144925ej1ujy",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy54ydpf014e144925ej1ujy",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.
+    at wn (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-j1/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at DayCloseService.report (/Users/mosesmazune/Code/nimbus-j1/apps/api/src/modules/day-close/day-close.service.ts:336:15)
+FAIL test/t6-rights-matrix.e2e-spec.ts (64.448 s)
+  The seed matches rights-matrix.json (T6 phase 2)
+    ✓ every key in the matrix has exactly its holders among the matrix roles (2 ms)
+    ✓ every key the seed grants to a matrix role is in the matrix, a ruling or the deferred list
+    ✕ the matrix file has a row for pos:menu:availability:write and names the two till routes (1 ms)
+    ✓ the deferred keys have no row and no holder (decision D8) (2 ms)
+    ✓ R14 line 1: the manager holds every right except pos:hr:compensation:read
+    ✓ R14 line 2: waiter, cashier and supervisor hold no accounting, finance, procurement or payroll right (2 ms)
+  Every endpoint a screen calls, as every role (T6 phase 2)
+    ✓ the permission guard refuses exactly the roles the matrix says lack the keys (33406 ms)
+
+  ● The seed matches rights-matrix.json (T6 phase 2) › the matrix file has a row for pos:menu:availability:write and names the two till routes
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      107 |     const file = matrix.keys as Record<string, { current?: string[]; proposed?: string[]; endpoints?: string[] }>;
+      108 |     const row = file['pos:menu:availability:write'];
+    > 109 |     expect(row).toBeDefined();
+          |                 ^
+      110 |     expect([...(row?.proposed ?? row?.current ?? [])].sort()).toEqual(
+      111 |       ['Bartender', 'Chef', 'Manager', 'Owner', 'Supervisor'],
+      112 |     );
+
+      at Object.<anonymous> (t6-rights-matrix.e2e-spec.ts:109:17)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        64.838 s
+Ran all test suites matching /t6-rights-matrix/i.
+loadmaster: #21417 `api-e2e` failed in 1m06s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T012831Z-api-e2e.log

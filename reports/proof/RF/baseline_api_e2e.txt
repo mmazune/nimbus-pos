@@ -1,0 +1,1173 @@
+loadmaster: #21144 `api-e2e` resumed its place in line
+loadmaster: #21144 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #21140 `test` for 1m57s (usually 9m52s)
+loadmaster: #21144 `api-e2e` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #21144 `api-e2e` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #21144 `api-e2e` started after waiting 9m58s
+[31m[Nest] 65800  - [39m26/12/2026, 8:33:39 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "poisoned payment", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })[39m
+PrismaClientUnknownRequestError: 
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "poisoned payment", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+PASS test/quick-sale.e2e-spec.ts (8.654 s)
+  ● Console
+
+    console.log
+      e2e database: nimbus_event_rf_a port 5432
+
+      at Object.<anonymous> (quick-sale.e2e-spec.ts:151:13)
+
+[31m[Nest] 65800  - [39m26/12/2026, 8:33:50 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`terminal_id`)[39m
+PrismaClientKnownRequestError: 
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`terminal_id`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+PASS test/quick-sale.h1f.e2e-spec.ts (9.327 s)
+  ● Console
+
+    console.log
+      H1F allocator plan: Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read 1; 0.081 ms
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:237:15)
+
+    console.log
+      H1F allocator run 1: 200 sales, lock hold ms p50 5.2 p95 10.7 max 22.0; non-200 0; load 10.34 18.73 21.04
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 2: 200 sales, lock hold ms p50 4.9 p95 8.1 max 14.3; non-200 0; load 10.34 18.73 21.04
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 3: 200 sales, lock hold ms p50 5.2 p95 8.7 max 21.6; non-200 0; load 10.23 18.57 20.97
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 4: 200 sales, lock hold ms p50 5.7 p95 12.6 max 28.2; non-200 0; load 10.23 18.57 20.97
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+    console.log
+      H1F allocator run 5: 200 sales, lock hold ms p50 4.9 p95 9.2 max 19.4; non-200 0; load 10.23 18.57 20.97
+
+      at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
+
+[31m[Nest] 65800  - [39m26/12/2026, 8:33:52 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`auth_code`)[39m
+PrismaClientKnownRequestError: 
+Invalid `tx.payment.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:38
+
+  404 
+  405 const p = dto.payment;
+  406 const isCash = p.method === 'CASH';
+→ 407 const payment = await tx.payment.create(
+Unique constraint failed on the fields: (`auth_code`)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:407:21)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+[31m[Nest] 65800  - [39m26/12/2026, 8:33:56 pm [31m  ERROR[39m [38;5;3m[QuickSaleService] [39m[31mORDER_QUICK_SALE audit write failed {"orderId":"cmy4p7yx50b8givwoicru1pdj","orderNumber":"ORD-000013","clientSaleId":"r1fail-d42d2d","branchId":"cmy4p7uka09auivwoec0r4d86","tillCode":"DRK-03","error":"PrismaClientUnknownRequestError","reason":"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"P0001\", message: \"h1r probe: audit insert refused\", severity: \"ERROR\", detail: None, column: None, hint"}[39m
+[31m[Nest] 65800  - [39m26/12/2026, 8:33:57 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `tx.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:34
+
+  364 ) {
+  365   await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+  366   const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
+→ 367   const order = await tx.order.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "22003", message: "value overflows numeric format", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })[39m
+PrismaClientUnknownRequestError: 
+Invalid `tx.order.create()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:34
+
+  364 ) {
+  365   await assertDayOpen(tx, ctx); // T13 (RT9 F5): a closed day takes no more sales
+  366   const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
+→ 367   const order = await tx.order.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "22003", message: "value overflows numeric format", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7505)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:367:19)
+    at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+    at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/quick-sale/quick-sale.service.ts:111:23)
+PASS test/quick-sale.review.e2e-spec.ts (7.202 s)
+  ● Console
+
+    console.log
+      h1r e2e database: nimbus_event_rf_a port 5432 run d42d2d
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:225:13)
+
+    console.log
+      quick-sale HTTP 500: {"statusCode":500,"message":"Internal server error"}
+
+      at post (quick-sale.review.e2e-spec.ts:122:15)
+
+    console.log
+      R2 allocator plan (real query from order-number.ts): Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read: 1; execution 0.075 ms
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:662:15)
+
+    console.log
+      R2 fix plan: Result > Limit > Index Scan(h1r_probe_ordnum_idx); order rows read: 1; execution 0.074 ms
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:708:15)
+
+    console.log
+      R2 lock hold ms over 200 sales: p50 4.6 p95 9.3 max 13.9; non-200: 0; load 10.55 18.35 20.86
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:772:15)
+
+    console.log
+      C10 quick-sale orders: 1530 (fixture night: 200); amount<>total: 0; not one payment: 0
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:877:15)
+
+    console.log
+      F13 unknown till: HTTP 200; DRK-03 expected 18000 -> 18000
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:980:15)
+
+    console.log
+      G16 today-summary branch a: closedOrders 10 -> 11; grossSales 4856000 -> 4864000; card "4856000" -> "4864000"
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1017:15)
+
+    console.log
+      H18 PAN in authCode: HTTP 400; stored rows 0; echoed false
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1115:17)
+
+    console.log
+      H18 PAN in terminalId: HTTP 400; stored rows 0; echoed false
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1115:17)
+
+    console.log
+      R2-1 different-sale race outcomes: 200/false|409/undefined 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 409/undefined|200/false 409/undefined|200/false 200/false|409/undefined 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1168:17)
+
+    console.log
+      R2-1 legacy (no fingerprint): identical 200/true; other tender 200/true; other lines 409
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1237:17)
+
+    console.log
+      R2-1 soldAt same instant, other offset: 200 then 409
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1260:17)
+
+    console.log
+      R2-3 inserts: ORD-(4):ok | ORD-abc(7):ok | ORD-1e5(7):ok | ORD-12 34(9):ok | (0):ok | ORD-9999999999(44):ok | ORD-8888888888(404):ok
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1332:17)
+
+    console.log
+      R2-3 long numbers: 2000:ok | 5000:FAIL(unique idx) ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "54000", message: "index row size 5048 exceeds btree version 4 m | 8000:FAIL(unique idx) ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "54000", message: "index row size 8048 exceeds btree version 4 m
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1397:17)
+
+    console.log
+      quick-sale HTTP 500: {"statusCode":500,"message":"Internal server error"}
+
+      at post (quick-sale.review.e2e-spec.ts:122:15)
+
+    console.log
+      R2-3 NUMERIC ceiling: insert 131072 nines ok; insert 131073 nines FAIL 22003 numeric overflow; next quick sale in that branch HTTP 500
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1430:17)
+
+    console.log
+      R2-3 restaurant create: HTTP 201 ORD-000015
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1442:17)
+
+    console.log
+      R2-6 second open as "drk-03": refused (Till "drk-03" already has an active session in this branch); expected cash DRK-03 8000, drk-03 null
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1515:17)
+
+    console.log
+      R2-7 Luhn test digits as MoMo externalTransactionId: HTTP 400; stored rows 0; echoed false
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1607:17)
+
+    console.log
+      R2-8 audit failure log: [["ORDER_QUICK_SALE audit write failed {\"orderId\":\"cmy4p7zlk0bikivwoxf91oiiu\",\"orderNumber\":\"ORD-000016\",\"clientSaleId\":\"r2audit-d42d2d\",\"branchId\":\"cmy4p7uka09auivwoec0r4d86\",\"tillCode\":\"DRK-03\",\"error\":\"PrismaClientUnknownRequestError\",\"reason\":\"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \\\"P0001\\\", message: \\\"h1r2 probe: audit insert refused\\\", severity: \\\"ERROR\\\", detail: None, column: None, hin\"}"]]
+
+      at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1646:17)
+
+PASS test/accounting-branch-scoping.e2e-spec.ts
+PASS test/accounting.e2e-spec.ts
+PASS test/accounts-payable.e2e-spec.ts
+PASS test/accounts-receivable.e2e-spec.ts
+PASS test/alerts.e2e-spec.ts
+PASS test/analytics.e2e-spec.ts
+PASS test/app.e2e-spec.ts
+PASS test/attendance.e2e-spec.ts
+PASS test/auth.e2e-spec.ts
+PASS test/bank-rec.e2e-spec.ts
+PASS test/bg1.1-frontline-pin-admin.e2e-spec.ts (6.02 s)
+PASS test/bg2-approvals-and-audit.e2e-spec.ts
+PASS test/bg3-reliability-rollout.e2e-spec.ts
+PASS test/bg4-receipts-surface.e2e-spec.ts
+PASS test/bg4b-pos-order-handoff.e2e-spec.ts
+PASS test/bg5-device-printer-terminal-registry.e2e-spec.ts
+PASS test/bg6-exports-and-downloads.e2e-spec.ts
+PASS test/budget.e2e-spec.ts
+PASS test/control-plane.e2e-spec.ts
+PASS test/dashboards.e2e-spec.ts
+PASS test/discounts.e2e-spec.ts
+PASS test/documents.e2e-spec.ts
+PASS test/e1-review.probes.e2e-spec.ts (6.908 s)
+PASS test/e1-review.writers.e2e-spec.ts
+PASS test/e1f-fixes.e2e-spec.ts
+[31m[Nest] 65800  - [39m26/12/2026, 8:34:47 pm [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmy4p91uz0dolivwoyungu8py: 
+Invalid `prisma.stockMovement.findMany()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/e1f-review-probes.e2e-spec.ts (7.001 s)
+PASS test/e1f-review-writers.e2e-spec.ts
+PASS test/events.e2e-spec.ts
+PASS test/feedback.e2e-spec.ts
+PASS test/floor.e2e-spec.ts
+PASS test/hr.e2e-spec.ts
+PASS test/inventory.e2e-spec.ts
+PASS test/kds.e2e-spec.ts
+PASS test/ledger.e2e-spec.ts
+PASS test/menu.e2e-spec.ts
+PASS test/order-truth.e2e-spec.ts
+PASS test/orders.e2e-spec.ts
+  ● Console
+
+    console.warn
+      No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test
+
+      111 |   it('POST /api/pos/orders — TAKEAWAY with tableId → 400', async () => {
+      112 |     if (!tableId) {
+    > 113 |       console.warn(
+          |               ^
+      114 |         'No tableId available (floor tables empty) — skipping TAKEAWAY+tableId validation test',
+      115 |       );
+      116 |       return;
+
+      at Object.<anonymous> (orders.e2e-spec.ts:113:15)
+
+PASS test/payments.e2e-spec.ts
+PASS test/payroll.e2e-spec.ts
+PASS test/quick-pin.e2e-spec.ts (5.431 s)
+PASS test/recipes.e2e-spec.ts
+PASS test/refunds.e2e-spec.ts
+PASS test/reports.e2e-spec.ts
+PASS test/reservations.e2e-spec.ts
+FAIL test/rf-momo.e2e-spec.ts
+  ● RF mobile money: the provider callback › the same callback delivered twice at once records one payment
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      73 |     // control: at least one delivery was turned into a payment
+      74 |     expect(rows.length).toBeGreaterThanOrEqual(1);
+    > 75 |     expect(rows.length).toBe(1);
+         |                         ^
+      76 |   });
+      77 |
+      78 |   it('a callback for a bill voided meanwhile puts no money on the voided bill', async () => {
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:75:25)
+
+  ● RF mobile money: the provider callback › a callback for a bill voided meanwhile puts no money on the voided bill
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"amount": "20000", "authCode": null, "branchId": "cmy4p9z370fsjivwo0wl2ysmy", "captureMode": "ONLINE_PROVIDER", "cardLast4": null, "cardScheme": null, "changeGiven": null, "createdAt": 2026-12-26T17:35:30.522Z, "enteredById": null, "externalTransactionId": null, "id": "cmy4p9zh60fxjivwogkph3wpn", "metadata": {"paymentIntentId": "cmy4p9zg70fx7ivwo17q8fv5b", "provider": "MTN"}, "method": "MOMO", "momoNetwork": null, "orderId": "cmy4p9zdz0fwpivwoio9dxwig", "orgId": "cmy4i9dt301474za6azreevxw", "payerPhone": "+256700000123", "postedAt": 2026-12-26T17:35:30.522Z, "status": "COMPLETED", "tendered": null, "terminalId": null, "tillCode": null, "transactionId": "7a600bf3-d0dc-463a-bb20-af161006dbad", "updatedAt": 2026-12-26T17:35:30.522Z, "verificationNote": null, "verificationStatus": "NOT_REQUIRED"}]
+
+      88 |     expect(order.status).toBe('VOIDED'); // control
+      89 |     await callback(i.body.externalId, 20000);
+    > 90 |     expect(await momoRows(o.orderId)).toHaveLength(0);
+         |                                       ^
+      91 |   });
+      92 |
+      93 |   it('a phone is never asked for more than is left on the bill', async () => {
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:90:39)
+
+  ● RF mobile money: the provider callback › a phone is never asked for more than is left on the bill
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 201
+
+      94 |     const o = await bill(20000);
+      95 |     const i = await intent(o.orderId, 50000);
+    > 96 |     expect(i.status).toBe(409);
+         |                      ^
+      97 |   });
+      98 | });
+      99 |
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:96:22)
+
+FAIL test/rf-money.e2e-spec.ts
+  ● RF money: one figure, one meaning across the reports › a full refund and a part refund: sales-by-waiter tells the same story as the day and payments-by-method
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 20000
+    Received array: [40000, 15000]
+
+      103 |     // third number that counts a part-refunded bill in full and a fully refunded bill as nothing
+      104 |     const waiterValue = Number(byWaiter.totals.value);
+    > 105 |     expect([taken, taken - refunded]).toContain(waiterValue);
+          |                                       ^
+      106 |   });
+      107 | });
+      108 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:105:39)
+
+  ● RF money: the till expected cash › a refund of a card payment takes no cash out of the drawer (expected cash unchanged)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "80000"
+    Received: "60000"
+
+      126 |     expect(refund.status).toBe('COMPLETED');
+      127 |     // the guest's 20,000 went back to their phone, not out of the drawer
+    > 128 |     expect(await expected(till, cashier)).toBe(before);
+          |                                           ^
+      129 |   });
+      130 |
+      131 |   it('a cash sale refunded in full leaves the drawer at the float: the sale and its refund cancel once', async () => {
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:128:43)
+
+  ● RF money: the till expected cash › a cash sale refunded in full leaves the drawer at the float: the sale and its refund cancel once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 50000
+    Received: 20000
+
+      141 |     expect(p.status).toBe('REFUNDED'); // control: the full refund flipped the payment
+      142 |     // 50,000 float + 30,000 sale − 30,000 handed back = 50,000 (never 20,000)
+    > 143 |     expect(Number(await expected(till, cashier))).toBe(50000);
+          |                                                   ^
+      144 |   });
+      145 | });
+      146 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:143:51)
+
+  ● RF money: a pending mobile-money payment always has a way out › a line cannot be voided below what a pending payment already asks of the bill
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   409
+
+      165 |         .set(v.as(cashier.token))
+      166 |         .send({ reference: `RF-MP-${w.run}` });
+    > 167 |       expect(conf.status).toBeLessThan(300);
+          |                           ^
+      168 |     } else {
+      169 |       expect(vd.status).toBe(409);
+      170 |     }
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:167:27)
+
+  ● RF money: a post-close void shows in the day › a bill voided after it was paid is handed back in the day figures
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10000
+
+      187 |     const voided = Number(after.voidValue) - Number(before.voidValue);
+      188 |     // what the day took less what it handed back or voided is 0 for this bill
+    > 189 |     expect(taken - back - voided).toBe(0);
+          |                                   ^
+      190 |   });
+      191 | });
+      192 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:189:35)
+
+FAIL test/rf-rights.e2e-spec.ts (19.425 s)
+  ● RF print jobs: only the station that took a job says it printed › a chef cannot mark the cashier’s queued bill job PRINTED
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 409]
+
+      43 |     expect(pr.body.job.status).toBe('QUEUED'); // control
+      44 |     const r = await http().post(`/api/print-jobs/${pr.body.job.id}/printed`).set(v.as(chef.token));
+    > 45 |     expect([403, 409]).toContain(r.status);
+         |                        ^
+      46 |     const job = await w.prisma.printJob.findUniqueOrThrow({ where: { id: pr.body.job.id } });
+      47 |     expect(job.status).toBe('QUEUED');
+      48 |   });
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:45:24)
+
+  ● RF print jobs: only the station that took a job says it printed › "print again" of an old bill version never hands the guest a lower total
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "UGX 20,000"
+    Received string:    "<!doctype html>
+    <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Bill BIL-000002 v1</title>
+    <style>
+    @page { size: 80mm auto; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+    body { width: 80mm; padding: 4mm; box-sizing: border-box; font: 12px/1.3 \"Courier New\", Courier, monospace; }
+    div { white-space: pre; overflow: hidden; }
+    .b { font-weight: 700; }
+    </style></head>
+    <body>
+    <div class=\"b\">    Nimbus Restaurant Group</div>
+    <div class=\"b\">     T13 RF rights my4pa56m</div>
+    <div>--------------------------------</div>
+    <div class=\"b\">              BILL</div>
+    <div>Bill                  BIL-000002</div>
+    <div>Version                        1</div>
+    <div>Order                 ORD-000002</div>
+    <div>Table              RFR2-my4pa56m</div>
+    <div>Served by               Amina T.</div>
+    <div>Printed        26 Dec 2026 20:35</div>
+    <div>--------------------------------</div>
+    <div>1 x RF goat stew my4pa56m 10,000</div>
+    <div>--------------------------------</div>
+    <div>Subtotal              UGX 10,000</div>
+    <div class=\"b\">Total                 UGX 10,000</div>
+    <div>Not a receipt</div>
+    <div>--------------------------------</div>
+    </body></html>
+    "
+
+      67 |     // printed again: the document must be the bill as it stands now (20,000), not version 1
+      68 |     const doc = await http().get(again.body.job.html).set(v.as(cashier.token));
+    > 69 |     expect(doc.text).toContain('UGX 20,000');
+         |                      ^
+      70 |   });
+      71 | });
+      72 |
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:69:22)
+
+  ● RF replay: a key whose outcome is unknown tells the device what to do › a key whose first request ended in an unknown error [emulation: FAILED 500 by SQL] answers with a code
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "string"
+    Received: "undefined"
+
+      139 |     const again = await add();
+      140 |     expect(again.status).toBe(409);
+    > 141 |     expect(typeof again.body.code).toBe('string');
+          |                                    ^
+      142 |   });
+      143 | });
+      144 |
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:141:36)
+
+  ● RF requests: an answer always goes through the request › a discount asked on the device, on a bill that then grew, cannot be approved by the old discount route
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0"
+    Received: "30000"
+
+      162 |     expect([404, 403]).not.toContain(old.status);
+      163 |     const order = await w.prisma.order.findUniqueOrThrow({ where: { id: o.orderId } });
+    > 164 |     expect(String(order.discount)).toBe('0');
+          |                                    ^
+      165 |   });
+      166 |
+      167 |   it('a void asked on a line that was then moved to another table is closed as stale, never left waiting', async () => {
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:164:36)
+
+FAIL test/rf-stock.e2e-spec.ts
+  ● RF stock: a line moved by seating, then voided "not made" › 3 sent, 1 moved to another table, the other 2 voided not made: only those 2 come back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 850
+    Received: 1000
+
+      126 |     await settle();
+      127 |     // the moved portion is still on the other table's bill and was cooked: 150 g stays used
+    > 128 |     expect(await level(inv)).toBe(850);
+          |                              ^
+      129 |   });
+      130 | });
+      131 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:128:30)
+
+  ● RF stock: counts › two open counts of one item, each saved at 900 g and closed: the shelf reads 900, not 800
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 900
+    Received: 800
+
+      160 |     // control: at least the first close went through
+      161 |     expect(closes[0].status).toBeLessThan(300);
+    > 162 |     expect(await level(inv)).toBe(900);
+          |                              ^
+      163 |   });
+      164 | });
+      165 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:162:30)
+
+  ● RF stock: one purchase order received twice › a double tap on Receive for the same purchase order adds the delivery once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5000
+    Received: 10000
+
+      186 |     expect(first.status).toBe(201); // control
+      187 |     await receive();
+    > 188 |     expect(await levelAll(inv)).toBe(5000);
+          |                                 ^
+      189 |   });
+      190 | });
+      191 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:188:33)
+
+  ● RF events: one booking cancelled twice at once › frees its seats once: the event never sells more than its capacity afterwards
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: -2
+
+      226 |     expect(res.some((r) => r.status === 200)).toBe(true); // control
+      227 |     const ev = await w.prisma.event.findUniqueOrThrow({ where: { id: e.body.id } });
+    > 228 |     expect(ev.soldCount).toBe(0);
+          |                          ^
+      229 |     // a booking for 4 must not fit into an event of 2
+      230 |     expect((await book(4, 'Okello')).status).toBe(409);
+      231 |   });
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:228:26)
+
+PASS test/rt6-money.e2e-spec.ts
+PASS test/rt6-orders.e2e-spec.ts
+PASS test/rt6-privacy.e2e-spec.ts
+PASS test/rt6-stock.e2e-spec.ts (13.669 s)
+PASS test/rt9-day-close.e2e-spec.ts (6.593 s)
+PASS test/rt9-fixes.e2e-spec.ts
+PASS test/rt9-money.e2e-spec.ts (6.801 s)
+PASS test/rt9-numbers.e2e-spec.ts (7.971 s)
+PASS test/rt9-reports.e2e-spec.ts
+PASS test/rt9-rights.e2e-spec.ts
+PASS test/rt9-stock-alerts.e2e-spec.ts
+PASS test/rt9-stock.e2e-spec.ts (7.03 s)
+PASS test/settings.e2e-spec.ts
+PASS test/shifts-tills.e2e-spec.ts
+PASS test/staff-insights.e2e-spec.ts
+PASS test/support/event-db-guard.e2e-spec.ts
+PASS test/sync.e2e-spec.ts
+PASS test/t13-amina-asks.e2e-spec.ts (6.35 s)
+PASS test/t13-contract.e2e-spec.ts
+PASS test/t13-followups.e2e-spec.ts
+PASS test/t13-line-drops.e2e-spec.ts
+PASS test/t13-numbers.e2e-spec.ts (9.913 s)
+PASS test/t13-phase1.e2e-spec.ts
+PASS test/t13-printing.e2e-spec.ts
+PASS test/t2-busy-friday.e2e-spec.ts (6.997 s)
+PASS test/t2-lamb-chops.e2e-spec.ts (10.427 s)
+  ● Console
+
+    console.log
+      WORKSPACE_MEASURE items=357 bytes=234823 ms=200
+
+      at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
+
+PASS test/t2-starters-mains.e2e-spec.ts (16.243 s)
+PASS test/t6-approvals.e2e-spec.ts (7.856 s)
+PASS test/t6-private.e2e-spec.ts (7.14 s)
+[31m[Nest] 65800  - [39m26/12/2026, 8:38:44 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy4i9dta01494za6lcl81k9z",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy4i9dta01494za6lcl81k9z",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.
+    at wn (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at DayCloseService.report (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/day-close/day-close.service.ts:336:15)
+[31m[Nest] 65800  - [39m26/12/2026, 8:38:44 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy4i9dta01494za6lcl81k9z",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/day-close/day-close.service.ts:336:45
+
+  333 
+  334 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  335 async report(ctx: Ctx, day: string) {
+→ 336   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmy4i9dta01494za6lcl81k9z",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.
+    at wn (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-rf/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at DayCloseService.report (/Users/mosesmazune/Code/nimbus-rf/apps/api/src/modules/day-close/day-close.service.ts:336:15)
+FAIL test/t6-rights-matrix.e2e-spec.ts (15.541 s)
+  ● Every endpoint a screen calls, as every role (T6 phase 2) › the permission guard refuses exactly the roles the matrix says lack the keys
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   "POST /api/menu/items/:id/available as Owner: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Manager: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Supervisor: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Bartender: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Chef: 404 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Owner: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Manager: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Supervisor: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Bartender: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Chef: 400 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Owner: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Manager: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Supervisor: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Bartender: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Chef: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Owner: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Manager: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Supervisor: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Bartender: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Chef: 404 (keys pos:menu:availability:write)",
+    + ]
+
+      260 |       ].join('\n') + '\n',
+      261 |     );
+    > 262 |     expect(wrong).toEqual([]);
+          |                   ^
+      263 |   });
+      264 | });
+      265 |
+
+      at Object.<anonymous> (t6-rights-matrix.e2e-spec.ts:262:19)
+
+PASS test/t6-stock.e2e-spec.ts (6.3 s)
+PASS test/t6-stores.e2e-spec.ts (5.27 s)
+PASS test/t9-burger-cost.e2e-spec.ts
+PASS test/t9-contract.e2e-spec.ts
+PASS test/t9-day-will-not-close.e2e-spec.ts
+PASS test/t9-everything-that-bends.e2e-spec.ts (5.056 s)
+PASS test/t9-mince-runs-out.e2e-spec.ts
+[31m[Nest] 65800  - [39m26/12/2026, 8:39:29 pm [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmy4pf3320xucivwol8e6s52k: 
+Invalid `prisma.inventoryItem.findFirst()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/t9-self-review.e2e-spec.ts (5.877 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 1244 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:253:13)
+
+[31m[Nest] 65800  - [39m26/12/2026, 8:39:34 pm [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for sent lines cmy4pf6mi0y40ivwoqujcmpmo,cmy4pf6n50y45ivwokiqf0yjk,cmy4pf6nq0y4aivwoicaw5cbp,cmy4pf6o80y4fivwoq26pcii3,cmy4pf6op0y4kivwozqr787p3,cmy4pf6p60y4pivwo8q4myxmo,cmy4pf6pr0y4uivwoa99zaazy,cmy4pf6q80y4zivwoxequmfnm: 
+Invalid `prisma.stationStore.findUnique()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/t9-split-then-new-table.e2e-spec.ts
+PASS test/tenancy.e2e-spec.ts
+PASS test/waiter-mvp.e2e-spec.ts
+PASS test/workforce.e2e-spec.ts
+PASS test/bg1-onboarding.e2e-spec.ts (5.127 s)
+
+Summary of all failing tests
+FAIL ./rf-momo.e2e-spec.ts
+  ● RF mobile money: the provider callback › the same callback delivered twice at once records one payment
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      73 |     // control: at least one delivery was turned into a payment
+      74 |     expect(rows.length).toBeGreaterThanOrEqual(1);
+    > 75 |     expect(rows.length).toBe(1);
+         |                         ^
+      76 |   });
+      77 |
+      78 |   it('a callback for a bill voided meanwhile puts no money on the voided bill', async () => {
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:75:25)
+
+  ● RF mobile money: the provider callback › a callback for a bill voided meanwhile puts no money on the voided bill
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"amount": "20000", "authCode": null, "branchId": "cmy4p9z370fsjivwo0wl2ysmy", "captureMode": "ONLINE_PROVIDER", "cardLast4": null, "cardScheme": null, "changeGiven": null, "createdAt": 2026-12-26T17:35:30.522Z, "enteredById": null, "externalTransactionId": null, "id": "cmy4p9zh60fxjivwogkph3wpn", "metadata": {"paymentIntentId": "cmy4p9zg70fx7ivwo17q8fv5b", "provider": "MTN"}, "method": "MOMO", "momoNetwork": null, "orderId": "cmy4p9zdz0fwpivwoio9dxwig", "orgId": "cmy4i9dt301474za6azreevxw", "payerPhone": "+256700000123", "postedAt": 2026-12-26T17:35:30.522Z, "status": "COMPLETED", "tendered": null, "terminalId": null, "tillCode": null, "transactionId": "7a600bf3-d0dc-463a-bb20-af161006dbad", "updatedAt": 2026-12-26T17:35:30.522Z, "verificationNote": null, "verificationStatus": "NOT_REQUIRED"}]
+
+      88 |     expect(order.status).toBe('VOIDED'); // control
+      89 |     await callback(i.body.externalId, 20000);
+    > 90 |     expect(await momoRows(o.orderId)).toHaveLength(0);
+         |                                       ^
+      91 |   });
+      92 |
+      93 |   it('a phone is never asked for more than is left on the bill', async () => {
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:90:39)
+
+  ● RF mobile money: the provider callback › a phone is never asked for more than is left on the bill
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 201
+
+      94 |     const o = await bill(20000);
+      95 |     const i = await intent(o.orderId, 50000);
+    > 96 |     expect(i.status).toBe(409);
+         |                      ^
+      97 |   });
+      98 | });
+      99 |
+
+      at Object.<anonymous> (rf-momo.e2e-spec.ts:96:22)
+
+FAIL ./rf-money.e2e-spec.ts
+  ● RF money: one figure, one meaning across the reports › a full refund and a part refund: sales-by-waiter tells the same story as the day and payments-by-method
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 20000
+    Received array: [40000, 15000]
+
+      103 |     // third number that counts a part-refunded bill in full and a fully refunded bill as nothing
+      104 |     const waiterValue = Number(byWaiter.totals.value);
+    > 105 |     expect([taken, taken - refunded]).toContain(waiterValue);
+          |                                       ^
+      106 |   });
+      107 | });
+      108 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:105:39)
+
+  ● RF money: the till expected cash › a refund of a card payment takes no cash out of the drawer (expected cash unchanged)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "80000"
+    Received: "60000"
+
+      126 |     expect(refund.status).toBe('COMPLETED');
+      127 |     // the guest's 20,000 went back to their phone, not out of the drawer
+    > 128 |     expect(await expected(till, cashier)).toBe(before);
+          |                                           ^
+      129 |   });
+      130 |
+      131 |   it('a cash sale refunded in full leaves the drawer at the float: the sale and its refund cancel once', async () => {
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:128:43)
+
+  ● RF money: the till expected cash › a cash sale refunded in full leaves the drawer at the float: the sale and its refund cancel once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 50000
+    Received: 20000
+
+      141 |     expect(p.status).toBe('REFUNDED'); // control: the full refund flipped the payment
+      142 |     // 50,000 float + 30,000 sale − 30,000 handed back = 50,000 (never 20,000)
+    > 143 |     expect(Number(await expected(till, cashier))).toBe(50000);
+          |                                                   ^
+      144 |   });
+      145 | });
+      146 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:143:51)
+
+  ● RF money: a pending mobile-money payment always has a way out › a line cannot be voided below what a pending payment already asks of the bill
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 300
+    Received:   409
+
+      165 |         .set(v.as(cashier.token))
+      166 |         .send({ reference: `RF-MP-${w.run}` });
+    > 167 |       expect(conf.status).toBeLessThan(300);
+          |                           ^
+      168 |     } else {
+      169 |       expect(vd.status).toBe(409);
+      170 |     }
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:167:27)
+
+  ● RF money: a post-close void shows in the day › a bill voided after it was paid is handed back in the day figures
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10000
+
+      187 |     const voided = Number(after.voidValue) - Number(before.voidValue);
+      188 |     // what the day took less what it handed back or voided is 0 for this bill
+    > 189 |     expect(taken - back - voided).toBe(0);
+          |                                   ^
+      190 |   });
+      191 | });
+      192 |
+
+      at Object.<anonymous> (rf-money.e2e-spec.ts:189:35)
+
+FAIL ./rf-rights.e2e-spec.ts (19.425 s)
+  ● RF print jobs: only the station that took a job says it printed › a chef cannot mark the cashier’s queued bill job PRINTED
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 409]
+
+      43 |     expect(pr.body.job.status).toBe('QUEUED'); // control
+      44 |     const r = await http().post(`/api/print-jobs/${pr.body.job.id}/printed`).set(v.as(chef.token));
+    > 45 |     expect([403, 409]).toContain(r.status);
+         |                        ^
+      46 |     const job = await w.prisma.printJob.findUniqueOrThrow({ where: { id: pr.body.job.id } });
+      47 |     expect(job.status).toBe('QUEUED');
+      48 |   });
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:45:24)
+
+  ● RF print jobs: only the station that took a job says it printed › "print again" of an old bill version never hands the guest a lower total
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "UGX 20,000"
+    Received string:    "<!doctype html>
+    <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Bill BIL-000002 v1</title>
+    <style>
+    @page { size: 80mm auto; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+    body { width: 80mm; padding: 4mm; box-sizing: border-box; font: 12px/1.3 \"Courier New\", Courier, monospace; }
+    div { white-space: pre; overflow: hidden; }
+    .b { font-weight: 700; }
+    </style></head>
+    <body>
+    <div class=\"b\">    Nimbus Restaurant Group</div>
+    <div class=\"b\">     T13 RF rights my4pa56m</div>
+    <div>--------------------------------</div>
+    <div class=\"b\">              BILL</div>
+    <div>Bill                  BIL-000002</div>
+    <div>Version                        1</div>
+    <div>Order                 ORD-000002</div>
+    <div>Table              RFR2-my4pa56m</div>
+    <div>Served by               Amina T.</div>
+    <div>Printed        26 Dec 2026 20:35</div>
+    <div>--------------------------------</div>
+    <div>1 x RF goat stew my4pa56m 10,000</div>
+    <div>--------------------------------</div>
+    <div>Subtotal              UGX 10,000</div>
+    <div class=\"b\">Total                 UGX 10,000</div>
+    <div>Not a receipt</div>
+    <div>--------------------------------</div>
+    </body></html>
+    "
+
+      67 |     // printed again: the document must be the bill as it stands now (20,000), not version 1
+      68 |     const doc = await http().get(again.body.job.html).set(v.as(cashier.token));
+    > 69 |     expect(doc.text).toContain('UGX 20,000');
+         |                      ^
+      70 |   });
+      71 | });
+      72 |
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:69:22)
+
+  ● RF replay: a key whose outcome is unknown tells the device what to do › a key whose first request ended in an unknown error [emulation: FAILED 500 by SQL] answers with a code
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "string"
+    Received: "undefined"
+
+      139 |     const again = await add();
+      140 |     expect(again.status).toBe(409);
+    > 141 |     expect(typeof again.body.code).toBe('string');
+          |                                    ^
+      142 |   });
+      143 | });
+      144 |
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:141:36)
+
+  ● RF requests: an answer always goes through the request › a discount asked on the device, on a bill that then grew, cannot be approved by the old discount route
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0"
+    Received: "30000"
+
+      162 |     expect([404, 403]).not.toContain(old.status);
+      163 |     const order = await w.prisma.order.findUniqueOrThrow({ where: { id: o.orderId } });
+    > 164 |     expect(String(order.discount)).toBe('0');
+          |                                    ^
+      165 |   });
+      166 |
+      167 |   it('a void asked on a line that was then moved to another table is closed as stale, never left waiting', async () => {
+
+      at Object.<anonymous> (rf-rights.e2e-spec.ts:164:36)
+
+FAIL ./rf-stock.e2e-spec.ts
+  ● RF stock: a line moved by seating, then voided "not made" › 3 sent, 1 moved to another table, the other 2 voided not made: only those 2 come back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 850
+    Received: 1000
+
+      126 |     await settle();
+      127 |     // the moved portion is still on the other table's bill and was cooked: 150 g stays used
+    > 128 |     expect(await level(inv)).toBe(850);
+          |                              ^
+      129 |   });
+      130 | });
+      131 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:128:30)
+
+  ● RF stock: counts › two open counts of one item, each saved at 900 g and closed: the shelf reads 900, not 800
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 900
+    Received: 800
+
+      160 |     // control: at least the first close went through
+      161 |     expect(closes[0].status).toBeLessThan(300);
+    > 162 |     expect(await level(inv)).toBe(900);
+          |                              ^
+      163 |   });
+      164 | });
+      165 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:162:30)
+
+  ● RF stock: one purchase order received twice › a double tap on Receive for the same purchase order adds the delivery once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5000
+    Received: 10000
+
+      186 |     expect(first.status).toBe(201); // control
+      187 |     await receive();
+    > 188 |     expect(await levelAll(inv)).toBe(5000);
+          |                                 ^
+      189 |   });
+      190 | });
+      191 |
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:188:33)
+
+  ● RF events: one booking cancelled twice at once › frees its seats once: the event never sells more than its capacity afterwards
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: -2
+
+      226 |     expect(res.some((r) => r.status === 200)).toBe(true); // control
+      227 |     const ev = await w.prisma.event.findUniqueOrThrow({ where: { id: e.body.id } });
+    > 228 |     expect(ev.soldCount).toBe(0);
+          |                          ^
+      229 |     // a booking for 4 must not fit into an event of 2
+      230 |     expect((await book(4, 'Okello')).status).toBe(409);
+      231 |   });
+
+      at Object.<anonymous> (rf-stock.e2e-spec.ts:228:26)
+
+FAIL ./t6-rights-matrix.e2e-spec.ts (15.541 s)
+  ● Every endpoint a screen calls, as every role (T6 phase 2) › the permission guard refuses exactly the roles the matrix says lack the keys
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   "POST /api/menu/items/:id/available as Owner: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Manager: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Supervisor: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Bartender: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/available as Chef: 404 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Owner: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Manager: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Supervisor: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Bartender: 400 (keys pos:menu:availability:write)",
+    +   "PUT /api/menu/items/:id/left as Chef: 400 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Owner: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Manager: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Supervisor: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Bartender: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/sold-out as Chef: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Owner: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Manager: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Supervisor: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Bartender: 404 (keys pos:menu:availability:write)",
+    +   "POST /api/menu/items/:id/we-have-it as Chef: 404 (keys pos:menu:availability:write)",
+    + ]
+
+      260 |       ].join('\n') + '\n',
+      261 |     );
+    > 262 |     expect(wrong).toEqual([]);
+          |                   ^
+      263 |   });
+      264 | });
+      265 |
+
+      at Object.<anonymous> (t6-rights-matrix.e2e-spec.ts:262:19)
+
+
+Test Suites: 5 failed, 1 skipped, 89 passed, 94 of 95 total
+Tests:       17 failed, 6 skipped, 1454 passed, 1477 total
+Snapshots:   0 total
+Time:        377.366 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+loadmaster: #21144 `api-e2e` failed in 6m18s (exit 1; waited 9m58s)

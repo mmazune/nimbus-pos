@@ -1,0 +1,44 @@
+=== probe run 1 part A on 69a695c1 2026-12-26T19:42:03Z
+specs: e2e/t1/ e2e/order/ e2e/t5/
+t8-stack: database nimbus_event_t8_8b7e10fc
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 8860 on :4100, branch cmy4tt4200003e3gb8cqjiu2o
+ReferenceError: exports is not defined in ES module scope
+This file is being treated as an ES module because it has a '.js' file extension and '/Users/mosesmazune/Code/nimbus-t14/node_modules/.pnpm/@phosphor-icons+react@2.1.10_react-dom@18.3.1_react@18.3.1/node_modules/@phosphor-icons/react/package.json' contains "type": "module". To treat it as a CommonJS script, rename it to use the '.cjs' file extension.
+> 1 | import {
+    | ^
+  2 |   ArrowClockwise,
+  3 |   CreditCard,
+  4 |   DeviceMobile,
+pin-scan: 17 PINs, 132 files scanned, 0 found
+exit 1

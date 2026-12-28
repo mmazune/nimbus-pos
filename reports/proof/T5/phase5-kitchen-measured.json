@@ -1,0 +1,98 @@
+{
+  "openChefTickets": 40,
+  "at1920": {
+    "cards": 40,
+    "fullyVisible": 12,
+    "gridScrolls": true,
+    "pageScrolls": false
+  },
+  "kitchen-1920": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 365,
+    "checkedTargets": 89
+  },
+  "kitchen-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 365,
+    "checkedTargets": 89
+  },
+  "done-sheet-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Bring back to Tickets"
+    ],
+    "checkedText": 35,
+    "checkedTargets": 16
+  },
+  "soldout-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 18,
+    "checkedTargets": 11
+  },
+  "set-number-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Set 12 left"
+    ],
+    "checkedText": 28,
+    "checkedTargets": 19
+  },
+  "barTickets": 21,
+  "bar-1280": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Ready"
+    ],
+    "checkedText": 207,
+    "checkedTargets": 48
+  },
+  "kitchenBar": [
+    "Tickets21",
+    "Done",
+    "Sold out",
+    "Store"
+  ]
+}

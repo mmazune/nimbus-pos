@@ -1,0 +1,77 @@
+qrun: `api-e2e` is a short task (usually 23s): starting at once, alongside what is running.
+loadmaster: #21235 `api-e2e` started
+PASS test/e1-review.probes.e2e-spec.ts (16.478 s)
+PASS test/e1-review.writers.e2e-spec.ts
+PASS test/e1f-fixes.e2e-spec.ts
+[31m[Nest] 10013  - [39m26/12/2026, 7:09:41 pm [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmy4sn3ow015hkcdhhqavfhrt: 
+Invalid `prisma.stockMovement.findMany()` invocation:
+
+
+Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
+PASS test/e1f-review-probes.e2e-spec.ts (9.769 s)
+PASS test/e1f-review-writers.e2e-spec.ts
+PASS test/rf-momo.e2e-spec.ts
+PASS test/rf-money.e2e-spec.ts (5.264 s)
+PASS test/rf-rights.e2e-spec.ts (19.945 s)
+PASS test/rf-stock.e2e-spec.ts
+PASS test/rt6-money.e2e-spec.ts
+PASS test/rt6-orders.e2e-spec.ts
+PASS test/rt6-privacy.e2e-spec.ts
+PASS test/rt6-stock.e2e-spec.ts (14.245 s)
+PASS test/rt9-day-close.e2e-spec.ts (7.07 s)
+PASS test/rt9-fixes.e2e-spec.ts
+PASS test/rt9-money.e2e-spec.ts (5.186 s)
+PASS test/rt9-numbers.e2e-spec.ts (8.353 s)
+PASS test/rt9-reports.e2e-spec.ts
+PASS test/rt9-rights.e2e-spec.ts (5.969 s)
+PASS test/rt9-stock-alerts.e2e-spec.ts (5.142 s)
+PASS test/rt9-stock.e2e-spec.ts (9.096 s)
+PASS test/t13-amina-asks.e2e-spec.ts
+PASS test/t13-contract.e2e-spec.ts
+PASS test/t13-followups.e2e-spec.ts
+PASS test/t13-line-drops.e2e-spec.ts
+PASS test/t13-numbers.e2e-spec.ts (16.037 s)
+PASS test/t13-phase1.e2e-spec.ts
+PASS test/t13-printing.e2e-spec.ts
+PASS test/t15-contract.e2e-spec.ts
+PASS test/t15-phase1.e2e-spec.ts (8.887 s)
+PASS test/t15-rf-fixes.e2e-spec.ts
+PASS test/t15-rf-r1r2.e2e-spec.ts
+PASS test/t15-rf-races.e2e-spec.ts
+PASS test/t15-tokens.e2e-spec.ts (10.296 s)
+PASS test/t2-busy-friday.e2e-spec.ts (5.136 s)
+PASS test/t2-lamb-chops.e2e-spec.ts (10.108 s)
+  ● Console
+
+    console.log
+      WORKSPACE_MEASURE items=348 bytes=231001 ms=237
+
+      at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
+
+PASS test/t2-starters-mains.e2e-spec.ts (16.228 s)
+PASS test/t6-approvals.e2e-spec.ts (6.943 s)
+PASS test/t6-private.e2e-spec.ts (6.376 s)
+PASS test/t6-rights-matrix.e2e-spec.ts (24.024 s)
+PASS test/t6-stock.e2e-spec.ts (7.015 s)
+PASS test/t6-stores.e2e-spec.ts (5.782 s)
+PASS test/t9-burger-cost.e2e-spec.ts
+PASS test/t9-contract.e2e-spec.ts
+PASS test/t9-day-will-not-close.e2e-spec.ts
+PASS test/t9-everything-that-bends.e2e-spec.ts
+PASS test/t9-mince-runs-out.e2e-spec.ts (6.641 s)
+PASS test/t9-self-review.e2e-spec.ts (7.748 s)
+  ● Console
+
+    console.log
+      T9 timing: send of 8 tracked lines took 1323 ms
+
+      at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
+
+PASS test/t9-split-then-new-table.e2e-spec.ts
+
+Test Suites: 49 passed, 49 total
+Tests:       388 passed, 388 total
+Snapshots:   0 total
+Time:        322.585 s
+Ran all test suites matching /test\/e1|test\/t2-|test\/t6-|test\/t9-|test\/t13-|test\/rt6|test\/rt9|test\/rf-|test\/t15-/i.
+loadmaster: #21235 `api-e2e` passed in 5m23s (exit 0)

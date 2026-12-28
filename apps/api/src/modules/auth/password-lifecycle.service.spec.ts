@@ -118,14 +118,16 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
     expect(JSON.stringify(auditCall[0])).not.toMatch(/far_/);
   });
 
-  it('exposes the plaintext ONLY when NIMBUS_EXPOSE_RESET_TOKENS=true and not production', async () => {
+  it('T15 2b(c): never returns the plaintext, even with NIMBUS_EXPOSE_RESET_TOKENS=true outside production', async () => {
     process.env.NIMBUS_EXPOSE_RESET_TOKENS = 'true';
     process.env.NODE_ENV = 'test';
     mockActiveSubject();
     mockPrisma.passwordResetToken.count.mockResolvedValue(0);
 
     const result = await service.adminForceReset('user-1', actor, meta);
-    expect(result._devOnlyDeliveryPreview).toMatch(/^far_[0-9a-f]{48}$/);
+    expect(JSON.stringify(result)).not.toMatch(/far_/);
+    expect(Object.keys(result).sort()).toEqual(['expiresAt', 'ok', 'userId']);
+    delete process.env.NIMBUS_EXPOSE_RESET_TOKENS;
   });
 
   it('never exposes the plaintext when NODE_ENV=production even if the dev flag is set', async () => {
@@ -135,7 +137,7 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
     mockPrisma.passwordResetToken.count.mockResolvedValue(0);
 
     const result = await service.adminForceReset('user-1', actor, meta);
-    expect(result._devOnlyDeliveryPreview).toBeUndefined();
+    expect(JSON.stringify(result)).not.toMatch(/far_/);
 
     process.env.NODE_ENV = 'test';
   });

@@ -153,10 +153,9 @@ export function useManagerEmployeeStatus(): ManagerEmployeeStatusSnapshot {
 
 // ── Credential (password) reset — Track B6.7 ────────────────────────────────
 // The trigger mutation's
-// result is read for `expiresAt` ONLY — its raw response may carry a QA-only
-// `_devOnlyDeliveryPreview` field on a non-production API, and
-// `triggerManagerCredentialReset` in staff-api.ts already drops it before it
-// reaches this hook. Nothing here ever holds, threads, or renders a token.
+// result is read for `expiresAt` ONLY; `triggerManagerCredentialReset` in
+// staff-api.ts drops the rest before it reaches this hook. Nothing here ever
+// holds, threads, or renders a token.
 
 export type ManagerCredentialResetSnapshot = {
   statusQuery: UseQueryResult<ManagerCredentialResetStatus>;

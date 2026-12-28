@@ -97,7 +97,11 @@ Every business domain gets:
 
 ### Token Strategy
 
-- **Access token**: JWT HS256, signed with `JWT_ACCESS_SECRET`, default 15 min TTL.
+- **Access token**: JWT signed by a key pair with a key id, never by a shared secret (T15 phase 2b (a), `apps/api/src/modules/auth/token-keys.ts`). ES256 with an EC P-256 key (RS256 with an RSA key is also accepted); the header carries `kid`, and `jwt.strategy.ts` checks each token with the public key its `kid` names, refusing a retired, unknown or missing `kid` or an algorithm that is not that key's. Default TTL 15 min (`JWT_ACCESS_TTL`).
+  - Settings (names only, values in the server's environment): `JWT_SIGNING_KEY` (private PEM), `JWT_SIGNING_KID`, `JWT_VERIFY_KEYS` (JSON `{kid: public PEM}` still trusted), `JWT_RETIRED_KIDS`.
+  - Rotation: sign with the new key and kid, keep the old public key trusted for one access-token lifetime, then remove it or retire its kid.
+  - Outside production with no key set, the API makes a throwaway key pair at start (tests, local runs); production refuses to start without one (`startup-guard.ts`).
+  - The roles and permissions inside a token are its holder's union over every branch; `X-Branch-Id` narrows them to that branch per request (T15 R1), and the web builds its menus from `GET /api/auth/me` for the branch in use (J1).
 - **Refresh token**: 48-byte cryptographic random hex, stored as SHA-256 hash in `RefreshToken` table.
   - Refresh token rotation: each use issues a new token pair and invalidates the old one.
   - Family-based revocation: if a revoked token is reused, the entire token family is revoked to prevent replay.

@@ -1,0 +1,18 @@
+loadmaster: #22299 `j1-suites` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use)
+loadmaster: #22299 `j1-suites` started after waiting 3m07s
+last6r2 run 1 A:   12 skipped
+last6r2 run 1 A:   86 passed (3.9m)
+last6r2 run 1 A: pin-scan: 17 PINs, 132 files scanned, 0 found
+last6r2 run 1 A: exit 0
+last6r2 run 1 B:   20 passed (2.5m)
+last6r2 run 1 B: pin-scan: 17 PINs, 132 files scanned, 0 found
+last6r2 run 1 B: exit 0
+last6r2 run 1 C:   8 passed (1.7m)
+last6r2 run 1 C: pin-scan: 17 PINs, 132 files scanned, 0 found
+last6r2 run 1 C: exit 0
+last6r2 run 1 D:   9 passed (2.1m)
+last6r2 run 1 D:   4 passed (5.1m)
+last6r2 run 1 D: exit 0
+last6r2 run 1 E:   10 passed (1.4m)
+last6r2 run 1 E: exit 0
+loadmaster: #22299 `j1-suites` passed in 18m32s (exit 0; waited 3m07s)

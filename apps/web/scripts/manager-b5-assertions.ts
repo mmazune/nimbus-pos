@@ -1292,7 +1292,8 @@ for (const file of B54_DIR_FILES) {
  * must never read as "nothing happened".
  */
 assert(/C-26/.test(source(`${ACCOUNTING_LIB_DIR}/route-registry.ts`)), "the audit.timeline registry entry names the C-26 finding");
-assert(/C-26/.test(auditTrailSource), "AuditTrailScreen discloses C-26 rather than implying an empty history");
+// T10 (1 Dec 2026, rule 23): the screen states the gap in plain words, not by its finding code (Done-when 4).
+assert(/a known gap/.test(auditTrailSource), "AuditTrailScreen discloses the C-26 gap in plain words rather than implying an empty history");
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 15. TRACK B5.5 — CLOSING (FISCAL PERIODS + PERIOD CLOSE RUNS)
@@ -1386,7 +1387,8 @@ assert(
 
 /** B5.5-F1 (new finding, this pass): FAILED and PENDING are unreachable through the live API — PeriodCloseRunsScreen must say so, not imply every enum member is equally attainable. */
 const periodCloseRunsSource = codeOnly(`${ACCOUNTING_COMPONENT_DIR}/closing/PeriodCloseRunsScreen.tsx`);
-assert(/B5\.5-F1/.test(periodCloseRunsSource), "PeriodCloseRunsScreen discloses the B5.5-F1 finding by name");
+// T10 (1 Dec 2026, rule 23): the fact stays, in plain words; the code is not shown on screen.
+assert(/writes a Failed or\s+Pending row/.test(periodCloseRunsSource), "PeriodCloseRunsScreen discloses the B5.5-F1 fact in plain words");
 assert(
   /FAILED/i.test(periodCloseRunsSource) === false || /never/i.test(periodCloseRunsSource),
   "PeriodCloseRunsScreen's prose does not merely mention FAILED without disclosing it is unreachable",

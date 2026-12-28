@@ -1,0 +1,11 @@
+loadmaster: #21129 `check-ui` started
+
+> nimbus-pos@0.0.0 check:ui /Users/mosesmazune/Code/nimbus-rf
+> node tools/check-ui.mjs
+
+check:ui apps/web/src/components/kit: 39 file(s)
+check:ui apps/web/src/screens: 86 file(s)
+check:ui scanned 125 files with 6 rules; 61 kit colour and type names
+check:ui allowed 0 hit(s) via 0 allow entries
+check:ui green
+loadmaster: #21129 `check-ui` passed in 0.7s (exit 0)

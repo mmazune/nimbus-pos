@@ -2,8 +2,10 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  ForbiddenException,
   BadRequestException,
   Logger,
+  OnModuleInit,
 } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
 import {
@@ -12,11 +14,13 @@ import {
   CashMovementType,
   VarianceStatus,
   PaymentMethod,
+  Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { OpenTillDto, SafeDropDto, ReconcileTillDto } from './dto';
 import { normalizeTillCode } from '../quick-sale/till-code';
+import { ApprovalRequestsService, ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests';
 
 interface BranchContext {
   branchId: string;
@@ -29,12 +33,72 @@ interface RequestMeta {
 }
 
 @Injectable()
-export class TillsService {
+export class TillsService implements OnModuleInit {
   private readonly logger = new Logger(TillsService.name);
+
+  /** T6: what a supervisor's answer to a till over or short does. */
+  onModuleInit() {
+    this.approvals.registerEffect('TILL_VARIANCE', {
+      approve: async (tx, req, approverId) => {
+        // RT6 R6: the person whose drawer it is never signs off its own over or short.
+        const till = await tx.tillSession.findUnique({
+          where: { id: req.subjectId },
+          select: { operatorUserId: true, openedById: true },
+        });
+        if (till && (till.operatorUserId === approverId || till.openedById === approverId)) {
+          throw new ForbiddenException({
+            code: 'OWN_TILL',
+            message: 'Someone other than the till’s own cashier signs its difference',
+          });
+        }
+        const done = await tx.tillSession.updateMany({
+          where: { id: req.subjectId, varianceSignOffRequired: true, varianceSignedOffAt: null },
+          data: {
+            varianceSignedOffById: approverId,
+            varianceSignedOffAt: new Date(),
+            closedAt: new Date(),
+          },
+        });
+        if (done.count !== 1) throw new ConflictException('Till is not waiting for a sign-off');
+      },
+      // Declined: the count is not accepted; the till is open again to be counted once more.
+      // What was counted stays in the audit trail and on the request.
+      decline: async (tx, req, approverId) => {
+        // T13 (RT9 F17): nor declines it (a decline wipes the count and reopens the till).
+        const own = await tx.tillSession.findUnique({
+          where: { id: req.subjectId },
+          select: { operatorUserId: true, openedById: true },
+        });
+        if (own && (own.operatorUserId === approverId || own.openedById === approverId)) {
+          throw new ForbiddenException({
+            code: 'OWN_TILL',
+            message: 'Someone other than the till’s own cashier answers its difference',
+          });
+        }
+        await tx.tillSession.updateMany({
+          where: {
+            id: req.subjectId,
+            varianceSignedOffAt: null,
+            status: TillSessionStatus.RECONCILED,
+          },
+          data: {
+            status: TillSessionStatus.OPEN,
+            countedCash: null,
+            variance: null,
+            varianceStatus: null,
+            reconciledAt: null,
+            closedById: null,
+            varianceSignOffRequired: false,
+          },
+        });
+      },
+    });
+  }
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly approvals: ApprovalRequestsService,
   ) {}
 
   async openTill(userId: string, ctx: BranchContext, dto: OpenTillDto, meta: RequestMeta) {
@@ -189,6 +253,7 @@ export class TillsService {
     ctx: BranchContext,
     dto: ReconcileTillDto,
     meta: RequestMeta,
+    permissions: string[] = [],
   ) {
     const till = await this.prisma.tillSession.findFirst({
       where: {
@@ -231,21 +296,67 @@ export class TillsService {
       );
     }
 
-    const reconciledTill = await this.prisma.tillSession.update({
-      where: { id: till.id },
-      data: {
-        countedCash,
-        expectedCash,
-        variance,
-        varianceStatus,
-        status: TillSessionStatus.RECONCILED,
-        reconciledAt: new Date(),
-        closedById: userId,
-        closedAt: new Date(),
-        notes: dto.varianceReason
-          ? `${till.notes || ''}\nVariance reason: ${dto.varianceReason}`.trim()
-          : dto.notes || till.notes,
-      },
+    // T6 (07-scenarios-and-rules.md, Closing): a small difference passes; above the venue's
+    // limit a supervisor signs. Someone other than the till's own operator who may answer at
+    // supervisor level signs as they count; otherwise the count waits for a sign-off, by a
+    // supervisor's PIN on this device or from Approvals, and climbs to managers after the wait.
+    const settings = await this.prisma.orgSettings.findUnique({
+      where: { orgId: ctx.organizationId },
+      select: { tillVarianceLimit: true },
+    });
+    const limit = new Decimal(settings?.tillVarianceLimit ?? 10000);
+    const overLimit = absVariance.gt(limit);
+    const signsNow =
+      overLimit &&
+      userId !== till.operatorUserId &&
+      (permissions.includes(ANSWER_KEY) || permissions.includes(ANSWER_MANAGER_KEY));
+    const waits = overLimit && !signsNow;
+    const now = new Date();
+
+    const { reconciledTill, request } = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.tillSession.updateMany({
+        where: { id: till.id, status: TillSessionStatus.OPEN },
+        data: {
+          countedCash,
+          expectedCash,
+          variance,
+          varianceStatus,
+          status: TillSessionStatus.RECONCILED,
+          reconciledAt: now,
+          closedById: userId,
+          // A count that waits for a sign-off is not closed until it is signed.
+          closedAt: waits ? null : now,
+          varianceSignOffRequired: overLimit,
+          varianceSignedOffById: signsNow ? userId : null,
+          varianceSignedOffAt: signsNow ? now : null,
+          notes: dto.varianceReason
+            ? `${till.notes || ''}\nVariance reason: ${dto.varianceReason}`.trim()
+            : dto.notes || till.notes,
+        },
+      });
+      if (claimed.count !== 1) {
+        throw new ConflictException('Reconciliation only allowed on an OPEN till session');
+      }
+      const request = waits
+        ? await this.approvals.open(tx, ctx, {
+            kind: 'TILL_VARIANCE',
+            level: 'SUPERVISOR',
+            subjectType: 'TillSession',
+            subjectId: till.id,
+            summary: `Till ${till.tillCode} ${varianceStatus === VarianceStatus.SHORT ? 'short' : 'over'} by ${absVariance.toFixed(0)}`,
+            amount: variance,
+            payload: {
+              tillCode: till.tillCode,
+              expectedCash: expectedCash.toString(),
+              countedCash: countedCash.toString(),
+              limit: limit.toString(),
+              reason: dto.varianceReason ?? null,
+            },
+            requestedById: userId,
+          })
+        : null;
+      const reconciledTill = await tx.tillSession.findUniqueOrThrow({ where: { id: till.id } });
+      return { reconciledTill, request };
     });
 
     await this.audit.log({
@@ -283,7 +394,17 @@ export class TillsService {
       });
     }
 
-    return reconciledTill;
+    return {
+      ...reconciledTill,
+      signOff: overLimit
+        ? {
+            required: true,
+            limit: limit.toString(),
+            signedOffById: reconciledTill.varianceSignedOffById,
+            approvalRequestId: request?.id ?? null,
+          }
+        : { required: false },
+    };
   }
 
   async getActiveTill(userId: string, ctx: BranchContext) {
@@ -382,25 +503,30 @@ export class TillsService {
     const timeStart = till.openedAt;
     const timeEnd = till.closedAt || new Date();
 
-    // Cash payments in this branch during till window
+    // EV-20: with several tills in one branch, each till counts its own cash. A payment
+    // with no till code (the restaurant flow) is still counted, exactly as before.
+    // H1F: quick sales store the till code trimmed and upper-cased, so the session's code
+    // is matched in that form too (the code as opened still matches, as before).
+    const onThisTill: Prisma.PaymentWhereInput = {
+      branchId: ctx.branchId,
+      orgId: ctx.organizationId,
+      method: PaymentMethod.CASH,
+      OR: [
+        {
+          tillCode: {
+            in: Array.from(new Set([till.tillCode, normalizeTillCode(till.tillCode)])),
+          },
+        },
+        { tillCode: null },
+      ],
+    };
+
+    // Cash taken on this till during its window. RF B4: a cash payment refunded since (now
+    // REFUNDED) was still taken into the drawer; its refund is subtracted below, once.
     const cashPayments = await this.prisma.payment.findMany({
       where: {
-        branchId: ctx.branchId,
-        orgId: ctx.organizationId,
-        method: PaymentMethod.CASH,
-        status: 'COMPLETED',
-        // EV-20: with several tills in one branch, each till counts its own cash. A payment
-        // with no till code (the restaurant flow) is still counted, exactly as before.
-        // H1F: quick sales store the till code trimmed and upper-cased, so the session's code
-        // is matched in that form too (the code as opened still matches, as before).
-        OR: [
-          {
-            tillCode: {
-              in: Array.from(new Set([till.tillCode, normalizeTillCode(till.tillCode)])),
-            },
-          },
-          { tillCode: null },
-        ],
+        ...onThisTill,
+        status: { in: ['COMPLETED', 'REFUNDED'] },
         createdAt: { gte: timeStart, lte: timeEnd },
       },
     });
@@ -441,14 +567,16 @@ export class TillsService {
       }
     }
 
-    // Completed refunds in this branch during the till period
-    // Note: This counts all refund amounts. In a future milestone, filter by cash-method refunds only.
+    // Completed refunds during the till period that took cash out of THIS drawer: refunds of
+    // cash payments taken on this till (RF B4). A mobile-money or card refund never leaves
+    // the drawer, and another till's cash refund is that till's.
     const refunds = await this.prisma.refund.findMany({
       where: {
         branchId: ctx.branchId,
         orgId: ctx.organizationId,
         status: 'COMPLETED',
         createdAt: { gte: timeStart, lte: timeEnd },
+        payment: onThisTill,
       },
     });
 

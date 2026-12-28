@@ -1,0 +1,129 @@
+{
+  "Supervisor-Team 390x844 · actions off screen": [],
+  "Supervisor-Team 390x844 · controls hit-tested": 15,
+  "Supervisor-Team 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 37,
+    "checkedTargets": 17
+  },
+  "Supervisor-Team move 390x844 · actions off screen": [],
+  "Supervisor-Team move 390x844 · controls hit-tested": 21,
+  "Supervisor-Team move 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Move 1 table to Felix T."
+    ],
+    "checkedText": 34,
+    "checkedTargets": 21
+  },
+  "moved": {
+    "table": "V03",
+    "to": "Felix T."
+  },
+  "Supervisor-Me 390x844 · actions off screen": [],
+  "Supervisor-Me 390x844 · controls hit-tested": 8,
+  "Supervisor-Me 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Log out"
+    ],
+    "checkedText": 27,
+    "checkedTargets": 10
+  },
+  "Booking-New 390x844 · actions off screen": [],
+  "Booking-New 390x844 · controls hit-tested": 9,
+  "Booking-New 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Create booking"
+    ],
+    "checkedText": 50,
+    "checkedTargets": 28
+  },
+  "Booking-Edit 390x844 · actions off screen": [],
+  "Booking-Edit 390x844 · controls hit-tested": 4,
+  "Booking-Edit 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Confirm booking"
+    ],
+    "checkedText": 50,
+    "checkedTargets": 24
+  },
+  "Booking-Cancel 390x844 · actions off screen": [],
+  "Booking-Cancel 390x844 · controls hit-tested": 4,
+  "Booking-Cancel 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Cancel booking"
+    ],
+    "checkedText": 47,
+    "checkedTargets": 24
+  },
+  "Booking-Attention 390x844 · actions off screen": [],
+  "Booking-Attention 390x844 · controls hit-tested": 13,
+  "Booking-Attention 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 13
+  },
+  "Booking-No-Show 390x844": "no late booking on the venue at this hour",
+  "Booking-History 390x844 · actions off screen": [],
+  "Booking-History 390x844 · controls hit-tested": 13,
+  "Booking-History 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 23,
+    "checkedTargets": 13
+  }
+}

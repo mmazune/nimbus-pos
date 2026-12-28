@@ -3,6 +3,17 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../common/prisma';
+import { keyForHeader, tokenKeys } from './token-keys';
+
+/** The token's header, read without trusting it (only to pick the key that checks it). */
+function decodeHeader(raw: string): { kid?: unknown; alg?: unknown } | null {
+  try {
+    const part = raw.split('.')[0];
+    return JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
 
 export interface JwtPayload {
   sub: string;
@@ -22,17 +33,45 @@ export interface JwtPayload {
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
-    configService: ConfigService,
+    _configService: ConfigService,
     private readonly prisma: PrismaService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_ACCESS_SECRET', 'nimbus-dev-access-secret'),
-    });
+      // T15 2b(a): only the key pairs' algorithms; the key is the one the token's kid names, and
+      // a retired, unknown or missing kid (or an algorithm that is not that key's) is refused.
+      algorithms: ['ES256', 'RS256'],
+      // T15 (RF R1): validate reads the request, for the branch it names.
+      passReqToCallback: true,
+      secretOrKeyProvider: (
+        _req: unknown,
+        rawJwtToken: string,
+        done: (err: unknown, key?: unknown) => void,
+      ) => {
+        const header = decodeHeader(rawJwtToken);
+        const k = keyForHeader(tokenKeys(), header);
+        if ('refused' in k) return done(new UnauthorizedException(k.refused));
+        return done(null, k.key);
+      },
+    } as any);
   }
 
-  async validate(payload: JwtPayload) {
+  /** A branch's organisation never changes, so it is remembered once read. */
+  private readonly branchOrg = new Map<string, string | null>();
+
+  private async orgOfBranch(branchId: string): Promise<string | null> {
+    if (this.branchOrg.has(branchId)) return this.branchOrg.get(branchId)!;
+    const b = await this.prisma.branch.findUnique({
+      where: { id: branchId },
+      select: { organizationId: true },
+    });
+    const org = b?.organizationId ?? null;
+    if (org) this.branchOrg.set(branchId, org);
+    return org;
+  }
+
+  async validate(req: { headers?: Record<string, unknown> }, payload: JwtPayload) {
     const session = await this.prisma.session.findUnique({
       where: { jti: payload.jti },
       include: {
@@ -74,11 +113,32 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     let roles = payload.roles ?? [];
     let permissions = payload.permissions ?? [];
 
-    if (roles.length === 0 || permissions.length === 0) {
+    // T15 (RF R1): a request for a branch carries the rights held in that branch, not the union
+    // of every branch in the token. A role with no organisation or branch applies everywhere, as
+    // before (RT6 R10); one scoped to another branch or organisation does not apply here. So a
+    // Waiter in branch A who is a Supervisor in branch B is a Waiter in A, for the permission
+    // guard and for the waiter-only rules alike. An unknown branch keeps the token's list: the
+    // branch guard refuses it.
+    const rawBranch = req?.headers?.['x-branch-id'];
+    const branchId = typeof rawBranch === 'string' && rawBranch ? rawBranch : null;
+    const orgId = branchId ? await this.orgOfBranch(branchId) : null;
+    const scoped = !!(branchId && orgId);
+
+    if (scoped || roles.length === 0 || permissions.length === 0) {
       const authzUser = await this.prisma.user.findUnique({
         where: { id: payload.sub },
         include: {
           userRoles: {
+            ...(scoped
+              ? {
+                  where: {
+                    AND: [
+                      { OR: [{ orgId: null }, { orgId: orgId! }] },
+                      { OR: [{ branchId: null }, { branchId: branchId! }] },
+                    ],
+                  },
+                }
+              : {}),
             include: {
               role: {
                 include: {

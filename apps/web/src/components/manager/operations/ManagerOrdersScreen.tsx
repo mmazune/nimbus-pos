@@ -169,7 +169,7 @@ export function ManagerOrdersScreen() {
           // `/pos/orders` has NO text-search parameter (verified against
           // ListOrdersQueryDto), so the box hosts chips and the filter menu and
           // omits the input entirely rather than greying one out.
-          emptyHint: "This endpoint has no text search — filter by status or service.",
+          emptyHint: "Filter by status or service.",
           filterChips: (
             <>
               {status ? (
@@ -237,7 +237,7 @@ export function ManagerOrdersScreen() {
       />
 
       <p className="text-xs leading-5 text-text-muted">
-        The totals row sums the {rows.length} orders on this page only — this endpoint returns no
+        The totals row sums the {rows.length} orders on this page only; the system returns no
         branch or day aggregate, so no wider total is shown here. Day totals live on Reports.
       </p>
     </ManagerContentShell>

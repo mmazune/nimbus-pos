@@ -1,0 +1,46 @@
+qrun: `j1-browser` is a short task (usually 2 min): starting at once, alongside what is running.
+loadmaster: #21618 `j1-browser` started
+t8-stack: database nimbus_event_j1_2d64afd7
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 17388 on :4400, branch cmy5df1f000038kkp92gqbw4j
+
+Running 6 tests using 1 worker
+
+[1/6] [vp-1440x900] › e2e/order/waiter.spec.ts:146:5 › race: a double tap on Send makes one order and one ticket round
+[2/6] [vp-1440x900] › e2e/order/waiter.spec.ts:171:5 › race: two waiters send on the same free table at once; one bill is made, the other waiter is told
+[3/6] [vp-1440x900] › e2e/order/waiter.spec.ts:146:5 › race: a double tap on Send makes one order and one ticket round
+[4/6] [vp-1440x900] › e2e/order/waiter.spec.ts:171:5 › race: two waiters send on the same free table at once; one bill is made, the other waiter is told
+[5/6] [vp-1440x900] › e2e/order/waiter.spec.ts:146:5 › race: a double tap on Send makes one order and one ticket round
+[6/6] [vp-1440x900] › e2e/order/waiter.spec.ts:171:5 › race: two waiters send on the same free table at once; one bill is made, the other waiter is told
+  6 passed (32.8s)
+loadmaster: #21618 `j1-browser` passed in 1m14s (exit 0)

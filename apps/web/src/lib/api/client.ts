@@ -132,6 +132,21 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
   }
 }
 
+/**
+ * T14 phase 4: every answer from the API (or its absence) tells the screens whether the line is
+ * up. The "Not connected" bar and the held-order sender listen for `nimbus-line`.
+ */
+export const LINE_EVENT = "nimbus-line";
+let lineUp = true;
+function lineSignal(up: boolean) {
+  if (typeof window === "undefined" || up === lineUp) return;
+  lineUp = up;
+  window.dispatchEvent(new CustomEvent(LINE_EVENT, { detail: { up, at: Date.now() } }));
+}
+export function isLineUp() {
+  return lineUp;
+}
+
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -173,6 +188,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     }
 
     const webOrigin = typeof window === "undefined" ? "this app" : window.location.origin;
+    lineSignal(false);
     throw new ApiError({
       status: 0,
       code: "NETWORK_ERROR",
@@ -180,6 +196,9 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       details: { url, cause: error instanceof Error ? error.message : String(error) },
     });
   }
+
+  // A gateway that cannot reach the API answers 502–504: the line is down as far as the screen goes.
+  lineSignal(response.status < 502 || response.status > 504);
 
   if (response.status === 204) {
     return undefined as T;

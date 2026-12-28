@@ -1,0 +1,27 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #21459 `api-e2e` started
+PASS test/j1-join.e2e-spec.ts (15.33 s)
+  RF S16 strict (J1): a mobile-money refund is done only when its reference is typed
+    ✓ without a reference it stays PENDING, is listed in Money to send back, and completes when the reference is typed (653 ms)
+    ✓ with its reference a mobile-money refund is COMPLETED at once; a cash refund is unchanged (476 ms)
+  S1 way out (J1): stopping a pending payment says why it cannot when it is not pending
+    ✓ a second stop is refused with PAYMENT_NOT_PENDING (279 ms)
+  T14 asked (J1 phase 3): CreateRefundDto.amount accepts a string
+    ✓ a refund of "2500" (a decimal string) is taken as 2,500 exactly (231 ms)
+  T14 asked (J1 phase 3): a print job carries its bill number, version and total
+    ✓ the queue shows which bill the paper was, its version and its total (153 ms)
+  T14 asked (J1 phase 3): a second open order on an occupied table is refused unless it is a second bill
+    ✓ a new order on a table with an open bill answers 409 TABLE_HAS_OPEN_ORDER; a split onto a second bill still works (222 ms)
+  T14 asked (J1 phase 3): a reservation's day is the branch's business day
+    ✓ a booking at 01:30 belongs to the business day before (the day ends at 05:00) (110 ms)
+  T14 asked (J1 phase 3): the seating moves and split take an Idempotency-Key
+    ✓ moving a table twice with one key moves it once and answers the second as the first (151 ms)
+    ✓ a split by guest sent twice with one key splits once (118 ms)
+    ✓ a refund sent twice with one key refunds once (190 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        15.595 s
+Ran all test suites matching /j1-join/i.
+loadmaster: #21459 `api-e2e` passed in 16s (exit 0)

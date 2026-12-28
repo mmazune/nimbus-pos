@@ -1,0 +1,14 @@
+qrun: `api-e2e` is a short task (usually 24s): starting at once, alongside what is running.
+loadmaster: #21058 `api-e2e` started
+PASS test/t15-rf-races.e2e-spec.ts (16.281 s)
+  RF S9: sends at once never take the shelves in opposite orders
+    ✓ 10 sends at once of two dishes that share two items in opposite recipe order: all sent, every gram written in the send [race] (3536 ms)
+  RF S15: the "not made" give-back is part of the void
+    ✓ the SALE_REVERSAL row is written by the same transaction as the void [code: one transaction id] (307 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        16.619 s
+Ran all test suites matching /t15-rf-races/i.
+loadmaster: #21058 `api-e2e` passed in 18s (exit 0)

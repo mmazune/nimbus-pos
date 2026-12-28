@@ -1,5 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Prisma } from '@prisma/client';
+import {
+  VENUE_STOCK_MODE_CHANGED,
+  VenueStockModeChangedEvent,
+} from '../stock/venue-stock-mode.event';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import {
@@ -22,6 +27,9 @@ export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    // T15 phase 1 (a): tells stock that the venue's mode changed. Optional so the unit specs
+    // that build this service alone keep working; the app always has it.
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   /**
@@ -68,7 +76,7 @@ export class SettingsService {
 
   async updateSettings(userId: string, dto: UpdateOrgSettingsDto, meta: RequestMeta) {
     const orgId = await this.resolveOrgId(userId);
-    await this.getOrCreateSettings(orgId);
+    const before = await this.getOrCreateSettings(orgId);
 
     const data: Prisma.OrgSettingsUpdateInput = {};
 
@@ -79,6 +87,19 @@ export class SettingsService {
     if (dto.reservationHoldMinutes !== undefined)
       data.reservationHoldMinutes = dto.reservationHoldMinutes;
     if (dto.receiptFooter !== undefined) data.receiptFooter = dto.receiptFooter;
+    // T13 phase 4
+    if (dto.receiptHeader !== undefined) data.receiptHeader = dto.receiptHeader;
+    if (dto.approvalClimbMinutes !== undefined)
+      data.approvalClimbMinutes = dto.approvalClimbMinutes;
+    if (dto.tillVarianceLimit !== undefined)
+      data.tillVarianceLimit = new Prisma.Decimal(dto.tillVarianceLimit);
+    if (dto.businessDayEndsHour !== undefined) data.businessDayEndsHour = dto.businessDayEndsHour;
+    if (dto.stockAvailabilityMode !== undefined)
+      data.stockAvailabilityMode = dto.stockAvailabilityMode;
+    if (dto.openItemCap !== undefined) data.openItemCap = new Prisma.Decimal(dto.openItemCap);
+    if (dto.serviceChargePct !== undefined)
+      data.serviceChargePct = new Prisma.Decimal(dto.serviceChargePct);
+    if (dto.tipsAtPayment !== undefined) data.tipsAtPayment = dto.tipsAtPayment;
     if (dto.metadata !== undefined) data.metadata = dto.metadata as Prisma.InputJsonValue;
     if (dto.anomalyThresholds !== undefined)
       data.anomalyThresholds = dto.anomalyThresholds as Prisma.InputJsonValue;
@@ -112,6 +133,20 @@ export class SettingsService {
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });
+
+    // T15 phase 1 (a): a venue-wide switch raises and clears the sold-out and low alerts of
+    // every item that follows the venue's mode before this answer returns (as PUT stock-mode
+    // does for one item). An alert never breaks the change that caused it: the listener
+    // catches its own errors. Sent whenever the field is sent, even unchanged: with two
+    // managers switching at once, the last evaluation (they run one at a time) then always
+    // reads the mode that won.
+    if (dto.stockAvailabilityMode !== undefined) {
+      await this.events?.emitAsync(VENUE_STOCK_MODE_CHANGED, {
+        orgId,
+        from: before?.stockAvailabilityMode ?? null,
+        to: updated.stockAvailabilityMode,
+      } satisfies VenueStockModeChangedEvent);
+    }
 
     return updated;
   }

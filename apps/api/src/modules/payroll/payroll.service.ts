@@ -15,6 +15,9 @@ import {
   ListPayRunsQueryDto,
 } from './dto';
 import { Prisma } from '@prisma/client';
+import { COLLEAGUE_EMPLOYEE_SELECT, SAFE_USER_SELECT } from '../../common/projection/people';
+import { rightsHere } from '../../common/auth/rights-here';
+import { PAYROLL_AMOUNTS_RIGHT } from './pay-privacy';
 
 @Injectable()
 export class PayrollService {
@@ -22,6 +25,12 @@ export class PayrollService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
   ) {}
+
+  /** R29: does this person see what others are paid here (the payroll right)? */
+  async seesPay(ctx: { branchId: string; organizationId: string }, userId: string) {
+    const { permissions } = await rightsHere(this.prisma, userId, ctx);
+    return permissions.includes(PAYROLL_AMOUNTS_RIGHT);
+  }
 
   // ── Pay Components ──
 
@@ -119,7 +128,7 @@ export class PayrollService {
         notes: dto.notes,
         createdById: userId,
       },
-      include: { employee: true, payComponent: true },
+      include: { employee: { select: COLLEAGUE_EMPLOYEE_SELECT }, payComponent: true },
     });
 
     await this.audit.log({
@@ -130,7 +139,7 @@ export class PayrollService {
       metadata: {
         employeeId: dto.employeeId,
         adjustmentType: dto.adjustmentType,
-        amount: dto.amount,
+        // R29 (T15): no pay amounts in the audit trail, which a manager reads; the row holds it.
         orgId,
         branchId,
         ...auditMeta,
@@ -157,7 +166,11 @@ export class PayrollService {
     const [data, total] = await Promise.all([
       this.prisma.payrollAdjustment.findMany({
         where,
-        include: { employee: true, payComponent: true, createdBy: true },
+        include: {
+          employee: { select: COLLEAGUE_EMPLOYEE_SELECT },
+          payComponent: true,
+          createdBy: { select: SAFE_USER_SELECT },
+        },
         orderBy: { createdAt: 'desc' },
         skip: Number(query.skip) || 0,
         take: Number(query.take) || 50,
@@ -372,7 +385,7 @@ export class PayrollService {
 
       return tx.payRun.findUnique({
         where: { id: run.id },
-        include: { paySlips: { include: { employee: true } } },
+        include: { paySlips: { include: { employee: { select: COLLEAGUE_EMPLOYEE_SELECT } } } },
       });
     });
 
@@ -386,8 +399,7 @@ export class PayrollService {
         periodStart: dto.periodStart,
         periodEnd: dto.periodEnd,
         employeeCount: employees.length,
-        grossTotal: runGrossTotal.toString(),
-        netTotal: runNetTotal.toString(),
+        // R29 (T15): no pay amounts in the audit trail, which a manager reads; the run holds them.
         orgId,
         branchId,
         ...auditMeta,
@@ -429,7 +441,7 @@ export class PayrollService {
           approvedAt: new Date(),
           notes: dto.notes ?? existing.notes,
         },
-        include: { paySlips: { include: { employee: true } } },
+        include: { paySlips: { include: { employee: { select: COLLEAGUE_EMPLOYEE_SELECT } } } },
       });
 
       // Freeze payslips to FINAL
@@ -502,7 +514,7 @@ export class PayrollService {
           postingPayload,
           notes: dto.notes ?? existing.notes,
         },
-        include: { paySlips: { include: { employee: true } } },
+        include: { paySlips: { include: { employee: { select: COLLEAGUE_EMPLOYEE_SELECT } } } },
       });
 
       // Mark all payslips as PAID
@@ -521,8 +533,8 @@ export class PayrollService {
       entityId: record.id,
       metadata: {
         name: record.name,
-        grossTotal: existing.grossTotal.toString(),
-        netTotal: existing.netTotal.toString(),
+        // R29 (T15): no pay amounts in the audit trail, which a manager reads; the run holds them.
+        employeeCount: existing.employeeCount,
         orgId,
         branchId,
         ...auditMeta,
@@ -540,10 +552,13 @@ export class PayrollService {
     const payRun = await this.prisma.payRun.findFirst({
       where: { id, orgId, branchId },
       include: {
-        paySlips: { include: { employee: true }, orderBy: { createdAt: 'asc' } },
-        builtBy: true,
-        approvedBy: true,
-        paidBy: true,
+        paySlips: {
+          include: { employee: { select: COLLEAGUE_EMPLOYEE_SELECT } },
+          orderBy: { createdAt: 'asc' },
+        },
+        builtBy: { select: SAFE_USER_SELECT },
+        approvedBy: { select: SAFE_USER_SELECT },
+        paidBy: { select: SAFE_USER_SELECT },
       },
     });
     if (!payRun) {
@@ -564,9 +579,9 @@ export class PayrollService {
       this.prisma.payRun.findMany({
         where,
         include: {
-          builtBy: true,
-          approvedBy: true,
-          paidBy: true,
+          builtBy: { select: SAFE_USER_SELECT },
+          approvedBy: { select: SAFE_USER_SELECT },
+          paidBy: { select: SAFE_USER_SELECT },
           _count: { select: { paySlips: true } },
         },
         orderBy: { createdAt: 'desc' },
@@ -586,7 +601,7 @@ export class PayrollService {
 
     const paySlip = await this.prisma.paySlip.findFirst({
       where: { id, orgId, branchId },
-      include: { employee: true, payRun: true },
+      include: { employee: { select: COLLEAGUE_EMPLOYEE_SELECT }, payRun: true },
     });
     if (!paySlip) {
       throw new NotFoundException(`Pay slip "${id}" not found`);
@@ -607,7 +622,7 @@ export class PayrollService {
     const [data, total] = await Promise.all([
       this.prisma.paySlip.findMany({
         where,
-        include: { employee: true, payRun: true },
+        include: { employee: { select: COLLEAGUE_EMPLOYEE_SELECT }, payRun: true },
         orderBy: { createdAt: 'desc' },
         skip: Number(query.skip) || 0,
         take: Number(query.take) || 50,
@@ -616,5 +631,68 @@ export class PayrollService {
     ]);
 
     return { data, total };
+  }
+
+  // ── Own pay slips (T6) ──
+  //
+  // Every employee sees their own slips, and only those: the employee is found by the caller's
+  // user id, never by a query parameter. The branch-wide list above needs
+  // pos:payroll:slips:read, which waiter, cashier and supervisor do not hold (R14).
+
+  private async ownEmployeeId(ctx: { organizationId: string }, userId: string) {
+    const employee = await this.prisma.employee.findFirst({
+      where: { userId, orgId: ctx.organizationId },
+      select: { id: true },
+    });
+    return employee?.id ?? null;
+  }
+
+  async listOwnPaySlips(
+    ctx: { branchId: string; organizationId: string },
+    userId: string,
+    query: { skip?: number; take?: number },
+  ) {
+    const employeeId = await this.ownEmployeeId(ctx, userId);
+    if (!employeeId) return { data: [], total: 0 };
+    const where: Prisma.PaySlipWhereInput = { orgId: ctx.organizationId, employeeId };
+    const take = Math.min(Math.max(Number(query.take) || 50, 1), 100);
+    const [data, total] = await Promise.all([
+      this.prisma.paySlip.findMany({
+        where,
+        include: {
+          employee: { select: COLLEAGUE_EMPLOYEE_SELECT },
+          payRun: {
+            select: { id: true, periodStart: true, periodEnd: true, status: true, paidAt: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: Number(query.skip) || 0,
+        take,
+      }),
+      this.prisma.paySlip.count({ where }),
+    ]);
+    return { data, total };
+  }
+
+  async getOwnPaySlip(
+    ctx: { branchId: string; organizationId: string },
+    userId: string,
+    id: string,
+  ) {
+    const employeeId = await this.ownEmployeeId(ctx, userId);
+    const slip = employeeId
+      ? await this.prisma.paySlip.findFirst({
+          where: { id, orgId: ctx.organizationId, employeeId },
+          include: {
+            employee: { select: COLLEAGUE_EMPLOYEE_SELECT },
+            payRun: {
+              select: { id: true, periodStart: true, periodEnd: true, status: true, paidAt: true },
+            },
+          },
+        })
+      : null;
+    // Someone else's slip and a missing slip answer the same, so an id cannot be probed.
+    if (!slip) throw new NotFoundException(`Pay slip "${id}" not found`);
+    return slip;
   }
 }

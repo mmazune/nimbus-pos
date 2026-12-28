@@ -121,7 +121,7 @@ export function BankStatementsScreen() {
           </>
         }
         search={{
-          emptyHint: "This endpoint has no text search — filter by status.",
+          emptyHint: "Filter by status.",
           filterChips: status ? (
             <ManagerFilterChip label={titleCaseAccountingStatus(status)} onClear={() => patchQuery({ status: null })} />
           ) : null,
@@ -155,7 +155,7 @@ export function BankStatementsScreen() {
           label={unpaginatedCountLabel(totalCount, "statements")}
         />{" "}
         {status
-          ? `The status filter is applied in the browser over the complete branch result — this endpoint accepts no server-side status parameter.`
+          ? `The status filter is applied in the browser over the complete branch result — the list is filtered on this screen.`
           : null}
       </p>
     </ManagerContentShell>

@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../../common/prisma';
 import { PasswordLifecycleService } from '../auth/password-lifecycle.service';
 import { FrontlineStaffOnboardingService } from './frontline-staff-onboarding.service';
+import { assertActorCoversTarget } from '../../common/auth/covers-target';
 
 interface RequestMeta {
   ipAddress?: string;
@@ -81,6 +82,28 @@ export class EmployeeCredentialResetService {
       employee.userId!,
       { id: actorUserId, branchId: ctx.branchId },
       { ...meta, employeeId: employee.id },
+    );
+  }
+
+  /**
+   * T15 2b(c): the reset finished on a venue till of this branch, with the person there typing
+   * the new password. Spends the person's live reset or first-login token (409 if none).
+   */
+  async completeOnTill(
+    actorUserId: string,
+    ctx: { organizationId: string; branchId: string },
+    employeeId: string,
+    newPassword: string,
+    meta: RequestMeta & { deviceSessionId?: string | null } = {},
+  ) {
+    const employee = await this.loadEmployeeForBranch(employeeId, ctx);
+    await this.assertPasswordLoginAccount(employee.userId!);
+    await assertActorCoversTarget(this.prisma, actorUserId, employee.userId!, ctx);
+    return this.passwordLifecycle.completeOnTill(
+      employee.userId!,
+      { id: actorUserId, branchId: ctx.branchId },
+      newPassword,
+      meta,
     );
   }
 

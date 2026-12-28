@@ -1,0 +1,95 @@
+{
+  "Store-Requests 1280x800 · actions off screen": [],
+  "Store-Requests 1280x800 · controls hit-tested": 7,
+  "Store-Requests 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 11,
+    "checkedTargets": 7
+  },
+  "Store-Stock 1280x800 · actions off screen": [],
+  "Store-Stock 1280x800 · controls hit-tested": 17,
+  "Store-Stock 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Save the levels"
+    ],
+    "checkedText": 32,
+    "checkedTargets": 17
+  },
+  "Take-Out-Terminal 1280x800 · actions off screen": [],
+  "Take-Out-Terminal 1280x800 · controls hit-tested": 11,
+  "Take-Out-Terminal 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Take out 0.5 kg"
+    ],
+    "checkedText": 46,
+    "checkedTargets": 28
+  },
+  "Store-Receive 1280x800 · actions off screen": [],
+  "Store-Receive 1280x800 · controls hit-tested": 12,
+  "Store-Receive 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Receive 1 line"
+    ],
+    "checkedText": 17,
+    "checkedTargets": 12
+  },
+  "tomatoes": 9500,
+  "Store-Count start 1280x800 · actions off screen": [],
+  "Store-Count start 1280x800 · controls hit-tested": 10,
+  "Store-Count start 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [
+      "Count the Main store"
+    ],
+    "checkedText": 15,
+    "checkedTargets": 10
+  },
+  "To-Buy 1280x800 · actions off screen": [],
+  "To-Buy 1280x800 · controls hit-tested": 8,
+  "To-Buy 1280x800": {
+    "viewport": "1280x800",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 15,
+    "checkedTargets": 8
+  }
+}

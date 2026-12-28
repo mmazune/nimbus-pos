@@ -1,0 +1,22 @@
+loadmaster: #22287 `j1-suites` started
+t12fix run 1 E:   10 passed (1.9m)
+t12fix run 1 E: exit 0
+t12fix run 2 E:   10 passed (1.8m)
+t12fix run 2 E: exit 0
+t12fix run 3 E:   10 passed (1.7m)
+t12fix run 3 E: exit 0
+t12fix run 4 E:   10 passed (1.8m)
+t12fix run 4 E: exit 0
+t12fix run 5 E:   10 passed (1.5m)
+t12fix run 5 E: exit 0
+t12fix run 6 E:   10 passed (1.4m)
+t12fix run 6 E: exit 0
+t12fix run 7 E:   10 passed (1.4m)
+t12fix run 7 E: exit 0
+t12fix run 8 E:   10 passed (1.4m)
+t12fix run 8 E: exit 0
+t12fix run 9 E:   10 passed (1.4m)
+t12fix run 9 E: exit 0
+t12fix run 10 E:   10 passed (1.5m)
+t12fix run 10 E: exit 0
+loadmaster: #22287 `j1-suites` passed in 22m48s (exit 0)

@@ -1,0 +1,3 @@
+loadmaster: #22072 `j1-suites` started
+loadmaster: `j1-suites` exited, but processes it started are still running in its process group (process group 58132: 58244 `node`); its slot stays taken until they exit
+loadmaster: #22072 `j1-suites` was killed by SIGTERM in 6.6s (exit 143)

@@ -1,0 +1,5 @@
+loadmaster: #20945 `rf-web-rebuild` is waiting (weight 2, 6 jobs ahead) for 2 cores (3 of 3 in use); running: #20939 `test-e2e` for 16s
+loadmaster: #20945 `rf-web-rebuild` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #20945 `rf-web-rebuild` has waited 8m00s; `loadmaster status` says what for
+loadmaster: #20945 `rf-web-rebuild` gave up after waiting 10m00s (1 job ahead) for 2 cores (3 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run rf-web-rebuild` again from /Users/mosesmazune/Code/nimbus-rf within 120s: it resumes its place in line

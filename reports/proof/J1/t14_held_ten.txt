@@ -1,0 +1,281 @@
+qrun: `j1-browser` is a short task (usually 2 min): starting at once, alongside what is running.
+loadmaster: #21623 `j1-browser` started
+t8-stack: database nimbus_event_j1_a0e5989e
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 25108 on :4400, branch cmy5e1u9o00038qgke0lqsd6h
+
+Running 40 tests using 1 worker
+
+[1/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[2/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[3/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[4/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[5/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[6/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[7/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[8/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[9/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[10/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[11/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[12/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[13/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[14/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[15/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[16/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[17/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[18/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[19/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[20/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[21/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[22/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[23/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+[24/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[25/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[26/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+[27/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+  1) [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+
+    Error: no free table
+
+      55 |   const busy = new Set(open.map((o) => o.tableId));
+      56 |   const t = tables.filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && prefix.test(x.label)).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 57 |   if (!t) throw new Error("no free table");
+         |                 ^
+      58 |   used.add(t.id);
+      59 |   return t;
+      60 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:57:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:154:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat6/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat6/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat6/error-context.md
+
+
+[28/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[29/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+[30/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+  2) [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order 
+
+    Error: no free table
+
+      44 |     .filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && /^[MT]\d/.test(x.label))
+      45 |     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 46 |   if (!t) throw new Error("no free table");
+         |                 ^
+      47 |   used.add(t.id);
+      48 |   return t;
+      49 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:46:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:349:17
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-a-held-8fca5--not-sent-as-a-second-order-vp-1440x900-repeat7/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-a-held-8fca5--not-sent-as-a-second-order-vp-1440x900-repeat7/error-context.md
+
+
+[31/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+  3) [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+
+    Error: no free table
+
+      55 |   const busy = new Set(open.map((o) => o.tableId));
+      56 |   const t = tables.filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && prefix.test(x.label)).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 57 |   if (!t) throw new Error("no free table");
+         |                 ^
+      58 |   used.add(t.id);
+      59 |   return t;
+      60 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:57:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:154:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat7/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat7/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat7/error-context.md
+
+
+[32/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[33/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+  4) [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back 
+
+    Error: no free table
+
+      44 |     .filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && /^[MT]\d/.test(x.label))
+      45 |     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 46 |   if (!t) throw new Error("no free table");
+         |                 ^
+      47 |   used.add(t.id);
+      48 |   return t;
+      49 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:46:17)
+        at sentOrder (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:55:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:298:32
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-the-li-8cfbd--once-when-the-line-is-back-vp-1440x900-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-the-li-8cfbd--once-when-the-line-is-back-vp-1440x900-repeat8/error-context.md
+
+
+[34/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+  5) [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order 
+
+    Error: no free table
+
+      44 |     .filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && /^[MT]\d/.test(x.label))
+      45 |     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 46 |   if (!t) throw new Error("no free table");
+         |                 ^
+      47 |   used.add(t.id);
+      48 |   return t;
+      49 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:46:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:349:17
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-a-held-8fca5--not-sent-as-a-second-order-vp-1440x900-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-a-held-8fca5--not-sent-as-a-second-order-vp-1440x900-repeat8/error-context.md
+
+
+[35/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+  6) [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+
+    Error: no free table
+
+      55 |   const busy = new Set(open.map((o) => o.tableId));
+      56 |   const t = tables.filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && prefix.test(x.label)).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 57 |   if (!t) throw new Error("no free table");
+         |                 ^
+      58 |   used.add(t.id);
+      59 |   return t;
+      60 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:57:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:154:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat8/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat8/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat8/error-context.md
+
+
+[36/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+[37/40] [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back
+  7) [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back 
+
+    Error: no free table
+
+      44 |     .filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && /^[MT]\d/.test(x.label))
+      45 |     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 46 |   if (!t) throw new Error("no free table");
+         |                 ^
+      47 |   used.add(t.id);
+      48 |   return t;
+      49 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:46:17)
+        at sentOrder (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:55:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:298:32
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-the-li-8cfbd--once-when-the-line-is-back-vp-1440x900-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-the-li-8cfbd--once-when-the-line-is-back-vp-1440x900-repeat9/error-context.md
+
+
+[38/40] [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order
+  8) [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order 
+
+    Error: no free table
+
+      44 |     .filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && /^[MT]\d/.test(x.label))
+      45 |     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 46 |   if (!t) throw new Error("no free table");
+         |                 ^
+      47 |   used.add(t.id);
+      48 |   return t;
+      49 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:46:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/screens.spec.ts:349:17
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-a-held-8fca5--not-sent-as-a-second-order-vp-1440x900-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-screens-phase-4-a-held-8fca5--not-sent-as-a-second-order-vp-1440x900-repeat9/error-context.md
+
+
+[39/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey
+  9) [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+
+    Error: no free table
+
+      55 |   const busy = new Set(open.map((o) => o.tableId));
+      56 |   const t = tables.filter((x) => x.status === "AVAILABLE" && !busy.has(x.id) && !used.has(x.id) && prefix.test(x.label)).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))[0];
+    > 57 |   if (!t) throw new Error("no free table");
+         |                 ^
+      58 |   used.add(t.id);
+      59 |   return t;
+      60 | }
+        at freeTable (/Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:57:17)
+        at /Users/mosesmazune/Code/nimbus-j1/apps/web/e2e/t14/whole-night.spec.ts:154:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat9/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat9/error-context.md
+
+    Error Context: e2e/.evidence/test-output/t14-whole-night-2-orders-i-837c3-dish-runs-out-and-goes-grey-vp-1440x900-repeat9/error-context.md
+
+
+[40/40] [vp-1440x900] › e2e/t14/whole-night.spec.ts:263:5 › 6. the line drops during a send; the order is held, and sent once when the line is back: one ticket
+  9 failed
+    [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order 
+    [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back 
+    [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order 
+    [vp-1440x900] › e2e/t14/screens.spec.ts:293:5 › phase 4: the line drops; the order is held on the terminal, the tile says Held, and it is sent once when the line is back 
+    [vp-1440x900] › e2e/t14/screens.spec.ts:346:5 › phase 4: a held order for a free table that another terminal opened meanwhile is not sent as a second order 
+    [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+    [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+    [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+    [vp-1440x900] › e2e/t14/whole-night.spec.ts:149:5 › 2. orders in rounds: a starter now, a main held and fired; a dish runs out and goes grey 
+  4 did not run
+  27 passed (4.4m)
+loadmaster: #21623 `j1-browser` failed in 5m04s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-j1/20261227T051331Z-j1-browser.log

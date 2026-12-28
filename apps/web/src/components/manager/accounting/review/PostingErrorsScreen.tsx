@@ -114,7 +114,7 @@ export function PostingErrorsScreen() {
       title="Posting errors"
       routeKey="accounting.postingErrors"
       search={{
-        emptyHint: "This endpoint has no text search — filter by status.",
+        emptyHint: "Filter by status.",
         filterChips: status ? (
           <ManagerFilterChip label={titleCaseAccountingStatus(status)} onClear={() => patchQuery({ status: null })} />
         ) : null,
@@ -291,8 +291,8 @@ function PostingErrorDetailPanel({
         title={dialog === "resolve" ? "Resolve posting error" : "Dismiss posting error"}
         consequence={
           dialog === "resolve"
-            ? "Marks this posting error RESOLVED. This cannot be undone through this API."
-            : "Marks this posting error DISMISSED. This cannot be undone through this API."
+            ? "Marks this posting error resolved. This cannot be undone."
+            : "Marks this posting error dismissed. This cannot be undone."
         }
         tone={dialog === "resolve" ? "info" : "warning"}
         confirmLabel={dialog === "resolve" ? "Resolve" : "Dismiss"}

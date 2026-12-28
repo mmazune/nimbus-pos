@@ -1,0 +1,127 @@
+=== p1first run 1 part B on 6a77cef1 2026-12-26T14:59:30Z
+specs: e2e/t8/
+t8-stack: database nimbus_event_t8_1e393b08
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 88898 on :4100, branch cmy4jq3s10003fcqxwnln7qsf
+Running 20 tests using 1 worker
+[1/20] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+[2/20] [vp-1440x900] › e2e/t8/chains.spec.ts:195:5 › A burger takes 150 g of mince, through the screens
+[3/20] [vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[4/20] [vp-1440x900] › e2e/t8/kitchen.spec.ts:18:5 › kitchen and bar screens: bar, Done with bring back, Sold out with set a number, the opening list
+[5/20] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 1280x800: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+  1) [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 1280x800: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^Mobile money/ })
+      82 |
+      83 |     // Share 1 by mobile money, by the code from the guest's message.
+    > 84 |     await page.getByRole("button", { name: /^Mobile money/ }).click();
+         |                                                               ^
+      85 |     await expect(page.locator("[data-order-shares]")).toBeVisible();
+      86 |     await page.locator("[data-order-shares]").getByRole("button", { name: /^Share 1/ }).click();
+      87 |     await page.getByLabel(/Code from the guest/).fill(`MM${Date.now().toString().slice(-7)}`);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-pay-paying-at-1280x800--812b7--card-paid-with-the-receipt-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-pay-paying-at-1280x800--812b7--card-paid-with-the-receipt-vp-1440x900/error-context.md
+[6/20] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 390x844: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+  2) [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 390x844: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^Mobile money/ })
+      82 |
+      83 |     // Share 1 by mobile money, by the code from the guest's message.
+    > 84 |     await page.getByRole("button", { name: /^Mobile money/ }).click();
+         |                                                               ^
+      85 |     await expect(page.locator("[data-order-shares]")).toBeVisible();
+      86 |     await page.locator("[data-order-shares]").getByRole("button", { name: /^Share 1/ }).click();
+      87 |     await page.getByLabel(/Code from the guest/).fill(`MM${Date.now().toString().slice(-7)}`);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-pay-paying-at-390x844-b-74a7e--card-paid-with-the-receipt-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-pay-paying-at-390x844-b-74a7e--card-paid-with-the-receipt-vp-1440x900/error-context.md
+[7/20] [vp-1440x900] › e2e/t8/rights.spec.ts:59:5 › Done-when 2: every touch role sees exactly the order buttons the server allows it
+  3) [vp-1440x900] › e2e/t8/rights.spec.ts:59:5 › Done-when 2: every touch role sees exactly the order buttons the server allows it 
+    Error: waiter on own: REQUEST_VOID_LINE is allowed but not shown
+    expect(received).toContain(expected) // indexOf
+    Expected value: "REQUEST_VOID_LINE"
+    Received array: ["ADD_ITEMS", "DISCOUNT", "PRINT_BILL"]
+      108 |       for (const a of drawn) {
+      109 |         if (a === "SEND") continue; // nothing unsent on these bills
+    > 110 |         expect(shown, `${role} on ${state}: ${a} is allowed but not shown`).toContain(a);
+          |                                                                             ^
+      111 |       }
+      112 |       await page.keyboard.press("Escape");
+      113 |     }
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-rights-Done-when-2-ever-d3c93-uttons-the-server-allows-it-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-rights-Done-when-2-ever-d3c93-uttons-the-server-allows-it-vp-1440x900/error-context.md
+[8/20] [vp-1440x900] › e2e/t8/shift.spec.ts:49:5 › A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shift started, a table opened
+[9/20] [vp-1440x900] › e2e/t8/shift.spec.ts:163:5 › phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the Floor before the shift, the cashier's Floor, a named tab
+[10/20] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 1280x800: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[11/20] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 390x844: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[12/20] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 1280x800: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+[13/20] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 390x844: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+[14/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[15/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+[16/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:176:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
+[17/20] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens
+[18/20] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:114:5 › Mince runs out, through the screens, on two terminals at once
+[19/20] [vp-1440x900] › e2e/t8/till.spec.ts:27:5 › a till UGX 20,000 short waits; after a reload it still waits; the supervisor signs with a PIN on the cashier's terminal
+[20/20] [vp-1440x900] › e2e/t8/till.spec.ts:68:5 › a second short count waits in Approvals; the supervisor declines it there and the till opens again
+  4) [vp-1440x900] › e2e/t8/till.spec.ts:68:5 › a second short count waits in Approvals; the supervisor declines it there and the till opens again 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('[data-approval="request:cmy4juacu00ypf5okbh2vc7ub"]').getByRole('button', { name: 'Decline' })
+      82 |   // T14: a request is a row of the list; Approve and Decline are in its panel (drawing Supervisor-Approvals).
+      83 |   await card.getByRole("button").first().click();
+    > 84 |   await page.locator(`[data-approval="request:${r.signOff.approvalRequestId}"]`).getByRole("button", { name: "Decline" }).click();
+         |                                                                                                                           ^
+      85 |   await expect(page.getByText("Till difference declined.")).toBeVisible();
+      86 |   const after = await api<Json>((await as("manager1")).token, "GET", `/tills/${tillId}`);
+      87 |   expect(after.status).toBe("OPEN");
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-till-a-second-short-cou-bc028-re-and-the-till-opens-again-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-till-a-second-short-cou-bc028-re-and-the-till-opens-again-vp-1440x900/error-context.md
+  4 failed
+    [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 1280x800: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt 
+    [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 390x844: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt 
+    [vp-1440x900] › e2e/t8/rights.spec.ts:59:5 › Done-when 2: every touch role sees exactly the order buttons the server allows it 
+    [vp-1440x900] › e2e/t8/till.spec.ts:68:5 › a second short count waits in Approvals; the supervisor declines it there and the till opens again 
+  16 passed (3.4m)
+pin-scan: 17 PINs, 136 files scanned, 0 found
+exit 1

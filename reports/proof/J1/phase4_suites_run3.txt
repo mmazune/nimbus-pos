@@ -1,0 +1,19 @@
+loadmaster: #22038 `j1-suites` is waiting (weight 2, 3 jobs ahead) for 2 cores (2 of 3 in use); running: #22032 `test` for 0.0s
+loadmaster: #22038 `j1-suites` started after waiting 2m31s
+final3r3 run 1 A:   12 skipped
+final3r3 run 1 A:   86 passed (6.8m)
+final3r3 run 1 A: pin-scan: 17 PINs, 132 files scanned, 0 found
+final3r3 run 1 A: exit 0
+final3r3 run 1 B:   1 failed
+final3r3 run 1 B:   19 passed (4.6m)
+final3r3 run 1 B: pin-scan: 17 PINs, 133 files scanned, 0 found
+final3r3 run 1 B: exit 1
+final3r3 run 1 C:   8 passed (2.8m)
+final3r3 run 1 C: pin-scan: 17 PINs, 132 files scanned, 0 found
+final3r3 run 1 C: exit 0
+final3r3 run 1 D:   9 passed (2.7m)
+final3r3 run 1 D:   4 passed (5.7m)
+final3r3 run 1 D: exit 0
+final3r3 run 1 E:   10 passed (2.0m)
+final3r3 run 1 E: exit 0
+loadmaster: #22038 `j1-suites` failed in 33m47s (exit 1; waited 2m31s)

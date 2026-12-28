@@ -1,0 +1,42 @@
+loadmaster: #21469 `j1-probe` is waiting (weight 1, 1 job ahead) for 1 core (3 of 3 in use); running: #21463 `api-e2e` for 1m04s, #21468 `lint-eslint` for 42s (usually 1m11s)
+qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
+loadmaster: #21469 `j1-probe` started after waiting 1m04s
+t8-stack: database nimbus_event_j1_338db132
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-j1/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 60186 on :4400, branch cmy57inlt0003dzrsylp0uopp
+burger soldAs=(not in the answer)
+used-against-sold on 2026-12-27: mince recipesSay=(no row) leftTheStore=(no row) (base units, g)
+finding: the burger is not tracked (soldAs not set); the report's mince row before: none
+after tracking: mince recipesSay=378 leftTheStore=378 (g)
+FINDING PROVEN: untracked on the demo venue (0, no row); tracked, the recipe and the report say 378 g
+loadmaster: #21469 `j1-probe` passed in 1m08s (exit 0; waited 1m04s)

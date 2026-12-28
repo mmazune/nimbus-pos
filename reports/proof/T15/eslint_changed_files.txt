@@ -1,0 +1,294 @@
+qrun: `api-eslint` is a small check (usually 9s): fast lane, starting at once.
+loadmaster: #21122 `api-eslint` started
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/auth/auth.module.ts
+  23:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/auth/auth.service.ts
+  256:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/auth/jwt.strategy.ts
+  57:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/auth/password-lifecycle.service.spec.ts
+  63:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/auth/quick-pin.service.spec.ts
+   13:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   33:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   33:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  248:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  321:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  390:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  429:57  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  446:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  466:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  491:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  519:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/auth/quick-pin.service.ts
+   57:59  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  160:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  200:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  200:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  209:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  235:79  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  398:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  642:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/auth/token-keys.ts
+  122:85  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/bg3-reliability/bg3-reliability.service.ts
+  154:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  180:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/client-onboarding/client-onboarding.service.spec.ts
+  170:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  195:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  212:79  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  226:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  230:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  235:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  239:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  253:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  264:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  289:84  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  306:82  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  323:75  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  331:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  362:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  378:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  397:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  414:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  426:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/discounts/discounts.service.spec.ts
+  16:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  17:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/events/events.service.spec.ts
+   41:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   42:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  629:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  630:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/events/events.service.ts
+   915:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1042:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/hr/frontline-staff-onboarding.service.ts
+  104:83  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  123:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  291:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/hr/hr.controller.ts
+   62:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   81:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   94:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  106:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  122:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  136:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  154:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  177:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  187:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  201:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  217:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  233:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  248:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  263:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  290:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  307:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/money-exceptions/money-exceptions.controller.ts
+  84:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/orders/orders.service.ts
+   281:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   422:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   423:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   481:54  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   482:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1904:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/payments/payments.service.spec.ts
+   22:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   23:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   24:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   25:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   43:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   61:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   80:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  189:65  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  266:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  316:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/payroll/payroll.controller.ts
+   35:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   58:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   74:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   93:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  109:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  125:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  156:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  168:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  182:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  195:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  211:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  228:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/payroll/payroll.service.ts
+  266:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  574:54  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/printing/printing.service.ts
+  170:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  255:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  438:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  476:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  541:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/refunds/refunds.service.spec.ts
+   18:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   19:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   20:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   59:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  106:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  110:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  128:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  132:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  152:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  156:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  260:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  260:74  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  274:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  312:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/reservations/reservations.service.spec.ts
+  53:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  54:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  94:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/reservations/reservations.service.ts
+  770:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  951:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/settings/settings.service.ts
+  132:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/stock/report-book.service.ts
+   710:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   933:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   969:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1027:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1042:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1062:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1064:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1065:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1140:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1164:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1164:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1268:74  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/stock/stores.controller.ts
+  210:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/stock/stores.count-close.spec.ts
+  64:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  64:59  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  64:70  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  64:84  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  70:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  70:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  79:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  79:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/src/modules/stock/stores.service.ts
+  630:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  967:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  971:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/bg1-onboarding.e2e-spec.ts
+   87:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  108:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  207:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/rt6-privacy.e2e-spec.ts
+   66:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  113:77  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  129:82  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/rt9-rights.e2e-spec.ts
+  37:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  40:76  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  84:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  99:80  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t13-numbers.e2e-spec.ts
+  37:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  56:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  57:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t15-contract.e2e-spec.ts
+  134:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t15-phase1.e2e-spec.ts
+   26:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  108:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  113:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  223:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  224:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  323:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  327:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  334:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  335:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  352:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  352:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  397:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  436:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  501:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  504:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  511:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  522:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  548:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  549:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t15-rf-r1r2.e2e-spec.ts
+  45:95  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  73:77  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  76:77  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  89:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  95:84  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t15-rf-races.e2e-spec.ts
+  86:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  87:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t6-private.e2e-spec.ts
+   87:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  104:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  153:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  170:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t6-stores.e2e-spec.ts
+   35:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   89:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   93:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  208:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  287:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  324:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  457:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t15/apps/api/test/t9-self-review.e2e-spec.ts
+  119:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  177:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 210 problems (0 errors, 210 warnings)
+
+loadmaster: #21122 `api-eslint` passed in 9.6s (exit 0)

@@ -1,0 +1,1807 @@
+loadmaster: #20942 `db-seed` is waiting (weight 1, 4 jobs ahead) for 1 core (3 of 3 in use); running: #20936 `api-build` for 0.7s (usually 22s), #20939 `test-e2e` for 0.0s
+loadmaster: #20942 `db-seed` started after waiting 1m27s
+
+> nimbus-pos@0.0.0 db:seed /Users/mosesmazune/Code/nimbus-rf
+> pnpm --filter @nimbus-pos/db db:seed
+
+
+> @nimbus-pos/db@0.1.0 db:seed /Users/mosesmazune/Code/nimbus-rf/packages/db
+> ts-node --project tsconfig.seed.json prisma/seed.ts
+
+
+🌱 Nimbus POS — Seed Runner
+
+── AppConfig ──
+  ✅ AppConfig "app.name" created
+  ✅ AppConfig "app.version" created
+  ✅ AppConfig "app.milestone" created
+   Created: 3, Skipped: 0
+
+── Roles ──
+  ✅ Role "Owner" created
+  ✅ Role "Manager" created
+  ✅ Role "Accountant" created
+  ✅ Role "Supervisor" created
+  ✅ Role "Cashier" created
+  ✅ Role "Chef" created
+  ✅ Role "Waiter" created
+  ✅ Role "Bartender" created
+  ✅ Role "Procurement" created
+  ✅ Role "Stock Manager" created
+  ✅ Role "Event Manager" created
+   Created: 11, Skipped: 0
+
+── Permissions ──
+  ✅ Permission "identity:user:read" created
+  ✅ Permission "identity:user:write" created
+  ✅ Permission "identity:session:read" created
+  ✅ Permission "identity:session:revoke" created
+  ✅ Permission "identity:access-matrix:read" created
+  ✅ Permission "identity:access-matrix:write" created
+  ✅ Permission "tenancy:org:read" created
+  ✅ Permission "tenancy:org:write" created
+  ✅ Permission "tenancy:branch:read" created
+  ✅ Permission "tenancy:branch:write" created
+  ✅ Permission "tenancy:membership:manage" created
+  ✅ Permission "tenancy:settings:manage" created
+  ✅ Permission "pos:floor:read" created
+  ✅ Permission "pos:floor:write" created
+  ✅ Permission "pos:table:read" created
+  ✅ Permission "pos:table:write" created
+  ✅ Permission "pos:menu:read" created
+  ✅ Permission "pos:menu:write" created
+  ✅ Permission "pos:menu:availability:write" created
+  ✅ Permission "pos:tax:read" created
+  ✅ Permission "pos:tax:write" created
+  ✅ Permission "pos:recipe:read" created
+  ✅ Permission "pos:recipe:write" created
+  ✅ Permission "pos:cost:read" created
+  ✅ Permission "pos:inventory:read" created
+  ✅ Permission "pos:inventory:write" created
+  ✅ Permission "pos:inventory:adjust" created
+  ✅ Permission "pos:orders:read" created
+  ✅ Permission "pos:orders:write" created
+  ✅ Permission "pos:orders:close" created
+  ✅ Permission "pos:orders:void" created
+  ✅ Permission "pos:kds:read" created
+  ✅ Permission "pos:kds:write" created
+  ✅ Permission "pos:kds:sla:write" created
+  ✅ Permission "pos:discount:request" created
+  ✅ Permission "pos:discount:approve" created
+  ✅ Permission "pos:discount:read" created
+  ✅ Permission "pos:payment:create" created
+  ✅ Permission "pos:payment:close" created
+  ✅ Permission "pos:payment:intent" created
+  ✅ Permission "pos:payment:read" created
+  ✅ Permission "pos:payment:manual-reference" created
+  ✅ Permission "pos:payment:cancel" created
+  ✅ Permission "pos:payment:override" created
+  ✅ Permission "pos:refund:create" created
+  ✅ Permission "pos:refund:approve" created
+  ✅ Permission "pos:refund:read" created
+  ✅ Permission "pos:void:postclose" created
+  ✅ Permission "pos:shift:open" created
+  ✅ Permission "pos:shift:close" created
+  ✅ Permission "pos:shift:read" created
+  ✅ Permission "pos:till:open" created
+  ✅ Permission "pos:till:reconcile" created
+  ✅ Permission "pos:till:safe-drop" created
+  ✅ Permission "pos:till:read" created
+  ✅ Permission "pos:reservation:create" created
+  ✅ Permission "pos:reservation:read" created
+  ✅ Permission "pos:reservation:confirm" created
+  ✅ Permission "pos:reservation:seat" created
+  ✅ Permission "pos:reservation:cancel" created
+  ✅ Permission "pos:reservation:no-show" created
+  ✅ Permission "pos:reservation:deposit:record" created
+  ✅ Permission "pos:reservation:deposit:read" created
+  ✅ Permission "pos:reservation:update" created
+  ✅ Permission "pos:reservation:table:assign" created
+  ✅ Permission "pos:event:create" created
+  ✅ Permission "pos:event:read" created
+  ✅ Permission "pos:event:update" created
+  ✅ Permission "pos:event:publish" created
+  ✅ Permission "pos:event:close" created
+  ✅ Permission "pos:event:booking:create" created
+  ✅ Permission "pos:event:booking:read" created
+  ✅ Permission "pos:event:booking:cancel" created
+  ✅ Permission "pos:event:ticket:issue" created
+  ✅ Permission "pos:event:ticket:read" created
+  ✅ Permission "pos:event:checkin" created
+  ✅ Permission "pos:event:portal:read" created
+  ✅ Permission "pos:analytics:anomalies:read" created
+  ✅ Permission "pos:analytics:anomaly-rules:create" created
+  ✅ Permission "pos:analytics:anomaly-rules:update" created
+  ✅ Permission "pos:analytics:anomalies:acknowledge" created
+  ✅ Permission "pos:analytics:risk-dashboard:read" created
+  ✅ Permission "pos:analytics:anomalies:recalculate" created
+  ✅ Permission "pos:analytics:thresholds:read" created
+  ✅ Permission "pos:analytics:thresholds:update" created
+  ✅ Permission "pos:dash:owner:read" created
+  ✅ Permission "pos:dash:manager:read" created
+  ✅ Permission "pos:dash:today-summary:read" created
+  ✅ Permission "pos:dash:stream:read" created
+  ✅ Permission "pos:dash:kpi:refresh" created
+  ✅ Permission "pos:reports:shift-end:generate" created
+  ✅ Permission "pos:reports:daily-sales:generate" created
+  ✅ Permission "pos:reports:payment-mix:generate" created
+  ✅ Permission "pos:reports:top-items:generate" created
+  ✅ Permission "pos:reports:stock-variance:generate" created
+  ✅ Permission "pos:reports:anomaly-summary:generate" created
+  ✅ Permission "pos:reports:reservation-summary:generate" created
+  ✅ Permission "pos:reports:event-summary:generate" created
+  ✅ Permission "pos:reports:exports:read" created
+  ✅ Permission "pos:reports:exports:download" created
+  ✅ Permission "pos:reports:history:read" created
+  ✅ Permission "pos:reports:sales-by-category:generate" created
+  ✅ Permission "pos:reports:sales-by-hour:generate" created
+  ✅ Permission "pos:reports:discounts:generate" created
+  ✅ Permission "pos:reports:voids:generate" created
+  ✅ Permission "pos:reports:refunds:generate" created
+  ✅ Permission "pos:reports:cash-variance:generate" created
+  ✅ Permission "pos:reports:cash-movements:generate" created
+  ✅ Permission "pos:reports:wastage:generate" created
+  ✅ Permission "pos:reports:low-stock:generate" created
+  ✅ Permission "pos:reports:reservations:generate" created
+  ✅ Permission "pos:reports:events:generate" created
+  ✅ Permission "pos:reports:staff-operations:generate" created
+  ✅ Permission "pos:reports:catalog:read" created
+  ✅ Permission "pos:feedback:read" created
+  ✅ Permission "pos:feedback:request:create" created
+  ✅ Permission "pos:feedback:tag" created
+  ✅ Permission "pos:feedback:acknowledge" created
+  ✅ Permission "pos:feedback:resolve" created
+  ✅ Permission "pos:feedback:nps:read" created
+  ✅ Permission "pos:feedback:request:cancel" created
+  ✅ Permission "pos:feedback:public:token:read" created
+  ✅ Permission "pos:feedback:analytics:read" created
+  ✅ Permission "pos:documents:upload" created
+  ✅ Permission "pos:documents:read" created
+  ✅ Permission "pos:documents:download" created
+  ✅ Permission "pos:documents:delete" created
+  ✅ Permission "pos:documents:link" created
+  ✅ Permission "pos:documents:metadata:update" created
+  ✅ Permission "pos:documents:storage-config:read" created
+  ✅ Permission "pos:documents:storage-config:update" created
+  ✅ Permission "pos:hr:employees:read" created
+  ✅ Permission "pos:hr:employees:create" created
+  ✅ Permission "pos:hr:employees:update" created
+  ✅ Permission "pos:hr:contracts:read" created
+  ✅ Permission "pos:hr:contracts:create" created
+  ✅ Permission "pos:hr:positions:read" created
+  ✅ Permission "pos:hr:positions:create" created
+  ✅ Permission "pos:hr:compensation:read" created
+  ✅ Permission "pos:hr:compensation:create" created
+  ✅ Permission "pos:hr:attendance:clock" created
+  ✅ Permission "pos:hr:attendance:read" created
+  ✅ Permission "pos:hr:leave:create" created
+  ✅ Permission "pos:hr:leave:read" created
+  ✅ Permission "pos:hr:leave:review" created
+  ✅ Permission "pos:hr:shift-swaps:create" created
+  ✅ Permission "pos:hr:shift-swaps:read" created
+  ✅ Permission "pos:hr:shift-swaps:approve" created
+  ✅ Permission "pos:hr:attendance-policy:read" created
+  ✅ Permission "pos:hr:attendance-policy:create" created
+  ✅ Permission "pos:hr:attendance-policy:update" created
+  ✅ Permission "pos:workforce:templates:read" created
+  ✅ Permission "pos:workforce:templates:create" created
+  ✅ Permission "pos:workforce:schedules:read" created
+  ✅ Permission "pos:workforce:schedules:create" created
+  ✅ Permission "pos:workforce:schedules:publish" created
+  ✅ Permission "pos:workforce:coverage-rules:read" created
+  ✅ Permission "pos:workforce:coverage-rules:create" created
+  ✅ Permission "pos:payroll:components:read" created
+  ✅ Permission "pos:payroll:components:create" created
+  ✅ Permission "pos:payroll:adjustments:read" created
+  ✅ Permission "pos:payroll:adjustments:create" created
+  ✅ Permission "pos:payroll:runs:read" created
+  ✅ Permission "pos:payroll:runs:build" created
+  ✅ Permission "pos:payroll:runs:approve" created
+  ✅ Permission "pos:payroll:runs:pay" created
+  ✅ Permission "pos:payroll:slips:read" created
+  ✅ Permission "pos:approvals:answer" created
+  ✅ Permission "pos:approvals:answer-manager" created
+  ✅ Permission "pos:stock:read" created
+  ✅ Permission "pos:stock:take-out" created
+  ✅ Permission "pos:stock:remake" created
+  ✅ Permission "pos:cost:write" created
+  ✅ Permission "pos:store:setup" created
+  ✅ Permission "pos:store:levels:write" created
+  ✅ Permission "pos:store:request" created
+  ✅ Permission "pos:store:issue" created
+  ✅ Permission "pos:stock:count" created
+  ✅ Permission "pos:purchasing:read" created
+  ✅ Permission "pos:purchasing:write" created
+  ✅ Permission "pos:delivery:receive" created
+  ✅ Permission "pos:staff:insights:read" created
+  ✅ Permission "pos:staff:awards:create" created
+  ✅ Permission "pos:staff:awards:read" created
+  ✅ Permission "pos:staff:promotions:generate" created
+  ✅ Permission "pos:staff:promotions:decide" created
+  ✅ Permission "pos:staff:weights:read" created
+  ✅ Permission "pos:staff:weights:update" created
+  ✅ Permission "pos:accounting:accounts:read" created
+  ✅ Permission "pos:accounting:accounts:create" created
+  ✅ Permission "pos:accounting:cost-centers:read" created
+  ✅ Permission "pos:accounting:cost-centers:create" created
+  ✅ Permission "pos:accounting:periods:read" created
+  ✅ Permission "pos:accounting:periods:create" created
+  ✅ Permission "pos:accounting:periods:open" created
+  ✅ Permission "pos:accounting:posting-source-maps:read" created
+  ✅ Permission "pos:accounting:posting-source-maps:update" created
+  ✅ Permission "pos:accounting:tax-config:read" created
+  ✅ Permission "pos:accounting:tax-config:update" created
+  ✅ Permission "pos:accounting:journals:read" created
+  ✅ Permission "pos:accounting:journals:create" created
+  ✅ Permission "pos:accounting:journals:reverse" created
+  ✅ Permission "pos:accounting:posting:replay" created
+  ✅ Permission "pos:accounting:posting-runs:read" created
+  ✅ Permission "pos:accounting:posting-errors:read" created
+  ✅ Permission "pos:accounting:posting-errors:resolve" created
+  ✅ Permission "alerts:read" created
+  ✅ Permission "alerts:rule:write" created
+  ✅ Permission "alerts:channel:read" created
+  ✅ Permission "alerts:channel:write" created
+  ✅ Permission "alerts:test" created
+  ✅ Permission "alerts:delivery:read" created
+  ✅ Permission "alerts:delivery:retry" created
+  ✅ Permission "alerts:digest:read" created
+  ✅ Permission "alerts:digest:write" created
+  ✅ Permission "owner:live:read" created
+  ✅ Permission "sync:jobs:read" created
+  ✅ Permission "sync:jobs:write" created
+  ✅ Permission "sync:jobs:retry" created
+  ✅ Permission "sync:conflicts:read" created
+  ✅ Permission "sync:conflicts:resolve" created
+  ✅ Permission "idempotency:inspect" created
+  ✅ Permission "flags:read" created
+  ✅ Permission "flags:write" created
+  ✅ Permission "flags:audit:read" created
+  ✅ Permission "maintenance:read" created
+  ✅ Permission "maintenance:write" created
+  ✅ Permission "training:session:start" created
+  ✅ Permission "training:session:read" created
+  ✅ Permission "training:session:end" created
+  ✅ Permission "onboarding:read" created
+  ✅ Permission "onboarding:write" created
+  ✅ Permission "onboarding:invitation:write" created
+  ✅ Permission "hr:frontline-staff:create" created
+  ✅ Permission "auth:quick-pin:read" created
+  ✅ Permission "auth:quick-pin:write" created
+  ✅ Permission "auth:credential-reset:read" created
+  ✅ Permission "auth:credential-reset:write" created
+  ✅ Permission "approvals:read" created
+  ✅ Permission "approvals:decide" created
+  ✅ Permission "audit:read" created
+  ✅ Permission "pos:receipt:read" created
+  ✅ Permission "pos:receipt:reprint" created
+  ✅ Permission "pos:receipt:send" created
+  ✅ Permission "pos:order:split" created
+  ✅ Permission "pos:order:merge" created
+  ✅ Permission "pos:order:transfer" created
+  ✅ Permission "pos:order:move-items" created
+  ✅ Permission "pos:order:item:void" created
+  ✅ Permission "devices:read" created
+  ✅ Permission "devices:write" created
+  ✅ Permission "devices:status:write" created
+  ✅ Permission "devices:routes:write" created
+  ✅ Permission "devices:terminals:write" created
+  ✅ Permission "exports:read" created
+  ✅ Permission "exports:write" created
+  ✅ Permission "exports:download" created
+  ✅ Permission "hms:read:*" created
+  ✅ Permission "accounting:ap:bill:read" created
+  ✅ Permission "accounting:ap:bill:write" created
+  ✅ Permission "accounting:ap:bill:approve" created
+  ✅ Permission "accounting:ap:payment:write" created
+  ✅ Permission "accounting:ap:credit-note:read" created
+  ✅ Permission "accounting:ap:credit-note:write" created
+  ✅ Permission "accounting:ap:recurring:read" created
+  ✅ Permission "accounting:ap:recurring:write" created
+  ✅ Permission "accounting:ap:reminder:read" created
+  ✅ Permission "accounting:ap:reminder:write" created
+  ✅ Permission "accounting:ar:account:read" created
+  ✅ Permission "accounting:ar:account:write" created
+  ✅ Permission "accounting:ar:invoice:read" created
+  ✅ Permission "accounting:ar:invoice:write" created
+  ✅ Permission "accounting:ar:receipt:write" created
+  ✅ Permission "accounting:ar:credit-note:read" created
+  ✅ Permission "accounting:ar:credit-note:write" created
+  ✅ Permission "accounting:ar:aging:read" created
+  ✅ Permission "pos:accounting:bank-accounts:read" created
+  ✅ Permission "pos:accounting:bank-accounts:create" created
+  ✅ Permission "pos:accounting:bank-statements:read" created
+  ✅ Permission "pos:accounting:bank-statements:import" created
+  ✅ Permission "pos:accounting:bank-entry:create" created
+  ✅ Permission "pos:accounting:reconciliation:read" created
+  ✅ Permission "pos:accounting:reconciliation:create" created
+  ✅ Permission "pos:accounting:reconciliation:match" created
+  ✅ Permission "pos:accounting:period-close-runs:read" created
+  ✅ Permission "pos:accounting:periods:close" created
+  ✅ Permission "pos:accounting:periods:lock" created
+  ✅ Permission "finance:budget:read" created
+  ✅ Permission "finance:budget:write" created
+  ✅ Permission "finance:budget:update-actuals" created
+  ✅ Permission "finance:demand-calendar:read" created
+  ✅ Permission "finance:demand-calendar:write" created
+  ✅ Permission "franchise:forecast:read" created
+  ✅ Permission "procurement:advisory:read" created
+   Created: 294, Skipped: 0
+
+── RolePermissions ──
+  ✅ RolePermission "Owner" → "pos:menu:availability:write"
+  ✅ RolePermission "Owner" → "identity:user:read"
+  ✅ RolePermission "Owner" → "identity:user:write"
+  ✅ RolePermission "Owner" → "identity:session:read"
+  ✅ RolePermission "Owner" → "identity:session:revoke"
+  ✅ RolePermission "Owner" → "identity:access-matrix:read"
+  ✅ RolePermission "Owner" → "identity:access-matrix:write"
+  ✅ RolePermission "Owner" → "tenancy:org:read"
+  ✅ RolePermission "Owner" → "tenancy:org:write"
+  ✅ RolePermission "Owner" → "tenancy:branch:read"
+  ✅ RolePermission "Owner" → "tenancy:branch:write"
+  ✅ RolePermission "Owner" → "tenancy:membership:manage"
+  ✅ RolePermission "Owner" → "tenancy:settings:manage"
+  ✅ RolePermission "Owner" → "pos:floor:read"
+  ✅ RolePermission "Owner" → "pos:floor:write"
+  ✅ RolePermission "Owner" → "pos:table:read"
+  ✅ RolePermission "Owner" → "pos:table:write"
+  ✅ RolePermission "Owner" → "pos:menu:read"
+  ✅ RolePermission "Owner" → "pos:menu:write"
+  ✅ RolePermission "Owner" → "pos:tax:read"
+  ✅ RolePermission "Owner" → "pos:tax:write"
+  ✅ RolePermission "Owner" → "pos:recipe:read"
+  ✅ RolePermission "Owner" → "pos:recipe:write"
+  ✅ RolePermission "Owner" → "pos:cost:read"
+  ✅ RolePermission "Owner" → "pos:inventory:read"
+  ✅ RolePermission "Owner" → "pos:inventory:write"
+  ✅ RolePermission "Owner" → "pos:inventory:adjust"
+  ✅ RolePermission "Owner" → "pos:orders:read"
+  ✅ RolePermission "Owner" → "pos:orders:write"
+  ✅ RolePermission "Owner" → "pos:orders:close"
+  ✅ RolePermission "Owner" → "pos:orders:void"
+  ✅ RolePermission "Owner" → "pos:kds:read"
+  ✅ RolePermission "Owner" → "pos:kds:write"
+  ✅ RolePermission "Owner" → "pos:kds:sla:write"
+  ✅ RolePermission "Owner" → "pos:discount:request"
+  ✅ RolePermission "Owner" → "pos:discount:approve"
+  ✅ RolePermission "Owner" → "pos:discount:read"
+  ✅ RolePermission "Owner" → "pos:payment:create"
+  ✅ RolePermission "Owner" → "pos:payment:close"
+  ✅ RolePermission "Owner" → "pos:payment:intent"
+  ✅ RolePermission "Owner" → "pos:payment:read"
+  ✅ RolePermission "Owner" → "pos:payment:manual-reference"
+  ✅ RolePermission "Owner" → "pos:payment:cancel"
+  ✅ RolePermission "Owner" → "pos:payment:override"
+  ✅ RolePermission "Owner" → "pos:refund:create"
+  ✅ RolePermission "Owner" → "pos:refund:approve"
+  ✅ RolePermission "Owner" → "pos:refund:read"
+  ✅ RolePermission "Owner" → "pos:void:postclose"
+  ✅ RolePermission "Owner" → "pos:shift:open"
+  ✅ RolePermission "Owner" → "pos:shift:close"
+  ✅ RolePermission "Owner" → "pos:shift:read"
+  ✅ RolePermission "Owner" → "pos:till:open"
+  ✅ RolePermission "Owner" → "pos:till:reconcile"
+  ✅ RolePermission "Owner" → "pos:till:safe-drop"
+  ✅ RolePermission "Owner" → "pos:till:read"
+  ✅ RolePermission "Owner" → "pos:reservation:create"
+  ✅ RolePermission "Owner" → "pos:reservation:read"
+  ✅ RolePermission "Owner" → "pos:reservation:confirm"
+  ✅ RolePermission "Owner" → "pos:reservation:seat"
+  ✅ RolePermission "Owner" → "pos:reservation:cancel"
+  ✅ RolePermission "Owner" → "pos:reservation:no-show"
+  ✅ RolePermission "Owner" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Owner" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Owner" → "pos:reservation:update"
+  ✅ RolePermission "Owner" → "pos:reservation:table:assign"
+  ✅ RolePermission "Owner" → "pos:event:create"
+  ✅ RolePermission "Owner" → "pos:event:read"
+  ✅ RolePermission "Owner" → "pos:event:update"
+  ✅ RolePermission "Owner" → "pos:event:publish"
+  ✅ RolePermission "Owner" → "pos:event:close"
+  ✅ RolePermission "Owner" → "pos:event:booking:create"
+  ✅ RolePermission "Owner" → "pos:event:booking:read"
+  ✅ RolePermission "Owner" → "pos:event:booking:cancel"
+  ✅ RolePermission "Owner" → "pos:event:ticket:issue"
+  ✅ RolePermission "Owner" → "pos:event:ticket:read"
+  ✅ RolePermission "Owner" → "pos:event:checkin"
+  ✅ RolePermission "Owner" → "pos:event:portal:read"
+  ✅ RolePermission "Owner" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Owner" → "pos:analytics:anomaly-rules:create"
+  ✅ RolePermission "Owner" → "pos:analytics:anomaly-rules:update"
+  ✅ RolePermission "Owner" → "pos:analytics:anomalies:acknowledge"
+  ✅ RolePermission "Owner" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Owner" → "pos:analytics:anomalies:recalculate"
+  ✅ RolePermission "Owner" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Owner" → "pos:analytics:thresholds:update"
+  ✅ RolePermission "Owner" → "pos:dash:owner:read"
+  ✅ RolePermission "Owner" → "pos:dash:manager:read"
+  ✅ RolePermission "Owner" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Owner" → "pos:dash:stream:read"
+  ✅ RolePermission "Owner" → "pos:dash:kpi:refresh"
+  ✅ RolePermission "Owner" → "pos:reports:shift-end:generate"
+  ✅ RolePermission "Owner" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Owner" → "pos:reports:payment-mix:generate"
+  ✅ RolePermission "Owner" → "pos:reports:top-items:generate"
+  ✅ RolePermission "Owner" → "pos:reports:stock-variance:generate"
+  ✅ RolePermission "Owner" → "pos:reports:anomaly-summary:generate"
+  ✅ RolePermission "Owner" → "pos:reports:reservation-summary:generate"
+  ✅ RolePermission "Owner" → "pos:reports:event-summary:generate"
+  ✅ RolePermission "Owner" → "pos:reports:exports:read"
+  ✅ RolePermission "Owner" → "pos:reports:exports:download"
+  ✅ RolePermission "Owner" → "pos:reports:history:read"
+  ✅ RolePermission "Owner" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Owner" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Owner" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Owner" → "pos:reports:voids:generate"
+  ✅ RolePermission "Owner" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Owner" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Owner" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Owner" → "pos:reports:wastage:generate"
+  ✅ RolePermission "Owner" → "pos:reports:low-stock:generate"
+  ✅ RolePermission "Owner" → "pos:reports:reservations:generate"
+  ✅ RolePermission "Owner" → "pos:reports:events:generate"
+  ✅ RolePermission "Owner" → "pos:reports:staff-operations:generate"
+  ✅ RolePermission "Owner" → "pos:reports:catalog:read"
+  ✅ RolePermission "Owner" → "pos:feedback:read"
+  ✅ RolePermission "Owner" → "pos:feedback:request:create"
+  ✅ RolePermission "Owner" → "pos:feedback:tag"
+  ✅ RolePermission "Owner" → "pos:feedback:acknowledge"
+  ✅ RolePermission "Owner" → "pos:feedback:resolve"
+  ✅ RolePermission "Owner" → "pos:feedback:nps:read"
+  ✅ RolePermission "Owner" → "pos:feedback:request:cancel"
+  ✅ RolePermission "Owner" → "pos:feedback:analytics:read"
+  ✅ RolePermission "Owner" → "pos:documents:upload"
+  ✅ RolePermission "Owner" → "pos:documents:read"
+  ✅ RolePermission "Owner" → "pos:documents:download"
+  ✅ RolePermission "Owner" → "pos:documents:delete"
+  ✅ RolePermission "Owner" → "pos:documents:link"
+  ✅ RolePermission "Owner" → "pos:documents:metadata:update"
+  ✅ RolePermission "Owner" → "pos:documents:storage-config:read"
+  ✅ RolePermission "Owner" → "pos:documents:storage-config:update"
+  ✅ RolePermission "Owner" → "pos:hr:employees:read"
+  ✅ RolePermission "Owner" → "pos:hr:employees:create"
+  ✅ RolePermission "Owner" → "pos:hr:employees:update"
+  ✅ RolePermission "Owner" → "pos:hr:contracts:read"
+  ✅ RolePermission "Owner" → "pos:hr:contracts:create"
+  ✅ RolePermission "Owner" → "pos:hr:positions:read"
+  ✅ RolePermission "Owner" → "pos:hr:positions:create"
+  ✅ RolePermission "Owner" → "pos:hr:compensation:read"
+  ✅ RolePermission "Owner" → "pos:hr:compensation:create"
+  ✅ RolePermission "Owner" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Owner" → "pos:hr:attendance:read"
+  ✅ RolePermission "Owner" → "pos:hr:leave:create"
+  ✅ RolePermission "Owner" → "pos:hr:leave:read"
+  ✅ RolePermission "Owner" → "pos:hr:leave:review"
+  ✅ RolePermission "Owner" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Owner" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Owner" → "pos:hr:shift-swaps:approve"
+  ✅ RolePermission "Owner" → "pos:hr:attendance-policy:read"
+  ✅ RolePermission "Owner" → "pos:hr:attendance-policy:create"
+  ✅ RolePermission "Owner" → "pos:hr:attendance-policy:update"
+  ✅ RolePermission "Owner" → "pos:workforce:templates:read"
+  ✅ RolePermission "Owner" → "pos:workforce:templates:create"
+  ✅ RolePermission "Owner" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Owner" → "pos:workforce:schedules:create"
+  ✅ RolePermission "Owner" → "pos:workforce:schedules:publish"
+  ✅ RolePermission "Owner" → "pos:workforce:coverage-rules:read"
+  ✅ RolePermission "Owner" → "pos:workforce:coverage-rules:create"
+  ✅ RolePermission "Owner" → "pos:payroll:components:read"
+  ✅ RolePermission "Owner" → "pos:payroll:components:create"
+  ✅ RolePermission "Owner" → "pos:payroll:adjustments:read"
+  ✅ RolePermission "Owner" → "pos:payroll:adjustments:create"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:read"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:build"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:approve"
+  ✅ RolePermission "Owner" → "pos:payroll:runs:pay"
+  ✅ RolePermission "Owner" → "pos:payroll:slips:read"
+  ✅ RolePermission "Owner" → "pos:staff:insights:read"
+  ✅ RolePermission "Owner" → "pos:staff:awards:create"
+  ✅ RolePermission "Owner" → "pos:staff:awards:read"
+  ✅ RolePermission "Owner" → "pos:staff:promotions:generate"
+  ✅ RolePermission "Owner" → "pos:staff:promotions:decide"
+  ✅ RolePermission "Owner" → "pos:staff:weights:read"
+  ✅ RolePermission "Owner" → "pos:staff:weights:update"
+  ✅ RolePermission "Owner" → "pos:accounting:accounts:read"
+  ✅ RolePermission "Owner" → "pos:accounting:accounts:create"
+  ✅ RolePermission "Owner" → "pos:accounting:cost-centers:read"
+  ✅ RolePermission "Owner" → "pos:accounting:cost-centers:create"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:read"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:create"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:open"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-source-maps:read"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-source-maps:update"
+  ✅ RolePermission "Owner" → "pos:accounting:tax-config:read"
+  ✅ RolePermission "Owner" → "pos:accounting:tax-config:update"
+  ✅ RolePermission "Owner" → "pos:accounting:journals:read"
+  ✅ RolePermission "Owner" → "pos:accounting:journals:create"
+  ✅ RolePermission "Owner" → "pos:accounting:journals:reverse"
+  ✅ RolePermission "Owner" → "pos:accounting:posting:replay"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-runs:read"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-errors:read"
+  ✅ RolePermission "Owner" → "pos:accounting:posting-errors:resolve"
+  ✅ RolePermission "Owner" → "alerts:read"
+  ✅ RolePermission "Owner" → "alerts:rule:write"
+  ✅ RolePermission "Owner" → "alerts:channel:read"
+  ✅ RolePermission "Owner" → "alerts:channel:write"
+  ✅ RolePermission "Owner" → "alerts:test"
+  ✅ RolePermission "Owner" → "alerts:delivery:read"
+  ✅ RolePermission "Owner" → "alerts:delivery:retry"
+  ✅ RolePermission "Owner" → "alerts:digest:read"
+  ✅ RolePermission "Owner" → "alerts:digest:write"
+  ✅ RolePermission "Owner" → "owner:live:read"
+  ✅ RolePermission "Owner" → "sync:jobs:read"
+  ✅ RolePermission "Owner" → "sync:jobs:write"
+  ✅ RolePermission "Owner" → "sync:jobs:retry"
+  ✅ RolePermission "Owner" → "sync:conflicts:read"
+  ✅ RolePermission "Owner" → "sync:conflicts:resolve"
+  ✅ RolePermission "Owner" → "idempotency:inspect"
+  ✅ RolePermission "Owner" → "flags:read"
+  ✅ RolePermission "Owner" → "flags:write"
+  ✅ RolePermission "Owner" → "flags:audit:read"
+  ✅ RolePermission "Owner" → "maintenance:read"
+  ✅ RolePermission "Owner" → "maintenance:write"
+  ✅ RolePermission "Owner" → "training:session:start"
+  ✅ RolePermission "Owner" → "training:session:read"
+  ✅ RolePermission "Owner" → "training:session:end"
+  ✅ RolePermission "Owner" → "onboarding:read"
+  ✅ RolePermission "Owner" → "onboarding:write"
+  ✅ RolePermission "Owner" → "onboarding:invitation:write"
+  ✅ RolePermission "Owner" → "hr:frontline-staff:create"
+  ✅ RolePermission "Owner" → "auth:quick-pin:read"
+  ✅ RolePermission "Owner" → "auth:quick-pin:write"
+  ✅ RolePermission "Owner" → "auth:credential-reset:read"
+  ✅ RolePermission "Owner" → "auth:credential-reset:write"
+  ✅ RolePermission "Owner" → "approvals:read"
+  ✅ RolePermission "Owner" → "approvals:decide"
+  ✅ RolePermission "Owner" → "audit:read"
+  ✅ RolePermission "Owner" → "pos:receipt:read"
+  ✅ RolePermission "Owner" → "pos:receipt:reprint"
+  ✅ RolePermission "Owner" → "pos:receipt:send"
+  ✅ RolePermission "Owner" → "pos:order:split"
+  ✅ RolePermission "Owner" → "pos:order:merge"
+  ✅ RolePermission "Owner" → "pos:order:transfer"
+  ✅ RolePermission "Owner" → "pos:order:item:void"
+  ✅ RolePermission "Owner" → "pos:order:move-items"
+  ✅ RolePermission "Owner" → "devices:read"
+  ✅ RolePermission "Owner" → "devices:write"
+  ✅ RolePermission "Owner" → "devices:status:write"
+  ✅ RolePermission "Owner" → "devices:routes:write"
+  ✅ RolePermission "Owner" → "devices:terminals:write"
+  ✅ RolePermission "Owner" → "exports:read"
+  ✅ RolePermission "Owner" → "exports:write"
+  ✅ RolePermission "Owner" → "exports:download"
+  ✅ RolePermission "Owner" → "accounting:ap:bill:read"
+  ✅ RolePermission "Owner" → "accounting:ap:bill:write"
+  ✅ RolePermission "Owner" → "accounting:ap:bill:approve"
+  ✅ RolePermission "Owner" → "accounting:ap:payment:write"
+  ✅ RolePermission "Owner" → "accounting:ap:credit-note:read"
+  ✅ RolePermission "Owner" → "accounting:ap:credit-note:write"
+  ✅ RolePermission "Owner" → "accounting:ap:recurring:read"
+  ✅ RolePermission "Owner" → "accounting:ap:recurring:write"
+  ✅ RolePermission "Owner" → "accounting:ap:reminder:read"
+  ✅ RolePermission "Owner" → "accounting:ap:reminder:write"
+  ✅ RolePermission "Owner" → "accounting:ar:account:read"
+  ✅ RolePermission "Owner" → "accounting:ar:account:write"
+  ✅ RolePermission "Owner" → "accounting:ar:invoice:read"
+  ✅ RolePermission "Owner" → "accounting:ar:invoice:write"
+  ✅ RolePermission "Owner" → "accounting:ar:receipt:write"
+  ✅ RolePermission "Owner" → "accounting:ar:credit-note:read"
+  ✅ RolePermission "Owner" → "accounting:ar:credit-note:write"
+  ✅ RolePermission "Owner" → "accounting:ar:aging:read"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-accounts:read"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-accounts:create"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-statements:read"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-statements:import"
+  ✅ RolePermission "Owner" → "pos:accounting:bank-entry:create"
+  ✅ RolePermission "Owner" → "pos:accounting:reconciliation:read"
+  ✅ RolePermission "Owner" → "pos:accounting:reconciliation:create"
+  ✅ RolePermission "Owner" → "pos:accounting:reconciliation:match"
+  ✅ RolePermission "Owner" → "pos:accounting:period-close-runs:read"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:close"
+  ✅ RolePermission "Owner" → "pos:accounting:periods:lock"
+  ✅ RolePermission "Owner" → "finance:budget:read"
+  ✅ RolePermission "Owner" → "finance:budget:write"
+  ✅ RolePermission "Owner" → "finance:budget:update-actuals"
+  ✅ RolePermission "Owner" → "finance:demand-calendar:read"
+  ✅ RolePermission "Owner" → "finance:demand-calendar:write"
+  ✅ RolePermission "Owner" → "franchise:forecast:read"
+  ✅ RolePermission "Owner" → "procurement:advisory:read"
+  ✅ RolePermission "Manager" → "pos:menu:availability:write"
+  ✅ RolePermission "Manager" → "identity:user:read"
+  ✅ RolePermission "Manager" → "identity:user:write"
+  ✅ RolePermission "Manager" → "identity:session:read"
+  ✅ RolePermission "Manager" → "identity:session:revoke"
+  ✅ RolePermission "Manager" → "identity:access-matrix:read"
+  ✅ RolePermission "Manager" → "tenancy:org:read"
+  ✅ RolePermission "Manager" → "tenancy:branch:read"
+  ✅ RolePermission "Manager" → "tenancy:branch:write"
+  ✅ RolePermission "Manager" → "tenancy:membership:manage"
+  ✅ RolePermission "Manager" → "tenancy:settings:manage"
+  ✅ RolePermission "Manager" → "pos:floor:read"
+  ✅ RolePermission "Manager" → "pos:floor:write"
+  ✅ RolePermission "Manager" → "pos:table:read"
+  ✅ RolePermission "Manager" → "pos:table:write"
+  ✅ RolePermission "Manager" → "pos:menu:read"
+  ✅ RolePermission "Manager" → "pos:menu:write"
+  ✅ RolePermission "Manager" → "pos:tax:read"
+  ✅ RolePermission "Manager" → "pos:tax:write"
+  ✅ RolePermission "Manager" → "pos:recipe:read"
+  ✅ RolePermission "Manager" → "pos:recipe:write"
+  ✅ RolePermission "Manager" → "pos:cost:read"
+  ✅ RolePermission "Manager" → "pos:inventory:read"
+  ✅ RolePermission "Manager" → "pos:inventory:write"
+  ✅ RolePermission "Manager" → "pos:inventory:adjust"
+  ✅ RolePermission "Manager" → "pos:orders:read"
+  ✅ RolePermission "Manager" → "pos:orders:write"
+  ✅ RolePermission "Manager" → "pos:orders:close"
+  ✅ RolePermission "Manager" → "pos:orders:void"
+  ✅ RolePermission "Manager" → "pos:kds:read"
+  ✅ RolePermission "Manager" → "pos:kds:write"
+  ✅ RolePermission "Manager" → "pos:kds:sla:write"
+  ✅ RolePermission "Manager" → "pos:discount:request"
+  ✅ RolePermission "Manager" → "pos:discount:approve"
+  ✅ RolePermission "Manager" → "pos:discount:read"
+  ✅ RolePermission "Manager" → "pos:payment:create"
+  ✅ RolePermission "Manager" → "pos:payment:close"
+  ✅ RolePermission "Manager" → "pos:payment:intent"
+  ✅ RolePermission "Manager" → "pos:payment:read"
+  ✅ RolePermission "Manager" → "pos:payment:manual-reference"
+  ✅ RolePermission "Manager" → "pos:payment:cancel"
+  ✅ RolePermission "Manager" → "pos:payment:override"
+  ✅ RolePermission "Manager" → "pos:refund:create"
+  ✅ RolePermission "Manager" → "pos:refund:approve"
+  ✅ RolePermission "Manager" → "pos:refund:read"
+  ✅ RolePermission "Manager" → "pos:void:postclose"
+  ✅ RolePermission "Manager" → "pos:shift:open"
+  ✅ RolePermission "Manager" → "pos:shift:close"
+  ✅ RolePermission "Manager" → "pos:shift:read"
+  ✅ RolePermission "Manager" → "pos:till:open"
+  ✅ RolePermission "Manager" → "pos:till:reconcile"
+  ✅ RolePermission "Manager" → "pos:till:safe-drop"
+  ✅ RolePermission "Manager" → "pos:till:read"
+  ✅ RolePermission "Manager" → "pos:reservation:create"
+  ✅ RolePermission "Manager" → "pos:reservation:read"
+  ✅ RolePermission "Manager" → "pos:reservation:confirm"
+  ✅ RolePermission "Manager" → "pos:reservation:seat"
+  ✅ RolePermission "Manager" → "pos:reservation:cancel"
+  ✅ RolePermission "Manager" → "pos:reservation:no-show"
+  ✅ RolePermission "Manager" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Manager" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Manager" → "pos:reservation:update"
+  ✅ RolePermission "Manager" → "pos:reservation:table:assign"
+  ✅ RolePermission "Manager" → "pos:event:create"
+  ✅ RolePermission "Manager" → "pos:event:read"
+  ✅ RolePermission "Manager" → "pos:event:update"
+  ✅ RolePermission "Manager" → "pos:event:publish"
+  ✅ RolePermission "Manager" → "pos:event:close"
+  ✅ RolePermission "Manager" → "pos:event:booking:create"
+  ✅ RolePermission "Manager" → "pos:event:booking:read"
+  ✅ RolePermission "Manager" → "pos:event:booking:cancel"
+  ✅ RolePermission "Manager" → "pos:event:ticket:issue"
+  ✅ RolePermission "Manager" → "pos:event:ticket:read"
+  ✅ RolePermission "Manager" → "pos:event:checkin"
+  ✅ RolePermission "Manager" → "pos:event:portal:read"
+  ✅ RolePermission "Manager" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Manager" → "pos:analytics:anomaly-rules:create"
+  ✅ RolePermission "Manager" → "pos:analytics:anomaly-rules:update"
+  ✅ RolePermission "Manager" → "pos:analytics:anomalies:acknowledge"
+  ✅ RolePermission "Manager" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Manager" → "pos:analytics:anomalies:recalculate"
+  ✅ RolePermission "Manager" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Manager" → "pos:analytics:thresholds:update"
+  ✅ RolePermission "Manager" → "pos:dash:manager:read"
+  ✅ RolePermission "Manager" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Manager" → "pos:dash:stream:read"
+  ✅ RolePermission "Manager" → "pos:dash:kpi:refresh"
+  ✅ RolePermission "Manager" → "pos:reports:shift-end:generate"
+  ✅ RolePermission "Manager" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Manager" → "pos:reports:payment-mix:generate"
+  ✅ RolePermission "Manager" → "pos:reports:top-items:generate"
+  ✅ RolePermission "Manager" → "pos:reports:stock-variance:generate"
+  ✅ RolePermission "Manager" → "pos:reports:anomaly-summary:generate"
+  ✅ RolePermission "Manager" → "pos:reports:reservation-summary:generate"
+  ✅ RolePermission "Manager" → "pos:reports:event-summary:generate"
+  ✅ RolePermission "Manager" → "pos:reports:exports:read"
+  ✅ RolePermission "Manager" → "pos:reports:exports:download"
+  ✅ RolePermission "Manager" → "pos:reports:history:read"
+  ✅ RolePermission "Manager" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Manager" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Manager" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Manager" → "pos:reports:voids:generate"
+  ✅ RolePermission "Manager" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Manager" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Manager" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Manager" → "pos:reports:wastage:generate"
+  ✅ RolePermission "Manager" → "pos:reports:low-stock:generate"
+  ✅ RolePermission "Manager" → "pos:reports:reservations:generate"
+  ✅ RolePermission "Manager" → "pos:reports:events:generate"
+  ✅ RolePermission "Manager" → "pos:reports:staff-operations:generate"
+  ✅ RolePermission "Manager" → "pos:reports:catalog:read"
+  ✅ RolePermission "Manager" → "pos:feedback:read"
+  ✅ RolePermission "Manager" → "pos:feedback:request:create"
+  ✅ RolePermission "Manager" → "pos:feedback:tag"
+  ✅ RolePermission "Manager" → "pos:feedback:acknowledge"
+  ✅ RolePermission "Manager" → "pos:feedback:resolve"
+  ✅ RolePermission "Manager" → "pos:feedback:nps:read"
+  ✅ RolePermission "Manager" → "pos:feedback:request:cancel"
+  ✅ RolePermission "Manager" → "pos:feedback:analytics:read"
+  ✅ RolePermission "Manager" → "pos:documents:upload"
+  ✅ RolePermission "Manager" → "pos:documents:read"
+  ✅ RolePermission "Manager" → "pos:documents:download"
+  ✅ RolePermission "Manager" → "pos:documents:delete"
+  ✅ RolePermission "Manager" → "pos:documents:link"
+  ✅ RolePermission "Manager" → "pos:documents:metadata:update"
+  ✅ RolePermission "Manager" → "pos:documents:storage-config:read"
+  ✅ RolePermission "Manager" → "pos:hr:employees:read"
+  ✅ RolePermission "Manager" → "pos:hr:employees:create"
+  ✅ RolePermission "Manager" → "pos:hr:employees:update"
+  ✅ RolePermission "Manager" → "pos:hr:contracts:read"
+  ✅ RolePermission "Manager" → "pos:hr:contracts:create"
+  ✅ RolePermission "Manager" → "pos:hr:positions:read"
+  ✅ RolePermission "Manager" → "pos:hr:positions:create"
+  ✅ RolePermission "Manager" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Manager" → "pos:hr:attendance:read"
+  ✅ RolePermission "Manager" → "pos:hr:leave:create"
+  ✅ RolePermission "Manager" → "pos:hr:leave:read"
+  ✅ RolePermission "Manager" → "pos:hr:leave:review"
+  ✅ RolePermission "Manager" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Manager" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Manager" → "pos:hr:shift-swaps:approve"
+  ✅ RolePermission "Manager" → "pos:hr:attendance-policy:read"
+  ✅ RolePermission "Manager" → "pos:workforce:templates:read"
+  ✅ RolePermission "Manager" → "pos:workforce:templates:create"
+  ✅ RolePermission "Manager" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Manager" → "pos:workforce:schedules:create"
+  ✅ RolePermission "Manager" → "pos:workforce:schedules:publish"
+  ✅ RolePermission "Manager" → "pos:workforce:coverage-rules:read"
+  ✅ RolePermission "Manager" → "pos:workforce:coverage-rules:create"
+  ✅ RolePermission "Manager" → "pos:payroll:components:read"
+  ✅ RolePermission "Manager" → "pos:payroll:components:create"
+  ✅ RolePermission "Manager" → "pos:payroll:adjustments:read"
+  ✅ RolePermission "Manager" → "pos:payroll:adjustments:create"
+  ✅ RolePermission "Manager" → "pos:payroll:runs:read"
+  ✅ RolePermission "Manager" → "pos:payroll:runs:build"
+  ✅ RolePermission "Manager" → "pos:payroll:runs:approve"
+  ✅ RolePermission "Manager" → "pos:payroll:slips:read"
+  ✅ RolePermission "Manager" → "pos:staff:insights:read"
+  ✅ RolePermission "Manager" → "pos:staff:awards:create"
+  ✅ RolePermission "Manager" → "pos:staff:awards:read"
+  ✅ RolePermission "Manager" → "pos:staff:promotions:generate"
+  ✅ RolePermission "Manager" → "pos:staff:promotions:decide"
+  ✅ RolePermission "Manager" → "pos:staff:weights:read"
+  ✅ RolePermission "Manager" → "pos:accounting:accounts:read"
+  ✅ RolePermission "Manager" → "pos:accounting:accounts:create"
+  ✅ RolePermission "Manager" → "pos:accounting:cost-centers:read"
+  ✅ RolePermission "Manager" → "pos:accounting:cost-centers:create"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:read"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:create"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:open"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-source-maps:read"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-source-maps:update"
+  ✅ RolePermission "Manager" → "pos:accounting:tax-config:read"
+  ✅ RolePermission "Manager" → "pos:accounting:tax-config:update"
+  ✅ RolePermission "Manager" → "pos:accounting:journals:read"
+  ✅ RolePermission "Manager" → "pos:accounting:journals:create"
+  ✅ RolePermission "Manager" → "pos:accounting:journals:reverse"
+  ✅ RolePermission "Manager" → "pos:accounting:posting:replay"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-runs:read"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-errors:read"
+  ✅ RolePermission "Manager" → "pos:accounting:posting-errors:resolve"
+  ✅ RolePermission "Manager" → "alerts:read"
+  ✅ RolePermission "Manager" → "alerts:rule:write"
+  ✅ RolePermission "Manager" → "alerts:channel:read"
+  ✅ RolePermission "Manager" → "alerts:test"
+  ✅ RolePermission "Manager" → "alerts:delivery:read"
+  ✅ RolePermission "Manager" → "alerts:delivery:retry"
+  ✅ RolePermission "Manager" → "alerts:digest:read"
+  ✅ RolePermission "Manager" → "alerts:digest:write"
+  ✅ RolePermission "Manager" → "sync:jobs:read"
+  ✅ RolePermission "Manager" → "sync:jobs:write"
+  ✅ RolePermission "Manager" → "sync:jobs:retry"
+  ✅ RolePermission "Manager" → "sync:conflicts:read"
+  ✅ RolePermission "Manager" → "sync:conflicts:resolve"
+  ✅ RolePermission "Manager" → "flags:read"
+  ✅ RolePermission "Manager" → "maintenance:read"
+  ✅ RolePermission "Manager" → "training:session:start"
+  ✅ RolePermission "Manager" → "training:session:read"
+  ✅ RolePermission "Manager" → "training:session:end"
+  ✅ RolePermission "Manager" → "onboarding:read"
+  ✅ RolePermission "Manager" → "onboarding:write"
+  ✅ RolePermission "Manager" → "onboarding:invitation:write"
+  ✅ RolePermission "Manager" → "hr:frontline-staff:create"
+  ✅ RolePermission "Manager" → "auth:quick-pin:read"
+  ✅ RolePermission "Manager" → "auth:quick-pin:write"
+  ✅ RolePermission "Manager" → "auth:credential-reset:read"
+  ✅ RolePermission "Manager" → "auth:credential-reset:write"
+  ✅ RolePermission "Manager" → "approvals:read"
+  ✅ RolePermission "Manager" → "approvals:decide"
+  ✅ RolePermission "Manager" → "audit:read"
+  ✅ RolePermission "Manager" → "pos:receipt:read"
+  ✅ RolePermission "Manager" → "pos:receipt:reprint"
+  ✅ RolePermission "Manager" → "pos:receipt:send"
+  ✅ RolePermission "Manager" → "pos:order:split"
+  ✅ RolePermission "Manager" → "pos:order:merge"
+  ✅ RolePermission "Manager" → "pos:order:transfer"
+  ✅ RolePermission "Manager" → "pos:order:item:void"
+  ✅ RolePermission "Manager" → "pos:order:move-items"
+  ✅ RolePermission "Manager" → "devices:read"
+  ✅ RolePermission "Manager" → "devices:write"
+  ✅ RolePermission "Manager" → "devices:status:write"
+  ✅ RolePermission "Manager" → "devices:routes:write"
+  ✅ RolePermission "Manager" → "devices:terminals:write"
+  ✅ RolePermission "Manager" → "exports:read"
+  ✅ RolePermission "Manager" → "exports:write"
+  ✅ RolePermission "Manager" → "exports:download"
+  ✅ RolePermission "Manager" → "accounting:ap:bill:read"
+  ✅ RolePermission "Manager" → "accounting:ap:bill:write"
+  ✅ RolePermission "Manager" → "accounting:ap:bill:approve"
+  ✅ RolePermission "Manager" → "accounting:ap:payment:write"
+  ✅ RolePermission "Manager" → "accounting:ap:credit-note:read"
+  ✅ RolePermission "Manager" → "accounting:ap:credit-note:write"
+  ✅ RolePermission "Manager" → "accounting:ap:recurring:read"
+  ✅ RolePermission "Manager" → "accounting:ap:recurring:write"
+  ✅ RolePermission "Manager" → "accounting:ap:reminder:read"
+  ✅ RolePermission "Manager" → "accounting:ap:reminder:write"
+  ✅ RolePermission "Manager" → "accounting:ar:account:read"
+  ✅ RolePermission "Manager" → "accounting:ar:account:write"
+  ✅ RolePermission "Manager" → "accounting:ar:invoice:read"
+  ✅ RolePermission "Manager" → "accounting:ar:invoice:write"
+  ✅ RolePermission "Manager" → "accounting:ar:receipt:write"
+  ✅ RolePermission "Manager" → "accounting:ar:credit-note:read"
+  ✅ RolePermission "Manager" → "accounting:ar:credit-note:write"
+  ✅ RolePermission "Manager" → "accounting:ar:aging:read"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-accounts:read"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-accounts:create"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-statements:read"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-statements:import"
+  ✅ RolePermission "Manager" → "pos:accounting:bank-entry:create"
+  ✅ RolePermission "Manager" → "pos:accounting:reconciliation:read"
+  ✅ RolePermission "Manager" → "pos:accounting:reconciliation:create"
+  ✅ RolePermission "Manager" → "pos:accounting:reconciliation:match"
+  ✅ RolePermission "Manager" → "pos:accounting:period-close-runs:read"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:close"
+  ✅ RolePermission "Manager" → "pos:accounting:periods:lock"
+  ✅ RolePermission "Manager" → "finance:budget:read"
+  ✅ RolePermission "Manager" → "finance:budget:write"
+  ✅ RolePermission "Manager" → "finance:budget:update-actuals"
+  ✅ RolePermission "Manager" → "finance:demand-calendar:read"
+  ✅ RolePermission "Manager" → "finance:demand-calendar:write"
+  ✅ RolePermission "Manager" → "franchise:forecast:read"
+  ✅ RolePermission "Manager" → "procurement:advisory:read"
+  ✅ RolePermission "Accountant" → "identity:user:read"
+  ✅ RolePermission "Accountant" → "identity:session:read"
+  ✅ RolePermission "Accountant" → "identity:access-matrix:read"
+  ✅ RolePermission "Accountant" → "tenancy:org:read"
+  ✅ RolePermission "Accountant" → "tenancy:branch:read"
+  ✅ RolePermission "Accountant" → "pos:discount:read"
+  ✅ RolePermission "Accountant" → "pos:payment:read"
+  ✅ RolePermission "Accountant" → "pos:refund:read"
+  ✅ RolePermission "Accountant" → "pos:shift:read"
+  ✅ RolePermission "Accountant" → "pos:till:read"
+  ✅ RolePermission "Accountant" → "pos:reservation:read"
+  ✅ RolePermission "Accountant" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Accountant" → "pos:event:read"
+  ✅ RolePermission "Accountant" → "pos:event:booking:read"
+  ✅ RolePermission "Accountant" → "pos:event:ticket:read"
+  ✅ RolePermission "Accountant" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Accountant" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Accountant" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Accountant" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Accountant" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:payment-mix:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:exports:read"
+  ✅ RolePermission "Accountant" → "pos:reports:exports:download"
+  ✅ RolePermission "Accountant" → "pos:reports:history:read"
+  ✅ RolePermission "Accountant" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:stock-variance:generate"
+  ✅ RolePermission "Accountant" → "pos:reports:catalog:read"
+  ✅ RolePermission "Accountant" → "pos:feedback:read"
+  ✅ RolePermission "Accountant" → "pos:feedback:nps:read"
+  ✅ RolePermission "Accountant" → "pos:documents:upload"
+  ✅ RolePermission "Accountant" → "pos:documents:read"
+  ✅ RolePermission "Accountant" → "pos:documents:download"
+  ✅ RolePermission "Accountant" → "pos:documents:link"
+  ✅ RolePermission "Accountant" → "pos:hr:employees:read"
+  ✅ RolePermission "Accountant" → "pos:hr:contracts:read"
+  ✅ RolePermission "Accountant" → "pos:hr:compensation:read"
+  ✅ RolePermission "Accountant" → "pos:hr:attendance:read"
+  ✅ RolePermission "Accountant" → "pos:hr:leave:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:components:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:adjustments:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:runs:read"
+  ✅ RolePermission "Accountant" → "pos:payroll:slips:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:accounts:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:accounts:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:cost-centers:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:cost-centers:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:open"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-source-maps:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-source-maps:update"
+  ✅ RolePermission "Accountant" → "pos:accounting:tax-config:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:tax-config:update"
+  ✅ RolePermission "Accountant" → "pos:accounting:journals:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:journals:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:journals:reverse"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting:replay"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-runs:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-errors:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:posting-errors:resolve"
+  ✅ RolePermission "Accountant" → "alerts:read"
+  ✅ RolePermission "Accountant" → "alerts:channel:read"
+  ✅ RolePermission "Accountant" → "alerts:delivery:read"
+  ✅ RolePermission "Accountant" → "alerts:digest:read"
+  ✅ RolePermission "Accountant" → "sync:jobs:read"
+  ✅ RolePermission "Accountant" → "sync:conflicts:read"
+  ✅ RolePermission "Accountant" → "flags:read"
+  ✅ RolePermission "Accountant" → "maintenance:read"
+  ✅ RolePermission "Accountant" → "training:session:read"
+  ✅ RolePermission "Accountant" → "exports:read"
+  ✅ RolePermission "Accountant" → "exports:write"
+  ✅ RolePermission "Accountant" → "exports:download"
+  ✅ RolePermission "Accountant" → "accounting:ap:bill:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:bill:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:bill:approve"
+  ✅ RolePermission "Accountant" → "accounting:ap:payment:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:credit-note:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:credit-note:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:recurring:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:recurring:write"
+  ✅ RolePermission "Accountant" → "accounting:ap:reminder:read"
+  ✅ RolePermission "Accountant" → "accounting:ap:reminder:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:account:read"
+  ✅ RolePermission "Accountant" → "accounting:ar:account:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:invoice:read"
+  ✅ RolePermission "Accountant" → "accounting:ar:invoice:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:receipt:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:credit-note:read"
+  ✅ RolePermission "Accountant" → "accounting:ar:credit-note:write"
+  ✅ RolePermission "Accountant" → "accounting:ar:aging:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-accounts:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-accounts:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-statements:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-statements:import"
+  ✅ RolePermission "Accountant" → "pos:accounting:bank-entry:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:reconciliation:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:reconciliation:create"
+  ✅ RolePermission "Accountant" → "pos:accounting:reconciliation:match"
+  ✅ RolePermission "Accountant" → "pos:accounting:period-close-runs:read"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:close"
+  ✅ RolePermission "Accountant" → "pos:accounting:periods:lock"
+  ✅ RolePermission "Accountant" → "finance:budget:read"
+  ✅ RolePermission "Accountant" → "finance:budget:write"
+  ✅ RolePermission "Accountant" → "finance:budget:update-actuals"
+  ✅ RolePermission "Accountant" → "finance:demand-calendar:read"
+  ✅ RolePermission "Accountant" → "finance:demand-calendar:write"
+  ✅ RolePermission "Accountant" → "franchise:forecast:read"
+  ✅ RolePermission "Accountant" → "procurement:advisory:read"
+  ✅ RolePermission "Supervisor" → "pos:menu:availability:write"
+  ✅ RolePermission "Supervisor" → "identity:user:read"
+  ✅ RolePermission "Supervisor" → "identity:session:read"
+  ✅ RolePermission "Supervisor" → "identity:access-matrix:read"
+  ✅ RolePermission "Supervisor" → "tenancy:org:read"
+  ✅ RolePermission "Supervisor" → "tenancy:branch:read"
+  ✅ RolePermission "Supervisor" → "pos:floor:read"
+  ✅ RolePermission "Supervisor" → "pos:floor:write"
+  ✅ RolePermission "Supervisor" → "pos:table:read"
+  ✅ RolePermission "Supervisor" → "pos:table:write"
+  ✅ RolePermission "Supervisor" → "pos:menu:read"
+  ✅ RolePermission "Supervisor" → "pos:menu:write"
+  ✅ RolePermission "Supervisor" → "pos:tax:read"
+  ✅ RolePermission "Supervisor" → "pos:tax:write"
+  ✅ RolePermission "Supervisor" → "pos:recipe:read"
+  ✅ RolePermission "Supervisor" → "pos:recipe:write"
+  ✅ RolePermission "Supervisor" → "pos:cost:read"
+  ✅ RolePermission "Supervisor" → "pos:inventory:read"
+  ✅ RolePermission "Supervisor" → "pos:inventory:write"
+  ✅ RolePermission "Supervisor" → "pos:inventory:adjust"
+  ✅ RolePermission "Supervisor" → "pos:orders:read"
+  ✅ RolePermission "Supervisor" → "pos:orders:write"
+  ✅ RolePermission "Supervisor" → "pos:orders:close"
+  ✅ RolePermission "Supervisor" → "pos:orders:void"
+  ✅ RolePermission "Supervisor" → "pos:order:split"
+  ✅ RolePermission "Supervisor" → "pos:order:merge"
+  ✅ RolePermission "Supervisor" → "pos:order:move-items"
+  ✅ RolePermission "Supervisor" → "pos:order:transfer"
+  ✅ RolePermission "Supervisor" → "pos:order:item:void"
+  ✅ RolePermission "Supervisor" → "pos:kds:read"
+  ✅ RolePermission "Supervisor" → "pos:kds:write"
+  ✅ RolePermission "Supervisor" → "pos:kds:sla:write"
+  ✅ RolePermission "Supervisor" → "pos:discount:request"
+  ✅ RolePermission "Supervisor" → "pos:discount:approve"
+  ✅ RolePermission "Supervisor" → "pos:discount:read"
+  ✅ RolePermission "Supervisor" → "pos:payment:create"
+  ✅ RolePermission "Supervisor" → "pos:payment:close"
+  ✅ RolePermission "Supervisor" → "pos:payment:intent"
+  ✅ RolePermission "Supervisor" → "pos:payment:read"
+  ✅ RolePermission "Supervisor" → "pos:payment:manual-reference"
+  ✅ RolePermission "Supervisor" → "pos:payment:cancel"
+  ✅ RolePermission "Supervisor" → "pos:payment:override"
+  ✅ RolePermission "Supervisor" → "pos:refund:create"
+  ✅ RolePermission "Supervisor" → "pos:refund:approve"
+  ✅ RolePermission "Supervisor" → "pos:refund:read"
+  ✅ RolePermission "Supervisor" → "pos:void:postclose"
+  ✅ RolePermission "Supervisor" → "pos:shift:open"
+  ✅ RolePermission "Supervisor" → "pos:shift:close"
+  ✅ RolePermission "Supervisor" → "pos:shift:read"
+  ✅ RolePermission "Supervisor" → "pos:till:open"
+  ✅ RolePermission "Supervisor" → "pos:till:reconcile"
+  ✅ RolePermission "Supervisor" → "pos:till:safe-drop"
+  ✅ RolePermission "Supervisor" → "pos:till:read"
+  ✅ RolePermission "Supervisor" → "pos:reservation:create"
+  ✅ RolePermission "Supervisor" → "pos:reservation:read"
+  ✅ RolePermission "Supervisor" → "pos:reservation:confirm"
+  ✅ RolePermission "Supervisor" → "pos:reservation:seat"
+  ✅ RolePermission "Supervisor" → "pos:reservation:cancel"
+  ✅ RolePermission "Supervisor" → "pos:reservation:no-show"
+  ✅ RolePermission "Supervisor" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Supervisor" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Supervisor" → "pos:reservation:update"
+  ✅ RolePermission "Supervisor" → "pos:reservation:table:assign"
+  ✅ RolePermission "Supervisor" → "pos:event:create"
+  ✅ RolePermission "Supervisor" → "pos:event:read"
+  ✅ RolePermission "Supervisor" → "pos:event:update"
+  ✅ RolePermission "Supervisor" → "pos:event:publish"
+  ✅ RolePermission "Supervisor" → "pos:event:close"
+  ✅ RolePermission "Supervisor" → "pos:event:booking:create"
+  ✅ RolePermission "Supervisor" → "pos:event:booking:read"
+  ✅ RolePermission "Supervisor" → "pos:event:booking:cancel"
+  ✅ RolePermission "Supervisor" → "pos:event:ticket:issue"
+  ✅ RolePermission "Supervisor" → "pos:event:ticket:read"
+  ✅ RolePermission "Supervisor" → "pos:event:checkin"
+  ✅ RolePermission "Supervisor" → "pos:event:portal:read"
+  ✅ RolePermission "Supervisor" → "pos:analytics:anomalies:read"
+  ✅ RolePermission "Supervisor" → "pos:analytics:anomalies:acknowledge"
+  ✅ RolePermission "Supervisor" → "pos:analytics:risk-dashboard:read"
+  ✅ RolePermission "Supervisor" → "pos:analytics:anomalies:recalculate"
+  ✅ RolePermission "Supervisor" → "pos:analytics:thresholds:read"
+  ✅ RolePermission "Supervisor" → "pos:dash:manager:read"
+  ✅ RolePermission "Supervisor" → "pos:dash:today-summary:read"
+  ✅ RolePermission "Supervisor" → "pos:dash:stream:read"
+  ✅ RolePermission "Supervisor" → "pos:reports:shift-end:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:daily-sales:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:top-items:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:exports:read"
+  ✅ RolePermission "Supervisor" → "pos:reports:exports:download"
+  ✅ RolePermission "Supervisor" → "pos:reports:history:read"
+  ✅ RolePermission "Supervisor" → "pos:reports:sales-by-category:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:sales-by-hour:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:discounts:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:voids:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:refunds:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:cash-variance:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:cash-movements:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:low-stock:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:staff-operations:generate"
+  ✅ RolePermission "Supervisor" → "pos:reports:catalog:read"
+  ✅ RolePermission "Supervisor" → "pos:feedback:read"
+  ✅ RolePermission "Supervisor" → "pos:feedback:request:create"
+  ✅ RolePermission "Supervisor" → "pos:feedback:tag"
+  ✅ RolePermission "Supervisor" → "pos:feedback:acknowledge"
+  ✅ RolePermission "Supervisor" → "pos:feedback:resolve"
+  ✅ RolePermission "Supervisor" → "pos:feedback:nps:read"
+  ✅ RolePermission "Supervisor" → "pos:feedback:request:cancel"
+  ✅ RolePermission "Supervisor" → "pos:feedback:analytics:read"
+  ✅ RolePermission "Supervisor" → "pos:documents:upload"
+  ✅ RolePermission "Supervisor" → "pos:documents:read"
+  ✅ RolePermission "Supervisor" → "pos:documents:download"
+  ✅ RolePermission "Supervisor" → "pos:documents:delete"
+  ✅ RolePermission "Supervisor" → "pos:documents:link"
+  ✅ RolePermission "Supervisor" → "pos:hr:employees:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:contracts:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:positions:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Supervisor" → "pos:hr:attendance:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:leave:create"
+  ✅ RolePermission "Supervisor" → "pos:hr:leave:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:leave:review"
+  ✅ RolePermission "Supervisor" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Supervisor" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Supervisor" → "pos:hr:shift-swaps:approve"
+  ✅ RolePermission "Supervisor" → "pos:hr:attendance-policy:read"
+  ✅ RolePermission "Supervisor" → "pos:workforce:templates:read"
+  ✅ RolePermission "Supervisor" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Supervisor" → "pos:workforce:schedules:create"
+  ✅ RolePermission "Supervisor" → "pos:workforce:coverage-rules:read"
+  ✅ RolePermission "Supervisor" → "pos:staff:insights:read"
+  ✅ RolePermission "Supervisor" → "pos:staff:awards:read"
+  ✅ RolePermission "Cashier" → "identity:user:read"
+  ✅ RolePermission "Cashier" → "tenancy:branch:read"
+  ✅ RolePermission "Cashier" → "pos:floor:read"
+  ✅ RolePermission "Cashier" → "pos:table:read"
+  ✅ RolePermission "Cashier" → "pos:menu:read"
+  ✅ RolePermission "Cashier" → "pos:tax:read"
+  ✅ RolePermission "Cashier" → "pos:inventory:read"
+  ✅ RolePermission "Cashier" → "pos:orders:read"
+  ✅ RolePermission "Cashier" → "pos:orders:write"
+  ✅ RolePermission "Cashier" → "pos:kds:read"
+  ✅ RolePermission "Cashier" → "pos:kds:write"
+  ✅ RolePermission "Cashier" → "pos:discount:request"
+  ✅ RolePermission "Cashier" → "pos:discount:read"
+  ✅ RolePermission "Cashier" → "pos:payment:create"
+  ✅ RolePermission "Cashier" → "pos:payment:close"
+  ✅ RolePermission "Cashier" → "pos:orders:close"
+  ✅ RolePermission "Cashier" → "pos:payment:intent"
+  ✅ RolePermission "Cashier" → "pos:payment:read"
+  ✅ RolePermission "Cashier" → "pos:payment:manual-reference"
+  ✅ RolePermission "Cashier" → "pos:payment:cancel"
+  ✅ RolePermission "Cashier" → "pos:refund:create"
+  ✅ RolePermission "Cashier" → "pos:refund:read"
+  ✅ RolePermission "Cashier" → "pos:shift:open"
+  ✅ RolePermission "Cashier" → "pos:shift:close"
+  ✅ RolePermission "Cashier" → "pos:shift:read"
+  ✅ RolePermission "Cashier" → "pos:till:open"
+  ✅ RolePermission "Cashier" → "pos:till:reconcile"
+  ✅ RolePermission "Cashier" → "pos:till:safe-drop"
+  ✅ RolePermission "Cashier" → "pos:till:read"
+  ✅ RolePermission "Cashier" → "pos:reservation:create"
+  ✅ RolePermission "Cashier" → "pos:reservation:read"
+  ✅ RolePermission "Cashier" → "pos:reservation:confirm"
+  ✅ RolePermission "Cashier" → "pos:reservation:seat"
+  ✅ RolePermission "Cashier" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Cashier" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Cashier" → "pos:reservation:table:assign"
+  ✅ RolePermission "Cashier" → "pos:event:read"
+  ✅ RolePermission "Cashier" → "pos:event:booking:create"
+  ✅ RolePermission "Cashier" → "pos:event:booking:read"
+  ✅ RolePermission "Cashier" → "pos:event:ticket:issue"
+  ✅ RolePermission "Cashier" → "pos:event:ticket:read"
+  ✅ RolePermission "Cashier" → "pos:event:checkin"
+  ✅ RolePermission "Cashier" → "pos:event:portal:read"
+  ✅ RolePermission "Cashier" → "pos:feedback:read"
+  ✅ RolePermission "Cashier" → "pos:feedback:request:create"
+  ✅ RolePermission "Cashier" → "pos:documents:read"
+  ✅ RolePermission "Cashier" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Cashier" → "pos:hr:attendance:read"
+  ✅ RolePermission "Cashier" → "pos:hr:leave:create"
+  ✅ RolePermission "Cashier" → "pos:hr:leave:read"
+  ✅ RolePermission "Cashier" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Cashier" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Cashier" → "pos:workforce:templates:read"
+  ✅ RolePermission "Cashier" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Cashier" → "pos:receipt:read"
+  ✅ RolePermission "Cashier" → "pos:receipt:reprint"
+  ✅ RolePermission "Cashier" → "pos:receipt:send"
+  ✅ RolePermission "Cashier" → "pos:order:split"
+  ✅ RolePermission "Cashier" → "pos:order:merge"
+  ✅ RolePermission "Cashier" → "pos:order:transfer"
+  ✅ RolePermission "Cashier" → "pos:order:move-items"
+  ✅ RolePermission "Cashier" → "devices:read"
+  ✅ RolePermission "Chef" → "pos:menu:availability:write"
+  ✅ RolePermission "Chef" → "identity:user:read"
+  ✅ RolePermission "Chef" → "tenancy:branch:read"
+  ✅ RolePermission "Chef" → "pos:floor:read"
+  ✅ RolePermission "Chef" → "pos:table:read"
+  ✅ RolePermission "Chef" → "pos:menu:read"
+  ✅ RolePermission "Chef" → "pos:tax:read"
+  ✅ RolePermission "Chef" → "pos:recipe:read"
+  ✅ RolePermission "Chef" → "pos:cost:read"
+  ✅ RolePermission "Chef" → "pos:inventory:read"
+  ✅ RolePermission "Chef" → "pos:orders:read"
+  ✅ RolePermission "Chef" → "pos:kds:read"
+  ✅ RolePermission "Chef" → "pos:kds:write"
+  ✅ RolePermission "Chef" → "pos:discount:read"
+  ✅ RolePermission "Chef" → "pos:payment:read"
+  ✅ RolePermission "Chef" → "pos:refund:read"
+  ✅ RolePermission "Chef" → "pos:shift:read"
+  ✅ RolePermission "Chef" → "pos:till:read"
+  ✅ RolePermission "Chef" → "pos:reservation:read"
+  ✅ RolePermission "Chef" → "pos:event:read"
+  ✅ RolePermission "Waiter" → "identity:user:read"
+  ✅ RolePermission "Waiter" → "tenancy:branch:read"
+  ✅ RolePermission "Waiter" → "pos:floor:read"
+  ✅ RolePermission "Waiter" → "pos:table:read"
+  ✅ RolePermission "Waiter" → "pos:menu:read"
+  ✅ RolePermission "Waiter" → "pos:tax:read"
+  ✅ RolePermission "Waiter" → "pos:inventory:read"
+  ✅ RolePermission "Waiter" → "pos:orders:read"
+  ✅ RolePermission "Waiter" → "pos:orders:write"
+  ✅ RolePermission "Waiter" → "pos:kds:read"
+  ✅ RolePermission "Waiter" → "pos:kds:write"
+  ✅ RolePermission "Waiter" → "pos:discount:request"
+  ✅ RolePermission "Waiter" → "pos:discount:read"
+  ✅ RolePermission "Waiter" → "pos:payment:create"
+  ✅ RolePermission "Waiter" → "pos:payment:intent"
+  ✅ RolePermission "Waiter" → "pos:payment:manual-reference"
+  ✅ RolePermission "Waiter" → "pos:payment:read"
+  ✅ RolePermission "Waiter" → "pos:refund:create"
+  ✅ RolePermission "Waiter" → "pos:refund:read"
+  ✅ RolePermission "Waiter" → "pos:shift:open"
+  ✅ RolePermission "Waiter" → "pos:shift:close"
+  ✅ RolePermission "Waiter" → "pos:shift:read"
+  ✅ RolePermission "Waiter" → "pos:till:open"
+  ✅ RolePermission "Waiter" → "pos:till:reconcile"
+  ✅ RolePermission "Waiter" → "pos:till:safe-drop"
+  ✅ RolePermission "Waiter" → "pos:till:read"
+  ✅ RolePermission "Waiter" → "pos:reservation:read"
+  ✅ RolePermission "Waiter" → "pos:reservation:seat"
+  ✅ RolePermission "Waiter" → "pos:event:read"
+  ✅ RolePermission "Waiter" → "pos:event:booking:create"
+  ✅ RolePermission "Waiter" → "pos:event:booking:read"
+  ✅ RolePermission "Waiter" → "pos:event:ticket:issue"
+  ✅ RolePermission "Waiter" → "pos:event:ticket:read"
+  ✅ RolePermission "Waiter" → "pos:event:checkin"
+  ✅ RolePermission "Waiter" → "pos:event:portal:read"
+  ✅ RolePermission "Waiter" → "pos:feedback:read"
+  ✅ RolePermission "Waiter" → "pos:feedback:request:create"
+  ✅ RolePermission "Waiter" → "pos:documents:read"
+  ✅ RolePermission "Waiter" → "pos:hr:attendance:clock"
+  ✅ RolePermission "Waiter" → "pos:hr:attendance:read"
+  ✅ RolePermission "Waiter" → "pos:hr:leave:create"
+  ✅ RolePermission "Waiter" → "pos:hr:leave:read"
+  ✅ RolePermission "Waiter" → "pos:hr:shift-swaps:create"
+  ✅ RolePermission "Waiter" → "pos:hr:shift-swaps:read"
+  ✅ RolePermission "Waiter" → "pos:workforce:templates:read"
+  ✅ RolePermission "Waiter" → "pos:workforce:schedules:read"
+  ✅ RolePermission "Waiter" → "pos:receipt:read"
+  ✅ RolePermission "Waiter" → "pos:receipt:reprint"
+  ✅ RolePermission "Waiter" → "pos:receipt:send"
+  ✅ RolePermission "Waiter" → "devices:read"
+  ✅ RolePermission "Bartender" → "pos:menu:availability:write"
+  ✅ RolePermission "Bartender" → "identity:user:read"
+  ✅ RolePermission "Bartender" → "tenancy:branch:read"
+  ✅ RolePermission "Bartender" → "pos:floor:read"
+  ✅ RolePermission "Bartender" → "pos:table:read"
+  ✅ RolePermission "Bartender" → "pos:menu:read"
+  ✅ RolePermission "Bartender" → "pos:tax:read"
+  ✅ RolePermission "Bartender" → "pos:inventory:read"
+  ✅ RolePermission "Bartender" → "pos:orders:read"
+  ✅ RolePermission "Bartender" → "pos:kds:read"
+  ✅ RolePermission "Bartender" → "pos:kds:write"
+  ✅ RolePermission "Bartender" → "pos:discount:read"
+  ✅ RolePermission "Bartender" → "pos:payment:read"
+  ✅ RolePermission "Bartender" → "pos:refund:read"
+  ✅ RolePermission "Bartender" → "pos:shift:read"
+  ✅ RolePermission "Bartender" → "pos:till:read"
+  ✅ RolePermission "Bartender" → "pos:reservation:read"
+  ✅ RolePermission "Bartender" → "pos:event:read"
+  ✅ RolePermission "Procurement" → "identity:user:read"
+  ✅ RolePermission "Procurement" → "identity:session:read"
+  ✅ RolePermission "Procurement" → "tenancy:org:read"
+  ✅ RolePermission "Procurement" → "tenancy:branch:read"
+  ✅ RolePermission "Stock Manager" → "identity:user:read"
+  ✅ RolePermission "Stock Manager" → "identity:session:read"
+  ✅ RolePermission "Stock Manager" → "tenancy:org:read"
+  ✅ RolePermission "Stock Manager" → "tenancy:branch:read"
+  ✅ RolePermission "Stock Manager" → "pos:inventory:read"
+  ✅ RolePermission "Stock Manager" → "pos:inventory:write"
+  ✅ RolePermission "Stock Manager" → "pos:inventory:adjust"
+  ✅ RolePermission "Event Manager" → "identity:user:read"
+  ✅ RolePermission "Event Manager" → "identity:session:read"
+  ✅ RolePermission "Event Manager" → "tenancy:org:read"
+  ✅ RolePermission "Event Manager" → "tenancy:branch:read"
+  ✅ RolePermission "Event Manager" → "pos:reservation:create"
+  ✅ RolePermission "Event Manager" → "pos:reservation:read"
+  ✅ RolePermission "Event Manager" → "pos:reservation:confirm"
+  ✅ RolePermission "Event Manager" → "pos:reservation:seat"
+  ✅ RolePermission "Event Manager" → "pos:reservation:cancel"
+  ✅ RolePermission "Event Manager" → "pos:reservation:no-show"
+  ✅ RolePermission "Event Manager" → "pos:reservation:deposit:record"
+  ✅ RolePermission "Event Manager" → "pos:reservation:deposit:read"
+  ✅ RolePermission "Event Manager" → "pos:reservation:update"
+  ✅ RolePermission "Event Manager" → "pos:reservation:table:assign"
+  ✅ RolePermission "Event Manager" → "pos:feedback:read"
+  ✅ RolePermission "Event Manager" → "pos:feedback:request:create"
+  ✅ RolePermission "Event Manager" → "pos:feedback:nps:read"
+   Created: 961, Skipped: 0
+
+── Role scope tightening (revoke stale perms) ──
+  ⛔ RolePermission "Waiter" → "pos:reservation:create" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:confirm" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:deposit:record" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:deposit:read" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:reservation:table:assign" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:order:transfer" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Waiter" → "pos:order:move-items" (revoked if present — Waiter MVP scope tightening)
+  ⛔ RolePermission "Manager" → "pos:hr:compensation:read" (revoked if present — FU-1 — compensation excluded from the Manager MVP (permissions cutover))
+   Revoked: 0
+
+── Rights rulings (T6, rights-rulings.ts) ──
+   Granted: 74, Revoked: 18
+
+── Users ──
+  ✅ User "owner@demo.local" created with role "Owner"
+  ✅ User "manager@demo.local" created with role "Manager"
+  ✅ User "accountant@demo.local" created with role "Accountant"
+  ✅ User "supervisor@demo.local" created with role "Supervisor"
+  ✅ User "cashier@demo.local" created with role "Cashier"
+  ✅ User "chef@demo.local" created with role "Chef"
+  ✅ User "waiter@demo.local" created with role "Waiter"
+   Created: 7, Skipped: 0
+
+── Organization (M3) ──
+  ✅ Organization "Nimbus Restaurant Group" created
+   Org ID: cmy4i9opk0147a8cv7b3da8jx, Created: true
+
+── Branches (M3) ──
+  ✅ Branch "Main Branch" created
+  ✅ Branch "Downtown Branch" created
+   Created: 2, Skipped: 0
+
+── Memberships (M3) ──
+  ✅ Membership: "owner@demo.local" → "Main Branch" (Owner) [default]
+  ✅ Membership: "owner@demo.local" → "Downtown Branch" (Owner)
+  ✅ Membership: "manager@demo.local" → "Main Branch" (Manager) [default]
+  ✅ Membership: "manager@demo.local" → "Downtown Branch" (Manager)
+  ✅ Membership: "accountant@demo.local" → "Main Branch" (Accountant) [default]
+  ✅ Membership: "accountant@demo.local" → "Downtown Branch" (Accountant)
+  ✅ Membership: "supervisor@demo.local" → "Main Branch" (Supervisor) [default]
+  ✅ Membership: "supervisor@demo.local" → "Downtown Branch" (Supervisor)
+  ✅ Membership: "cashier@demo.local" → "Main Branch" (Cashier) [default]
+  ✅ Membership: "chef@demo.local" → "Main Branch" (Chef) [default]
+  ✅ Membership: "waiter@demo.local" → "Main Branch" (Waiter) [default]
+   Created: 11, Skipped: 0
+
+── Quick PINs (M3.1) ──
+  ✅ Quick PIN set for "waiter@demo.local" (LOW_6, 6-digit)
+  ✅ Quick PIN set for "cashier@demo.local" (LOW_6, 6-digit)
+  ✅ Quick PIN set for "manager@demo.local" (HIGH_8, 8-digit)
+  ✅ Quick PIN set for "supervisor@demo.local" (HIGH_8, 8-digit)
+   Created: 4, Skipped: 0
+
+── OrgSettings (M4) ──
+  ✅ OrgSettings created for org "cmy4i9opk0147a8cv7b3da8jx"
+   Created: 1
+
+── ExchangeRate (M4) ──
+  ✅ ExchangeRate USD/UGX seeded
+   Created: 1
+
+── Floor Plans (M5) ──
+  ✅ FloorPlan "Main Dining" created
+  ✅ FloorPlan "Patio" created
+   Created: 2, Skipped: 0
+
+── Tables (M5) ──
+  ✅ Table "T1" created (Main Dining, cap=4)
+  ✅ Table "T2" created (Main Dining, cap=4)
+  ✅ Table "T3" created (Main Dining, cap=2)
+  ✅ Table "T4" created (Main Dining, cap=4)
+  ✅ Table "T5" created (Main Dining, cap=6)
+  ✅ Table "T6" created (Main Dining, cap=4)
+  ✅ Table "T7" created (Main Dining, cap=2)
+  ✅ Table "T8" created (Main Dining, cap=4)
+  ✅ Table "T9" created (Main Dining, cap=6)
+  ✅ Table "T10" created (Main Dining, cap=8)
+  ✅ Table "VIP-1" created (Main Dining, cap=6)
+  ✅ Table "VIP-2" created (Main Dining, cap=8)
+  ✅ Table "P1" created (Patio, cap=4)
+  ✅ Table "P2" created (Patio, cap=4)
+  ✅ Table "P3" created (Patio, cap=2)
+   Created: 15, Skipped: 0
+
+  ✅ Tables put into areas: 15
+── Categories (M6) ──
+  ✅ Category "Starters" created
+  ✅ Category "Mains" created
+  ✅ Category "Desserts" created
+  ✅ Category "Drinks" created
+  ✅ Category "Sides" created
+   Created: 5, Skipped: 0
+
+── Tax Categories (M6) ──
+  ✅ TaxCategory "VAT Standard" (18%) created
+  ✅ TaxCategory "VAT Zero" (0%) created
+   Created: 2, Skipped: 0
+
+── Menu Items (M6) ──
+  ✅ MenuItem "Bruschetta" (Starters, UGX 22000) created
+  ✅ MenuItem "Chicken Wings" (Starters, UGX 28000) created
+  ✅ MenuItem "Caesar Salad" (Starters, UGX 26000) created
+  ✅ MenuItem "Garlic Bread" (Starters, UGX 10000) created
+  ✅ MenuItem "Grilled Chicken" (Mains, UGX 42000) created
+  ✅ MenuItem "Beef Burger" (Mains, UGX 40000) created
+  ✅ MenuItem "Pasta Alfredo" (Mains, UGX 36000) created
+  ✅ MenuItem "Grilled Salmon" (Mains, UGX 48000) created
+  ✅ MenuItem "Margherita Pizza" (Mains, UGX 38000) created
+  ✅ MenuItem "Cheesecake" (Desserts, UGX 21000) created
+  ✅ MenuItem "Chocolate Brownie" (Desserts, UGX 24000) created
+  ✅ MenuItem "Tiramisu" (Desserts, UGX 22000) created
+  ✅ MenuItem "Cola" (Drinks, UGX 6000) created
+  ✅ MenuItem "Orange Juice" (Drinks, UGX 14000) created
+  ✅ MenuItem "House Cocktail" (Drinks, UGX 18000) created
+  ✅ MenuItem "Sparkling Water" (Drinks, UGX 5000) created
+  ✅ MenuItem "Espresso" (Drinks, UGX 9000) created
+  ✅ MenuItem "Craft Beer" (Drinks, UGX 15000) created
+  ✅ MenuItem "French Fries" (Sides, UGX 12000) created
+  ✅ MenuItem "Side Salad" (Sides, UGX 15000) created
+   Created: 20, Skipped: 0
+
+── Browse Groups (M6.1) ──
+  ✅ BrowseGroup "Starters" (FOOD) created
+  ✅ BrowseGroup "Mains" (FOOD) created
+  ✅ BrowseGroup "Desserts" (FOOD) created
+  ✅ BrowseGroup "Sides" (FOOD) created
+  ✅ BrowseGroup "Cocktails" (DRINKS) created
+  ✅ BrowseGroup "Beer" (DRINKS) created
+  ✅ BrowseGroup "Soft Drinks" (DRINKS) created
+  ✅ BrowseGroup "Hot Beverages" (DRINKS) created
+   Created: 8, Skipped: 0
+
+── Browse Subgroups (M6.1) ──
+  ✅ BrowseSubgroup "Cold Starters" (→ Starters) created
+  ✅ BrowseSubgroup "Hot Starters" (→ Starters) created
+  ✅ BrowseSubgroup "Grills" (→ Mains) created
+  ✅ BrowseSubgroup "Pasta" (→ Mains) created
+  ✅ BrowseSubgroup "Pizza" (→ Mains) created
+   Created: 5, Skipped: 0
+
+── Browse Assignments (M6.1) ──
+  ✅ "Bruschetta" → group="Starters" / sub="Cold Starters"
+  ✅ "Caesar Salad" → group="Starters" / sub="Cold Starters"
+  ✅ "Chicken Wings" → group="Starters" / sub="Hot Starters"
+  ✅ "Garlic Bread" → group="Starters" / sub="Hot Starters"
+  ✅ "Grilled Chicken" → group="Mains" / sub="Grills"
+  ✅ "Grilled Salmon" → group="Mains" / sub="Grills"
+  ✅ "Pasta Alfredo" → group="Mains" / sub="Pasta"
+  ✅ "Margherita Pizza" → group="Mains" / sub="Pizza"
+  ✅ "Beef Burger" → group="Mains"
+  ✅ "Cheesecake" → group="Desserts"
+  ✅ "Chocolate Brownie" → group="Desserts"
+  ✅ "Tiramisu" → group="Desserts"
+  ✅ "French Fries" → group="Sides"
+  ✅ "Side Salad" → group="Sides"
+  ✅ "House Cocktail" → group="Cocktails"
+  ✅ "Craft Beer" → group="Beer"
+  ✅ "Cola" → group="Soft Drinks"
+  ✅ "Orange Juice" → group="Soft Drinks"
+  ✅ "Sparkling Water" → group="Soft Drinks"
+  ✅ "Espresso" → group="Hot Beverages"
+   Updated: 20, Skipped: 0
+
+── Menu Item Servings (M6.1) ──
+  ✅ Serving "House Cocktail" GLASS at UGX 18000
+  ✅ Serving "House Cocktail" JUG (Large Jug) at UGX 54000
+  ✅ Serving "Craft Beer" PINT at UGX 15000
+  ✅ Serving "Craft Beer" HALF_PINT at UGX 8500
+  ✅ Serving "Cola" GLASS at UGX 6000
+  ✅ Serving "Cola" BOTTLE (500ml) at UGX 8500
+  ✅ Serving "Orange Juice" GLASS at UGX 14000
+  ✅ Serving "Orange Juice" JUG (1L Jug) at UGX 40000
+  ✅ Serving "Espresso" SINGLE at UGX 9000
+  ✅ Serving "Espresso" DOUBLE at UGX 12000
+  ✅ Serving "Sparkling Water" BOTTLE (330ml) at UGX 5000
+  ✅ Serving "Sparkling Water" BOTTLE (750ml) at UGX 9000
+   Created: 12, Skipped: 0
+
+── Modifier Groups (M7) ──
+  ✅ ModifierGroup "Size" created
+  ✅ ModifierGroup "Cooking Temp" created
+  ✅ ModifierGroup "Extra Toppings" created
+  ✅ ModifierGroup "Drink Extras" created
+   Created: 4, Skipped: 0
+
+── Modifier Options (M7) ──
+  ✅ ModifierOption "Size → Small" (UGX 0.00) created
+  ✅ ModifierOption "Size → Medium" (UGX 2500.00) created
+  ✅ ModifierOption "Size → Large" (UGX 5000.00) created
+  ✅ ModifierOption "Cooking Temp → Rare" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Medium Rare" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Medium" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Well Done" (UGX 0.00) created
+  ✅ ModifierOption "Extra Toppings → Extra Cheese" (UGX 3000.00) created
+  ✅ ModifierOption "Extra Toppings → Mushrooms" (UGX 2500.00) created
+  ✅ ModifierOption "Extra Toppings → Pepperoni" (UGX 4000.00) created
+  ✅ ModifierOption "Extra Toppings → Olives" (UGX 2000.00) created
+  ✅ ModifierOption "Drink Extras → Extra Shot" (UGX 2500.00) created
+  ✅ ModifierOption "Drink Extras → Whipped Cream" (UGX 1500.00) created
+  ✅ ModifierOption "Drink Extras → Oat Milk" (UGX 2000.00) created
+   Created: 14, Skipped: 0
+
+── Item Modifier Assignments (M7) ──
+  ✅ "Beef Burger" ↔ "Size" assigned (sort=0)
+  ✅ "Beef Burger" ↔ "Cooking Temp" assigned (sort=1)
+  ✅ "Beef Burger" ↔ "Extra Toppings" assigned (sort=2)
+  ✅ "Grilled Chicken" ↔ "Size" assigned (sort=0)
+  ✅ "Margherita Pizza" ↔ "Size" assigned (sort=0)
+  ✅ "Margherita Pizza" ↔ "Extra Toppings" assigned (sort=1)
+  ✅ "Cola" ↔ "Size" assigned (sort=0)
+  ✅ "Orange Juice" ↔ "Size" assigned (sort=0)
+  ✅ "Espresso" ↔ "Drink Extras" assigned (sort=0)
+  ✅ "House Cocktail" ↔ "Drink Extras" assigned (sort=0)
+   Created: 10, Skipped: 0
+
+── Inventory Items (M8) ──
+  ✅ InventoryItem "Burger Bun" ($0.500/pc) created
+  ✅ InventoryItem "Beef Patty 200g" ($3.500/pc) created
+  ✅ InventoryItem "Iceberg Lettuce" ($0.100/leaf) created
+  ✅ InventoryItem "Tomato Slice" ($0.080/slice) created
+  ✅ InventoryItem "Burger Sauce" ($0.010/ml) created
+  ✅ InventoryItem "Chicken Breast 250g" ($4.000/pc) created
+  ✅ InventoryItem "Cooking Oil" ($0.005/ml) created
+  ✅ InventoryItem "Herb Seasoning" ($0.030/g) created
+  ✅ InventoryItem "Espresso Beans" ($0.040/g) created
+  ✅ InventoryItem "Fresh Milk" ($0.003/ml) created
+  ✅ InventoryItem "Base Spirit (Vodka)" ($0.060/ml) created
+  ✅ InventoryItem "Cocktail Mixer" ($0.015/ml) created
+  ✅ InventoryItem "Cocktail Garnish" ($0.200/pc) created
+  ✅ InventoryItem "Pizza Dough Ball" ($0.800/pc) created
+  ✅ InventoryItem "Mozzarella Cheese" ($0.012/g) created
+  ✅ InventoryItem "Tomato Sauce" ($0.008/ml) created
+  ✅ InventoryItem "Fresh Basil" ($0.050/leaf) created
+  ✅ InventoryItem "Fettuccine Pasta" ($0.006/g) created
+  ✅ InventoryItem "Alfredo Cream Sauce" ($0.020/ml) created
+  ✅ InventoryItem "Parmesan Cheese" ($0.025/g) created
+  ✅ InventoryItem "Cheese Slice" ($0.300/slice) created
+  ✅ InventoryItem "Atlantic Salmon Fillet" ($7.000/pc) created
+  ✅ InventoryItem "Lemon" ($0.150/pc) created
+  ✅ InventoryItem "Butter" ($0.008/g) created
+   Created: 24, Skipped: 0
+
+── Recipes (M8) ──
+  ✅ Recipe for "Beef Burger" created (5 ingredients)
+  ✅ Recipe for "Grilled Chicken" created (3 ingredients)
+  ✅ Recipe for "Espresso" created (1 ingredients)
+  ✅ Recipe for "House Cocktail" created (3 ingredients)
+  ✅ Recipe for "Margherita Pizza" created (4 ingredients)
+  ✅ Recipe for "Pasta Alfredo" created (3 ingredients)
+  ✅ Recipe for "Grilled Salmon" created (4 ingredients)
+  ✅ Recipe for "Caesar Salad" created (2 ingredients)
+  ✅ Recipe for "Garlic Bread" created (3 ingredients)
+  ✅ Recipe for "Chicken Wings" created (3 ingredients)
+  ✅ Modifier recipe "Beef Burger → Extra Cheese" created
+  ✅ Modifier recipe "Margherita Pizza → Extra Cheese" created
+   Created: 12, Skipped: 0
+
+── Stock Batches (M9) ──
+  ✅ StockBatch "CB-2025-001" (Chicken Breast 250g: 20.000 @ $3.800) created
+  ✅ StockBatch "CB-2025-002" (Chicken Breast 250g: 25.000 @ $4.000) created
+  ✅ StockBatch "CB-2025-003" (Chicken Breast 250g: 15.000 @ $4.200) created
+  ✅ StockBatch "FM-2025-001" (Fresh Milk: 5000.000 @ $0.003) created
+  ✅ StockBatch "FM-2025-002" (Fresh Milk: 5000.000 @ $0.003) created
+  ✅ StockBatch "FM-2025-003" (Fresh Milk: 8000.000 @ $0.004) created
+  ✅ StockBatch "VS-2025-001" (Base Spirit (Vodka): 3000.000 @ $0.058) created
+  ✅ StockBatch "VS-2025-002" (Base Spirit (Vodka): 2000.000 @ $0.062) created
+  ✅ StockBatch "BB-2025-001" (Burger Bun: 200.000 @ $0.480) created
+  ✅ StockBatch "BP-2025-001" (Beef Patty 200g: 80.000 @ $3.400) created
+  ✅ StockBatch "IL-2025-001" (Iceberg Lettuce: 150.000 @ $0.090) created
+  ✅ StockBatch "TS-2025-001" (Tomato Slice: 120.000 @ $0.075) created
+  ✅ StockBatch "BS-2025-001" (Burger Sauce: 3000.000 @ $0.009) created
+  ✅ StockBatch "CO-2025-001" (Cooking Oil: 5000.000 @ $0.004) created
+  ✅ StockBatch "HS-2025-001" (Herb Seasoning: 500.000 @ $0.028) created
+  ✅ StockBatch "EB-2025-001" (Espresso Beans: 2000.000 @ $0.038) created
+  ✅ StockBatch "CM-2025-001" (Cocktail Mixer: 5000.000 @ $0.014) created
+  ✅ StockBatch "CG-2025-001" (Cocktail Garnish: 80.000 @ $0.180) created
+  ✅ StockBatch "PD-2025-001" (Pizza Dough Ball: 40.000 @ $0.750) created
+  ✅ StockBatch "MC-2025-001" (Mozzarella Cheese: 3000.000 @ $0.011) created
+  ✅ StockBatch "TSC-2025-001" (Tomato Sauce: 5000.000 @ $0.007) created
+  ✅ StockBatch "FB-2025-001" (Fresh Basil: 80.000 @ $0.045) created
+  ✅ StockBatch "FP-2025-001" (Fettuccine Pasta: 5000.000 @ $0.005) created
+  ✅ StockBatch "AS-2025-001" (Alfredo Cream Sauce: 3000.000 @ $0.018) created
+  ✅ StockBatch "PC-2025-001" (Parmesan Cheese: 1000.000 @ $0.023) created
+  ✅ StockBatch "CS-2025-001" (Cheese Slice: 100.000 @ $0.280) created
+  ✅ StockBatch "SF-2025-001" (Atlantic Salmon Fillet: 15.000 @ $6.800) created
+  ✅ StockBatch "LM-2025-001" (Lemon: 60.000 @ $0.140) created
+  ✅ StockBatch "BT-2025-001" (Butter: 1000.000 @ $0.007) created
+   Created: 29, Skipped: 0
+
+── Orders (M10) ──
+  ⚠️  MenuItem "Grilled Chicken Breast" not found — skipping item
+  ✅ Order "ORD-000001" (DINE_IN, NEW) created with 1 items
+  ⚠️  MenuItem "Lemonade" not found — skipping item
+  ✅ Order "ORD-000002" (TAKEAWAY, SENT) created with 1 items
+  ⚠️  MenuItem "Iced Tea" not found — skipping item
+  ✅ Order "ORD-000003" (DINE_IN, IN_KITCHEN) created with 2 items
+  ⚠️  MenuItem "Tomato Soup" not found — skipping item
+  ✅ Order "ORD-000004" (DINE_IN, SERVED) created with 0 items
+  ⚠️  MenuItem "Pasta Carbonara" not found — skipping item
+  ✅ Order "ORD-000005" (TAKEAWAY, CLOSED) created with 1 items
+  ⚠️  MenuItem "Chocolate Lava Cake" not found — skipping item
+  ✅ Order "ORD-000006" (DINE_IN, VOIDED) created with 0 items
+   Created: 6, Skipped: 0
+
+── KDS Data (M11) ──
+  ✅ KdsSlaConfig "KITCHEN" created
+  ✅ KdsSlaConfig "BAR" created
+  ✅ KdsSlaConfig "COLD_KITCHEN" created
+  ✅ KdsSlaConfig "DESSERT" created
+  ✅ KDS ticket for "ORD-000002" station=KITCHEN created
+   Created: 5, Skipped: 0
+
+── Discounts (M12) ──
+  ✅ Discount FIXED/2000/APPROVED on "ORD-000001" created
+  ✅ Discount PERCENTAGE/25/PENDING on "ORD-000001" created
+  ✅ Discount FIXED/50000/REJECTED on "ORD-000001" created
+   Created: 3, Skipped: 0
+
+── Payments (M13) ──
+  ✅ Payment CASH/8.00/COMPLETED on "ORD-000004" created
+  ✅ Payment CARD/4.00/COMPLETED on "ORD-000004" created
+  ✅ PaymentIntent MTN/SUCCEEDED/12.00 on "ORD-000004" created
+  ✅ Payment MOMO/MANUAL_REFERENCE/5.00/UNVERIFIED on "ORD-000004" created
+   Created: 4, Skipped: 0
+
+── Shifts + Tills (M15) ──
+  ✅ Shift SHF-000001 (CLOSED) created
+  ✅ ShiftCloseSummary for SHF-000001 created
+  ✅ TillSession TILL-01 (RECONCILED) created
+  ✅ CashMovement OPENING_FLOAT/50000 created
+  ✅ CashMovement SAFE_DROP/30000 created
+  ✅ Shift SHF-000002 (OPEN) created
+  ✅ TillSession TILL-01 (OPEN) created
+  ✅ CashMovement OPENING_FLOAT/50000 (current) created
+   Created: 8, Skipped: 0
+
+── Reservations + Deposits (M16) ──
+  ✅ Reservation RES-000001 (PENDING) created
+  ✅ Reservation RES-000002 (CONFIRMED + deposit) created
+  ✅ Reservation RES-000003 (SEATED) created
+  ✅ Reservation RES-000004 (CANCELLED) created
+  ✅ Reservation RES-000005 (NO_SHOW) created
+   Created: 5, Skipped: 0
+
+── Events + Booking Portal + Ticketing (M17) ──
+  ✅ Event EVT-000001 (DRAFT) created
+  ✅ Event EVT-000002 (OPEN + ticket classes + bookings + tickets + check-in) created
+  ✅ Event EVT-000003 (CANCELLED) created
+   Created: 3, Skipped: 0
+
+── Anomaly Detection + Anti-Theft Signals (M18) ──
+  ✅ RiskThreshold "void_rate_pct" created
+  ✅ RiskThreshold "discount_limit_per_hour" created
+  ✅ RiskThreshold "cash_variance_limit" created
+  ✅ RiskThreshold "late_close_hours" created
+  ✅ RiskThreshold "refund_spike_per_hour" created
+  ✅ RiskThreshold "price_override_enabled" created
+  ✅ AnomalyRule "VOID-SPIKE-01" created
+  ✅ AnomalyRule "DISC-ABUSE-01" created
+  ✅ AnomalyRule "CASH-VAR-01" created
+  ✅ AnomalyRule "LATE-CLOSE-01" created
+  ✅ AnomalyRule "REFUND-SPIKE-01" created
+  ✅ Sample AnomalyEvent (VOID_SPIKE, OPEN) created
+   Created: 12, Skipped: 0
+
+── Operational Dashboards + KPI Streams (M19) ──
+  ✅ Sample KpiSnapshot (TODAY, BRANCH) created
+  ✅ Sample KpiSubscription (OWNER, ACTIVE) created
+   Created: 2, Skipped: 0
+
+── Reporting v1 + Exports (M20) ──
+  ✅ Sample ReportRun (DAILY_SALES, COMPLETED) created — cmy4i9qf101jia8cvny1pgfcq
+  ✅ Sample ExportArtifact (CSV, READY) created — cmy4i9qf301jka8cvwzdf0z7e
+   Created: 2, Skipped: 0
+
+── Documents + Uploads + Attachments (M22) ──
+  ✅ StorageProviderConfig (LOCAL) created
+  ✅ Document "Daily Receipt - 2026-03-30.pdf" created — cmy4i9qfb01joa8cv5n86m5kz
+  ✅ Document "Supplier Invoice INV-2026-0042.pdf" created — cmy4i9qfd01jqa8cvxoc4fyjw
+  ✅ Document "Service Agreement - Nimbus Ltd.docx" created — cmy4i9qff01jsa8cv5wwqclls
+   Created: 4, Skipped: 0
+
+── Employees + Contracts + HR Core (M23) ──
+  ✅ Position "HEAD-CHEF" created
+  ✅ Position "SOUS-CHEF" created
+  ✅ Position "LINE-COOK" created
+  ✅ Position "HEAD-WAITER" created
+  ✅ Position "WAITER" created
+  ✅ Position "BARTENDER" created
+  ✅ Position "CASHIER" created
+  ✅ Position "MANAGER" created
+  ✅ CompensationProfile "MONTHLY-SENIOR" created
+  ✅ CompensationProfile "MONTHLY-MID" created
+  ✅ CompensationProfile "MONTHLY-JUNIOR" created
+  ✅ CompensationProfile "DAILY-CASUAL" created
+  ✅ Employee "EMP-00001 — Alice Nakamya" created
+  ✅ Employee "EMP-00002 — Brian Okello" created
+  ✅ Employee "EMP-00003 — Cissy Apio" created
+  ✅ Employee "EMP-00004 — David Ssemakula" created
+  ✅ Contract "CTR-00001" created
+  ✅ Contract "CTR-00002" created
+  ✅ Contract "CTR-00003" created
+   Created: 19, Skipped: 0
+
+── Attendance + Leave + Shift Swaps (M24) ──
+  ✅ AttendancePolicy "Default Shift Policy" created
+  ✅ AttendanceRecord for "EMP-00001" on yesterday created
+  ✅ AttendanceRecord for "EMP-00002" on yesterday created
+  ✅ LeaveRequest (SICK) for "EMP-00003" created
+  ✅ ShiftSwapRequest "EMP-00001" ↔ "EMP-00002" created
+   Created: 5, Skipped: 0
+
+── Scheduling + Templates + Duty Roster (M25) ──
+  ✅ ShiftTemplate "WEEKDAY-AM" created
+  ✅ ShiftTemplate "WEEKDAY-PM" created
+  ✅ ShiftTemplate "WEEKEND-BRU" created
+  ✅ ShiftTemplate "EVENT-NIGHT" created
+  ✅ Schedule "Week 26 Draft" created
+  ✅ Schedule "Week 25 Published" created
+  ✅ CoverageRule "Kitchen Morning Coverage" created
+   Created: 7, Skipped: 0
+
+── Payroll Engine + Pay Runs + Payslips (M26) ──
+  ✅ PayComponent "BASIC-SAL" created
+  ✅ PayComponent "TRANSPORT" created
+  ✅ PayComponent "HOUSING" created
+  ✅ PayComponent "NSSF-EMP" created
+  ✅ PayComponent "PAYE" created
+  ✅ PayComponent "NSSF-ER" created
+  ✅ Demo PayrollAdjustment (BONUS) created
+   Created: 7, Skipped: 0
+
+── Staff Insights + Awards + Promotion Suggestions (M27) ──
+  ✅ StaffInsightSnapshot for EMP-00001 created
+  ✅ StaffAward (EMPLOYEE_OF_MONTH) for EMP-00001 created
+  ✅ PromotionSuggestion for EMP-00001 created
+   Created: 3, Skipped: 0
+
+── Accounting Foundation — COA + Cost Centers + Fiscal Periods (M28) ──
+  ✅ Account 1000 (Cash on Hand) created
+  ✅ Account 1010 (Bank Account) created
+  ✅ Account 1200 (Inventory) created
+  ✅ Account 1300 (Accounts Receivable) created
+  ✅ Account 2000 (Accounts Payable) created
+  ✅ Account 2100 (Deposit Liability) created
+  ✅ Account 2200 (Output Tax Payable) created
+  ✅ Account 2300 (Payroll Payable) created
+  ✅ Account 3000 (Owner Equity) created
+  ✅ Account 4000 (Sales Revenue) created
+  ✅ Account 5000 (Cost of Goods Sold) created
+  ✅ Account 5100 (Discounts Given) created
+  ✅ Account 5200 (Input Tax Recoverable) created
+  ✅ CostCenter CC-KITCHEN created
+  ✅ FiscalPeriod FY2026-Q4 created (OPEN)
+  ✅ PostingSourceMap ORDER_REVENUE created
+  ✅ PostingSourceMap PAYMENT_RECEIVED created
+  ✅ PostingSourceMap REFUND_ISSUED created
+  ✅ PostingSourceMap INVENTORY_PURCHASE created
+  ✅ PostingSourceMap PAYROLL_EXPENSE created
+  ✅ PostingSourceMap DEPOSIT_COLLECTED created
+  ✅ TaxLedgerConfig created
+   Created: 22, Skipped: 0
+
+── General Ledger + Journal Entries + Posting Engine (M29) ──
+  ✅ Journal "JNL-000001" (Opening Balance) created
+  ✅ PostingRun (ORDER_REVENUE / SUCCEEDED) created
+  ✅ PostingError (SEED_UNKNOWN_KEY / OPEN) created
+   Created: 3, Skipped: 0
+
+── Alerts + Digests + Owner Live Views (M40) ──
+  ✅ AlertChannel email-owner (EMAIL) created
+  ✅ AlertChannel sms-manager (SMS) created
+  ✅ AlertChannel slack-ops (SLACK) created
+  ✅ AlertRule low-stock-default (LOW_STOCK) created
+  ✅ AlertRule cash-variance-default (CASH_VARIANCE) created
+  ✅ AlertRule booking-reminder-24h (BOOKING_REMINDER) created
+  ✅ AlertRule billing-payment-failure-saas (BILLING_PAYMENT_FAILURE) created
+  ✅ AlertRule overdue-vendor-bill (OVERDUE_VENDOR_BILL) created
+  ✅ AlertRule shift-not-closed-16h (SHIFT_NOT_CLOSED) created
+  ✅ DigestSchedule daily-owner-summary (DAILY) created
+  ✅ AlertDelivery seed-m40-low-stock-sent (SENT) created
+  ✅ AlertDelivery seed-m40-cash-variance-retry (RETRY_SCHEDULED) created
+  ✅ AlertDelivery seed-m40-billing-failed (RETRY_EXHAUSTED) created
+  ✅ OwnerLiveEvent seed:bootstrap (INFO) created
+  ✅ OwnerLiveEvent seed:low-stock-demo (LOW_STOCK) created
+  ✅ OwnerLiveEvent seed:billing-past-due (BILLING_PAYMENT_FAILURE) created
+   Created: 16, Skipped: 0
+
+── Reliability: Idempotency + Sync Jobs + Conflicts (M41) ──
+  ✅ IdempotencyKey seed-m41-payment-intent-001 (SUCCEEDED) created
+  ✅ SyncJob seed-m41-cmid-success-001 (SUCCEEDED) created
+  ✅ SyncJob seed-m41-cmid-retry-001 (RETRYABLE) created
+  ✅ SyncJob seed-m41-cmid-conflict-001 (CONFLICT) created
+  ✅ SyncConflict for seed-m41-cmid-conflict-001 created
+   Created: 5, Skipped: 0
+
+── Control Plane: Feature Flags + Maintenance Windows + Training Mode (M42) ──
+  ✅ FeatureFlag alerts_owner_live_beta (ENABLED) created
+  ✅ FeatureFlag public_booking_beta (DISABLED) created
+  ✅ FeatureFlag franchise_analytics_beta (ENABLED) created
+  ✅ FeatureFlag training_mode_enabled (ENABLED) created
+  ✅ FeatureFlag maintenance_write_blocking_enabled (ENABLED) created
+  ✅ MaintenanceWindow m42-seed-quarterly-maintenance (SCHEDULED, ANNOUNCEMENT_ONLY) created
+  ✅ TrainingSession (seed COMPLETED) created
+  ✅ FlagAudit FLAG_ENABLED for alerts_owner_live_beta created
+   Created: 8, Skipped: 0
+
+── SeedHistory markers recorded ──
+
+🌱 Seed complete.
+
+loadmaster: #20942 `db-seed` passed in 13s (exit 0; waited 1m27s)

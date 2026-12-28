@@ -1,0 +1,42 @@
+11:26:22 frozen source: ee935814
+12:05:04 t12 ten alone: exit 1
+13:00:07 suites three: exit 143
+13:15:33 browser t14+j1 run 1: exit 0
+13:19:19 browser t14+j1 run 2: exit 0
+13:23:10 browser t14+j1 run 3: exit 0
+13:36:50 night run 1: exit 0
+13:39:15 night run 2: exit 0
+13:43:11 night run 3: exit 0
+13:49:07 probes three: see phase4_probes_three.txt
+14:11:07 order A done
+NOTICE:  database "nimbus_event_j1_e2e_b" does not exist, skipping
+14:27:35 order B done
+14:47:45 load cases ten alone done
+14:47:45 end
+14:52:15 part 2, source: ee935814
+15:39:08 suites three (second try): exit 143
+15:41:49 web build beside: exit 0
+15:41:49 load cases beside a build done
+15:42:54 web rebuilt: exit 0
+15:42:54 end part 2
+16:26:27 suites run 1 (source 268f0227): exit 0
+17:09:46 suites run 2 (source 268f0227): exit 0
+17:46:05 suites run 3 (source 268f0227): exit 0
+18:36:15 suites run 1 (source d4daabe1): exit 0
+18:56:02 suites run 2 (source d4daabe1): exit 0
+19:20:00 suites run 3 (source d4daabe1): exit 0
+19:47:43 web rebuilt on 7daaa851: exit 0
+20:10:35 suites run 1 (source 7daaa851): exit 0
+20:50:23 suites run 2 (source 7daaa851): exit 0
+21:22:10 suites run 3 (source 7daaa851): exit 0
+22:40:11 web rebuilt on 4dcf858a: exit 0
+22:40:15 T12 ten after the D36 fix (source 4dcf858a): exit 0
+23:04:00 T12 ten after the D36 fix (source 4dcf858a): exit 0
+23:36:04 suites run 1 (source 9e3ff9dc, code 4dcf858a): exit 0
+23:57:44 suites run 2 (source 9e3ff9dc, code 4dcf858a): exit 0
+00:20:50 suites run 3 (source 9e3ff9dc, code 4dcf858a): exit 0
+00:45:35 web rebuilt on cd770b0f: exit 0
+00:47:01 night run 1 (source cd770b0f): exit 0  11 passed (47.8s) 
+00:48:24 night run 2 (source cd770b0f): exit 0  11 passed (44.3s) 
+00:49:41 night run 3 (source cd770b0f): exit 0  11 passed (43.0s) 
+00:50:29 databases nimbus_event_j1_* dropped: 13, left 0

@@ -1,0 +1,99 @@
+=== look2 run 1 part B on 0e4cd1f 2026-12-01T19:58:57Z: e2e/t8/
+t8-stack: database nimbus_event_t8_668b5171
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t8/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 44106 on :4100, branch cmx54eppm0003uwjx4dpqjh8q
+Running 20 tests using 1 worker
+[1/20] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+[2/20] [vp-1440x900] › e2e/t8/chains.spec.ts:195:5 › A burger takes 150 g of mince, through the screens
+[3/20] [vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:298:5 › A refund the next day: the supervisor's refund asks for a manager
+[4/20] [vp-1440x900] › e2e/t8/kitchen.spec.ts:18:5 › kitchen and bar screens: bar, Done with bring back, Sold out with set a number, the opening list
+[5/20] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 1280x800: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+[6/20] [vp-1440x900] › e2e/t8/pay.spec.ts:34:7 › paying at 390x844: bill changed, one share by mobile money (pending), the rest by card, paid with the receipt
+[7/20] [vp-1440x900] › e2e/t8/rights.spec.ts:59:5 › Done-when 2: every touch role sees exactly the order buttons the server allows it
+[8/20] [vp-1440x900] › e2e/t8/shift.spec.ts:49:5 › A new waiter sets her own PIN: onboarded, PIN typed twice, signed in, shift started, a table opened
+[9/20] [vp-1440x900] › e2e/t8/shift.spec.ts:163:5 › phase 2 screens at both sizes: lock, wrong PIN, set PIN, start shift, the Floor before the shift, the cashier's Floor, a named tab
+[10/20] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 1280x800: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[11/20] [vp-1440x900] › e2e/t8/store.spec.ts:24:7 › store keeper at 390x844: Requests, Stock and its levels, Take out, Receive, Count, To buy
+[12/20] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 1280x800: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+[13/20] [vp-1440x900] › e2e/t8/supervisor.spec.ts:33:7 › supervisor at 390x844: Team moves a table between waiters; Me; bookings new, change, cancel, no-show, History, Attention
+[14/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+  1) [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    Error: expect(locator).toBeVisible() failed
+    Locator: locator('[data-supervisor-alert="REQUEST_WAITING"]')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" with timeout 15000ms
+      - waiting for locator('[data-supervisor-alert="REQUEST_WAITING"]')
+      103 |   await sup.page.goto("/supervisor/approvals");
+      104 |   const climbed = sup.page.locator('[data-supervisor-alert="REQUEST_WAITING"]');
+    > 105 |   await expect(climbed).toBeVisible({ timeout: 15_000 });
+          |                         ^
+      106 |   await expect(climbed).toContainText("Passed to you");
+      107 |   await expect.poll(() => badge(sup.page, "approvals"), { timeout: 10_000 }).toBeGreaterThan(0);
+      108 |   await shot11(sup.page, `phase3-Supervisor-also-needs-you-${TAG}.png`);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/error-context.md
+[15/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:130:5 › mobile money pending: on the cashier's Till until the code is entered
+[16/20] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:162:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
+[17/20] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:90:5 › Everything that bends, from the touch screens
+[18/20] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once
+  2) [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once 
+    Error: POST /stock-counts/cmx54hhwk00u8j1i7xvwavedt/close → 409 {"code":"NEEDS_MANAGER_NOTE","message":"A difference is above the limit; the manager writes a note before the count closes","lines":[{"inventoryItemId":"cmx54epwd01bcuwjxat3pjudu","value":"-311400.00","limit":"20000.00"}]}
+      37 |   });
+      38 |   const text = await res.text();
+    > 39 |   if (!ok.includes(res.status)) throw new Error(`${method} ${path} → ${res.status} ${text.slice(0, 240)}`);
+         |                                       ^
+      40 |   return (text ? JSON.parse(text) : undefined) as T;
+      41 | }
+      42 |
+    Error Context: e2e/.evidence/test-output/t8-t11-mince-chain-Mince-r-a6caf-ns-on-two-terminals-at-once-vp-1440x900/error-context.md
+[19/20] [vp-1440x900] › e2e/t8/till.spec.ts:27:5 › a till UGX 20,000 short waits; after a reload it still waits; the supervisor signs with a PIN on the cashier's terminal
+[20/20] [vp-1440x900] › e2e/t8/till.spec.ts:68:5 › a second short count waits in Approvals; the supervisor declines it there and the till opens again
+  2 failed
+    [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:58:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:100:5 › Mince runs out, through the screens, on two terminals at once 
+  18 passed (2.1m)
+pin-scan: 17 PINs, 92 files scanned, 0 found
+exit 1

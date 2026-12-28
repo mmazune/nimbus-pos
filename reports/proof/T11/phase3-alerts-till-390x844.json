@@ -1,0 +1,21 @@
+{
+  "Supervisor approvals badge 390x844 · actions off screen": [],
+  "Supervisor approvals badge 390x844 · controls hit-tested": 9,
+  "Supervisor approvals badge 390x844": {
+    "viewport": "390x844",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 14,
+    "checkedTargets": 9
+  },
+  "approvals": {
+    "before": 0,
+    "during": 1,
+    "after": 0
+  }
+}

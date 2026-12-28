@@ -1,4 +1,5 @@
-﻿import { PrismaClient, RoleLevel, JobRole } from '@prisma/client';
+﻿import { applyRightsRulings } from './rights-rulings';
+import { PrismaClient, RoleLevel, JobRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
@@ -152,6 +153,7 @@ const PERMISSIONS_DATA = [
   // M6 menu + tax permissions
   { action: 'pos:menu:read', description: 'Read menu categories and items' },
   { action: 'pos:menu:write', description: 'Create/update menu categories and items' },
+  { action: 'pos:menu:availability:write', description: 'Mark a menu item sold out or back on, or set a number left (T2 phase 1 / E2)' },
   { action: 'pos:tax:read', description: 'Read tax categories' },
   { action: 'pos:tax:write', description: 'Create/update tax categories' },
   // M8 recipe + cost permissions
@@ -379,6 +381,23 @@ const PERMISSIONS_DATA = [
   { action: 'pos:payroll:runs:approve', description: 'Approve a pay run' },
   { action: 'pos:payroll:runs:pay', description: 'Mark a pay run as paid' },
   { action: 'pos:payroll:slips:read', description: 'List and view pay slips' },
+  // T6 — answer a request for approval (refund, till over/short), by PIN on the asking device or from Approvals
+  { action: 'pos:approvals:answer', description: 'Answer a request for approval at supervisor level — POST /api/approval-requests/:id/decide (and by PIN on the asking device)' },
+  { action: 'pos:approvals:answer-manager', description: 'Answer a request for approval at manager level (a refund on an earlier business day; a climbed request)' },
+  // T6 — stock that moves (03-stock-stores-availability.md section 11)
+  { action: 'pos:stock:read', description: 'See stock levels and the movement ledger — GET /api/stock/levels, /api/stock/movements (cost shown only with pos:cost:read)' },
+  { action: 'pos:stock:take-out', description: 'Take out of stock with a fixed reason, or record we found more — POST /api/stock/take-out, /api/stock/found (a supervisor PIN above the venue value limit)' },
+  { action: 'pos:stock:remake', description: 'Remake a sent dish: its ingredients leave stock again — POST /api/pos/orders/:orderId/lines/:itemId/remake' },
+  { action: 'pos:cost:write', description: 'Set the cost of a stock item — PUT /api/stock/items/:id/cost' },
+  // T6 phase 5 — stores (03-stock-stores-availability.md section 11)
+  { action: 'pos:store:setup', description: 'Set up the chain of stores and which station takes from which — POST /api/stores, PUT /api/stores/stations/:station' },
+  { action: 'pos:store:levels:write', description: 'Set an item\'s minimum and fill-to in a store — PUT /api/stores/:storeId/levels/:itemId' },
+  { action: 'pos:store:request', description: 'Ask the feeding store and receive with your PIN — POST /api/store-requests, /:id/receive, /:id/not-arrived' },
+  { action: 'pos:store:issue', description: 'Issue or decline a store request — POST /api/store-requests/:id/issue, /:id/decline' },
+  { action: 'pos:stock:count', description: 'Open, save and close a stock count — /api/stock-counts' },
+  { action: 'pos:purchasing:read', description: 'See what to buy — GET /api/to-buy' },
+  { action: 'pos:purchasing:write', description: 'Turn To buy lines into a purchase order — POST /api/purchase-orders' },
+  { action: 'pos:delivery:receive', description: 'Receive a delivery (with or without an order); moves the average cost — POST /api/deliveries' },
   // M27: Staff Insights + Awards + Promotion Suggestions
   { action: 'pos:staff:insights:read', description: 'View staff insight snapshots' },
   { action: 'pos:staff:awards:create', description: 'Create staff awards' },
@@ -469,6 +488,7 @@ const PERMISSIONS_DATA = [
   { action: 'pos:order:merge', description: 'Merge two open POS orders — POST /api/pos/orders/merge. Source becomes VOIDED with mergedIntoOrderId pointing at the target' },
   { action: 'pos:order:transfer', description: 'Transfer an open POS order to another table or server — POST /api/pos/orders/:id/transfer-table or /transfer-server' },
   { action: 'pos:order:move-items', description: 'Move selected items between two open POS orders — POST /api/pos/orders/:id/move-items' },
+  { action: 'pos:order:item:void', description: 'Void one sent line of an open POS order — POST /api/orders/:orderId/items/:itemId/void (E1)' },
   // BG5 — Device / Printer / Terminal Registry
   { action: 'devices:read', description: 'Read device registry (list / detail / history) and printer route configuration' },
   { action: 'devices:write', description: 'Activate (register) a new operational device — POST /api/devices/activate or /api/devices/kds/register' },
@@ -681,6 +701,8 @@ const C21_ACCOUNTING_FINANCE_MANAGER_READ: string[] = [
 
 const ROLE_PERM_MATRIX: Record<string, string[]> = {
   Owner: [
+    // T2 phase 1 (E2): sold out, back on, a number left
+    'pos:menu:availability:write',
     'identity:user:read',
     'identity:user:write',
     'identity:session:read',
@@ -936,6 +958,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     'pos:order:split',
     'pos:order:merge',
     'pos:order:transfer',
+    'pos:order:item:void',
     'pos:order:move-items',
     // BG5: Device / Printer / Terminal Registry (Owner: full)
     'devices:read',
@@ -954,6 +977,8 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     ...C21_ACCOUNTING_FINANCE_ALL,
   ],
   Manager: [
+    // T2 phase 1 (E2): sold out, back on, a number left
+    'pos:menu:availability:write',
     'identity:user:read',
     'identity:user:write',
     'identity:session:read',
@@ -1212,6 +1237,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     'pos:order:split',
     'pos:order:merge',
     'pos:order:transfer',
+    'pos:order:item:void',
     'pos:order:move-items',
     // BG5: Device / Printer / Terminal Registry (Manager: full)
     'devices:read',
@@ -1330,6 +1356,8 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     ...C21_ACCOUNTING_FINANCE_ALL,
   ],
   Supervisor: [
+    // T2 phase 1 (E2): sold out, back on, a number left
+    'pos:menu:availability:write',
     'identity:user:read',
     'identity:session:read',
     'identity:access-matrix:read',
@@ -1366,6 +1394,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     // transfer-server endpoint therefore becomes API-reachable for Supervisor but
     // has no UI; it is audit-logged and requires an active same-branch membership.
     'pos:order:transfer',
+    'pos:order:item:void',
     'pos:kds:read',
     'pos:kds:write',
     'pos:kds:sla:write',
@@ -1474,12 +1503,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     'pos:workforce:schedules:read',
     'pos:workforce:schedules:create',
     'pos:workforce:coverage-rules:read',
-    // M26: Payroll Engine (Supervisor: read + create adjustments)
-    'pos:payroll:components:read',
-    'pos:payroll:adjustments:read',
-    'pos:payroll:adjustments:create',
-    'pos:payroll:runs:read',
-    'pos:payroll:slips:read',
+    // M26: Payroll — none for Supervisor (T6, R14: payroll is finance; see rights-rulings.ts)
     // M27: Staff Insights (Supervisor: read insights + awards only)
     'pos:staff:insights:read',
     'pos:staff:awards:read',
@@ -1543,8 +1567,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     // M25: Scheduling (Cashier: read-only roster)
     'pos:workforce:templates:read',
     'pos:workforce:schedules:read',
-    // M26: Payroll (Cashier: read own slips only)
-    'pos:payroll:slips:read',
+    // M26: Payroll — own slips at GET /api/payroll/my-slips, no key (T6, rights-rulings.ts)
     // BG4.A: Receipts surface (Cashier: read + reprint + send)
     'pos:receipt:read',
     'pos:receipt:reprint',
@@ -1558,6 +1581,8 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     'devices:read',
   ],
   Chef: [
+    // T2 phase 1 (E2): sold out, back on, a number left
+    'pos:menu:availability:write',
     'identity:user:read',
     'tenancy:branch:read',
     'pos:floor:read',
@@ -1632,8 +1657,7 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     // M25: Scheduling (Waiter: read-only roster)
     'pos:workforce:templates:read',
     'pos:workforce:schedules:read',
-    // M26: Payroll (Waiter: read own slips only)
-    'pos:payroll:slips:read',
+    // M26: Payroll — own slips at GET /api/payroll/my-slips, no key (T6, rights-rulings.ts)
     // BG4.A: Receipts surface (Waiter: read + reprint + send)
     'pos:receipt:read',
     'pos:receipt:reprint',
@@ -1644,6 +1668,8 @@ const ROLE_PERM_MATRIX: Record<string, string[]> = {
     'devices:read',
   ],
   Bartender: [
+    // T2 phase 1 (E2): sold out, back on, a number left
+    'pos:menu:availability:write',
     'identity:user:read',
     'tenancy:branch:read',
     'pos:floor:read',
@@ -2470,6 +2496,37 @@ async function seedFloorPlans(
   }
 
   return { floorPlanIds, created, skipped };
+}
+
+/**
+ * T2 phase 2 (E3): puts every table that has no area into the area named after its floor plan,
+ * else a "Tables" area per branch, making those areas if needed. Idempotent: it only fills an
+ * empty area_id, and the areas are found by (branch, name).
+ */
+async function assignTableAreas(): Promise<void> {
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO "areas" ("id", "org_id", "branch_id", "name", "kind", "sort_order", "is_active", "created_at", "updated_at")
+    SELECT 'area_fp_' || fp."id", fp."org_id", fp."branch_id", fp."name", 'TABLES', 0, true, NOW(), NOW()
+      FROM "floor_plans" fp
+     WHERE EXISTS (SELECT 1 FROM "tables" t WHERE t."floor_plan_id" = fp."id" AND t."area_id" IS NULL)
+    ON CONFLICT ("branch_id", "name") DO NOTHING`);
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO "areas" ("id", "org_id", "branch_id", "name", "kind", "sort_order", "is_active", "created_at", "updated_at")
+    SELECT DISTINCT 'area_br_' || t."branch_id", t."org_id", t."branch_id", 'Tables', 'TABLES'::"AreaKind", 99, true, NOW(), NOW()
+      FROM "tables" t
+     WHERE t."floor_plan_id" IS NULL AND t."area_id" IS NULL
+    ON CONFLICT ("branch_id", "name") DO NOTHING`);
+  const a = await prisma.$executeRawUnsafe(`
+    UPDATE "tables" t SET "area_id" = a."id"
+      FROM "floor_plans" fp, "areas" a
+     WHERE t."floor_plan_id" = fp."id" AND a."branch_id" = fp."branch_id" AND a."name" = fp."name"
+       AND t."area_id" IS NULL`);
+  const b = await prisma.$executeRawUnsafe(`
+    UPDATE "tables" t SET "area_id" = a."id"
+      FROM "areas" a
+     WHERE t."floor_plan_id" IS NULL AND a."branch_id" = t."branch_id" AND a."name" = 'Tables'
+       AND t."area_id" IS NULL`);
+  console.log(`  ✅ Tables put into areas: ${a + b}`);
 }
 
 async function seedTables(
@@ -4397,6 +4454,14 @@ const ORDERS_SEED: OrderSeed[] = [
   },
 ];
 
+const SEEDED_SENT_STATES: OrderStatus[] = [
+  OrderStatus.SENT,
+  OrderStatus.IN_KITCHEN,
+  OrderStatus.READY,
+  OrderStatus.SERVED,
+  OrderStatus.CLOSED,
+];
+
 async function seedOrders(
   orgId: string,
   branchCode: string,
@@ -4417,7 +4482,16 @@ async function seedOrders(
     const existing = await prisma.order.findUnique({
       where: { branchId_orderNumber: { branchId: branch.id, orderNumber: order.orderNumber } },
     });
+    // E1F (S7): an order past NEW has had its lines sent; stamp them so it can be paid and is
+    // never ticketed twice. Idempotent: it only fills a line whose sent_at is still empty.
+    const wasSent = SEEDED_SENT_STATES.includes(order.status);
     if (existing) {
+      if (wasSent) {
+        await prisma.orderItem.updateMany({
+          where: { orderId: existing.id, sentAt: null, voidedAt: null },
+          data: { sentAt: existing.createdAt },
+        });
+      }
       console.log(`  ⏭  Order "${order.orderNumber}" already exists — skipped`);
       skipped++;
       continue;
@@ -4497,6 +4571,7 @@ async function seedOrders(
             quantity: i.quantity,
             price: i.price,
             subtotal: i.subtotal,
+            sentAt: wasSent ? new Date() : null,
           })),
         },
       },
@@ -8069,6 +8144,26 @@ async function main(): Promise<void> {
   const staleRevoke = await revokeStaleRolePermissions();
   console.log(`   Revoked: ${staleRevoke.revoked}\n`);
 
+  // 4c) T6 rights rulings: for each key listed in rights-rulings.ts the holders become
+  //     exactly that list (grant missing, revoke the rest). Wins over ROLE_PERM_MATRIX.
+  console.log('── Rights rulings (T6, rights-rulings.ts) ──');
+  const rulings = await applyRightsRulings(prisma);
+  console.log(
+    `   Granted: ${rulings.granted}, Revoked: ${rulings.revoked}` +
+      (rulings.missingKeys.length ? `, keys without a row: ${rulings.missingKeys.join(', ')}` : '') +
+      (rulings.missingRoles.length ? `, roles not found: ${rulings.missingRoles.join(', ')}` : '') +
+      '\n',
+  );
+
+  // T15 phase 3: SEED_SCOPE=rights stops here — AppConfig, roles, rights and the rulings, and
+  // nothing invented (no demo organisation, people, PINs or menu). This is the only part of the
+  // seed a real venue's database gets; the venue itself is loaded the demo-venue loader's way
+  // (docs/deploy/RUNBOOK.md).
+  if (process.env.SEED_SCOPE === 'rights') {
+    console.log('🌱 Rights only (SEED_SCOPE=rights): no demo data written.\n');
+    return;
+  }
+
   // 5) Seed Demo Users
   console.log('── Users ──');
   const usersResult = await seedUsers();
@@ -8113,6 +8208,8 @@ async function main(): Promise<void> {
   console.log('── Tables (M5) ──');
   const tablesResult = await seedTables(orgResult.orgId, 'MAIN', floorResult.floorPlanIds);
   console.log(`   Created: ${tablesResult.created}, Skipped: ${tablesResult.skipped}\n`);
+  // T2 phase 2 (E3): every table sits in an area (same rule as the phase 2 migration).
+  await assignTableAreas();
 
   // 14) Seed Categories (M6)
   console.log('── Categories (M6) ──');

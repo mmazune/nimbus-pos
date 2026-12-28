@@ -1,0 +1,88 @@
+{
+  "3 left 1280x800 · actions off screen": [],
+  "3 left 1280x800 · controls hit-tested": 30,
+  "3 left 1280x800": {
+    "sideways": 0,
+    "clipped": [],
+    "smallTargets": [],
+    "smallText": [],
+    "filled": 0,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "Check stock 1280x800 · actions off screen": [],
+  "Check stock 1280x800 · controls hit-tested": 30,
+  "Check stock 1280x800": {
+    "sideways": 0,
+    "clipped": [],
+    "smallTargets": [],
+    "smallText": [],
+    "filled": 0,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "greyAfterMs": 2809,
+  "Block grey 1280x800 · actions off screen": [],
+  "Block grey 1280x800 · controls hit-tested": 33,
+  "Block grey 1280x800": {
+    "sideways": 0,
+    "clipped": [],
+    "smallTargets": [],
+    "smallText": [],
+    "filled": 1,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "Refused line 1280x800 · actions off screen": [],
+  "Refused line 1280x800 · controls hit-tested": 37,
+  "Refused line 1280x800": {
+    "sideways": 0,
+    "clipped": [],
+    "smallTargets": [],
+    "smallText": [],
+    "filled": 0,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "orderB": [
+    {
+      "name": "House lager",
+      "sent": true,
+      "voided": false
+    },
+    {
+      "name": "Plain beef burger",
+      "sent": false,
+      "voided": false
+    }
+  ],
+  "chefSoldOutBadge": 1,
+  "Sold out with stock 1920x1080 · actions off screen": [],
+  "Sold out with stock 1920x1080 · controls hit-tested": 11,
+  "Sold out with stock 1920x1080": {
+    "viewport": "1920x1080",
+    "sideways": 0,
+    "offEdge": [],
+    "wrappedMoney": [],
+    "clipped": [],
+    "small": [],
+    "tinyText": [],
+    "filled": [],
+    "checkedText": 19,
+    "checkedTargets": 11
+  },
+  "countTasks": 2,
+  "backOnAfterMs": 3,
+  "storeKeeperBadge": {
+    "before": 3,
+    "after": 1
+  }
+}

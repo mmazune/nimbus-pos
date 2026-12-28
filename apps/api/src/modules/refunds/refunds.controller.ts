@@ -11,7 +11,14 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { RefundsService } from './refunds.service';
-import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto } from './dto';
+import {
+  CreateRefundDto,
+  ApproveRefundDto,
+  PostCloseVoidDto,
+  RecordRefundReferenceDto,
+  RefundNotSentDto,
+} from './dto';
+import { keyed } from '../../common/idempotent/keyed';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { Bg3ReliabilityService, BG3_CATEGORY } from '../bg3-reliability';
@@ -23,14 +30,14 @@ export class RefundsController {
   constructor(
     private readonly refundsService: RefundsService,
     private readonly bg3: Bg3ReliabilityService,
-  ) { }
+  ) {}
 
   @Post('orders/:id/refunds')
   @Permissions('pos:refund:create')
   async createRefund(
     @Param('id') orderId: string,
     @Body() dto: CreateRefundDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; permissions?: string[] },
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
@@ -54,10 +61,14 @@ export class RefundsController {
         }),
       },
       () =>
-        this.refundsService.createRefund(user.id, ctx, orderId, dto, {
-          ipAddress: req.ip,
-          userAgent: req.headers['user-agent'],
-        }),
+        this.refundsService.createRefund(
+          user.id,
+          ctx,
+          orderId,
+          dto,
+          { ipAddress: req.ip, userAgent: req.headers['user-agent'] },
+          user.permissions ?? [],
+        ),
     );
   }
 
@@ -67,14 +78,67 @@ export class RefundsController {
   async approveRefund(
     @Param('id') refundId: string,
     @Body() dto: ApproveRefundDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; permissions?: string[] },
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.refundsService.approveRefund(user.id, ctx, refundId, dto, {
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+    return this.refundsService.approveRefund(
+      user.id,
+      ctx,
+      refundId,
+      dto,
+      { ipAddress: req.ip, userAgent: req.headers['user-agent'] },
+      user.permissions ?? [],
+    );
+  }
+
+  // J1 (RF S16 strict): Money to send back, the work list of whoever gives money back (the
+  // refund right, not the wider read right). Declared before `refunds/:id`.
+  @Get('refunds/awaiting-reference')
+  @Permissions('pos:refund:create')
+  async awaitingReference(@Req() req: Request) {
+    return this.refundsService.listAwaitingReference((req as any).branchContext);
+  }
+
+  /** J1 (D19): money agreed but never sent comes off "Money to send back", with a reason. */
+  @Post('refunds/:id/not-sent')
+  @HttpCode(HttpStatus.OK)
+  @Permissions('pos:refund:create')
+  async markNotSent(
+    @Param('id') refundId: string,
+    @Body() dto: RefundNotSentDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    return keyed(this.bg3, req, 'refunds.not-sent', { refundId, dto }, () =>
+      this.refundsService.markNotSent(user.id, (req as any).branchContext, refundId, dto.reason, {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      }),
+    );
+  }
+
+  @Post('refunds/:id/reference')
+  @HttpCode(HttpStatus.OK)
+  @Permissions('pos:refund:create')
+  async recordReference(
+    @Param('id') refundId: string,
+    @Body() dto: RecordRefundReferenceDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    return keyed(this.bg3, req, 'refunds.reference', { refundId, dto }, () =>
+      this.refundsService.recordReference(
+        user.id,
+        (req as any).branchContext,
+        refundId,
+        dto.reference,
+        {
+          ipAddress: req.ip,
+          userAgent: req.headers['user-agent'],
+        },
+      ),
+    );
   }
 
   @Get('refunds/:id')
@@ -97,7 +161,7 @@ export class RefundsController {
   async postCloseVoid(
     @Param('id') orderId: string,
     @Body() dto: PostCloseVoidDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; permissions?: string[] },
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;

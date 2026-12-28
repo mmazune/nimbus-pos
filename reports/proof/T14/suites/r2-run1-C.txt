@@ -1,0 +1,103 @@
+=== r2 run 1 part C on f5cd4012 2026-12-26T21:51:33Z
+specs: e2e/t8/chains.spec.ts e2e/t8/t11-alerts-chain.spec.ts e2e/t8/t11-bends-chain.spec.ts e2e/t8/t11-mince-chain.spec.ts 
+t8-stack: database nimbus_event_t8_6809f27b
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t14/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+t8-stack: API pid 91457 on :4100, branch cmy4yfmpl0003k3tp804r4gdw
+Running 8 tests using 1 worker
+[1/8] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+[2/8] [vp-1440x900] › e2e/t8/chains.spec.ts:198:5 › A burger takes 150 g of mince, through the screens
+[3/8] [vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager
+[4/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+[5/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+  1) [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered 
+    Error: Till pending 390x844: the filled button or a sheet's footer is off screen, or a field is cut
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 3
+    - Array []
+    + Array [
+    +   "covered: Count and close at y 821 by nav",
+    + ]
+      151 |   const off = await offScreenActions(page);
+      152 |   log[`${label} · actions off screen`] = off;
+    > 153 |   expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
+          |                                                                                                   ^
+      154 |   if (await page.locator("[data-order-screen]").count()) {
+      155 |     await settle(page);
+      156 |     const m = await measurePage(page);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-mobile-cfb58-l-until-the-code-is-entered-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-alerts-chain-mobile-cfb58-l-until-the-code-is-entered-vp-1440x900/error-context.md
+[6/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:185:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
+[7/8] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens
+  2) [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens 
+    Error: Tip 390x844: the filled button or a sheet's footer is off screen, or a field is cut
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 5
+    - Array []
+    + Array [
+    +   "covered: 1 at y 782 by button",
+    +   "covered: 2 at y 782 by button",
+    +   "covered: 3 at y 782 by button",
+    + ]
+      151 |   const off = await offScreenActions(page);
+      152 |   log[`${label} · actions off screen`] = off;
+    > 153 |   expect(off, `${label}: the filled button or a sheet's footer is off screen, or a field is cut`).toEqual([]);
+          |                                                                                                   ^
+      154 |   if (await page.locator("[data-order-screen]").count()) {
+      155 |     await settle(page);
+      156 |     const m = await measurePage(page);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-4.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/error-context.md
+[8/8] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:114:5 › Mince runs out, through the screens, on two terminals at once
+  2 failed
+    [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered 
+    [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens 
+  6 passed (1.6m)
+pin-scan: 17 PINs, 134 files scanned, 0 found
+exit 1

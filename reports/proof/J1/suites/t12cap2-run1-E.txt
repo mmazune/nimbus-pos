@@ -1,0 +1,2 @@
+=== t12cap2 run 1 part E on 7daaa851 2026-12-27T18:34:18Z
+specs: e2e/t12

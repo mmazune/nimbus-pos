@@ -35,16 +35,99 @@ description = "pnpm check:event"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "check:event"]
 
+# T11 (1 Dec 2026): web checks and the browser runs for the touch screens. Run from the repo root.
+[tasks.web-verify]
+description = "pnpm verify:web (web lint, web typecheck, check:ui)"
+weight = 2
+cmd = ["corepack", "pnpm@8.15.0", "verify:web"]
+
+[tasks.web-eslint]
+description = "eslint on given web files (never --fix); pass paths relative to apps/web after --"
+weight = 1
+cmd = ["sh", "-c", "cd apps/web && exec npx eslint \"$@\"", "web-eslint"]
+
+[tasks.web-rebuild]
+description = "stop T11's web server, next build (API :4100), next start on :3100"
+weight = 2
+cmd = ["apps/web/e2e/t8/web.sh", "rebuild"]
+
+[tasks.web-e2e]
+description = "Playwright on a fresh demo venue (API :4100, web :3100); pass playwright args after --"
+weight = 2
+cmd = ["sh", "-c", "T1_FLOOR_FIXTURE=1 exec apps/web/e2e/t8/stack.sh npx playwright test --reporter=line --trace=off \"$@\"", "web-e2e"]
+
+[tasks.web-runs]
+description = "T11 runs: N runs in a row of every browser suite on fresh venues; args: N label"
+weight = 2
+cmd = ["sh", "-c", "exec apps/web/e2e/t8/runs.sh \"$@\"", "web-runs"]
+
+# T12 (1 Dec 2026): the back office's web checks and browser runs. The web build never runs beside a
+# dev server in apps/web (rule 19); the browser runs use T10's stack.sh (a fresh demo venue, API :4200).
+# T14 merge: T12's web-verify and web-eslint were the same commands as T11's above; one copy kept.
+# T14 merge: T12's web-build renamed web-build-4200 (K12's plain web-build below keeps the name).
+# J1 merge: RF's copy named this block web-build too; T14's name kept so K12's web-build stays unique.
+[tasks.web-build-4200]
+description = "web production build (next build) in apps/web, pointed at the T12 API on :4200"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:4200 exec npx next build"]
+
+[resources.t12-api-4200]
+per_checkout = 1
+
+[tasks.t12-browser]
+description = "T12 browser run on a fresh demo venue: stack.sh + playwright -c e2e/t12/playwright.config.ts; pass spec names or -g after --"
+weight = 2
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 exec apps/web/e2e/t10/stack.sh corepack pnpm@8.15.0 exec playwright test -c e2e/t12/playwright.config.ts \"$@\"", "t12-browser"]
+uses = { t12-api-4200 = 1 }
+
+[tasks.t12-probe]
+description = "a node script against a fresh demo venue (stack.sh); pass the script path after --"
+weight = 1
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 exec apps/web/e2e/t10/stack.sh node \"$@\"", "t12-probe"]
+uses = { t12-api-4200 = 1 }
+
+[tasks.t10-journeys]
+description = "T10's journeys on a fresh demo venue (stack.sh + e2e/t10 config)"
+weight = 2
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 T10_PROOF_DIR=$PWD/reports/proof/T12/t10-rerun/ exec apps/web/e2e/t10/stack.sh corepack pnpm@8.15.0 exec playwright test -c e2e/t10/playwright.config.ts \"$@\"", "t10-journeys"]
+uses = { t12-api-4200 = 1 }
+
+[tasks.t10-proof]
+description = "T10's proof spec on a fresh demo venue (stack.sh + e2e/t10/proof.config.ts)"
+weight = 2
+cmd = ["sh", "-c", "STACK_TRACK=t12 PW_BASE_URL=http://localhost:3290 T10_PROOF_DIR=$PWD/reports/proof/T12/t10-rerun/ exec apps/web/e2e/t10/stack.sh corepack pnpm@8.15.0 exec playwright test -c e2e/t10/proof.config.ts \"$@\"", "t10-proof"]
+uses = { t12-api-4200 = 1 }
+
 # K12 (26 Dec 2026): tasks the deep clean needs on top of T9's. Same rules: run from the repo root,
 # database variables come from the calling shell (a throwaway local database), never from a file.
 # Note: api-e2e-jest-order above names test/jest-e2e.jest-order.json, which arrives with t13; on a
 # tree without that file the task cannot find its config. Use api-e2e here.
+
+# T15 (26 Dec 2026): the secret scan (phase 2b (e)) and its test.
+[tasks.check-secrets]
+description = "pnpm check:secrets (no credential in anything git would commit)"
+weight = 1
+cmd = ["node", "tools/check-secrets.mjs"]
+
+[tasks.check-secrets-test]
+description = "node --test for check:secrets; pass another test file after -- to run that instead"
+weight = 1
+cmd = ["sh", "-c", "exec node --test \"${1:-tools/check-secrets.test.mjs}\"", "check-secrets-test"]
+
+# T15 phase 3: the production API image (deploy/api.Dockerfile), built for this machine's
+# architecture (arm64 here and on the Hetzner CAX21). The tag after -- (default nimbus-api:t15).
+[tasks.api-image]
+description = "docker build of deploy/api.Dockerfile (the production API image)"
+weight = 3
+cmd = ["sh", "-c", "exec docker build -f deploy/api.Dockerfile -t \"${1:-nimbus-api:t15}\" .", "api-image"]
 
 [tasks.web-typecheck]
 description = "Web typecheck (tsc --noEmit)"
 weight = 2
 cmd = ["sh", "-c", "cd apps/web && exec npx tsc --noEmit"]
 
+# (RF merge: K12's web-build duplicated T12's above, which points the build at API :4200; kept T12's.)
+# J1 merge: T14 had renamed T12's to web-build-4200, so both are kept; K12's plain web-build is back.
 [tasks.web-build]
 description = "Web build (next build); never beside a running dev server in this folder"
 weight = 2
@@ -79,3 +162,95 @@ cmd = ["corepack", "pnpm@8.15.0", "db:migrate:deploy"]
 description = "seed the throwaway database named in the shell"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "db:seed"]
+
+# T14 (26 Dec 2026): screens final. Web :3100, API :4100 (LOCAL-RUN version 6). Every stack task below holds
+# t14-api-4100, so two venues never share :4100. web.sh keeps its PIDs in T14's own state folder.
+[resources.t14-api-4100]
+per_checkout = 1
+
+[tasks.t14-web-rebuild]
+description = "T14: stop T14's web server (recorded PIDs), next build (API :4100), next start on :3100"
+weight = 2
+cmd = ["sh", "-c", "T8_STATE=${TMPDIR:-/tmp}/t14-web exec apps/web/e2e/t8/web.sh rebuild"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-web-stop]
+description = "T14: stop T14's web server on :3100 (recorded PIDs only)"
+weight = 1
+cmd = ["sh", "-c", "T8_STATE=${TMPDIR:-/tmp}/t14-web exec apps/web/e2e/t8/web.sh stop"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-suites]
+description = "T14: every earlier browser suite (T1-T12), N runs in a row on fresh venues; args: N label [parts]"
+weight = 2
+cmd = ["sh", "-c", "exec apps/web/e2e/t14/suites.sh \"$@\"", "t14-suites"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-browser]
+description = "T14: Playwright on e2e/t14 (touch screens, PIN sign-in) on a fresh demo venue through T8's stack (API :4100, web :3100); spec names after --"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && PW_BASE_URL=http://localhost:3100 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 T8_PROOF_DIR=../../reports/proof/T14/t8 exec ./e2e/t8/stack.sh npx playwright test ${@:-e2e/t14/} --project=vp-1440x900 --reporter=line --trace=off", "t14-browser"]
+uses = { t14-api-4100 = 1 }
+
+[tasks.t14-probe]
+description = "T14: a node script against a fresh demo venue (API :4100); pass the script path after --"
+weight = 1
+cmd = ["sh", "-c", "STACK_TRACK=t14 STACK_API_PORT=4100 PW_BASE_URL=http://localhost:3100 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 exec apps/web/e2e/t10/stack.sh node \"$@\"", "t14-probe"]
+uses = { t14-api-4100 = 1 }
+
+# RF (26 Dec 2026): the second reader's tasks, on RF's own ports only (web 3200, API 4200). The
+# inherited web-rebuild / web-e2e / web-runs use T14's :3100/:4100 and must not be run from this folder.
+[resources.rf-api-4200]
+per_checkout = 1
+
+[tasks.rf-web-rebuild]
+description = "RF: stop RF's web server, next build (API :4200), next start on :3200"
+weight = 2
+cmd = ["apps/web/e2e/rf/web.sh", "rebuild"]
+
+[tasks.rf-web-stop]
+description = "RF: stop the web server rf-web-rebuild started (by recorded PIDs)"
+weight = 1
+cmd = ["apps/web/e2e/rf/web.sh", "stop"]
+
+[tasks.rf-browser]
+description = "RF: Playwright on a fresh demo venue (API :4200, web :3200); pass playwright args after --"
+weight = 2
+cmd = ["sh", "-c", "T1_FLOOR_FIXTURE=1 exec apps/web/e2e/rf/stack.sh npx playwright test --reporter=line \"$@\"", "rf-browser"]
+uses = { rf-api-4200 = 1 }
+
+# J1 (27 Dec 2026): the join. Web :3400, API :4400, databases nimbus_event_j1_* (LOCAL-RUN version 7).
+# T8's stack.sh / web.sh and T14's suites.sh read STACK_API_PORT, STACK_WEB_PORT and STACK_TRACK.
+# Every stack task holds j1-api-4400, so two venues never share :4400. The API reads no Redis, so
+# none is started. Database variables come from the calling shell or the stack, never from a file.
+[resources.j1-api-4400]
+per_checkout = 1
+
+[tasks.j1-web-rebuild]
+description = "J1: stop J1's web server (recorded PIDs), next build (API :4400), next start on :3400"
+weight = 2
+cmd = ["sh", "-c", "STACK_API_PORT=4400 STACK_WEB_PORT=3400 T8_STATE=${TMPDIR:-/tmp}/j1-web exec apps/web/e2e/t8/web.sh rebuild"]
+uses = { j1-api-4400 = 1 }
+
+[tasks.j1-web-stop]
+description = "J1: stop J1's web server on :3400 (recorded PIDs only)"
+weight = 1
+cmd = ["sh", "-c", "STACK_API_PORT=4400 STACK_WEB_PORT=3400 T8_STATE=${TMPDIR:-/tmp}/j1-web exec apps/web/e2e/t8/web.sh stop"]
+
+[tasks.j1-suites]
+description = "J1: every browser suite (T1-T12 parts A-E), N runs in a row on fresh venues (API :4400, web :3400); args: N label [parts]"
+weight = 2
+cmd = ["sh", "-c", "SUITES_PROOF=$PWD/reports/proof/J1 STACK_API_PORT=4400 STACK_WEB_PORT=3400 STACK_TRACK=j1 exec apps/web/e2e/t14/suites.sh \"$@\"", "j1-suites"]
+uses = { j1-api-4400 = 1 }
+
+[tasks.j1-browser]
+description = "J1: Playwright specs on a fresh demo venue through T8's stack (API :4400, web :3400); spec paths (from apps/web) after --, default e2e/t14/ e2e/j1/"
+weight = 2
+cmd = ["sh", "-c", "cd apps/web && STACK_API_PORT=4400 STACK_WEB_PORT=3400 STACK_TRACK=j1 PW_BASE_URL=http://localhost:3400 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 T8_PROOF_DIR=../../reports/proof/J1/t8 exec ./e2e/t8/stack.sh npx playwright test ${@:-e2e/t14/ e2e/j1/} --project=vp-1440x900 --reporter=line --trace=off", "j1-browser"]
+uses = { j1-api-4400 = 1 }
+
+[tasks.j1-probe]
+description = "J1: a node script against a fresh demo venue through T8's stack (API :4400); pass the script path after --"
+weight = 1
+cmd = ["sh", "-c", "STACK_API_PORT=4400 STACK_WEB_PORT=3400 STACK_TRACK=j1 PW_BASE_URL=http://localhost:3400 PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright-t14 exec apps/web/e2e/t8/stack.sh node \"$@\"", "j1-probe"]
+uses = { j1-api-4400 = 1 }

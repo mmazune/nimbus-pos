@@ -1,0 +1,123 @@
+# Nimbus POS on one server: API, Postgres and Redis (T15 phase 3). docs/deploy/RUNBOOK.md is the
+# guide. No value is written here: every secret is read from the shell or from the deploy tool's
+# environment (Dokploy), and a required one that is missing stops the start (the `:?` form).
+#
+#   export POSTGRES_PASSWORD=… JWT_SIGNING_KEY=… JWT_SIGNING_KID=… API_CORS_ORIGINS=…
+#   docker compose -f deploy/compose.yml up -d --build postgres redis
+#   docker compose -f deploy/compose.yml run --rm migrate
+#   docker compose -f deploy/compose.yml up -d api backup
+#
+# No database or Redis port is published on the host; only the API, on the host's loopback
+# (the reverse proxy in front of it is the deploy tool's).
+name: nimbus
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nimbus}
+      POSTGRES_USER: ${POSTGRES_USER:-nimbus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  # Provisioned for the job queue (outbox, digests) the direction plans; the API does not read
+  # Redis yet (no client in apps/api). Kept private, with no published port.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1000"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  # One-off: `docker compose run --rm migrate` (prisma migrate deploy). Never on start.
+  migrate:
+    image: nimbus-api:${NIMBUS_API_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    command: ["migrate"]
+    profiles: ["tools"]
+    environment: &db_env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nimbus}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nimbus}?schema=public
+      DIRECT_DATABASE_URL: postgresql://${POSTGRES_USER:-nimbus}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nimbus}?schema=public
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+
+  api:
+    image: nimbus-api:${NIMBUS_API_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *db_env
+      NODE_ENV: production
+      API_PORT: "3001"
+      API_CORS_ORIGINS: ${API_CORS_ORIGINS:?set API_CORS_ORIGINS}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY}
+      JWT_SIGNING_KID: ${JWT_SIGNING_KID:?set JWT_SIGNING_KID}
+      JWT_VERIFY_KEYS: ${JWT_VERIFY_KEYS:-}
+      JWT_RETIRED_KIDS: ${JWT_RETIRED_KIDS:-}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      QUICK_PIN_PEPPER: ${QUICK_PIN_PEPPER:?set QUICK_PIN_PEPPER}
+      REDIS_URL: redis://redis:6379
+      PAY_MTN_ENABLED: ${PAY_MTN_ENABLED:-false}
+      PAY_MTN_BASE_URL: ${PAY_MTN_BASE_URL:-}
+      PAY_MTN_TARGET_ENV: ${PAY_MTN_TARGET_ENV:-}
+      PAY_MTN_API_USER: ${PAY_MTN_API_USER:-}
+      PAY_MTN_API_KEY: ${PAY_MTN_API_KEY:-}
+      PAY_MTN_ACTIVE_SUBSCRIPTION_KEY: ${PAY_MTN_ACTIVE_SUBSCRIPTION_KEY:-}
+      PAY_MTN_CALLBACK_URL: ${PAY_MTN_CALLBACK_URL:-}
+      PAY_MTN_PROVIDER_CALLBACK_HOST: ${PAY_MTN_PROVIDER_CALLBACK_HOST:-}
+      PAY_MTN_CURRENCY: ${PAY_MTN_CURRENCY:-UGX}
+    ports:
+      - "127.0.0.1:${NIMBUS_API_HOST_PORT:-3001}:3001"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [internal]
+
+  # Daily dump at 23:30 Africa/Kampala (20:30 UTC) to the backups volume, 14 days kept.
+  # Copy the volume off the server (the runbook's off-site step); a dump only on the same
+  # disk is not a backup.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-nimbus}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-nimbus}
+      BACKUP_AT_UTC: ${BACKUP_AT_UTC:-20:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - backups:/backups
+      - ./backup.sh:/usr/local/bin/nimbus-backup:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/nimbus-backup", "loop"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+
+networks:
+  internal: {}
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  backups: {}

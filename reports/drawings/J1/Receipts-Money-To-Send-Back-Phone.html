@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Receipts, money to send back, phone</title>
+<link rel="stylesheet" href="../../../design/screens/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- J1 drawing, from the pattern Cashier-Receipts (phone): the card above the bills, with one row open on
+     "It was not sent" (D19). The reference and the not-sent reason are tonal; the screen has no filled
+     button until a bill is opened. Fictional cast; figures are samples. Awaiting the owner. -->
+<div class="ab" style="width: 390px; height: 844px">
+  <header class="band" style="padding-bottom: 16px">
+    <h1 class="t-h">Receipts</h1>
+    <p class="t-sup" style="color: var(--on-primary-muted)">Paid bills today · 96 · as at 19:42</p>
+  </header>
+  <main class="body" style="gap: 14px">
+    <section class="card vstack g8" style="padding: 16px">
+      <div class="hstack"><h2 class="t-row grow">Money to send back</h2><span class="t-sup muted">2 mobile money</span></div>
+      <p class="t-sup muted">Send it from the venue’s phone, then type the reference the network sends back.</p>
+      <div class="hstack"><b class="t-body grow">Bill 0412 · Sent back cold</b><b class="t-body">UGX 24,000</b></div>
+      <div class="vstack g8"><label class="lab">Network reference</label><div class="field ph">From the network's message</div></div>
+      <button class="btn tonal">Save the reference</button>
+      <div class="hr"></div>
+      <div class="hstack"><b class="t-body grow">Bill 0398 · Charged twice</b><b class="t-body">UGX 38,000</b></div>
+      <div class="vstack g8"><label class="lab">Why it was not sent</label><div class="field">The guest left before it was sent</div></div>
+      <button class="btn tonal">Take it off the list</button>
+      <button class="btn textbtn" style="align-self: center">Keep it</button>
+    </section>
+    <span class="field ph">Find a bill by number, table or amount</span>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>
