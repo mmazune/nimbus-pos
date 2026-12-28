@@ -10,9 +10,10 @@
 //   node tools/check-web-reach.mjs --list     also print every reached file
 //   node tools/check-web-reach.mjs --root <dir>   walk another tree laid out like apps/web (the test)
 //
-// Imports are read by TypeScript's own pre-processor (ts.preProcessFile), so an import inside a comment
-// or a string does not count, and `import()` does. A file kept for a reason other than a page (none
-// today) would go in tools/check-web-reach.allow.json as { "path": "reason" }, and is printed with it.
+// Imports are read from TypeScript's own syntax tree, so an import inside a comment or a string does not
+// count, and `import()` does. An `index` file that only re-exports (a barrel) is followed by name: what it
+// lists is reached only if someone imports that name through it. A file kept for a reason other than a
+// page goes in tools/check-web-reach.allow.json as { "path": "reason" } and is printed with its reason.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -50,18 +51,63 @@ function resolveFile(base) {
   return null;
 }
 
-function specifiers(file, src) {
+// What a file asks of other files: { spec, names } where names is a Set of the names it takes, or ALL.
+// A barrel (an index file that only re-exports) is followed by name: a file it lists is reached only when
+// someone imports that file's name through it, so a component nobody imports cannot hide behind one.
+const ALL = '*';
+const parsed = new Map();
+function parse(file) {
+  if (parsed.has(file)) return parsed.get(file);
+  const src = readFileSync(file, 'utf8');
+  const out = { edges: [], barrel: null };
   if (file.endsWith('.css')) {
-    const out = [];
     const re = /@import\s+(?:url\(\s*)?['"]?([^'")\s;]+)['"]?/g;
     const clean = src.replace(/\/\*[\s\S]*?\*\//g, '');
     let m;
-    while ((m = re.exec(clean))) out.push(m[1]);
-    return out;
+    while ((m = re.exec(clean))) out.edges.push({ spec: m[1], names: ALL });
+  } else if (CODE.test(file)) {
+    const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const isStr = (n) => n && ts.isStringLiteralLike(n);
+    const reexports = [];
+    let onlyReexports = sf.statements.length > 0;
+    for (const st of sf.statements) {
+      if (ts.isImportDeclaration(st) && isStr(st.moduleSpecifier)) {
+        const c = st.importClause;
+        let names = ALL;
+        if (c && !(c.namedBindings && ts.isNamespaceImport(c.namedBindings))) {
+          names = new Set();
+          if (c.name) names.add('default');
+          if (c.namedBindings) for (const e of c.namedBindings.elements) names.add((e.propertyName ?? e.name).text);
+        }
+        out.edges.push({ spec: st.moduleSpecifier.text, names });
+        onlyReexports = false;
+      } else if (ts.isExportDeclaration(st) && isStr(st.moduleSpecifier)) {
+        const spec = st.moduleSpecifier.text;
+        if (!st.exportClause) reexports.push({ spec, from: ALL, as: ALL });
+        else if (ts.isNamespaceExport(st.exportClause)) reexports.push({ spec, from: ALL, as: st.exportClause.name.text });
+        else for (const e of st.exportClause.elements) reexports.push({ spec, from: (e.propertyName ?? e.name).text, as: e.name.text });
+      } else if (ts.isImportEqualsDeclaration(st) && ts.isExternalModuleReference(st.moduleReference) && isStr(st.moduleReference.expression)) {
+        out.edges.push({ spec: st.moduleReference.expression.text, names: ALL });
+        onlyReexports = false;
+      } else {
+        onlyReexports = false;
+      }
+    }
+    // import('…') and require('…') anywhere in the file take the whole module.
+    const visit = (n) => {
+      if (ts.isCallExpression(n) && n.arguments.length && isStr(n.arguments[0])) {
+        if (n.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(n.expression) && n.expression.text === 'require')) {
+          out.edges.push({ spec: n.arguments[0].text, names: ALL });
+        }
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+    if (onlyReexports && /\/index\.(ts|tsx|js|jsx|mjs)$/.test(file)) out.barrel = reexports;
+    else for (const r of reexports) out.edges.push({ spec: r.spec, names: r.from === ALL ? ALL : new Set([r.from]) });
   }
-  if (!CODE.test(file)) return [];
-  const info = ts.preProcessFile(src, true, true);
-  return info.importedFiles.map((f) => f.fileName).concat(info.referencedFiles.map((f) => './' + f.fileName));
+  parsed.set(file, out);
+  return out;
 }
 
 function target(from, spec) {
@@ -75,25 +121,51 @@ const all = walk(SRC).filter((p) => EXT.some((e) => p.endsWith(e)));
 const pages = all.filter((p) => p.startsWith(PAGES + '/'));
 // TypeScript reads every .d.ts in the project without an import; they are roots too.
 const roots = pages.concat(all.filter((p) => p.endsWith('.d.ts')));
-const broken = [];
-function reach(starts, seen) {
-  const stack = [...starts];
+const broken = new Set();
+// Returns the set of files reached from `starts`. A barrel is entered once per name asked of it.
+function reach(starts) {
+  const asked = new Map(); // file → Set of names already followed, or ALL
+  const stack = starts.map((f) => [f, ALL]);
+  const go = (from, spec, names) => {
+    const t = target(from, spec);
+    if (t) {
+      if (t.startsWith(SRC + '/')) stack.push([t, names]);
+    } else if (spec.startsWith('.') || spec.startsWith('@/')) {
+      broken.add(`${relative(WEB, from)} → ${spec}`);
+    }
+  };
   while (stack.length) {
-    const f = stack.pop();
-    if (seen.has(f)) continue;
-    seen.add(f);
-    for (const s of specifiers(f, readFileSync(f, 'utf8'))) {
-      const t = target(f, s);
-      if (t) {
-        if (t.startsWith(SRC + '/') && !seen.has(t)) stack.push(t);
-      } else if (s.startsWith('.') || s.startsWith('@/')) {
-        broken.push(`${relative(WEB, f)} → ${s}`);
-      }
+    const [f, names] = stack.pop();
+    const before = asked.get(f);
+    if (before === ALL) continue;
+    const { edges, barrel } = parse(f);
+    if (!barrel) {
+      if (before) continue; // an ordinary file is followed whole, once
+      asked.set(f, ALL);
+      for (const e of edges) go(f, e.spec, e.names);
+      continue;
+    }
+    // A barrel: follow only the names asked for that were not followed before.
+    let fresh;
+    if (names === ALL) {
+      fresh = ALL;
+      asked.set(f, ALL);
+    } else {
+      const had = before ?? new Set();
+      fresh = [...names].filter((n) => !had.has(n));
+      if (before && fresh.length === 0) continue;
+      for (const n of fresh) had.add(n);
+      asked.set(f, had);
+    }
+    for (const r of barrel) {
+      if (fresh === ALL) go(f, r.spec, ALL);
+      else if (r.as === ALL) go(f, r.spec, new Set(fresh)); // export * passes the names on
+      else if (fresh.includes(r.as)) go(f, r.spec, r.from === ALL ? ALL : new Set([r.from]));
     }
   }
-  return seen;
+  return new Set(asked.keys());
 }
-const seen = reach(roots, new Set());
+const seen = reach(roots);
 
 // A file kept for something other than a page (a script a report still names) is a root of its own,
 // with its reason. A stale entry (gone, or reached from a page anyway) is red, so the list stays true.
@@ -109,7 +181,7 @@ for (const [rel, why] of Object.entries(allow)) {
 const keptBy = new Map();
 for (const [p, why] of keptRoots) {
   console.log(`kept    ${relative(WEB, p)}: ${why}`);
-  for (const f of reach([p], new Set(seen))) if (!seen.has(f) && !keptBy.has(f)) keptBy.set(f, relative(WEB, p));
+  for (const f of reach([p])) if (!seen.has(f) && !keptBy.has(f)) keptBy.set(f, relative(WEB, p));
 }
 const red = all.filter((p) => !seen.has(p) && !keptBy.has(p));
 // Lines as `wc -l` counts them (newline characters).
@@ -123,11 +195,11 @@ for (const b of broken) console.log(`BROKEN IMPORT ${b}`);
 console.log(
   `check:reach: ${pages.length} pages, ${all.length} files under src, ${seen.size} reached from a page; ` +
     `${red.length} unreachable (${lines(red)} lines), ${keptBy.size} kept with a reason (${lines([...keptBy.keys()])} lines), ` +
-    `${broken.length} broken imports, ${stale.length} stale allow entries`,
+    `${broken.size} broken imports, ${stale.length} stale allow entries`,
 );
 if (stale.length) process.exitCode = 1;
 if (all.length === 0 || pages.length === 0) {
   console.log('check:reach: RED, nothing was walked');
   process.exit(1);
 }
-process.exit(red.length || broken.length || stale.length ? 1 : 0);
+process.exit(red.length || broken.size || stale.length ? 1 : 0);

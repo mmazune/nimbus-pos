@@ -38,7 +38,7 @@ const GOOD = {
 test('green when every file is reached, by every kind of import', () => {
   const r = run(tree(GOOD));
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /2 pages, 10 files under src, 10 reached; 0 unreachable/);
+  assert.match(r.stdout, /2 pages, 10 files under src, 10 reached from a page; 0 unreachable/);
 });
 
 test('red on a planted file nobody imports', () => {
@@ -64,6 +64,39 @@ test('red on an import that points at nothing', () => {
   const r = run(tree({ ...GOOD, 'src/pages/c.tsx': "import q from '@/lib/missing';\nexport default q;\n" }));
   assert.equal(r.status, 1);
   assert.match(r.stdout, /BROKEN IMPORT src\/pages\/c\.tsx → @\/lib\/missing/);
+});
+
+test('a barrel is followed by name: a component nobody imports through it is red', () => {
+  const r = run(
+    tree({
+      ...GOOD,
+      'src/pages/d.tsx': "import { A } from '@/components/parts';\nexport default A;\n",
+      'src/components/parts/index.ts': "export { A } from './A';\nexport { B } from './B';\nexport * from './more';\n",
+      'src/components/parts/A.tsx': 'export const A = 1;\n',
+      'src/components/parts/B.tsx': 'export const B = 2;\n',
+      'src/components/parts/more/index.ts': "export { C } from './C';\n",
+      'src/components/parts/more/C.tsx': 'export const C = 3;\n',
+    }),
+  );
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /UNREACHABLE src\/components\/parts\/B\.tsx/);
+  assert.match(r.stdout, /UNREACHABLE src\/components\/parts\/more\/C\.tsx/);
+  assert.doesNotMatch(r.stdout, /UNREACHABLE src\/components\/parts\/A\.tsx/);
+});
+
+test('a name passes through export * and a namespace import takes the whole barrel', () => {
+  const r = run(
+    tree({
+      ...GOOD,
+      'src/pages/d.tsx': "import { C } from '@/components/parts';\nimport * as all from '@/components/other';\nexport default [C, all];\n",
+      'src/components/parts/index.ts': "export * from './more';\n",
+      'src/components/parts/more/index.ts': "export { C } from './C';\n",
+      'src/components/parts/more/C.tsx': 'export const C = 3;\n',
+      'src/components/other/index.ts': "export { D } from './D';\n",
+      'src/components/other/D.tsx': 'export const D = 4;\n',
+    }),
+  );
+  assert.equal(r.status, 0, r.stdout);
 });
 
 test('red when there is nothing to walk', () => {
