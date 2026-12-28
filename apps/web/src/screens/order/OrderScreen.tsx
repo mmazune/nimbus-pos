@@ -705,6 +705,20 @@ export function OrderScreen(props: OrderScreenProps) {
     </>
   );
 
+  // T16A part 9: the guest count, asked while a free table's first order is taken (both layouts).
+  const guestsBlock =
+    tableId && !order && !summary && !readOnly && !paying ? (
+      <div className="flex items-center justify-between gap-kit-12 pb-kit-8" data-order-guests>
+        <Text variant="body">Guests</Text>
+        <Stepper
+          value={guests === null ? "–" : String(guests)}
+          noun="guests"
+          onDecrease={guests !== null && guests > 1 ? () => setGuests(guests - 1) : undefined}
+          onIncrease={guests === null || guests < 500 ? () => setGuests((guests ?? 0) + 1) : undefined}
+        />
+      </div>
+    ) : null;
+
   const notices = (
     <>
       {toast && !(asks.waiting.length && toast.startsWith("Sent to Approvals")) ? <Banner tone="amber" title={toast} /> : null}
@@ -950,6 +964,7 @@ export function OrderScreen(props: OrderScreenProps) {
         payPane={payPane}
         sheets={commonSheets}
         notices={notices}
+        guests={guestsBlock}
       />
     );
   }
@@ -1066,19 +1081,7 @@ export function OrderScreen(props: OrderScreenProps) {
       canSameAgain={canSameAgain && !paying}
       sentTappable={(rights.canVoidLine || rights.canAskVoidLine) && !paying}
       billMode={paying}
-      notice={
-        tableId && !order && !summary && !readOnly && !paying ? (
-          <div className="flex items-center justify-between gap-kit-12 px-kit-16 pt-kit-8" data-order-guests>
-            <Text variant="body">Guests</Text>
-            <Stepper
-              value={guests === null ? "–" : String(guests)}
-              noun="guests"
-              onDecrease={guests !== null && guests > 1 ? () => setGuests(guests - 1) : undefined}
-              onIncrease={guests === null || guests < 500 ? () => setGuests((guests ?? 0) + 1) : undefined}
-            />
-          </div>
-        ) : undefined
-      }
+      notice={guestsBlock ? <div className="px-kit-16 pt-kit-8">{guestsBlock}</div> : undefined}
     />
   );
 

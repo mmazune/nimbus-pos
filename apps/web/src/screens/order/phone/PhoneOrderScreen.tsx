@@ -52,6 +52,8 @@ type Props = {
   payPane: ReactNode | null;
   sheets: ReactNode;
   notices: ReactNode;
+  /** T16A part 9: how many guests, asked while a free table's first order is being taken. */
+  guests?: ReactNode;
 };
 
 function Items({ items, onPick }: { items: MenuItem[]; onPick: Props["onPick"] }) {
@@ -250,6 +252,7 @@ export function PhoneOrderScreen(p: Props) {
           }
         >
           <div className="flex flex-col" data-order-lines>
+            {p.guests}
             {held.length ? (
               <section aria-label="Held for later" data-order-held>
                 <div className="flex items-center justify-between pb-kit-4 pt-kit-4">
