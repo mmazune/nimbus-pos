@@ -12,3 +12,4 @@ lib/manager: #22442 web-typecheck passed (exit 0); #22443 check-ui passed (exit 
 lib/pos-shell: #22445 web-typecheck passed (exit 0); #22446 check-ui passed (exit 0); #22447 web-build passed (exit 0)
 lib/supervisor: #22451 web-typecheck passed (exit 0); #22454 check-ui passed (exit 0); #22455 web-build passed (exit 0)
 lib/utils: #22461 web-typecheck passed (exit 0); #22462 check-ui passed (exit 0); #22463 web-build passed (exit 0)
+lib/waiter: #22465 web-typecheck passed (exit 0); #22467 check-ui passed (exit 0); #22468 web-build passed (exit 0)
