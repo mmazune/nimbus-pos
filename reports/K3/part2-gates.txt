@@ -19,3 +19,4 @@ components/manager/reports: #22484 web-typecheck passed (exit 0); #22493 check-u
 components/manager/staff: #22497 web-typecheck passed (exit 0); #22498 check-ui passed (exit 0); #22499 web-build passed (exit 0)
 components/floor: #22500 web-typecheck passed (exit 0); #22501 check-ui passed (exit 0); #22502 web-build passed (exit 0)
 components/ui: #22504 web-typecheck passed (exit 0); #22505 check-ui passed (exit 0); #22506 web-build passed (exit 0)
+lib/cashier: #22508 web-typecheck passed (exit 0); #22509 check-ui passed (exit 0); #22510 web-build passed (exit 0)
