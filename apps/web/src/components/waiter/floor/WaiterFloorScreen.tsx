@@ -128,6 +128,9 @@ export function WaiterFloorScreen() {
   const shiftIsOpen = Boolean(activeShift.data);
   const viewer = useMemo(() => ({ userId: user?.id, ownership: "waiter" as const }), [user?.id]);
   const routeTableId = typeof router.query.tableId === "string" ? router.query.tableId : undefined;
+  // K3: an old order address (/waiter/orders/<id>) lands here with that order named; a table may hold
+  // two open orders (a split), so the order screen opens the one named, as the supervisor's does.
+  const requestedOrderId = typeof router.query.orderId === "string" ? router.query.orderId : undefined;
   const selectedTableId = selectionOverride === undefined ? routeTableId : selectionOverride || undefined;
   useEffect(() => {
     setSelectionOverride(undefined);
@@ -238,6 +241,7 @@ export function WaiterFloorScreen() {
           key={selectedTable.id}
           role="waiter"
           tableId={selectedTable.id}
+          orderId={requestedOrderId ?? null}
           tableLabel={selectedTable.label}
           seats={selectedTable.capacity}
           onClose={handleCloseWorkspace}

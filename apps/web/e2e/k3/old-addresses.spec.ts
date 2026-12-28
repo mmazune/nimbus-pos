@@ -19,6 +19,9 @@ const rows: Array<{ who: string; old: string; landed: string; shows: string }> =
 type Made = { id: string; dish: string; tableId: string; table: string };
 let first: Made = { id: "", dish: "", tableId: "", table: "" };
 let second: Made = { id: "", dish: "", tableId: "", table: "" };
+/** Two open orders on one table: the bill and the child a split made. */
+let parent: Made = { id: "", dish: "", tableId: "", table: "" };
+let split: Made = { id: "", dish: "", tableId: "", table: "" };
 
 // The API keeps one open bill per table (409 TABLE_HAS_OPEN_ORDER), so the two orders sit on two
 // tables, each with its own dish: a redirect that lands on the wrong order shows the wrong dish.
@@ -42,6 +45,21 @@ test.beforeAll(async () => {
   const b = dishes.find((d) => !d.name.includes(a.name) && !a.name.includes(d.name))!;
   first = await order(w, free[0], a);
   second = await order(w, free[1], b);
+  // The hard case: one table, two open orders. A bill of both dishes, then "split by item" moves the
+  // second dish to a child order on the same table, so only the address says which one is meant.
+  // Last, because after a split the API's next new order on the branch answers 500 (T5, listed for T6).
+  const m = (await as("manager1")).token;
+  const both = await api<Json>(w, "POST", "/pos/orders", { serviceType: "DINE_IN", tableId: free[2].id });
+  await api(w, "POST", `/pos/orders/${both.id}/items`, { menuItemId: a.id, quantity: 1 });
+  await api(w, "POST", `/pos/orders/${both.id}/items`, { menuItemId: b.id, quantity: 1 });
+  await api(w, "POST", `/pos/orders/${both.id}/send`, {});
+  const lines = ((await api<Json>(m, "GET", `/pos/orders/${both.id}`)).items as Json[]).filter((i) => i.menuItemId === b.id);
+  await api(m, "POST", `/pos/orders/${both.id}/split-items`, { items: [{ orderItemId: lines[0].id, quantity: 1 }] });
+  const onTable = ((await api<Json>(m, "GET", "/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=100")).data as Json[]).filter((o) => o.tableId === free[2].id);
+  expect(onTable).toHaveLength(2);
+  const child = onTable.find((o) => o.id !== both.id)!;
+  parent = { id: both.id, dish: a.name, tableId: free[2].id, table: free[2].label };
+  split = { id: child.id, dish: b.name, tableId: free[2].id, table: free[2].label };
 });
 
 test.afterAll(() => {
@@ -72,12 +90,17 @@ async function office(browser: Browser, key: string) {
 const where = (page: Page) => {
   const u = new URL(page.url());
   let s = u.pathname + u.search;
-  for (const [o, name] of [[first, "first"], [second, "second"]] as const) {
-    s = s.split(o.id).join(`<${name} order>`).split(o.tableId).join(`<${name} table>`);
+  for (const [o, name] of [[first, "first"], [second, "second"], [parent, "bill on the split table"], [split, "split-off order"]] as const) {
+    s = s.split(o.id).join(`<${name}>`);
+  }
+  for (const [o, name] of [[first, "first table"], [second, "second table"], [parent, "split table"]] as const) {
+    s = s.split(o.tableId).join(`<${name}>`);
   }
   return s;
 };
-const nameOf = (o: Made) => (o === first ? "first" : "second");
+const nameOf = (o: Made) => (o === first ? "first order" : o === second ? "second order" : o === parent ? "bill on the split table" : "split-off order");
+/** Each address names one order; the other is what a wrong landing would show. */
+const PAIRS = () => [[second, first], [first, second], [parent, split], [split, parent]] as const;
 
 /** The order screen is open on `want`'s table and shows its dish, not `other`'s. */
 async function showsOrder(page: Page, want: Made, other: Made, byId = false) {
@@ -104,11 +127,11 @@ test("waiter: /waiter/orders, /waiter/orders/new and /waiter/orders/<id>", async
   const shown = await showsOrder(page, second, first);
   rows.push({ who: "waiter1", old: "/waiter/orders/new?tableId=<second table>", landed: where(page), shows: shown });
 
-  for (const [want, other] of [[second, first], [first, second]] as const) {
+  for (const [want, other] of PAIRS()) {
     await page.goto(`/waiter/orders/${want.id}`);
     await page.waitForURL((u) => u.pathname === "/waiter/floor" && u.searchParams.get("orderId") === want.id);
     const shows = await showsOrder(page, want, other);
-    rows.push({ who: "waiter1", old: `/waiter/orders/<${nameOf(want)} order>`, landed: where(page), shows });
+    rows.push({ who: "waiter1", old: `/waiter/orders/<${nameOf(want)}>`, landed: where(page), shows });
   }
   await ctx.close();
 });
@@ -132,11 +155,11 @@ test("supervisor: /supervisor/orders and /supervisor/orders?orderId=<id>", async
   await page.waitForURL(/\/supervisor\/floor$/);
   await expect(page.locator("[data-floor-grid]").first()).toBeVisible();
   rows.push({ who: "supervisor1", old: "/supervisor/orders", landed: where(page), shows: "Floor" });
-  for (const [want, other] of [[second, first], [first, second]] as const) {
+  for (const [want, other] of PAIRS()) {
     await page.goto(`/supervisor/orders?orderId=${want.id}`);
     await page.waitForURL((u) => u.pathname === "/supervisor/floor" && u.searchParams.get("orderId") === want.id);
     const shows = await showsOrder(page, want, other);
-    rows.push({ who: "supervisor1", old: `/supervisor/orders?orderId=<${nameOf(want)} order>`, landed: where(page), shows });
+    rows.push({ who: "supervisor1", old: `/supervisor/orders?orderId=<${nameOf(want)}>`, landed: where(page), shows });
   }
   await ctx.close();
 });
@@ -147,11 +170,11 @@ test("cashier: /cashier/queue and /cashier/queue?orderId=<id>", async ({ browser
   await page.waitForURL(/\/cashier\/floor$/);
   await expect(page.locator("[data-floor-grid]").first()).toBeVisible();
   rows.push({ who: "cashier1", old: "/cashier/queue", landed: where(page), shows: "Floor" });
-  for (const [want, other] of [[second, first], [first, second]] as const) {
+  for (const [want, other] of PAIRS()) {
     await page.goto(`/cashier/queue?orderId=${want.id}`);
     await page.waitForURL((u) => u.pathname === "/cashier/floor" && u.searchParams.get("orderId") === want.id);
     const shows = await showsOrder(page, want, other, true);
-    rows.push({ who: "cashier1", old: `/cashier/queue?orderId=<${nameOf(want)} order>`, landed: where(page), shows });
+    rows.push({ who: "cashier1", old: `/cashier/queue?orderId=<${nameOf(want)}>`, landed: where(page), shows });
   }
   await ctx.close();
 });
@@ -162,10 +185,12 @@ test("manager: /manager/operations/orders and ?orderId=<id> stay on the orders l
   await expect(page).toHaveURL(/\/manager\/operations\/orders$/);
   await expect(page.getByRole("heading").first()).toBeVisible();
   rows.push({ who: "manager1", old: "/manager/operations/orders", landed: where(page), shows: "the orders list (still the screen for every order today, linked from More)" });
-  const detail = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${second.id}`);
-  await page.goto(`/manager/operations/orders?orderId=${second.id}`);
-  await expect(page).toHaveURL(new RegExp(`orderId=${second.id}`));
-  await expect(page.getByText(String(detail.orderNumber), { exact: false }).first()).toBeVisible();
-  rows.push({ who: "manager1", old: "/manager/operations/orders?orderId=<second order>", landed: where(page), shows: `that order's detail (${detail.orderNumber} on screen)` });
+  for (const want of [second, split]) {
+    const detail = await api<Json>((await as("manager1")).token, "GET", `/pos/orders/${want.id}`);
+    await page.goto(`/manager/operations/orders?orderId=${want.id}`);
+    await expect(page).toHaveURL(new RegExp(`orderId=${want.id}`));
+    await expect(page.getByText(String(detail.orderNumber), { exact: false }).first()).toBeVisible();
+    rows.push({ who: "manager1", old: `/manager/operations/orders?orderId=<${nameOf(want)}>`, landed: where(page), shows: `that order's detail (${detail.orderNumber} on screen)` });
+  }
   await ctx.close();
 });
