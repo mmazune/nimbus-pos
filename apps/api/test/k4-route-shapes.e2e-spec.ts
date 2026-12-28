@@ -35,6 +35,17 @@ export const REMOVED_BY_K4: Record<string, string> = {
   'GET /api/approvals': 'part 2',
   'GET /api/approvals/:id': 'part 2',
   'POST /api/approvals/:id/decide': 'part 2',
+  // Part 3: staff insights parked (code at archive/pre-cleanup-2026-12; its tables stay)
+  'GET /api/staff/weights': 'part 3',
+  'PATCH /api/staff/weights': 'part 3',
+  'GET /api/staff/insights': 'part 3',
+  'GET /api/staff/insights/:employeeId': 'part 3',
+  'POST /api/staff/insights/generate': 'part 3',
+  'POST /api/staff/awards': 'part 3',
+  'GET /api/staff/awards': 'part 3',
+  'POST /api/staff/promotion-suggestions/generate': 'part 3',
+  'GET /api/staff/promotion-suggestions': 'part 3',
+  'PATCH /api/staff/promotion-suggestions/:id/decision': 'part 3',
 };
 
 interface Route {

@@ -40,7 +40,6 @@ import { HrModule } from './modules/hr/hr.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { WorkforceModule } from './modules/workforce/workforce.module';
 import { PayrollModule } from './modules/payroll/payroll.module';
-import { StaffInsightsModule } from './modules/staff-insights/staff-insights.module';
 import { AccountingModule } from './modules/accounting/accounting.module';
 import { LedgerModule } from './modules/ledger/ledger.module';
 import { AccountsPayableModule } from './modules/accounts-payable/accounts-payable.module';
@@ -107,7 +106,6 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     AttendanceModule,
     WorkforceModule,
     PayrollModule,
-    StaffInsightsModule,
     AccountingModule,
     LedgerModule,
     AccountsPayableModule,
