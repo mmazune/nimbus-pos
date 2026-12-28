@@ -18,7 +18,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { Banner, Button, Field, Key, KitIcon, OptionTile, Pill, Text } from "@/components/kit";
+import { Banner, Button, Field, Key, KitIcon, OptionTile, Pill, Segmented, Text } from "@/components/kit";
 import { refusalSentence } from "@/lib/api/refusals";
 import { shortNumber } from "@/screens/shared/words";
 
@@ -39,7 +39,7 @@ type Props = {
   onPay: (payments: Array<{ method: PayMethod; amountMinor: Minor }>) => Promise<PayResult | null>;
   onDone: () => void;
   /** Card and mobile money by reference; resolves after the server answers. */
-  onReference?: (p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null }) => Promise<ReferencePayResult | null>;
+  onReference?: (p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null; seen?: "SEEN" | "NOT_SEEN" | null }) => Promise<ReferencePayResult | null>;
   /** The shares a split recorded (amounts), to pay one at a time. */
   shares?: Minor[];
   /** The bill's whole total now, and the total printed on this terminal (if it printed one). */
@@ -107,6 +107,8 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   const [typed, setTyped] = useState("");
   const [reference, setReference] = useState("");
   const [phone, setPhone] = useState("");
+  // T16A part 9: was the money seen arrive on the venue's phone? Asked, never assumed.
+  const [seen, setSeen] = useState<"SEEN" | "NOT_SEEN" | null>(null);
   const [shareIdx, setShareIdx] = useState<number | null>(null);
   const [refBusy, setRefBusy] = useState(false);
   const [refError, setRefError] = useState<string | null>(null);
@@ -164,7 +166,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
     setRefError(null);
     try {
       const amount = shareMinor;
-      const r = await onReference({ method, amountMinor: amount, reference, payerPhone: method === "MOMO" ? phone.trim() || null : null });
+      const r = await onReference({ method, amountMinor: amount, reference, payerPhone: method === "MOMO" ? phone.trim() || null : null, seen: method === "MOMO" ? seen : null });
       if (!r) return;
       const unverified = (r.verification ?? "UNVERIFIED") !== "VERIFIED";
       if (r.autoSettled || r.remainingMinor <= 0) setResult({ changeMinor: 0, method, givenMinor: amount, unverified });
@@ -172,6 +174,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
         setPart({ method, amountMinor: amount, leftMinor: r.remainingMinor, unverified });
         setReference("");
         setPhone("");
+        setSeen(null);
         setShareIdx(null);
       }
     } catch (e) {
@@ -218,6 +221,12 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               <Text variant="body" strong>Total</Text>
               <Text variant="body" strong>{formatMoney(receipt.totalMinor)}</Text>
             </div>
+            {(receipt.taxByRate ?? []).filter((t) => t.taxMinor > 0).map((t) => (
+              <div key={`vat-${t.ratePct}`} className="flex justify-between gap-kit-12" data-receipt-tax={t.ratePct}>
+                <Text variant="sup" tone="muted">{`VAT ${t.ratePct} %, in the prices`}</Text>
+                <Text variant="sup" tone="muted">{groupShillings(t.taxMinor)}</Text>
+              </div>
+            ))}
             {receipt.payments.map((p, i) => (
               <div key={`p-${i}`} className="flex justify-between gap-kit-12">
                 <Text variant="sup" tone="muted">{METHOD_WORD[p.method] ?? p.method}</Text>
@@ -456,6 +465,20 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               <div className={method === "MOMO" ? "grid grid-cols-1 gap-kit-12 sm:grid-cols-2" : "flex flex-col"}>
                 <Field label={method === "CARD" ? "Approval code" : "Code from the guest’s message"} value={reference} onChange={(v) => setReference(v.toUpperCase().replace(/\s+/g, ""))} name="reference" autoComplete="off" required />
                 {method === "MOMO" ? <Field label="Their phone" value={phone} onChange={setPhone} inputMode="tel" placeholder="+256 7…" /> : null}
+                {method === "MOMO" ? (
+                  <div data-pay-seen>
+                    <Segmented
+                      label="On the venue's phone"
+                      options={[
+                        { key: "SEEN", label: "Seen" },
+                        { key: "NOT_SEEN", label: "Not seen" },
+                      ]}
+                      value={seen ?? ""}
+                      onChange={(k) => setSeen(k === "SEEN" ? "SEEN" : "NOT_SEEN")}
+                      fill
+                    />
+                  </div>
+                ) : null}
               </div>
               {shares.length > 1 ? (
                 <>

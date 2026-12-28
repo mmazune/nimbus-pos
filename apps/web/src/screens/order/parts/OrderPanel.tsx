@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Button, KitIcon, OrderLine, SquareAction, Text } from "@/components/kit";
 
 import { formatMoney, groupShillings } from "../data/money";
-import { choicesText, refusedNote, sentRounds, type OrderLineModel } from "../data/order";
+import { choicesText, refusedNote, sentRounds, taxByRate, type OrderLineModel } from "../data/order";
 import type { FilledAction } from "../data/rights";
 
 export function timeOf(iso: string | null): string {
@@ -190,6 +190,14 @@ export function OrderPanel(props: Props) {
             <Text variant="sup" tone="muted">{`−${formatMoney(discountMinor)}`}</Text>
           </div>
         ) : null}
+        {billMode
+          ? taxByRate(lines).filter((t) => t.taxMinor > 0).map((t) => (
+              <div key={t.ratePct} className="flex items-baseline justify-between" data-order-tax={t.ratePct}>
+                <Text variant="sup" tone="muted">{`VAT ${t.ratePct} %, in the prices`}</Text>
+                <Text variant="sup" tone="muted">{formatMoney(t.taxMinor)}</Text>
+              </div>
+            ))
+          : null}
         <div className="flex items-baseline justify-between">
           <Text variant="row">Total</Text>
           <span className="text-kit-h text-kit-text" data-order-total>{formatMoney(totalMinor)}</span>

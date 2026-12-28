@@ -7,7 +7,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { ActionTile, Banner, Button, Card, KitIcon, OrderHeader, Pill, Sheet, SquareAction, Text } from "@/components/kit";
+import { ActionTile, Banner, Button, Card, KitIcon, OrderHeader, Pill, Sheet, SquareAction, Stepper, Text } from "@/components/kit";
 import { refusalSentence } from "@/lib/api/refusals";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
@@ -182,6 +182,8 @@ export function OrderScreen(props: OrderScreenProps) {
 
   const [nav, setNav] = useState<MenuNav | null>(null);
   const [armedQty, setArmedQty] = useState<number | null>(null);
+  // T16A part 9: how many guests, said when the table opens (sent with the first Send).
+  const [guests, setGuests] = useState<number | null>(null);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const [sheet, setSheet] = useState<SheetState>(null);
@@ -441,7 +443,7 @@ export function OrderScreen(props: OrderScreenProps) {
   };
 
   const doSend = async () => {
-    await session.send();
+    await session.send(guests);
   };
 
   // Print bill: the terminal's own print dialog prints the order as shown. On the waiter's
@@ -1064,6 +1066,19 @@ export function OrderScreen(props: OrderScreenProps) {
       canSameAgain={canSameAgain && !paying}
       sentTappable={(rights.canVoidLine || rights.canAskVoidLine) && !paying}
       billMode={paying}
+      notice={
+        tableId && !order && !summary && !readOnly && !paying ? (
+          <div className="flex items-center justify-between gap-kit-12 px-kit-16 pt-kit-8" data-order-guests>
+            <Text variant="body">Guests</Text>
+            <Stepper
+              value={guests === null ? "–" : String(guests)}
+              noun="guests"
+              onDecrease={guests !== null && guests > 1 ? () => setGuests(guests - 1) : undefined}
+              onIncrease={guests === null || guests < 500 ? () => setGuests((guests ?? 0) + 1) : undefined}
+            />
+          </div>
+        ) : undefined
+      }
     />
   );
 
