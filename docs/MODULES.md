@@ -1,6 +1,6 @@
 # The API's modules, as they are
 
-One line for each folder under `apps/api/src/modules` (59), what it does and its route prefixes under `/api`. Why each is kept, and what was removed or parked: `docs/direction/keep-park-remove.md`. Code shared by all of them is in `apps/api/src/common`.
+One line for each folder under `apps/api/src/modules` (60), what it does and its route prefixes under `/api`. Why each is kept, and what was removed or parked: `docs/direction/keep-park-remove.md`. Code shared by all of them is in `apps/api/src/common`.
 
 | Module | What it does | Routes |
 |---|---|---|
@@ -37,6 +37,7 @@ One line for each folder under `apps/api/src/modules` (59), what it does and its
 | `ledger` | Posting sales and payments into the books | `accounting` |
 | `menu` | Menu, categories, servings, modifiers, sold out and back | `menu` |
 | `merchant-payments` | Connecting the venue's payment provider | `merchant/payments` |
+| `money-capture` | T16A: what a true number needs. "Messages are slow" windows, the same last 4 digits once a day, guests on a bill, giving back one of several, opening a paid bill again, a day's VAT by rate, takeaway hand-over, returning a deposit, what the apps owe, pays later, letting an agreed spend go, the waiting list | `pos/mobile-money`, `pos/digits`, `pos/orders`, `pos/waiting`, `money`, `reservations` |
 | `money-exceptions` | Open items, price changes, gifts, tips, payments waiting for confirmation, changing a method, no-sale, happy hours | `pos/orders`, `payments`, `tills`, `happy-hours` |
 | `ops-portal` | Nimbus's own operator portal; its `ops:*` keys have no holder yet | `ops` |
 | `orders` | Orders and their lines: send, void, bills | `orders`, `pos/orders` |

@@ -1,0 +1,131 @@
+{
+  "run": "my7yq3q0",
+  "order": "ORD-000001",
+  "guests": 4,
+  "tradingDay": "2026-12-28",
+  "subtotal": "209000",
+  "discount": "20200",
+  "total": "188800",
+  "vat": "28800",
+  "lines": [
+    {
+      "item": "Whole tilapia",
+      "guest": 1,
+      "qty": 1,
+      "gross": "68000",
+      "discount": "6800",
+      "payable": "61200",
+      "vat": "9336",
+      "net": "51864",
+      "cost": "not known",
+      "costState": "NOT_KNOWN"
+    },
+    {
+      "item": "Goat stew",
+      "guest": 2,
+      "qty": 1,
+      "gross": "45000",
+      "discount": "4500",
+      "payable": "40500",
+      "vat": "6178",
+      "net": "34322",
+      "cost": "not known",
+      "costState": "NOT_KNOWN"
+    },
+    {
+      "item": "Chicken luwombo",
+      "guest": 3,
+      "qty": 1,
+      "gross": "38000",
+      "discount": "3800",
+      "payable": "34200",
+      "vat": "5217",
+      "net": "28983",
+      "cost": "not known",
+      "costState": "NOT_KNOWN"
+    },
+    {
+      "item": "Chips",
+      "guest": 4,
+      "qty": 1,
+      "gross": "12000",
+      "discount": "1200",
+      "payable": "10800",
+      "vat": "1647",
+      "net": "9153",
+      "cost": "not known",
+      "costState": "NOT_KNOWN"
+    },
+    {
+      "item": "Nile beer",
+      "guest": 1,
+      "qty": 3,
+      "gross": "21000",
+      "discount": "2100",
+      "payable": "18900",
+      "vat": "2883",
+      "net": "16017",
+      "cost": "9600",
+      "costState": "KNOWN"
+    },
+    {
+      "item": "Passion juice",
+      "guest": 4,
+      "qty": 2,
+      "gross": "18000",
+      "discount": "1800",
+      "payable": "16200",
+      "vat": "2471",
+      "net": "13729",
+      "cost": "not known",
+      "costState": "NOT_KNOWN"
+    },
+    {
+      "item": "Nile beer",
+      "guest": 2,
+      "qty": 1,
+      "gross": "7000",
+      "discount": "0",
+      "payable": "7000",
+      "vat": "1068",
+      "net": "5932",
+      "cost": "3200",
+      "costState": "KNOWN"
+    }
+  ],
+  "byGuest": {
+    "1": "80100",
+    "2": "47500",
+    "3": "34200",
+    "4": "27000"
+  },
+  "payments": [
+    {
+      "method": "CASH",
+      "amount": "94400",
+      "last4": null,
+      "seen": null
+    },
+    {
+      "method": "MOMO",
+      "amount": "94400",
+      "last4": "4417",
+      "seen": "SEEN"
+    }
+  ],
+  "discountAllowedBy": "Manager (test person)",
+  "discountOn": {
+    "base": "202000",
+    "lines": 6
+  },
+  "digits4417": [
+    {
+      "for": "bill ORD-000001",
+      "amount": "94400.00"
+    }
+  ],
+  "secondBillWith4417": {
+    "refused": 409,
+    "thenLetThroughBySecondPerson": 200
+  }
+}

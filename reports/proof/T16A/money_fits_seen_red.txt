@@ -1,0 +1,38 @@
+loadmaster: #23561 `api-e2e` started
+    numeric(p<18,2) columns left: 24
+      anomaly_events.score numeric(10,2)
+      branch_performance_scorecards.percentile numeric(5,2)
+      delivery_lines.change_pct numeric(9,2)
+      demand_calendar_entries.demand_multiplier numeric(5,2)
+      demand_calendar_entries.revenue_uplift_pct numeric(5,2)
+      invoice_lines.tax_rate numeric(5,2)
+      nps_summaries.avg_rating numeric(10,2)
+      nps_summaries.nps_score numeric(10,2)
+      order_items.margin_pct numeric(5,2)
+      org_settings.cost_change_pct numeric(5,2)
+      org_settings.count_variance_pct numeric(5,2)
+      org_settings.service_charge_pct numeric(5,2)
+      org_settings.vat_percent numeric(5,2)
+      payments.planted_amount numeric(10,2)
+      recipe_ingredients.waste_pct numeric(5,2)
+      staff_insight_snapshots.attendance_score numeric(10,2)
+      staff_insight_snapshots.composite_score numeric(10,2)
+      staff_insight_snapshots.reliability_score numeric(10,2)
+      staff_insight_snapshots.risk_penalty numeric(10,2)
+      staff_insight_snapshots.sales_score numeric(10,2)
+      staff_insight_snapshots.wastage_score numeric(10,2)
+      staff_risk_snapshots.risk_score numeric(10,2)
+      tax_categories.rate numeric(5,2)
+      vendor_bill_lines.tax_rate numeric(5,2)
+    ✓ a bill of UGX 290,049,000 is sold, paid in cash, counted, closed into a shift and read back whole (345 ms)
+    ✓ a pay run of UGX 290,049,000 is written and read back whole (10 ms)
+  no money column is narrower than numeric(18,2)
+    ✕ lists every numeric(p,2) column with p < 18, and each one is not money (81 ms)
+  ● no money column is narrower than numeric(18,2) › lists every numeric(p,2) column with p < 18, and each one is not money
+    - Expected  - 1
+    + Received  + 7
+    +     "column_name": "planted_amount",
+    +     "table_name": "payments",
+      112 |         rows.map((r) => `  ${r.table_name}.${r.column_name} numeric(${r.p},2)`).join('\n'),
+Tests:       1 failed, 2 passed, 3 total
+loadmaster: #23561 `api-e2e` failed in 11s (exit 1)

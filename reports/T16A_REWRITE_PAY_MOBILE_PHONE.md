@@ -10,6 +10,8 @@ The screen `Pay-Mobile-Seen-390x844` scored 18 of 24 in two rounds (pass mark 20
 2. The payment foot (`data-order-pay-foot`) has a background but no rule at its top edge. Content cut off at the bottom of the scroller looks as though it slides under the foot. T16A's "Did it show on the venue's phone?" field lengthened the form, so the pending button now starts below the fold.
 3. The drawing `design/screens/png/Pay-Mobile-Money-Phone.png` puts the filled button in a bottom bar. The build places it straight under the grey pending button, so the two compete.
 
+4. Round 3 (fresh reviewer, Opus, on 1825acaf, after the Seen field went to one row): 17 of 24, with 0 on "nothing cut". The pending button's fill reaches the last pixel column (x=389, rows 695-741): the gutter is 24 px on the left and 0 on the right. There is still no foot surface or rule, while the drawing has a white docked foot. `part9-390x844.json` measured nothing clipped, so rule10's clip measure does not see a box cut by a parent that hides overflow. Plant that fault and watch the check go red before trusting it again. Smaller: the label "On the venue's phone?" wraps to two lines at 390, and the "Their phone" placeholder ends in "…".
+
 ## Do
 - Draw the phone's mobile money step again from Pay-Mobile-Money-Phone with the T16A field included. The owner approves the drawing.
 - Build the pending action to the drawing: shorter words so it fits the column, or a text-rank action, as drawn.

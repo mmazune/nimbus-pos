@@ -1,0 +1,7 @@
+apps/api/src/modules/accounts-payable/accounts-payable.service.ts:76:      taxAmount = taxAmount.add(lineTax);
+apps/api/src/modules/accounts-receivable/accounts-receivable.service.ts:69:      taxAmount = taxAmount.add(lineTax);
+apps/api/src/modules/discounts/discounts.service.ts:438:    const total = new Decimal(order.subtotal).sub(discountAmount);
+apps/api/src/modules/orders/orders.service.ts:583:    const afterDiscount = Decimal.max(subtotal.sub(discountAmount), new Decimal(0));
+apps/api/src/modules/orders/orders.service.ts:596:    const total = afterDiscount.add(serviceCharge);
+apps/api/src/modules/pos-handoff/pos-handoff.service.ts:192:    const before = round2(subtotal.add(new Decimal(order.tax)).sub(new Decimal(order.discount)));
+apps/api/src/modules/pos-handoff/pos-handoff.service.ts:199:    const total = before.add(serviceCharge);

@@ -1,0 +1,3 @@
+check-owners: 1 problem(s) over 203 record types
+  PlantedNoOwner: no owner in prisma/record-owners.mjs
+exit 1

@@ -1,0 +1,13 @@
+Done-when 7 (second half), seen red: table t16a_red_plant_no_line planted by hand on nimbus_event_t16a_p2 with no t16a_change_line trigger, then t16a-records run on 1825acaf
+loadmaster: #23867 `api-e2e` started
+    ✕ is seen red on a table with no line, then finds none in the schema (12 ms)
+    ✓ writes the line in the same transaction, naming columns and never values (32 ms)
+    ✓ a failed write leaves no line (the line rolls back with it) (4 ms)
+    ✓ the audit log carries its organisation and branch (8 ms)
+    ✓ the host keeps the waiting list; the runner cannot; the supervisor no longer writes the menu (28 ms)
+    ✓ a phone stays until the day closes, then it is wiped and the name, guests and outcome stay (24 ms)
+    - Expected  - 1
+    + Received  + 3
+    +   "t16a_red_plant_no_line",
+Tests:       1 failed, 5 passed, 6 total
+loadmaster: #23867 `api-e2e` failed in 6.9s (exit 1)

@@ -1,0 +1,93 @@
+249a250,315
+> Head Bartender|identity:user:read
+> Head Bartender|pos:cost:read
+> Head Bartender|pos:discount:read
+> Head Bartender|pos:event:read
+> Head Bartender|pos:floor:read
+> Head Bartender|pos:inventory:read
+> Head Bartender|pos:kds:read
+> Head Bartender|pos:kds:write
+> Head Bartender|pos:menu:availability:write
+> Head Bartender|pos:menu:read
+> Head Bartender|pos:orders:read
+> Head Bartender|pos:payment:read
+> Head Bartender|pos:recipe:read
+> Head Bartender|pos:recipe:write
+> Head Bartender|pos:refund:read
+> Head Bartender|pos:reservation:read
+> Head Bartender|pos:shift:close
+> Head Bartender|pos:shift:open
+> Head Bartender|pos:shift:read
+> Head Bartender|pos:stock:read
+> Head Bartender|pos:stock:remake
+> Head Bartender|pos:stock:take-out
+> Head Bartender|pos:store:request
+> Head Bartender|pos:table:read
+> Head Bartender|pos:tax:read
+> Head Bartender|pos:till:read
+> Head Bartender|tenancy:branch:read
+> Head Chef|identity:user:read
+> Head Chef|pos:cost:read
+> Head Chef|pos:discount:read
+> Head Chef|pos:event:read
+> Head Chef|pos:floor:read
+> Head Chef|pos:inventory:read
+> Head Chef|pos:kds:read
+> Head Chef|pos:kds:write
+> Head Chef|pos:menu:availability:write
+> Head Chef|pos:menu:read
+> Head Chef|pos:menu:write
+> Head Chef|pos:orders:read
+> Head Chef|pos:payment:read
+> Head Chef|pos:recipe:read
+> Head Chef|pos:recipe:write
+> Head Chef|pos:refund:read
+> Head Chef|pos:reservation:read
+> Head Chef|pos:shift:close
+> Head Chef|pos:shift:open
+> Head Chef|pos:shift:read
+> Head Chef|pos:stock:read
+> Head Chef|pos:stock:remake
+> Head Chef|pos:stock:take-out
+> Head Chef|pos:store:request
+> Head Chef|pos:table:read
+> Head Chef|pos:tax:read
+> Head Chef|pos:till:read
+> Head Chef|tenancy:branch:read
+> Host|pos:floor:read
+> Host|pos:reservation:cancel
+> Host|pos:reservation:confirm
+> Host|pos:reservation:create
+> Host|pos:reservation:deposit:read
+> Host|pos:reservation:no-show
+> Host|pos:reservation:read
+> Host|pos:reservation:seat
+> Host|pos:reservation:table:assign
+> Host|pos:reservation:update
+> Host|pos:table:read
+890a957,959
+> Runner|pos:floor:read
+> Runner|pos:kds:read
+> Runner|pos:table:read
+906a976,992
+> Store Manager|identity:session:read
+> Store Manager|identity:user:read
+> Store Manager|pos:cost:read
+> Store Manager|pos:delivery:receive
+> Store Manager|pos:inventory:adjust
+> Store Manager|pos:inventory:read
+> Store Manager|pos:inventory:write
+> Store Manager|pos:purchasing:read
+> Store Manager|pos:shift:close
+> Store Manager|pos:shift:open
+> Store Manager|pos:stock:count
+> Store Manager|pos:stock:read
+> Store Manager|pos:stock:take-out
+> Store Manager|pos:store:issue
+> Store Manager|pos:store:levels:write
+> Store Manager|tenancy:branch:read
+> Store Manager|tenancy:org:read
+968d1053
+< Supervisor|pos:menu:write
+1020d1104
+< Supervisor|pos:tax:write
