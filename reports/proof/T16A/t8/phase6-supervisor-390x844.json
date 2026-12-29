@@ -1,6 +1,6 @@
 {
   "Supervisor-Team 390x844 · actions off screen": [],
-  "Supervisor-Team 390x844 · controls hit-tested": 8,
+  "Supervisor-Team 390x844 · controls hit-tested": 16,
   "Supervisor-Team 390x844": {
     "viewport": "390x844",
     "sideways": 0,
@@ -62,8 +62,8 @@
     "filled": [
       "Create booking"
     ],
-    "checkedText": 42,
-    "checkedTargets": 26
+    "checkedText": 50,
+    "checkedTargets": 28
   },
   "Booking-Edit 390x844 · actions off screen": [],
   "Booking-Edit 390x844 · controls hit-tested": 4,
@@ -78,8 +78,8 @@
     "filled": [
       "Confirm booking"
     ],
-    "checkedText": 42,
-    "checkedTargets": 22
+    "checkedText": 50,
+    "checkedTargets": 24
   },
   "Booking-Cancel 390x844 · actions off screen": [],
   "Booking-Cancel 390x844 · controls hit-tested": 4,
@@ -94,8 +94,8 @@
     "filled": [
       "Cancel booking"
     ],
-    "checkedText": 39,
-    "checkedTargets": 22
+    "checkedText": 47,
+    "checkedTargets": 24
   },
   "Booking-Attention 390x844 · actions off screen": [],
   "Booking-Attention 390x844 · controls hit-tested": 13,

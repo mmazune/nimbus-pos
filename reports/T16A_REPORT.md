@@ -87,7 +87,20 @@ Decisions D1 to D22 are in `reports/T16A_PROGRESS.md`; what was left out is ther
 **9. Tests.**
 - API e2e, default order, on fresh `nimbus_event_t16a_p1`: 112 suites passed, 1 skipped; 1608 passed, 7 skipped, **0 failed** (`api_e2e_default_order.txt`, #23830). [live]
 - API e2e, Jest's order, on fresh `nimbus_event_t16a_p2`: 112 suites passed, 1 skipped; 1608 passed, 7 skipped, **0 failed** (`api_e2e_jest_order.txt`, #23862). [live]
-- Browser, every earlier suite (parts A to E), on 1825acaf (`suites/t16afinal-run1-*.txt`). [emulation] Part A is filled in below once its rerun after 05:00 Kampala is back.
+- Browser, every earlier suite in one run on 2bdcfb49 (same code as 1825acaf; only reports added): **137 of 137** passed, 12 skipped, 0 failed (`suites/t16afull-run1-*.txt`, #23886, 05:39 to 05:58 Kampala). [emulation]
+
+  | Part | Passed |
+  |---|---|
+  | A | 86 (12 skipped) |
+  | B | 20 |
+  | C | 8 |
+  | D | 13 |
+  | E | 10 |
+
+- Earlier red runs, kept as proof:
+  - Part A failed twice, in `e2e/t1/reservations.spec.ts` (`suites/t16a-A-at-0313-kampala.txt`, `suites/t16a-A-at-0503-kampala.txt`). That spec books "two hours from now" and "30 minutes ago". The bookings list starts its trading day at 05:00 Kampala (`businessDayEndsHour`). So between 03:00 and 05:30 Kampala, one of the two bookings falls on another trading day.
+  - The demo venue was already Africa/Kampala with that cut-off at d95e399e, and this run does not touch the list's code. It is an older spec that depends on the hour: green at 02:04, 05:35 and 05:39 Kampala.
+  - Part B once failed `t8/pay.spec` at 390, which led to the one-row Seen fix. Part E's t12 alert journey failed once and then passed twice.
 - `pnpm verify` green, 4 of 4 steps (`ccr ci`); `pnpm verify:web` green: lint, typecheck, check:ui, check:reach (`verify_and_verify_web.txt`). [live]
 - API unit 1315 of 1315; API and web typecheck green. API lint on the 54 files this branch changed: 0 errors other than formatting. There are 487 prettier formatting errors, which I did not fix, because the repository rule forbids `--fix`. [live]
 
@@ -115,8 +128,13 @@ Decisions D1 to D22 are in `reports/T16A_PROGRESS.md`; what was left out is ther
 | Pay-Mobile-Seen | **17** | 20 | 20 |
 | Pay-Paid-Receipt-VAT | 21 | 21 | 21 |
 
-- Two lowest: Pay-Mobile-Seen-390x844 (17, a 0 on "nothing cut") and Pay-Mobile-Seen on laptop (20). Both causes are in the older part of the screen; the three new fields fit at every size.
-- No Floor item.
+- The reviewer's own verdict line was **fail**: Pay-Mobile-Seen at 390 has a 0 on "nothing cut". Two lowest: Pay-Mobile-Seen-390x844 (17) and Pay-Mobile-Seen on laptop (20 at 1280 and at 1440). The result file records `pass` only through slow-qa's rule that a screen under the mark has a rewrite prompt named, and gives that reason beside it.
+- The reviewer put both causes in the older part of the screen. That claim is graded [code], not shown. No screenshot of that button from before this run exists, and the committed T8 measures hold no box sizes. In the code:
+  - The button "No message yet: mark … pending" (bee59ad0) sits alone in its own flex row.
+  - The kit Button is `whitespace-nowrap`, so its one-line label decides its width.
+  - This run only adds sibling blocks above that row; it does not touch the row itself.
+- My own findings on the new fields: the label "On the venue's phone?" wraps to two lines at 390 (Medium). The focus ring of the guests "+" touches the right gutter (Nit).
+- No Floor item, according to the reviewer's pixel reading. rule10's clip measure is not counted as proof, because it missed the pending button.
 - Highs carried, with a rewrite prompt at `reports/T16A_REWRITE_PAY_MOBILE_PHONE.md`:
   - The pending button "No message yet: mark … pending" (bee59ad0, 1 Dec) runs to the screen edge at 390.
   - The phone payment foot has no rule and no surface.
@@ -136,3 +154,15 @@ Decisions D1 to D22 are in `reports/T16A_PROGRESS.md`; what was left out is ther
 3. `apps/api/src/common/money/digits.ts` and its callers: every door that takes 4 digits (bill, deposit, tab, manual reference) and the second-person path.
 4. The change-log trigger migration: a table added later without the trigger is caught only by `t16a-records`.
 5. `money-capture.service.ts` day tax: refunds by rate, `BEFORE_TAX_KEPT` bills kept out, and the trading day's cut-off.
+
+## Final block
+
+```
+VERDICT: done. Done-when 0 to 10 are proven; t16a/capture is pushed. Merge only on your word.
+Proof: API e2e 1608/0 failed in both orders, browser 137/137 in one run, table 31 ×3 alike, verify + verify:web green.
+Go back to: d95e399e (the base). The code ends at 1825acaf; after it, reports only.
+Look: the new fields pass. Pay-Mobile-Seen 390 scored 17 (older pending button and foot): rewrite prompt written.
+Attack first: order-close.ts claim and lock order · bill.ts rounding · digits.ts doors · change-log trigger · day tax.
+Left out: phone sheet's Take payment stays open; supervisor PIN step on "not seen"; payerPhone in older flows.
+You need to: read the five places above, run reports/T16A_REWRITE_PAY_MOBILE_PHONE.md, then merge t16a/capture when you choose.
+```
