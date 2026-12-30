@@ -163,7 +163,7 @@ Full words in `reports/L1_PROGRESS.md` and `reports/L1_READ_BACK.md`.
 | web verify (lint, typecheck, check:ui) | passed (#24422) [live] |
 | API e2e, both orders | 1,665 passed, 8 skipped, 0 failed each (#24451, #24455) [live] |
 | Browser, every earlier suite | 137 of 137, 12 skipped, 0 failed (#24436) [emulation] |
-| `pnpm verify` (`ccr ci`, the push gate) | recorded at the final push, below |
+| `pnpm verify` (`ccr ci`: check-secrets, check-repo, check-event, check-schema) | `98ead32 verified (verify, 4 steps)`, stamped on the commit [live] |
 
 ## Left out, and which run brings it
 
