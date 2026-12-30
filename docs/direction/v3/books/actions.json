@@ -18008,7 +18008,7 @@
   "undo": "the old version",
   "notes": "Put it: Books, Accounts. A sale needs at least four lines (money, sales, VAT, tip); one debit and one credit cannot hold it.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {
@@ -18038,7 +18038,7 @@
   "undo": "none: it only reads",
   "notes": "Put it: Books, Accounts.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {
@@ -18452,7 +18452,7 @@
   "undo": "B-JRN-006",
   "notes": "Put it: Books, Journals. Nothing in the code posts a sale, a cost, a wage or a safe movement: only supplier payments and customer receipts reach the ledger. The books are empty: wall D-B01.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {
@@ -18484,7 +18484,7 @@
   "undo": "none: it only reads",
   "notes": "Put it: Books, first page.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {
@@ -18515,7 +18515,7 @@
   "undo": "B-JRN-006",
   "notes": "Put it: Books, Journals. ledger.service.ts replayPosting writes Decimal 0.01. Take the route away before anybody can press it: wall D-B01.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {
@@ -18545,7 +18545,7 @@
   "undo": "none: it only reads",
   "notes": "Put it: Books, Journals.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {
@@ -18577,7 +18577,7 @@
   "undo": "B-JRN-011",
   "notes": "Put it: Books, Journals.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {
@@ -18605,7 +18605,7 @@
   "undo": "none: it only reads",
   "notes": "Put it: Books, Journals. Must be empty before a month closes.",
   "pageFor": {},
-  "run": "L1",
+  "run": "L2",
   "sameAs": ""
  },
  {

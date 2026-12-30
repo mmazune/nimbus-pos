@@ -22,9 +22,9 @@ Made by `books/make_16.py` from `books/actions.json` (28 Dec 2026). **801 acts**
 | L3 | 42 |
 | L4 | 37 |
 | S3 | 35 |
-| L1 | 28 |
 | T45 | 25 |
 | L5 | 21 |
+| L1 | 20 |
 | T23 | 20 |
 | T21 | 19 |
 | T43 | 19 |
@@ -35,6 +35,7 @@ Made by `books/make_16.py` from `books/actions.json` (28 Dec 2026). **801 acts**
 | T48 | 14 |
 | T46 | 14 |
 | S4 | 13 |
+| L2 | 13 |
 | T38 | 13 |
 | T30 | 12 |
 | T20 | 12 |
@@ -45,7 +46,6 @@ Made by `books/make_16.py` from `books/actions.json` (28 Dec 2026). **801 acts**
 | T40 | 6 |
 | T26 | 6 |
 | T18A | 6 |
-| L2 | 5 |
 | T28 | 5 |
 | T54 | 4 |
 | T17 | 4 |
@@ -1173,8 +1173,8 @@ Made by `books/make_16.py` from `books/actions.json` (28 Dec 2026). **801 acts**
 | Id | Act | Button | Who | Endpoint | In code | Posts | Undone by | Run |
 |---|---|---|---|---|---|---|---|---|
 | B-JRN-001 | See every journal and where it came from | Entries | accountant, owner, auditor | `GET /v1/journals` | yes | none | none: it only reads | L1 |
-| B-JRN-009 | Post a signed day to the books | By itself: Written by the house | system | `POST /v1/jobs/post-day/runs` | new | P-01, P-05, P-14, P-16, P-20, P-22, P-83, P-06, P-11, P-44, P-50 | B-JRN-006 | L1 |
-| B-JRN-010 | See which days, deliveries, pay runs and bills are in the books and which are not | What is in the books | accountant | `GET /v1/postings` | part | none | none: it only reads | L1 |
+| B-JRN-009 | Post a signed day to the books | By itself: Written by the house | system | `POST /v1/jobs/post-day/runs` | new | P-01, P-05, P-14, P-16, P-20, P-22, P-83, P-06, P-11, P-44, P-50 | B-JRN-006 | L2 |
+| B-JRN-010 | See which days, deliveries, pay runs and bills are in the books and which are not | What is in the books | accountant | `GET /v1/postings` | part | none | none: it only reads | L2 |
 | B-CUR-005 | Stop a journal that comes back | Stop repeating it | accountant | `POST /v1/recurring-journals/{recurringJournalId}/stop` | new | none | B-CUR-004 | L5 |
 | B-JRN-016 | Bring journals in from a file | Bring entries in from a file | accountant | `POST /v1/journals/import` | new | none | throw the drafts away | L1 |
 
@@ -1192,10 +1192,10 @@ Made by `books/make_16.py` from `books/actions.json` (28 Dec 2026). **801 acts**
 
 | Id | Act | Button | Who | Endpoint | In code | Posts | Undone by | Run |
 |---|---|---|---|---|---|---|---|---|
-| B-JRN-011 | Post again what failed | Try again | accountant | `POST /v1/postings/{postingId}/retry` | part | none | B-JRN-006 | L1 |
-| B-JRN-012 | See what could not be posted and settle it | Did not post | accountant | `GET /v1/postings/errors` | yes | none | none: it only reads | L1 |
-| B-JRN-014 | See what still stands under "To be sorted" | To be sorted | accountant | `GET /v1/postings/to-sort` | new | none | none: it only reads | L1 |
-| B-JRN-013 | Close a posting error with a reason | Settled, and why | accountant | `POST /v1/postings/errors/{errorId}/resolve` | yes | none | B-JRN-011 | L1 |
+| B-JRN-011 | Post again what failed | Try again | accountant | `POST /v1/postings/{postingId}/retry` | part | none | B-JRN-006 | L2 |
+| B-JRN-012 | See what could not be posted and settle it | Did not post | accountant | `GET /v1/postings/errors` | yes | none | none: it only reads | L2 |
+| B-JRN-014 | See what still stands under "To be sorted" | To be sorted | accountant | `GET /v1/postings/to-sort` | new | none | none: it only reads | L2 |
+| B-JRN-013 | Close a posting error with a reason | Settled, and why | accountant | `POST /v1/postings/errors/{errorId}/resolve` | yes | none | B-JRN-011 | L2 |
 
 ### A28 Ledgers of people and things
 
@@ -1271,8 +1271,8 @@ Made by `books/make_16.py` from `books/actions.json` (28 Dec 2026). **801 acts**
 
 | Id | Act | Button | Who | Endpoint | In code | Posts | Undone by | Run |
 |---|---|---|---|---|---|---|---|---|
-| B-COA-009 | See and set which account each kind of event goes to | Save | accountant | `PUT /v1/posting-rules/{postingRuleId}` | part | none | the old version | L1 |
-| B-COA-010 | Try a posting rule on yesterday without posting | Try it on yesterday | accountant | `POST /v1/posting-rules/try` | new | none | none: it only reads | L1 |
+| B-COA-009 | See and set which account each kind of event goes to | Save | accountant | `PUT /v1/posting-rules/{postingRuleId}` | part | none | the old version | L2 |
+| B-COA-010 | Try a posting rule on yesterday without posting | Try it on yesterday | accountant | `POST /v1/posting-rules/try` | new | none | none: it only reads | L2 |
 | C-REA-040 | See where each act of the house posts | Where things post | accountant | `GET /v1/posting-rules` | part | none | none: it only reads | L2 |
 | B-CUR-007 | Share a cost over sections by a saved rule | How a cost is shared | accountant | `POST /v1/share-rules` | new | P-91 | stop the rule; reverse the entry | L5 |
 | B-EXP-004 | Set up the expense categories and their accounts | Words for our costs | accountant | `PUT /v1/expense-categories` | new | none | the old list | T38 |

@@ -1,13 +1,14 @@
-# Running a long run in a terminal on the owner's Mac (version 9, 28 Dec 2026)
+# Running a long run in a terminal on the owner's Mac (version 10, 30 Dec 2026)
 
 The owner runs the long runs as Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
-## Eighth and ninth run: one session at a time
+## One session at a time
 
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
 | K5 cheap to read | `~/Code/nimbus-k5` | `K5-cheap-to-read.md` | `k5/cheap-to-read` | 3700 / 4700 | `k5_…` | 6307 |
 | T16A capture, after K5 is merged | `~/Code/nimbus-t16a` | `T16A-capture-money-and-people.md` | `t16a/capture` | 3800 / 4800 | `t16a_…` | 6308 |
+| L1 the floor of the books, after T16A is merged | `~/Code/nimbus-l1` | `L1-floor-of-the-books.md` | `l1/books-floor` | 3900 / 4900 | `l1_…` | 6309 |
 
 The seventh run is finished: K3 (`a7ee0693`) and K4 (`e0975a3d`) are merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
 

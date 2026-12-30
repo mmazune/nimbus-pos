@@ -15,7 +15,8 @@ One prompt is one session, run in a terminal on the owner's Mac: `Implement docs
 | `K3-web-clean-up.md` | K3, finished 28 Dec: what nobody can reach left the web app; every action of today is written down |
 | `K4-api-and-rights.md` | K4, finished 28 Dec: dead modules left the server; every right guards something |
 | `K5-cheap-to-read.md` | K5, finished 28 Dec: the two clean-ups proven together; the database file split by subject; one place for rights |
-| `T16A-capture-money-and-people.md` | T16A, next: tax on every line, guests, mobile money seen or not seen, pays later, the new roles, the change log |
+| `T16A-capture-money-and-people.md` | T16A, finished 29 Dec: tax on every line, guests, mobile money seen or not seen, pays later, the new roles, the change log |
+| `L1-floor-of-the-books.md` | L1, next: accounts, years and months, one door for every entry, guards in the database, opening balances |
 | `E2-menu-and-availability.md`, `RE1-review-order-truth.md`, `U1-shell-and-floor.md` | Earlier prompts kept for now; see `REBUILD.md` |
 
 Finished prompts (H0 to H1F2, U0, E1, T1 to T13, RT6) were removed in K12 on 26 Dec 2026 and stay readable at the tag: `git show archive/pre-cleanup-2026-12:docs/prompts/<file>`.

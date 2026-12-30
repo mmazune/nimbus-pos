@@ -8,11 +8,11 @@ Written 26 Dec 2026 and rewritten 28 Dec 2026. The first version followed his wo
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| Done | 8 | | 8 |
-| From today to the first venue live | 38 | about 13 | about 51 |
+| Done | 9 | | 9 |
+| From today to the first venue live | 37 | about 13 | about 50 |
 | Everything after it | 33 | about 16 | about 49 |
 
-- **State on 28 Dec 2026, evening:** K12, RF, T14, T15, J1, K3 and K4 are done. J1 is merged. K3 and K4 are checked by the planner: they share no file, nothing on the web calls what K4 took out, and both merge into `rebuild/main` with nothing to settle. **K5 is done** and checked by the planner (no migration, the same 1,074 rights, code changed only where part 6 says). **T16A is next.** C1 waits for the hosting and the domain. Every role's screens are drawn on one page, changed after Moses's third look (V3-82 to V3-90), and wait for his yes.
+- **State on 28 Dec 2026, evening:** K12, RF, T14, T15, J1, K3 and K4 are done. J1 is merged. K3 and K4 are checked by the planner: they share no file, nothing on the web calls what K4 took out, and both merge into `rebuild/main` with nothing to settle. **K5 is done** and checked by the planner (no migration, the same 1,074 rights, code changed only where part 6 says). **T16A is done** (29 Dec): checked by the planner in its branch, its bill function, its four-digit rule and its close door; the other two places are read by L1. **L1 is next.** C1 waits for the hosting and the domain. Every role's screens are drawn on one page, changed after Moses's third look (V3-82 to V3-90), and wait for his yes.
 - **The accounting suite came in on 28 Dec, night** (V3-91, V3-96, `15_ACCOUNTING.md`). Seven runs join the way to the first venue: L1 the floor of the books, L2 the poster, L3 suppliers, L4 money places (takes in T25), L5 statements and the month, S4 the accountant's desk, S5 her books. Where they stand: L1 beside S1; L2 after T16B and L1; L3 after S2B; L4 beside T21; L5 beside T26; S4 and S5 before R1. T41 and T42 go into L3 and L5. The table below is renumbered when T16A has reported.
 - **Moses has said yes** to the dashboards ("no complaints") and to the reports ("gorgeous. They're fine").
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
