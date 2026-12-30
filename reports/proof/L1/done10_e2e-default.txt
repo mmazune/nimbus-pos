@@ -1,0 +1,16 @@
+loadmaster: #24449 `db-migrate-deploy` passed in 4.3s (exit 0)
+loadmaster: #24450 `db-seed` passed in 17s (exit 0)
+PASS test/l1-chart.e2e-spec.ts
+PASS test/l1-door.e2e-spec.ts
+PASS test/l1-examples.e2e-spec.ts (8.342 s)
+PASS test/l1-guards.e2e-spec.ts
+PASS test/l1-opening.e2e-spec.ts
+PASS test/l1-part0.e2e-spec.ts
+PASS test/l1-reading.e2e-spec.ts
+PASS test/l1-real-case.e2e-spec.ts
+PASS test/l1-rights.e2e-spec.ts
+PASS test/l1-thousand.e2e-spec.ts (22.844 s)
+PASS test/l1-years.e2e-spec.ts
+Test Suites: 2 skipped, 123 passed, 123 of 125 total
+Tests:       8 skipped, 1665 passed, 1673 total
+loadmaster: #24451 `api-e2e` passed in 12m15s (exit 0; waited 6m20s)

@@ -33,17 +33,27 @@ const printed: string[] = [];
 beforeAll(async () => {
   w = await bootWorld();
   const org = await w.prisma.organization.create({
-    data: { name: `Tapas Downtown ${w.run}`, slug: `l1-tapas-${w.run}`, legalName: 'Tapas Downtown Ltd' } as any,
+    data: {
+      name: `Tapas Downtown ${w.run}`,
+      slug: `l1-tapas-${w.run}`,
+      legalName: 'Tapas Downtown Ltd',
+    } as any,
   });
   orgId = org.id;
-  branchId = (await w.prisma.branch.create({ data: { organizationId: orgId, name: `Tapas Downtown ${w.run}` } as any })).id;
+  branchId = (
+    await w.prisma.branch.create({
+      data: { organizationId: orgId, name: `Tapas Downtown ${w.run}` } as any,
+    })
+  ).id;
   v = await freshVenue(w, 'L1-REAL');
   irene = await v.person('Accountant', 'Irene');
   joseph = await v.person('Owner', 'Joseph');
   naomi = await v.person('Manager', 'Naomi');
   for (const p of [irene, joseph, naomi]) {
     const m = await w.prisma.membership.findFirstOrThrow({ where: { userId: p.userId } });
-    await w.prisma.membership.create({ data: { userId: p.userId, organizationId: orgId, branchId, roleId: m.roleId } });
+    await w.prisma.membership.create({
+      data: { userId: p.userId, organizationId: orgId, branchId, roleId: m.roleId },
+    });
   }
 });
 
@@ -60,9 +70,19 @@ async function tbOn(day: string) {
   const r = await w.http().get(`/api/accounting/trial-balance?asAt=${day}`).set(as(irene));
   expect(r.status).toBe(200);
   expect({ day, level: r.body.level }).toEqual({ day, level: true });
-  const rows = r.body.lines.map((l: any) => `  ${l.code.padEnd(5)} ${l.name.padEnd(36)} ${D(l.debit).toFixed(0).padStart(12)} ${D(l.credit).toFixed(0).padStart(12)}`);
-  printed.push(`Trial balance on ${day}:`, ...rows, `  ${'Totals'.padEnd(42)} ${D(r.body.totalDebit).toFixed(0).padStart(12)} ${D(r.body.totalCredit).toFixed(0).padStart(12)}`, '');
-  return Object.fromEntries(r.body.lines.map((l: any) => [l.code, D(l.debit).sub(D(l.credit)).toFixed(0)]));
+  const rows = r.body.lines.map(
+    (l: any) =>
+      `  ${l.code.padEnd(5)} ${l.name.padEnd(36)} ${D(l.debit).toFixed(0).padStart(12)} ${D(l.credit).toFixed(0).padStart(12)}`,
+  );
+  printed.push(
+    `Trial balance on ${day}:`,
+    ...rows,
+    `  ${'Totals'.padEnd(42)} ${D(r.body.totalDebit).toFixed(0).padStart(12)} ${D(r.body.totalCredit).toFixed(0).padStart(12)}`,
+    '',
+  );
+  return Object.fromEntries(
+    r.body.lines.map((l: any) => [l.code, D(l.debit).sub(D(l.credit)).toFixed(0)]),
+  );
 }
 
 describe('Done-when 1: the real case', () => {
@@ -76,29 +96,98 @@ describe('Done-when 1: the real case', () => {
       .send({
         asAt: '2026-10-31',
         rows: [
-          { kind: 'BALANCE', account: '1210', side: 'DEBIT', amount: '50000000', reference: 'Bank statement 31 Oct' },
-          { kind: 'BALANCE', account: '1020', side: 'DEBIT', amount: '2000000', reference: 'Cash counted' },
-          { kind: 'BALANCE', account: '1610', side: 'DEBIT', amount: '6000000', reference: 'Count of 31 Oct' },
+          {
+            kind: 'BALANCE',
+            account: '1210',
+            side: 'DEBIT',
+            amount: '50000000',
+            reference: 'Bank statement 31 Oct',
+          },
+          {
+            kind: 'BALANCE',
+            account: '1020',
+            side: 'DEBIT',
+            amount: '2000000',
+            reference: 'Cash counted',
+          },
+          {
+            kind: 'BALANCE',
+            account: '1610',
+            side: 'DEBIT',
+            amount: '6000000',
+            reference: 'Count of 31 Oct',
+          },
           { kind: 'BALANCE', account: '2010', side: 'CREDIT', amount: '8000000' },
-          { kind: 'OPEN_SUPPLIER_INVOICE', amount: '5000000', party: 'Fictional Meats Ltd', reference: 'INV 881' },
-          { kind: 'OPEN_SUPPLIER_INVOICE', amount: '3000000', party: 'Fictional Drinks Ltd', reference: 'INV 4410' },
-          { kind: 'BALANCE', account: '2030', side: 'CREDIT', amount: '350000', reference: 'October internet, not billed yet' },
+          {
+            kind: 'OPEN_SUPPLIER_INVOICE',
+            amount: '5000000',
+            party: 'Fictional Meats Ltd',
+            reference: 'INV 881',
+          },
+          {
+            kind: 'OPEN_SUPPLIER_INVOICE',
+            amount: '3000000',
+            party: 'Fictional Drinks Ltd',
+            reference: 'INV 4410',
+          },
+          {
+            kind: 'BALANCE',
+            account: '2030',
+            side: 'CREDIT',
+            amount: '350000',
+            reference: 'October internet, not billed yet',
+          },
           { kind: 'BALANCE', account: '3010', side: 'CREDIT', amount: '10000000' },
           { kind: 'BALANCE', account: '3110', side: 'CREDIT', amount: '39650000' },
         ],
       });
     expect(draft.status).toBe(201);
-    expect(draft.body).toMatchObject({ ready: true, debit: '58000000.00', credit: '58000000.00', lineProblems: 0 });
-    expect(draft.body.lists.find((l: any) => l.account === '2010')).toMatchObject({ listSum: '8000000.00', accountSum: '8000000.00', agree: true });
+    expect(draft.body).toMatchObject({
+      ready: true,
+      debit: '58000000.00',
+      credit: '58000000.00',
+      lineProblems: 0,
+    });
+    expect(draft.body.lists.find((l: any) => l.account === '2010')).toMatchObject({
+      listSum: '8000000.00',
+      accountSum: '8000000.00',
+      agree: true,
+    });
     // She cannot accept her own; the manager has no key; the owner does.
-    expect((await w.http().post(`/api/accounting/opening-balances/${draft.body.id}/accept`).set(as(irene)).send({})).status).toBe(403);
-    expect((await w.http().post(`/api/accounting/opening-balances/${draft.body.id}/accept`).set(as(naomi)).send({})).status).toBe(403);
-    const ok = await w.http().post(`/api/accounting/opening-balances/${draft.body.id}/accept`).set(as(joseph)).send({});
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/opening-balances/${draft.body.id}/accept`)
+          .set(as(irene))
+          .send({})
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/opening-balances/${draft.body.id}/accept`)
+          .set(as(naomi))
+          .send({})
+      ).status,
+    ).toBe(403);
+    const ok = await w
+      .http()
+      .post(`/api/accounting/opening-balances/${draft.body.id}/accept`)
+      .set(as(joseph))
+      .send({});
     expect(ok.status).toBe(201);
-    expect(ok.body.entry).toMatchObject({ kind: 'OPENING', status: 'POSTED', makerId: irene.userId, approvedById: joseph.userId });
+    expect(ok.body.entry).toMatchObject({
+      kind: 'OPENING',
+      status: 'POSTED',
+      makerId: irene.userId,
+      approvedById: joseph.userId,
+    });
     expect(ok.body.entry.journalDate.slice(0, 10)).toBe('2026-10-31');
     le = ok.body.entry.legalEntityId;
-    for (const a of await w.prisma.account.findMany({ where: { legalEntityId: le } })) acct[a.code] = a.id;
+    for (const a of await w.prisma.account.findMany({ where: { legalEntityId: le } }))
+      acct[a.code] = a.id;
     const company = await w.prisma.legalEntity.findUniqueOrThrow({ where: { id: le } });
     expect(company.booksStartOn?.toISOString().slice(0, 10)).toBe('2026-11-01');
     expect(await tbOn('2026-10-31')).toEqual({
@@ -116,9 +205,18 @@ describe('Done-when 1: the real case', () => {
     const lines = [
       { accountId: acct['6440'], direction: 'DEBIT', amount: '350000', description: 'Internet' },
       { accountId: acct['1510'], direction: 'DEBIT', amount: '63000', description: 'VAT 18 %' },
-      { accountId: acct['1210'], direction: 'CREDIT', amount: '413000', description: 'Paid from the bank' },
+      {
+        accountId: acct['1210'],
+        direction: 'CREDIT',
+        amount: '413000',
+        description: 'Paid from the bank',
+      },
     ];
-    const byHand = await w.http().post('/api/accounting/journals').set(as(irene)).send({ journalDate: '2026-11-05', description: 'Internet bill', lines });
+    const byHand = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(as(irene))
+      .send({ journalDate: '2026-11-05', description: 'Internet bill', lines });
     expect(byHand.status).toBe(409);
     expect(byHand.body.message).toMatch(/G-4: account (1510|1210) is closed to hands/);
     const r = await w.prisma.$transaction((tx) =>
@@ -151,13 +249,25 @@ describe('Done-when 1: the real case', () => {
     });
   });
 
-  it('7 November: it was October\'s cost; she turns it back and writes it right', async () => {
-    const before = await w.prisma.journalEntry.findUniqueOrThrow({ where: { id: billId }, include: { lines: true } });
-    const back = await w.http().post(`/api/accounting/journals/${billId}/reverse`).set(as(irene)).send({ date: '2026-11-07', reason: 'October\'s internet, already expected' });
+  it("7 November: it was October's cost; she turns it back and writes it right", async () => {
+    const before = await w.prisma.journalEntry.findUniqueOrThrow({
+      where: { id: billId },
+      include: { lines: true },
+    });
+    const back = await w
+      .http()
+      .post(`/api/accounting/journals/${billId}/reverse`)
+      .set(as(irene))
+      .send({ date: '2026-11-07', reason: "October's internet, already expected" });
     expect(back.status).toBe(201);
     expect(back.body).toMatchObject({ reversedFromId: billId, byHand: false });
     // The first does not change.
-    expect(await w.prisma.journalEntry.findUniqueOrThrow({ where: { id: billId }, include: { lines: true } })).toEqual(before);
+    expect(
+      await w.prisma.journalEntry.findUniqueOrThrow({
+        where: { id: billId },
+        include: { lines: true },
+      }),
+    ).toEqual(before);
     await w.prisma.$transaction((tx) =>
       postJournal(tx, {
         orgId,
@@ -192,8 +302,14 @@ describe('Done-when 1: the real case', () => {
   });
 
   it('9 December: November is locked', async () => {
-    const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({ where: { legalEntityId: le, startsOn: new Date('2026-11-01') } });
-    const r = await w.http().post(`/api/accounting/months/${nov.id}/lock`).set(as(irene)).send({ reason: 'November closed on 9 December' });
+    const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({
+      where: { legalEntityId: le, startsOn: new Date('2026-11-01') },
+    });
+    const r = await w
+      .http()
+      .post(`/api/accounting/months/${nov.id}/lock`)
+      .set(as(irene))
+      .send({ reason: 'November closed on 9 December' });
     expect(r.status).toBe(201);
     await tbOn('2026-12-09');
   });
@@ -213,20 +329,49 @@ describe('Done-when 1: the real case', () => {
       });
     expect(into.status).toBe(409);
     expect(into.body.message).toMatch(/G-3: November 2026 is locked/);
-    await expect(w.prisma.$executeRaw`UPDATE journal_entries SET description = 'Changed' WHERE id = ${billId}`).rejects.toThrow(/G-2/);
-    await expect(w.prisma.$executeRaw`UPDATE journal_lines SET amount = 1 WHERE journal_entry_id = ${billId}`).rejects.toThrow(/G-2/);
+    await expect(
+      w.prisma.$executeRaw`UPDATE journal_entries SET description = 'Changed' WHERE id = ${billId}`,
+    ).rejects.toThrow(/G-2/);
+    await expect(
+      w.prisma.$executeRaw`UPDATE journal_lines SET amount = 1 WHERE journal_entry_id = ${billId}`,
+    ).rejects.toThrow(/G-2/);
     const line = await w.prisma.journalLine.findFirstOrThrow({ where: { journalEntryId: billId } });
-    await expect(w.prisma.$executeRaw`DELETE FROM journal_lines WHERE id = ${line.id}`).rejects.toThrow(/G-2/);
+    await expect(
+      w.prisma.$executeRaw`DELETE FROM journal_lines WHERE id = ${line.id}`,
+    ).rejects.toThrow(/G-2/);
     // Turning it back again into November is refused too: it was turned back once.
-    expect((await w.http().post(`/api/accounting/journals/${billId}/reverse`).set(as(irene)).send({ date: '2026-12-10' })).status).toBe(409);
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/journals/${billId}/reverse`)
+          .set(as(irene))
+          .send({ date: '2026-12-10' })
+      ).status,
+    ).toBe(409);
     await tbOn('2026-12-10');
     // The numbers run without a gap: the opening, the bill, its turning back, the right one.
-    const entries = await w.prisma.journalEntry.findMany({ where: { legalEntityId: le }, orderBy: { journalNumber: 'asc' } });
-    expect(entries.map((e) => e.journalNumber)).toEqual(['JE-2026-27-000001', 'JE-2026-27-000002', 'JE-2026-27-000003', 'JE-2026-27-000004']);
-    expect(entries.map((e) => e.journalDate.toISOString().slice(0, 10))).toEqual(['2026-10-31', '2026-11-05', '2026-11-07', '2026-11-07']);
+    const entries = await w.prisma.journalEntry.findMany({
+      where: { legalEntityId: le },
+      orderBy: { journalNumber: 'asc' },
+    });
+    expect(entries.map((e) => e.journalNumber)).toEqual([
+      'JE-2026-27-000001',
+      'JE-2026-27-000002',
+      'JE-2026-27-000003',
+      'JE-2026-27-000004',
+    ]);
+    expect(entries.map((e) => e.journalDate.toISOString().slice(0, 10))).toEqual([
+      '2026-10-31',
+      '2026-11-05',
+      '2026-11-07',
+      '2026-11-07',
+    ]);
     // And the kept balances equal the lines.
     const check = await w.http().get('/api/accounting/balances/check').set(as(irene));
     expect(check.body).toMatchObject({ agree: true });
-    printed.push(`Entries: ${entries.map((e) => `${e.journalNumber} ${e.journalDate.toISOString().slice(0, 10)} ${e.description}`).join(' | ')}`);
+    printed.push(
+      `Entries: ${entries.map((e) => `${e.journalNumber} ${e.journalDate.toISOString().slice(0, 10)} ${e.description}`).join(' | ')}`,
+    );
   });
 });

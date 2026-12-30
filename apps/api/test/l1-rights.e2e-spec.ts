@@ -12,7 +12,20 @@ jest.setTimeout(300000);
 let w: T2World;
 let v: Venue;
 const people: Record<string, P> = {};
-const ROLES = ['Accountant', 'Owner', 'Manager', 'Auditor', 'Supervisor', 'Cashier', 'Waiter', 'Chef', 'Bartender', 'Stock Manager', 'Procurement', 'Host'];
+const ROLES = [
+  'Accountant',
+  'Owner',
+  'Manager',
+  'Auditor',
+  'Supervisor',
+  'Cashier',
+  'Waiter',
+  'Chef',
+  'Bartender',
+  'Stock Manager',
+  'Procurement',
+  'Host',
+];
 
 /** The books keys: every key L1 added or changed. */
 const BOOKS = RIGHTS.filter((r) => r.ruling?.startsWith('L1')).map((r) => r.key);
@@ -27,29 +40,67 @@ afterAll(async () => {
   await w?.app.close();
 });
 
-const reads = ['/api/accounting/trial-balance', '/api/accounting/journals', '/api/accounting/accounts?asAt=2026-12-31', '/api/accounting/years'];
+const reads = [
+  '/api/accounting/trial-balance',
+  '/api/accounting/journals',
+  '/api/accounting/accounts?asAt=2026-12-31',
+  '/api/accounting/years',
+];
 
 async function writes(p: P) {
-  const acct = await w.prisma.account.findFirstOrThrow({ where: { code: '6830', legalEntity: { branches: { some: { id: v.B } } } } });
-  const acct2 = await w.prisma.account.findFirstOrThrow({ where: { code: '6820', legalEntity: { branches: { some: { id: v.B } } } } });
-  const body = { journalDate: '2026-12-15', description: 'Rights probe', lines: [{ accountId: acct.id, direction: 'DEBIT', amount: '1000' }, { accountId: acct2.id, direction: 'CREDIT', amount: '1000' }] };
+  const acct = await w.prisma.account.findFirstOrThrow({
+    where: { code: '6830', legalEntity: { branches: { some: { id: v.B } } } },
+  });
+  const acct2 = await w.prisma.account.findFirstOrThrow({
+    where: { code: '6820', legalEntity: { branches: { some: { id: v.B } } } },
+  });
+  const body = {
+    journalDate: '2026-12-15',
+    description: 'Rights probe',
+    lines: [
+      { accountId: acct.id, direction: 'DEBIT', amount: '1000' },
+      { accountId: acct2.id, direction: 'CREDIT', amount: '1000' },
+    ],
+  };
   return [
     (await w.http().post('/api/accounting/journals').set(v.as(p.token)).send(body)).status,
-    (await w.http().patch(`/api/accounting/accounts/${acct.id}`).set(v.as(p.token)).send({ name: acct.name })).status,
-    (await w.http().post('/api/accounting/years').set(v.as(p.token)).send({ day: '2026-12-15' })).status,
-    (await w.http().post('/api/accounting/opening-balances').set(v.as(p.token)).send({ asAt: '2026-06-30', rows: [{ account: '1210', side: 'DEBIT', amount: '1' }] })).status,
+    (
+      await w
+        .http()
+        .patch(`/api/accounting/accounts/${acct.id}`)
+        .set(v.as(p.token))
+        .send({ name: acct.name })
+    ).status,
+    (await w.http().post('/api/accounting/years').set(v.as(p.token)).send({ day: '2026-12-15' }))
+      .status,
+    (
+      await w
+        .http()
+        .post('/api/accounting/opening-balances')
+        .set(v.as(p.token))
+        .send({ asAt: '2026-06-30', rows: [{ account: '1210', side: 'DEBIT', amount: '1' }] })
+    ).status,
   ];
 }
 
 describe('Part 7: who may read and write the books', () => {
   it('the accountant reads all of it and writes', async () => {
-    for (const u of reads) expect([u, (await w.http().get(u).set(v.as(people.Accountant.token))).status]).toEqual([u, 200]);
+    for (const u of reads)
+      expect([u, (await w.http().get(u).set(v.as(people.Accountant.token))).status]).toEqual([
+        u,
+        200,
+      ]);
     expect(await writes(people.Accountant)).toEqual([201, 200, 201, 201]);
   });
 
   it('the owner, the manager and the auditor read it and write nothing by hand', async () => {
     for (const r of ['Owner', 'Manager', 'Auditor']) {
-      for (const u of reads) expect([r, u, (await w.http().get(u).set(v.as(people[r].token))).status]).toEqual([r, u, 200]);
+      for (const u of reads)
+        expect([r, u, (await w.http().get(u).set(v.as(people[r].token))).status]).toEqual([
+          r,
+          u,
+          200,
+        ]);
       expect([r, await writes(people[r])]).toEqual([r, [403, 403, 403, 403]]);
     }
     // The manager reads pay as one sum; the owner and the auditor? The auditor too (no pay right).
@@ -62,8 +113,15 @@ describe('Part 7: who may read and write the books', () => {
   });
 
   it('nobody else has a key: every other role is refused every read and every write', async () => {
-    for (const r of ROLES.filter((x) => !['Accountant', 'Owner', 'Manager', 'Auditor'].includes(x))) {
-      for (const u of reads) expect([r, u, (await w.http().get(u).set(v.as(people[r].token))).status]).toEqual([r, u, 403]);
+    for (const r of ROLES.filter(
+      (x) => !['Accountant', 'Owner', 'Manager', 'Auditor'].includes(x),
+    )) {
+      for (const u of reads)
+        expect([r, u, (await w.http().get(u).set(v.as(people[r].token))).status]).toEqual([
+          r,
+          u,
+          403,
+        ]);
       expect([r, await writes(people[r])]).toEqual([r, [403, 403, 403, 403]]);
     }
   });
@@ -72,7 +130,10 @@ describe('Part 7: who may read and write the books', () => {
     expect(BOOKS.length).toBe(15);
     for (const k of BOOKS) {
       const r = RIGHTS.find((x) => x.key === k)!;
-      expect([k, r.holders.filter((h) => !['Owner', 'Manager', 'Accountant', 'Auditor'].includes(h))]).toEqual([k, []]);
+      expect([
+        k,
+        r.holders.filter((h) => !['Owner', 'Manager', 'Accountant', 'Auditor'].includes(h)),
+      ]).toEqual([k, []]);
     }
     // The writes: the accountant, and the owner only for a yes.
     const writesOnly = BOOKS.filter((k) => !/read/.test(k));

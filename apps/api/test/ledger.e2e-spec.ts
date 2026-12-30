@@ -3,6 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
+import { companyIdOf } from '../src/common/money/bill-store';
 
 describe('Ledger (e2e)', () => {
   let app: INestApplication;
@@ -72,10 +73,10 @@ describe('Ledger (e2e)', () => {
     // L1: two accounts of the company's chart that are open to hands (G-4), P-90's own pair.
     const branchRow = await prisma.branch.findUniqueOrThrow({ where: { id: branchId } });
     const a1 = await prisma.account.findFirstOrThrow({
-      where: { orgId: branchRow.organizationId, legalEntityId: { not: null }, code: '6830' },
+      where: { orgId: branchRow.organizationId, legalEntityId: companyIdOf(branchRow.organizationId), code: '6830' },
     });
     const a2 = await prisma.account.findFirstOrThrow({
-      where: { orgId: branchRow.organizationId, legalEntityId: { not: null }, code: '6820' },
+      where: { orgId: branchRow.organizationId, legalEntityId: companyIdOf(branchRow.organizationId), code: '6820' },
     });
     accountId1 = a1.id;
     accountId2 = a2.id;

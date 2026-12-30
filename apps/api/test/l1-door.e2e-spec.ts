@@ -29,7 +29,8 @@ beforeAll(async () => {
   owner = await v.person('Owner', 'Joseph');
   manager = await v.person('Manager', 'Naomi');
   le = await ensureCompany(w.prisma as any, w.orgId, v.B);
-  for (const a of await w.prisma.account.findMany({ where: { legalEntityId: le } })) acct[a.code] = a.id;
+  for (const a of await w.prisma.account.findMany({ where: { legalEntityId: le } }))
+    acct[a.code] = a.id;
 });
 
 afterAll(async () => {
@@ -94,74 +95,186 @@ describe('Done-when 3: numbers and keys', () => {
     expect(out.filter((o) => !o.again)).toHaveLength(1);
     expect(await w.prisma.journalEntry.count({ where: { eventKey: key } })).toBe(1);
     // Through the route: the same key, one entry.
-    const body = { journalDate: '2031-09-02', description: 'Pressed twice', key: `R-${w.run}`, lines: repairs('6000') };
-    const a = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send(body);
-    const b = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send(body);
+    const body = {
+      journalDate: '2031-09-02',
+      description: 'Pressed twice',
+      key: `R-${w.run}`,
+      lines: repairs('6000'),
+    };
+    const a = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send(body);
+    const b = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send(body);
     expect([a.status, b.status]).toEqual([201, 201]);
     expect(b.body.id).toBe(a.body.id);
     expect(b.body.again).toBe(true);
   });
 
   it('a post refused by a locked month gives its number back: the next one has no gap', async () => {
-    const first = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({ journalDate: '2031-10-05', description: 'Before', lines: repairs('7000') });
+    const first = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({ journalDate: '2031-10-05', description: 'Before', lines: repairs('7000') });
     expect(first.status).toBe(201);
-    const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({ where: { legalEntityId: le, startsOn: new Date('2031-11-01') } });
+    const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({
+      where: { legalEntityId: le, startsOn: new Date('2031-11-01') },
+    });
     // 201, or 409 when a run before this one on the same database locked it already.
-    expect([201, 409]).toContain((await w.http().post(`/api/accounting/months/${nov.id}/lock`).set(v.as(accountant.token)).send({})).status);
-    const refused = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({ journalDate: '2031-11-05', description: 'Into a locked month', lines: repairs('7000') });
+    expect([201, 409]).toContain(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/months/${nov.id}/lock`)
+          .set(v.as(accountant.token))
+          .send({})
+      ).status,
+    );
+    const refused = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({
+        journalDate: '2031-11-05',
+        description: 'Into a locked month',
+        lines: repairs('7000'),
+      });
     expect(refused.status).toBe(409);
     expect(refused.body.message).toMatch(/G-3: November 2031 is locked/);
-    const next = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({ journalDate: '2031-10-06', description: 'After', lines: repairs('7000') });
+    const next = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({ journalDate: '2031-10-06', description: 'After', lines: repairs('7000') });
     expect(next.status).toBe(201);
     expect(seqOf(next.body.journalNumber)).toBe(seqOf(first.body.journalNumber) + 1);
   });
 });
 
-describe('Part 4: turning back, the owner\'s yes, and nobody else writes', () => {
+describe("Part 4: turning back, the owner's yes, and nobody else writes", () => {
   it('turning back writes a second entry pointing at the first; the first never changes', async () => {
-    const a = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({ journalDate: '2031-12-01', description: 'To be turned back', lines: repairs('8000') });
+    const a = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({
+        journalDate: '2031-12-01',
+        description: 'To be turned back',
+        lines: repairs('8000'),
+      });
     expect(a.status).toBe(201);
     const before = await w.prisma.journalEntry.findUniqueOrThrow({ where: { id: a.body.id } });
-    const r = await w.http().post(`/api/accounting/journals/${a.body.id}/reverse`).set(v.as(accountant.token)).send({ reason: 'Wrong account', date: '2031-12-02' });
+    const r = await w
+      .http()
+      .post(`/api/accounting/journals/${a.body.id}/reverse`)
+      .set(v.as(accountant.token))
+      .send({ reason: 'Wrong account', date: '2031-12-02' });
     expect(r.status).toBe(201);
     expect(r.body.reversedFromId).toBe(a.body.id);
-    expect(r.body.lines.map((l: any) => [l.account.code, l.direction, D(l.amount).toFixed(0)])).toEqual([
+    expect(
+      r.body.lines.map((l: any) => [l.account.code, l.direction, D(l.amount).toFixed(0)]),
+    ).toEqual([
       ['6830', 'CREDIT', '8000'],
       ['6820', 'DEBIT', '8000'],
     ]);
     const after = await w.prisma.journalEntry.findUniqueOrThrow({ where: { id: a.body.id } });
     expect(after).toEqual(before);
     // It reads back as reversed, from the entry that points at it.
-    const read = await w.http().get(`/api/accounting/journals/${a.body.id}`).set(v.as(accountant.token));
-    expect(read.body).toMatchObject({ status: 'REVERSED', storedStatus: 'POSTED', reversedBy: { id: r.body.id } });
+    const read = await w
+      .http()
+      .get(`/api/accounting/journals/${a.body.id}`)
+      .set(v.as(accountant.token));
+    expect(read.body).toMatchObject({
+      status: 'REVERSED',
+      storedStatus: 'POSTED',
+      reversedBy: { id: r.body.id },
+    });
     // Twice: refused.
-    expect((await w.http().post(`/api/accounting/journals/${a.body.id}/reverse`).set(v.as(accountant.token)).send({})).status).toBe(409);
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/journals/${a.body.id}/reverse`)
+          .set(v.as(accountant.token))
+          .send({})
+      ).status,
+    ).toBe(409);
     // The turning-back can itself be turned back.
-    const rr = await w.http().post(`/api/accounting/journals/${r.body.id}/reverse`).set(v.as(accountant.token)).send({ date: '2031-12-03' });
+    const rr = await w
+      .http()
+      .post(`/api/accounting/journals/${r.body.id}/reverse`)
+      .set(v.as(accountant.token))
+      .send({ date: '2031-12-03' });
     expect(rr.status).toBe(201);
   });
 
   it('a hand entry above UGX 5,000,000 waits for the owner, who is never the one who wrote it', async () => {
-    const big = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({ journalDate: '2032-01-10', description: 'A big repair', lines: repairs('5000001') });
+    const big = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({ journalDate: '2032-01-10', description: 'A big repair', lines: repairs('5000001') });
     expect(big.status).toBe(201);
     expect(big.body).toMatchObject({ status: 'DRAFT', waitsForYes: true });
     expect(big.body.journalNumber).toMatch(/^DRAFT-/);
     // Exactly 5,000,000 posts at once.
-    const at = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({ journalDate: '2032-01-10', description: 'At the limit', lines: repairs('5000000') });
+    const at = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({ journalDate: '2032-01-10', description: 'At the limit', lines: repairs('5000000') });
     expect(at.body.status).toBe('POSTED');
     // The accountant cannot say yes; the manager has no key; the owner can.
-    expect((await w.http().post(`/api/accounting/journals/${big.body.id}/approve`).set(v.as(accountant.token)).send({})).status).toBe(403);
-    expect((await w.http().post(`/api/accounting/journals/${big.body.id}/approve`).set(v.as(manager.token)).send({})).status).toBe(403);
-    const yes = await w.http().post(`/api/accounting/journals/${big.body.id}/approve`).set(v.as(owner.token)).send({});
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/journals/${big.body.id}/approve`)
+          .set(v.as(accountant.token))
+          .send({})
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/journals/${big.body.id}/approve`)
+          .set(v.as(manager.token))
+          .send({})
+      ).status,
+    ).toBe(403);
+    const yes = await w
+      .http()
+      .post(`/api/accounting/journals/${big.body.id}/approve`)
+      .set(v.as(owner.token))
+      .send({});
     expect(yes.status).toBe(201);
-    expect(yes.body).toMatchObject({ status: 'POSTED', approvedById: owner.userId, makerId: accountant.userId });
+    expect(yes.body).toMatchObject({
+      status: 'POSTED',
+      approvedById: owner.userId,
+      makerId: accountant.userId,
+    });
     expect(yes.body.journalNumber).toMatch(/^JE-2031-32-/);
   });
 
   it('the manager and the owner do not write by hand; the accountant copies and writes an estimate that turns back on the 1st', async () => {
-    const body = { journalDate: '2032-02-10', description: 'Not mine to write', lines: repairs('1000') };
-    expect((await w.http().post('/api/accounting/journals').set(v.as(manager.token)).send(body)).status).toBe(403);
-    expect((await w.http().post('/api/accounting/journals').set(v.as(owner.token)).send(body)).status).toBe(403);
+    const body = {
+      journalDate: '2032-02-10',
+      description: 'Not mine to write',
+      lines: repairs('1000'),
+    };
+    expect(
+      (await w.http().post('/api/accounting/journals').set(v.as(manager.token)).send(body)).status,
+    ).toBe(403);
+    expect(
+      (await w.http().post('/api/accounting/journals').set(v.as(owner.token)).send(body)).status,
+    ).toBe(403);
     const est = await w
       .http()
       .post('/api/accounting/journals/turning-back')
@@ -177,10 +290,18 @@ describe('Part 4: turning back, the owner\'s yes, and nobody else writes', () =>
     expect(est.status).toBe(201);
     expect(est.body.back.journalDate.slice(0, 10)).toBe('2032-03-01');
     expect(est.body.back.reversedFromId).toBe(est.body.first.id);
-    const copy = await w.http().post(`/api/accounting/journals/${est.body.first.id}/copy`).set(v.as(accountant.token)).send({});
+    const copy = await w
+      .http()
+      .post(`/api/accounting/journals/${est.body.first.id}/copy`)
+      .set(v.as(accountant.token))
+      .send({});
     expect(copy.status).toBe(201);
     expect(copy.body.status).toBe('DRAFT');
-    const posted = await w.http().post(`/api/accounting/journals/${copy.body.id}/post`).set(v.as(accountant.token)).send({});
+    const posted = await w
+      .http()
+      .post(`/api/accounting/journals/${copy.body.id}/post`)
+      .set(v.as(accountant.token))
+      .send({});
     expect(posted.status).toBe(201);
     expect(posted.body.status).toBe('POSTED');
   });
@@ -188,34 +309,58 @@ describe('Part 4: turning back, the owner\'s yes, and nobody else writes', () =>
 
 describe('B-COA-006: merging two accounts that mean the same', () => {
   it('moves the balance by one entry, leaves the old lines where they are, and rests the old account', async () => {
-    const put = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({
-      journalDate: '2032-05-03',
-      description: 'Napkins booked as cleaning',
-      lines: [
-        { accountId: acct['6330'], direction: 'DEBIT', amount: '45000' },
-        { accountId: acct['6820'], direction: 'CREDIT', amount: '45000' },
-      ],
-    });
+    const put = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({
+        journalDate: '2032-05-03',
+        description: 'Napkins booked as cleaning',
+        lines: [
+          { accountId: acct['6330'], direction: 'DEBIT', amount: '45000' },
+          { accountId: acct['6820'], direction: 'CREDIT', amount: '45000' },
+        ],
+      });
     expect(put.status).toBe(201);
     const oldLines = await w.prisma.journalLine.count({ where: { accountId: acct['6330'] } });
-    expect((await w.http().post(`/api/accounting/accounts/${acct['6330']}/merge`).set(v.as(accountant.token)).send({ intoId: acct['6325'] })).status).toBe(400);
-    const m = await w.http().post(`/api/accounting/accounts/${acct['6330']}/merge`).set(v.as(accountant.token)).send({ intoId: acct['6325'], sure: true });
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/accounts/${acct['6330']}/merge`)
+          .set(v.as(accountant.token))
+          .send({ intoId: acct['6325'] })
+      ).status,
+    ).toBe(400);
+    const m = await w
+      .http()
+      .post(`/api/accounting/accounts/${acct['6330']}/merge`)
+      .set(v.as(accountant.token))
+      .send({ intoId: acct['6325'], sure: true });
     expect(m.status).toBe(201);
     expect(m.body.merged).toMatchObject({ mergedIntoId: acct['6325'] });
     expect(m.body.merged.archivedAt).not.toBeNull();
-    const net = (await w.prisma.$queryRaw<{ n: string }[]>`
-      SELECT COALESCE(sum(debit) - sum(credit), 0)::text AS n FROM account_balances WHERE account_id = ${acct['6330']}`)[0].n;
+    const net = (
+      await w.prisma.$queryRaw<{ n: string }[]>`
+      SELECT COALESCE(sum(debit) - sum(credit), 0)::text AS n FROM account_balances WHERE account_id = ${acct['6330']}`
+    )[0].n;
     expect(Number(net)).toBe(0);
-    expect(await w.prisma.journalLine.count({ where: { accountId: acct['6330'] } })).toBe(oldLines + 1);
+    expect(await w.prisma.journalLine.count({ where: { accountId: acct['6330'] } })).toBe(
+      oldLines + 1,
+    );
     // It takes no more lines.
-    const after = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({
-      journalDate: '2032-05-04',
-      description: 'Into the merged account',
-      lines: [
-        { accountId: acct['6330'], direction: 'DEBIT', amount: '1000' },
-        { accountId: acct['6820'], direction: 'CREDIT', amount: '1000' },
-      ],
-    });
+    const after = await w
+      .http()
+      .post('/api/accounting/journals')
+      .set(v.as(accountant.token))
+      .send({
+        journalDate: '2032-05-04',
+        description: 'Into the merged account',
+        lines: [
+          { accountId: acct['6330'], direction: 'DEBIT', amount: '1000' },
+          { accountId: acct['6820'], direction: 'CREDIT', amount: '1000' },
+        ],
+      });
     expect(after.status).toBe(409);
     expect(after.body.message).toMatch(/G-4: account 6330 is put away/);
   });
@@ -223,7 +368,11 @@ describe('B-COA-006: merging two accounts that mean the same', () => {
 
 describe('Part 4: a document whose posting is refused is not marked as posted', () => {
   it('a customer receipt dated in a locked month stays PENDING with no journal; in an open month it posts', async () => {
-    const acc = await w.http().post('/api/accounting/ar/accounts').set(v.as(accountant.token)).send({ name: `L1 Fictional Client ${w.run}`, code: `L1-C-${w.run}`, type: 'CORPORATE' });
+    const acc = await w
+      .http()
+      .post('/api/accounting/ar/accounts')
+      .set(v.as(accountant.token))
+      .send({ name: `L1 Fictional Client ${w.run}`, code: `L1-C-${w.run}`, type: 'CORPORATE' });
     expect(acc.status).toBe(201);
     const inv = await w
       .http()
@@ -238,11 +387,25 @@ describe('Part 4: a document whose posting is refused is not marked as posted', 
         lines: [{ description: 'Private hire', quantity: 1, unitPrice: '500000', taxRate: 0 }],
       });
     expect(inv.status).toBe(201);
-    const apr = await w.http().post('/api/accounting/years').set(v.as(accountant.token)).send({ day: '2032-04-05' });
+    const apr = await w
+      .http()
+      .post('/api/accounting/years')
+      .set(v.as(accountant.token))
+      .send({ day: '2032-04-05' });
     const april = apr.body.year.periods.find((p: any) => p.startsOn.slice(0, 10) === '2032-04-01');
     // 201, or 409 when a run before this one on the same database locked it already.
-    expect([201, 409]).toContain((await w.http().post(`/api/accounting/months/${april.id}/lock`).set(v.as(accountant.token)).send({})).status);
-    expect((await w.prisma.fiscalPeriod.findUniqueOrThrow({ where: { id: april.id } })).status).toBe('LOCKED');
+    expect([201, 409]).toContain(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/months/${april.id}/lock`)
+          .set(v.as(accountant.token))
+          .send({})
+      ).status,
+    );
+    expect(
+      (await w.prisma.fiscalPeriod.findUniqueOrThrow({ where: { id: april.id } })).status,
+    ).toBe('LOCKED');
     const rc = await w
       .http()
       .post('/api/accounting/ar/receipts')
@@ -258,7 +421,9 @@ describe('Part 4: a document whose posting is refused is not marked as posted', 
     expect(rc.status).toBe(201);
     const stored = await w.prisma.arReceipt.findUniqueOrThrow({ where: { id: rc.body.id } });
     expect(stored).toMatchObject({ status: 'PENDING', journalEntryId: null });
-    const failed = await w.prisma.auditLog.findFirst({ where: { action: 'AR_RECEIPT_GL_POSTING_FAILED', entityId: rc.body.id } });
+    const failed = await w.prisma.auditLog.findFirst({
+      where: { action: 'AR_RECEIPT_GL_POSTING_FAILED', entityId: rc.body.id },
+    });
     expect(String((failed?.metadata as any)?.error)).toMatch(/G-3: April 2032 is locked/);
     // In an open month: posted, with its journal (Dr bank, Cr customers who pay later).
     const ok = await w
@@ -283,13 +448,26 @@ describe('Part 4: a document whose posting is refused is not marked as posted', 
       ['1210', 'DEBIT', null],
       ['1310', 'CREDIT', 'CUSTOMER'],
     ]);
-    expect(je).toMatchObject({ ruleKey: 'P-22b', byHand: false, legalEntityId: le, eventKey: `AR_RECEIPT:${ok.body.id}` });
+    expect(je).toMatchObject({
+      ruleKey: 'P-22b',
+      byHand: false,
+      legalEntityId: le,
+      eventKey: `AR_RECEIPT:${ok.body.id}`,
+    });
     // Its journal is turned back only by undoing the receipt, never by the hand route.
-    const rev = await w.http().post(`/api/accounting/journals/${je.id}/reverse`).set(v.as(accountant.token)).send({ date: '2032-03-21' });
+    const rev = await w
+      .http()
+      .post(`/api/accounting/journals/${je.id}/reverse`)
+      .set(v.as(accountant.token))
+      .send({ date: '2032-03-21' });
     expect(rev.status).toBe(409);
     expect(rev.body.message?.code ?? rev.body.code).toBe('TURNED_BACK_BY_ITS_PAPER');
     // And a control account is not merged by hand.
-    const m = await w.http().post(`/api/accounting/accounts/${acct['1310']}/merge`).set(v.as(accountant.token)).send({ intoId: acct['1330'], sure: true });
+    const m = await w
+      .http()
+      .post(`/api/accounting/accounts/${acct['1310']}/merge`)
+      .set(v.as(accountant.token))
+      .send({ intoId: acct['1330'], sure: true });
     expect(m.status).toBe(409);
     expect(m.body.message).toMatch(/written by its own ledger/);
   });

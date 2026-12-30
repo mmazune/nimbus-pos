@@ -14,7 +14,10 @@ jest.setTimeout(600000);
 type RuleLine = { side: 'debit' | 'credit'; account: string; example: number };
 type Rule = { id: string; event: string; lines: RuleLine[] };
 const rules: Rule[] = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '../../../docs/direction/v3/books/posting_rules.json'), 'utf8'),
+  fs.readFileSync(
+    path.join(__dirname, '../../../docs/direction/v3/books/posting_rules.json'),
+    'utf8',
+  ),
 );
 
 let w: T2World;
@@ -25,11 +28,18 @@ const acct: Record<string, string> = {};
 
 beforeAll(async () => {
   w = await bootWorld();
-  const org = await w.prisma.organization.create({ data: { name: `L1 Examples ${w.run}`, slug: `l1-examples-${w.run}` } as any });
+  const org = await w.prisma.organization.create({
+    data: { name: `L1 Examples ${w.run}`, slug: `l1-examples-${w.run}` } as any,
+  });
   orgId = org.id;
-  branchId = (await w.prisma.branch.create({ data: { organizationId: orgId, name: `L1 Examples ${w.run}` } as any })).id;
+  branchId = (
+    await w.prisma.branch.create({
+      data: { organizationId: orgId, name: `L1 Examples ${w.run}` } as any,
+    })
+  ).id;
   le = await ensureCompany(w.prisma as any, orgId, branchId);
-  for (const a of await w.prisma.account.findMany({ where: { legalEntityId: le } })) acct[a.code] = a.id;
+  for (const a of await w.prisma.account.findMany({ where: { legalEntityId: le } }))
+    acct[a.code] = a.id;
 });
 
 afterAll(async () => {
@@ -64,8 +74,13 @@ describe('Done-when 5: every worked example posts through the one door and balan
               makerId: null,
               eventKey: `EXAMPLE:${r.id}:${w.run}`,
               lines: r.lines.map((l) => {
-                if (!acct[l.account]) throw new Error(`${r.id}: no account ${l.account} in the chart`);
-                return { accountId: acct[l.account], direction: l.side === 'debit' ? 'DEBIT' : 'CREDIT', amount: String(l.example) };
+                if (!acct[l.account])
+                  throw new Error(`${r.id}: no account ${l.account} in the chart`);
+                return {
+                  accountId: acct[l.account],
+                  direction: l.side === 'debit' ? 'DEBIT' : 'CREDIT',
+                  amount: String(l.example),
+                };
               }),
             });
             expect(entry.status).toBe('POSTED');
@@ -90,6 +105,8 @@ describe('Done-when 5: every worked example posts through the one door and balan
     expect(await w.prisma.journalEntry.count({ where: { legalEntityId: le } })).toBe(0);
     expect(await w.prisma.accountBalance.count({ where: { legalEntityId: le } })).toBe(0);
     // eslint-disable-next-line no-console
-    console.log(`L1 Done-when 5: ${posted.length} examples posted and balanced, each rolled back; posting nothing: ${nothing.join(', ')}`);
+    console.log(
+      `L1 Done-when 5: ${posted.length} examples posted and balanced, each rolled back; posting nothing: ${nothing.join(', ')}`,
+    );
   });
 });

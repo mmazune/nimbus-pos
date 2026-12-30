@@ -35,14 +35,22 @@ afterAll(async () => {
 
 describe('Part 2: a year of the company with twelve months', () => {
   it('July to June by default: the year that holds 5 November 2026 is 2026-27, its fifth month is November', async () => {
-    const r = await w.http().post('/api/accounting/years').set(v.as(accountant.token)).send({ day: '2026-11-05' });
+    const r = await w
+      .http()
+      .post('/api/accounting/years')
+      .set(v.as(accountant.token))
+      .send({ day: '2026-11-05' });
     expect(r.status).toBe(201);
     const y = r.body.year;
     expect(y).toMatchObject({ name: '2026-27', legalEntityId: le });
     expect(day(new Date(y.startsOn))).toBe('2026-07-01');
     expect(day(new Date(y.endsOn))).toBe('2027-06-30');
     expect(y.periods).toHaveLength(12);
-    const months = y.periods.map((m: any) => [m.number, day(new Date(m.startsOn)), day(new Date(m.endsOn))]);
+    const months = y.periods.map((m: any) => [
+      m.number,
+      day(new Date(m.startsOn)),
+      day(new Date(m.endsOn)),
+    ]);
     expect(months[0]).toEqual([1, '2026-07-01', '2026-07-31']);
     expect(months[4]).toEqual([5, '2026-11-01', '2026-11-30']);
     expect(months[7]).toEqual([8, '2027-02-01', '2027-02-28']);
@@ -53,21 +61,47 @@ describe('Part 2: a year of the company with twelve months', () => {
       expect(new Date(y.periods[i].startsOn).getTime() - prevEnd).toBe(86400_000);
     }
     // Asked again, the same year comes back.
-    const again = await w.http().post('/api/accounting/years').set(v.as(accountant.token)).send({ day: '2027-03-09' });
+    const again = await w
+      .http()
+      .post('/api/accounting/years')
+      .set(v.as(accountant.token))
+      .send({ day: '2027-03-09' });
     expect(again.status).toBe(201);
     expect(again.body).toMatchObject({ made: false, year: { id: y.id } });
     // The manager reads them and does not make them.
     expect((await w.http().get('/api/accounting/years').set(v.as(manager.token))).status).toBe(200);
-    expect((await w.http().post('/api/accounting/years').set(v.as(manager.token)).send({ day: '2028-01-01' })).status).toBe(403);
+    expect(
+      (
+        await w
+          .http()
+          .post('/api/accounting/years')
+          .set(v.as(manager.token))
+          .send({ day: '2028-01-01' })
+      ).status,
+    ).toBe(403);
   });
+
+  /** An organisation of its own, so a second company never sits beside the seed's one. */
+  const otherOrg = async (label: string) =>
+    (
+      await w.prisma.organization.create({
+        data: { name: `L1 Years ${label} ${w.run}`, slug: `l1-years-${label.toLowerCase()}-${w.run}` } as any,
+      })
+    ).id;
 
   it('a company whose year starts in January has calendar years', async () => {
     const id = `lel1cal${w.run}`;
+    const org = await otherOrg('CAL');
     await w.prisma.$executeRaw`
       INSERT INTO legal_entities (id, org_id, legal_name, year_starts_month, updated_at)
-      VALUES (${id}, ${w.orgId}, 'Calendar Company Ltd', 1, CURRENT_TIMESTAMP)`;
-    const r = await w.prisma.$queryRaw<{ y: string }[]>`SELECT l1_year_for(${id}, DATE '2027-05-20') AS y`;
-    const y = await w.prisma.fiscalYear.findUniqueOrThrow({ where: { id: r[0].y }, include: { periods: true } });
+      VALUES (${id}, ${org}, 'Calendar Company Ltd', 1, CURRENT_TIMESTAMP)`;
+    const r = await w.prisma.$queryRaw<
+      { y: string }[]
+    >`SELECT l1_year_for(${id}, DATE '2027-05-20') AS y`;
+    const y = await w.prisma.fiscalYear.findUniqueOrThrow({
+      where: { id: r[0].y },
+      include: { periods: true },
+    });
     expect(y.name).toBe('2027');
     expect(day(y.startsOn)).toBe('2027-01-01');
     expect(day(y.endsOn)).toBe('2027-12-31');
@@ -76,12 +110,15 @@ describe('Part 2: a year of the company with twelve months', () => {
 
   it('two writers making the same year at the same moment make one year of twelve months', async () => {
     const id = `lel1race${w.run}`;
+    const org = await otherOrg('RACE');
     await w.prisma.$executeRaw`
-      INSERT INTO legal_entities (id, org_id, legal_name, updated_at) VALUES (${id}, ${w.orgId}, 'Race Company Ltd', CURRENT_TIMESTAMP)`;
+      INSERT INTO legal_entities (id, org_id, legal_name, updated_at) VALUES (${id}, ${org}, 'Race Company Ltd', CURRENT_TIMESTAMP)`;
     const ids = await Promise.all(
       Array.from({ length: 10 }, (_, i) =>
         w.prisma.$transaction(async (tx) => {
-          const r = await tx.$queryRaw<{ y: string }[]>`SELECT l1_year_for(${id}, ${`2026-0${(i % 9) + 1}-15`}::date) AS y`;
+          const r = await tx.$queryRaw<
+            { y: string }[]
+          >`SELECT l1_year_for(${id}, ${`2026-0${(i % 9) + 1}-15`}::date) AS y`;
           return r[0].y;
         }),
       ),
@@ -99,15 +136,51 @@ describe('Part 2: open, locked, opened again by two people with a reason that st
     const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({
       where: { legalEntityId: le, startsOn: new Date('2026-11-01') },
     });
-    expect((await w.http().post(`/api/accounting/months/${nov.id}/lock`).set(v.as(manager.token)).send({})).status).toBe(403);
-    const lock = await w.http().post(`/api/accounting/months/${nov.id}/lock`).set(v.as(accountant.token)).send({ reason: 'November is done' });
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/months/${nov.id}/lock`)
+          .set(v.as(manager.token))
+          .send({})
+      ).status,
+    ).toBe(403);
+    const lock = await w
+      .http()
+      .post(`/api/accounting/months/${nov.id}/lock`)
+      .set(v.as(accountant.token))
+      .send({ reason: 'November is done' });
     expect(lock.status).toBe(201);
     expect(lock.body.month.status).toBe('LOCKED');
-    expect((await w.http().post(`/api/accounting/months/${nov.id}/lock`).set(v.as(accountant.token)).send({})).status).toBe(409);
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/months/${nov.id}/lock`)
+          .set(v.as(accountant.token))
+          .send({})
+      ).status,
+    ).toBe(409);
     // Nobody asked: no yes can be given.
-    expect((await w.http().post(`/api/accounting/months/${nov.id}/reopen`).set(v.as(owner.token)).send({})).status).toBe(409);
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/months/${nov.id}/reopen`)
+          .set(v.as(owner.token))
+          .send({})
+      ).status,
+    ).toBe(409);
     // An ask needs a reason.
-    expect((await w.http().post(`/api/accounting/months/${nov.id}/reopen-requests`).set(v.as(accountant.token)).send({})).status).toBe(400);
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/months/${nov.id}/reopen-requests`)
+          .set(v.as(accountant.token))
+          .send({})
+      ).status,
+    ).toBe(400);
     const ask = await w
       .http()
       .post(`/api/accounting/months/${nov.id}/reopen-requests`)
@@ -116,14 +189,28 @@ describe('Part 2: open, locked, opened again by two people with a reason that st
     expect(ask.status).toBe(201);
     // One ask at a time.
     expect(
-      (await w.http().post(`/api/accounting/months/${nov.id}/reopen-requests`).set(v.as(accountant2.token)).send({ reason: 'again' })).status,
+      (
+        await w
+          .http()
+          .post(`/api/accounting/months/${nov.id}/reopen-requests`)
+          .set(v.as(accountant2.token))
+          .send({ reason: 'again' })
+      ).status,
     ).toBe(409);
     // The one who asked cannot say yes.
-    const self = await w.http().post(`/api/accounting/months/${nov.id}/reopen`).set(v.as(accountant.token)).send({});
+    const self = await w
+      .http()
+      .post(`/api/accounting/months/${nov.id}/reopen`)
+      .set(v.as(accountant.token))
+      .send({});
     expect(self.status).toBe(409);
     expect(self.body.message?.code ?? self.body.code).toBe('SAME_PERSON');
     // A second person (the owner) says yes.
-    const yes = await w.http().post(`/api/accounting/months/${nov.id}/reopen`).set(v.as(owner.token)).send({});
+    const yes = await w
+      .http()
+      .post(`/api/accounting/months/${nov.id}/reopen`)
+      .set(v.as(owner.token))
+      .send({});
     expect(yes.status).toBe(201);
     expect(yes.body.month.status).toBe('OPEN');
     expect(yes.body.event).toMatchObject({
@@ -133,15 +220,24 @@ describe('Part 2: open, locked, opened again by two people with a reason that st
       reason: 'The landlord sent November rent late',
       answersId: ask.body.id,
     });
-    const ev = await w.http().get(`/api/accounting/months/${nov.id}/events`).set(v.as(manager.token));
+    const ev = await w
+      .http()
+      .get(`/api/accounting/months/${nov.id}/events`)
+      .set(v.as(manager.token));
     expect(ev.status).toBe(200);
     expect(ev.body.events.map((e: any) => e.kind)).toEqual(['LOCKED', 'REOPEN_ASKED', 'REOPENED']);
   });
 
   it('what happened to a month cannot be changed or removed, and the database refuses one person twice', async () => {
-    const m = await w.prisma.periodEvent.findFirstOrThrow({ where: { kind: 'REOPENED', approvedById: owner.userId } });
-    await expect(w.prisma.$executeRaw`UPDATE period_events SET reason = 'nothing' WHERE id = ${m.id}`).rejects.toThrow(/G-2/);
-    await expect(w.prisma.$executeRaw`DELETE FROM period_events WHERE id = ${m.id}`).rejects.toThrow(/G-2/);
+    const m = await w.prisma.periodEvent.findFirstOrThrow({
+      where: { kind: 'REOPENED', approvedById: owner.userId },
+    });
+    await expect(
+      w.prisma.$executeRaw`UPDATE period_events SET reason = 'nothing' WHERE id = ${m.id}`,
+    ).rejects.toThrow(/G-2/);
+    await expect(
+      w.prisma.$executeRaw`DELETE FROM period_events WHERE id = ${m.id}`,
+    ).rejects.toThrow(/G-2/);
     await expect(
       w.prisma.$executeRaw`
         INSERT INTO period_events (id, org_id, period_id, kind, reason, by_id, approved_by_id, answers_id)

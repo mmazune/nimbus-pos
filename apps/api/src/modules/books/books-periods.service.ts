@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
@@ -9,7 +14,9 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The year of the company that holds a day, made with its twelve months when missing (L1-D5). */
 export async function yearFor(db: Db, legalEntityId: string, day: string): Promise<string> {
-  const r = await db.$queryRaw<{ id: string }[]>`SELECT l1_year_for(${legalEntityId}, ${day}::date) AS id`;
+  const r = await db.$queryRaw<
+    { id: string }[]
+  >`SELECT l1_year_for(${legalEntityId}, ${day}::date) AS id`;
   return r[0].id;
 }
 
@@ -42,7 +49,16 @@ export class BooksPeriodsService {
       include: {
         periods: {
           orderBy: { number: 'asc' },
-          select: { id: true, name: true, number: true, startsOn: true, endsOn: true, status: true, lockedAt: true, lockedById: true },
+          select: {
+            id: true,
+            name: true,
+            number: true,
+            startsOn: true,
+            endsOn: true,
+            status: true,
+            lockedAt: true,
+            lockedById: true,
+          },
         },
       },
     });
@@ -83,9 +99,14 @@ export class BooksPeriodsService {
 
   async events(ctx: BooksCtx, monthId: string) {
     const le = await companyOf(this.db(), ctx);
-    const m = await this.prisma.fiscalPeriod.findFirst({ where: { id: monthId, legalEntityId: le } });
+    const m = await this.prisma.fiscalPeriod.findFirst({
+      where: { id: monthId, legalEntityId: le },
+    });
     if (!m) throw new NotFoundException('No such month in the books of this company');
-    const events = await this.prisma.periodEvent.findMany({ where: { periodId: monthId }, orderBy: { at: 'asc' } });
+    const events = await this.prisma.periodEvent.findMany({
+      where: { periodId: monthId },
+      orderBy: { at: 'asc' },
+    });
     return { month: m, events };
   }
 
@@ -99,7 +120,13 @@ export class BooksPeriodsService {
         data: { status: 'LOCKED', lockedAt: new Date(), lockedById: userId },
       });
       const event = await tx.periodEvent.create({
-        data: { orgId: ctx.organizationId, periodId: monthId, kind: 'LOCKED', reason: reason?.trim() || null, byId: userId },
+        data: {
+          orgId: ctx.organizationId,
+          periodId: monthId,
+          kind: 'LOCKED',
+          reason: reason?.trim() || null,
+          byId: userId,
+        },
       });
       return { month, event };
     });
@@ -120,9 +147,16 @@ export class BooksPeriodsService {
       const m = await this.month(tx, ctx, monthId);
       if (m.status !== 'LOCKED') throw new ConflictException('Only a locked month is opened again');
       const open = await this.openAsk(tx, monthId);
-      if (open) throw new ConflictException('This month already has an open request to open it again');
+      if (open)
+        throw new ConflictException('This month already has an open request to open it again');
       return tx.periodEvent.create({
-        data: { orgId: ctx.organizationId, periodId: monthId, kind: 'REOPEN_ASKED', reason: reason.trim(), byId: userId },
+        data: {
+          orgId: ctx.organizationId,
+          periodId: monthId,
+          kind: 'REOPEN_ASKED',
+          reason: reason.trim(),
+          byId: userId,
+        },
       });
     });
     await this.audit.log({
@@ -130,7 +164,12 @@ export class BooksPeriodsService {
       actorUserId: userId,
       entityType: 'FiscalPeriod',
       entityId: monthId,
-      metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, reason: reason.trim(), askId: out.id },
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        reason: reason.trim(),
+        askId: out.id,
+      },
     });
     return out;
   }
@@ -149,9 +188,15 @@ export class BooksPeriodsService {
       const m = await this.month(tx, ctx, monthId);
       if (m.status !== 'LOCKED') throw new ConflictException('Only a locked month is opened again');
       const ask = await this.openAsk(tx, monthId);
-      if (!ask) throw new ConflictException('Nobody has asked, with a reason, for this month to be opened again');
+      if (!ask)
+        throw new ConflictException(
+          'Nobody has asked, with a reason, for this month to be opened again',
+        );
       if (ask.byId === userId) {
-        throw new ConflictException({ code: 'SAME_PERSON', message: 'A month is opened again by a second person, not by the one who asked' });
+        throw new ConflictException({
+          code: 'SAME_PERSON',
+          message: 'A month is opened again by a second person, not by the one who asked',
+        });
       }
       const month = await tx.fiscalPeriod.update({
         where: { id: monthId },
@@ -175,7 +220,12 @@ export class BooksPeriodsService {
       actorUserId: userId,
       entityType: 'FiscalPeriod',
       entityId: monthId,
-      metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, askedBy: out.event.byId, reason: out.event.reason },
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        askedBy: out.event.byId,
+        reason: out.event.reason,
+      },
     });
     return out;
   }

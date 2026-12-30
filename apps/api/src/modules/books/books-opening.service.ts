@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { MoveInRowKind, Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
@@ -28,8 +34,10 @@ const LISTS: Record<string, { code: string; side: 'DEBIT' | 'CREDIT'; words: str
   OPEN_CUSTOMER_INVOICE: { code: '1310', side: 'DEBIT', words: 'customers who owe us' },
 };
 
-const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
-const dayAfter = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10);
+const dayBefore = (d: string) =>
+  new Date(Date.parse(`${d}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
+const dayAfter = (d: string) =>
+  new Date(Date.parse(`${d}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10);
 
 /** A CSV line split on commas, with "quoted, fields" kept whole. */
 function splitCsv(line: string): string[] {
@@ -82,14 +90,24 @@ export class BooksOpeningService {
       const problems: string[] = [];
       const kind = (r.kind ?? 'BALANCE').toUpperCase() as MoveInRowKind;
       if (!['BALANCE', 'OPEN_SUPPLIER_INVOICE', 'OPEN_CUSTOMER_INVOICE'].includes(kind)) {
-        problems.push(`"${r.kind}" is not a kind of line (BALANCE, OPEN_SUPPLIER_INVOICE, OPEN_CUSTOMER_INVOICE)`);
+        problems.push(
+          `"${r.kind}" is not a kind of line (BALANCE, OPEN_SUPPLIER_INVOICE, OPEN_CUSTOMER_INVOICE)`,
+        );
       }
       const list = LISTS[kind];
-      const a = list ? byCode.get(list.code) : byCode.get(String(r.account ?? '').trim()) ?? byId.get(String(r.account ?? '').trim());
-      if (!list && !a) problems.push(`no account "${r.account ?? ''}" in the chart of this company`);
+      const a = list
+        ? byCode.get(list.code)
+        : (byCode.get(String(r.account ?? '').trim()) ?? byId.get(String(r.account ?? '').trim()));
+      if (!list && !a)
+        problems.push(`no account "${r.account ?? ''}" in the chart of this company`);
       if (a?.archivedAt) problems.push(`account ${a.code} is put away`);
-      const side = list ? list.side : String(r.side ?? '').trim().toUpperCase();
-      if (!list && side !== 'DEBIT' && side !== 'CREDIT') problems.push(`side "${r.side ?? ''}" is DEBIT or CREDIT`);
+      const side = list
+        ? list.side
+        : String(r.side ?? '')
+            .trim()
+            .toUpperCase();
+      if (!list && side !== 'DEBIT' && side !== 'CREDIT')
+        problems.push(`side "${r.side ?? ''}" is DEBIT or CREDIT`);
       let amount: Decimal | null = null;
       const text = String(r.amount ?? '').replace(/[ ,]/g, '');
       if (!/^\d+(\.\d+)?$/.test(text)) problems.push(`amount "${r.amount ?? ''}" is not a number`);
@@ -98,7 +116,8 @@ export class BooksOpeningService {
         if (amount.lte(0)) problems.push('an amount is above zero');
         if (!amount.isInteger()) problems.push('shillings are whole: no cents');
       }
-      if (list && !r.party?.trim()) problems.push(`an open invoice names whose it is (${list.words})`);
+      if (list && !r.party?.trim())
+        problems.push(`an open invoice names whose it is (${list.words})`);
       return {
         lineNo: i + 1,
         kind,
@@ -117,24 +136,42 @@ export class BooksOpeningService {
     const le0 = await tx.legalEntity.findUniqueOrThrow({ where: { id: le } });
     if (le0.booksStartOn && DAY.test(asAt)) {
       const first = le0.booksStartOn.toISOString().slice(0, 10);
-      if (asAt !== dayBefore(first)) whole.push(`the books of this company start on ${first}: their opening stands on ${dayBefore(first)}`);
+      if (asAt !== dayBefore(first))
+        whole.push(
+          `the books of this company start on ${first}: their opening stands on ${dayBefore(first)}`,
+        );
     }
     const balances = out.filter((r) => r.kind === 'BALANCE' && r.amount && r.side);
-    const debit = balances.filter((r) => r.side === 'DEBIT').reduce((s, r) => s.add(r.amount!), new Decimal(0));
-    const credit = balances.filter((r) => r.side === 'CREDIT').reduce((s, r) => s.add(r.amount!), new Decimal(0));
+    const debit = balances
+      .filter((r) => r.side === 'DEBIT')
+      .reduce((s, r) => s.add(r.amount!), new Decimal(0));
+    const credit = balances
+      .filter((r) => r.side === 'CREDIT')
+      .reduce((s, r) => s.add(r.amount!), new Decimal(0));
     if (!balances.length) whole.push('there are no balances');
-    if (!debit.equals(credit)) whole.push(`both sides are equal: debits ${debit.toFixed(0)}, credits ${credit.toFixed(0)}`);
+    if (!debit.equals(credit))
+      whole.push(`both sides are equal: debits ${debit.toFixed(0)}, credits ${credit.toFixed(0)}`);
     const lists = Object.entries(LISTS).map(([kind, l]) => {
-      const listSum = out.filter((r) => r.kind === kind && r.amount).reduce((s, r) => s.add(r.amount!), new Decimal(0));
+      const listSum = out
+        .filter((r) => r.kind === kind && r.amount)
+        .reduce((s, r) => s.add(r.amount!), new Decimal(0));
       const acct = byCode.get(l.code);
       const accountSum = balances
         .filter((r) => r.accountId === acct?.id)
         .reduce((s, r) => s.add(r.side === l.side ? r.amount! : r.amount!.neg()), new Decimal(0));
       const agree = listSum.equals(accountSum);
       if (!agree) {
-        whole.push(`the list of ${l.words} (${listSum.toFixed(0)}) does not equal account ${l.code} (${accountSum.toFixed(0)})`);
+        whole.push(
+          `the list of ${l.words} (${listSum.toFixed(0)}) does not equal account ${l.code} (${accountSum.toFixed(0)})`,
+        );
       }
-      return { list: kind, account: l.code, listSum: listSum.toFixed(2), accountSum: accountSum.toFixed(2), agree };
+      return {
+        list: kind,
+        account: l.code,
+        listSum: listSum.toFixed(2),
+        accountSum: accountSum.toFixed(2),
+        agree,
+      };
     });
     const accepted = await tx.moveIn.findFirst({ where: { legalEntityId: le, state: 'ACCEPTED' } });
     if (accepted) whole.push('this company already has its accepted opening');
@@ -179,8 +216,13 @@ export class BooksOpeningService {
   }
 
   /** Writes a draft first day (typed, or from a file) and answers with its check. */
-  async draft(userId: string, ctx: BooksCtx, dto: { asAt: string; rows: OpeningRowIn[]; source?: 'TYPED' | 'FILE'; fileName?: string }) {
-    if (!Array.isArray(dto.rows) || dto.rows.length === 0) throw new BadRequestException('A first day has its lines');
+  async draft(
+    userId: string,
+    ctx: BooksCtx,
+    dto: { asAt: string; rows: OpeningRowIn[]; source?: 'TYPED' | 'FILE'; fileName?: string },
+  ) {
+    if (!Array.isArray(dto.rows) || dto.rows.length === 0)
+      throw new BadRequestException('A first day has its lines');
     if (!DAY.test(dto.asAt ?? '')) throw new BadRequestException('The day is written 2026-10-31');
     const out = await this.prisma.$transaction(async (tx) => {
       const le = await companyOf(tx, ctx);
@@ -215,32 +257,59 @@ export class BooksOpeningService {
       actorUserId: userId,
       entityType: 'MoveIn',
       entityId: out.id,
-      metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, source: out.source, lines: out.rows.length, ready: out.ready },
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        source: out.source,
+        lines: out.rows.length,
+        ready: out.ready,
+      },
     });
     return out;
   }
 
   /** B-OPN-002: a CSV file (kind,account,side,amount,party,reference), with a preview line by line. */
-  async importCsv(userId: string, ctx: BooksCtx, dto: { asAt: string; csv: string; fileName?: string }) {
+  async importCsv(
+    userId: string,
+    ctx: BooksCtx,
+    dto: { asAt: string; csv: string; fileName?: string },
+  ) {
     const text = String(dto.csv ?? '').replace(/\r/g, '');
     const lines = text.split('\n').filter((l) => l.trim());
-    if (lines.length < 2) throw new BadRequestException('The file has a head line and at least one line');
+    if (lines.length < 2)
+      throw new BadRequestException('The file has a head line and at least one line');
     const head = splitCsv(lines[0]).map((h) => h.toLowerCase());
     for (const need of ['kind', 'account', 'side', 'amount']) {
-      if (!head.includes(need)) throw new BadRequestException(`The head line names the column "${need}"`);
+      if (!head.includes(need))
+        throw new BadRequestException(`The head line names the column "${need}"`);
     }
     const rows: OpeningRowIn[] = lines.slice(1).map((l) => {
       const cells = splitCsv(l);
       const get = (k: string) => (head.indexOf(k) >= 0 ? cells[head.indexOf(k)] : undefined);
-      return { kind: (get('kind') || 'BALANCE') as any, account: get('account'), side: get('side'), amount: get('amount'), party: get('party'), reference: get('reference') };
+      return {
+        kind: (get('kind') || 'BALANCE') as any,
+        account: get('account'),
+        side: get('side'),
+        amount: get('amount'),
+        party: get('party'),
+        reference: get('reference'),
+      };
     });
-    return this.draft(userId, ctx, { asAt: dto.asAt, rows, source: 'FILE', fileName: dto.fileName });
+    return this.draft(userId, ctx, {
+      asAt: dto.asAt,
+      rows,
+      source: 'FILE',
+      fileName: dto.fileName,
+    });
   }
 
   private async moveIn(tx: Db, ctx: BooksCtx, id: string) {
     const le = await companyOf(tx, ctx);
     await tx.$queryRaw`SELECT id FROM move_ins WHERE id = ${id} FOR UPDATE`;
-    const m = await tx.moveIn.findFirst({ where: { id, legalEntityId: le }, include: { rows: { orderBy: { lineNo: 'asc' } } } });
+    const m = await tx.moveIn.findFirst({
+      where: { id, legalEntityId: le },
+      include: { rows: { orderBy: { lineNo: 'asc' } } },
+    });
     if (!m) throw new NotFoundException('No such first day in the books of this company');
     return { m, le };
   }
@@ -252,7 +321,10 @@ export class BooksOpeningService {
   async preview(ctx: BooksCtx, id: string) {
     return this.prisma.$transaction(async (tx) => {
       const { m, le } = await this.moveIn(tx, ctx, id);
-      return this.view(m, await this.check(tx, le, m.asAt.toISOString().slice(0, 10), this.rowsIn(m)));
+      return this.view(
+        m,
+        await this.check(tx, le, m.asAt.toISOString().slice(0, 10), this.rowsIn(m)),
+      );
     });
   }
 
@@ -264,20 +336,35 @@ export class BooksOpeningService {
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
         const { m, le } = await this.moveIn(tx, ctx, id);
-        if (m.state !== 'DRAFT') throw new ConflictException(`This first day is already ${m.state.toLowerCase()}`);
+        if (m.state !== 'DRAFT')
+          throw new ConflictException(`This first day is already ${m.state.toLowerCase()}`);
         if (m.makerId === userId) {
-          throw new ForbiddenException({ code: 'SAME_PERSON', message: 'The first day is accepted by a second person, not by the one who wrote it' });
+          throw new ForbiddenException({
+            code: 'SAME_PERSON',
+            message: 'The first day is accepted by a second person, not by the one who wrote it',
+          });
         }
         const asAt = m.asAt.toISOString().slice(0, 10);
         const checked = await this.check(tx, le, asAt, this.rowsIn(m));
         if (!checked.ready) {
-          throw new ConflictException({ code: 'OPENING_NOT_READY', message: 'The first day is not right yet', wrong: checked.wrong, lineProblems: checked.lineProblems });
+          throw new ConflictException({
+            code: 'OPENING_NOT_READY',
+            message: 'The first day is not right yet',
+            wrong: checked.wrong,
+            lineProblems: checked.lineProblems,
+          });
         }
         const company = await tx.legalEntity.findUniqueOrThrow({ where: { id: le } });
         if (!company.booksStartOn) {
-          await tx.legalEntity.update({ where: { id: le }, data: { booksStartOn: new Date(`${dayAfter(asAt)}T00:00:00Z`) } });
+          await tx.legalEntity.update({
+            where: { id: le },
+            data: { booksStartOn: new Date(`${dayAfter(asAt)}T00:00:00Z`) },
+          });
         }
-        const branch = await tx.branch.findFirst({ where: { legalEntityId: le }, select: { id: true } });
+        const branch = await tx.branch.findFirst({
+          where: { legalEntityId: le },
+          select: { id: true },
+        });
         const { entry } = await postJournal(tx, {
           orgId: ctx.organizationId,
           legalEntityId: le,
@@ -293,11 +380,21 @@ export class BooksOpeningService {
           eventKey: `OPENING:${le}`,
           lines: checked.rows
             .filter((r) => r.kind === 'BALANCE')
-            .map((r) => ({ accountId: r.accountId!, direction: r.side!, amount: r.amount!, description: r.reference ?? null })),
+            .map((r) => ({
+              accountId: r.accountId!,
+              direction: r.side!,
+              amount: r.amount!,
+              description: r.reference ?? null,
+            })),
         });
         const accepted = await tx.moveIn.update({
           where: { id: m.id },
-          data: { state: 'ACCEPTED', acceptedById: userId, acceptedAt: new Date(), journalEntryId: entry.id },
+          data: {
+            state: 'ACCEPTED',
+            acceptedById: userId,
+            acceptedAt: new Date(),
+            journalEntryId: entry.id,
+          },
         });
         return { moveIn: accepted, entry };
       }),
@@ -307,7 +404,12 @@ export class BooksOpeningService {
       actorUserId: userId,
       entityType: 'MoveIn',
       entityId: id,
-      metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, journalEntryId: out.entry.id, journalNumber: out.entry.journalNumber },
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        journalEntryId: out.entry.id,
+        journalNumber: out.entry.journalNumber,
+      },
     });
     return out;
   }
@@ -317,8 +419,12 @@ export class BooksOpeningService {
     if (!why?.trim()) throw new BadRequestException('Say why it is dropped');
     const out = await this.prisma.$transaction(async (tx) => {
       const { m } = await this.moveIn(tx, ctx, id);
-      if (m.state !== 'DRAFT') throw new ConflictException(`This first day is already ${m.state.toLowerCase()}`);
-      return tx.moveIn.update({ where: { id }, data: { state: 'DROPPED', droppedWhy: why.trim() } });
+      if (m.state !== 'DRAFT')
+        throw new ConflictException(`This first day is already ${m.state.toLowerCase()}`);
+      return tx.moveIn.update({
+        where: { id },
+        data: { state: 'DROPPED', droppedWhy: why.trim() },
+      });
     });
     await this.audit.log({
       action: 'OPENING_DROPPED',

@@ -3,6 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma';
+import { companyIdOf } from '../src/common/money/bill-store';
 
 /**
  * PC-03 — cross-branch isolation across the accounting block.
@@ -590,10 +591,10 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
       const cash = await prisma.account.findFirstOrThrow({
         // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
-        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6830' },
+        where: { orgId: branch.organizationId, legalEntityId: companyIdOf(branch.organizationId), code: '6830' },
       });
       const revenue = await prisma.account.findFirstOrThrow({
-        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
+        where: { orgId: branch.organizationId, legalEntityId: companyIdOf(branch.organizationId), code: '6820' },
       });
       cashAccountId = cash.id;
       revenueAccountId = revenue.id;
@@ -661,10 +662,10 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
       const cash = await prisma.account.findFirstOrThrow({
         // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
-        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6830' },
+        where: { orgId: branch.organizationId, legalEntityId: companyIdOf(branch.organizationId), code: '6830' },
       });
       const revenue = await prisma.account.findFirstOrThrow({
-        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
+        where: { orgId: branch.organizationId, legalEntityId: companyIdOf(branch.organizationId), code: '6820' },
       });
 
       const created = await post(
@@ -851,10 +852,10 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
       const cash = await prisma.account.findFirstOrThrow({
         // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
-        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6830' },
+        where: { orgId: branch.organizationId, legalEntityId: companyIdOf(branch.organizationId), code: '6830' },
       });
       const revenue = await prisma.account.findFirstOrThrow({
-        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
+        where: { orgId: branch.organizationId, legalEntityId: companyIdOf(branch.organizationId), code: '6820' },
       });
 
       const body = {

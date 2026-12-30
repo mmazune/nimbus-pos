@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
@@ -47,11 +53,20 @@ export interface HandEntry {
 }
 
 const total = (lines: { direction: string; amount: any }[]) =>
-  lines.filter((l) => l.direction === 'DEBIT').reduce((s, l) => s.add(new Decimal(l.amount)), new Decimal(0));
+  lines
+    .filter((l) => l.direction === 'DEBIT')
+    .reduce((s, l) => s.add(new Decimal(l.amount)), new Decimal(0));
 
 /** How an entry reads back: its stored status, and "reversed" read from the entry that points back. */
-export function withReversal<T extends { status: string; reversalEntry?: { id: string; journalNumber: string } | null }>(e: T) {
-  return { ...e, storedStatus: e.status, status: e.reversalEntry ? 'REVERSED' : e.status, reversedBy: e.reversalEntry ?? null };
+export function withReversal<
+  T extends { status: string; reversalEntry?: { id: string; journalNumber: string } | null },
+>(e: T) {
+  return {
+    ...e,
+    storedStatus: e.status,
+    status: e.reversalEntry ? 'REVERSED' : e.status,
+    reversedBy: e.reversalEntry ?? null,
+  };
 }
 
 @Injectable()
@@ -61,7 +76,13 @@ export class BooksJournalsService {
     private readonly audit: AuditService,
   ) {}
 
-  private async log(userId: string, ctx: BooksCtx, action: string, entry: any, extra: Record<string, unknown> = {}) {
+  private async log(
+    userId: string,
+    ctx: BooksCtx,
+    action: string,
+    entry: any,
+    extra: Record<string, unknown> = {},
+  ) {
     await this.audit.log({
       action,
       actorUserId: userId,
@@ -83,7 +104,10 @@ export class BooksJournalsService {
     const le = await companyOf(tx, ctx);
     const e = await tx.journalEntry.findFirst({
       where: { id, orgId: ctx.organizationId, legalEntityId: le },
-      include: { lines: { orderBy: { lineNo: 'asc' } }, reversalEntry: { select: { id: true, journalNumber: true } } },
+      include: {
+        lines: { orderBy: { lineNo: 'asc' } },
+        reversalEntry: { select: { id: true, journalNumber: true } },
+      },
     });
     if (!e) throw new NotFoundException('Journal entry not found');
     return e;
@@ -116,11 +140,21 @@ export class BooksJournalsService {
       }),
     );
     if (!out.again) {
-      await this.log(userId, ctx, out.entry.status === 'POSTED' ? 'JOURNAL_CREATED' : 'JOURNAL_DRAFTED', out.entry, {
-        waitsForYes: !!out.entry.askedAt,
-      });
+      await this.log(
+        userId,
+        ctx,
+        out.entry.status === 'POSTED' ? 'JOURNAL_CREATED' : 'JOURNAL_DRAFTED',
+        out.entry,
+        {
+          waitsForYes: !!out.entry.askedAt,
+        },
+      );
     }
-    return { ...out.entry, again: out.again, waitsForYes: !!out.entry.askedAt && out.entry.status === 'DRAFT' };
+    return {
+      ...out.entry,
+      again: out.again,
+      waitsForYes: !!out.entry.askedAt && out.entry.status === 'DRAFT',
+    };
   }
 
   /** B-JRN-004: post a draft. Above the limit it is asked of the owner instead. */
@@ -130,9 +164,15 @@ export class BooksJournalsService {
         const e = await this.entryOf(tx, ctx, id);
         if (e.status !== 'DRAFT') throw new ConflictException('This entry is already posted');
         if (e.byHand && new Decimal(e.totalDebit).gt(HAND_LIMIT)) {
-          if (e.askedAt) throw new ConflictException('This entry waits for the owner\'s yes');
+          if (e.askedAt) throw new ConflictException("This entry waits for the owner's yes");
           await tx.journalEntry.update({ where: { id }, data: { askedAt: new Date() } });
-          return { entry: await tx.journalEntry.findUniqueOrThrow({ where: { id }, include: { lines: true } }), asked: true };
+          return {
+            entry: await tx.journalEntry.findUniqueOrThrow({
+              where: { id },
+              include: { lines: true },
+            }),
+            asked: true,
+          };
         }
         return { entry: await postDraft(tx, id, { postedById: userId }), asked: false };
       }),
@@ -146,8 +186,13 @@ export class BooksJournalsService {
     const entry = await refused(() =>
       this.prisma.$transaction(async (tx) => {
         const e = await this.entryOf(tx, ctx, id);
-        if (e.status !== 'DRAFT' || !e.askedAt) throw new ConflictException('This entry does not wait for a yes');
-        if (e.makerId === userId) throw new ForbiddenException({ code: 'SAME_PERSON', message: 'The one who wrote an entry does not say yes to it' });
+        if (e.status !== 'DRAFT' || !e.askedAt)
+          throw new ConflictException('This entry does not wait for a yes');
+        if (e.makerId === userId)
+          throw new ForbiddenException({
+            code: 'SAME_PERSON',
+            message: 'The one who wrote an entry does not say yes to it',
+          });
         return postDraft(tx, id, { postedById: userId, approvedById: userId });
       }),
     );
@@ -156,7 +201,12 @@ export class BooksJournalsService {
   }
 
   /** B-JRN-006: turn an entry back, dated on an open day (today when not named). */
-  async reverse(userId: string, ctx: BooksCtx, id: string, dto: { reason?: string; date?: string }) {
+  async reverse(
+    userId: string,
+    ctx: BooksCtx,
+    id: string,
+    dto: { reason?: string; date?: string },
+  ) {
     const date = dto.date ?? kampalaToday();
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
@@ -173,7 +223,10 @@ export class BooksJournalsService {
         return reverseJournal(tx, id, { date, makerId: userId, reason: dto.reason ?? null });
       }),
     );
-    await this.log(userId, ctx, 'JOURNAL_REVERSED', out.entry, { originalJournalId: id, reason: dto.reason ?? null });
+    await this.log(userId, ctx, 'JOURNAL_REVERSED', out.entry, {
+      originalJournalId: id,
+      reason: dto.reason ?? null,
+    });
     return out.entry;
   }
 
@@ -218,10 +271,13 @@ export class BooksJournalsService {
   async turningBack(userId: string, ctx: BooksCtx, dto: HandEntry) {
     const sum = total(dto.lines ?? []);
     if (sum.gt(HAND_LIMIT)) {
-      throw new ConflictException('Above UGX 5,000,000 an estimate needs the owner\'s yes first: write it, have it approved, then turn it back');
+      throw new ConflictException(
+        "Above UGX 5,000,000 an estimate needs the owner's yes first: write it, have it approved, then turn it back",
+      );
     }
     const day = dto.journalDate?.slice(0, 10);
-    if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new BadRequestException('The date of an entry is written 2026-11-30');
+    if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day))
+      throw new BadRequestException('The date of an entry is written 2026-11-30');
     const [y, m] = day.split('-').map(Number);
     const first = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
     const out = await refused(() =>
@@ -245,11 +301,16 @@ export class BooksJournalsService {
           const b = await tx.journalEntry.findFirst({ where: { reversedFromId: a.entry.id } });
           return { first: a.entry, back: b, again: true };
         }
-        const b = await reverseJournal(tx, a.entry.id, { date: first, makerId: userId, reason: 'the estimate turns back on the 1st' });
+        const b = await reverseJournal(tx, a.entry.id, {
+          date: first,
+          makerId: userId,
+          reason: 'the estimate turns back on the 1st',
+        });
         return { first: a.entry, back: b.entry, again: false };
       }),
     );
-    if (!out.again) await this.log(userId, ctx, 'JOURNAL_TURNING_BACK', out.first, { turnsBackOn: first });
+    if (!out.again)
+      await this.log(userId, ctx, 'JOURNAL_TURNING_BACK', out.first, { turnsBackOn: first });
     return out;
   }
 
@@ -258,8 +319,14 @@ export class BooksJournalsService {
    * new one (its old lines stay where they are); then the old one points at the new one and is put
    * away. Same company, same type. Asked twice in the body (`sure: true`), because it has no undo.
    */
-  async merge(userId: string, ctx: BooksCtx, accountId: string, dto: { intoId: string; sure?: boolean }) {
-    if (!dto.sure) throw new BadRequestException('A merge has no undo: send it again with sure: true');
+  async merge(
+    userId: string,
+    ctx: BooksCtx,
+    accountId: string,
+    dto: { intoId: string; sure?: boolean },
+  ) {
+    if (!dto.sure)
+      throw new BadRequestException('A merge has no undo: send it again with sure: true');
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
         const le = await companyOf(tx, ctx);
@@ -267,10 +334,14 @@ export class BooksJournalsService {
           tx.account.findFirst({ where: { id: accountId, legalEntityId: le } }),
           tx.account.findFirst({ where: { id: dto.intoId, legalEntityId: le } }),
         ]);
-        if (!from || !into) throw new NotFoundException('Both accounts are in the books of this company');
-        if (from.id === into.id) throw new BadRequestException('An account is not merged into itself');
-        if (from.accountType !== into.accountType) throw new BadRequestException('Two accounts merge only when they are of one type');
-        if (from.archivedAt || into.archivedAt) throw new ConflictException('A put-away account takes no merge');
+        if (!from || !into)
+          throw new NotFoundException('Both accounts are in the books of this company');
+        if (from.id === into.id)
+          throw new BadRequestException('An account is not merged into itself');
+        if (from.accountType !== into.accountType)
+          throw new BadRequestException('Two accounts merge only when they are of one type');
+        if (from.archivedAt || into.archivedAt)
+          throw new ConflictException('A put-away account takes no merge');
         // A merge moves the balance by a hand entry (P-90): an account its own ledger writes
         // (closed to hands, G-4) is not merged by a person.
         if (!from.allowManualPosting || !into.allowManualPosting) {
@@ -320,7 +391,13 @@ export class BooksJournalsService {
       actorUserId: userId,
       entityType: 'Account',
       entityId: accountId,
-      metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, intoId: dto.intoId, moved: out.moved, journalEntryId: out.entry?.id ?? null },
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        intoId: dto.intoId,
+        moved: out.moved,
+        journalEntryId: out.entry?.id ?? null,
+      },
     });
     return out;
   }

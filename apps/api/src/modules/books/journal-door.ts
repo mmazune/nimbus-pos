@@ -73,7 +73,8 @@ const toDec = (v: Decimal | string | number) => new Decimal(v as any);
 
 /** The lines checked as the database will check them, so the person gets the reason at once. */
 function checkLines(input: DoorInput) {
-  if (!DAY.test(input.date)) throw new BadRequestException('The date of an entry is written 2026-11-05');
+  if (!DAY.test(input.date))
+    throw new BadRequestException('The date of an entry is written 2026-11-05');
   if (!input.words?.trim()) throw new BadRequestException('An entry says what it is');
   if (!Array.isArray(input.lines) || input.lines.length < 2) {
     throw new BadRequestException('An entry has at least two lines');
@@ -92,7 +93,9 @@ function checkLines(input: DoorInput) {
     else throw new BadRequestException('A line is a debit or a credit');
   }
   if (!debit.equals(credit)) {
-    throw new BadRequestException(`An entry balances: debits ${debit.toFixed(0)}, credits ${credit.toFixed(0)}`);
+    throw new BadRequestException(
+      `An entry balances: debits ${debit.toFixed(0)}, credits ${credit.toFixed(0)}`,
+    );
   }
   return { debit, credit, currency };
 }
@@ -105,7 +108,11 @@ const include = {
 };
 
 /** THE place that creates a journal entry. Private to this file. */
-async function insertEntry(tx: Db, input: DoorInput, totals: { debit: Decimal; credit: Decimal; currency: string }) {
+async function insertEntry(
+  tx: Db,
+  input: DoorInput,
+  totals: { debit: Decimal; credit: Decimal; currency: string },
+) {
   return tx.journalEntry.create({
     data: {
       orgId: input.orgId,
@@ -159,7 +166,9 @@ async function insertEntry(tx: Db, input: DoorInput, totals: { debit: Decimal; c
 /** The next number of a company's year, inside the caller's transaction (locked until it ends). */
 async function nextNumber(tx: Db, legalEntityId: string, day: string) {
   // Two statements: a year made by l1_year_for is not seen by the statement that made it.
-  const made = await tx.$queryRaw<{ id: string }[]>`SELECT l1_year_for(${legalEntityId}, ${day}::date) AS id`;
+  const made = await tx.$queryRaw<
+    { id: string }[]
+  >`SELECT l1_year_for(${legalEntityId}, ${day}::date) AS id`;
   const y = await tx.$queryRaw<{ id: string; name: string }[]>`
     SELECT y.id, y.name FROM fiscal_years y WHERE y.id = ${made[0].id}`;
   const r = await tx.$queryRaw<{ last: number }[]>`
@@ -201,7 +210,8 @@ export async function postDraft(
   const e = await tx.journalEntry.findUnique({ where: { id: entryId } });
   if (!e) throw new NotFoundException('No such entry');
   if (e.status !== 'DRAFT') throw new ConflictException('This entry is already posted');
-  if (!e.legalEntityId) throw new ConflictException('An entry is written in the books of a company');
+  if (!e.legalEntityId)
+    throw new ConflictException('An entry is written in the books of a company');
   const day = e.journalDate.toISOString().slice(0, 10);
   try {
     const n = await nextNumber(tx, e.legalEntityId, day);
@@ -231,7 +241,10 @@ export async function postJournal(tx: Db, input: DoorInput) {
   if (input.eventKey) {
     // One key, one entry: the second caller waits here for the first, then finds it.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.eventKey}, 0))`;
-    const first = await tx.journalEntry.findUnique({ where: { eventKey: input.eventKey }, include });
+    const first = await tx.journalEntry.findUnique({
+      where: { eventKey: input.eventKey },
+      include,
+    });
     if (first) return { entry: first, again: true };
   }
   const totals = checkLines(input);
@@ -242,7 +255,10 @@ export async function postJournal(tx: Db, input: DoorInput) {
     return asRefusal(err);
   }
   if (input.status === 'DRAFT') {
-    return { entry: await tx.journalEntry.findUniqueOrThrow({ where: { id }, include }), again: false };
+    return {
+      entry: await tx.journalEntry.findUniqueOrThrow({ where: { id }, include }),
+      again: false,
+    };
   }
   const entry = await postDraft(tx, id, { postedById: input.makerId });
   return { entry, again: false };
@@ -257,12 +273,17 @@ export async function reverseJournal(
   originalId: string,
   opts: { date: string; makerId: string | null; reason?: string | null; eventKey?: string | null },
 ) {
-  const o = await tx.journalEntry.findUnique({ where: { id: originalId }, include: { lines: { orderBy: { lineNo: 'asc' } } } });
+  const o = await tx.journalEntry.findUnique({
+    where: { id: originalId },
+    include: { lines: { orderBy: { lineNo: 'asc' } } },
+  });
   if (!o) throw new NotFoundException('No such entry');
   if (o.status !== 'POSTED') throw new ConflictException('Only a posted entry is turned back');
-  if (!o.legalEntityId) throw new ConflictException('An entry outside the books of a company is not turned back here');
+  if (!o.legalEntityId)
+    throw new ConflictException('An entry outside the books of a company is not turned back here');
   const already = await tx.journalEntry.findFirst({ where: { reversedFromId: originalId } });
-  if (already) throw new ConflictException(`This entry was turned back already, by ${already.journalNumber}`);
+  if (already)
+    throw new ConflictException(`This entry was turned back already, by ${already.journalNumber}`);
   return postJournal(tx, {
     orgId: o.orgId,
     legalEntityId: o.legalEntityId,

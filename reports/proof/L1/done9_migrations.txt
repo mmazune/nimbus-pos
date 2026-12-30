@@ -1,0 +1,70 @@
+== commit 7a1cab5a, 2026-12-30T21:36:26Z
+== existing migrations edited since the base (git diff --diff-filter=M dca8f0d9 -- packages/db/prisma/migrations):
+(empty above = none)
+== migrations L1 added:
+packages/db/prisma/migrations/20261230100000_l1_part0_day_tax_and_change_log/migration.sql
+packages/db/prisma/migrations/20261230110000_l1_part1_the_chart/migration.sql
+packages/db/prisma/migrations/20261230120000_l1_part2_years_and_months/migration.sql
+packages/db/prisma/migrations/20261230130000_l1_part3_the_database_refuses/migration.sql
+packages/db/prisma/migrations/20261230140000_l1_part5_reading/migration.sql
+packages/db/prisma/migrations/20261230150000_l1_part6_the_first_day/migration.sql
+packages/db/prisma/migrations/20261230160000_l1_part7_who_may/migration.sql
+== migrate deploy on nimbus_event_l1_empty
+loadmaster: #24410 `db-migrate-deploy` resumed its place in line
+loadmaster: #24410 `db-migrate-deploy` started
+89 migrations found in prisma/migrations
+Applying migration `20260821200636_b5_4_d1_posting_error_resolution`
+The following migration(s) have been applied:
+  └─ 20260821200636_b5_4_d1_posting_error_resolution/
+All migrations have been successfully applied.
+loadmaster: #24410 `db-migrate-deploy` passed in 3.7s (exit 0)
+89 migrations finished
+7 L1 migrations finished
+== migrate deploy on nimbus_event_l1_dc2
+loadmaster: #24413 `db-migrate-deploy` started
+89 migrations found in prisma/migrations
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+loadmaster: #24413 `db-migrate-deploy` passed in 1.5s (exit 0)
+89 migrations finished
+7 L1 migrations finished
+== the demo copy after it
+         legal_name          | accounts 
+-----------------------------+----------
+ Nimbus Restaurant Group LLC |      223
+ Tapas Downtown Ltd          |      223
+(2 rows)
+
+ old  |         name          | mapped_to | rested 
+------+-----------------------+-----------+--------
+ 1000 | Cash on Hand          | 1020      | t
+ 1010 | Bank Account          | 1210      | t
+ 1200 | Inventory             | 1610      | t
+ 1300 | Accounts Receivable   | 1310      | t
+ 2000 | Accounts Payable      | 2010      | t
+ 2100 | Deposit Liability     | 2210      | t
+ 2200 | Output Tax Payable    | 2110      | t
+ 2300 | Payroll Payable       | 2330      | t
+ 3000 | Owner Equity          | 3010      | t
+ 4000 | Sales Revenue         | 4010      | t
+ 5000 | Cost of Goods Sold    | 5010      | t
+ 5100 | Discounts Given       | 4810      | t
+ 5200 | Input Tax Recoverable | 1510      | t
+(13 rows)
+
+ closed_bills |   total   
+--------------+-----------
+            9 | 598000.00
+(1 row)
+
+ old_entries_outside_books 
+---------------------------
+                         2
+(1 row)
+
+== closed bills on the copy before this run (template)
+ closed_bills |   total   
+--------------+-----------
+            9 | 598000.00
+(1 row)
+

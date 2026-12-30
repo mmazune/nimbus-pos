@@ -57,14 +57,24 @@ export class BooksController {
   /** B-COA-004 */
   @Patch('accounts/:id')
   @Permissions('accounting:accounts:edit')
-  edit(@Param('id') id: string, @Body() dto: EditAccountDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  edit(
+    @Param('id') id: string,
+    @Body() dto: EditAccountDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.chart.edit(user.id, ctxOf(req), id, dto);
   }
 
   /** B-COA-005 */
   @Post('accounts/:id/put-away')
   @Permissions('accounting:accounts:edit')
-  putAway(@Param('id') id: string, @Body() dto: PutAwayDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  putAway(
+    @Param('id') id: string,
+    @Body() dto: PutAwayDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.chart.putAway(user.id, ctxOf(req), id, true, dto.reason);
   }
 
@@ -78,7 +88,12 @@ export class BooksController {
   /** B-COA-006 */
   @Post('accounts/:id/merge')
   @Permissions('accounting:accounts:edit')
-  merge(@Param('id') id: string, @Body() dto: MergeDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  merge(
+    @Param('id') id: string,
+    @Body() dto: MergeDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.journals.merge(user.id, ctxOf(req), id, dto);
   }
 
@@ -108,7 +123,11 @@ export class BooksController {
   /** B-JRN-008 */
   @Post('journals/turning-back')
   @Permissions('pos:accounting:journals:create')
-  turningBack(@Body() dto: CreateJournalEntryDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  turningBack(
+    @Body() dto: CreateJournalEntryDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.journals.turningBack(user.id, ctxOf(req), dto as any);
   }
 
@@ -129,7 +148,11 @@ export class BooksController {
   /** The trial balance on any day, by branch and section. */
   @Get('trial-balance')
   @Permissions('accounting:ledger:read')
-  trialBalance(@Query() q: TrialBalanceQueryDto, @CurrentUser() user: { id: string; permissions?: string[] }, @Req() req: Request) {
+  trialBalance(
+    @Query() q: TrialBalanceQueryDto,
+    @CurrentUser() user: { id: string; permissions?: string[] },
+    @Req() req: Request,
+  ) {
     return this.read.trialBalance(ctxOf(req), canSeePay(user), q);
   }
 
@@ -139,7 +162,12 @@ export class BooksController {
   async checkBalances(@Req() req: Request) {
     const le = await companyOf(this.prisma as any, ctxOf(req));
     const differences = await this.read.compare(le);
-    return { legalEntityId: le, at: new Date().toISOString(), agree: differences.length === 0, differences };
+    return {
+      legalEntityId: le,
+      at: new Date().toISOString(),
+      agree: differences.length === 0,
+      differences,
+    };
   }
 
   // ── Part 6: the first day ──
@@ -148,13 +176,21 @@ export class BooksController {
   @Post('opening-balances')
   @Permissions('accounting:opening:write')
   draftOpening(@Body() dto: OpeningDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
-    return this.opening.draft(user.id, ctxOf(req), { asAt: dto.asAt, rows: dto.rows, source: 'TYPED' });
+    return this.opening.draft(user.id, ctxOf(req), {
+      asAt: dto.asAt,
+      rows: dto.rows,
+      source: 'TYPED',
+    });
   }
 
   /** B-OPN-002: opening balances from a CSV file, with a preview that says what is wrong line by line. */
   @Post('opening-balances/import')
   @Permissions('accounting:opening:write')
-  importOpening(@Body() dto: OpeningCsvDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  importOpening(
+    @Body() dto: OpeningCsvDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.opening.importCsv(user.id, ctxOf(req), dto);
   }
 
@@ -173,7 +209,12 @@ export class BooksController {
 
   @Post('opening-balances/:id/drop')
   @Permissions('accounting:opening:write')
-  dropOpening(@Param('id') id: string, @Body() dto: PutAwayDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  dropOpening(
+    @Param('id') id: string,
+    @Body() dto: PutAwayDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.opening.drop(user.id, ctxOf(req), id, dto.reason);
   }
 
@@ -199,13 +240,23 @@ export class BooksController {
 
   @Post('months/:id/lock')
   @Permissions('accounting:months:lock')
-  lockMonth(@Param('id') id: string, @Body() dto: ReasonDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  lockMonth(
+    @Param('id') id: string,
+    @Body() dto: ReasonDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.periods.lock(user.id, ctxOf(req), id, dto.reason);
   }
 
   @Post('months/:id/reopen-requests')
   @Permissions('accounting:months:reopen')
-  askReopen(@Param('id') id: string, @Body() dto: PutAwayDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+  askReopen(
+    @Param('id') id: string,
+    @Body() dto: PutAwayDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
     return this.periods.askReopen(user.id, ctxOf(req), id, dto.reason);
   }
 

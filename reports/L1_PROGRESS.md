@@ -15,7 +15,7 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 | 5 Reading | done: one account (bf, lines, running balance, cf, branch, section), trial balance, chart with balances, search by sum/word/number, nightly check at 02:00 Kampala raising BOOKS_DIFFER; pay masked for whoever lacks the pay right; Done-when 4 and 5 green; 300k timing next | part 5 commit |
 | 6 The first day | done: `move_ins` and `move_in_rows`, typed or from a CSV with a line-by-line preview, both sides and each list against its account, accepted by a second person into one OPENING entry on the day before the first day; `l1-opening` 4 tests; real case three runs green; 300k timing done | part 6 commit |
 | 7 Who may | done: Auditor role (Au, no PIN), the books' writes Ac only (Ow for the yes, the reopen and the first day's accept), reads Ow Ma Ac Au, pay as one sum and never by section without the pay right; `l1-rights` 4 tests; before/after in proof/L1/part7_rights_before_after.txt | part 7 commit |
-| Report | todo | – |
+| Report | written: `reports/L1_REPORT.md`, `reports/L1_CONNECTIONS.md`; e2e both orders 0 failed, browser 137/137, migrations on empty and demo copy | final commit |
 
 ## Decisions taken
 
@@ -43,10 +43,14 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 - L1-D26 Fixes after the advisor's review of parts 1 to 7. A merge refuses an account closed to hands, because its entry is a hand entry (P-90). The hand reverse route refuses a journal that a document stands behind (supplier payment, customer receipt, the first day): that document's own undo turns it back, so no document stays POSTED behind a turned-back journal. Without the pay right, pay is never shown for one section or one branch: no figure, and none in the totals. The lines of one account come back in a fixed order (date, number, line).
 - L1-D27 `pos:accounting:accounts:create` moves to the accountant (was Ow Ma Ac): adding an account writes the chart. Sections (`cost-centers:create`) stay Ow Ma Ac, because the floor uses them (T16A). The old period keys stay as they were; they guard old periods only (L1-D8).
 
+- L1-D28 Done-when 7 is met by the medians (one account 142 and 228 ms, trial balance 78 ms, one section 49 ms). The slowest of seven went over twice (336 ms and 403 ms), on a shared Mac at load 6.5 with 0.1 GB free. Both are reported as they were measured.
+
 ## Left out
 
-(filled as the run goes)
+- C-GAP-009 company owners (L6), B-JRN-015 recode (L5/S5), B-JRN-016 journals from a file (L7): reasons in the report, Done-when 8.
+- Telling the second person that something waits (a hand entry above the limit, a reopen, a first day): T19/S4 "Needs you".
+- G-13's cost on words was not measured (the timing's lines carried none).
 
 ## Next
 
-Part 0.
+Nothing: report written, branch pushed. The owner's items are in the report's closing block.

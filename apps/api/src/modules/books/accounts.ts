@@ -5,11 +5,17 @@ import { ensureCompany } from '../../common/money/bill-store';
 type Db = Prisma.TransactionClient;
 
 /** The company a document of the organisation posts in: its branch's company, or the organisation's only one. */
-export async function companyForDocument(db: Db, orgId: string, branchId?: string | null): Promise<string> {
+export async function companyForDocument(
+  db: Db,
+  orgId: string,
+  branchId?: string | null,
+): Promise<string> {
   if (branchId) return ensureCompany(db, orgId, branchId);
   const all = await db.legalEntity.findMany({ where: { orgId }, select: { id: true }, take: 2 });
   if (all.length === 1) return all[0].id;
-  throw new ConflictException('This paper names no branch, and its organisation has no single company to post in');
+  throw new ConflictException(
+    'This paper names no branch, and its organisation has no single company to post in',
+  );
 }
 
 /** An account of the company's chart by its number (2010, 1210 …). */
@@ -24,7 +30,11 @@ export async function chartAccount(db: Db, legalEntityId: string, code: string):
  * money in the MTN wallet, anything else through the bank. The rule key says which line of the
  * rule it is.
  */
-export async function moneyPlaceFor(db: Db, legalEntityId: string, method: string | null | undefined) {
+export async function moneyPlaceFor(
+  db: Db,
+  legalEntityId: string,
+  method: string | null | undefined,
+) {
   const m = (method ?? '').toUpperCase();
   if (m === 'CASH') return { accountId: await chartAccount(db, legalEntityId, '1020'), rule: 'a' };
   if (m === 'MOMO' || m === 'MOBILE_MONEY' || m === 'MTN' || m === 'MOBILE') {
@@ -35,6 +45,9 @@ export async function moneyPlaceFor(db: Db, legalEntityId: string, method: strin
 
 /** The company's home currency: a paper in another currency waits for its rate (L4). */
 export async function homeCurrency(db: Db, legalEntityId: string): Promise<string> {
-  const le = await db.legalEntity.findUniqueOrThrow({ where: { id: legalEntityId }, select: { homeCurrency: true } });
+  const le = await db.legalEntity.findUniqueOrThrow({
+    where: { id: legalEntityId },
+    select: { homeCurrency: true },
+  });
   return le.homeCurrency;
 }

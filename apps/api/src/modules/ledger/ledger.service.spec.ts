@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { LedgerService } from './ledger.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
@@ -37,37 +37,7 @@ jest.mock('../../common/numbering/allocate', () => {
 
 const ctx = { branchId: 'branch-1', organizationId: 'org-1' };
 
-const mockAccount = {
-  id: 'acct-1',
-  orgId: 'org-1',
-  code: '1000',
-  name: 'Cash on Hand',
-  status: 'ACTIVE',
-};
-
-const mockAccount2 = {
-  id: 'acct-2',
-  orgId: 'org-1',
-  code: '4000',
-  name: 'Sales Revenue',
-  status: 'ACTIVE',
-};
-
-const _mockCostCenter = {
-  id: 'cc-1',
-  orgId: 'org-1',
-  code: 'MAIN',
-  name: 'Main Branch',
-  active: true,
-};
-
-const mockFiscalPeriod = {
-  id: 'fp-1',
-  orgId: 'org-1',
-  name: '2024-Q1',
-  status: 'OPEN',
-};
-
+// L1: the account, period and source-map fixtures served the removed writer tests.
 const mockJournal = {
   id: 'journal-1',
   orgId: 'org-1',
@@ -112,17 +82,6 @@ const mockJournal = {
       account: { id: 'acct-2', code: '4000', name: 'Sales Revenue' },
     },
   ],
-};
-
-const mockPostingSourceMap = {
-  id: 'psm-1',
-  orgId: 'org-1',
-  sourceKey: 'ORDER_REVENUE',
-  debitAccountId: 'acct-1',
-  creditAccountId: 'acct-2',
-  active: true,
-  debitAccount: { id: 'acct-1', code: '1000', name: 'Cash on Hand' },
-  creditAccount: { id: 'acct-2', code: '4000', name: 'Sales Revenue' },
 };
 
 describe('LedgerService', () => {
@@ -183,10 +142,10 @@ describe('LedgerService', () => {
 
     service = module.get<LedgerService>(LedgerService);
   });
+
   // L1 part 4: createJournal, reverseJournal and replayPosting are gone from this service.
   // Every entry is written by the one door (modules/books/journal-door.ts); its tests run on a
-  // real database: test/l1-door.e2e-spec.ts (numbers, keys, turning back) and test/l1-guards.e2e-spec.ts.
-
+  // real database: test/l1-door.e2e-spec.ts and test/l1-guards.e2e-spec.ts.
 
   // ── listJournals ──
 

@@ -19,7 +19,9 @@ export class BooksChartService {
 
   private async account(ctx: BooksCtx, id: string) {
     const le = await companyOf(this.prisma as unknown as Prisma.TransactionClient, ctx);
-    const a = await this.prisma.account.findFirst({ where: { id, orgId: ctx.organizationId, legalEntityId: le } });
+    const a = await this.prisma.account.findFirst({
+      where: { id, orgId: ctx.organizationId, legalEntityId: le },
+    });
     if (!a) throw new NotFoundException('No such account in the books of this company');
     return a;
   }
@@ -45,11 +47,18 @@ export class BooksChartService {
     userId: string,
     ctx: BooksCtx,
     id: string,
-    dto: { name?: string; formalName?: string; parentAccountId?: string | null; notes?: string; accountType?: string },
+    dto: {
+      name?: string;
+      formalName?: string;
+      parentAccountId?: string | null;
+      notes?: string;
+      accountType?: string;
+    },
   ) {
     const a = await this.account(ctx, id);
     if (dto.parentAccountId) {
-      if (dto.parentAccountId === id) throw new BadRequestException('An account cannot sit under itself');
+      if (dto.parentAccountId === id)
+        throw new BadRequestException('An account cannot sit under itself');
       const p = await this.prisma.account.findFirst({
         where: { id: dto.parentAccountId, legalEntityId: a.legalEntityId },
       });
@@ -75,8 +84,18 @@ export class BooksChartService {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
         code: a.code,
-        before: { name: a.name, formalName: a.formalName, parentAccountId: a.parentAccountId, accountType: a.accountType },
-        after: { name: updated.name, formalName: updated.formalName, parentAccountId: updated.parentAccountId, accountType: updated.accountType },
+        before: {
+          name: a.name,
+          formalName: a.formalName,
+          parentAccountId: a.parentAccountId,
+          accountType: a.accountType,
+        },
+        after: {
+          name: updated.name,
+          formalName: updated.formalName,
+          parentAccountId: updated.parentAccountId,
+          accountType: updated.accountType,
+        },
       },
     });
     return updated;
@@ -86,7 +105,9 @@ export class BooksChartService {
   async putAway(userId: string, ctx: BooksCtx, id: string, away: boolean, reason?: string) {
     const a = await this.account(ctx, id);
     if (!away && a.mergedIntoId) {
-      throw new BadRequestException('A merged account stays put away: its lines are read under the account it was merged into');
+      throw new BadRequestException(
+        'A merged account stays put away: its lines are read under the account it was merged into',
+      );
     }
     if (away && !reason?.trim()) throw new BadRequestException('Say why it is put away');
     const updated = await this.prisma.account.update({
@@ -98,7 +119,12 @@ export class BooksChartService {
       actorUserId: userId,
       entityType: 'Account',
       entityId: id,
-      metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, code: a.code, reason: reason?.trim() ?? null },
+      metadata: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        code: a.code,
+        reason: reason?.trim() ?? null,
+      },
     });
     return updated;
   }

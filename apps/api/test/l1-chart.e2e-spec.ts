@@ -46,7 +46,13 @@ describe('Part 1: every company has the chart from birth', () => {
     expect(accts).toHaveLength(223);
     const by = (k: (a: (typeof accts)[number]) => string) =>
       accts.reduce<Record<string, number>>((m, a) => ((m[k(a)] = (m[k(a)] ?? 0) + 1), m), {});
-    expect(by((a) => a.accountType)).toEqual({ ASSET: 70, LIABILITY: 35, EQUITY: 7, REVENUE: 25, EXPENSE: 86 });
+    expect(by((a) => a.accountType)).toEqual({
+      ASSET: 70,
+      LIABILITY: 35,
+      EQUITY: 7,
+      REVENUE: 25,
+      EXPENSE: 86,
+    });
     expect(by((a) => String(a.normalSide))).toEqual({ DEBIT: 150, CREDIT: 73 });
     // 156 of the CSV's 222 are "system only"; 6325 is open to the accountant.
     expect(accts.filter((a) => !a.allowManualPosting)).toHaveLength(156);
@@ -58,7 +64,10 @@ describe('Part 1: every company has the chart from birth', () => {
       allowManualPosting: true,
     });
     // 1919 is an asset that grows on the credit side: stored, not guessed.
-    expect(accts.find((a) => a.code === '1919')).toMatchObject({ accountType: 'ASSET', normalSide: 'CREDIT' });
+    expect(accts.find((a) => a.code === '1919')).toMatchObject({
+      accountType: 'ASSET',
+      normalSide: 'CREDIT',
+    });
     // The sub-ledger, the statement lines and the tax key travel with it.
     expect(accts.find((a) => a.code === '2010')).toMatchObject({
       subLedger: 'Supplier',
@@ -68,7 +77,9 @@ describe('Part 1: every company has the chart from birth', () => {
     });
     const food = accts.find((a) => a.code === '4010')!;
     expect(food.taxKey).toBe('OUT18');
-    const std = await w.prisma.taxCode.findFirstOrThrow({ where: { legalEntityId: le, code: 'OUT-STD' } });
+    const std = await w.prisma.taxCode.findFirstOrThrow({
+      where: { legalEntityId: le, code: 'OUT-STD' },
+    });
     expect(food.defaultTaxCodeId).toBe(std.id);
     expect(food.statutoryLine).toBe('Revenue');
   });
@@ -79,10 +90,16 @@ describe('Part 1: every company has the chart from birth', () => {
     await w.prisma.$executeRaw`
       INSERT INTO legal_entities (id, org_id, legal_name, updated_at) VALUES (${id}, ${o.orgId}, 'Raw Company Ltd', CURRENT_TIMESTAMP)`;
     expect(await w.prisma.account.count({ where: { legalEntityId: id } })).toBe(223);
-    const again = await w.prisma.$queryRaw<{ n: number }[]>`SELECT l1_chart_for_company(${id}) AS n`;
+    const again = await w.prisma.$queryRaw<
+      { n: number }[]
+    >`SELECT l1_chart_for_company(${id}) AS n`;
     expect(Number(again[0].n)).toBe(0);
     // Through the route, for the company behind the request's branch.
-    const r = await w.http().post('/api/accounting/accounts/ready-list').set(v.as(accountant.token)).send({});
+    const r = await w
+      .http()
+      .post('/api/accounting/accounts/ready-list')
+      .set(v.as(accountant.token))
+      .send({});
     expect(r.status).toBe(201);
     expect(r.body).toMatchObject({ added: 0, accounts: expect.any(Number) });
     expect(r.body.accounts).toBeGreaterThanOrEqual(223);
@@ -97,7 +114,9 @@ describe('Part 1: every company has the chart from birth', () => {
       data: { orgId: o.orgId, code: '1200', name: 'Our own meaning', accountType: 'ASSET' },
     });
     const le = await ensureCompany(w.prisma as any, o.orgId, o.branchId);
-    const bank = await w.prisma.account.findFirstOrThrow({ where: { legalEntityId: le, code: '1210' } });
+    const bank = await w.prisma.account.findFirstOrThrow({
+      where: { legalEntityId: le, code: '1210' },
+    });
     const mapped = await w.prisma.account.findUniqueOrThrow({ where: { id: old.id } });
     expect(mapped.mergedIntoId).toBe(bank.id);
     expect(mapped.archivedAt).not.toBeNull();
@@ -111,9 +130,17 @@ describe('Part 1: every company has the chart from birth', () => {
 describe('Part 1: renamed or rested, never deleted; the type frozen once it has a line', () => {
   it('the accountant renames and moves an account; the manager may not', async () => {
     const le = await ensureCompany(w.prisma as any, w.orgId, v.B);
-    const a = await w.prisma.account.findFirstOrThrow({ where: { legalEntityId: le, code: '6998' } });
-    const parent = await w.prisma.account.findFirstOrThrow({ where: { legalEntityId: le, code: '6990' } });
-    const no = await w.http().patch(`/api/accounting/accounts/${a.id}`).set(v.as(manager.token)).send({ name: 'x' });
+    const a = await w.prisma.account.findFirstOrThrow({
+      where: { legalEntityId: le, code: '6998' },
+    });
+    const parent = await w.prisma.account.findFirstOrThrow({
+      where: { legalEntityId: le, code: '6990' },
+    });
+    const no = await w
+      .http()
+      .patch(`/api/accounting/accounts/${a.id}`)
+      .set(v.as(manager.token))
+      .send({ name: 'x' });
     expect(no.status).toBe(403);
     const r = await w
       .http()
@@ -137,20 +164,42 @@ describe('Part 1: renamed or rested, never deleted; the type frozen once it has 
 
   it('put away and brought back; a reason is needed', async () => {
     const le = await ensureCompany(w.prisma as any, w.orgId, v.B);
-    const a = await w.prisma.account.findFirstOrThrow({ where: { legalEntityId: le, code: '6995' } });
-    expect((await w.http().post(`/api/accounting/accounts/${a.id}/put-away`).set(v.as(accountant.token)).send({})).status).toBe(400);
-    const away = await w.http().post(`/api/accounting/accounts/${a.id}/put-away`).set(v.as(accountant.token)).send({ reason: 'We give nothing to charity' });
+    const a = await w.prisma.account.findFirstOrThrow({
+      where: { legalEntityId: le, code: '6995' },
+    });
+    expect(
+      (
+        await w
+          .http()
+          .post(`/api/accounting/accounts/${a.id}/put-away`)
+          .set(v.as(accountant.token))
+          .send({})
+      ).status,
+    ).toBe(400);
+    const away = await w
+      .http()
+      .post(`/api/accounting/accounts/${a.id}/put-away`)
+      .set(v.as(accountant.token))
+      .send({ reason: 'We give nothing to charity' });
     expect(away.status).toBe(201);
     expect(away.body.archivedAt).not.toBeNull();
-    const again = await w.http().post(`/api/accounting/accounts/${a.id}/bring-back`).set(v.as(accountant.token)).send({});
+    const again = await w
+      .http()
+      .post(`/api/accounting/accounts/${a.id}/bring-back`)
+      .set(v.as(accountant.token))
+      .send({});
     expect(again.status).toBe(201);
     expect(again.body.archivedAt).toBeNull();
   });
 
   it('with a line: its type and number cannot change and it cannot be deleted (raw SQL, rolled back)', async () => {
     const le = await ensureCompany(w.prisma as any, w.orgId, v.B);
-    const a = await w.prisma.account.findFirstOrThrow({ where: { legalEntityId: le, code: '6830' } });
-    const b = await w.prisma.account.findFirstOrThrow({ where: { legalEntityId: le, code: '6820' } });
+    const a = await w.prisma.account.findFirstOrThrow({
+      where: { legalEntityId: le, code: '6830' },
+    });
+    const b = await w.prisma.account.findFirstOrThrow({
+      where: { legalEntityId: le, code: '6820' },
+    });
     const tryIt = async (sql: string) => {
       try {
         await w.prisma.$transaction(async (tx) => {
@@ -176,11 +225,17 @@ describe('Part 1: renamed or rested, never deleted; the type frozen once it has 
         return String(e.message);
       }
     };
-    expect(await tryIt(`UPDATE accounts SET account_type = 'ASSET' WHERE id = '${a.id}'`)).toMatch(/type cannot change/);
-    expect(await tryIt(`UPDATE accounts SET code = '6831' WHERE id = '${a.id}'`)).toMatch(/number cannot change/);
+    expect(await tryIt(`UPDATE accounts SET account_type = 'ASSET' WHERE id = '${a.id}'`)).toMatch(
+      /type cannot change/,
+    );
+    expect(await tryIt(`UPDATE accounts SET code = '6831' WHERE id = '${a.id}'`)).toMatch(
+      /number cannot change/,
+    );
     expect(await tryIt(`DELETE FROM accounts WHERE id = '${a.id}'`)).toMatch(/never deleted/);
     // Without a line, a renamed type is fine (and rolled back here).
-    const free = await w.prisma.account.findFirstOrThrow({ where: { legalEntityId: le, code: '6991' } });
+    const free = await w.prisma.account.findFirstOrThrow({
+      where: { legalEntityId: le, code: '6991' },
+    });
     await expect(
       w.prisma.$transaction(async (tx) => {
         await tx.$executeRaw`UPDATE accounts SET account_type = 'EXPENSE' WHERE id = ${free.id}`;

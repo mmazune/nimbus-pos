@@ -1,4 +1,11 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
@@ -15,7 +22,11 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const PAY_RIGHT = 'pos:hr:compensation:read';
 
 /** Pay accounts: what pay costs (subtype Staff) and what is owed on pay (sub-ledger Payroll). */
-export function payGroupOf(a: { accountType: string; subtype: string | null; subLedger: string | null }): 'cost' | 'owed' | null {
+export function payGroupOf(a: {
+  accountType: string;
+  subtype: string | null;
+  subLedger: string | null;
+}): 'cost' | 'owed' | null {
   if (a.accountType === 'EXPENSE' && a.subtype === 'Staff') return 'cost';
   if (a.subLedger === 'Payroll') return 'owed';
   return null;
@@ -30,7 +41,9 @@ export function maskPay<T extends { lines?: any[] }>(entry: T, canSeePay: boolea
   return {
     ...entry,
     lines: entry.lines.map((l) =>
-      l.account && payGroupOf(l.account) ? { ...l, amount: null, description: null, payMasked: true } : l,
+      l.account && payGroupOf(l.account)
+        ? { ...l, amount: null, description: null, payMasked: true }
+        : l,
     ),
   };
 }
@@ -67,20 +80,30 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
     ctx: BooksCtx,
     canSeePay: boolean,
     accountId: string,
-    q: { from?: string; to?: string; branchId?: string; costCenterId?: string; skip?: number; take?: number },
+    q: {
+      from?: string;
+      to?: string;
+      branchId?: string;
+      costCenterId?: string;
+      skip?: number;
+      take?: number;
+    },
   ) {
     const le = await companyOf(this.db(), ctx);
     const a = await this.prisma.account.findFirst({ where: { id: accountId, legalEntityId: le } });
     if (!a) throw new NotFoundException('No such account in the books of this company');
     const from = q.from ?? '1900-01-01';
     const to = q.to ?? kampalaToday();
-    if (!DAY.test(from) || !DAY.test(to)) throw new BadRequestException('Days are written 2026-11-05');
+    if (!DAY.test(from) || !DAY.test(to))
+      throw new BadRequestException('Days are written 2026-11-05');
     if (from > to) throw new BadRequestException('The first day comes before the last');
     const take = Math.min(Math.max(Number(q.take ?? 200), 1), 1000);
     const skip = Math.max(Number(q.skip ?? 0), 0);
     const br = q.branchId ?? null;
     const cc = q.costCenterId ?? null;
-    const sums = await this.prisma.$queryRaw<{ bd: string; bc: string; pd: string; pc: string; n: bigint }[]>`
+    const sums = await this.prisma.$queryRaw<
+      { bd: string; bc: string; pd: string; pc: string; n: bigint }[]
+    >`
       SELECT COALESCE(sum(debit) FILTER (WHERE day < ${from}::date), 0)::text AS bd,
              COALESCE(sum(credit) FILTER (WHERE day < ${from}::date), 0)::text AS bc,
              COALESCE(sum(debit) FILTER (WHERE day >= ${from}::date), 0)::text AS pd,
@@ -98,7 +121,13 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
     // One section's or one branch's pay may be fewer than three people's: no figure at all.
     if (masked && (br || cc)) {
       return {
-        account: { id: a.id, code: a.code, name: a.name, accountType: a.accountType, normalSide: a.normalSide },
+        account: {
+          id: a.id,
+          code: a.code,
+          name: a.name,
+          accountType: a.accountType,
+          normalSide: a.normalSide,
+        },
         from,
         to,
         branchId: br,
@@ -109,7 +138,8 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
         carriedForward: null,
         lineCount: null,
         masked: true,
-        maskedWhy: 'Pay is shown for the whole company only, as one sum, to whoever does not hold the pay right',
+        maskedWhy:
+          'Pay is shown for the whole company only, as one sum, to whoever does not hold the pay right',
         skip,
         take,
         lines: [],
@@ -133,7 +163,13 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
         OFFSET ${skip} LIMIT ${take}`;
     }
     return {
-      account: { id: a.id, code: a.code, name: a.name, accountType: a.accountType, normalSide: a.normalSide },
+      account: {
+        id: a.id,
+        code: a.code,
+        name: a.name,
+        accountType: a.accountType,
+        normalSide: a.normalSide,
+      },
       from,
       to,
       branchId: br,
@@ -153,18 +189,36 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
 
   // ── The trial balance ──
 
-  async trialBalance(ctx: BooksCtx, canSeePay: boolean, q: { asAt?: string; branchId?: string; costCenterId?: string }) {
+  async trialBalance(
+    ctx: BooksCtx,
+    canSeePay: boolean,
+    q: { asAt?: string; branchId?: string; costCenterId?: string },
+  ) {
     const le = await companyOf(this.db(), ctx);
     return this.trialBalanceOf(le, canSeePay, q);
   }
 
-  async trialBalanceOf(le: string, canSeePay: boolean, q: { asAt?: string; branchId?: string; costCenterId?: string }) {
+  async trialBalanceOf(
+    le: string,
+    canSeePay: boolean,
+    q: { asAt?: string; branchId?: string; costCenterId?: string },
+  ) {
     const asAt = q.asAt ?? kampalaToday();
     if (!DAY.test(asAt)) throw new BadRequestException('A day is written 2026-11-05');
     const br = q.branchId ?? null;
     const cc = q.costCenterId ?? null;
     const rows = await this.prisma.$queryRaw<
-      { id: string; code: string; name: string; accountType: string; normalSide: string | null; subtype: string | null; subLedger: string | null; d: string; c: string }[]
+      {
+        id: string;
+        code: string;
+        name: string;
+        accountType: string;
+        normalSide: string | null;
+        subtype: string | null;
+        subLedger: string | null;
+        d: string;
+        c: string;
+      }[]
     >`
       SELECT a.id, a.code, a.name, a.account_type::text AS "accountType", a.normal_side::text AS "normalSide",
              a.subtype, a.sub_ledger AS "subLedger", sum(b.debit)::text AS d, sum(b.credit)::text AS c
@@ -173,9 +227,20 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
          AND (${br}::text IS NULL OR b.branch_id = ${br}) AND (${cc}::text IS NULL OR b.cost_center_id = ${cc})
        GROUP BY a.id, a.code, a.name, a.account_type, a.normal_side, a.subtype, a.sub_ledger
        ORDER BY a.code`;
-    type Line = { accountId: string | null; code: string; name: string; accountType: string; debit: string; credit: string; balance: string };
+    type Line = {
+      accountId: string | null;
+      code: string;
+      name: string;
+      accountType: string;
+      debit: string;
+      credit: string;
+      balance: string;
+    };
     const lines: Line[] = [];
-    const pay = { cost: { d: new Decimal(0), c: new Decimal(0) }, owed: { d: new Decimal(0), c: new Decimal(0) } };
+    const pay = {
+      cost: { d: new Decimal(0), c: new Decimal(0) },
+      owed: { d: new Decimal(0), c: new Decimal(0) },
+    };
     let totalD = new Decimal(0);
     let totalC = new Decimal(0);
     for (const r of rows) {
@@ -259,7 +324,12 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
         const masked = !canSeePay && payGroupOf(a) !== null;
         return {
           ...a,
-          balance: masked || !s ? (masked ? null : '0.00') : sensed(a.normalSide, new Decimal(s.d), new Decimal(s.c)).toFixed(2),
+          balance:
+            masked || !s
+              ? masked
+                ? null
+                : '0.00'
+              : sensed(a.normalSide, new Decimal(s.d), new Decimal(s.c)).toFixed(2),
           balanceMasked: masked,
         };
       }),
@@ -275,7 +345,17 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
   async compare(le?: string) {
     const only = le ?? null;
     const diffs = await this.prisma.$queryRaw<
-      { legalEntityId: string; accountId: string; day: string; branchId: string | null; costCenterId: string | null; keptDebit: string; keptCredit: string; linesDebit: string; linesCredit: string }[]
+      {
+        legalEntityId: string;
+        accountId: string;
+        day: string;
+        branchId: string | null;
+        costCenterId: string | null;
+        keptDebit: string;
+        keptCredit: string;
+        linesDebit: string;
+        linesCredit: string;
+      }[]
     >`
       WITH l AS (
         SELECT e.legal_entity_id, l.account_id, e.journal_date AS day, l.branch_id, l.cost_center_id,
@@ -312,22 +392,34 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
         const d = await this.compare(c.id);
         out.push({ legalEntityId: c.id, differences: d.length });
         if (d.length) {
-          const branch = await this.prisma.branch.findFirst({ where: { legalEntityId: c.id }, select: { id: true } });
+          const branch = await this.prisma.branch.findFirst({
+            where: { legalEntityId: c.id },
+            select: { id: true },
+          });
           if (branch) {
-            await this.alerts.raise(this.db(), { organizationId: c.orgId, branchId: branch.id } as any, {
-              kind: 'BOOKS_DIFFER',
-              subjectType: 'LegalEntity',
-              subjectId: c.id,
-              summary: `The kept balances and the lines differ in ${d.length} place(s); the books need a look`,
-              payload: { first: d.slice(0, 5) },
-            } as any);
+            await this.alerts.raise(
+              this.db(),
+              { organizationId: c.orgId, branchId: branch.id } as any,
+              {
+                kind: 'BOOKS_DIFFER',
+                subjectType: 'LegalEntity',
+                subjectId: c.id,
+                summary: `The kept balances and the lines differ in ${d.length} place(s); the books need a look`,
+                payload: { first: d.slice(0, 5) },
+              } as any,
+            );
           }
           await this.audit.log({
             action: 'BOOKS_BALANCES_DIFFER',
             actorUserId: byUserId,
             entityType: 'LegalEntity',
             entityId: c.id,
-            metadata: { orgId: c.orgId, branchId: branch?.id ?? null, differences: d.length, first: d.slice(0, 5) },
+            metadata: {
+              orgId: c.orgId,
+              branchId: branch?.id ?? null,
+              differences: d.length,
+              first: d.slice(0, 5),
+            },
           } as any);
         }
       } catch (e) {
@@ -335,7 +427,11 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
         this.log.error(`check of ${c.id} failed: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
-    return { at: new Date().toISOString(), companies: out, differ: out.filter((o) => o.differences > 0).length };
+    return {
+      at: new Date().toISOString(),
+      companies: out,
+      differ: out.filter((o) => o.differences > 0).length,
+    };
   }
 
   /** The check runs every night at 02:00 Kampala, while this process lives. */
@@ -344,7 +440,8 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
     const schedule = () => {
       const now = Date.now();
       const k = new Date(now + 3 * 3600_000);
-      let next = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), 2, 0, 0) - 3 * 3600_000;
+      let next =
+        Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), 2, 0, 0) - 3 * 3600_000;
       if (next <= now) next += 24 * 3600_000;
       this.timer = setTimeout(async () => {
         try {
