@@ -1,4 +1,19 @@
-import { IsBoolean, IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export enum BooksAccountType {
@@ -33,6 +48,63 @@ export class EditAccountDto {
   @IsOptional()
   @IsEnum(BooksAccountType)
   accountType?: BooksAccountType;
+}
+
+/** One line of the first day. Checked by the service line by line (it says what is wrong, it does not refuse). */
+export class OpeningRowDto {
+  @IsOptional()
+  @IsString()
+  kind?: 'BALANCE' | 'OPEN_SUPPLIER_INVOICE' | 'OPEN_CUSTOMER_INVOICE';
+
+  @IsOptional()
+  @IsString()
+  account?: string;
+
+  @IsOptional()
+  @IsString()
+  side?: string;
+
+  @IsOptional()
+  @IsString()
+  amount?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  party?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reference?: string;
+}
+
+export class OpeningDto {
+  /** The day the figures stand on: the day before the books' first day. */
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  asAt!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(5000)
+  @ValidateNested({ each: true })
+  @Type(() => OpeningRowDto)
+  rows!: OpeningRowDto[];
+}
+
+export class OpeningCsvDto {
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  asAt!: string;
+
+  /** The file's text: a head line kind,account,side,amount,party,reference, then one line each. */
+  @IsString()
+  @MaxLength(2_000_000)
+  csv!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  fileName?: string;
 }
 
 export class LedgerQueryDto {

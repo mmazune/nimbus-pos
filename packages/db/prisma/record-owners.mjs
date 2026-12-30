@@ -48,6 +48,8 @@ export const OWNERS = [
   ['FiscalYear', 'cloud', "a company's year; the journal's numbers run per year"],
   ['PeriodEvent', 'cloud', 'what happened to a month, append-only'],
   ['AccountBalance', 'cloud', 'balances kept by the door beside the lines, checked every night'],
+  ['MoveIn', 'cloud', 'the first day of the books: a draft until a second person accepts it'],
+  ['MoveInRow', 'cloud', 'one line of the first day, with what is wrong with it'],
   ['JournalCounter', 'cloud', "the run of numbers of a company's year: two branches share one run"],
   // branches-in-a-group
   ['FranchiseRanking', 'cloud', 'group reports'],

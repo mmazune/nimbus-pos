@@ -186,6 +186,41 @@ describe('Part 4: turning back, the owner\'s yes, and nobody else writes', () =>
   });
 });
 
+describe('B-COA-006: merging two accounts that mean the same', () => {
+  it('moves the balance by one entry, leaves the old lines where they are, and rests the old account', async () => {
+    const put = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({
+      journalDate: '2032-05-03',
+      description: 'Napkins booked as cleaning',
+      lines: [
+        { accountId: acct['6330'], direction: 'DEBIT', amount: '45000' },
+        { accountId: acct['6820'], direction: 'CREDIT', amount: '45000' },
+      ],
+    });
+    expect(put.status).toBe(201);
+    const oldLines = await w.prisma.journalLine.count({ where: { accountId: acct['6330'] } });
+    expect((await w.http().post(`/api/accounting/accounts/${acct['6330']}/merge`).set(v.as(accountant.token)).send({ intoId: acct['6325'] })).status).toBe(400);
+    const m = await w.http().post(`/api/accounting/accounts/${acct['6330']}/merge`).set(v.as(accountant.token)).send({ intoId: acct['6325'], sure: true });
+    expect(m.status).toBe(201);
+    expect(m.body.merged).toMatchObject({ mergedIntoId: acct['6325'] });
+    expect(m.body.merged.archivedAt).not.toBeNull();
+    const net = (await w.prisma.$queryRaw<{ n: string }[]>`
+      SELECT COALESCE(sum(debit) - sum(credit), 0)::text AS n FROM account_balances WHERE account_id = ${acct['6330']}`)[0].n;
+    expect(Number(net)).toBe(0);
+    expect(await w.prisma.journalLine.count({ where: { accountId: acct['6330'] } })).toBe(oldLines + 1);
+    // It takes no more lines.
+    const after = await w.http().post('/api/accounting/journals').set(v.as(accountant.token)).send({
+      journalDate: '2032-05-04',
+      description: 'Into the merged account',
+      lines: [
+        { accountId: acct['6330'], direction: 'DEBIT', amount: '1000' },
+        { accountId: acct['6820'], direction: 'CREDIT', amount: '1000' },
+      ],
+    });
+    expect(after.status).toBe(409);
+    expect(after.body.message).toMatch(/G-4: account 6330 is put away/);
+  });
+});
+
 describe('Part 4: a document whose posting is refused is not marked as posted', () => {
   it('a customer receipt dated in a locked month stays PENDING with no journal; in an open month it posts', async () => {
     const acc = await w.http().post('/api/accounting/ar/accounts').set(v.as(accountant.token)).send({ name: `L1 Fictional Client ${w.run}`, code: `L1-C-${w.run}`, type: 'CORPORATE' });

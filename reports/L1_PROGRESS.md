@@ -13,7 +13,7 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 | 3 The database refuses | done: G-1 (deferred constraint triggers), G-2, G-3 (fills the month from the date, refuses locked, before the first day, no company), G-4, G-5, G-10, G-12, G-13 in migration 20261230130000; `l1-guards` 12 tests, each guard red when dropped | parts 3+4 commit |
 | 4 One door | done: `journal-door.ts` (postJournal, postDraft, reverseJournal); hand entries, owner's yes above 5,000,000, copy, turning back, merge; AP and AR post through it with their POSTED in the same transaction; the seed writes no journal; `l1-door` 7 tests | parts 3+4 commit |
 | 5 Reading | done: one account (bf, lines, running balance, cf, branch, section), trial balance, chart with balances, search by sum/word/number, nightly check at 02:00 Kampala raising BOOKS_DIFFER; pay masked for whoever lacks the pay right; Done-when 4 and 5 green; 300k timing next | part 5 commit |
-| 6 The first day | todo | – |
+| 6 The first day | done: `move_ins` and `move_in_rows`, typed or from a CSV with a line-by-line preview, both sides and each list against its account, accepted by a second person into one OPENING entry on the day before the first day; `l1-opening` 4 tests; real case three runs green; 300k timing done | part 6 commit |
 | 7 Who may | todo | – |
 | Report | todo | – |
 

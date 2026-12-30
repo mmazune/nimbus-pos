@@ -445,6 +445,71 @@ model AccountBalance {
     @@map("account_balances")
 }
 
+enum MoveInSource {
+    TYPED
+    FILE
+    API
+}
+
+enum MoveInState {
+    DRAFT
+    ACCEPTED
+    DROPPED
+}
+
+enum MoveInRowKind {
+    BALANCE
+    OPEN_SUPPLIER_INVOICE
+    OPEN_CUSTOMER_INVOICE
+}
+
+/// L1 part 6: the first day. Opening figures typed or read from a file, a draft until a second
+/// person accepts it (never the maker, G-10). Accepting posts ONE opening entry (P-82) on the day
+/// before the first day of the books. One accepted opening per company.
+model MoveIn {
+    id            String       @id @default(cuid())
+    orgId         String       @map("org_id")
+    legalEntityId String       @map("legal_entity_id")
+    source        MoveInSource
+    /// The day the figures stand on: the day before the books' first day.
+    asAt          DateTime     @map("as_at") @db.Date
+    state         MoveInState  @default(DRAFT)
+    makerId       String       @map("maker_id")
+    acceptedById  String?      @map("accepted_by_id")
+    acceptedAt    DateTime?    @map("accepted_at")
+    droppedWhy    String?      @map("dropped_why")
+    journalEntryId String?     @unique @map("journal_entry_id")
+    fileName      String?      @map("file_name")
+    createdAt     DateTime     @default(now()) @map("created_at")
+    rows          MoveInRow[]
+
+    @@index([legalEntityId, state])
+    @@map("move_ins")
+}
+
+/// One line of the first day: a balance of an account, or one open invoice of a list
+/// (suppliers we owe, customers who owe us) that must add up to its control account.
+model MoveInRow {
+    id           String                @id @default(cuid())
+    moveInId     String                @map("move_in_id")
+    lineNo       Int                   @map("line_no")
+    kind         MoveInRowKind
+    /// What the person typed or the file said, as it came.
+    raw          Json?
+    accountId    String?               @map("account_id")
+    side         JournalLineDirection?
+    amount       Decimal?              @db.Decimal(18, 2)
+    /// For a list row: whose invoice it is (a supplier's or a customer's name or id) and its paper.
+    party        String?
+    reference    String?
+    /// What is wrong with this line, in words; empty when it is right.
+    problem      String?
+    moveIn       MoveIn                @relation(fields: [moveInId], references: [id], onDelete: Restrict)
+
+    @@unique([moveInId, lineNo])
+    @@map("move_in_rows")
+}
+
 /// L1 part 4: the run of numbers of a company's year. Taken inside the posting transaction, so a
 /// refused or rolled-back post gives its number back: no gap.
 model JournalCounter {

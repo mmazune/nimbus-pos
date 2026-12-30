@@ -1,13 +1,24 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma';
 import { BooksReadService, PAY_RIGHT } from './books-read.service';
+import { BooksOpeningService } from './books-opening.service';
 import { companyOf } from './company';
 import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { BooksChartService } from './books-chart.service';
 import { BooksPeriodsService } from './books-periods.service';
-import { EditAccountDto, LedgerQueryDto, MakeYearDto, MergeDto, PutAwayDto, ReasonDto, TrialBalanceQueryDto } from './dto';
+import {
+  EditAccountDto,
+  LedgerQueryDto,
+  MakeYearDto,
+  MergeDto,
+  OpeningCsvDto,
+  OpeningDto,
+  PutAwayDto,
+  ReasonDto,
+  TrialBalanceQueryDto,
+} from './dto';
 import { BooksCtx } from './company';
 
 /** Pay is one sum to whoever does not hold the pay right (L1 part 7, law 12). */
@@ -31,6 +42,7 @@ export class BooksController {
     private readonly journals: BooksJournalsService,
     private readonly read: BooksReadService,
     private readonly prisma: PrismaService,
+    private readonly opening: BooksOpeningService,
   ) {}
 
   // ── Part 1: the chart ──
@@ -128,6 +140,41 @@ export class BooksController {
     const le = await companyOf(this.prisma as any, ctxOf(req));
     const differences = await this.read.compare(le);
     return { legalEntityId: le, at: new Date().toISOString(), agree: differences.length === 0, differences };
+  }
+
+  // ── Part 6: the first day ──
+
+  /** Opening balances typed: a draft, answered with its check line by line. */
+  @Post('opening-balances')
+  @Permissions('accounting:opening:write')
+  draftOpening(@Body() dto: OpeningDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.opening.draft(user.id, ctxOf(req), { asAt: dto.asAt, rows: dto.rows, source: 'TYPED' });
+  }
+
+  /** B-OPN-002: opening balances from a CSV file, with a preview that says what is wrong line by line. */
+  @Post('opening-balances/import')
+  @Permissions('accounting:opening:write')
+  importOpening(@Body() dto: OpeningCsvDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.opening.importCsv(user.id, ctxOf(req), dto);
+  }
+
+  @Get('opening-balances/:id')
+  @Permissions('accounting:ledger:read')
+  previewOpening(@Param('id') id: string, @Req() req: Request) {
+    return this.opening.preview(ctxOf(req), id);
+  }
+
+  /** A second person accepts: one opening entry on the day before the first day. */
+  @Post('opening-balances/:id/accept')
+  @Permissions('accounting:opening:accept')
+  acceptOpening(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.opening.accept(user.id, ctxOf(req), id);
+  }
+
+  @Post('opening-balances/:id/drop')
+  @Permissions('accounting:opening:write')
+  dropOpening(@Param('id') id: string, @Body() dto: PutAwayDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.opening.drop(user.id, ctxOf(req), id, dto.reason);
   }
 
   // ── Part 2: years and months ──
