@@ -733,7 +733,8 @@ export class BankRecService {
     meta: AuditMeta,
   ) {
     const period = await this.prisma.fiscalPeriod.findFirst({
-      where: { id: periodId, orgId },
+      // L1-D8: old periods only; a company's months are locked by /api/accounting/months/:id/lock.
+      where: { id: periodId, orgId, legalEntityId: null },
     });
     if (!period) throw new NotFoundException('Fiscal period not found');
     if (period.status !== 'OPEN') {
@@ -825,7 +826,8 @@ export class BankRecService {
 
   async lockFiscalPeriod(userId: string, orgId: string, periodId: string, meta: AuditMeta) {
     const period = await this.prisma.fiscalPeriod.findFirst({
-      where: { id: periodId, orgId },
+      // L1-D8: old periods only; a company's months are locked by /api/accounting/months/:id/lock.
+      where: { id: periodId, orgId, legalEntityId: null },
     });
     if (!period) throw new NotFoundException('Fiscal period not found');
     if (period.status !== 'CLOSED') {

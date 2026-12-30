@@ -41,6 +41,9 @@ type Row = readonly [key: string, holders: string, allows: string, ruling?: stri
 // prettier-ignore
 const ROWS: readonly Row[] = [
   ['accounting:accounts:edit', 'Ac', 'Rename an account, move it under another, put it away or bring it back — PATCH /api/accounting/accounts/:id, POST /api/accounting/accounts/:id/{put-away,bring-back}', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
+  ['accounting:months:lock', 'Ac', 'Lock a month of the company: nothing dated in it may be written any more — POST /api/accounting/months/:id/lock', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
+  ['accounting:months:reopen', 'Ow Ac', 'Ask, with a reason, for a locked month to be opened again, or say yes to another person\'s ask — POST /api/accounting/months/:id/{reopen-requests,reopen}', 'L1 part 7 (L1-D11) and law 11: two different people, the reason stays'],
+  ['accounting:years:write', 'Ac', 'Make the year (and its twelve months) that holds a day — POST /api/accounting/years', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
   ['accounting:ap:bill:approve', 'Ow Ma Ac', 'Approve a vendor bill for payment — POST /api/accounting/ap/bills/:id/approve'],
   ['accounting:ap:bill:read', 'Ow Ma Ac', 'Read AP suppliers, vendor bills, AP payments and the AP aging report — GET /api/accounting/ap/{suppliers,suppliers/:id,bills,bills/:id,payments,aging}'],
   ['accounting:ap:bill:write', 'Ow Ma Ac', 'Create AP suppliers and vendor bills — POST /api/accounting/ap/{suppliers,bills}'],

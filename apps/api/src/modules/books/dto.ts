@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export enum BooksAccountType {
   ASSET = 'ASSET',
@@ -32,6 +32,20 @@ export class EditAccountDto {
   @IsOptional()
   @IsEnum(BooksAccountType)
   accountType?: BooksAccountType;
+}
+
+export class MakeYearDto {
+  /** Any day of the year to make, "2026-11-05"; today (Kampala) when left out. */
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  day?: string;
+}
+
+export class ReasonDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
 }
 
 export class PutAwayDto {

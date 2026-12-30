@@ -45,6 +45,8 @@ export const OWNERS = [
   ['TaxRate', 'cloud', 'rates, closed and never edited'],
   // L1: the floor of the books. The journal is made in the cloud only (data model, owners).
   ['ChartTemplateAccount', 'cloud', 'the chart every company gets; changed only by a migration'],
+  ['FiscalYear', 'cloud', "a company's year; the journal's numbers run per year"],
+  ['PeriodEvent', 'cloud', 'what happened to a month, append-only'],
   // branches-in-a-group
   ['FranchiseRanking', 'cloud', 'group reports'],
   ['BranchBudgetRollup', 'cloud', 'group reports'],

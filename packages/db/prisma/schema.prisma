@@ -175,6 +175,18 @@ model FiscalPeriod {
     metadata   Json?
     createdAt  DateTime           @default(now()) @map("created_at")
     updatedAt  DateTime           @updatedAt @map("updated_at")
+    // L1 part 2: a month of a company's year. A period with no company is an old one (made by
+    // the old /accounting/periods route): it governs nothing the books post.
+    legalEntityId String?         @map("legal_entity_id")
+    yearId        String?         @map("year_id")
+    /// 1 to 12, from the first month of the company's year.
+    number        Int?
+    /// The month's first and last day (Kampala), which the entry's date is matched against (G-3).
+    startsOn      DateTime?       @map("starts_on") @db.Date
+    endsOn        DateTime?       @map("ends_on") @db.Date
+    legalEntity   LegalEntity?    @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    year          FiscalYear?     @relation(fields: [yearId], references: [id], onDelete: Restrict)
+    events        PeriodEvent[]
 
     organization        Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
     openedBy            User?                @relation("FiscalPeriodOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
@@ -189,6 +201,9 @@ model FiscalPeriod {
     budgets             Budget[]
     forecastRuns        ForecastRun[]
 
+    // G-6: months of one company never overlap (an EXCLUDE in migration 20261230120000).
+    @@unique([yearId, number])
+    @@index([legalEntityId, startsOn])
     @@index([orgId])
     @@index([status])
     @@index([startsAt])
@@ -196,6 +211,53 @@ model FiscalPeriod {
     @@index([orgId, status])
     @@index([orgId, startsAt, endsAt])
     @@map("fiscal_periods")
+}
+
+/// L1 part 2: a year of a company's own (July to June unless the company says otherwise:
+/// legal_entities.year_starts_month). Its twelve months are fiscal_periods with year_id.
+model FiscalYear {
+    id            String             @id
+    orgId         String             @map("org_id")
+    legalEntityId String             @map("legal_entity_id")
+    /// "2026-27" for July 2026 to June 2027; "2026" for a calendar year.
+    name          String
+    startsOn      DateTime           @map("starts_on") @db.Date
+    endsOn        DateTime           @map("ends_on") @db.Date
+    status        FiscalPeriodStatus @default(OPEN)
+    createdAt     DateTime           @default(now()) @map("created_at")
+    legalEntity   LegalEntity        @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    periods       FiscalPeriod[]
+
+    @@unique([legalEntityId, startsOn])
+    @@map("fiscal_years")
+}
+
+enum PeriodEventKind {
+    OPENED
+    LOCKED
+    REOPEN_ASKED
+    REOPENED
+}
+
+/// L1 part 2, append-only (G-2): what happened to a month, who did it, who said yes, and why.
+/// Reopening a locked month is asked by one person and done by another (G-10), and the reason stays.
+model PeriodEvent {
+    id           String          @id @default(cuid())
+    orgId        String          @map("org_id")
+    periodId     String          @map("period_id")
+    kind         PeriodEventKind
+    reason       String?
+    byId         String          @map("by_id")
+    approvedById String?         @map("approved_by_id")
+    /// The ask this event answers (a REOPENED points at its REOPEN_ASKED).
+    answersId    String?         @unique @map("answers_id")
+    at           DateTime        @default(now())
+    period       FiscalPeriod    @relation(fields: [periodId], references: [id], onDelete: Restrict)
+    answers      PeriodEvent?    @relation("PeriodEventAnswer", fields: [answersId], references: [id], onDelete: Restrict)
+    answeredBy   PeriodEvent?    @relation("PeriodEventAnswer")
+
+    @@index([periodId, at])
+    @@map("period_events")
 }
 
 /// Maps an operational source document type to default debit/credit accounts for future journal posting.
@@ -1042,6 +1104,8 @@ model LegalEntity {
     taxCodes         TaxCode[]
     // L1
     accounts         Account[]
+    fiscalYears      FiscalYear[]
+    fiscalPeriods    FiscalPeriod[]
 
     @@index([orgId])
     @@map("legal_entities")

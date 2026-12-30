@@ -72,8 +72,9 @@ describe('Budgets + Forecasts + Procurement Advisory (e2e)', () => {
     orgId = branch!.organizationId;
 
     // Ensure a seeded OPEN fiscal period exists
+    // L1-D8: old periods only (no company); a company's months are L1's.
     const existing = await prisma.fiscalPeriod.findFirst({
-      where: { orgId, status: 'OPEN' },
+      where: { orgId, status: 'OPEN', legalEntityId: null },
     });
     if (!existing) {
       const user = await prisma.user.findFirst({

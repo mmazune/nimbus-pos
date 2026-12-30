@@ -1,9 +1,10 @@
-import { Body, Controller, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { BooksChartService } from './books-chart.service';
-import { EditAccountDto, PutAwayDto } from './dto';
+import { BooksPeriodsService } from './books-periods.service';
+import { EditAccountDto, MakeYearDto, PutAwayDto, ReasonDto } from './dto';
 import { BooksCtx } from './company';
 
 const ctxOf = (req: Request): BooksCtx => (req as any).branchContext;
@@ -16,7 +17,10 @@ const ctxOf = (req: Request): BooksCtx => (req as any).branchContext;
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class BooksController {
-  constructor(private readonly chart: BooksChartService) {}
+  constructor(
+    private readonly chart: BooksChartService,
+    private readonly periods: BooksPeriodsService,
+  ) {}
 
   // ── Part 1: the chart ──
 
@@ -46,5 +50,43 @@ export class BooksController {
   @Permissions('accounting:accounts:edit')
   bringBack(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
     return this.chart.putAway(user.id, ctxOf(req), id, false);
+  }
+
+  // ── Part 2: years and months ──
+
+  @Get('years')
+  @Permissions('pos:accounting:periods:read')
+  years(@Req() req: Request) {
+    return this.periods.years(ctxOf(req));
+  }
+
+  @Post('years')
+  @Permissions('accounting:years:write')
+  makeYear(@Body() dto: MakeYearDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.periods.makeYear(user.id, ctxOf(req), dto.day);
+  }
+
+  @Get('months/:id/events')
+  @Permissions('pos:accounting:periods:read')
+  monthEvents(@Param('id') id: string, @Req() req: Request) {
+    return this.periods.events(ctxOf(req), id);
+  }
+
+  @Post('months/:id/lock')
+  @Permissions('accounting:months:lock')
+  lockMonth(@Param('id') id: string, @Body() dto: ReasonDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.periods.lock(user.id, ctxOf(req), id, dto.reason);
+  }
+
+  @Post('months/:id/reopen-requests')
+  @Permissions('accounting:months:reopen')
+  askReopen(@Param('id') id: string, @Body() dto: PutAwayDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.periods.askReopen(user.id, ctxOf(req), id, dto.reason);
+  }
+
+  @Post('months/:id/reopen')
+  @Permissions('accounting:months:reopen')
+  reopen(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.periods.reopen(user.id, ctxOf(req), id);
   }
 }

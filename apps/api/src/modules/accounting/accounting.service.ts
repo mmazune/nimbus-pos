@@ -169,9 +169,11 @@ export class AccountingService {
 
   // ── Fiscal Periods ──
 
+  // L1-D8: these routes keep the old periods (no company). A company's months are made, locked
+  // and opened again by the books routes (/api/accounting/years, /months/:id/...), never here.
   async listFiscalPeriods(orgId: string) {
     return this.prisma.fiscalPeriod.findMany({
-      where: { orgId },
+      where: { orgId, legalEntityId: null },
       orderBy: { startsAt: 'desc' },
     });
   }
@@ -193,6 +195,7 @@ export class AccountingService {
     const overlapping = await this.prisma.fiscalPeriod.findFirst({
       where: {
         orgId,
+        legalEntityId: null,
         OR: [{ startsAt: { lte: endsAt }, endsAt: { gte: startsAt } }],
       },
     });
@@ -227,7 +230,7 @@ export class AccountingService {
 
   async openFiscalPeriod(userId: string, orgId: string, periodId: string, meta: AuditMeta) {
     const period = await this.prisma.fiscalPeriod.findFirst({
-      where: { id: periodId, orgId },
+      where: { id: periodId, orgId, legalEntityId: null },
     });
     if (!period) {
       throw new NotFoundException('Fiscal period not found');

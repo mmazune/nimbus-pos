@@ -9,7 +9,7 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 | Preflight | T16A report present; baseline e2e on fresh `nimbus_event_l1_p1`: 112 suites passed, 1 skipped; 1608 passed, 7 skipped, 0 failed (#24323) | – |
 | 0 Second reading of T16A | done: 3 faults found and repaired (day tax), 1 fault + 1 gap repaired (change log); 6 tests, red then green | part 0 commit |
 | 1 The chart | done: template of 223, a trigger gives every new company its chart, old accounts mapped, type and number frozen with a line; `l1-chart` 6 tests | part 1 commit |
-| 2 Years and months | todo | – |
+| 2 Years and months | done: `fiscal_years`, months with the G-6 exclusion, `period_events` append-only with G-10, `l1_year_for`; lock, ask, second-person reopen; `l1-years` 5 tests | part 2 commit |
 | 3 The database refuses | todo | – |
 | 4 One door | todo | – |
 | 5 Reading | todo | – |
@@ -31,6 +31,8 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 - L1-D17 The sub-ledger is kept as the CSV's own word (`Till`, `Supplier`, …), not an enum: the CSV has 35 words and the data model's enum has a different list. A tax key links to a company's tax group where one answers it today: OUT18 to OUT-STD, and EXEMPT on income to OUT-EXEMPT (25 accounts). The other keys (IN18, WHT6 …) wait for T43's purchase groups. The statement lines are kept as the CSV's words; StatementLine is L5's.
 - L1-D18 The 29 accounts the CSV marks "not active by default" are made `INACTIVE`: switched on when wanted, not put away.
 - L1-D19 Two older tests posted hand entries to the old 1000 and 4000 by the removed `(org, code)` key (`accounting-branch-scoping`, `t13-numbers`). They now post to 6830 and 6820, P-90's own example pair, because a hand entry may touch only accounts open to hands (rule 23).
+
+- L1-D20 A month has two states for the books: OPEN, or LOCKED (the old CLOSED is read as locked by G-3). Locking is one accountant's act. Opening again is asked by one person with a reason (`REOPEN_ASKED`) and done by another holder of `accounting:months:reopen` (owner or accountant), which writes `REOPENED` with the asker, the second person and the reason, pointing at the ask. The old `/accounting/periods` routes and the bank-rec close and lock routes keep the old periods (no company) only, and two older tests that took "any open period" now take an old one (rule 23).
 
 ## Left out
 
