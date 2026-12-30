@@ -1,11 +1,17 @@
-import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { PrismaService } from '../../common/prisma';
+import { BooksReadService, PAY_RIGHT } from './books-read.service';
+import { companyOf } from './company';
 import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { BooksChartService } from './books-chart.service';
 import { BooksPeriodsService } from './books-periods.service';
-import { EditAccountDto, MakeYearDto, MergeDto, PutAwayDto, ReasonDto } from './dto';
+import { EditAccountDto, LedgerQueryDto, MakeYearDto, MergeDto, PutAwayDto, ReasonDto, TrialBalanceQueryDto } from './dto';
 import { BooksCtx } from './company';
+
+/** Pay is one sum to whoever does not hold the pay right (L1 part 7, law 12). */
+const canSeePay = (u: { permissions?: string[] }) => (u.permissions ?? []).includes(PAY_RIGHT);
 import { BooksJournalsService } from './books-journals.service';
 import { CreateJournalEntryDto } from '../ledger/dto';
 
@@ -23,6 +29,8 @@ export class BooksController {
     private readonly chart: BooksChartService,
     private readonly periods: BooksPeriodsService,
     private readonly journals: BooksJournalsService,
+    private readonly read: BooksReadService,
+    private readonly prisma: PrismaService,
   ) {}
 
   // ── Part 1: the chart ──
@@ -90,6 +98,36 @@ export class BooksController {
   @Permissions('pos:accounting:journals:create')
   turningBack(@Body() dto: CreateJournalEntryDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
     return this.journals.turningBack(user.id, ctxOf(req), dto as any);
+  }
+
+  // ── Part 5: reading ──
+
+  /** One account between two days: brought forward, its lines with a running balance, carried forward. */
+  @Get('accounts/:id/ledger')
+  @Permissions('accounting:ledger:read')
+  accountLedger(
+    @Param('id') id: string,
+    @Query() q: LedgerQueryDto,
+    @CurrentUser() user: { id: string; permissions?: string[] },
+    @Req() req: Request,
+  ) {
+    return this.read.accountLedger(ctxOf(req), canSeePay(user), id, q);
+  }
+
+  /** The trial balance on any day, by branch and section. */
+  @Get('trial-balance')
+  @Permissions('accounting:ledger:read')
+  trialBalance(@Query() q: TrialBalanceQueryDto, @CurrentUser() user: { id: string; permissions?: string[] }, @Req() req: Request) {
+    return this.read.trialBalance(ctxOf(req), canSeePay(user), q);
+  }
+
+  /** The nightly comparison, asked now: every place where the kept balances and the lines differ. */
+  @Get('balances/check')
+  @Permissions('accounting:ledger:read')
+  async checkBalances(@Req() req: Request) {
+    const le = await companyOf(this.prisma as any, ctxOf(req));
+    const differences = await this.read.compare(le);
+    return { legalEntityId: le, at: new Date().toISOString(), agree: differences.length === 0, differences };
   }
 
   // ── Part 2: years and months ──

@@ -1,0 +1,13 @@
+L1 Done-when 5 — test/l1-examples.e2e-spec.ts, run #24380 on nimbus_event_l1_p6 (30 Dec 2026)
+
+PASS test/l1-examples.e2e-spec.ts (7.108 s)
+      L1 Done-when 5: 184 examples posted and balanced, each rolled back; posting nothing: P-09, P-79
+
+posting_rules.json holds 186 events. 184 carry lines; each was posted through postJournal
+(the one door) in its own transaction, checked POSTED with debits = credits and the kept
+balances level, then rolled back. P-09 (void before the order was sent) and P-79 (close of the
+month) carry no lines: they post nothing by design. After the run the company holds 0 entries
+and 0 kept balances.
+
+(The same run's t6-rights-matrix failure was the "accounting:ledger:read" ruling prefix, fixed
+and green in #24381: reports/proof/L1/done4_thousand_random.txt shows 9 of 9.)

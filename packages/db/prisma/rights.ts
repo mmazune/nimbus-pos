@@ -41,6 +41,7 @@ type Row = readonly [key: string, holders: string, allows: string, ruling?: stri
 // prettier-ignore
 const ROWS: readonly Row[] = [
   ['accounting:accounts:edit', 'Ac', 'Rename an account, move it under another, put it away or bring it back — PATCH /api/accounting/accounts/:id, POST /api/accounting/accounts/:id/{put-away,bring-back}', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
+  ['accounting:ledger:read', 'Ow Ma Ac', 'Read one account between two days, the trial balance on any day, and the nightly comparison; pay as one sum without the pay right — GET /api/accounting/accounts/:id/ledger, /trial-balance, /balances/check', 'L1 (part 5 and 7): the accountant, the owner and the manager read the books, the manager with pay as one sum'],
   ['accounting:journals:approve', 'Ow', 'Say yes to a hand entry above UGX 5,000,000 (never your own) — POST /api/accounting/journals/:id/approve', 'L1 part 7 (L1-D11): above the limit the owner says yes'],
   ['accounting:months:lock', 'Ac', 'Lock a month of the company: nothing dated in it may be written any more — POST /api/accounting/months/:id/lock', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
   ['accounting:months:reopen', 'Ow Ac', 'Ask, with a reason, for a locked month to be opened again, or say yes to another person\'s ask — POST /api/accounting/months/:id/{reopen-requests,reopen}', 'L1 part 7 (L1-D11) and law 11: two different people, the reason stays'],

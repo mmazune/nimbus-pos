@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
 import { Request } from 'express';
 import { AccountingService } from './accounting.service';
+import { BooksReadService, PAY_RIGHT } from '../books/books-read.service';
 import {
   CreateAccountDto,
   ListAccountsQueryDto,
@@ -16,14 +17,30 @@ import { CurrentUser, Permissions, RequireBranchContext } from '../../common/dec
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class AccountingController {
-  constructor(private readonly accountingService: AccountingService) {}
+  constructor(
+    private readonly accountingService: AccountingService,
+    private readonly booksRead: BooksReadService,
+  ) {}
 
   // ── Accounts ──
 
   @Get('accounts')
   @Permissions('pos:accounting:accounts:read')
-  async listAccounts(@Query() query: ListAccountsQueryDto, @Req() req: Request) {
+  async listAccounts(
+    @Query() query: ListAccountsQueryDto,
+    @CurrentUser() user: { id: string; permissions?: string[] },
+    @Req() req: Request,
+  ) {
     const ctx = (req as any).branchContext;
+    // B-COA-001 (L1 part 5): with ?asAt= the company's chart comes with each balance on that
+    // day, pay as one sum for whoever does not hold the pay right.
+    if (query.asAt) {
+      return this.booksRead.chartWithBalances(
+        ctx,
+        (user.permissions ?? []).includes(PAY_RIGHT),
+        query.asAt,
+      );
+    }
     return this.accountingService.listAccounts(ctx, query);
   }
 

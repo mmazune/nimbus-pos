@@ -192,6 +192,15 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     wired: false,
     waitsFor: 'device heartbeats (E12)',
   },
+  // L1 part 5: the nightly check (02:00 Kampala) added the lines up again and they differ from
+  // the kept balances. The accountant and the owner are told; it stays until somebody looks.
+  BOOKS_DIFFER: {
+    firstTold: ['ACCOUNTANT', 'OWNER'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+  },
 };
 
 /** Who an open alert is for right now. */

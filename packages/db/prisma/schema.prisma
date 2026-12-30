@@ -5526,6 +5526,8 @@ enum StaffAlertKind {
     TILL_DIFFERENCE
     DAY_NOT_CLOSED
     DEVICE_DOWN
+    // L1 part 5: the nightly check found the kept balances and the lines differ.
+    BOOKS_DIFFER
 }
 
 enum StaffAlertState {

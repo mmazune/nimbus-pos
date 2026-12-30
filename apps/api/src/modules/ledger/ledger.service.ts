@@ -5,6 +5,7 @@ import { branchOrOrgScope } from '../../common/scope';
 import { clampTake } from '../../common/pagination';
 import { Prisma, PostingErrorStatus } from '@prisma/client';
 import { withReversal } from '../books/books-journals.service';
+import { maskPay } from '../books/books-read.service';
 
 /**
  * Reading the journal, and the posting runs and errors.
@@ -35,6 +36,8 @@ export class LedgerService {
     q?: string;
     number?: string;
     amount?: string;
+    /** L1 part 7: false hides the amount of every line on a pay account (pay as one sum). */
+    canSeePay?: boolean;
     skip?: number;
     take?: number;
   }) {
@@ -81,7 +84,9 @@ export class LedgerService {
           lines: {
             orderBy: { lineNo: 'asc' },
             include: {
-              account: { select: { id: true, code: true, name: true } },
+              account: {
+                select: { id: true, code: true, name: true, accountType: true, subtype: true, subLedger: true },
+              },
               costCenter: { select: { id: true, code: true, name: true } },
             },
           },
@@ -94,12 +99,13 @@ export class LedgerService {
       this.prisma.journalEntry.count({ where }),
     ]);
 
-    return { data: data.map(withReversal), total, skip, take };
+    const pay = params.canSeePay !== false;
+    return { data: data.map((e) => maskPay(withReversal(e), pay)), total, skip, take };
   }
 
   // ── Get Journal By ID ──
 
-  async getJournal(params: { orgId: string; branchId?: string; journalId: string }) {
+  async getJournal(params: { orgId: string; branchId?: string; journalId: string; canSeePay?: boolean }) {
     // This used to resolve by `{id, orgId}` alone with NO branch predicate at
     // all — a journal id from one branch's list stayed readable by the same id under
     // a different branch's header. Now uses the same nullable-column scope as
@@ -114,7 +120,9 @@ export class LedgerService {
         lines: {
           orderBy: { lineNo: 'asc' },
           include: {
-            account: { select: { id: true, code: true, name: true, accountType: true } },
+            account: {
+              select: { id: true, code: true, name: true, accountType: true, subtype: true, subLedger: true },
+            },
             costCenter: { select: { id: true, code: true, name: true } },
           },
         },
@@ -129,7 +137,7 @@ export class LedgerService {
       throw new NotFoundException('Journal entry not found');
     }
 
-    return withReversal(journal);
+    return maskPay(withReversal(journal), params.canSeePay !== false);
   }
 
   // ── List Posting Runs ──
