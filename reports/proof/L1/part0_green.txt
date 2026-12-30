@@ -1,0 +1,12 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #24329 `api-e2e` started
+PASS test/l1-part0.e2e-spec.ts (9.584 s)
+PASS test/t16a-capture.e2e-spec.ts
+PASS test/t16a-records.e2e-spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        16.748 s
+Ran all test suites matching /l1-part0|t16a-capture|t16a-records/i.
+loadmaster: #24329 `api-e2e` passed in 18s (exit 0)

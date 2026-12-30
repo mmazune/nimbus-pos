@@ -9,7 +9,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { assertDayOpen } from '../../common/day/day-open';
-import { recalcBill, tradingDayOf } from '../../common/money/bill-store';
+import { endsHourOf, recalcBill, tradingDayOf } from '../../common/money/bill-store';
 import { shareByValue } from '../../common/money/bill';
 import {
   SLOW_WINDOW_MINUTES,
@@ -297,13 +297,25 @@ export class MoneyCaptureService {
       WHERE o.branch_id = ${ctx.branchId} AND o.trading_day = ${d} AND o.status = 'CLOSED'
         AND o.tax_state = 'KEPT' AND i.voided_at IS NULL
       GROUP BY 1, 2 ORDER BY 1, 2`;
+    // L1 part 0: tax goes back on the trading day the refund was done (completed_at, with the
+    // venue's cut-off hour), never on the bill's day, which may be closed and signed. A refund
+    // still waiting (a mobile-money one before its reference) gives nothing back yet. A bill kept
+    // from before tax was kept (BEFORE_TAX_KEPT) had no tax counted, so none goes back for it.
+    const endsHour = await endsHourOf(
+      this.prisma as unknown as Prisma.TransactionClient,
+      ctx.organizationId,
+    );
+    const from = new Date(Date.parse(`${d}T00:00:00Z`) + (endsHour - 3) * 3600_000);
+    const to = new Date(from.getTime() + 24 * 3600_000);
     const back = await this.prisma.$queryRaw<
       { treatment: string | null; rate: string | null; amount: string; tax: string }[]
     >`
       SELECT l.tax_treatment::text AS treatment, l.tax_rate_pct::text AS rate,
              COALESCE(sum(l.amount), 0)::text AS amount, COALESCE(sum(l.tax), 0)::text AS tax
       FROM refund_lines l JOIN refunds r ON r.id = l.refund_id JOIN orders o ON o.id = r.order_id
-      WHERE o.branch_id = ${ctx.branchId} AND o.trading_day = ${d} AND r.status NOT IN ('FAILED', 'DECLINED')
+      WHERE r.branch_id = ${ctx.branchId} AND r.status = 'COMPLETED'
+        AND r.completed_at >= ${from} AND r.completed_at < ${to}
+        AND o.tax_state = 'KEPT'
       GROUP BY 1, 2`;
     const key = (t: string | null, r: string | null) => `${t ?? 'NONE'}|${new Decimal(r ?? 0).toFixed(4)}`;
     const rows = new Map<string, { treatment: string; ratePct: string; gross: Decimal; tax: Decimal; owed: Decimal; givenBack: Decimal; taxGivenBack: Decimal; lines: number }>();

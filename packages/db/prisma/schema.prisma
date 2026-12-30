@@ -2528,6 +2528,9 @@ model Refund {
     metadata     Json?
     createdAt    DateTime     @default(now()) @map("created_at")
     updatedAt    DateTime     @updatedAt @map("updated_at")
+    /// L1 part 0: the moment it became COMPLETED, written by the database (refunds_completed_at).
+    /// The day's tax gives tax back on the trading day of this moment, never on the bill's day.
+    completedAt  DateTime?    @map("completed_at")
 
     organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
     branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
