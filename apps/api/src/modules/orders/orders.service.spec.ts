@@ -6,6 +6,16 @@ import { KdsService } from '../kds/kds.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/library';
+
+// T16A: the bill's arithmetic (bill.spec, the e2e) and what Send freezes on a line (the e2e) are
+// proved where they live; here only that the service asks them is.
+jest.mock('../../common/money/bill-store', () => ({
+  recalcBill: jest.fn().mockResolvedValue(undefined),
+  tradingDayOf: jest.fn().mockResolvedValue('2026-12-28'),
+}));
+jest.mock('../../common/money/line-cost', () => ({
+  freezeAtSend: jest.fn().mockResolvedValue(undefined),
+}));
 // The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
@@ -48,6 +58,8 @@ describe('OrdersService', () => {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         // The service charge reads the order's organisation.
         findUnique: jest.fn().mockResolvedValue({ orgId: 'org-1' }),
+        // T16A part 7: the day's last takeaway number (none yet)
+        aggregate: jest.fn().mockResolvedValue({ _max: { takeawayNo: null } }),
       },
       // No service charge set, and no happy hour.
       orgSettings: { findUnique: jest.fn().mockResolvedValue(null) },
@@ -505,6 +517,8 @@ describe('OrdersService', () => {
       });
       prisma.order.findUniqueOrThrow.mockResolvedValue({ id: 'order-1', status: 'CLOSED' });
       prisma.reservation = { findMany: jest.fn().mockResolvedValue([]), updateMany: jest.fn() };
+      // T16A: the claim is one raw UPDATE (status, paid at, paid by) answering the rows closed
+      prisma.$executeRaw.mockResolvedValue(1);
 
       const result = await (service as any).transitionOrder(
         'user-1',
@@ -515,9 +529,10 @@ describe('OrdersService', () => {
         mockMeta,
       );
 
-      expect(prisma.order.updateMany).toHaveBeenCalledWith(
-        expect.objectContaining({ data: { status: 'CLOSED' } }),
+      const claim = prisma.$executeRaw.mock.calls.find((c: any[]) =>
+        (c[0] as string[]).join('?').includes(`SET "status" = 'CLOSED'`),
       );
+      expect(claim).toBeDefined();
       expect(prisma.order.update).not.toHaveBeenCalled();
       expect(result.status).toBe('CLOSED');
       expect(emitter.emit).toHaveBeenCalledWith('order.closed', {

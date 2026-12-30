@@ -1,0 +1,20 @@
+table-31, three runs in a row on 1825acaf, database nimbus_event_t16a_p1, 2026-12-29T00:13:37Z
+--- run 1 (exit 0)
+loadmaster: #23865 `api-e2e` resumed its place in line
+loadmaster: #23865 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #23864 `browser-suites` for 17m38s
+loadmaster: #23865 `api-e2e` started after waiting 1m32s
+  ✓ table 31: four guests, a discount after the bill, one more beer, half cash and half MTN 4417 (779 ms)
+Tests:       1 passed, 1 total
+loadmaster: #23865 `api-e2e` passed in 6.4s (exit 0; waited 1m32s)
+--- run 2 (exit 0)
+loadmaster: #23868 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use)
+loadmaster: #23868 `api-e2e` started after waiting 3.1s
+  ✓ table 31: four guests, a discount after the bill, one more beer, half cash and half MTN 4417 (756 ms)
+Tests:       1 passed, 1 total
+loadmaster: #23868 `api-e2e` passed in 5.6s (exit 0; waited 3.1s)
+--- run 3 (exit 0)
+loadmaster: #23870 `api-e2e` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #23869 `lint` for 0.0s (usually 5.9s)
+loadmaster: #23870 `api-e2e` started after waiting 3.5s
+  ✓ table 31: four guests, a discount after the bill, one more beer, half cash and half MTN 4417 (793 ms)
+Tests:       1 passed, 1 total
+loadmaster: #23870 `api-e2e` passed in 5.3s (exit 0; waited 3.5s)

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Button, KitIcon, OrderLine, SquareAction, Text } from "@/components/kit";
 
 import { formatMoney, groupShillings } from "../data/money";
-import { choicesText, refusedNote, sentRounds, type OrderLineModel } from "../data/order";
+import { choicesText, refusedNote, sentRounds, taxByRate, type OrderLineModel } from "../data/order";
 import type { FilledAction } from "../data/rights";
 
 export function timeOf(iso: string | null): string {
@@ -49,6 +49,8 @@ type Props = {
   /** Lines that may be tapped: unsent ones always; sent ones when the role may void. */
   sentTappable: boolean;
   notice?: ReactNode;
+  /** T16A part 9: the guest count, above the lines while a free table's first order is taken. */
+  guests?: ReactNode;
   /** On the cashier's payment view the order column becomes "Bill" and keeps a tonal Print bill. */
   billMode?: boolean;
 };
@@ -92,6 +94,7 @@ export function OrderPanel(props: Props) {
       </div>
 
       <div className="flex min-h-kit-0 flex-1 flex-col overflow-y-auto pb-kit-12" data-order-lines>
+        {props.guests ? <div className="mx-kit-16 pt-kit-4 shadow-kit-line-bottom">{props.guests}</div> : null}
         {empty ? (
           <div className="flex flex-col items-center gap-kit-12 px-kit-24 pt-kit-44 text-center" data-order-empty>
             <span className="flex h-kit-bubble w-kit-bubble items-center justify-center rounded-kit-full bg-kit-tonal text-kit-primary" aria-hidden="true">
@@ -190,6 +193,14 @@ export function OrderPanel(props: Props) {
             <Text variant="sup" tone="muted">{`−${formatMoney(discountMinor)}`}</Text>
           </div>
         ) : null}
+        {billMode
+          ? taxByRate(lines).filter((t) => t.taxMinor > 0).map((t) => (
+              <div key={t.ratePct} className="flex items-baseline justify-between" data-order-tax={t.ratePct}>
+                <Text variant="sup" tone="muted">{`VAT ${t.ratePct} %, in the prices`}</Text>
+                <Text variant="sup" tone="muted">{formatMoney(t.taxMinor)}</Text>
+              </div>
+            ))
+          : null}
         <div className="flex items-baseline justify-between">
           <Text variant="row">Total</Text>
           <span className="text-kit-h text-kit-text" data-order-total>{formatMoney(totalMinor)}</span>

@@ -51,7 +51,7 @@ model AnomalyRule {
     severity            AnomalySeverity
     metricKey           String            @map("metric_key")
     operator            String
-    thresholdValue      Decimal?          @map("threshold_value") @db.Decimal(10, 2)
+    thresholdValue      Decimal?          @map("threshold_value") @db.Decimal(18, 2)
     windowMinutes       Int?              @map("window_minutes")
     minimumSampleSize   Int?              @map("minimum_sample_size")
     appliesToEntityType RiskEntityType?   @map("applies_to_entity_type")
@@ -84,7 +84,7 @@ model RiskThreshold {
     branchId    String?  @map("branch_id")
     key         String
     name        String
-    value       Decimal? @db.Decimal(10, 2)
+    value       Decimal? @db.Decimal(18, 2)
     intValue    Int?     @map("int_value")
     boolValue   Boolean? @map("bool_value")
     unit        String?
@@ -219,12 +219,12 @@ model KpiSnapshot {
     scopeType              KpiScopeType    @map("scope_type")
     metricWindow           KpiMetricWindow @map("metric_window")
     snapshotDate           DateTime        @map("snapshot_date")
-    grossSales             Decimal         @default(0) @map("gross_sales") @db.Decimal(10, 2)
-    netSales               Decimal         @default(0) @map("net_sales") @db.Decimal(10, 2)
-    paymentCash            Decimal         @default(0) @map("payment_cash") @db.Decimal(10, 2)
-    paymentCard            Decimal         @default(0) @map("payment_card") @db.Decimal(10, 2)
-    paymentMomo            Decimal         @default(0) @map("payment_momo") @db.Decimal(10, 2)
-    refundsTotal           Decimal         @default(0) @map("refunds_total") @db.Decimal(10, 2)
+    grossSales             Decimal         @default(0) @map("gross_sales") @db.Decimal(18, 2)
+    netSales               Decimal         @default(0) @map("net_sales") @db.Decimal(18, 2)
+    paymentCash            Decimal         @default(0) @map("payment_cash") @db.Decimal(18, 2)
+    paymentCard            Decimal         @default(0) @map("payment_card") @db.Decimal(18, 2)
+    paymentMomo            Decimal         @default(0) @map("payment_momo") @db.Decimal(18, 2)
+    refundsTotal           Decimal         @default(0) @map("refunds_total") @db.Decimal(18, 2)
     ordersOpenCount        Int             @default(0) @map("orders_open_count")
     ordersClosedCount      Int             @default(0) @map("orders_closed_count")
     lowStockCount          Int             @default(0) @map("low_stock_count")
@@ -232,7 +232,7 @@ model KpiSnapshot {
     anomalyHighCount       Int             @default(0) @map("anomaly_high_count")
     reservationsTodayCount Int             @default(0) @map("reservations_today_count")
     eventsTodayCount       Int             @default(0) @map("events_today_count")
-    avgOrderValue          Decimal         @default(0) @map("avg_order_value") @db.Decimal(10, 2)
+    avgOrderValue          Decimal         @default(0) @map("avg_order_value") @db.Decimal(18, 2)
     metadata               Json?
     calculatedAt           DateTime        @map("calculated_at")
     createdAt              DateTime        @default(now()) @map("created_at")

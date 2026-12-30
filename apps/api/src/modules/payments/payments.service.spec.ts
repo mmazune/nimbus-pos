@@ -45,6 +45,8 @@ describe('PaymentsService', () => {
       // one sent, live line by default so the E1 payable gate passes
       orderItem: {
         findMany: jest.fn().mockResolvedValue([{ sentAt: new Date() }]),
+        // T16A part 2: the lines' tax is frozen when the bill is paid
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       table: {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -67,6 +69,8 @@ describe('PaymentsService', () => {
       reservationEvent: { create: jest.fn() },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
       $queryRaw: jest.fn().mockResolvedValue([]),
+      // T16A: the close door's claim is one raw UPDATE answering the rows it closed
+      $executeRaw: jest.fn().mockResolvedValue(1),
       payment: {
         create: jest.fn(),
         findFirst: jest.fn(),
@@ -309,9 +313,11 @@ describe('PaymentsService', () => {
         { payments: [{ method: 'CASH', amount: '98000' }] },
         meta,
       );
-      expect(prisma.order.updateMany).toHaveBeenCalledWith(
-        expect.objectContaining({ data: { status: 'CLOSED' } }),
+      // T16A: the door's claim is one raw UPDATE of the order (status, paid at, paid by)
+      const claim = prisma.$executeRaw.mock.calls.find((c: any[]) =>
+        (c[0] as string[]).join('?').includes(`SET "status" = 'CLOSED'`),
       );
+      expect(claim).toBeDefined();
       expect(prisma.order.update).not.toHaveBeenCalled();
       const closed = eventEmitter.emit.mock.calls.filter((c: any[]) => c[0] === 'order.closed');
       expect(closed).toHaveLength(1);

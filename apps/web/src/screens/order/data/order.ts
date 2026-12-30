@@ -55,7 +55,20 @@ export type OrderLineModel = {
   allergy?: string | null;
   takeaway?: boolean;
   guest?: number | null;
+  /** T16A part 2: the VAT rate of this line and the VAT inside its price, as the server worked them out. */
+  taxRatePct?: number | null;
+  taxMinor?: Minor | null;
 };
+
+/** T16A part 9: the VAT on a bill by rate, from its lines (the server's figures, only added up here). */
+export function taxByRate(lines: OrderLineModel[]): Array<{ ratePct: number; taxMinor: Minor }> {
+  const by = new Map<number, Minor>();
+  for (const l of lines) {
+    if (l.state === "voided" || l.taxRatePct === null || l.taxRatePct === undefined || l.taxMinor === null || l.taxMinor === undefined) continue;
+    by.set(l.taxRatePct, (by.get(l.taxRatePct) ?? 0) + l.taxMinor);
+  }
+  return [...by.entries()].sort((a, b) => b[0] - a[0]).map(([ratePct, taxMinor]) => ({ ratePct, taxMinor }));
+}
 
 export type OrderModel = {
   id: string;
@@ -122,6 +135,8 @@ type ApiLine = {
   allergy?: string | null;
   takeaway?: boolean | null;
   guest?: number | null;
+  taxRatePct?: string | number | null;
+  taxAmount?: string | number | null;
 };
 
 type ApiUser = { id?: string | null; firstName?: string | null; lastName?: string | null } | null;
@@ -210,6 +225,8 @@ export function mapLine(raw: ApiLine): OrderLineModel {
     allergy: raw.allergy?.trim() || null,
     takeaway: Boolean(raw.takeaway),
     guest: raw.guest ?? null,
+    taxRatePct: raw.taxRatePct === null || raw.taxRatePct === undefined ? null : Number(raw.taxRatePct),
+    taxMinor: toMinor(raw.taxAmount) ?? null,
   };
 }
 
@@ -305,10 +322,10 @@ export function keyed(key?: string | null): Record<string, string> | undefined {
   return key ? { "Idempotency-Key": key } : undefined;
 }
 
-export async function createOrder(ctx: Ctx, tableId: string, key?: string | null): Promise<OrderModel> {
-  return mapOrder(
-    await apiRequest<ApiOrder>("/api/pos/orders", { ...ctx, method: "POST", body: { serviceType: "DINE_IN", tableId }, headers: keyed(key) }),
-  );
+export async function createOrder(ctx: Ctx, tableId: string, key?: string | null, guestCount?: number | null): Promise<OrderModel> {
+  // T16A part 9: the number of guests goes with the open when the waiter said it.
+  const body = { serviceType: "DINE_IN", tableId, ...(typeof guestCount === "number" ? { guestCount } : {}) };
+  return mapOrder(await apiRequest<ApiOrder>("/api/pos/orders", { ...ctx, method: "POST", body, headers: keyed(key) }));
 }
 
 /** The body of an added line, the same bytes on every resend (a held line keeps its `takenAt`). */
@@ -703,7 +720,7 @@ export type ReferencePayResult = { remainingMinor: Minor; autoSettled: boolean; 
 export async function payByReference(
   ctx: Ctx,
   orderId: string,
-  p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null },
+  p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null; seen?: "SEEN" | "NOT_SEEN" | null },
   key?: string | null,
 ): Promise<ReferencePayResult> {
   const res = await apiRequest<{ remainingBalance?: string | number | null; autoSettled?: unknown; verificationStatus?: string | null; payment?: { verificationStatus?: string | null } }>(
@@ -718,6 +735,7 @@ export async function payByReference(
         amount: toApiAmount(p.amountMinor),
         externalTransactionId: p.reference.trim(),
         ...(p.payerPhone ? { payerPhone: p.payerPhone } : {}),
+        ...(p.seen ? { seen: p.seen } : {}),
       },
     },
   );
@@ -739,13 +757,13 @@ export async function orderRaw(ctx: Ctx, orderId: string): Promise<unknown> {
   return apiRequest<unknown>(`/api/pos/orders/${orderId}`, ctx);
 }
 
-export type ReceiptView = { number: string | null; lines: Array<{ name: string; quantity: number; totalMinor: Minor }>; totalMinor: Minor; payments: Array<{ method: string; amountMinor: Minor; reference: string | null }> };
+export type ReceiptView = { number: string | null; lines: Array<{ name: string; quantity: number; totalMinor: Minor }>; totalMinor: Minor; payments: Array<{ method: string; amountMinor: Minor; reference: string | null }>; taxByRate?: Array<{ ratePct: number; taxMinor: Minor }> };
 
 export async function receiptOf(ctx: Ctx, orderId: string): Promise<ReceiptView> {
   const r = await apiRequest<{
     receiptNumber?: string | null;
     orderNumber?: string | null;
-    totals?: { total?: string | number | null } | null;
+    totals?: { total?: string | number | null; taxByRate?: Array<{ ratePct?: string | number | null; tax?: string | number | null }> | null } | null;
     items?: Array<{ name?: string | null; menuItemName?: string | null; quantity?: number | null; lineTotal?: string | number | null; total?: string | number | null }> | null;
     payments?: Array<{ method?: string | null; amount?: string | number | null; reference?: string | null; externalTransactionId?: string | null }> | null;
   }>(`/api/receipts/${orderId}`, ctx);
@@ -753,6 +771,7 @@ export async function receiptOf(ctx: Ctx, orderId: string): Promise<ReceiptView>
     number: r.receiptNumber ?? r.orderNumber ?? null,
     lines: (r.items ?? []).map((i) => ({ name: i.name ?? i.menuItemName ?? "Item", quantity: i.quantity ?? 1, totalMinor: toMinor(i.lineTotal ?? i.total) ?? 0 })),
     totalMinor: toMinor(r.totals?.total) ?? 0,
+    taxByRate: (r.totals?.taxByRate ?? []).map((t) => ({ ratePct: Number(t.ratePct ?? 0), taxMinor: toMinor(t.tax) ?? 0 })),
     payments: (r.payments ?? []).map((p) => ({ method: p.method ?? "", amountMinor: toMinor(p.amount) ?? 0, reference: p.reference ?? p.externalTransactionId ?? null })),
   };
 }

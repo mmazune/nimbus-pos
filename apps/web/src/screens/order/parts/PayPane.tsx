@@ -18,7 +18,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { Banner, Button, Field, Key, KitIcon, OptionTile, Pill, Text } from "@/components/kit";
+import { Banner, Button, Field, Key, KitIcon, OptionTile, Pill, Segmented, Text } from "@/components/kit";
 import { refusalSentence } from "@/lib/api/refusals";
 import { shortNumber } from "@/screens/shared/words";
 
@@ -39,7 +39,7 @@ type Props = {
   onPay: (payments: Array<{ method: PayMethod; amountMinor: Minor }>) => Promise<PayResult | null>;
   onDone: () => void;
   /** Card and mobile money by reference; resolves after the server answers. */
-  onReference?: (p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null }) => Promise<ReferencePayResult | null>;
+  onReference?: (p: { method: "CARD" | "MOMO"; amountMinor: Minor; reference: string; payerPhone?: string | null; seen?: "SEEN" | "NOT_SEEN" | null }) => Promise<ReferencePayResult | null>;
   /** The shares a split recorded (amounts), to pay one at a time. */
   shares?: Minor[];
   /** The bill's whole total now, and the total printed on this terminal (if it printed one). */
@@ -107,6 +107,8 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
   const [typed, setTyped] = useState("");
   const [reference, setReference] = useState("");
   const [phone, setPhone] = useState("");
+  // T16A part 9: was the money seen arrive on the venue's phone? Asked, never assumed.
+  const [seen, setSeen] = useState<"SEEN" | "NOT_SEEN" | null>(null);
   const [shareIdx, setShareIdx] = useState<number | null>(null);
   const [refBusy, setRefBusy] = useState(false);
   const [refError, setRefError] = useState<string | null>(null);
@@ -164,7 +166,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
     setRefError(null);
     try {
       const amount = shareMinor;
-      const r = await onReference({ method, amountMinor: amount, reference, payerPhone: method === "MOMO" ? phone.trim() || null : null });
+      const r = await onReference({ method, amountMinor: amount, reference, payerPhone: method === "MOMO" ? phone.trim() || null : null, seen: method === "MOMO" ? seen : null });
       if (!r) return;
       const unverified = (r.verification ?? "UNVERIFIED") !== "VERIFIED";
       if (r.autoSettled || r.remainingMinor <= 0) setResult({ changeMinor: 0, method, givenMinor: amount, unverified });
@@ -172,6 +174,7 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
         setPart({ method, amountMinor: amount, leftMinor: r.remainingMinor, unverified });
         setReference("");
         setPhone("");
+        setSeen(null);
         setShareIdx(null);
       }
     } catch (e) {
@@ -218,8 +221,15 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
               <Text variant="body" strong>Total</Text>
               <Text variant="body" strong>{formatMoney(receipt.totalMinor)}</Text>
             </div>
+            {(receipt.taxByRate ?? []).filter((t) => t.taxMinor > 0).map((t) => (
+              <div key={`vat-${t.ratePct}`} className="flex justify-between gap-kit-12" data-receipt-tax={t.ratePct}>
+                <Text variant="sup" tone="muted">{`VAT ${t.ratePct} %, in the prices`}</Text>
+                <Text variant="sup" tone="muted">{groupShillings(t.taxMinor)}</Text>
+              </div>
+            ))}
             {receipt.payments.map((p, i) => (
-              <div key={`p-${i}`} className="flex justify-between gap-kit-12">
+              // The first payment line starts below a rule when VAT rows sit above it (T16A review).
+              <div key={`p-${i}`} className={["flex justify-between gap-kit-12", i === 0 && (receipt.taxByRate ?? []).some((t) => t.taxMinor > 0) ? "border-t border-kit-line pt-kit-4" : ""].join(" ")}>
                 <Text variant="sup" tone="muted">{METHOD_WORD[p.method] ?? p.method}</Text>
                 <Text variant="sup" tone="muted">{groupShillings(p.amountMinor)}</Text>
               </div>
@@ -473,6 +483,22 @@ export function PayPane({ title, totalMinor, paidMinor, ready, tillOpen, busy, e
                   ? `Run ${formatMoney(shareMinor)} on the card machine, then type the approval code from its slip.`
                   : `The guest sends ${formatMoney(shareMinor)} from their phone. Type the code from their confirmation message.`}
               </Text>
+              {method === "MOMO" ? (
+                // T16A part 9: whether the money showed on the venue's own phone; nothing is chosen for the cashier.
+                // One row, label and choice side by side, so the phone's form still fits its screen.
+                <div className="flex items-center justify-between gap-kit-12" data-pay-seen>
+                  <Text variant="sup" strong>On the venue’s phone?</Text>
+                  <Segmented
+                    label="On the venue’s phone?"
+                    options={[
+                      { key: "SEEN", label: "Seen" },
+                      { key: "NOT_SEEN", label: "Not seen" },
+                    ]}
+                    value={seen ?? ""}
+                    onChange={(k) => setSeen(k === "SEEN" ? "SEEN" : "NOT_SEEN")}
+                  />
+                </div>
+              ) : null}
               {method === "MOMO" && onPending ? (
                 <div className="flex">
                   <Button tone="tonal" disabled={extraBusy || !ready} data-order-mark-pending onClick={() => void extra(() => onPending({ amountMinor: shareMinor, payerPhone: phone.trim() || null }), "It was not recorded. Try again.")}>

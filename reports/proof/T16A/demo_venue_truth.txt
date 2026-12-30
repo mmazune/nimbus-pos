@@ -1,0 +1,18 @@
+              what              |                             n                             
+--------------------------------+-----------------------------------------------------------
+ company                        | 1
+ tax groups (sale)              | 3
+ sections                       | FLOOR:Floor, KITCHEN:Kitchen, BAR:Bar
+ tables with guests             | 21
+ lines with VAT                 | 62
+ sent lines with sections       | 54
+ bills: tax = sum of lines      | 24
+ bills: total = sum of payables | 24
+ all bills                      | 24
+ pays later (on account)        | 2 bills, owed 123000.00
+ app orders                     | 101 Boda Eats 64000.00
+ deposits                       | RECEIVED 100000.00 MTN-REF-98765, RECEIVED 50000.00 …3082
+ same digits today              | 1 BILL, 2 DEPOSIT (second person said yes)
+ trading days                   | 2026-12-28
+ paid bills with paid_at        | 7
+

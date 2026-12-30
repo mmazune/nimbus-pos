@@ -1,0 +1,5 @@
+before:        6 closed or voided bills
+after:         6 closed or voided bills
+identical: no closed bill's subtotal, tax, discount, service charge or total changed
+tax_state BEFORE_TAX_KEPT: 6
+migrations applied: 82

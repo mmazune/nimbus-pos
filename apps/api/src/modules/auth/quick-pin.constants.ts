@@ -27,6 +27,12 @@ export const LOW_TIER_ROLES: JobRole[] = [
   JobRole.BARTENDER,
   JobRole.CHEF,
   JobRole.STOCK_MANAGER,
+  // T16A part 10: the new floor, kitchen, bar and store roles.
+  JobRole.HOST,
+  JobRole.RUNNER,
+  JobRole.HEAD_CHEF,
+  JobRole.HEAD_BARTENDER,
+  JobRole.STORE_MANAGER,
 ];
 
 /** Roles that get 8-digit PINs (higher-level POS approval) */
@@ -51,6 +57,12 @@ export const FRONTLINE_PIN_FIRST_ROLES: JobRole[] = [
   JobRole.BARTENDER,
   JobRole.CHEF,
   JobRole.STOCK_MANAGER,
+  // T16A part 10: the new floor, kitchen, bar and store roles.
+  JobRole.HOST,
+  JobRole.RUNNER,
+  JobRole.HEAD_CHEF,
+  JobRole.HEAD_BARTENDER,
+  JobRole.STORE_MANAGER,
 ];
 
 export function isFrontlinePinFirstRole(jobRole: JobRole | null | undefined): boolean {

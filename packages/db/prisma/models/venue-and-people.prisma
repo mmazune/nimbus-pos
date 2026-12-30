@@ -179,6 +179,12 @@ enum JobRole {
     WAITER
     BARTENDER
     EVENT_MANAGER
+    // T16A part 10 (13 part 3)
+    HOST
+    RUNNER
+    HEAD_CHEF
+    HEAD_BARTENDER
+    STORE_MANAGER
 }
 
 /// Named role with a hierarchical level and optional job role.
@@ -315,6 +321,10 @@ model AuditLog {
     metadata    Json?
     ipAddress   String?  @map("ip_address")
     userAgent   String?  @map("user_agent")
+    // T16A part 11: the organisation and branch the line belongs to. Filled by the writer, or by
+    // the trigger audit_logs_place from metadata.branchId, then from the actor's default branch.
+    orgId       String?  @map("org_id")
+    branchId    String?  @map("branch_id")
     createdAt   DateTime @default(now()) @map("created_at")
 
     actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
@@ -322,7 +332,28 @@ model AuditLog {
     @@index([actorUserId])
     @@index([action])
     @@index([entityType])
+    @@index([orgId, branchId, createdAt])
     @@map("audit_logs")
+}
+
+/// T16A part 11 (V3-58): one line for every write to every table, made by a trigger in the same
+/// transaction. It names the record and the columns that changed, never their values, so no
+/// secret and no personal data is in it. The register of owners is prisma/record-owners.mjs.
+model ChangeLine {
+    id         BigInt   @id @default(autoincrement())
+    orgId      String?  @map("org_id")
+    branchId   String?  @map("branch_id")
+    recordType String   @map("record_type")
+    recordId   String?  @map("record_id")
+    /// I insert, U update, D delete
+    op         String   @db.Char(1)
+    columns    String[]
+    txId       BigInt   @default(dbgenerated("txid_current()")) @map("tx_id")
+    at         DateTime @default(now())
+
+    @@index([recordType, recordId])
+    @@index([orgId, branchId, at])
+    @@map("change_log")
 }
 
 enum OrganizationStatus {
@@ -519,15 +550,19 @@ model Branch {
     name           String
     code           String?
     slug           String?
-    timezone       String       @default("UTC")
-    currencyCode   String       @default("USD") @map("currency_code")
+    // T16A part 4: a new branch is in Kampala and trades in shillings; an existing one keeps its own.
+    timezone       String       @default("Africa/Kampala")
+    currencyCode   String       @default("UGX") @map("currency_code")
     address        String?
     phone          String?
     email          String?
     status         BranchStatus @default(ACTIVE)
+    // T16A part 5: the company this branch trades as (V3-28). One per branch.
+    legalEntityId  String?      @map("legal_entity_id")
     createdAt      DateTime     @default(now()) @map("created_at")
     updatedAt      DateTime     @updatedAt @map("updated_at")
 
+    legalEntity                 LegalEntity?                 @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
     organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
     memberships                 Membership[]
     floorPlans                  FloorPlan[]
@@ -717,7 +752,9 @@ model OrgSettings {
     orgId                     String   @unique @map("org_id")
     vatPercent                Decimal  @default(18.00) @map("vat_percent") @db.Decimal(5, 2)
     currency                  String   @default("UGX")
-    discountApprovalThreshold Decimal  @default(5000) @map("discount_approval_threshold") @db.Decimal(10, 2)
+    discountApprovalThreshold Decimal  @default(5000) @map("discount_approval_threshold") @db.Decimal(18, 2)
+    // T16A part 6 (V3-63): "not seen" mobile money above this needs the supervisor.
+    notSeenLimit              Decimal  @default(20000) @map("not_seen_limit") @db.Decimal(18, 2)
     reservationHoldMinutes    Int      @default(30) @map("reservation_hold_minutes")
     receiptFooter             String?  @map("receipt_footer")
     /// T13 phase 4: the venue's header on printed bills and receipts (lines, e.g. name, address, TIN).
@@ -737,20 +774,20 @@ model OrgSettings {
     // T6 — the wait before a request for approval climbs to managers, the till difference a
     // supervisor must sign above, and the hour (Africa/Kampala) a business day ends.
     approvalClimbMinutes      Int      @default(3) @map("approval_climb_minutes")
-    tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(12, 2)
+    tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(18, 2)
     businessDayEndsHour       Int      @default(5) @map("business_day_ends_hour")
     // T6 — taking out of stock above this value needs a supervisor's PIN (01-decisions waiting point 6).
-    wasteValueLimit           Decimal  @default(50000) @map("waste_value_limit") @db.Decimal(12, 2)
+    wasteValueLimit           Decimal  @default(50000) @map("waste_value_limit") @db.Decimal(18, 2)
     // T6 phase 5 — a count line differing by more than the larger of these needs the manager's
     // note; a delivery priced more than costChangePct away from expected goes on "Cost changed".
     countVariancePct          Decimal  @default(2) @map("count_variance_pct") @db.Decimal(5, 2)
-    countVarianceValue        Decimal  @default(20000) @map("count_variance_value") @db.Decimal(12, 2)
+    countVarianceValue        Decimal  @default(20000) @map("count_variance_value") @db.Decimal(18, 2)
     costChangePct             Decimal  @default(10) @map("cost_change_pct") @db.Decimal(5, 2)
     // T9 phase 2 — sold out from stock: OFF, WARN (default) or BLOCK for the venue.
     stockAvailabilityMode     StockAvailabilityMode @default(WARN) @map("stock_availability_mode")
     // T9 phase 5 — money exceptions (07 "Money"): the waiter's cap on an open item (above it a
     // supervisor's PIN), a service charge added to every bill, and a tip line at payment.
-    openItemCap               Decimal  @default(20000) @map("open_item_cap") @db.Decimal(12, 2)
+    openItemCap               Decimal  @default(20000) @map("open_item_cap") @db.Decimal(18, 2)
     serviceChargePct          Decimal  @default(0) @map("service_charge_pct") @db.Decimal(5, 2)
     tipsAtPayment             Boolean  @default(false) @map("tips_at_payment")
     createdAt                 DateTime @default(now()) @map("created_at")

@@ -34,6 +34,8 @@ export type HeldPlan = {
   sent?: boolean;
   since: string;
   refusal?: string | null;
+  /** T16A part 9: how many guests, said when the table opens; sent with the open. */
+  guestCount?: number | null;
 };
 
 const PREFIX = "nimbus.held.v1";
@@ -108,6 +110,7 @@ export function planFor(args: {
   orderId: string | null;
   lines: OrderLineModel[];
   now?: Date;
+  guestCount?: number | null;
 }): HeldPlan {
   const at = (args.now ?? new Date()).toISOString();
   const base: HeldPlan = args.existing ?? {
@@ -126,7 +129,7 @@ export function planFor(args: {
   const added = args.lines.filter((l) => !l.serverId && !known.has(l.key)).map((line) => ({ localKey: line.key, idemKey: newKey("add"), takenAt: at, line }));
   // New lines after a finished send need a send of their own.
   const sendKey = added.length && base.sent ? newKey("send") : base.sendKey;
-  return { ...base, orderId: base.orderId ?? args.orderId, lines: [...base.lines, ...added], sendKey, sent: added.length ? false : base.sent, refusal: null };
+  return { ...base, orderId: base.orderId ?? args.orderId, lines: [...base.lines, ...added], sendKey, sent: added.length ? false : base.sent, refusal: null, guestCount: base.guestCount ?? args.guestCount ?? null };
 }
 
 /** The line dropped (no answer, a timeout): the step may or may not have landed. */
@@ -188,7 +191,7 @@ export async function replayPlan(
       }
     }
     if (!plan.orderId) {
-      const created = await createOrder(ctx, plan.tableId, plan.openKey);
+      const created = await createOrder(ctx, plan.tableId, plan.openKey, plan.guestCount ?? null);
       plan = { ...plan, orderId: created.id };
       opts.onOrder?.(created.id);
       keep(plan);

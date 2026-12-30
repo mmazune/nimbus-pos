@@ -9,6 +9,10 @@ export interface AuditEntry {
   metadata?: Record<string, unknown> | null;
   ipAddress?: string | null;
   userAgent?: string | null;
+  /** T16A part 11: where it happened. Left out, the trigger audit_logs_place fills them from
+   * metadata.branchId, then from the actor's default branch. */
+  orgId?: string | null;
+  branchId?: string | null;
 }
 
 @Injectable()
@@ -25,6 +29,8 @@ export class AuditService {
         metadata: entry.metadata ? JSON.parse(JSON.stringify(entry.metadata)) : undefined,
         ipAddress: entry.ipAddress ?? null,
         userAgent: entry.userAgent ?? null,
+        orgId: entry.orgId ?? null,
+        branchId: entry.branchId ?? null,
       },
     });
   }

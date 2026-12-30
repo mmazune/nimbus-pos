@@ -46,7 +46,11 @@ describe('closeOrderInTx', () => {
       },
       reservationEvent: { create: jest.fn().mockResolvedValue({}) },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
+      // T16A part 2: the lines' tax is frozen at pay
+      orderItem: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
       $queryRaw: jest.fn().mockResolvedValue([]),
+      // T16A: the claim is one raw UPDATE (status, paid at, paid by) and answers the row count
+      $executeRaw: jest.fn().mockResolvedValue(1),
     };
     // E1F (N1): the close door reads every SEATED reservation; the mock delegates to findFirst
     tx.reservation.findMany = jest.fn(async (...a: any[]) => {
@@ -57,15 +61,15 @@ describe('closeOrderInTx', () => {
 
   it('closes only an order that is still open (guarded write)', async () => {
     await closeOrderInTx(tx, input);
-    expect(tx.order.updateMany).toHaveBeenCalledWith({
-      where: {
-        id: 'order-1',
-        orgId: 'org-1',
-        branchId: 'branch-1',
-        status: { notIn: ['CLOSED', 'VOIDED'] },
-      },
-      data: { status: 'CLOSED' },
-    });
+    expect(tx.$executeRaw).toHaveBeenCalledTimes(1);
+    const [sql, ...values] = tx.$executeRaw.mock.calls[0];
+    const text = (sql as string[]).join('?');
+    expect(text).toContain(`SET "status" = 'CLOSED'`);
+    expect(text).toContain(`"paid_at" = COALESCE("paid_at", (now() AT TIME ZONE 'UTC'))`);
+    expect(text).toContain(`"status" NOT IN ('CLOSED', 'VOIDED')`);
+    expect(values).toEqual(['user-1', 'order-1', 'org-1', 'branch-1']);
+    // The order row is written once in the close (no second update before the reservation).
+    expect(tx.order.updateMany).not.toHaveBeenCalled();
   });
 
   it('frees the table when no other open order sits on it', async () => {
@@ -108,7 +112,7 @@ describe('closeOrderInTx', () => {
   });
 
   it('a retry on an already CLOSED order does nothing and reports closed:false', async () => {
-    tx.order.updateMany.mockResolvedValue({ count: 0 });
+    tx.$executeRaw.mockResolvedValue(0);
     const r = await closeOrderInTx(tx, input);
     expect(r.closed).toBe(false);
     expect(r.event).toBeNull();
@@ -118,7 +122,7 @@ describe('closeOrderInTx', () => {
   });
 
   it('refuses a VOIDED order', async () => {
-    tx.order.updateMany.mockResolvedValue({ count: 0 });
+    tx.$executeRaw.mockResolvedValue(0);
     tx.order.findFirst.mockResolvedValue({ ...orderRow, status: 'VOIDED' });
     await expect(closeOrderInTx(tx, input)).rejects.toThrow(ConflictException);
   });

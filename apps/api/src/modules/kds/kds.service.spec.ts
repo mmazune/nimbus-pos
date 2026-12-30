@@ -20,6 +20,8 @@ describe('KdsService', () => {
   beforeEach(async () => {
     prisma = {
       order: { findFirst: jest.fn() },
+      // T16A part 4: a ready ticket stamps its lines' ready time once
+      orderItem: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
       kdsTicket: {
         findFirst: jest.fn(),
         findMany: jest.fn(),

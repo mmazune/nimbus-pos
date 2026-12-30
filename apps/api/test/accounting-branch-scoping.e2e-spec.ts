@@ -685,14 +685,37 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
   describe('posting-errors — B5.4-D1: resolve/dismiss did not exist for any role', () => {
     let postingErrorAId: string;
 
-    beforeAll(async () => {
-      // Force a posting error via an unmapped sourceKey.
-      const res = await post('/api/accounting/posting/replay', branchA, {
-        sourceKey: `${tag}-UNKNOWN-SOURCE`,
+    // T16A part 0: the replay route is gone (410), so the failed run and its open error are
+    // written here the way the replay wrote them for an unmapped source key.
+    const openPostingError = async (sourceKey: string) => {
+      const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
+      const run = await prisma.postingRun.create({
+        data: {
+          orgId: branch.organizationId,
+          branchId: branchA,
+          sourceKey,
+          status: 'FAILED',
+          runKey: `${sourceKey}-run`,
+          finishedAt: new Date(),
+          errorCount: 1,
+        },
       });
-      expect(res.status).toBe(201);
-      expect(res.body.error).toBeTruthy();
-      postingErrorAId = res.body.error.id;
+      const err = await prisma.postingError.create({
+        data: {
+          orgId: branch.organizationId,
+          branchId: branchA,
+          postingRunId: run.id,
+          sourceKey,
+          status: 'OPEN',
+          code: 'POSTING_FAILED',
+          message: 'No active posting source map',
+        },
+      });
+      return err.id;
+    };
+
+    beforeAll(async () => {
+      postingErrorAId = await openPostingError(`${tag}-UNKNOWN-SOURCE`);
     });
 
     it('refuses a cross-branch resolve — 404, not the row', async () => {
@@ -722,10 +745,7 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
     });
 
     it('dismisses a fresh OPEN posting error', async () => {
-      const created = await post('/api/accounting/posting/replay', branchA, {
-        sourceKey: `${tag}-UNKNOWN-SOURCE-2`,
-      });
-      const errorId = created.body.error.id;
+      const errorId = await openPostingError(`${tag}-UNKNOWN-SOURCE-2`);
 
       const res = await patch(`/api/accounting/posting-errors/${errorId}/dismiss`, branchA, {
         resolutionNotes: 'Not actionable',

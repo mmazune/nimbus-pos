@@ -226,7 +226,9 @@ describe('POST /api/pos/quick-sale (e2e)', () => {
       expect(order.serviceType).toBe('TAKEAWAY');
       expect(order.tillCode).toBe('DRK-03');
       expect(Number(order.total)).toBe(8000);
-      expect(Number(order.tax)).toBe(0);
+      // T16A part 2: tax is on every line, inside the price: 8,000 x 18 / 118 = 1,220.
+      expect(Number(order.tax)).toBe(1220);
+      expect(Number(order.total)).toBe(8000);
       expect(metaOf(order).source).toBe('QUICK_SALE');
       expect(order.items).toHaveLength(1);
       expect(order.payments).toHaveLength(1);

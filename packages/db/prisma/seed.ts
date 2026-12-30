@@ -107,6 +107,37 @@ const ROLES_DATA = [
     jobRole: JobRole.EVENT_MANAGER,
     description: 'Events and bookings — reservations',
   },
+  // T16A part 10 (docs/direction/v3/13_WHOLE_APPLICATION.md part 3)
+  {
+    name: 'Host',
+    level: RoleLevel.L1,
+    jobRole: JobRole.HOST,
+    description: 'Seats people — bookings, the waiting list and the floor; no money',
+  },
+  {
+    name: 'Runner',
+    level: RoleLevel.L1,
+    jobRole: JobRole.RUNNER,
+    description: 'Carries what is ready and clears what is paid; no money',
+  },
+  {
+    name: 'Head Chef',
+    level: RoleLevel.L3,
+    jobRole: JobRole.HEAD_CHEF,
+    description: 'Runs the kitchen — a chef who says yes to dishes and recipes and sees dish cost',
+  },
+  {
+    name: 'Head Bartender',
+    level: RoleLevel.L3,
+    jobRole: JobRole.HEAD_BARTENDER,
+    description: 'Runs the bar — a bartender who sees drink cost and writes cocktails',
+  },
+  {
+    name: 'Store Manager',
+    level: RoleLevel.L3,
+    jobRole: JobRole.STORE_MANAGER,
+    description: 'Runs the store — levels, crates, counts and differences; sees costs',
+  },
 ];
 
 async function seedRoles(): Promise<{ created: number; skipped: number }> {

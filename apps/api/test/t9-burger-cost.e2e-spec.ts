@@ -96,11 +96,15 @@ describe('The beef burger costs UGX 5,700', () => {
     }
     const c = await http().get(`/api/cost/items/${burger}`).set(w.as(accountant.token));
     const s = c.body.servings[0];
-    expect([s.price, s.cost, s.margin, s.marginPercent]).toEqual([
+    // T16A part 4: the margin is on the price without VAT. 28,000 holds 18 % VAT, so the
+    // price without it is 28,000 x 100 / 118 = 23,728.81 and the margin 18,028.81 (75.98 %).
+    expect([s.price, s.vatPct, s.priceWithoutVat, s.cost, s.margin, s.marginPercent]).toEqual([
       '28000.00',
+      '18.00',
+      '23728.81',
       '5700.00',
-      '22300.00',
-      '79.64',
+      '18028.81',
+      '75.98',
     ]);
     const mince = s.rows.find((x: any) => x.inventoryItemId === inv['Beef mince']);
     expect([mince.amount, mince.value]).toEqual([150, '2700.00']);
@@ -123,7 +127,8 @@ describe('The beef burger costs UGX 5,700', () => {
     expect(d.status).toBe(201);
     expect(d.body.lines[0]).toMatchObject({ costChanged: true });
     const c = await http().get(`/api/cost/items/${burger}`).set(w.as(accountant.token));
-    expect([c.body.servings[0].cost, c.body.servings[0].margin]).toEqual(['6150.00', '21850.00']);
+    // On the price without VAT (T16A part 4): 23,728.81 - 6,150.
+    expect([c.body.servings[0].cost, c.body.servings[0].margin]).toEqual(['6150.00', '17578.81']);
     const ch = await http().get('/api/cost-changes').set(w.as(accountant.token));
     expect(ch.body.data.map((x: any) => x.inventoryItemId)).toContain(inv['Beef mince']);
     const mine = await http().get('/api/alerts/mine').set(w.as(accountant.token));

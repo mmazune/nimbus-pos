@@ -1,0 +1,82 @@
+=== t16a run 1 part E on a3c723f8 2026-12-28T23:22:34Z
+specs: e2e/t12
+t10-stack: database nimbus_event_t16a_097feafb
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-t16a/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  testPlan         1
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  storeLevels      149
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+  taxGroups        3
+  sections         3
+  guestCounts      21
+  billsWorkedOut   24
+  paysLaterBills   2
+  appOrders        1
+  deposits         1
+  secondPersonYes  1
+t10-stack: API pid 13767 on :4800, branch cmy7wkeuz0003atqnl4bl4g7y
+Running 10 tests using 1 worker
+[1/10] [t12] › e2e/t12/0-shots.spec.ts:17:5 › changed screens, and the date sheet on both sizes
+[2/10] [t12] › e2e/t12/0-shots.spec.ts:99:5 › Suspend stops the PIN even when the PIN list has not loaded
+[3/10] [t12] › e2e/t12/journeys.spec.ts:54:5 › every report opens on its answer, filters by date and downloads its CSV
+[4/10] [t12] › e2e/t12/journeys.spec.ts:114:5 › the manager downloads the voids CSV and its rows match the screen
+[5/10] [t12] › e2e/t12/journeys.spec.ts:140:5 › the other ways out, each clicked once: carry to tomorrow, send, remove, change the method
+[6/10] [t12] › e2e/t12/journeys.spec.ts:186:5 › a day that will not close: three loose ends, each cleared its own way, then the close
+[7/10] [t12] › e2e/t12/journeys.spec.ts:285:5 › the accountant changes a cost and sees the margin move
+[8/10] [t12] › e2e/t12/journeys.spec.ts:316:5 › the manager switches stock mode to block and the setting holds
+[9/10] [t12] › e2e/t12/journeys.spec.ts:348:5 › the other settings save and read back from the server
+[10/10] [t12] › e2e/t12/journeys.spec.ts:404:5 › Today and the bars show alerts that clear by themselves
+  1) [t12] › e2e/t12/journeys.spec.ts:404:5 › Today and the bars show alerts that clear by themselves 
+    Error: nothing left on the Floor badge
+    expect(received).toBe(expected) // Object.is equality
+    Expected: 0
+    Received: 1
+      430 |   await expect(own.getByRole("button", { name: new RegExp(`${item!.name} is sold out`) })).toHaveCount(0, { timeout: 30_000 });
+      431 |   const counts = await venue.ok("manager1", "GET", "alerts/counts");
+    > 432 |   expect(counts.bySection?.Floor?.open ?? 0, "nothing left on the Floor badge").toBe(0);
+          |                                                                                 ^
+      433 |   const olap = await signIn(browser, "owner1", LAPTOP);
+      434 |   await olap.goto("/owner/today");
+      435 |   await expect(olap.getByText("Needs you", { exact: true })).toBeVisible();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t12/.out/journeys-Today-and-the-bar-af384-ts-that-clear-by-themselves-t12/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t12/.out/journeys-Today-and-the-bar-af384-ts-that-clear-by-themselves-t12/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t12/.out/journeys-Today-and-the-bar-af384-ts-that-clear-by-themselves-t12/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/t12/.out/journeys-Today-and-the-bar-af384-ts-that-clear-by-themselves-t12/error-context.md
+  1 failed
+    [t12] › e2e/t12/journeys.spec.ts:404:5 › Today and the bars show alerts that clear by themselves 
+  9 passed (1.5m)
+exit 1

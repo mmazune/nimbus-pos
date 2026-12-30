@@ -3,6 +3,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { ingredientsForLine } from './line-ingredients';
+import { priceWithoutVat, saleRateOf } from '../../common/money/bill-store';
 import { DISPLAY_UNIT } from './units';
 
 type Ctx = { organizationId: string; branchId: string };
@@ -13,6 +14,9 @@ export interface ServingCost {
   servingId: string | null;
   servingLabel: string | null;
   price: string;
+  /** T16A part 4: the price without the VAT inside it, and that VAT's rate. */
+  priceWithoutVat: string;
+  vatPct: string;
   soldAs: string;
   /** Cost of one serving at today's moving average; null when any ingredient has no cost yet. */
   cost: string | null;
@@ -82,6 +86,14 @@ export class CostService {
     });
     const known = ings.length > 0 && noCost.length === 0;
     const cost = known ? total.toDecimalPlaces(0, Decimal.ROUND_HALF_UP) : null;
+    // T16A part 4: the margin is on the price without VAT (prices include it).
+    const vatPct = await saleRateOf(
+      this.prisma as unknown as Prisma.TransactionClient,
+      ctx.organizationId,
+      ctx.branchId,
+      item.id,
+    );
+    const net = new Decimal(priceWithoutVat(price, vatPct));
     return {
       menuItemId: item.id,
       name: item.name,
@@ -89,11 +101,13 @@ export class CostService {
       servingLabel: serving?.label ?? null,
       price: price.toFixed(2),
       soldAs: item.soldAs,
+      priceWithoutVat: net.toFixed(2),
+      vatPct: new Decimal(vatPct).toFixed(2),
       cost: cost ? cost.toFixed(2) : null,
-      margin: cost ? price.sub(cost).toFixed(2) : null,
+      margin: cost ? net.sub(cost).toFixed(2) : null,
       marginPercent:
-        cost && price.gt(0)
-          ? price.sub(cost).div(price).mul(100).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2)
+        cost && net.gt(0)
+          ? net.sub(cost).div(net).mul(100).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2)
           : null,
       noCostItems: noCost,
       rows,

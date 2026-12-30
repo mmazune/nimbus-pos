@@ -132,6 +132,11 @@ export class TicketsService {
             : 'Only a ready ticket can be collected',
         );
       }
+      // T16A part 4: each line's collected time and who took it, written once.
+      await tx.orderItem.updateMany({
+        where: { kdsTicketItems: { some: { ticketId } }, collectedAt: null },
+        data: { collectedAt: now, collectedById: userId },
+      });
       await tx.auditLog.create({
         data: {
           actorUserId: userId,

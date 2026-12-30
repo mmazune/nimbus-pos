@@ -9,6 +9,7 @@ import { ApprovalRequest, OrderItemVoidReason, OrderStatus, Prisma } from '@pris
 import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { previewDiscount, saveSnapshot, snapshotLines } from '../../common/money/discount-snapshot';
 import { ActorLike, assertWaiterOrderOwnership } from '../../common/auth';
 import { ApprovalRequestsService } from '../approval-requests';
 import { OrdersService } from './orders.service';
@@ -223,10 +224,10 @@ export class OrderRequestsService implements OnModuleInit {
         });
         if (open) return { request: open, again: true };
         const value = new Decimal(dto.value);
-        const off =
-          dto.type === 'PERCENTAGE'
-            ? Decimal.min(new Decimal(o.subtotal).mul(value).div(100), new Decimal(o.subtotal))
-            : Decimal.min(value, new Decimal(o.subtotal));
+        // T16A part 3 (S-33): the lines it is asked on, stored with it; the one bill function
+        // says what it takes from them.
+        const asked = await snapshotLines(tx, orderId);
+        const off = new Decimal(previewDiscount(asked, dto.type, value));
         const d = await tx.discount.create({
           data: {
             orgId: ctx.organizationId,
@@ -240,6 +241,7 @@ export class OrderRequestsService implements OnModuleInit {
             metadata: { askedOnDevice: true } as Prisma.InputJsonValue,
           },
         });
+        await saveSnapshot(tx, d.id, asked);
         const req = await this.approvals.open(tx, ctx, {
           kind: 'DISCOUNT',
           level: 'SUPERVISOR',

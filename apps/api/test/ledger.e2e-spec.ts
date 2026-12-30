@@ -16,7 +16,6 @@ describe('Ledger (e2e)', () => {
   let reversalJournalId: string;
   let accountId1: string;
   let accountId2: string;
-  let _postingRunId: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -364,60 +363,27 @@ describe('Ledger (e2e)', () => {
 
   // ── Posting Replay ──
 
+  // T16A part 0: the replay wrote a journal of 0.01 and marked the paper posted. It is gone.
   describe('POST /api/accounting/posting/replay', () => {
-    it('should replay a posting from source map', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/api/accounting/posting/replay')
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .set('x-branch-id', branchId)
-        .send({
-          sourceKey: 'ORDER_REVENUE',
-          sourceDocumentId: 'e2e-doc-001',
-        });
-
-      expect(res.status).toBe(201);
-      expect(res.body.alreadyPosted).toBe(false);
-      expect(res.body.postingRun).toBeDefined();
-      _postingRunId = res.body.postingRun.id;
+    const counts = async () => ({
+      runs: await prisma.postingRun.count(),
+      errors: await prisma.postingError.count(),
+      journals: await prisma.journalEntry.count(),
+      lines: await prisma.journalLine.count(),
     });
 
-    it('should return idempotent result for same source document', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/api/accounting/posting/replay')
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .set('x-branch-id', branchId)
-        .send({
-          sourceKey: 'ORDER_REVENUE',
-          sourceDocumentId: 'e2e-doc-001',
-        });
-
-      expect(res.status).toBe(201);
-      expect(res.body.alreadyPosted).toBe(true);
-    });
-
-    it('should create posting error for unknown source key', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/api/accounting/posting/replay')
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .set('x-branch-id', branchId)
-        .send({
-          sourceKey: 'E2E_UNKNOWN_KEY',
-        });
-
-      expect(res.status).toBe(201);
-      expect(res.body.alreadyPosted).toBe(false);
-      expect(res.body.error).toBeDefined();
-      expect(res.body.error.code).toBe('POSTING_FAILED');
-    });
-
-    it('should require sourceKey', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/api/accounting/posting/replay')
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .set('x-branch-id', branchId)
-        .send({});
-
-      expect(res.status).toBe(400);
+    it('answers 410 and writes nothing, with a body or without one', async () => {
+      const before = await counts();
+      for (const body of [{ sourceKey: 'ORDER_REVENUE', sourceDocumentId: 'e2e-doc-001' }, {}]) {
+        const res = await request(app.getHttpServer())
+          .post('/api/accounting/posting/replay')
+          .set('Authorization', `Bearer ${ownerToken}`)
+          .set('x-branch-id', branchId)
+          .send(body);
+        expect(res.status).toBe(410);
+        expect(res.body.code).toBe('POSTING_REPLAY_GONE');
+      }
+      expect(await counts()).toEqual(before);
     });
   });
 

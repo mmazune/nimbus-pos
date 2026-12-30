@@ -85,7 +85,7 @@ model EventTicketClass {
     eventId   String          @map("event_id")
     name      String
     type      TicketClassType @default(GENERAL)
-    price     Decimal         @db.Decimal(10, 2)
+    price     Decimal         @db.Decimal(18, 2)
     capacity  Int
     soldCount Int             @default(0) @map("sold_count")
     active    Boolean         @default(true)
@@ -131,8 +131,8 @@ model EventBooking {
     customerPhone String?            @map("customer_phone")
     customerEmail String?            @map("customer_email")
     quantity      Int
-    subtotal      Decimal            @db.Decimal(10, 2)
-    depositAmount Decimal?           @map("deposit_amount") @db.Decimal(10, 2)
+    subtotal      Decimal            @db.Decimal(18, 2)
+    depositAmount Decimal?           @map("deposit_amount") @db.Decimal(18, 2)
     paymentId     String?            @map("payment_id")
     status        EventBookingStatus @default(PENDING)
     bookedById    String             @map("booked_by_id")
@@ -304,7 +304,7 @@ model PublicEvent {
     endsAt        DateTime?         @map("ends_at")
     capacity      Int               @default(0)
     bookedCount   Int               @default(0) @map("booked_count")
-    priceAmount   Decimal?          @map("price_amount") @db.Decimal(10, 2)
+    priceAmount   Decimal?          @map("price_amount") @db.Decimal(18, 2)
     priceCurrency String            @default("USD") @map("price_currency")
     isFree        Boolean           @default(true) @map("is_free")
     status        PublicEventStatus @default(DRAFT)

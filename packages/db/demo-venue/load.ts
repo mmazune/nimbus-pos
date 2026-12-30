@@ -30,6 +30,9 @@ const url = assertLocalThrowawayDb();
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { PrismaClient, Prisma } = require('@prisma/client') as typeof import('@prisma/client');
+// T16A part 12: loaded after the guard too, since it loads Prisma.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { tellTheTruth } = require('./truth') as typeof import('./truth');
 import * as crypto from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 
@@ -765,6 +768,16 @@ async function main() {
           });
         bump('bookingsToday');
       }
+
+      // ── T16A part 12: every new column with a real value (truth.ts) ──
+      await tellTheTruth(tx, {
+        orgId: org.id,
+        branchId: branch.id,
+        userByKey,
+        tillCode: till.code,
+        ago,
+        bump,
+      });
     },
     { timeout: 300_000, maxWait: 30_000 },
   );

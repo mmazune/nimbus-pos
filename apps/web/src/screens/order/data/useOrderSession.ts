@@ -151,7 +151,8 @@ export type OrderSession = {
   setFlags: (key: string, flags: { allergy?: string | null; takeaway?: boolean; held?: boolean; guest?: number | null }) => void;
   remove: (key: string) => void;
   discardUnsent: () => void;
-  send: () => Promise<boolean>;
+  /** T16A part 9: `guestCount` is sent with the open when the table has no bill yet. */
+  send: (guestCount?: number | null) => Promise<boolean>;
   /** Fire the held lines (all of them): they go after a 3-second undo window. */
   fire: () => Promise<FireResult | null>;
   undo: (fireId: string) => Promise<boolean>;
@@ -387,7 +388,7 @@ export function useOrderSession(args: {
 
   const discardUnsent = useCallback(() => setLocal([]), []);
 
-  const send = useCallback(async () => {
+  const send = useCallback(async (guestCount?: number | null) => {
     if (!ctx || lockRef.current) return false;
     lockRef.current = true;
     setBusy("send");
@@ -405,7 +406,7 @@ export function useOrderSession(args: {
       // this device, red, and the rest still go (T2: never all or nothing).
       const pending = local.filter((l) => !l.serverId && !l.unsendable);
       const existing = heldPlan ?? (userId ? heldFor(ctx.branchId, userId, tableId) : null);
-      plan = planFor({ existing, userId: userId ?? "-", branchId: ctx.branchId, tableId: tableId ?? "-", tableLabel: tableLabel ?? "", orderId: targetOrderId, lines: pending });
+      plan = planFor({ existing, userId: userId ?? "-", branchId: ctx.branchId, tableId: tableId ?? "-", tableLabel: tableLabel ?? "", orderId: targetOrderId, lines: pending, guestCount: targetOrderId ? null : guestCount ?? null });
       const serverUnsent = (order?.lines ?? []).some((l) => l.state === "unsent" && !l.held);
       const savedKeys = new Set<string>();
       const refused: SendReport["skipped"] = [];

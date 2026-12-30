@@ -79,10 +79,21 @@ export async function closeOrderInTx(
   const { orderId, orgId, branchId } = input;
 
   // The guarded write: only an order that is still open can be closed, and only once.
-  const claimed = await tx.order.updateMany({
-    where: { id: orderId, orgId, branchId, status: OPEN_FILTER },
-    data: { status: OrderStatus.CLOSED },
-  });
+  // T16A part 4: paid, written once, and by whom, in the same statement (a bill opened again
+  // keeps its first time). One write of the order row: a second update of a row this
+  // transaction already wrote re-checks its foreign keys, which would take the table's row
+  // before the reservation and break the close door's lock order (E1F, S2/P8).
+  // The columns are timestamps without a zone, stored in UTC as Prisma writes them: now() is
+  // turned to UTC so a database whose session zone is Kampala still writes UTC.
+  const claimedCount = await tx.$executeRaw`
+    UPDATE "orders"
+       SET "status" = 'CLOSED',
+           "paid_at" = COALESCE("paid_at", (now() AT TIME ZONE 'UTC')),
+           "paid_by_id" = COALESCE("paid_by_id", ${input.userId ?? null}),
+           "updated_at" = (now() AT TIME ZONE 'UTC')
+     WHERE "id" = ${orderId} AND "org_id" = ${orgId} AND "branch_id" = ${branchId}
+       AND "status" NOT IN ('CLOSED', 'VOIDED')`;
+  const claimed = { count: claimedCount };
 
   const order = await tx.order.findFirst({
     where: { id: orderId, orgId, branchId },
@@ -96,6 +107,14 @@ export async function closeOrderInTx(
     }
     throw new ConflictException(`Cannot close an order in ${order.status} state`);
   }
+
+  // T16A part 2: the tax of every line is frozen when the bill is paid. The lines were worked
+  // out by the one bill function at every change; here they are only stamped, never recounted,
+  // so a rate changed later never moves a paid bill.
+  await tx.orderItem.updateMany({
+    where: { orderId, taxFrozenAt: null },
+    data: { taxFrozenAt: new Date() },
+  });
 
   // Lock order everywhere: order (claimed above), then reservation, then table (E1F, S2/P8).
   const completedIds = await completeSeatedReservationsInTx(tx, {

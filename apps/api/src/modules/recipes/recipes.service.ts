@@ -11,6 +11,7 @@ import {
 import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { priceWithoutVat, saleRateOf } from '../../common/money/bill-store';
 import { SetRecipeDto, CreateInventoryItemDto, UpdateInventoryItemDto } from './dto';
 
 interface BranchContext {
@@ -461,9 +462,18 @@ export class RecipesService {
 
     if (!shouldMaskCost) {
       costBreakdown.totalTheoreticalCogs = totalCogs.toDecimalPlaces(3).toString();
-      costBreakdown.margin = sellingPrice.sub(totalCogs).toDecimalPlaces(3).toString();
-      costBreakdown.marginPercent = sellingPrice.gt(0)
-        ? sellingPrice.sub(totalCogs).div(sellingPrice).mul(100).toDecimalPlaces(2).toString()
+      // T16A part 4: the margin is on the selling price without the VAT inside it.
+      const vatPct = await saleRateOf(
+        this.prisma as unknown as Prisma.TransactionClient,
+        ctx.organizationId,
+        ctx.branchId,
+        menuItem.id,
+      );
+      const net = new Decimal(priceWithoutVat(sellingPrice, vatPct));
+      costBreakdown.sellingPriceWithoutVat = net.toFixed(2);
+      costBreakdown.margin = net.sub(totalCogs).toDecimalPlaces(3).toString();
+      costBreakdown.marginPercent = net.gt(0)
+        ? net.sub(totalCogs).div(net).mul(100).toDecimalPlaces(2).toString()
         : '0';
     }
 

@@ -91,6 +91,8 @@ model CostCenter {
     description String?
     active      Boolean  @default(true)
     metadata    Json?
+    // T16A part 4: a section of the venue (the floor, the bar, the kitchen ...), as the data model says.
+    kind        SectionKind @default(OTHER)
     createdAt   DateTime @default(now()) @map("created_at")
     updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -231,8 +233,8 @@ model JournalEntry {
     fiscalPeriodId   String?       @map("fiscal_period_id")
     reversedFromId   String?       @unique @map("reversed_from_id")
     reversalOfId     String?       @unique @map("reversal_of_id")
-    totalDebit       Decimal       @default(0) @map("total_debit") @db.Decimal(10, 2)
-    totalCredit      Decimal       @default(0) @map("total_credit") @db.Decimal(10, 2)
+    totalDebit       Decimal       @default(0) @map("total_debit") @db.Decimal(18, 2)
+    totalCredit      Decimal       @default(0) @map("total_credit") @db.Decimal(18, 2)
     postedAt         DateTime?     @map("posted_at")
     postedById       String?       @map("posted_by_id")
     metadata         Json?
@@ -280,7 +282,7 @@ model JournalLine {
     accountId      String               @map("account_id")
     costCenterId   String?              @map("cost_center_id")
     direction      JournalLineDirection
-    amount         Decimal              @db.Decimal(10, 2)
+    amount         Decimal              @db.Decimal(18, 2)
     description    String?
     metadata       Json?
     createdAt      DateTime             @default(now()) @map("created_at")
@@ -416,8 +418,8 @@ model CustomerAccount {
     address      String?
     taxId        String?               @map("tax_id")
     currencyCode String                @default("USD") @map("currency_code")
-    creditLimit  Decimal?              @map("credit_limit") @db.Decimal(12, 2)
-    openBalance  Decimal               @default(0) @map("open_balance") @db.Decimal(12, 2)
+    creditLimit  Decimal?              @map("credit_limit") @db.Decimal(18, 2)
+    openBalance  Decimal               @default(0) @map("open_balance") @db.Decimal(18, 2)
     notes        String?
     metadata     Json?
     createdById  String                @map("created_by_id")
@@ -473,10 +475,10 @@ model Invoice {
     issueDate          DateTime?         @map("issue_date") @db.Date
     dueDate            DateTime          @map("due_date") @db.Date
     currencyCode       String            @default("USD") @map("currency_code")
-    subtotal           Decimal           @default(0) @db.Decimal(12, 2)
-    taxAmount          Decimal           @default(0) @map("tax_amount") @db.Decimal(12, 2)
-    totalAmount        Decimal           @default(0) @map("total_amount") @db.Decimal(12, 2)
-    outstandingBalance Decimal           @default(0) @map("outstanding_balance") @db.Decimal(12, 2)
+    subtotal           Decimal           @default(0) @db.Decimal(18, 2)
+    taxAmount          Decimal           @default(0) @map("tax_amount") @db.Decimal(18, 2)
+    totalAmount        Decimal           @default(0) @map("total_amount") @db.Decimal(18, 2)
+    outstandingBalance Decimal           @default(0) @map("outstanding_balance") @db.Decimal(18, 2)
     issuedAt           DateTime?         @map("issued_at")
     issuedById         String?           @map("issued_by_id")
     notes              String?
@@ -516,10 +518,10 @@ model InvoiceLine {
     orgId        String   @map("org_id")
     description  String
     quantity     Decimal  @db.Decimal(10, 3)
-    unitPrice    Decimal  @map("unit_price") @db.Decimal(12, 2)
+    unitPrice    Decimal  @map("unit_price") @db.Decimal(18, 2)
     taxRate      Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
-    taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(12, 2)
-    lineTotal    Decimal  @map("line_total") @db.Decimal(12, 2)
+    taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(18, 2)
+    lineTotal    Decimal  @map("line_total") @db.Decimal(18, 2)
     accountId    String?  @map("account_id")
     costCenterId String?  @map("cost_center_id")
     metadata     Json?
@@ -552,8 +554,8 @@ model ArReceipt {
     status            ReceiptStatus @default(PENDING)
     receiptDate       DateTime      @map("receipt_date") @db.Date
     currencyCode      String        @default("USD") @map("currency_code")
-    amount            Decimal       @db.Decimal(12, 2)
-    remainingAmount   Decimal       @default(0) @map("remaining_amount") @db.Decimal(12, 2)
+    amount            Decimal       @db.Decimal(18, 2)
+    remainingAmount   Decimal       @default(0) @map("remaining_amount") @db.Decimal(18, 2)
     paymentMethod     String        @map("payment_method")
     reference         String?
     journalEntryId    String?       @map("journal_entry_id")
@@ -588,7 +590,7 @@ model ReceiptAllocation {
     orgId           String   @map("org_id")
     receiptId       String   @map("receipt_id")
     invoiceId       String   @map("invoice_id")
-    allocatedAmount Decimal  @map("allocated_amount") @db.Decimal(12, 2)
+    allocatedAmount Decimal  @map("allocated_amount") @db.Decimal(18, 2)
     allocatedAt     DateTime @default(now()) @map("allocated_at")
     notes           String?
     metadata        Json?
@@ -625,9 +627,9 @@ model ArCreditNote {
     status            ArCreditNoteStatus @default(OPEN)
     creditNoteDate    DateTime           @map("credit_note_date") @db.Date
     currencyCode      String             @default("USD") @map("currency_code")
-    amount            Decimal            @db.Decimal(12, 2)
-    appliedAmount     Decimal            @default(0) @map("applied_amount") @db.Decimal(12, 2)
-    remainingAmount   Decimal            @map("remaining_amount") @db.Decimal(12, 2)
+    amount            Decimal            @db.Decimal(18, 2)
+    appliedAmount     Decimal            @default(0) @map("applied_amount") @db.Decimal(18, 2)
+    remainingAmount   Decimal            @map("remaining_amount") @db.Decimal(18, 2)
     reason            String?
     notes             String?
     metadata          Json?
@@ -704,8 +706,8 @@ model BankStatement {
     statementDate  DateTime            @map("statement_date") @db.Date
     periodStart    DateTime            @map("period_start") @db.Date
     periodEnd      DateTime            @map("period_end") @db.Date
-    openingBalance Decimal             @map("opening_balance") @db.Decimal(12, 2)
-    closingBalance Decimal             @map("closing_balance") @db.Decimal(12, 2)
+    openingBalance Decimal             @map("opening_balance") @db.Decimal(18, 2)
+    closingBalance Decimal             @map("closing_balance") @db.Decimal(18, 2)
     status         BankStatementStatus @default(PENDING)
     importedById   String              @map("imported_by_id")
     reference      String?
@@ -743,7 +745,7 @@ model BankStatementLine {
     bankStatementId      String                  @map("bank_statement_id")
     txDate               DateTime                @map("tx_date") @db.Date
     description          String
-    amount               Decimal                 @db.Decimal(12, 2)
+    amount               Decimal                 @db.Decimal(18, 2)
     direction            JournalLineDirection
     reference            String?
     status               BankStatementLineStatus @default(UNMATCHED)
@@ -786,8 +788,8 @@ model BankReconciliation {
     bankStatementId  String?                  @map("bank_statement_id")
     fiscalPeriodId   String?                  @map("fiscal_period_id")
     status           BankReconciliationStatus @default(OPEN)
-    statementBalance Decimal                  @default(0) @map("statement_balance") @db.Decimal(12, 2)
-    matchedTotal     Decimal                  @default(0) @map("matched_total") @db.Decimal(12, 2)
+    statementBalance Decimal                  @default(0) @map("statement_balance") @db.Decimal(18, 2)
+    matchedTotal     Decimal                  @default(0) @map("matched_total") @db.Decimal(18, 2)
     unmatchedCount   Int                      @default(0) @map("unmatched_count")
     matchedCount     Int                      @default(0) @map("matched_count")
     startedById      String                   @map("started_by_id")
@@ -831,9 +833,9 @@ model PeriodCloseRun {
     fiscalPeriodId                 String               @map("fiscal_period_id")
     status                         PeriodCloseRunStatus @default(PENDING)
     retainedEarningsJournalEntryId String?              @map("retained_earnings_journal_entry_id")
-    retainedEarningsAmount         Decimal?             @map("retained_earnings_amount") @db.Decimal(12, 2)
-    incomeTotal                    Decimal?             @map("income_total") @db.Decimal(12, 2)
-    expenseTotal                   Decimal?             @map("expense_total") @db.Decimal(12, 2)
+    retainedEarningsAmount         Decimal?             @map("retained_earnings_amount") @db.Decimal(18, 2)
+    incomeTotal                    Decimal?             @map("income_total") @db.Decimal(18, 2)
+    expenseTotal                   Decimal?             @map("expense_total") @db.Decimal(18, 2)
     failureReason                  String?              @map("failure_reason")
     closedById                     String               @map("closed_by_id")
     closedAt                       DateTime             @default(now()) @map("closed_at")
@@ -863,7 +865,7 @@ model ManualBankEntry {
     branchId      String               @map("branch_id")
     bankAccountId String               @map("bank_account_id")
     txDate        DateTime             @map("tx_date") @db.Date
-    amount        Decimal              @db.Decimal(12, 2)
+    amount        Decimal              @db.Decimal(18, 2)
     direction     JournalLineDirection
     description   String
     entryType     String               @map("entry_type")
@@ -918,7 +920,7 @@ model Budget {
     version        Int          @default(1)
     periodStart    DateTime     @map("period_start")
     periodEnd      DateTime     @map("period_end")
-    totalBudget    Decimal      @default(0) @map("total_budget") @db.Decimal(14, 2)
+    totalBudget    Decimal      @default(0) @map("total_budget") @db.Decimal(18, 2)
     notes          String?
     metadata       Json?
     createdById    String       @map("created_by_id")
@@ -950,9 +952,9 @@ model BudgetLine {
     costCenterId     String?   @map("cost_center_id")
     category         String
     dimension        String?
-    budgetAmount     Decimal   @default(0) @map("budget_amount") @db.Decimal(14, 2)
-    actualAmount     Decimal   @default(0) @map("actual_amount") @db.Decimal(14, 2)
-    varianceAmount   Decimal   @default(0) @map("variance_amount") @db.Decimal(14, 2)
+    budgetAmount     Decimal   @default(0) @map("budget_amount") @db.Decimal(18, 2)
+    actualAmount     Decimal   @default(0) @map("actual_amount") @db.Decimal(18, 2)
+    varianceAmount   Decimal   @default(0) @map("variance_amount") @db.Decimal(18, 2)
     variancePct      Decimal   @default(0) @map("variance_pct") @db.Decimal(8, 4)
     actualsUpdatedAt DateTime? @map("actuals_updated_at")
     metadata         Json?
@@ -967,6 +969,140 @@ model BudgetLine {
     @@index([accountId])
     @@index([costCenterId])
     @@map("budget_lines")
+}
+
+// ═══ T16A: the company behind a branch, and tax kept on every sale ═══
+// Names and shapes from docs/direction/v3/books/data_model.prisma (legal_entities,
+// tax_registrations, tax_codes, tax_rates). Plain ids for the organisation, as the data model says.
+
+enum LegalForm {
+    COMPANY
+    SOLE_TRADER
+    PARTNERSHIP
+    NGO
+}
+
+/// One row for each legal person (V3-28). The books, the tax number and the year hang here.
+model LegalEntity {
+    id               String            @id @default(cuid())
+    orgId            String            @map("org_id")
+    legalName        String            @map("legal_name")
+    tradingName      String?           @map("trading_name")
+    form             LegalForm         @default(COMPANY)
+    tin              String?
+    address          String?
+    homeCurrency     String            @default("UGX") @map("home_currency")
+    yearStartsMonth  Int               @default(7) @map("year_starts_month")
+    booksHere        Boolean           @default(true) @map("books_here")
+    booksStartOn     DateTime?         @map("books_start_on") @db.Date
+    createdAt        DateTime          @default(now()) @map("created_at")
+    updatedAt        DateTime          @updatedAt @map("updated_at")
+
+    branches         Branch[]
+    taxRegistrations TaxRegistration[]
+    taxCodes         TaxCode[]
+
+    @@index([orgId])
+    @@map("legal_entities")
+}
+
+enum TaxKind {
+    VAT
+    PAYE
+    NSSF
+    LST
+    WITHHOLDING
+    INCOME_TAX
+}
+
+/// Registered with an office from a day to a day. "Registered for VAT from (date)" is a VAT row.
+model TaxRegistration {
+    id            String      @id @default(cuid())
+    orgId         String      @map("org_id")
+    legalEntityId String      @map("legal_entity_id")
+    kind          TaxKind
+    number        String?
+    startsOn      DateTime    @map("starts_on") @db.Date
+    endsOn        DateTime?   @map("ends_on") @db.Date
+    makerId       String      @map("maker_id")
+    approvedById  String?     @map("approved_by_id")
+    createdAt     DateTime    @default(now()) @map("created_at")
+    legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+
+    @@unique([legalEntityId, kind, startsOn])
+    @@map("tax_registrations")
+}
+
+enum TaxUse {
+    SALE
+    PURCHASE
+    WITHHOLDING
+    NONE
+}
+
+enum TaxTreatment {
+    STANDARD
+    ZERO
+    EXEMPT
+    OUTSIDE
+    REVERSE_CHARGE
+}
+
+enum TaxRecovery {
+    NOT_ASKED
+    CLAIM
+    WAIT
+    COST
+}
+
+/// T16A part 4: what a section is (data model, cost_centers).
+enum SectionKind {
+    KITCHEN
+    BAR
+    FLOOR
+    EVENTS
+    STORE
+    OFFICE
+    SHARED
+    OTHER
+}
+
+/// A tax group of one company (18 %, zero, exempt). Its rate is in tax_rates, by date.
+model TaxCode {
+    id            String        @id @default(cuid())
+    orgId         String        @map("org_id")
+    legalEntityId String        @map("legal_entity_id")
+    code          String
+    name          String
+    use           TaxUse
+    treatment     TaxTreatment
+    recovery      TaxRecovery   @default(NOT_ASKED)
+    posts         Boolean       @default(true)
+    accountId     String?       @map("account_id")
+    returnBox     String?       @map("return_box")
+    activeFrom    DateTime?     @map("active_from") @db.Date
+    archivedAt    DateTime?     @map("archived_at")
+    legalEntity   LegalEntity   @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    rates         TaxRate[]
+    categories    TaxCategory[]
+
+    @@unique([legalEntityId, code])
+    @@map("tax_codes")
+}
+
+/// Append-only: a rate has a first day and is closed by a later row, never edited.
+model TaxRate {
+    id        String    @id @default(cuid())
+    taxCodeId String    @map("tax_code_id")
+    percent   Decimal   @db.Decimal(7, 4)
+    startsOn  DateTime  @map("starts_on") @db.Date
+    endsOn    DateTime? @map("ends_on") @db.Date
+    source    String?
+    makerId   String?   @map("maker_id")
+    taxCode   TaxCode   @relation(fields: [taxCodeId], references: [id], onDelete: Restrict)
+
+    @@unique([taxCodeId, startsOn])
+    @@map("tax_rates")
 }
 
 // ═══ models/branches-in-a-group.prisma ═══
@@ -1041,9 +1177,9 @@ model BranchBudgetRollup {
     windowStart     DateTime            @map("window_start")
     windowEnd       DateTime            @map("window_end")
     version         Int                 @default(1)
-    totalBudget     Decimal             @default(0) @map("total_budget") @db.Decimal(14, 2)
-    totalActual     Decimal             @default(0) @map("total_actual") @db.Decimal(14, 2)
-    totalVariance   Decimal             @default(0) @map("total_variance") @db.Decimal(14, 2)
+    totalBudget     Decimal             @default(0) @map("total_budget") @db.Decimal(18, 2)
+    totalActual     Decimal             @default(0) @map("total_actual") @db.Decimal(18, 2)
+    totalVariance   Decimal             @default(0) @map("total_variance") @db.Decimal(18, 2)
     variancePct     Decimal             @default(0) @map("variance_pct") @db.Decimal(8, 4)
     branchCount     Int                 @default(0) @map("branch_count")
     branchSummaries Json?               @map("branch_summaries")
@@ -1097,7 +1233,7 @@ model InterBranchTransfer {
     inventoryItemId String?                   @map("inventory_item_id")
     itemCategory    String?                   @map("item_category")
     quantity        Decimal?                  @db.Decimal(12, 3)
-    estimatedValue  Decimal?                  @map("estimated_value") @db.Decimal(14, 2)
+    estimatedValue  Decimal?                  @map("estimated_value") @db.Decimal(18, 2)
     rationale       String
     transferNumber  String                    @map("transfer_number")
     requestedById   String                    @map("requested_by_id")
@@ -1198,8 +1334,8 @@ model FranchiseKpiSnapshot {
     windowType         FranchiseWindowType   @map("window_type")
     windowStart        DateTime              @map("window_start")
     windowEnd          DateTime              @map("window_end")
-    value              Decimal               @db.Decimal(14, 2)
-    previousValue      Decimal?              @map("previous_value") @db.Decimal(14, 2)
+    value              Decimal               @db.Decimal(18, 2)
+    previousValue      Decimal?              @map("previous_value") @db.Decimal(18, 2)
     changePercent      Decimal?              @map("change_percent") @db.Decimal(8, 4)
     branchBreakdown    Json?                 @map("branch_breakdown")
     calculationBasis   String?               @map("calculation_basis")
@@ -1313,12 +1449,12 @@ model WasteBenchmarkSnapshot {
     windowType           FranchiseWindowType @map("window_type")
     windowStart          DateTime            @map("window_start")
     windowEnd            DateTime            @map("window_end")
-    wasteValue           Decimal             @default(0) @map("waste_value") @db.Decimal(14, 2)
+    wasteValue           Decimal             @default(0) @map("waste_value") @db.Decimal(18, 2)
     wastePctCogs         Decimal             @default(0) @map("waste_pct_cogs") @db.Decimal(8, 4)
     wastePctSales        Decimal             @default(0) @map("waste_pct_sales") @db.Decimal(8, 4)
-    theoreticalCogs      Decimal             @default(0) @map("theoretical_cogs") @db.Decimal(14, 2)
-    actualCogs           Decimal             @default(0) @map("actual_cogs") @db.Decimal(14, 2)
-    varianceAmount       Decimal             @default(0) @map("variance_amount") @db.Decimal(14, 2)
+    theoreticalCogs      Decimal             @default(0) @map("theoretical_cogs") @db.Decimal(18, 2)
+    actualCogs           Decimal             @default(0) @map("actual_cogs") @db.Decimal(18, 2)
+    varianceAmount       Decimal             @default(0) @map("variance_amount") @db.Decimal(18, 2)
     variancePct          Decimal             @default(0) @map("variance_pct") @db.Decimal(8, 4)
     topWasteReasons      Json?               @map("top_waste_reasons")
     topWastedItems       Json?               @map("top_wasted_items")
@@ -1429,7 +1565,7 @@ model EventTicketClass {
     eventId   String          @map("event_id")
     name      String
     type      TicketClassType @default(GENERAL)
-    price     Decimal         @db.Decimal(10, 2)
+    price     Decimal         @db.Decimal(18, 2)
     capacity  Int
     soldCount Int             @default(0) @map("sold_count")
     active    Boolean         @default(true)
@@ -1475,8 +1611,8 @@ model EventBooking {
     customerPhone String?            @map("customer_phone")
     customerEmail String?            @map("customer_email")
     quantity      Int
-    subtotal      Decimal            @db.Decimal(10, 2)
-    depositAmount Decimal?           @map("deposit_amount") @db.Decimal(10, 2)
+    subtotal      Decimal            @db.Decimal(18, 2)
+    depositAmount Decimal?           @map("deposit_amount") @db.Decimal(18, 2)
     paymentId     String?            @map("payment_id")
     status        EventBookingStatus @default(PENDING)
     bookedById    String             @map("booked_by_id")
@@ -1648,7 +1784,7 @@ model PublicEvent {
     endsAt        DateTime?         @map("ends_at")
     capacity      Int               @default(0)
     bookedCount   Int               @default(0) @map("booked_count")
-    priceAmount   Decimal?          @map("price_amount") @db.Decimal(10, 2)
+    priceAmount   Decimal?          @map("price_amount") @db.Decimal(18, 2)
     priceCurrency String            @default("USD") @map("price_currency")
     isFree        Boolean           @default(true) @map("is_free")
     status        PublicEventStatus @default(DRAFT)
@@ -1741,11 +1877,15 @@ model TaxCategory {
     rate         Decimal  @db.Decimal(5, 2)
     efirsTaxCode String?  @map("efirs_tax_code")
     isActive     Boolean  @default(true) @map("is_active")
+    // T16A part 2: the group points at its company's tax code; the rate comes from tax_rates by
+    // day. `rate` is kept for reading only.
+    taxCodeId    String?  @map("tax_code_id")
     createdAt    DateTime @default(now()) @map("created_at")
     updatedAt    DateTime @updatedAt @map("updated_at")
 
     organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
     branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    taxCode      TaxCode?     @relation(fields: [taxCodeId], references: [id], onDelete: Restrict)
     menuItems    MenuItem[]
 
     @@unique([branchId, name])
@@ -1787,7 +1927,7 @@ model MenuItem {
     sku              String?
     brand            String?
     description      String?
-    price            Decimal      @db.Decimal(10, 2)
+    price            Decimal      @db.Decimal(18, 2)
     itemType         MenuItemType @map("item_type")
     station          PrepStation  @default(NONE)
     // T6 — how it is sold: as bought (one stock item, one unit), a measure (each serving its own
@@ -1802,7 +1942,7 @@ model MenuItem {
     metadata         Json?
     // T2 phase 1 (E2) — offers of the day
     isOffer          Boolean      @default(false) @map("is_offer")
-    offerPrice       Decimal?     @map("offer_price") @db.Decimal(10, 2)
+    offerPrice       Decimal?     @map("offer_price") @db.Decimal(18, 2)
     offerNote        String?      @map("offer_note")
     createdAt        DateTime     @default(now()) @map("created_at")
     updatedAt        DateTime     @updatedAt @map("updated_at")
@@ -1902,7 +2042,7 @@ model MenuItemServing {
     menuItemId String        @map("menu_item_id")
     format     ServingFormat
     label      String?
-    price      Decimal       @db.Decimal(10, 2)
+    price      Decimal       @db.Decimal(18, 2)
     // T6 — for a measure: the whole base units this serving takes (a 30 ml tot = 30).
     stockAmount Int?    @map("stock_amount")
     volumeText String?       @map("volume_text")
@@ -1953,7 +2093,7 @@ model ModifierOption {
     id         String   @id @default(cuid())
     groupId    String   @map("group_id")
     name       String
-    priceDelta Decimal  @default(0) @map("price_delta") @db.Decimal(10, 2)
+    priceDelta Decimal  @default(0) @map("price_delta") @db.Decimal(18, 2)
     sortOrder  Int      @default(0) @map("sort_order")
     isActive   Boolean  @default(true) @map("is_active")
     metadata   Json?
@@ -2063,7 +2203,7 @@ model HappyHour {
     /// T15 phase 1 (b): null = the item sold without a serving; set = that serving only (a tot,
     /// a double, a bottle), each with its own happy price.
     menuItemServingId String? @map("menu_item_serving_id")
-    price       Decimal  @db.Decimal(12, 2)
+    price       Decimal  @db.Decimal(18, 2)
     /// 0 = Sunday … 6 = Saturday.
     days        Int[]
     startMinute Int      @map("start_minute")
@@ -2116,6 +2256,90 @@ enum PaymentMethod {
     CARD
     MOMO
     BANK_TRANSFER
+    // T16A part 7: pays later (on a customer's account) and "the app pays us" (a delivery app).
+    ON_ACCOUNT
+    APP
+}
+
+// T16A part 6 (V3-63): what the cashier says about the message on the venue's phone.
+enum MoneySeen {
+    SEEN
+    NOT_SEEN
+}
+
+// T16A part 6 (S-3): a phone message's digits or a card slip's.
+enum DigitKind {
+    MOBILE
+    CARD
+}
+
+// T16A part 6 (S-3): what the digits paid for.
+enum DigitUse {
+    BILL
+    OLD_BILL
+    DEPOSIT
+    TAB
+}
+
+/// T16A part 6 (S-3): the same four digits pay for one thing a day in the whole venue, whatever
+/// network. The first use is claim 1; another needs a named second person and is claim 2, 3 ...
+/// Two people claiming the same digits at once both try claim 1: the unique key lets one through.
+model DigitClaim {
+    id             String    @id @default(cuid())
+    orgId          String    @map("org_id")
+    branchId       String    @map("branch_id")
+    tradingDay     String    @map("trading_day")
+    kind           DigitKind
+    last4          String    @db.VarChar(4)
+    claimNo        Int       @map("claim_no")
+    use            DigitUse
+    subjectId      String    @map("subject_id")
+    subjectLabel   String    @map("subject_label")
+    paymentId      String?   @map("payment_id")
+    amount         Decimal   @db.Decimal(18, 2)
+    network        String?
+    claimedById    String    @map("claimed_by_id")
+    letThroughById String?   @map("let_through_by_id")
+    createdAt      DateTime  @default(now()) @map("created_at")
+
+    @@unique([branchId, tradingDay, kind, last4, claimNo])
+    @@index([branchId, tradingDay])
+    @@map("digit_claims")
+}
+
+/// T16A part 6 (V3-63): "messages are slow", opened by a supervisor for 15 minutes. Every bill
+/// taken "not seen" in it is listed.
+model SlowMessageWindow {
+    id         String   @id @default(cuid())
+    orgId      String   @map("org_id")
+    branchId   String   @map("branch_id")
+    openedById String   @map("opened_by_id")
+    openedAt   DateTime @default(now()) @map("opened_at")
+    endsAt     DateTime @map("ends_at")
+    reason     String?
+
+    @@index([branchId, openedAt])
+    @@map("slow_message_windows")
+}
+
+/// T16A part 2 and 8: what a refund gave back, line by line, from what is stored on the line
+/// (its payable and its frozen tax), so a day's tax is the sum of its lines less these.
+model RefundLine {
+    id           String        @id @default(cuid())
+    refundId     String        @map("refund_id")
+    orderItemId  String        @map("order_item_id")
+    quantity     Int
+    amount       Decimal       @db.Decimal(18, 2)
+    tax          Decimal       @db.Decimal(18, 2)
+    taxRatePct   Decimal?      @map("tax_rate_pct") @db.Decimal(7, 4)
+    taxTreatment TaxTreatment? @map("tax_treatment")
+    createdAt    DateTime      @default(now()) @map("created_at")
+
+    refund Refund @relation(fields: [refundId], references: [id], onDelete: Restrict)
+
+    @@index([refundId])
+    @@index([orderItemId])
+    @@map("refund_lines")
 }
 
 enum PaymentStatus {
@@ -2143,10 +2367,10 @@ model Payment {
     orgId                 String                    @map("org_id")
     branchId              String                    @map("branch_id")
     orderId               String                    @map("order_id")
-    amount                Decimal                   @db.Decimal(12, 2)
+    amount                Decimal                   @db.Decimal(18, 2)
     // E1 — cash handed over and change returned (null for non-cash and for old rows)
-    tendered              Decimal?                  @db.Decimal(12, 2)
-    changeGiven           Decimal?                  @map("change_given") @db.Decimal(12, 2)
+    tendered              Decimal?                  @db.Decimal(18, 2)
+    changeGiven           Decimal?                  @map("change_given") @db.Decimal(18, 2)
     method                PaymentMethod
     status                PaymentStatus             @default(PENDING)
     captureMode           PaymentCaptureMode        @default(ONLINE_PROVIDER) @map("capture_mode")
@@ -2164,6 +2388,23 @@ model Payment {
     terminalId            String?                   @map("terminal_id")
     tillCode              String?                   @map("till_code")
     momoNetwork           MomoNetwork?              @map("momo_network")
+    // T16A: the trading day of the bill this payment pays (the day the bill opened on).
+    tradingDay            String?                   @map("trading_day")
+    // T16A part 6 (V3-63, S-3): the last 4 digits of the message, never the whole number;
+    // seen or not seen on the venue's phone, by whom; the second person who let the same
+    // digits through; the supervisor who said yes to "not seen" above the limit; the "messages
+    // are slow" window it was taken in.
+    momoLast4             String?                   @map("momo_last4") @db.VarChar(4)
+    seen                  MoneySeen?
+    seenById              String?                   @map("seen_by_id")
+    seenAt                DateTime?                 @map("seen_at")
+    secondPersonId        String?                   @map("second_person_id")
+    supervisorId          String?                   @map("supervisor_id")
+    slowWindowId          String?                   @map("slow_window_id")
+    // T16A part 7: pays later (a customer account, who allowed it) and "the app pays us".
+    customerAccountId     String?                   @map("customer_account_id")
+    allowedById           String?                   @map("allowed_by_id")
+    appName               String?                   @map("app_name")
     metadata              Json?
     createdAt             DateTime                  @default(now()) @map("created_at")
     updatedAt             DateTime                  @updatedAt @map("updated_at")
@@ -2188,6 +2429,7 @@ model Payment {
     @@index([externalTransactionId])
     @@index([orgId, branchId, tillCode, createdAt])
     @@index([orgId, cardScheme])
+    @@index([branchId, tradingDay])
     @@map("payments")
 }
 
@@ -2206,15 +2448,15 @@ model PaymentIntent {
     branchId              String              @map("branch_id")
     orderId               String              @map("order_id")
     provider              String
-    amount                Decimal             @db.Decimal(12, 2)
+    amount                Decimal             @db.Decimal(18, 2)
     currency              String              @default("UGX")
     status                PaymentIntentStatus @default(PENDING)
     providerRef           String?             @map("provider_ref")
     customerPhone         String?             @map("customer_phone")
     externalId            String?             @unique @map("external_id")
     providerTransactionId String?             @map("provider_transaction_id")
-    requestedAmount       Decimal             @default(0) @map("requested_amount") @db.Decimal(12, 2)
-    confirmedAmount       Decimal?            @map("confirmed_amount") @db.Decimal(12, 2)
+    requestedAmount       Decimal             @default(0) @map("requested_amount") @db.Decimal(18, 2)
+    confirmedAmount       Decimal?            @map("confirmed_amount") @db.Decimal(18, 2)
     requestedMsisdn       String?             @map("requested_msisdn")
     confirmedMsisdn       String?             @map("confirmed_msisdn")
     expiresAt             DateTime?           @map("expires_at")
@@ -2278,7 +2520,7 @@ model Refund {
     orderId      String       @map("order_id")
     paymentId    String       @map("payment_id")
     provider     String
-    amount       Decimal      @db.Decimal(10, 2)
+    amount       Decimal      @db.Decimal(18, 2)
     reason       String
     status       RefundStatus @default(PENDING)
     createdById  String       @map("created_by_id")
@@ -2293,6 +2535,7 @@ model Refund {
     payment      Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
     createdBy    User         @relation("RefundCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
     approvedBy   User?        @relation("RefundApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+    lines        RefundLine[]
 
     @@index([orgId])
     @@index([branchId])
@@ -2370,10 +2613,10 @@ model TillSession {
     openedAt       DateTime          @default(now()) @map("opened_at")
     reconciledAt   DateTime?         @map("reconciled_at")
     closedAt       DateTime?         @map("closed_at")
-    openingFloat   Decimal           @map("opening_float") @db.Decimal(10, 2)
-    expectedCash   Decimal           @default(0) @map("expected_cash") @db.Decimal(10, 2)
-    countedCash    Decimal?          @map("counted_cash") @db.Decimal(10, 2)
-    variance       Decimal?          @db.Decimal(10, 2)
+    openingFloat   Decimal           @map("opening_float") @db.Decimal(18, 2)
+    expectedCash   Decimal           @default(0) @map("expected_cash") @db.Decimal(18, 2)
+    countedCash    Decimal?          @map("counted_cash") @db.Decimal(18, 2)
+    variance       Decimal?          @db.Decimal(18, 2)
     varianceStatus VarianceStatus?   @map("variance_status")
     // T6 — a count over or short above the venue's limit waits for a supervisor's sign-off.
     varianceSignOffRequired Boolean   @default(false) @map("variance_sign_off_required")
@@ -2423,11 +2666,13 @@ model CashMovement {
     tillSessionId String           @map("till_session_id")
     shiftId       String?          @map("shift_id")
     type          CashMovementType
-    amount        Decimal          @db.Decimal(10, 2)
+    amount        Decimal          @db.Decimal(18, 2)
     reason        String
     reference     String?
     createdById   String           @map("created_by_id")
     approvedById  String?          @map("approved_by_id")
+    // T16A: the trading day this movement belongs to (for a bill's refund, the bill's day).
+    tradingDay    String?          @map("trading_day")
     metadata      Json?
     createdAt     DateTime         @default(now()) @map("created_at")
 
@@ -2456,16 +2701,16 @@ model ShiftCloseSummary {
     shiftId           String   @map("shift_id")
     tillSessionId     String?  @map("till_session_id")
     generatedById     String   @map("generated_by_id")
-    grossSales        Decimal  @default(0) @map("gross_sales") @db.Decimal(10, 2)
-    cashSales         Decimal  @default(0) @map("cash_sales") @db.Decimal(10, 2)
-    momoSales         Decimal  @default(0) @map("momo_sales") @db.Decimal(10, 2)
-    cardSales         Decimal  @default(0) @map("card_sales") @db.Decimal(10, 2)
-    refundCashOut     Decimal  @default(0) @map("refund_cash_out") @db.Decimal(10, 2)
-    safeDropTotal     Decimal  @default(0) @map("safe_drop_total") @db.Decimal(10, 2)
-    pickupTotal       Decimal  @default(0) @map("pickup_total") @db.Decimal(10, 2)
-    expectedCash      Decimal  @default(0) @map("expected_cash") @db.Decimal(10, 2)
-    countedCash       Decimal? @map("counted_cash") @db.Decimal(10, 2)
-    variance          Decimal? @db.Decimal(10, 2)
+    grossSales        Decimal  @default(0) @map("gross_sales") @db.Decimal(18, 2)
+    cashSales         Decimal  @default(0) @map("cash_sales") @db.Decimal(18, 2)
+    momoSales         Decimal  @default(0) @map("momo_sales") @db.Decimal(18, 2)
+    cardSales         Decimal  @default(0) @map("card_sales") @db.Decimal(18, 2)
+    refundCashOut     Decimal  @default(0) @map("refund_cash_out") @db.Decimal(18, 2)
+    safeDropTotal     Decimal  @default(0) @map("safe_drop_total") @db.Decimal(18, 2)
+    pickupTotal       Decimal  @default(0) @map("pickup_total") @db.Decimal(18, 2)
+    expectedCash      Decimal  @default(0) @map("expected_cash") @db.Decimal(18, 2)
+    countedCash       Decimal? @map("counted_cash") @db.Decimal(18, 2)
+    variance          Decimal? @db.Decimal(18, 2)
     ordersClosedCount Int      @default(0) @map("orders_closed_count")
     refundsCount      Int      @default(0) @map("refunds_count")
     metadata          Json?
@@ -2508,7 +2753,7 @@ model PesapalTransaction {
     orderTrackingId   String           @unique @map("order_tracking_id")
     merchantReference String           @map("merchant_reference")
     pesapalTxnId      String?          @map("pesapal_txn_id")
-    amount            Decimal          @map("amount") @db.Decimal(10, 2)
+    amount            Decimal          @map("amount") @db.Decimal(18, 2)
     currency          String           @default("USD")
     description       String?
     status            PesapalTxnStatus @default(INITIATED)
@@ -2593,7 +2838,7 @@ model PendingPaymentIntent {
     orgId       String               @map("org_id")
     paymentType PendingPaymentType   @map("payment_type")
     referenceId String               @map("reference_id")
-    amount      Decimal?             @map("amount") @db.Decimal(10, 2)
+    amount      Decimal?             @map("amount") @db.Decimal(18, 2)
     currency    String               @default("USD")
     status      PendingPaymentStatus @default(PENDING)
     reason      String?
@@ -2651,7 +2896,7 @@ model ApprovalRequest {
     subjectType   String                @map("subject_type")
     subjectId     String                @map("subject_id")
     summary       String
-    amount        Decimal?              @db.Decimal(12, 2)
+    amount        Decimal?              @db.Decimal(18, 2)
     payload       Json?
     requestedById String                @map("requested_by_id")
     requestedAt   DateTime              @default(now()) @map("requested_at")
@@ -2693,7 +2938,7 @@ model Tip {
     orgId     String        @map("org_id")
     branchId  String        @map("branch_id")
     orderId   String        @map("order_id")
-    amount    Decimal       @db.Decimal(12, 2)
+    amount    Decimal       @db.Decimal(18, 2)
     method    PaymentMethod
     byUserId  String        @map("by_user_id")
     createdAt DateTime      @default(now()) @map("created_at")
@@ -2722,6 +2967,32 @@ enum ServiceType {
     TAKEAWAY
 }
 
+/// T16A part 2: whether the tax of a bill was kept on its lines.
+enum OrderTaxState {
+    KEPT
+    BEFORE_TAX_KEPT
+    NOT_REGISTERED
+}
+
+/// What became of a sent plate (data model F-03). T16A uses SOLD, ON_THE_HOUSE and STAFF_FOOD.
+enum LineFate {
+    SOLD
+    ON_THE_HOUSE
+    FOR_THE_OWNER
+    STAFF_FOOD
+    THROWN_AWAY
+    MADE_AGAIN
+}
+
+/// T16A part 4: how sure a line's cost is (data model). AT_LEAST: one ingredient has no price;
+/// never shown as the cost and never 0.
+enum CostState {
+    KNOWN
+    AT_LEAST
+    NOT_KNOWN
+    TYPED
+}
+
 /// A POS order. Branch-scoped with lifecycle state machine.
 /// orderNumber is unique per branch (e.g. ORD-000001).
 model Order {
@@ -2733,12 +3004,12 @@ model Order {
     orderNumber       String      @map("order_number")
     status            OrderStatus @default(NEW)
     serviceType       ServiceType @map("service_type")
-    subtotal          Decimal     @default(0) @db.Decimal(12, 2)
-    tax               Decimal     @default(0) @db.Decimal(12, 2)
-    discount          Decimal     @default(0) @db.Decimal(10, 2)
-    total             Decimal     @default(0) @db.Decimal(12, 2)
+    subtotal          Decimal     @default(0) @db.Decimal(18, 2)
+    tax               Decimal     @default(0) @db.Decimal(18, 2)
+    discount          Decimal     @default(0) @db.Decimal(18, 2)
+    total             Decimal     @default(0) @db.Decimal(18, 2)
     // T9 phase 5 — the venue's service charge on this bill (included in total).
-    serviceCharge     Decimal     @default(0) @map("service_charge") @db.Decimal(12, 2)
+    serviceCharge     Decimal     @default(0) @map("service_charge") @db.Decimal(18, 2)
     anomalyFlags      Json?       @map("anomaly_flags")
     notes             String?
     metadata          Json?
@@ -2754,6 +3025,31 @@ model Order {
     clientSaleId      String?     @map("client_sale_id")
     // T2 phase 3 (E5) — allergies said at this table, shown on every later ticket
     allergies         String[]    @default([])
+    // T16A: the trading day the bill opened on, by the venue's cut-off hour (Kampala time).
+    // Stored, never worked out again; the payment and the cash movement carry the same day.
+    tradingDay        String?     @map("trading_day")
+    // T16A part 2: whether this bill's tax was kept. Bills closed before T16A are
+    // BEFORE_TAX_KEPT; a company not registered for VAT on the day is NOT_REGISTERED.
+    taxState          OrderTaxState @default(KEPT) @map("tax_state")
+    // T16A part 4: how many sat at it (asked at the first order, changeable, never blocking).
+    guestCount        Int?          @map("guest_count")
+    // T16A part 4: paid, once, and by whom.
+    paidAt            DateTime?     @map("paid_at")
+    paidById          String?       @map("paid_by_id")
+    // T16A part 7: a takeaway's own number of the day (from 101), the name and the ready time.
+    takeawayNo        Int?          @map("takeaway_no")
+    takeawayName      String?       @map("takeaway_name")
+    readyBy           DateTime?     @map("ready_by")
+    handedOverAt      DateTime?     @map("handed_over_at")
+    handedOverById    String?       @map("handed_over_by_id")
+    // T16A part 7 (S-56, S-60): what the party agreed to spend, from its booking.
+    agreedSpend       Decimal?      @map("agreed_spend") @db.Decimal(18, 2)
+    agreedLetGoById   String?       @map("agreed_let_go_by_id")
+    agreedLetGoReason String?       @map("agreed_let_go_reason")
+    // T16A part 8 (S-10): opened again after it was paid; it keeps its payments.
+    reopenedAt        DateTime?     @map("reopened_at")
+    reopenedById      String?       @map("reopened_by_id")
+    reopenReason      String?       @map("reopen_reason")
     createdAt         DateTime    @default(now()) @map("created_at")
     updatedAt         DateTime    @updatedAt @map("updated_at")
 
@@ -2789,6 +3085,7 @@ model Order {
     @@index([branchId, status])
     @@index([splitFromOrderId])
     @@index([mergedIntoOrderId])
+    @@index([branchId, tradingDay])
     @@map("orders")
 }
 
@@ -2810,13 +3107,13 @@ model OrderItem {
     menuItemId        String   @map("menu_item_id")
     menuItemServingId String?  @map("menu_item_serving_id")
     quantity          Int      @default(1)
-    price             Decimal  @db.Decimal(10, 2)
-    subtotal          Decimal  @db.Decimal(12, 2)
+    price             Decimal  @db.Decimal(18, 2)
+    subtotal          Decimal  @db.Decimal(18, 2)
     notes             String?
     metadata          Json?
-    costUnit          Decimal? @map("cost_unit") @db.Decimal(10, 2)
-    costTotal         Decimal? @map("cost_total") @db.Decimal(12, 2)
-    marginTotal       Decimal? @map("margin_total") @db.Decimal(12, 2)
+    costUnit          Decimal? @map("cost_unit") @db.Decimal(18, 2)
+    costTotal         Decimal? @map("cost_total") @db.Decimal(18, 2)
+    marginTotal       Decimal? @map("margin_total") @db.Decimal(18, 2)
     marginPct         Decimal? @map("margin_pct") @db.Decimal(5, 2)
     // E1 — send by line, void by line
     sentAt            DateTime?              @map("sent_at")
@@ -2834,8 +3131,35 @@ model OrderItem {
     allergy           String?
     takeaway          Boolean                @default(false)
     // T2 phase 1 (E2) — an offer line keeps the normal unit price beside it
-    normalPrice       Decimal?               @map("normal_price") @db.Decimal(10, 2)
-    offerBasePrice    Decimal?               @map("offer_base_price") @db.Decimal(10, 2)
+    normalPrice       Decimal?               @map("normal_price") @db.Decimal(18, 2)
+    offerBasePrice    Decimal?               @map("offer_base_price") @db.Decimal(18, 2)
+    // T16A parts 1 and 2: what the one bill function worked out for this line. Kept up to date
+    // while the bill is open and frozen when it is paid (taxFrozenAt); a refund reads them.
+    fate              LineFate               @default(SOLD)
+    discountShare     Decimal                @default(0) @map("discount_share") @db.Decimal(18, 2)
+    serviceShare      Decimal                @default(0) @map("service_share") @db.Decimal(18, 2)
+    payable           Decimal?               @db.Decimal(18, 2)
+    taxCodeId         String?                @map("tax_code_id")
+    taxRatePct        Decimal?               @map("tax_rate_pct") @db.Decimal(7, 4)
+    taxTreatment      TaxTreatment?          @map("tax_treatment")
+    taxAmount         Decimal?               @map("tax_amount") @db.Decimal(18, 2)
+    taxOwed           Boolean?               @map("tax_owed")
+    netAmount         Decimal?               @map("net_amount") @db.Decimal(18, 2)
+    taxFrozenAt       DateTime?              @map("tax_frozen_at")
+    // T16A part 4: the two sections of the line, frozen at Send: where it was sold, who made it.
+    soldSectionId     String?                @map("sold_section_id")
+    madeSectionId     String?                @map("made_section_id")
+    // T16A part 4: the cost at Send says whether it is known ("not known, at least ...").
+    costState         CostState              @default(NOT_KNOWN) @map("cost_state")
+    // T16A part 4: sent, ready and collected, each written once, and by whom.
+    sentById          String?                @map("sent_by_id")
+    readyAt           DateTime?              @map("ready_at")
+    readyById         String?                @map("ready_by_id")
+    collectedAt       DateTime?              @map("collected_at")
+    collectedById     String?                @map("collected_by_id")
+    // T16A part 8 (S-11): how many of the line went back after the bill was paid; never above
+    // the quantity, so a dish goes back once.
+    returnedQty       Int                    @default(0) @map("returned_qty")
     createdAt         DateTime @default(now()) @map("created_at")
     updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -2970,7 +3294,7 @@ model Discount {
     orderId            String         @map("order_id")
     createdById        String         @map("created_by_id")
     type               DiscountType
-    value              Decimal        @db.Decimal(10, 2)
+    value              Decimal        @db.Decimal(18, 2)
     reason             String
     status             DiscountStatus @default(PENDING)
     approvedById       String?        @map("approved_by_id")
@@ -2979,13 +3303,18 @@ model Discount {
     rejectedAt         DateTime?      @map("rejected_at")
     rejectionReason    String?        @map("rejection_reason")
     managerPinVerified Boolean        @default(false) @map("manager_pin_verified")
+    // T16A part 3 (S-33): what was on the bill when the discount was asked. Its lines are in
+    // discount_lines with the value each had then. A discount asked before T16A has no base
+    // (null) and counts every line, as it always did.
+    baseAmount         Decimal?       @map("base_amount") @db.Decimal(18, 2)
     metadata           Json?
     createdAt          DateTime       @default(now()) @map("created_at")
     updatedAt          DateTime       @updatedAt @map("updated_at")
 
-    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
-    order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    organization Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    lines        DiscountLine[]
     createdBy    User         @relation("DiscountCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
     approvedBy   User?        @relation("DiscountApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
     rejectedBy   User?        @relation("DiscountRejectedBy", fields: [rejectedById], references: [id], onDelete: SetNull)
@@ -3001,6 +3330,22 @@ model Discount {
     @@map("discounts")
 }
 
+/// T16A part 3: one line of the bill as it stood when a discount was asked, with its value then.
+/// Append-only. What is ordered later is not here and keeps its price.
+model DiscountLine {
+    id          String   @id @default(cuid())
+    discountId  String   @map("discount_id")
+    orderItemId String   @map("order_item_id")
+    value       Decimal  @db.Decimal(18, 2)
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    discount Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+
+    @@unique([discountId, orderItemId])
+    @@index([orderItemId])
+    @@map("discount_lines")
+}
+
 /// T13 phase 4 — a printed bill. The first print of an order's bill takes a number from the
 /// allocator; printing again after lines were added makes the next version under the same
 /// number ("Bill changed"); printing again with nothing changed keeps the version. The snapshot
@@ -3012,7 +3357,7 @@ model BillPrint {
     orderId     String   @map("order_id")
     billNumber  String   @map("bill_number")
     version     Int
-    total       Decimal  @db.Decimal(12, 2)
+    total       Decimal  @db.Decimal(18, 2)
     linesHash   String   @map("lines_hash")
     snapshot    Json
     printedById String   @map("printed_by_id")
@@ -3199,8 +3544,8 @@ model Plan {
     description         String?
     status              PlanStatus   @default(DRAFT)
     billingCycle        BillingCycle @default(MONTHLY) @map("billing_cycle")
-    priceMonthly        Decimal      @default(0) @map("price_monthly") @db.Decimal(10, 2)
-    priceAnnual         Decimal      @default(0) @map("price_annual") @db.Decimal(10, 2)
+    priceMonthly        Decimal      @default(0) @map("price_monthly") @db.Decimal(18, 2)
+    priceAnnual         Decimal      @default(0) @map("price_annual") @db.Decimal(18, 2)
     trialDays           Int          @default(14) @map("trial_days")
     gracePeriodDays     Int          @default(7) @map("grace_period_days")
     maxBranches         Int          @default(1) @map("max_branches")
@@ -3274,8 +3619,8 @@ model UsageMeter {
     id           String          @id @default(cuid())
     orgId        String          @map("org_id")
     metricType   UsageMetricType @map("metric_type")
-    currentValue Decimal         @default(0) @map("current_value") @db.Decimal(14, 2)
-    limitValue   Decimal?        @map("limit_value") @db.Decimal(14, 2)
+    currentValue Decimal         @default(0) @map("current_value") @db.Decimal(18, 2)
+    limitValue   Decimal?        @map("limit_value") @db.Decimal(18, 2)
     windowStart  DateTime        @map("window_start")
     windowEnd    DateTime        @map("window_end")
     metadata     Json?
@@ -4109,7 +4454,7 @@ model AnomalyRule {
     severity            AnomalySeverity
     metricKey           String            @map("metric_key")
     operator            String
-    thresholdValue      Decimal?          @map("threshold_value") @db.Decimal(10, 2)
+    thresholdValue      Decimal?          @map("threshold_value") @db.Decimal(18, 2)
     windowMinutes       Int?              @map("window_minutes")
     minimumSampleSize   Int?              @map("minimum_sample_size")
     appliesToEntityType RiskEntityType?   @map("applies_to_entity_type")
@@ -4142,7 +4487,7 @@ model RiskThreshold {
     branchId    String?  @map("branch_id")
     key         String
     name        String
-    value       Decimal? @db.Decimal(10, 2)
+    value       Decimal? @db.Decimal(18, 2)
     intValue    Int?     @map("int_value")
     boolValue   Boolean? @map("bool_value")
     unit        String?
@@ -4277,12 +4622,12 @@ model KpiSnapshot {
     scopeType              KpiScopeType    @map("scope_type")
     metricWindow           KpiMetricWindow @map("metric_window")
     snapshotDate           DateTime        @map("snapshot_date")
-    grossSales             Decimal         @default(0) @map("gross_sales") @db.Decimal(10, 2)
-    netSales               Decimal         @default(0) @map("net_sales") @db.Decimal(10, 2)
-    paymentCash            Decimal         @default(0) @map("payment_cash") @db.Decimal(10, 2)
-    paymentCard            Decimal         @default(0) @map("payment_card") @db.Decimal(10, 2)
-    paymentMomo            Decimal         @default(0) @map("payment_momo") @db.Decimal(10, 2)
-    refundsTotal           Decimal         @default(0) @map("refunds_total") @db.Decimal(10, 2)
+    grossSales             Decimal         @default(0) @map("gross_sales") @db.Decimal(18, 2)
+    netSales               Decimal         @default(0) @map("net_sales") @db.Decimal(18, 2)
+    paymentCash            Decimal         @default(0) @map("payment_cash") @db.Decimal(18, 2)
+    paymentCard            Decimal         @default(0) @map("payment_card") @db.Decimal(18, 2)
+    paymentMomo            Decimal         @default(0) @map("payment_momo") @db.Decimal(18, 2)
+    refundsTotal           Decimal         @default(0) @map("refunds_total") @db.Decimal(18, 2)
     ordersOpenCount        Int             @default(0) @map("orders_open_count")
     ordersClosedCount      Int             @default(0) @map("orders_closed_count")
     lowStockCount          Int             @default(0) @map("low_stock_count")
@@ -4290,7 +4635,7 @@ model KpiSnapshot {
     anomalyHighCount       Int             @default(0) @map("anomaly_high_count")
     reservationsTodayCount Int             @default(0) @map("reservations_today_count")
     eventsTodayCount       Int             @default(0) @map("events_today_count")
-    avgOrderValue          Decimal         @default(0) @map("avg_order_value") @db.Decimal(10, 2)
+    avgOrderValue          Decimal         @default(0) @map("avg_order_value") @db.Decimal(18, 2)
     metadata               Json?
     calculatedAt           DateTime        @map("calculated_at")
     createdAt              DateTime        @default(now()) @map("created_at")
@@ -5092,7 +5437,7 @@ model EmploymentContract {
     startsAt       DateTime       @map("starts_at")
     endsAt         DateTime?      @map("ends_at")
     salaryBasis    SalaryBasis    @map("salary_basis")
-    salaryAmount   Decimal?       @map("salary_amount") @db.Decimal(10, 2)
+    salaryAmount   Decimal?       @map("salary_amount") @db.Decimal(18, 2)
     termsSummary   String?        @map("terms_summary")
     createdById    String         @map("created_by_id")
     updatedById    String?        @map("updated_by_id")
@@ -5154,7 +5499,7 @@ model CompensationProfile {
     branchId    String?     @map("branch_id")
     code        String
     salaryBasis SalaryBasis @map("salary_basis")
-    baseAmount  Decimal?    @map("base_amount") @db.Decimal(10, 2)
+    baseAmount  Decimal?    @map("base_amount") @db.Decimal(18, 2)
     currency    String?
     allowances  Json?
     deductions  Json?
@@ -5502,7 +5847,7 @@ model PayComponent {
     name              String
     componentType     PayComponentType @map("component_type")
     calculationMethod String?          @map("calculation_method")
-    defaultAmount     Decimal?         @map("default_amount") @db.Decimal(10, 2)
+    defaultAmount     Decimal?         @map("default_amount") @db.Decimal(18, 2)
     taxable           Boolean          @default(false)
     active            Boolean          @default(true)
     metadata          Json?
@@ -5540,7 +5885,7 @@ model PayrollAdjustment {
     employeeId     String                @map("employee_id")
     payComponentId String?               @map("pay_component_id")
     adjustmentType PayrollAdjustmentType @map("adjustment_type")
-    amount         Decimal               @db.Decimal(10, 2)
+    amount         Decimal               @db.Decimal(18, 2)
     effectiveDate  DateTime              @map("effective_date") @db.Date
     notes          String?
     createdById    String                @map("created_by_id")
@@ -5586,8 +5931,8 @@ model PayRun {
     paidById       String?      @map("paid_by_id")
     paidAt         DateTime?    @map("paid_at")
     employeeCount  Int          @default(0) @map("employee_count")
-    grossTotal     Decimal      @default(0) @map("gross_total") @db.Decimal(10, 2)
-    netTotal       Decimal      @default(0) @map("net_total") @db.Decimal(10, 2)
+    grossTotal     Decimal      @default(0) @map("gross_total") @db.Decimal(18, 2)
+    netTotal       Decimal      @default(0) @map("net_total") @db.Decimal(18, 2)
     postingPayload Json?        @map("posting_payload")
     notes          String?
     createdAt      DateTime     @default(now()) @map("created_at")
@@ -5628,9 +5973,9 @@ model PaySlip {
     payRunId          String        @map("pay_run_id")
     employeeId        String        @map("employee_id")
     status            PaySlipStatus @default(DRAFT)
-    grossPay          Decimal       @map("gross_pay") @db.Decimal(10, 2)
-    totalDeductions   Decimal       @map("total_deductions") @db.Decimal(10, 2)
-    netPay            Decimal       @map("net_pay") @db.Decimal(10, 2)
+    grossPay          Decimal       @map("gross_pay") @db.Decimal(18, 2)
+    totalDeductions   Decimal       @map("total_deductions") @db.Decimal(18, 2)
+    netPay            Decimal       @map("net_pay") @db.Decimal(18, 2)
     componentSnapshot Json          @map("component_snapshot")
     generatedAt       DateTime      @default(now()) @map("generated_at")
     paidAt            DateTime?     @map("paid_at")
@@ -5888,7 +6233,7 @@ model StockBatch {
     batchNumber    String?   @map("batch_number")
     receivedQty    Decimal   @map("received_qty") @db.Decimal(10, 3)
     remainingQty   Decimal   @map("remaining_qty") @db.Decimal(10, 3)
-    unitCost       Decimal   @map("unit_cost") @db.Decimal(10, 2)
+    unitCost       Decimal   @map("unit_cost") @db.Decimal(18, 2)
     expiryDate     DateTime? @map("expiry_date")
     receivedAt     DateTime  @map("received_at")
     goodsReceiptId String?   @map("goods_receipt_id")
@@ -6018,7 +6363,7 @@ model StockMovement {
     userId          String?           @map("user_id")
     approvedById    String?           @map("approved_by_id")
     unitCost        Decimal           @map("unit_cost") @db.Decimal(18, 6)
-    value           Decimal           @db.Decimal(14, 2)
+    value           Decimal           @db.Decimal(18, 2)
     dedupeKey       String?           @unique @map("dedupe_key")
     createdAt       DateTime          @default(now()) @map("created_at")
 
@@ -6077,7 +6422,7 @@ model StoreRequestLine {
     issued          Int?
     received        Int?
     shortBy         Int?    @map("short_by")
-    shortValue      Decimal? @map("short_value") @db.Decimal(14, 2)
+    shortValue      Decimal? @map("short_value") @db.Decimal(18, 2)
     unitCost        Decimal? @map("unit_cost") @db.Decimal(18, 6)
 
     request StoreRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
@@ -6132,7 +6477,7 @@ model StockCountLine {
     counted         Int?
     bookAtSave      Int?      @map("book_at_save")
     difference      Int?
-    value           Decimal?  @db.Decimal(14, 2)
+    value           Decimal?  @db.Decimal(18, 2)
     savedAt         DateTime? @map("saved_at")
     savedById       String?   @map("saved_by_id")
 
@@ -6284,10 +6629,10 @@ model VendorBill {
     servicePeriodStart DateTime?            @map("service_period_start") @db.Date
     servicePeriodEnd   DateTime?            @map("service_period_end") @db.Date
     currencyCode       String               @default("USD") @map("currency_code")
-    subtotal           Decimal              @default(0) @db.Decimal(12, 2)
-    taxAmount          Decimal              @default(0) @map("tax_amount") @db.Decimal(12, 2)
-    totalAmount        Decimal              @default(0) @map("total_amount") @db.Decimal(12, 2)
-    outstandingAmount  Decimal              @default(0) @map("outstanding_amount") @db.Decimal(12, 2)
+    subtotal           Decimal              @default(0) @db.Decimal(18, 2)
+    taxAmount          Decimal              @default(0) @map("tax_amount") @db.Decimal(18, 2)
+    totalAmount        Decimal              @default(0) @map("total_amount") @db.Decimal(18, 2)
+    outstandingAmount  Decimal              @default(0) @map("outstanding_amount") @db.Decimal(18, 2)
     approvedAt         DateTime?            @map("approved_at")
     approvedById       String?              @map("approved_by_id")
     notes              String?
@@ -6326,10 +6671,10 @@ model VendorBillLine {
     orgId        String   @map("org_id")
     description  String
     quantity     Decimal  @db.Decimal(10, 3)
-    unitPrice    Decimal  @map("unit_price") @db.Decimal(12, 2)
+    unitPrice    Decimal  @map("unit_price") @db.Decimal(18, 2)
     taxRate      Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
-    taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(12, 2)
-    lineTotal    Decimal  @map("line_total") @db.Decimal(12, 2)
+    taxAmount    Decimal  @default(0) @map("tax_amount") @db.Decimal(18, 2)
+    lineTotal    Decimal  @map("line_total") @db.Decimal(18, 2)
     accountId    String?  @map("account_id")
     costCenterId String?  @map("cost_center_id")
     itemId       String?  @map("item_id")
@@ -6362,8 +6707,8 @@ model VendorPayment {
     status          VendorPaymentStatus @default(PENDING)
     paymentDate     DateTime            @map("payment_date") @db.Date
     currencyCode    String              @default("USD") @map("currency_code")
-    amount          Decimal             @db.Decimal(12, 2)
-    remainingAmount Decimal             @map("remaining_amount") @db.Decimal(12, 2)
+    amount          Decimal             @db.Decimal(18, 2)
+    remainingAmount Decimal             @map("remaining_amount") @db.Decimal(18, 2)
     paymentMethod   String              @map("payment_method")
     reference       String?
     journalEntryId  String?             @map("journal_entry_id")
@@ -6397,7 +6742,7 @@ model VendorPaymentAllocation {
     vendorPaymentId String   @map("vendor_payment_id")
     vendorBillId    String   @map("vendor_bill_id")
     orgId           String   @map("org_id")
-    amount          Decimal  @db.Decimal(12, 2)
+    amount          Decimal  @db.Decimal(18, 2)
     createdAt       DateTime @default(now()) @map("created_at")
 
     vendorPayment VendorPayment @relation(fields: [vendorPaymentId], references: [id], onDelete: Cascade)
@@ -6429,9 +6774,9 @@ model CreditNote {
     issueDate        DateTime         @map("issue_date") @db.Date
     expiryDate       DateTime?        @map("expiry_date") @db.Date
     currencyCode     String           @default("USD") @map("currency_code")
-    totalAmount      Decimal          @map("total_amount") @db.Decimal(12, 2)
-    appliedAmount    Decimal          @default(0) @map("applied_amount") @db.Decimal(12, 2)
-    remainingAmount  Decimal          @map("remaining_amount") @db.Decimal(12, 2)
+    totalAmount      Decimal          @map("total_amount") @db.Decimal(18, 2)
+    appliedAmount    Decimal          @default(0) @map("applied_amount") @db.Decimal(18, 2)
+    remainingAmount  Decimal          @map("remaining_amount") @db.Decimal(18, 2)
     sourceBillId     String?          @map("source_bill_id")
     reason           String?
     notes            String?
@@ -6469,7 +6814,7 @@ model RecurringBillProfile {
     supplierId          String               @map("supplier_id")
     profileName         String               @map("profile_name")
     cadence             RecurrenceCadence
-    expectedAmount      Decimal              @map("expected_amount") @db.Decimal(12, 2)
+    expectedAmount      Decimal              @map("expected_amount") @db.Decimal(18, 2)
     currencyCode        String               @default("USD") @map("currency_code")
     nextDueDate         DateTime             @map("next_due_date") @db.Date
     leadDays            Int                  @default(7) @map("lead_days")
@@ -6637,8 +6982,8 @@ model ProcurementSuggestion {
     inboundStock          Decimal?                    @map("inbound_stock") @db.Decimal(12, 3)
     safetyStock           Decimal?                    @map("safety_stock") @db.Decimal(12, 3)
     leadTimeDays          Int?                        @map("lead_time_days")
-    estimatedUnitCost     Decimal?                    @map("estimated_unit_cost") @db.Decimal(12, 2)
-    estimatedTotalCost    Decimal?                    @map("estimated_total_cost") @db.Decimal(14, 2)
+    estimatedUnitCost     Decimal?                    @map("estimated_unit_cost") @db.Decimal(18, 2)
+    estimatedTotalCost    Decimal?                    @map("estimated_total_cost") @db.Decimal(18, 2)
     priority              Int                         @default(1)
     rationale             String
     suggestedAction       String?                     @map("suggested_action")
@@ -6894,6 +7239,8 @@ model Reservation {
     customerPhone           String?           @map("customer_phone")
     customerEmail           String?           @map("customer_email")
     partySize               Int               @map("party_size")
+    // T16A part 7 (S-56, S-60): what the party agreed to spend; it goes with the booking to the bill.
+    agreedSpend             Decimal?          @map("agreed_spend") @db.Decimal(18, 2)
     reservationAt           DateTime          @map("reservation_at")
     expectedDurationMinutes Int?              @map("expected_duration_minutes")
     source                  ReservationSource @default(MANUAL)
@@ -6902,7 +7249,7 @@ model Reservation {
     specialRequests         String?           @map("special_requests")
     tableId                 String?           @map("table_id")
     seatedOrderId           String?           @map("seated_order_id")
-    depositRequired         Decimal?          @map("deposit_required") @db.Decimal(10, 2)
+    depositRequired         Decimal?          @map("deposit_required") @db.Decimal(18, 2)
     confirmedAt             DateTime?         @map("confirmed_at")
     seatedAt                DateTime?         @map("seated_at")
     cancelledAt             DateTime?         @map("cancelled_at")
@@ -6957,7 +7304,7 @@ model ReservationDeposit {
     branchId      String                   @map("branch_id")
     reservationId String                   @map("reservation_id")
     paymentId     String?                  @map("payment_id")
-    amount        Decimal                  @db.Decimal(10, 2)
+    amount        Decimal                  @db.Decimal(18, 2)
     status        ReservationDepositStatus @default(PENDING)
     method        String?
     reference     String?
@@ -6965,6 +7312,11 @@ model ReservationDeposit {
     recordedAt    DateTime                 @default(now()) @map("recorded_at")
     notes         String?
     metadata      Json?
+    // T16A part 7: how it went back (method and reference, when, by whom), beside how it came in.
+    returnedMethod    String?              @map("returned_method")
+    returnedReference String?              @map("returned_reference")
+    returnedAt        DateTime?            @map("returned_at")
+    returnedById      String?              @map("returned_by_id")
 
     organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
     branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -7108,6 +7460,38 @@ model TableHandover {
     @@index([branchId, toUserId, status])
     @@index([branchId, fromUserId, status])
     @@map("table_handovers")
+}
+
+/// T16A part 10: who is waiting for a table at the door. The phone is wiped when the day closes
+/// (day-close.service), and the line stays with its name, guests and what happened.
+enum WaitStatus {
+    WAITING
+    SEATED
+    LEFT
+}
+
+model WaitingEntry {
+    id           String     @id @default(cuid())
+    orgId        String     @map("org_id")
+    branchId     String     @map("branch_id")
+    tradingDay   String?    @map("trading_day")
+    name         String
+    guests       Int
+    phone        String?
+    /// what the guest was told, in minutes
+    toldMinutes  Int        @map("told_minutes")
+    status       WaitStatus @default(WAITING)
+    tableId      String?    @map("table_id")
+    addedById    String     @map("added_by_id")
+    seatedAt     DateTime?  @map("seated_at")
+    leftAt       DateTime?  @map("left_at")
+    doneById     String?    @map("done_by_id")
+    phoneWipedAt DateTime?  @map("phone_wiped_at")
+    createdAt    DateTime   @default(now()) @map("created_at")
+    updatedAt    DateTime   @updatedAt @map("updated_at")
+
+    @@index([branchId, tradingDay, status])
+    @@map("waiting_entries")
 }
 
 // ═══ models/venue-and-people.prisma ═══
@@ -7293,6 +7677,12 @@ enum JobRole {
     WAITER
     BARTENDER
     EVENT_MANAGER
+    // T16A part 10 (13 part 3)
+    HOST
+    RUNNER
+    HEAD_CHEF
+    HEAD_BARTENDER
+    STORE_MANAGER
 }
 
 /// Named role with a hierarchical level and optional job role.
@@ -7429,6 +7819,10 @@ model AuditLog {
     metadata    Json?
     ipAddress   String?  @map("ip_address")
     userAgent   String?  @map("user_agent")
+    // T16A part 11: the organisation and branch the line belongs to. Filled by the writer, or by
+    // the trigger audit_logs_place from metadata.branchId, then from the actor's default branch.
+    orgId       String?  @map("org_id")
+    branchId    String?  @map("branch_id")
     createdAt   DateTime @default(now()) @map("created_at")
 
     actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
@@ -7436,7 +7830,28 @@ model AuditLog {
     @@index([actorUserId])
     @@index([action])
     @@index([entityType])
+    @@index([orgId, branchId, createdAt])
     @@map("audit_logs")
+}
+
+/// T16A part 11 (V3-58): one line for every write to every table, made by a trigger in the same
+/// transaction. It names the record and the columns that changed, never their values, so no
+/// secret and no personal data is in it. The register of owners is prisma/record-owners.mjs.
+model ChangeLine {
+    id         BigInt   @id @default(autoincrement())
+    orgId      String?  @map("org_id")
+    branchId   String?  @map("branch_id")
+    recordType String   @map("record_type")
+    recordId   String?  @map("record_id")
+    /// I insert, U update, D delete
+    op         String   @db.Char(1)
+    columns    String[]
+    txId       BigInt   @default(dbgenerated("txid_current()")) @map("tx_id")
+    at         DateTime @default(now())
+
+    @@index([recordType, recordId])
+    @@index([orgId, branchId, at])
+    @@map("change_log")
 }
 
 enum OrganizationStatus {
@@ -7633,15 +8048,19 @@ model Branch {
     name           String
     code           String?
     slug           String?
-    timezone       String       @default("UTC")
-    currencyCode   String       @default("USD") @map("currency_code")
+    // T16A part 4: a new branch is in Kampala and trades in shillings; an existing one keeps its own.
+    timezone       String       @default("Africa/Kampala")
+    currencyCode   String       @default("UGX") @map("currency_code")
     address        String?
     phone          String?
     email          String?
     status         BranchStatus @default(ACTIVE)
+    // T16A part 5: the company this branch trades as (V3-28). One per branch.
+    legalEntityId  String?      @map("legal_entity_id")
     createdAt      DateTime     @default(now()) @map("created_at")
     updatedAt      DateTime     @updatedAt @map("updated_at")
 
+    legalEntity                 LegalEntity?                 @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
     organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
     memberships                 Membership[]
     floorPlans                  FloorPlan[]
@@ -7831,7 +8250,9 @@ model OrgSettings {
     orgId                     String   @unique @map("org_id")
     vatPercent                Decimal  @default(18.00) @map("vat_percent") @db.Decimal(5, 2)
     currency                  String   @default("UGX")
-    discountApprovalThreshold Decimal  @default(5000) @map("discount_approval_threshold") @db.Decimal(10, 2)
+    discountApprovalThreshold Decimal  @default(5000) @map("discount_approval_threshold") @db.Decimal(18, 2)
+    // T16A part 6 (V3-63): "not seen" mobile money above this needs the supervisor.
+    notSeenLimit              Decimal  @default(20000) @map("not_seen_limit") @db.Decimal(18, 2)
     reservationHoldMinutes    Int      @default(30) @map("reservation_hold_minutes")
     receiptFooter             String?  @map("receipt_footer")
     /// T13 phase 4: the venue's header on printed bills and receipts (lines, e.g. name, address, TIN).
@@ -7851,20 +8272,20 @@ model OrgSettings {
     // T6 — the wait before a request for approval climbs to managers, the till difference a
     // supervisor must sign above, and the hour (Africa/Kampala) a business day ends.
     approvalClimbMinutes      Int      @default(3) @map("approval_climb_minutes")
-    tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(12, 2)
+    tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(18, 2)
     businessDayEndsHour       Int      @default(5) @map("business_day_ends_hour")
     // T6 — taking out of stock above this value needs a supervisor's PIN (01-decisions waiting point 6).
-    wasteValueLimit           Decimal  @default(50000) @map("waste_value_limit") @db.Decimal(12, 2)
+    wasteValueLimit           Decimal  @default(50000) @map("waste_value_limit") @db.Decimal(18, 2)
     // T6 phase 5 — a count line differing by more than the larger of these needs the manager's
     // note; a delivery priced more than costChangePct away from expected goes on "Cost changed".
     countVariancePct          Decimal  @default(2) @map("count_variance_pct") @db.Decimal(5, 2)
-    countVarianceValue        Decimal  @default(20000) @map("count_variance_value") @db.Decimal(12, 2)
+    countVarianceValue        Decimal  @default(20000) @map("count_variance_value") @db.Decimal(18, 2)
     costChangePct             Decimal  @default(10) @map("cost_change_pct") @db.Decimal(5, 2)
     // T9 phase 2 — sold out from stock: OFF, WARN (default) or BLOCK for the venue.
     stockAvailabilityMode     StockAvailabilityMode @default(WARN) @map("stock_availability_mode")
     // T9 phase 5 — money exceptions (07 "Money"): the waiter's cap on an open item (above it a
     // supervisor's PIN), a service charge added to every bill, and a tip line at payment.
-    openItemCap               Decimal  @default(20000) @map("open_item_cap") @db.Decimal(12, 2)
+    openItemCap               Decimal  @default(20000) @map("open_item_cap") @db.Decimal(18, 2)
     serviceChargePct          Decimal  @default(0) @map("service_charge_pct") @db.Decimal(5, 2)
     tipsAtPayment             Boolean  @default(false) @map("tips_at_payment")
     createdAt                 DateTime @default(now()) @map("created_at")

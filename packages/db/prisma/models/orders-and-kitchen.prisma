@@ -16,6 +16,32 @@ enum ServiceType {
     TAKEAWAY
 }
 
+/// T16A part 2: whether the tax of a bill was kept on its lines.
+enum OrderTaxState {
+    KEPT
+    BEFORE_TAX_KEPT
+    NOT_REGISTERED
+}
+
+/// What became of a sent plate (data model F-03). T16A uses SOLD, ON_THE_HOUSE and STAFF_FOOD.
+enum LineFate {
+    SOLD
+    ON_THE_HOUSE
+    FOR_THE_OWNER
+    STAFF_FOOD
+    THROWN_AWAY
+    MADE_AGAIN
+}
+
+/// T16A part 4: how sure a line's cost is (data model). AT_LEAST: one ingredient has no price;
+/// never shown as the cost and never 0.
+enum CostState {
+    KNOWN
+    AT_LEAST
+    NOT_KNOWN
+    TYPED
+}
+
 /// A POS order. Branch-scoped with lifecycle state machine.
 /// orderNumber is unique per branch (e.g. ORD-000001).
 model Order {
@@ -27,12 +53,12 @@ model Order {
     orderNumber       String      @map("order_number")
     status            OrderStatus @default(NEW)
     serviceType       ServiceType @map("service_type")
-    subtotal          Decimal     @default(0) @db.Decimal(12, 2)
-    tax               Decimal     @default(0) @db.Decimal(12, 2)
-    discount          Decimal     @default(0) @db.Decimal(10, 2)
-    total             Decimal     @default(0) @db.Decimal(12, 2)
+    subtotal          Decimal     @default(0) @db.Decimal(18, 2)
+    tax               Decimal     @default(0) @db.Decimal(18, 2)
+    discount          Decimal     @default(0) @db.Decimal(18, 2)
+    total             Decimal     @default(0) @db.Decimal(18, 2)
     // T9 phase 5 — the venue's service charge on this bill (included in total).
-    serviceCharge     Decimal     @default(0) @map("service_charge") @db.Decimal(12, 2)
+    serviceCharge     Decimal     @default(0) @map("service_charge") @db.Decimal(18, 2)
     anomalyFlags      Json?       @map("anomaly_flags")
     notes             String?
     metadata          Json?
@@ -48,6 +74,31 @@ model Order {
     clientSaleId      String?     @map("client_sale_id")
     // T2 phase 3 (E5) — allergies said at this table, shown on every later ticket
     allergies         String[]    @default([])
+    // T16A: the trading day the bill opened on, by the venue's cut-off hour (Kampala time).
+    // Stored, never worked out again; the payment and the cash movement carry the same day.
+    tradingDay        String?     @map("trading_day")
+    // T16A part 2: whether this bill's tax was kept. Bills closed before T16A are
+    // BEFORE_TAX_KEPT; a company not registered for VAT on the day is NOT_REGISTERED.
+    taxState          OrderTaxState @default(KEPT) @map("tax_state")
+    // T16A part 4: how many sat at it (asked at the first order, changeable, never blocking).
+    guestCount        Int?          @map("guest_count")
+    // T16A part 4: paid, once, and by whom.
+    paidAt            DateTime?     @map("paid_at")
+    paidById          String?       @map("paid_by_id")
+    // T16A part 7: a takeaway's own number of the day (from 101), the name and the ready time.
+    takeawayNo        Int?          @map("takeaway_no")
+    takeawayName      String?       @map("takeaway_name")
+    readyBy           DateTime?     @map("ready_by")
+    handedOverAt      DateTime?     @map("handed_over_at")
+    handedOverById    String?       @map("handed_over_by_id")
+    // T16A part 7 (S-56, S-60): what the party agreed to spend, from its booking.
+    agreedSpend       Decimal?      @map("agreed_spend") @db.Decimal(18, 2)
+    agreedLetGoById   String?       @map("agreed_let_go_by_id")
+    agreedLetGoReason String?       @map("agreed_let_go_reason")
+    // T16A part 8 (S-10): opened again after it was paid; it keeps its payments.
+    reopenedAt        DateTime?     @map("reopened_at")
+    reopenedById      String?       @map("reopened_by_id")
+    reopenReason      String?       @map("reopen_reason")
     createdAt         DateTime    @default(now()) @map("created_at")
     updatedAt         DateTime    @updatedAt @map("updated_at")
 
@@ -83,6 +134,7 @@ model Order {
     @@index([branchId, status])
     @@index([splitFromOrderId])
     @@index([mergedIntoOrderId])
+    @@index([branchId, tradingDay])
     @@map("orders")
 }
 
@@ -104,13 +156,13 @@ model OrderItem {
     menuItemId        String   @map("menu_item_id")
     menuItemServingId String?  @map("menu_item_serving_id")
     quantity          Int      @default(1)
-    price             Decimal  @db.Decimal(10, 2)
-    subtotal          Decimal  @db.Decimal(12, 2)
+    price             Decimal  @db.Decimal(18, 2)
+    subtotal          Decimal  @db.Decimal(18, 2)
     notes             String?
     metadata          Json?
-    costUnit          Decimal? @map("cost_unit") @db.Decimal(10, 2)
-    costTotal         Decimal? @map("cost_total") @db.Decimal(12, 2)
-    marginTotal       Decimal? @map("margin_total") @db.Decimal(12, 2)
+    costUnit          Decimal? @map("cost_unit") @db.Decimal(18, 2)
+    costTotal         Decimal? @map("cost_total") @db.Decimal(18, 2)
+    marginTotal       Decimal? @map("margin_total") @db.Decimal(18, 2)
     marginPct         Decimal? @map("margin_pct") @db.Decimal(5, 2)
     // E1 — send by line, void by line
     sentAt            DateTime?              @map("sent_at")
@@ -128,8 +180,35 @@ model OrderItem {
     allergy           String?
     takeaway          Boolean                @default(false)
     // T2 phase 1 (E2) — an offer line keeps the normal unit price beside it
-    normalPrice       Decimal?               @map("normal_price") @db.Decimal(10, 2)
-    offerBasePrice    Decimal?               @map("offer_base_price") @db.Decimal(10, 2)
+    normalPrice       Decimal?               @map("normal_price") @db.Decimal(18, 2)
+    offerBasePrice    Decimal?               @map("offer_base_price") @db.Decimal(18, 2)
+    // T16A parts 1 and 2: what the one bill function worked out for this line. Kept up to date
+    // while the bill is open and frozen when it is paid (taxFrozenAt); a refund reads them.
+    fate              LineFate               @default(SOLD)
+    discountShare     Decimal                @default(0) @map("discount_share") @db.Decimal(18, 2)
+    serviceShare      Decimal                @default(0) @map("service_share") @db.Decimal(18, 2)
+    payable           Decimal?               @db.Decimal(18, 2)
+    taxCodeId         String?                @map("tax_code_id")
+    taxRatePct        Decimal?               @map("tax_rate_pct") @db.Decimal(7, 4)
+    taxTreatment      TaxTreatment?          @map("tax_treatment")
+    taxAmount         Decimal?               @map("tax_amount") @db.Decimal(18, 2)
+    taxOwed           Boolean?               @map("tax_owed")
+    netAmount         Decimal?               @map("net_amount") @db.Decimal(18, 2)
+    taxFrozenAt       DateTime?              @map("tax_frozen_at")
+    // T16A part 4: the two sections of the line, frozen at Send: where it was sold, who made it.
+    soldSectionId     String?                @map("sold_section_id")
+    madeSectionId     String?                @map("made_section_id")
+    // T16A part 4: the cost at Send says whether it is known ("not known, at least ...").
+    costState         CostState              @default(NOT_KNOWN) @map("cost_state")
+    // T16A part 4: sent, ready and collected, each written once, and by whom.
+    sentById          String?                @map("sent_by_id")
+    readyAt           DateTime?              @map("ready_at")
+    readyById         String?                @map("ready_by_id")
+    collectedAt       DateTime?              @map("collected_at")
+    collectedById     String?                @map("collected_by_id")
+    // T16A part 8 (S-11): how many of the line went back after the bill was paid; never above
+    // the quantity, so a dish goes back once.
+    returnedQty       Int                    @default(0) @map("returned_qty")
     createdAt         DateTime @default(now()) @map("created_at")
     updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -264,7 +343,7 @@ model Discount {
     orderId            String         @map("order_id")
     createdById        String         @map("created_by_id")
     type               DiscountType
-    value              Decimal        @db.Decimal(10, 2)
+    value              Decimal        @db.Decimal(18, 2)
     reason             String
     status             DiscountStatus @default(PENDING)
     approvedById       String?        @map("approved_by_id")
@@ -273,13 +352,18 @@ model Discount {
     rejectedAt         DateTime?      @map("rejected_at")
     rejectionReason    String?        @map("rejection_reason")
     managerPinVerified Boolean        @default(false) @map("manager_pin_verified")
+    // T16A part 3 (S-33): what was on the bill when the discount was asked. Its lines are in
+    // discount_lines with the value each had then. A discount asked before T16A has no base
+    // (null) and counts every line, as it always did.
+    baseAmount         Decimal?       @map("base_amount") @db.Decimal(18, 2)
     metadata           Json?
     createdAt          DateTime       @default(now()) @map("created_at")
     updatedAt          DateTime       @updatedAt @map("updated_at")
 
-    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-    branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
-    order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    organization Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    branch       Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+    order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    lines        DiscountLine[]
     createdBy    User         @relation("DiscountCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
     approvedBy   User?        @relation("DiscountApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
     rejectedBy   User?        @relation("DiscountRejectedBy", fields: [rejectedById], references: [id], onDelete: SetNull)
@@ -295,6 +379,22 @@ model Discount {
     @@map("discounts")
 }
 
+/// T16A part 3: one line of the bill as it stood when a discount was asked, with its value then.
+/// Append-only. What is ordered later is not here and keeps its price.
+model DiscountLine {
+    id          String   @id @default(cuid())
+    discountId  String   @map("discount_id")
+    orderItemId String   @map("order_item_id")
+    value       Decimal  @db.Decimal(18, 2)
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    discount Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+
+    @@unique([discountId, orderItemId])
+    @@index([orderItemId])
+    @@map("discount_lines")
+}
+
 /// T13 phase 4 — a printed bill. The first print of an order's bill takes a number from the
 /// allocator; printing again after lines were added makes the next version under the same
 /// number ("Bill changed"); printing again with nothing changed keeps the version. The snapshot
@@ -306,7 +406,7 @@ model BillPrint {
     orderId     String   @map("order_id")
     billNumber  String   @map("bill_number")
     version     Int
-    total       Decimal  @db.Decimal(12, 2)
+    total       Decimal  @db.Decimal(18, 2)
     linesHash   String   @map("lines_hash")
     snapshot    Json
     printedById String   @map("printed_by_id")
