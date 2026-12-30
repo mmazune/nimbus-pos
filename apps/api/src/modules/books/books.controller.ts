@@ -1,0 +1,50 @@
+import { Body, Controller, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Request } from 'express';
+import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
+import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
+import { BooksChartService } from './books-chart.service';
+import { EditAccountDto, PutAwayDto } from './dto';
+import { BooksCtx } from './company';
+
+const ctxOf = (req: Request): BooksCtx => (req as any).branchContext;
+
+/**
+ * L1: the floor of the books. The acts of actions.json with run L1, served under /api/accounting
+ * (L1-D2), and the acts the parts need (years, months, reading, the first day).
+ */
+@Controller('accounting')
+@UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
+@RequireBranchContext()
+export class BooksController {
+  constructor(private readonly chart: BooksChartService) {}
+
+  // ── Part 1: the chart ──
+
+  /** B-COA-002 */
+  @Post('accounts/ready-list')
+  @Permissions('pos:accounting:accounts:create')
+  readyList(@CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.chart.readyList(user.id, ctxOf(req));
+  }
+
+  /** B-COA-004 */
+  @Patch('accounts/:id')
+  @Permissions('accounting:accounts:edit')
+  edit(@Param('id') id: string, @Body() dto: EditAccountDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.chart.edit(user.id, ctxOf(req), id, dto);
+  }
+
+  /** B-COA-005 */
+  @Post('accounts/:id/put-away')
+  @Permissions('accounting:accounts:edit')
+  putAway(@Param('id') id: string, @Body() dto: PutAwayDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.chart.putAway(user.id, ctxOf(req), id, true, dto.reason);
+  }
+
+  /** B-COA-005, the other way round */
+  @Post('accounts/:id/bring-back')
+  @Permissions('accounting:accounts:edit')
+  bringBack(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.chart.putAway(user.id, ctxOf(req), id, false);
+  }
+}

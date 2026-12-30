@@ -68,11 +68,12 @@ async function fifty(
 
 describe('No number clashes anywhere', () => {
   it('50 ledger entries at once', async () => {
-    const cash = await w.prisma.account.findUniqueOrThrow({
-      where: { orgId_code: { orgId: w.orgId, code: '1000' } },
+    // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
+    const cash = await w.prisma.account.findFirstOrThrow({
+      where: { orgId: w.orgId, legalEntityId: { not: null }, code: '6830' },
     });
-    const revenue = await w.prisma.account.findUniqueOrThrow({
-      where: { orgId_code: { orgId: w.orgId, code: '4000' } },
+    const revenue = await w.prisma.account.findFirstOrThrow({
+      where: { orgId: w.orgId, legalEntityId: { not: null }, code: '6820' },
     });
     await fifty(
       'journals',

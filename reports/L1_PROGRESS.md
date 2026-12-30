@@ -8,7 +8,7 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 |---|---|---|
 | Preflight | T16A report present; baseline e2e on fresh `nimbus_event_l1_p1`: 112 suites passed, 1 skipped; 1608 passed, 7 skipped, 0 failed (#24323) | – |
 | 0 Second reading of T16A | done: 3 faults found and repaired (day tax), 1 fault + 1 gap repaired (change log); 6 tests, red then green | part 0 commit |
-| 1 The chart | todo | – |
+| 1 The chart | done: template of 223, a trigger gives every new company its chart, old accounts mapped, type and number frozen with a line; `l1-chart` 6 tests | part 1 commit |
 | 2 Years and months | todo | – |
 | 3 The database refuses | todo | – |
 | 4 One door | todo | – |
@@ -24,6 +24,13 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 - L1-D1 Databases are named `nimbus_event_l1_*`, not `l1_*`: the e2e suites (`order-truth`, the t2 and e1 suites, quick-sale) and `demo-venue/run.sh` refuse any other name. The first baseline on `l1_e2e` failed 11 suites on exactly that guard, so it was rerun on `nimbus_event_l1_p1`. T16A took the same decision (its D1).
 - L1-D2 Paths: the code has no `/v1/` prefix; every route lives under `/api/` (main.ts `setGlobalPrefix('api')`), and the books under `/api/accounting/…`, as T16A's D18 kept `/api/money/…`. Each act of `actions.json` (run L1) is served at `/api/accounting/<its noun>` and the report maps one to the other.
 - L1-D3 The demo copy for Done-when 9 is `nimbus_event_l1_democopy`, loaded by `demo-venue/run.sh` at `dca8f0d9` before any change. Each rehearsal uses a `CREATE DATABASE … TEMPLATE` clone of it, so the copy itself stays as it was made.
+
+- L1-D4 to L1-D14: see `reports/L1_READ_BACK.md` (taken before code).
+- L1-D15 Pushes: the router paused agent pushes (Vercel at 80 % of its month). `ccr pushcheck l1/books-floor` says the push is free: no Vercel project is linked, and no workflow starts on it. `gh pr list` shows no open pull request. The owner's own message gave the go-ahead to push this branch, so it is pushed with `CCR_PUSH_OK=1`, for this branch only.
+- L1-D16 The seed makes its organisation's company with `ensureCompany`, which gives it the chart. It no longer creates the 13 old accounts, and its old source maps and tax ledger config point at the chart accounts of the same meaning (4010, 1020, 5010, 1610, 2330, 2210, 2110, 1510, 4810). The migration makes the company for any organisation still without one, by T16A's own rule and ids, so the demo copy's 13 old accounts are mapped and rested (`reports/proof/L1/part1_old_accounts_map.txt`).
+- L1-D17 The sub-ledger is kept as the CSV's own word (`Till`, `Supplier`, …), not an enum: the CSV has 35 words and the data model's enum has a different list. A tax key links to a company's tax group where one answers it today: OUT18 to OUT-STD, and EXEMPT on income to OUT-EXEMPT (25 accounts). The other keys (IN18, WHT6 …) wait for T43's purchase groups. The statement lines are kept as the CSV's words; StatementLine is L5's.
+- L1-D18 The 29 accounts the CSV marks "not active by default" are made `INACTIVE`: switched on when wanted, not put away.
+- L1-D19 Two older tests posted hand entries to the old 1000 and 4000 by the removed `(org, code)` key (`accounting-branch-scoping`, `t13-numbers`). They now post to 6830 and 6820, P-90's own example pair, because a hand entry may touch only accounts open to hands (rule 23).
 
 ## Left out
 

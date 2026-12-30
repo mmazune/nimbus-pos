@@ -580,11 +580,12 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
 
     beforeAll(async () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
-      const cash = await prisma.account.findUniqueOrThrow({
-        where: { orgId_code: { orgId: branch.organizationId, code: '1000' } },
+      const cash = await prisma.account.findFirstOrThrow({
+        // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
+        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6830' },
       });
-      const revenue = await prisma.account.findUniqueOrThrow({
-        where: { orgId_code: { orgId: branch.organizationId, code: '4000' } },
+      const revenue = await prisma.account.findFirstOrThrow({
+        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
       });
       cashAccountId = cash.id;
       revenueAccountId = revenue.id;
@@ -645,11 +646,12 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
   describe('ledger audit events carry metadata.branchId', () => {
     it('JOURNAL_CREATED audit row is branch-scoped and readable from the audit timeline', async () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
-      const cash = await prisma.account.findUniqueOrThrow({
-        where: { orgId_code: { orgId: branch.organizationId, code: '1000' } },
+      const cash = await prisma.account.findFirstOrThrow({
+        // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
+        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6830' },
       });
-      const revenue = await prisma.account.findUniqueOrThrow({
-        where: { orgId_code: { orgId: branch.organizationId, code: '4000' } },
+      const revenue = await prisma.account.findFirstOrThrow({
+        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
       });
 
       const created = await post('/api/accounting/journals', branchA, {
@@ -826,11 +828,12 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
 
     it('Manager can create a journal, reverse it, and resolve a posting error', async () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
-      const cash = await prisma.account.findUniqueOrThrow({
-        where: { orgId_code: { orgId: branch.organizationId, code: '1000' } },
+      const cash = await prisma.account.findFirstOrThrow({
+        // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
+        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6830' },
       });
-      const revenue = await prisma.account.findUniqueOrThrow({
-        where: { orgId_code: { orgId: branch.organizationId, code: '4000' } },
+      const revenue = await prisma.account.findFirstOrThrow({
+        where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
       });
 
       const created = await post(

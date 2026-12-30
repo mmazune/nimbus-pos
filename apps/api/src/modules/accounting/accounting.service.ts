@@ -4,9 +4,11 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { clampTake } from '../../common/pagination';
+import { ensureCompany } from '../../common/money/bill-store';
 import {
   CreateAccountDto,
   ListAccountsQueryDto,
@@ -56,31 +58,42 @@ export class AccountingService {
   }
 
   async createAccount(userId: string, ctx: BranchContext, dto: CreateAccountDto, meta: AuditMeta) {
-    // Check unique code per org
-    const existing = await this.prisma.account.findUnique({
-      where: { orgId_code: { orgId: ctx.organizationId, code: dto.code } },
+    // L1 part 1: an account is added to the chart of the company behind this branch, and its
+    // number is unique in that company (accounts_legal_entity_id_code_key).
+    const legalEntityId = await ensureCompany(
+      this.prisma as unknown as Prisma.TransactionClient,
+      ctx.organizationId,
+      ctx.branchId,
+    );
+    const existing = await this.prisma.account.findFirst({
+      where: { legalEntityId, code: dto.code },
     });
     if (existing) {
-      throw new ConflictException(`Account code "${dto.code}" already exists in this organization`);
+      throw new ConflictException(`Account code "${dto.code}" already exists in this company's chart`);
     }
 
     // Validate parent account if provided
     if (dto.parentAccountId) {
       const parent = await this.prisma.account.findFirst({
-        where: { id: dto.parentAccountId, orgId: ctx.organizationId },
+        where: { id: dto.parentAccountId, orgId: ctx.organizationId, legalEntityId },
       });
       if (!parent) {
-        throw new BadRequestException('Parent account not found in this organization');
+        throw new BadRequestException('Parent account not found in this company');
       }
     }
 
+    // The side that makes it grow: debit for what we own and what it costs, credit for the rest.
+    const normalSide =
+      dto.accountType === 'ASSET' || dto.accountType === 'EXPENSE' ? 'DEBIT' : 'CREDIT';
     const account = await this.prisma.account.create({
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
+        legalEntityId,
         code: dto.code,
         name: dto.name,
         accountType: dto.accountType,
+        normalSide,
         parentAccountId: dto.parentAccountId,
         systemManaged: dto.systemManaged ?? false,
         allowManualPosting: dto.allowManualPosting ?? true,

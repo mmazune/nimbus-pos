@@ -43,6 +43,8 @@ export const OWNERS = [
   ['TaxRegistration', 'cloud', 'registered for VAT from a date'],
   ['TaxCode', 'cloud', 'tax groups'],
   ['TaxRate', 'cloud', 'rates, closed and never edited'],
+  // L1: the floor of the books. The journal is made in the cloud only (data model, owners).
+  ['ChartTemplateAccount', 'cloud', 'the chart every company gets; changed only by a migration'],
   // branches-in-a-group
   ['FranchiseRanking', 'cloud', 'group reports'],
   ['BranchBudgetRollup', 'cloud', 'group reports'],

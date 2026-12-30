@@ -2,6 +2,7 @@ import { RIGHTS, ROLE_CODES } from './rights';
 import { PrismaClient, RoleLevel, JobRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import { ensureCompany } from '../../../apps/api/src/common/money/bill-store';
 
 const prisma = new PrismaClient();
 const SALT_ROUNDS = 12;
@@ -5398,29 +5399,15 @@ async function seedAccountingFoundationData(
     { code: '5200', name: 'Input Tax Recoverable', accountType: 'ASSET' as const },
   ];
 
-  for (const acct of SYSTEM_ACCOUNTS) {
-    const existing = await prisma.account.findUnique({
-      where: { orgId_code: { orgId, code: acct.code } },
-    });
-    if (existing) {
-      console.log(`  ⏭  Account ${acct.code} exists — skipped`);
-      skipped++;
-    } else {
-      await prisma.account.create({
-        data: {
-          orgId,
-          branchId,
-          code: acct.code,
-          name: acct.name,
-          accountType: acct.accountType,
-          systemManaged: true,
-          allowManualPosting: false,
-        },
-      });
-      console.log(`  ✅ Account ${acct.code} (${acct.name}) created`);
-      created++;
-    }
-  }
+  // L1 part 1: the organisation's company, by T16A's rule. The database gives a new company the
+  // whole chart (223 accounts, migration 20261230110000) and maps old accounts onto it, so the
+  // seed no longer makes accounts of its own. SYSTEM_ACCOUNTS above names the old ones only for
+  // the map (an old database that still has them gets them mapped and rested).
+  void SYSTEM_ACCOUNTS;
+  const legalEntityId = await ensureCompany(prisma as any, orgId, branchId);
+  const chartSize = await prisma.account.count({ where: { legalEntityId } });
+  console.log(`  ✅ Company ${legalEntityId}: its chart holds ${chartSize} accounts`);
+  created++;
 
   // Cost center
   const existingCC = await prisma.costCenter.findUnique({
@@ -5483,12 +5470,14 @@ async function seedAccountingFoundationData(
   ];
 
   // Get account IDs for posting maps
-  const revenueAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '4000' } } });
-  const cashAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '1000' } } });
-  const cogsAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '5000' } } });
-  const inventoryAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '1200' } } });
-  const payrollAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '2300' } } });
-  const depositAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '2100' } } });
+  // L1: the chart's accounts of the same meaning as the old 4000, 1000, 5000, 1200, 2300, 2100.
+  const chartAcct = (code: string) => prisma.account.findFirst({ where: { legalEntityId, code } });
+  const revenueAcct = await chartAcct('4010');
+  const cashAcct = await chartAcct('1020');
+  const cogsAcct = await chartAcct('5010');
+  const inventoryAcct = await chartAcct('1610');
+  const payrollAcct = await chartAcct('2330');
+  const depositAcct = await chartAcct('2210');
 
   const sourceMapDefaults: Record<string, { debit?: string; credit?: string }> = {
     ORDER_REVENUE: { debit: cashAcct?.id, credit: revenueAcct?.id },
@@ -5530,9 +5519,9 @@ async function seedAccountingFoundationData(
     console.log('  ⏭  TaxLedgerConfig exists — skipped');
     skipped++;
   } else {
-    const outputTaxAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '2200' } } });
-    const inputTaxAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '5200' } } });
-    const discountAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '5100' } } });
+    const outputTaxAcct = await chartAcct('2110');
+    const inputTaxAcct = await chartAcct('1510');
+    const discountAcct = await chartAcct('4810');
 
     await prisma.taxLedgerConfig.create({
       data: {

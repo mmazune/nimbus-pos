@@ -50,8 +50,44 @@ model Account {
     metadata           Json?
     createdAt          DateTime      @default(now()) @map("created_at")
     updatedAt          DateTime      @updatedAt @map("updated_at")
+    // L1 part 1: the chart of a company (books/chart_of_accounts.csv, data model section 2).
+    // An account of a company has legalEntityId. An old account (made before L1) has none; when
+    // its organisation's company gets the chart, it is mapped (mergedIntoId) and rested.
+    legalEntityId      String?       @map("legal_entity_id")
+    /// The auditor's name. `name` stays the plain one on the screen.
+    formalName         String?       @map("formal_name")
+    subtype            String?
+    /// The side that makes it grow. Stored, not guessed.
+    normalSide         JournalLineDirection? @map("normal_side")
+    /// The rules that post here (the CSV's posted_by), for the reader.
+    postedByRules      String?       @map("posted_by_rules")
+    /// The list that must agree with it every night (Till, Supplier, Customer ...), or none.
+    subLedger          String?       @map("sub_ledger")
+    /// Labels a line must carry here: section, supplier, person ...
+    requiredLabels     String[]      @default([]) @map("required_labels")
+    /// The CSV's tax code key (OUT18, IN18 ...). defaultTaxCodeId links it when the company has that code.
+    taxKey             String?       @map("tax_key")
+    defaultTaxCodeId   String?       @map("default_tax_code_id")
+    currencyCode       String        @default("UGX") @map("currency_code")
+    managementLine     String?       @map("management_line")
+    statutoryLine      String?       @map("statutory_line")
+    balanceLine        String?       @map("balance_line")
+    cashFlowLine       String?       @map("cash_flow_line")
+    incomeTaxNote      String?       @map("income_tax_note")
+    chartNote          String?       @map("chart_note")
+    /// What the code asks for: AP_CONTROL, AR_CONTROL, BANK, OPENING ... The rule names the role.
+    role               String?
+    /// Merged (B-COA-006) or an old account mapped to the chart: it takes no more lines, and the
+    /// trial balance reads its lines under this account. Posted lines are never rewritten.
+    mergedIntoId       String?       @map("merged_into_id")
+    /// Put away (rested). It keeps its lines; nothing posts to it (G-4).
+    archivedAt         DateTime?     @map("archived_at")
 
     organization            Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    legalEntity             LegalEntity?       @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    defaultTaxCode          TaxCode?           @relation("AccountDefaultTaxCode", fields: [defaultTaxCodeId], references: [id], onDelete: Restrict)
+    mergedInto              Account?           @relation("AccountMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+    mergedFrom              Account[]          @relation("AccountMerge")
     branch                  Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
     parentAccount           Account?           @relation("AccountHierarchy", fields: [parentAccountId], references: [id], onDelete: SetNull)
     childAccounts           Account[]          @relation("AccountHierarchy")
@@ -70,7 +106,10 @@ model Account {
     bankAccountsLinked      BankAccount[]      @relation("BankAccountGlAccount")
     manualBankEntries       ManualBankEntry[]  @relation("ManualBankEntryAccount")
 
-    @@unique([orgId, code])
+    // L1: unique per company. An old account with no company stays unique by (org_id, code)
+    // among old ones (a partial index in migration 20261230110000, which Prisma cannot say).
+    @@unique([legalEntityId, code])
+    @@index([legalEntityId, role])
     @@index([orgId])
     @@index([branchId])
     @@index([accountType])
@@ -1001,9 +1040,38 @@ model LegalEntity {
     branches         Branch[]
     taxRegistrations TaxRegistration[]
     taxCodes         TaxCode[]
+    // L1
+    accounts         Account[]
 
     @@index([orgId])
     @@map("legal_entities")
+}
+
+/// L1 part 1: the chart every company gets when it is made (books/chart_of_accounts.csv, 222
+/// accounts, and 6325 "Kitchen and bar supplies used"). The trigger on legal_entities copies it.
+/// Read-only for the app; a change to the chart is a new migration.
+model ChartTemplateAccount {
+    code               String               @id
+    name               String
+    formalName         String?              @map("formal_name")
+    accountType        AccountType          @map("account_type")
+    subtype            String?
+    normalSide         JournalLineDirection @map("normal_side")
+    postedByRules      String?              @map("posted_by_rules")
+    allowManualPosting Boolean              @map("allow_manual_posting")
+    subLedger          String?              @map("sub_ledger")
+    requiredLabels     String[]             @map("required_labels")
+    taxKey             String?              @map("tax_key")
+    incomeTaxNote      String?              @map("income_tax_note")
+    managementLine     String?              @map("management_line")
+    statutoryLine      String?              @map("statutory_line")
+    balanceLine        String?              @map("balance_line")
+    cashFlowLine       String?              @map("cash_flow_line")
+    activeByDefault    Boolean              @map("active_by_default")
+    chartNote          String?              @map("chart_note")
+    role               String?
+
+    @@map("chart_template")
 }
 
 enum TaxKind {
@@ -1085,6 +1153,8 @@ model TaxCode {
     legalEntity   LegalEntity   @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
     rates         TaxRate[]
     categories    TaxCategory[]
+    // L1: the accounts whose default tax group this is
+    accounts      Account[]     @relation("AccountDefaultTaxCode")
 
     @@unique([legalEntityId, code])
     @@map("tax_codes")
