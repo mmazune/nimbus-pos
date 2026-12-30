@@ -48,6 +48,8 @@ export const EXCLUDED_FROM_QUICK_PIN: JobRole[] = [
   JobRole.ACCOUNTANT,
   JobRole.PROCUREMENT,
   JobRole.EVENT_MANAGER,
+  // L1 part 7: the auditor is an outside reader and signs in strongly (04 RS table).
+  JobRole.AUDITOR,
 ];
 
 /** Frontline JobRoles eligible for the PIN-first onboarding default. */

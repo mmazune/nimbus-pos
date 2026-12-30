@@ -95,12 +95,32 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
     const credit = new Decimal(s.pc);
     const carriedForward = broughtForward.add(sensed(a.normalSide, debit, credit));
     const masked = !canSeePay && payGroupOf(a) !== null;
+    // One section's or one branch's pay may be fewer than three people's: no figure at all.
+    if (masked && (br || cc)) {
+      return {
+        account: { id: a.id, code: a.code, name: a.name, accountType: a.accountType, normalSide: a.normalSide },
+        from,
+        to,
+        branchId: br,
+        costCenterId: cc,
+        broughtForward: null,
+        debit: null,
+        credit: null,
+        carriedForward: null,
+        lineCount: null,
+        masked: true,
+        maskedWhy: 'Pay is shown for the whole company only, as one sum, to whoever does not hold the pay right',
+        skip,
+        take,
+        lines: [],
+      };
+    }
     let lines: unknown[] = [];
     if (!masked) {
       const sign = a.normalSide === 'CREDIT' ? -1 : 1;
       lines = await this.prisma.$queryRaw`
         SELECT * FROM (
-          SELECT l.id, e.id AS "entryId", e.journal_number AS "journalNumber", to_char(e.journal_date, 'YYYY-MM-DD') AS day,
+          SELECT l.id, l.line_no AS "lineNo", e.id AS "entryId", e.journal_number AS "journalNumber", to_char(e.journal_date, 'YYYY-MM-DD') AS day,
                  e.description AS words, l.description AS "lineWords", l.direction, l.amount::text AS amount,
                  l.branch_id AS "branchId", l.cost_center_id AS "costCenterId", l.party_type AS "partyType", l.party_id AS "partyId",
                  (${broughtForward.toFixed(2)}::numeric + sum(CASE WHEN l.direction = 'DEBIT' THEN l.amount ELSE -l.amount END * ${sign})
@@ -109,7 +129,7 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
            WHERE l.account_id = ${a.id} AND e.legal_entity_id = ${le} AND e.status <> 'DRAFT'
              AND e.journal_date >= ${from}::date AND e.journal_date <= ${to}::date
              AND (${br}::text IS NULL OR l.branch_id = ${br}) AND (${cc}::text IS NULL OR l.cost_center_id = ${cc})
-        ) x ORDER BY day, "journalNumber", "runningBalance" IS NULL
+        ) x ORDER BY day, "journalNumber", "lineNo"
         OFFSET ${skip} LIMIT ${take}`;
     }
     return {
@@ -162,9 +182,13 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
       const d = new Decimal(r.d);
       const c = new Decimal(r.c);
       const net = d.sub(c);
-      totalD = totalD.add(net.gt(0) ? net : 0);
-      totalC = totalC.add(net.lt(0) ? net.neg() : 0);
       const g = canSeePay ? null : payGroupOf(r);
+      // Pay left out of one section's or branch's figures is left out of its totals too, so
+      // that the totals do not tell it either.
+      if (!(g && !canSeePay && (br || cc))) {
+        totalD = totalD.add(net.gt(0) ? net : 0);
+        totalC = totalC.add(net.lt(0) ? net.neg() : 0);
+      }
       if (g) {
         pay[g].d = pay[g].d.add(d);
         pay[g].c = pay[g].c.add(c);
@@ -181,10 +205,14 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
         balance: sensed(r.normalSide, d, c).toFixed(2),
       });
     }
+    // A section or a branch may hold fewer than three people: without the pay right, pay is shown
+    // for the whole company only, never for one section or one branch (L1 part 7).
+    const payLeftOut = !canSeePay && !!(br || cc);
     for (const [g, words] of [
       ['cost', 'Pay, all of it, one sum'],
       ['owed', 'Pay owed, all of it, one sum'],
     ] as const) {
+      if (payLeftOut) break;
       const net = pay[g].d.sub(pay[g].c);
       if (net.isZero()) continue;
       lines.push({
@@ -207,6 +235,7 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
       totalCredit: totalC.toFixed(2),
       level: totalD.equals(totalC),
       payAsOneSum: !canSeePay,
+      payLeftOut,
     };
   }
 

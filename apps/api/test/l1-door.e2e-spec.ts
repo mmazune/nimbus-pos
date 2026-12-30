@@ -284,5 +284,13 @@ describe('Part 4: a document whose posting is refused is not marked as posted', 
       ['1310', 'CREDIT', 'CUSTOMER'],
     ]);
     expect(je).toMatchObject({ ruleKey: 'P-22b', byHand: false, legalEntityId: le, eventKey: `AR_RECEIPT:${ok.body.id}` });
+    // Its journal is turned back only by undoing the receipt, never by the hand route.
+    const rev = await w.http().post(`/api/accounting/journals/${je.id}/reverse`).set(v.as(accountant.token)).send({ date: '2032-03-21' });
+    expect(rev.status).toBe(409);
+    expect(rev.body.message?.code ?? rev.body.code).toBe('TURNED_BACK_BY_ITS_PAPER');
+    // And a control account is not merged by hand.
+    const m = await w.http().post(`/api/accounting/accounts/${acct['1310']}/merge`).set(v.as(accountant.token)).send({ intoId: acct['1330'], sure: true });
+    expect(m.status).toBe(409);
+    expect(m.body.message).toMatch(/written by its own ledger/);
   });
 });

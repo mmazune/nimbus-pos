@@ -185,6 +185,8 @@ enum JobRole {
     HEAD_CHEF
     HEAD_BARTENDER
     STORE_MANAGER
+    // L1 part 7 (13 part 3, row 17): outside, sees the books, never does
+    AUDITOR
 }
 
 /// Named role with a hierarchical level and optional job role.

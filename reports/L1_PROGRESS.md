@@ -14,7 +14,7 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 | 4 One door | done: `journal-door.ts` (postJournal, postDraft, reverseJournal); hand entries, owner's yes above 5,000,000, copy, turning back, merge; AP and AR post through it with their POSTED in the same transaction; the seed writes no journal; `l1-door` 7 tests | parts 3+4 commit |
 | 5 Reading | done: one account (bf, lines, running balance, cf, branch, section), trial balance, chart with balances, search by sum/word/number, nightly check at 02:00 Kampala raising BOOKS_DIFFER; pay masked for whoever lacks the pay right; Done-when 4 and 5 green; 300k timing next | part 5 commit |
 | 6 The first day | done: `move_ins` and `move_in_rows`, typed or from a CSV with a line-by-line preview, both sides and each list against its account, accepted by a second person into one OPENING entry on the day before the first day; `l1-opening` 4 tests; real case three runs green; 300k timing done | part 6 commit |
-| 7 Who may | todo | – |
+| 7 Who may | done: Auditor role (Au, no PIN), the books' writes Ac only (Ow for the yes, the reopen and the first day's accept), reads Ow Ma Ac Au, pay as one sum and never by section without the pay right; `l1-rights` 4 tests; before/after in proof/L1/part7_rights_before_after.txt | part 7 commit |
 | Report | todo | – |
 
 ## Decisions taken
@@ -38,6 +38,10 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 - L1-D22 A reversal is dated on an open day the person names, or today (Kampala). The mirror of a hand entry is a hand entry. The mirror of a rule's entry is not typed by anyone (rule key `<rule>:undone`), so it may touch the accounts closed to hands. A merge moves the balance by one entry, typed by hand only when both accounts are open to hands, otherwise as rule `MERGE`.
 - L1-D23 A document in another currency than its company's books (a USD supplier payment) is not posted: no rate is kept yet (L4). It stays PENDING, and its audit line gives the reason.
 - L1-D24 Unit tests: the router stopped `api-unit` twice for the Mac's memory and asked for a lighter run, so it now runs with `--maxWorkers=1`, and that is reported to it (`ccr mem changed api-unit`). Unit specs that pinned the old journal writer were removed (they tested code that is gone). Specs that pinned the old query shapes now pin the new ones: listJournals' AND list, `withReversal`, `createAccount` in the company, old periods only. Rule 23.
+
+- L1-D25 The owner covers every account on a till (`assertActorCoversTarget` lets the OWNER job role through). Before L1 he held every right, so the check let him through by his rights. Now the books' writing keys are the accountant's alone, and without this nobody could open or reset an accountant's account: the till is the only path, because the mailer is not built. The rule it guards, that a manager may not type a password for an account that holds more than he does, is unchanged, and T15's tests pass as they were written.
+- L1-D26 Fixes after the advisor's review of parts 1 to 7. A merge refuses an account closed to hands, because its entry is a hand entry (P-90). The hand reverse route refuses a journal that a document stands behind (supplier payment, customer receipt, the first day): that document's own undo turns it back, so no document stays POSTED behind a turned-back journal. Without the pay right, pay is never shown for one section or one branch: no figure, and none in the totals. The lines of one account come back in a fixed order (date, number, line).
+- L1-D27 `pos:accounting:accounts:create` moves to the accountant (was Ow Ma Ac): adding an account writes the chart. Sections (`cost-centers:create`) stay Ow Ma Ac, because the floor uses them (T16A). The old period keys stay as they were; they guard old periods only (L1-D8).
 
 ## Left out
 

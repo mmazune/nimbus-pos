@@ -12,6 +12,7 @@ describe('Accounting Foundation (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let ownerToken: string;
+  let accountantToken: string;
   let chefToken: string;
   let branchId: string;
 
@@ -50,6 +51,12 @@ describe('Accounting Foundation (e2e)', () => {
       .send({ email: 'chef@demo.local', password: 'Chef#123' });
     chefToken = chefLogin.body.accessToken;
 
+    // L1 part 7: an account is added to the chart by the accountant.
+    const accLogin = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: 'accountant@demo.local', password: 'Accountant#123' });
+    accountantToken = accLogin.body.accessToken;
+
     // Get branch ID
     const me = await request(app.getHttpServer())
       .get('/api/me')
@@ -86,7 +93,7 @@ describe('Accounting Foundation (e2e)', () => {
     it('should create an account', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/accounts')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({
           code: 'E2E-9990',
@@ -104,7 +111,7 @@ describe('Accounting Foundation (e2e)', () => {
     it('should reject duplicate code', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/accounts')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({
           code: 'E2E-9990',
@@ -118,7 +125,7 @@ describe('Accounting Foundation (e2e)', () => {
     it('should reject missing required fields', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/accounts')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({});
 

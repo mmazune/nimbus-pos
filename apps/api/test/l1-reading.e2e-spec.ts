@@ -111,6 +111,12 @@ describe('Part 5: one account between two days', () => {
     const o = await w.http().get(`/api/accounting/accounts/${acct['6010']}/ledger?to=2026-12-31`).set(as(owner));
     expect(o.body.masked).toBe(false);
     expect(o.body.lines).toHaveLength(1);
+    // One section's pay may be fewer than three people's: the manager gets no figure at all.
+    const ms = await w.http().get(`/api/accounting/accounts/${acct['6010']}/ledger?to=2026-12-31&costCenterId=${kitchen}`).set(as(manager));
+    expect(ms.body).toMatchObject({ masked: true, carriedForward: null, lineCount: null, lines: [] });
+    const tbs = await w.http().get(`/api/accounting/trial-balance?asAt=2026-11-30&costCenterId=${kitchen}`).set(as(manager));
+    expect(tbs.body).toMatchObject({ payLeftOut: true, totalDebit: '550000.00' });
+    expect(tbs.body.lines.map((l: any) => l.code)).toEqual(['6310']);
   });
 });
 

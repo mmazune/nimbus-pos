@@ -139,6 +139,13 @@ const ROLES_DATA = [
     jobRole: JobRole.STORE_MANAGER,
     description: 'Runs the store — levels, crates, counts and differences; sees costs',
   },
+  // L1 part 7 (13 part 3, row 17): outside; reads the books, never writes. No PIN.
+  {
+    name: 'Auditor',
+    level: RoleLevel.L4,
+    jobRole: JobRole.AUDITOR,
+    description: 'Outside reader of the books — chart, journals, months, one account, trial balance; writes nothing',
+  },
 ];
 
 async function seedRoles(): Promise<{ created: number; skipped: number }> {

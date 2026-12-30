@@ -17,6 +17,9 @@ const Decimal = Prisma.Decimal;
  */
 export const HAND_LIMIT = new Decimal(5_000_000);
 
+/** Papers whose own record says POSTED: their journal is turned back only by undoing the paper. */
+export const DOCUMENT_PAPERS = ['AP_PAYMENT', 'AR_RECEIPT', 'MOVE_IN'];
+
 export interface HandLine {
   accountId: string;
   direction: 'DEBIT' | 'CREDIT';
@@ -157,7 +160,16 @@ export class BooksJournalsService {
     const date = dto.date ?? kampalaToday();
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
-        await this.entryOf(tx, ctx, id);
+        const e = await this.entryOf(tx, ctx, id);
+        // A journal that a document stands behind (a supplier payment, a customer receipt, the
+        // first day) is turned back by that document's own undo, never here: otherwise the
+        // document would stay POSTED behind a journal that was turned back.
+        if (e.sourceKey && DOCUMENT_PAPERS.includes(e.sourceKey)) {
+          throw new ConflictException({
+            code: 'TURNED_BACK_BY_ITS_PAPER',
+            message: `This entry stands behind a ${e.sourceKey.toLowerCase().replace(/_/g, ' ')}; it is turned back by undoing that paper`,
+          });
+        }
         return reverseJournal(tx, id, { date, makerId: userId, reason: dto.reason ?? null });
       }),
     );
@@ -259,6 +271,13 @@ export class BooksJournalsService {
         if (from.id === into.id) throw new BadRequestException('An account is not merged into itself');
         if (from.accountType !== into.accountType) throw new BadRequestException('Two accounts merge only when they are of one type');
         if (from.archivedAt || into.archivedAt) throw new ConflictException('A put-away account takes no merge');
+        // A merge moves the balance by a hand entry (P-90): an account its own ledger writes
+        // (closed to hands, G-4) is not merged by a person.
+        if (!from.allowManualPosting || !into.allowManualPosting) {
+          throw new ConflictException(
+            `Account ${!from.allowManualPosting ? from.code : into.code} is written by its own ledger; it is not merged by hand`,
+          );
+        }
         const b = await tx.$queryRaw<{ d: string; c: string }[]>`
           SELECT COALESCE(sum(debit), 0)::text AS d, COALESCE(sum(credit), 0)::text AS c
             FROM account_balances WHERE legal_entity_id = ${le} AND account_id = ${from.id}`;
@@ -272,8 +291,8 @@ export class BooksJournalsService {
             branchId: ctx.branchId,
             date: kampalaToday(),
             words: `Merge ${from.code} ${from.name} into ${into.code} ${into.name}`,
-            byHand: from.allowManualPosting && into.allowManualPosting,
-            ruleKey: from.allowManualPosting && into.allowManualPosting ? null : 'MERGE',
+            byHand: true,
+            ruleKey: null,
             makerId: userId,
             kind: 'ADJUSTING',
             eventKey: `MERGE:${from.id}`,

@@ -1,0 +1,44 @@
+keys before: 329   keys after: 337
+
+Added keys (holders):
+  + accounting:accounts:edit: Ac
+  + accounting:journals:approve: Ow
+  + accounting:ledger:read: Ow Ma Ac Au
+  + accounting:months:lock: Ac
+  + accounting:months:reopen: Ow Ac
+  + accounting:opening:accept: Ow Ac
+  + accounting:opening:write: Ac
+  + accounting:years:write: Ac
+
+Removed keys:
+
+Changed holders (before -> after):
+  ~ pos:accounting:accounts:create: "Ow Ma Ac" -> "Ac"
+  ~ pos:accounting:accounts:read: "Ow Ma Ac" -> "Ow Ma Ac Au"
+  ~ pos:accounting:cost-centers:read: "Ow Ma Ac" -> "Ow Ma Ac Au"
+  ~ pos:accounting:journals:create: "Ow Ma Ac" -> "Ac"
+  ~ pos:accounting:journals:read: "Ow Ma Ac" -> "Ow Ma Ac Au"
+  ~ pos:accounting:journals:reverse: "Ow Ma Ac" -> "Ac"
+  ~ pos:accounting:periods:read: "Ow Ma Ac" -> "Ow Ma Ac Au"
+
+The books keys after L1 (key: holders):
+  accounting:accounts:edit: Ac
+  accounting:journals:approve: Ow
+  accounting:ledger:read: Ow Ma Ac Au
+  accounting:months:lock: Ac
+  accounting:months:reopen: Ow Ac
+  accounting:opening:accept: Ow Ac
+  accounting:opening:write: Ac
+  accounting:years:write: Ac
+  pos:accounting:accounts:create: Ac
+  pos:accounting:accounts:read: Ow Ma Ac Au
+  pos:accounting:cost-centers:create: Ow Ma Ac
+  pos:accounting:cost-centers:read: Ow Ma Ac Au
+  pos:accounting:journals:create: Ac
+  pos:accounting:journals:read: Ow Ma Ac Au
+  pos:accounting:journals:reverse: Ac
+  pos:accounting:periods:close: Ow Ma Ac
+  pos:accounting:periods:create: Ow Ma Ac
+  pos:accounting:periods:lock: Ow Ma Ac
+  pos:accounting:periods:open: Ow Ma Ac
+  pos:accounting:periods:read: Ow Ma Ac Au
