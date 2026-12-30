@@ -14,6 +14,7 @@ import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { LedgerService } from './ledger.service';
+import { BooksJournalsService } from '../books/books-journals.service';
 import {
   CreateJournalEntryDto,
   ReverseJournalDto,
@@ -28,10 +29,14 @@ import {
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
 @RequireBranchContext()
 export class LedgerController {
-  constructor(private readonly ledgerService: LedgerService) {}
+  constructor(
+    private readonly ledgerService: LedgerService,
+    private readonly journals: BooksJournalsService,
+  ) {}
 
   // ── Journals ──
 
+  /** B-JRN-003 / B-JRN-004: an entry by hand, through the one door (L1 part 4). */
   @Post('journals')
   @Permissions('pos:accounting:journals:create')
   async createJournal(
@@ -40,12 +45,7 @@ export class LedgerController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ledgerService.createJournal({
-      orgId: ctx.organizationId,
-      branchId: ctx.branchId,
-      userId: user.id,
-      dto,
-    });
+    return this.journals.write(user.id, ctx, dto as any);
   }
 
   @Get('journals')
@@ -59,6 +59,9 @@ export class LedgerController {
       sourceKey: query.sourceKey,
       from: query.from,
       to: query.to,
+      q: query.q,
+      number: query.number,
+      amount: query.amount,
       skip: query.skip,
       take: query.take,
     });
@@ -84,13 +87,8 @@ export class LedgerController {
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.ledgerService.reverseJournal({
-      orgId: ctx.organizationId,
-      branchId: ctx.branchId,
-      journalId: id,
-      userId: user.id,
-      reason: dto.reason,
-    });
+    // L1 part 4: a second entry that points at the first; the first never changes.
+    return this.journals.reverse(user.id, ctx, id, { reason: dto.reason, date: dto.date });
   }
 
   // ── Posting Engine ──

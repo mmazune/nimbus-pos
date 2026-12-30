@@ -10,8 +10,8 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 | 0 Second reading of T16A | done: 3 faults found and repaired (day tax), 1 fault + 1 gap repaired (change log); 6 tests, red then green | part 0 commit |
 | 1 The chart | done: template of 223, a trigger gives every new company its chart, old accounts mapped, type and number frozen with a line; `l1-chart` 6 tests | part 1 commit |
 | 2 Years and months | done: `fiscal_years`, months with the G-6 exclusion, `period_events` append-only with G-10, `l1_year_for`; lock, ask, second-person reopen; `l1-years` 5 tests | part 2 commit |
-| 3 The database refuses | todo | – |
-| 4 One door | todo | – |
+| 3 The database refuses | done: G-1 (deferred constraint triggers), G-2, G-3 (fills the month from the date, refuses locked, before the first day, no company), G-4, G-5, G-10, G-12, G-13 in migration 20261230130000; `l1-guards` 12 tests, each guard red when dropped | parts 3+4 commit |
+| 4 One door | done: `journal-door.ts` (postJournal, postDraft, reverseJournal); hand entries, owner's yes above 5,000,000, copy, turning back, merge; AP and AR post through it with their POSTED in the same transaction; the seed writes no journal; `l1-door` 7 tests | parts 3+4 commit |
 | 5 Reading | todo | – |
 | 6 The first day | todo | – |
 | 7 Who may | todo | – |
@@ -33,6 +33,11 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `l1/books-floor`, base `dca8f0d9` (reb
 - L1-D19 Two older tests posted hand entries to the old 1000 and 4000 by the removed `(org, code)` key (`accounting-branch-scoping`, `t13-numbers`). They now post to 6830 and 6820, P-90's own example pair, because a hand entry may touch only accounts open to hands (rule 23).
 
 - L1-D20 A month has two states for the books: OPEN, or LOCKED (the old CLOSED is read as locked by G-3). Locking is one accountant's act. Opening again is asked by one person with a reason (`REOPEN_ASKED`) and done by another holder of `accounting:months:reopen` (owner or accountant), which writes `REOPENED` with the asker, the second person and the reason, pointing at the ask. The old `/accounting/periods` routes and the bank-rec close and lock routes keep the old periods (no company) only, and two older tests that took "any open period" now take an old one (rule 23).
+
+- L1-D21 Old entries (made before L1, no company) stay outside the books. Their numbers were never a company's run, and the seed's two were fiction. G-2 protects them like any posted entry, they stay readable in the journal list, and the trial balance and the kept balances count only entries of a company. This replaces the read-back's L1-D7 sentence about reading old lines under the mapped account: the accounts are mapped and rested, and their old lines stay outside the books.
+- L1-D22 A reversal is dated on an open day the person names, or today (Kampala). The mirror of a hand entry is a hand entry. The mirror of a rule's entry is not typed by anyone (rule key `<rule>:undone`), so it may touch the accounts closed to hands. A merge moves the balance by one entry, typed by hand only when both accounts are open to hands, otherwise as rule `MERGE`.
+- L1-D23 A document in another currency than its company's books (a USD supplier payment) is not posted: no rate is kept yet (L4). It stays PENDING, and its audit line gives the reason.
+- L1-D24 Unit tests: the router stopped `api-unit` twice for the Mac's memory and asked for a lighter run, so it now runs with `--maxWorkers=1`, and that is reported to it (`ccr mem changed api-unit`). Unit specs that pinned the old journal writer were removed (they tested code that is gone). Specs that pinned the old query shapes now pin the new ones: listJournals' AND list, `withReversal`, `createAccount` in the company, old periods only. Rule 23.
 
 ## Left out
 

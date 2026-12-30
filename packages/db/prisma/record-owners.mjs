@@ -47,6 +47,8 @@ export const OWNERS = [
   ['ChartTemplateAccount', 'cloud', 'the chart every company gets; changed only by a migration'],
   ['FiscalYear', 'cloud', "a company's year; the journal's numbers run per year"],
   ['PeriodEvent', 'cloud', 'what happened to a month, append-only'],
+  ['AccountBalance', 'cloud', 'balances kept by the door beside the lines, checked every night'],
+  ['JournalCounter', 'cloud', "the run of numbers of a company's year: two branches share one run"],
   // branches-in-a-group
   ['FranchiseRanking', 'cloud', 'group reports'],
   ['BranchBudgetRollup', 'cloud', 'group reports'],

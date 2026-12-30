@@ -25,6 +25,20 @@ export class ListJournalsQueryDto {
   @IsString()
   to?: string;
 
+  /** L1 part 5: a word of its description, reference or lines, or part of its number. */
+  @IsOptional()
+  @IsString()
+  q?: string;
+
+  @IsOptional()
+  @IsString()
+  number?: string;
+
+  /** L1 part 5: the entry's sum, or one line's amount ("413000"). */
+  @IsOptional()
+  @IsString()
+  amount?: string;
+
   @IsOptional()
   @Type(() => Number)
   @IsInt()

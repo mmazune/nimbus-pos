@@ -31,6 +31,7 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
   let prisma: PrismaService;
   let ownerToken: string;
   let managerToken: string;
+  let accountantToken: string;
 
   /** The branch rows are created in. */
   let branchA: string;
@@ -111,6 +112,13 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
       .send({ email: 'manager@demo.local', password: 'Manager#123' });
     managerToken = managerLogin.body.accessToken;
     expect(managerToken).toBeTruthy();
+
+    // L1 part 7 (L1-D11): the books are written by the accountant only.
+    const accountantLogin = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: 'accountant@demo.local', password: 'Accountant#123' });
+    accountantToken = accountantLogin.body.accessToken;
+    expect(accountantToken).toBeTruthy();
 
     // Two seeded branches, both with an owner membership (seed.ts BRANCHES_SEED
     // + MEMBERSHIP_SEED). Asserted, never skipped around.
@@ -592,14 +600,19 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
     });
 
     it('creates a balanced journal stamped with the operating branch', async () => {
-      const res = await post('/api/accounting/journals', branchA, {
-        journalDate: '2026-08-21',
-        reference: `${tag} journal`,
-        lines: [
-          { accountId: cashAccountId, direction: 'DEBIT', amount: '1000' },
-          { accountId: revenueAccountId, direction: 'CREDIT', amount: '1000' },
-        ],
-      });
+      const res = await post(
+        '/api/accounting/journals',
+        branchA,
+        {
+          journalDate: '2026-08-21',
+          reference: `${tag} journal`,
+          lines: [
+            { accountId: cashAccountId, direction: 'DEBIT', amount: '1000' },
+            { accountId: revenueAccountId, direction: 'CREDIT', amount: '1000' },
+          ],
+        },
+        accountantToken,
+      );
       expect(res.status).toBe(201);
       journalAId = res.body.id;
       expect(res.body.branchId).toBe(branchA);
@@ -654,14 +667,19 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
         where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
       });
 
-      const created = await post('/api/accounting/journals', branchA, {
-        journalDate: '2026-08-21',
-        reference: `${tag} audit-check`,
-        lines: [
-          { accountId: cash.id, direction: 'DEBIT', amount: '500' },
-          { accountId: revenue.id, direction: 'CREDIT', amount: '500' },
-        ],
-      });
+      const created = await post(
+        '/api/accounting/journals',
+        branchA,
+        {
+          journalDate: '2026-08-21',
+          reference: `${tag} audit-check`,
+          lines: [
+            { accountId: cash.id, direction: 'DEBIT', amount: '500' },
+            { accountId: revenue.id, direction: 'CREDIT', amount: '500' },
+          ],
+        },
+        accountantToken,
+      );
       expect(created.status).toBe(201);
 
       const auditRow = await prisma.auditLog.findFirst({
@@ -826,7 +844,10 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
       expect(locked.status).toBe(200);
     });
 
-    it('Manager can create a journal, reverse it, and resolve a posting error', async () => {
+    // L1 part 7 (L1-D11): the manager reads the books and never writes them. This was "the
+    // manager can create a journal and reverse it"; the same calls are now refused, and the
+    // accountant makes them.
+    it('L1: the manager may not write or reverse a journal; the accountant may', async () => {
       const branch = await prisma.branch.findUniqueOrThrow({ where: { id: branchA } });
       const cash = await prisma.account.findFirstOrThrow({
         // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
@@ -836,26 +857,31 @@ describe('Accounting cross-branch scoping — PC-03 (e2e)', () => {
         where: { orgId: branch.organizationId, legalEntityId: { not: null }, code: '6820' },
       });
 
-      const created = await post(
-        '/api/accounting/journals',
-        branchA,
-        {
-          journalDate: '2026-08-21',
-          reference: `${tag} manager-write`,
-          lines: [
-            { accountId: cash.id, direction: 'DEBIT', amount: '200' },
-            { accountId: revenue.id, direction: 'CREDIT', amount: '200' },
-          ],
-        },
-        managerToken,
-      );
+      const body = {
+        journalDate: '2026-08-21',
+        reference: `${tag} manager-write`,
+        lines: [
+          { accountId: cash.id, direction: 'DEBIT', amount: '200' },
+          { accountId: revenue.id, direction: 'CREDIT', amount: '200' },
+        ],
+      };
+      const byManager = await post('/api/accounting/journals', branchA, body, managerToken);
+      expect(byManager.status).toBe(403);
+      const created = await post('/api/accounting/journals', branchA, body, accountantToken);
       expect(created.status).toBe(201);
 
-      const reversed = await post(
+      const refusedReverse = await post(
         `/api/accounting/journals/${created.body.id}/reverse`,
         branchA,
         { reason: 'Manager reversal test' },
         managerToken,
+      );
+      expect(refusedReverse.status).toBe(403);
+      const reversed = await post(
+        `/api/accounting/journals/${created.body.id}/reverse`,
+        branchA,
+        { reason: 'Accountant reversal test' },
+        accountantToken,
       );
       expect(reversed.status).toBe(201);
     });

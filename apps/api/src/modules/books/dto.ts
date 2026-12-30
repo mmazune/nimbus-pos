@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export enum BooksAccountType {
   ASSET = 'ASSET',
@@ -32,6 +32,17 @@ export class EditAccountDto {
   @IsOptional()
   @IsEnum(BooksAccountType)
   accountType?: BooksAccountType;
+}
+
+export class MergeDto {
+  @IsString()
+  @IsNotEmpty()
+  intoId!: string;
+
+  /** A merge has no undo, so it is asked twice. */
+  @IsOptional()
+  @IsBoolean()
+  sure?: boolean;
 }
 
 export class MakeYearDto {

@@ -10,6 +10,9 @@ import { AuditService } from '../../common/audit';
 import { branchOrOrgScope } from '../../common/scope';
 import { clampTake } from '../../common/pagination';
 import { LedgerService } from '../ledger/ledger.service';
+import { postJournal } from '../books/journal-door';
+import { chartAccount, companyForDocument, homeCurrency, moneyPlaceFor } from '../books/accounts';
+import { refused } from '../books/refusal';
 import { Prisma, VendorPaymentStatus, CreditNoteStatus } from '@prisma/client';
 import { CreateSupplierDto } from './dto/create-supplier.dto';
 import { CreateVendorBillDto } from './dto/create-vendor-bill.dto';
@@ -701,28 +704,34 @@ export class AccountsPayableService {
       return vp;
     });
 
-    // Post to GL through the posting engine
+    // L1 part 4 (L1-D10): the journal is written by the one door, and the payment is marked
+    // POSTED in the same transaction as its journal. A refused posting (a locked month, an
+    // account closed or not of this company, another currency) leaves it PENDING, with no journal.
     let journalEntryId: string | null = null;
     try {
-      journalEntryId = await this.postApPaymentToGL({
-        orgId,
-        branchId,
-        userId,
-        paymentId: payment.id,
-        paymentNumber,
-        amount: totalPayment,
-        cashAccountId: dto.cashAccountId,
-        apAccountId: dto.apAccountId,
-      });
-
-      // Update payment with journalEntryId and mark POSTED
-      await this.prisma.vendorPayment.update({
-        where: { id: payment.id },
-        data: {
-          status: 'POSTED',
-          journalEntryId,
-        },
-      });
+      journalEntryId = await refused(() =>
+        this.prisma.$transaction(async (tx) => {
+          const id = await this.postApPaymentToGL(tx, {
+            orgId,
+            branchId,
+            userId,
+            paymentId: payment.id,
+            paymentNumber,
+            amount: totalPayment,
+            currency,
+            date: payment.paymentDate.toISOString().slice(0, 10),
+            method: dto.paymentMethod,
+            supplierId: dto.supplierId,
+            cashAccountId: dto.cashAccountId,
+            apAccountId: dto.apAccountId,
+          });
+          await tx.vendorPayment.update({
+            where: { id: payment.id },
+            data: { status: 'POSTED', journalEntryId: id },
+          });
+          return id;
+        }),
+      );
     } catch (glErr: any) {
       // GL posting failed — payment is still created, status stays PENDING
       // Error is surfaced in audit trail but not fatal for AP workflow
@@ -774,25 +783,40 @@ export class AccountsPayableService {
     return finalPayment;
   }
 
-  /** Post an AP payment to the general ledger. Returns journalEntryId. */
-  private async postApPaymentToGL(params: {
-    orgId: string;
-    branchId?: string;
-    userId: string;
-    paymentId: string;
-    paymentNumber: string;
-    amount: Prisma.Decimal;
-    cashAccountId?: string;
-    apAccountId?: string;
-  }): Promise<string> {
+  /**
+   * L1 part 4: an AP payment posts through the one door, inside the caller's transaction (P-51:
+   * Dr 2010 Suppliers we owe, the supplier named as the party; Cr the money place by method).
+   * Accounts named by the caller or by an AP_PAYMENT source map are used when given; the database
+   * refuses one that is not of this company (G-4). Returns the journal entry's id.
+   */
+  private async postApPaymentToGL(
+    tx: Prisma.TransactionClient,
+    params: {
+      orgId: string;
+      branchId?: string;
+      userId: string;
+      paymentId: string;
+      paymentNumber: string;
+      amount: Prisma.Decimal;
+      currency: string;
+      date: string;
+      method?: string;
+      supplierId: string;
+      cashAccountId?: string;
+      apAccountId?: string;
+    },
+  ): Promise<string> {
     const { orgId, branchId, userId, paymentId, paymentNumber, amount } = params;
+    const le = await companyForDocument(tx, orgId, branchId);
+    const home = await homeCurrency(tx, le);
+    if (params.currency !== home) {
+      throw new Error(`A payment in ${params.currency} waits for its rate: the books of this company are in ${home}`);
+    }
 
-    // Resolve accounts: prefer explicit override, fall back to posting source map
     let debitAccountId = params.apAccountId || null;
     let creditAccountId = params.cashAccountId || null;
-
     if (!debitAccountId || !creditAccountId) {
-      const sourceMap = await this.prisma.postingSourceMap.findFirst({
+      const sourceMap = await tx.postingSourceMap.findFirst({
         where: { orgId, sourceKey: 'AP_PAYMENT', active: true },
       });
       if (sourceMap) {
@@ -800,41 +824,42 @@ export class AccountsPayableService {
         if (!creditAccountId) creditAccountId = sourceMap.creditAccountId;
       }
     }
+    const place = await moneyPlaceFor(tx, le, params.method);
+    debitAccountId = debitAccountId || (await chartAccount(tx, le, '2010'));
+    creditAccountId = creditAccountId || place.accountId;
 
-    if (!debitAccountId || !creditAccountId) {
-      throw new Error(
-        'Cannot post AP payment: no AP_PAYMENT posting source map configured and no account IDs provided',
-      );
-    }
-
-    const journal = await this.ledger.createJournal({
+    const { entry } = await postJournal(tx, {
       orgId,
-      branchId,
-      userId,
-      dto: {
-        journalDate: new Date().toISOString().split('T')[0],
-        sourceKey: 'AP_PAYMENT',
-        sourceDocumentId: paymentId,
-        reference: paymentNumber,
-        description: `AP Payment ${paymentNumber}`,
-        lines: [
-          {
-            accountId: debitAccountId,
-            direction: 'DEBIT',
-            amount: amount.toString(),
-            description: `AP Payment debit — ${paymentNumber}`,
-          },
-          {
-            accountId: creditAccountId,
-            direction: 'CREDIT',
-            amount: amount.toString(),
-            description: `AP Payment credit — ${paymentNumber}`,
-          },
-        ],
-      },
+      legalEntityId: le,
+      branchId: branchId ?? null,
+      date: params.date,
+      words: `Supplier paid, ${paymentNumber}`,
+      reference: paymentNumber,
+      paper: { type: 'AP_PAYMENT', id: paymentId },
+      eventKey: `AP_PAYMENT:${paymentId}`,
+      ruleKey: `P-51${place.rule}`,
+      byHand: false,
+      makerId: userId,
+      kind: 'EVENT',
+      currencyCode: home,
+      lines: [
+        {
+          accountId: debitAccountId,
+          direction: 'DEBIT',
+          amount,
+          partyType: 'SUPPLIER',
+          partyId: params.supplierId,
+          description: `Paid to the supplier, ${paymentNumber}`,
+        },
+        {
+          accountId: creditAccountId,
+          direction: 'CREDIT',
+          amount,
+          description: `Money out, ${paymentNumber}`,
+        },
+      ],
     });
-
-    return journal.id;
+    return entry.id;
   }
 
   async listApPayments(params: {

@@ -4,8 +4,10 @@ import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { BooksChartService } from './books-chart.service';
 import { BooksPeriodsService } from './books-periods.service';
-import { EditAccountDto, MakeYearDto, PutAwayDto, ReasonDto } from './dto';
+import { EditAccountDto, MakeYearDto, MergeDto, PutAwayDto, ReasonDto } from './dto';
 import { BooksCtx } from './company';
+import { BooksJournalsService } from './books-journals.service';
+import { CreateJournalEntryDto } from '../ledger/dto';
 
 const ctxOf = (req: Request): BooksCtx => (req as any).branchContext;
 
@@ -20,6 +22,7 @@ export class BooksController {
   constructor(
     private readonly chart: BooksChartService,
     private readonly periods: BooksPeriodsService,
+    private readonly journals: BooksJournalsService,
   ) {}
 
   // ── Part 1: the chart ──
@@ -50,6 +53,43 @@ export class BooksController {
   @Permissions('accounting:accounts:edit')
   bringBack(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
     return this.chart.putAway(user.id, ctxOf(req), id, false);
+  }
+
+  /** B-COA-006 */
+  @Post('accounts/:id/merge')
+  @Permissions('accounting:accounts:edit')
+  merge(@Param('id') id: string, @Body() dto: MergeDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.journals.merge(user.id, ctxOf(req), id, dto);
+  }
+
+  // ── Part 4: entries by hand (writing and turning back: POST journals, journals/:id/reverse) ──
+
+  /** B-JRN-004 */
+  @Post('journals/:id/post')
+  @Permissions('pos:accounting:journals:create')
+  post(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.journals.post(user.id, ctxOf(req), id);
+  }
+
+  /** B-JRN-005 */
+  @Post('journals/:id/approve')
+  @Permissions('accounting:journals:approve')
+  approve(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.journals.approve(user.id, ctxOf(req), id);
+  }
+
+  /** B-JRN-007 */
+  @Post('journals/:id/copy')
+  @Permissions('pos:accounting:journals:create')
+  copy(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.journals.copy(user.id, ctxOf(req), id);
+  }
+
+  /** B-JRN-008 */
+  @Post('journals/turning-back')
+  @Permissions('pos:accounting:journals:create')
+  turningBack(@Body() dto: CreateJournalEntryDto, @CurrentUser() user: { id: string }, @Req() req: Request) {
+    return this.journals.turningBack(user.id, ctxOf(req), dto as any);
   }
 
   // ── Part 2: years and months ──

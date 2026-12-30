@@ -41,6 +41,7 @@ type Row = readonly [key: string, holders: string, allows: string, ruling?: stri
 // prettier-ignore
 const ROWS: readonly Row[] = [
   ['accounting:accounts:edit', 'Ac', 'Rename an account, move it under another, put it away or bring it back — PATCH /api/accounting/accounts/:id, POST /api/accounting/accounts/:id/{put-away,bring-back}', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
+  ['accounting:journals:approve', 'Ow', 'Say yes to a hand entry above UGX 5,000,000 (never your own) — POST /api/accounting/journals/:id/approve', 'L1 part 7 (L1-D11): above the limit the owner says yes'],
   ['accounting:months:lock', 'Ac', 'Lock a month of the company: nothing dated in it may be written any more — POST /api/accounting/months/:id/lock', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
   ['accounting:months:reopen', 'Ow Ac', 'Ask, with a reason, for a locked month to be opened again, or say yes to another person\'s ask — POST /api/accounting/months/:id/{reopen-requests,reopen}', 'L1 part 7 (L1-D11) and law 11: two different people, the reason stays'],
   ['accounting:years:write', 'Ac', 'Make the year (and its twelve months) that holds a day — POST /api/accounting/years', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
@@ -152,9 +153,9 @@ const ROWS: readonly Row[] = [
   ['pos:accounting:bank-statements:read', 'Ow Ma Ac', 'Read imported bank statements and their lines — GET /api/accounting/bank-statements, /api/accounting/bank-statements/:id'],
   ['pos:accounting:cost-centers:create', 'Ow Ma Ac', 'Create cost centers'],
   ['pos:accounting:cost-centers:read', 'Ow Ma Ac', 'List and view cost centers'],
-  ['pos:accounting:journals:create', 'Ow Ma Ac', 'Create manual journal entries'],
+  ['pos:accounting:journals:create', 'Ac', 'Write a journal entry by hand, post a draft, copy one, write an estimate that turns back on the 1st — POST /api/accounting/journals, /journals/:id/{post,copy}, /journals/turning-back', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes. Was Ow Ma Ac'],
   ['pos:accounting:journals:read', 'Ow Ma Ac', 'List and view journal entries'],
-  ['pos:accounting:journals:reverse', 'Ow Ma Ac', 'Reverse posted journal entries'],
+  ['pos:accounting:journals:reverse', 'Ac', 'Turn a posted entry back with a second entry — POST /api/accounting/journals/:id/reverse', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes. Was Ow Ma Ac'],
   ['pos:accounting:period-close-runs:read', 'Ow Ma Ac', 'Read period-close runs — GET /api/accounting/period-close-runs'],
   ['pos:accounting:periods:close', 'Ow Ma Ac', 'Close a fiscal period — PATCH /api/accounting/periods/:id/close'],
   ['pos:accounting:periods:create', 'Ow Ma Ac', 'Create fiscal periods'],

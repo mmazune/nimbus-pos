@@ -8,6 +8,7 @@ describe('Ledger (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let ownerToken: string;
+  let accountantToken: string;
   let chefToken: string;
   let branchId: string;
 
@@ -62,28 +63,29 @@ describe('Ledger (e2e)', () => {
       branchId = branch!.id;
     }
 
-    // Find two active accounts for journal lines
-    const accounts = await prisma.account.findMany({
-      where: { status: 'ACTIVE' },
-      take: 2,
+    // L1 part 7: the books are written by the accountant.
+    const accLogin = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: 'accountant@demo.local', password: 'Accountant#123' });
+    accountantToken = accLogin.body.accessToken;
+
+    // L1: two accounts of the company's chart that are open to hands (G-4), P-90's own pair.
+    const branchRow = await prisma.branch.findUniqueOrThrow({ where: { id: branchId } });
+    const a1 = await prisma.account.findFirstOrThrow({
+      where: { orgId: branchRow.organizationId, legalEntityId: { not: null }, code: '6830' },
     });
-    if (accounts.length >= 2) {
-      accountId1 = accounts[0].id;
-      accountId2 = accounts[1].id;
-    }
+    const a2 = await prisma.account.findFirstOrThrow({
+      where: { orgId: branchRow.organizationId, legalEntityId: { not: null }, code: '6820' },
+    });
+    accountId1 = a1.id;
+    accountId2 = a2.id;
   }, 60000);
 
   afterAll(async () => {
-    // Cleanup in reverse dependency order
-    if (reversalJournalId) {
-      await prisma.journalLine.deleteMany({ where: { journalEntryId: reversalJournalId } });
-      await prisma.journalEntry.deleteMany({ where: { id: reversalJournalId } });
-    }
-    if (journalId) {
-      await prisma.postingRun.deleteMany({ where: { journalEntryId: journalId } });
-      await prisma.journalLine.deleteMany({ where: { journalEntryId: journalId } });
-      await prisma.journalEntry.deleteMany({ where: { id: journalId } });
-    }
+    // L1: posted entries are never removed (G-2), so this suite leaves its entries in the books
+    // of its throwaway database. Only the posting runs and errors it made are cleaned up.
+    void journalId;
+    void reversalJournalId;
     // Clean up any posting runs/errors created during tests
     const org = await prisma.organization.findFirst();
     if (org) {
@@ -96,18 +98,6 @@ describe('Ledger (e2e)', () => {
       await prisma.postingRun.deleteMany({
         where: { orgId: org.id, sourceKey: { startsWith: 'E2E_' } },
       });
-      // Clean up e2e journals (by reference prefix)
-      const e2eJournals = await prisma.journalEntry.findMany({
-        where: { orgId: org.id, reference: { startsWith: 'E2E-' } },
-      });
-      for (const j of e2eJournals) {
-        await prisma.journalLine.deleteMany({ where: { journalEntryId: j.id } });
-        // Clean up any posting runs linked to this journal
-        await prisma.postingRun.deleteMany({ where: { journalEntryId: j.id } });
-      }
-      await prisma.journalEntry.deleteMany({
-        where: { orgId: org.id, reference: { startsWith: 'E2E-' } },
-      });
     }
     await app.close();
   }, 30000);
@@ -118,7 +108,7 @@ describe('Ledger (e2e)', () => {
     it('should create a balanced journal entry', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/journals')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({
           journalDate: '2024-01-15',
@@ -151,7 +141,7 @@ describe('Ledger (e2e)', () => {
     it('should reject unbalanced journal', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/journals')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({
           journalDate: '2024-01-15',
@@ -176,7 +166,7 @@ describe('Ledger (e2e)', () => {
     it('should reject lines with fewer than 2 entries', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/journals')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({
           journalDate: '2024-01-15',
@@ -196,7 +186,7 @@ describe('Ledger (e2e)', () => {
     it('should reject missing journalDate', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/journals')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({
           reference: 'E2E-NoDate',
@@ -319,7 +309,7 @@ describe('Ledger (e2e)', () => {
     it('should reverse a posted journal', async () => {
       const res = await request(app.getHttpServer())
         .post(`/api/accounting/journals/${journalId}/reverse`)
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({ reason: 'E2E correction' });
 
@@ -333,7 +323,7 @@ describe('Ledger (e2e)', () => {
     it('should reject double-reverse on already reversed journal', async () => {
       const res = await request(app.getHttpServer())
         .post(`/api/accounting/journals/${journalId}/reverse`)
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({ reason: 'Double reverse attempt' });
 
@@ -343,7 +333,7 @@ describe('Ledger (e2e)', () => {
     it('should return 404 for nonexistent journal', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/accounting/journals/nonexistent-id/reverse')
-        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('Authorization', `Bearer ${accountantToken}`)
         .set('x-branch-id', branchId)
         .send({});
 

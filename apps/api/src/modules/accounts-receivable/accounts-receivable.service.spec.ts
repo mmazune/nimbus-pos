@@ -425,7 +425,10 @@ describe('AccountsReceivableService', () => {
       });
 
       expect(result).toBeDefined();
-      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      // L1-D10: the first transaction writes the receipt; the second posts its journal through
+      // the one door and marks it POSTED in the same moment (the door itself is proved against a
+      // database in test/l1-door.e2e-spec.ts).
+      expect(prisma.$transaction).toHaveBeenCalledTimes(2);
     });
 
     it('should throw NotFoundException if customer account not found', async () => {

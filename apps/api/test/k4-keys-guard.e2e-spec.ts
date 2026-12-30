@@ -137,7 +137,7 @@ describe('every right guards something (part 5)', () => {
   // A retired key has no route and the seed reads the same file, so the test above cannot see
   // its line go. The counts are pinned instead: adding or removing a key changes them here too.
   // L1 adds the books keys (its list is in reports/L1_REPORT.md, part 7): K4's 329 and 321 plus those.
-  const L1_ADDED = 4;
+  const L1_ADDED = 5;
   it(`rights.ts holds ${329 + L1_ADDED} keys: ${321 + L1_ADDED} with a row, 8 without, 31 of them retired`, () => {
     expect({
       keys: RIGHTS.length,

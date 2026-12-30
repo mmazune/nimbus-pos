@@ -12,6 +12,7 @@ let w: T2World;
 let v: Venue;
 let manager: P;
 let keeper: P;
+let accountant: P;
 let mainStoreId: string;
 let pointStoreId: string;
 let flour: string;
@@ -23,6 +24,8 @@ beforeAll(async () => {
   v = await freshVenue(w, 'Numbers');
   manager = await v.person('Manager', 'Mercy');
   keeper = await v.person('Stock Manager', 'Owen');
+  // L1 part 7: the books are written by the accountant.
+  accountant = await v.person('Accountant', 'Irene');
   const f = await http()
     .post('/api/inventory/items')
     .set(v.as(manager.token))
@@ -80,7 +83,7 @@ describe('No number clashes anywhere', () => {
       () =>
         http()
           .post('/api/accounting/journals')
-          .set(v.as(manager.token))
+          .set(v.as(accountant.token))
           .send({
             journalDate: '2026-12-01',
             reference: `T13 ${w.run}`,

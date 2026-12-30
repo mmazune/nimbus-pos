@@ -87,6 +87,8 @@ describe('AccountingService', () => {
 
   beforeEach(async () => {
     prisma = {
+      // L1 part 1: an account is added to the chart of the branch's company.
+      branch: { findUnique: jest.fn().mockResolvedValue({ legalEntityId: 'le-1' }) },
       account: {
         findUnique: jest.fn(),
         findFirst: jest.fn(),
@@ -180,14 +182,14 @@ describe('AccountingService', () => {
     };
 
     it('should create an account and audit', async () => {
-      prisma.account.findUnique.mockResolvedValue(null);
+      prisma.account.findFirst.mockResolvedValue(null);
       prisma.account.create.mockResolvedValue(mockAccount);
 
       const result = await service.createAccount('user-1', ctx, dto, meta);
       expect(result).toEqual(mockAccount);
       expect(prisma.account.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ code: '1000', orgId: 'org-1' }),
+          data: expect.objectContaining({ code: '1000', orgId: 'org-1', legalEntityId: 'le-1', normalSide: 'DEBIT' }),
         }),
       );
       expect(audit.log).toHaveBeenCalledWith(
@@ -199,7 +201,8 @@ describe('AccountingService', () => {
     });
 
     it('should throw ConflictException for duplicate code', async () => {
-      prisma.account.findUnique.mockResolvedValue(mockAccount);
+      // L1: the number is unique in the company's chart.
+      prisma.account.findFirst.mockResolvedValue(mockAccount);
 
       await expect(service.createAccount('user-1', ctx, dto, meta)).rejects.toThrow(
         ConflictException,
@@ -216,8 +219,8 @@ describe('AccountingService', () => {
     });
 
     it('should accept valid parent account', async () => {
-      prisma.account.findUnique.mockResolvedValue(null);
-      prisma.account.findFirst.mockResolvedValue(mockAccount);
+      // First the number is free in the company, then the parent is found in it.
+      prisma.account.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(mockAccount);
       prisma.account.create.mockResolvedValue({ ...mockAccount, parentAccountId: 'acct-1' });
 
       const result = await service.createAccount(
@@ -282,7 +285,8 @@ describe('AccountingService', () => {
       expect(result).toEqual([mockPeriod]);
       expect(prisma.fiscalPeriod.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { orgId: 'org-1' },
+          // L1-D8: the old periods only; a company's months are read at /accounting/years.
+          where: { orgId: 'org-1', legalEntityId: null },
           orderBy: { startsAt: 'desc' },
         }),
       );
