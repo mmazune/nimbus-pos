@@ -178,7 +178,8 @@ d1f46725 test(t19): Done-when 3 and 8 seen red on ten planted faults; the walk s
 ea316917 fix(t19): found by the full run, covers-target across the actor's branches, the comparison with day-tax after 0a
 e950be18 fix(t19): a PIN typed at the asker's terminal counts as on shift (D32); unit mocks follow the one resolver
 0e8bfe6e chore(t19): check-register names the three new sums with their reason (limits, May I, refund shares)
-(last)   docs(t19): report, decisions D33, timing probe, proofs of the final runs
+6d7c1073 docs(t19): report, decision D33, timing probe, proofs of the final runs
+(then)   two report-only commits: the screenshots note, and this list
 ```
 
 ## Where a second reader should attack first
