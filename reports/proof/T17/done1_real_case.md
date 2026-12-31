@@ -48,3 +48,24 @@ On Sunday a juice of bill A is given back. Then a raw SQL change to bill A's pay
 - Void after print: 1 line, 45000.00, made. Covers 4.00; the bill with none is named in what is missing. Mobile money not seen: UNVERIFIED.
 - Sunday 2026-12-27 refund 6000 on Sunday; Saturday's refunds stay 0.
 - 02:00 on Monday: server A (pid 99272) claimed run jrmyblwv6oce51fabc27a28c90 and was killed; server B finished it (tries 2); 37 checks for 2026-12-26, 6 differ; MEASURES_DIFFER for money.collected@2026-12-26 told 1 time.
+## Run of 2026-12-31T14:03:29.285Z (venue cmybmwf7017bzt9t20co6sftz)
+
+- Saturday 2026-12-26, four bills: home gross 139000, net 117797, VAT 21203, before VAT and discounts 117797; cash 44000, card 83000, mobile money 12000.
+- Sales by item 117797.00 = its CSV 117797.00; sales by waiter net 139000.00; report 1 cash 44000.00; kept after close: before VAT 117797, net 117797, charged 139000.
+- Void after print: 1 line, 45000.00, made. Covers 4.00; the bill with none is named in what is missing. Mobile money not seen: UNVERIFIED.
+- Sunday 2026-12-27 refund 6000 on Sunday; Saturday's refunds stay 0.
+- 02:00 on Monday: server A (pid 30834) claimed run jrmybmwkow2ee8c3cafe4bdaaf and was killed; server B finished it (tries 2); 37 checks for 2026-12-26, 6 differ; MEASURES_DIFFER for money.collected@2026-12-26 told 1 time.
+## Run of 2026-12-31T14:25:37.928Z (venue cmybnowpo0hwogzktazvd2iij)
+
+- Saturday 2026-12-26, four bills: home gross 139000, net 117797, VAT 21203, before VAT and discounts 117797; cash 44000, card 83000, mobile money 12000.
+- Sales by item 117797.00 = its CSV 117797.00; sales by waiter net 139000.00; report 1 cash 44000.00; kept after close: before VAT 117797, net 117797, charged 139000.
+- Void after print: 1 line, 45000.00, made. Covers 4.00; the bill with none is named in what is missing. Mobile money not seen: UNVERIFIED.
+- Sunday 2026-12-27 refund 6000 on Sunday; Saturday's refunds stay 0.
+- 02:00 on Monday: server A (pid 57965) claimed run jrmybnp2181418b70491900c9c and was killed; server B finished it (tries 2); 37 checks for 2026-12-26, 6 differ; MEASURES_DIFFER for money.collected@2026-12-26 told 1 time.
+## Run of 2026-12-31T14:57:15.908Z (venue cmybotmg117b5qtb8r7ykkshd)
+
+- Saturday 2026-12-26, four bills: home gross 139000, net 117797, VAT 21203, before VAT and discounts 117797; cash 44000, card 83000, mobile money 12000.
+- Sales by item 117797.00 = its CSV 117797.00; sales by waiter net 139000.00; report 1 cash 44000.00; kept after close: before VAT 117797, net 117797, charged 139000.
+- Void after print: 1 line, 45000.00, made. Covers 4.00; the bill with none is named in what is missing. Mobile money not seen: UNVERIFIED.
+- Sunday 2026-12-27 refund 6000 on Sunday; Saturday's refunds stay 0.
+- 02:00 on Monday: server A (pid 84869) claimed run jrmybotqk7b3ae9af2cb3664f6 and was killed; server B finished it (tries 2); 37 checks for 2026-12-26, 6 differ; MEASURES_DIFFER for money.collected@2026-12-26 told 1 time.

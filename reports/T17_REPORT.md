@@ -4,7 +4,7 @@ Branch `t17/measures`, base `b6d05834`. Prompt `docs/prompts/T17-measures-jobs-a
 
 Skills loaded first: build-start, data-money, slow-qa, pipeline.
 
-Decisions: T17-D1 to T17-D35, in `reports/T17_PROGRESS.md`. Connections: `reports/T17_CONNECTIONS.md`. Proofs: `reports/proof/T17/`.
+Decisions: T17-D1 to T17-D37, in `reports/T17_PROGRESS.md`. Connections: `reports/T17_CONNECTIONS.md`. Proofs: `reports/proof/T17/`.
 
 Evidence grades:
 
@@ -16,7 +16,21 @@ No screen was changed. Every address and shape stays the same; the one addition 
 
 ## Verdict
 
-⟨pending⟩
+**Done.** All twelve Done-when lines are proven, on the final code:
+
+- The register of 52 measures, read by every figure page, with kept totals and the nightly comparison.
+- One clock with a lease, which runs each job once across servers and catches up missed nights.
+- An outbox that never says sent without a key.
+- The five account doors closed.
+
+The final full runs are green: unit 1,303/1,303; API e2e 0 failed in both orders (#24783, #24769); browser 137 passed, 0 failed (#24728); `pnpm verify` and `verify:web` green. The owner's home has a p95 of 90 ms on 400 days of 600 bills.
+
+Two faults were found by the final runs and fixed:
+
+- a refund with no lines was missing from the register (T17-D37);
+- a test literal turned check:secrets red.
+
+What is left is listed under "Not done", each with the run that brings it.
 
 ## Done when, line by line
 
@@ -46,7 +60,7 @@ At 02:00 on Monday, server A, a second process running the whole API, claims the
 - Its checks are written once, for the closed Saturday: 37 checks, 6 that differ.
 - `MEASURES_DIFFER` for `money.collected@2026-12-26` is told once, and a later beat tells it no second time.
 
-Runs: ⟨pending⟩.
+Runs: green three in a row on 0312679a: #24690, #24692 and #24697, the blocks at 11:12, 11:37 and 11:38. The block at 12:43 comes from inside the full e2e (#24720). After the refund fix (T17-D37), it was green three runs in a row on the final code: #24748, then inside both full e2e runs, #24769 and #24783 (the last three blocks).
 
 Bills are moved to their days in SQL before the close, because the API stamps the database clock (T17-D33).
 
@@ -120,7 +134,12 @@ The proof is `proof/T17/done7_git_grep.md`.
 
 **8. The owner's home in under 300 ms on a venue with 400 days of 600 bills, saying on what load.** [emulation]
 
-⟨pending⟩ (`proof/T17/done8_owner_home.md`).
+**p50 68.1 ms, p95 90.0 ms, slowest 95.6 ms**, over 30 calls after 5 warm-up calls (`proof/T17/done8_owner_home.md`, #24725).
+
+- The venue: 240,000 bills, 480,000 lines and 240,000 payments, loaded in SQL in 1,005 s. 399 days were closed and built into 6,384 kept rows, in 6.5 s.
+- Today has 600 open bills, read from their rows. The month so far is 30 kept days plus today. The answer equals the register read from rows alone.
+- **The load:** one 10-core Mac (Apple M5) with 16 GB, and Postgres 16 in Docker on the same machine. The load average was 4.3 / 5.3 / 8.0 while timing, with other sessions' checks running beside it under loadmaster. The API ran in the test process, one owner calling one call after another, with no other traffic.
+- The first run failed with a 401: the load outlasted the owner's sign-in. A second owner now signs in after the load.
 
 **9. The four repairs of part 0, each red first.** [emulation]
 
@@ -135,9 +154,18 @@ L1's five places, three tests each: see "Part 0" below.
 - All 100 were applied on the empty `nimbus_event_t17_empty`, and on `nimbus_event_t17_democopy`, which was loaded at the base before any change. On both, 0 are unfinished and both new indexes are present.
 - The proof is `proof/T17/done10_migrations.md` (#24662, #24663).
 
-**11. API e2e in both orders 0 failed; the browser run 137 of 137 or better; `pnpm verify` and `verify:web` green.**
+**11. API e2e in both orders 0 failed; the browser run 137 of 137 or better; `pnpm verify` and `verify:web` green.** [emulation] for both.
 
-⟨pending⟩
+- **API e2e, jest order:** 130 suites, 1,713 passed, 11 skipped, **0 failed** (#24769, `proof/T17/done11_e2e-jestorder.txt`).
+- **API e2e, default order:** 130 suites, 1,713 passed, 11 skipped, **0 failed** (#24783, `proof/T17/done11_e2e-default.txt`, load average 6 to 7 on 10 cores).
+  - Its first run on the final code had 1,712 passed and 1 failed (#24758, `proof/T17/done11_e2e-default-run1-red.txt`).
+  - The failure: `t9-self-review`'s send of 8 tracked lines took 5,155 ms and ran past Prisma's 5 s transaction limit, with a load average of 7.8 on 10 cores. The same send took 981 ms in #24720, and T17 does not touch the send path.
+- **Two failures found by the earlier full run (#24720), and fixed:**
+  - `rf-money`: a refund with no lines was missing from the register (T17-D37).
+  - `k4-keys-guard`: it now counts T17's six new rights.
+- **Browser:** every earlier suite, parts A to E, on a production build of the web on :4000 and the API on :5100 (T17-D36). **137 passed, 0 failed** (12 skipped), #24728, `proof/T17/browser/suites/`.
+- **`verify:web`:** web lint, typecheck, check:ui and check-web-reach green (#24694). No web file changed after it.
+- **`pnpm verify`:** `ccr ci`, green on 9076e5f2 (#24722, #24723), and on the final commit before the push (the stamp the pre-push gate reads).
 
 **12. `reports/T17_CONNECTIONS.md`.** [code]
 
@@ -189,7 +217,16 @@ Unchanged on the demo venue: payments by method, voids, discounts, refunds, day-
 
 ## Gates
 
-⟨pending⟩
+| Gate | Result |
+|---|---|
+| API typecheck | green (#24737, on the final source) |
+| API unit | 78 suites, **1,303 / 1,303** (#24753, on 437f5873) |
+| API lint, own files only | 0 errors (#24752; the warnings are old `any`s). Prettier's errors in alerts, sync, accounting and bank-rec are those files' own style at HEAD, none on T17's lines |
+| `check:register` | green, seen red six ways |
+| `check:secrets`, `check:repo`, `check:event`, `check:schema` | green in `ccr ci` |
+| API e2e, both orders | see line 11 |
+| Browser | 137 passed, 0 failed |
+| Migrations | 11 added, none changed |
 
 ## Part 0
 
@@ -204,4 +241,15 @@ Place 4: an entry on a pay account shows no amounts to a reader without the pay 
 
 ## Not done, and why
 
-⟨pending⟩
+Every Done-when line is proven above. These are left, each with the run that brings it:
+
+- **The group pages** (`group-dashboard`, the group reports) still sum for themselves. They are named in `OUTSIDE` with T51.
+- **66 C-28-EXEMPT places** keep no branch, for the reasons in the table in part 8.
+- **A real sender.** The outbox is proven against a local server on 127.0.0.1. No real key, address or message was used, and none is set.
+- **The browser run is [emulation]:** a local production build, not a deployed one.
+
+## Found on the way
+
+- **T17-D37.** The full e2e found that a refund with no lines (a refund of an amount, a post-close void) was missing from the register's refunds. Since part 6 it was missing from the day's `refunded`. It is fixed in the REFUND source, and `rf-money` is green.
+- **check:secrets.** It was red on a test literal that part 3 added (`password-lifecycle.service.spec.ts`), and the push of 0312679a was let through anyway. The literal is now made at run time, and the gap in the push gate is reported to the router (ra0838cfb).
+- **Port 5000** belongs to macOS's AirPlay receiver on this Mac, so the browser run's API used 5100 (T17-D36).

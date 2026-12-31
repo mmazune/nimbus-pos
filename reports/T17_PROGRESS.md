@@ -20,7 +20,8 @@ Folder `~/Code/nimbus-t17`, branch `t17/measures`, base `b6d05834` (rebuild/main
 | 7 Nightly comparison | figure, rows, kept total and day-tax compared for 35 days; a raw SQL change found and told once (register e2e) | a8958914 |
 | 8 One trail | `the_trail` view, filtered, exported, pay masked, whole company only for owner and accountant (T17-D27); 73 C-28-EXEMPT places counted in the report | a8958914, this commit |
 | 9 What runs, what went wrong | `GET /api/jobs`, `POST /api/jobs/:code/runs` (`climb` = `alerts.climb`, T17-D32); the registers of what went wrong and what is broken (T17-D28) | a8958914, this commit |
-| Report | `reports/T17_REPORT.md` | – |
+| Final runs | real case green three in a row on the final code (#24748, #24769, #24783); unit 1,303/1,303 (#24753); API e2e 0 failed in both orders (#24783 default, #24769 jest order); browser 137 passed, 0 failed (#24728); owner home p95 90 ms (#24725); verify:web (#24694) | 437f5873 |
+| Report | `reports/T17_REPORT.md`: done | this commit |
 
 ## Next
 
