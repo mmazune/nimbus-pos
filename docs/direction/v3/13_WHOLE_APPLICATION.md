@@ -1,6 +1,6 @@
 # 13. The whole application: every role, feature, life cycle, machine and paper, and the run that builds it
 
-*Written 28 Dec 2026 by the planner, from Moses's words of that day and a reading of the code on `j1/join` (`06c164bd`). It adds to documents 00 to 12 and changes some of them; the changes are the decisions V3-42 to V3-99 in part 2. Marks: [V] read in the code or on the source's own page, [2H] second-hand, [P] our own ruling, UNKNOWN looked for and not found.*
+*Written 28 Dec 2026 by the planner, from Moses's words of that day and a reading of the code on `j1/join` (`06c164bd`). It adds to documents 00 to 12 and changes some of them; the changes are the decisions V3-42 to V3-102 in part 2. Marks: [V] read in the code or on the source's own page, [2H] second-hand, [P] our own ruling, UNKNOWN looked for and not found.*
 
 ## In short
 1. **23 roles, 80 features and a full accounting suite, 113 pages drawn, 30 papers.** 15 roles from the first venue, 8 later (part 3).
@@ -10,7 +10,7 @@
 5. **The desktop app** is the till and the printing, for Windows first (V3-45).
 6. **URA receipts (EFRIS) are out**, on Moses's word (V3-57). VAT stays, worked out and shown on the receipt.
 7. **The money holes a Friday finds** are closed before the first venue, not after: a cashier who goes home, a guest who pays on Monday, cash that leaves the safe, mobile money nobody saw arrive (V3-62 to V3-66).
-8. The queue to the first venue is 36 named runs from 31 Dec, about 49 with fixes (`11_RUN_ORDER.md`). At one step a day that is about six weeks of building [P: the last run took 3 hours, two fit in a day]; outside work can make it longer.
+8. The queue to the first venue is 35 named runs from 31 Dec, about 48 with fixes (`11_RUN_ORDER.md`). At one step a day that is about six weeks of building [P: the last run took 3 hours, two fit in a day]; outside work can make it longer.
 
 *Marked three times by readers who took no part: 6 and 5 of 10, then 6.5 after the first correction. What the third found is worked in and nobody has marked it since (`GAPS.md`, pass 4).*
 
@@ -107,7 +107,10 @@ They hold until Moses says otherwise. Where an older ruling differs, these win.
 | V3-96 | **Seven runs come forward before the first venue** (L1 to L5, S4, S5), and T25, T41 and T42 go into them | Books begun on the first night need no going back |
 | V3-97 | **Turning back needs the same yes as writing.** Above UGX 5,000,000 an entry is written with the owner's yes and turned back with it. A person who is both owner and accountant goes through alone, marked "owner acted alone" (V3-31) | L1 let one person undo what the owner had agreed to |
 | V3-98 | **Jobs run on the Postgres we have; mail goes over HTTPS to a provider behind one interface.** No new package, no Redis at the venue. A message that did not leave is never marked sent | The Nimbus box must stay small; today's "sent" is a line in a log |
-| V3-99 | **Open, for Moses: the manager reads the books and does not write in them** (add or change an account, write an entry, turn one back, lock a month). Built that way in L1 from the planner's prompt. It is narrower than his word of 21 Aug, "every right except compensation". One line for each key in `rights.ts` either way | His to confirm or turn back |
+| V3-99 | **The manager reads the books and does not write in them**, as built in L1 from the planner's prompt. It is narrower than Moses's word of 21 Aug, "every right except compensation", and he was asked twice on 31 Dec. It stands until he says otherwise; from T19 the owner can give the right to a manager he trusts | V3-101 |
+| V3-100 | **The owner holds every right, the books too.** What he writes alone is marked "owner acted alone" (RS5, V3-31). L1 had left the books' writing keys to the accountant only | The planner's mistake: Moses said on 26 Dec "he can perform anything anyone can perform" |
+| V3-101 | **The books' writing keys can be handed to a manager by the owner**, one by one, with a second person. Pay can never be handed to a manager | So V3-99 is a start, not a wall |
+| V3-102 | **Tonight's sales are what was sent, paid or not**, and the answer says how much is not paid yet. A closed day counts closed bills | T17 counted closed bills only, against evenings whose bills are all closed: every night would have looked slow |
 
 ## 3. The roles
 A person can hold two roles and picks one when the shift starts. "Bar" is the row of sections: at the foot where people tap, at the top where they sit at a computer (V3-85).

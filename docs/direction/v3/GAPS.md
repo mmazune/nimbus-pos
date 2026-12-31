@@ -844,6 +844,18 @@ The marks by area are in `design/venue/SCREENS.md`. Round three's 15 dangers fro
 | G8-22 | The role given at an invitation names no organisation, so it counts in every one | the same, `userRole.create` | T19 |
 | G8-23 | The planner said on 29 Dec that T16A held; he had not read the day's tax. L1 found three faults there and repaired them | `money-capture.service.ts` | Closed in L1 |
 
+### Found by reading T17 (31 Dec 2026)
+| No. | What | Where in the code | Run |
+|---|---|---|---|
+| G8-24 | Tonight's sales count closed bills only and are set beside evenings whose bills are all closed. The owner would read "behind" every night, and the forecast would be too low | `measures/sources.ts` (LINE, BILL), `usual` | T19 part 0, first |
+| G8-25 | A refund of an amount, and a void after closing, give no VAT back and take the VAT off net sales | `sources.ts` (REFUND), `day-tax` | T19 part 0 |
+| G8-26 | A lease and a message's lock run from the start of the beat, so a second server may take what still runs | `job-runner.ts`, `outbox.service.ts` | T19 part 0 |
+| G8-27 | The clock's own beats fill the change log: about 11,000 lines a day for one venue | the triggers on `job_runs`, `day_totals` | T19 part 0 |
+| G8-28 | The owner could not write in his own books | `rights.ts`, `covers-target.ts` | T19 part 0; V3-100 |
+| G8-29 | An invitation and a new password can be mailed, and no page opens their link | T17's own gap T17-G7 | T22; no mail key before it |
+| G8-30 | A mail's link starts with "localhost" when the venue's address is not set | `message-links.ts` | C1: the server refuses to start without it |
+| G8-31 | One role list serves every business: renaming "Manager" for one would rename it for all | `Role.name` is unique | T19 part 1 |
+
 ### What only people can close
 Five Ugandan accountants, twenty minutes each. Statement files of MTN, Airtel and a bank. Intuit's answer about keys for Kampala. An adviser on thirty tax points.
 

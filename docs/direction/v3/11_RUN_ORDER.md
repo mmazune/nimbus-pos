@@ -8,12 +8,12 @@ Written 26 Dec 2026 and rewritten 28 Dec 2026. The first version followed his wo
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| Done | 10 | | 10 |
-| From today to the first venue live | 36 | about 13 | about 49 |
+| Done | 11 | | 11 |
+| From today to the first venue live | 35 | about 13 | about 48 |
 | Everything after it | 33 | about 16 | about 49 |
 
 - **State on 28 Dec 2026, evening:** K12, RF, T14, T15, J1, K3 and K4 are done. J1 is merged. K3 and K4 are checked by the planner: they share no file, nothing on the web calls what K4 took out, and both merge into `rebuild/main` with nothing to settle. **K5 is done** and checked by the planner (no migration, the same 1,074 rights, code changed only where part 6 says). **T16A is done** (29 Dec): checked by the planner in its branch, its bill function, its four-digit rule and its close door; the other two places are read by L1. **L1 is next.** C1 waits for the hosting and the domain. Every role's screens are drawn on one page, changed after Moses's third look (V3-82 to V3-90), and wait for his yes.
-- **The accounting suite came in on 28 Dec, night** (V3-91, V3-96, `15_ACCOUNTING.md`). Seven runs join the way to the first venue: L1 the floor of the books, L2 the poster, L3 suppliers, L4 money places (takes in T25), L5 statements and the month, S4 the accountant's desk, S5 her books. **L1 is done** (31 Dec, `d1ff6c94`): read by the planner in its guards, its one door, its journals, months, reading and rights. No way past the guards was found; four things on top of them go into T17, two into L2 and L3 (GAPS, pass 8). **T17 is next**: it waits for nothing. T16B and S0 wait for a yes to the drawing. Where the seven stand: L1 beside S1; L2 after T16B and L1; L3 after S2B; L4 beside T21; L5 beside T26; S4 and S5 before R1. T41 and T42 go into L3 and L5. The table below is renumbered when T16A has reported.
+- **The accounting suite came in on 28 Dec, night** (V3-91, V3-96, `15_ACCOUNTING.md`). Seven runs join the way to the first venue: L1 the floor of the books, L2 the poster, L3 suppliers, L4 money places (takes in T25), L5 statements and the month, S4 the accountant's desk, S5 her books. **L1 is done** (31 Dec, `d1ff6c94`): read by the planner in its guards, its one door, its journals, months, reading and rights. No way past the guards was found; four things on top of them go into T17, two into L2 and L3 (GAPS, pass 8). **T17 is done** (31 Dec, `bc5a59ab`): one register of 52 measures, a clock, mail that really leaves, one trail. Read by the planner in its sources, clock, outbox and account doors; five repairs go into T19, the first of them on tonight's sales (GAPS, pass 8). **T19 is next.** T16B and S0 wait for a yes to the drawing. Where the seven stand: L1 beside S1; L2 after T16B and L1; L3 after S2B; L4 beside T21; L5 beside T26; S4 and S5 before R1. T41 and T42 go into L3 and L5. The table below is renumbered when T16A has reported.
 - **Moses has said yes** to the dashboards ("no complaints") and to the reports ("gorgeous. They're fine").
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
 - **The planner draws; Terminal builds.** W1 to W4 are drawn, on one working page, `design/venue/`. Moses opens it before S0 and T16B start.
@@ -67,7 +67,7 @@ Size is in normal prompts. A step is two runs side by side, one on the server an
 | 10 | 23 | **T20** sign-in and machines | Face, finger or app for owners; a lost machine shut out | 3 | T19, T18A |
 | 10 | 24 | **T18D** the desktop app | For Windows: till and printing, drawer, scanner; opens with no internet; updates by the Store | 3 to 4 | T18B, T18P |
 | 11 | 25 | **T21** days | Open to locked; the night that runs past the hour; the chain of handed-in reports with its first four forms, accepted by exception; owns the screen Close the day | 4 to 5 | T19, S3 |
-| 11 | 26 | **T22** people and rights screens | The screens the first venue needs | 1 to 2 | T20 |
+| 11 | 26 | **T22** people and rights screens | The screens the first venue needs, and the two pages that an invitation and a new password open. **No mail key is set before they exist** | 1 to 2 | T20 |
 | 12 | 27 | **T18V** the Nimbus box | The venue's own server on a small computer: copying both ways, signing in, numbers | 4 to 5 | T18B, T21 |
 | 13 | 28 | **T18W** the Nimbus box, change-over | It dies, it is stolen, it is replaced in 20 minutes, it is updated; the outage drill three times | 4 to 5 | T18V |
 | 13 | 29 | **T26** owner's home | The dashboard as drawn, on real figures | 5 to 6 | T17, S0 |
