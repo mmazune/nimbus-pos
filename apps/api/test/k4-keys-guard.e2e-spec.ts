@@ -141,7 +141,10 @@ describe('every right guards something (part 5)', () => {
   // T17 adds six, each with its route: day-flags:write, jobs:read, jobs:run, measures:read,
   // registers:read, trail:read (reports/T17_PROGRESS.md, T17-D12, D25, D26, D27, D28).
   const T17_ADDED = 6;
-  const ADDED = L1_ADDED + T17_ADDED;
+  // T19 adds fifteen (reports/T19_CONNECTIONS.md): fourteen on routes, pos:perm:person:grant
+  // checked in code (CODE_CHECKS).
+  const T19_ADDED = 15;
+  const ADDED = L1_ADDED + T17_ADDED + T19_ADDED;
   it(`rights.ts holds ${329 + ADDED} keys: ${321 + ADDED} with a row, 8 without, 31 of them retired`, () => {
     expect({
       keys: RIGHTS.length,

@@ -385,6 +385,22 @@ const ROWS: readonly Row[] = [
   ['training:session:end', 'Ow Ma', 'End or cancel a training (sandbox) session'],
   ['training:session:read', 'Ow Ma Ac', 'List and inspect training sessions'],
   ['training:session:start', 'Ow Ma', 'Start a training (sandbox) session'],
+  // T19: rights handed down, who answers, the drawer, people stopped, tonight's list.
+  ['pos:perm:person:grant', 'Ow Ma', 'Give or take away an extra right for one person at a branch, with a reason and dates (RS13)', 'T19 part 2'],
+  ['pos:perm:temporary:grant', 'Ow Ma Su', 'Give a timed right to someone below (a supervisor: 12 hours at most, to the floor; RS16, RS20)', 'T19 part 3'],
+  ['pos:perm:stand-in:set', 'Ow Ma', 'Set who stands in for a person who is away, with dates (RS21)', 'T19 part 3'],
+  ['pos:perm:roles:manage', 'Ow Ma', 'Rename, change, copy or put away the roles the business owns (RS23); never the owner role (RS10)', 'T19 part 1'],
+  ['pos:perm:roles:assign', 'Ow Ma', 'Give a person a role at a branch with a first and a last day (RS24)', 'T19 part 1'],
+  ['pos:perm:rights:read', 'Ow Ma Su', "Read another person's rights with where each came from, and the rights log (RS25)", 'T19 part 8'],
+  ['pos:perm:may:ask', 'Ow Ma Ac Su Ca Wa Ch Ba St Pr Ev Ho Ru HC HB SM Au', 'Ask "May I?" for oneself: go, ask (who), or no (why)', 'T19 part 8'],
+  ['pos:people:stop', 'Ow Ma', 'Stop or let go a person, or end a role: refused at the next press, their tables, asks and till handed to the supervisor (S-36, S-47)', 'T19 part 7'],
+  ['pos:open-tonight:read', 'Ow Ma Su', 'The one list of what is open tonight: bills, tills, asks, goods not signed for, orders not sent, people on shift, lone acts', 'T19 part 9'],
+  ['pos:approvals:act-alone', 'Ow Ma Su','Act alone on an ask nobody answered in 3 minutes, holding a till, up to the evening limit (V3-62); marked and checked later', 'T19 part 5'],
+  ['pos:approvals:check', 'Ow Ma', 'Check an act done alone (V3-62)', 'T19 part 5'],
+  ['pos:till:take-over', 'Ow Ma Su', 'Take over a till: two people count, the old one closes with its own difference, a new one opens (V3-62)', 'T19 part 6'],
+  ['pos:till:check-count', 'Ow Ma Su', 'Count a drawer without warning, with a second name (B-TIL-009)', 'T19 part 6'],
+  ['pos:till:pay-out', 'Ow Ma Su Ca', 'Pay out of the drawer; above 20,000, and past 60,000 an evening on one name, a second name with PIN (S-12)', 'T19 part 6'],
+  ['pos:till:cash-move', 'Ow Ma Su', 'The safe, a deposit or change money: always with a second name and PIN (T19 part 6)', 'T19 part 6'],
 ];
 
 export const ROLE_CODES: Readonly<Record<string, RoleName>> = {

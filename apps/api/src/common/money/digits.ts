@@ -6,7 +6,8 @@ import {
 } from '@nestjs/common';
 import { DigitKind, DigitUse, MoneySeen, Prisma } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { PinRefusal, rolesHere, underPinTries } from '../pin/pin-on-device';
+import { PinRefusal, underPinTries } from '../pin/pin-on-device';
+import { rightsHere } from '../auth/rights-here';
 import { tradingDayOf } from './bill-store';
 
 const Decimal = Prisma.Decimal;
@@ -74,9 +75,8 @@ export async function personFromPin(
       );
     }
     if (rights) {
-      const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
-        ur.role.rolePermissions.map((rp) => rp.permission.action),
-      );
+      // T19-D3: the PIN's owner's rights here, from the one resolver.
+      const perms = (await rightsHere(tx as any, u!.id, ctx)).permissions;
       if (!rights.some((r) => perms.includes(r))) {
         return new PinRefusal(
           new ForbiddenException({

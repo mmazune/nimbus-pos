@@ -33,6 +33,7 @@ import { RefundsModule } from './modules/refunds/refunds.module';
 import { MoneyCaptureModule } from './modules/money-capture/money-capture.module';
 import { ShiftsModule } from './modules/shifts/shifts.module';
 import { TillsModule } from './modules/tills/tills.module';
+import { RightsModule } from './modules/rights/rights.module';
 import { QuickSaleModule } from './modules/quick-sale/quick-sale.module';
 import { ReservationsModule } from './modules/reservations/reservations.module';
 import { EventsModule } from './modules/events/events.module';
@@ -104,6 +105,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     MoneyCaptureModule,
     ShiftsModule,
     TillsModule,
+    RightsModule,
     QuickSaleModule,
     ReservationsModule,
     EventsModule,

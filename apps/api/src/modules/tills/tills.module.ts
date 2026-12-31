@@ -3,11 +3,13 @@ import { TillsController } from './tills.controller';
 import { TillsService } from './tills.service';
 import { WriteGuardModule } from '../write-guard';
 import { ApprovalRequestsModule } from '../approval-requests/approval-requests.module';
+import { AuthModule } from '../auth/auth.module';
+import { DrawerService } from './drawer.service';
 
 @Module({
-  imports: [WriteGuardModule, ApprovalRequestsModule],
+  imports: [WriteGuardModule, ApprovalRequestsModule, AuthModule],
   controllers: [TillsController],
-  providers: [TillsService],
+  providers: [TillsService, DrawerService],
   exports: [TillsService],
 })
 export class TillsModule {}

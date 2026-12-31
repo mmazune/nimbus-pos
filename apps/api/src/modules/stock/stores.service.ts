@@ -1,3 +1,4 @@
+import { rightsHere } from '../../common/auth/rights-here';
 import { allocateNumber } from '../../common/numbering/allocate';
 import {
   BadRequestException,
@@ -17,7 +18,7 @@ import { QuickPinService } from '../auth/quick-pin.service';
 import { ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 import { StockService } from './stock.service';
 import { toBase } from './units';
-import { PinRefusal, rolesHere, underPinTries } from '../../common/pin/pin-on-device';
+import { PinRefusal, underPinTries } from '../../common/pin/pin-on-device';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { StockAvailabilityService } from './stock-availability.service';
 
@@ -425,9 +426,8 @@ export class StoresService {
           }),
         );
       }
-      const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
-        ur.role.rolePermissions.map((rp) => rp.permission.action),
-      );
+      // T19-D3: the PIN's owner's rights here, from the one resolver.
+      const perms = (await rightsHere(tx as any, u!.id, ctx)).permissions;
       if (!perms.includes('pos:store:request')) {
         return new PinRefusal(
           new ForbiddenException({
