@@ -131,6 +131,11 @@ Before, the evening's open bills were missing: the figure read 40 % down and the
 - **T19-D30.** T17's nightly comparison set the figure, which since 0a counts a day's open bills, against the day-tax, which counts paid bills only. It now compares the day-tax with the paid part of the figure, and takes the day's tax from paid rows only.
 - **T19-D31.** Two older tests follow 0a and 0d: the register test, and t16a's change-log test, which now reads the one named list of tables that write no change-log line.
 
+Found by the browser run and fixed (commit `e950be18`):
+- **T19-D32.** In the t8 till suite a second supervisor signs a till difference by typing a PIN on the cashier's terminal. She had no shift and no live sign-in, so D17 refused her with NOT_ON_SHIFT. A PIN typed on this branch's terminal now counts as being here (RS46). From Approvals the check stands.
+  - A new test in `t19-checks` covers it. It went red with the line taken out (`proof/T19/d32_red.txt`) and green after (`d32_green.txt`).
+- The full unit run found four spec files still stubbing the old resolver's single `userRole` read. They now mock the resolver's answer; the resolver itself is tested by the t19 e2e suites.
+
 ## Left out, and why
 
 Listed in `reports/T19_PROGRESS.md` under "Left out":
@@ -149,6 +154,7 @@ b8091a85 feat(t19): part 1, the one resolver answers every request
 bd416480 test(t19): real case 3 runs, pay walk, formatting; connections and decisions D15 to D28
 d1f46725 test(t19): Done-when 3 and 8 seen red on ten planted faults; the walk skips only the streams
 ea316917 fix(t19): found by the full run, covers-target across the actor's branches, the comparison with day-tax after 0a
+e950be18 fix(t19): a PIN typed at the asker's terminal counts as on shift (D32); unit mocks follow the one resolver
 ```
 
 ## Where a second reader should attack first
@@ -173,4 +179,4 @@ ea316917 fix(t19): found by the full run, covers-target across the actor's branc
 
 ## Rollback
 
-Go back to `708e0bdd`: `git revert` the seven T19 commits. The six migrations only add tables, columns, rows and keys; nothing existing is dropped or rewritten. The base code runs on a database that has them.
+Go back to `708e0bdd`: `git revert` the T19 commits (`git revert 708e0bdd..HEAD`). The six migrations only add tables, columns, rows and keys; nothing existing is dropped or rewritten. The base code runs on a database that has them.
