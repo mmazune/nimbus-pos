@@ -24,7 +24,12 @@ type Db = Tx | PrismaService;
 export const GRANT_KEY = 'pos:perm:person:grant';
 export const TEMP_GRANT_KEY = 'pos:perm:temporary:grant';
 /** RS27: the rights that keep a business run; the last owner is never stripped of them. */
-const KEEPS_IT_RUN = ['pos:perm:person:grant', 'identity:user:write', 'tenancy:membership:manage', 'pos:people:stop'];
+const KEEPS_IT_RUN = [
+  'pos:perm:person:grant',
+  'identity:user:write',
+  'tenancy:membership:manage',
+  'pos:people:stop',
+];
 
 export interface GiveDto {
   key: string;
@@ -55,7 +60,13 @@ export const APART: { a: string[]; b: string[]; says: string }[] = [
     says: 'The same person would count the stock and accept the count',
   },
   {
-    a: ['accounting:accounts:edit', 'accounting:months:lock', 'accounting:opening:write', 'accounting:years:write', 'pos:accounting:journals:create'],
+    a: [
+      'accounting:accounts:edit',
+      'accounting:months:lock',
+      'accounting:opening:write',
+      'accounting:years:write',
+      'pos:accounting:journals:create',
+    ],
     b: ['pos:till:open', 'pos:payment:create'],
     says: 'The same person would keep the books and hold the cash (S-45)',
   },
@@ -91,32 +102,43 @@ export class GrantsService implements OnModuleInit {
       approve: async (tx, req, approverId) => {
         const g = await tx.personGrant.findUniqueOrThrow({ where: { id: req.subjectId } });
         if (approverId === g.givenById || approverId === g.userId)
-          throw new Refused('SECOND_PERSON', 'The second person is neither the giver nor the receiver (RS17)');
+          throw new Refused(
+            'SECOND_PERSON',
+            'The second person is neither the giver nor the receiver (RS17)',
+          );
         const done = await tx.personGrant.update({
           where: { id: g.id },
           data: { status: 'ACTIVE', secondById: approverId, secondAt: clock.now() },
         });
-        await this.log.write(tx, { organizationId: g.orgId, branchId: g.branchId }, {
-          what: 'GRANT_GIVEN',
-          actorId: g.givenById,
-          forUserId: g.userId,
-          secondById: approverId,
-          after: this.shape(done),
-          why: g.why,
-        });
+        await this.log.write(
+          tx,
+          { organizationId: g.orgId, branchId: g.branchId },
+          {
+            what: 'GRANT_GIVEN',
+            actorId: g.givenById,
+            forUserId: g.userId,
+            secondById: approverId,
+            after: this.shape(done),
+            why: g.why,
+          },
+        );
       },
       decline: async (tx, req, approverId) => {
         const g = await tx.personGrant.update({
           where: { id: req.subjectId },
           data: { status: 'REFUSED', endedAt: clock.now(), endedById: approverId },
         });
-        await this.log.write(tx, { organizationId: g.orgId, branchId: g.branchId }, {
-          what: 'GRANT_REFUSED',
-          actorId: approverId,
-          forUserId: g.userId,
-          before: this.shape(g),
-          why: req.decisionNote ?? null,
-        });
+        await this.log.write(
+          tx,
+          { organizationId: g.orgId, branchId: g.branchId },
+          {
+            what: 'GRANT_REFUSED',
+            actorId: approverId,
+            forUserId: g.userId,
+            before: this.shape(g),
+            why: req.decisionNote ?? null,
+          },
+        );
       },
     });
   }
@@ -167,12 +189,20 @@ export class GrantsService implements OnModuleInit {
   ): Promise<{ giver: RightsAnswer; receiver: RightsAnswer; until: Date | null; from: Date }> {
     const key = dto.key;
     // A right with a row (rights.ts: the seed and the migrations make one per key that has one).
-    const right = await (db as Tx).permission.findUnique({ where: { action: key }, select: { id: true } });
+    const right = await (db as Tx).permission.findUnique({
+      where: { action: key },
+      select: { id: true },
+    });
     if (!right) throw new Refused('UNKNOWN_RIGHT', `${key} is not a right anybody can hold`);
-    if (isClass(key, 'nimbus')) throw new Refused('NOT_GIVEN', 'Nobody at a venue can hold this right');
-    if (giverId === userId) throw new Refused('TO_ONESELF', 'Nobody gives a right to themselves (RS15)');
+    if (isClass(key, 'nimbus'))
+      throw new Refused('NOT_GIVEN', 'Nobody at a venue can hold this right');
+    if (giverId === userId)
+      throw new Refused('TO_ONESELF', 'Nobody gives a right to themselves (RS15)');
     if (isClass(key, 'owner'))
-      throw new Refused('OWNER_ONLY', "This is one of the owner's own acts: it cannot be given (RS10)");
+      throw new Refused(
+        'OWNER_ONLY',
+        "This is one of the owner's own acts: it cannot be given (RS10)",
+      );
     if (!dto.why?.trim()) throw new BadRequestException({ code: 'WHY', message: 'Say why' });
     const [giver, receiver] = await Promise.all([
       rightsHere(db, giverId, ctx, { at }),
@@ -180,12 +210,17 @@ export class GrantsService implements OnModuleInit {
     ]);
     const gl = bestLevel(giver.jobRoles);
     const rl = bestLevel(receiver.jobRoles);
-    if (!(gl < rl)) throw new Refused('LEVEL', 'You give rights only to people below your own level (RS12)');
+    if (!(gl < rl))
+      throw new Refused('LEVEL', 'You give rights only to people below your own level (RS12)');
     const from = dto.fromAt ? new Date(dto.fromAt) : at;
     const until = dto.untilAt ? new Date(dto.untilAt) : null;
-    if (until && until <= from) throw new BadRequestException({ code: 'DATES', message: 'The end comes after the start' });
+    if (until && until <= from)
+      throw new BadRequestException({ code: 'DATES', message: 'The end comes after the start' });
     if (!until && !dto.noEnd)
-      throw new BadRequestException({ code: 'END_DATE', message: 'Choose an end, or "no end" on purpose (RS20)' });
+      throw new BadRequestException({
+        code: 'END_DATE',
+        message: 'Choose an end, or "no end" on purpose (RS20)',
+      });
     const full = giver.permissions.includes(GRANT_KEY);
     if (!full && !giver.permissions.includes(TEMP_GRANT_KEY))
       throw new Refused('MAY_NOT_GIVE', 'You may not give rights here');
@@ -193,41 +228,64 @@ export class GrantsService implements OnModuleInit {
       throw new Refused('TIMED_ONLY', 'A supervisor gives only timed rights, to the floor (RS16)');
     const longest = longestTimedMs(gl);
     if (until && longest != null && until.getTime() - from.getTime() > longest)
-      throw new Refused('TOO_LONG', `A timed right from you lasts ${Math.round(longest / 3600_000)} hours at most (RS20)`);
-    if (!until && gl > 1) throw new Refused('NO_END', 'Only a manager or the owner gives a right with no end');
+      throw new Refused(
+        'TOO_LONG',
+        `A timed right from you lasts ${Math.round(longest / 3600_000)} hours at most (RS20)`,
+      );
+    if (!until && gl > 1)
+      throw new Refused('NO_END', 'Only a manager or the owner gives a right with no end');
 
     if (dto.effect !== 'REMOVE') {
       // RS13: held here today; RS16: not one got for a time, as a stand-in, or not marked to pass on.
       const own = giver.sources.filter((s) => s.key === key);
-      if (!own.length) throw new Refused('NOT_HELD', 'You can only give a right you hold here today (RS13)');
-      const passable = own.filter((s) => s.from === 'ROLE' || (s.from === 'EXTRA' && s.mayPassOn && !s.untilAt));
+      if (!own.length)
+        throw new Refused('NOT_HELD', 'You can only give a right you hold here today (RS13)');
+      const passable = own.filter(
+        (s) => s.from === 'ROLE' || (s.from === 'EXTRA' && s.mayPassOn && !s.untilAt),
+      );
       if (!passable.length)
-        throw new Refused('NOT_PASSED_ON', 'A right you got for a time or as a stand-in is not passed on (RS16)');
+        throw new Refused(
+          'NOT_PASSED_ON',
+          'A right you got for a time or as a stand-in is not passed on (RS16)',
+        );
       // RS14: the giver's own limit and end are the ceiling.
       const limits = passable.map((s) => (s.limitAmount ? new Decimal(s.limitAmount) : null));
       if (limits.length && limits.every((x) => x)) {
         const ceiling = Decimal.max(...(limits as Decimal[]));
         if (dto.limitAmount == null || new Decimal(dto.limitAmount).gt(ceiling))
-          throw new Refused('OVER_OWN_LIMIT', `Your own limit for this is ${ceiling.toFixed(0)} (RS14)`);
+          throw new Refused(
+            'OVER_OWN_LIMIT',
+            `Your own limit for this is ${ceiling.toFixed(0)} (RS14)`,
+          );
       }
       const ends = passable.map((s) => (s.untilAt ? new Date(s.untilAt) : null));
       if (ends.length && ends.every((u) => u)) {
         const latest = new Date(Math.max(...ends.map((u) => u!.getTime())));
         if (!until || until > latest)
-          throw new Refused('LONGER_THAN_YOURS', `You hold this until ${latest.toISOString()} (RS14)`);
+          throw new Refused(
+            'LONGER_THAN_YOURS',
+            `You hold this until ${latest.toISOString()} (RS14)`,
+          );
       }
       // RS7: the floor's wall.
-      const walled = receiver.jobRoles.length > 0 && receiver.jobRoles.every((r) => WALLED.includes(r));
+      const walled =
+        receiver.jobRoles.length > 0 && receiver.jobRoles.every((r) => WALLED.includes(r));
       if (walled && (isClass(key, 'buying') || isClass(key, 'ledger')))
-        throw new Refused('RS7_WALL', 'Waiters, cashiers and supervisors never hold buying, supplier, invoice or ledger rights (RS7)');
+        throw new Refused(
+          'RS7_WALL',
+          'Waiters, cashiers and supervisors never hold buying, supplier, invoice or ledger rights (RS7)',
+        );
       // R14: pay never to a manager, never below the owner.
       if (isClass(key, 'pay') && receiver.jobRoles.includes('MANAGER'))
         throw new Refused('PAY_TO_MANAGER', 'A manager never holds pay (R14)');
-      if (isClass(key, 'pay') && rl > 0) throw new Refused('PAY_BELOW_OWNER', 'Pay is never given below the owner (R14)');
-      if (dto.mayPassOn && gl !== 0) throw new Refused('PASS_ON_OWNER', 'Only the owner marks a right to be passed on (RS16)');
+      if (isClass(key, 'pay') && rl > 0)
+        throw new Refused('PAY_BELOW_OWNER', 'Pay is never given below the owner (R14)');
+      if (dto.mayPassOn && gl !== 0)
+        throw new Refused('PASS_ON_OWNER', 'Only the owner marks a right to be passed on (RS16)');
     } else {
       // A removal: the giver must hold the right too, so nobody strips what they could not give.
-      if (!giver.permissions.includes(key)) throw new Refused('NOT_HELD', 'You can only take away a right you hold here today');
+      if (!giver.permissions.includes(key))
+        throw new Refused('NOT_HELD', 'You can only take away a right you hold here today');
       await this.assertNotLastOwner(db, ctx, userId, key);
     }
     return { giver, receiver, until, from };
@@ -248,7 +306,10 @@ export class GrantsService implements OnModuleInit {
     const gl = bestLevel(checked.giver.jobRoles);
     const alone = second && gl === 0 && !!dto.ownerAlone;
     if (alone && (await this.secondPeople(ctx, giverId, userId)).length > 0)
-      throw new Refused('SECOND_PERSON_EXISTS', 'Somebody else can be the second person: ask them (RS17)');
+      throw new Refused(
+        'SECOND_PERSON_EXISTS',
+        'Somebody else can be the second person: ask them (RS17)',
+      );
     const g = await this.prisma.$transaction(async (tx) => {
       const g = await tx.personGrant.create({
         data: {
@@ -303,7 +364,11 @@ export class GrantsService implements OnModuleInit {
   /** People who could be the second person: may answer at manager level, neither giver nor receiver. */
   private async secondPeople(ctx: Ctx, giverId: string, userId: string) {
     const ms = await this.prisma.membership.findMany({
-      where: { branchId: ctx.branchId, status: 'ACTIVE', NOT: { userId: { in: [giverId, userId] } } },
+      where: {
+        branchId: ctx.branchId,
+        status: 'ACTIVE',
+        NOT: { userId: { in: [giverId, userId] } },
+      },
       select: { userId: true },
     });
     const out: string[] = [];
@@ -320,7 +385,8 @@ export class GrantsService implements OnModuleInit {
       where: { id: grantId, orgId: ctx.organizationId, branchId: ctx.branchId },
     });
     if (!g) throw new NotFoundException('Not found');
-    if (g.status !== 'ACTIVE' && g.status !== 'WAITING') throw new ConflictException(`It is ${g.status}`);
+    if (g.status !== 'ACTIVE' && g.status !== 'WAITING')
+      throw new ConflictException(`It is ${g.status}`);
     const [actor, person] = await Promise.all([
       rightsHere(this.prisma, actorId, ctx),
       rightsHere(this.prisma, g.userId, ctx),
@@ -334,7 +400,12 @@ export class GrantsService implements OnModuleInit {
     return this.prisma.$transaction(async (tx) => {
       const n = await tx.personGrant.updateMany({
         where: { id: g.id, status: { in: ['ACTIVE', 'WAITING'] } },
-        data: { status: 'TAKEN_BACK', endedAt: clock.now(), endedById: actorId, endWhy: why ?? null },
+        data: {
+          status: 'TAKEN_BACK',
+          endedAt: clock.now(),
+          endedById: actorId,
+          endWhy: why ?? null,
+        },
       });
       if (n.count !== 1) throw new ConflictException('Already ended');
       if (g.approvalId) {
@@ -384,7 +455,10 @@ export class GrantsService implements OnModuleInit {
     if (key && !KEEPS_IT_RUN.includes(key)) return;
     const owners = await this.activeOwners(db, ctx);
     if (owners.filter((o) => o !== userId).length === 0)
-      throw new Refused('LAST_OWNER', 'The last owner cannot be removed, stopped or stripped (RS27)');
+      throw new Refused(
+        'LAST_OWNER',
+        'The last owner cannot be removed, stopped or stripped (RS27)',
+      );
   }
 
   async activeOwners(db: Db, ctx: Ctx): Promise<string[]> {
@@ -395,7 +469,10 @@ export class GrantsService implements OnModuleInit {
     const out = new Set<string>();
     for (const m of ms) {
       if (out.has(m.userId)) continue;
-      const r = await rightsHere(db, m.userId, { organizationId: ctx.organizationId, branchId: m.branchId });
+      const r = await rightsHere(db, m.userId, {
+        organizationId: ctx.organizationId,
+        branchId: m.branchId,
+      });
       if (r.jobRoles.includes('OWNER')) out.add(m.userId);
     }
     return [...out];

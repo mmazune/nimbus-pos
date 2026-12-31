@@ -14,7 +14,15 @@ import { OpenTonightService } from './open-tonight.service';
 @Module({
   imports: [ApprovalRequestsModule, StaffAlertsModule],
   controllers: [RightsController],
-  providers: [RightsLog, GrantsService, StandInsService, RolesService, PeopleService, MayService, OpenTonightService],
+  providers: [
+    RightsLog,
+    GrantsService,
+    StandInsService,
+    RolesService,
+    PeopleService,
+    MayService,
+    OpenTonightService,
+  ],
   exports: [GrantsService, PeopleService, MayService],
 })
 export class RightsModule {}

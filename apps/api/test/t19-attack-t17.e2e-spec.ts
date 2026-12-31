@@ -46,10 +46,14 @@ afterAll(async () => {
 });
 
 const ctxOf = (B: string) => ({ organizationId: w.orgId, branchId: B, rights: [] }) as any;
-const dayOf = async (orderId: string) => (await w.prisma.order.findUniqueOrThrow({ where: { id: orderId } })).tradingDay!;
+const dayOf = async (orderId: string) =>
+  (await w.prisma.order.findUniqueOrThrow({ where: { id: orderId } })).tradingDay!;
 async function net(B: string, day: string, o: { raw?: boolean } = {}) {
   const m = w.app.get(MeasuresService);
-  return D((await m.figureOf(ctxOf(B), 'sales.net', { from: day, to: day, branchIds: [B] }, o as any)).value);
+  return D(
+    (await m.figureOf(ctxOf(B), 'sales.net', { from: day, to: day, branchIds: [B] }, o as any))
+      .value,
+  );
 }
 async function pay(orderId: string) {
   const o = await w.prisma.order.findUniqueOrThrow({ where: { id: orderId } });
@@ -61,7 +65,9 @@ async function pay(orderId: string) {
   if (r.status !== 200) throw new Error(`close ${r.status} ${JSON.stringify(r.body)}`);
 }
 const netOfLines = async (orderId: string) => {
-  const items = await w.prisma.orderItem.findMany({ where: { orderId, voidedAt: null, sentAt: { not: null } } });
+  const items = await w.prisma.orderItem.findMany({
+    where: { orderId, voidedAt: null, sentAt: { not: null } },
+  });
   return items.reduce((s, i) => s.add(D(i.payable)).sub(D(i.taxAmount)), D(0));
 };
 
@@ -81,7 +87,9 @@ describe("T17 place 1: the register's sources", () => {
     expect([200, 201]).toContain(r.status);
     const after = await net(v.B, day);
     expect(after.toFixed(2)).toBe(before.toFixed(2));
-    const rows = await w.app.get(MeasuresService).rowsFor(ctxOf(v.B), 'sales.net', { from: day, to: day, branchIds: [v.B] }, { limit: 5000 });
+    const rows = await w.app
+      .get(MeasuresService)
+      .rowsFor(ctxOf(v.B), 'sales.net', { from: day, to: day, branchIds: [v.B] }, { limit: 5000 });
     const mine = rows.rows.filter((x) => x.billId === a.orderId || x.billId === b.orderId);
     expect(mine.every((x) => x.billId === b.orderId)).toBe(true);
     expect(mine.reduce((s, x) => s.add(D(x.value)), D(0)).toFixed(2)).toBe(both.toFixed(2));
@@ -89,7 +97,12 @@ describe("T17 place 1: the register's sources", () => {
 
   it("1b. another branch's open table is never in this branch's evening", async () => {
     const goat = await v2.item('Atk goat', 45000);
-    const before = await net(v.B, await w.prisma.order.findFirstOrThrow({ where: { branchId: v.B } }).then((o) => o.tradingDay!));
+    const before = await net(
+      v.B,
+      await w.prisma.order
+        .findFirstOrThrow({ where: { branchId: v.B } })
+        .then((o) => o.tradingDay!),
+    );
     const o = await orderWith(w, v2, waiter2, (await v2.table('X1')).id, [[goat.id, 1]]);
     const day = await dayOf(o.orderId);
     expect((await net(v2.B, day)).gt(0)).toBe(true);
@@ -104,13 +117,24 @@ describe("T17 place 1: the register's sources", () => {
     const m = w.app.get(MeasuresService);
     const f = { from: day, to: day, branchIds: [v.B] };
     const a1 = await m.figureOf(ctxOf(v.B), 'sales.net', f);
-    await w.http().post(`/api/pos/orders/${o.orderId}/items`).set(v.as(waiter.token)).send({ menuItemId: soda.id, quantity: 2 });
+    await w
+      .http()
+      .post(`/api/pos/orders/${o.orderId}/items`)
+      .set(v.as(waiter.token))
+      .send({ menuItemId: soda.id, quantity: 2 });
     const a2 = await m.figureOf(ctxOf(v.B), 'sales.net', f);
     // The soda is on the bill but not sent: nothing moved.
     expect(D(a2.value).toFixed(2)).toBe(D(a1.value).toFixed(2));
     expect(D((a2 as any).notPaidYet).toFixed(2)).toBe(D((a1 as any).notPaidYet).toFixed(2));
     // What is not paid yet is the open bills' sent lines, to the shilling.
-    const open = await w.prisma.order.findMany({ where: { branchId: v.B, tradingDay: day, status: { notIn: ['CLOSED', 'VOIDED'] }, mergedIntoOrderId: null } });
+    const open = await w.prisma.order.findMany({
+      where: {
+        branchId: v.B,
+        tradingDay: day,
+        status: { notIn: ['CLOSED', 'VOIDED'] },
+        mergedIntoOrderId: null,
+      },
+    });
     let want = D(0);
     for (const x of open) want = want.add(await netOfLines(x.id));
     expect(D((a2 as any).notPaidYet).toFixed(2)).toBe(want.toFixed(2));
@@ -121,12 +145,15 @@ describe('T17 place 2: the kept totals', () => {
   const PAST = '2026-12-01';
   async function moveTo(orderId: string, day: string) {
     const at = new Date(`${day}T19:00:00+03:00`);
-    await w.prisma.$executeRaw`UPDATE orders SET trading_day = ${day}, created_at = ${at} WHERE id = ${orderId}`;
+    await w.prisma
+      .$executeRaw`UPDATE orders SET trading_day = ${day}, created_at = ${at} WHERE id = ${orderId}`;
     await w.prisma.$transaction([
       w.prisma.$executeRawUnsafe(`SET LOCAL session_replication_role = replica`),
-      w.prisma.$executeRaw`UPDATE order_items SET sent_at = ${at}, created_at = ${at} WHERE order_id = ${orderId} AND sent_at IS NOT NULL`,
+      w.prisma
+        .$executeRaw`UPDATE order_items SET sent_at = ${at}, created_at = ${at} WHERE order_id = ${orderId} AND sent_at IS NOT NULL`,
     ]);
-    await w.prisma.$executeRaw`UPDATE payments SET trading_day = ${day}, created_at = ${at}, posted_at = ${at} WHERE order_id = ${orderId}`;
+    await w.prisma
+      .$executeRaw`UPDATE payments SET trading_day = ${day}, created_at = ${at}, posted_at = ${at} WHERE order_id = ${orderId}`;
   }
 
   it('2a. a past day never closed, with a table left open: the kept total and the rows agree (T19-D16)', async () => {
@@ -142,7 +169,9 @@ describe('T17 place 2: the kept totals', () => {
     const raw = await net(v.B, PAST, { raw: true });
     expect(kept.toFixed(2)).toBe(raw.toFixed(2));
     // The day was never closed, so it is still open: the table left counts, as not paid yet.
-    expect(kept.toFixed(2)).toBe((await netOfLines(paid.orderId)).add(await netOfLines(left.orderId)).toFixed(2));
+    expect(kept.toFixed(2)).toBe(
+      (await netOfLines(paid.orderId)).add(await netOfLines(left.orderId)).toFixed(2),
+    );
   });
 
   it('2b. a void after closing on a kept day: rebuilt, the kept total moves by the bill once', async () => {
@@ -192,11 +221,14 @@ describe('T17 place 2: the kept totals', () => {
 describe('T17 place 3: the clock', () => {
   const tag = `t19a${Date.now().toString(36)}`;
   beforeAll(async () => {
-    await w.prisma.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS t19_effects (run_id TEXT NOT NULL, server TEXT NOT NULL)');
+    await w.prisma.$executeRawUnsafe(
+      'CREATE TABLE IF NOT EXISTS t19_effects (run_id TEXT NOT NULL, server TEXT NOT NULL)',
+    );
   });
   afterAll(async () => {
     await w.prisma.$executeRawUnsafe('DROP TABLE IF EXISTS t19_effects');
-    await w.prisma.$executeRaw`UPDATE jobs SET enabled = false WHERE code LIKE ${'test.' + tag + '%'}`;
+    await w.prisma
+      .$executeRaw`UPDATE jobs SET enabled = false WHERE code LIKE ${'test.' + tag + '%'}`;
   });
   async function job(name: string, lease = 5) {
     const code = `test.${tag}.${name}`;
@@ -239,7 +271,9 @@ describe('T17 place 3: the clock', () => {
     const beat = new Date('2027-03-01T11:00:00Z');
     const id = await due(code, new Date(beat.getTime() - 60_000));
     const A = runner('A', code);
-    const [mine] = (await A.claim(beat, { jobCodes: [code], scopeIds: ['*'] })).filter((r) => r.id === id);
+    const [mine] = (await A.claim(beat, { jobCodes: [code], scopeIds: ['*'] })).filter(
+      (r) => r.id === id,
+    );
     expect(mine).toBeTruthy();
     // Six seconds later by the clock, A's lease of five has run out: B takes the run and does it.
     const later = new Date(beat.getTime() + 6_000);
@@ -254,7 +288,9 @@ describe('T17 place 3: the clock', () => {
     const id = await due(code, new Date(beat.getTime() - 60_000));
     await runner('A', code, 0, true).tick(beat, { jobCodes: [code], scopeIds: ['*'] });
     expect(await effects(id)).toHaveLength(0);
-    const [r] = await w.prisma.$queryRaw<{ state: string; tries: number }[]>`SELECT state::text, tries FROM job_runs WHERE id = ${id}`;
+    const [r] = await w.prisma.$queryRaw<
+      { state: string; tries: number }[]
+    >`SELECT state::text, tries FROM job_runs WHERE id = ${id}`;
     expect(r.tries).toBe(1);
     expect(r.state).not.toBe('DONE');
   });
@@ -276,18 +312,20 @@ describe('T17 place 4: the outbox', () => {
       VALUES (${id}, ${w.orgId}, 'EMAIL', 'NOTICE', 'nobody@example.test', 'T19 attack', 'body', ${'t19-atk-' + tag + n}, 'WAITING', now())`;
     return id;
   }
-  const fake = (calls: { id: string; key: string }[], o: { slow?: number; fail?: boolean } = {}) => (ch: string) =>
-    ch === 'EMAIL'
-      ? {
-          name: 't19-fake',
-          send: async (m: any) => {
-            calls.push({ id: m.key, key: m.key });
-            if (o.slow) await new Promise((ok) => setTimeout(ok, o.slow));
-            if (o.fail) throw new Error('the provider said no');
-            return { providerId: `p-${calls.length}` };
-          },
-        }
-      : null;
+  const fake =
+    (calls: { id: string; key: string }[], o: { slow?: number; fail?: boolean } = {}) =>
+    (ch: string) =>
+      ch === 'EMAIL'
+        ? {
+            name: 't19-fake',
+            send: async (m: any) => {
+              calls.push({ id: m.key, key: m.key });
+              if (o.slow) await new Promise((ok) => setTimeout(ok, o.slow));
+              if (o.fail) throw new Error('the provider said no');
+              return { providerId: `p-${calls.length}` };
+            },
+          }
+        : null;
 
   it('4a. two beats send at the same moment: the message is handed to the provider once', async () => {
     const id = await message('a');
@@ -296,7 +334,9 @@ describe('T17 place 4: the outbox', () => {
     const now = new Date();
     await Promise.all([outbox.sendDue(now, { ids: [id] }), outbox.sendDue(now, { ids: [id] })]);
     expect(calls).toHaveLength(1);
-    const [m] = await w.prisma.$queryRaw<{ state: string; provider_id: string }[]>`SELECT state::text, provider_id FROM outbox_messages WHERE id = ${id}`;
+    const [m] = await w.prisma.$queryRaw<
+      { state: string; provider_id: string }[]
+    >`SELECT state::text, provider_id FROM outbox_messages WHERE id = ${id}`;
     expect(m).toEqual({ state: 'SENT', provider_id: 'p-1' });
   });
 
@@ -306,7 +346,8 @@ describe('T17 place 4: the outbox', () => {
     (outbox as any).senderOverride = fake(calls);
     const t0 = new Date();
     // Server A took it and was never heard from: its lock is in the past.
-    await w.prisma.$executeRaw`UPDATE outbox_messages SET lock_until = ${new Date(t0.getTime() - 1000)} WHERE id = ${id}`;
+    await w.prisma
+      .$executeRaw`UPDATE outbox_messages SET lock_until = ${new Date(t0.getTime() - 1000)} WHERE id = ${id}`;
     await outbox.sendDue(t0, { ids: [id] });
     expect(calls).toHaveLength(1);
     expect(calls[0].key).toBe(`t19-atk-${tag}b`);
@@ -317,12 +358,15 @@ describe('T17 place 4: the outbox', () => {
   it('4c. nothing is SENT without a provider id, and a failed send is not sent', async () => {
     const id = await message('c');
     await expect(
-      w.prisma.$executeRaw`UPDATE outbox_messages SET state = 'SENT', sent_at = now() WHERE id = ${id}`,
+      w.prisma
+        .$executeRaw`UPDATE outbox_messages SET state = 'SENT', sent_at = now() WHERE id = ${id}`,
     ).rejects.toThrow(/outbox_messages_sent_check/);
     const calls: { id: string; key: string }[] = [];
     (outbox as any).senderOverride = fake(calls, { fail: true });
     await outbox.sendDue(new Date(), { ids: [id] });
-    const [m] = await w.prisma.$queryRaw<{ state: string; tries: number; lock_until: Date | null }[]>`
+    const [m] = await w.prisma.$queryRaw<
+      { state: string; tries: number; lock_until: Date | null }[]
+    >`
       SELECT state::text, tries, lock_until FROM outbox_messages WHERE id = ${id}`;
     expect(m.state).not.toBe('SENT');
     expect(m.tries).toBe(1);
@@ -331,25 +375,46 @@ describe('T17 place 4: the outbox', () => {
 });
 
 describe('T17 place 5: the account doors and the trail', () => {
-  const employeeOf = async (p: P) => (await w.prisma.employee.findFirstOrThrow({ where: { userId: p.userId } })).id;
+  const employeeOf = async (p: P) =>
+    (await w.prisma.employee.findFirstOrThrow({ where: { userId: p.userId } })).id;
 
   it("5a. with the owner's exception gone (T19 0e), a manager still cannot reset the owner's account", async () => {
-    const r = await w.http().post(`/api/hr/employees/${await employeeOf(owner)}/credential-reset`).set(v.as(manager.token)).send({});
+    const r = await w
+      .http()
+      .post(`/api/hr/employees/${await employeeOf(owner)}/credential-reset`)
+      .set(v.as(manager.token))
+      .send({});
     expect(r.status).toBe(403);
     expect(r.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
-    expect(await w.prisma.passwordResetToken.count({ where: { userId: owner.userId, purpose: 'FORCE_RESET_BY_ADMIN' } })).toBe(0);
+    expect(
+      await w.prisma.passwordResetToken.count({
+        where: { userId: owner.userId, purpose: 'FORCE_RESET_BY_ADMIN' },
+      }),
+    ).toBe(0);
   });
 
   it("5b. the owner still covers the manager by the rights he holds: the owner may reset the manager's account", async () => {
-    const r = await w.http().post(`/api/hr/employees/${await employeeOf(manager)}/credential-reset`).set(v.as(owner.token)).send({});
+    const r = await w
+      .http()
+      .post(`/api/hr/employees/${await employeeOf(manager)}/credential-reset`)
+      .set(v.as(owner.token))
+      .send({});
     expect(r.status).toBeLessThan(300);
   });
 
   it('5c. a trail line is kept as written: it cannot be changed, removed or emptied', async () => {
-    const [line] = await w.prisma.$queryRaw<{ id: string }[]>`SELECT id::text FROM change_log ORDER BY id DESC LIMIT 1`;
+    const [line] = await w.prisma.$queryRaw<
+      { id: string }[]
+    >`SELECT id::text FROM change_log ORDER BY id DESC LIMIT 1`;
     expect(line).toBeTruthy();
-    await expect(w.prisma.$executeRawUnsafe(`UPDATE change_log SET record_type = 'x' WHERE id::text = '${line.id}'`)).rejects.toThrow();
-    await expect(w.prisma.$executeRawUnsafe(`DELETE FROM change_log WHERE id::text = '${line.id}'`)).rejects.toThrow();
+    await expect(
+      w.prisma.$executeRawUnsafe(
+        `UPDATE change_log SET record_type = 'x' WHERE id::text = '${line.id}'`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      w.prisma.$executeRawUnsafe(`DELETE FROM change_log WHERE id::text = '${line.id}'`),
+    ).rejects.toThrow();
     await expect(w.prisma.$executeRawUnsafe('TRUNCATE change_log')).rejects.toThrow();
   });
 });

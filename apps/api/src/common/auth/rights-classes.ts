@@ -127,7 +127,9 @@ const LINES: readonly Line[] = [
 ];
 
 const matches = (pattern: string, key: string) =>
-  pattern.endsWith(':') ? key.startsWith(pattern) : key === pattern || key.startsWith(`${pattern}:`);
+  pattern.endsWith(':')
+    ? key.startsWith(pattern)
+    : key === pattern || key.startsWith(`${pattern}:`);
 
 /** Every line that covers the key (the first match for its "why"; the classes are all of them). */
 export function classesOf(key: string): RightClass[] | null {
@@ -147,7 +149,9 @@ export function isClass(key: string, c: RightClass): boolean {
 /** RS17: giving or widening one of these waits for a person who is neither giver nor receiver. */
 export function needsSecondPerson(key: string): boolean {
   const c = classesOf(key) ?? [];
-  return c.some((x) => x === 'money' || x === 'pay' || x === 'people' || x === 'period' || x === 'ledger');
+  return c.some(
+    (x) => x === 'money' || x === 'pay' || x === 'people' || x === 'period' || x === 'ledger',
+  );
 }
 
 export const RIGHT_CLASS_LINES = LINES;

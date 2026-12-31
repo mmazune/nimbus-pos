@@ -10,7 +10,15 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Request } from 'express';
-import { IsIn, IsInt, IsNumberString, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsNumberString,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+} from 'class-validator';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { ApprovalRequestsService } from './approval-requests.service';
@@ -125,15 +133,27 @@ export class ApprovalRequestsController {
   @Post(':id/act-alone')
   @HttpCode(200)
   @Permissions('pos:approvals:act-alone')
-  actAlone(@Param('id') id: string, @Body() dto: AloneDto, @CurrentUser() user: Me, @Req() req: Request) {
-    return this.approvals.actAlone((req as any).branchContext, user.id, id, { version: dto.version });
+  actAlone(
+    @Param('id') id: string,
+    @Body() dto: AloneDto,
+    @CurrentUser() user: Me,
+    @Req() req: Request,
+  ) {
+    return this.approvals.actAlone((req as any).branchContext, user.id, id, {
+      version: dto.version,
+    });
   }
 
   /** T19 part 5: someone else checks an act done alone. */
   @Post(':id/check')
   @HttpCode(200)
   @Permissions('pos:approvals:check')
-  check(@Param('id') id: string, @Body() dto: CheckAloneDto, @CurrentUser() user: Me, @Req() req: Request) {
+  check(
+    @Param('id') id: string,
+    @Body() dto: CheckAloneDto,
+    @CurrentUser() user: Me,
+    @Req() req: Request,
+  ) {
     return this.approvals.checkAlone((req as any).branchContext, user.id, id, dto.note);
   }
 }

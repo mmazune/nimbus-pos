@@ -46,21 +46,32 @@ export class PeopleService {
     return manager ?? actorId;
   }
 
-  async stop(ctx: Ctx, actorId: string, userId: string, dto: { kind: 'STOP' | 'LET_GO'; why: string }) {
+  async stop(
+    ctx: Ctx,
+    actorId: string,
+    userId: string,
+    dto: { kind: 'STOP' | 'LET_GO'; why: string },
+  ) {
     if (!dto.why?.trim()) throw new BadRequestException({ code: 'WHY', message: 'Say why' });
     if (actorId === userId) throw new Refused('TO_ONESELF', 'Nobody stops themselves');
-    const [a, p] = await Promise.all([rightsHere(this.prisma, actorId, ctx), rightsHere(this.prisma, userId, ctx)]);
+    const [a, p] = await Promise.all([
+      rightsHere(this.prisma, actorId, ctx),
+      rightsHere(this.prisma, userId, ctx),
+    ]);
     if (!a.permissions.includes(STOP_KEY)) throw new Refused('MAY_NOT', 'You may not stop people');
     if (!(bestLevel(a.jobRoles) < bestLevel(p.jobRoles)))
       throw new Refused('LEVEL', 'You stop only people below your own level (RS12)');
     await this.grants.assertNotLastOwner(this.prisma, ctx, userId);
-    const member = await this.prisma.membership.findFirst({ where: { userId, organizationId: ctx.organizationId } });
+    const member = await this.prisma.membership.findFirst({
+      where: { userId, organizationId: ctx.organizationId },
+    });
     if (!member) throw new NotFoundException('Not a person of this business');
     const at = clock.now();
     const status = dto.kind === 'LET_GO' ? 'TERMINATED' : 'SUSPENDED';
     const handed = await this.prisma.$transaction(async (tx) => {
       const emp = await tx.employee.findUnique({ where: { userId } });
-      if (emp && emp.orgId === ctx.organizationId) await tx.employee.update({ where: { id: emp.id }, data: { status } });
+      if (emp && emp.orgId === ctx.organizationId)
+        await tx.employee.update({ where: { id: emp.id }, data: { status } });
       await tx.membership.updateMany({
         where: { userId, organizationId: ctx.organizationId, status: 'ACTIVE' },
         data: { status: 'SUSPENDED' },
@@ -68,14 +79,24 @@ export class PeopleService {
       // Every open sign-in ends now, on every device.
       const sessions = await tx.session.updateMany({
         where: { userId, revokedAt: null },
-        data: { revokedAt: at, revokedById: actorId, revokedReason: dto.kind === 'LET_GO' ? 'let go' : 'stopped' },
+        data: {
+          revokedAt: at,
+          revokedById: actorId,
+          revokedReason: dto.kind === 'LET_GO' ? 'let go' : 'stopped',
+        },
       });
       const h = await this.handOver(tx, ctx, userId, actorId);
       await this.log.write(tx, ctx, {
         what: dto.kind === 'LET_GO' ? 'PERSON_LET_GO' : 'PERSON_STOPPED',
         actorId,
         forUserId: userId,
-        after: { sessionsEnded: sessions.count, handedTo: h.to, bills: h.bills, asks: h.asks, tills: h.tills },
+        after: {
+          sessionsEnded: sessions.count,
+          handedTo: h.to,
+          bills: h.bills,
+          asks: h.asks,
+          tills: h.tills,
+        },
         why: dto.why.trim(),
       });
       return { ...h, sessionsEnded: sessions.count };
@@ -100,11 +121,18 @@ export class PeopleService {
     // T19-D18: an owner may step down from her own Owner role (RS27: never the last one);
     // every other change to one's own roles is refused (RS15).
     const stepsDown = ur.userId === actorId && ur.role.jobRole === 'OWNER';
-    if (ur.userId === actorId && !stepsDown) throw new Refused('TO_ONESELF', 'Nobody changes their own roles (RS15)');
-    const [a, p] = await Promise.all([rightsHere(this.prisma, actorId, ctx), rightsHere(this.prisma, ur.userId, ctx)]);
-    if (!a.permissions.includes('pos:perm:roles:assign')) throw new Refused('MAY_NOT', 'You may not change roles');
-    if (!stepsDown && !(bestLevel(a.jobRoles) < bestLevel(p.jobRoles))) throw new Refused('LEVEL', 'Only below your own level (RS12)');
-    if (ur.role.jobRole === 'OWNER') await this.grants.assertNotLastOwner(this.prisma, ctx, ur.userId);
+    if (ur.userId === actorId && !stepsDown)
+      throw new Refused('TO_ONESELF', 'Nobody changes their own roles (RS15)');
+    const [a, p] = await Promise.all([
+      rightsHere(this.prisma, actorId, ctx),
+      rightsHere(this.prisma, ur.userId, ctx),
+    ]);
+    if (!a.permissions.includes('pos:perm:roles:assign'))
+      throw new Refused('MAY_NOT', 'You may not change roles');
+    if (!stepsDown && !(bestLevel(a.jobRoles) < bestLevel(p.jobRoles)))
+      throw new Refused('LEVEL', 'Only below your own level (RS12)');
+    if (ur.role.jobRole === 'OWNER')
+      await this.grants.assertNotLastOwner(this.prisma, ctx, ur.userId);
     const at = clock.now();
     return this.prisma.$transaction(async (tx) => {
       await tx.userRole.update({ where: { id: ur.id }, data: { validTo: at } });
@@ -123,17 +151,30 @@ export class PeopleService {
   }
 
   /** Tables, asks and till of tonight to the one who takes over; she is told. */
-  async handOver(tx: Tx, ctx: Ctx, userId: string, actorId: string, o: { onlyIfLosesTill?: boolean } = {}) {
+  async handOver(
+    tx: Tx,
+    ctx: Ctx,
+    userId: string,
+    actorId: string,
+    o: { onlyIfLosesTill?: boolean } = {},
+  ) {
     const to = await this.takerOver(tx, ctx, userId, actorId);
     const bills = await tx.order.findMany({
       where: { branchId: ctx.branchId, userId, status: { notIn: ['CLOSED', 'VOIDED'] } },
       select: { id: true, orderNumber: true },
     });
     if (!o.onlyIfLosesTill && bills.length)
-      await tx.order.updateMany({ where: { id: { in: bills.map((b) => b.id) } }, data: { userId: to } });
+      await tx.order.updateMany({
+        where: { id: { in: bills.map((b) => b.id) } },
+        data: { userId: to },
+      });
     // Asks they made, and asks that climbed to them, are now the one's who takes over.
     const asks = await tx.approvalRequest.findMany({
-      where: { branchId: ctx.branchId, status: 'PENDING', OR: [{ requestedById: userId }, { climbedToId: userId }] },
+      where: {
+        branchId: ctx.branchId,
+        status: 'PENDING',
+        OR: [{ requestedById: userId }, { climbedToId: userId }],
+      },
       select: { id: true, requestedById: true, payload: true },
     });
     for (const r of asks) {
@@ -147,7 +188,11 @@ export class PeopleService {
       select: { id: true, tillCode: true, metadata: true },
     });
     for (const t of tills) {
-      const metadata = { ...((t.metadata as object) ?? {}), handedToId: to, handedAt: clock.now().toISOString() };
+      const metadata = {
+        ...((t.metadata as object) ?? {}),
+        handedToId: to,
+        handedAt: clock.now().toISOString(),
+      };
       await tx.tillSession.update({ where: { id: t.id }, data: { metadata } });
     }
     const n = bills.length + asks.length + tills.length;
@@ -157,7 +202,13 @@ export class PeopleService {
         subjectType: 'User',
         subjectId: userId,
         summary: `Handed to you: ${bills.length} bills, ${asks.length} asks, ${tills.length} tills (count the till to take it over)`,
-        payload: { to, from: userId, bills: bills.map((b) => b.id), asks: asks.map((a) => a.id), tills: tills.map((t) => t.id) },
+        payload: {
+          to,
+          from: userId,
+          bills: bills.map((b) => b.id),
+          asks: asks.map((a) => a.id),
+          tills: tills.map((t) => t.id),
+        },
       });
     }
     return { to, bills: bills.length, asks: asks.length, tills: tills.map((t) => t.id) };

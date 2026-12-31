@@ -1,4 +1,12 @@
-import { IsIn, IsNotEmpty, IsNumberString, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import {
+  IsIn,
+  IsNotEmpty,
+  IsNumberString,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+} from 'class-validator';
 
 /** T19 part 6: a take-over. Two people count, each with their PIN (V3-62). */
 export class TakeOverDto {

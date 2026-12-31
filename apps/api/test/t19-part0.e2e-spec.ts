@@ -52,14 +52,17 @@ afterAll(async () => {
 /** Moves a bill to a Kampala evening: its day, its lines' send time, its payments. */
 async function moveBill(orderId: string, day: string, hhmm: string) {
   const at = new Date(`${day}T${hhmm}:00+03:00`);
-  await w.prisma.$executeRaw`UPDATE orders SET trading_day = ${day}, created_at = ${at} WHERE id = ${orderId}`;
+  await w.prisma
+    .$executeRaw`UPDATE orders SET trading_day = ${day}, created_at = ${at} WHERE id = ${orderId}`;
   // A line's send time is written once (a trigger): the test moves it to the evening it plays
   // with the table's triggers off for this one statement, on its throwaway database.
   await w.prisma.$transaction([
     w.prisma.$executeRawUnsafe(`SET LOCAL session_replication_role = replica`),
-    w.prisma.$executeRaw`UPDATE order_items SET sent_at = ${at}, created_at = ${at} WHERE order_id = ${orderId} AND sent_at IS NOT NULL`,
+    w.prisma
+      .$executeRaw`UPDATE order_items SET sent_at = ${at}, created_at = ${at} WHERE order_id = ${orderId} AND sent_at IS NOT NULL`,
   ]);
-  await w.prisma.$executeRaw`UPDATE payments SET trading_day = ${day}, created_at = ${new Date(at.getTime() + 20 * 60_000)}, posted_at = ${new Date(at.getTime() + 20 * 60_000)} WHERE order_id = ${orderId}`;
+  await w.prisma
+    .$executeRaw`UPDATE payments SET trading_day = ${day}, created_at = ${new Date(at.getTime() + 20 * 60_000)}, posted_at = ${new Date(at.getTime() + 20 * 60_000)} WHERE order_id = ${orderId}`;
 }
 
 async function pay(orderId: string) {
@@ -94,7 +97,11 @@ describe('T19 0a: an open evening counts its open tables', () => {
       await moveBill(A.orderId, day, '19:30');
       if (isToday) {
         // Tonight at 20:12: table B is eating (sent, not paid), with a juice not sent yet.
-        await w.http().post(`/api/pos/orders/${B.orderId}/items`).set(v.as(waiter.token)).send({ menuItemId: unsent.id, quantity: 1 });
+        await w
+          .http()
+          .post(`/api/pos/orders/${B.orderId}/items`)
+          .set(v.as(waiter.token))
+          .send({ menuItemId: unsent.id, quantity: 1 });
         await moveBill(B.orderId, day, '20:00');
       } else {
         await pay(B.orderId);
@@ -111,7 +118,10 @@ describe('T19 0a: an open evening counts its open tables', () => {
       data: { orgId: w.orgId, branchId: v.B, day: SATS[0], closedById: manager.userId, report: {} },
     });
 
-    const net = await measures.figureOf(ctx, 'sales.net', f(TODAY), { compare: true, now: AT_2012 });
+    const net = await measures.figureOf(ctx, 'sales.net', f(TODAY), {
+      compare: true,
+      now: AT_2012,
+    });
     const fc = await measures.figureOf(ctx, 'sales.forecast_close', f(TODAY), { now: AT_2012 });
     const usualWhole = D(
       (await measures.figureOf(ctx, 'sales.net', f(SATS[3]), { now: AT_2012 })).value,
@@ -175,13 +185,19 @@ describe('T19 0b: money back with no dish named is shared over the lines, with t
       .set(v.as(manager.token))
       .send({ paymentId: p.id, amount: '10000', reason: 'Guest waited too long' });
     expect(r.status).toBe(201);
-    const lines = await w.prisma.refundLine.findMany({ where: { refundId: r.body.id }, orderBy: { amount: 'desc' } });
+    const lines = await w.prisma.refundLine.findMany({
+      where: { refundId: r.body.id },
+      orderBy: { amount: 'desc' },
+    });
     expect(lines).toHaveLength(2);
     expect(lines.reduce((s, l) => s.add(l.amount), D(0)).eq(D(10000))).toBe(true);
     const items = await w.prisma.orderItem.findMany({ where: { orderId: o.orderId } });
     for (const l of lines) {
       const it = items.find((i) => i.id === l.orderItemId)!;
-      const want = D(it.taxAmount).mul(l.amount).div(D(it.payable)).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+      const want = D(it.taxAmount)
+        .mul(l.amount)
+        .div(D(it.payable))
+        .toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
       expect([l.orderItemId, l.tax.toFixed(0)]).toEqual([l.orderItemId, want.toFixed(0)]);
       expect(l.quantity).toBe(0);
     }
@@ -191,7 +207,10 @@ describe('T19 0b: money back with no dish named is shared over the lines, with t
     // Day-tax gives back exactly the shares' tax; the register's refund rows carry the same.
     const day = (await w.prisma.order.findUniqueOrThrow({ where: { id: o.orderId } })).tradingDay!;
     const tax = await w.http().get(`/api/money/day-tax?day=${day}`).set(v.as(manager.token));
-    const back = (tax.body.byRate ?? []).reduce((s: Decimal, x: any) => s.add(D(x.taxGivenBack)), D(0));
+    const back = (tax.body.byRate ?? []).reduce(
+      (s: Decimal, x: any) => s.add(D(x.taxGivenBack)),
+      D(0),
+    );
     const shareTax = lines.reduce((s, l) => s.add(l.tax), D(0));
     expect(shareTax.gt(0)).toBe(true);
     expect(back.gte(shareTax)).toBe(true);
@@ -204,9 +223,17 @@ describe('T19 0b: money back with no dish named is shared over the lines, with t
     );
     const mine = rows.rows.filter((x) => x.billId === o.orderId && x.fact === 'REFUND');
     expect(mine).toHaveLength(2);
-    expect(mine.reduce((s, x) => s.add(D(x.value)), D(0)).neg().eq(shareTax)).toBe(true);
+    expect(
+      mine
+        .reduce((s, x) => s.add(D(x.value)), D(0))
+        .neg()
+        .eq(shareTax),
+    ).toBe(true);
     // The receipt says what went back, the same amount.
-    const rc = await w.http().get(`/api/print/receipts/${o.orderId}?format=html`).set(v.as(manager.token));
+    const rc = await w
+      .http()
+      .get(`/api/print/receipts/${o.orderId}?format=html`)
+      .set(v.as(manager.token));
     expect(rc.status).toBe(200);
     expect(rc.text).toMatch(/Refunded CASH[\s\S]{0,200}10,000/);
   });
@@ -215,7 +242,10 @@ describe('T19 0b: money back with no dish named is shared over the lines, with t
     const stew = await v.item('Beef stew', 24000);
     const o = await orderWith(w, v, waiter, (await v.table('PCV')).id, [[stew.id, 2]]);
     await pay(o.orderId);
-    const before = await w.prisma.order.findUniqueOrThrow({ where: { id: o.orderId }, include: { items: true } });
+    const before = await w.prisma.order.findUniqueOrThrow({
+      where: { id: o.orderId },
+      include: { items: true },
+    });
     const day = before.tradingDay!;
     const measures = w.app.get(MeasuresService);
     const ctx = { organizationId: w.orgId, branchId: v.B, rights: [] } as any;
@@ -231,20 +261,30 @@ describe('T19 0b: money back with no dish named is shared over the lines, with t
     // bill's net once (before T19 the bill left the sales and the refund took it off again: twice).
     const netAfter = D((await measures.figureOf(ctx, 'sales.net', f)).value);
     const billNet = D(before.items[0].payable).sub(D(before.items[0].taxAmount));
-    expect({ takenOff: netBefore.sub(netAfter).toFixed(2) }).toEqual({ takenOff: billNet.toFixed(2) });
-    const refunds = await w.prisma.refund.findMany({ where: { orderId: o.orderId }, include: { lines: true } });
+    expect({ takenOff: netBefore.sub(netAfter).toFixed(2) }).toEqual({
+      takenOff: billNet.toFixed(2),
+    });
+    const refunds = await w.prisma.refund.findMany({
+      where: { orderId: o.orderId },
+      include: { lines: true },
+    });
     expect(refunds).toHaveLength(1);
     expect(refunds[0].lines).toHaveLength(1);
     expect(refunds[0].lines[0].tax.eq(before.items[0].taxAmount!)).toBe(true);
     expect(refunds[0].lines[0].amount.eq(before.items[0].payable!)).toBe(true);
     const sold = await measures.rowsFor(ctx, 'sales.net', f, { limit: 1000 });
-    expect(sold.rows.filter((x) => x.billId === o.orderId).map((x) => x.fact).sort()).toEqual([
-      'LINE',
-      'REFUND',
-    ]);
+    expect(
+      sold.rows
+        .filter((x) => x.billId === o.orderId)
+        .map((x) => x.fact)
+        .sort(),
+    ).toEqual(['LINE', 'REFUND']);
     // Day-tax: the bill's tax is sold and given back the same day.
     const tax = await w.http().get(`/api/money/day-tax?day=${day}`).set(v.as(manager.token));
-    const back = (tax.body.byRate ?? []).reduce((s: Decimal, x: any) => s.add(D(x.taxGivenBack)), D(0));
+    const back = (tax.body.byRate ?? []).reduce(
+      (s: Decimal, x: any) => s.add(D(x.taxGivenBack)),
+      D(0),
+    );
     expect(back.gte(D(before.items[0].taxAmount))).toBe(true);
   });
 
@@ -268,20 +308,25 @@ describe('T19 0b: money back with no dish named is shared over the lines, with t
         approvedById: manager.userId,
       },
     });
-    const [{ n }] = await w.prisma.$queryRaw<{ n: number }[]>`SELECT t19_share_lineless_refunds() AS n`;
+    const [{ n }] = await w.prisma.$queryRaw<
+      { n: number }[]
+    >`SELECT t19_share_lineless_refunds() AS n`;
     expect(n).toBeGreaterThanOrEqual(1);
     const lines = await w.prisma.refundLine.findMany({ where: { refundId: old.id } });
     expect(lines).toHaveLength(1);
     expect(lines[0].amount.toFixed(0)).toBe('9000');
     const item = await w.prisma.orderItem.findFirstOrThrow({ where: { orderId: o.orderId } });
-    expect(lines[0].tax.toFixed(0)).toBe(D(item.taxAmount).div(2).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toFixed(0));
+    expect(lines[0].tax.toFixed(0)).toBe(
+      D(item.taxAmount).div(2).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toFixed(0),
+    );
   });
 });
 
 describe('T19 0c: a lease and a lock count from the moment of taking', () => {
   const tag = `t19${Date.now().toString(36)}`;
   afterAll(async () => {
-    await w.prisma.$executeRaw`UPDATE jobs SET enabled = false WHERE code LIKE ${'test.' + tag + '%'}`;
+    await w.prisma
+      .$executeRaw`UPDATE jobs SET enabled = false WHERE code LIKE ${'test.' + tag + '%'}`;
   });
 
   it('a run taken late in a beat gets its whole lease from when it was taken', async () => {
@@ -350,16 +395,27 @@ describe('T19 0d: the tables that leave no change line stand on one named list',
     const { noChangeLineTables } = await import('./support/no-change-line');
     const listed = noChangeLineTables();
     expect(listed).toEqual(
-      expect.arrayContaining(['job_runs', 'day_totals', 'day_total_builds', 'change_log', '_prisma_migrations']),
+      expect.arrayContaining([
+        'job_runs',
+        'day_totals',
+        'day_total_builds',
+        'change_log',
+        '_prisma_migrations',
+      ]),
     );
     const withTrigger = await w.prisma.$queryRaw<{ t: string }[]>`
       SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public' AND c.relname = ANY(${listed}::text[])
          AND EXISTS (SELECT 1 FROM pg_trigger g WHERE g.tgrelid = c.oid AND g.tgname = 't16a_change_line')`;
     expect(withTrigger).toEqual([]);
-    const before = await w.prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM change_log WHERE record_type IN ('job_runs', 'day_totals', 'day_total_builds')`;
-    await w.prisma.$executeRaw`UPDATE job_runs SET result = result WHERE id IN (SELECT id FROM job_runs LIMIT 3)`;
-    const after = await w.prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM change_log WHERE record_type IN ('job_runs', 'day_totals', 'day_total_builds')`;
+    const before = await w.prisma.$queryRaw<
+      { n: bigint }[]
+    >`SELECT count(*) AS n FROM change_log WHERE record_type IN ('job_runs', 'day_totals', 'day_total_builds')`;
+    await w.prisma
+      .$executeRaw`UPDATE job_runs SET result = result WHERE id IN (SELECT id FROM job_runs LIMIT 3)`;
+    const after = await w.prisma.$queryRaw<
+      { n: bigint }[]
+    >`SELECT count(*) AS n FROM change_log WHERE record_type IN ('job_runs', 'day_totals', 'day_total_builds')`;
     expect(after[0].n).toBe(before[0].n);
   });
 });
@@ -375,12 +431,20 @@ describe('T19 0e: the owner holds every right again', () => {
     const held = new Set(rows.map((r) => r.action));
     const missing = RIGHTS.filter((r) => r.hasRow && !held.has(r.key)).map((r) => r.key);
     expect(missing).toEqual([]);
-    for (const k of ['accounting:accounts:edit', 'accounting:months:lock', 'accounting:opening:write', 'accounting:years:write'])
+    for (const k of [
+      'accounting:accounts:edit',
+      'accounting:months:lock',
+      'accounting:opening:write',
+      'accounting:years:write',
+    ])
       expect(held.has(k)).toBe(true);
   });
 
   it('covers-target has no owner exception: the owner covers an account by the rights he holds', () => {
-    const src = fs.readFileSync(path.join(__dirname, '../src/common/auth/covers-target.ts'), 'utf8');
+    const src = fs.readFileSync(
+      path.join(__dirname, '../src/common/auth/covers-target.ts'),
+      'utf8',
+    );
     expect(src).not.toMatch(/jobRoles\.includes\('OWNER'\)\) return/);
   });
 });

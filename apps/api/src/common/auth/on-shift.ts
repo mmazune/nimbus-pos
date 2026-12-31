@@ -18,9 +18,17 @@ export const ACTIVE_WINDOW_MS = 10 * 60_000;
 export async function onShift(db: Db, ctx: Ctx, userId: string): Promise<boolean> {
   const now = clock.now();
   const [s, a, live] = await Promise.all([
-    db.shift.findFirst({ where: { branchId: ctx.branchId, openedById: userId, status: 'OPEN' }, select: { id: true } }),
+    db.shift.findFirst({
+      where: { branchId: ctx.branchId, openedById: userId, status: 'OPEN' },
+      select: { id: true },
+    }),
     db.attendanceRecord.findFirst({
-      where: { branchId: ctx.branchId, userId, clockInAt: { not: null, lte: now }, clockOutAt: null },
+      where: {
+        branchId: ctx.branchId,
+        userId,
+        clockInAt: { not: null, lte: now },
+        clockOutAt: null,
+      },
       select: { id: true },
     }),
     db.session.findFirst({

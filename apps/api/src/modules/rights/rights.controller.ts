@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { Request } from 'express';
 import {
   ArrayMaxSize,
@@ -93,7 +103,12 @@ export class RightsController {
   /** Part 8: "May I?" for oneself. */
   @Get('may')
   @Permissions('pos:perm:may:ask')
-  may(@Query('key') key: string, @Query('amount') amount: string | undefined, @CurrentUser() me: Me, @Req() req: Request) {
+  may(
+    @Query('key') key: string,
+    @Query('amount') amount: string | undefined,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.mayI.may(ctxOf(req), me.id, { key, amount });
   }
 
@@ -129,14 +144,24 @@ export class RightsController {
   /** Parts 2 and 3: an extra or a removal, timed or not. */
   @Post('people/:userId/grants')
   @Permissions('pos:perm:temporary:grant')
-  give(@Param('userId') userId: string, @Body() dto: GiveDto, @CurrentUser() me: Me, @Req() req: Request) {
+  give(
+    @Param('userId') userId: string,
+    @Body() dto: GiveDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.grants.give(ctxOf(req), me.id, userId, dto);
   }
 
   @Post('grants/:id/take-back')
   @HttpCode(200)
   @Permissions('pos:perm:temporary:grant')
-  takeBack(@Param('id') id: string, @Body() dto: WhyDto, @CurrentUser() me: Me, @Req() req: Request) {
+  takeBack(
+    @Param('id') id: string,
+    @Body() dto: WhyDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.grants.takeBack(ctxOf(req), me.id, id, dto.why ?? '');
   }
 
@@ -156,14 +181,24 @@ export class RightsController {
   @Post('stand-ins/:id/answer')
   @HttpCode(200)
   @Permissions('pos:perm:may:ask')
-  answerStandIn(@Param('id') id: string, @Body() dto: AnswerStandInDto, @CurrentUser() me: Me, @Req() req: Request) {
+  answerStandIn(
+    @Param('id') id: string,
+    @Body() dto: AnswerStandInDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.standIns.answer(ctxOf(req), me.id, id, dto.yes);
   }
 
   @Post('stand-ins/:id/end')
   @HttpCode(200)
   @Permissions('pos:perm:may:ask')
-  endStandIn(@Param('id') id: string, @Body() dto: WhyDto, @CurrentUser() me: Me, @Req() req: Request) {
+  endStandIn(
+    @Param('id') id: string,
+    @Body() dto: WhyDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.standIns.end(ctxOf(req), me.id, id, dto.why);
   }
 
@@ -177,14 +212,24 @@ export class RightsController {
   @Post('roles/:id/rename')
   @HttpCode(200)
   @Permissions('pos:perm:roles:manage')
-  rename(@Param('id') id: string, @Body() dto: NameDto, @CurrentUser() me: Me, @Req() req: Request) {
+  rename(
+    @Param('id') id: string,
+    @Body() dto: NameDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.roles.rename(ctxOf(req), me.id, id, dto.name);
   }
 
   @Post('roles/:id/change')
   @HttpCode(200)
   @Permissions('pos:perm:roles:manage')
-  change(@Param('id') id: string, @Body() dto: ChangeRoleDto, @CurrentUser() me: Me, @Req() req: Request) {
+  change(
+    @Param('id') id: string,
+    @Body() dto: ChangeRoleDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.roles.change(ctxOf(req), me.id, id, dto);
   }
 
@@ -203,14 +248,24 @@ export class RightsController {
 
   @Post('people/:userId/roles')
   @Permissions('pos:perm:roles:assign')
-  assign(@Param('userId') userId: string, @Body() dto: AssignDto, @CurrentUser() me: Me, @Req() req: Request) {
+  assign(
+    @Param('userId') userId: string,
+    @Body() dto: AssignDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.roles.assign(ctxOf(req), me.id, userId, dto);
   }
 
   @Post('user-roles/:id/end')
   @HttpCode(200)
   @Permissions('pos:perm:roles:assign')
-  endRole(@Param('id') id: string, @Body() dto: WhyDto, @CurrentUser() me: Me, @Req() req: Request) {
+  endRole(
+    @Param('id') id: string,
+    @Body() dto: WhyDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.people.endRole(ctxOf(req), me.id, id, dto.why ?? '');
   }
 
@@ -218,7 +273,12 @@ export class RightsController {
   @Post('people/:userId/stop')
   @HttpCode(200)
   @Permissions('pos:people:stop')
-  stop(@Param('userId') userId: string, @Body() dto: StopDto, @CurrentUser() me: Me, @Req() req: Request) {
+  stop(
+    @Param('userId') userId: string,
+    @Body() dto: StopDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.people.stop(ctxOf(req), me.id, userId, dto);
   }
 

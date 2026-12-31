@@ -189,7 +189,8 @@ export class ApprovalRequestsService {
     });
     for (const r of due) {
       // T19 part 5: it climbs to the managers, or to a manager's stand-in when none is on shift.
-      const to = r.climbedToId ?? (await this.awayManagersStandIn(this.prisma, ctx, r.requestedById));
+      const to =
+        r.climbedToId ?? (await this.awayManagersStandIn(this.prisma, ctx, r.requestedById));
       const done = await this.prisma.approvalRequest.updateMany({
         where: { id: r.id, climbedAt: null, status: 'PENDING' },
         data: { climbedAt: now, climbedToId: to },
@@ -433,9 +434,15 @@ export class ApprovalRequestsService {
     }
     // T19 part 5: the answer is for this ask, at this version and amount, once (RS48).
     if (o.version != null && o.version !== req.version)
-      throw new ConflictException({ code: 'ASK_CHANGED', message: 'The ask changed: read it again' });
+      throw new ConflictException({
+        code: 'ASK_CHANGED',
+        message: 'The ask changed: read it again',
+      });
     if (o.amount != null && (req.amount == null || !new Prisma.Decimal(o.amount).eq(req.amount)))
-      throw new ConflictException({ code: 'ASK_CHANGED', message: 'The amount is not the one asked' });
+      throw new ConflictException({
+        code: 'ASK_CHANGED',
+        message: 'The amount is not the one asked',
+      });
     const who = await this.whoMayAnswer(ctx, req, approverId);
     const effect = this.effects.get(req.kind);
     if (!effect) throw new ConflictException(`No engine answers ${req.kind} requests`);
@@ -443,46 +450,50 @@ export class ApprovalRequestsService {
     const now = new Date();
     const status = decision === 'APPROVE' ? 'APPROVED' : 'DECLINED';
     // S-15: a supervisor's yes counts against her own evening limit, with her own word.
-    const limitCode = decision === 'APPROVE' && who.level === 3 ? LIMIT_OF_KIND[req.kind] : undefined;
+    const limitCode =
+      decision === 'APPROVE' && who.level === 3 ? LIMIT_OF_KIND[req.kind] : undefined;
     let done: ApprovalRequest;
     try {
-      done = await this.prisma.$transaction(async (tx) => {
-        const claimed = await tx.approvalRequest.updateMany({
-          where: { id: req.id, status: 'PENDING' },
-          data: {
-            status,
-            decidedById: approverId,
-            decidedAt: now,
-            decidedVia: via,
-            decisionNote: note ?? null,
-          },
-        });
-        if (claimed.count !== 1) throw new ConflictException('Request already answered');
-        if (this.alerts) {
-          for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
-            await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+      done = await this.prisma.$transaction(
+        async (tx) => {
+          const claimed = await tx.approvalRequest.updateMany({
+            where: { id: req.id, status: 'PENDING' },
+            data: {
+              status,
+              decidedById: approverId,
+              decidedAt: now,
+              decidedVia: via,
+              decisionNote: note ?? null,
+            },
+          });
+          if (claimed.count !== 1) throw new ConflictException('Request already answered');
+          if (this.alerts) {
+            for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
+              await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+            }
           }
-        }
-        const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
-        if (decision === 'APPROVE') {
-          const why = effect.stale ? await effect.stale(tx, fresh) : null;
-          if (why) throw new StaleRequest(why);
-          if (limitCode && fresh.amount && new Prisma.Decimal(fresh.amount).gt(0)) {
-            await useLimit(tx, ctx, {
-              code: limitCode,
-              userId: approverId,
-              byUserId: approverId,
-              amount: fresh.amount,
-              how: 'yes',
-              subjectType: 'ApprovalRequest',
-              subjectId: fresh.id,
-              approvalId: fresh.id,
-            });
-          }
-          await effect.approve(tx, fresh, approverId);
-        } else await effect.decline(tx, fresh, approverId);
-        return fresh;
-      }, { timeout: 20_000, maxWait: 20_000 });
+          const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
+          if (decision === 'APPROVE') {
+            const why = effect.stale ? await effect.stale(tx, fresh) : null;
+            if (why) throw new StaleRequest(why);
+            if (limitCode && fresh.amount && new Prisma.Decimal(fresh.amount).gt(0)) {
+              await useLimit(tx, ctx, {
+                code: limitCode,
+                userId: approverId,
+                byUserId: approverId,
+                amount: fresh.amount,
+                how: 'yes',
+                subjectType: 'ApprovalRequest',
+                subjectId: fresh.id,
+                approvalId: fresh.id,
+              });
+            }
+            await effect.approve(tx, fresh, approverId);
+          } else await effect.decline(tx, fresh, approverId);
+          return fresh;
+        },
+        { timeout: 20_000, maxWait: 20_000 },
+      );
     } catch (e) {
       if (e instanceof LimitReached) {
         // S-15: above her limit the question goes to the manager by itself.
@@ -576,17 +587,29 @@ export class ApprovalRequestsService {
     const here = await rightsHere(this.prisma, approverId, ctx);
     const level = bestLevel(here.jobRoles);
     if (await this.standInPair(ctx, approverId, req.requestedById))
-      throw new ForbiddenException({ code: 'STAND_IN_PAIR', message: 'A stand-in and the one they stand for never answer each other (RS21)' });
+      throw new ForbiddenException({
+        code: 'STAND_IN_PAIR',
+        message: 'A stand-in and the one they stand for never answer each other (RS21)',
+      });
     const handedTo = (req.payload as any)?.handedToId;
     if (handedTo && handedTo === approverId)
-      throw new ForbiddenException({ code: 'OWN_REQUEST', message: 'This ask was handed to you: someone else answers it' });
+      throw new ForbiddenException({
+        code: 'OWN_REQUEST',
+        message: 'This ask was handed to you: someone else answers it',
+      });
     if (TILL_KINDS.includes(req.kind) && level !== 0) {
       if (!(await onShift(this.prisma, ctx, approverId)))
-        throw new ForbiddenException({ code: 'NOT_ON_SHIFT', message: 'Only someone on shift here answers this (T19 part 5)' });
+        throw new ForbiddenException({
+          code: 'NOT_ON_SHIFT',
+          message: 'Only someone on shift here answers this (T19 part 5)',
+        });
       if (level === 3) {
         const till = await tillHeld(this.prisma, ctx, approverId);
         if (till && req.requestedAt >= till.openedAt)
-          throw new ForbiddenException({ code: 'HOLDS_A_TILL', message: 'A supervisor holding a till answers nothing new: the manager does (S-16)' });
+          throw new ForbiddenException({
+            code: 'HOLDS_A_TILL',
+            message: 'A supervisor holding a till answers nothing new: the manager does (S-16)',
+          });
       }
     }
     const via = here.sources.find(
@@ -595,7 +618,7 @@ export class ApprovalRequestsService {
     const ownKey = here.sources.some(
       (s) => (s.key === ANSWER_KEY || s.key === ANSWER_MANAGER_KEY) && s.from !== 'STAND_IN',
     );
-    return { level, standInFor: !ownKey && via ? via.standInForId ?? null : null };
+    return { level, standInFor: !ownKey && via ? (via.standInForId ?? null) : null };
   }
 
   /**
@@ -605,7 +628,12 @@ export class ApprovalRequestsService {
   async route(tx: Tx, ctx: Ctx, askerId: string, level: ApprovalLevel) {
     let lv = level;
     const asker = await rightsHere(tx, askerId, ctx);
-    if (lv === 'SUPERVISOR' && bestLevel(asker.jobRoles) === 3 && (await tillHeld(tx, ctx, askerId))) lv = 'MANAGER';
+    if (
+      lv === 'SUPERVISOR' &&
+      bestLevel(asker.jobRoles) === 3 &&
+      (await tillHeld(tx, ctx, askerId))
+    )
+      lv = 'MANAGER';
     let to: string | null = null;
     if (lv === 'MANAGER') to = await this.awayManagersStandIn(tx, ctx, askerId);
     return { level: lv, climbedToId: to };
@@ -623,7 +651,13 @@ export class ApprovalRequestsService {
     }
     const at = clock.now();
     const sis = await (tx as Tx).standIn.findMany({
-      where: { orgId: ctx.organizationId, branchId: ctx.branchId, status: 'ACCEPTED', fromAt: { lte: at }, untilAt: { gt: at } },
+      where: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        status: 'ACCEPTED',
+        fromAt: { lte: at },
+        untilAt: { gt: at },
+      },
       orderBy: { createdAt: 'asc' },
     });
     for (const s of sis) {
@@ -646,21 +680,36 @@ export class ApprovalRequestsService {
     });
     if (!req) throw new NotFoundException('Request not found');
     if (req.requestedById !== userId)
-      throw new ForbiddenException({ code: 'NOT_YOURS', message: 'Only the one who asked acts alone' });
+      throw new ForbiddenException({
+        code: 'NOT_YOURS',
+        message: 'Only the one who asked acts alone',
+      });
     if (req.status !== 'PENDING') throw new ConflictException(`Request is ${req.status}`);
     if (o.version != null && o.version !== req.version)
-      throw new ConflictException({ code: 'ASK_CHANGED', message: 'The ask changed: read it again' });
+      throw new ConflictException({
+        code: 'ASK_CHANGED',
+        message: 'The ask changed: read it again',
+      });
     if (!ALONE_KINDS.includes(req.kind))
-      throw new ForbiddenException({ code: 'NOT_ALONE', message: 'This kind of ask is never done alone' });
+      throw new ForbiddenException({
+        code: 'NOT_ALONE',
+        message: 'This kind of ask is never done alone',
+      });
     const here = await rightsHere(this.prisma, userId, ctx);
     if (!here.permissions.includes(ACT_ALONE_KEY))
       throw new ForbiddenException({ code: 'NO_RIGHT', message: 'You may not act alone' });
     if (!(await tillHeld(this.prisma, ctx, userId)))
-      throw new ForbiddenException({ code: 'NO_TILL', message: 'Only a supervisor who holds a till acts alone (V3-62)' });
+      throw new ForbiddenException({
+        code: 'NO_TILL',
+        message: 'Only a supervisor who holds a till acts alone (V3-62)',
+      });
     const minutes = await this.climbMinutes(ctx.organizationId);
     const now = clock.now();
     if (now.getTime() - req.requestedAt.getTime() < minutes * 60_000)
-      throw new ConflictException({ code: 'TOO_SOON', message: `Wait ${minutes} minutes for an answer first` });
+      throw new ConflictException({
+        code: 'TOO_SOON',
+        message: `Wait ${minutes} minutes for an answer first`,
+      });
     const effect = this.effects.get(req.kind);
     if (!effect) throw new ConflictException(`No engine answers ${req.kind} requests`);
     const amount = new Prisma.Decimal(req.amount ?? 0);
@@ -668,14 +717,31 @@ export class ApprovalRequestsService {
       async (tx) => {
         const claimed = await tx.approvalRequest.updateMany({
           where: { id: req.id, status: 'PENDING', version: req.version },
-          data: { status: 'APPROVED', actedAlone: true, decidedAt: now, decisionNote: 'Acted alone: nobody answered' },
+          data: {
+            status: 'APPROVED',
+            actedAlone: true,
+            decidedAt: now,
+            decisionNote: 'Acted alone: nobody answered',
+          },
         });
         if (claimed.count !== 1) throw new ConflictException('Request already answered');
         const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
         const why = effect.stale ? await effect.stale(tx, fresh) : null;
-        if (why) throw new ConflictException({ code: 'REQUEST_STALE', message: `This request can no longer be done: ${why}` });
+        if (why)
+          throw new ConflictException({
+            code: 'REQUEST_STALE',
+            message: `This request can no longer be done: ${why}`,
+          });
         if (amount.gt(0)) {
-          const use = { userId, byUserId: userId, amount, subjectType: 'ApprovalRequest', subjectId: req.id, approvalId: req.id, at: now };
+          const use = {
+            userId,
+            byUserId: userId,
+            amount,
+            subjectType: 'ApprovalRequest',
+            subjectId: req.id,
+            approvalId: req.id,
+            at: now,
+          };
           await useLimit(tx, ctx, { ...use, code: 'ACT_ALONE', how: 'alone' });
           const also = LIMIT_OF_KIND[req.kind];
           if (also) await useLimit(tx, ctx, { ...use, code: also, how: 'own' });
@@ -714,16 +780,24 @@ export class ApprovalRequestsService {
     });
     if (!req) throw new NotFoundException('Not an act done alone');
     if (req.requestedById === userId)
-      throw new ForbiddenException({ code: 'OWN_REQUEST', message: 'Someone else checks what you did alone' });
+      throw new ForbiddenException({
+        code: 'OWN_REQUEST',
+        message: 'Someone else checks what you did alone',
+      });
     const here = await rightsHere(this.prisma, userId, ctx);
     if (!here.permissions.includes(CHECK_ALONE_KEY))
       throw new ForbiddenException({ code: 'NO_RIGHT', message: 'You may not check this' });
     const n = await this.prisma.approvalRequest.updateMany({
       where: { id, checkedAt: null },
-      data: { checkedById: userId, checkedAt: clock.now(), decisionNote: note ? `Acted alone; checked: ${note}` : undefined },
+      data: {
+        checkedById: userId,
+        checkedAt: clock.now(),
+        decisionNote: note ? `Acted alone; checked: ${note}` : undefined,
+      },
     });
     if (n.count !== 1) throw new ConflictException('Already checked');
-    if (this.alerts) await this.alerts.clear(this.prisma, ctx, 'ACTED_ALONE', 'ApprovalRequest', id, 'checked');
+    if (this.alerts)
+      await this.alerts.clear(this.prisma, ctx, 'ACTED_ALONE', 'ApprovalRequest', id, 'checked');
     await this.audit.log({
       actorUserId: userId,
       action: 'APPROVAL_ALONE_CHECKED',

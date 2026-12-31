@@ -145,7 +145,12 @@ export async function rightsHere(
   for (const role of held.values()) {
     for (const rp of role.rolePermissions) {
       keys.add(rp.permission.action);
-      sources.push({ key: rp.permission.action, from: 'ROLE', roleId: role.id, roleName: role.name });
+      sources.push({
+        key: rp.permission.action,
+        from: 'ROLE',
+        roleId: role.id,
+        roleName: role.name,
+      });
     }
   }
 

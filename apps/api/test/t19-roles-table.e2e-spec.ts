@@ -38,9 +38,23 @@ export const T19_KEYS = [
 ];
 
 const ROLES = [
-  'Owner', 'Manager', 'Accountant', 'Supervisor', 'Cashier', 'Waiter', 'Chef', 'Bartender',
-  'Stock Manager', 'Procurement', 'Event Manager', 'Host', 'Runner', 'Head Chef',
-  'Head Bartender', 'Store Manager', 'Auditor',
+  'Owner',
+  'Manager',
+  'Accountant',
+  'Supervisor',
+  'Cashier',
+  'Waiter',
+  'Chef',
+  'Bartender',
+  'Stock Manager',
+  'Procurement',
+  'Event Manager',
+  'Host',
+  'Runner',
+  'Head Chef',
+  'Head Bartender',
+  'Store Manager',
+  'Auditor',
 ];
 
 let w: T2World;
@@ -74,7 +88,8 @@ it('17 roles: after equals before, except 0e and the keys T19 adds', async () =>
     expect(me.status).toBe(200);
     const after = new Set<string>(me.body.rights.map((r: any) => r.key));
     // Every right here comes from the role itself (no extras, no stand-ins on a fresh person).
-    for (const r of me.body.rights) expect(r.from.every((f: string) => f.startsWith('Role:'))).toBe(true);
+    for (const r of me.body.rights)
+      expect(r.from.every((f: string) => f.startsWith('Role:'))).toBe(true);
     rows.push(`${role}\t${after.size}\t${[...after].sort().join(' ')}`);
     const was = before.get(role)!;
     const added = [...after].filter((k) => !was.has(k)).sort();
@@ -92,23 +107,35 @@ it('17 roles: after equals before, except 0e and the keys T19 adds', async () =>
     } else {
       // Every other role: only the keys T19 adds, each as rights.ts lists its holders.
       expect(addedOther).toEqual([]);
-      const listed = RIGHTS.filter((r) => t19.has(r.key) && r.holders.includes(role as any)).map((r) => r.key).sort();
+      const listed = RIGHTS.filter((r) => t19.has(r.key) && r.holders.includes(role as any))
+        .map((r) => r.key)
+        .sort();
       expect(added).toEqual(listed);
     }
   }
   fs.writeFileSync(AFTER, rows.join('\n') + '\n');
   fs.writeFileSync(DIFF, diff.join('\n') + '\n');
   // 5 (R14): the manager holds every right but pay; the floor never holds buying or the books.
-  const mgr = rows.find((r) => r.startsWith('Manager\t'))!.split('\t')[2].split(' ');
+  const mgr = rows
+    .find((r) => r.startsWith('Manager\t'))!
+    .split('\t')[2]
+    .split(' ');
   expect(mgr).not.toContain('pos:hr:compensation:read');
   for (const floor of ['Waiter', 'Cashier', 'Supervisor']) {
-    const ks = rows.find((r) => r.startsWith(`${floor}\t`))!.split('\t')[2].split(' ');
-    expect(ks.filter((k) => /^(pos:purchasing:|procurement:|accounting:|pos:accounting:)/.test(k))).toEqual([]);
+    const ks = rows
+      .find((r) => r.startsWith(`${floor}\t`))!
+      .split('\t')[2]
+      .split(' ');
+    expect(
+      ks.filter((k) => /^(pos:purchasing:|procurement:|accounting:|pos:accounting:)/.test(k)),
+    ).toEqual([]);
   }
 });
 
 it('every key has a row except the eight that never had one, and each key with a row is the owner’s', () => {
   const noRow = RIGHTS.filter((r) => !r.hasRow);
   expect(noRow.length).toBe(8);
-  expect(RIGHTS.filter((r) => r.hasRow && !r.holders.includes('Owner')).map((r) => r.key)).toEqual([]);
+  expect(RIGHTS.filter((r) => r.hasRow && !r.holders.includes('Owner')).map((r) => r.key)).toEqual(
+    [],
+  );
 });

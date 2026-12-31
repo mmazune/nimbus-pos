@@ -1,0 +1,13 @@
+routes 327, calls 724, pay seen by the manager 0
+
+skipped 10:
+/api/accounting/months/:id/events
+/api/events
+/api/events/:id/ticket-classes
+/api/hms/events
+/api/public/events
+/api/public/restaurants/:slug/events
+/api/reservations/:id/events
+/api/stream/kds
+/api/stream/metrics
+/api/stream/payments

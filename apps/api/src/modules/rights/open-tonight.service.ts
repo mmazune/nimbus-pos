@@ -32,8 +32,16 @@ export class OpenTonightService {
         orderBy: { decidedAt: 'asc' },
         take: 200,
       }),
-      this.prisma.approvalRequest.findMany({ where: { branchId: B, status: 'PENDING' }, orderBy: { requestedAt: 'asc' }, take: 200 }),
-      this.prisma.tillSession.findMany({ where: { branchId: B, status: 'OPEN' }, orderBy: { openedAt: 'asc' }, take: 200 }),
+      this.prisma.approvalRequest.findMany({
+        where: { branchId: B, status: 'PENDING' },
+        orderBy: { requestedAt: 'asc' },
+        take: 200,
+      }),
+      this.prisma.tillSession.findMany({
+        where: { branchId: B, status: 'OPEN' },
+        orderBy: { openedAt: 'asc' },
+        take: 200,
+      }),
       this.prisma.order.findMany({
         where: { branchId: B, status: { notIn: ['CLOSED', 'VOIDED'] }, mergedIntoOrderId: null },
         select: { id: true, orderNumber: true, userId: true, createdAt: true, tableId: true },
@@ -42,12 +50,24 @@ export class OpenTonightService {
       }),
       this.prisma.orderItem.groupBy({
         by: ['orderId'],
-        where: { sentAt: null, voidedAt: null, order: { branchId: B, status: { notIn: ['CLOSED', 'VOIDED'] }, mergedIntoOrderId: null } },
+        where: {
+          sentAt: null,
+          voidedAt: null,
+          order: { branchId: B, status: { notIn: ['CLOSED', 'VOIDED'] }, mergedIntoOrderId: null },
+        },
         _count: { _all: true },
         _min: { createdAt: true },
       }),
-      this.prisma.storeRequest.findMany({ where: { branchId: B, status: 'ISSUED' }, orderBy: { issuedAt: 'asc' }, take: 200 }),
-      this.prisma.shift.findMany({ where: { branchId: B, status: 'OPEN' }, orderBy: { openedAt: 'asc' }, take: 200 }),
+      this.prisma.storeRequest.findMany({
+        where: { branchId: B, status: 'ISSUED' },
+        orderBy: { issuedAt: 'asc' },
+        take: 200,
+      }),
+      this.prisma.shift.findMany({
+        where: { branchId: B, status: 'OPEN' },
+        orderBy: { openedAt: 'asc' },
+        take: 200,
+      }),
     ]);
     const billOwner = new Map(bills.map((b) => [b.id, b]));
     const ids = new Set<string>();
@@ -61,10 +81,24 @@ export class OpenTonightService {
       select: { id: true, firstName: true, displayName: true },
     });
     const name = new Map(users.map((u) => [u.id, u.displayName || u.firstName || null]));
-    const p = (id: string | null) => ({ personId: id, person: id ? name.get(id) ?? null : null });
+    const p = (id: string | null) => ({ personId: id, person: id ? (name.get(id) ?? null) : null });
     const items: OpenItem[] = [
-      ...alone.map((r) => ({ kind: 'ACTED_ALONE' as const, id: r.id, what: `Acted alone: ${r.summary}`, ...p(r.requestedById), page: `/owner/alerts?ask=${r.id}`, since: (r.decidedAt ?? r.requestedAt).toISOString() })),
-      ...asks.map((r) => ({ kind: 'ASK' as const, id: r.id, what: r.summary, ...p(r.requestedById), page: `/supervisor/approvals?ask=${r.id}`, since: r.requestedAt.toISOString() })),
+      ...alone.map((r) => ({
+        kind: 'ACTED_ALONE' as const,
+        id: r.id,
+        what: `Acted alone: ${r.summary}`,
+        ...p(r.requestedById),
+        page: `/owner/alerts?ask=${r.id}`,
+        since: (r.decidedAt ?? r.requestedAt).toISOString(),
+      })),
+      ...asks.map((r) => ({
+        kind: 'ASK' as const,
+        id: r.id,
+        what: r.summary,
+        ...p(r.requestedById),
+        page: `/supervisor/approvals?ask=${r.id}`,
+        since: r.requestedAt.toISOString(),
+      })),
       ...tills.map((t) => ({
         kind: 'TILL' as const,
         id: t.id,
@@ -73,15 +107,43 @@ export class OpenTonightService {
         page: `/cashier/till?till=${t.id}`,
         since: t.openedAt.toISOString(),
       })),
-      ...bills.map((b) => ({ kind: 'BILL' as const, id: b.id, what: `Bill ${b.orderNumber} open`, ...p(b.userId), page: `/waiter/orders/${b.id}`, since: b.createdAt.toISOString() })),
+      ...bills.map((b) => ({
+        kind: 'BILL' as const,
+        id: b.id,
+        what: `Bill ${b.orderNumber} open`,
+        ...p(b.userId),
+        page: `/waiter/orders/${b.id}`,
+        since: b.createdAt.toISOString(),
+      })),
       ...unsent
         .filter((u) => billOwner.has(u.orderId))
         .map((u) => {
           const b = billOwner.get(u.orderId)!;
-          return { kind: 'NOT_SENT' as const, id: u.orderId, what: `${u._count._all} lines not sent on ${b.orderNumber}`, ...p(b.userId), page: `/waiter/orders/${b.id}`, since: (u._min.createdAt ?? b.createdAt).toISOString() };
+          return {
+            kind: 'NOT_SENT' as const,
+            id: u.orderId,
+            what: `${u._count._all} lines not sent on ${b.orderNumber}`,
+            ...p(b.userId),
+            page: `/waiter/orders/${b.id}`,
+            since: (u._min.createdAt ?? b.createdAt).toISOString(),
+          };
         }),
-      ...goods.map((g) => ({ kind: 'GOODS' as const, id: g.id, what: 'Goods issued, not signed for', ...p(g.issuedById), page: `/store/receive?request=${g.id}`, since: (g.issuedAt ?? g.createdAt).toISOString() })),
-      ...shifts.map((s) => ({ kind: 'ON_SHIFT' as const, id: s.id, what: 'On shift', ...p(s.openedById), page: `/supervisor/team?person=${s.openedById}`, since: s.openedAt.toISOString() })),
+      ...goods.map((g) => ({
+        kind: 'GOODS' as const,
+        id: g.id,
+        what: 'Goods issued, not signed for',
+        ...p(g.issuedById),
+        page: `/store/receive?request=${g.id}`,
+        since: (g.issuedAt ?? g.createdAt).toISOString(),
+      })),
+      ...shifts.map((s) => ({
+        kind: 'ON_SHIFT' as const,
+        id: s.id,
+        what: 'On shift',
+        ...p(s.openedById),
+        page: `/supervisor/team?person=${s.openedById}`,
+        since: s.openedAt.toISOString(),
+      })),
     ];
     const count: Record<string, number> = {};
     for (const i of items) count[i.kind] = (count[i.kind] ?? 0) + 1;

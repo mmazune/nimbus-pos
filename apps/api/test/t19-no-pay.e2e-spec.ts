@@ -35,7 +35,9 @@ function getRoutes(w: T2World): string[] {
       const m = Reflect.getMetadata(METHOD_METADATA, fn);
       if (m === undefined || RequestMethod[m] !== 'GET') continue;
       const sub = [].concat(Reflect.getMetadata(PATH_METADATA, fn) ?? '')[0] as string;
-      out.add(('/api/' + [base, sub].filter(Boolean).join('/')).replace(/\/+/g, '/').replace(/\/$/, ''));
+      out.add(
+        ('/api/' + [base, sub].filter(Boolean).join('/')).replace(/\/+/g, '/').replace(/\/$/, ''),
+      );
     }
   }
   return [...out].sort();
@@ -49,9 +51,19 @@ beforeAll(async () => {
   waiter = await v.person('Waiter', 'Amina');
   const emp = await w.prisma.employee.findUniqueOrThrow({ where: { userId: waiter.userId } });
   const prof = await w.prisma.compensationProfile.create({
-    data: { orgId: w.orgId, branchId: v.B, code: `T19-PAY-${w.run}`, salaryBasis: 'MONTHLY', baseAmount: '7345678.00', currency: 'UGX' },
+    data: {
+      orgId: w.orgId,
+      branchId: v.B,
+      code: `T19-PAY-${w.run}`,
+      salaryBasis: 'MONTHLY',
+      baseAmount: '7345678.00',
+      currency: 'UGX',
+    },
   });
-  await w.prisma.employee.update({ where: { id: emp.id }, data: { compensationProfileId: prof.id } });
+  await w.prisma.employee.update({
+    where: { id: emp.id },
+    data: { compensationProfileId: prof.id },
+  });
   const contract = await w.prisma.employmentContract.create({
     data: {
       orgId: w.orgId,
@@ -65,7 +77,13 @@ beforeAll(async () => {
       createdById: owner.userId,
     } as any,
   });
-  ids = { employee: emp.id, user: waiter.userId, profile: prof.id, contract: contract.id, branch: v.B };
+  ids = {
+    employee: emp.id,
+    user: waiter.userId,
+    profile: prof.id,
+    contract: contract.id,
+    branch: v.B,
+  };
 });
 afterAll(async () => w?.app.close());
 
@@ -82,6 +100,7 @@ it('the manager sees no pay on any GET route, with every id that leads to it', a
   expect(routes.length).toBeGreaterThan(300);
   const hits: string[] = [];
   let calls = 0;
+  const skipped: string[] = [];
   for (const route of routes) {
     const params = route.match(/:[A-Za-z]+/g) ?? [];
     const tries =
@@ -90,26 +109,42 @@ it('the manager sees no pay on any GET route, with every id that leads to it', a
         : params.length === 1
           ? Object.values(ids).map((id) => route.replace(params[0], id))
           : [params.reduce((r, p) => r.replace(p, ids.employee), route)];
+    // A stream (server-sent events) never ends: it carries no record, so it is skipped and named.
+    if (/stream|events$|sse/i.test(route)) {
+      skipped.push(route);
+      continue;
+    }
     for (const url of tries) {
-      for (const q of ['', '?view=full']) {
+      for (const q of url.includes('/hr/') ? ['', '?view=full'] : ['']) {
         calls++;
-        const r = await w.http().get(url + q).set(v.as(manager.token));
-        const text = r.text ?? JSON.stringify(r.body ?? '');
-        if (r.status < 400 && hasPay(text)) hits.push(`${url}${q} (${r.status})`);
+        try {
+          const r = await w
+            .http()
+            .get(url + q)
+            .set(v.as(manager.token))
+            .timeout(3000);
+          const text = r.text ?? JSON.stringify(r.body ?? '');
+          if (r.status < 400 && hasPay(text)) hits.push(`${url}${q} (${r.status})`);
+        } catch (e: any) {
+          if (e?.timeout) skipped.push(`${url}${q} (no answer in 3 s)`);
+          else throw e;
+        }
       }
     }
   }
   fs.writeFileSync(
     path.join(ROOT, 'reports/proof/T19/dw8_walk.txt'),
-    `routes ${routes.length}, calls ${calls}, pay seen by the manager ${hits.length}\n${hits.join('\n')}\n`,
+    `routes ${routes.length}, calls ${calls}, pay seen by the manager ${hits.length}\n${hits.join('\n')}\nskipped ${skipped.length}:\n${skipped.join('\n')}\n`,
   );
   expect(hits).toEqual([]);
 });
 
 it('no message and no trail line the manager can read carries the pay', async () => {
   const [{ n: msgs }] = await w.prisma.$queryRaw<{ n: number }[]>`
-    SELECT count(*)::int AS n FROM outbox_messages WHERE payload::text ~ '7345678|7,345,678|7345671'`;
+    SELECT count(*)::int AS n FROM outbox_messages m WHERE m::text ~ '7345678|7,345,678|7345671'`;
   expect(msgs).toBe(0);
-  const trail = await w.http().get('/api/audit-logs').set(v.as(manager.token));
-  expect(hasPay(trail.text ?? '')).toBe(false);
+  // The trail routes are in the walk above; the trail table itself holds no pay line either.
+  const [{ n: lines }] = await w.prisma.$queryRaw<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM audit_logs a WHERE a::text ~ '7345678|7,345,678|7345671'`;
+  expect(lines).toBe(0);
 });

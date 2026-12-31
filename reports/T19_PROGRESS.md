@@ -25,7 +25,23 @@ T19-D1 to T19-D6 are in `reports/T19_READ_BACK.md`. Since then:
 - **T19-D12.** 0c: the beat passes its wall-clock start to the handler (`JobCtx.wallAtNow`); a claim and an outbox lock use beat time + wall time spent so far.
 - **T19-D13.** 0e: the owner's books writes are marked by one interceptor over every route whose key is a books writing key (`OWNER_ACTED_ALONE` on the trail, `ownerActedAlone: true` on the answer) when the writer holds the owner's role and not the accountant's.
 - **T19-D14.** Found on the way: T17's four records (DayFlag, DayTotal, DayTotalBuild, MeasureCheck) had no line in `record-owners.mjs`; `check-owners.mjs` is not in `verify`, so nothing caught it. Added.
+- **T19-D15.** A request with no branch header reads live too: the person's roles inside their dates, not put away, minus removals at the session's branch; a stopped employee gets nothing. Before, the unscoped path kept the token's rights until it ran out.
+- **T19-D16.** A past day that was never closed stays open: its open tables count, with "not paid yet" (attacked in `t19-attack-t17`, 2a).
+- **T19-D17 (settles `04` open item 32 for P3).** "On shift" means a shift open here in the person's name, a clock-in with no clock-out, or, until shift records are kept everywhere (labour level 0), a live sign-in at this branch used in the last 10 minutes (RS46: "active at that Branch in the last 10 minutes"). It applies to answering till kinds (refund, till difference, void, discount); the owner is on shift wherever he is (RS5). The older suites answer from devices signed in a moment before, so they pass unchanged.
+- **T19-D18.** An owner may step down from her own Owner role; the last owner may not (RS27, `LAST_OWNER`). Every other change to one's own roles stays refused (RS15). Without it the last-owner check sat behind the level rule (nobody is above an owner) and could never be reached.
+- **T19-D19.** The act-alone key `pos:approvals:act-alone` is held by owner, manager and supervisor; only someone holding a till may use it (V3-62), after the climb minutes, up to the evening act-alone limit (50,000), and the act names nobody as deciding (`acted_alone`, `decided_by_id` empty).
+- **T19-D20.** Limit uses are append-only: a cancelled or reversed act does not give its amount back. Ten small acts therefore count as one large one, and two at once are serialised by an advisory lock per branch, person, code and business day.
+- **T19-D21.** A GRANT ask (a right that needs a second person) is at manager level, and "on shift" does not apply to it (it is not a till kind): the second person may answer from home.
+- **T19-D22.** Taking a right away from a role deletes its `role_permissions` row (a join row, not a business record) and writes a `ROLE_CHANGED` line with before and after; the role and its history stay.
+- **T19-D23.** Hand-over on stop: open bills move to the supervisor on shift (else a manager on shift, else whoever stopped the person); asks the person made keep their asker and are marked `handedToId`, so the taker cannot answer them; asks climbed to the person move to the taker; a till is marked `handedToId` and is taken over by a count (part 6), never moved by itself.
+- **T19-D24.** The real case's Sunday extra right is `pos:menu:write` (a supervisor lacks it by role since T16A); the manager's stand-in is an Event Manager (level 3) set by the owner. "Away" in the test is no shift, no clock-in and no use of a sign-in in the last 10 minutes.
+- **T19-D25.** Done-when 6: T19's 15 new keys are the only change to any role but the owner's (0e: every key with a row). V3-101 changes no role: the books' writing keys reach a manager only as a grant with a second person. `proof/T19/roles_diff.txt`.
+- **T19-D26.** A safe drop above 20,000 goes through the drawer's cash move with a second PIN (S-12); 20,000 and below stays as built.
+- **T19-D27.** A take-over or a check off by more than 5,000 needs a reason and opens a TILL_VARIANCE ask at manager level (S-14); the count's answer never carries expected or difference (S-13).
+- **T19-D28.** The full e2e of b8091a85 was started while later parts were being written in the same folder, and compiled half-written files: its output is void and is not a proof. Full runs are made only on a committed tree.
 
 ## Left out, and why
 
-(filled as the run goes)
+- Screens: T19 adds API answers only. The rights screens, the stand-in screen and the open-tonight page are drawn by later runs (`04` §8, T21); where no screen exists the API answer is the only place, as `T19_CONNECTIONS.md` says per row.
+- Leave and shift swaps keep their own routes; they are not yet asks in the one list (they need their effects registered; listed for the HR run).
+- "Was this you?" (RS47) and the approver's Me feed within 5 seconds are not built (no feed exists yet).
