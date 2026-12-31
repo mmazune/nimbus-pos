@@ -27,8 +27,22 @@ Fresh venue, business day 2026-12-31; written by test/t17-register.e2e-spec.ts.
 | cost.at_send | 0.00 = 0.00 (4 rows) | 0.00 = 0.00 (4 rows) | 0.00 = 0.00 (2 rows) | 0.00 = 0.00 (2 rows) | 0.00 = 0.00 (4 rows) |
 | menu.earned_total | 52542.00 = 52542.00 (8 rows) | 52542.00 = 52542.00 (8 rows) | 6780.00 = 6780.00 (4 rows) | 33898.00 = 33898.00 (4 rows) | 52542.00 = 52542.00 (8 rows) |
 | tax.day | 9458.00 = 9458.00 (4 rows) | 9458.00 = 9458.00 (4 rows) | 1220.00 = 1220.00 (2 rows) | 6102.00 = 6102.00 (2 rows) | 9458.00 = 9458.00 (4 rows) |
+| money.taken | 62000.00 = 62000.00 (2 rows) | 62000.00 = 62000.00 (2 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 62000.00 = 62000.00 (2 rows) |
+| money.taken_cash | 62000.00 = 62000.00 (2 rows) | 62000.00 = 62000.00 (2 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 62000.00 = 62000.00 (2 rows) |
+| money.taken_momo | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) |
+| money.taken_card | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) |
+| money.taken_bank | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) |
+| money.taken_ccm | 62000.00 = 62000.00 (2 rows) | 62000.00 = 62000.00 (2 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 62000.00 = 62000.00 (2 rows) |
+| loss.refunds | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) |
+| loss.void_value | 4000.00 = 4000.00 (1 rows) | 4000.00 = 4000.00 (1 rows) | 4000.00 = 4000.00 (1 rows) | 0.00 = 0.00 (0 rows) | 4000.00 = 4000.00 (1 rows) |
+| loss.void_value_made | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) | 0.00 = 0.00 (0 rows) |
+| loss.void_lines | 1.00 = 1.00 (1 rows) | 1.00 = 1.00 (1 rows) | 1.00 = 1.00 (1 rows) | 0.00 = 0.00 (0 rows) | 1.00 = 1.00 (1 rows) |
+| money.payments | 62000.00 = 62000.00 (2 rows) | 62000.00 = 62000.00 (2 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 62000.00 = 62000.00 (2 rows) |
+| money.payments_n | 2.00 = 2.00 (2 rows) | 2.00 = 2.00 (2 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 2.00 = 2.00 (2 rows) |
+| money.completed | 62000.00 = 62000.00 (2 rows) | 62000.00 = 62000.00 (2 rows) | not-by-filter | 0.00 = 0.00 (0 rows) | 62000.00 = 62000.00 (2 rows) |
+| sales.lines_charged | 62000.00 = 62000.00 (4 rows) | 62000.00 = 62000.00 (4 rows) | 8000.00 = 8000.00 (2 rows) | 40000.00 = 40000.00 (2 rows) | 62000.00 = 62000.00 (4 rows) |
 
-112 comparisons, 74 of them not zero; every one equal.
+173 comparisons, 105 of them not zero; every one equal.
 Two sections (kitchen and bar), two waiters, one line an hour earlier: each filter takes part of the day.
 
 ## The same, read from the kept totals of the closed day
@@ -58,5 +72,19 @@ Two sections (kitchen and bar), two waiters, one line an hour earlier: each filt
 | cost.at_send | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 |
 | menu.earned_total | 52542.00 = 52542.00 | 52542.00 = 52542.00 | 6780.00 = 6780.00 | 33898.00 = 33898.00 | 52542.00 = 52542.00 |
 | tax.day | 9458.00 = 9458.00 | 9458.00 = 9458.00 | 1220.00 = 1220.00 | 6102.00 = 6102.00 | 9458.00 = 9458.00 |
+| money.taken | 62000.00 = 62000.00 | 62000.00 = 62000.00 | not-by-filter | 0.00 = 0.00 | 62000.00 = 62000.00 |
+| money.taken_cash | 62000.00 = 62000.00 | 62000.00 = 62000.00 | not-by-filter | 0.00 = 0.00 | 62000.00 = 62000.00 |
+| money.taken_momo | 0.00 = 0.00 | 0.00 = 0.00 | not-by-filter | 0.00 = 0.00 | 0.00 = 0.00 |
+| money.taken_card | 0.00 = 0.00 | 0.00 = 0.00 | not-by-filter | 0.00 = 0.00 | 0.00 = 0.00 |
+| money.taken_bank | 0.00 = 0.00 | 0.00 = 0.00 | not-by-filter | 0.00 = 0.00 | 0.00 = 0.00 |
+| money.taken_ccm | 62000.00 = 62000.00 | 62000.00 = 62000.00 | not-by-filter | 0.00 = 0.00 | 62000.00 = 62000.00 |
+| loss.refunds | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 |
+| loss.void_value | 4000.00 = 4000.00 | 4000.00 = 4000.00 | 4000.00 = 4000.00 | 0.00 = 0.00 | 4000.00 = 4000.00 |
+| loss.void_value_made | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 | 0.00 = 0.00 |
+| loss.void_lines | 1.00 = 1.00 | 1.00 = 1.00 | 1.00 = 1.00 | 0.00 = 0.00 | 1.00 = 1.00 |
+| money.payments | 62000.00 = 62000.00 | 62000.00 = 62000.00 | not-by-filter | 0.00 = 0.00 | 62000.00 = 62000.00 |
+| money.payments_n | 2.00 = 2.00 | 2.00 = 2.00 | not-by-filter | 0.00 = 0.00 | 2.00 = 2.00 |
+| money.completed | 62000.00 = 62000.00 | 62000.00 = 62000.00 | not-by-filter | 0.00 = 0.00 | 62000.00 = 62000.00 |
+| sales.lines_charged | 62000.00 = 62000.00 | 62000.00 = 62000.00 | 8000.00 = 8000.00 | 40000.00 = 40000.00 | 62000.00 = 62000.00 |
 
-112 comparisons on the kept side, every one equal.
+173 comparisons on the kept side, every one equal.

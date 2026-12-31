@@ -126,7 +126,24 @@ export function inner(fact: Fact, f: MeasureFilters, endsHour: number): Prisma.S
           FROM refund_lines l JOIN refunds r ON r.id = l.refund_id JOIN orders o ON o.id = r.order_id
           LEFT JOIN order_items i ON i.id = l.order_item_id
          WHERE r.branch_id IN (${B}) AND r.status = 'COMPLETED'
-           AND r.completed_at >= ${from} AND r.completed_at < ${to}`;
+           AND r.completed_at >= ${from} AND r.completed_at < ${to}
+        UNION ALL
+        -- T17-D37: money handed back with no lines (a refund of an amount, a post-close void) is
+        -- one row at its amount; no VAT goes back for it, as GET /api/money/day-tax gives none.
+        SELECT r.id, to_char(r.completed_at + make_interval(hours => ${ZONE_HOURS - endsHour}::int), 'YYYY-MM-DD') AS business_day,
+               r.branch_id, '' AS section_id,
+               EXTRACT(HOUR FROM r.completed_at + interval '3 hours')::int AS hour,
+               COALESCE(r.created_by_id, '') AS person_id, '' AS item_id,
+               '' AS method, r.order_id AS bill_id, r.completed_at AS at,
+               r.amount::numeric(18,2) AS net, r.amount::numeric(18,2) AS charged,
+               r.amount::numeric(18,2) AS gross, 0::numeric(18,2) AS tax,
+               0::numeric(18,2) AS discounts, 0::numeric(18,2) AS cost, r.amount::numeric(18,2) AS amount,
+               0 AS qty, 1 AS count, 0 AS covers, 0 AS no_covers, 0 AS no_cost,
+               (o.tax_state::text = 'KEPT') AS kept, true AS cost_known
+          FROM refunds r JOIN orders o ON o.id = r.order_id
+         WHERE r.branch_id IN (${B}) AND r.status = 'COMPLETED'
+           AND r.completed_at >= ${from} AND r.completed_at < ${to}
+           AND NOT EXISTS (SELECT 1 FROM refund_lines x WHERE x.refund_id = r.id)`;
     }
     case 'BILL':
       return Prisma.sql`

@@ -34,3 +34,17 @@ On Sunday a juice of bill A is given back. Then a raw SQL change to bill A's pay
 - Void after print: 1 line, 45000.00, made. Covers 4.00; the bill with none is named in what is missing. Mobile money not seen: UNVERIFIED.
 - Sunday 2026-12-27 refund 6000 on Sunday; Saturday's refunds stay 0.
 - 02:00 on Monday: server A (pid 94149) claimed run jrmybhq8xg6edf99009f1210c4 and was killed; server B finished it (tries 2); 37 checks for 2026-12-26, 6 differ; MEASURES_DIFFER for money.collected@2026-12-26 told 1 time.
+## Run of 2026-12-31T12:43:33.062Z (venue cmybk1fsw17befjcae8rdqtzw)
+
+- Saturday 2026-12-26, four bills: home gross 139000, net 117797, VAT 21203, before VAT and discounts 117797; cash 44000, card 83000, mobile money 12000.
+- Sales by item 117797.00 = its CSV 117797.00; sales by waiter net 139000.00; report 1 cash 44000.00; kept after close: before VAT 117797, net 117797, charged 139000.
+- Void after print: 1 line, 45000.00, made. Covers 4.00; the bill with none is named in what is missing. Mobile money not seen: UNVERIFIED.
+- Sunday 2026-12-27 refund 6000 on Sunday; Saturday's refunds stay 0.
+- 02:00 on Monday: server A (pid 53851) claimed run jrmybk1rzhee79cb2444dc2ef0 and was killed; server B finished it (tries 2); 37 checks for 2026-12-26, 6 differ; MEASURES_DIFFER for money.collected@2026-12-26 told 1 time.
+## Run of 2026-12-31T13:35:43.047Z (venue cmyblwphz00xz10qjzeinintl)
+
+- Saturday 2026-12-26, four bills: home gross 139000, net 117797, VAT 21203, before VAT and discounts 117797; cash 44000, card 83000, mobile money 12000.
+- Sales by item 117797.00 = its CSV 117797.00; sales by waiter net 139000.00; report 1 cash 44000.00; kept after close: before VAT 117797, net 117797, charged 139000.
+- Void after print: 1 line, 45000.00, made. Covers 4.00; the bill with none is named in what is missing. Mobile money not seen: UNVERIFIED.
+- Sunday 2026-12-27 refund 6000 on Sunday; Saturday's refunds stay 0.
+- 02:00 on Monday: server A (pid 99272) claimed run jrmyblwv6oce51fabc27a28c90 and was killed; server B finished it (tries 2); 37 checks for 2026-12-26, 6 differ; MEASURES_DIFFER for money.collected@2026-12-26 told 1 time.

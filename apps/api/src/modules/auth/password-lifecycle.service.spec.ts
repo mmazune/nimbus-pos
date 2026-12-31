@@ -35,7 +35,10 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
         PasswordLifecycleService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: AuditService, useValue: mockAudit },
-        { provide: OutboxService, useValue: { write: jest.fn(), drop: jest.fn(), linker: jest.fn() } },
+        {
+          provide: OutboxService,
+          useValue: { write: jest.fn(), drop: jest.fn(), linker: jest.fn() },
+        },
       ],
     }).compile();
 

@@ -68,6 +68,7 @@ See `reports/T17_READ_BACK.md` (T17-D1 to D9). Taken since:
   - one bill's own payments, read in day close to write its walk-out value.
   - Sales by waiter is now by the person who sent the lines (`sales.lines_charged` by person), and its bills are the closed bills they opened.
 - **T17-D32** (part 9) A-MSG-003's `POST /v1/jobs/climb/runs` is `POST /api/jobs/climb/runs`. The house prefix is `/api`; there is no `/v1`. `climb` is a short name for the job `alerts.climb`, and the long name works too.
+- **T17-D37** (Done-when 11, found by the full e2e) A refund with no lines was missing from the register's REFUND source. That covers a refund of an amount and a post-close void, which writes one COMPLETED refund per payment. The source read only `refund_lines`, so since part 6 `rf-money`'s day `refunded` read 0 for them. They are now one row each, at their amount, with no VAT going back. That is what `GET /api/money/day-tax` already gave, since it reads only refund lines. k4-keys-guard counts T17's six new rights.
 - **T17-D36** (Done-when 11) The browser run serves the API on 5100, not on the prompt's 5000. On this Mac, port 5000 is held by macOS's own AirPlay receiver (`ControlCenter`, `lsof -iTCP:5000`). The web stays on 4000.
 - **T17-D35** (part 8, C-28) The branch is written on the trail line, and in its `metadata` where the timeline reads it, wherever a branch is in reach:
   - the four fiscal-period lines take the branch the person acted from (the controller's `ctx.branchId`, passed in `meta`, the house's `actingBranchId` pattern);
