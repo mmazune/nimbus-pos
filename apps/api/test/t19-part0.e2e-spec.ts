@@ -227,19 +227,16 @@ describe('T19 0b: money back with no dish named is shared over the lines, with t
       .set(v.as(manager.token))
       .send({ managerPin: manPin, reason: 'Wrong table charged' });
     expect([200, 201]).toContain(v1.status);
+    // The register first: sold then handed back on the same day, so the day's net moves by the
+    // bill's net once (before T19 the bill left the sales and the refund took it off again: twice).
+    const netAfter = D((await measures.figureOf(ctx, 'sales.net', f)).value);
+    const billNet = D(before.items[0].payable).sub(D(before.items[0].taxAmount));
+    expect({ takenOff: netBefore.sub(netAfter).toFixed(2) }).toEqual({ takenOff: billNet.toFixed(2) });
     const refunds = await w.prisma.refund.findMany({ where: { orderId: o.orderId }, include: { lines: true } });
     expect(refunds).toHaveLength(1);
     expect(refunds[0].lines).toHaveLength(1);
     expect(refunds[0].lines[0].tax.eq(before.items[0].taxAmount!)).toBe(true);
     expect(refunds[0].lines[0].amount.eq(before.items[0].payable!)).toBe(true);
-    // The register: sold then handed back on the same day, so the day's net moves by the bill's
-    // net once (before T19 the bill left the sales and the refund took it off again: twice).
-    const netAfter = D((await measures.figureOf(ctx, 'sales.net', f)).value);
-    const billNet = D(before.items[0].payable).sub(D(before.items[0].taxAmount));
-    expect([netBefore.sub(netAfter).toFixed(2), billNet.toFixed(2)]).toEqual([
-      billNet.toFixed(2),
-      billNet.toFixed(2),
-    ]);
     const sold = await measures.rowsFor(ctx, 'sales.net', f, { limit: 1000 });
     expect(sold.rows.filter((x) => x.billId === o.orderId).map((x) => x.fact).sort()).toEqual([
       'LINE',

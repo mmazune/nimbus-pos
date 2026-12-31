@@ -1,0 +1,30 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #24870 `api-e2e` started
+PASS test/t19-attack-t17.e2e-spec.ts (17.124 s)
+  T17 place 1: the register's sources
+    ✓ 1a. two open bills merged tonight: their lines count once, on the bill they went to (673 ms)
+    ✓ 1b. another branch's open table is never in this branch's evening (190 ms)
+    ✓ 1c. an open bill counts its sent lines only, and says the same as not paid yet (213 ms)
+  T17 place 2: the kept totals
+    ✓ 2a. a past day never closed, with a table left open: the kept total and the rows agree (T19-D16) (503 ms)
+    ✓ 2b. a void after closing on a kept day: rebuilt, the kept total moves by the bill once (1526 ms)
+    ✓ 2c. two builds of one day at once leave one set of kept rows, equal to the rows (569 ms)
+  T17 place 3: the clock
+    ✓ 3a. two servers beat at the same moment on one due run: it runs once (329 ms)
+    ✓ 3b. a lease that ran out is taken by the other server; the first one's late finish is refused and leaves nothing (32 ms)
+    ✓ 3c. work that fails leaves none of its writes, and the run is due again with its try counted (22 ms)
+  T17 place 4: the outbox
+    ✓ 4a. two beats send at the same moment: the message is handed to the provider once (323 ms)
+    ✓ 4b. a lock that ran out mid-send: the second try carries the same key, so the provider keeps one (14 ms)
+    ✓ 4c. nothing is SENT without a provider id, and a failed send is not sent (29 ms)
+  T17 place 5: the account doors and the trail
+    ✓ 5a. with the owner's exception gone (T19 0e), a manager still cannot reset the owner's account (88 ms)
+    ✓ 5b. the owner still covers the manager by the rights he holds: the owner may reset the manager's account (74 ms)
+    ✓ 5c. a trail line is kept as written: it cannot be changed, removed or emptied (10 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        17.446 s
+Ran all test suites matching /t19-attack-t17/i.
+loadmaster: #24870 `api-e2e` passed in 19s (exit 0)
