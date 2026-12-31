@@ -2,6 +2,7 @@ import { RIGHTS, ROLE_CODES } from './rights';
 import { PrismaClient, RoleLevel, JobRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import { ensureCompany } from '../../../apps/api/src/common/money/bill-store';
 
 const prisma = new PrismaClient();
 const SALT_ROUNDS = 12;
@@ -137,6 +138,13 @@ const ROLES_DATA = [
     level: RoleLevel.L3,
     jobRole: JobRole.STORE_MANAGER,
     description: 'Runs the store — levels, crates, counts and differences; sees costs',
+  },
+  // L1 part 7 (13 part 3, row 17): outside; reads the books, never writes. No PIN.
+  {
+    name: 'Auditor',
+    level: RoleLevel.L4,
+    jobRole: JobRole.AUDITOR,
+    description: 'Outside reader of the books — chart, journals, months, one account, trial balance; writes nothing',
   },
 ];
 
@@ -5398,29 +5406,15 @@ async function seedAccountingFoundationData(
     { code: '5200', name: 'Input Tax Recoverable', accountType: 'ASSET' as const },
   ];
 
-  for (const acct of SYSTEM_ACCOUNTS) {
-    const existing = await prisma.account.findUnique({
-      where: { orgId_code: { orgId, code: acct.code } },
-    });
-    if (existing) {
-      console.log(`  ⏭  Account ${acct.code} exists — skipped`);
-      skipped++;
-    } else {
-      await prisma.account.create({
-        data: {
-          orgId,
-          branchId,
-          code: acct.code,
-          name: acct.name,
-          accountType: acct.accountType,
-          systemManaged: true,
-          allowManualPosting: false,
-        },
-      });
-      console.log(`  ✅ Account ${acct.code} (${acct.name}) created`);
-      created++;
-    }
-  }
+  // L1 part 1: the organisation's company, by T16A's rule. The database gives a new company the
+  // whole chart (223 accounts, migration 20261230110000) and maps old accounts onto it, so the
+  // seed no longer makes accounts of its own. SYSTEM_ACCOUNTS above names the old ones only for
+  // the map (an old database that still has them gets them mapped and rested).
+  void SYSTEM_ACCOUNTS;
+  const legalEntityId = await ensureCompany(prisma as any, orgId, branchId);
+  const chartSize = await prisma.account.count({ where: { legalEntityId } });
+  console.log(`  ✅ Company ${legalEntityId}: its chart holds ${chartSize} accounts`);
+  created++;
 
   // Cost center
   const existingCC = await prisma.costCenter.findUnique({
@@ -5483,12 +5477,14 @@ async function seedAccountingFoundationData(
   ];
 
   // Get account IDs for posting maps
-  const revenueAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '4000' } } });
-  const cashAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '1000' } } });
-  const cogsAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '5000' } } });
-  const inventoryAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '1200' } } });
-  const payrollAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '2300' } } });
-  const depositAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '2100' } } });
+  // L1: the chart's accounts of the same meaning as the old 4000, 1000, 5000, 1200, 2300, 2100.
+  const chartAcct = (code: string) => prisma.account.findFirst({ where: { legalEntityId, code } });
+  const revenueAcct = await chartAcct('4010');
+  const cashAcct = await chartAcct('1020');
+  const cogsAcct = await chartAcct('5010');
+  const inventoryAcct = await chartAcct('1610');
+  const payrollAcct = await chartAcct('2330');
+  const depositAcct = await chartAcct('2210');
 
   const sourceMapDefaults: Record<string, { debit?: string; credit?: string }> = {
     ORDER_REVENUE: { debit: cashAcct?.id, credit: revenueAcct?.id },
@@ -5530,9 +5526,9 @@ async function seedAccountingFoundationData(
     console.log('  ⏭  TaxLedgerConfig exists — skipped');
     skipped++;
   } else {
-    const outputTaxAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '2200' } } });
-    const inputTaxAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '5200' } } });
-    const discountAcct = await prisma.account.findUnique({ where: { orgId_code: { orgId, code: '5100' } } });
+    const outputTaxAcct = await chartAcct('2110');
+    const inputTaxAcct = await chartAcct('1510');
+    const discountAcct = await chartAcct('4810');
 
     await prisma.taxLedgerConfig.create({
       data: {
@@ -5577,125 +5573,10 @@ async function seedLedgerData(
     return { created, skipped };
   }
 
-  // Find two accounts for journal lines
-  const accounts = await prisma.account.findMany({
-    where: { orgId, status: 'ACTIVE' },
-    take: 4,
-  });
-  if (accounts.length < 2) {
-    console.log('  ⏭  Not enough active accounts — skipping ledger seed');
-    return { created, skipped };
-  }
-
-  // Find open fiscal period
-  const period = await prisma.fiscalPeriod.findFirst({
-    where: { orgId, status: 'OPEN' },
-  });
-
-  // 1) Sample opening balance journal
-  const existingJournal = await prisma.journalEntry.findFirst({
-    where: { orgId, reference: 'SEED-Opening-Balance' },
-  });
-  if (!existingJournal) {
-    const journal = await prisma.journalEntry.create({
-      data: {
-        orgId,
-        branchId: branch.id,
-        journalNumber: 'JNL-000001',
-        journalDate: new Date('2024-01-01'),
-        status: 'POSTED',
-        reference: 'SEED-Opening-Balance',
-        description: 'Opening balance — seeded demo entry',
-        fiscalPeriodId: period?.id || null,
-        totalDebit: 10000.0,
-        totalCredit: 10000.0,
-        postedAt: new Date(),
-        postedById: owner.id,
-        lines: {
-          create: [
-            {
-              orgId,
-              accountId: accounts[0].id,
-              direction: 'DEBIT',
-              amount: 10000.0,
-              description: 'Opening cash balance',
-            },
-            {
-              orgId,
-              accountId: accounts[1].id,
-              direction: 'CREDIT',
-              amount: 10000.0,
-              description: 'Opening equity',
-            },
-          ],
-        },
-      },
-    });
-    console.log(`  ✅ Journal "${journal.journalNumber}" (Opening Balance) created`);
-    created++;
-  } else {
-    console.log('  ⏭  Opening balance journal already exists — skipped');
-    skipped++;
-  }
-
-  // 2) Sample posting run (demonstrating engine flow)
-  const existingRun = await prisma.postingRun.findFirst({
-    where: { orgId, runKey: 'ORDER_REVENUE:seed-demo-001' },
-  });
-  if (!existingRun) {
-    const journalForRun = await prisma.journalEntry.create({
-      data: {
-        orgId,
-        branchId: branch.id,
-        journalNumber: 'JNL-000002',
-        journalDate: new Date(),
-        status: 'POSTED',
-        sourceKey: 'ORDER_REVENUE',
-        sourceDocumentId: 'seed-demo-001',
-        description: 'Auto-posted from ORDER_REVENUE / seed-demo-001',
-        totalDebit: 150.0,
-        totalCredit: 150.0,
-        postedAt: new Date(),
-        postedById: owner.id,
-        lines: {
-          create: [
-            {
-              orgId,
-              accountId: accounts[0].id,
-              direction: 'DEBIT',
-              amount: 150.0,
-              description: 'ORDER_REVENUE debit',
-            },
-            {
-              orgId,
-              accountId: accounts[1].id,
-              direction: 'CREDIT',
-              amount: 150.0,
-              description: 'ORDER_REVENUE credit',
-            },
-          ],
-        },
-      },
-    });
-
-    await prisma.postingRun.create({
-      data: {
-        orgId,
-        branchId: branch.id,
-        sourceKey: 'ORDER_REVENUE',
-        sourceDocumentId: 'seed-demo-001',
-        status: 'SUCCEEDED',
-        runKey: 'ORDER_REVENUE:seed-demo-001',
-        journalEntryId: journalForRun.id,
-        finishedAt: new Date(),
-      },
-    });
-    console.log('  ✅ PostingRun (ORDER_REVENUE / SUCCEEDED) created');
-    created++;
-  } else {
-    console.log('  ⏭  Demo posting run already exists — skipped');
-    skipped++;
-  }
+  // L1-D9: the seed writes no journal. Its two entries (a 2024 "opening" of UGX 10,000 and a
+  // UGX 150 "auto-posted" run) were never books, and every entry is written by the one door
+  // (apps/api/src/modules/books/journal-door.ts). The posting error below needs no journal.
+  void owner;
 
   // 3) Sample posting error
   const existingError = await prisma.postingError.findFirst({

@@ -1,0 +1,17 @@
+ old_code |       old_name        | new_code |              new_name              | rested 
+----------+-----------------------+----------+------------------------------------+--------
+ 1000     | Cash on Hand          | 1020     | Safe                               | t
+ 1010     | Bank Account          | 1210     | Bank, shillings                    | t
+ 1200     | Inventory             | 1610     | Food stock                         | t
+ 1300     | Accounts Receivable   | 1310     | Customers who pay later            | t
+ 2000     | Accounts Payable      | 2010     | Suppliers we owe                   | t
+ 2100     | Deposit Liability     | 2210     | Deposits held for bookings         | t
+ 2200     | Output Tax Payable    | 2110     | VAT on our sales                   | t
+ 2300     | Payroll Payable       | 2330     | Wages to pay                       | t
+ 3000     | Owner Equity          | 3010     | Shares, or the owner's first money | t
+ 4000     | Sales Revenue         | 4010     | Food sales                         | t
+ 5000     | Cost of Goods Sold    | 5010     | Food used                          | t
+ 5100     | Discounts Given       | 4810     | Discounts given                    | t
+ 5200     | Input Tax Recoverable | 1510     | VAT on what we buy, to claim       | t
+(13 rows)
+

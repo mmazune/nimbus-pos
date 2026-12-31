@@ -32,8 +32,44 @@ model Account {
     metadata           Json?
     createdAt          DateTime      @default(now()) @map("created_at")
     updatedAt          DateTime      @updatedAt @map("updated_at")
+    // L1 part 1: the chart of a company (books/chart_of_accounts.csv, data model section 2).
+    // An account of a company has legalEntityId. An old account (made before L1) has none; when
+    // its organisation's company gets the chart, it is mapped (mergedIntoId) and rested.
+    legalEntityId      String?       @map("legal_entity_id")
+    /// The auditor's name. `name` stays the plain one on the screen.
+    formalName         String?       @map("formal_name")
+    subtype            String?
+    /// The side that makes it grow. Stored, not guessed.
+    normalSide         JournalLineDirection? @map("normal_side")
+    /// The rules that post here (the CSV's posted_by), for the reader.
+    postedByRules      String?       @map("posted_by_rules")
+    /// The list that must agree with it every night (Till, Supplier, Customer ...), or none.
+    subLedger          String?       @map("sub_ledger")
+    /// Labels a line must carry here: section, supplier, person ...
+    requiredLabels     String[]      @default([]) @map("required_labels")
+    /// The CSV's tax code key (OUT18, IN18 ...). defaultTaxCodeId links it when the company has that code.
+    taxKey             String?       @map("tax_key")
+    defaultTaxCodeId   String?       @map("default_tax_code_id")
+    currencyCode       String        @default("UGX") @map("currency_code")
+    managementLine     String?       @map("management_line")
+    statutoryLine      String?       @map("statutory_line")
+    balanceLine        String?       @map("balance_line")
+    cashFlowLine       String?       @map("cash_flow_line")
+    incomeTaxNote      String?       @map("income_tax_note")
+    chartNote          String?       @map("chart_note")
+    /// What the code asks for: AP_CONTROL, AR_CONTROL, BANK, OPENING ... The rule names the role.
+    role               String?
+    /// Merged (B-COA-006) or an old account mapped to the chart: it takes no more lines, and the
+    /// trial balance reads its lines under this account. Posted lines are never rewritten.
+    mergedIntoId       String?       @map("merged_into_id")
+    /// Put away (rested). It keeps its lines; nothing posts to it (G-4).
+    archivedAt         DateTime?     @map("archived_at")
 
     organization            Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+    legalEntity             LegalEntity?       @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    defaultTaxCode          TaxCode?           @relation("AccountDefaultTaxCode", fields: [defaultTaxCodeId], references: [id], onDelete: Restrict)
+    mergedInto              Account?           @relation("AccountMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+    mergedFrom              Account[]          @relation("AccountMerge")
     branch                  Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
     parentAccount           Account?           @relation("AccountHierarchy", fields: [parentAccountId], references: [id], onDelete: SetNull)
     childAccounts           Account[]          @relation("AccountHierarchy")
@@ -52,7 +88,10 @@ model Account {
     bankAccountsLinked      BankAccount[]      @relation("BankAccountGlAccount")
     manualBankEntries       ManualBankEntry[]  @relation("ManualBankEntryAccount")
 
-    @@unique([orgId, code])
+    // L1: unique per company. An old account with no company stays unique by (org_id, code)
+    // among old ones (a partial index in migration 20261230110000, which Prisma cannot say).
+    @@unique([legalEntityId, code])
+    @@index([legalEntityId, role])
     @@index([orgId])
     @@index([branchId])
     @@index([accountType])
@@ -118,6 +157,18 @@ model FiscalPeriod {
     metadata   Json?
     createdAt  DateTime           @default(now()) @map("created_at")
     updatedAt  DateTime           @updatedAt @map("updated_at")
+    // L1 part 2: a month of a company's year. A period with no company is an old one (made by
+    // the old /accounting/periods route): it governs nothing the books post.
+    legalEntityId String?         @map("legal_entity_id")
+    yearId        String?         @map("year_id")
+    /// 1 to 12, from the first month of the company's year.
+    number        Int?
+    /// The month's first and last day (Kampala), which the entry's date is matched against (G-3).
+    startsOn      DateTime?       @map("starts_on") @db.Date
+    endsOn        DateTime?       @map("ends_on") @db.Date
+    legalEntity   LegalEntity?    @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    year          FiscalYear?     @relation(fields: [yearId], references: [id], onDelete: Restrict)
+    events        PeriodEvent[]
 
     organization        Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
     openedBy            User?                @relation("FiscalPeriodOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
@@ -132,6 +183,9 @@ model FiscalPeriod {
     budgets             Budget[]
     forecastRuns        ForecastRun[]
 
+    // G-6: months of one company never overlap (an EXCLUDE in migration 20261230120000).
+    @@unique([yearId, number])
+    @@index([legalEntityId, startsOn])
     @@index([orgId])
     @@index([status])
     @@index([startsAt])
@@ -139,6 +193,54 @@ model FiscalPeriod {
     @@index([orgId, status])
     @@index([orgId, startsAt, endsAt])
     @@map("fiscal_periods")
+}
+
+/// L1 part 2: a year of a company's own (July to June unless the company says otherwise:
+/// legal_entities.year_starts_month). Its twelve months are fiscal_periods with year_id.
+model FiscalYear {
+    id            String             @id
+    orgId         String             @map("org_id")
+    legalEntityId String             @map("legal_entity_id")
+    /// "2026-27" for July 2026 to June 2027; "2026" for a calendar year.
+    name          String
+    startsOn      DateTime           @map("starts_on") @db.Date
+    endsOn        DateTime           @map("ends_on") @db.Date
+    status        FiscalPeriodStatus @default(OPEN)
+    createdAt     DateTime           @default(now()) @map("created_at")
+    legalEntity   LegalEntity        @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    periods       FiscalPeriod[]
+    journalEntries JournalEntry[]
+
+    @@unique([legalEntityId, startsOn])
+    @@map("fiscal_years")
+}
+
+enum PeriodEventKind {
+    OPENED
+    LOCKED
+    REOPEN_ASKED
+    REOPENED
+}
+
+/// L1 part 2, append-only (G-2): what happened to a month, who did it, who said yes, and why.
+/// Reopening a locked month is asked by one person and done by another (G-10), and the reason stays.
+model PeriodEvent {
+    id           String          @id @default(cuid())
+    orgId        String          @map("org_id")
+    periodId     String          @map("period_id")
+    kind         PeriodEventKind
+    reason       String?
+    byId         String          @map("by_id")
+    approvedById String?         @map("approved_by_id")
+    /// The ask this event answers (a REOPENED points at its REOPEN_ASKED).
+    answersId    String?         @unique @map("answers_id")
+    at           DateTime        @default(now())
+    period       FiscalPeriod    @relation(fields: [periodId], references: [id], onDelete: Restrict)
+    answers      PeriodEvent?    @relation("PeriodEventAnswer", fields: [answersId], references: [id], onDelete: Restrict)
+    answeredBy   PeriodEvent?    @relation("PeriodEventAnswer")
+
+    @@index([periodId, at])
+    @@map("period_events")
 }
 
 /// Maps an operational source document type to default debit/credit accounts for future journal posting.
@@ -222,12 +324,36 @@ model JournalEntry {
     metadata         Json?
     createdAt        DateTime      @default(now()) @map("created_at")
     updatedAt        DateTime      @updatedAt @map("updated_at")
+    // L1 parts 3 and 4: an entry of a company's books, written only by the one door
+    // (apps/api/src/modules/books/journal-door.ts). Append-only once posted (G-2): a correction is
+    // a second entry that points back (reversedFromId); the first never changes, not even its status.
+    legalEntityId    String?       @map("legal_entity_id")
+    /// The year whose run of numbers it took its number from (gap-free per company and year).
+    yearId           String?       @map("year_id")
+    kind             JournalKind?
+    /// The night it belongs to, when a day's trade made it.
+    businessDay      String?       @map("business_day")
+    currencyCode     String        @default("UGX") @map("currency_code")
+    /// The key that makes a second call harmless: the same key returns the first entry.
+    eventKey         String?       @unique @map("event_key")
+    /// The rule that made it (P-55 …); null when a person typed it (byHand).
+    ruleKey          String?       @map("rule_key")
+    /// Typed by a person (P-90). A hand may not touch an account closed to hands (G-4).
+    byHand           Boolean       @default(false) @map("by_hand")
+    /// Who wrote it, and who said yes when a yes was needed (never the same person, G-10).
+    makerId          String?       @map("maker_id")
+    approvedById     String?       @map("approved_by_id")
+    approvedAt       DateTime?     @map("approved_at")
+    /// A hand entry above the limit waits here for the owner's yes (a draft that was asked).
+    askedAt          DateTime?     @map("asked_at")
+    legalEntity      LegalEntity?  @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    year             FiscalYear?   @relation(fields: [yearId], references: [id], onDelete: Restrict)
 
-    organization   Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
-    branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
-    fiscalPeriod   FiscalPeriod?   @relation(fields: [fiscalPeriodId], references: [id], onDelete: SetNull)
-    postedBy       User?           @relation("JournalPostedBy", fields: [postedById], references: [id], onDelete: SetNull)
-    reversedFrom   JournalEntry?   @relation("JournalReversal", fields: [reversedFromId], references: [id], onDelete: SetNull)
+    organization   Organization    @relation(fields: [orgId], references: [id], onDelete: Restrict)
+    branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+    fiscalPeriod   FiscalPeriod?   @relation(fields: [fiscalPeriodId], references: [id], onDelete: Restrict)
+    postedBy       User?           @relation("JournalPostedBy", fields: [postedById], references: [id], onDelete: Restrict)
+    reversedFrom   JournalEntry?   @relation("JournalReversal", fields: [reversedFromId], references: [id], onDelete: Restrict)
     reversalEntry  JournalEntry?   @relation("JournalReversal")
     lines          JournalLine[]
     postingRuns    PostingRun[]
@@ -236,7 +362,10 @@ model JournalEntry {
     // M35 — AR receipts linked to this journal
     arReceipts     ArReceipt[]
 
-    @@unique([orgId, journalNumber])
+    // L1: numbers are unique per company (old entries, with no company, among old ones: a
+    // partial index in migration 20261230130000).
+    @@unique([legalEntityId, journalNumber])
+    @@index([legalEntityId, journalDate])
     @@index([orgId])
     @@index([branchId])
     @@index([journalNumber])
@@ -256,6 +385,124 @@ enum JournalLineDirection {
     CREDIT
 }
 
+/// L1: what kind of entry (data model section 4).
+enum JournalKind {
+    DAY_SALES
+    DAY_STOCK
+    EVENT
+    MONTH
+    ADJUSTING
+    OPENING
+    CLOSING
+}
+
+/// Who we owe or who owes us. Staff is not in the list: no name of a person in the ledger (G-13).
+enum PartyType {
+    SUPPLIER
+    CUSTOMER
+    DELIVERY_APP
+    OWNER
+    LENDER
+    AUTHORITY
+    RELATED_COMPANY
+}
+
+/// L1 part 3 and 5: what each account holds, by day, branch and section, kept by the door in the
+/// same transaction as the lines. A year of 300,000 lines is read from here, and the nightly check
+/// adds the lines up again against it. Unique with empty branch or section (G-12: NULLS NOT DISTINCT).
+model AccountBalance {
+    id            String   @id @default(cuid())
+    legalEntityId String   @map("legal_entity_id")
+    accountId     String   @map("account_id")
+    day           DateTime @db.Date
+    branchId      String?  @map("branch_id")
+    costCenterId  String?  @map("cost_center_id")
+    debit         Decimal  @default(0) @db.Decimal(18, 2)
+    credit        Decimal  @default(0) @db.Decimal(18, 2)
+    lines         Int      @default(0)
+
+    @@unique([legalEntityId, accountId, day, branchId, costCenterId])
+    @@index([legalEntityId, day])
+    @@index([accountId, day])
+    @@map("account_balances")
+}
+
+enum MoveInSource {
+    TYPED
+    FILE
+    API
+}
+
+enum MoveInState {
+    DRAFT
+    ACCEPTED
+    DROPPED
+}
+
+enum MoveInRowKind {
+    BALANCE
+    OPEN_SUPPLIER_INVOICE
+    OPEN_CUSTOMER_INVOICE
+}
+
+/// L1 part 6: the first day. Opening figures typed or read from a file, a draft until a second
+/// person accepts it (never the maker, G-10). Accepting posts ONE opening entry (P-82) on the day
+/// before the first day of the books. One accepted opening per company.
+model MoveIn {
+    id            String       @id @default(cuid())
+    orgId         String       @map("org_id")
+    legalEntityId String       @map("legal_entity_id")
+    source        MoveInSource
+    /// The day the figures stand on: the day before the books' first day.
+    asAt          DateTime     @map("as_at") @db.Date
+    state         MoveInState  @default(DRAFT)
+    makerId       String       @map("maker_id")
+    acceptedById  String?      @map("accepted_by_id")
+    acceptedAt    DateTime?    @map("accepted_at")
+    droppedWhy    String?      @map("dropped_why")
+    journalEntryId String?     @unique @map("journal_entry_id")
+    fileName      String?      @map("file_name")
+    createdAt     DateTime     @default(now()) @map("created_at")
+    rows          MoveInRow[]
+
+    @@index([legalEntityId, state])
+    @@map("move_ins")
+}
+
+/// One line of the first day: a balance of an account, or one open invoice of a list
+/// (suppliers we owe, customers who owe us) that must add up to its control account.
+model MoveInRow {
+    id           String                @id @default(cuid())
+    moveInId     String                @map("move_in_id")
+    lineNo       Int                   @map("line_no")
+    kind         MoveInRowKind
+    /// What the person typed or the file said, as it came.
+    raw          Json?
+    accountId    String?               @map("account_id")
+    side         JournalLineDirection?
+    amount       Decimal?              @db.Decimal(18, 2)
+    /// For a list row: whose invoice it is (a supplier's or a customer's name or id) and its paper.
+    party        String?
+    reference    String?
+    /// What is wrong with this line, in words; empty when it is right.
+    problem      String?
+    moveIn       MoveIn                @relation(fields: [moveInId], references: [id], onDelete: Restrict)
+
+    @@unique([moveInId, lineNo])
+    @@map("move_in_rows")
+}
+
+/// L1 part 4: the run of numbers of a company's year. Taken inside the posting transaction, so a
+/// refused or rolled-back post gives its number back: no gap.
+model JournalCounter {
+    legalEntityId String @map("legal_entity_id")
+    yearId        String @map("year_id")
+    last          Int    @default(0)
+
+    @@id([legalEntityId, yearId])
+    @@map("journal_counters")
+}
+
 /// A single debit or credit line within a journal entry.
 model JournalLine {
     id             String               @id @default(cuid())
@@ -269,12 +516,28 @@ model JournalLine {
     metadata       Json?
     createdAt      DateTime             @default(now()) @map("created_at")
     updatedAt      DateTime             @updatedAt @map("updated_at")
+    // L1: append-only with its entry (G-2); whole shillings and above zero (G-5). The section is
+    // costCenterId. Who we owe or who owes us is a party, and staff is not a party (G-13).
+    lineNo         Int?                 @map("line_no")
+    currencyCode   String               @default("UGX") @map("currency_code")
+    branchId       String?              @map("branch_id")
+    eventId        String?              @map("event_id")
+    partyType      PartyType?           @map("party_type")
+    partyId        String?              @map("party_id")
+    subjectType    String?              @map("subject_type")
+    subjectId      String?              @map("subject_id")
+    taxCodeId      String?              @map("tax_code_id")
+    taxBase        Decimal?             @map("tax_base") @db.Decimal(18, 2)
+    taxCode        TaxCode?             @relation("JournalLineTaxCode", fields: [taxCodeId], references: [id], onDelete: Restrict)
 
-    organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-    journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+    organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+    journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
     account      Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
-    costCenter   CostCenter?  @relation(fields: [costCenterId], references: [id], onDelete: SetNull)
+    costCenter   CostCenter?  @relation(fields: [costCenterId], references: [id], onDelete: Restrict)
 
+    @@unique([journalEntryId, lineNo])
+    @@index([accountId, branchId, costCenterId])
+    @@index([partyType, partyId])
     @@index([orgId])
     @@index([journalEntryId])
     @@index([accountId])
@@ -983,9 +1246,41 @@ model LegalEntity {
     branches         Branch[]
     taxRegistrations TaxRegistration[]
     taxCodes         TaxCode[]
+    // L1
+    accounts         Account[]
+    fiscalYears      FiscalYear[]
+    fiscalPeriods    FiscalPeriod[]
+    journalEntries   JournalEntry[]
 
     @@index([orgId])
     @@map("legal_entities")
+}
+
+/// L1 part 1: the chart every company gets when it is made (books/chart_of_accounts.csv, 222
+/// accounts, and 6325 "Kitchen and bar supplies used"). The trigger on legal_entities copies it.
+/// Read-only for the app; a change to the chart is a new migration.
+model ChartTemplateAccount {
+    code               String               @id
+    name               String
+    formalName         String?              @map("formal_name")
+    accountType        AccountType          @map("account_type")
+    subtype            String?
+    normalSide         JournalLineDirection @map("normal_side")
+    postedByRules      String?              @map("posted_by_rules")
+    allowManualPosting Boolean              @map("allow_manual_posting")
+    subLedger          String?              @map("sub_ledger")
+    requiredLabels     String[]             @map("required_labels")
+    taxKey             String?              @map("tax_key")
+    incomeTaxNote      String?              @map("income_tax_note")
+    managementLine     String?              @map("management_line")
+    statutoryLine      String?              @map("statutory_line")
+    balanceLine        String?              @map("balance_line")
+    cashFlowLine       String?              @map("cash_flow_line")
+    activeByDefault    Boolean              @map("active_by_default")
+    chartNote          String?              @map("chart_note")
+    role               String?
+
+    @@map("chart_template")
 }
 
 enum TaxKind {
@@ -1067,6 +1362,9 @@ model TaxCode {
     legalEntity   LegalEntity   @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
     rates         TaxRate[]
     categories    TaxCategory[]
+    // L1: the accounts whose default tax group this is
+    accounts      Account[]     @relation("AccountDefaultTaxCode")
+    journalLines  JournalLine[] @relation("JournalLineTaxCode")
 
     @@unique([legalEntityId, code])
     @@map("tax_codes")

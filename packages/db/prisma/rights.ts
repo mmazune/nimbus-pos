@@ -8,7 +8,7 @@
  * Holders, by code: Ow Owner, Ma Manager, Ac Accountant, Su Supervisor, Ca Cashier, Wa Waiter,
  * Ch Chef, Ba Bartender, St Stock Manager, Pr Procurement, Ev Event Manager; T16A part 10: Ho Host,
  * Ru Runner, HC Head Chef (a chef's rights and more), HB Head Bartender (a bartender's and more),
- * SM Store Manager (a stock manager's and more).
+ * SM Store Manager (a stock manager's and more); L1 part 7: Au Auditor (reads the books, writes nothing).
  * `no row`: the key is checked by a route but has no permission row, so no role can hold it.
  * A ruling that starts "Retired" marks a key no route checks any more; its row and holders stay.
  *
@@ -34,12 +34,22 @@ export type RoleName =
   | 'Runner'
   | 'Head Chef'
   | 'Head Bartender'
-  | 'Store Manager';
+  | 'Store Manager'
+  // L1 part 7
+  | 'Auditor';
 
 type Row = readonly [key: string, holders: string, allows: string, ruling?: string];
 
 // prettier-ignore
 const ROWS: readonly Row[] = [
+  ['accounting:accounts:edit', 'Ac', 'Rename an account, move it under another, put it away or bring it back — PATCH /api/accounting/accounts/:id, POST /api/accounting/accounts/:id/{put-away,bring-back}', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
+  ['accounting:ledger:read', 'Ow Ma Ac Au', 'Read one account between two days, the trial balance on any day, and the nightly comparison; pay as one sum without the pay right — GET /api/accounting/accounts/:id/ledger, /trial-balance, /balances/check', 'L1 (part 5 and 7): the accountant, the owner and the manager read the books, the manager with pay as one sum'],
+  ['accounting:journals:approve', 'Ow', 'Say yes to a hand entry above UGX 5,000,000 (never your own) — POST /api/accounting/journals/:id/approve', 'L1 part 7 (L1-D11): above the limit the owner says yes'],
+  ['accounting:months:lock', 'Ac', 'Lock a month of the company: nothing dated in it may be written any more — POST /api/accounting/months/:id/lock', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
+  ['accounting:months:reopen', 'Ow Ac', 'Ask, with a reason, for a locked month to be opened again, or say yes to another person\'s ask — POST /api/accounting/months/:id/{reopen-requests,reopen}', 'L1 part 7 (L1-D11) and law 11: two different people, the reason stays'],
+  ['accounting:opening:write', 'Ac', 'Write the first day of the books (opening balances typed or from a CSV file, with a preview line by line) and drop a draft — POST /api/accounting/opening-balances, /opening-balances/import, /opening-balances/:id/drop', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
+  ['accounting:opening:accept', 'Ow Ac', 'Accept another person\'s first day: one opening entry is posted on the day before the books\' first day — POST /api/accounting/opening-balances/:id/accept', 'L1 part 7 (L1-D11) and G-10: two different people'],
+  ['accounting:years:write', 'Ac', 'Make the year (and its twelve months) that holds a day — POST /api/accounting/years', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes'],
   ['accounting:ap:bill:approve', 'Ow Ma Ac', 'Approve a vendor bill for payment — POST /api/accounting/ap/bills/:id/approve'],
   ['accounting:ap:bill:read', 'Ow Ma Ac', 'Read AP suppliers, vendor bills, AP payments and the AP aging report — GET /api/accounting/ap/{suppliers,suppliers/:id,bills,bills/:id,payments,aging}'],
   ['accounting:ap:bill:write', 'Ow Ma Ac', 'Create AP suppliers and vendor bills — POST /api/accounting/ap/{suppliers,bills}'],
@@ -139,24 +149,24 @@ const ROWS: readonly Row[] = [
   ['ops:support:read', 'no row', '', 'K4 D5: no row; Nimbus\'s own operator portal across every customer, no venue role may hold it'],
   ['ops:support:write', 'no row', '', 'K4 D5: no row; Nimbus\'s own operator portal across every customer, no venue role may hold it'],
   ['owner:live:read', 'Ow Ma', 'Read the real-time owner live operational feed', 'R14: Manager holds every right but pos:hr:compensation:read'],
-  ['pos:accounting:accounts:create', 'Ow Ma Ac', 'Create new accounts in COA'],
-  ['pos:accounting:accounts:read', 'Ow Ma Ac', 'List and view chart of accounts'],
+  ['pos:accounting:accounts:create', 'Ac', 'Add an account to the company\'s chart, or add what the ready chart is missing — POST /api/accounting/accounts, /accounts/ready-list', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes. Was Ow Ma Ac'],
+  ['pos:accounting:accounts:read', 'Ow Ma Ac Au', 'List and view chart of accounts, with balances on a day (?asAt=)', 'L1 (part 7): the auditor reads the books too'],
   ['pos:accounting:bank-accounts:create', 'Ow Ma Ac', 'Register a bank account — POST /api/accounting/bank-accounts'],
   ['pos:accounting:bank-accounts:read', 'Ow Ma Ac', 'Read registered bank accounts — GET /api/accounting/bank-accounts'],
   ['pos:accounting:bank-entry:create', 'Ow Ma Ac', 'Record a manual bank entry — POST /api/accounting/manual-bank-entries'],
   ['pos:accounting:bank-statements:import', 'Ow Ma Ac', 'Import a bank statement — POST /api/accounting/bank-statements/import'],
   ['pos:accounting:bank-statements:read', 'Ow Ma Ac', 'Read imported bank statements and their lines — GET /api/accounting/bank-statements, /api/accounting/bank-statements/:id'],
   ['pos:accounting:cost-centers:create', 'Ow Ma Ac', 'Create cost centers'],
-  ['pos:accounting:cost-centers:read', 'Ow Ma Ac', 'List and view cost centers'],
-  ['pos:accounting:journals:create', 'Ow Ma Ac', 'Create manual journal entries'],
-  ['pos:accounting:journals:read', 'Ow Ma Ac', 'List and view journal entries'],
-  ['pos:accounting:journals:reverse', 'Ow Ma Ac', 'Reverse posted journal entries'],
+  ['pos:accounting:cost-centers:read', 'Ow Ma Ac Au', 'List and view cost centers', 'L1 (part 7): the auditor reads the books too'],
+  ['pos:accounting:journals:create', 'Ac', 'Write a journal entry by hand, post a draft, copy one, write an estimate that turns back on the 1st — POST /api/accounting/journals, /journals/:id/{post,copy}, /journals/turning-back', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes. Was Ow Ma Ac'],
+  ['pos:accounting:journals:read', 'Ow Ma Ac Au', 'List and view journal entries, found by sum, word and number; pay lines without their amount for whoever lacks the pay right', 'L1 (part 7): the auditor reads the books too'],
+  ['pos:accounting:journals:reverse', 'Ac', 'Turn a posted entry back with a second entry — POST /api/accounting/journals/:id/reverse', 'L1 part 7 (L1-D11): the books are written by the accountant; the manager reads them and never writes. Was Ow Ma Ac'],
   ['pos:accounting:period-close-runs:read', 'Ow Ma Ac', 'Read period-close runs — GET /api/accounting/period-close-runs'],
   ['pos:accounting:periods:close', 'Ow Ma Ac', 'Close a fiscal period — PATCH /api/accounting/periods/:id/close'],
   ['pos:accounting:periods:create', 'Ow Ma Ac', 'Create fiscal periods'],
   ['pos:accounting:periods:lock', 'Ow Ma Ac', 'Lock a closed fiscal period against further posting — PATCH /api/accounting/periods/:id/lock'],
   ['pos:accounting:periods:open', 'Ow Ma Ac', 'Open a draft fiscal period'],
-  ['pos:accounting:periods:read', 'Ow Ma Ac', 'List and view fiscal periods'],
+  ['pos:accounting:periods:read', 'Ow Ma Ac Au', 'List and view fiscal periods, years and months, and what happened to a month', 'L1 (part 7): the auditor reads the books too'],
   ['pos:accounting:posting-errors:read', 'Ow Ma Ac', 'List and view posting errors'],
   ['pos:accounting:posting-errors:resolve', 'Ow Ma Ac', 'Resolve or dismiss an open posting error — PATCH /api/accounting/posting-errors/:id/{resolve,dismiss}'],
   ['pos:accounting:posting-runs:read', 'Ow Ma Ac', 'List posting runs'],
@@ -389,6 +399,8 @@ export const ROLE_CODES: Readonly<Record<string, RoleName>> = {
   HC: 'Head Chef',
   HB: 'Head Bartender',
   SM: 'Store Manager',
+  // L1 part 7
+  Au: 'Auditor',
 };
 
 export interface Right {

@@ -1,0 +1,64 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #24325 `api-e2e` started
+FAIL test/l1-part0.e2e-spec.ts (8.902 s)
+  Part 0, the day tax: three tries to break it
+    ○ skipped refunds by rate: a dish given back the next day gives its tax back on that day, not on the sold day
+    ○ skipped bills kept from before: a refund of a bill whose tax was never kept gives no tax back
+    ○ skipped the cut-off hour: a refund at 02:30 belongs to the night before, and one still waiting gives nothing back
+  Part 0, the change log: three tries to break it
+    ✓ a new table: every table has the trigger, and one made without it is named (22 ms)
+    ✕ a bulk change: one statement over many rows writes a line for each, naming its record, and TRUNCATE writes one (21 ms)
+    ✕ a rollback: a change rolled back leaves no line, and the write after it leaves only its own (7 ms)
+
+  ● Part 0, the change log: three tries to break it › a bulk change: one statement over many rows writes a line for each, naming its record, and TRUNCATE writes one
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "roll back"
+    Received message:   "expect(received).toMatch(expected)·
+    Matcher error: received value must be a string·
+    Received has value: null"
+
+          160 |           SELECT record_id, op FROM change_log WHERE record_type = 'number_counters' AND tx_id = txid_current() ORDER BY id`;
+          161 |         expect(lines.filter((l) => l.op === 'U')).toHaveLength(5);
+        > 162 |         for (const l of lines) expect(l.record_id).toMatch(new RegExp(`^${run}\\d:l1-bulk$`));
+              |                                                    ^
+          163 |         // A table emptied at once leaves a line too.
+          164 |         await tx.$executeRawUnsafe(`CREATE TABLE l1_plant_truncate (id TEXT PRIMARY KEY)`);
+          165 |         await tx.$executeRawUnsafe(
+
+      at l1-part0.e2e-spec.ts:162:52
+      at Proxy._transactionWithCallback (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
+      at Object.<anonymous> (l1-part0.e2e-spec.ts:151:5)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (l1-part0.e2e-spec.ts:182:15)
+
+  ● Part 0, the change log: three tries to break it › a rollback: a change rolled back leaves no line, and the write after it leaves only its own
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "I",
+    - ]
+    + Array []
+
+      197 |     const kept = await w.prisma.$queryRaw<{ op: string }[]>`
+      198 |       SELECT op FROM change_log WHERE record_type = 'number_counters' AND record_id = ${run + ':l1-rollback'}`;
+    > 199 |     expect(kept.map((r) => r.op)).toEqual(['I']);
+          |                                   ^
+      200 |   });
+      201 | });
+      202 |
+
+      at Object.<anonymous> (l1-part0.e2e-spec.ts:199:35)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 skipped, 1 passed, 6 total
+Snapshots:   0 total
+Time:        9.105 s
+Ran all test suites matching /l1-part0/i with tests matching "change log".
+loadmaster: #24325 `api-e2e` failed in 10s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-l1/20261230T185916Z-api-e2e.log

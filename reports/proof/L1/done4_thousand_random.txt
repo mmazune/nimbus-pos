@@ -1,0 +1,14 @@
+PASS test/l1-thousand.e2e-spec.ts (52.529 s)
+      L1 Done-when 4: 1334 entries, 334 of them turning another back.
+      after 100: level, 138993959.00 = 138993959.00; kept = lines; 0 differences
+      after 200: level, 201103079.00 = 201103079.00; kept = lines; 0 differences
+      after 300: level, 285942255.00 = 285942255.00; kept = lines; 0 differences
+      after 400: level, 304171359.00 = 304171359.00; kept = lines; 0 differences
+      after 500: level, 298109380.00 = 298109380.00; kept = lines; 0 differences
+      after 600: level, 283773652.00 = 283773652.00; kept = lines; 0 differences
+      after 700: level, 320241489.00 = 320241489.00; kept = lines; 0 differences
+      after 800: level, 353885214.00 = 353885214.00; kept = lines; 0 differences
+      after 900: level, 423816306.00 = 423816306.00; kept = lines; 0 differences
+      after 1000: level, 424810050.00 = 424810050.00; kept = lines; 0 differences
+PASS test/t6-rights-matrix.e2e-spec.ts (50.077 s)
+Tests:       9 passed, 9 total

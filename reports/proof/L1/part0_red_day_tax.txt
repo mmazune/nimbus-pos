@@ -1,0 +1,1202 @@
+== db nimbus_event_l1_p2
+loadmaster: #24326 `db-migrate-deploy` started
+
+> nimbus-pos@0.0.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-l1
+> pnpm --filter @nimbus-pos/db db:migrate:deploy
+
+
+> @nimbus-pos/db@0.1.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-l1/packages/db
+> prisma migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "nimbus_event_l1_p2", schema "public" at "127.0.0.1:55432"
+
+83 migrations found in prisma/migrations
+
+Applying migration `20260320000000_m1_baseline`
+Applying migration `20260320065959_m2_auth_rbac_sessions`
+Applying migration `20260320073537_m3_tenancy_org_branch_membership`
+Applying migration `20260320100000_m3_1_quick_pin_login`
+Applying migration `20260320120000_m4_org_settings`
+Applying migration `20260320140000_m5_floor_plans_tables`
+Applying migration `20260321000000_m6_menu_catalog`
+Applying migration `20260321100000_m6_1_menu_taxonomy_serving_formats`
+Applying migration `20260321200000_m7_modifier_groups_options`
+Applying migration `20260321300000_m8_recipes_costing`
+Applying migration `20260323000000_m9_inventory_stock_batches`
+Applying migration `20260323100000_m10_pos_orders`
+Applying migration `20260323200000_m11_kds_station_routing`
+Applying migration `20260323300000_m12_discounts_approval`
+Applying migration `20260324000000_m13_payments`
+Applying migration `20260325000000_m13_1_mtn_native_manual_reference`
+Applying migration `20260325100000_m14_refunds_voids`
+Applying migration `20260326000000_m15_shifts_tills_reconciliation`
+Applying migration `20260326000001_m15_fix_till_unique_partial`
+Applying migration `20260326100000_m16_reservations_deposits_seating`
+Applying migration `20260326200000_m17_events_booking_ticketing`
+Applying migration `20260327000000_m18_anomaly_anti_theft`
+Applying migration `20260327100000_m19_dashboards_kpi_streams`
+Applying migration `20260327200000_m20_reporting_exports`
+Applying migration `20260328000000_m20_1_reporting_depth`
+Applying migration `20260329000000_m21_feedback_nps_qr_followup`
+Applying migration `20260330000000_m22_documents_uploads_attachments`
+Applying migration `20260330100000_m23_employees_contracts_hr_core`
+Applying migration `20260330110000_m23_fix_employee_status_on_leave`
+Applying migration `20260330200000_m24_attendance_leave_shift_swaps`
+Applying migration `20260331000000_m25_scheduling_templates_duty_roster`
+Applying migration `20260401000000_m26_payroll_engine_pay_runs_payslips`
+Applying migration `20260401100000_m27_staff_insights_awards_promotions`
+Applying migration `20260402000000_m28_accounting_foundation_coa_cost_centers_periods`
+Applying migration `20260402100000_m29_general_ledger_journals_posting`
+Applying migration `20260406000000_m34_accounts_payable`
+Applying migration `20260407000000_m35_accounts_receivable`
+Applying migration `20260408000000_m36_bank_rec_period_close`
+Applying migration `20260409000000_m37_budgets_forecasts_procurement`
+Applying migration `20260412000000_m34_expanded_ap`
+Applying migration `20260412000001_m34_enum_source_types`
+Applying migration `20260412000002_m34_fix_source_type_column`
+Applying migration `20260412000003_m34_expected_amount_required`
+Applying migration `20260412100000_m36_simplified_bank_rec`
+Applying migration `20260413000000_m37_demand_calendar_forecast_refactor`
+Applying migration `20260413000000_m38_franchise_multi_branch`
+Applying migration `20260414000000_m38_1_franchise_analytics_consolidation`
+Applying migration `20260415000000_m39_billing_subscriptions_dev_portal`
+Applying migration `20260415100000_m39_reconstruction_saas_billing_onboarding`
+Applying migration `20260416000000_m40_alerts_digests_owner_live`
+Applying migration `20260427000000_m40_alert_category_channel_intent`
+Applying migration `20260428000000_m41_reliability_layer`
+Applying migration `20260429000000_m42_feature_flags_maintenance_training`
+Applying migration `20260430000000_bg1_invitation_password_lifecycle`
+Applying migration `20260501000000_bg4b_pos_order_handoff`
+Applying migration `20260502000000_bg5_device_printer_terminal_registry`
+Applying migration `20260508000000_bg7_hms_integration`
+Applying migration `20260518000000_prompt4a_reservation_completed_event`
+Applying migration `20260821200636_b5_4_d1_posting_error_resolution`
+Applying migration `20261121000000_event_till_quick_sale`
+Applying migration `20261121100000_event_order_number_index`
+Applying migration `20261126000000_e1_order_truth`
+Applying migration `20261126100000_t2_menu_availability`
+Applying migration `20261126200000_t2_areas_tabs`
+Applying migration `20261126300000_t2_tickets`
+Applying migration `20261127100000_t6_pin_setup_tokens`
+Applying migration `20261127200000_t6_approvals`
+Applying migration `20261127300000_t6_stock_ledger`
+Applying migration `20261127400000_t6_stores`
+Applying migration `20261201100000_t9_phase1_numbers_and_rt6f`
+Applying migration `20261201200000_t9_phase2_stock_availability_alerts`
+Applying migration `20261201300000_t9_phase4_business_days`
+Applying migration `20261201400000_t9_phase5_money_exceptions`
+Applying migration `20261202100000_t13_phase1_line_and_discount_requests`
+Applying migration `20261202200000_t13_phase2_one_number_allocator`
+Applying migration `20261202300000_t13_phase4_printing`
+Applying migration `20261226100000_t15_phase1_happy_hour_serving`
+Applying migration `20261226120000_t15_rf_momo_one_payment`
+Applying migration `20261228100000_t16a_money_fits`
+Applying migration `20261228110000_t16a_company_and_tax`
+Applying migration `20261228120000_t16a_money_in_and_out`
+Applying migration `20261228130000_t16a_people_and_records`
+Applying migration `20261230100000_l1_part0_day_tax_and_change_log`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260320000000_m1_baseline/
+    └─ migration.sql
+  └─ 20260320065959_m2_auth_rbac_sessions/
+    └─ migration.sql
+  └─ 20260320073537_m3_tenancy_org_branch_membership/
+    └─ migration.sql
+  └─ 20260320100000_m3_1_quick_pin_login/
+    └─ migration.sql
+  └─ 20260320120000_m4_org_settings/
+    └─ migration.sql
+  └─ 20260320140000_m5_floor_plans_tables/
+    └─ migration.sql
+  └─ 20260321000000_m6_menu_catalog/
+    └─ migration.sql
+  └─ 20260321100000_m6_1_menu_taxonomy_serving_formats/
+    └─ migration.sql
+  └─ 20260321200000_m7_modifier_groups_options/
+    └─ migration.sql
+  └─ 20260321300000_m8_recipes_costing/
+    └─ migration.sql
+  └─ 20260323000000_m9_inventory_stock_batches/
+    └─ migration.sql
+  └─ 20260323100000_m10_pos_orders/
+    └─ migration.sql
+  └─ 20260323200000_m11_kds_station_routing/
+    └─ migration.sql
+  └─ 20260323300000_m12_discounts_approval/
+    └─ migration.sql
+  └─ 20260324000000_m13_payments/
+    └─ migration.sql
+  └─ 20260325000000_m13_1_mtn_native_manual_reference/
+    └─ migration.sql
+  └─ 20260325100000_m14_refunds_voids/
+    └─ migration.sql
+  └─ 20260326000000_m15_shifts_tills_reconciliation/
+    └─ migration.sql
+  └─ 20260326000001_m15_fix_till_unique_partial/
+    └─ migration.sql
+  └─ 20260326100000_m16_reservations_deposits_seating/
+    └─ migration.sql
+  └─ 20260326200000_m17_events_booking_ticketing/
+    └─ migration.sql
+  └─ 20260327000000_m18_anomaly_anti_theft/
+    └─ migration.sql
+  └─ 20260327100000_m19_dashboards_kpi_streams/
+    └─ migration.sql
+  └─ 20260327200000_m20_reporting_exports/
+    └─ migration.sql
+  └─ 20260328000000_m20_1_reporting_depth/
+    └─ migration.sql
+  └─ 20260329000000_m21_feedback_nps_qr_followup/
+    └─ migration.sql
+  └─ 20260330000000_m22_documents_uploads_attachments/
+    └─ migration.sql
+  └─ 20260330100000_m23_employees_contracts_hr_core/
+    └─ migration.sql
+  └─ 20260330110000_m23_fix_employee_status_on_leave/
+    └─ migration.sql
+  └─ 20260330200000_m24_attendance_leave_shift_swaps/
+    └─ migration.sql
+  └─ 20260331000000_m25_scheduling_templates_duty_roster/
+    └─ migration.sql
+  └─ 20260401000000_m26_payroll_engine_pay_runs_payslips/
+    └─ migration.sql
+  └─ 20260401100000_m27_staff_insights_awards_promotions/
+    └─ migration.sql
+  └─ 20260402000000_m28_accounting_foundation_coa_cost_centers_periods/
+    └─ migration.sql
+  └─ 20260402100000_m29_general_ledger_journals_posting/
+    └─ migration.sql
+  └─ 20260406000000_m34_accounts_payable/
+    └─ migration.sql
+  └─ 20260407000000_m35_accounts_receivable/
+    └─ migration.sql
+  └─ 20260408000000_m36_bank_rec_period_close/
+    └─ migration.sql
+  └─ 20260409000000_m37_budgets_forecasts_procurement/
+    └─ migration.sql
+  └─ 20260412000000_m34_expanded_ap/
+    └─ migration.sql
+  └─ 20260412000001_m34_enum_source_types/
+    └─ migration.sql
+  └─ 20260412000002_m34_fix_source_type_column/
+    └─ migration.sql
+  └─ 20260412000003_m34_expected_amount_required/
+    └─ migration.sql
+  └─ 20260412100000_m36_simplified_bank_rec/
+    └─ migration.sql
+  └─ 20260413000000_m37_demand_calendar_forecast_refactor/
+    └─ migration.sql
+  └─ 20260413000000_m38_franchise_multi_branch/
+    └─ migration.sql
+  └─ 20260414000000_m38_1_franchise_analytics_consolidation/
+    └─ migration.sql
+  └─ 20260415000000_m39_billing_subscriptions_dev_portal/
+    └─ migration.sql
+  └─ 20260415100000_m39_reconstruction_saas_billing_onboarding/
+    └─ migration.sql
+  └─ 20260416000000_m40_alerts_digests_owner_live/
+    └─ migration.sql
+  └─ 20260427000000_m40_alert_category_channel_intent/
+    └─ migration.sql
+  └─ 20260428000000_m41_reliability_layer/
+    └─ migration.sql
+  └─ 20260429000000_m42_feature_flags_maintenance_training/
+    └─ migration.sql
+  └─ 20260430000000_bg1_invitation_password_lifecycle/
+    └─ migration.sql
+  └─ 20260501000000_bg4b_pos_order_handoff/
+    └─ migration.sql
+  └─ 20260502000000_bg5_device_printer_terminal_registry/
+    └─ migration.sql
+  └─ 20260508000000_bg7_hms_integration/
+    └─ migration.sql
+  └─ 20260518000000_prompt4a_reservation_completed_event/
+    └─ migration.sql
+  └─ 20260821200636_b5_4_d1_posting_error_resolution/
+    └─ migration.sql
+  └─ 20261121000000_event_till_quick_sale/
+    └─ migration.sql
+  └─ 20261121100000_event_order_number_index/
+    └─ migration.sql
+  └─ 20261126000000_e1_order_truth/
+    └─ migration.sql
+  └─ 20261126100000_t2_menu_availability/
+    └─ migration.sql
+  └─ 20261126200000_t2_areas_tabs/
+    └─ migration.sql
+  └─ 20261126300000_t2_tickets/
+    └─ migration.sql
+  └─ 20261127100000_t6_pin_setup_tokens/
+    └─ migration.sql
+  └─ 20261127200000_t6_approvals/
+    └─ migration.sql
+  └─ 20261127300000_t6_stock_ledger/
+    └─ migration.sql
+  └─ 20261127400000_t6_stores/
+    └─ migration.sql
+  └─ 20261201100000_t9_phase1_numbers_and_rt6f/
+    └─ migration.sql
+  └─ 20261201200000_t9_phase2_stock_availability_alerts/
+    └─ migration.sql
+  └─ 20261201300000_t9_phase4_business_days/
+    └─ migration.sql
+  └─ 20261201400000_t9_phase5_money_exceptions/
+    └─ migration.sql
+  └─ 20261202100000_t13_phase1_line_and_discount_requests/
+    └─ migration.sql
+  └─ 20261202200000_t13_phase2_one_number_allocator/
+    └─ migration.sql
+  └─ 20261202300000_t13_phase4_printing/
+    └─ migration.sql
+  └─ 20261226100000_t15_phase1_happy_hour_serving/
+    └─ migration.sql
+  └─ 20261226120000_t15_rf_momo_one_payment/
+    └─ migration.sql
+  └─ 20261228100000_t16a_money_fits/
+    └─ migration.sql
+  └─ 20261228110000_t16a_company_and_tax/
+    └─ migration.sql
+  └─ 20261228120000_t16a_money_in_and_out/
+    └─ migration.sql
+  └─ 20261228130000_t16a_people_and_records/
+    └─ migration.sql
+  └─ 20261230100000_l1_part0_day_tax_and_change_log/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+loadmaster: #24326 `db-migrate-deploy` passed in 5.4s (exit 0)
+loadmaster: #24327 `db-seed` started
+
+> nimbus-pos@0.0.0 db:seed /Users/mosesmazune/Code/nimbus-l1
+> pnpm --filter @nimbus-pos/db db:seed
+
+
+> @nimbus-pos/db@0.1.0 db:seed /Users/mosesmazune/Code/nimbus-l1/packages/db
+> ts-node --project tsconfig.seed.json prisma/seed.ts
+
+
+🌱 Nimbus POS — Seed Runner
+
+── AppConfig ──
+  ✅ AppConfig "app.name" created
+  ✅ AppConfig "app.version" created
+  ✅ AppConfig "app.milestone" created
+   Created: 3, Skipped: 0
+
+── Roles ──
+  ✅ Role "Owner" created
+  ✅ Role "Manager" created
+  ✅ Role "Accountant" created
+  ✅ Role "Supervisor" created
+  ✅ Role "Cashier" created
+  ✅ Role "Chef" created
+  ✅ Role "Waiter" created
+  ✅ Role "Bartender" created
+  ✅ Role "Procurement" created
+  ✅ Role "Stock Manager" created
+  ✅ Role "Event Manager" created
+  ✅ Role "Host" created
+  ✅ Role "Runner" created
+  ✅ Role "Head Chef" created
+  ✅ Role "Head Bartender" created
+  ✅ Role "Store Manager" created
+   Created: 16, Skipped: 0
+
+── Permissions (rights.ts) ──
+  ✅ Permission "accounting:ap:bill:approve" created
+  ✅ Permission "accounting:ap:bill:read" created
+  ✅ Permission "accounting:ap:bill:write" created
+  ✅ Permission "accounting:ap:credit-note:read" created
+  ✅ Permission "accounting:ap:credit-note:write" created
+  ✅ Permission "accounting:ap:payment:write" created
+  ✅ Permission "accounting:ap:recurring:read" created
+  ✅ Permission "accounting:ap:recurring:write" created
+  ✅ Permission "accounting:ap:reminder:read" created
+  ✅ Permission "accounting:ap:reminder:write" created
+  ✅ Permission "accounting:ar:account:read" created
+  ✅ Permission "accounting:ar:account:write" created
+  ✅ Permission "accounting:ar:aging:read" created
+  ✅ Permission "accounting:ar:credit-note:read" created
+  ✅ Permission "accounting:ar:credit-note:write" created
+  ✅ Permission "accounting:ar:invoice:read" created
+  ✅ Permission "accounting:ar:invoice:write" created
+  ✅ Permission "accounting:ar:receipt:write" created
+  ✅ Permission "alerts:channel:read" created
+  ✅ Permission "alerts:channel:write" created
+  ✅ Permission "alerts:delivery:read" created
+  ✅ Permission "alerts:delivery:retry" created
+  ✅ Permission "alerts:digest:read" created
+  ✅ Permission "alerts:digest:write" created
+  ✅ Permission "alerts:read" created
+  ✅ Permission "alerts:rule:write" created
+  ✅ Permission "alerts:test" created
+  ✅ Permission "approvals:decide" created
+  ✅ Permission "approvals:read" created
+  ✅ Permission "audit:read" created
+  ✅ Permission "auth:credential-reset:read" created
+  ✅ Permission "auth:credential-reset:write" created
+  ✅ Permission "auth:quick-pin:read" created
+  ✅ Permission "auth:quick-pin:write" created
+  ✅ Permission "billing:pesapal:checkout" created
+  ✅ Permission "billing:read" created
+  ✅ Permission "billing:subscription:write" created
+  ✅ Permission "dev:api-key:read" created
+  ✅ Permission "dev:api-key:write" created
+  ✅ Permission "dev:usage:read" created
+  ✅ Permission "dev:webhook:read" created
+  ✅ Permission "dev:webhook:write" created
+  ✅ Permission "devices:read" created
+  ✅ Permission "devices:routes:write" created
+  ✅ Permission "devices:status:write" created
+  ✅ Permission "devices:terminals:write" created
+  ✅ Permission "devices:write" created
+  ✅ Permission "exports:download" created
+  ✅ Permission "exports:read" created
+  ✅ Permission "exports:write" created
+  ✅ Permission "finance:budget:read" created
+  ✅ Permission "finance:budget:update-actuals" created
+  ✅ Permission "finance:budget:write" created
+  ✅ Permission "finance:demand-calendar:read" created
+  ✅ Permission "finance:demand-calendar:write" created
+  ✅ Permission "flags:audit:read" created
+  ✅ Permission "flags:read" created
+  ✅ Permission "flags:write" created
+  ✅ Permission "franchise:analytics:read" created
+  ✅ Permission "franchise:budget:read" created
+  ✅ Permission "franchise:consolidation:generate" created
+  ✅ Permission "franchise:digest:read" created
+  ✅ Permission "franchise:digest:write" created
+  ✅ Permission "franchise:forecast:read" created
+  ✅ Permission "franchise:overview:read" created
+  ✅ Permission "franchise:ranking:generate-deep" created
+  ✅ Permission "franchise:ranking:read" created
+  ✅ Permission "franchise:scorecard:read" created
+  ✅ Permission "franchise:transfer:approve" created
+  ✅ Permission "franchise:transfer:read" created
+  ✅ Permission "franchise:transfer:write" created
+  ✅ Permission "franchise:waste-benchmark:read" created
+  ✅ Permission "hms:read:*" created
+  ✅ Permission "hr:frontline-staff:create" created
+  ✅ Permission "idempotency:inspect" created
+  ✅ Permission "identity:access-matrix:read" created
+  ✅ Permission "identity:access-matrix:write" created
+  ✅ Permission "identity:session:read" created
+  ✅ Permission "identity:session:revoke" created
+  ✅ Permission "identity:user:read" created
+  ✅ Permission "identity:user:write" created
+  ✅ Permission "maintenance:read" created
+  ✅ Permission "maintenance:write" created
+  ✅ Permission "merchant:events:write" created
+  ✅ Permission "merchant:payment:read" created
+  ✅ Permission "merchant:payment:write" created
+  ✅ Permission "merchant:public-profile:write" created
+  ✅ Permission "onboarding:invitation:write" created
+  ✅ Permission "onboarding:read" created
+  ✅ Permission "onboarding:write" created
+  ✅ Permission "owner:live:read" created
+  ✅ Permission "pos:accounting:accounts:create" created
+  ✅ Permission "pos:accounting:accounts:read" created
+  ✅ Permission "pos:accounting:bank-accounts:create" created
+  ✅ Permission "pos:accounting:bank-accounts:read" created
+  ✅ Permission "pos:accounting:bank-entry:create" created
+  ✅ Permission "pos:accounting:bank-statements:import" created
+  ✅ Permission "pos:accounting:bank-statements:read" created
+  ✅ Permission "pos:accounting:cost-centers:create" created
+  ✅ Permission "pos:accounting:cost-centers:read" created
+  ✅ Permission "pos:accounting:journals:create" created
+  ✅ Permission "pos:accounting:journals:read" created
+  ✅ Permission "pos:accounting:journals:reverse" created
+  ✅ Permission "pos:accounting:period-close-runs:read" created
+  ✅ Permission "pos:accounting:periods:close" created
+  ✅ Permission "pos:accounting:periods:create" created
+  ✅ Permission "pos:accounting:periods:lock" created
+  ✅ Permission "pos:accounting:periods:open" created
+  ✅ Permission "pos:accounting:periods:read" created
+  ✅ Permission "pos:accounting:posting-errors:read" created
+  ✅ Permission "pos:accounting:posting-errors:resolve" created
+  ✅ Permission "pos:accounting:posting-runs:read" created
+  ✅ Permission "pos:accounting:posting-source-maps:read" created
+  ✅ Permission "pos:accounting:posting-source-maps:update" created
+  ✅ Permission "pos:accounting:posting:replay" created
+  ✅ Permission "pos:accounting:reconciliation:create" created
+  ✅ Permission "pos:accounting:reconciliation:match" created
+  ✅ Permission "pos:accounting:reconciliation:read" created
+  ✅ Permission "pos:accounting:tax-config:read" created
+  ✅ Permission "pos:accounting:tax-config:update" created
+  ✅ Permission "pos:analytics:anomalies:acknowledge" created
+  ✅ Permission "pos:analytics:anomalies:read" created
+  ✅ Permission "pos:analytics:anomalies:recalculate" created
+  ✅ Permission "pos:analytics:anomaly-rules:create" created
+  ✅ Permission "pos:analytics:anomaly-rules:update" created
+  ✅ Permission "pos:analytics:risk-dashboard:read" created
+  ✅ Permission "pos:analytics:thresholds:read" created
+  ✅ Permission "pos:analytics:thresholds:update" created
+  ✅ Permission "pos:approvals:answer" created
+  ✅ Permission "pos:approvals:answer-manager" created
+  ✅ Permission "pos:cost:read" created
+  ✅ Permission "pos:cost:write" created
+  ✅ Permission "pos:dash:kpi:refresh" created
+  ✅ Permission "pos:dash:manager:read" created
+  ✅ Permission "pos:dash:owner:read" created
+  ✅ Permission "pos:dash:stream:read" created
+  ✅ Permission "pos:dash:today-summary:read" created
+  ✅ Permission "pos:delivery:receive" created
+  ✅ Permission "pos:discount:approve" created
+  ✅ Permission "pos:discount:read" created
+  ✅ Permission "pos:discount:request" created
+  ✅ Permission "pos:documents:delete" created
+  ✅ Permission "pos:documents:download" created
+  ✅ Permission "pos:documents:link" created
+  ✅ Permission "pos:documents:metadata:update" created
+  ✅ Permission "pos:documents:read" created
+  ✅ Permission "pos:documents:storage-config:read" created
+  ✅ Permission "pos:documents:storage-config:update" created
+  ✅ Permission "pos:documents:upload" created
+  ✅ Permission "pos:event:booking:cancel" created
+  ✅ Permission "pos:event:booking:create" created
+  ✅ Permission "pos:event:booking:read" created
+  ✅ Permission "pos:event:checkin" created
+  ✅ Permission "pos:event:close" created
+  ✅ Permission "pos:event:create" created
+  ✅ Permission "pos:event:portal:read" created
+  ✅ Permission "pos:event:publish" created
+  ✅ Permission "pos:event:read" created
+  ✅ Permission "pos:event:ticket:issue" created
+  ✅ Permission "pos:event:ticket:read" created
+  ✅ Permission "pos:event:update" created
+  ✅ Permission "pos:feedback:acknowledge" created
+  ✅ Permission "pos:feedback:analytics:read" created
+  ✅ Permission "pos:feedback:nps:read" created
+  ✅ Permission "pos:feedback:public:token:read" created
+  ✅ Permission "pos:feedback:read" created
+  ✅ Permission "pos:feedback:request:cancel" created
+  ✅ Permission "pos:feedback:request:create" created
+  ✅ Permission "pos:feedback:resolve" created
+  ✅ Permission "pos:feedback:tag" created
+  ✅ Permission "pos:floor:read" created
+  ✅ Permission "pos:floor:write" created
+  ✅ Permission "pos:hr:attendance-policy:create" created
+  ✅ Permission "pos:hr:attendance-policy:read" created
+  ✅ Permission "pos:hr:attendance-policy:update" created
+  ✅ Permission "pos:hr:attendance:clock" created
+  ✅ Permission "pos:hr:attendance:read" created
+  ✅ Permission "pos:hr:compensation:create" created
+  ✅ Permission "pos:hr:compensation:read" created
+  ✅ Permission "pos:hr:contracts:create" created
+  ✅ Permission "pos:hr:contracts:read" created
+  ✅ Permission "pos:hr:employees:create" created
+  ✅ Permission "pos:hr:employees:read" created
+  ✅ Permission "pos:hr:employees:update" created
+  ✅ Permission "pos:hr:leave:create" created
+  ✅ Permission "pos:hr:leave:read" created
+  ✅ Permission "pos:hr:leave:review" created
+  ✅ Permission "pos:hr:positions:create" created
+  ✅ Permission "pos:hr:positions:read" created
+  ✅ Permission "pos:hr:shift-swaps:approve" created
+  ✅ Permission "pos:hr:shift-swaps:create" created
+  ✅ Permission "pos:hr:shift-swaps:read" created
+  ✅ Permission "pos:inventory:adjust" created
+  ✅ Permission "pos:inventory:read" created
+  ✅ Permission "pos:inventory:write" created
+  ✅ Permission "pos:kds:read" created
+  ✅ Permission "pos:kds:sla:write" created
+  ✅ Permission "pos:kds:write" created
+  ✅ Permission "pos:menu:availability:write" created
+  ✅ Permission "pos:menu:read" created
+  ✅ Permission "pos:menu:write" created
+  ✅ Permission "pos:order:item:void" created
+  ✅ Permission "pos:order:merge" created
+  ✅ Permission "pos:order:move-items" created
+  ✅ Permission "pos:order:split" created
+  ✅ Permission "pos:order:transfer" created
+  ✅ Permission "pos:orders:close" created
+  ✅ Permission "pos:orders:read" created
+  ✅ Permission "pos:orders:void" created
+  ✅ Permission "pos:orders:write" created
+  ✅ Permission "pos:payment:cancel" created
+  ✅ Permission "pos:payment:close" created
+  ✅ Permission "pos:payment:create" created
+  ✅ Permission "pos:payment:intent" created
+  ✅ Permission "pos:payment:manual-reference" created
+  ✅ Permission "pos:payment:override" created
+  ✅ Permission "pos:payment:read" created
+  ✅ Permission "pos:payroll:adjustments:create" created
+  ✅ Permission "pos:payroll:adjustments:read" created
+  ✅ Permission "pos:payroll:components:create" created
+  ✅ Permission "pos:payroll:components:read" created
+  ✅ Permission "pos:payroll:runs:approve" created
+  ✅ Permission "pos:payroll:runs:build" created
+  ✅ Permission "pos:payroll:runs:pay" created
+  ✅ Permission "pos:payroll:runs:read" created
+  ✅ Permission "pos:payroll:slips:read" created
+  ✅ Permission "pos:purchasing:read" created
+  ✅ Permission "pos:purchasing:write" created
+  ✅ Permission "pos:receipt:read" created
+  ✅ Permission "pos:receipt:reprint" created
+  ✅ Permission "pos:receipt:send" created
+  ✅ Permission "pos:recipe:read" created
+  ✅ Permission "pos:recipe:write" created
+  ✅ Permission "pos:refund:approve" created
+  ✅ Permission "pos:refund:create" created
+  ✅ Permission "pos:refund:read" created
+  ✅ Permission "pos:reports:anomaly-summary:generate" created
+  ✅ Permission "pos:reports:cash-movements:generate" created
+  ✅ Permission "pos:reports:cash-variance:generate" created
+  ✅ Permission "pos:reports:catalog:read" created
+  ✅ Permission "pos:reports:daily-sales:generate" created
+  ✅ Permission "pos:reports:discounts:generate" created
+  ✅ Permission "pos:reports:event-summary:generate" created
+  ✅ Permission "pos:reports:events:generate" created
+  ✅ Permission "pos:reports:exports:download" created
+  ✅ Permission "pos:reports:exports:read" created
+  ✅ Permission "pos:reports:history:read" created
+  ✅ Permission "pos:reports:low-stock:generate" created
+  ✅ Permission "pos:reports:payment-mix:generate" created
+  ✅ Permission "pos:reports:refunds:generate" created
+  ✅ Permission "pos:reports:reservation-summary:generate" created
+  ✅ Permission "pos:reports:reservations:generate" created
+  ✅ Permission "pos:reports:sales-by-category:generate" created
+  ✅ Permission "pos:reports:sales-by-hour:generate" created
+  ✅ Permission "pos:reports:shift-end:generate" created
+  ✅ Permission "pos:reports:staff-operations:generate" created
+  ✅ Permission "pos:reports:stock-variance:generate" created
+  ✅ Permission "pos:reports:top-items:generate" created
+  ✅ Permission "pos:reports:voids:generate" created
+  ✅ Permission "pos:reports:wastage:generate" created
+  ✅ Permission "pos:reservation:cancel" created
+  ✅ Permission "pos:reservation:confirm" created
+  ✅ Permission "pos:reservation:create" created
+  ✅ Permission "pos:reservation:deposit:read" created
+  ✅ Permission "pos:reservation:deposit:record" created
+  ✅ Permission "pos:reservation:no-show" created
+  ✅ Permission "pos:reservation:read" created
+  ✅ Permission "pos:reservation:seat" created
+  ✅ Permission "pos:reservation:table:assign" created
+  ✅ Permission "pos:reservation:update" created
+  ✅ Permission "pos:shift:close" created
+  ✅ Permission "pos:shift:open" created
+  ✅ Permission "pos:shift:read" created
+  ✅ Permission "pos:staff:awards:create" created
+  ✅ Permission "pos:staff:awards:read" created
+  ✅ Permission "pos:staff:insights:read" created
+  ✅ Permission "pos:staff:promotions:decide" created
+  ✅ Permission "pos:staff:promotions:generate" created
+  ✅ Permission "pos:staff:weights:read" created
+  ✅ Permission "pos:staff:weights:update" created
+  ✅ Permission "pos:stock:count" created
+  ✅ Permission "pos:stock:read" created
+  ✅ Permission "pos:stock:remake" created
+  ✅ Permission "pos:stock:take-out" created
+  ✅ Permission "pos:store:issue" created
+  ✅ Permission "pos:store:levels:write" created
+  ✅ Permission "pos:store:request" created
+  ✅ Permission "pos:store:setup" created
+  ✅ Permission "pos:table:read" created
+  ✅ Permission "pos:table:write" created
+  ✅ Permission "pos:tax:read" created
+  ✅ Permission "pos:tax:write" created
+  ✅ Permission "pos:till:open" created
+  ✅ Permission "pos:till:read" created
+  ✅ Permission "pos:till:reconcile" created
+  ✅ Permission "pos:till:safe-drop" created
+  ✅ Permission "pos:void:postclose" created
+  ✅ Permission "pos:workforce:coverage-rules:create" created
+  ✅ Permission "pos:workforce:coverage-rules:read" created
+  ✅ Permission "pos:workforce:schedules:create" created
+  ✅ Permission "pos:workforce:schedules:publish" created
+  ✅ Permission "pos:workforce:schedules:read" created
+  ✅ Permission "pos:workforce:templates:create" created
+  ✅ Permission "pos:workforce:templates:read" created
+  ✅ Permission "procurement:advisory:read" created
+  ✅ Permission "support:session:read" created
+  ✅ Permission "support:session:write" created
+  ✅ Permission "sync:conflicts:read" created
+  ✅ Permission "sync:conflicts:resolve" created
+  ✅ Permission "sync:jobs:read" created
+  ✅ Permission "sync:jobs:retry" created
+  ✅ Permission "sync:jobs:write" created
+  ✅ Permission "tenancy:branch:read" created
+  ✅ Permission "tenancy:branch:write" created
+  ✅ Permission "tenancy:membership:manage" created
+  ✅ Permission "tenancy:org:read" created
+  ✅ Permission "tenancy:org:write" created
+  ✅ Permission "tenancy:settings:manage" created
+  ✅ Permission "training:session:end" created
+  ✅ Permission "training:session:read" created
+  ✅ Permission "training:session:start" created
+   Created: 321, Skipped: 0
+
+── Holders (rights.ts) ──
+   Granted: 1158, Revoked: 0
+
+── Users ──
+  ✅ User "owner@demo.local" created with role "Owner"
+  ✅ User "manager@demo.local" created with role "Manager"
+  ✅ User "accountant@demo.local" created with role "Accountant"
+  ✅ User "supervisor@demo.local" created with role "Supervisor"
+  ✅ User "cashier@demo.local" created with role "Cashier"
+  ✅ User "chef@demo.local" created with role "Chef"
+  ✅ User "waiter@demo.local" created with role "Waiter"
+   Created: 7, Skipped: 0
+
+── Organization (M3) ──
+  ✅ Organization "Nimbus Restaurant Group" created
+   Org ID: cmyai1rpb0167a9dn424dr82b, Created: true
+
+── Branches (M3) ──
+  ✅ Branch "Main Branch" created
+  ✅ Branch "Downtown Branch" created
+   Created: 2, Skipped: 0
+
+── Memberships (M3) ──
+  ✅ Membership: "owner@demo.local" → "Main Branch" (Owner) [default]
+  ✅ Membership: "owner@demo.local" → "Downtown Branch" (Owner)
+  ✅ Membership: "manager@demo.local" → "Main Branch" (Manager) [default]
+  ✅ Membership: "manager@demo.local" → "Downtown Branch" (Manager)
+  ✅ Membership: "accountant@demo.local" → "Main Branch" (Accountant) [default]
+  ✅ Membership: "accountant@demo.local" → "Downtown Branch" (Accountant)
+  ✅ Membership: "supervisor@demo.local" → "Main Branch" (Supervisor) [default]
+  ✅ Membership: "supervisor@demo.local" → "Downtown Branch" (Supervisor)
+  ✅ Membership: "cashier@demo.local" → "Main Branch" (Cashier) [default]
+  ✅ Membership: "chef@demo.local" → "Main Branch" (Chef) [default]
+  ✅ Membership: "waiter@demo.local" → "Main Branch" (Waiter) [default]
+   Created: 11, Skipped: 0
+
+── Quick PINs (M3.1) ──
+  ✅ Quick PIN set for "waiter@demo.local" (LOW_6, 6-digit)
+  ✅ Quick PIN set for "cashier@demo.local" (LOW_6, 6-digit)
+  ✅ Quick PIN set for "manager@demo.local" (HIGH_8, 8-digit)
+  ✅ Quick PIN set for "supervisor@demo.local" (HIGH_8, 8-digit)
+   Created: 4, Skipped: 0
+
+── OrgSettings (M4) ──
+  ✅ OrgSettings created for org "cmyai1rpb0167a9dn424dr82b"
+   Created: 1
+
+── ExchangeRate (M4) ──
+  ✅ ExchangeRate USD/UGX seeded
+   Created: 1
+
+── Floor Plans (M5) ──
+  ✅ FloorPlan "Main Dining" created
+  ✅ FloorPlan "Patio" created
+   Created: 2, Skipped: 0
+
+── Tables (M5) ──
+  ✅ Table "T1" created (Main Dining, cap=4)
+  ✅ Table "T2" created (Main Dining, cap=4)
+  ✅ Table "T3" created (Main Dining, cap=2)
+  ✅ Table "T4" created (Main Dining, cap=4)
+  ✅ Table "T5" created (Main Dining, cap=6)
+  ✅ Table "T6" created (Main Dining, cap=4)
+  ✅ Table "T7" created (Main Dining, cap=2)
+  ✅ Table "T8" created (Main Dining, cap=4)
+  ✅ Table "T9" created (Main Dining, cap=6)
+  ✅ Table "T10" created (Main Dining, cap=8)
+  ✅ Table "VIP-1" created (Main Dining, cap=6)
+  ✅ Table "VIP-2" created (Main Dining, cap=8)
+  ✅ Table "P1" created (Patio, cap=4)
+  ✅ Table "P2" created (Patio, cap=4)
+  ✅ Table "P3" created (Patio, cap=2)
+   Created: 15, Skipped: 0
+
+  ✅ Tables put into areas: 15
+── Categories (M6) ──
+  ✅ Category "Starters" created
+  ✅ Category "Mains" created
+  ✅ Category "Desserts" created
+  ✅ Category "Drinks" created
+  ✅ Category "Sides" created
+   Created: 5, Skipped: 0
+
+── Tax Categories (M6) ──
+  ✅ TaxCategory "VAT Standard" (18%) created
+  ✅ TaxCategory "VAT Zero" (0%) created
+   Created: 2, Skipped: 0
+
+── Menu Items (M6) ──
+  ✅ MenuItem "Bruschetta" (Starters, UGX 22000) created
+  ✅ MenuItem "Chicken Wings" (Starters, UGX 28000) created
+  ✅ MenuItem "Caesar Salad" (Starters, UGX 26000) created
+  ✅ MenuItem "Garlic Bread" (Starters, UGX 10000) created
+  ✅ MenuItem "Grilled Chicken" (Mains, UGX 42000) created
+  ✅ MenuItem "Beef Burger" (Mains, UGX 40000) created
+  ✅ MenuItem "Pasta Alfredo" (Mains, UGX 36000) created
+  ✅ MenuItem "Grilled Salmon" (Mains, UGX 48000) created
+  ✅ MenuItem "Margherita Pizza" (Mains, UGX 38000) created
+  ✅ MenuItem "Cheesecake" (Desserts, UGX 21000) created
+  ✅ MenuItem "Chocolate Brownie" (Desserts, UGX 24000) created
+  ✅ MenuItem "Tiramisu" (Desserts, UGX 22000) created
+  ✅ MenuItem "Cola" (Drinks, UGX 6000) created
+  ✅ MenuItem "Orange Juice" (Drinks, UGX 14000) created
+  ✅ MenuItem "House Cocktail" (Drinks, UGX 18000) created
+  ✅ MenuItem "Sparkling Water" (Drinks, UGX 5000) created
+  ✅ MenuItem "Espresso" (Drinks, UGX 9000) created
+  ✅ MenuItem "Craft Beer" (Drinks, UGX 15000) created
+  ✅ MenuItem "French Fries" (Sides, UGX 12000) created
+  ✅ MenuItem "Side Salad" (Sides, UGX 15000) created
+   Created: 20, Skipped: 0
+
+── Browse Groups (M6.1) ──
+  ✅ BrowseGroup "Starters" (FOOD) created
+  ✅ BrowseGroup "Mains" (FOOD) created
+  ✅ BrowseGroup "Desserts" (FOOD) created
+  ✅ BrowseGroup "Sides" (FOOD) created
+  ✅ BrowseGroup "Cocktails" (DRINKS) created
+  ✅ BrowseGroup "Beer" (DRINKS) created
+  ✅ BrowseGroup "Soft Drinks" (DRINKS) created
+  ✅ BrowseGroup "Hot Beverages" (DRINKS) created
+   Created: 8, Skipped: 0
+
+── Browse Subgroups (M6.1) ──
+  ✅ BrowseSubgroup "Cold Starters" (→ Starters) created
+  ✅ BrowseSubgroup "Hot Starters" (→ Starters) created
+  ✅ BrowseSubgroup "Grills" (→ Mains) created
+  ✅ BrowseSubgroup "Pasta" (→ Mains) created
+  ✅ BrowseSubgroup "Pizza" (→ Mains) created
+   Created: 5, Skipped: 0
+
+── Browse Assignments (M6.1) ──
+  ✅ "Bruschetta" → group="Starters" / sub="Cold Starters"
+  ✅ "Caesar Salad" → group="Starters" / sub="Cold Starters"
+  ✅ "Chicken Wings" → group="Starters" / sub="Hot Starters"
+  ✅ "Garlic Bread" → group="Starters" / sub="Hot Starters"
+  ✅ "Grilled Chicken" → group="Mains" / sub="Grills"
+  ✅ "Grilled Salmon" → group="Mains" / sub="Grills"
+  ✅ "Pasta Alfredo" → group="Mains" / sub="Pasta"
+  ✅ "Margherita Pizza" → group="Mains" / sub="Pizza"
+  ✅ "Beef Burger" → group="Mains"
+  ✅ "Cheesecake" → group="Desserts"
+  ✅ "Chocolate Brownie" → group="Desserts"
+  ✅ "Tiramisu" → group="Desserts"
+  ✅ "French Fries" → group="Sides"
+  ✅ "Side Salad" → group="Sides"
+  ✅ "House Cocktail" → group="Cocktails"
+  ✅ "Craft Beer" → group="Beer"
+  ✅ "Cola" → group="Soft Drinks"
+  ✅ "Orange Juice" → group="Soft Drinks"
+  ✅ "Sparkling Water" → group="Soft Drinks"
+  ✅ "Espresso" → group="Hot Beverages"
+   Updated: 20, Skipped: 0
+
+── Menu Item Servings (M6.1) ──
+  ✅ Serving "House Cocktail" GLASS at UGX 18000
+  ✅ Serving "House Cocktail" JUG (Large Jug) at UGX 54000
+  ✅ Serving "Craft Beer" PINT at UGX 15000
+  ✅ Serving "Craft Beer" HALF_PINT at UGX 8500
+  ✅ Serving "Cola" GLASS at UGX 6000
+  ✅ Serving "Cola" BOTTLE (500ml) at UGX 8500
+  ✅ Serving "Orange Juice" GLASS at UGX 14000
+  ✅ Serving "Orange Juice" JUG (1L Jug) at UGX 40000
+  ✅ Serving "Espresso" SINGLE at UGX 9000
+  ✅ Serving "Espresso" DOUBLE at UGX 12000
+  ✅ Serving "Sparkling Water" BOTTLE (330ml) at UGX 5000
+  ✅ Serving "Sparkling Water" BOTTLE (750ml) at UGX 9000
+   Created: 12, Skipped: 0
+
+── Modifier Groups (M7) ──
+  ✅ ModifierGroup "Size" created
+  ✅ ModifierGroup "Cooking Temp" created
+  ✅ ModifierGroup "Extra Toppings" created
+  ✅ ModifierGroup "Drink Extras" created
+   Created: 4, Skipped: 0
+
+── Modifier Options (M7) ──
+  ✅ ModifierOption "Size → Small" (UGX 0.00) created
+  ✅ ModifierOption "Size → Medium" (UGX 2500.00) created
+  ✅ ModifierOption "Size → Large" (UGX 5000.00) created
+  ✅ ModifierOption "Cooking Temp → Rare" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Medium Rare" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Medium" (UGX 0.00) created
+  ✅ ModifierOption "Cooking Temp → Well Done" (UGX 0.00) created
+  ✅ ModifierOption "Extra Toppings → Extra Cheese" (UGX 3000.00) created
+  ✅ ModifierOption "Extra Toppings → Mushrooms" (UGX 2500.00) created
+  ✅ ModifierOption "Extra Toppings → Pepperoni" (UGX 4000.00) created
+  ✅ ModifierOption "Extra Toppings → Olives" (UGX 2000.00) created
+  ✅ ModifierOption "Drink Extras → Extra Shot" (UGX 2500.00) created
+  ✅ ModifierOption "Drink Extras → Whipped Cream" (UGX 1500.00) created
+  ✅ ModifierOption "Drink Extras → Oat Milk" (UGX 2000.00) created
+   Created: 14, Skipped: 0
+
+── Item Modifier Assignments (M7) ──
+  ✅ "Beef Burger" ↔ "Size" assigned (sort=0)
+  ✅ "Beef Burger" ↔ "Cooking Temp" assigned (sort=1)
+  ✅ "Beef Burger" ↔ "Extra Toppings" assigned (sort=2)
+  ✅ "Grilled Chicken" ↔ "Size" assigned (sort=0)
+  ✅ "Margherita Pizza" ↔ "Size" assigned (sort=0)
+  ✅ "Margherita Pizza" ↔ "Extra Toppings" assigned (sort=1)
+  ✅ "Cola" ↔ "Size" assigned (sort=0)
+  ✅ "Orange Juice" ↔ "Size" assigned (sort=0)
+  ✅ "Espresso" ↔ "Drink Extras" assigned (sort=0)
+  ✅ "House Cocktail" ↔ "Drink Extras" assigned (sort=0)
+   Created: 10, Skipped: 0
+
+── Inventory Items (M8) ──
+  ✅ InventoryItem "Burger Bun" ($0.500/pc) created
+  ✅ InventoryItem "Beef Patty 200g" ($3.500/pc) created
+  ✅ InventoryItem "Iceberg Lettuce" ($0.100/leaf) created
+  ✅ InventoryItem "Tomato Slice" ($0.080/slice) created
+  ✅ InventoryItem "Burger Sauce" ($0.010/ml) created
+  ✅ InventoryItem "Chicken Breast 250g" ($4.000/pc) created
+  ✅ InventoryItem "Cooking Oil" ($0.005/ml) created
+  ✅ InventoryItem "Herb Seasoning" ($0.030/g) created
+  ✅ InventoryItem "Espresso Beans" ($0.040/g) created
+  ✅ InventoryItem "Fresh Milk" ($0.003/ml) created
+  ✅ InventoryItem "Base Spirit (Vodka)" ($0.060/ml) created
+  ✅ InventoryItem "Cocktail Mixer" ($0.015/ml) created
+  ✅ InventoryItem "Cocktail Garnish" ($0.200/pc) created
+  ✅ InventoryItem "Pizza Dough Ball" ($0.800/pc) created
+  ✅ InventoryItem "Mozzarella Cheese" ($0.012/g) created
+  ✅ InventoryItem "Tomato Sauce" ($0.008/ml) created
+  ✅ InventoryItem "Fresh Basil" ($0.050/leaf) created
+  ✅ InventoryItem "Fettuccine Pasta" ($0.006/g) created
+  ✅ InventoryItem "Alfredo Cream Sauce" ($0.020/ml) created
+  ✅ InventoryItem "Parmesan Cheese" ($0.025/g) created
+  ✅ InventoryItem "Cheese Slice" ($0.300/slice) created
+  ✅ InventoryItem "Atlantic Salmon Fillet" ($7.000/pc) created
+  ✅ InventoryItem "Lemon" ($0.150/pc) created
+  ✅ InventoryItem "Butter" ($0.008/g) created
+   Created: 24, Skipped: 0
+
+── Recipes (M8) ──
+  ✅ Recipe for "Beef Burger" created (5 ingredients)
+  ✅ Recipe for "Grilled Chicken" created (3 ingredients)
+  ✅ Recipe for "Espresso" created (1 ingredients)
+  ✅ Recipe for "House Cocktail" created (3 ingredients)
+  ✅ Recipe for "Margherita Pizza" created (4 ingredients)
+  ✅ Recipe for "Pasta Alfredo" created (3 ingredients)
+  ✅ Recipe for "Grilled Salmon" created (4 ingredients)
+  ✅ Recipe for "Caesar Salad" created (2 ingredients)
+  ✅ Recipe for "Garlic Bread" created (3 ingredients)
+  ✅ Recipe for "Chicken Wings" created (3 ingredients)
+  ✅ Modifier recipe "Beef Burger → Extra Cheese" created
+  ✅ Modifier recipe "Margherita Pizza → Extra Cheese" created
+   Created: 12, Skipped: 0
+
+── Stock Batches (M9) ──
+  ✅ StockBatch "CB-2025-001" (Chicken Breast 250g: 20.000 @ $3.800) created
+  ✅ StockBatch "CB-2025-002" (Chicken Breast 250g: 25.000 @ $4.000) created
+  ✅ StockBatch "CB-2025-003" (Chicken Breast 250g: 15.000 @ $4.200) created
+  ✅ StockBatch "FM-2025-001" (Fresh Milk: 5000.000 @ $0.003) created
+  ✅ StockBatch "FM-2025-002" (Fresh Milk: 5000.000 @ $0.003) created
+  ✅ StockBatch "FM-2025-003" (Fresh Milk: 8000.000 @ $0.004) created
+  ✅ StockBatch "VS-2025-001" (Base Spirit (Vodka): 3000.000 @ $0.058) created
+  ✅ StockBatch "VS-2025-002" (Base Spirit (Vodka): 2000.000 @ $0.062) created
+  ✅ StockBatch "BB-2025-001" (Burger Bun: 200.000 @ $0.480) created
+  ✅ StockBatch "BP-2025-001" (Beef Patty 200g: 80.000 @ $3.400) created
+  ✅ StockBatch "IL-2025-001" (Iceberg Lettuce: 150.000 @ $0.090) created
+  ✅ StockBatch "TS-2025-001" (Tomato Slice: 120.000 @ $0.075) created
+  ✅ StockBatch "BS-2025-001" (Burger Sauce: 3000.000 @ $0.009) created
+  ✅ StockBatch "CO-2025-001" (Cooking Oil: 5000.000 @ $0.004) created
+  ✅ StockBatch "HS-2025-001" (Herb Seasoning: 500.000 @ $0.028) created
+  ✅ StockBatch "EB-2025-001" (Espresso Beans: 2000.000 @ $0.038) created
+  ✅ StockBatch "CM-2025-001" (Cocktail Mixer: 5000.000 @ $0.014) created
+  ✅ StockBatch "CG-2025-001" (Cocktail Garnish: 80.000 @ $0.180) created
+  ✅ StockBatch "PD-2025-001" (Pizza Dough Ball: 40.000 @ $0.750) created
+  ✅ StockBatch "MC-2025-001" (Mozzarella Cheese: 3000.000 @ $0.011) created
+  ✅ StockBatch "TSC-2025-001" (Tomato Sauce: 5000.000 @ $0.007) created
+  ✅ StockBatch "FB-2025-001" (Fresh Basil: 80.000 @ $0.045) created
+  ✅ StockBatch "FP-2025-001" (Fettuccine Pasta: 5000.000 @ $0.005) created
+  ✅ StockBatch "AS-2025-001" (Alfredo Cream Sauce: 3000.000 @ $0.018) created
+  ✅ StockBatch "PC-2025-001" (Parmesan Cheese: 1000.000 @ $0.023) created
+  ✅ StockBatch "CS-2025-001" (Cheese Slice: 100.000 @ $0.280) created
+  ✅ StockBatch "SF-2025-001" (Atlantic Salmon Fillet: 15.000 @ $6.800) created
+  ✅ StockBatch "LM-2025-001" (Lemon: 60.000 @ $0.140) created
+  ✅ StockBatch "BT-2025-001" (Butter: 1000.000 @ $0.007) created
+   Created: 29, Skipped: 0
+
+── Orders (M10) ──
+  ⚠️  MenuItem "Grilled Chicken Breast" not found — skipping item
+  ✅ Order "ORD-000001" (DINE_IN, NEW) created with 1 items
+  ⚠️  MenuItem "Lemonade" not found — skipping item
+  ✅ Order "ORD-000002" (TAKEAWAY, SENT) created with 1 items
+  ⚠️  MenuItem "Iced Tea" not found — skipping item
+  ✅ Order "ORD-000003" (DINE_IN, IN_KITCHEN) created with 2 items
+  ⚠️  MenuItem "Tomato Soup" not found — skipping item
+  ✅ Order "ORD-000004" (DINE_IN, SERVED) created with 0 items
+  ⚠️  MenuItem "Pasta Carbonara" not found — skipping item
+  ✅ Order "ORD-000005" (TAKEAWAY, CLOSED) created with 1 items
+  ⚠️  MenuItem "Chocolate Lava Cake" not found — skipping item
+  ✅ Order "ORD-000006" (DINE_IN, VOIDED) created with 0 items
+   Created: 6, Skipped: 0
+
+── KDS Data (M11) ──
+  ✅ KdsSlaConfig "KITCHEN" created
+  ✅ KdsSlaConfig "BAR" created
+  ✅ KdsSlaConfig "COLD_KITCHEN" created
+  ✅ KdsSlaConfig "DESSERT" created
+  ✅ KDS ticket for "ORD-000002" station=KITCHEN created
+   Created: 5, Skipped: 0
+
+── Discounts (M12) ──
+  ✅ Discount FIXED/2000/APPROVED on "ORD-000001" created
+  ✅ Discount PERCENTAGE/25/PENDING on "ORD-000001" created
+  ✅ Discount FIXED/50000/REJECTED on "ORD-000001" created
+   Created: 3, Skipped: 0
+
+── Payments (M13) ──
+  ✅ Payment CASH/8.00/COMPLETED on "ORD-000004" created
+  ✅ Payment CARD/4.00/COMPLETED on "ORD-000004" created
+  ✅ PaymentIntent MTN/SUCCEEDED/12.00 on "ORD-000004" created
+  ✅ Payment MOMO/MANUAL_REFERENCE/5.00/UNVERIFIED on "ORD-000004" created
+   Created: 4, Skipped: 0
+
+── Shifts + Tills (M15) ──
+  ✅ Shift SHF-000001 (CLOSED) created
+  ✅ ShiftCloseSummary for SHF-000001 created
+  ✅ TillSession TILL-01 (RECONCILED) created
+  ✅ CashMovement OPENING_FLOAT/50000 created
+  ✅ CashMovement SAFE_DROP/30000 created
+  ✅ Shift SHF-000002 (OPEN) created
+  ✅ TillSession TILL-01 (OPEN) created
+  ✅ CashMovement OPENING_FLOAT/50000 (current) created
+   Created: 8, Skipped: 0
+
+── Reservations + Deposits (M16) ──
+  ✅ Reservation RES-000001 (PENDING) created
+  ✅ Reservation RES-000002 (CONFIRMED + deposit) created
+  ✅ Reservation RES-000003 (SEATED) created
+  ✅ Reservation RES-000004 (CANCELLED) created
+  ✅ Reservation RES-000005 (NO_SHOW) created
+   Created: 5, Skipped: 0
+
+── Events + Booking Portal + Ticketing (M17) ──
+  ✅ Event EVT-000001 (DRAFT) created
+  ✅ Event EVT-000002 (OPEN + ticket classes + bookings + tickets + check-in) created
+  ✅ Event EVT-000003 (CANCELLED) created
+   Created: 3, Skipped: 0
+
+── Anomaly Detection + Anti-Theft Signals (M18) ──
+  ✅ RiskThreshold "void_rate_pct" created
+  ✅ RiskThreshold "discount_limit_per_hour" created
+  ✅ RiskThreshold "cash_variance_limit" created
+  ✅ RiskThreshold "late_close_hours" created
+  ✅ RiskThreshold "refund_spike_per_hour" created
+  ✅ RiskThreshold "price_override_enabled" created
+  ✅ AnomalyRule "VOID-SPIKE-01" created
+  ✅ AnomalyRule "DISC-ABUSE-01" created
+  ✅ AnomalyRule "CASH-VAR-01" created
+  ✅ AnomalyRule "LATE-CLOSE-01" created
+  ✅ AnomalyRule "REFUND-SPIKE-01" created
+  ✅ Sample AnomalyEvent (VOID_SPIKE, OPEN) created
+   Created: 12, Skipped: 0
+
+── Operational Dashboards + KPI Streams (M19) ──
+  ✅ Sample KpiSnapshot (TODAY, BRANCH) created
+  ✅ Sample KpiSubscription (OWNER, ACTIVE) created
+   Created: 2, Skipped: 0
+
+── Reporting v1 + Exports (M20) ──
+  ✅ Sample ReportRun (DAILY_SALES, COMPLETED) created — cmyai1tia01lia9dnoc3rgbvz
+  ✅ Sample ExportArtifact (CSV, READY) created — cmyai1tic01lka9dnyambnh00
+   Created: 2, Skipped: 0
+
+── Documents + Uploads + Attachments (M22) ──
+  ✅ StorageProviderConfig (LOCAL) created
+  ✅ Document "Daily Receipt - 2026-03-30.pdf" created — cmyai1tio01loa9dnpynxn4xd
+  ✅ Document "Supplier Invoice INV-2026-0042.pdf" created — cmyai1tir01lqa9dn0av8v61j
+  ✅ Document "Service Agreement - Nimbus Ltd.docx" created — cmyai1tit01lsa9dn0wr83yz9
+   Created: 4, Skipped: 0
+
+── Employees + Contracts + HR Core (M23) ──
+  ✅ Position "HEAD-CHEF" created
+  ✅ Position "SOUS-CHEF" created
+  ✅ Position "LINE-COOK" created
+  ✅ Position "HEAD-WAITER" created
+  ✅ Position "WAITER" created
+  ✅ Position "BARTENDER" created
+  ✅ Position "CASHIER" created
+  ✅ Position "MANAGER" created
+  ✅ CompensationProfile "MONTHLY-SENIOR" created
+  ✅ CompensationProfile "MONTHLY-MID" created
+  ✅ CompensationProfile "MONTHLY-JUNIOR" created
+  ✅ CompensationProfile "DAILY-CASUAL" created
+  ✅ Employee "EMP-00001 — Alice Nakamya" created
+  ✅ Employee "EMP-00002 — Brian Okello" created
+  ✅ Employee "EMP-00003 — Cissy Apio" created
+  ✅ Employee "EMP-00004 — David Ssemakula" created
+  ✅ Contract "CTR-00001" created
+  ✅ Contract "CTR-00002" created
+  ✅ Contract "CTR-00003" created
+   Created: 19, Skipped: 0
+
+── Attendance + Leave + Shift Swaps (M24) ──
+  ✅ AttendancePolicy "Default Shift Policy" created
+  ✅ AttendanceRecord for "EMP-00001" on yesterday created
+  ✅ AttendanceRecord for "EMP-00002" on yesterday created
+  ✅ LeaveRequest (SICK) for "EMP-00003" created
+  ✅ ShiftSwapRequest "EMP-00001" ↔ "EMP-00002" created
+   Created: 5, Skipped: 0
+
+── Scheduling + Templates + Duty Roster (M25) ──
+  ✅ ShiftTemplate "WEEKDAY-AM" created
+  ✅ ShiftTemplate "WEEKDAY-PM" created
+  ✅ ShiftTemplate "WEEKEND-BRU" created
+  ✅ ShiftTemplate "EVENT-NIGHT" created
+  ✅ Schedule "Week 26 Draft" created
+  ✅ Schedule "Week 25 Published" created
+  ✅ CoverageRule "Kitchen Morning Coverage" created
+   Created: 7, Skipped: 0
+
+── Payroll Engine + Pay Runs + Payslips (M26) ──
+  ✅ PayComponent "BASIC-SAL" created
+  ✅ PayComponent "TRANSPORT" created
+  ✅ PayComponent "HOUSING" created
+  ✅ PayComponent "NSSF-EMP" created
+  ✅ PayComponent "PAYE" created
+  ✅ PayComponent "NSSF-ER" created
+  ✅ Demo PayrollAdjustment (BONUS) created
+   Created: 7, Skipped: 0
+
+── Staff Insights + Awards + Promotion Suggestions (M27) ──
+  ✅ StaffInsightSnapshot for EMP-00001 created
+  ✅ StaffAward (EMPLOYEE_OF_MONTH) for EMP-00001 created
+  ✅ PromotionSuggestion for EMP-00001 created
+   Created: 3, Skipped: 0
+
+── Accounting Foundation — COA + Cost Centers + Fiscal Periods (M28) ──
+  ✅ Account 1000 (Cash on Hand) created
+  ✅ Account 1010 (Bank Account) created
+  ✅ Account 1200 (Inventory) created
+  ✅ Account 1300 (Accounts Receivable) created
+  ✅ Account 2000 (Accounts Payable) created
+  ✅ Account 2100 (Deposit Liability) created
+  ✅ Account 2200 (Output Tax Payable) created
+  ✅ Account 2300 (Payroll Payable) created
+  ✅ Account 3000 (Owner Equity) created
+  ✅ Account 4000 (Sales Revenue) created
+  ✅ Account 5000 (Cost of Goods Sold) created
+  ✅ Account 5100 (Discounts Given) created
+  ✅ Account 5200 (Input Tax Recoverable) created
+  ✅ CostCenter CC-KITCHEN created
+  ✅ FiscalPeriod FY2026-Q4 created (OPEN)
+  ✅ PostingSourceMap ORDER_REVENUE created
+  ✅ PostingSourceMap PAYMENT_RECEIVED created
+  ✅ PostingSourceMap REFUND_ISSUED created
+  ✅ PostingSourceMap INVENTORY_PURCHASE created
+  ✅ PostingSourceMap PAYROLL_EXPENSE created
+  ✅ PostingSourceMap DEPOSIT_COLLECTED created
+  ✅ TaxLedgerConfig created
+   Created: 22, Skipped: 0
+
+── General Ledger + Journal Entries + Posting Engine (M29) ──
+  ✅ Journal "JNL-000001" (Opening Balance) created
+  ✅ PostingRun (ORDER_REVENUE / SUCCEEDED) created
+  ✅ PostingError (SEED_UNKNOWN_KEY / OPEN) created
+   Created: 3, Skipped: 0
+
+── Alerts + Digests + Owner Live Views (M40) ──
+  ✅ AlertChannel email-owner (EMAIL) created
+  ✅ AlertChannel sms-manager (SMS) created
+  ✅ AlertChannel slack-ops (SLACK) created
+  ✅ AlertRule low-stock-default (LOW_STOCK) created
+  ✅ AlertRule cash-variance-default (CASH_VARIANCE) created
+  ✅ AlertRule booking-reminder-24h (BOOKING_REMINDER) created
+  ✅ AlertRule billing-payment-failure-saas (BILLING_PAYMENT_FAILURE) created
+  ✅ AlertRule overdue-vendor-bill (OVERDUE_VENDOR_BILL) created
+  ✅ AlertRule shift-not-closed-16h (SHIFT_NOT_CLOSED) created
+  ✅ DigestSchedule daily-owner-summary (DAILY) created
+  ✅ AlertDelivery seed-m40-low-stock-sent (SENT) created
+  ✅ AlertDelivery seed-m40-cash-variance-retry (RETRY_SCHEDULED) created
+  ✅ AlertDelivery seed-m40-billing-failed (RETRY_EXHAUSTED) created
+  ✅ OwnerLiveEvent seed:bootstrap (INFO) created
+  ✅ OwnerLiveEvent seed:low-stock-demo (LOW_STOCK) created
+  ✅ OwnerLiveEvent seed:billing-past-due (BILLING_PAYMENT_FAILURE) created
+   Created: 16, Skipped: 0
+
+── Reliability: Idempotency + Sync Jobs + Conflicts (M41) ──
+  ✅ IdempotencyKey seed-m41-payment-intent-001 (SUCCEEDED) created
+  ✅ SyncJob seed-m41-cmid-success-001 (SUCCEEDED) created
+  ✅ SyncJob seed-m41-cmid-retry-001 (RETRYABLE) created
+  ✅ SyncJob seed-m41-cmid-conflict-001 (CONFLICT) created
+  ✅ SyncConflict for seed-m41-cmid-conflict-001 created
+   Created: 5, Skipped: 0
+
+── Control Plane: Feature Flags + Maintenance Windows + Training Mode (M42) ──
+  ✅ FeatureFlag alerts_owner_live_beta (ENABLED) created
+  ✅ FeatureFlag public_booking_beta (DISABLED) created
+  ✅ FeatureFlag franchise_analytics_beta (ENABLED) created
+  ✅ FeatureFlag training_mode_enabled (ENABLED) created
+  ✅ FeatureFlag maintenance_write_blocking_enabled (ENABLED) created
+  ✅ MaintenanceWindow m42-seed-quarterly-maintenance (SCHEDULED, ANNOUNCEMENT_ONLY) created
+  ✅ TrainingSession (seed COMPLETED) created
+  ✅ FlagAudit FLAG_ENABLED for alerts_owner_live_beta created
+   Created: 8, Skipped: 0
+
+── SeedHistory markers recorded ──
+
+🌱 Seed complete.
+
+loadmaster: #24327 `db-seed` passed in 14s (exit 0)
+loadmaster: #24328 `api-e2e` started
+FAIL test/l1-part0.e2e-spec.ts (8.406 s)
+  Part 0, the day tax: three tries to break it
+    ✕ refunds by rate: a dish given back the next day gives its tax back on that day, not on the sold day (404 ms)
+    ✕ bills kept from before: a refund of a bill whose tax was never kept gives no tax back (294 ms)
+    ✕ the cut-off hour: a refund at 02:30 belongs to the night before, and one still waiting gives nothing back (461 ms)
+  Part 0, the change log: three tries to break it
+    ○ skipped a new table: every table has the trigger, and one made without it is named
+    ○ skipped a bulk change: one statement over many rows writes a line for each, naming its record, and TRUNCATE writes one
+    ○ skipped a rollback: a change rolled back leaves no line, and the write after it leaves only its own
+
+  ● Part 0, the day tax: three tries to break it › refunds by rate: a dish given back the next day gives its tax back on that day, not on the sold day
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0"
+    Received: "18000"
+
+      85 |     const sold = await dayTax(x.v, x.manager, s.day);
+      86 |     expect(D(sold.std.tax).toFixed(0)).toBe(s.tax.toFixed(0));
+    > 87 |     expect(D(sold.std.taxGivenBack).toFixed(0)).toBe('0');
+         |                                                 ^
+      88 |     expect(D(sold.std.taxOwedNet).toFixed(0)).toBe(s.tax.toFixed(0));
+      89 |     const after = await dayTax(x.v, x.manager, nextDay(s.day));
+      90 |     expect(D(after.std.tax).toFixed(0)).toBe('0');
+
+      at Object.<anonymous> (l1-part0.e2e-spec.ts:87:49)
+
+  ● Part 0, the day tax: three tries to break it › bills kept from before: a refund of a bill whose tax was never kept gives no tax back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0"
+    Received: "-18000"
+
+      100 |     // Its sale is not in the day's tax, so its refund is not either: nothing goes below zero.
+      101 |     expect(D(day.body.tax).toFixed(0)).toBe('0');
+    > 102 |     expect(D(day.body.taxOwedNet).toFixed(0)).toBe('0');
+          |                                               ^
+      103 |     for (const r of day.body.byRate) expect(D(r.taxOwedNet).gte(0)).toBe(true);
+      104 |   });
+      105 |
+
+      at Object.<anonymous> (l1-part0.e2e-spec.ts:102:47)
+
+  ● Part 0, the day tax: three tries to break it › the cut-off hour: a refund at 02:30 belongs to the night before, and one still waiting gives nothing back
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "18000"
+    Received: "36000"
+
+      117 |     const day = await dayTax(x.v, x.manager, a.day);
+      118 |     expect(D(day.std.tax).toFixed(0)).toBe(a.tax.add(b.tax).toFixed(0));
+    > 119 |     expect(D(day.std.taxGivenBack).toFixed(0)).toBe(a.tax.toFixed(0));
+          |                                                ^
+      120 |     expect(D(day.std.taxOwedNet).toFixed(0)).toBe(b.tax.toFixed(0));
+      121 |     // Once it is completed, it gives back on the day it was completed.
+      122 |     await w.prisma.$executeRaw`UPDATE refunds SET status = 'COMPLETED' WHERE id = ${b.refundId}`;
+
+      at Object.<anonymous> (l1-part0.e2e-spec.ts:119:48)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 skipped, 6 total
+Snapshots:   0 total
+Time:        8.601 s
+Ran all test suites matching /l1-part0/i with tests matching "day tax".
+loadmaster: #24328 `api-e2e` failed in 9.6s (exit 1)

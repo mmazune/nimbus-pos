@@ -10,6 +10,9 @@ import { AuditService } from '../../common/audit';
 import { branchOrOrgScope } from '../../common/scope';
 import { clampTake } from '../../common/pagination';
 import { LedgerService } from '../ledger/ledger.service';
+import { postJournal } from '../books/journal-door';
+import { chartAccount, companyForDocument, homeCurrency, moneyPlaceFor } from '../books/accounts';
+import { refused } from '../books/refusal';
 import { Prisma, InvoiceStatus, ArCreditNoteStatus } from '@prisma/client';
 import { CreateCustomerAccountDto } from './dto/create-customer-account.dto';
 import { CreateInvoiceDto } from './dto/create-invoice.dto';
@@ -517,27 +520,34 @@ export class AccountsReceivableService {
       return rcp;
     });
 
-    // Post to GL through the posting engine
+    // L1 part 4 (L1-D10): the journal is written by the one door, and the receipt is marked
+    // POSTED in the same transaction as its journal. A receipt never stands POSTED with no
+    // journal behind it: a refused posting leaves it PENDING.
     let journalEntryId: string | null = null;
     try {
-      journalEntryId = await this.postReceiptToGL({
-        orgId,
-        branchId,
-        userId,
-        receiptId: receipt.id,
-        receiptNumber,
-        amount: totalReceipt,
-        debitAccountId: dto.debitAccountId,
-        arAccountId: dto.arAccountId,
-      });
-
-      await this.prisma.arReceipt.update({
-        where: { id: receipt.id },
-        data: {
-          status: 'POSTED',
-          journalEntryId,
-        },
-      });
+      journalEntryId = await refused(() =>
+        this.prisma.$transaction(async (tx) => {
+          const id = await this.postReceiptToGL(tx, {
+            orgId,
+            branchId,
+            userId,
+            receiptId: receipt.id,
+            receiptNumber,
+            amount: totalReceipt,
+            currency,
+            date: receipt.receiptDate.toISOString().slice(0, 10),
+            method: dto.paymentMethod,
+            customerAccountId: dto.customerAccountId,
+            debitAccountId: dto.debitAccountId,
+            arAccountId: dto.arAccountId,
+          });
+          await tx.arReceipt.update({
+            where: { id: receipt.id },
+            data: { status: 'POSTED', journalEntryId: id },
+          });
+          return id;
+        }),
+      );
     } catch (glErr: any) {
       await this.audit.log({
         action: 'AR_RECEIPT_GL_POSTING_FAILED',
@@ -588,68 +598,65 @@ export class AccountsReceivableService {
     return result;
   }
 
-  private async postReceiptToGL(params: {
-    orgId: string;
-    branchId?: string;
-    userId: string;
-    receiptId: string;
-    receiptNumber: string;
-    amount: Prisma.Decimal;
-    debitAccountId?: string;
-    arAccountId?: string;
-  }): Promise<string | null> {
-    const {
-      orgId,
-      branchId,
-      userId,
-      receiptId,
-      receiptNumber,
-      amount,
-      debitAccountId,
-      arAccountId,
-    } = params;
-
-    // Both accounts must be provided for GL posting
-    if (!debitAccountId || !arAccountId) {
-      return null;
+  /**
+   * L1 part 4: a customer's receipt posts through the one door, inside the caller's transaction
+   * (P-22b: Dr the money place by method; Cr 1310 Customers who pay later, the customer named as
+   * the party). Accounts named by the caller are used when given; the database refuses one that
+   * is not of this company (G-4). Never "posted with nothing behind it". Returns the entry's id.
+   */
+  private async postReceiptToGL(
+    tx: Prisma.TransactionClient,
+    params: {
+      orgId: string;
+      branchId?: string;
+      userId: string;
+      receiptId: string;
+      receiptNumber: string;
+      amount: Prisma.Decimal;
+      currency: string;
+      date: string;
+      method?: string;
+      customerAccountId: string;
+      debitAccountId?: string;
+      arAccountId?: string;
+    },
+  ): Promise<string> {
+    const { orgId, branchId, userId, receiptId, receiptNumber, amount } = params;
+    const le = await companyForDocument(tx, orgId, branchId);
+    const home = await homeCurrency(tx, le);
+    if (params.currency !== home) {
+      throw new Error(`A receipt in ${params.currency} waits for its rate: the books of this company are in ${home}`);
     }
-
-    // Validate both accounts exist and are active
-    const accts = await this.prisma.account.findMany({
-      where: { id: { in: [debitAccountId, arAccountId] }, orgId, status: 'ACTIVE' },
-      select: { id: true },
-    });
-    if (accts.length !== 2) {
-      return null;
-    }
-
-    const journal = await this.ledger.createJournal({
+    const place = await moneyPlaceFor(tx, le, params.method);
+    const debitAccountId = params.debitAccountId || place.accountId;
+    const arAccountId = params.arAccountId || (await chartAccount(tx, le, '1310'));
+    const { entry } = await postJournal(tx, {
       orgId,
-      branchId,
-      userId,
-      dto: {
-        journalDate: new Date().toISOString().split('T')[0],
-        sourceKey: 'AR_RECEIPT',
-        sourceDocumentId: receiptId,
-        description: `AR Receipt ${receiptNumber}`,
-        lines: [
-          {
-            accountId: debitAccountId,
-            direction: 'DEBIT',
-            amount: amount.toString(),
-            description: `Cash received — ${receiptNumber}`,
-          },
-          {
-            accountId: arAccountId,
-            direction: 'CREDIT',
-            amount: amount.toString(),
-            description: `AR cleared — ${receiptNumber}`,
-          },
-        ],
-      },
+      legalEntityId: le,
+      branchId: branchId ?? null,
+      date: params.date,
+      words: `Customer paid, ${receiptNumber}`,
+      reference: receiptNumber,
+      paper: { type: 'AR_RECEIPT', id: receiptId },
+      eventKey: `AR_RECEIPT:${receiptId}`,
+      ruleKey: 'P-22b',
+      byHand: false,
+      makerId: userId,
+      kind: 'EVENT',
+      currencyCode: home,
+      lines: [
+        { accountId: debitAccountId, direction: 'DEBIT', amount, description: `Money in, ${receiptNumber}` },
+        {
+          accountId: arAccountId,
+          direction: 'CREDIT',
+          amount,
+          partyType: 'CUSTOMER',
+          partyId: params.customerAccountId,
+          description: `The customer's debt cleared, ${receiptNumber}`,
+        },
+      ],
     });
-
-    return journal.id;
+    return entry.id;
   }
 
   // ───────────────────────────────────────────

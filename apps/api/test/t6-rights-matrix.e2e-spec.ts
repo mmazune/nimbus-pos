@@ -120,10 +120,15 @@ describe('The seed matches rights.ts', () => {
   });
 
   it('R14 line 1: the manager holds every right except pos:hr:compensation:read', () => {
+    // L1 part 7 (L1-D11): the books are written by the accountant only. Those keys say so in
+    // their ruling in rights.ts, and are the one written exception to R14 besides pay.
+    const books = new Set(RIGHTS.filter((r) => r.ruling?.startsWith('L1 part 7')).map((r) => r.key));
     const missing = [...rows].filter(
-      (k) => !(actual.get(k) ?? []).includes('Manager') && !NOT_ROLE_RIGHTS.includes(k),
+      (k) => !(actual.get(k) ?? []).includes('Manager') && !NOT_ROLE_RIGHTS.includes(k) && !books.has(k),
     );
     expect(missing).toEqual(['pos:hr:compensation:read']);
+    // And none of those is held by the manager either.
+    for (const k of books) expect([k, (actual.get(k) ?? []).includes('Manager')]).toEqual([k, false]);
   });
 
   it('R14 line 2: waiter, cashier and supervisor hold no accounting, finance, procurement or payroll right', () => {

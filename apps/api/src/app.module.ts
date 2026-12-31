@@ -43,6 +43,7 @@ import { WorkforceModule } from './modules/workforce/workforce.module';
 import { PayrollModule } from './modules/payroll/payroll.module';
 import { AccountingModule } from './modules/accounting/accounting.module';
 import { LedgerModule } from './modules/ledger/ledger.module';
+import { BooksModule } from './modules/books/books.module';
 import { AccountsPayableModule } from './modules/accounts-payable/accounts-payable.module';
 import { AccountsReceivableModule } from './modules/accounts-receivable/accounts-receivable.module';
 import { BankRecModule } from './modules/bank-rec/bank-rec.module';
@@ -110,6 +111,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     PayrollModule,
     AccountingModule,
     LedgerModule,
+    BooksModule,
     AccountsPayableModule,
     AccountsReceivableModule,
     BankRecModule,

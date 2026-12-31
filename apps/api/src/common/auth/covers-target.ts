@@ -25,6 +25,12 @@ export async function assertActorCoversTarget(
     rightsHere(db, actorId, ctx),
     rightsHere(db, targetUserId, ctx),
   ]);
+  // L1-D25: the Owner covers every account here. Before L1 he held every right, so this check
+  // let him through by his rights; L1 part 7 keeps the books' writing keys for the Accountant
+  // alone, and without this nobody could open an Accountant's account (the till is the only path:
+  // the mailer is not built). The rule it guards (a Manager typing a password for an account that
+  // holds more than he does) is unchanged.
+  if (actor.jobRoles.includes('OWNER')) return;
   const wanted = new Set(target.permissions);
   if (extraRoleIds.length) {
     const rps = await db.rolePermission.findMany({

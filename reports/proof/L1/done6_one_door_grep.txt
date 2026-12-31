@@ -1,0 +1,9 @@
+$ git grep -n -E 'journalEntry\.(create|createMany|upsert)\(|INSERT INTO "?journal_entries' -- apps packages ':!*.spec.ts' ':!apps/api/test/**' ':!packages/db/prisma/migrations/**'   (at e289d1b9)
+apps/api/src/modules/books/journal-door.ts:109:  return tx.journalEntry.create({
+
+At the base dca8f0d9 the same search found:
+dca8f0d9:apps/api/src/modules/ledger/ledger.service.ts:116:    const journal = await this.prisma.journalEntry.create({
+dca8f0d9:apps/api/src/modules/ledger/ledger.service.ts:295:      const reversal = await tx.journalEntry.create({
+dca8f0d9:apps/api/src/modules/ledger/ledger.service.ts:432:      const journal = await this.prisma.journalEntry.create({
+dca8f0d9:packages/db/prisma/seed.ts:5600:    const journal = await prisma.journalEntry.create({
+dca8f0d9:packages/db/prisma/seed.ts:5646:    const journalForRun = await prisma.journalEntry.create({

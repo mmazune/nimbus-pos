@@ -5,6 +5,7 @@
 // numbers run without a gap. Fictional cast and suppliers only.
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, orderWith, P, Venue } from './support/t13-helpers';
+import { companyIdOf } from '../src/common/money/bill-store';
 
 jest.setTimeout(300000);
 
@@ -12,6 +13,7 @@ let w: T2World;
 let v: Venue;
 let manager: P;
 let keeper: P;
+let accountant: P;
 let mainStoreId: string;
 let pointStoreId: string;
 let flour: string;
@@ -23,6 +25,8 @@ beforeAll(async () => {
   v = await freshVenue(w, 'Numbers');
   manager = await v.person('Manager', 'Mercy');
   keeper = await v.person('Stock Manager', 'Owen');
+  // L1 part 7: the books are written by the accountant.
+  accountant = await v.person('Accountant', 'Irene');
   const f = await http()
     .post('/api/inventory/items')
     .set(v.as(manager.token))
@@ -68,18 +72,19 @@ async function fifty(
 
 describe('No number clashes anywhere', () => {
   it('50 ledger entries at once', async () => {
-    const cash = await w.prisma.account.findUniqueOrThrow({
-      where: { orgId_code: { orgId: w.orgId, code: '1000' } },
+    // L1: a hand entry touches only accounts open to hands (G-4); P-90's own example pair.
+    const cash = await w.prisma.account.findFirstOrThrow({
+      where: { orgId: w.orgId, legalEntityId: companyIdOf(w.orgId), code: '6830' },
     });
-    const revenue = await w.prisma.account.findUniqueOrThrow({
-      where: { orgId_code: { orgId: w.orgId, code: '4000' } },
+    const revenue = await w.prisma.account.findFirstOrThrow({
+      where: { orgId: w.orgId, legalEntityId: companyIdOf(w.orgId), code: '6820' },
     });
     await fifty(
       'journals',
       () =>
         http()
           .post('/api/accounting/journals')
-          .set(v.as(manager.token))
+          .set(v.as(accountant.token))
           .send({
             journalDate: '2026-12-01',
             reference: `T13 ${w.run}`,

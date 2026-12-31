@@ -1,0 +1,72 @@
+L1 Done-when 7 — test/l1-perf.e2e-spec.ts (L1_PERF=1), run #24385 on nimbus_event_l1_p6, 2026-12-30T20:36:27Z, commit 8bb7d04a + the perf spec
+PASS test/l1-perf.e2e-spec.ts (650.977 s)
+Tests:       1 passed, 1 total
+    L1 Done-when 7: {
+      "lines": 300000,
+      "entries": 30000,
+      "busyAccountLines": 31390,
+      "keptBalanceRows": 211914,
+      "loadSeconds": 636,
+      "oneAccountFirstPage": {
+        "median": 142,
+        "slowest": 336,
+        "all": [
+          104,
+          105,
+          105,
+          142,
+          221,
+          223,
+          336
+        ]
+      },
+      "oneAccountLastPage": {
+        "median": 228,
+        "slowest": 257,
+        "all": [
+          204,
+          221,
+          224,
+          228,
+          236,
+          247,
+          257
+        ]
+      },
+      "trialBalance": {
+        "median": 78,
+        "slowest": 403,
+        "all": [
+          64,
+          65,
+          76,
+          78,
+          81,
+          272,
+          403
+        ]
+      },
+      "trialBalanceOneSection": {
+        "median": 49,
+        "slowest": 79,
+        "all": [
+          44,
+          45,
+          47,
+          49,
+          56,
+          70,
+          79
+        ]
+      },
+      "trialBalanceLevel": true,
+      "machine": {
+        "cpus": 10,
+        "model": "Apple M5",
+        "loadavg": [
+          "6.56",
+          "6.55",
+          "7.32"
+        ],
+        "freeMemGB": "0.1"
+      }
