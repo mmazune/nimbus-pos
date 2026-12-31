@@ -338,11 +338,6 @@ export class ApprovalRequestsService {
         const u = await tx.user.findUnique({
           where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
           include: {
-            userRoles: {
-              include: {
-                role: { include: { rolePermissions: { include: { permission: true } } } },
-              },
-            },
             memberships: {
               where: { branchId: ctx.branchId, status: 'ACTIVE' },
               select: { id: true },
@@ -375,18 +370,8 @@ export class ApprovalRequestsService {
         return u!;
       },
     );
-    const perms = [
-      ...new Set(
-        approver!.userRoles
-          // Only roles that apply here (no org/branch on the role = everywhere).
-          .filter(
-            (ur) =>
-              (!ur.orgId || ur.orgId === ctx.organizationId) &&
-              (!ur.branchId || ur.branchId === ctx.branchId),
-          )
-          .flatMap((ur) => ur.role.rolePermissions.map((rp) => rp.permission.action)),
-      ),
-    ];
+    // T19-D3: the PIN's owner's rights here, from the one resolver (extras, stand-ins, removals).
+    const perms = (await rightsHere(this.prisma, approver!.id, ctx)).permissions;
     return this.answer(ctx, id, approver!.id, perms, decision, 'PIN_ON_DEVICE', note);
   }
 

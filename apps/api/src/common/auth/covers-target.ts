@@ -1,11 +1,8 @@
 import { ForbiddenException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { rightsHere } from './rights-here';
+import { rightsHere, RightsDb } from './rights-here';
 
-type Db = {
-  userRole: Prisma.TransactionClient['userRole'];
-  rolePermission: Prisma.TransactionClient['rolePermission'];
-};
+type Db = RightsDb & { rolePermission: Prisma.TransactionClient['rolePermission'] };
 
 /**
  * T15 2b(c): a password is set on a venue till only by someone who already holds every right the
