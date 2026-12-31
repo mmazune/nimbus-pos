@@ -9,7 +9,9 @@ import { recalcBill } from '../../common/money/bill-store';
 
 // T16A: the bill is worked out by the one bill function (proved in bill.spec and the e2e); here
 // only that the service asks it, in the same transaction, is checked.
-jest.mock('../../common/money/bill-store', () => ({ recalcBill: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../common/money/bill-store', () => ({
+  recalcBill: jest.fn().mockResolvedValue(undefined),
+}));
 import {
   NotFoundException,
   ConflictException,
@@ -52,9 +54,14 @@ describe('DiscountsService', () => {
       user: {
         findUnique: jest.fn(),
       },
+      // T19 part 4: the one resolver reads who asks (no rights here: not a supervisor's limit)
+      membership: { findUnique: jest.fn().mockResolvedValue(null) },
+      employee: { findUnique: jest.fn().mockResolvedValue(null) },
       // T16A part 3: the lines on the bill when the discount is asked (one line of 50,000)
       orderItem: {
-        findMany: jest.fn().mockResolvedValue([{ id: 'line-1', subtotal: new Decimal(50000), metadata: null }]),
+        findMany: jest
+          .fn()
+          .mockResolvedValue([{ id: 'line-1', subtotal: new Decimal(50000), metadata: null }]),
       },
       discountLine: { createMany: jest.fn().mockResolvedValue({ count: 1 }) },
       $queryRaw: jest.fn().mockResolvedValue([]),
@@ -62,7 +69,7 @@ describe('DiscountsService', () => {
     prisma.discount.update.mockResolvedValue({});
     prisma.$transaction = jest.fn((fn: any) => fn(prisma));
     (recalcBill as jest.Mock).mockClear();
-    audit ={ log: jest.fn().mockResolvedValue(undefined) };
+    audit = { log: jest.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

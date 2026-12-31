@@ -443,7 +443,7 @@ export class ApprovalRequestsService {
         code: 'ASK_CHANGED',
         message: 'The amount is not the one asked',
       });
-    const who = await this.whoMayAnswer(ctx, req, approverId);
+    const who = await this.whoMayAnswer(ctx, req, approverId, via === 'PIN_ON_DEVICE');
     const effect = this.effects.get(req.kind);
     if (!effect) throw new ConflictException(`No engine answers ${req.kind} requests`);
 
@@ -583,7 +583,7 @@ export class ApprovalRequestsService {
    * a supervisor who holds a till (S-16) for an ask made since she took it. The owner is on
    * shift wherever he is (RS5).
    */
-  private async whoMayAnswer(ctx: Ctx, req: ApprovalRequest, approverId: string) {
+  private async whoMayAnswer(ctx: Ctx, req: ApprovalRequest, approverId: string, pinHere = false) {
     const here = await rightsHere(this.prisma, approverId, ctx);
     const level = bestLevel(here.jobRoles);
     if (await this.standInPair(ctx, approverId, req.requestedById))
@@ -598,7 +598,9 @@ export class ApprovalRequestsService {
         message: 'This ask was handed to you: someone else answers it',
       });
     if (TILL_KINDS.includes(req.kind) && level !== 0) {
-      if (!(await onShift(this.prisma, ctx, approverId)))
+      // T19-D32: a PIN typed on this branch's terminal, at the asker's side, is the person here
+      // now (RS46: active at that branch); the PIN is matched in this branch only.
+      if (!pinHere && !(await onShift(this.prisma, ctx, approverId)))
         throw new ForbiddenException({
           code: 'NOT_ON_SHIFT',
           message: 'Only someone on shift here answers this (T19 part 5)',

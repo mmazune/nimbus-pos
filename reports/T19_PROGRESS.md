@@ -9,8 +9,14 @@ Model: Opus 5.5 (claude-opus-5-5). Branch `t19/rights` from `708e0bdd`.
 | Preflight | T17 report present; demo copy `nimbus_event_t19_democopy` loaded at `708e0bdd`; baseline e2e run from a checkout of the base commit | `proof/T19/baseline_e2e.txt` |
 | Part 0 a–e | red at base (9 of 9 failed, each for its own reason), green on T19 (9 of 9) | `proof/T19/part0_red.txt`, `part0_green.txt`, `part0a_saturdays_{red,green}.json` |
 | Records for parts 1–6 | schema and migrations written (roles a business owns, roles with dates, extras and removals, stand-ins, limits used, drawer counts, the rights log) | migrations `20270101*` |
-| Part 0: T17's five places attacked | next | |
-| Parts 1–9 | next | |
+| Part 0: T17's five places attacked | done: 15 attacks, three per place, all held | `proof/T19/part0_attacks.txt` |
+| Part 1: one resolver | done: `rightsHere`, read by JwtStrategy on every request | `test/t19-part1*`, roles table |
+| Parts 2–9 | done: grants and removals, stand-ins, limits, one way to ask, the drawer, stop, May I, open tonight | `t19-real-case`, `t19-checks`, `t19-roles-table`, `t19-no-pay` |
+| Done-when 1 | three runs in a row green | `proof/T19/dw1_real_case_3runs.txt` |
+| Done-when 3 and 8 red | ten planted faults, 9 tests red (every Done-when 3 check, and the walk) | `proof/T19/dw3_dw8_red.txt`, `dw8_walk_red.txt` |
+| Done-when 9 | empty database 106 migrations; demo copy 6 T19 migrations | `proof/T19/dw9_empty_db.txt`, `dw9_demo_copy.txt` |
+| Full e2e, first run | 1,747 passed, 7 failed in 5 suites; fixed as T19-D29 to D31 | commit `ea316917` |
+| Full e2e, both orders; browser; verify | see `reports/T19_REPORT.md` | |
 
 ## Decisions taken
 
@@ -41,6 +47,7 @@ T19-D1 to T19-D6 are in `reports/T19_READ_BACK.md`. Since then:
 - **T19-D29.** Found by the full run: an onboarding invitation is pinned to the business's first branch, which need not be the inviter's. Under D8 the inviter held nothing there, so every invitation by a manager of another branch was refused (`TARGET_HOLDS_MORE_RIGHTS`). `covers-target` now reads the actor's rights at every branch of the business where they are an active member, and the target's at the branch the account is for.
 - **T19-D30.** Found by the full run: T17's nightly comparison set the figure of sales charged (which, by 0a, counts the open bills of a day still open) against the day-tax (paid bills only, D9), and summed every row of the day's tax although that figure is paid-only. It now compares the day-tax with the figure less "not paid yet", sums a paid-only term's paid rows, and does not hold a paid-only term against a kept total it never reads.
 - **T19-D31.** T17's register test changes in two places, both by 0a: the day-tax equals sales charged less what is not paid yet; and a day closed with a bill still open moves the figures that counted it, each of which is told (T17-D24), while nothing paid moves. t16a's change-log test reads the one named list (0d) as l1-part0 already did.
+- **T19-D32.** Found by the browser run (t8 till: the second supervisor signs a till difference with her PIN on the cashier's terminal). A PIN typed on this branch's terminal, beside the person who asked, is that person here now (RS46: active at that branch), so the on-shift check of D17 is met by the PIN itself. The PIN is matched in this branch only, five tries per ask and per device as before. From Approvals the check stands. Seen red with the line taken out (`proof/T19/d32_red.txt`), green after (`d32_green.txt`).
 - **T19-D28.** The full e2e of b8091a85 was started while later parts were being written in the same folder, and compiled half-written files: its output is void and is not a proof. Full runs are made only on a committed tree.
 
 ## Left out, and why

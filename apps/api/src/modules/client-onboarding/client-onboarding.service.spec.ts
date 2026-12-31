@@ -6,6 +6,19 @@ import { AuditService } from '../../common/audit/audit.service';
 import { BillingService } from '../billing/billing.service';
 import { OutboxService } from '../outbox/outbox.service';
 
+// T19 part 1 and 0e: the one resolver is tested by its own e2e (t19-*). Here the actor and the
+// invitee hold nothing the role's own rights (none in these tests) do not cover.
+jest.mock('../../common/auth/rights-here', () => ({
+  ...jest.requireActual('../../common/auth/rights-here'),
+  rightsHere: jest.fn(async () => ({
+    permissions: [],
+    jobRoles: ['OWNER'],
+    roles: [],
+    sources: [],
+    removed: [],
+  })),
+}));
+
 const ORG = 'org-1';
 const USER = 'user-1';
 
@@ -17,6 +30,8 @@ function makePrisma() {
       findFirst: jest.fn(),
       findUnique: jest.fn(),
       create: jest.fn(),
+      // T19-D29: the inviter's branches in this business
+      findMany: jest.fn().mockResolvedValue([]),
     },
     onboardingProgress: {
       findUnique: jest.fn(),
@@ -29,7 +44,10 @@ function makePrisma() {
     subscription: { findUnique: jest.fn().mockResolvedValue(null) },
     user: { findUnique: jest.fn(), create: jest.fn() },
     // The actor in these tests is the owner: covers-target lets the owner through (L1-D25).
-    userRole: { create: jest.fn(), findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]) },
+    userRole: {
+      create: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]),
+    },
     rolePermission: { findMany: jest.fn().mockResolvedValue([]) },
     role: { findFirst: jest.fn() },
     invitation: {
@@ -85,7 +103,10 @@ describe('ClientOnboardingService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: AuditService, useValue: audit },
         { provide: BillingService, useValue: billing },
-        { provide: OutboxService, useValue: { write: jest.fn(), drop: jest.fn(), linker: jest.fn() } },
+        {
+          provide: OutboxService,
+          useValue: { write: jest.fn(), drop: jest.fn(), linker: jest.fn() },
+        },
       ],
     }).compile();
 

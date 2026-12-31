@@ -261,6 +261,36 @@ describe('Done-when 3: every check of 04, each on its own case', () => {
   });
 });
 
+describe('T19-D32: a PIN typed at the asker’s terminal is the person here', () => {
+  it('a supervisor with no shift and no live sign-in answers a till ask by PIN on the asking device', async () => {
+    await openShifts(w, v, [waiter2]);
+    const dish = await v.item('Pin here fish', 12000);
+    const t = await v.table('PINHERE');
+    const o = await orderWith(w, v, waiter2, t.id, [[dish.id, 1]]);
+    const askOf = async (line: string) =>
+      (
+        await http()
+          .post(`/api/pos/orders/${o.orderId}/items/${line}/void-request`)
+          .set(v.as(waiter2.token))
+          .send({ reason: 'GUEST_CHANGED_MIND', wasMade: false })
+      ).body.id as string;
+    const pin = await v.pinFor(su1, manager);
+    // su1 has no shift, no clock-in, and her sign-in was last used an hour ago.
+    await w.prisma.session.updateMany({
+      where: { userId: su1.userId },
+      data: { lastActivityAt: new Date(Date.now() - H) },
+    });
+    const id = await askOf(o.lineIds[0]);
+    const byPin = await http()
+      .post(`/api/approval-requests/${id}/pin`)
+      .set(v.as(waiter2.token))
+      .send({ pin, decision: 'APPROVE' });
+    expect([200, 201]).toContain(byPin.status);
+    const req = await w.prisma.approvalRequest.findUniqueOrThrow({ where: { id } });
+    expect([req.status, req.decidedById]).toEqual(['APPROVED', su1.userId]);
+  });
+});
+
 describe('Done-when 4: limits add up', () => {
   it('ten acts of 15,000 at once against a limit of 100,000: six pass', async () => {
     await openShifts(w, v, [waiter]);

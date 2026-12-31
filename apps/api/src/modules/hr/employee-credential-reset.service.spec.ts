@@ -5,6 +5,19 @@ import { PrismaService } from '../../common/prisma';
 import { PasswordLifecycleService } from '../auth/password-lifecycle.service';
 import { OutboxService } from '../outbox/outbox.service';
 
+// T19 part 1 and 0e: the one resolver is tested by its own e2e (t19-*); here the actor covers
+// the employee.
+jest.mock('../../common/auth/rights-here', () => ({
+  ...jest.requireActual('../../common/auth/rights-here'),
+  rightsHere: jest.fn(async () => ({
+    permissions: [],
+    jobRoles: ['OWNER'],
+    roles: [],
+    sources: [],
+    removed: [],
+  })),
+}));
+
 describe('EmployeeCredentialResetService', () => {
   let service: EmployeeCredentialResetService;
 
@@ -12,8 +25,11 @@ describe('EmployeeCredentialResetService', () => {
     employee: { findUnique: jest.fn() },
     user: { findUnique: jest.fn() },
     // T17 part 3: covers-target runs at trigger too; the manager here covers the employee.
-    userRole: { findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]) },
+    userRole: {
+      findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]),
+    },
     rolePermission: { findMany: jest.fn().mockResolvedValue([]) },
+    membership: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const mockPasswordLifecycle = {
     adminForceReset: jest.fn(),

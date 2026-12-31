@@ -1,8 +1,21 @@
-loadmaster: #24934 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #24926 `test` for 6m07s (usually 6m00s)
-qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
-qrun: queued, 1 ahead, ~4 min (waiting 2m00s)
-loadmaster: #24934 `api-e2e` started after waiting 2m04s
-[31m[Nest] 44750  - [39m31/12/2026, 11:55:04 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+loadmaster: #24951 `api-e2e` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use); running: #24941 `test` for 2m35s (usually 9m16s)
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 2m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 3m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 4m00s)
+loadmaster: #24951 `api-e2e` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #24951 `api-e2e` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-e2e` again from /Users/mosesmazune/Code/nimbus-t19 within 120s: it resumes its place in line
+qrun: queued, 1 ahead, ~4 min (waiting 5m00s)
+loadmaster: #24951 `api-e2e` resumed its place in line
+loadmaster: #24951 `api-e2e` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #24942 `test` for 54s (usually 6m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 6m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 7m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 8m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 9m00s)
+loadmaster: #24951 `api-e2e` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #24951 `api-e2e` started after waiting 4m11s
+[31m[Nest] 93821  - [39m01/01/2027, 12:22:02 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `tx.payment.create()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:418:38
 
@@ -29,15 +42,15 @@ ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(Postgr
     at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:418:21)
     at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
     at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:113:23)
-PASS test/quick-sale.e2e-spec.ts (16.971 s)
+PASS test/quick-sale.e2e-spec.ts (11.157 s)
   ● Console
 
     console.log
-      e2e database: nimbus_event_t19_full port 5432
+      e2e database: nimbus_event_t19_full2 port 5432
 
       at Object.<anonymous> (quick-sale.e2e-spec.ts:151:13)
 
-[31m[Nest] 44750  - [39m31/12/2026, 11:55:51 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+[31m[Nest] 93821  - [39m01/01/2027, 12:22:26 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `tx.payment.create()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:418:38
 
@@ -62,40 +75,40 @@ Unique constraint failed on the fields: (`terminal_id`)
     at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:418:21)
     at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
     at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:113:23)
-PASS test/quick-sale.h1f.e2e-spec.ts (42.259 s)
+PASS test/quick-sale.h1f.e2e-spec.ts (20.318 s)
   ● Console
 
     console.log
-      H1F allocator plan: Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read 1; 0.089 ms
+      H1F allocator plan: Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read 1; 0.02 ms
 
       at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:237:15)
 
     console.log
-      H1F allocator run 1: 200 sales, lock hold ms p50 22.7 p95 54.1 max 179.4; non-200 0; load 6.66 6.76 10.44
+      H1F allocator run 1: 200 sales, lock hold ms p50 15.9 p95 27.0 max 39.4; non-200 0; load 6.70 6.11 6.83
 
       at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
     console.log
-      H1F allocator run 2: 200 sales, lock hold ms p50 28.1 p95 55.2 max 185.4; non-200 0; load 6.60 6.75 10.41
+      H1F allocator run 2: 200 sales, lock hold ms p50 15.2 p95 22.1 max 34.5; non-200 0; load 6.48 6.08 6.81
 
       at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
     console.log
-      H1F allocator run 3: 200 sales, lock hold ms p50 31.4 p95 51.5 max 102.6; non-200 0; load 6.89 6.80 10.39
+      H1F allocator run 3: 200 sales, lock hold ms p50 13.6 p95 19.8 max 25.3; non-200 0; load 6.48 6.08 6.81
 
       at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
     console.log
-      H1F allocator run 4: 200 sales, lock hold ms p50 28.5 p95 47.6 max 84.6; non-200 0; load 8.90 7.22 10.52
+      H1F allocator run 4: 200 sales, lock hold ms p50 14.2 p95 24.5 max 250.1; non-200 0; load 6.28 6.04 6.79
 
       at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
     console.log
-      H1F allocator run 5: 200 sales, lock hold ms p50 35.6 p95 57.9 max 88.7; non-200 0; load 9.09 7.31 10.51
+      H1F allocator run 5: 200 sales, lock hold ms p50 13.1 p95 19.0 max 23.9; non-200 0; load 5.86 5.96 6.76
 
       at Object.<anonymous> (quick-sale.h1f.e2e-spec.ts:301:17)
 
-[31m[Nest] 44750  - [39m31/12/2026, 11:55:55 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+[31m[Nest] 93821  - [39m01/01/2027, 12:22:28 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `tx.payment.create()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:418:38
 
@@ -120,8 +133,8 @@ Unique constraint failed on the fields: (`auth_code`)
     at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:418:21)
     at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
     at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:113:23)
-[31m[Nest] 44750  - [39m31/12/2026, 11:56:12 pm [31m  ERROR[39m [38;5;3m[QuickSaleService] [39m[31mORDER_QUICK_SALE audit write failed {"orderId":"cmyc1ncdn0b8da270osy587ct","orderNumber":"ORD-000013","clientSaleId":"r1fail-fef2d7","branchId":"cmyc1mxlf09asa270nhwk960m","tillCode":"DRK-03","error":"PrismaClientUnknownRequestError","reason":"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"P0001\", message: \"h1r probe: audit insert refused\", severity: \"ERROR\", detail: None, column: None, hint"}[39m
-[31m[Nest] 44750  - [39m31/12/2026, 11:56:14 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+[31m[Nest] 93821  - [39m01/01/2027, 12:22:35 am [31m  ERROR[39m [38;5;3m[QuickSaleService] [39m[31mORDER_QUICK_SALE audit write failed {"orderId":"cmyc2l9u70b8d7f7w6e2pwgah","orderNumber":"ORD-000013","clientSaleId":"r1fail-7eacc0","branchId":"cmyc2l39s09as7f7w81gml4x7","tillCode":"DRK-03","error":"PrismaClientUnknownRequestError","reason":"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"P0001\", message: \"h1r probe: audit insert refused\", severity: \"ERROR\", detail: None, column: None, hint"}[39m
+[31m[Nest] 93821  - [39m01/01/2027, 12:22:36 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `tx.order.create()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:369:34
 
@@ -148,11 +161,11 @@ ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(Postgr
     at QuickSaleService.write (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:369:19)
     at Proxy._transactionWithCallback (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:8000)
     at QuickSaleService.quickSale (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/quick-sale/quick-sale.service.ts:113:23)
-PASS test/quick-sale.review.e2e-spec.ts (23.104 s)
+PASS test/quick-sale.review.e2e-spec.ts (9.919 s)
   ● Console
 
     console.log
-      h1r e2e database: nimbus_event_t19_full port 5432 run fef2d7
+      h1r e2e database: nimbus_event_t19_full2 port 5432 run 7eacc0
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:225:13)
 
@@ -162,17 +175,17 @@ PASS test/quick-sale.review.e2e-spec.ts (23.104 s)
       at post (quick-sale.review.e2e-spec.ts:122:15)
 
     console.log
-      R2 allocator plan (real query from order-number.ts): Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read: 1; execution 0.048 ms
+      R2 allocator plan (real query from order-number.ts): Result > Limit > Index Scan(orders_branch_id_order_number_numeric_idx); order rows read: 1; execution 0.047 ms
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:662:15)
 
     console.log
-      R2 fix plan: Result > Limit > Index Scan(h1r_probe_ordnum_idx); order rows read: 1; execution 0.054 ms
+      R2 fix plan: Result > Limit > Index Scan(h1r_probe_ordnum_idx); order rows read: 1; execution 0.038 ms
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:708:15)
 
     console.log
-      R2 lock hold ms over 200 sales: p50 38.5 p95 96.8 max 141.7; non-200: 0; load 8.32 7.26 10.42
+      R2 lock hold ms over 200 sales: p50 15.6 p95 27.8 max 46.0; non-200: 0; load 5.57 5.89 6.73
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:772:15)
 
@@ -202,7 +215,7 @@ PASS test/quick-sale.review.e2e-spec.ts (23.104 s)
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1115:17)
 
     console.log
-      R2-1 different-sale race outcomes: 200/false|409/undefined 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 409/undefined|200/false 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined
+      R2-1 different-sale race outcomes: 409/undefined|200/false 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined 200/false|409/undefined
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1168:17)
 
@@ -252,7 +265,7 @@ PASS test/quick-sale.review.e2e-spec.ts (23.104 s)
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1607:17)
 
     console.log
-      R2-8 audit failure log: [["ORDER_QUICK_SALE audit write failed {\"orderId\":\"cmyc1ne2o0biha270xb9l2i69\",\"orderNumber\":\"ORD-000016\",\"clientSaleId\":\"r2audit-fef2d7\",\"branchId\":\"cmyc1mxlf09asa270nhwk960m\",\"tillCode\":\"DRK-03\",\"error\":\"PrismaClientUnknownRequestError\",\"reason\":\"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \\\"P0001\\\", message: \\\"h1r2 probe: audit insert refused\\\", severity: \\\"ERROR\\\", detail: None, column: None, hin\"}"]]
+      R2-8 audit failure log: [["ORDER_QUICK_SALE audit write failed {\"orderId\":\"cmyc2laj00bih7f7wbdwntcsk\",\"orderNumber\":\"ORD-000016\",\"clientSaleId\":\"r2audit-7eacc0\",\"branchId\":\"cmyc2l39s09as7f7w81gml4x7\",\"tillCode\":\"DRK-03\",\"error\":\"PrismaClientUnknownRequestError\",\"reason\":\"ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \\\"P0001\\\", message: \\\"h1r2 probe: audit insert refused\\\", severity: \\\"ERROR\\\", detail: None, column: None, hin\"}"]]
 
       at Object.<anonymous> (quick-sale.review.e2e-spec.ts:1646:17)
 
@@ -266,7 +279,7 @@ PASS test/app.e2e-spec.ts
 PASS test/attendance.e2e-spec.ts
 PASS test/auth.e2e-spec.ts
 PASS test/bank-rec.e2e-spec.ts
-PASS test/bg1.1-frontline-pin-admin.e2e-spec.ts (9.238 s)
+PASS test/bg1.1-frontline-pin-admin.e2e-spec.ts
 PASS test/bg2-approvals-and-audit.e2e-spec.ts
 PASS test/bg3-reliability-rollout.e2e-spec.ts
 PASS test/bg4-receipts-surface.e2e-spec.ts
@@ -280,15 +293,15 @@ PASS test/control-plane.e2e-spec.ts
 PASS test/dashboards.e2e-spec.ts
 PASS test/discounts.e2e-spec.ts
 PASS test/documents.e2e-spec.ts
-PASS test/e1-review.probes.e2e-spec.ts (10.332 s)
+PASS test/e1-review.probes.e2e-spec.ts (6.997 s)
 PASS test/e1-review.writers.e2e-spec.ts
 PASS test/e1f-fixes.e2e-spec.ts
-[31m[Nest] 44750  - [39m31/12/2026, 11:57:40 pm [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmyc1p7vj0dq2a270abridmnd: 
+[31m[Nest] 93821  - [39m01/01/2027, 12:23:20 am [31m  ERROR[39m [38;5;3m[StockService] [39m[31mstock for voided line cmyc2m8kb0dq27f7wvz8ukjj1: 
 Invalid `prisma.stockMovement.findMany()` invocation:
 
 
 Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting.[39m
-PASS test/e1f-review-probes.e2e-spec.ts (11.398 s)
+PASS test/e1f-review-probes.e2e-spec.ts (8.539 s)
 PASS test/e1f-review-writers.e2e-spec.ts
 PASS test/events.e2e-spec.ts
 PASS test/feedback.e2e-spec.ts
@@ -297,14 +310,14 @@ PASS test/franchise-analytics.e2e-spec.ts
 PASS test/franchise.e2e-spec.ts
 PASS test/hr.e2e-spec.ts
 PASS test/inventory.e2e-spec.ts
-PASS test/j1-join.e2e-spec.ts (8.972 s)
+PASS test/j1-join.e2e-spec.ts
 PASS test/k4-keys-guard.e2e-spec.ts
-PASS test/k4-ported-reports.e2e-spec.ts (6.725 s)
+PASS test/k4-ported-reports.e2e-spec.ts
 PASS test/k4-route-shapes.e2e-spec.ts
 PASS test/kds.e2e-spec.ts
 PASS test/l1-chart.e2e-spec.ts
 PASS test/l1-door.e2e-spec.ts
-PASS test/l1-examples.e2e-spec.ts (5.371 s)
+PASS test/l1-examples.e2e-spec.ts (6.64 s)
   ● Console
 
     console.log
@@ -314,7 +327,7 @@ PASS test/l1-examples.e2e-spec.ts (5.371 s)
 
 PASS test/l1-guards.e2e-spec.ts
 PASS test/l1-opening.e2e-spec.ts
-PASS test/l1-part0.e2e-spec.ts
+PASS test/l1-part0.e2e-spec.ts (5.655 s)
 PASS test/l1-reading.e2e-spec.ts
 PASS test/l1-real-case.e2e-spec.ts
   ● Console
@@ -387,7 +400,7 @@ PASS test/l1-real-case.e2e-spec.ts
       at Object.<anonymous> (l1-real-case.e2e-spec.ts:63:11)
 
 PASS test/l1-rights.e2e-spec.ts
-PASS test/l1-thousand.e2e-spec.ts (22.717 s)
+PASS test/l1-thousand.e2e-spec.ts (21.846 s)
   ● Console
 
     console.log
@@ -433,21 +446,21 @@ PASS test/refunds.e2e-spec.ts
 PASS test/reports.e2e-spec.ts
 PASS test/reservations.e2e-spec.ts
 PASS test/rf-momo.e2e-spec.ts
-PASS test/rf-money.e2e-spec.ts (7.391 s)
-PASS test/rf-rights.e2e-spec.ts (20.072 s)
+PASS test/rf-money.e2e-spec.ts
+PASS test/rf-rights.e2e-spec.ts (19.187 s)
 PASS test/rf-stock.e2e-spec.ts
 PASS test/rt6-money.e2e-spec.ts
 PASS test/rt6-orders.e2e-spec.ts
 PASS test/rt6-privacy.e2e-spec.ts
-PASS test/rt6-stock.e2e-spec.ts (13.502 s)
-PASS test/rt9-day-close.e2e-spec.ts (7.164 s)
+PASS test/rt6-stock.e2e-spec.ts (13.321 s)
+PASS test/rt9-day-close.e2e-spec.ts (5.531 s)
 PASS test/rt9-fixes.e2e-spec.ts
 PASS test/rt9-money.e2e-spec.ts
-PASS test/rt9-numbers.e2e-spec.ts (7.303 s)
+PASS test/rt9-numbers.e2e-spec.ts (7.408 s)
 PASS test/rt9-reports.e2e-spec.ts
 PASS test/rt9-rights.e2e-spec.ts
 PASS test/rt9-stock-alerts.e2e-spec.ts
-PASS test/rt9-stock.e2e-spec.ts (7.352 s)
+PASS test/rt9-stock.e2e-spec.ts (6.619 s)
 PASS test/settings.e2e-spec.ts
 PASS test/shifts-tills.e2e-spec.ts
 PASS test/support/event-db-guard.e2e-spec.ts
@@ -456,33 +469,18 @@ PASS test/t13-amina-asks.e2e-spec.ts
 PASS test/t13-contract.e2e-spec.ts
 PASS test/t13-followups.e2e-spec.ts
 PASS test/t13-line-drops.e2e-spec.ts
-PASS test/t13-numbers.e2e-spec.ts (19.981 s)
+PASS test/t13-numbers.e2e-spec.ts (11.942 s)
 PASS test/t13-phase1.e2e-spec.ts
-PASS test/t13-printing.e2e-spec.ts (5.456 s)
-FAIL test/t15-contract.e2e-spec.ts
-  ● the answers T15 changed keep every field they had before
-
-    POST /api/onboarding/invitations answered 403: {"code":"TARGET_HOLDS_MORE_RIGHTS","message":"This account holds rights you do not have. Someone who holds all of them must open it on the till."}
-
-      54 |   const res = await pending;
-      55 |   if (res.status >= 300)
-    > 56 |     throw new Error(`${name} answered ${res.status}: ${JSON.stringify(res.body)}`);
-         |           ^
-      57 |   shapes[name] = keyPaths(res.body);
-      58 |   return res;
-      59 | }
-
-      at keep (t15-contract.e2e-spec.ts:56:11)
-      at Object.<anonymous> (t15-contract.e2e-spec.ts:165:18)
-
-PASS test/t15-phase1.e2e-spec.ts (14.735 s)
+PASS test/t13-printing.e2e-spec.ts
+PASS test/t15-contract.e2e-spec.ts
+PASS test/t15-phase1.e2e-spec.ts (8.174 s)
 PASS test/t15-rf-fixes.e2e-spec.ts
 PASS test/t15-rf-r1r2.e2e-spec.ts
-PASS test/t15-rf-races.e2e-spec.ts (6.46 s)
-PASS test/t15-tokens.e2e-spec.ts (9.654 s)
+PASS test/t15-rf-races.e2e-spec.ts
+PASS test/t15-tokens.e2e-spec.ts (8.872 s)
 PASS test/t16a-capture.e2e-spec.ts
 PASS test/t16a-lines.e2e-spec.ts
-PASS test/t16a-money-fits.e2e-spec.ts (5.155 s)
+PASS test/t16a-money-fits.e2e-spec.ts
   ● Console
 
     console.log
@@ -513,149 +511,18 @@ PASS test/t16a-money-fits.e2e-spec.ts (5.155 s)
 
       at Object.<anonymous> (t16a-money-fits.e2e-spec.ts:110:13)
 
-FAIL test/t16a-records.e2e-spec.ts
-  ● part 11: every write leaves one line in the change log › is seen red on a table with no line, then finds none in the schema
-
-    expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 1
-    + Received  + 5
-
-    - Array []
-    + Array [
-    +   "day_total_builds",
-    +   "day_totals",
-    +   "job_runs",
-    + ]
-
-      54 |       await w.prisma.$executeRawUnsafe('DROP TABLE IF EXISTS "t16a_planted_no_line"');
-      55 |     }
-    > 56 |     expect(await tablesWithoutALine()).toEqual([]);
-         |                                        ^
-      57 |   });
-      58 |
-      59 |   it('writes the line in the same transaction, naming columns and never values', async () => {
-
-      at Object.<anonymous> (t16a-records.e2e-spec.ts:56:40)
-
+PASS test/t16a-records.e2e-spec.ts
 PASS test/t16a-table-31.e2e-spec.ts
-FAIL test/t17-account-doors.e2e-spec.ts
-  ● T17 part 3: the doors into an account › 1. inviting: a manager cannot invite an accountant; he may invite a manager (and a mail waits for that one)
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 201
-    Received: 403
-
-      59 |     // The control: what he holds himself he may hand on.
-      60 |     const ok = await invite(manager, 'Manager', `t17.door1m.${w.run}@example.test`);
-    > 61 |     expect(ok.status).toBe(201);
-         |                       ^
-      62 |     const [m] = await mailsTo(`t17.door1m.${w.run}@example.test`, 'INVITATION');
-      63 |     expect(m).toMatchObject({ state: 'WAITING', body: expect.stringContaining('{{link}}') });
-      64 |     expect(JSON.stringify(ok.body)).not.toMatch(/inv_[0-9a-f]{16,}/);
-
-      at Object.<anonymous> (t17-account-doors.e2e-spec.ts:61:23)
-
-  ● T17 part 3: the doors into an account › 2. sending again: a manager cannot send again an invitation that opens an accountant
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 201
-    Received: 403
-
-      68 |     const email = `t17.door2.${w.run}@example.test`;
-      69 |     const made = await invite(owner, 'Accountant', email);
-    > 70 |     expect(made.status).toBe(201);
-         |                         ^
-      71 |     const id = made.body.invitations[0].invitationId;
-      72 |     const r = await w.http().post(`/api/onboarding/invitations/${id}/resend`).set(v.as(manager.token)).send({});
-      73 |     expect(r.status).toBe(403);
-
-      at Object.<anonymous> (t17-account-doors.e2e-spec.ts:70:25)
-
-PASS test/t17-clock.e2e-spec.ts (5.965 s)
-FAIL test/t17-l1-breaks.e2e-spec.ts (7.91 s)
-  ● L1 place 3: covers-target.ts, L1-D25 (nobody but the owner carries the OWNER job role) › 3c. a manager cannot send again an invitation that would open an accountant: red before T17 part 3
-
-    expect(received).toContain(expected) // indexOf
-
-    Expected value: 403
-    Received array: [200, 201]
-
-      216 |   it('3c. a manager cannot send again an invitation that would open an accountant: red before T17 part 3', async () => {
-      217 |     const made = await invite(owner, 'Accountant', `t17.b3c.${w.run}@example.test`);
-    > 218 |     expect([200, 201]).toContain(made.status);
-          |                        ^
-      219 |     const id = made.body.results?.[0]?.invitationId ?? made.body[0]?.invitationId ?? made.body.invitations?.[0]?.invitationId;
-      220 |     expect(id).toBeTruthy();
-      221 |     const again = await w.http().post(`/api/onboarding/invitations/${id}/resend`).set(v.as(manager.token)).send({});
-
-      at Object.<anonymous> (t17-l1-breaks.e2e-spec.ts:218:24)
-
+PASS test/t17-account-doors.e2e-spec.ts
+PASS test/t17-clock.e2e-spec.ts (5.282 s)
+PASS test/t17-l1-breaks.e2e-spec.ts (5.053 s)
 PASS test/t17-outbox.e2e-spec.ts
 PASS test/t17-part0.e2e-spec.ts
-PASS test/t17-real-case.e2e-spec.ts (6.875 s)
-FAIL test/t17-register.e2e-spec.ts (22.554 s)
-  ● T17 the register of measures › part 5 and 7: a closed day reads from its kept totals, the comparison agrees, then catches a SQL change
-
-    expect(received).toEqual(expected) // deep equality
-
-    - Expected  -  1
-    + Received  + 20
-
-    - Array []
-    + Array [
-    +   Object {
-    +     "businessDay": "2026-12-31",
-    +     "dayTax": "62000.00",
-    +     "differs": true,
-    +     "figure": "66000.00",
-    +     "kept": "66000.00",
-    +     "measureId": "sales.charged",
-    +     "rowsSum": "66000.00",
-    +   },
-    +   Object {
-    +     "businessDay": "2026-12-31",
-    +     "dayTax": "9458.00",
-    +     "differs": true,
-    +     "figure": "9458.00",
-    +     "kept": "10068.00",
-    +     "measureId": "tax.day",
-    +     "rowsSum": "10068.00",
-    +   },
-    + ]
-
-      281 |     const first = await compare.compare(w.prisma, w.orgId, v.B, tomorrow);
-      282 |     expect(first.lines.length).toBe(SUMMED.length);
-    > 283 |     expect(first.lines.filter((l) => l.differs)).toEqual([]);
-          |                                                  ^
-      284 |     const tax = first.lines.find((l) => l.measureId === 'tax.day')!;
-      285 |     expect(tax.dayTax).toBe(tax.figure);
-      286 |     const charged = first.lines.find((l) => l.measureId === 'sales.charged')!;
-
-      at Object.<anonymous> (t17-register.e2e-spec.ts:283:50)
-
-  ● T17 the register of measures › T17-D24: a closed day changed later is built again and every figure that moved is told; a key that went is zeroed
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 0
-    Received: 14
-
-      387 |       where: { branchId: v.B, subjectType: 'MeasureLate' },
-      388 |     });
-    > 389 |     expect(told0).toBe(0);
-          |                   ^
-      390 |     expect((await measures.figureOf(ctx, 'sales.net', f, { now: tomorrow })).final).toBe(true);
-      391 |
-      392 |     // A change in raw SQL after close, then the clock's beat: told, figure by figure, and on the trail.
-
-      at Object.<anonymous> (t17-register.e2e-spec.ts:389:19)
-
-PASS test/t19-attack-t17.e2e-spec.ts (6.28 s)
-PASS test/t19-checks.e2e-spec.ts (5.126 s)
-[31m[Nest] 44750  - [39m01/01/2027, 12:04:31 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+PASS test/t17-real-case.e2e-spec.ts (5.787 s)
+PASS test/t17-register.e2e-spec.ts (18.684 s)
+PASS test/t19-attack-t17.e2e-spec.ts (7.126 s)
+PASS test/t19-checks.e2e-spec.ts (6.463 s)
+[31m[Nest] 93821  - [39m01/01/2027, 12:29:01 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `this.prisma.pesapalTransaction.findUnique()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/billing-pesapal/billing-pesapal.service.ts:234:58
 
@@ -735,7 +602,7 @@ Argument `where` of type PesapalTransactionWhereUniqueInput needs at least one o
     at $n.request (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
     at l (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
     at BillingPesapalService.handleCallback (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/billing-pesapal/billing-pesapal.service.ts:234:21)
-[31m[Nest] 44750  - [39m01/01/2027, 12:04:31 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+[31m[Nest] 93821  - [39m01/01/2027, 12:29:01 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `this.prisma.businessDay.findUnique()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:45
 
@@ -745,7 +612,7 @@ Invalid `this.prisma.businessDay.findUnique()` invocation in
 → 347   const r = await this.prisma.businessDay.findUnique({
           where: {
             branchId_day: {
-              branchId: "cmyc1xzom18lja270c3ba81sf",
+              branchId: "cmyc2thzb18sh7f7www1zo343",
         +     day: String
             }
           }
@@ -762,7 +629,7 @@ Invalid `this.prisma.businessDay.findUnique()` invocation in
 → 347   const r = await this.prisma.businessDay.findUnique({
           where: {
             branchId_day: {
-              branchId: "cmyc1xzom18lja270c3ba81sf",
+              branchId: "cmyc2thzb18sh7f7www1zo343",
         +     day: String
             }
           }
@@ -775,23 +642,23 @@ Argument `day` is missing.
     at $n.request (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
     at l (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
     at DayCloseService.report (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:15)
-PASS test/t19-no-pay.e2e-spec.ts (13.466 s)
-PASS test/t19-part0.e2e-spec.ts (14.394 s)
-PASS test/t19-real-case.e2e-spec.ts (6.451 s)
+PASS test/t19-no-pay.e2e-spec.ts (12.701 s)
+PASS test/t19-part0.e2e-spec.ts (9.049 s)
+PASS test/t19-real-case.e2e-spec.ts (5.971 s)
 PASS test/t19-roles-table.e2e-spec.ts
-PASS test/t2-busy-friday.e2e-spec.ts (5.711 s)
-PASS test/t2-lamb-chops.e2e-spec.ts (12.208 s)
+PASS test/t2-busy-friday.e2e-spec.ts (6.83 s)
+PASS test/t2-lamb-chops.e2e-spec.ts (10.904 s)
   ● Console
 
     console.log
-      WORKSPACE_MEASURE items=360 bytes=236266 ms=220
+      WORKSPACE_MEASURE items=360 bytes=236266 ms=288
 
       at Object.<anonymous> (t2-lamb-chops.e2e-spec.ts:354:15)
 
-PASS test/t2-starters-mains.e2e-spec.ts (16.047 s)
-PASS test/t6-approvals.e2e-spec.ts (7.563 s)
-PASS test/t6-private.e2e-spec.ts (5.109 s)
-[31m[Nest] 44750  - [39m01/01/2027, 12:06:03 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+PASS test/t2-starters-mains.e2e-spec.ts (15.909 s)
+PASS test/t6-approvals.e2e-spec.ts (7.439 s)
+PASS test/t6-private.e2e-spec.ts
+[31m[Nest] 93821  - [39m01/01/2027, 12:30:23 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `this.prisma.businessDay.findUnique()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:45
 
@@ -801,7 +668,7 @@ Invalid `this.prisma.businessDay.findUnique()` invocation in
 → 347   const r = await this.prisma.businessDay.findUnique({
           where: {
             branchId_day: {
-              branchId: "cmyc1isik0195yqwypeqfv4cf",
+              branchId: "cmyc280h40195gchn5gnfvfih",
         +     day: String
             }
           }
@@ -818,7 +685,7 @@ Invalid `this.prisma.businessDay.findUnique()` invocation in
 → 347   const r = await this.prisma.businessDay.findUnique({
           where: {
             branchId_day: {
-              branchId: "cmyc1isik0195yqwypeqfv4cf",
+              branchId: "cmyc280h40195gchn5gnfvfih",
         +     day: String
             }
           }
@@ -831,7 +698,7 @@ Argument `day` is missing.
     at $n.request (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
     at l (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
     at DayCloseService.report (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:15)
-[31m[Nest] 44750  - [39m01/01/2027, 12:06:03 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+[31m[Nest] 93821  - [39m01/01/2027, 12:30:23 am [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
 Invalid `this.prisma.businessDay.findUnique()` invocation in
 /Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:45
 
@@ -841,7 +708,7 @@ Invalid `this.prisma.businessDay.findUnique()` invocation in
 → 347   const r = await this.prisma.businessDay.findUnique({
           where: {
             branchId_day: {
-              branchId: "cmyc1isik0195yqwypeqfv4cf",
+              branchId: "cmyc280h40195gchn5gnfvfih",
         +     day: String
             }
           }
@@ -858,7 +725,7 @@ Invalid `this.prisma.businessDay.findUnique()` invocation in
 → 347   const r = await this.prisma.businessDay.findUnique({
           where: {
             branchId_day: {
-              branchId: "cmyc1isik0195yqwypeqfv4cf",
+              branchId: "cmyc280h40195gchn5gnfvfih",
         +     day: String
             }
           }
@@ -871,185 +738,31 @@ Argument `day` is missing.
     at $n.request (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
     at l (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
     at DayCloseService.report (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:15)
-PASS test/t6-rights-matrix.e2e-spec.ts (35.628 s)
-PASS test/t6-stock.e2e-spec.ts (5.616 s)
-PASS test/t6-stores.e2e-spec.ts (7.123 s)
+PASS test/t6-rights-matrix.e2e-spec.ts (32.772 s)
+PASS test/t6-stock.e2e-spec.ts (5.056 s)
+PASS test/t6-stores.e2e-spec.ts
 PASS test/t9-burger-cost.e2e-spec.ts
 PASS test/t9-contract.e2e-spec.ts
-PASS test/t9-day-will-not-close.e2e-spec.ts (5.514 s)
+PASS test/t9-day-will-not-close.e2e-spec.ts (6.01 s)
 PASS test/t9-everything-that-bends.e2e-spec.ts
-PASS test/t9-mince-runs-out.e2e-spec.ts (8.234 s)
-PASS test/t9-self-review.e2e-spec.ts (8.257 s)
+PASS test/t9-mince-runs-out.e2e-spec.ts (5.121 s)
+PASS test/t9-self-review.e2e-spec.ts (5.652 s)
   ● Console
 
     console.log
-      T9 timing: send of 8 tracked lines took 936 ms
+      T9 timing: send of 8 tracked lines took 910 ms
 
       at Object.<anonymous> (t9-self-review.e2e-spec.ts:255:13)
 
 PASS test/t9-split-then-new-table.e2e-spec.ts
 PASS test/tenancy.e2e-spec.ts
-PASS test/waiter-mvp.e2e-spec.ts (5.019 s)
+PASS test/waiter-mvp.e2e-spec.ts
 PASS test/workforce.e2e-spec.ts
 PASS test/bg1-onboarding.e2e-spec.ts
 
-Summary of all failing tests
-FAIL ./t15-contract.e2e-spec.ts
-  ● the answers T15 changed keep every field they had before
-
-    POST /api/onboarding/invitations answered 403: {"code":"TARGET_HOLDS_MORE_RIGHTS","message":"This account holds rights you do not have. Someone who holds all of them must open it on the till."}
-
-      54 |   const res = await pending;
-      55 |   if (res.status >= 300)
-    > 56 |     throw new Error(`${name} answered ${res.status}: ${JSON.stringify(res.body)}`);
-         |           ^
-      57 |   shapes[name] = keyPaths(res.body);
-      58 |   return res;
-      59 | }
-
-      at keep (t15-contract.e2e-spec.ts:56:11)
-      at Object.<anonymous> (t15-contract.e2e-spec.ts:165:18)
-
-FAIL ./t16a-records.e2e-spec.ts
-  ● part 11: every write leaves one line in the change log › is seen red on a table with no line, then finds none in the schema
-
-    expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 1
-    + Received  + 5
-
-    - Array []
-    + Array [
-    +   "day_total_builds",
-    +   "day_totals",
-    +   "job_runs",
-    + ]
-
-      54 |       await w.prisma.$executeRawUnsafe('DROP TABLE IF EXISTS "t16a_planted_no_line"');
-      55 |     }
-    > 56 |     expect(await tablesWithoutALine()).toEqual([]);
-         |                                        ^
-      57 |   });
-      58 |
-      59 |   it('writes the line in the same transaction, naming columns and never values', async () => {
-
-      at Object.<anonymous> (t16a-records.e2e-spec.ts:56:40)
-
-FAIL ./t17-account-doors.e2e-spec.ts
-  ● T17 part 3: the doors into an account › 1. inviting: a manager cannot invite an accountant; he may invite a manager (and a mail waits for that one)
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 201
-    Received: 403
-
-      59 |     // The control: what he holds himself he may hand on.
-      60 |     const ok = await invite(manager, 'Manager', `t17.door1m.${w.run}@example.test`);
-    > 61 |     expect(ok.status).toBe(201);
-         |                       ^
-      62 |     const [m] = await mailsTo(`t17.door1m.${w.run}@example.test`, 'INVITATION');
-      63 |     expect(m).toMatchObject({ state: 'WAITING', body: expect.stringContaining('{{link}}') });
-      64 |     expect(JSON.stringify(ok.body)).not.toMatch(/inv_[0-9a-f]{16,}/);
-
-      at Object.<anonymous> (t17-account-doors.e2e-spec.ts:61:23)
-
-  ● T17 part 3: the doors into an account › 2. sending again: a manager cannot send again an invitation that opens an accountant
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 201
-    Received: 403
-
-      68 |     const email = `t17.door2.${w.run}@example.test`;
-      69 |     const made = await invite(owner, 'Accountant', email);
-    > 70 |     expect(made.status).toBe(201);
-         |                         ^
-      71 |     const id = made.body.invitations[0].invitationId;
-      72 |     const r = await w.http().post(`/api/onboarding/invitations/${id}/resend`).set(v.as(manager.token)).send({});
-      73 |     expect(r.status).toBe(403);
-
-      at Object.<anonymous> (t17-account-doors.e2e-spec.ts:70:25)
-
-FAIL ./t17-l1-breaks.e2e-spec.ts (7.91 s)
-  ● L1 place 3: covers-target.ts, L1-D25 (nobody but the owner carries the OWNER job role) › 3c. a manager cannot send again an invitation that would open an accountant: red before T17 part 3
-
-    expect(received).toContain(expected) // indexOf
-
-    Expected value: 403
-    Received array: [200, 201]
-
-      216 |   it('3c. a manager cannot send again an invitation that would open an accountant: red before T17 part 3', async () => {
-      217 |     const made = await invite(owner, 'Accountant', `t17.b3c.${w.run}@example.test`);
-    > 218 |     expect([200, 201]).toContain(made.status);
-          |                        ^
-      219 |     const id = made.body.results?.[0]?.invitationId ?? made.body[0]?.invitationId ?? made.body.invitations?.[0]?.invitationId;
-      220 |     expect(id).toBeTruthy();
-      221 |     const again = await w.http().post(`/api/onboarding/invitations/${id}/resend`).set(v.as(manager.token)).send({});
-
-      at Object.<anonymous> (t17-l1-breaks.e2e-spec.ts:218:24)
-
-FAIL ./t17-register.e2e-spec.ts (22.554 s)
-  ● T17 the register of measures › part 5 and 7: a closed day reads from its kept totals, the comparison agrees, then catches a SQL change
-
-    expect(received).toEqual(expected) // deep equality
-
-    - Expected  -  1
-    + Received  + 20
-
-    - Array []
-    + Array [
-    +   Object {
-    +     "businessDay": "2026-12-31",
-    +     "dayTax": "62000.00",
-    +     "differs": true,
-    +     "figure": "66000.00",
-    +     "kept": "66000.00",
-    +     "measureId": "sales.charged",
-    +     "rowsSum": "66000.00",
-    +   },
-    +   Object {
-    +     "businessDay": "2026-12-31",
-    +     "dayTax": "9458.00",
-    +     "differs": true,
-    +     "figure": "9458.00",
-    +     "kept": "10068.00",
-    +     "measureId": "tax.day",
-    +     "rowsSum": "10068.00",
-    +   },
-    + ]
-
-      281 |     const first = await compare.compare(w.prisma, w.orgId, v.B, tomorrow);
-      282 |     expect(first.lines.length).toBe(SUMMED.length);
-    > 283 |     expect(first.lines.filter((l) => l.differs)).toEqual([]);
-          |                                                  ^
-      284 |     const tax = first.lines.find((l) => l.measureId === 'tax.day')!;
-      285 |     expect(tax.dayTax).toBe(tax.figure);
-      286 |     const charged = first.lines.find((l) => l.measureId === 'sales.charged')!;
-
-      at Object.<anonymous> (t17-register.e2e-spec.ts:283:50)
-
-  ● T17 the register of measures › T17-D24: a closed day changed later is built again and every figure that moved is told; a key that went is zeroed
-
-    expect(received).toBe(expected) // Object.is equality
-
-    Expected: 0
-    Received: 14
-
-      387 |       where: { branchId: v.B, subjectType: 'MeasureLate' },
-      388 |     });
-    > 389 |     expect(told0).toBe(0);
-          |                   ^
-      390 |     expect((await measures.figureOf(ctx, 'sales.net', f, { now: tomorrow })).final).toBe(true);
-      391 |
-      392 |     // A change in raw SQL after close, then the clock's beat: told, figure by figure, and on the trail.
-
-      at Object.<anonymous> (t17-register.e2e-spec.ts:389:19)
-
-
-Test Suites: 5 failed, 5 skipped, 131 passed, 136 of 141 total
-Tests:       7 failed, 11 skipped, 1747 passed, 1765 total
+Test Suites: 5 skipped, 136 passed, 136 of 141 total
+Tests:       11 skipped, 1754 passed, 1765 total
 Snapshots:   0 total
-Time:        754.923 s
+Time:        576.62 s
 Ran all test suites.
-loadmaster: #24934 `api-e2e` failed in 12m38s (exit 1; waited 2m04s)
-qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t19/20261231T210730Z-api-e2e.log
+loadmaster: #24951 `api-e2e` passed in 9m38s (exit 0; waited 4m11s)

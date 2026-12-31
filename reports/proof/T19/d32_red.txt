@@ -1,0 +1,43 @@
+qrun: `api-e2e` is a short task (usually 29s): starting at once, alongside what is running.
+loadmaster: #24972 `api-e2e` started
+FAIL test/t19-checks.e2e-spec.ts (15.608 s)
+  Done-when 3: every check of 04, each on its own case
+    ✓ the ceiling: no more than your own limit (RS14) (230 ms)
+    ✓ never to oneself (RS15), and the attempt is logged (58 ms)
+    ✓ the last owner cannot step down (RS27); with a second owner she can (T19-D18) (279 ms)
+    ✓ an ended right counts no more (82 ms)
+    ✓ a stand-in never passes on what they hold as a stand-in (RS16) (184 ms)
+    ✓ the RS7 wall: no buying or ledger right for the floor (53 ms)
+    ✓ pay never to a manager (R14) (27 ms)
+    ✓ no answer to one’s own ask, on any channel (1486 ms)
+  T19-D32: a PIN typed at the asker’s terminal is the person here
+    ✕ a supervisor off shift answers by PIN on the asking device; from Approvals she is refused (973 ms)
+  Done-when 4: limits add up
+    ✓ ten acts of 15,000 at once against a limit of 100,000: six pass (1739 ms)
+  Done-when 5: stopped on three devices at once
+    ✓ each device is refused within 5 s, and the open sign-ins end (143 ms)
+
+  ● T19-D32: a PIN typed at the asker’s terminal is the person here › a supervisor off shift answers by PIN on the asking device; from Approvals she is refused
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 403
+    Received array: [200, 201]
+
+      286 |       .set(v.as(waiter2.token))
+      287 |       .send({ pin, decision: 'APPROVE' });
+    > 288 |     expect([200, 201]).toContain(byPin.status);
+          |                        ^
+      289 |     const req = await w.prisma.approvalRequest.findUniqueOrThrow({ where: { id } });
+      290 |     expect([req.status, req.decidedById]).toEqual(['APPROVED', su1.userId]);
+      291 |   });
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:288:24)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 10 passed, 11 total
+Snapshots:   0 total
+Time:        15.757 s
+Ran all test suites matching /t19-checks/i.
+loadmaster: #24972 `api-e2e` failed in 16s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t19/20261231T214511Z-api-e2e.log
