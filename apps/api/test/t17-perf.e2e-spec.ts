@@ -139,9 +139,11 @@ run('T17 Done-when 8: the owner home on 400 days × 600 bills', () => {
     expect(Number(c.bills)).toBe(DAYS * BILLS);
     expect(Number(c.days)).toBe(DAYS - 1);
 
+    // The load takes longer than a sign-in lasts: a second owner of the venue signs in now.
+    const reader = await v.person('Owner', 'Nansubuga');
     const call = async () => {
       const s = process.hrtime.bigint();
-      const r = await w.http().get('/api/dash/owner').set(v.as(owner.token));
+      const r = await w.http().get('/api/dash/owner').set(v.as(reader.token));
       const ms = Number(process.hrtime.bigint() - s) / 1e6;
       expect(r.status).toBe(200);
       return { ms, body: r.body };

@@ -68,6 +68,7 @@ See `reports/T17_READ_BACK.md` (T17-D1 to D9). Taken since:
   - one bill's own payments, read in day close to write its walk-out value.
   - Sales by waiter is now by the person who sent the lines (`sales.lines_charged` by person), and its bills are the closed bills they opened.
 - **T17-D32** (part 9) A-MSG-003's `POST /v1/jobs/climb/runs` is `POST /api/jobs/climb/runs`. The house prefix is `/api`; there is no `/v1`. `climb` is a short name for the job `alerts.climb`, and the long name works too.
+- **T17-D36** (Done-when 11) The browser run serves the API on 5100, not on the prompt's 5000. On this Mac, port 5000 is held by macOS's own AirPlay receiver (`ControlCenter`, `lsof -iTCP:5000`). The web stays on 4000.
 - **T17-D35** (part 8, C-28) The branch is written on the trail line, and in its `metadata` where the timeline reads it, wherever a branch is in reach:
   - the four fiscal-period lines take the branch the person acted from (the controller's `ctx.branchId`, passed in `meta`, the house's `actingBranchId` pattern);
   - the two alert-delivery lines take their rule's branch (null for a rule of the whole company);

@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpException, NotFoundException } from '@nestjs/common';
 import { PasswordLifecycleService } from './password-lifecycle.service';
@@ -137,7 +138,8 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
   it('never exposes the plaintext when NODE_ENV=production even if the dev flag is set', async () => {
     process.env.NIMBUS_EXPOSE_RESET_TOKENS = 'true';
     process.env.NODE_ENV = 'production';
-    process.env.LINK_SECRET = 'unit-test-link-secret-not-real';
+    const made = randomBytes(16).toString('hex'); // made at run time, never a literal
+    process.env.LINK_SECRET = made;
     mockActiveSubject();
     mockPrisma.passwordResetToken.count.mockResolvedValue(0);
 
