@@ -110,7 +110,7 @@ it('the manager sees no pay on any GET route, with every id that leads to it', a
           ? Object.values(ids).map((id) => route.replace(params[0], id))
           : [params.reduce((r, p) => r.replace(p, ids.employee), route)];
     // A stream (server-sent events) never ends: it carries no record, so it is skipped and named.
-    if (/stream|events$|sse/i.test(route)) {
+    if (/^\/api\/stream\//.test(route)) {
       skipped.push(route);
       continue;
     }

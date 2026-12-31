@@ -1,0 +1,336 @@
+qrun: `api-e2e` is a short task (usually 27s): starting at once, alongside what is running.
+loadmaster: #24931 `api-e2e` started
+FAIL test/t19-checks.e2e-spec.ts (12.506 s)
+  ● Done-when 3: every check of 04, each on its own case › the ceiling: no more than your own limit (RS14)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "OVER_OWN_LIMIT",
+    +   201,
+    +   undefined,
+      ]
+
+      60 |       untilAt: later(2 * H),
+      61 |     });
+    > 62 |     expect([over.status, over.body.code]).toEqual([403, 'OVER_OWN_LIMIT']);
+         |                                           ^
+      63 |     const inside = await give(su1, waiter, {
+      64 |       key: 'pos:menu:write',
+      65 |       limitAmount: '10000',
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:62:43)
+
+  ● Done-when 3: every check of 04, each on its own case › never to oneself (RS15), and the attempt is logged
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        403,
+    -   "TO_ONESELF",
+    +   "LEVEL",
+      ]
+
+      80 |   it('never to oneself (RS15), and the attempt is logged', async () => {
+      81 |     const r = await give(manager, manager, { key: 'pos:menu:write', noEnd: true });
+    > 82 |     expect([r.status, r.body.code]).toEqual([403, 'TO_ONESELF']);
+         |                                     ^
+      83 |     const line = await w.prisma.rightsChange.findFirst({
+      84 |       where: { actorId: manager.userId, forUserId: manager.userId, what: 'REFUSED' },
+      85 |     });
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:82:37)
+
+  ● Done-when 3: every check of 04, each on its own case › the last owner cannot step down (RS27); with a second owner she can (T19-D18)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "LAST_OWNER",
+    +   200,
+    +   undefined,
+      ]
+
+      137 |       .set(only.as)
+      138 |       .send({ why: 'stepping down' });
+    > 139 |     expect([r.status, r.body.code]).toEqual([403, 'LAST_OWNER']);
+          |                                     ^
+      140 |     expect(
+      141 |       (await w.prisma.userRole.findUniqueOrThrow({ where: { id: only.urId } })).validTo,
+      142 |     ).toBeNull();
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:139:37)
+
+  ● Done-when 3: every check of 04, each on its own case › an ended right counts no more
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "pos:menu:write"
+    Received array:     ["devices:read", "identity:user:read", "pos:discount:read", "pos:discount:request", "pos:documents:read", "pos:event:booking:create", "pos:event:booking:read", "pos:event:checkin", "pos:event:portal:read", "pos:event:read", "pos:event:ticket:issue", "pos:event:ticket:read", "pos:feedback:read", "pos:feedback:request:create", "pos:floor:read", "pos:hr:attendance:clock", "pos:hr:attendance:read", "pos:hr:leave:create", "pos:hr:leave:read", "pos:hr:shift-swaps:create", "pos:hr:shift-swaps:read", "pos:inventory:read", "pos:kds:read", "pos:kds:write", "pos:menu:read", "pos:menu:write", "pos:orders:read", "pos:orders:write", "pos:payment:read", "pos:perm:may:ask", "pos:receipt:read", "pos:receipt:reprint", "pos:receipt:send", "pos:refund:read", "pos:reservation:read", "pos:reservation:seat", "pos:shift:close", "pos:shift:open", "pos:shift:read", "pos:table:read", "pos:tax:read", "pos:till:read", "pos:workforce:schedules:read", "pos:workforce:templates:read", "tenancy:branch:read"]
+
+      165 |     try {
+      166 |       const me = await http().get('/api/rights/me').set(v.as(waiter2.token));
+    > 167 |       expect(me.body.rights.map((r: any) => r.key)).not.toContain('pos:menu:write');
+          |                                                         ^
+      168 |       const after = await http()
+      169 |         .post('/api/menu/categories')
+      170 |         .set(v.as(waiter2.token))
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:167:57)
+
+  ● Done-when 3: every check of 04, each on its own case › a stand-in never passes on what they hold as a stand-in (RS16)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "NOT_PASSED_ON",
+    +   201,
+    +   undefined,
+      ]
+
+      200 |     );
+      201 |     const r = await give(su2, waiter, { key: 'pos:menu:write', untilAt: later(2 * H) });
+    > 202 |     expect([r.status, r.body.code]).toEqual([403, 'NOT_PASSED_ON']);
+          |                                     ^
+      203 |     // Nor the giving rights or the pay of the one they stand for.
+      204 |     expect(me.body.rights.map((x: any) => x.key)).not.toContain('pos:perm:person:grant');
+      205 |     expect(me.body.rights.map((x: any) => x.key)).not.toContain('pos:hr:compensation:create');
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:202:37)
+
+  ● Done-when 3: every check of 04, each on its own case › the RS7 wall: no buying or ledger right for the floor
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "RS7_WALL",
+    +   201,
+    +   undefined,
+      ]
+
+      208 |   it('the RS7 wall: no buying or ledger right for the floor', async () => {
+      209 |     const r = await give(manager, waiter, { key: 'pos:purchasing:write', noEnd: true });
+    > 210 |     expect([r.status, r.body.code]).toEqual([403, 'RS7_WALL']);
+          |                                     ^
+      211 |     const l = await give(owner, su3, {
+      212 |       key: 'pos:accounting:journals:create',
+      213 |       untilAt: later(2 * H),
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:210:37)
+
+  ● Done-when 3: every check of 04, each on its own case › pay never to a manager (R14)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        403,
+    -   "PAY_TO_MANAGER",
+    +   "PAY_BELOW_OWNER",
+      ]
+
+      218 |   it('pay never to a manager (R14)', async () => {
+      219 |     const r = await give(owner, manager, { key: 'pos:hr:compensation:read', noEnd: true });
+    > 220 |     expect([r.status, r.body.code]).toEqual([403, 'PAY_TO_MANAGER']);
+          |                                     ^
+      221 |   });
+      222 |
+      223 |   it('no answer to one’s own ask, on any channel', async () => {
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:220:37)
+
+  ● Done-when 3: every check of 04, each on its own case › no answer to one’s own ask, on any channel
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "OWN_REQUEST",
+    +   200,
+    +   undefined,
+      ]
+
+      236 |       .set(v.as(su3.token))
+      237 |       .send({ decision: 'APPROVE' });
+    > 238 |     expect([own.status, own.body.code]).toEqual([403, 'OWN_REQUEST']);
+          |                                         ^
+      239 |     // With her own PIN on her own device.
+      240 |     const pin = await v.pinFor(su3, manager);
+      241 |     const byPin = await http()
+
+      at Object.<anonymous> (t19-checks.e2e-spec.ts:238:41)
+
+[31m[Nest] 38907  - [39m31/12/2026, 11:50:59 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.pesapalTransaction.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/billing-pesapal/billing-pesapal.service.ts:234:58
+
+  231 // ── Callback ──
+  232 
+  233 async handleCallback(orderTrackingId: string, pesapalTxnId: string) {
+→ 234     const txn = await this.prisma.pesapalTransaction.findUnique({
+            where: {
+              orderTrackingId: undefined,
+          ?   id?: String,
+          ?   AND?: PesapalTransactionWhereInput | PesapalTransactionWhereInput[],
+          ?   OR?: PesapalTransactionWhereInput[],
+          ?   NOT?: PesapalTransactionWhereInput | PesapalTransactionWhereInput[],
+          ?   orgId?: StringFilter | String,
+          ?   subscriptionId?: StringNullableFilter | String | Null,
+          ?   merchantReference?: StringFilter | String,
+          ?   pesapalTxnId?: StringNullableFilter | String | Null,
+          ?   amount?: DecimalFilter | Decimal,
+          ?   currency?: StringFilter | String,
+          ?   description?: StringNullableFilter | String | Null,
+          ?   status?: EnumPesapalTxnStatusFilter | PesapalTxnStatus,
+          ?   callbackUrl?: StringNullableFilter | String | Null,
+          ?   ipnId?: StringNullableFilter | String | Null,
+          ?   redirectUrl?: StringNullableFilter | String | Null,
+          ?   paymentMethod?: StringNullableFilter | String | Null,
+          ?   paymentAccount?: StringNullableFilter | String | Null,
+          ?   confirmedAt?: DateTimeNullableFilter | DateTime | Null,
+          ?   failedAt?: DateTimeNullableFilter | DateTime | Null,
+          ?   metadata?: JsonNullableFilter,
+          ?   createdAt?: DateTimeFilter | DateTime,
+          ?   updatedAt?: DateTimeFilter | DateTime,
+          ?   organization?: OrganizationRelationFilter | OrganizationWhereInput
+            }
+          })
+
+Argument `where` of type PesapalTransactionWhereUniqueInput needs at least one of `id` or `orderTrackingId` arguments. Available options are marked with ?.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.pesapalTransaction.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/billing-pesapal/billing-pesapal.service.ts:234:58
+
+  231 // ── Callback ──
+  232 
+  233 async handleCallback(orderTrackingId: string, pesapalTxnId: string) {
+→ 234     const txn = await this.prisma.pesapalTransaction.findUnique({
+            where: {
+              orderTrackingId: undefined,
+          ?   id?: String,
+          ?   AND?: PesapalTransactionWhereInput | PesapalTransactionWhereInput[],
+          ?   OR?: PesapalTransactionWhereInput[],
+          ?   NOT?: PesapalTransactionWhereInput | PesapalTransactionWhereInput[],
+          ?   orgId?: StringFilter | String,
+          ?   subscriptionId?: StringNullableFilter | String | Null,
+          ?   merchantReference?: StringFilter | String,
+          ?   pesapalTxnId?: StringNullableFilter | String | Null,
+          ?   amount?: DecimalFilter | Decimal,
+          ?   currency?: StringFilter | String,
+          ?   description?: StringNullableFilter | String | Null,
+          ?   status?: EnumPesapalTxnStatusFilter | PesapalTxnStatus,
+          ?   callbackUrl?: StringNullableFilter | String | Null,
+          ?   ipnId?: StringNullableFilter | String | Null,
+          ?   redirectUrl?: StringNullableFilter | String | Null,
+          ?   paymentMethod?: StringNullableFilter | String | Null,
+          ?   paymentAccount?: StringNullableFilter | String | Null,
+          ?   confirmedAt?: DateTimeNullableFilter | DateTime | Null,
+          ?   failedAt?: DateTimeNullableFilter | DateTime | Null,
+          ?   metadata?: JsonNullableFilter,
+          ?   createdAt?: DateTimeFilter | DateTime,
+          ?   updatedAt?: DateTimeFilter | DateTime,
+          ?   organization?: OrganizationRelationFilter | OrganizationWhereInput
+            }
+          })
+
+Argument `where` of type PesapalTransactionWhereUniqueInput needs at least one of `id` or `orderTrackingId` arguments. Available options are marked with ?.
+    at wn (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at BillingPesapalService.handleCallback (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/billing-pesapal/billing-pesapal.service.ts:234:21)
+[31m[Nest] 38907  - [39m31/12/2026, 11:51:00 pm [31m  ERROR[39m [38;5;3m[ExceptionsHandler] [39m[31m
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:45
+
+  344 
+  345 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  346 async report(ctx: Ctx, day: string) {
+→ 347   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmyc1glpr00gwo8k162ia8nci",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.[39m
+PrismaClientValidationError: 
+Invalid `this.prisma.businessDay.findUnique()` invocation in
+/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:45
+
+  344 
+  345 /** GET /api/day-close/report?day= — a closed day's report as it was made. */
+  346 async report(ctx: Ctx, day: string) {
+→ 347   const r = await this.prisma.businessDay.findUnique({
+          where: {
+            branchId_day: {
+              branchId: "cmyc1glpr00gwo8k162ia8nci",
+        +     day: String
+            }
+          }
+        })
+
+Argument `day` is missing.
+    at wn (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+    at $n.handleRequestError (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+    at $n.handleAndLogRequestError (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+    at $n.request (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+    at l (/Users/mosesmazune/Code/nimbus-t19/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+    at DayCloseService.report (/Users/mosesmazune/Code/nimbus-t19/apps/api/src/modules/day-close/day-close.service.ts:347:15)
+FAIL test/t19-no-pay.e2e-spec.ts (17.122 s)
+  ● the manager sees no pay on any GET route, with every id that leads to it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "/api/hr/contracts (200)",
+    + ]
+
+      137 |     `routes ${routes.length}, calls ${calls}, pay seen by the manager ${hits.length}\n${hits.join('\n')}\nskipped ${skipped.length}:\n${skipped.join('\n')}\n`,
+      138 |   );
+    > 139 |   expect(hits).toEqual([]);
+          |                ^
+      140 | });
+      141 |
+      142 | it('no message and no trail line the manager can read carries the pay', async () => {
+
+      at Object.<anonymous> (t19-no-pay.e2e-spec.ts:139:16)
+
+Test Suites: 2 failed, 2 total
+Tests:       9 failed, 4 passed, 13 total
+Snapshots:   0 total
+Time:        29.846 s
+Ran all test suites matching /t19-checks|t19-no-pay/i.
+loadmaster: #24931 `api-e2e` failed in 30s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t19/20261231T205113Z-api-e2e.log
