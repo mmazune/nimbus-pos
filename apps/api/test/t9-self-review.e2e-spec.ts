@@ -177,7 +177,7 @@ describe('Day close (phase 4)', () => {
         data: { organizationId: w.orgId, name: `SR Quiet ${w.run}` } as any,
       })
     ).id;
-    const role = await w.prisma.role.findUniqueOrThrow({ where: { name: 'Manager' } });
+    const role = await w.prisma.role.findFirstOrThrow({ where: { name: 'Manager', orgId: null } });
     const pw = `SR-${randomBytes(10).toString('hex')}#1a`;
     const u = await w.prisma.user.create({
       data: {

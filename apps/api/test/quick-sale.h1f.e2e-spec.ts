@@ -74,7 +74,7 @@ describe('quick sale fixes (e2e)', () => {
         lastName: 'H1F',
       },
     });
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: 'Cashier' } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'Cashier', orgId: null } });
     await prisma.userRole.create({ data: { userId: user.id, roleId: role.id } });
     for (const k of branchKeys) {
       await prisma.membership.create({

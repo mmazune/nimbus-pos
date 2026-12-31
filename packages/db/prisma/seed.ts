@@ -153,7 +153,7 @@ async function seedRoles(): Promise<{ created: number; skipped: number }> {
   let skipped = 0;
 
   for (const role of ROLES_DATA) {
-    const existing = await prisma.role.findUnique({ where: { name: role.name } });
+    const existing = await prisma.role.findFirst({ where: { name: role.name, orgId: null } });
     if (existing) {
       console.log(`  ⏭  Role "${role.name}" already exists — skipped`);
       skipped++;
@@ -193,7 +193,7 @@ async function seedPermissions(): Promise<{ created: number; skipped: number }> 
 async function seedRolePermissions(): Promise<{ granted: number; revoked: number }> {
   const named = Object.values(ROLE_CODES);
   const roles = await prisma.role.findMany({
-    where: { name: { in: named } },
+    where: { name: { in: named }, orgId: null },
     select: { id: true, name: true },
   });
   const roleId = new Map(roles.map((r) => [r.name, r.id]));
@@ -330,7 +330,7 @@ async function seedUsers(): Promise<{ created: number; skipped: number }> {
     });
 
     // Assign role
-    const role = await prisma.role.findUnique({ where: { name: demo.roleName } });
+    const role = await prisma.role.findFirst({ where: { name: demo.roleName, orgId: null } });
     if (role) {
       await prisma.userRole.create({
         data: { userId: user.id, roleId: role.id },
@@ -480,7 +480,7 @@ async function seedMemberships(orgId: string): Promise<{ created: number; skippe
       continue;
     }
 
-    const role = await prisma.role.findUnique({ where: { name: ms.roleName } });
+    const role = await prisma.role.findFirst({ where: { name: ms.roleName, orgId: null } });
     if (!role) {
       console.log(`  ⚠️  Role "${ms.roleName}" not found — skipping membership`);
       continue;

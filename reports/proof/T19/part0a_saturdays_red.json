@@ -1,0 +1,32 @@
+[
+  {
+    "day": "2026-11-28",
+    "figure": "169491.00",
+    "notPaidYet": null
+  },
+  {
+    "day": "2026-12-05",
+    "figure": "169491.00",
+    "notPaidYet": null
+  },
+  {
+    "day": "2026-12-12",
+    "figure": "169491.00",
+    "notPaidYet": null
+  },
+  {
+    "day": "2026-12-19",
+    "figure": "169491.00",
+    "notPaidYet": null
+  },
+  {
+    "day": "2026-12-26",
+    "at": "20:12",
+    "figure": "50847.00",
+    "notPaidYet": null,
+    "change": "-40.0",
+    "usual": "84745.00",
+    "forecast": "110169.20",
+    "usualWholeEvening": "169491.00"
+  }
+]

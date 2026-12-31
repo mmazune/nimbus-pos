@@ -1,0 +1,263 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #24847 `api-e2e` started
+FAIL test/t19-part0.e2e-spec.ts (27.277 s)
+  T19 0a: an open evening counts its open tables
+    ✕ five Saturdays, 40% of the money on open tables at 20:12: the change reads 0% and the forecast is the usual evening (3166 ms)
+  T19 0b: money back with no dish named is shared over the lines, with their tax
+    ✕ a refund of an amount: shares by value, tax in proportion; day-tax, register and receipt agree (504 ms)
+    ✕ a void after closing: the bill stays sold on its day, its money back is shared with its whole tax; nothing is taken off twice (1350 ms)
+    ✕ old refunds with no lines are filled in by the migration, which says how many (1201 ms)
+  T19 0c: a lease and a lock count from the moment of taking
+    ✕ a run taken late in a beat gets its whole lease from when it was taken (3180 ms)
+    ✕ an outbox lock counts from when the message was taken, not from the beat (1253 ms)
+  T19 0d: the tables that leave no change line stand on one named list
+    ✕ job_runs, day_totals and day_total_builds have no trigger, and no other table is without it (13 ms)
+  T19 0e: the owner holds every right again
+    ✕ the owner holds the books writing keys, and every key with a row but none (13 ms)
+    ✕ covers-target has no owner exception: the owner covers an account by the rights he holds (1 ms)
+
+  ● T19 0a: an open evening counts its open tables › five Saturdays, 40% of the money on open tables at 20:12: the change reads 0% and the forecast is the usual evening
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0.40"
+    Received: "0.00"
+
+      141 |     const soFar = D(net.value);
+      142 |     const open = D((net as any).notPaidYet);
+    > 143 |     expect(open.div(soFar).toFixed(2)).toBe('0.40');
+          |                                        ^
+      144 |     expect(D(net.compare!.changePct).isZero()).toBe(true);
+      145 |     expect(D(fc.value).eq(usualWhole)).toBe(true);
+      146 |     // The closed Saturday did not move: it is what its paid bills say, the open bill left out.
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:143:40)
+
+  ● T19 0b: money back with no dish named is shared over the lines, with their tax › a refund of an amount: shares by value, tax in proportion; day-tax, register and receipt agree
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 0
+    Received array:  []
+
+      177 |     expect(r.status).toBe(201);
+      178 |     const lines = await w.prisma.refundLine.findMany({ where: { refundId: r.body.id }, orderBy: { amount: 'desc' } });
+    > 179 |     expect(lines).toHaveLength(2);
+          |                   ^
+      180 |     expect(lines.reduce((s, l) => s.add(l.amount), D(0)).eq(D(10000))).toBe(true);
+      181 |     const items = await w.prisma.orderItem.findMany({ where: { orderId: o.orderId } });
+      182 |     for (const l of lines) {
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:179:19)
+
+  ● T19 0b: money back with no dish named is shared over the lines, with their tax › a void after closing: the bill stays sold on its day, its money back is shared with its whole tax; nothing is taken off twice
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      230 |     const refunds = await w.prisma.refund.findMany({ where: { orderId: o.orderId }, include: { lines: true } });
+      231 |     expect(refunds).toHaveLength(1);
+    > 232 |     expect(refunds[0].lines).toHaveLength(1);
+          |                              ^
+      233 |     expect(refunds[0].lines[0].tax.eq(before.items[0].taxAmount!)).toBe(true);
+      234 |     expect(refunds[0].lines[0].amount.eq(before.items[0].payable!)).toBe(true);
+      235 |     // The register: sold then handed back on the same day, so the day's net moves by the bill's
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:232:30)
+
+  ● T19 0b: money back with no dish named is shared over the lines, with their tax › old refunds with no lines are filled in by the migration, which says how many
+
+    PrismaClientKnownRequestError: 
+    Invalid `prisma.$queryRaw()` invocation:
+
+
+    Raw query failed. Code: `42883`. Message: `ERROR: function t19_share_lineless_refunds() does not exist
+    HINT: No function matches the given name and argument types. You might need to add explicit type casts.`
+
+      272 |       },
+      273 |     });
+    > 274 |     const [{ n }] = await w.prisma.$queryRaw<{ n: number }[]>`SELECT t19_share_lineless_refunds() AS n`;
+          |                     ^
+      275 |     expect(n).toBeGreaterThanOrEqual(1);
+      276 |     const lines = await w.prisma.refundLine.findMany({ where: { refundId: old.id } });
+      277 |     expect(lines).toHaveLength(1);
+
+      at $n.handleRequestError (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7315)
+      at $n.handleAndLogRequestError (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+      at $n.request (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+      at l (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:274:21)
+
+  ● T19 0c: a lease and a lock count from the moment of taking › a run taken late in a beat gets its whole lease from when it was taken
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 1400
+    Received:    0
+
+      311 |     expect(runs).toHaveLength(2);
+      312 |     const gap = runs[1].started_at.getTime() - runs[0].started_at.getTime();
+    > 313 |     expect(gap).toBeGreaterThanOrEqual(1400);
+          |                 ^
+      314 |     for (const x of runs) expect(x.lease_until.getTime() - x.started_at.getTime()).toBe(5000);
+      315 |   });
+      316 |
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:313:17)
+
+  ● T19 0c: a lease and a lock count from the moment of taking › an outbox lock counts from when the message was taken, not from the beat
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 121100
+    Received:    120000
+
+      345 |     }
+      346 |     expect(lockSeen).not.toBeNull();
+    > 347 |     expect(lockSeen!.getTime() - beat.getTime()).toBeGreaterThanOrEqual(120_000 + 1100);
+          |                                                  ^
+      348 |   });
+      349 | });
+      350 |
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:347:50)
+
+  ● T19 0d: the tables that leave no change line stand on one named list › job_runs, day_totals and day_total_builds have no trigger, and no other table is without it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "t": "day_total_builds",
+    +   },
+    +   Object {
+    +     "t": "day_totals",
+    +   },
+    +   Object {
+    +     "t": "job_runs",
+    +   },
+    + ]
+
+      360 |        WHERE n.nspname = 'public' AND c.relname = ANY(${listed}::text[])
+      361 |          AND EXISTS (SELECT 1 FROM pg_trigger g WHERE g.tgrelid = c.oid AND g.tgname = 't16a_change_line')`;
+    > 362 |     expect(withTrigger).toEqual([]);
+          |                         ^
+      363 |     const before = await w.prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM change_log WHERE record_type IN ('job_runs', 'day_totals', 'day_total_builds')`;
+      364 |     await w.prisma.$executeRaw`UPDATE job_runs SET result = result WHERE id IN (SELECT id FROM job_runs LIMIT 3)`;
+      365 |     const after = await w.prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM change_log WHERE record_type IN ('job_runs', 'day_totals', 'day_total_builds')`;
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:362:25)
+
+  ● T19 0e: the owner holds every right again › the owner holds the books writing keys, and every key with a row but none
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+    - Array []
+    + Array [
+    +   "accounting:accounts:edit",
+    +   "accounting:months:lock",
+    +   "accounting:opening:write",
+    +   "accounting:years:write",
+    +   "hms:read:*",
+    +   "pos:accounting:accounts:create",
+    +   "pos:accounting:journals:create",
+    +   "pos:accounting:journals:reverse",
+    +   "pos:feedback:public:token:read",
+    + ]
+
+      378 |     const held = new Set(rows.map((r) => r.action));
+      379 |     const missing = RIGHTS.filter((r) => r.hasRow && !held.has(r.key)).map((r) => r.key);
+    > 380 |     expect(missing).toEqual([]);
+          |                     ^
+      381 |     for (const k of ['accounting:accounts:edit', 'accounting:months:lock', 'accounting:opening:write', 'accounting:years:write'])
+      382 |       expect(held.has(k)).toBe(true);
+      383 |   });
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:380:21)
+
+  ● T19 0e: the owner holds every right again › covers-target has no owner exception: the owner covers an account by the rights he holds
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /jobRoles\.includes\('OWNER'\)\) return/
+    Received string:      "import { ForbiddenException } from '@nestjs/common';
+    import { Prisma } from '@prisma/client';
+    import { rightsHere } from './rights-here';
+
+    type Db = {
+      userRole: Prisma.TransactionClient['userRole'];
+      rolePermission: Prisma.TransactionClient['rolePermission'];
+    };
+
+    /**
+     * T15 2b(c): a password is set on a venue till only by someone who already holds every right the
+     * account will have here. Without this, a Manager could open a reset (or an invitation) for the
+     * Owner or the Accountant on a till and type a password of his own: the account, and with it
+     * `pos:hr:compensation:read`, would be his (rule 18, R29). Extra role ids (an invitation's role)
+     * count as the target's too.
+     */
+    export async function assertActorCoversTarget(
+      db: Db,
+      actorId: string,
+      targetUserId: string,
+      ctx: { organizationId: string; branchId: string },
+      extraRoleIds: string[] = [],
+    ): Promise<void> {
+      const [actor, target] = await Promise.all([
+        rightsHere(db, actorId, ctx),
+        rightsHere(db, targetUserId, ctx),
+      ]);
+      // L1-D25: the Owner covers every account here. Before L1 he held every right, so this check
+      // let him through by his rights; L1 part 7 keeps the books' writing keys for the Accountant
+      // alone, and without this nobody could open an Accountant's account (the till is the only path:
+      // the mailer is not built). The rule it guards (a Manager typing a password for an account that
+      // holds more than he does) is unchanged.
+      if (actor.jobRoles.includes('OWNER')) return;
+      const wanted = new Set(target.permissions);
+      if (extraRoleIds.length) {
+        const rps = await db.rolePermission.findMany({
+          where: { roleId: { in: extraRoleIds } },
+          include: { permission: true },
+        });
+        for (const rp of rps) wanted.add(rp.permission.action);
+      }
+      const have = new Set(actor.permissions);
+      const missing = [...wanted].filter((p) => !have.has(p)).sort();
+      if (missing.length) {
+        throw new ForbiddenException({
+          code: 'TARGET_HOLDS_MORE_RIGHTS',
+          message:
+            'This account holds rights you do not have. Someone who holds all of them must open it on the till.',
+        });
+      }
+    }
+    "
+
+      385 |   it('covers-target has no owner exception: the owner covers an account by the rights he holds', () => {
+      386 |     const src = fs.readFileSync(path.join(__dirname, '../src/common/auth/covers-target.ts'), 'utf8');
+    > 387 |     expect(src).not.toMatch(/jobRoles\.includes\('OWNER'\)\) return/);
+          |                     ^
+      388 |   });
+      389 | });
+      390 |
+
+      at Object.<anonymous> (t19-part0.e2e-spec.ts:387:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       9 failed, 9 total
+Snapshots:   0 total
+Time:        27.493 s
+Ran all test suites matching /t19-part0/i.
+loadmaster: #24847 `api-e2e` failed in 28s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/base/20261231T191437Z-api-e2e.log

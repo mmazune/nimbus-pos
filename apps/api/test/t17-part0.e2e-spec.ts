@@ -30,7 +30,7 @@ beforeAll(async () => {
   accountant = await v.person('Accountant', 'Irene');
   owner = await v.person('Owner', 'Joseph');
   both = await v.person('Owner', 'Grace');
-  const acc = await w.prisma.role.findUniqueOrThrow({ where: { name: 'Accountant' } });
+  const acc = await w.prisma.role.findFirstOrThrow({ where: { name: 'Accountant', orgId: null } });
   await w.prisma.userRole.create({ data: { userId: both.userId, roleId: acc.id } });
   le = await ensureCompany(w.prisma as any, w.orgId, v.B);
   for (const a of await w.prisma.account.findMany({ where: { legalEntityId: le } }))

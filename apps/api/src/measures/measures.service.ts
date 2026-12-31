@@ -38,6 +38,11 @@ export interface Answer {
   final: boolean;
   changedAfterClose: boolean;
   compare?: Compare;
+  /**
+   * T19 0a: of the value, how much is on bills not paid yet (sent, not voided, the day open).
+   * Present on summed figures; "0.00" when everything counted is paid.
+   */
+  notPaidYet?: string;
   why?: string;
   needs?: string[];
   phase?: string;
@@ -149,10 +154,12 @@ export class MeasuresService {
     let value: Decimal | null = null;
     let by: Part[] | undefined;
     let extra: Record<string, unknown> | undefined;
+    let notPaidYet: Decimal | null = null;
     if (d.kind === 'sum') {
       const r = await this.sumOf(db, d.terms!, f, E, today, d.groupBy, opts.raw);
       value = r.total;
       by = r.by;
+      notPaidYet = await this.notPaidYet(db, d.terms!, f, E);
     } else if (d.kind === 'ratio') {
       const r = await this.ratioOf(db, d, ctx, f, E, today, opts.raw);
       value = r.value;
@@ -165,6 +172,7 @@ export class MeasuresService {
     }
     if (d.groupBy === 'category' && by) by = await this.byCategory(db, by);
     const out: Answer = { ...head, value: money(value), by, extra };
+    if (notPaidYet) out.notPaidYet = money(notPaidYet)!;
     out.missing.push(...(await this.missing(db, d, f, E, today, now)));
     if (opts.compare && f.from === f.to && !d.now)
       out.compare = await this.usual(ctx, d, f, E, today, now, value);
@@ -224,6 +232,28 @@ export class MeasuresService {
     return base;
   }
 
+  /**
+   * T19 0a: the part of a summed figure on bills not paid yet. Read from the rows (only an open
+   * day has any), whatever the kept totals say.
+   */
+  async notPaidYet(db: Db, terms: Term[], f: MeasureFilters, E: number): Promise<Decimal> {
+    let total = ZERO;
+    for (const t of terms) {
+      if ((t.fact !== 'LINE' && t.fact !== 'BILL') || t.paidOnly) continue;
+      const meth = t.method?.length
+        ? Prisma.sql`AND (${Prisma.join(
+            t.method.map((p) => Prisma.sql`x.method LIKE ${p}`),
+            ' OR ',
+          )})`
+        : Prisma.empty;
+      const [r] = await db.$queryRaw<{ v: unknown }[]>`
+        SELECT COALESCE(sum(x.${Prisma.raw(t.col)}), 0)::text AS v
+          FROM (${rowsSql(t.fact, f, E)}) x WHERE NOT x.paid ${meth}`;
+      total = t.sign === 1 ? total.add(D(r.v)) : total.sub(D(r.v));
+    }
+    return total;
+  }
+
   /** The sum of terms: kept totals for closed days that have them, rows for the rest. */
   async sumOf(
     db: Db,
@@ -250,13 +280,15 @@ export class MeasuresService {
             ' OR ',
           )})`
         : Prisma.empty;
-      for (const [a, b] of runs(rawDays)) {
+      // T19 0a: a paid-only term (the day's tax) is read from its rows on every day.
+      const paid = t.paidOnly ? Prisma.sql`AND x.paid` : Prisma.empty;
+      for (const [a, b] of runs(t.paidOnly ? days : rawDays)) {
         const rs = await db.$queryRaw<{ k: unknown; v: unknown }[]>`
           SELECT ${kx}::text AS k, COALESCE(sum(x.${Prisma.raw(t.col)}), 0)::text AS v
-            FROM (${rowsSql(t.fact, { ...f, from: a, to: b }, E)}) x WHERE true ${meth} GROUP BY 1`;
+            FROM (${rowsSql(t.fact, { ...f, from: a, to: b }, E)}) x WHERE true ${meth} ${paid} GROUP BY 1`;
         for (const r of rs) add(String(r.k ?? ''), t.sign === 1 ? r.v : D(r.v).neg());
       }
-      if (keptDays.length) {
+      if (keptDays.length && !t.paidOnly) {
         const kmeth = t.method?.length
           ? Prisma.sql`AND (${Prisma.join(
               t.method.map((p) => Prisma.sql`t.method LIKE ${p}`),
@@ -367,9 +399,10 @@ export class MeasuresService {
               ' OR ',
             )})`
           : Prisma.empty;
+        const paid = t.paidOnly ? Prisma.sql`AND x.paid` : Prisma.empty;
         return Prisma.sql`SELECT x.fact, x.id, x.business_day, x.section_id, x.hour, x.person_id, x.item_id, x.method, x.bill_id, x.at,
-                                 (${t.sign} * x.${Prisma.raw(t.col)})::numeric(18,2) AS value
-                            FROM (${rowsSql(t.fact, f, E)}) x WHERE true ${meth}`;
+                                 (${t.sign} * x.${Prisma.raw(t.col)})::numeric(18,2) AS value, x.paid
+                            FROM (${rowsSql(t.fact, f, E)}) x WHERE true ${meth} ${paid}`;
       });
       const all = Prisma.join(parts, ' UNION ALL ');
       const [tot] = await db.$queryRaw<{ n: number; s: unknown }[]>`

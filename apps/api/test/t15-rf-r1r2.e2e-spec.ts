@@ -13,7 +13,7 @@ let w: T2World;
 let vA: Venue;
 let vB: Venue;
 const http = () => w.http();
-const role = (name: string) => w.prisma.role.findUniqueOrThrow({ where: { name } });
+const role = (name: string) => w.prisma.role.findFirstOrThrow({ where: { name, orgId: null } });
 
 /** A fresh login for a person whose roles were changed after their first one. */
 async function loginAgain(userId: string): Promise<string> {

@@ -93,7 +93,7 @@ describe('R review probes: quick sale (e2e)', () => {
         lastName: 'H1R',
       },
     });
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: roleName } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: roleName, orgId: null } });
     await prisma.userRole.create({ data: { userId: user.id, roleId: role.id } });
     for (const k of keys) {
       await prisma.membership.create({

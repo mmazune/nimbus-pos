@@ -40,7 +40,7 @@ export async function freshVenue(w: T2World, label: string): Promise<Venue> {
     const password = `T13-${randomBytes(12).toString('base64url')}#1a`;
     const n = ++seq;
     const email = `t13.${role.replace(/\s/g, '').toLowerCase()}.${w.run}.${n}@example.test`;
-    const r = await w.prisma.role.findUniqueOrThrow({ where: { name: role } });
+    const r = await w.prisma.role.findFirstOrThrow({ where: { name: role, orgId: null } });
     const u = await w.prisma.user.create({
       data: {
         email,

@@ -33,6 +33,8 @@ export interface Term {
   sign: 1 | -1;
   /** `LIKE` patterns on the row's method; a row counts when it matches one. */
   method?: string[];
+  /** T19 0a: paid bills only, as day-tax counts them (read from the rows, never kept totals). */
+  paidOnly?: boolean;
 }
 
 export type GroupBy = 'hour' | 'section' | 'person' | 'item' | 'method' | 'category' | 'day';
@@ -129,7 +131,7 @@ export const REGISTER: MeasureDef[] = [
     name: 'Net sales ex VAT',
     unit: 'UGX',
     formula:
-      "Sum over sent, unvoided lines of closed bills of the line's net before VAT (price × quantity − discounts − comps, VAT taken out), less refunds done that day",
+      "Sum over sent, unvoided lines of paid bills (and, while the day is open, of bills still open: the answer's notPaidYet says how much) of the line's net before VAT (price × quantity − discounts − comps, VAT taken out), less refunds done that day",
     base: 'Itself',
     upIsGood: true,
     defaultCompare: USUAL,
@@ -983,7 +985,7 @@ export const PARTS: MeasureDef[] = [
     permission: 'report:tax:vat',
     kind: 'sum',
     terms: [
-      { fact: 'LINE', col: 'tax', sign: 1 },
+      { fact: 'LINE', col: 'tax', sign: 1, paidOnly: true },
       { fact: 'REFUND', col: 'tax', sign: -1 },
     ],
   }),

@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { bootWorld, T2World } from './support/t2-helpers';
+import { noChangeLineTables } from './support/no-change-line';
 import { freshVenue, openShifts, P, Venue } from './support/t13-helpers';
 import { ensureCompany } from '../src/common/money/bill-store';
 
@@ -155,12 +156,15 @@ describe('Part 0, the day tax: three tries to break it', () => {
 
 describe('Part 0, the change log: three tries to break it', () => {
   it('a new table: every table has the trigger, and one made without it is named', async () => {
+    // T19 0d: only the tables on the one named list (record-owners.mjs NO_CHANGE_LINE) are left
+    // out, each with its reason; any other table without the trigger is named.
+    const listed = noChangeLineTables();
     const missing = async (tx: Prisma.TransactionClient) =>
       (
         await tx.$queryRaw<{ t: string }[]>`
           SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
            WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
-             AND c.relname NOT IN ('change_log', '_prisma_migrations')
+             AND NOT (c.relname = ANY(${listed}::text[]))
              AND NOT EXISTS (SELECT 1 FROM pg_trigger g WHERE g.tgrelid = c.oid AND g.tgname = 't16a_change_line')
            ORDER BY 1`
       ).map((r) => r.t);

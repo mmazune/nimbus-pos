@@ -83,7 +83,7 @@ async function main() {
     process.exit(1);
   }
   const roles = await prisma.role.findMany({
-    where: { name: { in: [...new Set(people.map((p) => p.role))] } },
+    where: { name: { in: [...new Set(people.map((p) => p.role))] }, orgId: null },
   });
   const roleByName = new Map(roles.map((r) => [r.name, r]));
   for (const p of people)

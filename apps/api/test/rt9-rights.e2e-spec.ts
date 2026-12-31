@@ -39,7 +39,7 @@ async function otherOrgManager() {
   const branch = await w.prisma.branch.create({
     data: { organizationId: org.id, name: `RT9 Other Branch ${w.run}` } as any,
   });
-  const role = await w.prisma.role.findUniqueOrThrow({ where: { name: 'Manager' } });
+  const role = await w.prisma.role.findFirstOrThrow({ where: { name: 'Manager', orgId: null } });
   const password = `RT9-${randomBytes(10).toString('hex')}#1a`;
   const user = await w.prisma.user.create({
     data: {
@@ -98,7 +98,7 @@ describe('RT9 the fix(rt6f) commits', () => {
     const otherBranch = await w.prisma.branch.create({
       data: { organizationId: w.orgId, name: `RT9 Second Branch ${w.run}` } as any,
     });
-    const role = await w.prisma.role.findUniqueOrThrow({ where: { name: 'Supervisor' } });
+    const role = await w.prisma.role.findFirstOrThrow({ where: { name: 'Supervisor', orgId: null } });
     const u = await w.prisma.user.create({
       data: {
         email: `rt9.elsewhere.${w.run}@example.test`,

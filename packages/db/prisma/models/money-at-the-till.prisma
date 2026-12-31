@@ -644,6 +644,11 @@ enum ApprovalKind {
     // T13 phase 1: a waiter or cashier asks; a supervisor answers.
     VOID_LINE
     DISCOUNT
+    // T19 part 5: one way to ask. Leave and shift swaps come into the same list; a sensitive
+    // right waits for a second person (RS17).
+    LEAVE
+    SHIFT_SWAP
+    GRANT
 }
 
 enum ApprovalRequestStatus {
@@ -689,6 +694,15 @@ model ApprovalRequest {
     decidedAt     DateTime?             @map("decided_at")
     decidedVia    ApprovalChannel?      @map("decided_via")
     decisionNote  String?               @map("decision_note")
+    /// T19 part 5: an answer is for one ask, one amount and one version, once.
+    version       Int                   @default(1)
+    /// T19 part 5: who it was put to after the climb (the next person up, or a stand-in).
+    climbedToId   String?               @map("climbed_to_id")
+    /// T19 part 5 (V3-62): nobody answered; the supervisor holding a till acted alone.
+    actedAlone    Boolean               @default(false) @map("acted_alone")
+    /// T19 part 9: somebody above looked at a lone act.
+    checkedById   String?               @map("checked_by_id")
+    checkedAt     DateTime?             @map("checked_at")
     createdAt     DateTime              @default(now()) @map("created_at")
     updatedAt     DateTime              @updatedAt @map("updated_at")
 

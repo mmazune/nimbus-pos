@@ -125,7 +125,7 @@ beforeAll(async () => {
     },
   });
   staffUser = u.id;
-  const role = await w.prisma.role.findUniqueOrThrow({ where: { name: 'Waiter' } });
+  const role = await w.prisma.role.findFirstOrThrow({ where: { name: 'Waiter', orgId: null } });
   await w.prisma.membership.create({
     data: { userId: u.id, organizationId: orgId, branchId: branch.id, roleId: role.id },
   });

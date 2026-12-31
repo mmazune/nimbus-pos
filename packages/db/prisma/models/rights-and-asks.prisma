@@ -1,0 +1,171 @@
+// T19: rights that are handed down, and who answers when somebody is away
+// (docs/prompts/T19-rights-and-who-answers.md; 04_RIGHTS_AND_SIGN_IN parts 1, 3, 4, 5, 9, 10).
+
+enum GrantEffect {
+    ADD
+    REMOVE
+}
+
+enum GrantStatus {
+    /// Waits for a second person (RS17): not held yet.
+    WAITING
+    ACTIVE
+    /// Its `untilAt` passed (read as ENDED by every check from that moment; the row says so later).
+    ENDED
+    TAKEN_BACK
+    /// The second person said no.
+    REFUSED
+}
+
+enum LimitPer {
+    ACT
+    EVENING
+}
+
+/// T19 part 1: an extra or a removal on one person at one branch, with who gave it, why, from
+/// when and until when. A removal beats every role and extra (RS18). Never edited: taken back,
+/// or given again.
+model PersonGrant {
+    id              String      @id @default(cuid())
+    orgId           String      @map("org_id")
+    branchId        String      @map("branch_id")
+    userId          String      @map("user_id")
+    key             String
+    effect          GrantEffect
+    /// The giver's own limit is the ceiling (RS14). UGX, per act or per evening.
+    limitAmount     Decimal?    @map("limit_amount") @db.Decimal(18, 2)
+    limitPer        LimitPer?   @map("limit_per")
+    fromAt          DateTime    @default(now()) @map("from_at")
+    /// Null only when "no end" was chosen on purpose (RS20).
+    untilAt         DateTime?   @map("until_at")
+    givenById       String      @map("given_by_id")
+    why             String
+    status          GrantStatus @default(ACTIVE)
+    secondById      String?     @map("second_by_id")
+    secondAt        DateTime?   @map("second_at")
+    approvalId      String?     @map("approval_id")
+    /// RS16: a right got by a timed grant or a stand-in is never passed on.
+    mayPassOn       Boolean     @default(false) @map("may_pass_on")
+    endedAt         DateTime?   @map("ended_at")
+    endedById       String?     @map("ended_by_id")
+    endWhy          String?     @map("end_why")
+    createdAt       DateTime    @default(now()) @map("created_at")
+    updatedAt       DateTime    @updatedAt @map("updated_at")
+
+    @@index([orgId, branchId, userId, status])
+    @@index([userId])
+    @@map("person_grants")
+}
+
+enum StandInStatus {
+    OFFERED
+    ACCEPTED
+    DECLINED
+    ENDED
+}
+
+/// T19 part 3: somebody stands in for a person who is away, with dates. Set by someone above
+/// both; the stand-in says yes. Gets the other's rights except pay, personal details and giving
+/// rights (T19-D6). Each entry carries both names; the two never ask and answer each other.
+model StandIn {
+    id             String        @id @default(cuid())
+    orgId          String        @map("org_id")
+    branchId       String        @map("branch_id")
+    coveredUserId  String        @map("covered_user_id")
+    standInUserId  String        @map("stand_in_user_id")
+    fromAt         DateTime      @map("from_at")
+    untilAt        DateTime      @map("until_at")
+    setById        String        @map("set_by_id")
+    why            String
+    /// Keys left out on top of the standing exclusions.
+    leftOut        String[]      @default([]) @map("left_out")
+    status         StandInStatus @default(OFFERED)
+    acceptedAt     DateTime?     @map("accepted_at")
+    endedAt        DateTime?     @map("ended_at")
+    endedById      String?       @map("ended_by_id")
+    endWhy         String?       @map("end_why")
+    createdAt      DateTime      @default(now()) @map("created_at")
+    updatedAt      DateTime      @updatedAt @map("updated_at")
+
+    @@index([orgId, branchId, standInUserId, status])
+    @@index([coveredUserId])
+    @@map("stand_ins")
+}
+
+/// T19 part 8: every change of rights, kept as written. The database refuses UPDATE and DELETE
+/// (trigger rights_changes_kept).
+model RightsChange {
+    id         String   @id @default(cuid())
+    orgId      String   @map("org_id")
+    branchId   String?  @map("branch_id")
+    actorId    String?  @map("actor_id")
+    forUserId  String?  @map("for_user_id")
+    roleId     String?  @map("role_id")
+    /// GRANT_GIVEN, GRANT_TAKEN_BACK, GRANT_WAITING, GRANT_REFUSED, ROLE_COPIED, ROLE_CHANGED,
+    /// ROLE_RENAMED, ROLE_PUT_AWAY, ROLE_ASSIGNED, ROLE_ENDED, STAND_IN_SET, STAND_IN_ACCEPTED,
+    /// STAND_IN_ENDED, PERSON_STOPPED, PERSON_LET_GO, REFUSED (an attempt refused, with why)
+    what       String
+    before     Json?
+    after      Json?
+    why        String?
+    secondById String?  @map("second_by_id")
+    at         DateTime @default(now())
+
+    @@index([orgId, branchId, at])
+    @@index([forUserId, at])
+    @@map("rights_changes")
+}
+
+/// T19 part 4: what a person's limit has carried this evening. One row per act; the sum for
+/// (branch, person, code, evening) is read and written under one advisory lock, so two at once
+/// cannot both pass and ten small ones are one large one.
+model LimitUse {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    /// Whose limit it is.
+    userId      String   @map("user_id")
+    /// GIVE_AWAY (S-15), TAKE_OFF (S-15), ACT_ALONE (V3-62), PAY_OUT_ONE_NAME (S-12)
+    code        String
+    businessDay String   @map("business_day")
+    amount      Decimal  @db.Decimal(18, 2)
+    /// own (her own word), yes (her yes to another's ask), alone (acted alone)
+    how         String
+    byUserId    String   @map("by_user_id")
+    subjectType String   @map("subject_type")
+    subjectId   String   @map("subject_id")
+    approvalId  String?  @map("approval_id")
+    createdAt   DateTime @default(now()) @map("created_at")
+
+    @@index([branchId, userId, code, businessDay])
+    @@map("limit_uses")
+}
+
+enum MoneyCountKind {
+    /// A drawer counted without warning (B-TIL-009).
+    CHECK
+    /// A till taken over: the old one closed with what two people counted (B-TIL-010).
+    TAKE_OVER
+}
+
+/// T19 part 6: a drawer counted by two people. The counter's answer never says what should have
+/// been there; the expected and the difference are kept for the manager.
+model MoneyCount {
+    id            String         @id @default(cuid())
+    orgId         String         @map("org_id")
+    branchId      String         @map("branch_id")
+    tillSessionId String         @map("till_session_id")
+    kind          MoneyCountKind
+    countedById   String         @map("counted_by_id")
+    secondById    String         @map("second_by_id")
+    counted       Decimal        @db.Decimal(18, 2)
+    expected      Decimal        @db.Decimal(18, 2)
+    difference    Decimal        @db.Decimal(18, 2)
+    why           String?
+    newTillId     String?        @map("new_till_id")
+    createdAt     DateTime       @default(now()) @map("created_at")
+
+    @@index([branchId, createdAt])
+    @@index([tillSessionId])
+    @@map("money_counts")
+}

@@ -1,0 +1,24 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #24852 `api-e2e` started
+PASS test/t19-part0.e2e-spec.ts (26.928 s)
+  T19 0a: an open evening counts its open tables
+    ✓ five Saturdays, 40% of the money on open tables at 20:12: the change reads 0% and the forecast is the usual evening (2667 ms)
+  T19 0b: money back with no dish named is shared over the lines, with their tax
+    ✓ a refund of an amount: shares by value, tax in proportion; day-tax, register and receipt agree (467 ms)
+    ✓ a void after closing: the bill stays sold on its day, its money back is shared with its whole tax; nothing is taken off twice (766 ms)
+    ✓ old refunds with no lines are filled in by the migration, which says how many (189 ms)
+  T19 0c: a lease and a lock count from the moment of taking
+    ✓ a run taken late in a beat gets its whole lease from when it was taken (3054 ms)
+    ✓ an outbox lock counts from when the message was taken, not from the beat (1223 ms)
+  T19 0d: the tables that leave no change line stand on one named list
+    ✓ job_runs, day_totals and day_total_builds have no trigger, and no other table is without it (34 ms)
+  T19 0e: the owner holds every right again
+    ✓ the owner holds the books writing keys, and every key with a row but none (439 ms)
+    ✓ covers-target has no owner exception: the owner covers an account by the rights he holds (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        27.187 s
+Ran all test suites matching /t19-part0/i.
+loadmaster: #24852 `api-e2e` passed in 29s (exit 0)
