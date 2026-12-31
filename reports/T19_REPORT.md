@@ -138,7 +138,7 @@ Before, the evening's open bills were missing: the figure read 40 % down and the
   - T19 does not touch `orders.service.ts`. Run alone, the suite passed 7 of 7 (`e2e_order2_t13printing_alone.txt`), and the whole order then passed on a fresh database.
 - **Unit tests:** 1,303 of 1,303 passed (#24984).
 - **Typecheck and build:** passed (#24974, #24976).
-- **Browser suites, parts A to E:** 136 of 137 on the final build (loadmaster #24977; `proof/T19/browser_runs/t19-run1-*.txt`; part B again in `t19b-run1-B.txt`; the blank pages in `flake-store-*.png`). Part A 86 passed (12 skipped), B 19 of 20, C 8, D 13, E 10.
+- **Browser suites, parts A to E:** 136 of 137 on the final build (loadmaster #24977; `proof/T19/browser_runs/t19-run1-*.txt`; part B again in `t19b-run1-B.txt`; the blank screenshots are kept beside them as `flake-store-*.png`, which `.gitignore` keeps out of git). Part A 86 passed (12 skipped), B 19 of 20, C 8, D 13, E 10.
   - The one red test is t8 `store.spec.ts`. Its controls check ran on a blank page, before the web's sign-in boot had answered. It failed at a different step in each of three runs (#24954, #24977, #24991).
   - This is a race in that test, recorded in its own comment (J1). T19 changed nothing in `apps/web`, and the resolver costs `/auth/me` 11 ms at p50. Settled by **T19-D33**: the fix belongs to the web suite.
   - The till test that T19 did break is mended (D32) and passes.
