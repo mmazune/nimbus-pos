@@ -4,6 +4,8 @@ import { SecretScrubInterceptor } from './common/interceptors/secret-scrub.inter
 import { ApprovalRequestsModule } from './modules/approval-requests/approval-requests.module';
 import { StockModule } from './modules/stock/stock.module';
 import { StaffAlertsModule } from './modules/staff-alerts/staff-alerts.module';
+import { JobsModule } from './modules/jobs/jobs.module';
+import { OutboxModule } from './modules/outbox/outbox.module';
 import { DayCloseModule } from './modules/day-close/day-close.module';
 import { MoneyExceptionsModule } from './modules/money-exceptions/money-exceptions.module';
 import { PrintingModule } from './modules/printing/printing.module';
@@ -72,6 +74,8 @@ import { HmsIntegrationModule } from './modules/hms-integration';
   imports: [
     ApprovalRequestsModule,
     StaffAlertsModule,
+    JobsModule,
+    OutboxModule,
     DayCloseModule,
     MoneyExceptionsModule,
     // Bills, receipts and print queues

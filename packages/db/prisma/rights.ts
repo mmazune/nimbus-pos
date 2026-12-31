@@ -131,6 +131,8 @@ const ROWS: readonly Row[] = [
   ['identity:session:revoke', 'Ow Ma', 'Revoke sessions', 'Retired (K4): no route ends another person\'s session; everyone ends their own (logout, logout-all) with no key.'],
   ['identity:user:read', 'Ow Ma Ac Su Ca Wa Ch Ba St Pr Ev HC HB SM', 'Read user profiles'],
   ['identity:user:write', 'Ow Ma', 'Create/update users'],
+  ['jobs:read', 'Ow Ma', 'See what runs by itself: each job, its last run and how it ended, its next run (C-GAP-025)', 'T17-D12: actions.json names it ops:jobs:read, but ops:* is Nimbus\'s own operator portal (K4 D5); the venue\'s jobs are the venue\'s'],
+  ['jobs:run', 'Ow Ma', 'Run a job again now for this venue (A-MSG-003 for the climb)', 'T17-D12'],
   ['maintenance:read', 'Ow Ma Ac', 'List and inspect maintenance windows'],
   ['maintenance:write', 'Ow Ma', 'Create, update, activate or cancel maintenance windows', 'R14: Manager holds every right but pos:hr:compensation:read'],
   ['merchant:events:write', 'Ow Ma', 'Public events of the venue — POST/PATCH /api/merchant/events*', '10-people §6: the venue itself; Owner, and Manager under R14'],

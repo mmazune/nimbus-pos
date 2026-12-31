@@ -271,7 +271,15 @@ export async function postJournal(tx: Db, input: DoorInput) {
 export async function reverseJournal(
   tx: Db,
   originalId: string,
-  opts: { date: string; makerId: string | null; reason?: string | null; eventKey?: string | null },
+  opts: {
+    date: string;
+    makerId: string | null;
+    reason?: string | null;
+    eventKey?: string | null;
+    /** T17 part 0 (a): above the limit the mirror is written as a draft that waits for a yes. */
+    status?: 'POSTED' | 'DRAFT';
+    asked?: boolean;
+  },
 ) {
   const o = await tx.journalEntry.findUnique({
     where: { id: originalId },
@@ -282,6 +290,8 @@ export async function reverseJournal(
   if (!o.legalEntityId)
     throw new ConflictException('An entry outside the books of a company is not turned back here');
   const already = await tx.journalEntry.findFirst({ where: { reversedFromId: originalId } });
+  if (already && already.status === 'DRAFT')
+    throw new ConflictException("Turning this entry back waits for the owner's yes already");
   if (already)
     throw new ConflictException(`This entry was turned back already, by ${already.journalNumber}`);
   return postJournal(tx, {
@@ -301,6 +311,8 @@ export async function reverseJournal(
     businessDay: o.businessDay,
     eventKey: opts.eventKey ?? `REVERSE:${o.id}`,
     currencyCode: o.currencyCode,
+    status: opts.status ?? 'POSTED',
+    asked: opts.asked ?? false,
     lines: o.lines.map((l) => ({
       accountId: l.accountId,
       direction: l.direction === 'DEBIT' ? ('CREDIT' as const) : ('DEBIT' as const),

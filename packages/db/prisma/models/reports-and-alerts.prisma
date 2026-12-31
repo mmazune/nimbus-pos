@@ -741,6 +741,8 @@ enum AlertDeliveryStatus {
     RETRY_EXHAUSTED
     NON_RETRYABLE
     SKIPPED
+    // T17 part 3: marked SENT by the pretend sender before T17; it never left.
+    NEVER_SENT
 }
 
 /// One persistent delivery attempt of an alert through a single channel.
@@ -765,6 +767,8 @@ model AlertDelivery {
     nextRetryAt   DateTime?           @map("next_retry_at")
     isTest        Boolean             @default(false) @map("is_test")
     triggeredById String?             @map("triggered_by_id")
+    // T17 part 3: the message in the outbox that carries it.
+    outboxMessageId String?           @map("outbox_message_id")
     createdAt     DateTime            @default(now()) @map("created_at")
     updatedAt     DateTime            @updatedAt @map("updated_at")
 
@@ -889,6 +893,12 @@ enum StaffAlertKind {
     DEVICE_DOWN
     // L1 part 5: the nightly check found the kept balances and the lines differ.
     BOOKS_DIFFER
+    // T17 part 0 (d): a hand entry above the limit waits for the owner's yes.
+    BOOKS_WAITS_FOR_YES
+    // T17 part 0 (d): a month to open again, or a first day to accept, waits for a second person.
+    BOOKS_SECOND_PERSON
+    // T17 part 1: a job stopped after its last try.
+    JOB_GAVE_UP
 }
 
 enum StaffAlertState {

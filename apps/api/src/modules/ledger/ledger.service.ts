@@ -49,8 +49,8 @@ export class LedgerService {
     // the same defect class already fixed on listPostingErrors.
     const and: Prisma.JournalEntryWhereInput[] = [{ orgId, ...branchOrOrgScope(branchId, 'journal entry') }];
     // L1: "reversed" is read from the entry that points back; the first never changes.
-    if (status === 'REVERSED') and.push({ reversalEntry: { isNot: null } });
-    else if (status === 'POSTED') and.push({ status: 'POSTED', reversalEntry: { is: null } });
+    if (status === 'REVERSED') and.push({ reversalEntry: { is: { status: 'POSTED' } } });
+    else if (status === 'POSTED') and.push({ status: 'POSTED', OR: [{ reversalEntry: { is: null } }, { reversalEntry: { is: { status: { not: 'POSTED' } } } }] });
     else if (status) and.push({ status: status as any });
     if (sourceKey) and.push({ sourceKey });
     if (from || to) {
@@ -90,7 +90,7 @@ export class LedgerService {
               costCenter: { select: { id: true, code: true, name: true } },
             },
           },
-          reversalEntry: { select: { id: true, journalNumber: true } },
+          reversalEntry: { select: { id: true, journalNumber: true, status: true } },
         },
         orderBy: [{ journalDate: 'desc' }, { createdAt: 'desc' }],
         skip,
@@ -127,7 +127,7 @@ export class LedgerService {
           },
         },
         reversedFrom: { select: { id: true, journalNumber: true } },
-        reversalEntry: { select: { id: true, journalNumber: true } },
+        reversalEntry: { select: { id: true, journalNumber: true, status: true } },
         postedBy: { select: { id: true, firstName: true, lastName: true } },
         fiscalPeriod: { select: { id: true, name: true, status: true } },
       },

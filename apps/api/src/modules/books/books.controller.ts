@@ -23,7 +23,7 @@ import { BooksCtx } from './company';
 
 /** Pay is one sum to whoever does not hold the pay right (L1 part 7, law 12). */
 const canSeePay = (u: { permissions?: string[] }) => (u.permissions ?? []).includes(PAY_RIGHT);
-import { BooksJournalsService } from './books-journals.service';
+import { BooksJournalsService, whoOf } from './books-journals.service';
 import { CreateJournalEntryDto } from '../ledger/dto';
 
 const ctxOf = (req: Request): BooksCtx => (req as any).branchContext;
@@ -91,10 +91,10 @@ export class BooksController {
   merge(
     @Param('id') id: string,
     @Body() dto: MergeDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; permissions?: string[] },
     @Req() req: Request,
   ) {
-    return this.journals.merge(user.id, ctxOf(req), id, dto);
+    return this.journals.merge(user.id, ctxOf(req), id, dto, whoOf(user));
   }
 
   // ── Part 4: entries by hand (writing and turning back: POST journals, journals/:id/reverse) ──
@@ -102,8 +102,8 @@ export class BooksController {
   /** B-JRN-004 */
   @Post('journals/:id/post')
   @Permissions('pos:accounting:journals:create')
-  post(@Param('id') id: string, @CurrentUser() user: { id: string }, @Req() req: Request) {
-    return this.journals.post(user.id, ctxOf(req), id);
+  post(@Param('id') id: string, @CurrentUser() user: { id: string; permissions?: string[] }, @Req() req: Request) {
+    return this.journals.post(user.id, ctxOf(req), id, whoOf(user));
   }
 
   /** B-JRN-005 */
@@ -125,10 +125,10 @@ export class BooksController {
   @Permissions('pos:accounting:journals:create')
   turningBack(
     @Body() dto: CreateJournalEntryDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; permissions?: string[] },
     @Req() req: Request,
   ) {
-    return this.journals.turningBack(user.id, ctxOf(req), dto as any);
+    return this.journals.turningBack(user.id, ctxOf(req), dto as any, whoOf(user));
   }
 
   // ── Part 5: reading ──

@@ -201,6 +201,34 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     section: 'Today',
     wired: true,
   },
+  // T17 part 0 (d): a hand entry, or its turning-back, above UGX 5,000,000 waits for the owner's
+  // yes. Only the owner may answer it; it clears itself when the entry is posted.
+  BOOKS_WAITS_FOR_YES: {
+    firstTold: ['OWNER'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T17 part 0 (d): a locked month asked to be opened again, or a first day waiting to be
+  // accepted. The owner and the accountant may answer (never the one who asked: the service
+  // refuses it); it clears itself when the month is opened or the first day accepted or dropped.
+  BOOKS_SECOND_PERSON: {
+    firstTold: ['OWNER', 'ACCOUNTANT'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T17 part 1: a job that runs by itself stopped after its last try (the nightly check, the
+  // climb, the digests, the kept totals ...). The manager sees it first; the owner after an hour.
+  JOB_GAVE_UP: {
+    firstTold: ['MANAGER'],
+    climbsTo: ['OWNER'],
+    climbAfterMin: 60,
+    section: 'Today',
+    wired: true,
+  },
 };
 
 /** Who an open alert is for right now. */

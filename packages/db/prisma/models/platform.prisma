@@ -1026,3 +1026,133 @@ model PrintJob {
     @@index([branchId, station, status])
     @@map("print_jobs")
 }
+
+// ═══ T17 part 1: the clock ═══
+
+enum JobScope {
+    GLOBAL
+    ORG
+    BRANCH
+}
+
+enum JobCatchUp {
+    // A run for each missed day (up to 35).
+    EACH_DAY
+    // One run, for the latest due time: it only matters now.
+    ONCE
+}
+
+enum JobRunState {
+    DUE
+    RUNNING
+    DONE
+    FAILED
+    GAVE_UP
+}
+
+/// T17 part 1: what runs by itself, how often, on whose clock, on or off.
+model Job {
+    code         String     @id
+    name         String
+    what         String
+    scope        JobScope
+    catchUp      JobCatchUp @map("catch_up")
+    everyMinutes Int?       @map("every_minutes")
+    atLocal      String?    @map("at_local")
+    maxTries     Int        @default(3) @map("max_tries")
+    leaseSeconds Int        @default(300) @map("lease_seconds")
+    enabled      Boolean    @default(true)
+    createdAt    DateTime   @default(now()) @map("created_at")
+    updatedAt    DateTime   @default(now()) @map("updated_at")
+    runs         JobRun[]
+
+    @@map("jobs")
+}
+
+/// T17 part 1: each time a job runs. Key: job + venue + due time. Claimed with SKIP LOCKED,
+/// a lease and a fencing token; finished in the same transaction as its work.
+model JobRun {
+    id          String      @id
+    jobCode     String      @map("job_code")
+    scopeId     String      @map("scope_id")
+    orgId       String?     @map("org_id")
+    branchId    String?     @map("branch_id")
+    dueAt       DateTime    @map("due_at")
+    businessDay String?     @map("business_day")
+    state       JobRunState @default(DUE)
+    tries       Int         @default(0)
+    token       Int         @default(0)
+    claimedBy   String?     @map("claimed_by")
+    leaseUntil  DateTime?   @map("lease_until")
+    startedAt   DateTime?   @map("started_at")
+    finishedAt  DateTime?   @map("finished_at")
+    nextTryAt   DateTime?   @map("next_try_at")
+    error       String?
+    result      Json?
+    askedById   String?     @map("asked_by_id")
+    createdAt   DateTime    @default(now()) @map("created_at")
+    job         Job         @relation(fields: [jobCode], references: [code], onDelete: Restrict)
+
+    @@unique([jobCode, scopeId, dueAt])
+    @@index([state, dueAt])
+    @@index([branchId, jobCode])
+    @@map("job_runs")
+}
+
+// ═══ T17 part 3: messages that really leave ═══
+
+enum OutboxChannel {
+    EMAIL
+    SMS
+    SLACK
+}
+
+enum OutboxKind {
+    INVITATION
+    PASSWORD_RESET
+    DIGEST
+    ALERT
+    NOTICE
+}
+
+enum OutboxState {
+    WAITING
+    SENT
+    FAILED
+    DROPPED
+}
+
+/// T17 part 3: one message, written with its act and sent by the runner. SENT only with the
+/// provider's own id. The body keeps {{link}} where a link goes; the link is never stored.
+model OutboxMessage {
+    id            String        @id
+    orgId         String?       @map("org_id")
+    branchId      String?       @map("branch_id")
+    channel       OutboxChannel
+    kind          OutboxKind
+    toAddress     String        @map("to_address")
+    subject       String
+    body          String
+    key           String        @unique
+    linkKind      String?       @map("link_kind")
+    linkSubjectId String?       @map("link_subject_id")
+    sourceType    String?       @map("source_type")
+    sourceId      String?       @map("source_id")
+    state         OutboxState   @default(WAITING)
+    waitingReason String?       @map("waiting_reason")
+    tries         Int           @default(0)
+    lastError     String?       @map("last_error")
+    nextTryAt     DateTime?     @map("next_try_at")
+    lockUntil     DateTime?     @map("lock_until")
+    provider      String?
+    providerId    String?       @map("provider_id")
+    sentAt        DateTime?     @map("sent_at")
+    droppedReason String?       @map("dropped_reason")
+    createdById   String?       @map("created_by_id")
+    createdAt     DateTime      @default(now()) @map("created_at")
+
+    @@index([state, nextTryAt])
+    @@index([orgId, state, createdAt])
+    @@index([linkKind, linkSubjectId])
+    @@map("outbox_messages")
+}

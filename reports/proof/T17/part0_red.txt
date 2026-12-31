@@ -1,0 +1,116 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #24502 `api-e2e` started
+FAIL test/t17-part0.e2e-spec.ts (5.421 s)
+  T17 part 0: four repairs
+    ✕ a. turning back an entry above UGX 5,000,000 waits for the owner's yes (114 ms)
+    ✕ b. a hand entry that names a paper of ours is refused (29 ms)
+    ✕ c. the owner who is also the accountant writes 6,000,000: it posts, marked "owner acted alone" (21 ms)
+    ✕ d. a wait for a second person raises an alert to those who may answer; the answer closes it (15 ms)
+
+  ● T17 part 0: four repairs › a. turning back an entry above UGX 5,000,000 waits for the owner's yes
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "status": "DRAFT",
+    -   "waitsForYes": true,
+    +   "status": "POSTED",
+      }
+
+      73 |       .send({ reason: 'Wrong month', date: '2033-03-11' });
+      74 |     expect(back.status).toBe(201);
+    > 75 |     expect(back.body).toMatchObject({ status: 'DRAFT', waitsForYes: true });
+         |                       ^
+      76 |     // The first entry still reads as posted, not reversed, while the turning-back waits.
+      77 |     const read = await w
+      78 |       .http()
+
+      at Object.<anonymous> (t17-part0.e2e-spec.ts:75:23)
+
+  ● T17 part 0: four repairs › b. a hand entry that names a paper of ours is refused
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 201
+
+      128 |       lines: repairs('1000'),
+      129 |     });
+    > 130 |     expect(r.status).toBe(400);
+          |                      ^
+      131 |     expect(String(r.body.message)).toMatch(/names no paper/);
+      132 |     const r2 = await write(accountant, {
+      133 |       journalDate: '2033-04-02',
+
+      at Object.<anonymous> (t17-part0.e2e-spec.ts:130:22)
+
+  ● T17 part 0: four repairs › c. the owner who is also the accountant writes 6,000,000: it posts, marked "owner acted alone"
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "approvedById": null,
+        "makerId": "cmyb51w5j001z1284wsi4t363",
+    -   "status": "POSTED",
+    +   "status": "DRAFT",
+      }
+
+      147 |     });
+      148 |     expect(r.status).toBe(201);
+    > 149 |     expect(r.body).toMatchObject({ status: 'POSTED', makerId: both.userId, approvedById: null });
+          |                    ^
+      150 |     expect(r.body.ownerActedAlone).toBe(true);
+      151 |     const trail = await w.prisma.auditLog.findFirstOrThrow({
+      152 |       where: { entityType: 'JournalEntry', entityId: r.body.id, action: 'JOURNAL_CREATED' },
+
+      at Object.<anonymous> (t17-part0.e2e-spec.ts:149:20)
+
+  ● T17 part 0: four repairs › d. a wait for a second person raises an alert to those who may answer; the answer closes it
+
+    PrismaClientValidationError: 
+    Invalid `w.prisma.staffAlert.findMany()` invocation in
+    /Users/mosesmazune/Code/nimbus-t17/apps/api/test/t17-part0.e2e-spec.ts:50:23
+
+      47 const write = (p: P, body: Record<string, unknown>) =>
+      48   w.http().post('/api/accounting/journals').set(v.as(p.token)).send(body);
+      49 const openAlerts = (kind: string, subjectId: string) =>
+    → 50   w.prisma.staffAlert.findMany({
+             where: {
+               branchId: "cmyb51w4i00161284xuou42xt",
+               kind: "BOOKS_WAITS_FOR_YES",
+                     ~~~~~~~~~~~~~~~~~~~~~
+               subjectId: "cmyb51wbm003f1284u9ict81n",
+               state: "OPEN"
+             }
+           })
+
+    Invalid value for argument `kind`. Expected StaffAlertKind.
+
+      183 |       lines: repairs('7000000'),
+      184 |     });
+    > 185 |     let open = await openAlerts('BOOKS_WAITS_FOR_YES', big.body.id);
+          |                ^
+      186 |     expect(open).toHaveLength(1);
+      187 |     const ownerSees = await w.http().get('/api/alerts/needs-you').set(v.as(owner.token));
+      188 |     expect(JSON.stringify(ownerSees.body)).toContain(big.body.id);
+
+      at wn (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:29:1363)
+      at $n.handleRequestError (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6958)
+      at $n.handleAndLogRequestError (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+      at $n.request (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+      at l (../../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+      at Object.<anonymous> (t17-part0.e2e-spec.ts:185:16)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 total
+Snapshots:   0 total
+Time:        5.538 s
+Ran all test suites matching /t17-part0/i.
+loadmaster: #24502 `api-e2e` failed in 6.2s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t17/20261231T054344Z-api-e2e.log

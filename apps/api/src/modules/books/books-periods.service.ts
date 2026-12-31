@@ -8,6 +8,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { BooksCtx, companyOf } from './company';
+import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 
 type Db = Prisma.TransactionClient;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -35,6 +36,7 @@ export class BooksPeriodsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly alerts: StaffAlertsService,
   ) {}
 
   private db() {
@@ -149,7 +151,7 @@ export class BooksPeriodsService {
       const open = await this.openAsk(tx, monthId);
       if (open)
         throw new ConflictException('This month already has an open request to open it again');
-      return tx.periodEvent.create({
+      const ask = await tx.periodEvent.create({
         data: {
           orgId: ctx.organizationId,
           periodId: monthId,
@@ -158,6 +160,15 @@ export class BooksPeriodsService {
           byId: userId,
         },
       });
+      // T17 part 0 (d): a second person must answer; those who may are told.
+      await this.alerts.raise(tx as any, ctx, {
+        kind: 'BOOKS_SECOND_PERSON' as any,
+        subjectType: 'FiscalPeriod',
+        subjectId: monthId,
+        summary: 'A locked month is asked to be opened again; a second person answers',
+        payload: { askId: ask.id },
+      });
+      return ask;
     });
     await this.audit.log({
       action: 'FISCAL_MONTH_REOPEN_ASKED',
@@ -213,6 +224,7 @@ export class BooksPeriodsService {
           answersId: ask.id,
         },
       });
+      await this.alerts.clear(tx as any, ctx, 'BOOKS_SECOND_PERSON' as any, 'FiscalPeriod', monthId, 'answered');
       return { month, event };
     });
     await this.audit.log({

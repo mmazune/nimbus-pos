@@ -1,0 +1,15 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #24528 `api-e2e` started
+PASS test/t17-part0.e2e-spec.ts (5.954 s)
+  T17 part 0: four repairs
+    ✓ a. turning back an entry above UGX 5,000,000 waits for the owner's yes (230 ms)
+    ✓ b. a hand entry that names a paper of ours is refused (24 ms)
+    ✓ c. the owner who is also the accountant writes 6,000,000: it posts, marked "owner acted alone" (95 ms)
+    ✓ d. a wait for a second person raises an alert to those who may answer; the answer closes it (319 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        6.074 s
+Ran all test suites matching /t17-part0/i.
+loadmaster: #24528 `api-e2e` passed in 6.8s (exit 0)
