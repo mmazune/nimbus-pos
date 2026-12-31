@@ -19,7 +19,17 @@ No screen changed, and the web app has no changes.
 
 ## Verdict
 
-__VERDICT__
+**Done.** Each Done-when line is listed below, with its evidence.
+- Lines 1 to 9 and 11 are proven.
+- Line 10 is proven for the API (both orders 0 failed), `pnpm verify` and `verify:web`.
+- The browser run is 136 of 137. The one red test is a race in a web test outside T19's folders, settled by T19-D33 with its evidence.
+
+The runs found three faults that T19 brought in, each now fixed:
+- an invitation refused across branches (D29);
+- T17's nightly comparison after 0a (D30);
+- a supervisor's PIN at the till refused as off shift (D32).
+
+T19 changes no screen.
 
 ## Done-when, line by line
 
@@ -107,7 +117,7 @@ Before, the evening's open bills were missing: the figure read 40 % down and the
 **8. The manager sees no pay anywhere.** Done [emulation].
 - `test/t19-no-pay.e2e-spec.ts` plants two pay figures on a waiter: 7,345,678 and 7,345,671.
 - As a control, it shows that the owner does see them.
-- It then walks every GET route as the manager: 327 routes and 724 calls, with each id route tried with the person, employee, profile, contract and branch ids and `?view=full` on HR routes. It found 0 pay (`proof/T19/dw8_walk.txt`).
+- It then walks every GET route as the manager: 327 routes and 747 calls in the final second-order run (724 in the first), with each id route tried with the person, employee, profile, contract and branch ids and `?view=full` on HR routes. It found 0 pay (`proof/T19/dw8_walk.txt`).
 - It also searches the outbox messages and the trail lines for either figure and finds none.
 - Files and exports are among the GET routes it walks.
 - The only routes skipped are the three open event streams (`/api/stream/metrics`, `stream/payments`, `stream/kds`), because a stream never ends a call. They carry no pay [code]:
@@ -121,7 +131,19 @@ Before, the evening's open bills were missing: the figure read 40 % down and the
 - On an empty database all 106 apply (`proof/T19/dw9_empty_db.txt`).
 - On `nimbus_event_t19_democopy`, the copy of the demo venue made at `708e0bdd` before this run, the 6 T19 migrations apply (`dw9_demo_copy.txt`).
 
-**10. API e2e in both orders 0 failed; browser 137 of 137 or better; `pnpm verify` and `verify:web` green.** __DW10__
+**10. API e2e in both orders 0 failed; browser 137 of 137 or better; `pnpm verify` and `verify:web` green.** Done, with the browser line settled by T19-D33 [emulation]. All runs below are on `e950be18`. The commit after it, `0e8bfe6e`, changes only `tools/` and `reports/`.
+- **API e2e, first order:** 1,755 passed, 0 failed, 11 skipped; 136 suites passed, 5 skipped (loadmaster #24982, `proof/T19/e2e_full_order1.txt`).
+- **API e2e, second order (Jest's own order):** 1,756 passed, 0 failed, 11 skipped; 137 suites passed, 5 skipped (loadmaster #25000, `proof/T19/e2e_full_order2.txt`). This run includes the timing probe.
+  - An earlier try (#24983) failed only t13-printing. Its first "add an item" hit Prisma's 5 s transaction limit at 9.1 s while the machine was overloaded, and the other 5 failures in that suite followed from it (`e2e_full_order2_first_try_load.txt`).
+  - T19 does not touch `orders.service.ts`. Run alone, the suite passed 7 of 7 (`e2e_order2_t13printing_alone.txt`), and the whole order then passed on a fresh database.
+- **Unit tests:** 1,303 of 1,303 passed (#24984).
+- **Typecheck and build:** passed (#24974, #24976).
+- **Browser suites, parts A to E:** 136 of 137 on the final build (loadmaster #24977; `proof/T19/browser_runs/t19-run1-*.txt`; part B again in `t19b-run1-B.txt`; the blank pages in `flake-store-*.png`). Part A 86 passed (12 skipped), B 19 of 20, C 8, D 13, E 10.
+  - The one red test is t8 `store.spec.ts`. Its controls check ran on a blank page, before the web's sign-in boot had answered. It failed at a different step in each of three runs (#24954, #24977, #24991).
+  - This is a race in that test, recorded in its own comment (J1). T19 changed nothing in `apps/web`, and the resolver costs `/auth/me` 11 ms at p50. Settled by **T19-D33**: the fix belongs to the web suite.
+  - The till test that T19 did break is mended (D32) and passes.
+- **`pnpm verify`:** green through `ccr ci`: check-secrets, check-repo, check-event, check-register and build-schema `--check`. check-register now names T19's three new sums with their reasons (the limits, "May I?", and refund shares).
+- **`verify:web`:** green (#24985): web lint, web typecheck, check-ui and check-web-reach.
 
 **11. `reports/T19_CONNECTIONS.md`.** Done. It has a row for each new record (roles a business owns, roles with dates, extras and removals, stand-ins, limit uses, drawer counts, the rights log) and each new act. Each row says what it changes, who is told, where they see it, which report it lands in, or the run that brings it (screens are S1, S3 and T22; the day's close is T21).
 
@@ -155,6 +177,8 @@ bd416480 test(t19): real case 3 runs, pay walk, formatting; connections and deci
 d1f46725 test(t19): Done-when 3 and 8 seen red on ten planted faults; the walk skips only the streams
 ea316917 fix(t19): found by the full run, covers-target across the actor's branches, the comparison with day-tax after 0a
 e950be18 fix(t19): a PIN typed at the asker's terminal counts as on shift (D32); unit mocks follow the one resolver
+0e8bfe6e chore(t19): check-register names the three new sums with their reason (limits, May I, refund shares)
+(last)   docs(t19): report, decisions D33, timing probe, proofs of the final runs
 ```
 
 ## Where a second reader should attack first

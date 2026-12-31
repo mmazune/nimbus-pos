@@ -1,0 +1,1 @@
+GET /api/auth/me for a branch, store keeper, 40 calls: p50 12.2 ms, p95 22.6 ms, max 48.1 ms
