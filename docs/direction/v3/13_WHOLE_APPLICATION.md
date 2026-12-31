@@ -1,16 +1,16 @@
 # 13. The whole application: every role, feature, life cycle, machine and paper, and the run that builds it
 
-*Written 28 Dec 2026 by the planner, from Moses's words of that day and a reading of the code on `j1/join` (`06c164bd`). It adds to documents 00 to 12 and changes some of them; the changes are the decisions V3-42 to V3-90 in part 2. Marks: [V] read in the code or on the source's own page, [2H] second-hand, [P] our own ruling, UNKNOWN looked for and not found.*
+*Written 28 Dec 2026 by the planner, from Moses's words of that day and a reading of the code on `j1/join` (`06c164bd`). It adds to documents 00 to 12 and changes some of them; the changes are the decisions V3-42 to V3-99 in part 2. Marks: [V] read in the code or on the source's own page, [2H] second-hand, [P] our own ruling, UNKNOWN looked for and not found.*
 
 ## In short
-1. **23 roles, 80 features, 67 screens drawn, 30 papers.** 15 roles from the first venue, 8 later (part 3).
+1. **23 roles, 80 features and a full accounting suite, 113 pages drawn, 30 papers.** 15 roles from the first venue, 8 later (part 3).
 2. **Five things nobody had written down**, all in the code (part 1): no tax is worked out, nothing prints by itself, no logo is on any paper, screens hear of each other up to 30 seconds late, and there is no desktop app.
 3. **Every role's screens are drawn again** to the standard of the dashboards. What each tap does, the routes and the tests stay (V3-42).
 4. **The tills talk to each other through one small computer in the venue, the Nimbus box** (V3-46; documents 02 to 09 call it the hub). With it the whole venue works with no internet.
 5. **The desktop app** is the till and the printing, for Windows first (V3-45).
 6. **URA receipts (EFRIS) are out**, on Moses's word (V3-57). VAT stays, worked out and shown on the receipt.
 7. **The money holes a Friday finds** are closed before the first venue, not after: a cashier who goes home, a guest who pays on Monday, cash that leaves the safe, mobile money nobody saw arrive (V3-62 to V3-66).
-8. The queue to the first venue is 33 named runs from today, about 44 with fixes (`11_RUN_ORDER.md`). At one step a day that is about six weeks of building [P: the last run took 3 hours, two fit in a day]; outside work can make it longer.
+8. The queue to the first venue is 36 named runs from 31 Dec, about 49 with fixes (`11_RUN_ORDER.md`). At one step a day that is about six weeks of building [P: the last run took 3 hours, two fit in a day]; outside work can make it longer.
 
 *Marked three times by readers who took no part: 6 and 5 of 10, then 6.5 after the first correction. What the third found is worked in and nobody has marked it since (`GAPS.md`, pass 4).*
 
@@ -105,6 +105,9 @@ They hold until Moses says otherwise. Where an older ruling differs, these win.
 | V3-94 | **One "Needs you" on every role's first page**, and an answer that goes back to who asked. A screen never says "told" or "asked" unless the line stands on that person's page | Two agents found 17 sentences that were not true |
 | V3-95 | **Every act has a page, a button, an endpoint, a right, a posting and an undo**, in one list (`16_API_AND_ACTIONS.md`, `books/actions.json`, 831 rows). A run that adds an act adds its row; a script fails when one is missing | Moses: "make sure all those actions will appear in the screens… no dead ends" |
 | V3-96 | **Seven runs come forward before the first venue** (L1 to L5, S4, S5), and T25, T41 and T42 go into them | Books begun on the first night need no going back |
+| V3-97 | **Turning back needs the same yes as writing.** Above UGX 5,000,000 an entry is written with the owner's yes and turned back with it. A person who is both owner and accountant goes through alone, marked "owner acted alone" (V3-31) | L1 let one person undo what the owner had agreed to |
+| V3-98 | **Jobs run on the Postgres we have; mail goes over HTTPS to a provider behind one interface.** No new package, no Redis at the venue. A message that did not leave is never marked sent | The Nimbus box must stay small; today's "sent" is a line in a log |
+| V3-99 | **Open, for Moses: the manager reads the books and does not write in them** (add or change an account, write an entry, turn one back, lock a month). Built that way in L1 from the planner's prompt. It is narrower than his word of 21 Aug, "every right except compensation". One line for each key in `rights.ts` either way | His to confirm or turn back |
 
 ## 3. The roles
 A person can hold two roles and picks one when the shift starts. "Bar" is the row of sections: at the foot where people tap, at the top where they sit at a computer (V3-85).

@@ -1,0 +1,72 @@
+/* PAPER: what people hand in stands on the rules of rep.css (.m-rep). Here is what is its own: the printed papers, as they come out of the machine.
+   80 mm wide, 72 mm of it printable, 8 dots to the millimetre, drawn at 1.35 times its real size. Black on white only. */
+.m-paper .r-paper{text-align:left;font-family:Inter,system-ui,sans-serif;margin:0 auto 10px}
+.m-paper .r-paper{--m:4.7px;background:#fff;color:#000;width:calc(80*var(--m));padding:calc(5*var(--m)) calc(4*var(--m)) calc(9*var(--m));font-size:15.5px;line-height:21px;box-shadow:var(--sh);overflow-wrap:anywhere;position:relative;flex:none}
+.m-paper .r-paper.r-w58{width:calc(58*var(--m));padding-inline:calc(5*var(--m));font-size:14.5px;line-height:20px}
+.m-paper .r-paper::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(-45deg,transparent 5.6px,#fff 0) 0 0/11px 8px,linear-gradient(45deg,transparent 5.6px,#fff 0) 0 0/11px 8px}
+.m-paper .r-paper p{margin:0}
+.m-paper .r-paper .r-c{text-align:center}
+.m-paper .r-paper .r-s,.m-paper .r-paper small{font-size:.86em;line-height:1.35}
+.m-paper .r-paper .r-b{font-weight:800}
+.m-paper .r-paper .r-mt{margin-top:14px;font-weight:600}
+.m-paper .r-paper hr{border:0;border-top:2px dashed #000;margin:11px 0}
+.m-paper .r-paper h3{font-size:1.62em;line-height:1.2;font-weight:800;letter-spacing:-.02em;text-align:center;margin:12px 0 3px}
+.m-paper .r-paper .r-vl{text-align:center;margin-bottom:9px;line-height:.86;letter-spacing:-.05em}
+.m-paper .r-paper .r-vl b{display:block;font-size:2.85em;font-weight:800}
+.m-paper .r-paper .r-vl span{display:block;font-size:1.24em;font-weight:600;letter-spacing:.115em;margin-top:.34em;padding-left:.115em}
+.m-paper .r-paper .r-r{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.m-paper .r-paper .r-r b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m-paper .r-paper .r-r{flex-wrap:nowrap}
+.m-paper .r-paper .r-r span{overflow-wrap:normal}
+.m-paper .r-paper.r-w58 .r-r{flex-wrap:wrap;column-gap:8px}
+.m-paper .r-paper.r-w58 .r-r b{margin-left:auto}
+.m-paper .r-paper .r-r.r-b{font-weight:800}
+.m-paper .r-paper .r-r.r-b b{font-weight:800}
+.m-paper .r-paper .r-box.r-v{margin:8px 0 0}
+.m-paper .r-paper .r-r.r-tot{font-size:1.42em;line-height:1.35;font-weight:800;margin:1px 0 3px}
+.m-paper .r-paper .r-r.r-tot b{font-weight:800}
+.m-paper .r-paper .r-r.r-s b{font-weight:400}
+.m-paper .r-paper .r-kv{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.m-paper .r-paper .r-it{display:grid;grid-template-columns:1.7em 1fr auto;gap:0 4px;padding:2.5px 0}
+.m-paper .r-paper .r-it>b{font-weight:600;font-variant-numeric:tabular-nums}
+.m-paper .r-paper .r-it>b:last-child{text-align:right}
+.m-paper .r-paper .r-it small{display:block}
+.m-paper .r-paper table{border-collapse:collapse;width:100%;font-size:.86em;font-variant-numeric:tabular-nums}
+.m-paper .r-paper th,.m-paper .r-paper td{text-align:right;padding:2px 0}
+.m-paper .r-paper th:first-child,.m-paper .r-paper td:first-child{text-align:left}
+.m-paper .r-paper th{font-weight:400}
+.m-paper .r-paper td{font-weight:600}
+.m-paper .r-paper .r-is{font-size:1em}
+.m-paper .r-paper .r-box{border:2px solid #000;padding:9px 11px;text-align:center;margin-top:10px}
+.m-paper .r-paper .r-box b{font-weight:800}
+.m-paper .r-paper .r-box p{font-size:.86em;line-height:1.35}
+.m-paper .r-paper .r-nb{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:.86em}
+.m-paper .r-paper .r-nb svg{height:24px}
+.m-paper .r-paper .r-sg{margin-top:30px}
+.m-paper .r-paper .r-sg i{display:block;border-top:2px solid #000}
+.m-paper .r-paper .r-sg span{font-size:.86em}
+.m-paper .r-paper .r-inv{background:#000;color:#fff;font-weight:800;text-align:center;font-size:1.3em;line-height:1.3;padding:5px 8px;margin:4px 0 8px}
+.m-paper .r-paper .r-inv.r-l{text-align:left}
+.m-paper .r-paper .r-inv.r-xl{font-size:3.2em;line-height:1.15}
+.m-paper .r-paper .r-st{display:flex;justify-content:space-between;font-weight:800;font-size:1.22em;line-height:1.3}
+.m-paper .r-paper .r-tb{font-size:3.1em;line-height:1.08;font-weight:800;letter-spacing:-.03em;margin:5px 0 7px}
+.m-paper .r-paper .r-tb.r-s{font-size:2.1em}
+.m-paper .r-paper .r-k{display:grid;grid-template-columns:1.5em 1fr;gap:6px;font-size:1.62em;line-height:1.24;padding:5px 0}
+.m-paper .r-paper .r-k b{font-weight:800}
+.m-paper .r-paper .r-k em{display:table;font-style:normal;font-size:.76em;font-weight:600;line-height:1.35;border:2px solid #000;padding:1px 8px;margin-top:3px}
+.m-paper .r-paper .r-k em.r-al{background:#000;color:#fff;font-weight:800}
+.m-paper .r-paper .r-qr svg{display:block;width:100%;height:auto}
+.m-paper .r-paper .r-code{display:grid;grid-template-columns:30% 1fr;gap:12px;align-items:center}
+.m-paper .r-paper h3{color:#000}
+@container app (max-width:900px){.m-paper .r-paper,.m-paper .r-paper.r-w58{--m:4.2px;font-size:14px;line-height:19.5px}}
+@container app (max-width:369px){.m-paper .r-paper{--m:3.6px;font-size:12.6px;line-height:17.5px}}
+.m-paper[data-mode=phone] .r-dl .r-op{order:0}
+.m-sh .pn-b .m-paper:not(.r-bigw)>:first-child{margin-top:12px!important}
+.m-paper .r-op .r-wh h3{color:var(--ink);font-size:16px}
+.m-paper .r-aa .pill{background:#fff}
+.m-paper .r-aa .pill.green{background:var(--green-t)}
+.m-paper .r-aa .pill.amber{background:var(--amber-t)}
+.m-paper .r-aa .pill.red{background:var(--red-t)}
+.m-paper .r-ta2 .btn.t{white-space:nowrap}
+.m-paper .r-mut{font-weight:400;font-size:13px;color:var(--mute)}
+.m-paper .r-tb th.r-af .r-hd0{padding-left:36px}

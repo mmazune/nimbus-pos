@@ -160,12 +160,14 @@ Each line is "you asked for X; it is stronger with Y".
 | `11_RUN_ORDER.md` | Every session by name, in the order it runs, with what each one waits for | Moses, planner |
 | `12_REPORTS.md` | Reports to read and reports to hand up: who writes what, the laws, what the code needs, where it is built | Builders of T17, T19, T21, T28R |
 | `13_WHOLE_APPLICATION.md` | The whole application on one sheet: roles, features, life cycles, machines, papers, and decisions V3-42 to V3-90 | Everyone, second |
+| `15_ACCOUNTING.md`, `books/` | The accounting suite: laws, pages, accounts, posting rules, data model, runs | Everyone who touches money |
+| `16_API_AND_ACTIONS.md` | Every act of the product: page, button, role, endpoint, posting, undo | Every builder |
 | `14_PARKING.md` | Parking and car keys: how it works, what goes wrong, the law, what others sell. Researched, queued as T65, not built | Whoever writes T65 |
 | `GAPS.md` | The gap register, the scenario list, the rating | Planner, every gap pass |
 | `HARMONISE_LOG.md` | Where two documents disagreed and which stands; all 58 smaller owner decisions in one table | Planner, Moses |
 | `REVIEW_PASS_3.md` | The last independent critique, with its scores and corrections | Planner |
 | `design/` (in the repository: `design/dashboards/`) | One working prototype that fits any width: the owner's home, Sales, the command centre, the Nimbus console and the ten states. The owner's numbers open their bills; the group's and the console's open a branch or a venue. It replaced seven fixed-width drawings on 26 Dec 2026, which broke when Moses opened them. It passes `check.js` at 15 widths. Moses rated the noon version 7; it was redrawn the same evening through ten rounds and nine fresh readers, the last five at 8.5 for the set (V3-39). He said yes to it on 27 Dec 2026: "we have no complaints" | Moses, builders of P5 |
-| `design/venue/` | Every role's screens on one page, one evening: 67 screens, any size from a phone to a wall, on a busy evening and in a full house. Its rules S-1 to S-65 and its marks are in its `SCREENS.md` | Moses, builders of S0 to S3, T18A |
+| `design/venue/` | Every role's whole app on one page, one evening: 113 pages, with the accepted dashboards, reports and papers and the accounting suite inside, any size from a phone to a wall. Its rules S-1 to S-65 and its marks are in its `SCREENS.md` | Moses, builders of S0 to S3, T18A |
 | `skills/` | The three skills: `anticipate-gaps` (rebuilt), `dashboard-craft` (new), `connected-systems` (new) | Every project |
 | `research/` | 22 reports, whole. They live with the full set in `~/Desktop/Nimbus/POS/direction-v3/`, not in the code repository, to keep it light | Anyone checking a claim |
 | `docs/prompts/K12-deep-clean-1.md`, `docs/direction/keep-park-remove.md` | The first prompt of this plan, and the list of code that must not be deleted | Builders of P0 and P1 |

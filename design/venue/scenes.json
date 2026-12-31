@@ -1,0 +1,518 @@
+{
+ "all": [
+  [
+   "somebody in the office asks",
+   "NEED.add({ to: d.who, from: d.who === 'irene' ? 'esther' : 'irene', title: 'Why was till 2 short?', text: 'Irene asks', kind: 'ans' }); SHELL.open(d, 'P9', { id: NEED.lineOf(d, NEED.fresh(d)[0]).id });"
+  ],
+  [
+   "a message",
+   "NEED.add({ to: d.who, from: d.who === 'irene' ? 'esther' : 'irene', title: 'The kitchen closes at 23:00', text: 'Esther', kind: 'note' }); SHELL.open(d, 'P9', { id: NEED.lineOf(d, NEED.fresh(d)[0]).id });"
+  ],
+  [
+   "a yes",
+   "NEED.add({ to: d.who, from: d.who === 'irene' ? 'esther' : 'irene', title: 'Change shifts on Mon 28 Dec?', text: 'Joel asks', kind: 'yes', sum: 5000 }); SHELL.open(d, 'P9', { id: NEED.lineOf(d, NEED.fresh(d)[0]).id });"
+  ],
+  [
+   "the list",
+   "NEED.add({ to: d.who, from: 'esther', title: 'Look at this', text: '', kind: 'note' }); SHELL.open(d, 'needs');"
+  ],
+  [
+   "the start of a shift",
+   "d.start = { v: null };"
+  ],
+  [
+   "at the lock",
+   "d.lock = { pin: '', by: d.who, at: S().now, o: 0 };"
+  ],
+  [
+   "the office at the lock",
+   "d.lock = { pin: '', by: d.who, at: S().now, o: 1 };"
+  ],
+  [
+   "at the end of the shift",
+   "S().orders.filter(o => o.by === d.who).forEach(o => { o.by = 'grace'; }); S().tills.forEach(t => { if (t.who === d.who) t.shut = S().now; }); S().asks.forEach(a => { a.st = 'yes'; a.ans = 'esther'; a.ansAt = S().now; }); S().reqs = []; S().counts.unshift({ id: 9001, p: KP(d), at: S().now, by: 'ronald', L: [], ok: 'judith' }); d.at = SHELL.at('F15');"
+  ],
+  [
+   "the last thing before going home",
+   "d.sheet = { s: 'endshift' };"
+  ],
+  [
+   "the search",
+   "SHELL.open(d, 'find');"
+  ]
+ ],
+ "runner": [
+  [
+   "a bag is cooked",
+   "S().orders.filter(o => o.kind === 'take').forEach(o => o.lines.forEach(l => { l.sent = S().now - 20; l.ready = S().now - 2; l.served = null; })); G('F7');"
+  ],
+  [
+   "things to carry",
+   "G('F7');"
+  ],
+  [
+   "a table to clean",
+   "d.sheet = { s: 'clean', n: +Object.keys(S().clean)[0] };"
+  ]
+ ],
+ "host": [
+  [
+   "a table to clean",
+   "d.sheet = { s: 'clean', n: +Object.keys(S().clean)[0] };"
+  ],
+  [
+   "they sat down and left",
+   "const n = N.TABLES.find(k => N.table(k).k === 'free'); N.order({ t: [n], guests: 2, by: 'samuel', at: S().now - 5 }); d.at = { s: 'floor' }; d.sheet = { s: 'peek', n };"
+  ],
+  [
+   "one that is gone",
+   "S().wait[0].st = 'left'; G('F6');"
+  ]
+ ],
+ "floor": [
+  [
+   "what was held back",
+   "const o = S().orders.find(z => z.t.length); o.lines[0].sent = null; o.lines[0].ready = null; o.lines[0].served = null; o.lines[0].held = true; o.by = d.who; d.at = { s: 'order', o: o.id, kind: 'food' };"
+  ],
+  [
+   "a dish that is being made",
+   "const o = S().orders.find(z => z.t.length && z.lines.some(l => N.lst(l) === 'making')), l = o.lines.find(z => N.lst(z) === 'making'); o.by = d.who; d.at = { s: 'order', o: o.id, kind: 'food' }; A('line', { l: l.id });"
+  ],
+  [
+   "his question waits",
+   "const o = S().orders.find(z => z.t.length && z.lines.some(l => l.sent)); const a = E.ask({ kind: 'void', o: o.id, l: o.lines[0].id, q: 1, by: d.who, amt: 5000, why: 'Wrong table' }); o.by = d.who; d.at = { s: 'order', o: o.id }; d.sheet = { s: 'asked', id: a.id };"
+  ],
+  [
+   "a late order",
+   "const o = S().orders.find(z => z.t.length); o.by = d.who; o.nudged = null; o.eta = null; const l = o.lines[0]; l.sent = S().now - 60; l.ready = null; l.served = null; d.at = { s: 'floor' };"
+  ],
+  [
+   "the slip of a dish",
+   "d.sheet = null; const o = S().orders.find(z => z.t.length); o.by = d.who; d.at = { s: 'order', o: o.id };"
+  ],
+  [
+   "a tab of his",
+   "const o = S().orders.find(z => z.kind === 'tab'); o.by = d.who; o.by = d.who; d.at = { s: 'order', o: o.id }; d.sheet = { s: 'more' };"
+  ],
+  [
+   "an empty tab of his",
+   "const o = N.order({ kind: 'tab', tab: 299, by: d.who, note: 'Blue shirt' }); o.by = d.who; d.at = { s: 'order', o: o.id }; d.sheet = { s: 'more' };"
+  ],
+  [
+   "two tables pushed together",
+   "const o = S().orders.find(z => z.t.length === 1), n = N.TABLES.find(k => N.table(k).k === 'free'); E.join(o, n); o.by = d.who; d.at = { s: 'order', o: o.id }; d.sheet = { s: 'more' };"
+  ],
+  [
+   "a table of somebody else",
+   "const o = S().orders.find(z => z.by !== d.who && z.t.length); d.at = { s: 'order', o: o.id };"
+  ],
+  [
+   "they sat down and ordered nothing",
+   "const o = N.order({ t: [N.TABLES.find(k => N.table(k).k === 'free')], guests: 2, by: d.who, at: S().now - 5 }); o.by = d.who; d.at = { s: 'order', o: o.id }; d.sheet = { s: 'more' };"
+  ],
+  [
+   "a table to clean",
+   "const n = +Object.keys(S().clean)[0]; d.at = { s: 'floor' }; d.sheet = { s: 'clean', n };"
+  ],
+  [
+   "a free table, tapped",
+   "d.at = { s: 'floor' }; d.sheet = { s: 'peek', n: N.TABLES.find(k => N.table(k).k === 'free') };"
+  ],
+  [
+   "his offer waits",
+   "const o = S().orders.find(z => z.t.length); S().offers.push({ id: 9002, from: d.who, to: 'joel', o: o.id, at: S().now }); d.m.ntab = 'wait'; SHELL.open(d, 'needs');"
+  ],
+  [
+   "a table is offered to him",
+   "const o = S().orders.find(z => z.by !== d.who && z.t.length); S().offers.push({ id: 9003, from: o.by, to: d.who, o: o.id, at: S().now }); d.at = { s: 'floor' };"
+  ],
+  [
+   "somebody needs his word",
+   "d.at = SHELL.at('F16');"
+  ],
+  [
+   "something can be undone",
+   "d.toast = { t: 'Sent.', undo: () => {} };"
+  ],
+  [
+   "a part is closed",
+   "S().shutA.garden = { why: 'Rain', at: S().now }; d.sheet = { s: 'parta', l: 'garden' };"
+  ],
+  [
+   "a part tonight",
+   "d.sheet = { s: 'parta', l: 'garden' };"
+  ],
+  [
+   "a table out of use",
+   "S().shutT[4] = { why: 'Broken', at: S().now }; d.sheet = { s: 'offtable', n: 4 };"
+  ],
+  [
+   "a guest without a table left",
+   "const n = N.TABLES.find(k => N.table(k).k === 'free'); N.order({ t: [n], guests: 2, by: 'samuel', at: S().now - 5 }); d.at = { s: 'floor' }; d.sheet = { s: 'peek', n };"
+  ],
+  [
+   "a dish with a choice",
+   "const o = S().orders.find(z => z.t.length); o.by = d.who; d.at = { s: 'order', o: o.id, kind: 'food' }; A('add', { m: DATA.by['Whole tilapia'].id });"
+  ]
+ ],
+ "till": [
+  [
+   "he holds a till",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); G('F9');"
+  ],
+  [
+   "what was held back",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.t.length === 1 && z.lines.some(l => l.sent)); o.lines[0].sent = null; o.lines[0].ready = null; o.lines[0].held = true; d.at = { s: 'order', o: o.id, kind: 'food' };"
+  ],
+  [
+   "a bag is cooked",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); S().orders.filter(o => o.kind === 'take').forEach(o => { o.bagged = null; o.lines.forEach(l => { l.sent = S().now - 20; l.ready = S().now - 2; l.served = null; }); }); d.at = { s: 'floor' };"
+  ],
+  [
+   "a bag to hand over",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = N.order({ kind: 'take', tno: 990, name: 'Brian', by: d.who }); o.lines.push({ ...N.line('Water'), q: 1, by: d.who, sent: S().now, ready: S().now, served: S().now }); E.pay(o, { how: 'cash', amt: 1 }, d.who); d.at = { s: 'order', o: o.id, pay: 1 };"
+  ],
+  [
+   "an order from an app",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = N.order({ kind: 'take', tno: 991, name: 'Brian', app: 'Bodabite', by: d.who }); o.lines.push({ ...N.line('Water'), q: 1, by: d.who, sent: S().now, ready: S().now, served: S().now }); d.at = { s: 'order', o: o.id, pay: 1 };"
+  ],
+  [
+   "a party under what it agreed",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.t.length === 1 && z.lines.some(l => l.sent)); o.min = 9000000; E.print(o, d.who); d.at = { s: 'order', o: o.id, pay: 1 };"
+  ],
+  [
+   "more for a table",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.t.length === 1 && z.lines.some(l => l.sent)); d.at = { s: 'order', o: o.id }; d.sheet = { s: 'more' };"
+  ],
+  [
+   "two tables pushed together",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.t.length === 1 && z.lines.some(l => l.sent)); E.join(o, N.TABLES.find(k => N.table(k).k === 'free')); d.at = { s: 'order', o: o.id }; d.sheet = { s: 'more' };"
+  ],
+  [
+   "a table to clean",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); d.sheet = { s: 'clean', n: +Object.keys(S().clean)[0] };"
+  ],
+  [
+   "his question waits",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.t.length === 1 && z.lines.some(l => l.sent)); const a = E.ask({ kind: 'void', o: o.id, l: o.lines[0].id, q: 1, by: d.who, amt: 5000, why: 'Wrong table' }); d.at = { s: 'order', o: o.id }; d.sheet = { s: 'asked', id: a.id };"
+  ],
+  [
+   "refund by phone",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); S().backs.push({ id: 9009, no: 10400, amt: 5000, how: 'momo', net: 'MTN', at: S().now, by: d.who, sent: false }); G('F8', { f: 'back' });"
+  ],
+  [
+   "the count",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); G('F9', { count: { n: {} } });"
+  ],
+  [
+   "the till is closed",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); S().tills.forEach(t => { if (t.who === d.who) t.shut = S().now; }); G('F9');"
+  ],
+  [
+   "one bill of a paid evening",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); G('F8', { o: S().paid[0].id });"
+  ],
+  [
+   "their paper did not come out",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); S().prn.forEach(p => { p.out ||= S().now; }); SHELL.open(d, 'mk.prn');"
+  ],
+  [
+   "counting",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); G('F9'); A('startcount');"
+  ],
+  [
+   "a split bill",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.t.length && N.due(z)); o.split = [{ i: 1, amt: 1000 }, { i: 2, amt: N.due(o) - 1000 }]; E.print(o, d.who); d.at = { s: 'order', o: o.id, pay: 1 };"
+  ],
+  [
+   "a till was counted",
+   "const t = S().tills[0]; t.shut = S().now; t.by2 = 'ivan'; t.count = { cash: 1, L: {} }; t.df = 0; d.sheet = { s: 'tillok', l: t.no };"
+  ],
+  [
+   "mobile money, typed",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.bill && N.due(z)); d.at = { s: 'order', o: o.id, pay: 1 }; A('phow', { v: 'momo' });"
+  ],
+  [
+   "card",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.bill && N.due(z)); d.at = { s: 'order', o: o.id, pay: 1 }; A('phow', { v: 'card' });"
+  ],
+  [
+   "his own small thing",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); const o = S().orders.find(z => z.t.length && z.lines.some(l => l.sent)); const a = E.ask({ kind: 'void', o: o.id, l: o.lines[0].id, q: 1, by: d.who, amt: 5000, why: 'Wrong table' }); a.up = true; a.at = S().now - 5; d.at = { s: 'order', o: o.id }; d.sheet = { s: 'asked', id: a.id };"
+  ]
+ ],
+ "supervisor": [
+  [
+   "a paper waits for her",
+   "G('F16'); const L = S().papers.log; const h = L.find(z => z.no === 'WS-4114'); Object.assign(h, { st: 'sent', sent: S().now, ans: { ...h.ans, left: 'Nothing' } }); G('F17', { id: h.no });"
+  ],
+  [
+   "something she must settle",
+   "G('F16'); const h = S().papers.log.find(z => z.no === 'EF-4124'); h.task = { who: 'Ruth', t: 'Have it repaired', by: 'Mon 28 Dec' }; h.st = 'ok'; h.okBy = 'Esther'; G('F17', { id: 'EF-4124' });"
+  ]
+ ],
+ "manager": [
+  [
+   "a paper to follow up",
+   "G('F17', { id: 'EF-4124' });"
+  ],
+  [
+   "a paper waits for her",
+   "G('F17', { id: 'GC-4126' });"
+  ],
+  [
+   "something odd to settle",
+   "G('F17', { id: 'IN-4127' });"
+  ],
+  [
+   "somebody for today",
+   "(S().casual ||= []).push({ id: 1, n: 'Musa', j: 'Carrying', v: 20000 }); G('M3');"
+  ],
+  [
+   "two change shifts",
+   "NEED.add({ to: 'esther', from: 'joel', title: 'Joel and Samuel want to change shifts', text: 'Mon', kind: 'yes', does: 'swap2', x: { by: 'joel', with: 'samuel', day: 'Mon 28 Dec' } }); G('M3');"
+  ],
+  [
+   "taking in",
+   "G('T4'); const o = S().ords.find(z => z.st === 'sent'); A('rstart', { id: o.id }); o.L.forEach(l => { d.at.r.x[l.i] = String(l.q); }); d.sheet = { s: 'recvend' };"
+  ],
+  [
+   "the count is finished",
+   "G('T5'); A('cstart', { k: 'few' }); const c = S().cnt; c.L.forEach(i => { c.q[i] = 1; });"
+  ],
+  [
+   "a count differs",
+   "S().counts.unshift({ id: 9004, p: 'main', at: S().now, by: 'ronald', w: 'kizito', L: [{ i: H.I[0].id, had: 1, should: 4 }] }); G(SHELL.code(d));"
+  ],
+  [
+   "it came short",
+   "const r = S().reqs.find(q => q.st === 'got') || S().reqs[0]; r.st = 'got'; r.short = 1; r.gotAt = S().now; r.L.forEach(l => { l.got = 2; l.have = 1; }); d.sheet = { s: 'short1', l: r.id };"
+  ],
+  [
+   "an order that was refused",
+   "const o = S().ords[0]; o.st = 'no'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that was said yes to",
+   "const o = S().ords[0]; o.st = 'yes'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that was sent",
+   "const o = S().ords[0]; o.st = 'sent'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that came in part",
+   "const o = S().ords[0]; o.st = 'part'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that waits for a yes",
+   "const o = S().ords[0]; o.st = 'ask'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "it came and the paper did not",
+   "const o = S().ords[2]; o.st = 'done'; o.came = S().now - 60; o.taker = 'ronald'; o.inv = null; G('T9', { id: o.id });"
+  ],
+  [
+   "a payment run waits",
+   "const a = E.ask({ kind: 'run', by: 'irene', to: 'esther', amt: 864000, why: 'Kabowa 864,000' }); d.sheet = null; SHELL.open(d, 'needs');"
+  ],
+  [
+   "a count to look at",
+   "S().counts.unshift({ id: 9004, p: 'main', at: S().now, by: 'ronald', w: 'kizito', L: [{ i: H.I[0].id, had: 1, should: 4 }] }); d.sheet = { s: 'cres', l: 9004 };"
+  ],
+  [
+   "the phones and the card machine, blind",
+   "G('F16');"
+  ]
+ ],
+ "owner": [
+  [
+   "the manager’s day report has a question",
+   "G('O7'); const L = S().papers.log; const h = L.find(z => z.no === 'DR-4131'); Object.assign(h, { st: 'sent', sent: S().now, ans: { ...h.ans, dec: 'May we close on Friday 1 January?' } }); G('F17', { id: h.no });"
+  ],
+  [
+   "the manager’s question among the alerts",
+   "G('O7'); const L = S().papers.log; const h = L.find(z => z.no === 'DR-4131'); Object.assign(h, { st: 'sent', sent: S().now, ans: { ...h.ans, dec: 'May we close on Friday 1 January?' } }); G('O3');"
+  ],
+  [
+   "an entry above the limit",
+   "E.tell('naomi', 'Yes to an entry?', 'Rent of three months', { kind: 'yes', from: 'irene', office: 1 }); SHELL.open(d, 'P9', { id: 't' + S().tells.at(-1).id });"
+  ],
+  [
+   "the till",
+   "SHELL.open(d, 'P7', { no: 1 });"
+  ],
+  [
+   "a party under what it agreed",
+   "E.ask({ kind: 'under', o: S().orders[0].id, by: 'ruth', to: 'naomi', amt: 100000, why: 'Fewer came' }); G('O3');"
+  ],
+  [
+   "an order above her limit",
+   "S().ords[1].to = 'naomi'; S().ords[1].st = 'ask'; S().ords[1].L[0].q = 9000; G('O3');"
+  ],
+  [
+   "somebody who left",
+   "const p = DATA.PEOPLE.find(z => z.id === 'grace'); p.left = 1; G('O10', { id: 'grace' });"
+  ],
+  [
+   "an alert, opened",
+   "SHELL.open(d, 'o.alert', { a: [DASH.alerts()[0].id] });"
+  ]
+ ],
+ "station": [
+  [
+   "the floor asks",
+   "S().qs.push({ id: 9100, k: 'time', o: S().orders.find(o => o.lines.some(l => N.lst(l) === 'making' && (N.item(l).made === 'kitchen') === (KP(d) === 'kitchen'))).id, by: 'samuel', p: KP(d), at: S().now }); G('K1'); SHELL.open(d, 'needs');"
+  ],
+  [
+   "the floor asks, on the ticket",
+   "S().qs.push({ id: 9100, k: 'time', o: S().orders.find(o => o.lines.some(l => N.lst(l) === 'making' && (N.item(l).made === 'kitchen') === (KP(d) === 'kitchen'))).id, by: 'samuel', p: KP(d), at: S().now }); G('K1');"
+  ],
+  [
+   "an allergy",
+   "S().orders.forEach(o => { o.al = ['Nuts']; o.alAt = S().now; o.alSeen = null; }); G('K1');"
+  ],
+  [
+   "was it started",
+   "const o = S().orders.find(o => o.lines.some(l => N.lst(l) === 'making' && (N.item(l).made === 'kitchen') === (KP(d) === 'kitchen'))), l = o.lines.find(l => N.lst(l) === 'making' && (N.item(l).made === 'kitchen') === (KP(d) === 'kitchen')); E.do({ kind: 'void', o: o.id, l: l.id, q: l.q, why: 'Changed their mind', by: 'samuel' }, 'ruth'); G('K1');"
+  ],
+  [
+   "something is finished and ordered",
+   "const o = S().orders.find(o => o.lines.some(l => N.lst(l) === 'making' && (N.item(l).made === 'kitchen') === (KP(d) === 'kitchen'))), l = o.lines.find(l => N.lst(l) === 'making' && (N.item(l).made === 'kitchen') === (KP(d) === 'kitchen')); d.sheet = { s: 'hasit', ids: [l.m], w: 'It' };"
+  ],
+  [
+   "it is up and was not",
+   "G('K2', { v: 'done' });"
+  ],
+  [
+   "a table is offered",
+   "const o = S().orders.find(z => z.by !== d.who && z.t.length); S().offers.push({ id: 9003, from: o.by, to: d.who, o: o.id, at: S().now }); SHELL.open(d, 'needs');"
+  ],
+  [
+   "the offer, opened",
+   "const o = S().orders.find(z => z.by !== d.who && z.t.length); S().offers.push({ id: 9003, from: o.by, to: d.who, o: o.id, at: S().now }); SHELL.open(d, 'P9', { id: 'of9003' });"
+  ],
+  [
+   "a count differs",
+   "S().counts.unshift({ id: 9004, p: KP(d), at: S().now, by: 'stella', L: [{ i: H.I.find(z => z.at === KP(d)).id, had: 1, should: 4 }] }); d.sheet = { s: 'cres', l: 9004 }; "
+  ],
+  [
+   "a counter sale",
+   "if (!N.tillOf(d.who)) S().tills.push({ no: 9, who: d.who, open: 1100, float: 200000, base: 0, moves: [] }); G('F20'); d.at.c = { 0: 1 };"
+  ],
+  [
+   "a dish to look at",
+   "const x = S().drafts[0]; x.st = 'look'; x.bar = KP(d) === 'bar' ? 1 : 0; G('K4', { id: 'd' + x.id });"
+  ],
+  [
+   "the dish behind a figure",
+   "SHELL.open(d, 'P3', { i: DATA.M.find(m => (m.made === 'kitchen') === (KP(d) === 'kitchen')).id });"
+  ],
+  [
+   "things came",
+   "S().reqs.unshift({ id: 9200, from: KP(d), by: d.who, at: S().now - 40, st: 'way', gave: S().now - 30, L: [{ i: H.I.find(z => z.at === KP(d)).id, q: 2, got: 2 }] }); d.sheet = { s: 'gotit', l: 9200 };"
+  ],
+  [
+   "a new dish",
+   "A('newdish');"
+  ],
+  [
+   "written, to be sent",
+   "const x = S().drafts[0]; x.st = 'draft'; x.by = d.who; x.bar = KP(d) === 'bar' ? 1 : 0; A('editdish', { id: x.id });"
+  ],
+  [
+   "the last step of a new dish",
+   "G('K5'); A('sh', { f: 'desk.kst', x: '[4]' });"
+  ]
+ ],
+ "keeper": [
+  [
+   "taking in",
+   "G('T4'); const o = S().ords.find(z => z.st === 'sent'); A('rstart', { id: o.id }); o.L.forEach(l => { d.at.r.x[l.i] = String(l.q); }); d.sheet = { s: 'recvend' };"
+  ],
+  [
+   "the count is finished",
+   "G('T5'); A('cstart', { k: 'few' }); const c = S().cnt; c.L.forEach(i => { c.q[i] = 1; });"
+  ],
+  [
+   "a count differs",
+   "S().counts.unshift({ id: 9004, p: 'main', at: S().now, by: 'ronald', w: 'kizito', L: [{ i: H.I[0].id, had: 1, should: 4 }] }); G(SHELL.code(d));"
+  ],
+  [
+   "it came short",
+   "const r = S().reqs.find(q => q.st === 'got') || S().reqs[0]; r.st = 'got'; r.short = 1; r.gotAt = S().now; r.L.forEach(l => { l.got = 2; l.have = 1; }); d.sheet = { s: 'short1', l: r.id };"
+  ],
+  [
+   "it came and the paper did not",
+   "const o = S().ords[2]; o.st = 'done'; o.came = S().now - 60; o.taker = 'ronald'; o.inv = null; G('T9', { id: o.id });"
+  ]
+ ],
+ "storeman": [
+  [
+   "taking in",
+   "G('T4'); const o = S().ords.find(z => z.st === 'sent'); A('rstart', { id: o.id }); o.L.forEach(l => { d.at.r.x[l.i] = String(l.q); }); d.sheet = { s: 'recvend' };"
+  ],
+  [
+   "the count is finished",
+   "G('T5'); A('cstart', { k: 'few' }); const c = S().cnt; c.L.forEach(i => { c.q[i] = 1; });"
+  ],
+  [
+   "a count differs",
+   "S().counts.unshift({ id: 9004, p: 'main', at: S().now, by: 'ronald', w: 'kizito', L: [{ i: H.I[0].id, had: 1, should: 4 }] }); G(SHELL.code(d));"
+  ],
+  [
+   "it came short",
+   "const r = S().reqs.find(q => q.st === 'got') || S().reqs[0]; r.st = 'got'; r.short = 1; r.gotAt = S().now; r.L.forEach(l => { l.got = 2; l.have = 1; }); d.sheet = { s: 'short1', l: r.id };"
+  ],
+  [
+   "an order that was refused",
+   "const o = S().ords[0]; o.st = 'no'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that was said yes to",
+   "const o = S().ords[0]; o.st = 'yes'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that was sent",
+   "const o = S().ords[0]; o.st = 'sent'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that came in part",
+   "const o = S().ords[0]; o.st = 'part'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that waits for a yes",
+   "const o = S().ords[0]; o.st = 'ask'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "it came and the paper did not",
+   "const o = S().ords[2]; o.st = 'done'; o.came = S().now - 60; o.taker = 'ronald'; o.inv = null; G('T9', { id: o.id });"
+  ]
+ ],
+ "buyer": [
+  [
+   "an order that was refused",
+   "const o = S().ords[0]; o.st = 'no'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that was said yes to",
+   "const o = S().ords[0]; o.st = 'yes'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that was sent",
+   "const o = S().ords[0]; o.st = 'sent'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that came in part",
+   "const o = S().ords[0]; o.st = 'part'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "an order that waits for a yes",
+   "const o = S().ords[0]; o.st = 'ask'; o.no2 = 'Too much'; o.by = d.who; G('T9', { id: o.id });"
+  ],
+  [
+   "it came and the paper did not",
+   "const o = S().ords[2]; o.st = 'done'; o.came = S().now - 60; o.taker = 'ronald'; o.inv = null; G('T9', { id: o.id });"
+  ]
+ ]
+}

@@ -1,0 +1,12 @@
+/* an event, its tickets and its door */
+.m-boss .of9{font-size:18px;font-weight:600;letter-spacing:0;color:var(--on-2);margin-left:10px}
+.m-boss .st9{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:20px}
+.m-boss .st9 button{min-height:84px;border:0;border-radius:14px;background:var(--navy-2);color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:17px;padding:8px 6px;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;cursor:pointer}
+.m-boss .st9 button.ok{background:var(--on-2);color:var(--navy)}.m-boss .st9 button.nx{background:#fff;color:var(--navy)}.m-boss .st9 button:disabled{cursor:default}
+.m-boss .ev4{margin:6px 0 0;font-size:16px;line-height:22px;font-weight:600}
+.m-boss .dr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}.m-boss .dr2>div{display:grid;align-content:start}
+.m-boss .drr{display:grid;align-content:center;justify-items:center;text-align:center;gap:8px;min-height:132px;border-radius:20px;background:var(--field);padding:18px;margin-bottom:14px}.m-boss .drr b{font-size:24px;line-height:30px;font-weight:700}.m-boss .drr span{font-size:15px;line-height:21px}.m-boss .drr.ok{background:var(--green);color:#fff}.m-boss .drr.ok .lk{color:#fff}.m-boss .drr.no{background:var(--red);color:#fff}.m-boss .dr2 .drr{min-height:100%;margin:0}
+.m-boss .drn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.m-boss .drn b{height:52px;border-radius:12px;background:var(--field);display:grid;place-items:center;font-size:24px;font-weight:600}
+.m-boss .drp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.m-boss .drp button{height:56px;border:0;border-radius:14px;background:var(--tonal);font-family:inherit;font-size:20px;font-weight:600;color:var(--navy);display:grid;place-items:center;cursor:pointer}
+@container app (max-width:900px){.m-boss .st9{grid-template-columns:repeat(3,minmax(0,1fr))}.m-boss .st9 button{min-height:60px}}
+@container app (max-width:620px){.m-boss .dr2{grid-template-columns:minmax(0,1fr)}}

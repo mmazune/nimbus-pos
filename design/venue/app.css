@@ -339,3 +339,17 @@ button.who{min-height:44px;justify-content:center;border-radius:10px;padding:2px
 .mgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}@container app (max-width:900px){.mgr{grid-template-columns:1fr}}.mgh{font-size:18px;padding:12px 12px 4px}
 .hero .kv b{color:#fff}[data-mode=phone] .sdy .fct{padding:10px 12px}@container app (max-width:300px){[data-mode=phone] .sdy .fcs{grid-template-columns:1fr}}.tb1 .tn.sm{font-size:19px!important;letter-spacing:-.05em}.tb1 .tkh{gap:6px}.tb1 .mi{flex:none;margin-left:auto}.tb1 .who1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero{container-type:inline-size}.hero.own{container-type:normal}.hero .hl{container-type:inline-size;min-width:0}.hero .hrs{min-width:0}.hero .due b{font-size:clamp(21px,10.4cqi,40px)!important;line-height:1.15!important;white-space:nowrap}.fct{container-type:inline-size}.sdy .fct b{font-size:clamp(13px,12cqi,19px);letter-spacing:-.03em}.str.on .bad{color:#A91F36!important}
+
+/* three long sums do not stand beside each other in a narrow column: the third goes under */
+[data-mode=mid] .facts.fw3,[data-mode=phone] .facts.fw3{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}[data-mode=mid] .facts.fw3>:nth-child(3),[data-mode=phone] .facts.fw3>:nth-child(3){border-left:0;padding-left:0;grid-column:1/-1}
+/* what the office told or asked this person: a white line above everything, until it is read */
+.net.tld{background:#fff;color:var(--ink);font-weight:400;min-height:52px;box-shadow:inset 0 -1px 0 var(--line)}.net.tld .nb{flex:none}
+
+/* what crew.js puts into the old pages: the shift line, one's own rows, the bill beside a question, the office at the lock */
+.fcs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fcs4 .fct{min-height:76px;border-radius:14px;background:var(--field);padding:10px 12px;text-align:left}.fcs4 .fct span{display:block;font-size:13px;line-height:17px;color:var(--mute)}.fcs4 .fct b{display:block;font-size:20px;line-height:26px}.fcs4 .fct small{display:block;font-size:12.5px;line-height:16px;color:var(--mute)}.shl{padding:12px}
+.askb{margin-top:12px}.abl{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;padding:7px 10px;font-size:15px;line-height:20px;border-radius:10px}.abl.it{background:var(--amber-t)}.abl.vd{color:var(--mute);text-decoration:line-through}.abl small{display:block;font-size:12.5px;line-height:16px;color:var(--mute)}.abl b{font-weight:600}
+.lmu{color:var(--on-2)}.lk1 .lp .fld{margin-top:12px}
+.app[data-mode=phone] .fcs4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.own1 .rw .pr{display:flex;align-items:center;gap:8px}
+
+.app[data-office=y] .rw .pr{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}

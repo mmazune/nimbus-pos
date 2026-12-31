@@ -6,6 +6,8 @@
 
 It replaces `design/service`, which held only the 21 service screens and was never committed.
 
+**Since 31 Dec 2026 everything Moses accepted stands inside it** (V3-93): the dashboards, the reports and the papers are no longer pages of their own. 113 pages in the trees of 16 people, and two walls; 138 panels and sheets. One evening, one past of 56 days, one set of books of 964 entries: the same figure on two pages is the same function.
+
 ## Who uses it: 23 roles
 Fifteen work in the first venue. Eight come later. A venue may give one person two roles.
 
@@ -96,24 +98,19 @@ The page is drawn once and grows with the screen: a 65-inch shows the same till,
 | 45 | Deliveries, suppliers | Buyer | None | What came short, what they owe us, whom to ring |
 
 ## The office
-| No. | Screen | Who | The one filled button | Everything else on it |
-|---|---|---|---|---|
-| 46 | Today | Manager | The first thing that waits | Guests first, then money, then machines: late, not sent, questions, not paid, money that comes back, a full drawer, a printer with no paper, a silent tablet, orders to say yes to. Sold, by hour, who is on |
-| 47 | Close the day | Manager | Close the day, dead until nothing is left | Each thing left opens itself; the MTN and Airtel phones and the card machine are read here, blind, once for the house. With two names it can be closed all the same, and the owner is told |
-| 48 | Menu and prices, offers | Manager, accountant | None | Rest a dish; a price has a first day; more than 20% needs a second person; an offer starts and stops by itself |
-| 49 | People and rights | Manager, owner | None | Who can do this? Give a right until a day; stop at once; left us |
-| 50 | What changed | Manager, owner, auditor | None | By day, by kind, by person, old and new |
-| 51 | Who is on | Manager | None | Leave, who closes tonight, somebody for today only |
-| 52 | Money | Manager, accountant, owner | None | Tills, safe, phones, cards, and how the cash adds up; money nobody saw arrive stands apart; the safe, with two names, one of them the manager's or the owner's. The accountant reads what went in and out and never takes any |
-| 53 | Statement against ours | Accountant | Bring in the statement | What they have and we do not, and the other way |
-| 54 | Who owes us; **what we owe** | All three; accountant | None | The message to send; they paid. Suppliers by the day it is due, only what came, and how it was paid |
-| 55 | The accountant's Today | Accountant | None | Each line opens the thing it names |
-| 56 | Prices, costs, items without a cost | Accountant | Save | Typed down a column |
-| 57 | Taxes, close the month | Accountant | None | What must be in first |
-| 58 | Reports | All offices, auditor | None | Drawn in full in the reports page |
-| 59 | Records | Auditor | None | Bills (and which payment nobody saw), given away, goods at what came, **money: every till, the safe, every count**, counts, lost. Reads, never changes. Every list says how many there are |
-| 60 | Business, alerts | Owner | None | Name and tax number, second owner, Nimbus may look in |
-| 61 | Settings | Manager | None | Eight parts, each shows its value |
+The words, the pages under each and the way back are data in `tree.js`; the register of pages (F1 to P9) is in `docs/direction/v3/books/pages.json`, every act with its button in `16_API_AND_ACTIONS.md`.
+
+| Who | The words | The first page |
+|---|---|---|
+| Owner | Home · Sections · Reports · Alerts · More | The dashboard accepted on 27 Dec, on tonight's figures. Money one tap away |
+| Manager | Today · Floor · Stock · Reports · More | A dashboard of her own: guests in the room, needs you, service, team, goods, cash, dishes; from 22:00 "Can I close?" |
+| Accountant | Today · Prices · Money · To pay · Books · Reports, and "Write down" | The month as a wall of days, and what needs her |
+| Auditor | Records · Books · Reports, until a day | What happened, read only |
+| Store manager, head chef, head bartender | As before, and a page of figures each | Theirs only |
+
+**The accountant** (A1 to A36, P3 to P8): the dish from the chef to the price and to what it leaves; what things cost; suppliers' invoices beside their paper; the payment run; costs that come back; people's pay; taxes; every place money rests, ours against theirs; matching; accounts, one account, entries, ledgers that must agree; things we own, loans, budget; the four statements and the way from recipe to shelf; the month in thirty lines; connections. Drawing brief: `research/w3/PAGES_ACCOUNTANT.md`.
+**One list, "Needs you", for everybody** (P9): what somebody is asked or told stands on that person's first page, and the answer goes back.
+**New pages** are looked at and moved through; a press on a last button shows the state after it. What works on the floor works.
 
 ## Setting up
 | No. | Screen | The one filled button | Everything else on it |
@@ -224,7 +221,7 @@ They hold until Moses says otherwise.
 | S-65 | One number for one thing: late in the title, above the lane and on the menu are the same count | 4, 5 and 4 on one screen |
 
 ## Not drawn here
-Dashboards, reports and papers have their own pages, already approved. The Nimbus console. Events (T27 to T30). A guest's own screen. One bill paid on two tills that cannot see each other (T18V). Service charge is a line on the bill when the venue switches it on.
+The Nimbus console and the guest's own page (their acts are in the list, `LATER.md` says why). One bill paid on two tills that cannot see each other (T18V). Xero and QuickBooks say "Not ready yet" until their keys are real.
 
 ## For Moses to decide
 1. Has the first venue its own store manager and buyer, or does the manager do both? Both work; the pages are the same.
@@ -233,7 +230,7 @@ Dashboards, reports and papers have their own pages, already approved. The Nimbu
 4. A waiter may write in something that is not on the menu, from 2,000 to 30,000, without asking. Keep it?
 
 ## Checks
-`node build.js && node check.js`. It looks at every screen of every role at 20 sizes from 320 to 3840, in every situation, in the full house and in larger letters; presses every kind of control from every kind of place; counts the taps; prints a bill on one machine and takes the money on the other; lets 500 things happen and adds every bill and drawer up again. Then the things that once lost money or a table, and about 150 tests behind the floor and the boards: each was a fault somebody found by hand. `node check.js --money` runs only those, in seconds. `./plant.sh` puts 99 faults in, one at a time, and must see all of them (`H=0` and `H=1` do half each).
+`node build.js`, then: `check.js` (every working screen at 20 sizes; `--money` runs only the tests, in under a minute), `check_past.js`, `check_books.js` (every entry balances, 49 lists against their accounts, twelve planted faults), `check_shell.js` (every page of every tree), `check_owner.js`, `check_boss.js`, `check_desk.js`, `check_acc.js`, `check_rep.js`, and `check_acts.js`, which walks every role and asks whether each act of the product can be reached. All but the last print "no faults" on the page of 31 Dec. The last one: every act has its control; the walk itself did not reach about 80 of them for the accountant, the owner or the auditor, most of them behind a choice the script does not make. `plant.sh` (99 planted faults) was last run whole on 28 Dec; it has not been run since the office was drawn again. How the files are laid out: `HOW_WE_BUILD.md`.
 
 ## The marks, as they were given
 Each time by two fresh readers who built none of it: one who has run bars and restaurants and worked the night by hand, one a designer who opened every role at eight sizes or more. Never by whoever drew it.
@@ -255,3 +252,21 @@ Each time by two fresh readers who built none of it: one who has run bars and re
 | **The design as a whole** | 6.5 | 6.5 | 6.5 | **7.4** |
 
 **The gate is 9, or Moses's own yes. It has not reached 9.** The fourth round read the drawing of the evening of 28 Dec, after Moses's third look. The operator said it would be about 8.5 for Friday once his eight faults were put right; the designer said about 8 with five of his. All of those were put right the same night, each with a test, and so were most of the lesser ones (S-58 to S-65). **Nobody has marked it since.** What is still open is in `GAPS.md`, Pass 7.
+
+### Fifth round, 31 Dec 2026: the office, by two fresh readers who built none of it
+| A Kampala restaurant accountant, of 100 | | A designer, of 10 | |
+|---|---|---|---|
+| Ledgers | 84 | Owner's Home | 8.5 |
+| Statements | 66 | Owner's other pages | 6.5 |
+| The dish and its price | 90 | Manager's Today, other pages | 7, 7 |
+| Suppliers' invoices | 84 | Accountant's Today | 8 |
+| Bank and wallets | 85 | Prices and the dish | 7 |
+| Month end | 45 | To pay, money, accounts and ledger | 8, 8, 8 |
+| Taxes and pay | 60 | Statements; month end and rare pages | 7.5, 6.5 |
+| First page | 82 | Reports, papers | 7.5, 7 |
+| Ease: trained, beginner | 80, 68 | Kitchen, store | 6.5, 6.5 |
+| Trust | 60 | Phone; moving between pages | 7, 5.5 |
+| **The whole** | **70** | **The whole** | **7** |
+
+**On the sheet that compares it with others** (a drawing can earn at most 65 of 100): 47.3 for a restaurant in Uganda, against 43.6 for Odoo, 38.9 for Restaurant365 and 30.3 for QuickBooks; for general accounting 45.3, against 57.1 for NetSuite and 47.1 for QuickBooks. The best parts of all nine together: 57.1.
+Seven of the designer's eight worst faults and part of the eighth, and two of the accountant's, were put right the same night; the rest is in `GAPS.md`, Pass 8. **Nobody has marked it since.**

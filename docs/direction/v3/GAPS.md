@@ -801,3 +801,50 @@ The marks by area are in `design/venue/SCREENS.md`. Round three's 15 dangers fro
 | Parking | T65 |
 
 **Clean passes: still none.** This one found faults in every room, most of them on the first evening that was really full.
+
+## Pass 8 (28 to 31 Dec 2026): every screen whole, and the accounting suite
+
+**Lenses:** nine lanes of research and six cross-checks (`research/w3/`): QuickBooks whole, nine other systems, what accountants want, Uganda's books and taxes, connections, our own code, every table and act against the screens, the dish's life, every role as a tree. Then two fresh readers of the drawing.
+
+| | An accountant, of 100 | A designer, of 10 |
+|---|---|---|
+| The office as drawn | 70 | 7 |
+
+### What this pass closed
+133 walls in the database and the plan were found (60 in service and stock, 73 in money and people); each act now has a page, a button, an endpoint and a run (`16_API_AND_ACTIONS.md`). Seventeen sentences on the screens that said "told" or "asked" and were not true. A changed recipe that made a second dish of the same name. Extras, sizes and drinks with no cost. The owner, who could not answer what waited for her. A till that was short and stood on nobody's page.
+
+### Still open in the drawing, worst first
+| No. | What | Who found it | Where it goes |
+|---|---|---|---|
+| G8-1 | In "Month end, 4 January" the list says done for 31 days while the statements stop on 25 December | Accountant, A | The next drawing pass, before L5 |
+| G8-2 | Income tax due 31 December shows November alone and no working | Accountant, A | Before T43 |
+| G8-3 | Debts due within a year differ between the two forms of the balance sheet (77.9M and 97.9M), and the bank loan's part of the year (20M, its plan says 24M) | Accountant, A | Before L5 |
+| G8-4 | Cash counted in sums no notes make | Accountant, A | The simulated past; not a fault of the design |
+| G8-5 | The bill shows no fiscal number | Accountant, A | Stays out (V3-57). **Buyers will ask** |
+| G8-6 | A tax return in URA's own boxes, the payment slip, the income tax sheet, the year's end | Accountant | T43, L6 |
+| G8-7 | An entry by hand posts at once though the menu promises a second person | Accountant, B | Next pass; L1 builds the rule |
+| G8-8 | Withholding certificates, and whether the house itself must withhold | Accountant, B | T43; an adviser |
+| G8-9 | The way back loses the place in More, To pay and All reports; Reports opens another page for the owner than for the rest | Designer, B | Next pass, before S3 |
+| G8-10 | The owner's Money and Close the day still stand in the old grid | Designer, B | Next pass |
+| G8-11 | Orders late: 4 for the owner, 3 on the tickets, 2 on Kitchen tonight, because each counts something else and does not say so | Designer, A | Next pass |
+| G8-12 | Titles of three lines on the phone; up to three rows of buttons before the first fact | Designer, B | Next pass |
+| G8-13 | About 80 acts the walking script could not reach for the accountant, the owner or the auditor | The machine | Next pass |
+
+### Found by reading L1 (31 Dec 2026)
+| No. | What | Where in the code | Run |
+|---|---|---|---|
+| G8-14 | One person turns back an entry above UGX 5,000,000 that needed the owner's yes to be written | `books-journals.service.ts`, `reverse` | T17 part 0 |
+| G8-15 | A hand entry can call itself a supplier's payment and can then never be turned back | the same file, `write`, `sourceKey` | T17 part 0 |
+| G8-16 | An owner who keeps his own books cannot get an entry above the limit through | the same file, `approve` | T17 part 0 |
+| G8-17 | Nobody is told that an entry, a month or a first day waits for a second person | L1's own walls W1, W2 | T17 part 0 |
+| G8-18 | A first day that was accepted wrong has no way back: its paper has no undo, and stock and suppliers are closed to hands | `books-opening.service.ts` | L2, before any real first day |
+| G8-19 | A supplier's payment and a customer's receipt say "undo the paper", and neither has an undo | `accounts-payable`, `accounts-receivable` | L3 |
+| G8-20 | Two entries of 4,900,000 on one evening pass where one of 9,800,000 asks | the limit is for one entry | The exceptions list, T27; no block |
+| G8-21 | Once mail leaves, a manager could invite an accountant at his own address and read everybody's pay | `client-onboarding.service.ts`, `inviteOne` | T17 part 3, before the first mail |
+| G8-22 | The role given at an invitation names no organisation, so it counts in every one | the same, `userRole.create` | T19 |
+| G8-23 | The planner said on 29 Dec that T16A held; he had not read the day's tax. L1 found three faults there and repaired them | `money-capture.service.ts` | Closed in L1 |
+
+### What only people can close
+Five Ugandan accountants, twenty minutes each. Statement files of MTN, Airtel and a bank. Intuit's answer about keys for Kampala. An adviser on thirty tax points.
+
+**Clean passes: still none.**
