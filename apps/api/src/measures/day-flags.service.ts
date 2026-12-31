@@ -147,7 +147,12 @@ export class DayFlagsService {
       entityId: out.id,
       orgId: ctx.organizationId,
       branchId: ctx.branchId,
-      metadata: { businessDay: flag.businessDay, kind: flag.kind, national: flag.orgId == null },
+      metadata: {
+        branchId: ctx.branchId,
+        businessDay: flag.businessDay,
+        kind: flag.kind,
+        national: flag.orgId == null,
+      },
     });
     return out;
   }

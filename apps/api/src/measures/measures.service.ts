@@ -576,6 +576,50 @@ export class MeasuresService {
           extra: { stockValue: money(value), usedPerDay: money(daily) },
         };
       }
+      case 'stock.waste_day': {
+        // Report 1's waste: thrown away, made again, and lost on the way between stores.
+        const rows = await q(Prisma.sql`
+          SELECT * FROM (
+            SELECT s.type::text AS fact, s.id, '' AS business_day, COALESCE(s.store_id, '') AS section_id,
+                   EXTRACT(HOUR FROM s.created_at + interval '3 hours')::int AS hour,
+                   COALESCE(s.user_id, '') AS person_id, s.inventory_item_id AS item_id,
+                   COALESCE(s.reason, s.type::text) AS method, NULL AS bill_id, s.created_at AS at,
+                   (-COALESCE(s.value, 0))::numeric(18,2) AS value
+              FROM stock_movements s
+             WHERE s.branch_id IN (${B}) AND s.created_at >= ${from} AND s.created_at < ${to}
+               AND (s.type::text IN ('WASTE', 'REMAKE') OR (s.type::text = 'MISSING' AND s.reason = 'TRANSIT_LOSS'))) x
+           WHERE true ${person} ${hour} ORDER BY x.at`);
+        return summed(rows);
+      }
+      case 'money.tips':
+      case 'money.tips_cash': {
+        const cash =
+          d.id === 'money.tips_cash' ? Prisma.sql`AND t.method::text = 'CASH'` : Prisma.empty;
+        const rows = await q(Prisma.sql`
+          SELECT * FROM (
+            SELECT 'TIP' AS fact, t.id, '' AS business_day, '' AS section_id,
+                   EXTRACT(HOUR FROM t.created_at + interval '3 hours')::int AS hour,
+                   COALESCE(t.by_user_id, '') AS person_id, COALESCE(t.order_id, '') AS item_id,
+                   t.method::text AS method, t.order_id AS bill_id, t.created_at AS at, t.amount::numeric(18,2) AS value
+              FROM tips t
+             WHERE t.branch_id IN (${B}) AND t.created_at >= ${from} AND t.created_at < ${to} ${cash}) x
+           WHERE true ${person} ${hour} ORDER BY x.at`);
+        return summed(rows);
+      }
+      case 'loss.walk_outs': {
+        const rows = await q(Prisma.sql`
+          SELECT * FROM (
+            SELECT 'WALK_OUT' AS fact, o.id, o.trading_day AS business_day, '' AS section_id,
+                   EXTRACT(HOUR FROM ((o.metadata::jsonb)->'walkOut'->>'at')::timestamptz + interval '3 hours')::int AS hour,
+                   COALESCE((o.metadata::jsonb)->'walkOut'->>'byUserId', '') AS person_id, COALESCE(o.table_id, '') AS item_id,
+                   'WALK_OUT' AS method, o.id AS bill_id, ((o.metadata::jsonb)->'walkOut'->>'at')::timestamptz AS at,
+                   COALESCE(((o.metadata::jsonb)->'walkOut'->>'value')::numeric, 0)::numeric(18,2) AS value
+              FROM orders o
+             WHERE o.branch_id IN (${B}) AND o.trading_day >= ${f.from} AND o.trading_day <= ${f.to}
+               AND o.status = 'VOIDED' AND (o.metadata::jsonb) ? 'walkOut') x
+           WHERE true ${person} ${hour} ORDER BY x.at`);
+        return summed(rows);
+      }
       case 'money.cash_expected': {
         const rows = await q(Prisma.sql`
           SELECT * FROM (
@@ -907,7 +951,7 @@ export class MeasuresService {
   private async closedDays(db: Db, branchIds: string[], days: string[]): Promise<Set<string>> {
     if (!days.length) return new Set();
     const rows = await db.businessDay.findMany({
-      where: { branchId: { in: branchIds }, day: { in: days } },
+      where: { branchId: { in: branchIds }, day: { in: days }, status: 'CLOSED' },
       select: { branchId: true, day: true },
     });
     const n = new Map<string, number>();
@@ -958,26 +1002,98 @@ export class MeasuresService {
       const terms =
         d.kind === 'sum' ? d.terms! : [...this.def(d.num!).terms!, ...this.def(d.den!).terms!];
       const facts = new Set(terms.map((t) => t.fact));
-      const g = { ...f, sectionId: null, personId: null, hour: null };
+      // Kept days from their kept totals, the others from their rows, one run of days at a time:
+      // never the raw lines of more than one day at once for a closed range (part 5).
+      const days = daysBetween(f.from, f.to);
+      const kept = f.upToMinute != null ? [] : await this.keptDays(db, f.branchIds, days, today);
+      const raw = days.filter((x) => !kept.includes(x));
+      const g = { ...f, sectionId: null, personId: null, hour: null, upToMinute: null };
+      const count = async (fact: Fact, col: 'section' | 'no_cost' | 'no_covers') => {
+        let n = 0;
+        if (kept.length) {
+          const what =
+            col === 'section'
+              ? Prisma.raw(`sum(CASE WHEN t.section_id = '' THEN t.count ELSE 0 END)`)
+              : Prisma.raw(`sum(t.${col})`);
+          const [x] = await db.$queryRaw<{ n: number }[]>`
+            SELECT COALESCE(${what}, 0)::int AS n FROM day_totals t WHERE t.fact = ${fact} AND ${keptWhere(g, kept)}`;
+          n += x.n;
+        }
+        for (const [a, b] of runs(raw)) {
+          const what =
+            col === 'section'
+              ? Prisma.raw(`count(*) FILTER (WHERE r.section_id = '')`)
+              : Prisma.raw(`sum(r.${col})`);
+          const [x] = await db.$queryRaw<{ n: number }[]>`
+            SELECT COALESCE(${what}, 0)::int AS n FROM (${rowsSql(fact, { ...g, from: a, to: b }, E)}) r`;
+          n += x.n;
+        }
+        return n;
+      };
       if (facts.has('LINE')) {
-        const [x] = await this.prisma.$queryRaw<{ nosec: number; nocost: number }[]>`
-          SELECT count(*) FILTER (WHERE r.section_id = '')::int AS nosec, count(*) FILTER (WHERE NOT r.cost_known)::int AS nocost
-            FROM (${rowsSql('LINE', g, E)}) r`;
-        if (x.nosec) out.push(`${x.nosec} line${x.nosec === 1 ? '' : 's'} with no section`);
-        if (x.nocost && /cost|profit|earned|menu\.class/.test(d.id))
-          out.push(
-            `Estimate: ${x.nocost} sold line${x.nocost === 1 ? '' : 's'} with no known cost`,
-          );
+        const nosec = await count('LINE', 'section');
+        if (nosec) out.push(`${nosec} line${nosec === 1 ? '' : 's'} with no section`);
+        if (/cost|profit|earned|menu\.class/.test(d.id)) {
+          const nocost = await count('LINE', 'no_cost');
+          if (nocost)
+            out.push(`Estimate: ${nocost} sold line${nocost === 1 ? '' : 's'} with no known cost`);
+        }
       }
-      if (facts.has('BILL') || /guests\.|avg_bill/.test(d.id)) {
-        const [x] = await this.prisma.$queryRaw<{ n: number }[]>`
-          SELECT COALESCE(sum(r.no_covers), 0)::int AS n FROM (${rowsSql('BILL', g, E)}) r`;
-        if (x.n && /guests\.|covers/.test(d.id))
-          out.push(`${x.n} bill${x.n === 1 ? '' : 's'} with no covers, left out and counted here`);
+      if (/guests\.|covers/.test(d.id)) {
+        const n = await count('BILL', 'no_covers');
+        if (n) out.push(`${n} bill${n === 1 ? '' : 's'} with no covers, left out and counted here`);
       }
     }
     if (d.needs.length && d.kind !== 'not-set-up')
       out.push(...d.needs.map((n) => `Not in it yet: ${n}`));
+    return out;
+  }
+
+  /**
+   * T17 part 6: the values of several measures under one set of filters, for a page that shows them
+   * in its own shape (the dashboards, report 1, day close, the KPI snapshots). The same working as
+   * `figureOf`: kept totals for built closed days, rows for the rest; null where not set up.
+   */
+  async values(
+    ctx: Ctx,
+    ids: string[],
+    f: MeasureFilters,
+    opts: { db?: Db; now?: Date } = {},
+  ): Promise<Record<string, Decimal | null>> {
+    const db = opts.db ?? this.prisma;
+    const now = opts.now ?? new Date();
+    const E = await this.endsHour(ctx.organizationId);
+    const today = businessDayOf(now, E);
+    const out: Record<string, Decimal | null> = {};
+    for (const id of ids) {
+      const d = this.def(id);
+      if (d.kind === 'sum') out[id] = (await this.sumOf(db, d.terms!, f, E, today)).total;
+      else if (d.kind === 'ratio') out[id] = (await this.ratioOf(db, d, ctx, f, E, today)).value;
+      else if (d.kind === 'own') out[id] = (await this.own(db, d, ctx, f, E, today, now)).value;
+      else out[id] = null;
+    }
+    return out;
+  }
+
+  /** One summed measure split by a key (method, hour, person, item, section, day), for a page's rows. */
+  async split(
+    ctx: Ctx,
+    id: string,
+    f: MeasureFilters,
+    by: GroupBy,
+    opts: { db?: Db; now?: Date; keyOf?: (key: string) => string } = {},
+  ) {
+    const d = this.def(id);
+    if (d.kind !== 'sum') throw new NotFoundException(`${id} is not summed`);
+    const E = await this.endsHour(ctx.organizationId);
+    const today = businessDayOf(opts.now ?? new Date(), E);
+    const r = await this.sumOf(opts.db ?? this.prisma, d.terms!, f, E, today, by);
+    // A page may fold keys together (report 4 drops the verification); the adding stays here.
+    const out = new Map<string, Decimal>();
+    for (const p of r.by ?? []) {
+      const k = opts.keyOf ? opts.keyOf(p.key) : p.key;
+      out.set(k, (out.get(k) ?? ZERO).add(new Decimal(p.value ?? 0)));
+    }
     return out;
   }
 

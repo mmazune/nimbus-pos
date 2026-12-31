@@ -64,7 +64,8 @@ export class MeasuresController {
   private async ctx(req: Request, userId: string) {
     const c = ctxOf(req);
     const r = await rightsHere(this.prisma, userId, c);
-    return { ...c, rights: r.permissions };
+    const wholeCompany = r.jobRoles.some((j) => j === 'OWNER' || j === 'ACCOUNTANT');
+    return { ...c, rights: r.permissions, wholeCompany };
   }
 
   @Get('measures')

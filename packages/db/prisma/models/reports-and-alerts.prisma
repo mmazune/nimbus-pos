@@ -1005,6 +1005,7 @@ model DayTotal {
     count       Int      @default(0)
     covers      Int      @default(0)
     noCovers    Int      @default(0) @map("no_covers")
+    noCost      Int      @default(0) @map("no_cost")
     builtAt     DateTime @default(now()) @map("built_at")
 
     @@unique([branchId, businessDay, fact, sectionId, hour, method, personId, itemId])

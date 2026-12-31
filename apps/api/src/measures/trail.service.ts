@@ -34,6 +34,13 @@ export interface TrailQuery {
   offset?: number;
 }
 
+export interface TrailCtx {
+  organizationId: string;
+  branchId: string;
+  /** The owner and the accountant see the whole company; everyone else their branch. */
+  wholeCompany: boolean;
+}
+
 export interface TrailLine {
   source: string;
   id: string;
@@ -63,9 +70,13 @@ export interface TrailLine {
 export class TrailService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private where(ctx: { organizationId: string; branchId: string }, q: TrailQuery): Prisma.Sql {
+  /**
+   * T17-D27: the whole company's trail is read only by whoever sees the whole company (the owner and
+   * the accountant). Anyone else reads the trail of the branch they are in, whatever they ask for.
+   */
+  private where(ctx: TrailCtx, q: TrailQuery): Prisma.Sql {
     const w: Prisma.Sql[] = [Prisma.sql`t.org_id = ${ctx.organizationId}`];
-    if ((q.branch ?? 'this') === 'this')
+    if (q.branch !== 'all' || !ctx.wholeCompany)
       w.push(Prisma.sql`(t.branch_id = ${ctx.branchId} OR t.branch_id IS NULL)`);
     if (q.from) {
       if (!DAY.test(q.from)) throw new BadRequestException('from is written YYYY-MM-DD');
@@ -83,7 +94,7 @@ export class TrailService {
     return Prisma.join(w, ' AND ');
   }
 
-  async read(ctx: { organizationId: string; branchId: string }, rights: string[], q: TrailQuery) {
+  async read(ctx: TrailCtx, rights: string[], q: TrailQuery) {
     const limit = Math.min(Math.max(Number(q.limit ?? 100), 1), 1000);
     const offset = Math.max(Number(q.offset ?? 0), 0);
     const where = this.where(ctx, q);
@@ -100,13 +111,22 @@ export class TrailService {
     limit: number,
     offset: number,
   ): Promise<TrailLine[]> {
+    // A journal entry that touches a pay account is pay too (T17-D14): its lines carry the amounts.
     const rows = await this.prisma.$queryRaw<Record<string, any>[]>`
-      SELECT t.*, u.first_name, u.last_name FROM the_trail t LEFT JOIN users u ON u.id = t.person_id
+      SELECT t.*, u.first_name, u.last_name,
+             (t.record_type IN ('JournalEntry', 'journal_entries') AND EXISTS (
+                SELECT 1 FROM journal_lines jl JOIN accounts a ON a.id = jl.account_id
+                 WHERE jl.journal_entry_id = t.record_id
+                   AND ((a.account_type::text = 'EXPENSE' AND a.subtype = 'Staff') OR a.sub_ledger = 'Payroll'))) AS pay_entry
+        FROM the_trail t LEFT JOIN users u ON u.id = t.person_id
        WHERE ${where} ORDER BY t.at DESC, t.id DESC LIMIT ${limit} OFFSET ${offset}`;
     const pay = rights.includes(PAY_RIGHT);
     return rows.map((r) => {
       const masked =
-        !pay && (PAY_RECORDS.includes(r.record_type) || PAY_KIND.test(String(r.kind ?? '')));
+        !pay &&
+        (PAY_RECORDS.includes(r.record_type) ||
+          PAY_KIND.test(String(r.kind ?? '')) ||
+          r.pay_entry === true);
       return {
         source: r.source,
         id: String(r.id),
@@ -129,11 +149,7 @@ export class TrailService {
   }
 
   /** The whole selection as CSV, or a refusal when it is larger than one file may be. */
-  async csv(
-    ctx: { organizationId: string; branchId: string },
-    rights: string[],
-    q: TrailQuery,
-  ): Promise<string> {
+  async csv(ctx: TrailCtx, rights: string[], q: TrailQuery): Promise<string> {
     const where = this.where(ctx, q);
     const [{ n }] = await this.prisma.$queryRaw<
       { n: number }[]

@@ -3,11 +3,21 @@ import { JobRole, StaffAlertKind } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { JobsService } from '../jobs/jobs.service';
 import { OutboxService } from '../outbox/outbox.service';
+import { refusesAmount } from '../outbox/mail-sender';
 import { ALERT_KINDS } from './alert-kinds';
 import { FrontlineStaffOnboardingService } from '../hr/frontline-staff-onboarding.service';
 
-
 const words = (kind: string) => kind.replace(/_/g, ' ').toLowerCase();
+/**
+ * A figure that differs says which figure and which day, never the amounts (a message never
+ * carries money, part 3): "It is about sales.net on 2026-12-26, changed after the day was closed."
+ */
+const whatAndWhen = (a: { kind: StaffAlertKind; subjectType: string; payload: unknown }) => {
+  const p = (a.payload ?? {}) as { measureId?: string; businessDay?: string };
+  if (a.kind !== 'MEASURES_DIFFER' || !p.measureId || !p.businessDay) return '';
+  const said = `It is about ${p.measureId} on ${p.businessDay}${a.subjectType === 'MeasureLate' ? ', changed after the day was closed' : ''}. `;
+  return refusesAmount(said) ? '' : said;
+};
 
 /**
  * T17 part 2 and 3: the clock's job `alerts.climb` (every minute, every venue).
@@ -50,12 +60,21 @@ export class AlertMailService implements OnModuleInit {
           entityType: 'ApprovalRequest',
           entityId: r.id,
           branchId: r.branch_id,
-          metadata: { branchId: r.branch_id, climbedAt: now.toISOString(), to: 'MANAGER', by: 'alerts.climb' },
+          metadata: {
+            branchId: r.branch_id,
+            climbedAt: now.toISOString(),
+            to: 'MANAGER',
+            by: 'alerts.climb',
+          },
         },
       });
 
-    const raisedKinds = (Object.keys(ALERT_KINDS) as StaffAlertKind[]).filter((k) => ALERT_KINDS[k].mail === 'raised');
-    const climbKinds = (Object.keys(ALERT_KINDS) as StaffAlertKind[]).filter((k) => ALERT_KINDS[k].mail === 'climbed');
+    const raisedKinds = (Object.keys(ALERT_KINDS) as StaffAlertKind[]).filter(
+      (k) => ALERT_KINDS[k].mail === 'raised',
+    );
+    const climbKinds = (Object.keys(ALERT_KINDS) as StaffAlertKind[]).filter(
+      (k) => ALERT_KINDS[k].mail === 'climbed',
+    );
     const since = new Date(now.getTime() - 24 * 3600_000);
     const toMail = await this.prisma.staffAlert.findMany({
       where: {
@@ -83,6 +102,7 @@ export class AlertMailService implements OnModuleInit {
           subject: `Nimbus: ${words(a.kind)}`,
           body:
             `An alert waits for you in Nimbus (${row.section}): ${words(a.kind)}. ` +
+            whatAndWhen(a) +
             (step === 'climbed' ? 'Nobody answered it in time, so it came to you. ' : '') +
             'Open Nimbus to see it.',
           key: `alert:${a.id}:${step}:${p.id}`,
@@ -91,7 +111,12 @@ export class AlertMailService implements OnModuleInit {
         if (m.createdAt.getTime() >= now.getTime() - 60_000) mails++;
       }
     }
-    return { climbed: climbed.length, requestsClimbed: requests.length, alertsMailed: toMail.length, mails };
+    return {
+      climbed: climbed.length,
+      requestsClimbed: requests.length,
+      alertsMailed: toMail.length,
+      mails,
+    };
   }
 
   /** The people of these job roles in this branch who have a mailbox. */
@@ -106,7 +131,9 @@ export class AlertMailService implements OnModuleInit {
       select: { user: { select: { id: true, email: true } } },
     });
     const seen = new Map<string, { id: string; email: string }>();
-    for (const u of urs) if (u.user.email && !FrontlineStaffOnboardingService.isSyntheticEmail(u.user.email)) seen.set(u.user.id, u.user);
+    for (const u of urs)
+      if (u.user.email && !FrontlineStaffOnboardingService.isSyntheticEmail(u.user.email))
+        seen.set(u.user.id, u.user);
     return [...seen.values()];
   }
 }

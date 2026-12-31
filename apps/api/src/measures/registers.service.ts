@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../common/prisma';
 import { businessDayOf } from '../modules/approval-requests/business-day';
 import { dayAdd } from './filters';
@@ -137,7 +138,7 @@ export class RegistersService {
       at: r.at ? new Date(r.at).toISOString() : null,
       what: r.what,
       who: r.who_id ? (name.get(r.who_id) ?? null) : null,
-      worth: r.worth == null ? null : Number(r.worth).toFixed(2),
+      worth: r.worth == null ? null : new Decimal(String(r.worth)).toFixed(2),
       state: r.state,
       kind: r.kind,
       ref: r.ref,

@@ -341,6 +341,7 @@ model AuditLog {
     @@index([actorUserId])
     @@index([action])
     @@index([entityType])
+    @@index([entityId])
     @@index([orgId, branchId, createdAt])
     @@map("audit_logs")
 }
@@ -362,6 +363,7 @@ model ChangeLine {
 
     @@index([recordType, recordId])
     @@index([orgId, branchId, at])
+    @@index([at])
     @@map("change_log")
 }
 

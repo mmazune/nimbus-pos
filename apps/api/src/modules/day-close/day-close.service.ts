@@ -19,6 +19,7 @@ import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { releaseTableIfIdleInTx } from '../orders/order-close';
 import { logChange, DEFAULT_LOW_AT } from '../menu/availability-engine';
 import { wipeWaitingPhones } from '../money-capture/waiting-list';
+import { DayTotalsService } from '../../measures/day-totals.service';
 
 type Ctx = { organizationId: string; branchId: string };
 type Me = { id: string; permissions: string[] };
@@ -50,6 +51,7 @@ export class DayCloseService {
     private readonly audit: AuditService,
     private readonly reports: ReportBookService,
     private readonly alerts: StaffAlertsService,
+    private readonly totals: DayTotalsService,
   ) {}
 
   /** Answer rights from the roles that apply in this branch, not the token's. */
@@ -274,7 +276,11 @@ export class DayCloseService {
             looseEnds: ends,
           });
         }
-        const report = await this.reports.dayFigures(ctx, w.start, w.end, tx);
+        const report = await this.reports.dayFigures(
+          ctx,
+          { from: w.day, to: w.day, start: w.start, end: w.end },
+          tx,
+        );
         const row = await tx.businessDay.create({
           data: {
             orgId: ctx.organizationId,
@@ -285,6 +291,8 @@ export class DayCloseService {
             resetBatch: batchId,
           },
         });
+        // T17 part 5: the day's kept totals are built again as it closes, in the same transaction.
+        await this.totals.build(tx, ctx.organizationId, ctx.branchId, w.day, 'CLOSE');
         // Manual sold-out marks and counted-down numbers reset; the RESET rows are the list the
         // chef sees at opening ("still sold out?").
         const rows = await tx.$queryRaw<{ menu_item_id: string }[]>`
@@ -423,6 +431,7 @@ export class DayCloseService {
           message: 'A payment is waiting on this bill. Confirm it or change its method first.',
         });
       }
+      // register-exempt: one bill's own payments, to write its walk-out value: a write, not a page figure (T17-D31)
       const paid = await tx.payment.aggregate({
         where: { orderId: o.id, status: 'COMPLETED' },
         _sum: { amount: true },

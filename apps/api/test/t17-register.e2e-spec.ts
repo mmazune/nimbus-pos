@@ -8,6 +8,7 @@ import { DayTotalsService } from '../src/measures/day-totals.service';
 import { MeasuresCompareService } from '../src/measures/measures-compare.service';
 import { REGISTER, SUMMED } from '../src/measures/register';
 import { dayAdd } from '../src/measures/filters';
+import { AlertMailService } from '../src/modules/staff-alerts/alert-mail.service';
 
 /**
  * T17 parts 4, 5, 7, 8 and 9 on a fresh fictional venue made through the API:
@@ -314,6 +315,134 @@ describe('T17 the register of measures', () => {
     await w.prisma.$executeRawUnsafe(
       `UPDATE payments SET amount = amount - 1000 WHERE order_id = '${bills[0]}' AND status = 'COMPLETED'`,
     );
+  });
+
+  it('Done-when 2 on the kept totals: a closed day read from day_totals equals the sum of its rows, under five filter sets', async () => {
+    const measures = w.app.get(MeasuresService);
+    const tomorrow = new Date(Date.parse(`${dayAdd(today, 1)}T12:00:00+03:00`));
+    const ctx = { organizationId: w.orgId, branchId: v.B, rights: [] as string[] };
+    const base = { from: today, to: today, branchIds: [v.B] };
+    const sets: [string, Record<string, unknown>][] = [
+      ['the day', {}],
+      ['the last 7 days', { from: dayAdd(today, -6) }],
+      ['one section', { sectionId }],
+      ['one person', { personId: waiter.userId }],
+      ['one hour', { hour }],
+    ];
+    const lines = [
+      '',
+      '## The same, read from the kept totals of the closed day',
+      '',
+      '| measure | ' + sets.map(([n]) => n).join(' | ') + ' |',
+      '|---|' + sets.map(() => '---|').join(''),
+    ];
+    let compared = 0;
+    for (const m of SUMMED) {
+      const cells: string[] = [];
+      for (const [, extra] of sets) {
+        const f = { ...base, ...extra } as typeof base;
+        const fig = await measures.figureOf(ctx, m.id, f, { now: tomorrow });
+        const rows = await measures.rowsFor(ctx, m.id, f, { now: tomorrow, limit: 5000 });
+        expect(rows.status).toBe(fig.status);
+        if (fig.status !== 'ok') {
+          cells.push(fig.status);
+          continue;
+        }
+        expect([m.id, extra, rows.sum]).toEqual([m.id, extra, fig.value]);
+        cells.push(`${fig.value} = ${rows.sum}`);
+        compared++;
+      }
+      lines.push(`| ${m.id} | ${cells.join(' | ')} |`);
+    }
+    // The kept side was really read: the day is built, and a figure says final.
+    expect(await measures.keptDays(w.prisma, [v.B], [today], dayAdd(today, 1))).toEqual([today]);
+    expect(compared).toBeGreaterThan(SUMMED.length * 3);
+    lines.push('', `${compared} comparisons on the kept side, every one equal.`);
+    fs.appendFileSync(
+      path.join(__dirname, '../../../reports/proof/T17/part4_figure_equals_rows.md'),
+      lines.join('\n') + '\n',
+    );
+  });
+
+  it('T17-D24: a closed day changed later is built again and every figure that moved is told; a key that went is zeroed', async () => {
+    const totals = w.app.get(DayTotalsService);
+    const measures = w.app.get(MeasuresService);
+    const compare = w.app.get(MeasuresCompareService);
+    const tomorrow = new Date(Date.parse(`${dayAdd(today, 1)}T12:00:00+03:00`));
+    const ctx = { organizationId: w.orgId, branchId: v.B, rights: [] as string[] };
+    const f = { from: today, to: today, branchIds: [v.B] };
+    await w.prisma.businessDay.create({
+      data: {
+        orgId: w.orgId,
+        branchId: v.B,
+        day: today,
+        closedById: owner.userId,
+        report: {},
+      } as any,
+    });
+    // Closed after its last build: built again, nothing moved, nothing told.
+    const first = await totals.refresh(w.prisma, w.orgId, v.B, tomorrow);
+    expect(first.built).toContainEqual({ day: today, why: 'LATE' });
+    const told0 = await w.prisma.staffAlert.count({
+      where: { branchId: v.B, subjectType: 'MeasureLate' },
+    });
+    expect(told0).toBe(0);
+    expect((await measures.figureOf(ctx, 'sales.net', f, { now: tomorrow })).final).toBe(true);
+
+    // A change in raw SQL after close, then the clock's beat: told, figure by figure, and on the trail.
+    await w.prisma.$executeRawUnsafe(
+      `UPDATE payments SET amount = amount + 1000 WHERE order_id = '${bills[0]}' AND status = 'COMPLETED'`,
+    );
+    const second = await totals.refresh(w.prisma, w.orgId, v.B, tomorrow);
+    expect(second.built).toContainEqual({ day: today, why: 'LATE' });
+    const told = await w.prisma.staffAlert.findMany({
+      where: { branchId: v.B, subjectType: 'MeasureLate' },
+    });
+    expect(told.length).toBeGreaterThan(0);
+    expect(told.map((a) => a.subjectId)).toContain(`money.collected@${today}`);
+    const said = await w.prisma.auditLog.findFirstOrThrow({
+      where: { branchId: v.B, action: 'MEASURES_CHANGED_AFTER_CLOSE' },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(JSON.stringify(said.metadata)).toContain(`"recordType":"payments"`);
+    const net = await measures.figureOf(ctx, 'money.collected', f, { now: tomorrow });
+    expect(net.changedAfterClose).toBe(true);
+    // Folded in only after it was told: the comparison now agrees.
+    const after = await compare.compare(w.prisma, w.orgId, v.B, tomorrow);
+    expect(after.lines.filter((l) => l.differs)).toEqual([]);
+    // The owner's mail says which figure and which day.
+    await w.app.get(AlertMailService).climbAndMail(new Date(), v.B);
+    const mail = await w.prisma.outboxMessage.findFirst({
+      where: {
+        branchId: v.B,
+        sourceType: 'StaffAlert',
+        sourceId: told.find((a) => a.subjectId === `money.collected@${today}`)!.id,
+      },
+    });
+    expect(mail?.body).toContain(today);
+
+    // Every cash payment of the day turned to card in raw SQL: the cash rows are zeroed, never deleted.
+    await w.prisma.$executeRawUnsafe(
+      `UPDATE payments SET method = 'CARD' WHERE order_id IN ('${bills[0]}', '${bills[1]}') AND method = 'CASH'`,
+    );
+    await totals.refresh(w.prisma, w.orgId, v.B, tomorrow);
+    const cash = await w.prisma.$queryRawUnsafe<{ n: number; s: string }[]>(
+      `SELECT count(*)::int AS n, COALESCE(sum(amount), 0)::text AS s FROM day_totals WHERE branch_id = '${v.B}' AND business_day = '${today}' AND fact = 'PAYMENT' AND method LIKE 'CASH%'`,
+    );
+    expect(cash[0].n).toBeGreaterThan(0);
+    expect(Number(cash[0].s)).toBe(0);
+    for (const m of SUMMED) {
+      const kept = await measures.figureOf(ctx, m.id, f, { now: tomorrow });
+      const raw = await measures.figureOf(ctx, m.id, f, { now: tomorrow, raw: true });
+      expect([m.id, kept.value]).toEqual([m.id, raw.value]);
+    }
+    await w.prisma.$executeRawUnsafe(
+      `UPDATE payments SET method = 'CASH', amount = amount - CASE WHEN order_id = '${bills[0]}' THEN 1000 ELSE 0 END WHERE order_id IN ('${bills[0]}', '${bills[1]}') AND method = 'CARD'`,
+    );
+    await totals.refresh(w.prisma, w.orgId, v.B, tomorrow);
+    expect(
+      (await compare.compare(w.prisma, w.orgId, v.B, tomorrow)).lines.filter((l) => l.differs),
+    ).toEqual([]);
   });
 
   it('OM-7: day flags are set and put away by the owner or the manager only, on the trail', async () => {

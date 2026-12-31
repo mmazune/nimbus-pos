@@ -5843,6 +5843,7 @@ model DayTotal {
     count       Int      @default(0)
     covers      Int      @default(0)
     noCovers    Int      @default(0) @map("no_covers")
+    noCost      Int      @default(0) @map("no_cost")
     builtAt     DateTime @default(now()) @map("built_at")
 
     @@unique([branchId, businessDay, fact, sectionId, hour, method, personId, itemId])
@@ -8391,6 +8392,7 @@ model AuditLog {
     @@index([actorUserId])
     @@index([action])
     @@index([entityType])
+    @@index([entityId])
     @@index([orgId, branchId, createdAt])
     @@map("audit_logs")
 }
@@ -8412,6 +8414,7 @@ model ChangeLine {
 
     @@index([recordType, recordId])
     @@index([orgId, branchId, at])
+    @@index([at])
     @@map("change_log")
 }
 

@@ -6,6 +6,12 @@ import { JobsService } from './jobs.service';
 
 const ctxOf = (req: Request) => (req as any).branchContext;
 
+/**
+ * T17-D32: the short names of 16_API_AND_ACTIONS. A-MSG-003 names `POST /v1/jobs/climb/runs`; the
+ * house prefix is `/api` (there is no `/v1`), and `climb` is the job `alerts.climb`.
+ */
+export const JOB_ALIASES: Record<string, string> = { climb: 'alerts.climb' };
+
 /** T17 part 9: what runs by itself (C-GAP-025), and running it again (A-MSG-003 for the climb). */
 @Controller('jobs')
 @UseGuards(JwtAuthGuard, PermissionGuard, BranchContextGuard)
@@ -20,10 +26,10 @@ export class JobsController {
     return this.jobs.list(ctxOf(req));
   }
 
-  /** Run it again, now, for this venue. A-MSG-003 is `POST /api/jobs/alerts.climb/runs`. */
+  /** Run it again, now, for this venue. A-MSG-003 is `POST /api/jobs/climb/runs` (`alerts.climb`). */
   @Post(':code/runs')
   @Permissions('jobs:run')
   run(@Param('code') code: string, @CurrentUser() u: { id: string }, @Req() req: Request) {
-    return this.jobs.runNow(ctxOf(req), u.id, code);
+    return this.jobs.runNow(ctxOf(req), u.id, JOB_ALIASES[code] ?? code);
   }
 }

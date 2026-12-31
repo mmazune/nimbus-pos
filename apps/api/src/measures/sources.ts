@@ -27,7 +27,8 @@ export type Col =
   | 'qty'
   | 'count'
   | 'covers'
-  | 'no_covers';
+  | 'no_covers'
+  | 'no_cost';
 export const COLS: Col[] = [
   'net',
   'charged',
@@ -40,6 +41,7 @@ export const COLS: Col[] = [
   'count',
   'covers',
   'no_covers',
+  'no_cost',
 ];
 
 /** What each source can be filtered by. A payment belongs to no section. */
@@ -102,6 +104,7 @@ export function inner(fact: Fact, f: MeasureFilters, endsHour: number): Prisma.S
                ${lineOff}::numeric(18,2) AS discounts,
                COALESCE(i.cost_total, 0)::numeric(18,2) AS cost,
                0::numeric(18,2) AS amount, i.quantity::int AS qty, 1 AS count, 0 AS covers, 0 AS no_covers,
+               (CASE WHEN i.cost_state::text = 'KNOWN' THEN 0 ELSE 1 END) AS no_cost,
                (o.tax_state::text = 'KEPT') AS kept, (i.cost_state::text = 'KNOWN') AS cost_known
           FROM order_items i JOIN orders o ON o.id = i.order_id
          WHERE o.branch_id IN (${B}) AND o.trading_day >= ${f.from} AND o.trading_day <= ${f.to}
@@ -118,7 +121,7 @@ export function inner(fact: Fact, f: MeasureFilters, endsHour: number): Prisma.S
                (l.amount - l.tax)::numeric(18,2) AS net, l.amount::numeric(18,2) AS charged,
                (l.amount - l.tax)::numeric(18,2) AS gross, l.tax::numeric(18,2) AS tax,
                0::numeric(18,2) AS discounts, 0::numeric(18,2) AS cost, l.amount::numeric(18,2) AS amount,
-               l.quantity::int AS qty, 1 AS count, 0 AS covers, 0 AS no_covers,
+               l.quantity::int AS qty, 1 AS count, 0 AS covers, 0 AS no_covers, 0 AS no_cost,
                (o.tax_state::text = 'KEPT') AS kept, true AS cost_known
           FROM refund_lines l JOIN refunds r ON r.id = l.refund_id JOIN orders o ON o.id = r.order_id
           LEFT JOIN order_items i ON i.id = l.order_item_id
@@ -142,7 +145,7 @@ export function inner(fact: Fact, f: MeasureFilters, endsHour: number): Prisma.S
                o.total::numeric(18,2) AS charged, 0::numeric(18,2) AS gross, 0::numeric(18,2) AS tax,
                0::numeric(18,2) AS discounts, 0::numeric(18,2) AS cost, o.total::numeric(18,2) AS amount,
                0 AS qty, 1 AS count, COALESCE(o.guest_count, 0)::int AS covers,
-               CASE WHEN COALESCE(o.guest_count, 0) > 0 THEN 0 ELSE 1 END AS no_covers,
+               CASE WHEN COALESCE(o.guest_count, 0) > 0 THEN 0 ELSE 1 END AS no_covers, 0 AS no_cost,
                (o.tax_state::text = 'KEPT') AS kept, true AS cost_known
           FROM orders o
          WHERE o.branch_id IN (${B}) AND o.trading_day >= ${f.from} AND o.trading_day <= ${f.to}
@@ -157,7 +160,7 @@ export function inner(fact: Fact, f: MeasureFilters, endsHour: number): Prisma.S
                p.order_id AS bill_id, COALESCE(p.posted_at, p.created_at) AS at,
                0::numeric(18,2) AS net, 0::numeric(18,2) AS charged, 0::numeric(18,2) AS gross,
                0::numeric(18,2) AS tax, 0::numeric(18,2) AS discounts, 0::numeric(18,2) AS cost,
-               p.amount::numeric(18,2) AS amount, 0 AS qty, 1 AS count, 0 AS covers, 0 AS no_covers,
+               p.amount::numeric(18,2) AS amount, 0 AS qty, 1 AS count, 0 AS covers, 0 AS no_covers, 0 AS no_cost,
                true AS kept, true AS cost_known
           FROM payments p LEFT JOIN orders o ON o.id = p.order_id
          WHERE p.branch_id IN (${B})
@@ -167,20 +170,27 @@ export function inner(fact: Fact, f: MeasureFilters, endsHour: number): Prisma.S
       return Prisma.sql`
         SELECT i.id, o.trading_day AS business_day, o.branch_id,
                COALESCE(i.made_section_id, '') AS section_id,
-               EXTRACT(HOUR FROM i.voided_at + interval '3 hours')::int AS hour,
-               COALESCE(i.voided_by_id, '') AS person_id, COALESCE(i.menu_item_id, '') AS item_id,
-               (CASE WHEN EXISTS (SELECT 1 FROM bill_prints bp WHERE bp.order_id = o.id AND bp.created_at < i.voided_at)
+               EXTRACT(HOUR FROM COALESCE(i.voided_at, ov.at) + interval '3 hours')::int AS hour,
+               COALESCE(i.voided_by_id, ov.by_id, '') AS person_id, COALESCE(i.menu_item_id, '') AS item_id,
+               (CASE WHEN EXISTS (SELECT 1 FROM bill_prints bp WHERE bp.order_id = o.id AND bp.created_at < COALESCE(i.voided_at, ov.at))
                      THEN 'PRINTED' ELSE 'SENT' END)
                  || ':' || (CASE WHEN COALESCE(i.was_made, false) THEN 'MADE' ELSE 'NOT_MADE' END) AS method,
-               o.id AS bill_id, i.voided_at AS at,
+               o.id AS bill_id, COALESCE(i.voided_at, ov.at) AS at,
                ${exVat('i.subtotal', 'i.tax_rate_pct', 'i.tax_amount')}::numeric(18,2) AS net,
                i.subtotal::numeric(18,2) AS charged, ${exVat('i.subtotal', 'i.tax_rate_pct', 'i.tax_amount')}::numeric(18,2) AS gross,
                0::numeric(18,2) AS tax, 0::numeric(18,2) AS discounts, COALESCE(i.cost_total, 0)::numeric(18,2) AS cost,
-               i.subtotal::numeric(18,2) AS amount, i.quantity::int AS qty, 1 AS count, 0 AS covers, 0 AS no_covers,
+               i.subtotal::numeric(18,2) AS amount, i.quantity::int AS qty, 1 AS count, 0 AS covers, 0 AS no_covers, 0 AS no_cost,
                true AS kept, true AS cost_known
           FROM order_items i JOIN orders o ON o.id = i.order_id
+          -- A whole bill voided after sending: its sent lines are voided with it, at the time and
+          -- by the person its ORDER_VOIDED trail line names (orders keep no void time of their own).
+          LEFT JOIN LATERAL (
+            SELECT a.created_at AS at, a.actor_user_id AS by_id FROM audit_logs a
+             WHERE o.status = 'VOIDED' AND a.action = 'ORDER_VOIDED' AND a.entity_id = o.id
+             ORDER BY a.created_at DESC LIMIT 1) ov ON true
          WHERE o.branch_id IN (${B}) AND o.trading_day >= ${f.from} AND o.trading_day <= ${f.to}
-           AND i.voided_at IS NOT NULL AND i.sent_at IS NOT NULL`;
+           AND i.sent_at IS NOT NULL
+           AND (i.voided_at IS NOT NULL OR (o.status = 'VOIDED' AND ov.at IS NOT NULL))`;
   }
 }
 
