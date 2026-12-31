@@ -6,6 +6,7 @@ import { StockModule } from './modules/stock/stock.module';
 import { StaffAlertsModule } from './modules/staff-alerts/staff-alerts.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { OutboxModule } from './modules/outbox/outbox.module';
+import { MeasuresModule } from './measures/measures.module';
 import { DayCloseModule } from './modules/day-close/day-close.module';
 import { MoneyExceptionsModule } from './modules/money-exceptions/money-exceptions.module';
 import { PrintingModule } from './modules/printing/printing.module';
@@ -76,6 +77,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     StaffAlertsModule,
     JobsModule,
     OutboxModule,
+    MeasuresModule,
     DayCloseModule,
     MoneyExceptionsModule,
     // Bills, receipts and print queues
