@@ -19,10 +19,13 @@ No screen changed, and the web app has no changes.
 
 ## Verdict
 
-**Done.** Each Done-when line is listed below, with its evidence.
+**Done, but one part of line 10 is not met and is settled by decision T19-D33.** Each Done-when line is listed below, with its evidence.
 - Lines 1 to 9 and 11 are proven.
 - Line 10 is proven for the API (both orders 0 failed), `pnpm verify` and `verify:web`.
-- The browser run is 136 of 137. The one red test is a race in a web test outside T19's folders, settled by T19-D33 with its evidence.
+- The browser run is 136 of 137, short of the 137 asked for.
+  - The red test is the t8 store spec. It measures the screen right after a reload, with nothing waiting for it.
+  - It now loses that race because T19 reads rights live on every `/auth/me`.
+  - It needs a wait in that web test, which is outside T19's folders.
 
 The runs found three faults that T19 brought in, each now fixed:
 - an invitation refused across branches (D29);
@@ -62,6 +65,8 @@ T19 changes no screen.
 | 2026-12-12 (whole day) | 169,491.00 | 169,491.00 | 0.00 | | | | |
 | 2026-12-19 (whole day) | 169,491.00 | 169,491.00 | 0.00 | | | | |
 | 2026-12-26 at 20:12 | 50,847.00 | 84,745.00 | 33,898.00 | −40.0 % | 0.0 % | 110,169.20 | 169,491.00 |
+
+The first four Saturdays are closed past days. Their whole-day figure is the history that the fifth evening is compared with, so they have no change or forecast of their own, and before and after are equal because they hold no open bill.
 
 Before, the evening's open bills were missing: the figure read 40 % down and the forecast 59,322 short. After, they count and are shown as "not paid yet".
 
@@ -119,7 +124,7 @@ Before, the evening's open bills were missing: the figure read 40 % down and the
 - As a control, it shows that the owner does see them.
 - It then walks every GET route as the manager: 327 routes and 747 calls in the final second-order run (724 in the first), with each id route tried with the person, employee, profile, contract and branch ids and `?view=full` on HR routes. It found 0 pay (`proof/T19/dw8_walk.txt`).
 - It also searches the outbox messages and the trail lines for either figure and finds none.
-- Files and exports are among the GET routes it walks.
+- Pages, files and exports: every page of the web reads its data through these GET routes, and files and exports are GET routes too, so the walk covers what any page could show. No screen changed in T19.
 - The only routes skipped are the three open event streams (`/api/stream/metrics`, `stream/payments`, `stream/kds`), because a stream never ends a call. They carry no pay [code]:
   - metrics sends gross and net sales, the order count and open anomalies (`dashboards.service.ts` `getStreamMetrics`);
   - payments sends payment events;
@@ -131,7 +136,10 @@ Before, the evening's open bills were missing: the figure read 40 % down and the
 - On an empty database all 106 apply (`proof/T19/dw9_empty_db.txt`).
 - On `nimbus_event_t19_democopy`, the copy of the demo venue made at `708e0bdd` before this run, the 6 T19 migrations apply (`dw9_demo_copy.txt`).
 
-**10. API e2e in both orders 0 failed; browser 137 of 137 or better; `pnpm verify` and `verify:web` green.** Done, with the browser line settled by T19-D33 [emulation]. All runs below are on `e950be18`. The commit after it, `0e8bfe6e`, changes only `tools/` and `reports/`.
+**10. API e2e in both orders 0 failed; browser 137 of 137 or better; `pnpm verify` and `verify:web` green.** The API, verify and verify:web parts are done. The browser part is not met (136 of 137) and is settled by T19-D33 [emulation]. The API code in all runs below is that of `e950be18`; nothing under `apps/api/src` changed after it.
+- The browser runs were made at `0e8bfe6e` (it adds only `tools/` and `reports/`), with the API built at `e950be18`.
+- The second order ran from a tree that also held the new test file `t19-probe-timing.e2e-spec.ts`, committed in `6d7c1073`.
+- `ccr ci` (verify) is stamped on the final commit.
 - **API e2e, first order:** 1,755 passed, 0 failed, 11 skipped; 136 suites passed, 5 skipped (loadmaster #24982, `proof/T19/e2e_full_order1.txt`).
 - **API e2e, second order (Jest's own order):** 1,756 passed, 0 failed, 11 skipped; 137 suites passed, 5 skipped (loadmaster #25000, `proof/T19/e2e_full_order2.txt`). This run includes the timing probe.
   - An earlier try (#24983) failed only t13-printing. Its first "add an item" hit Prisma's 5 s transaction limit at 9.1 s while the machine was overloaded, and the other 5 failures in that suite followed from it (`e2e_full_order2_first_try_load.txt`).
@@ -139,8 +147,10 @@ Before, the evening's open bills were missing: the figure read 40 % down and the
 - **Unit tests:** 1,303 of 1,303 passed (#24984).
 - **Typecheck and build:** passed (#24974, #24976).
 - **Browser suites, parts A to E:** 136 of 137 on the final build (loadmaster #24977; `proof/T19/browser_runs/t19-run1-*.txt`; part B again in `t19b-run1-B.txt`; the blank screenshots are kept beside them as `flake-store-*.png`, which `.gitignore` keeps out of git). Part A 86 passed (12 skipped), B 19 of 20, C 8, D 13, E 10.
-  - The one red test is t8 `store.spec.ts`. Its controls check ran on a blank page, before the web's sign-in boot had answered. It failed at a different step in each of three runs (#24954, #24977, #24991).
-  - This is a race in that test, recorded in its own comment (J1). T19 changed nothing in `apps/web`, and the resolver costs `/auth/me` 11 ms at p50. Settled by **T19-D33**: the fix belongs to the web suite.
+  - The one red test is t8 `store.spec.ts`. Its controls check ran on a blank page, before the screen had drawn. It failed at a different step in each of three runs (#24954, #24977, #24991), and 4 of 4 when run alone (#25008).
+  - Measured in the browser: the screen draws 100 to 240 ms after `goto`, once two `/auth/me` calls (18 to 55 ms each) and the store's data have answered. The test measures right after `goto` with nothing waiting for the screen (`store_reload_timing.txt`).
+  - The race was always in the test, but T19 tips it: every `/auth/me` now reads rights live, which Done-when 5 needs.
+  - Settled by **T19-D33**, the cause attributed to T19's live reads meeting a test with no wait. The follow-up is a wait in the web test, and optionally batching the resolver's reads.
   - The till test that T19 did break is mended (D32) and passes.
 - **`pnpm verify`:** green through `ccr ci`: check-secrets, check-repo, check-event, check-register and build-schema `--check`. check-register now names T19's three new sums with their reasons (the limits, "May I?", and refund shares).
 - **`verify:web`:** green (#24985): web lint, web typecheck, check-ui and check-web-reach.

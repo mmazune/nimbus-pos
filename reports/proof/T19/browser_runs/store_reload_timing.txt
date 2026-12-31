@@ -1,0 +1,25 @@
++1344ms POST /api/auth/quick-pin-login 201 took 470ms (wait 463ms)
++1396ms GET /api/auth/me 200 took 50ms (wait 49ms)
+---- signed in; now goto /store/count
++26ms goto resolved
++85ms GET /api/auth/me 200 took 55ms (wait 54ms)
++120ms GET /api/auth/me 200 took 31ms (wait 30ms)
++225ms GET /api/store-requests?status=REQUESTED 200 took 99ms (wait 86ms)
++242ms GET /api/stock/levels 200 took 112ms (wait 107ms)
++243ms drawn
++1ms GET /api/alerts/mine 200 took 116ms (wait 106ms)
++18ms goto resolved
++58ms GET /api/auth/me 200 took 35ms (wait 34ms)
++94ms GET /api/auth/me 200 took 35ms (wait 34ms)
++121ms GET /api/store-requests?status=REQUESTED 200 took 22ms (wait 21ms)
++139ms GET /api/stock/levels 200 took 43ms (wait 42ms)
++146ms GET /api/alerts/mine 200 took 51ms (wait 50ms)
++213ms drawn
++14ms goto resolved
++45ms GET /api/auth/me 200 took 28ms (wait 27ms)
++66ms GET /api/auth/me 200 took 18ms (wait 18ms)
++88ms GET /api/store-requests?status=REQUESTED 200 took 22ms (wait 21ms)
++94ms GET /api/stock/levels 200 took 27ms (wait 27ms)
++103ms GET /api/alerts/mine 200 took 36ms (wait 35ms)
++104ms drawn
+---- after 8 s, body text: Count

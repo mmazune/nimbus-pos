@@ -50,9 +50,19 @@ T19-D1 to T19-D6 are in `reports/T19_READ_BACK.md`. Since then:
 - **T19-D32.** Found by the browser run (t8 till: the second supervisor signs a till difference with her PIN on the cashier's terminal). A PIN typed on this branch's terminal, beside the person who asked, is that person here now (RS46: active at that branch), so the on-shift check of D17 is met by the PIN itself. The PIN is matched in this branch only, five tries per ask and per device as before. From Approvals the check stands. Seen red with the line taken out (`proof/T19/d32_red.txt`), green after (`d32_green.txt`).
 - **T19-D33 (Done-when 10, browser).** Three runs of part B on the final API build each gave 19 of 20. The one red test is t8 `store.spec.ts`: its "controls hit-tested" check went 0 at a different step each time (Requests at 390, then Count at 1280 twice).
   - The screenshot each time is a blank page (`proof/T19/browser_runs/flake-store-requests-390-blank.png` and `flake-store-count-1280-blank.png`, kept in the worktree; proof images are not committed, per `.gitignore`). The store shell draws nothing until the web's sign-in boot answers.
-  - The test's wait ("Reading the requests…" gone) is met at once on a blank page. Its own comment (J1) records this race at "3 in 4 suite runs on a busy machine", and the machine was busy throughout: other sessions' jobs held 2 of 3 cores.
-  - T19 changed nothing in `apps/web`. The one resolver costs `/api/auth/me` for a branch p50 11.2 ms and p95 23.7 ms (`proof/T19/resolver_timing.txt`, `test/t19-probe-timing.e2e-spec.ts`), so it does not hold the page blank.
-  - Settled: 136 of 137, with the one red test a test race outside T19's folders. The fix is for the web suite's owner: wait for the shell to draw before hit-testing. The till suite that T19 did break is mended (D32) and passes.
+  - It is not load alone. Run by itself, twice at both sizes, the spec fails 4 of 4 (loadmaster #25008), and no earlier part-B run in `reports/proof/T14/suites` shows it.
+  - What happens, measured in the browser on the stack (`proof/T19/browser_runs/store_reload_timing.txt`):
+    - every call answers 200, and the screen does draw;
+    - after `goto` it waits for `/auth/me` twice, one after the other (18 to 55 ms each over HTTP), then the requests list and the stock levels;
+    - it is drawn 100 to 240 ms after `goto`.
+  - The test measures right after `goto` and a screenshot, with nothing waiting for the screen; the wait for "Reading the requests…" is met at once on a blank page.
+  - So the race was always in the test. T19 tips it, because every `/auth/me` now reads rights live through the one resolver (T19-D3, D15): about six small reads where the old code made one. In-process that costs p50 11.2 ms and p95 23.7 ms (`proof/T19/resolver_timing.txt`).
+  - Live reads are what Done-when 5 needs (refused within 5 s), so they stay.
+  - Settled: 136 of 137, the cause attributed as above.
+  - Follow-ups:
+    - the web suite waits for the shell to draw before hit-testing (`apps/web/e2e`, outside T19's folders);
+    - optionally, the resolver batches its reads into two round trips.
+  - The till suite that T19 did break is mended (D32) and passes.
 - **T19-D28.** The full e2e of b8091a85 was started while later parts were being written in the same folder, and compiled half-written files: its output is void and is not a proof. Full runs are made only on a committed tree.
 
 ## Left out, and why
