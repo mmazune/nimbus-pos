@@ -38,15 +38,28 @@ export function payGroupOf(a: {
  */
 export function maskPay<T extends { lines?: any[] }>(entry: T, canSeePay: boolean): T {
   if (canSeePay || !entry.lines) return entry;
+  // T17-D14 (part 0, L1 place 4): an entry that touches pay gives the pay away through its
+  // totals and its other side (the bank line of one person's advance is that person's pay). Such
+  // an entry is read with no amount on any line and no totals; the pay account stays one sum in
+  // the trial balance and the chart.
+  if (!entry.lines.some((l) => l.account && payGroupOf(l.account))) return entry;
   return {
     ...entry,
+    totalDebit: null,
+    totalCredit: null,
+    totalsMasked: true,
     lines: entry.lines.map((l) =>
       l.account && payGroupOf(l.account)
         ? { ...l, amount: null, description: null, payMasked: true }
-        : l,
+        : { ...l, amount: null, taxBase: null, payMasked: true, payMaskedBecause: 'its entry is pay' },
     ),
   };
 }
+
+/** The accounts whose lines are pay (the same two groups as `payGroupOf`), as a Prisma filter. */
+export const PAY_ACCOUNT_WHERE = {
+  OR: [{ accountType: 'EXPENSE' as const, subtype: 'Staff' }, { subLedger: 'Payroll' }],
+};
 
 /** The balance in the account's own sense: debit less credit for a debit account, the other way round else. */
 const sensed = (side: string | null, debit: Decimal, credit: Decimal) =>

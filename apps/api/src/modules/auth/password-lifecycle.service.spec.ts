@@ -3,11 +3,14 @@ import { HttpException, NotFoundException } from '@nestjs/common';
 import { PasswordLifecycleService } from './password-lifecycle.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { OutboxService } from '../outbox/outbox.service';
 
 describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatus', () => {
   let service: PasswordLifecycleService;
 
-  const mockPrisma = {
+  const mockPrisma: any = {
+    $transaction: jest.fn((fn: any) => fn(mockPrisma)),
+    membership: { findFirst: jest.fn().mockResolvedValue(null) },
     user: { findUnique: jest.fn() },
     passwordResetToken: {
       count: jest.fn(),
@@ -31,6 +34,7 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
         PasswordLifecycleService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: AuditService, useValue: mockAudit },
+        { provide: OutboxService, useValue: { write: jest.fn(), drop: jest.fn(), linker: jest.fn() } },
       ],
     }).compile();
 

@@ -227,6 +227,12 @@ export async function postDraft(
       },
     });
     await keepBalances(tx, entryId);
+    // T17 part 0 (L1 place 1, try c): G-1 is a deferred constraint, checked at COMMIT, and
+    // Prisma 5's interactive transaction resolves even when Postgres refuses the COMMIT (the
+    // entry is gone, the caller is told it posted; reports/proof/T17/part0_commit_probe.txt).
+    // So the door checks every deferred guard here, inside the transaction, where a refusal
+    // is thrown to the caller.
+    await tx.$executeRaw`SET CONSTRAINTS ALL IMMEDIATE`;
   } catch (err) {
     asRefusal(err);
   }

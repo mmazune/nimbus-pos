@@ -1,4 +1,5 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { OutboxService } from '../outbox/outbox.service';
 import { PrismaService } from '../../common/prisma';
 import { PasswordLifecycleService } from '../auth/password-lifecycle.service';
 import { FrontlineStaffOnboardingService } from './frontline-staff-onboarding.service';
@@ -27,6 +28,7 @@ export class EmployeeCredentialResetService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly passwordLifecycle: PasswordLifecycleService,
+    private readonly outbox: OutboxService,
   ) {}
 
   private async loadEmployeeForBranch(
@@ -77,6 +79,9 @@ export class EmployeeCredentialResetService {
   ) {
     const employee = await this.loadEmployeeForBranch(employeeId, ctx);
     await this.assertPasswordLoginAccount(employee.userId!);
+    // T17 part 3: the reset now mails its link: opening one needs every right the account holds
+    // (it was checked only when the till spent it, which a mailed link never passes through).
+    await assertActorCoversTarget(this.prisma, actorUserId, employee.userId!, ctx);
 
     return this.passwordLifecycle.adminForceReset(
       employee.userId!,
@@ -105,6 +110,70 @@ export class EmployeeCredentialResetService {
       newPassword,
       meta,
     );
+  }
+
+  /**
+   * T17 part 3: the sign-in address of a person changes here only. Whoever changes it holds every
+   * right the account holds (a manager who could move an accountant's address to his own mailbox
+   * would get the next reset link). The change keeps when, by whom and the address before; the
+   * address before is told; a reset in the next 24 hours goes to neither address unless the
+   * person changed it themselves (PasswordLifecycleService.holdForNewAddress).
+   */
+  async changeAddress(
+    actorUserId: string,
+    ctx: { organizationId: string; branchId: string },
+    employeeId: string,
+    newEmail: string,
+    meta: RequestMeta = {},
+  ) {
+    const employee = await this.loadEmployeeForBranch(employeeId, ctx);
+    const user = await this.assertPasswordLoginAccount(employee.userId!);
+    await assertActorCoversTarget(this.prisma, actorUserId, user.id, ctx);
+    const email = newEmail.toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BadRequestException('That is not an address');
+    if (email === user.email) return { ok: true, userId: user.id, changed: false };
+    if (await this.prisma.user.findUnique({ where: { email } }))
+      throw new ConflictException('Another account signs in with that address');
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: { email, emailChangedAt: now, emailChangedById: actorUserId, previousEmail: user.email },
+      });
+      await tx.employee.update({ where: { id: employee.id }, data: { email } });
+      await this.outbox.write(tx, {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        channel: 'EMAIL',
+        kind: 'NOTICE',
+        to: user.email,
+        subject: 'The address of your Nimbus account was changed',
+        body:
+          'The address you sign in to Nimbus with was changed to another one. ' +
+          (actorUserId === user.id
+            ? 'You changed it yourself. '
+            : 'Somebody at your venue changed it; no new password will be mailed to the new address for a day. ') +
+          'If this was not meant, tell the owner of your venue.',
+        key: `address-changed:${user.id}:${now.toISOString()}`,
+        source: { type: 'User', id: user.id },
+        createdById: actorUserId,
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId,
+          action: 'ACCOUNT_ADDRESS_CHANGED',
+          entityType: 'User',
+          entityId: user.id,
+          // The addresses are not on the trail (the old one is told by mail; the new one is the account's).
+          metadata: { employeeId: employee.id, branchId: ctx.branchId, byOwnerOfAccount: actorUserId === user.id },
+          ipAddress: meta.ipAddress ?? null,
+          userAgent: meta.userAgent ?? null,
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+        },
+      });
+    });
+    return { ok: true, userId: user.id, changed: true, resetMailHeldUntil: actorUserId === user.id ? null : new Date(now.getTime() + 86_400_000) };
   }
 
   async getStatus(ctx: { organizationId: string; branchId: string }, employeeId: string) {

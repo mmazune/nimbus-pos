@@ -168,7 +168,7 @@ it('the answers T15 changed keep every field they had before', async () => {
       .post('/api/onboarding/invitations')
       .set(as(manager.token))
       .send({
-        invitations: [{ email: `t15.shape.${w.run}@example.test`, roleName: 'Accountant' }],
+        invitations: [{ email: `t15.shape.${w.run}@example.test`, roleName: 'Manager' }],
       }),
   );
   await keep(

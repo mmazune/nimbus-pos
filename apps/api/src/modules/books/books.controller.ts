@@ -113,6 +113,18 @@ export class BooksController {
     return this.journals.approve(user.id, ctxOf(req), id);
   }
 
+  /** T17-D13: the owner's "no", with a reason. The draft stays and never posts. */
+  @Post('journals/:id/decline')
+  @Permissions('accounting:journals:approve')
+  decline(
+    @Param('id') id: string,
+    @Body() dto: ReasonDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    return this.journals.decline(user.id, ctxOf(req), id, dto.reason ?? '');
+  }
+
   /** B-JRN-007 */
   @Post('journals/:id/copy')
   @Permissions('pos:accounting:journals:create')

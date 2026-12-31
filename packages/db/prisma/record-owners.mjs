@@ -156,6 +156,10 @@ export const OWNERS = [
   ['AlertRule', 'cloud', 'set by the owner'],
   ['AlertChannel', 'cloud', 'set by the owner'],
   ['AlertDelivery', 'cloud', 'sent by the cloud'],
+  // T17
+  ['Job', 'cloud', 'what runs by itself is set in the cloud'],
+  ['JobRun', 'cloud', "one run of a job for a venue, taken by the cloud's runner (claim and lease)"],
+  ['OutboxMessage', 'cloud', 'a message leaves from the cloud; it holds no link or token'],
   ['DigestSchedule', 'cloud', 'set by the owner'],
   ['OwnerLiveEvent', 'venue', 'what happens on the floor, sent up as it happens'],
   ['StaffAlert', 'venue', 'said to staff on the floor'],

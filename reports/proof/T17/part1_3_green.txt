@@ -1,0 +1,5 @@
+T17 parts 1 and 3 green: the clock, the outbox, the doors (2026-12-31, loadmaster #24579, database nimbus_event_t17_p0).
+PASS test/t17-account-doors.e2e-spec.ts (16.905 s)
+PASS test/t17-clock.e2e-spec.ts (8.842 s)
+PASS test/t17-outbox.e2e-spec.ts
+Tests:       16 passed, 16 total

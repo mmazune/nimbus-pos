@@ -60,7 +60,12 @@ export class OutboxService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.jobs.register('outbox.send', async (c) => this.sendDue(c.now));
+    // Kept once by its key, not by the run's transaction: a message is locked while it is sent
+    // and the provider's idempotency key is its outbox key (T17_CONNECTIONS.md). A run asked by
+    // hand from one venue sends that venue's messages only (T17-D17).
+    this.jobs.register('outbox.send', async (c) =>
+      this.sendDue(c.now, { orgId: c.run.scopeId === '*' ? c.run.orgId : null, budgetMs: 90_000 }),
+    );
   }
 
   linker(kind: 'INVITATION' | 'PASSWORD_RESET', fn: Linker) {
@@ -101,10 +106,28 @@ export class OutboxService implements OnModuleInit {
     });
   }
 
-  /** Takes the waiting messages that are due, one lock each (SKIP LOCKED), and sends them. */
-  async sendDue(now = new Date(), only?: { ids?: string[] }) {
+  /**
+   * Takes the waiting messages that are due, one lock each (SKIP LOCKED), and sends them.
+   * Only channels that have a sender are taken: the others are marked "No sender is set" in one
+   * statement and never stand in front of a message that could leave. One beat stops taking new
+   * messages after `budgetMs` (under the job's lease); the rest wait for the next beat.
+   */
+  async sendDue(
+    now = new Date(),
+    only?: { ids?: string[]; orgId?: string | null; budgetMs?: number },
+  ) {
     const out = { sent: 0, waiting: 0, failed: 0, dropped: 0, retry: 0 };
-    for (let round = 0; round < 20; round++) {
+    const started = Date.now();
+    const budget = only?.budgetMs ?? 90_000;
+    const channels = (['EMAIL', 'SMS', 'SLACK'] as Channel[]).filter((c) => this.senderOf(c));
+    const org = only?.orgId ?? null;
+    out.waiting = await this.prisma.$executeRaw`
+      UPDATE outbox_messages SET waiting_reason = ${NO_SENDER}
+       WHERE state = 'WAITING' AND NOT (channel::text = ANY(${channels}::text[]))
+         AND waiting_reason IS DISTINCT FROM ${NO_SENDER}
+         AND (${org}::text IS NULL OR org_id = ${org})`;
+    for (let round = 0; round < 20 && channels.length; round++) {
+      if (Date.now() - started > budget) break;
       const ids = only?.ids ?? null;
       const batch = await this.prisma.$queryRaw<
         { id: string; channel: Channel; to: string; subject: string; body: string; key: string; linkKind: string | null; linkSubjectId: string | null; tries: number }[]
@@ -114,19 +137,24 @@ export class OutboxService implements OnModuleInit {
            SELECT id FROM outbox_messages
             WHERE state = 'WAITING' AND (lock_until IS NULL OR lock_until < ${now})
               AND (next_try_at IS NULL OR next_try_at <= ${now})
+              AND channel::text = ANY(${channels}::text[])
+              AND (${org}::text IS NULL OR org_id = ${org})
               AND (${ids}::text[] IS NULL OR id = ANY(${ids ?? []}::text[]))
             ORDER BY created_at, id LIMIT 20
             FOR UPDATE SKIP LOCKED)
         RETURNING m.id, m.channel::text AS channel, m.to_address AS "to", m.subject, m.body, m.key,
                   m.link_kind AS "linkKind", m.link_subject_id AS "linkSubjectId", m.tries`;
       if (!batch.length) break;
-      let moved = 0;
       for (const m of batch) {
+        if (Date.now() - started > budget) {
+          // Over the budget: give the rest back at once for the next beat.
+          await this.prisma.$executeRaw`UPDATE outbox_messages SET lock_until = NULL WHERE id = ${m.id}`;
+          continue;
+        }
         const r = await this.sendOne(m, now);
         out[r]++;
-        if (r !== 'waiting') moved++;
       }
-      if (!moved) break; // all wait for a sender: nothing more this beat
+      if (only?.ids) break; // one try for the messages asked
     }
     return out;
   }

@@ -4,12 +4,15 @@ import { ClientOnboardingService } from './client-onboarding.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { BillingService } from '../billing/billing.service';
+import { OutboxService } from '../outbox/outbox.service';
 
 const ORG = 'org-1';
 const USER = 'user-1';
 
 function makePrisma() {
-  return {
+  const p: any = {
+    // One transaction is the same mock (T17 part 3: the invitation and its mail go together).
+    $transaction: jest.fn((fn: any) => fn(p)),
     membership: {
       findFirst: jest.fn(),
       findUnique: jest.fn(),
@@ -25,7 +28,9 @@ function makePrisma() {
     branch: { create: jest.fn(), findFirst: jest.fn() },
     subscription: { findUnique: jest.fn().mockResolvedValue(null) },
     user: { findUnique: jest.fn(), create: jest.fn() },
-    userRole: { create: jest.fn() },
+    // The actor in these tests is the owner: covers-target lets the owner through (L1-D25).
+    userRole: { create: jest.fn(), findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]) },
+    rolePermission: { findMany: jest.fn().mockResolvedValue([]) },
     role: { findFirst: jest.fn() },
     invitation: {
       updateMany: jest.fn().mockResolvedValue({ count: 0 }),
@@ -34,6 +39,9 @@ function makePrisma() {
       update: jest.fn(),
       findMany: jest.fn(),
     },
+  };
+  return p as {
+    [k: string]: any;
   };
 }
 
@@ -77,6 +85,7 @@ describe('ClientOnboardingService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: AuditService, useValue: audit },
         { provide: BillingService, useValue: billing },
+        { provide: OutboxService, useValue: { write: jest.fn(), drop: jest.fn(), linker: jest.fn() } },
       ],
     }).compile();
 

@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, P, Venue } from './support/t13-helpers';
 import { ensureCompany } from '../src/common/money/bill-store';
+import { postJournal } from '../src/modules/books/journal-door';
 
 /**
  * T17 part 0: four repairs on top of L1, each seen red first (Done-when 9).
@@ -260,5 +261,72 @@ describe('T17 part 0: four repairs', () => {
       .send({ reason: 'Written for the test of the alert' });
     expect([200, 201]).toContain(drop.status);
     expect(await openAlerts('BOOKS_SECOND_PERSON', first.body.id)).toHaveLength(0);
+  });
+
+  it("e. a rule's entry turned back above the limit is not posted round the yes; the owner's no closes it and lets go", async () => {
+    // A rule's entry (not by hand) above the limit, written through the door.
+    const rule = await w.prisma.$transaction((tx) =>
+      postJournal(tx as any, {
+        orgId: w.orgId,
+        legalEntityId: le,
+        branchId: v.B,
+        date: '2033-08-05',
+        words: 'A rule of the test',
+        byHand: false,
+        ruleKey: 'T17-TEST',
+        makerId: null,
+        kind: 'ADJUSTING',
+        eventKey: `T17P0E:${Date.now()}`,
+        lines: repairs('8000000'),
+      }),
+    );
+    const back = await w
+      .http()
+      .post(`/api/accounting/journals/${rule.entry.id}/reverse`)
+      .set(v.as(accountant.token))
+      .send({ reason: 'Wrong month', date: '2033-08-06' });
+    expect(back.status).toBe(201);
+    expect(back.body).toMatchObject({ status: 'DRAFT', waitsForYes: true });
+    // The accountant cannot post it round the owner.
+    const round = await w
+      .http()
+      .post(`/api/accounting/journals/${back.body.id}/post`)
+      .set(v.as(accountant.token))
+      .send({});
+    expect(round.status).toBe(409);
+    expect((await w.prisma.journalEntry.findUniqueOrThrow({ where: { id: back.body.id } })).status).toBe('DRAFT');
+    // The owner says no, with a reason: the alert closes, the draft stays and never posts.
+    expect(await openAlerts('BOOKS_WAITS_FOR_YES', back.body.id)).toHaveLength(1);
+    const no = await w
+      .http()
+      .post(`/api/accounting/journals/${back.body.id}/decline`)
+      .set(v.as(owner.token))
+      .send({ reason: 'It was the right month' });
+    expect(no.status).toBe(201);
+    expect(await openAlerts('BOOKS_WAITS_FOR_YES', back.body.id)).toHaveLength(0);
+    const kept = await w.prisma.journalEntry.findUniqueOrThrow({ where: { id: back.body.id } });
+    expect(kept).toMatchObject({ status: 'DRAFT', declinedById: owner.userId, reversedFromId: null });
+    const again = await w
+      .http()
+      .post(`/api/accounting/journals/${back.body.id}/post`)
+      .set(v.as(accountant.token))
+      .send({});
+    expect(again.status).toBe(409);
+    // The first entry is still posted, and may be turned back another day (asked again).
+    const read = await w.http().get(`/api/accounting/journals/${rule.entry.id}`).set(v.as(owner.token));
+    expect(read.body.status).toBe('POSTED');
+    const second = await w
+      .http()
+      .post(`/api/accounting/journals/${rule.entry.id}/reverse`)
+      .set(v.as(accountant.token))
+      .send({ reason: 'Asked again', date: '2033-08-07' });
+    expect(second.body).toMatchObject({ status: 'DRAFT', waitsForYes: true });
+    // The one who wrote it does not say no to it either: the database refuses it as for the yes.
+    await expect(
+      w.prisma.$executeRawUnsafe(
+        `UPDATE journal_entries SET declined_at = now(), declined_by_id = maker_id, declined_why = 'mine' WHERE id = $1`,
+        second.body.id,
+      ),
+    ).rejects.toThrow(/journal_entries_declined_by_another/);
   });
 });

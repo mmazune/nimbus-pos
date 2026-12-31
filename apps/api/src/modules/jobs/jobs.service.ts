@@ -74,8 +74,17 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
       entityId: run.id,
       metadata: { orgId: run.orgId, branchId: run.branchId, job: run.jobCode, error },
     } as any);
-    if (run.orgId && run.branchId) {
-      await this.alerts.raise(this.prisma, { organizationId: run.orgId, branchId: run.branchId }, {
+    // T17-D15: a venue's run tells that venue; a company's run (the nightly check of the books)
+    // tells every branch of the company; a run for the whole system tells every venue that has
+    // a branch (it stops for all of them). Once per job and venue while it stays open.
+    const branches = run.branchId
+      ? [{ id: run.branchId, organizationId: run.orgId! }]
+      : await this.prisma.branch.findMany({
+          where: { ...(run.orgId ? { organizationId: run.orgId } : {}), status: 'ACTIVE' },
+          select: { id: true, organizationId: true },
+        });
+    for (const b of branches) {
+      await this.alerts.raise(this.prisma, { organizationId: b.organizationId, branchId: b.id }, {
         kind: 'JOB_GAVE_UP' as any,
         subjectType: 'Job',
         subjectId: run.jobCode,
@@ -134,7 +143,10 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
     if (!j) throw new NotFoundException(`No job "${code}"`);
     const scopeId = j.scope === 'GLOBAL' ? '*' : j.scope === 'ORG' ? ctx.organizationId : ctx.branchId;
     const now = new Date();
-    const id = await this.runner.askNow(code, scopeId, userId, now);
+    const id = await this.runner.askNow(code, scopeId, userId, now, {
+      orgId: ctx.organizationId,
+      branchId: ctx.branchId,
+    });
     await this.audit.log({
       action: 'JOB_RUN_ASKED',
       actorUserId: userId,
@@ -142,7 +154,7 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
       entityId: id,
       metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, job: code },
     } as any);
-    await this.runner.tick(now, { jobCodes: [code], scopeIds: [scopeId] });
+    await this.runner.tick(now, { runIds: [id] });
     return this.prisma.jobRun.findUniqueOrThrow({ where: { id } });
   }
 }

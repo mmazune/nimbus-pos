@@ -66,6 +66,8 @@ export interface TickOptions {
   scopeIds?: string[];
   /** How many runs one tick takes at most. */
   limit?: number;
+  /** Only these runs, and plan nothing ("run it again" takes the run it asked, no other). */
+  runIds?: string[];
 }
 
 export interface TickResult {
@@ -119,6 +121,8 @@ export class JobRunner {
        */
       fence?: boolean;
       onGaveUp?: (run: JobRunRow, error: string) => Promise<void>;
+      /** Told of every failed try, with why (the row keeps it only while the try still holds the run). */
+      log?: (line: string) => void;
     } = {},
   ) {
     this.server = opts.server ?? `${hostname()}:${process.pid}:${randomBytes(3).toString('hex')}`;
@@ -199,6 +203,25 @@ export class JobRunner {
            WHERE job_code = ${job.code} AND scope_id = ${s.scopeId} AND asked_by_id IS NULL`;
         for (const due of this.dueTimes(job, now, lastRow[0]?.last ?? null, s.zone)) {
           const day = businessDayOf(due, s.endsHour);
+          if (job.catchUp === 'ONCE' && !job.atLocal) {
+            // T17-D16: a job that beats every few minutes keeps ONE row per venue, put back to
+            // due for each beat once the last beat is over (done, or given up and told). A beat
+            // still running or waiting to try again is left alone. The rows never pile up.
+            const re = await this.db.$executeRaw`
+              UPDATE job_runs SET state = 'DUE', due_at = ${due}, business_day = ${day}, tries = 0,
+                     error = NULL, next_try_at = NULL, started_at = NULL, finished_at = NULL,
+                     lease_until = NULL, result = NULL
+               WHERE job_code = ${job.code} AND scope_id = ${s.scopeId} AND asked_by_id IS NULL
+                 AND state IN ('DONE', 'GAVE_UP') AND due_at < ${due}`;
+            if (re) {
+              planned += re;
+              continue;
+            }
+            const live = await this.db.$queryRaw<{ n: number }[]>`
+              SELECT count(*)::int AS n FROM job_runs
+               WHERE job_code = ${job.code} AND scope_id = ${s.scopeId} AND asked_by_id IS NULL`;
+            if (live[0].n > 0) continue;
+          }
           planned += await this.db.$executeRaw`
             INSERT INTO job_runs (id, job_code, scope_id, org_id, branch_id, due_at, business_day, state)
             VALUES (${id()}, ${job.code}, ${s.scopeId}, ${s.orgId}, ${s.branchId}, ${due}, ${day}, 'DUE')
@@ -210,7 +233,17 @@ export class JobRunner {
   }
 
   /** "Run it again": a run due now, asked by a person, with its own key (its due time). */
-  async askNow(code: string, scopeId: string, byUserId: string | null, now = this.now()) {
+  async askNow(
+    code: string,
+    scopeId: string,
+    byUserId: string | null,
+    now = this.now(),
+    /**
+     * T17-D17: the venue that asks. A job for the whole system (GLOBAL), asked from one venue,
+     * runs for that venue only: its run carries the venue, and its handler keeps to it.
+     */
+    venue?: { orgId: string; branchId: string | null },
+  ) {
     const job = (await this.jobs([code]))[0];
     if (!job) throw new Error(`no job ${code}`);
     const s = (await this.scopes(job, scopeId === '*' ? undefined : [scopeId]))[0];
@@ -218,7 +251,7 @@ export class JobRunner {
     const rid = id();
     await this.db.$executeRaw`
       INSERT INTO job_runs (id, job_code, scope_id, org_id, branch_id, due_at, business_day, state, asked_by_id)
-      VALUES (${rid}, ${code}, ${s.scopeId}, ${s.orgId}, ${s.branchId}, ${now},
+      VALUES (${rid}, ${code}, ${s.scopeId}, ${s.orgId ?? venue?.orgId ?? null}, ${s.branchId ?? venue?.branchId ?? null}, ${now},
               ${businessDayOf(now, s.endsHour)}, 'DUE', ${byUserId})`;
     return rid;
   }
@@ -245,6 +278,7 @@ export class JobRunner {
             AND (r2.state IN ('DUE', 'FAILED') OR ${runningTakeable})
             AND (${codes}::text[] IS NULL OR r2.job_code = ANY(${codes ?? []}::text[]))
             AND (${scopes}::text[] IS NULL OR r2.scope_id = ANY(${scopes ?? []}::text[]))
+            AND (${o.runIds ?? null}::text[] IS NULL OR r2.id = ANY(${o.runIds ?? []}::text[]))
           ORDER BY r2.due_at, r2.id
           LIMIT ${limit}
           FOR UPDATE OF r2 SKIP LOCKED)
@@ -273,6 +307,9 @@ export class JobRunner {
                        result = ${JSON.stringify(result)}::jsonb
                  WHERE id = ${run.id}`;
           if (n !== 1) throw new StaleLease(run.id);
+          // A refusal at COMMIT is not seen by Prisma (reports/proof/T17/part0_commit_probe.txt):
+          // every deferred check runs here, so a run is never reported done that was not kept.
+          await tx.$executeRaw`SET CONSTRAINTS ALL IMMEDIATE`;
         },
         { timeout: Math.max(5, lease[0]?.s ?? 300) * 1000, maxWait: 30_000 },
       );
@@ -280,6 +317,7 @@ export class JobRunner {
     } catch (e) {
       if (e instanceof StaleLease) return 'stale';
       const msg = (e instanceof Error ? e.message : String(e)).slice(0, 2000);
+      this.opts.log?.(`${run.jobCode} ${run.id} try ${run.tries} failed: ${msg}`);
       await this.failed(run, msg, now);
       return 'failed';
     }
@@ -320,8 +358,10 @@ export class JobRunner {
   /** One beat of the clock: plan, take, run, until nothing is due. */
   async tick(now = this.now(), o: TickOptions = {}): Promise<TickResult> {
     const out: TickResult = { planned: 0, claimed: 0, done: [], failed: [], stale: [], gaveUp: [] };
-    out.planned = await this.plan(now, o);
-    out.gaveUp.push(...(await this.sweepAbandoned(now, o)));
+    if (!o.runIds) {
+      out.planned = await this.plan(now, o);
+      out.gaveUp.push(...(await this.sweepAbandoned(now, o)));
+    }
     for (let round = 0; round < 50; round++) {
       const runs = await this.claim(now, o);
       if (!runs.length) break;

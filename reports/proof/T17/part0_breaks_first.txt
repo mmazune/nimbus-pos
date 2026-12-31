@@ -1,0 +1,83 @@
+qrun: `api-e2e` is a short task (usually 10s): starting at once, alongside what is running.
+loadmaster: #24549 `api-e2e` started
+FAIL test/t17-l1-breaks.e2e-spec.ts (7.317 s)
+  L1 place 1: G-3 and G-1 in the migration (a lock and a posting at one moment; SET CONSTRAINTS)
+    ✓ 1a. a posting holds its month: a lock asked while it runs waits for it, and lands after it (712 ms)
+    ✓ 1b. a lock holds its month: a posting that starts while the lock runs waits, then is refused (640 ms)
+    ✕ 1c. SET CONSTRAINTS does not skip G-1: an entry made unbalanced is refused, deferred or immediate (36 ms)
+  L1 place 2: the counter in journal-door.ts (gap-free numbers; postDraft after a refused G-3)
+    ✓ 2a. twenty postings at once in one company-year get twenty numbers in a row, no gap and no twice (387 ms)
+    ✓ 2b. a posting refused by G-3 takes no number: the next one follows the last without a gap (43 ms)
+    ✓ 2c. postDraft after a refused G-3 leaves the draft a draft: no number, no kept balance, and it posts once the month opens (32 ms)
+  L1 place 3: covers-target.ts, L1-D25 (nobody but the owner carries the OWNER job role)
+    ✕ 3a. a manager cannot invite an accountant (who holds the pay right and the books he lacks): red before T17 part 3 (122 ms)
+    ✓ 3b. a manager cannot invite an owner, and no route lets a role carry OWNER for a person who is not one (10 ms)
+    ✕ 3c. a manager cannot send again an invitation that would open an accountant: red before T17 part 3 (80 ms)
+  L1 place 4: the pay mask in books-read.service.ts (one person's pay)
+    ✓ 4a. the pay line has no amount and no words for the manager (held in L1) (12 ms)
+    ✓ 4b. the entry's totals and its other line do not give the one person's pay away (repaired in T17) (65 ms)
+    ✓ 4c. a search by sum does not find a pay entry by the pay in it (repaired in T17) (24 ms)
+  L1 place 5: rights.ts against R14 (the manager reads the books and never writes them)
+    ✓ 5a. the manager writes no entry, posts no draft, and turns none back (43 ms)
+    ✓ 5b. the manager gives no owner's yes and no owner's no (38 ms)
+    ✓ 5c. the manager still reads every page of the books that he read before (list, one entry, trial balance, chart) (65 ms)
+
+  ● L1 place 1: G-3 and G-1 in the migration (a lock and a posting at one moment; SET CONSTRAINTS) › 1c. SET CONSTRAINTS does not skip G-1: an entry made unbalanced is refused, deferred or immediate
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      130 |         await postDraft(tx as any, d.entry.id, { postedById: accountant.userId });
+      131 |       });
+    > 132 |       await expect(refused).rejects.toThrow(/G-1/);
+          |             ^
+      133 |       const kept = await w.prisma.journalEntry.findUniqueOrThrow({ where: { id: d.entry.id }, include: { lines: true } });
+      134 |       expect(kept).toMatchObject({ status: 'DRAFT', journalNumber: d.entry.journalNumber });
+      135 |       expect(kept.lines).toHaveLength(2);
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (t17-l1-breaks.e2e-spec.ts:132:13)
+
+  ● L1 place 3: covers-target.ts, L1-D25 (nobody but the owner carries the OWNER job role) › 3a. a manager cannot invite an accountant (who holds the pay right and the books he lacks): red before T17 part 3
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 201
+
+      195 |   it('3a. a manager cannot invite an accountant (who holds the pay right and the books he lacks): red before T17 part 3', async () => {
+      196 |     const r = await invite(manager, 'Accountant', `t17.b3a.${w.run}@example.test`);
+    > 197 |     expect(r.status).toBe(403);
+          |                      ^
+      198 |     expect(r.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
+      199 |     expect(await w.prisma.user.count({ where: { email: `t17.b3a.${w.run}@example.test` } })).toBe(0);
+      200 |   });
+
+      at Object.<anonymous> (t17-l1-breaks.e2e-spec.ts:197:22)
+
+  ● L1 place 3: covers-target.ts, L1-D25 (nobody but the owner carries the OWNER job role) › 3c. a manager cannot send again an invitation that would open an accountant: red before T17 part 3
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 201
+
+      213 |     expect(id).toBeTruthy();
+      214 |     const again = await w.http().post(`/api/onboarding/invitations/${id}/resend`).set(v.as(manager.token)).send({});
+    > 215 |     expect(again.status).toBe(403);
+          |                          ^
+      216 |     expect(again.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
+      217 |   });
+      218 | });
+
+      at Object.<anonymous> (t17-l1-breaks.e2e-spec.ts:215:26)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 12 passed, 15 total
+Snapshots:   0 total
+Time:        7.44 s
+Ran all test suites matching /t17-l1-breaks/i.
+loadmaster: #24549 `api-e2e` failed in 8.3s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t17/20261231T062630Z-api-e2e.log

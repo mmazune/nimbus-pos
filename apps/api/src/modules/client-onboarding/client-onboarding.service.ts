@@ -10,6 +10,9 @@ import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { BillingService } from '../billing/billing.service';
+import { assertActorCoversTarget } from '../../common/auth/covers-target';
+import { linkToken, linkUrl } from '../../common/auth/message-links';
+import { NewMessage, OutboxService } from '../outbox/outbox.service';
 import {
   CreateOnboardingOrgDto,
   CreateOnboardingBranchDto,
@@ -28,6 +31,32 @@ function sha256(s: string): string {
 // Waiter, Chef, etc.) are deliberately added LATER from inside the app /
 // POS admin — NOT in this onboarding wizard.
 const INVITABLE_ROLES_DURING_ONBOARDING = ['Manager', 'Accountant'];
+/** A person with no account yet holds no rights: only the role they are invited to counts. */
+const NOBODY = '__nobody__';
+
+/** T17 part 3: each send of an invitation is its own mail, with its own key. */
+const invitationKey = (invitationId: string, send: number) => `invitation:${invitationId}:${send}`;
+function invitationMail(
+  inv: { id: string; organizationId: string; branchId: string; email: string },
+  key: string,
+  byUserId: string,
+): NewMessage {
+  return {
+    orgId: inv.organizationId,
+    branchId: inv.branchId,
+    channel: 'EMAIL',
+    kind: 'INVITATION',
+    to: inv.email,
+    subject: 'You are invited to Nimbus',
+    body:
+      'You are invited to work in Nimbus. To choose your password and come in, open {{link}} ' +
+      'within 14 days. If you did not expect this, you can leave this mail.',
+    key,
+    link: { kind: 'INVITATION', subjectId: inv.id },
+    source: { type: 'Invitation', id: inv.id },
+    createdById: byUserId,
+  };
+}
 
 @Injectable()
 export class ClientOnboardingService {
@@ -35,7 +64,22 @@ export class ClientOnboardingService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly billing: BillingService,
+    private readonly outbox: OutboxService,
   ) {}
+
+  /**
+   * The invitation mail's link, made when it leaves from its own key. None when the invitation
+   * is no longer waiting, has run out, or was sent again since (its token is not this mail's):
+   * that mail is dropped, never sent with a dead or a live-for-someone-else link.
+   */
+  onModuleInit() {
+    this.outbox.linker('INVITATION', async (db, invitationId, key) => {
+      const inv = await (db as any).invitation.findUnique({ where: { id: invitationId } });
+      if (!inv || inv.status !== 'PENDING' || inv.expiresAt < new Date()) return null;
+      const token = linkToken('INVITATION', key, invitationId);
+      return sha256(token) === inv.tokenHash ? linkUrl('INVITATION', token) : null;
+    });
+  }
 
   async resolveOrgContext(userId: string): Promise<{ organizationId: string }> {
     const membership = await this.prisma.membership.findFirst({
@@ -309,6 +353,18 @@ export class ClientOnboardingService {
     const email = inv.email.toLowerCase().trim();
     const existing = await this.prisma.user.findUnique({ where: { email } });
 
+    // T17 part 3: with a mailer, an invitation is an account handed to whoever reads that
+    // mailbox. Making one needs every right the account will have here: the rights it holds
+    // already and the role it is invited to (a manager inviting an accountant at his own address
+    // would get the pay right he never holds). Checked again when it is sent again.
+    await assertActorCoversTarget(
+      this.prisma,
+      actorUserId,
+      existing?.id ?? NOBODY,
+      { organizationId: orgId, branchId },
+      [role.id],
+    );
+
     let user = existing;
     const tempPassword: string | null = null;
     let wasNewUser = false;
@@ -359,8 +415,11 @@ export class ClientOnboardingService {
 
     // Persist a tracked Invitation row so resend/revoke have a target.
     // The plaintext token is returned ONCE; only its SHA-256 hash is stored.
-    const invitationToken = `inv_${crypto.randomBytes(16).toString('hex')}`;
-    const tokenHash = sha256(invitationToken);
+    // T17 part 3: the token is made from the invitation mail's own key (T17-D11); only its hash
+    // is kept; the link is filled in when the mail leaves and is stored nowhere.
+    const invitationId = crypto.randomUUID();
+    const mailKey = invitationKey(invitationId, 0);
+    const tokenHash = sha256(linkToken('INVITATION', mailKey, invitationId));
     const expiresAt = new Date(Date.now() + INVITATION_TTL_DAYS * 24 * 60 * 60 * 1000);
 
     // If the user already had a PENDING invite for this email, mark it
@@ -374,8 +433,10 @@ export class ClientOnboardingService {
       data: { status: 'EXPIRED' },
     });
 
-    const invitation = await this.prisma.invitation.create({
+    const invitation = await this.prisma.$transaction(async (tx) => {
+     const made = await tx.invitation.create({
       data: {
+        id: invitationId,
         organizationId: orgId,
         branchId,
         roleId: role.id,
@@ -390,6 +451,9 @@ export class ClientOnboardingService {
         userId: user.id,
         metadata: { roleName: inv.roleName, wasNewUser },
       },
+     });
+     await this.outbox.write(tx, invitationMail(made, mailKey, actorUserId));
+     return made;
     });
 
     await this.audit.log({
@@ -446,20 +510,34 @@ export class ClientOnboardingService {
     if (inv.status === 'REVOKED') {
       throw new ConflictException('Invitation has been revoked');
     }
+    // T17 part 3: sending it again hands the account over again: the same check as making it.
+    await assertActorCoversTarget(
+      this.prisma,
+      actorUserId,
+      inv.userId ?? NOBODY,
+      { organizationId: orgId, branchId: inv.branchId },
+      [inv.roleId],
+    );
 
-    const newToken = `inv_${crypto.randomBytes(16).toString('hex')}`;
-    const tokenHash = sha256(newToken);
+    // A new mail with its own key (the count of sends in it): a new token, so the old link dies;
+    // the mail before, if it still waits, never leaves (its link is no longer live).
+    const mailKey = invitationKey(invitationId, inv.resendCount + 1);
+    const tokenHash = sha256(linkToken('INVITATION', mailKey, invitationId));
     const expiresAt = new Date(Date.now() + INVITATION_TTL_DAYS * 24 * 60 * 60 * 1000);
 
-    const updated = await this.prisma.invitation.update({
-      where: { id: invitationId },
-      data: {
-        tokenHash,
-        status: 'PENDING',
-        expiresAt,
-        resendCount: { increment: 1 },
-        lastResentAt: new Date(),
-      },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const u = await tx.invitation.update({
+        where: { id: invitationId },
+        data: {
+          tokenHash,
+          status: 'PENDING',
+          expiresAt,
+          resendCount: { increment: 1 },
+          lastResentAt: new Date(),
+        },
+      });
+      await this.outbox.write(tx, invitationMail(u, mailKey, actorUserId));
+      return u;
     });
 
     await this.audit.log({
@@ -519,14 +597,18 @@ export class ClientOnboardingService {
       };
     }
 
-    await this.prisma.invitation.update({
-      where: { id: invitationId },
-      data: {
-        status: 'REVOKED',
-        revokedAt: new Date(),
-        revokedById: actorUserId,
-        revokedReason: reason ?? null,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.invitation.update({
+        where: { id: invitationId },
+        data: {
+          status: 'REVOKED',
+          revokedAt: new Date(),
+          revokedById: actorUserId,
+          revokedReason: reason ?? null,
+        },
+      });
+      // Its mail, if it still waits, never leaves.
+      await this.outbox.drop(tx, { kind: 'INVITATION', subjectId: invitationId }, 'the invitation was revoked');
     });
 
     await this.audit.log({

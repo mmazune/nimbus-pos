@@ -364,7 +364,11 @@ model JournalEntry {
     approvedAt       DateTime?     @map("approved_at")
     /// A hand entry above the limit waits here for the owner's yes (a draft that was asked).
     askedAt          DateTime?     @map("asked_at")
-    legalEntity      LegalEntity?  @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    /// T17-D13: the owner's "no". The draft stays, never posts, and says who, when and why.
+    declinedAt       DateTime?     @map("declined_at")
+    declinedById     String?       @map("declined_by_id")
+    declinedWhy      String?       @map("declined_why")
+    legalEntity     LegalEntity?  @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
     year             FiscalYear?   @relation(fields: [yearId], references: [id], onDelete: Restrict)
 
     organization   Organization    @relation(fields: [orgId], references: [id], onDelete: Restrict)
@@ -7973,6 +7977,13 @@ model User {
     avatarUrl          String?       @map("avatar_url")
     quickPinIssuedAt   DateTime?     @map("quick_pin_issued_at")
     quickPinIssuedById String?       @map("quick_pin_issued_by_id")
+
+    // T17 part 3: the sign-in address, last changed when and by whom, and the one before. A
+    // reset is never mailed to an address changed in the last 24 hours by anyone but its owner;
+    // the address before is told instead.
+    emailChangedAt   DateTime? @map("email_changed_at")
+    emailChangedById String?   @map("email_changed_by_id")
+    previousEmail    String?   @map("previous_email")
 
     // BG1 — Invitation Acceptance + Password Lifecycle
     mustChangePassword Boolean @default(false) @map("must_change_password")

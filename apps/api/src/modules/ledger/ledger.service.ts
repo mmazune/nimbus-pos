@@ -5,7 +5,7 @@ import { branchOrOrgScope } from '../../common/scope';
 import { clampTake } from '../../common/pagination';
 import { Prisma, PostingErrorStatus } from '@prisma/client';
 import { withReversal } from '../books/books-journals.service';
-import { maskPay } from '../books/books-read.service';
+import { maskPay, PAY_ACCOUNT_WHERE } from '../books/books-read.service';
 
 /**
  * Reading the journal, and the posting runs and errors.
@@ -74,6 +74,9 @@ export class LedgerService {
     if (params.amount?.trim() && /^\d+(\.\d{1,2})?$/.test(params.amount.trim())) {
       const a = new Prisma.Decimal(params.amount.trim());
       and.push({ OR: [{ totalDebit: a }, { lines: { some: { amount: a } } }] });
+      // T17-D14: without the pay right, a search by sum never finds an entry that touches pay
+      // (it would say "this person was paid this much" by finding it).
+      if (params.canSeePay === false) and.push({ lines: { none: { account: PAY_ACCOUNT_WHERE } } });
     }
     const where: Prisma.JournalEntryWhereInput = { AND: and };
 

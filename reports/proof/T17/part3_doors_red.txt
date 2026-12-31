@@ -1,0 +1,19 @@
+T17 part 3, Done-when 5: the doors into an account, seen red (2026-12-31, loadmaster #24581, database nimbus_event_t17_p0).
+Doors 1 (invite) and 2 (send again) were red before part 3: reports/proof/T17/part0_breaks_first.txt, L1 breaks 3a and 3c (#24549).
+Doors 3-5 red with the check taken out by hand: covers-target off in EmployeeCredentialResetService.trigger and .changeAddress; holdForNewAddress forced to false.
+
+    ✓ 1. inviting: a manager cannot invite an accountant; he may invite a manager (and a mail waits for that one) (469 ms)
+    ✓ 2. sending again: a manager cannot send again an invitation that opens an accountant (375 ms)
+    ✕ 3. resetting: a manager cannot open a reset for the accountant's account (it would be mailed) (147 ms)
+    ✕ 4. changing the address: a manager cannot move the accountant's address to his own mailbox (76 ms)
+    ✕ 5. a reset after an address changed by somebody else in the last day goes to neither address; the old one is told (94 ms)
+  ● T17 part 3: the doors into an account › 3. resetting: a manager cannot open a reset for the accountant's account (it would be mailed)
+    Expected: 403
+    Received: 200
+  ● T17 part 3: the doors into an account › 4. changing the address: a manager cannot move the accountant's address to his own mailbox
+    Expected: 403
+    Received: 200
+  ● T17 part 3: the doors into an account › 5. a reset after an address changed by somebody else in the last day goes to neither address; the old one is told
+    Expected length: 0
+    Received length: 1
+Tests:       3 failed, 2 passed, 5 total

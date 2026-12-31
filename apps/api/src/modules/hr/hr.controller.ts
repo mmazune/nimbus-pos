@@ -11,7 +11,7 @@ import {
   HttpCode,
 } from '@nestjs/common';
 import { Request } from 'express';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 import { HrService } from './hr.service';
 import { FrontlineStaffOnboardingService } from './frontline-staff-onboarding.service';
 import { FrontlineStaffQuickPinService } from './frontline-staff-quick-pin.service';
@@ -37,6 +37,13 @@ class CompleteOnTillDto {
   @MinLength(8)
   @MaxLength(128)
   newPassword!: string;
+}
+
+/** T17 part 3: the new sign-in address. */
+class ChangeAddressDto {
+  @IsEmail()
+  @MaxLength(254)
+  email!: string;
 }
 
 @Controller('hr')
@@ -289,6 +296,23 @@ export class HrController {
   ) {
     const ctx = (req as any).branchContext;
     return this.employeeCredentialReset.trigger(user.id, ctx, employeeId, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
+
+  /** T17 part 3: the sign-in address changes here only (covers-target; the old address is told). */
+  @Post('employees/:id/email')
+  @Permissions('auth:credential-reset:write')
+  @HttpCode(200)
+  async employeeChangeAddress(
+    @Param('id') employeeId: string,
+    @Body() dto: ChangeAddressDto,
+    @CurrentUser() user: { id: string },
+    @Req() req: Request,
+  ) {
+    const ctx = (req as any).branchContext;
+    return this.employeeCredentialReset.changeAddress(user.id, ctx, employeeId, dto.email, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
     });

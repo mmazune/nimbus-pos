@@ -5887,7 +5887,7 @@ async function seedAlertsData(
     channelId: string;
     alertType: string;
     severity: string;
-    status: 'SENT' | 'RETRY_SCHEDULED' | 'RETRY_EXHAUSTED' | 'FAILED';
+    status: 'NEVER_SENT' | 'RETRY_SCHEDULED' | 'RETRY_EXHAUSTED' | 'FAILED';
     attemptCount: number;
     failureReason?: string;
     lastError?: string;
@@ -5901,9 +5901,11 @@ async function seedAlertsData(
       channelId: emailCh.id,
       alertType: 'LOW_STOCK',
       severity: 'WARNING',
-      status: 'SENT',
+      status: 'NEVER_SENT', // T17 part 3: no demo delivery is said to have left; none ever did
       attemptCount: 1,
-      sentAt: new Date(Date.now() - 60 * 60 * 1000),
+      failureReason: 'PRETEND_SENDER',
+      lastError: 'A demo delivery: it never left the machine',
+      sentAt: null,
     });
   }
   if (cashRule && slackCh) {

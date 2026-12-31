@@ -215,7 +215,15 @@ export class BooksJournalsService {
       this.prisma.$transaction(async (tx) => {
         const e = await this.entryOf(tx, ctx, id);
         if (e.status !== 'DRAFT') throw new ConflictException('This entry is already posted');
-        if (e.byHand && new Decimal(e.totalDebit).gt(HAND_LIMIT)) {
+        if (e.declinedAt)
+          throw new ConflictException({
+            code: 'DECLINED',
+            message: `The owner said no to this entry: ${e.declinedWhy}`,
+          });
+        // A hand entry above the limit, a turning back above it (of any entry, hand or rule) and
+        // any draft already asked all need the owner's yes; /post never stands in for it.
+        const above = new Decimal(e.totalDebit).gt(HAND_LIMIT);
+        if (e.askedAt || (above && (e.byHand || !!e.reversedFromId))) {
           if (who.canApprove && (!e.askedAt || e.makerId === userId)) {
             // The owner posting their own entry above the limit: alone, and said so.
             const entry = await postDraft(tx, id, { postedById: userId });
@@ -268,6 +276,47 @@ export class BooksJournalsService {
       entry,
       { makerId: entry.makerId, ...(entry.reversedFromId ? { originalJournalId: entry.reversedFromId } : {}) },
     );
+    return entry;
+  }
+
+  /**
+   * T17-D13: the owner's "no" to an entry that waits for a yes. The draft stays (nothing is
+   * removed), says who said no and why, and never posts; a declined turning back lets go of the
+   * entry it pointed at. Never the one who wrote it, as for the yes.
+   */
+  async decline(userId: string, ctx: BooksCtx, id: string, why: string) {
+    if (!why?.trim()) throw new BadRequestException('Say why the answer is no');
+    const entry = await refused(() =>
+      this.prisma.$transaction(async (tx) => {
+        const e = await this.entryOf(tx, ctx, id);
+        if (e.status !== 'DRAFT' || !e.askedAt || e.declinedAt)
+          throw new ConflictException('This entry does not wait for a yes');
+        if (e.makerId === userId)
+          throw new ForbiddenException({
+            code: 'SAME_PERSON',
+            message: 'The one who wrote an entry does not answer it',
+          });
+        const d = await tx.journalEntry.update({
+          where: { id },
+          data: {
+            askedAt: null,
+            declinedAt: new Date(),
+            declinedById: userId,
+            declinedWhy: why.trim(),
+            reversedFromId: null,
+            eventKey: null,
+          },
+          include: { lines: true },
+        });
+        await this.alerts.clear(tx as any, ctx, 'BOOKS_WAITS_FOR_YES' as any, 'JournalEntry', id, 'answered no');
+        return { ...d, wasTurningBackOf: e.reversedFromId };
+      }),
+    );
+    await this.log(userId, ctx, 'JOURNAL_DECLINED', entry, {
+      makerId: entry.makerId,
+      why: why.trim(),
+      ...(entry.wasTurningBackOf ? { originalJournalId: entry.wasTurningBackOf } : {}),
+    });
     return entry;
   }
 
