@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, openShifts, orderWith, P, Venue } from './support/t13-helpers';
 import { assertDisposableEventDb } from './support/event-db-guard';
@@ -70,12 +71,14 @@ run('T17 Done-when 8: the owner home on 400 days × 600 bills', () => {
     const t0 = Date.now();
 
     // 600 bills a day for 400 days: each a copy of the template bill, its lines and its payment.
+    // A plain scratch table (a TEMP one lives on one pooled connection only), dropped at the end.
+    await w.prisma.$executeRawUnsafe('DROP TABLE IF EXISTS t17_perf_bills');
     await w.prisma.$executeRawUnsafe(
       `
-      CREATE TEMP TABLE t17_perf_bills AS
+      CREATE UNLOGGED TABLE t17_perf_bills AS
       SELECT d, n, to_char(($1::date + d), 'YYYY-MM-DD') AS day,
              ($1::date + d)::timestamp + interval '9 hours' + (n * interval '20 seconds') AS at,
-             'perf-' || d || '-' || n AS oid
+             'perf-${w.run}-' || d || '-' || n AS oid
         FROM generate_series(0, ${DAYS - 1}) d, generate_series(1, ${BILLS}) n`,
       first,
     );
@@ -185,8 +188,16 @@ run('T17 Done-when 8: the owner home on 400 days × 600 bills', () => {
         '',
         `All 30 times (ms): ${times.map((t) => t.toFixed(1)).join(', ')}`,
         '',
+        `On what load: one ${os.cpus().length}-core Mac (${os.cpus()[0]?.model ?? 'cpu'}), ${(os.totalmem() / 2 ** 30).toFixed(0)} GB, Postgres 16 in Docker on the same machine; load average ${os
+          .loadavg()
+          .map((x) => x.toFixed(1))
+          .join(
+            ' / ',
+          )} (1, 5, 15 min) while timing; the API in this test process, calls one after another (one owner, no other traffic); other sessions' checks were running beside it under loadmaster.`,
+        '',
       ].join('\n'),
     );
+    await w.prisma.$executeRawUnsafe('DROP TABLE IF EXISTS t17_perf_bills');
     expect(p95).toBeLessThan(300);
   });
 });

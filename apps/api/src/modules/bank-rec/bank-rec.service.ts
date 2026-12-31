@@ -26,6 +26,8 @@ interface BranchContext {
 interface AuditMeta {
   ipAddress?: string;
   userAgent?: string;
+  /** T17 part 8: the branch the person acted from, for a company-wide record (C-28). */
+  branchId?: string | null;
 }
 
 @Injectable()
@@ -803,13 +805,15 @@ export class BankRecService {
       return [fp, run];
     });
 
-    // C-28-EXEMPT: FISCAL_PERIOD_CLOSED — same fiscal-period signature-threading gap as accounting.service.ts's FISCAL_PERIOD_CREATED/OPENED. Deferred.
+    // T17 part 8 (C-28): the branch it was closed from.
     await this.audit.log({
       action: 'FISCAL_PERIOD_CLOSED',
       actorUserId: userId,
       entityType: 'FiscalPeriod',
       entityId: periodId,
+      branchId: meta.branchId ?? null,
       metadata: {
+        branchId: meta.branchId ?? null,
         oldStatus: 'OPEN',
         newStatus: 'CLOSED',
         closeRunId: closeRun.id,
@@ -841,13 +845,14 @@ export class BankRecService {
       data: { status: 'LOCKED', lockedAt: new Date(), lockedById: userId },
     });
 
-    // C-28-EXEMPT: FISCAL_PERIOD_LOCKED — same reason as FISCAL_PERIOD_CLOSED above. Deferred.
+    // T17 part 8 (C-28): the branch it was locked from.
     await this.audit.log({
       action: 'FISCAL_PERIOD_LOCKED',
       actorUserId: userId,
       entityType: 'FiscalPeriod',
       entityId: periodId,
-      metadata: { oldStatus: 'CLOSED', newStatus: 'LOCKED' },
+      branchId: meta.branchId ?? null,
+      metadata: { oldStatus: 'CLOSED', newStatus: 'LOCKED', branchId: meta.branchId ?? null },
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });

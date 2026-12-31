@@ -101,6 +101,7 @@ export class AccountingController {
     return this.accountingService.createFiscalPeriod(user.id, ctx.organizationId, dto, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
+      branchId: ctx.branchId ?? null,
     });
   }
 
@@ -115,6 +116,7 @@ export class AccountingController {
     return this.accountingService.openFiscalPeriod(user.id, ctx.organizationId, id, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
+      branchId: ctx.branchId ?? null,
     });
   }
 

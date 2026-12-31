@@ -379,18 +379,28 @@ export class AlertsService {
                 'This message is waiting to leave. Send it again from the messages that never arrived, once it has failed',
             );
         }
+        // T17 part 8 (C-28): a delivery has no branch of its own; its rule's branch is written on the
+        // trail (null for a rule of the whole company).
+        const ruleBranchId = delivery.ruleId
+            ? ((
+                  await this.prisma.alertRule.findUnique({
+                      where: { id: delivery.ruleId },
+                      select: { branchId: true },
+                  })
+              )?.branchId ?? null)
+            : null;
         if (delivery.attemptCount >= delivery.maxAttempts) {
             const exhausted = await this.prisma.alertDelivery.update({
                 where: { id: deliveryId },
                 data: { status: 'RETRY_EXHAUSTED' as any, updatedAt: new Date() },
             });
-            // C-28-EXEMPT: ALERT_DELIVERY_RETRY_EXHAUSTED — AlertDelivery has no own branch_id column; the loaded `delivery` has no `rule` relation included. Deferred: needs an extra AlertRule lookup by delivery.ruleId.
             await this.audit.log({
                 actorUserId: userId,
                 action: 'ALERT_DELIVERY_RETRY_EXHAUSTED',
                 entityType: 'AlertDelivery',
                 entityId: exhausted.id,
-                metadata: { attemptCount: exhausted.attemptCount },
+                branchId: ruleBranchId,
+                metadata: { attemptCount: exhausted.attemptCount, branchId: ruleBranchId },
             });
             return exhausted;
         }
@@ -427,13 +437,14 @@ export class AlertsService {
           return u;
         });
 
-        // C-28-EXEMPT: ALERT_DELIVERY_RETRIED — same as ALERT_DELIVERY_RETRY_EXHAUSTED above. Deferred.
         await this.audit.log({
             actorUserId: userId,
             action: 'ALERT_DELIVERY_RETRIED',
             entityType: 'AlertDelivery',
             entityId: updated.id,
+            branchId: ruleBranchId,
             metadata: {
+                branchId: ruleBranchId,
                 attempt: newAttempt,
                 status: updated.status,
                 ok: outcome.ok,

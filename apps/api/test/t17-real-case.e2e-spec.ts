@@ -52,7 +52,7 @@ describe('T17 Done-when 1: Tapas Downtown, Saturday 26 December 2026', () => {
   const moveBill = async (orderId: string, day: string, hhmm: string) => {
     const at = new Date(`${day}T${hhmm}:00+03:00`);
     await w.prisma
-      .$executeRaw`UPDATE orders SET trading_day = ${day}, created_at = ${at}, closed_at = CASE WHEN closed_at IS NULL THEN NULL ELSE ${new Date(at.getTime() + 40 * 60_000)}::timestamp END WHERE id = ${orderId}`;
+      .$executeRaw`UPDATE orders SET trading_day = ${day}, created_at = ${at} WHERE id = ${orderId}`;
     await w.prisma
       .$executeRaw`UPDATE payments SET trading_day = ${day}, created_at = ${new Date(at.getTime() + 39 * 60_000)}, posted_at = ${new Date(at.getTime() + 39 * 60_000)} WHERE order_id = ${orderId}`;
   };
@@ -201,7 +201,7 @@ describe('T17 Done-when 1: Tapas Downtown, Saturday 26 December 2026', () => {
     const f = { from: SAT, to: SAT, branchIds: [v.B] };
     const covers = await measures.figureOf(ctx, 'guests.covers', f);
     expect(D(covers.value).eq(D(4))).toBe(true);
-    expect(JSON.stringify(covers.missing)).toMatch(/cover/i);
+    expect(covers.missing).toContain('3 bills with no covers, left out and counted here');
 
     // 2. The manager closes the Saturday; the kept totals then answer the same, to the shilling.
     const close = await w.http().post('/api/day-close').set(v.as(manager.token)).send({ day: SAT });

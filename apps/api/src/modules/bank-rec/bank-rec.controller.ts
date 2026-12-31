@@ -200,6 +200,7 @@ export class BankRecController {
     return this.bankRecService.closeFiscalPeriod(user.id, ctx.organizationId, id, dto, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
+      branchId: ctx.branchId ?? null,
     });
   }
 
@@ -215,6 +216,7 @@ export class BankRecController {
     return this.bankRecService.lockFiscalPeriod(user.id, ctx.organizationId, id, {
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
+      branchId: ctx.branchId ?? null,
     });
   }
 }

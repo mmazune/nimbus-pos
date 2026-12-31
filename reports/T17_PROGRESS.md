@@ -68,6 +68,21 @@ See `reports/T17_READ_BACK.md` (T17-D1 to D9). Taken since:
   - one bill's own payments, read in day close to write its walk-out value.
   - Sales by waiter is now by the person who sent the lines (`sales.lines_charged` by person), and its bills are the closed bills they opened.
 - **T17-D32** (part 9) A-MSG-003's `POST /v1/jobs/climb/runs` is `POST /api/jobs/climb/runs`. The house prefix is `/api`; there is no `/v1`. `climb` is a short name for the job `alerts.climb`, and the long name works too.
+- **T17-D35** (part 8, C-28) The branch is written on the trail line, and in its `metadata` where the timeline reads it, wherever a branch is in reach:
+  - the four fiscal-period lines take the branch the person acted from (the controller's `ctx.branchId`, passed in `meta`, the house's `actingBranchId` pattern);
+  - the two alert-delivery lines take their rule's branch (null for a rule of the whole company);
+  - the sync-conflict line takes its sync job's branch.
+  - 73 places are reduced to 66; each of those left is a record with no branch at all, sorted in the report.
+- **T17-D34** (Done-when 7) "A file outside the register adds up money for a page" is checked in every API file, not only the five page files.
+  - The page files are checked line by line: each sum needs `register-exempt:` with its reason.
+  - Every other file that aggregates (`_sum`, `_avg`, `SUM(`, `AVG(`) is named once in `OUTSIDE`, with its reason. The reasons are of four kinds:
+    - a write rule: a bill closes when it is paid, a payment never takes more than its bill;
+    - the books: their own register, checked each night;
+    - counts of stock or seats;
+    - a page that part 6 does not list, named with the run that moves it: the group pages go to T51, and the hotel feed moves when the HMS link is rebuilt.
+  - A new file that aggregates fails the check, and so does a named file that no longer aggregates.
+  - rxjs `interval(n)` and `timer(n)` count as timers too. The one in use, the owner's live stream, reads the register for an open connection and writes nothing.
+  - The check was seen red six ways (`part6_check_register_red.md`).
 - **T17-D33** (Done-when 1) The API takes its times from the database's clock: an order's business day comes from its `created_at`, and a refund's `completed_at` is set by a trigger. A test therefore cannot make a Saturday by setting a clock.
   - The real case is driven through the API on a fresh venue named Tapas Downtown.
   - Before each day closes, its bills, payments and the Sunday refund are moved to their days in SQL, as the house tests do (`t6-approvals`).

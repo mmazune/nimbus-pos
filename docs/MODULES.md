@@ -1,6 +1,17 @@
 # The API's modules, as they are
 
-One line for each folder under `apps/api/src/modules` (60), what it does and its route prefixes under `/api`. Why each is kept, and what was removed or parked: `docs/direction/keep-park-remove.md`. Code shared by all of them is in `apps/api/src/common`.
+This file has one line for each folder under `apps/api/src/modules` (63). Each line says what the module does and gives its route prefixes under `/api`. Why each is kept, and what was removed or parked, is in `docs/direction/keep-park-remove.md`. Code shared by all of them is in `apps/api/src/common`.
+
+The register of measures (T17) sits beside the modules, in `apps/api/src/measures`:
+
+- the 52 measures, and the rows behind each figure;
+- the kept totals of closed days;
+- the nightly comparison;
+- the day flags;
+- one trail;
+- the registers of what went wrong and what is broken.
+
+Its routes are `measures`, `day-flags`, `trail` and `registers`. Every page that shows money reads it, and `pnpm check:register` fails when a file adds money up outside it.
 
 | Module | What it does | Routes |
 |---|---|---|
@@ -16,6 +27,7 @@ One line for each folder under `apps/api/src/modules` (60), what it does and its
 | `bank-rec` | Bank accounts and statements, reconciliation, period close | `accounting` |
 | `billing` | The venue's own Nimbus plan, subscription and usage; API keys and webhooks for outside systems | `billing`, `dev` |
 | `billing-pesapal` | Paying the Nimbus subscription through Pesapal | `billing/pesapal` |
+| `books` | L1: the books of each company: the chart, hand entries and their doors, months locked and opened again, the first day (opening balances), the reads | `accounting` |
 | `budget` | Budgets, the demand calendar, forecasts, buying suggestions | `finance`, `franchise` |
 | `client-onboarding` | A new venue's set-up steps and invitations | `onboarding` |
 | `controlplane` | Feature flags, maintenance windows, training sessions, their audit | `flags`, `maintenance-windows`, `training` |
@@ -33,6 +45,7 @@ One line for each folder under `apps/api/src/modules` (60), what it does and its
 | `hms-integration` | The hotel link, for callers with an API key | `hms` |
 | `hr` | Employees, contracts, positions, compensation | `hr` |
 | `inventory` | Stock items, batches and adjustments | `inventory` |
+| `jobs` | T17: the clock. One runner, one beat, for everything that runs by itself: jobs, their runs under a lease and a token, catch-up after missed nights, three tries then it gives up and says so; what runs, when it last ran, running it again | `jobs` |
 | `kds` | The kitchen display: the queue, ready, recall, how long a ticket may wait | `kds` |
 | `ledger` | Posting sales and payments into the books | `accounting` |
 | `menu` | Menu, categories, servings, modifiers, sold out and back | `menu` |
@@ -41,6 +54,7 @@ One line for each folder under `apps/api/src/modules` (60), what it does and its
 | `money-exceptions` | Open items, price changes, gifts, tips, payments waiting for confirmation, changing a method, no-sale, happy hours | `pos/orders`, `payments`, `tills`, `happy-hours` |
 | `ops-portal` | Nimbus's own operator portal; its `ops:*` keys have no holder yet | `ops` |
 | `orders` | Orders and their lines: send, void, bills | `orders`, `pos/orders` |
+| `outbox` | T17: every mail, SMS or Slack message is written first, sent by the clock, once per key; links are made when it is sent; the failed ones are listed and sent again by hand | `outbox-messages` |
 | `payments` | Taking payment on a bill; provider adapters and their callbacks | `payments`, `pos`, `webhooks`, `stream` |
 | `payroll` | Pay components, adjustments, pay runs, payslips | `payroll` |
 | `pos-handoff` | Merging, splitting and moving bills, tables and lines | `pos/orders` |
