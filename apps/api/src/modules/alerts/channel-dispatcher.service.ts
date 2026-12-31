@@ -1,26 +1,26 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { AlertChannel } from '@prisma/client';
+import { OutboxService } from '../outbox/outbox.service';
+import { refusesAmount } from '../outbox/mail-sender';
 
 /**
  * Channel Dispatcher
  *
- * Provider-agnostic abstraction over EMAIL / SMS / SLACK delivery.
- *
- * Live providers are intentionally NOT bundled. The dispatcher reads
- * channel.config + process.env to decide whether a real provider is
- * wired (e.g. SLACK webhook URL); if not, it falls back to a deterministic
- * dev/mock adapter that still returns a result so the AlertDelivery row
- * is recorded faithfully.
- *
- * Failures are classified into RETRYABLE (network / 5xx) vs
- * NON_RETRYABLE (bad config / 4xx). The caller (AlertsService) is
- * responsible for persisting the result and deciding whether to schedule
- * a retry.
+ * T17 part 3: the alert and digest channels (EMAIL / SMS / SLACK) hand their message to the
+ * outbox. Before T17 the adapters here wrote a log line and answered "sent": nothing ever left,
+ * and those deliveries are marked NEVER_SENT (migration 20261231120100). Now:
+ *  - `dispatch` checks the channel (active, an address it can use) and says where it would go;
+ *    it sends nothing and never answers "sent".
+ *  - `hand` writes the outbox message for a delivery, in the caller's transaction, and ties the
+ *    delivery to it. The outbox marks the delivery SENT only when the provider answers with its
+ *    id; SMS and Slack have no sender yet, so their messages wait, saying "No sender is set".
+ *  - A message carries no amount and no guest name: it names the kind and asks the reader to
+ *    open Nimbus (the summary with its figures stays on the delivery's payload, inside Nimbus).
  */
 
 export type DispatchOutcome =
-    | { ok: true; sentAt: Date; mode: 'live' | 'mock'; providerRef?: string | null }
-    | { ok: false; retryable: boolean; failureReason: string; error: string; mode: 'live' | 'mock' };
+    | { ok: true; queued: true; to: string; mode: 'outbox' }
+    | { ok: false; retryable: boolean; failureReason: string; error: string; mode: 'outbox' };
 
 export interface DispatchPayload {
     title: string;
@@ -30,21 +30,21 @@ export interface DispatchPayload {
     context?: Record<string, unknown>;
 }
 
+type Channel = Pick<AlertChannel, 'id' | 'code' | 'type' | 'config' | 'status'>;
+
+const plain = (s: string) => s.replace(/^DIGEST:/, '').replace(/[_:]+/g, ' ').toLowerCase().trim();
+
 @Injectable()
 export class ChannelDispatcherService {
-    private readonly logger = new Logger(ChannelDispatcherService.name);
+    constructor(private readonly outbox: OutboxService) {}
 
     /**
-     * Dispatch a payload through the given channel. Returns a structured
-     * outcome. Never throws — caller persists the result regardless.
-     *
-     * If `forceFailure` is true, the dispatcher emits a deterministic
-     * RETRYABLE failure (used by `POST /alerts/test` to exercise the
-     * retry path).
+     * Checks the channel and finds its address. Never throws. `forceFailure` gives a
+     * deterministic retryable failure (POST /alerts/test exercises the retry path with it).
      */
     async dispatch(
-        channel: Pick<AlertChannel, 'id' | 'code' | 'type' | 'config' | 'status'>,
-        payload: DispatchPayload,
+        channel: Channel,
+        _payload: DispatchPayload,
         opts: { forceFailure?: boolean } = {},
     ): Promise<DispatchOutcome> {
         if (channel.status !== 'ACTIVE') {
@@ -53,121 +53,92 @@ export class ChannelDispatcherService {
                 retryable: false,
                 failureReason: 'CHANNEL_DISABLED',
                 error: `Channel ${channel.code} is not ACTIVE`,
-                mode: 'mock',
+                mode: 'outbox',
             };
         }
-
         if (opts.forceFailure) {
             return {
                 ok: false,
                 retryable: true,
                 failureReason: 'FORCED_TEST_FAILURE',
                 error: 'Forced failure requested by test alert dispatcher',
-                mode: 'mock',
+                mode: 'outbox',
             };
         }
+        const to = this.addressOf(channel);
+        if (!to) {
+            const what =
+                channel.type === 'EMAIL'
+                    ? 'Email channel requires a valid `to` address in config'
+                    : channel.type === 'SMS'
+                        ? 'SMS channel requires a valid `to` phone in config'
+                        : `Unsupported channel type ${channel.type}`;
+            return {
+                ok: false,
+                retryable: false,
+                failureReason:
+                    channel.type === 'EMAIL' || channel.type === 'SMS' ? 'BAD_RECIPIENT' : 'UNSUPPORTED_CHANNEL_TYPE',
+                error: what,
+                mode: 'outbox',
+            };
+        }
+        return { ok: true, queued: true, to, mode: 'outbox' };
+    }
 
+    /** Where a channel's message goes, or null when its config has no usable address. */
+    addressOf(channel: Channel): string | null {
         const cfg = (channel.config as Record<string, unknown> | null) ?? {};
-
         switch (channel.type) {
-            case 'EMAIL':
-                return this.dispatchEmail(channel.code, cfg, payload);
-            case 'SMS':
-                return this.dispatchSms(channel.code, cfg, payload);
+            case 'EMAIL': {
+                const to = (cfg.to as string) || (cfg.recipient as string) || '';
+                return to.includes('@') ? to : null;
+            }
+            case 'SMS': {
+                const to = ((cfg.to as string) || (cfg.phone as string) || '').replace(/\s+/g, '');
+                return /^\+?\d{6,15}$/.test(to) ? to : null;
+            }
             case 'SLACK':
-                return this.dispatchSlack(channel.code, cfg, payload);
+                // The webhook stays in the channel's config; the message names the channel only.
+                return `slack:${channel.code}`;
             default:
-                return {
-                    ok: false,
-                    retryable: false,
-                    failureReason: 'UNSUPPORTED_CHANNEL_TYPE',
-                    error: `Unsupported channel type ${channel.type}`,
-                    mode: 'mock',
-                };
+                return null;
         }
     }
 
-    // ──────────────────────────────────────────────────────────────────
-    // Adapters — dev/mock by default. They log a deterministic line so
-    // local development can grep for outbound traffic. A real provider
-    // can be swapped in later by reading process.env credentials.
-    // ──────────────────────────────────────────────────────────────────
-
-    private async dispatchEmail(
-        code: string,
-        cfg: Record<string, unknown>,
+    /**
+     * Writes the outbox message of one delivery (one try of it: `attempt`), in `db`, and ties the
+     * delivery to it. The text names the kind, never an amount.
+     */
+    async hand(
+        db: any,
+        delivery: { id: string; orgId: string },
+        channel: Channel,
         payload: DispatchPayload,
-    ): Promise<DispatchOutcome> {
-        const to = (cfg.to as string) || (cfg.recipient as string) || '';
-        if (!to || !to.includes('@')) {
-            return {
-                ok: false,
-                retryable: false,
-                failureReason: 'BAD_RECIPIENT',
-                error: 'Email channel requires a valid `to` address in config',
-                mode: 'mock',
-            };
-        }
-        // Live provider stub: only wire if env is fully configured.
-        const live = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-        this.logger.log(
-            `[alert.email${live ? '.live' : '.mock'}] channel=${code} to=${to} sev=${payload.severity} type=${payload.alertType} title="${payload.title}"`,
-        );
-        return { ok: true, sentAt: new Date(), mode: live ? 'live' : 'mock', providerRef: null };
-    }
-
-    private async dispatchSms(
-        code: string,
-        cfg: Record<string, unknown>,
-        payload: DispatchPayload,
-    ): Promise<DispatchOutcome> {
-        const to = (cfg.to as string) || (cfg.phone as string) || '';
-        if (!to || !/^\+?\d{6,15}$/.test(to.replace(/\s+/g, ''))) {
-            return {
-                ok: false,
-                retryable: false,
-                failureReason: 'BAD_RECIPIENT',
-                error: 'SMS channel requires a valid `to` phone in config',
-                mode: 'mock',
-            };
-        }
-        const live = Boolean(process.env.SMS_PROVIDER_API_KEY);
-        this.logger.log(
-            `[alert.sms${live ? '.live' : '.mock'}] channel=${code} to=${to} sev=${payload.severity} type=${payload.alertType}`,
-        );
-        return { ok: true, sentAt: new Date(), mode: live ? 'live' : 'mock', providerRef: null };
-    }
-
-    private async dispatchSlack(
-        code: string,
-        cfg: Record<string, unknown>,
-        payload: DispatchPayload,
-    ): Promise<DispatchOutcome> {
-        const webhookUrl = (cfg.webhookUrl as string) || process.env.SLACK_WEBHOOK_URL || '';
-        if (!webhookUrl) {
-            // Dev/mock: still considered a successful mock delivery so
-            // local seeds and tests do not need a real Slack workspace.
-            this.logger.log(
-                `[alert.slack.mock] channel=${code} sev=${payload.severity} type=${payload.alertType} title="${payload.title}"`,
-            );
-            return { ok: true, sentAt: new Date(), mode: 'mock', providerRef: null };
-        }
-        try {
-            // Real implementation would POST to webhookUrl. We avoid
-            // network calls in the v1 dispatcher to keep tests hermetic.
-            this.logger.log(
-                `[alert.slack.live-deferred] channel=${code} url=${webhookUrl.slice(0, 40)}... title="${payload.title}"`,
-            );
-            return { ok: true, sentAt: new Date(), mode: 'live', providerRef: null };
-        } catch (e) {
-            const msg = e instanceof Error ? e.message : String(e);
-            return {
-                ok: false,
-                retryable: true,
-                failureReason: 'SLACK_DISPATCH_ERROR',
-                error: msg,
-                mode: 'live',
-            };
-        }
+        attempt = 1,
+        branchId: string | null = null,
+    ) {
+        const to = this.addressOf(channel);
+        if (!to) return null;
+        const digest = payload.alertType.startsWith('DIGEST');
+        const title = refusesAmount(payload.title) ? '' : payload.title.replace(/^Digest:\s*/, '');
+        const subject = digest
+            ? `Your Nimbus digest${title ? `: ${title}` : ''} is ready`
+            : `Nimbus: ${plain(payload.alertType)} (${payload.severity.toLowerCase()})`;
+        const body = digest
+            ? `Your digest${title ? ` "${title}"` : ''} is ready in Nimbus. Open Nimbus to read it.`
+            : `An alert waits for you in Nimbus: ${plain(payload.alertType)}, ${payload.severity.toLowerCase()}. Open Nimbus to see it.`;
+        const m = await this.outbox.write(db, {
+            orgId: delivery.orgId,
+            branchId,
+            channel: channel.type as 'EMAIL' | 'SMS' | 'SLACK',
+            kind: digest ? 'DIGEST' : 'ALERT',
+            to,
+            subject,
+            body,
+            key: `delivery:${delivery.id}:${attempt}`,
+            source: { type: 'AlertDelivery', id: delivery.id },
+        });
+        await db.alertDelivery.update({ where: { id: delivery.id }, data: { outboxMessageId: m.id } });
+        return m;
     }
 }

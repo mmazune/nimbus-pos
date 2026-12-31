@@ -14,7 +14,7 @@ import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { LedgerService } from './ledger.service';
-import { BooksJournalsService } from '../books/books-journals.service';
+import { BooksJournalsService, whoOf } from '../books/books-journals.service';
 import { PAY_RIGHT } from '../books/books-read.service';
 import {
   CreateJournalEntryDto,
@@ -42,11 +42,11 @@ export class LedgerController {
   @Permissions('pos:accounting:journals:create')
   async createJournal(
     @Body() dto: CreateJournalEntryDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; permissions?: string[] },
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
-    return this.journals.write(user.id, ctx, dto as any);
+    return this.journals.write(user.id, ctx, dto as any, whoOf(user));
   }
 
   @Get('journals')
@@ -94,12 +94,12 @@ export class LedgerController {
   async reverseJournal(
     @Param('id') id: string,
     @Body() dto: ReverseJournalDto,
-    @CurrentUser() user: { id: string },
+    @CurrentUser() user: { id: string; permissions?: string[] },
     @Req() req: Request,
   ) {
     const ctx = (req as any).branchContext;
     // L1 part 4: a second entry that points at the first; the first never changes.
-    return this.journals.reverse(user.id, ctx, id, { reason: dto.reason, date: dto.date });
+    return this.journals.reverse(user.id, ctx, id, { reason: dto.reason, date: dto.date }, whoOf(user));
   }
 
   // ── Posting Engine ──

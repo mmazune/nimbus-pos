@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Req, Sse, UseGuards, Body, MessageEvent } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Req,
+  Sse,
+  UseGuards,
+  Body,
+  MessageEvent,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { Observable, interval, switchMap, startWith } from 'rxjs';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -24,9 +35,12 @@ export class DashboardsController {
   @UseGuards(PermissionGuard, BranchContextGuard)
   @Permissions('pos:dash:owner:read')
   @RequireBranchContext()
-  async getOwnerDashboard(@Req() req: Request) {
+  async getOwnerDashboard(@Req() req: Request, @Query('day') day?: string) {
     const ctx = (req as any).branchContext;
-    return this.dashboards.getOwnerDashboard(ctx.organizationId, ctx.branchId);
+    // T17: `?day=YYYY-MM-DD` reads the owner's home for a past business day (its month so far to that day).
+    if (day != null && !/^\d{4}-\d{2}-\d{2}$/.test(day))
+      throw new BadRequestException('day is YYYY-MM-DD');
+    return this.dashboards.getOwnerDashboard(ctx.organizationId, ctx.branchId, day);
   }
 
   // ── Manager Dashboard ──

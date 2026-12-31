@@ -4,6 +4,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
 import { businessDayOf } from '../approval-requests/business-day';
 import { CostService } from './cost.service';
+import { MeasuresService } from '../../measures/measures.service';
 
 type Ctx = { organizationId: string; branchId: string };
 type Row = Record<string, string | number | null>;
@@ -24,8 +25,6 @@ export interface ReportAnswer {
 }
 
 const KAMPALA_MS = 3 * 3600_000;
-/** Money taken, in every report: a payment later refunded was still taken. */
-const TAKEN_STATUSES: ('COMPLETED' | 'REFUNDED')[] = ['COMPLETED', 'REFUNDED'];
 /**
  * Waste is WASTE and REMAKE as before, plus stock lost between stores (a MISSING movement
  * with reason TRANSIT_LOSS). A MISSING take-out by hand stays out, as it was before T15: it opens
@@ -37,6 +36,7 @@ const WASTE_WHERE: Prisma.StockMovementWhereInput[] = [
 ];
 const money = (d: Decimal | number | string | null | undefined) =>
   new Decimal(d ?? 0).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
+// register-exempt: the helper itself; every use of it is checked on its own line
 const sum = (xs: (Decimal | number | string | null | undefined)[]) =>
   xs.reduce<Decimal>((s, x) => s.add(new Decimal(x ?? 0)), new Decimal(0));
 /** part of whole as a percentage with two places, '0.00' when there is no whole (counts, not money). */
@@ -309,6 +309,7 @@ export class ReportBookService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cost: CostService,
+    private readonly measures: MeasuresService,
   ) {}
 
   list() {
@@ -362,6 +363,8 @@ export class ReportBookService {
     const w = await this.window(ctx, q.from, q.to);
     const range = { gte: w.start, lt: w.end };
     const b = { branchId: ctx.branchId };
+    /** T17 part 6: the register's filters for this report's days. */
+    const f = { from: w.from, to: w.to, branchIds: [ctx.branchId] };
     const notes: string[] = [];
     let columns: string[] = [];
     let rows: Row[] = [];
@@ -369,7 +372,7 @@ export class ReportBookService {
 
     switch (key) {
       case 'day': {
-        const d = await this.dayFigures(ctx, w.start, w.end);
+        const d = await this.dayFigures(ctx, w);
         columns = ['figure', 'value'];
         rows = Object.entries(d).map(([figure, value]) => ({ figure, value }));
         totals = d;
@@ -377,7 +380,15 @@ export class ReportBookService {
       }
       case 'till': {
         const tills = await this.prisma.tillSession.findMany({
-          where: { ...b, openedAt: range },
+          // T17: the tills closed in these days (as the register's money.till_diff), and those still open
+          where: {
+            ...b,
+            OR: [
+              { status: { not: 'OPEN' }, closedAt: range },
+              { status: { not: 'OPEN' }, closedAt: null, reconciledAt: range },
+              { status: 'OPEN', openedAt: range },
+            ],
+          },
           include: { cashMovements: true },
           orderBy: { openedAt: 'asc' },
         });
@@ -404,9 +415,11 @@ export class ReportBookService {
           openedAt: t.openedAt.toISOString(),
           status: t.status,
           float: money(t.openingFloat),
+          // register-exempt: one till's own movements on its own row (T17-D31: no measure keeps one till)
           cashIn: money(
             sum(t.cashMovements.filter((m) => m.type === 'PAID_IN').map((m) => m.amount)),
           ),
+          // register-exempt: one till's own movements on its own row (T17-D31)
           paidOut: money(
             sum(
               t.cashMovements
@@ -414,6 +427,7 @@ export class ReportBookService {
                 .map((m) => m.amount),
             ),
           ),
+          // register-exempt: one till's own movements on its own row (T17-D31)
           dropped: money(
             sum(
               t.cashMovements
@@ -427,186 +441,187 @@ export class ReportBookService {
           signedOffById: t.varianceSignedOffById,
           noSaleOpenings: noSale.filter((a) => a.entityId === t.id).length,
         }));
-        totals = {
-          tills: rows.length,
-          difference: money(sum(rows.map((r) => r.difference as string))),
-        };
+        // T17 part 6: the total is the register's (money.till_diff, tills closed in the days).
+        const td = await this.measures.values(ctx, ['money.till_diff'], f);
+        totals = { tills: rows.length, difference: money(td['money.till_diff']) };
         break;
       }
       case 'sales-by-item':
       case 'sales-by-hour': {
-        const lines = await this.prisma.orderItem.findMany({
-          where: { sentAt: range, voidedAt: null, order: { ...b, status: { not: 'VOIDED' } } },
-          include: { menuItem: { select: { name: true, category: { select: { name: true } } } } },
-        });
-        const groups = new Map<string, { qty: number; value: Decimal; group?: string }>();
-        for (const l of lines) {
-          const k =
-            key === 'sales-by-item'
-              ? l.menuItem.name
-              : String(new Date(l.sentAt!.getTime() + KAMPALA_MS).getUTCHours()).padStart(2, '0') +
-                ':00';
-          const g = groups.get(k) ?? {
-            qty: 0,
-            value: new Decimal(0),
-            group: l.menuItem.category?.name,
-          };
-          g.qty += l.quantity;
-          g.value = g.value.add(l.subtotal);
-          groups.set(k, g);
-        }
+        // T17 part 6: rows and total are the register's: `sales.gross` (before VAT and discounts)
+        // and `menu.units`, split by item or by the hour of Send, by business day.
+        const by = key === 'sales-by-item' ? 'item' : 'hour';
+        const [value, qty, tot] = await Promise.all([
+          this.measures.split(ctx, 'sales.gross', f, by),
+          this.measures.split(ctx, 'menu.units', f, by),
+          this.measures.values(ctx, ['sales.gross', 'menu.units'], f),
+        ]);
+        const keys = [...new Set([...value.keys(), ...qty.keys()])];
+        const items =
+          by === 'item'
+            ? await this.prisma.menuItem.findMany({
+                where: { id: { in: keys } },
+                select: { id: true, name: true, category: { select: { name: true } } },
+              })
+            : [];
+        const named = new Map(items.map((i) => [i.id, i]));
         columns =
-          key === 'sales-by-item'
-            ? ['item', 'group', 'quantity', 'value']
-            : ['hour', 'quantity', 'value'];
-        rows = [...groups.entries()]
+          by === 'item' ? ['item', 'group', 'quantity', 'value'] : ['hour', 'quantity', 'value'];
+        rows = keys
+          .map((k): Row => {
+            const v = money(value.get(k));
+            const n = Number(qty.get(k) ?? 0);
+            return by === 'item'
+              ? {
+                  item: named.get(k)?.name ?? k,
+                  group: named.get(k)?.category?.name ?? null,
+                  quantity: n,
+                  value: v,
+                }
+              : { hour: `${k.padStart(2, '0')}:00`, quantity: n, value: v };
+          })
           .sort((a, b2) =>
-            key === 'sales-by-item' ? b2[1].value.cmp(a[1].value) : a[0].localeCompare(b2[0]),
-          )
-          .map(
-            ([k, g]): Row =>
-              key === 'sales-by-item'
-                ? { item: k, group: g.group ?? null, quantity: g.qty, value: money(g.value) }
-                : { hour: k, quantity: g.qty, value: money(g.value) },
+            by === 'item'
+              ? new Decimal(b2.value as string).cmp(new Decimal(a.value as string))
+              : String(a.hour).localeCompare(String(b2.hour)),
           );
-        totals = {
-          quantity: lines.reduce((s, l) => s + l.quantity, 0),
-          value: money(sum(lines.map((l) => l.subtotal))),
-        };
-        notes.push('Sent lines, not voided, at their line price (before bill-level discounts).');
+        totals = { quantity: Number(tot['menu.units'] ?? 0), value: money(tot['sales.gross']) };
+        notes.push(
+          'Sent lines of closed bills, not voided, before VAT and before discounts (the register: sales.gross).',
+        );
         break;
       }
       case 'sales-by-waiter': {
-        // "taken" means one thing in every report: payments COMPLETED or REFUNDED in the
-        // range (TAKEN_STATUSES), whatever became of the bill afterwards, as the day's paidTotal
-        // and payments-by-method's taken count it. Refunds made in the range are their own
-        // column, and net = value − refunded.
-        const orders = await this.prisma.order.findMany({
+        // T17 part 6 (T17-D31): by the person who sent the lines, from the register. Value is what
+        // their lines brought in, VAT in (`sales.lines_charged`); bills are the closed bills they
+        // opened (`sales.bills`); refunded are refunds on their bills. The register keeps refunds
+        // by who gave them, not by whose bill, so that one column is added up here, by bill.
+        const [value, bills, tot] = await Promise.all([
+          this.measures.split(ctx, 'sales.lines_charged', f, 'person'),
+          this.measures.split(ctx, 'sales.bills', f, 'person'),
+          this.measures.values(ctx, ['sales.lines_charged', 'sales.bills', 'loss.refunds'], f),
+        ]);
+        const refundRows = (await this.measures.rowsFor(ctx, 'loss.refunds', f, { limit: 5000 }))
+          .rows;
+        const owners = await this.prisma.order.findMany({
+          where: {
+            id: {
+              in: [...new Set(refundRows.map((r) => r.billId).filter((x): x is string => !!x))],
+            },
+          },
+          select: { id: true, userId: true },
+        });
+        const ownerOf = new Map(owners.map((o) => [o.id, o.userId]));
+        const refunded = new Map<string, Decimal>();
+        for (const r of refundRows) {
+          const who = ownerOf.get(r.billId ?? '') ?? '';
+          // register-exempt: refunds on a waiter's own bills, a cut the register does not keep (T17-D31)
+          refunded.set(who, (refunded.get(who) ?? new Decimal(0)).add(new Decimal(r.value ?? 0)));
+        }
+        const people = [...new Set([...value.keys(), ...bills.keys(), ...refunded.keys()])].filter(
+          Boolean,
+        );
+        const users = await this.prisma.user.findMany({
+          where: { id: { in: people } },
+          select: { id: true, firstName: true, lastName: true },
+        });
+        const nameOf = new Map(
+          users.map((u) => [u.id, `${u.firstName} ${u.lastName?.[0] ?? ''}.`.trim()]),
+        );
+        const tables = await this.prisma.order.groupBy({
+          by: ['userId', 'tableId'],
           where: {
             ...b,
-            payments: { some: { status: { in: TAKEN_STATUSES }, createdAt: range } },
-          },
-          include: {
-            user: { select: { firstName: true, lastName: true } },
-            // What was paid in this range, not the whole bill in every range
-            // that holds one of its payments.
-            payments: {
-              where: { status: { in: TAKEN_STATUSES }, createdAt: range },
-              select: { amount: true },
-            },
-            refunds: {
-              where: { status: 'COMPLETED', createdAt: range },
-              select: { amount: true },
-            },
+            tradingDay: { gte: w.from, lte: w.to },
+            status: 'CLOSED',
+            userId: { in: people },
           },
         });
-        const by = new Map<
-          string,
-          { name: string; bills: number; tables: Set<string>; value: Decimal; refunded: Decimal }
-        >();
-        for (const o of orders) {
-          const g = by.get(o.userId) ?? {
-            name: `${o.user.firstName} ${o.user.lastName?.[0] ?? ''}.`.trim(),
-            bills: 0,
-            tables: new Set(),
-            value: new Decimal(0),
-            refunded: new Decimal(0),
-          };
-          g.bills++;
-          if (o.tableId) g.tables.add(o.tableId);
-          g.value = g.value.add(sum(o.payments.map((p) => p.amount)));
-          g.refunded = g.refunded.add(sum(o.refunds.map((r) => r.amount)));
-          by.set(o.userId, g);
-        }
         columns = ['waiter', 'bills', 'tables', 'value', 'averageBill', 'refunded', 'net'];
-        rows = [...by.entries()].map(([, g]) => ({
-          waiter: g.name,
-          bills: g.bills,
-          tables: g.tables.size,
-          value: money(g.value),
-          averageBill: money(g.value.div(g.bills)),
-          refunded: money(g.refunded),
-          net: money(g.value.sub(g.refunded)),
-        }));
-        const value = sum(orders.flatMap((o) => o.payments.map((p) => p.amount)));
-        const refunded = sum(orders.flatMap((o) => o.refunds.map((r) => r.amount)));
+        rows = people.map((p) => {
+          const v = value.get(p) ?? new Decimal(0);
+          const n = Number(bills.get(p) ?? 0);
+          const back = refunded.get(p) ?? new Decimal(0);
+          return {
+            waiter: nameOf.get(p) ?? p,
+            bills: n,
+            tables: tables.filter((t) => t.userId === p && t.tableId).length,
+            value: money(v),
+            averageBill: n ? money(v.div(n)) : null,
+            refunded: money(back),
+            net: money(v.sub(back)),
+          };
+        });
+        const tv = tot['sales.lines_charged'] ?? new Decimal(0);
+        const tr = tot['loss.refunds'] ?? new Decimal(0);
         totals = {
-          bills: orders.length,
-          value: money(value),
-          refunded: money(refunded),
-          net: money(value.sub(refunded)),
+          bills: Number(tot['sales.bills'] ?? 0),
+          value: money(tv),
+          refunded: money(tr),
+          net: money(tv.sub(tr)),
         };
         notes.push(
-          "Value is what was taken in the range (the day report's paidTotal); refunds made in the range are apart, and net is value less refunds.",
+          'Value is what each waiter’s lines brought in, VAT in, by business day; refunded is refunds on their bills; net is value less refunded (the register: sales.lines_charged, loss.refunds).',
         );
         break;
       }
       case 'payments-by-method': {
-        const pays = await this.prisma.payment.findMany({ where: { ...b, createdAt: range } });
-        const by = new Map<string, { n: number; value: Decimal }>();
-        for (const p of pays) {
-          const k = `${p.method}|${p.status}`;
-          const g = by.get(k) ?? { n: 0, value: new Decimal(0) };
-          g.n++;
-          g.value = g.value.add(p.amount);
-          by.set(k, g);
-        }
-        columns = ['method', 'status', 'count', 'value'];
-        rows = [...by.entries()].sort().map(([k, g]) => {
-          const [method, status] = k.split('|');
-          return { method, status, count: g.n, value: money(g.value) };
-        });
-        totals = {
-          completed: money(sum(pays.filter((p) => p.status === 'COMPLETED').map((p) => p.amount))),
-          // T13 (RT9 F18, additive): everything taken in the range, as the day report's
-          // paidTotal counts it (a payment later refunded was still taken; refunds are apart).
-          taken: money(
-            sum(
-              pays
-                .filter((p) => (TAKEN_STATUSES as string[]).includes(p.status))
-                .map((p) => p.amount),
-            ),
-          ),
+        // T17 part 6: rows and totals are the register's, split by method and state.
+        // The register's method key is METHOD:VERIFICATION:STATUS; report 4 shows method and state,
+        // and the register itself folds the verification away (`keyOf`).
+        const keyOf = (k: string) => {
+          const p = k.split(':');
+          return `${p[0]}|${p[p.length - 1]}`;
         };
+        const [value, count, tot] = await Promise.all([
+          this.measures.split(ctx, 'money.payments', f, 'method', { keyOf }),
+          this.measures.split(ctx, 'money.payments_n', f, 'method', { keyOf }),
+          this.measures.values(ctx, ['money.completed', 'money.taken'], f),
+        ]);
+        columns = ['method', 'status', 'count', 'value'];
+        rows = [...value.keys()].sort().map((k) => {
+          const [method, status] = k.split('|');
+          return { method, status, count: Number(count.get(k) ?? 0), value: money(value.get(k)) };
+        });
+        totals = { completed: money(tot['money.completed']), taken: money(tot['money.taken']) };
         break;
       }
       case 'voids': {
-        const lines = await this.prisma.orderItem.findMany({
-          where: { voidedAt: range, order: b },
-          include: { menuItem: { select: { name: true } } },
-          orderBy: { voidedAt: 'asc' },
+        // T17 part 6: the rows are the register's own (`loss.void_value`: every sent line taken off,
+        // one by one or with its whole bill, by business day), and so is the total.
+        const [answer, tot] = await Promise.all([
+          this.measures.rowsFor(ctx, 'loss.void_value', f, { limit: 5000 }),
+          this.measures.values(ctx, ['loss.void_value', 'loss.void_lines'], f),
+        ]);
+        const items = await this.prisma.orderItem.findMany({
+          where: { id: { in: answer.rows.map((r) => r.id) } },
+          select: {
+            id: true,
+            quantity: true,
+            voidReason: true,
+            voidNote: true,
+            voidedAt: true,
+            wasMade: true,
+            menuItem: { select: { name: true } },
+          },
         });
-        // A whole bill voided after sending voids its live sent lines too (the
-        // void marks only the order): they are listed at the order's void time.
-        const voidedOrders = await this.prisma.auditLog.findMany({
+        const item = new Map(items.map((i) => [i.id, i]));
+        // A whole bill voided after sending: its reason is on the bill's trail line.
+        const whole = await this.prisma.auditLog.findMany({
           where: {
             action: 'ORDER_VOIDED',
-            createdAt: range,
-            metadata: { path: ['branchId'], equals: ctx.branchId },
-          },
-          select: { entityId: true, createdAt: true, actorUserId: true, metadata: true },
-        });
-        if (voidedOrders.length > 0) {
-          const whole = await this.prisma.orderItem.findMany({
-            where: {
-              orderId: { in: voidedOrders.map((v) => v.entityId!).filter(Boolean) },
-              voidedAt: null,
-              sentAt: { not: null },
+            entityId: {
+              in: [...new Set(answer.rows.map((r) => r.billId).filter((x): x is string => !!x))],
             },
-            include: { menuItem: { select: { name: true } } },
-          });
-          const at = new Map(voidedOrders.map((v) => [v.entityId, v]));
-          for (const l of whole) {
-            const v = at.get(l.orderId)!;
-            lines.push({
-              ...l,
-              voidedAt: v.createdAt,
-              voidedById: v.actorUserId,
-              voidReason: ((v.metadata ?? {}) as { reason?: string }).reason ?? 'ORDER_VOIDED',
-              voidNote: 'whole bill voided',
-            } as (typeof lines)[number]);
-          }
-        }
+          },
+          select: { entityId: true, metadata: true },
+        });
+        const wholeWhy = new Map(
+          whole.map((a) => [
+            a.entityId,
+            ((a.metadata ?? {}) as { reason?: string }).reason ?? 'ORDER_VOIDED',
+          ]),
+        );
         columns = [
           'at',
           'item',
@@ -618,18 +633,25 @@ export class ReportBookService {
           'byUserId',
           'orderId',
         ];
-        rows = lines.map((l) => ({
-          at: l.voidedAt!.toISOString(),
-          item: l.menuItem.name,
-          quantity: l.quantity,
-          value: money(l.subtotal),
-          reason: l.voidReason,
-          note: l.voidNote,
-          made: l.wasMade === null ? null : l.wasMade ? 'yes' : 'no',
-          byUserId: l.voidedById,
-          orderId: l.orderId,
-        }));
-        totals = { lines: rows.length, value: money(sum(lines.map((l) => l.subtotal))) };
+        rows = answer.rows.map((r) => {
+          const l = item.get(r.id);
+          const byBill = !l?.voidedAt;
+          return {
+            at: r.at,
+            item: l?.menuItem.name ?? r.itemId,
+            quantity: l?.quantity ?? null,
+            value: r.value,
+            reason: byBill ? (wholeWhy.get(r.billId) ?? 'ORDER_VOIDED') : (l?.voidReason ?? null),
+            note: byBill ? 'whole bill voided' : (l?.voidNote ?? null),
+            made: l?.wasMade == null ? null : l.wasMade ? 'yes' : 'no',
+            byUserId: r.personId || null,
+            orderId: r.billId,
+          };
+        });
+        totals = {
+          lines: Number(tot['loss.void_lines'] ?? 0),
+          value: money(tot['loss.void_value']),
+        };
         break;
       }
       case 'discounts': {
@@ -694,7 +716,14 @@ export class ReportBookService {
       }
       case 'refunds': {
         const rs = await this.prisma.refund.findMany({
-          where: { ...b, createdAt: range },
+          // T17: a completed refund belongs to the day it was completed (as the register's loss.refunds)
+          where: {
+            ...b,
+            OR: [
+              { status: 'COMPLETED', completedAt: range },
+              { status: { not: 'COMPLETED' }, createdAt: range },
+            ],
+          },
           orderBy: { createdAt: 'asc' },
         });
         columns = [
@@ -718,7 +747,7 @@ export class ReportBookService {
           paymentId: r.paymentId,
         }));
         totals = {
-          refunded: money(sum(rs.filter((r) => r.status === 'COMPLETED').map((r) => r.amount))),
+          refunded: money((await this.measures.values(ctx, ['loss.refunds'], f))['loss.refunds']),
         };
         notes.push(
           'Reopened bills: there is no reopen action yet (07, Sensitive actions); none can appear.',
@@ -959,7 +988,8 @@ export class ReportBookService {
         totals =
           key === 'to-buy'
             ? { lines: rows.length }
-            : { value: money(sum(rows.map((r) => r.value as string))) };
+            : // register-exempt: a buying list for procurement, priced at cost; no page figure (T17-D31)
+              { value: money(sum(rows.map((r) => r.value as string))) };
         notes.push(
           'Amounts are whole base units (grams, millilitres, thousandths of a piece). On hand is now, not at the end of the range.',
         );
@@ -1056,6 +1086,7 @@ export class ReportBookService {
             'The sales a waste would have made are left out: no price per stock item exists to say it.',
           );
         }
+        // register-exempt: staff meals at cost, its own list; no register measure yet (T17-D31)
         totals = { rows: rows.length, value: money(sum(rows.map((r) => r.value as string))) };
         break;
       }
@@ -1092,6 +1123,7 @@ export class ReportBookService {
             r.receivedAt && r.issuedAt
               ? Math.round((r.receivedAt.getTime() - r.issuedAt.getTime()) / 60000)
               : null,
+          // register-exempt: stock requests short at cost, its own list (T17-D31)
           shortValue: money(sum(r.lines.map((l: any) => l.shortValue))),
         }));
         totals = { requests: rows.length };
@@ -1126,7 +1158,12 @@ export class ReportBookService {
               managerNote: c.managerNote,
             })),
         );
-        totals = { value: money(sum(rows.map((r) => r.value as string))) };
+        // T17 part 6: the total is the register's (stock.count_diff: lines of counts closed in these days)
+        totals = {
+          value: money(
+            (await this.measures.values(ctx, ['stock.count_diff'], f))['stock.count_diff'],
+          ),
+        };
         break;
       }
       case 'used-against-sold': {
@@ -1214,6 +1251,7 @@ export class ReportBookService {
         rows = [...by.entries()].map(([status, n]) => ({ status, bookings: n }));
         totals = {
           bookings: rs.length,
+          // register-exempt: events and reservations are not among the pages of T17 part 6 (T17-D31)
           deposits: money(sum(rs.flatMap((r: any) => r.deposits.map((d: any) => d.amount)))),
         };
         break;
@@ -1235,12 +1273,14 @@ export class ReportBookService {
           sold: e.soldCount,
           checkedIn: e.checkedInCount,
         }));
+        // register-exempt: a head count, not money (T17-D31)
         const capacity = evs.reduce((s, e) => s + e.capacity, 0);
         const sold = evs.reduce((s, e) => s + e.soldCount, 0);
         totals = {
           events: rows.length,
           capacity,
           sold,
+          // register-exempt: a head count, not money (T17-D31)
           checkedIn: evs.reduce((s, e) => s + e.checkedInCount, 0),
           utilizationPercent: percent(sold, capacity),
         };
@@ -1281,7 +1321,9 @@ export class ReportBookService {
         }));
         totals = {
           bookings: rows.length,
+          // register-exempt: a head count, not money (T17-D31)
           quantity: bks.reduce((s, x) => s + x.quantity, 0),
+          // register-exempt: events and reservations are not among the pages of T17 part 6 (T17-D31)
           value: money(sum(bks.map((x) => x.subtotal))),
           deposit: money(sum(bks.map((x) => x.depositAmount))),
         };
@@ -1343,10 +1385,12 @@ export class ReportBookService {
         const statuses = [...new Set(ds.map((d) => d.status))].sort();
         totals = {
           deposits: rows.length,
+          // register-exempt: events and reservations are not among the pages of T17 part 6 (T17-D31)
           amount: money(sum(ds.map((d) => d.amount))),
           ...Object.fromEntries(
             statuses.map((s) => [
               s,
+              // register-exempt: events and reservations are not among the pages of T17 part 6 (T17-D31)
               money(sum(ds.filter((d) => d.status === s).map((d) => d.amount))),
             ]),
           ),
@@ -1366,6 +1410,7 @@ export class ReportBookService {
           reservationAt: r.reservationAt.toISOString(),
           noShowAt: r.noShowAt ? r.noShowAt.toISOString() : null,
           partySize: r.partySize,
+          // register-exempt: events and reservations are not among the pages of T17 part 6 (T17-D31)
           deposit: money(sum(r.deposits.map((d) => d.amount))),
         }));
         const [cancelled, made] = await Promise.all([
@@ -1376,7 +1421,9 @@ export class ReportBookService {
         ]);
         totals = {
           noShows: rows.length,
+          // register-exempt: a head count, not money (T17-D31)
           guests: ns.reduce((s, r) => s + r.partySize, 0),
+          // register-exempt: events and reservations are not among the pages of T17 part 6 (T17-D31)
           deposit: money(sum(ns.flatMap((r) => r.deposits.map((d) => d.amount)))),
           cancelledInRange: cancelled,
           bookingsMadeInRange: made,
@@ -1416,81 +1463,79 @@ export class ReportBookService {
     return answer;
   }
 
-  /** Report 1's figures for a window: payments, voids, discounts, refunds, waste, tills. */
+  /**
+   * Report 1's figures for a window of business days: payments, voids, discounts, refunds, waste,
+   * tills. T17 part 6: every money figure is the register's (apps/api/src/measures), so report 1,
+   * day close, the digest and the owner's home give one answer; only counts are made here.
+   */
   async dayFigures(
     ctx: Ctx,
-    start: Date,
-    end: Date,
+    w: { from: string; to: string; start: Date; end: Date },
     db: Prisma.TransactionClient | PrismaService = this.prisma,
   ) {
     const b = { branchId: ctx.branchId };
-    const range = { gte: start, lt: end };
-    const [pays, voids, refunds, waste, tills, discounts, alertsOpen, walkouts] = await Promise.all(
-      [
-        db.payment.findMany({ where: { ...b, createdAt: range } }),
-        db.orderItem.findMany({ where: { voidedAt: range, order: b } }),
-        db.refund.findMany({ where: { ...b, createdAt: range, status: 'COMPLETED' } }),
-        db.stockMovement.findMany({
-          where: { ...b, createdAt: range, OR: WASTE_WHERE },
-        }),
-        db.tillSession.findMany({ where: { ...b, openedAt: range } }),
-        db.discount.findMany({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
-        db.staffAlert.count({ where: { ...b, state: 'OPEN' } }),
-        db.auditLog.findMany({
-          where: {
-            action: 'ORDER_WALKED_OUT',
-            createdAt: range,
-            metadata: { path: ['branchId'], equals: ctx.branchId },
-          },
-        }),
-      ],
-    );
-    // A whole bill voided after sending counts its live sent lines as voided.
-    const voidedOrderIds = (
-      await db.auditLog.findMany({
+    const range = { gte: w.start, lt: w.end };
+    const [v, pending, discounts, alertsOpen, walkouts, tills] = await Promise.all([
+      this.measures.values(
+        ctx,
+        [
+          'money.taken',
+          'money.tips',
+          'money.tips_cash',
+          'money.taken_cash',
+          'money.taken_momo',
+          'money.taken_card',
+          'money.taken_bank',
+          'loss.void_lines',
+          'loss.void_value',
+          'loss.void_value_made',
+          'loss.refunds',
+          'stock.waste_day',
+          'loss.walk_outs',
+          'money.till_diff',
+        ],
+        { from: w.from, to: w.to, branchIds: [ctx.branchId] },
+        { db },
+      ),
+      db.payment.count({ where: { ...b, createdAt: range, status: 'PENDING' } }),
+      db.discount.count({ where: { ...b, createdAt: range, status: 'APPROVED' } }),
+      db.staffAlert.count({ where: { ...b, state: 'OPEN' } }),
+      db.order.count({
         where: {
-          action: 'ORDER_VOIDED',
-          createdAt: range,
-          metadata: { path: ['branchId'], equals: ctx.branchId },
+          ...b,
+          tradingDay: { gte: w.from, lte: w.to },
+          status: 'VOIDED',
+          metadata: { path: ['walkOut'], not: Prisma.AnyNull },
         },
-        select: { entityId: true },
-      })
-    )
-      .map((a) => a.entityId)
-      .filter((x): x is string => !!x);
-    if (voidedOrderIds.length > 0) {
-      voids.push(
-        ...(await db.orderItem.findMany({
-          where: { orderId: { in: voidedOrderIds }, voidedAt: null, sentAt: { not: null } },
-        })),
-      );
-    }
-    // T13 (RT9 F12, additive): tips taken in the window, apart from sales.
-    const tips = await db.tip.findMany({
-      where: { branchId: ctx.branchId, createdAt: range },
-      select: { amount: true, method: true },
-    });
-    const done = pays.filter((p) => (TAKEN_STATUSES as string[]).includes(p.status));
-    const by = (m: string) => money(sum(done.filter((p) => p.method === m).map((p) => p.amount)));
+      }),
+      db.tillSession.count({
+        where: {
+          ...b,
+          status: { not: 'OPEN' },
+          OR: [{ closedAt: range }, { closedAt: null, reconciledAt: range }],
+        },
+      }),
+    ]);
+    const m = (id: string) => money(v[id]);
     return {
-      paidTotal: money(sum(done.map((p) => p.amount))),
-      tips: money(sum(tips.map((t) => t.amount))),
-      tipsCash: money(sum(tips.filter((t) => t.method === 'CASH').map((t) => t.amount))),
-      paidCash: by('CASH'),
-      paidMobileMoney: by('MOMO'),
-      paidCard: by('CARD'),
-      paidBank: by('BANK_TRANSFER'),
-      paymentsPending: pays.filter((p) => p.status === 'PENDING').length,
-      voidLines: voids.length,
-      voidValue: money(sum(voids.map((v) => v.subtotal))),
-      voidValueMade: money(sum(voids.filter((v) => v.wasMade).map((v) => v.subtotal))),
-      discountsApproved: discounts.length,
-      refunded: money(sum(refunds.map((r) => r.amount))),
-      wasteValue: money(sum(waste.map((m) => m.value)).neg()),
-      walkOuts: walkouts.length,
-      walkOutValue: money(sum(walkouts.map((a) => ((a.metadata ?? {}) as any).value ?? 0))),
-      tills: tills.length,
-      tillDifference: money(sum(tills.map((t) => t.variance ?? 0))),
+      paidTotal: m('money.taken'),
+      tips: m('money.tips'),
+      tipsCash: m('money.tips_cash'),
+      paidCash: m('money.taken_cash'),
+      paidMobileMoney: m('money.taken_momo'),
+      paidCard: m('money.taken_card'),
+      paidBank: m('money.taken_bank'),
+      paymentsPending: pending,
+      voidLines: Number(v['loss.void_lines'] ?? 0),
+      voidValue: m('loss.void_value'),
+      voidValueMade: m('loss.void_value_made'),
+      discountsApproved: discounts,
+      refunded: m('loss.refunds'),
+      wasteValue: m('stock.waste_day'),
+      walkOuts: walkouts,
+      walkOutValue: m('loss.walk_outs'),
+      tills,
+      tillDifference: m('money.till_diff'),
       alertsLeftOpen: alertsOpen,
     };
   }

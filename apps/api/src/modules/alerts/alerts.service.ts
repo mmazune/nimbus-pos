@@ -282,12 +282,14 @@ export class AlertsService {
             );
 
             const status = outcome.ok
-                ? 'SENT'
+                ? 'PENDING' // T17 part 3: waits in the outbox; SENT when it leaves
                 : outcome.retryable
                     ? 'RETRY_SCHEDULED'
                     : 'FAILED';
 
-            const delivery = await this.prisma.alertDelivery.create({
+            // T17 part 3: the delivery and its outbox message are written together or not at all.
+            const delivery = await this.prisma.$transaction(async (tx) => {
+              const d = await tx.alertDelivery.create({
                 data: {
                     orgId,
                     ruleId: rule?.id ?? null,
@@ -301,7 +303,7 @@ export class AlertsService {
                     lastError: outcome.ok ? null : outcome.error,
                     failureReason: outcome.ok ? null : outcome.failureReason,
                     dedupeKey,
-                    sentAt: outcome.ok ? outcome.sentAt : null,
+                    sentAt: null, // T17 part 3: set by the outbox when it leaves
                     nextRetryAt:
                         !outcome.ok && outcome.retryable
                             ? new Date(Date.now() + 5 * 60 * 1000)
@@ -309,6 +311,10 @@ export class AlertsService {
                     isTest: true,
                     triggeredById: userId,
                 },
+              });
+              const m = outcome.ok ? await this.dispatcher.hand(tx, d, channel, dispatchPayload, 1, rule?.branchId ?? null) : null;
+              if (m) (d as any).outboxMessageId = m.id;
+              return d;
             });
             results.push(delivery);
         }
@@ -366,18 +372,35 @@ export class AlertsService {
         if (delivery.status === 'SENT') {
             throw new ConflictException('Delivery already SENT');
         }
+        // T17 part 3: a delivery handed to the outbox waits there; a second hand would send twice.
+        // Once the outbox gives up, it is sent again from there (POST /outbox-messages/:id/retry).
+        if (delivery.status === 'PENDING' && delivery.outboxMessageId) {
+            throw new ConflictException(
+                'This message is waiting to leave. Send it again from the messages that never arrived, once it has failed',
+            );
+        }
+        // T17 part 8 (C-28): a delivery has no branch of its own; its rule's branch is written on the
+        // trail (null for a rule of the whole company).
+        const ruleBranchId = delivery.ruleId
+            ? ((
+                  await this.prisma.alertRule.findUnique({
+                      where: { id: delivery.ruleId },
+                      select: { branchId: true },
+                  })
+              )?.branchId ?? null)
+            : null;
         if (delivery.attemptCount >= delivery.maxAttempts) {
             const exhausted = await this.prisma.alertDelivery.update({
                 where: { id: deliveryId },
                 data: { status: 'RETRY_EXHAUSTED' as any, updatedAt: new Date() },
             });
-            // C-28-EXEMPT: ALERT_DELIVERY_RETRY_EXHAUSTED — AlertDelivery has no own branch_id column; the loaded `delivery` has no `rule` relation included. Deferred: needs an extra AlertRule lookup by delivery.ruleId.
             await this.audit.log({
                 actorUserId: userId,
                 action: 'ALERT_DELIVERY_RETRY_EXHAUSTED',
                 entityType: 'AlertDelivery',
                 entityId: exhausted.id,
-                metadata: { attemptCount: exhausted.attemptCount },
+                branchId: ruleBranchId,
+                metadata: { attemptCount: exhausted.attemptCount, branchId: ruleBranchId },
             });
             return exhausted;
         }
@@ -386,36 +409,42 @@ export class AlertsService {
         const outcome = await this.dispatcher.dispatch(delivery.channel, payload);
         const newAttempt = delivery.attemptCount + 1;
         const status = outcome.ok
-            ? 'SENT'
+            ? 'PENDING'
             : outcome.retryable && newAttempt < delivery.maxAttempts
                 ? 'RETRY_SCHEDULED'
                 : outcome.retryable
                     ? 'RETRY_EXHAUSTED'
                     : 'FAILED';
 
-        const updated = await this.prisma.alertDelivery.update({
+        const updated = await this.prisma.$transaction(async (tx) => {
+          const u = await tx.alertDelivery.update({
             where: { id: deliveryId },
             data: {
                 attemptCount: newAttempt,
                 status: status as any,
                 lastError: outcome.ok ? null : outcome.error,
                 failureReason: outcome.ok ? null : outcome.failureReason,
-                sentAt: outcome.ok ? outcome.sentAt : delivery.sentAt,
+                sentAt: delivery.sentAt,
                 nextRetryAt:
                     !outcome.ok && outcome.retryable && newAttempt < delivery.maxAttempts
                         ? new Date(Date.now() + 5 * 60 * 1000 * newAttempt)
                         : null,
                 updatedAt: new Date(),
             },
+          });
+          const m = outcome.ok ? await this.dispatcher.hand(tx, u, delivery.channel, payload, newAttempt) : null;
+          if (m) (u as any).outboxMessageId = m.id;
+          return u;
         });
 
-        // C-28-EXEMPT: ALERT_DELIVERY_RETRIED — same as ALERT_DELIVERY_RETRY_EXHAUSTED above. Deferred.
         await this.audit.log({
             actorUserId: userId,
             action: 'ALERT_DELIVERY_RETRIED',
             entityType: 'AlertDelivery',
             entityId: updated.id,
+            branchId: ruleBranchId,
             metadata: {
+                branchId: ruleBranchId,
                 attempt: newAttempt,
                 status: updated.status,
                 ok: outcome.ok,

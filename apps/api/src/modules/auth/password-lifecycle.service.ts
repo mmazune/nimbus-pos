@@ -12,6 +12,12 @@ import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { ForgotPasswordDto, ResetPasswordDto, ForcePasswordChangeDto } from './dto';
+import { NewMessage, OutboxService } from '../outbox/outbox.service';
+import { linkToken, linkUrl } from '../../common/auth/message-links';
+
+/** T17 part 3: a reset waits this long after an address changed by somebody else. */
+export const ADDRESS_HOLD_MS = 24 * 60 * 60 * 1000;
+const resetKey = (tokenId: string) => `reset:${tokenId}`;
 
 /**
  * Password lifecycle.
@@ -36,10 +42,91 @@ export class PasswordLifecycleService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly outbox: OutboxService,
   ) {}
+
+  /** The reset mail's link, made at send time from the message key; null when the token is spent. */
+  onModuleInit() {
+    this.outbox.linker('PASSWORD_RESET', async (db, tokenId, key) => {
+      const t = await (db as any).passwordResetToken.findUnique({ where: { id: tokenId } });
+      if (!t || t.consumedAt || t.invalidatedAt || t.expiresAt < new Date()) return null;
+      const token = linkToken('PASSWORD_RESET', key, tokenId);
+      return this.hashToken(token) === t.tokenHash ? linkUrl('PASSWORD_RESET', token) : null;
+    });
+  }
 
   private hashToken(plaintext: string): string {
     return crypto.createHash('sha256').update(plaintext).digest('hex');
+  }
+
+  /** The venue a person's messages belong to: their first membership. */
+  private async venueOf(userId: string) {
+    const m = await this.prisma.membership.findFirst({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      select: { organizationId: true, branchId: true },
+    });
+    return { orgId: m?.organizationId ?? null, branchId: m?.branchId ?? null };
+  }
+
+  /** The mail that carries a reset link to the account's own address. */
+  private async resetMail(user: { id: string; email: string }, tokenId: string, key: string, minutes: number): Promise<NewMessage> {
+    return {
+      ...(await this.venueOf(user.id)),
+      channel: 'EMAIL',
+      kind: 'PASSWORD_RESET',
+      to: user.email,
+      subject: 'Your new Nimbus password',
+      body:
+        `Somebody asked for a new password for your Nimbus account. To choose one, open {{link}} ` +
+        `within ${minutes} minutes. If it was not you, nothing changes and you can leave this mail.`,
+      key,
+      link: { kind: 'PASSWORD_RESET', subjectId: tokenId },
+      source: { type: 'PasswordResetToken', id: tokenId },
+    };
+  }
+
+  /**
+   * T17 part 3: a reset is never mailed to an address changed in the last 24 hours by anyone but
+   * its owner (whoever changed it could read the link). The address before is told instead, once
+   * per change, and the trail says so. True when the link is held.
+   */
+  private async holdForNewAddress(
+    user: { id: string; emailChangedAt: Date | null; emailChangedById: string | null; previousEmail: string | null },
+    meta: { ipAddress?: string; userAgent?: string },
+    now = new Date(),
+  ): Promise<boolean> {
+    if (
+      !user.emailChangedAt ||
+      user.emailChangedById === user.id ||
+      now.getTime() - user.emailChangedAt.getTime() >= ADDRESS_HOLD_MS ||
+      !user.previousEmail
+    )
+      return false;
+    await this.outbox.write(this.prisma, {
+      ...(await this.venueOf(user.id)),
+      channel: 'EMAIL',
+      kind: 'NOTICE',
+      to: user.previousEmail,
+      subject: 'A new password was asked for your Nimbus account',
+      body:
+        'Somebody asked for a new password for the Nimbus account that used this address. ' +
+        'Its address was changed less than a day ago by somebody else, so no link was sent. ' +
+        'If you did not ask for the change, tell the owner of your venue.',
+      key: `reset-held:${user.id}:${user.emailChangedAt.toISOString()}`,
+      source: { type: 'User', id: user.id },
+    });
+    // C-28-EXEMPT: PASSWORD_RESET_HELD_NEW_ADDRESS — the User model has no branch column.
+    await this.audit.log({
+      actorUserId: user.id,
+      action: 'PASSWORD_RESET_HELD_NEW_ADDRESS',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { changedAt: user.emailChangedAt.toISOString(), changedById: user.emailChangedById },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
+    return true;
   }
 
   /**
@@ -85,19 +172,29 @@ export class PasswordLifecycleService {
       data: { invalidatedAt: new Date() },
     });
 
-    const plaintext = `prt_${crypto.randomBytes(24).toString('hex')}`;
-    const tokenHash = this.hashToken(plaintext);
+    // T17 part 3: a new address, changed by somebody else, gets no link (the old one is told).
+    if (await this.holdForNewAddress(user, meta)) return generic;
+
+    // The token is made from the message's own key (T17-D11): each try of the mail sends the same
+    // link; only its hash is kept here; the link is filled in at send time and stored nowhere.
+    const tokenId = crypto.randomUUID();
+    const key = resetKey(tokenId);
+    const tokenHash = this.hashToken(linkToken('PASSWORD_RESET', key, tokenId));
     const expiresAt = new Date(Date.now() + this.RESET_TTL_MINUTES * 60 * 1000);
 
-    await this.prisma.passwordResetToken.create({
-      data: {
-        userId: user.id,
-        tokenHash,
-        purpose: 'FORGOT_PASSWORD',
-        expiresAt,
-        ipAddress: meta.ipAddress ?? null,
-        userAgent: meta.userAgent ?? null,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.create({
+        data: {
+          id: tokenId,
+          userId: user.id,
+          tokenHash,
+          purpose: 'FORGOT_PASSWORD',
+          expiresAt,
+          ipAddress: meta.ipAddress ?? null,
+          userAgent: meta.userAgent ?? null,
+        },
+      });
+      await this.outbox.write(tx, await this.resetMail(user, tokenId, key, 60));
     });
 
     // C-28-EXEMPT: PASSWORD_RESET_REQUESTED — same reason.
@@ -332,12 +429,19 @@ export class PasswordLifecycleService {
       data: { invalidatedAt: now },
     });
 
-    const plaintext = `far_${crypto.randomBytes(24).toString('hex')}`;
-    const tokenHash = this.hashToken(plaintext);
+    // T17 part 3: the token comes from its mail's key, as the forgot-password one does. The link
+    // goes to the person's own address, unless that address was changed in the last day by
+    // somebody else: then it is spent on a venue till with the person there, as before.
+    const tokenId = crypto.randomUUID();
+    const key = resetKey(tokenId);
+    const tokenHash = this.hashToken(linkToken('PASSWORD_RESET', key, tokenId));
     const expiresAt = new Date(now.getTime() + this.FORCE_RESET_TTL_MINUTES * 60 * 1000);
+    const held = await this.holdForNewAddress(subject, meta, now);
 
-    await this.prisma.passwordResetToken.create({
+    await this.prisma.$transaction(async (tx) => {
+     await tx.passwordResetToken.create({
       data: {
+        id: tokenId,
         userId: subjectUserId,
         tokenHash,
         purpose: 'FORCE_RESET_BY_ADMIN',
@@ -349,6 +453,8 @@ export class PasswordLifecycleService {
           triggeredByBranchId: actor.branchId ?? null,
         },
       },
+     });
+     if (!held) await this.outbox.write(tx, await this.resetMail(subject, tokenId, key, this.FORCE_RESET_TTL_MINUTES));
     });
 
     // Immediate session kill — defense against a suspected-compromised live

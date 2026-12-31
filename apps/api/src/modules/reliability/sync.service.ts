@@ -467,13 +467,23 @@ export class SyncService {
             },
         });
 
-        // C-28-EXEMPT: SYNC_CONFLICT_RESOLVED — SyncConflict has no branch_id column; only conflict.jobId is available without an extra SyncJob lookup. Deferred.
+        // T17 part 8 (C-28): a conflict has no branch of its own; its sync job's branch is written.
+        const jobBranchId = updated.jobId
+            ? ((
+                  await this.prisma.syncJob.findFirst({
+                      where: { id: updated.jobId, orgId },
+                      select: { branchId: true },
+                  })
+              )?.branchId ?? null)
+            : null;
         await this.audit.log({
             actorUserId,
             action: 'SYNC_CONFLICT_RESOLVED',
             entityType: 'SyncConflict',
             entityId: updated.id,
+            branchId: jobBranchId,
             metadata: {
+                branchId: jobBranchId,
                 resolution: updated.resolution,
                 jobId: updated.jobId,
                 type: updated.type,

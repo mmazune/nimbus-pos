@@ -5,7 +5,7 @@ import { branchOrOrgScope } from '../../common/scope';
 import { clampTake } from '../../common/pagination';
 import { Prisma, PostingErrorStatus } from '@prisma/client';
 import { withReversal } from '../books/books-journals.service';
-import { maskPay } from '../books/books-read.service';
+import { maskPay, PAY_ACCOUNT_WHERE } from '../books/books-read.service';
 
 /**
  * Reading the journal, and the posting runs and errors.
@@ -49,8 +49,8 @@ export class LedgerService {
     // the same defect class already fixed on listPostingErrors.
     const and: Prisma.JournalEntryWhereInput[] = [{ orgId, ...branchOrOrgScope(branchId, 'journal entry') }];
     // L1: "reversed" is read from the entry that points back; the first never changes.
-    if (status === 'REVERSED') and.push({ reversalEntry: { isNot: null } });
-    else if (status === 'POSTED') and.push({ status: 'POSTED', reversalEntry: { is: null } });
+    if (status === 'REVERSED') and.push({ reversalEntry: { is: { status: 'POSTED' } } });
+    else if (status === 'POSTED') and.push({ status: 'POSTED', OR: [{ reversalEntry: { is: null } }, { reversalEntry: { is: { status: { not: 'POSTED' } } } }] });
     else if (status) and.push({ status: status as any });
     if (sourceKey) and.push({ sourceKey });
     if (from || to) {
@@ -74,6 +74,9 @@ export class LedgerService {
     if (params.amount?.trim() && /^\d+(\.\d{1,2})?$/.test(params.amount.trim())) {
       const a = new Prisma.Decimal(params.amount.trim());
       and.push({ OR: [{ totalDebit: a }, { lines: { some: { amount: a } } }] });
+      // T17-D14: without the pay right, a search by sum never finds an entry that touches pay
+      // (it would say "this person was paid this much" by finding it).
+      if (params.canSeePay === false) and.push({ lines: { none: { account: PAY_ACCOUNT_WHERE } } });
     }
     const where: Prisma.JournalEntryWhereInput = { AND: and };
 
@@ -90,7 +93,7 @@ export class LedgerService {
               costCenter: { select: { id: true, code: true, name: true } },
             },
           },
-          reversalEntry: { select: { id: true, journalNumber: true } },
+          reversalEntry: { select: { id: true, journalNumber: true, status: true } },
         },
         orderBy: [{ journalDate: 'desc' }, { createdAt: 'desc' }],
         skip,
@@ -127,7 +130,7 @@ export class LedgerService {
           },
         },
         reversedFrom: { select: { id: true, journalNumber: true } },
-        reversalEntry: { select: { id: true, journalNumber: true } },
+        reversalEntry: { select: { id: true, journalNumber: true, status: true } },
         postedBy: { select: { id: true, firstName: true, lastName: true } },
         fiscalPeriod: { select: { id: true, name: true, status: true } },
       },

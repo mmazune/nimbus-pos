@@ -374,12 +374,19 @@ describe('tokens', () => {
       expect(byOwner.status).toBe(200);
     });
 
-    it('a manager who invites an Accountant cannot accept that invitation on the till himself', async () => {
+    it('a manager cannot invite an Accountant (T17 part 3), nor accept on the till one the owner made', async () => {
       const email = `t15-acct-${uniq}@demo.local`;
-      const inv = await w
+      const byManagerInvite = await w
         .http()
         .post('/api/onboarding/invitations')
         .set(w.as(w.tokens.manager))
+        .send({ invitations: [{ email, roleName: 'Accountant' }] });
+      expect(byManagerInvite.status).toBe(403);
+      expect(byManagerInvite.body.code).toBe('TARGET_HOLDS_MORE_RIGHTS');
+      const inv = await w
+        .http()
+        .post('/api/onboarding/invitations')
+        .set(w.as(w.tokens.owner))
         .send({ invitations: [{ email, roleName: 'Accountant' }] });
       expect(inv.status).toBeLessThan(300);
       const id = inv.body.invitations[0].invitationId as string;

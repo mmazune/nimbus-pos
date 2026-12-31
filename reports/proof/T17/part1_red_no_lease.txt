@@ -1,0 +1,40 @@
+T17 part 1, Done-when 3, seen red without the lease (T17_NO_LEASE=1: both servers finish without the token fence), 2026-12-31, loadmaster #24583, database nimbus_event_t17_p0.
+With the fence the same test passes (#24579). The killed server's work is rolled back by Postgres with or without the fence; the fence is what stops a slow, live server from keeping its work after its lease was taken.
+
+    ✓ two servers, one killed mid-run (SIGKILL, by its pid): the job ran once to its end (631 ms)
+    ✕ a slow server that wakes after its lease was taken over keeps nothing: one effect, not two (3662 ms)
+    ✓ the same due time planned by two servers at once is one run (13 ms)
+    ✓ three missed nights are caught up, each for its own business day, at the venue's 02:00 (64 ms)
+    ✓ a job that only matters now runs once after a long gap, not once for each missed beat (33 ms)
+    ✓ three tries, then it gives up and says so: the trail and an alert for the venue (121 ms)
+Tests:       1 failed, 5 passed, 6 total
+
+  ● T17 part 1: the clock › a slow server that wakes after its lease was taken over keeps nothing: one effect, not two
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 5
+
+      Array [
+        Object {
+    +     "business_day": null,
+    +     "server": "server-A",
+    +     "token": 1,
+    +   },
+    +   Object {
+          "business_day": "2027-01-09",
+          "server": "server-B",
+          "token": 2,
+        },
+      ]
+
+      137 |     // The red, without the lease: both kept their work.
+      138 |     const [run] = await runsOf(code);
+    > 139 |     expect(await effects(runId)).toEqual([{ server: 'server-B', token: 2, business_day: run.business_day }]);
+          |                                  ^
+      140 |     expect(run).toMatchObject({ state: 'DONE', claimed_by: 'server-B', token: 2 });
+      141 |   });
+      142 |
+
+      at Object.<anonymous> (t17-clock.e2e-spec.ts:139:34)

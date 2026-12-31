@@ -152,7 +152,7 @@ describe('Invitations (R23 follow-up)', () => {
     const inv = () =>
       http()
         .post('/api/onboarding/invitations')
-        .set(w.as(manager.token))
+        .set(w.as(w.tokens.owner)) // T17 part 3: only someone who covers an Accountant invites one
         .send({ invitations: [{ email, roleName: 'Accountant' }] });
     expect((await inv()).status).toBeLessThan(300);
     const second = await inv();

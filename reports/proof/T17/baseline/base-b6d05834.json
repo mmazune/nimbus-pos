@@ -1,0 +1,4587 @@
+{
+ "branchId": "cmyb4sn3100037zcn23c96ruw",
+ "days": [
+  "2026-12-30",
+  "2026-12-31"
+ ],
+ "dash/owner": {
+  "status": 200,
+  "body": {
+   "today": {
+    "grossSales": "1327000",
+    "netSales": "1124576",
+    "taxTotal": "202424",
+    "subtotalSales": "1327000",
+    "orderCount": 11,
+    "avgOrderValue": "120636.363636363636",
+    "refundsTotal": "0"
+   },
+   "mtd": {
+    "grossSales": "1327000",
+    "netSales": "1124576",
+    "taxTotal": "202424",
+    "subtotalSales": "1327000",
+    "orderCount": 11,
+    "avgOrderValue": "120636.363636363636",
+    "refundsTotal": "0"
+   },
+   "paymentMix": {
+    "cash": "202000",
+    "card": "112000",
+    "momo": "88000"
+   },
+   "openOrders": 17,
+   "lowStockCount": 149,
+   "anomalySummary": {
+    "openCount": 0,
+    "highCount": 0
+   },
+   "reservationsTodayCount": 6,
+   "eventsTodayCount": 0,
+   "calculatedAt": "2026-12-31T05:38:15.483Z"
+  }
+ },
+ "dash/manager": {
+  "status": 200,
+  "body": {
+   "today": {
+    "grossSales": "1327000",
+    "netSales": "1124576",
+    "taxTotal": "202424",
+    "subtotalSales": "1327000",
+    "orderCount": 11,
+    "avgOrderValue": "120636.363636363636"
+   },
+   "openOrders": 17,
+   "lowStockCount": 149,
+   "anomalySummary": {
+    "openCount": 0,
+    "highCount": 0
+   },
+   "shiftSummary": {
+    "activeShifts": 7,
+    "activeTills": 1
+   },
+   "reservationsTodayCount": 6,
+   "calculatedAt": "2026-12-31T05:38:15.521Z"
+  }
+ },
+ "dash/today-summary": {
+  "status": 200,
+  "body": {
+   "date": "2026-12-30",
+   "grossSales": "1327000",
+   "netSales": "1124576",
+   "taxTotal": "202424",
+   "discountTotal": "0",
+   "subtotalSales": "1327000",
+   "refundsTotal": "0",
+   "paymentMix": {
+    "cash": "202000",
+    "card": "112000",
+    "momo": "88000"
+   },
+   "openOrders": 17,
+   "closedOrders": 7,
+   "avgOrderValue": "120636.363636363636",
+   "lowStockCount": 149,
+   "anomalyOpenCount": 0,
+   "anomalyHighCount": 0,
+   "calculatedAt": "2026-12-31T05:38:15.542Z"
+  }
+ },
+ "dash/payment-mix": {
+  "status": 200,
+  "body": {
+   "cash": "202000",
+   "card": "112000",
+   "momo": "88000",
+   "total": "402000",
+   "date": "2026-12-30",
+   "calculatedAt": "2026-12-31T05:38:15.559Z"
+  }
+ },
+ "dash/open-orders": {
+  "status": 200,
+  "body": {
+   "count": 17,
+   "total": 17,
+   "limit": 50,
+   "truncated": false,
+   "orders": [
+    {
+     "id": "cmyb4snpe02307zcnss5i4f8v",
+     "orderNumber": "ORD-000005",
+     "status": "SERVED",
+     "serviceType": "DINE_IN",
+     "total": "168000",
+     "createdAt": "2026-12-31T03:13:32.210Z"
+    },
+    {
+     "id": "cmyb4snpp023o7zcni73rw1hm",
+     "orderNumber": "ORD-000006",
+     "status": "SERVED",
+     "serviceType": "DINE_IN",
+     "total": "225000",
+     "createdAt": "2026-12-31T03:25:32.210Z"
+    },
+    {
+     "id": "cmyb4snq0024c7zcnp5qd89dw",
+     "orderNumber": "ORD-000007",
+     "status": "SERVED",
+     "serviceType": "DINE_IN",
+     "total": "110000",
+     "createdAt": "2026-12-31T03:38:32.210Z"
+    },
+    {
+     "id": "cmyb4snq8024v7zcnzaan0lnj",
+     "orderNumber": "ORD-000008",
+     "status": "SERVED",
+     "serviceType": "DINE_IN",
+     "total": "235000",
+     "createdAt": "2026-12-31T03:58:32.210Z"
+    },
+    {
+     "id": "cmyb4snqi025h7zcngxiho1jn",
+     "orderNumber": "ORD-000009",
+     "status": "IN_KITCHEN",
+     "serviceType": "DINE_IN",
+     "total": "1067000",
+     "createdAt": "2026-12-31T04:24:32.210Z"
+    },
+    {
+     "id": "cmyb4snqr02637zcnzyeeas72",
+     "orderNumber": "ORD-000010",
+     "status": "READY",
+     "serviceType": "DINE_IN",
+     "total": "104000",
+     "createdAt": "2026-12-31T04:32:32.210Z"
+    },
+    {
+     "id": "cmyb4snr1026m7zcndk670ql1",
+     "orderNumber": "ORD-000011",
+     "status": "READY",
+     "serviceType": "DINE_IN",
+     "total": "102000",
+     "createdAt": "2026-12-31T04:41:32.210Z"
+    },
+    {
+     "id": "cmyb4snr902727zcn8plcr3mz",
+     "orderNumber": "ORD-000012",
+     "status": "SENT",
+     "serviceType": "DINE_IN",
+     "total": "130000",
+     "createdAt": "2026-12-31T04:45:32.210Z"
+    },
+    {
+     "id": "cmyb4snrh027k7zcn11k7y9oi",
+     "orderNumber": "ORD-000013",
+     "status": "SENT",
+     "serviceType": "DINE_IN",
+     "total": "128000",
+     "createdAt": "2026-12-31T04:49:32.210Z"
+    },
+    {
+     "id": "cmyb4snrr02847zcn04hp6qym",
+     "orderNumber": "ORD-000014",
+     "status": "IN_KITCHEN",
+     "serviceType": "DINE_IN",
+     "total": "229000",
+     "createdAt": "2026-12-31T04:58:32.210Z"
+    },
+    {
+     "id": "cmyb4sns0028n7zcn2go72ul3",
+     "orderNumber": "ORD-000015",
+     "status": "IN_KITCHEN",
+     "serviceType": "DINE_IN",
+     "total": "140000",
+     "createdAt": "2026-12-31T05:03:32.210Z"
+    },
+    {
+     "id": "cmyb4sns802937zcn9oemk56u",
+     "orderNumber": "ORD-000016",
+     "status": "SENT",
+     "serviceType": "DINE_IN",
+     "total": "90000",
+     "createdAt": "2026-12-31T05:14:32.210Z"
+    },
+    {
+     "id": "cmyb4snsg029j7zcnjeb63tdj",
+     "orderNumber": "ORD-000017",
+     "status": "SENT",
+     "serviceType": "DINE_IN",
+     "total": "85000",
+     "createdAt": "2026-12-31T05:19:32.210Z"
+    },
+    {
+     "id": "cmyb4snsq02a57zcn8u8ekcf6",
+     "orderNumber": "ORD-000018",
+     "status": "SENT",
+     "serviceType": "DINE_IN",
+     "total": "75000",
+     "createdAt": "2026-12-31T05:24:32.210Z"
+    },
+    {
+     "id": "cmyb4snsx02al7zcnyne9zayp",
+     "orderNumber": "ORD-000019",
+     "status": "NEW",
+     "serviceType": "DINE_IN",
+     "total": "46000",
+     "createdAt": "2026-12-31T05:30:32.210Z"
+    },
+    {
+     "id": "cmyb4snt002ar7zcn9s5t26c6",
+     "orderNumber": "ORD-000020",
+     "status": "NEW",
+     "serviceType": "DINE_IN",
+     "total": "20000",
+     "createdAt": "2026-12-31T05:32:32.210Z"
+    },
+    {
+     "id": "cmyb4snt402ax7zcn1eu375gi",
+     "orderNumber": "ORD-000021",
+     "status": "NEW",
+     "serviceType": "DINE_IN",
+     "total": "28000",
+     "createdAt": "2026-12-31T05:34:32.210Z"
+    }
+   ]
+  }
+ },
+ "dash/low-stock": {
+  "status": 200,
+  "body": {
+   "count": 149,
+   "items": [
+    {
+     "id": "cmyb4snhu01b37zcnhji9xxaz",
+     "name": "Beef sirloin",
+     "sku": "MEAT-SIRLOIN",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "15"
+    },
+    {
+     "id": "cmyb4snhw01b57zcnhxswrskg",
+     "name": "Beef fillet",
+     "sku": "MEAT-FILLET",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snhx01b77zcn13lxf6ex",
+     "name": "Beef rib-eye",
+     "sku": "MEAT-RIBEYE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snhx01b97zcnrkq9h8x7",
+     "name": "Beef T-bone",
+     "sku": "MEAT-TBONE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snhy01bb7zcn9327z3k3",
+     "name": "Beef rump",
+     "sku": "MEAT-RUMP",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snhy01bd7zcn4hagg7cq",
+     "name": "Beef tomahawk",
+     "sku": "MEAT-TOMAHAWK",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snhz01bf7zcnn8o259qr",
+     "name": "Beef mince",
+     "sku": "MEAT-MINCE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "5",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4snhz01bh7zcnjuzenvdr",
+     "name": "Beef stewing cuts",
+     "sku": "MEAT-STEW",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "5",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4sni001bj7zcntemm4xjx",
+     "name": "Lamb leg",
+     "sku": "MEAT-LAMB",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4sni101bl7zcn6owmnu4b",
+     "name": "Lamb mince",
+     "sku": "MEAT-LAMBMINCE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "8"
+    },
+    {
+     "id": "cmyb4sni101bn7zcnzk4e8vw1",
+     "name": "Goat meat",
+     "sku": "MEAT-GOAT",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4sni201bp7zcne1rgbsq5",
+     "name": "Pork belly",
+     "sku": "MEAT-PORKBELLY",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4sni201br7zcnqfrgx6ct",
+     "name": "Cooked ham",
+     "sku": "MEAT-HAM",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4sni301bt7zcndxrcqm3v",
+     "name": "Spiced pork sausage",
+     "sku": "MEAT-SAUSAGE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "8"
+    },
+    {
+     "id": "cmyb4sni301bv7zcnb2xwy6j3",
+     "name": "Bacon",
+     "sku": "MEAT-BACON",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4sni401bx7zcn9jgg5xa5",
+     "name": "Cured beef",
+     "sku": "MEAT-CURED",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4sni401bz7zcnscii3ket",
+     "name": "Whole chicken",
+     "sku": "POUL-WHOLE",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4sni501c17zcnzbhi86q8",
+     "name": "Chicken breast",
+     "sku": "POUL-BREAST",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "15"
+    },
+    {
+     "id": "cmyb4sni501c37zcnej8a2orc",
+     "name": "Chicken thigh",
+     "sku": "POUL-THIGH",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "15"
+    },
+    {
+     "id": "cmyb4sni601c57zcn4ndjrg5h",
+     "name": "Chicken wings",
+     "sku": "POUL-WINGS",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "15"
+    },
+    {
+     "id": "cmyb4sni601c77zcnqsvjuffg",
+     "name": "Chicken livers",
+     "sku": "POUL-LIVER",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4sni701c97zcngeuuie80",
+     "name": "Eggs",
+     "sku": "POUL-EGG",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "120",
+     "reorderQty": "360"
+    },
+    {
+     "id": "cmyb4sni801cb7zcnznxhj3o8",
+     "name": "Whole tilapia",
+     "sku": "FISH-TILAPIA",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4sni801cd7zcnsje8f9mw",
+     "name": "Nile perch fillet",
+     "sku": "FISH-PERCH",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4sni901cf7zcnky0rvfy6",
+     "name": "Salmon fillet",
+     "sku": "FISH-SALMON",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4sni901ch7zcnunykcy3t",
+     "name": "King prawns",
+     "sku": "FISH-PRAWN",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snia01cj7zcnoo2l5e15",
+     "name": "Squid",
+     "sku": "FISH-SQUID",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "8"
+    },
+    {
+     "id": "cmyb4snia01cl7zcnnyjgit9w",
+     "name": "Mussels",
+     "sku": "FISH-MUSSEL",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "8"
+    },
+    {
+     "id": "cmyb4snib01cn7zcnoj0wemgi",
+     "name": "Tuna loin",
+     "sku": "FISH-TUNA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snib01cp7zcn18rhfwy9",
+     "name": "Salted cod",
+     "sku": "FISH-COD",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snic01cr7zcnt1b0nw2l",
+     "name": "Smoked fish",
+     "sku": "FISH-SMOKED",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snid01ct7zcnp6qzdlvc",
+     "name": "Potatoes",
+     "sku": "VEG-POTATO",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "20",
+     "reorderQty": "50"
+    },
+    {
+     "id": "cmyb4snie01cv7zcn9yyivtfw",
+     "name": "Sweet potatoes",
+     "sku": "VEG-SWEETPOT",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snie01cx7zcnnit773k9",
+     "name": "Cassava",
+     "sku": "VEG-CASSAVA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snif01cz7zcnk6fehm3q",
+     "name": "Matooke",
+     "sku": "VEG-MATOOKE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "20",
+     "reorderQty": "60"
+    },
+    {
+     "id": "cmyb4snif01d17zcnue52e3k2",
+     "name": "Plantain",
+     "sku": "VEG-PLANTAIN",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "8",
+     "reorderQty": "25"
+    },
+    {
+     "id": "cmyb4snig01d37zcnzlyy92zg",
+     "name": "Tomatoes",
+     "sku": "VEG-TOMATO",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snig01d57zcn7xe74k7z",
+     "name": "Red onions",
+     "sku": "VEG-ONION",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snih01d77zcn0541ne44",
+     "name": "Garlic",
+     "sku": "VEG-GARLIC",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snih01d97zcnv723ny7w",
+     "name": "Ginger",
+     "sku": "VEG-GINGER",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snii01db7zcn8fs9p297",
+     "name": "Fresh chillies",
+     "sku": "VEG-CHILLI",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snii01dd7zcn3gqlqcqc",
+     "name": "Sweet peppers",
+     "sku": "VEG-PEPPER",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snij01df7zcnw76wgjua",
+     "name": "Button mushrooms",
+     "sku": "VEG-MUSHROOM",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "8"
+    },
+    {
+     "id": "cmyb4snij01dh7zcnnej2ge3o",
+     "name": "Spinach",
+     "sku": "VEG-SPINACH",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snij01dj7zcnkcycpwsd",
+     "name": "Lettuce",
+     "sku": "VEG-LETTUCE",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snik01dl7zcnzsupjkda",
+     "name": "Cucumbers",
+     "sku": "VEG-CUCUMBER",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snik01dn7zcnjmn8tm2q",
+     "name": "Carrots",
+     "sku": "VEG-CARROT",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "6",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4snil01dp7zcnhh7plttz",
+     "name": "Aubergines",
+     "sku": "VEG-AUBERGINE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snil01dr7zcnf1ov9unp",
+     "name": "Pumpkin",
+     "sku": "VEG-PUMPKIN",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "6",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4snim01dt7zcn80vqhkzn",
+     "name": "Beetroot",
+     "sku": "VEG-BEET",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snim01dv7zcnpoeqfxr1",
+     "name": "Sweet corn cobs",
+     "sku": "VEG-CORN",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "20",
+     "reorderQty": "60"
+    },
+    {
+     "id": "cmyb4snin01dx7zcnznaiqjc4",
+     "name": "Avocados",
+     "sku": "VEG-AVOCADO",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "30",
+     "reorderQty": "90"
+    },
+    {
+     "id": "cmyb4snin01dz7zcn1tb4m8b4",
+     "name": "Garden peas",
+     "sku": "VEG-PEA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "8"
+    },
+    {
+     "id": "cmyb4snio01e17zcn9mjoxyk7",
+     "name": "Leeks",
+     "sku": "VEG-LEEK",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snio01e37zcn50ajf4hp",
+     "name": "Fresh herbs, mixed",
+     "sku": "VEG-HERBS",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snip01e57zcn173d5ozv",
+     "name": "Fresh mint",
+     "sku": "VEG-MINT",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4snip01e77zcnst0k9w9y",
+     "name": "Lemongrass",
+     "sku": "VEG-LEMONGRASS",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4sniq01e97zcnsnz0arnm",
+     "name": "Lemons",
+     "sku": "FRUIT-LEMON",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4sniq01eb7zcnjicji9n8",
+     "name": "Limes",
+     "sku": "FRUIT-LIME",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snir01ed7zcn12pv4q9q",
+     "name": "Oranges",
+     "sku": "FRUIT-ORANGE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "8",
+     "reorderQty": "25"
+    },
+    {
+     "id": "cmyb4snir01ef7zcn79m002up",
+     "name": "Passion fruit",
+     "sku": "FRUIT-PASSION",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "6",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4snis01eh7zcnrgx9paia",
+     "name": "Pineapples",
+     "sku": "FRUIT-PINEAPPLE",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snis01ej7zcnhfd8xsit",
+     "name": "Mangoes",
+     "sku": "FRUIT-MANGO",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "8",
+     "reorderQty": "25"
+    },
+    {
+     "id": "cmyb4snit01el7zcnqw6kr9gz",
+     "name": "Watermelon",
+     "sku": "FRUIT-WATERMELON",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snit01en7zcny41ycjc9",
+     "name": "Sweet bananas",
+     "sku": "FRUIT-BANANA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "6",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4sniu01ep7zcn3hvut97k",
+     "name": "Mixed berries, frozen",
+     "sku": "FRUIT-BERRY",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4sniu01er7zcnmfe8058z",
+     "name": "Coconut milk",
+     "sku": "FRUIT-COCONUT",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4sniv01et7zcno8xg2tna",
+     "name": "Butter",
+     "sku": "DAIRY-BUTTER",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4sniw01ev7zcn71a2kcze",
+     "name": "Full cream milk",
+     "sku": "DAIRY-MILK",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "20",
+     "reorderQty": "60"
+    },
+    {
+     "id": "cmyb4sniw01ex7zcnu5w0pl13",
+     "name": "Low fat milk",
+     "sku": "DAIRY-LOWFAT",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snix01ez7zcnl3xbvyx3",
+     "name": "Oat milk",
+     "sku": "DAIRY-OAT",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snix01f17zcn8h6jq2xo",
+     "name": "Cooking cream",
+     "sku": "DAIRY-CREAM",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4sniy01f37zcnas1jh8h9",
+     "name": "Cheddar cheese",
+     "sku": "DAIRY-CHEDDAR",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4sniy01f57zcnk3zv9oy2",
+     "name": "Halloumi cheese",
+     "sku": "DAIRY-HALLOUMI",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4sniz01f77zcnwl672s1g",
+     "name": "Goat cheese",
+     "sku": "DAIRY-GOAT",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4sniz01f97zcnqrcp2vj5",
+     "name": "Hard grating cheese",
+     "sku": "DAIRY-PARMESAN",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4snj001fb7zcn2ri39mxm",
+     "name": "Feta-style cheese",
+     "sku": "DAIRY-FETA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snj001fd7zcnpjafye6z",
+     "name": "Natural yoghurt",
+     "sku": "DAIRY-YOGHURT",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snj101ff7zcnwvsy2i5f",
+     "name": "Vanilla ice cream",
+     "sku": "DAIRY-ICECREAM",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snj101fh7zcn00b0invg",
+     "name": "Cream cheese",
+     "sku": "DAIRY-CREAMCHEESE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snj201fj7zcnuerr7c0a",
+     "name": "Long grain rice",
+     "sku": "DRY-RICE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "20",
+     "reorderQty": "50"
+    },
+    {
+     "id": "cmyb4snj201fl7zcnzqse4hdh",
+     "name": "Paella rice",
+     "sku": "DRY-PAELLA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "5",
+     "reorderQty": "15"
+    },
+    {
+     "id": "cmyb4snj301fn7zcn5pe23jpa",
+     "name": "Risotto rice",
+     "sku": "DRY-ARBORIO",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snj401fp7zcnn4mkshn7",
+     "name": "Spaghetti",
+     "sku": "DRY-SPAGHETTI",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "5",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4snj401fr7zcnyb4kir5x",
+     "name": "Penne",
+     "sku": "DRY-PENNE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "5",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4snj501ft7zcnzpn6eew3",
+     "name": "Tagliatelle",
+     "sku": "DRY-TAGLIATELLE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snj501fv7zcn7co9x53u",
+     "name": "Wheat flour",
+     "sku": "DRY-FLOUR",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "20",
+     "reorderQty": "50"
+    },
+    {
+     "id": "cmyb4snj601fx7zcnethuzqvk",
+     "name": "Breadcrumbs",
+     "sku": "DRY-BREADCRUMB",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snj601fz7zcnnchldk49",
+     "name": "Sugar",
+     "sku": "DRY-SUGAR",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snj701g17zcnozzj36e9",
+     "name": "Honey",
+     "sku": "DRY-HONEY",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snj701g37zcnfbv7rn51",
+     "name": "Red lentils",
+     "sku": "DRY-LENTIL",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snj801g57zcnaqybtfzf",
+     "name": "Chickpeas",
+     "sku": "DRY-CHICKPEA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snj801g77zcng447mmvc",
+     "name": "Dry beans",
+     "sku": "DRY-BEANS",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "5",
+     "reorderQty": "15"
+    },
+    {
+     "id": "cmyb4snj801g97zcn6fiq8g2q",
+     "name": "Quinoa",
+     "sku": "DRY-QUINOA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snj901gb7zcn0odqfglg",
+     "name": "Rolled oats",
+     "sku": "DRY-OATS",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snj901gd7zcnxl4q2r7y",
+     "name": "Almonds",
+     "sku": "DRY-ALMOND",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4snja01gf7zcnuh5rzdli",
+     "name": "Dark cooking chocolate",
+     "sku": "DRY-CHOC",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snja01gh7zcngd3le7vd",
+     "name": "Coffee beans",
+     "sku": "DRY-COFFEE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snjb01gj7zcncsknu25i",
+     "name": "Black tea leaves",
+     "sku": "DRY-TEA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snjb01gl7zcn8y6smttf",
+     "name": "Green tea leaves",
+     "sku": "DRY-GREENTEA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4snjc01gn7zcnusyjk35a",
+     "name": "Cocoa powder",
+     "sku": "DRY-COCOA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4snjc01gp7zcnk2a3b79y",
+     "name": "Mixed spices",
+     "sku": "DRY-SPICE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snjd01gr7zcn3ksz35z8",
+     "name": "Smoked paprika",
+     "sku": "DRY-PAPRIKA",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "2"
+    },
+    {
+     "id": "cmyb4snjd01gt7zcnzqdiw77j",
+     "name": "Curry powder",
+     "sku": "DRY-CURRY",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "4"
+    },
+    {
+     "id": "cmyb4snje01gv7zcnyltjcrgh",
+     "name": "Salt",
+     "sku": "DRY-SALT",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snje01gx7zcnb3lgvynx",
+     "name": "Black peppercorns",
+     "sku": "DRY-PEPPERCORN",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "2"
+    },
+    {
+     "id": "cmyb4snjf01gz7zcnsmak0idk",
+     "name": "Stock powder",
+     "sku": "DRY-STOCK",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snjf01h17zcnikieuh0z",
+     "name": "Brioche burger buns",
+     "sku": "BAKE-BUN",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "60",
+     "reorderQty": "180"
+    },
+    {
+     "id": "cmyb4snjg01h37zcnu6sy4q7j",
+     "name": "Sliced bread loaf",
+     "sku": "BAKE-BREAD",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snjg01h57zcnb4dg6t4q",
+     "name": "Baguette",
+     "sku": "BAKE-BAGUETTE",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "10",
+     "reorderQty": "30"
+    },
+    {
+     "id": "cmyb4snjh01h77zcnkc0q8890",
+     "name": "Chapati",
+     "sku": "BAKE-CHAPATI",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "60",
+     "reorderQty": "180"
+    },
+    {
+     "id": "cmyb4snjh01h97zcnn9gorb7x",
+     "name": "Flatbread",
+     "sku": "BAKE-FLATBREAD",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "30",
+     "reorderQty": "90"
+    },
+    {
+     "id": "cmyb4snji01hb7zcn3yphngqh",
+     "name": "Large tortillas",
+     "sku": "BAKE-TORTILLA",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "30",
+     "reorderQty": "90"
+    },
+    {
+     "id": "cmyb4snjj01hd7zcn5ekioe7i",
+     "name": "Vegetable oil",
+     "sku": "OIL-VEG",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "20",
+     "reorderQty": "40"
+    },
+    {
+     "id": "cmyb4snjj01hf7zcn1ajofs1n",
+     "name": "Olive oil",
+     "sku": "OIL-OLIVE",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snjk01hh7zcn9va23deu",
+     "name": "Tomato passata",
+     "sku": "SAUCE-TOMATO",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "6",
+     "reorderQty": "20"
+    },
+    {
+     "id": "cmyb4snjk01hj7zcnjkvfpvr1",
+     "name": "Mayonnaise",
+     "sku": "SAUCE-MAYO",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "3",
+     "reorderQty": "10"
+    },
+    {
+     "id": "cmyb4snjl01hl7zcnamqz09mr",
+     "name": "Red wine vinegar",
+     "sku": "SAUCE-VINEGAR",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snjl01hn7zcnj1l27u4i",
+     "name": "Soy sauce",
+     "sku": "SAUCE-SOY",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snjm01hp7zcn34koqx7i",
+     "name": "Basil pesto",
+     "sku": "SAUCE-PESTO",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "1",
+     "reorderQty": "3"
+    },
+    {
+     "id": "cmyb4snjm01hr7zcn5wf8krfc",
+     "name": "Green olives",
+     "sku": "OLIVE-JAR",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snjn01ht7zcn3ng5rgif",
+     "name": "Pickled vegetables",
+     "sku": "PICKLE-JAR",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snjn01hv7zcng6ywxtzn",
+     "name": "Blended Scotch whisky, house",
+     "sku": "BAR-SCOTCH",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "3000",
+     "reorderQty": "9000"
+    },
+    {
+     "id": "cmyb4snjo01hx7zcnpi1cmikf",
+     "name": "Single malt 12-year",
+     "sku": "BAR-MALT12",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "1500",
+     "reorderQty": "4500"
+    },
+    {
+     "id": "cmyb4snjo01hz7zcnrs6e57wo",
+     "name": "London dry gin, house",
+     "sku": "BAR-GIN",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "3000",
+     "reorderQty": "9000"
+    },
+    {
+     "id": "cmyb4snjp01i17zcncse30ybn",
+     "name": "House vodka",
+     "sku": "BAR-VODKA",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "3000",
+     "reorderQty": "9000"
+    },
+    {
+     "id": "cmyb4snjp01i37zcnw0qzbp4v",
+     "name": "White rum",
+     "sku": "BAR-WHITERUM",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "2250",
+     "reorderQty": "6750"
+    },
+    {
+     "id": "cmyb4snjq01i57zcneui70f5z",
+     "name": "Dark rum",
+     "sku": "BAR-DARKRUM",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "1500",
+     "reorderQty": "4500"
+    },
+    {
+     "id": "cmyb4snjr01i77zcn6m77tgn8",
+     "name": "Silver tequila",
+     "sku": "BAR-TEQUILA",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "1500",
+     "reorderQty": "4500"
+    },
+    {
+     "id": "cmyb4snjs01i97zcn6rh8j5rl",
+     "name": "Coffee liqueur",
+     "sku": "BAR-COFFEELIQ",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "750",
+     "reorderQty": "2250"
+    },
+    {
+     "id": "cmyb4snjs01ib7zcnbf5jo9ou",
+     "name": "Orange liqueur",
+     "sku": "BAR-ORANGELIQ",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "750",
+     "reorderQty": "2250"
+    },
+    {
+     "id": "cmyb4snjt01id7zcn5l6dlib2",
+     "name": "Sweet vermouth",
+     "sku": "BAR-VERMOUTH",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "750",
+     "reorderQty": "2250"
+    },
+    {
+     "id": "cmyb4snjt01if7zcnyo75jobb",
+     "name": "Bitter red aperitif",
+     "sku": "BAR-BITTER",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "750",
+     "reorderQty": "2250"
+    },
+    {
+     "id": "cmyb4snju01ih7zcn5ar4sf5n",
+     "name": "Aromatic bitters",
+     "sku": "BAR-BITTERS",
+     "unit": "ml",
+     "currentStock": "0",
+     "reorderLevel": "100",
+     "reorderQty": "300"
+    },
+    {
+     "id": "cmyb4snju01ij7zcnznn03sbv",
+     "name": "House lager, bottle 500 ml",
+     "sku": "BAR-LAGER",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "72",
+     "reorderQty": "240"
+    },
+    {
+     "id": "cmyb4snjv01il7zcnazq987cd",
+     "name": "Dark stout, bottle 500 ml",
+     "sku": "BAR-STOUT",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "48",
+     "reorderQty": "144"
+    },
+    {
+     "id": "cmyb4snjw01in7zcnm1jiabeo",
+     "name": "Draught lager keg",
+     "sku": "BAR-KEGLAGER",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "30",
+     "reorderQty": "100"
+    },
+    {
+     "id": "cmyb4snjw01ip7zcnw1d4hvkq",
+     "name": "House red, bottle 750 ml",
+     "sku": "BAR-REDWINE",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "12",
+     "reorderQty": "36"
+    },
+    {
+     "id": "cmyb4snjx01ir7zcn2mg1dfod",
+     "name": "House white, bottle 750 ml",
+     "sku": "BAR-WHITEWINE",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "12",
+     "reorderQty": "36"
+    },
+    {
+     "id": "cmyb4snjx01it7zcn0ql53lhd",
+     "name": "Cola, can 330 ml",
+     "sku": "MIX-COLA",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "96",
+     "reorderQty": "288"
+    },
+    {
+     "id": "cmyb4snjy01iv7zcnatbjfe20",
+     "name": "Tonic water, can 330 ml",
+     "sku": "MIX-TONIC",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "96",
+     "reorderQty": "288"
+    },
+    {
+     "id": "cmyb4snjy01ix7zcnymvoc8mp",
+     "name": "Soda water, can 330 ml",
+     "sku": "MIX-SODA",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "96",
+     "reorderQty": "288"
+    },
+    {
+     "id": "cmyb4snjz01iz7zcnmc3x7dsc",
+     "name": "Ginger beer, can 330 ml",
+     "sku": "MIX-GINGERBEER",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "48",
+     "reorderQty": "144"
+    },
+    {
+     "id": "cmyb4snjz01j17zcn4ozr0ywn",
+     "name": "Sugar syrup",
+     "sku": "MIX-SYRUP",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snk001j37zcnw5xghsde",
+     "name": "Coconut cream",
+     "sku": "MIX-CREAMCOCO",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snk001j57zcnsb0x1422",
+     "name": "Pineapple juice, packed",
+     "sku": "MIX-PINEJUICE",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "4",
+     "reorderQty": "12"
+    },
+    {
+     "id": "cmyb4snk101j77zcn9egnehe0",
+     "name": "Cranberry juice, packed",
+     "sku": "MIX-CRANBERRY",
+     "unit": "l",
+     "currentStock": "0",
+     "reorderLevel": "2",
+     "reorderQty": "6"
+    },
+    {
+     "id": "cmyb4snk101j97zcnc50ifz1v",
+     "name": "Ice",
+     "sku": "BAR-ICE",
+     "unit": "kg",
+     "currentStock": "0",
+     "reorderLevel": "40",
+     "reorderQty": "120"
+    },
+    {
+     "id": "cmyb4snk201jb7zcn7hdaxf1t",
+     "name": "Still water, bottle 500 ml",
+     "sku": "WATER-500",
+     "unit": "pc",
+     "currentStock": "0",
+     "reorderLevel": "120",
+     "reorderQty": "360"
+    }
+   ]
+  }
+ },
+ "dash/snapshots": {
+  "status": 200,
+  "body": []
+ },
+ "owner/live": {
+  "status": 200,
+  "body": {
+   "events": [],
+   "counts": {
+    "events": 0,
+    "lowStock": 149,
+    "cashVariance": 0,
+    "upcomingReservations": 3,
+    "billingPaymentFailures": 0
+   },
+   "live": {
+    "lowStock": [
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhu01b37zcnhji9xxaz",
+      "title": "Low stock: Beef sirloin",
+      "message": "On-hand 0 ≤ reorder 4",
+      "payload": {
+       "itemId": "cmyb4snhu01b37zcnhji9xxaz",
+       "itemName": "Beef sirloin",
+       "sku": "MEAT-SIRLOIN",
+       "onHand": 0,
+       "threshold": 4,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhw01b57zcnhxswrskg",
+      "title": "Low stock: Beef fillet",
+      "message": "On-hand 0 ≤ reorder 3",
+      "payload": {
+       "itemId": "cmyb4snhw01b57zcnhxswrskg",
+       "itemName": "Beef fillet",
+       "sku": "MEAT-FILLET",
+       "onHand": 0,
+       "threshold": 3,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhx01b77zcn13lxf6ex",
+      "title": "Low stock: Beef rib-eye",
+      "message": "On-hand 0 ≤ reorder 3",
+      "payload": {
+       "itemId": "cmyb4snhx01b77zcn13lxf6ex",
+       "itemName": "Beef rib-eye",
+       "sku": "MEAT-RIBEYE",
+       "onHand": 0,
+       "threshold": 3,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhx01b97zcnrkq9h8x7",
+      "title": "Low stock: Beef T-bone",
+      "message": "On-hand 0 ≤ reorder 3",
+      "payload": {
+       "itemId": "cmyb4snhx01b97zcnrkq9h8x7",
+       "itemName": "Beef T-bone",
+       "sku": "MEAT-TBONE",
+       "onHand": 0,
+       "threshold": 3,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhy01bb7zcn9327z3k3",
+      "title": "Low stock: Beef rump",
+      "message": "On-hand 0 ≤ reorder 3",
+      "payload": {
+       "itemId": "cmyb4snhy01bb7zcn9327z3k3",
+       "itemName": "Beef rump",
+       "sku": "MEAT-RUMP",
+       "onHand": 0,
+       "threshold": 3,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhy01bd7zcn4hagg7cq",
+      "title": "Low stock: Beef tomahawk",
+      "message": "On-hand 0 ≤ reorder 2",
+      "payload": {
+       "itemId": "cmyb4snhy01bd7zcn4hagg7cq",
+       "itemName": "Beef tomahawk",
+       "sku": "MEAT-TOMAHAWK",
+       "onHand": 0,
+       "threshold": 2,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhz01bf7zcnn8o259qr",
+      "title": "Low stock: Beef mince",
+      "message": "On-hand 0 ≤ reorder 5",
+      "payload": {
+       "itemId": "cmyb4snhz01bf7zcnn8o259qr",
+       "itemName": "Beef mince",
+       "sku": "MEAT-MINCE",
+       "onHand": 0,
+       "threshold": 5,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4snhz01bh7zcnjuzenvdr",
+      "title": "Low stock: Beef stewing cuts",
+      "message": "On-hand 0 ≤ reorder 5",
+      "payload": {
+       "itemId": "cmyb4snhz01bh7zcnjuzenvdr",
+       "itemName": "Beef stewing cuts",
+       "sku": "MEAT-STEW",
+       "onHand": 0,
+       "threshold": 5,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4sni001bj7zcntemm4xjx",
+      "title": "Low stock: Lamb leg",
+      "message": "On-hand 0 ≤ reorder 3",
+      "payload": {
+       "itemId": "cmyb4sni001bj7zcntemm4xjx",
+       "itemName": "Lamb leg",
+       "sku": "MEAT-LAMB",
+       "onHand": 0,
+       "threshold": 3,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "inventory",
+      "sourceRef": "inventory_item:cmyb4sni101bl7zcn6owmnu4b",
+      "title": "Low stock: Lamb mince",
+      "message": "On-hand 0 ≤ reorder 2",
+      "payload": {
+       "itemId": "cmyb4sni101bl7zcn6owmnu4b",
+       "itemName": "Lamb mince",
+       "sku": "MEAT-LAMBMINCE",
+       "onHand": 0,
+       "threshold": 2,
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     }
+    ],
+    "cashVariance": [],
+    "upcomingReservations": [
+     {
+      "sourceModule": "reservations",
+      "sourceRef": "reservation:cmyb4sntr02c97zcnadt40pzj",
+      "title": "Reservation reminder: Window table request",
+      "message": "Party of 4 at 2026-12-31T05:51:32.210Z",
+      "payload": {
+       "reservationId": "cmyb4sntr02c97zcnadt40pzj",
+       "customerName": "Window table request",
+       "partySize": 4,
+       "reservationAt": "2026-12-31T05:51:32.210Z",
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "reservations",
+      "sourceRef": "reservation:cmyb4sntv02cn7zcnsu8exqa7",
+      "title": "Reservation reminder: Team dinner",
+      "message": "Party of 6 at 2026-12-31T07:06:32.210Z",
+      "payload": {
+       "reservationId": "cmyb4sntv02cn7zcnsu8exqa7",
+       "customerName": "Team dinner",
+       "partySize": 6,
+       "reservationAt": "2026-12-31T07:06:32.210Z",
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     },
+     {
+      "sourceModule": "reservations",
+      "sourceRef": "reservation:cmyb4sntx02ct7zcnx18f7biv",
+      "title": "Reservation reminder: Terrace enquiry",
+      "message": "Party of 2 at 2026-12-31T07:36:32.210Z",
+      "payload": {
+       "reservationId": "cmyb4sntx02ct7zcnx18f7biv",
+       "customerName": "Terrace enquiry",
+       "partySize": 2,
+       "reservationAt": "2026-12-31T07:36:32.210Z",
+       "branchId": "cmyb4sn3100037zcn23c96ruw"
+      }
+     }
+    ],
+    "billingPaymentFailures": []
+   },
+   "generatedAt": "2026-12-31T05:38:15.689Z",
+   "notes": {
+    "publicDinerPaymentExecution": "Public diner payment execution is still pending (M13.x); live diner payment-failure alerts are intentionally excluded."
+   }
+  }
+ },
+ "franchise/overview": {
+  "status": 200,
+  "body": {
+   "orgId": "cmyb4sn2t00017zcnkacn7gy1",
+   "windowStart": "2026-11-30T21:00:00.000Z",
+   "windowEnd": "2026-12-31T20:59:59.999Z",
+   "branchCount": 1,
+   "branches": [
+    {
+     "branchId": "cmyb4sn3100037zcn23c96ruw",
+     "branchName": "Tapas Downtown",
+     "branchCode": "TAPAS_DT",
+     "budget": {
+      "totalBudget": "0",
+      "totalActual": "0",
+      "totalVariance": "0"
+     },
+     "procurement": {
+      "byUrgency": {},
+      "totalPending": 0
+     },
+     "stockHealth": {
+      "lowStockItemCount": 149
+     },
+     "demandCalendar": {
+      "upcomingEvents": [],
+      "upcomingEventCount": 0
+     },
+     "transferPressure": {
+      "pendingTransferCount": 0
+     }
+    }
+   ]
+  }
+ },
+ "day-close": {
+  "status": 200,
+  "body": {
+   "day": "2026-12-31",
+   "window": {
+    "start": "2026-12-31T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "closed": false,
+   "closedAt": null,
+   "looseEnds": [
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snpe02307zcnss5i4f8v",
+     "summary": "Table T02 ORD-000005 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snpp023o7zcni73rw1hm",
+     "summary": "Table M01 ORD-000006 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snq0024c7zcnp5qd89dw",
+     "summary": "Table M04 ORD-000007 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snq8024v7zcnzaan0lnj",
+     "summary": "Table V04 ORD-000008 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snqi025h7zcngxiho1jn",
+     "summary": "Table V02 ORD-000009 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snqr02637zcnzyeeas72",
+     "summary": "Table M07 ORD-000010 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snr1026m7zcndk670ql1",
+     "summary": "Table T11 ORD-000011 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snr902727zcn8plcr3mz",
+     "summary": "Table M22 ORD-000012 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snre027g7zcn8ohvjn9l",
+     "summary": "A line on ORD-000012 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snrh027k7zcn11k7y9oi",
+     "summary": "Table M15 ORD-000013 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snrn027y7zcn82iq12dy",
+     "summary": "A line on ORD-000013 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snro02807zcnio37v98w",
+     "summary": "A line on ORD-000013 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snrr02847zcn04hp6qym",
+     "summary": "Table T04 ORD-000014 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4sns0028n7zcn2go72ul3",
+     "summary": "Table V05 ORD-000015 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4sns802937zcn9oemk56u",
+     "summary": "Table M09 ORD-000016 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snsg029j7zcnjeb63tdj",
+     "summary": "Table T06 ORD-000017 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snsq02a57zcn8u8ekcf6",
+     "summary": "Table B03 ORD-000018 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snsx02al7zcnyne9zayp",
+     "summary": "Table T09 ORD-000019 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snsy02an7zcnsb2xxy2k",
+     "summary": "A line on ORD-000019 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snsz02ap7zcnndp19m9f",
+     "summary": "A line on ORD-000019 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snt002ar7zcn9s5t26c6",
+     "summary": "Table M12 ORD-000020 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snt102at7zcn864qwv2s",
+     "summary": "A line on ORD-000020 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snt202av7zcnwwf7q1gj",
+     "summary": "A line on ORD-000020 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "OPEN_TABLE",
+     "subjectType": "Order",
+     "subjectId": "cmyb4snt402ax7zcn1eu375gi",
+     "summary": "Table M20 ORD-000021 is still open",
+     "waysOut": [
+      "Take payment",
+      "POST /api/pos/orders/:id/carry-over",
+      "POST /api/pos/orders/:id/walk-out (manager)"
+     ]
+    },
+    {
+     "kind": "UNSENT_LINE",
+     "subjectType": "OrderItem",
+     "subjectId": "cmyb4snt502az7zcngvmlu9g3",
+     "summary": "A line on ORD-000021 was entered but never sent",
+     "waysOut": [
+      "POST /api/pos/orders/:id/send",
+      "DELETE /api/pos/orders/:id/items/:itemId"
+     ]
+    },
+    {
+     "kind": "TILL_NOT_COUNTED",
+     "subjectType": "TillSession",
+     "subjectId": "cmyb4snt602b17zcn86j5c3lt",
+     "summary": "Till TILL-1 has not been counted",
+     "waysOut": [
+      "POST /api/tills/:id/reconcile",
+      "Answer its request for approval"
+     ]
+    }
+   ],
+   "canClose": false
+  }
+ },
+ "reportKeys": [
+  "day",
+  "till",
+  "sales-by-item",
+  "sales-by-hour",
+  "sales-by-waiter",
+  "payments-by-method",
+  "voids",
+  "discounts",
+  "refunds",
+  "exceptions",
+  "approvals",
+  "ticket-times",
+  "sold-out",
+  "stock-on-hand",
+  "to-buy",
+  "stock-movements",
+  "requests",
+  "waste",
+  "staff-meals",
+  "count-differences",
+  "used-against-sold",
+  "cost-and-margin",
+  "purchases",
+  "bookings"
+ ],
+ "day-tax/2026-12-30": {
+  "status": 200,
+  "body": {
+   "tradingDay": "2026-12-30",
+   "byRate": [
+    {
+     "treatment": "STANDARD",
+     "ratePct": "18.00",
+     "lines": 9,
+     "sold": "360000.00",
+     "tax": "54916.00",
+     "taxOwed": "54916.00",
+     "givenBack": "0.00",
+     "taxGivenBack": "0.00",
+     "taxOwedNet": "54916.00"
+    }
+   ],
+   "sold": "360000.00",
+   "tax": "54916.00",
+   "taxOwedNet": "54916.00"
+  }
+ },
+ "day-close/report/2026-12-30": {
+  "status": 404,
+  "body": {
+   "message": "2026-12-30 is not closed",
+   "error": "Not Found",
+   "statusCode": 404
+  }
+ },
+ "day-tax/2026-12-31": {
+  "status": 200,
+  "body": {
+   "tradingDay": "2026-12-31",
+   "byRate": [
+    {
+     "treatment": "STANDARD",
+     "ratePct": "18.00",
+     "lines": 7,
+     "sold": "229000.00",
+     "tax": "34933.00",
+     "taxOwed": "34933.00",
+     "givenBack": "0.00",
+     "taxGivenBack": "0.00",
+     "taxOwedNet": "34933.00"
+    }
+   ],
+   "sold": "229000.00",
+   "tax": "34933.00",
+   "taxOwedNet": "34933.00"
+  }
+ },
+ "day-close/report/2026-12-31": {
+  "status": 404,
+  "body": {
+   "message": "2026-12-31 is not closed",
+   "error": "Not Found",
+   "statusCode": 404
+  }
+ },
+ "report-book/day": {
+  "status": 200,
+  "body": {
+   "report": "day",
+   "number": 1,
+   "title": "Day report",
+   "question": "What did we sell, how was it paid, what went wrong today?",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "figure",
+    "value"
+   ],
+   "rows": [
+    {
+     "figure": "paidTotal",
+     "value": "589000.00"
+    },
+    {
+     "figure": "tips",
+     "value": "0.00"
+    },
+    {
+     "figure": "tipsCash",
+     "value": "0.00"
+    },
+    {
+     "figure": "paidCash",
+     "value": "202000.00"
+    },
+    {
+     "figure": "paidMobileMoney",
+     "value": "88000.00"
+    },
+    {
+     "figure": "paidCard",
+     "value": "112000.00"
+    },
+    {
+     "figure": "paidBank",
+     "value": "0.00"
+    },
+    {
+     "figure": "paymentsPending",
+     "value": 0
+    },
+    {
+     "figure": "voidLines",
+     "value": 0
+    },
+    {
+     "figure": "voidValue",
+     "value": "0.00"
+    },
+    {
+     "figure": "voidValueMade",
+     "value": "0.00"
+    },
+    {
+     "figure": "discountsApproved",
+     "value": 0
+    },
+    {
+     "figure": "refunded",
+     "value": "0.00"
+    },
+    {
+     "figure": "wasteValue",
+     "value": "0.00"
+    },
+    {
+     "figure": "walkOuts",
+     "value": 0
+    },
+    {
+     "figure": "walkOutValue",
+     "value": "0.00"
+    },
+    {
+     "figure": "tills",
+     "value": 1
+    },
+    {
+     "figure": "tillDifference",
+     "value": "0.00"
+    },
+    {
+     "figure": "alertsLeftOpen",
+     "value": 0
+    }
+   ],
+   "totals": {
+    "paidTotal": "589000.00",
+    "tips": "0.00",
+    "tipsCash": "0.00",
+    "paidCash": "202000.00",
+    "paidMobileMoney": "88000.00",
+    "paidCard": "112000.00",
+    "paidBank": "0.00",
+    "paymentsPending": 0,
+    "voidLines": 0,
+    "voidValue": "0.00",
+    "voidValueMade": "0.00",
+    "discountsApproved": 0,
+    "refunded": "0.00",
+    "wasteValue": "0.00",
+    "walkOuts": 0,
+    "walkOutValue": "0.00",
+    "tills": 1,
+    "tillDifference": "0.00",
+    "alertsLeftOpen": 0
+   },
+   "notes": []
+  }
+ },
+ "report-book/day.csv": {
+  "status": 200,
+  "body": "figure,value\npaidTotal,589000.00\ntips,0.00\ntipsCash,0.00\npaidCash,202000.00\npaidMobileMoney,88000.00\npaidCard,112000.00\npaidBank,0.00\npaymentsPending,0\nvoidLines,0\nvoidValue,0.00\nvoidValueMade,0.00\ndiscountsApproved,0\nrefunded,0.00\nwasteValue,0.00\nwalkOuts,0\nwalkOutValue,0.00\ntills,1\ntillDifference,0.00\nalertsLeftOpen,0\n"
+ },
+ "report-book/till": {
+  "status": 200,
+  "body": {
+   "report": "till",
+   "number": 2,
+   "title": "Till report",
+   "question": "Does the drawer match?",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "tillCode",
+    "openedAt",
+    "status",
+    "float",
+    "cashIn",
+    "paidOut",
+    "dropped",
+    "expected",
+    "counted",
+    "difference",
+    "signedOffById",
+    "noSaleOpenings"
+   ],
+   "rows": [
+    {
+     "tillCode": "TILL-1",
+     "openedAt": "2026-12-31T00:32:32.210Z",
+     "status": "OPEN",
+     "float": "200000.00",
+     "cashIn": "0.00",
+     "paidOut": "0.00",
+     "dropped": "0.00",
+     "expected": "402000.00",
+     "counted": null,
+     "difference": null,
+     "signedOffById": null,
+     "noSaleOpenings": 0
+    }
+   ],
+   "totals": {
+    "tills": 1,
+    "difference": "0.00"
+   },
+   "notes": []
+  }
+ },
+ "report-book/till.csv": {
+  "status": 200,
+  "body": "tillCode,openedAt,status,float,cashIn,paidOut,dropped,expected,counted,difference,signedOffById,noSaleOpenings\nTILL-1,2026-12-31T00:32:32.210Z,OPEN,200000.00,0.00,0.00,0.00,402000.00,,,,0\n"
+ },
+ "report-book/sales-by-item": {
+  "status": 200,
+  "body": {
+   "report": "sales-by-item",
+   "number": 3,
+   "title": "Sales by item and group",
+   "question": "What sells, what does not",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "item",
+    "group",
+    "quantity",
+    "value"
+   ],
+   "rows": [
+    {
+     "item": "Single malt whisky 12-year",
+     "group": "Whisky",
+     "quantity": 1,
+     "value": "624000.00"
+    },
+    {
+     "item": "Sharing tomahawk 1 kg",
+     "group": "Steaks",
+     "quantity": 1,
+     "value": "243000.00"
+    },
+    {
+     "item": "Seafood platter for two",
+     "group": "Fish and seafood",
+     "quantity": 1,
+     "value": "180000.00"
+    },
+    {
+     "item": "Seafood paella for two",
+     "group": "Pasta and rice",
+     "quantity": 1,
+     "value": "120000.00"
+    },
+    {
+     "item": "Merlot",
+     "group": "Red wine",
+     "quantity": 1,
+     "value": "105000.00"
+    },
+    {
+     "item": "Whole grilled tilapia",
+     "group": "Fish and seafood",
+     "quantity": 2,
+     "value": "104000.00"
+    },
+    {
+     "item": "Rib-eye steak 350 g",
+     "group": "Steaks",
+     "quantity": 1,
+     "value": "96000.00"
+    },
+    {
+     "item": "House red",
+     "group": "Red wine",
+     "quantity": 1,
+     "value": "85000.00"
+    },
+    {
+     "item": "House white",
+     "group": "White wine",
+     "quantity": 1,
+     "value": "85000.00"
+    },
+    {
+     "item": "Fillet steak 250 g",
+     "group": "Steaks",
+     "quantity": 1,
+     "value": "85000.00"
+    },
+    {
+     "item": "Goat curry with chapati",
+     "group": "Stews and curries",
+     "quantity": 2,
+     "value": "84000.00"
+    },
+    {
+     "item": "Fish and chips",
+     "group": "Fish and seafood",
+     "quantity": 2,
+     "value": "84000.00"
+    },
+    {
+     "item": "Lamb burger",
+     "group": "Burgers and sandwiches",
+     "quantity": 2,
+     "value": "80000.00"
+    },
+    {
+     "item": "Beef stew with matooke",
+     "group": "Stews and curries",
+     "quantity": 2,
+     "value": "76000.00"
+    },
+    {
+     "item": "Beef burger",
+     "group": "Burgers and sandwiches",
+     "quantity": 2,
+     "value": "74000.00"
+    },
+    {
+     "item": "Sirloin steak 300 g",
+     "group": "Steaks",
+     "quantity": 1,
+     "value": "72000.00"
+    },
+    {
+     "item": "Chicken curry with rice",
+     "group": "Stews and curries",
+     "quantity": 2,
+     "value": "72000.00"
+    },
+    {
+     "item": "Avocado and prawn salad",
+     "group": "Salads",
+     "quantity": 2,
+     "value": "68000.00"
+    },
+    {
+     "item": "Club sandwich",
+     "group": "Burgers and sandwiches",
+     "quantity": 2,
+     "value": "60000.00"
+    },
+    {
+     "item": "Espresso martini",
+     "group": "Classic cocktails",
+     "quantity": 2,
+     "value": "60000.00"
+    },
+    {
+     "item": "Negroni",
+     "group": "Classic cocktails",
+     "quantity": 2,
+     "value": "60000.00"
+    },
+    {
+     "item": "Grilled chicken salad",
+     "group": "Salads",
+     "quantity": 2,
+     "value": "56000.00"
+    },
+    {
+     "item": "Mojito",
+     "group": "Classic cocktails",
+     "quantity": 2,
+     "value": "52000.00"
+    },
+    {
+     "item": "Añejo tequila",
+     "group": "Tequila",
+     "quantity": 2,
+     "value": "52000.00"
+    },
+    {
+     "item": "Blended Scotch whisky",
+     "group": "Whisky",
+     "quantity": 2,
+     "value": "51000.00"
+    },
+    {
+     "item": "Cabernet Sauvignon",
+     "group": "Red wine",
+     "quantity": 2,
+     "value": "48000.00"
+    },
+    {
+     "item": "Chocolate lava cake",
+     "group": "Desserts",
+     "quantity": 2,
+     "value": "44000.00"
+    },
+    {
+     "item": "Gin and tonic",
+     "group": "Classic cocktails",
+     "quantity": 2,
+     "value": "44000.00"
+    },
+    {
+     "item": "Half grilled chicken",
+     "group": "Chicken",
+     "quantity": 1,
+     "value": "42000.00"
+    },
+    {
+     "item": "Spaghetti with tomato and basil",
+     "group": "Pasta and rice",
+     "quantity": 1,
+     "value": "38000.00"
+    },
+    {
+     "item": "Pesto penne",
+     "group": "Pasta and rice",
+     "quantity": 1,
+     "value": "32000.00"
+    },
+    {
+     "item": "Garlic prawns",
+     "group": "Hot tapas",
+     "quantity": 1,
+     "value": "32000.00"
+    },
+    {
+     "item": "Aubergine and cheese bake",
+     "group": "Vegetarian mains",
+     "quantity": 1,
+     "value": "32000.00"
+    },
+    {
+     "item": "Garden salad",
+     "group": "Salads",
+     "quantity": 2,
+     "value": "30000.00"
+    },
+    {
+     "item": "Margarita",
+     "group": "Classic cocktails",
+     "quantity": 1,
+     "value": "28000.00"
+    },
+    {
+     "item": "Fried calamari",
+     "group": "Hot tapas",
+     "quantity": 1,
+     "value": "28000.00"
+    },
+    {
+     "item": "Marinated olives",
+     "group": "Cold tapas",
+     "quantity": 2,
+     "value": "24000.00"
+    },
+    {
+     "item": "Chicken wings with smoked paprika",
+     "group": "Hot tapas",
+     "quantity": 1,
+     "value": "24000.00"
+    },
+    {
+     "item": "House lager",
+     "group": "Bottled beer",
+     "quantity": 3,
+     "value": "21000.00"
+    },
+    {
+     "item": "Fresh mango juice",
+     "group": "Juices",
+     "quantity": 2,
+     "value": "20000.00"
+    },
+    {
+     "item": "Sparkling water",
+     "group": "Water",
+     "quantity": 4,
+     "value": "20000.00"
+    },
+    {
+     "item": "Dark stout",
+     "group": "Bottled beer",
+     "quantity": 2,
+     "value": "18000.00"
+    },
+    {
+     "item": "Fresh pineapple juice",
+     "group": "Juices",
+     "quantity": 2,
+     "value": "18000.00"
+    },
+    {
+     "item": "Draught lager",
+     "group": "Draught",
+     "quantity": 2,
+     "value": "18000.00"
+    },
+    {
+     "item": "Fresh passion fruit juice",
+     "group": "Juices",
+     "quantity": 2,
+     "value": "18000.00"
+    },
+    {
+     "item": "Ham croquetas",
+     "group": "Croquetas and fritters",
+     "quantity": 1,
+     "value": "18000.00"
+    },
+    {
+     "item": "Patatas bravas",
+     "group": "Hot tapas",
+     "quantity": 1,
+     "value": "15000.00"
+    },
+    {
+     "item": "Hummus with flatbread",
+     "group": "Cold tapas",
+     "quantity": 1,
+     "value": "15000.00"
+    },
+    {
+     "item": "African spiced tea",
+     "group": "Coffee and tea",
+     "quantity": 2,
+     "value": "14000.00"
+    },
+    {
+     "item": "Iced tea",
+     "group": "Sodas",
+     "quantity": 2,
+     "value": "12000.00"
+    },
+    {
+     "item": "Almond liqueur",
+     "group": "Liqueurs",
+     "quantity": 1,
+     "value": "12000.00"
+    },
+    {
+     "item": "Amber ale",
+     "group": "Bottled beer",
+     "quantity": 1,
+     "value": "9000.00"
+    },
+    {
+     "item": "Soda water",
+     "group": "Sodas",
+     "quantity": 2,
+     "value": "7000.00"
+    },
+    {
+     "item": "Still water",
+     "group": "Water",
+     "quantity": 2,
+     "value": "6000.00"
+    }
+   ],
+   "totals": {
+    "quantity": 88,
+    "value": "3415000.00"
+   },
+   "notes": [
+    "Sent lines, not voided, at their line price (before bill-level discounts)."
+   ]
+  }
+ },
+ "report-book/sales-by-item.csv": {
+  "status": 200,
+  "body": "item,group,quantity,value\nSingle malt whisky 12-year,Whisky,1,624000.00\nSharing tomahawk 1 kg,Steaks,1,243000.00\nSeafood platter for two,Fish and seafood,1,180000.00\nSeafood paella for two,Pasta and rice,1,120000.00\nMerlot,Red wine,1,105000.00\nWhole grilled tilapia,Fish and seafood,2,104000.00\nRib-eye steak 350 g,Steaks,1,96000.00\nHouse red,Red wine,1,85000.00\nHouse white,White wine,1,85000.00\nFillet steak 250 g,Steaks,1,85000.00\nGoat curry with chapati,Stews and curries,2,84000.00\nFish and chips,Fish and seafood,2,84000.00\nLamb burger,Burgers and sandwiches,2,80000.00\nBeef stew with matooke,Stews and curries,2,76000.00\nBeef burger,Burgers and sandwiches,2,74000.00\nSirloin steak 300 g,Steaks,1,72000.00\nChicken curry with rice,Stews and curries,2,72000.00\nAvocado and prawn salad,Salads,2,68000.00\nClub sandwich,Burgers and sandwiches,2,60000.00\nEspresso martini,Classic cocktails,2,60000.00\nNegroni,Classic cocktails,2,60000.00\nGrilled chicken salad,Salads,2,56000.00\nMojito,Classic cocktails,2,52000.00\nAñejo tequila,Tequila,2,52000.00\nBlended Scotch whisky,Whisky,2,51000.00\nCabernet Sauvignon,Red wine,2,48000.00\nChocolate lava cake,Desserts,2,44000.00\nGin and tonic,Classic cocktails,2,44000.00\nHalf grilled chicken,Chicken,1,42000.00\nSpaghetti with tomato and basil,Pasta and rice,1,38000.00\nPesto penne,Pasta and rice,1,32000.00\nGarlic prawns,Hot tapas,1,32000.00\nAubergine and cheese bake,Vegetarian mains,1,32000.00\nGarden salad,Salads,2,30000.00\nMargarita,Classic cocktails,1,28000.00\nFried calamari,Hot tapas,1,28000.00\nMarinated olives,Cold tapas,2,24000.00\nChicken wings with smoked paprika,Hot tapas,1,24000.00\nHouse lager,Bottled beer,3,21000.00\nFresh mango juice,Juices,2,20000.00\nSparkling water,Water,4,20000.00\nDark stout,Bottled beer,2,18000.00\nFresh pineapple juice,Juices,2,18000.00\nDraught lager,Draught,2,18000.00\nFresh passion fruit juice,Juices,2,18000.00\nHam croquetas,Croquetas and fritters,1,18000.00\nPatatas bravas,Hot tapas,1,15000.00\nHummus with flatbread,Cold tapas,1,15000.00\nAfrican spiced tea,Coffee and tea,2,14000.00\nIced tea,Sodas,2,12000.00\nAlmond liqueur,Liqueurs,1,12000.00\nAmber ale,Bottled beer,1,9000.00\nSoda water,Sodas,2,7000.00\nStill water,Water,2,6000.00\n"
+ },
+ "report-book/sales-by-hour": {
+  "status": 200,
+  "body": {
+   "report": "sales-by-hour",
+   "number": 4,
+   "title": "Sales by hour",
+   "question": "When are we busy",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "hour",
+    "quantity",
+    "value"
+   ],
+   "rows": [
+    {
+     "hour": "03:00",
+     "quantity": 3,
+     "value": "23000.00"
+    },
+    {
+     "hour": "04:00",
+     "quantity": 12,
+     "value": "337000.00"
+    },
+    {
+     "hour": "05:00",
+     "quantity": 7,
+     "value": "165000.00"
+    },
+    {
+     "hour": "06:00",
+     "quantity": 20,
+     "value": "567000.00"
+    },
+    {
+     "hour": "07:00",
+     "quantity": 27,
+     "value": "1704000.00"
+    },
+    {
+     "hour": "08:00",
+     "quantity": 19,
+     "value": "619000.00"
+    }
+   ],
+   "totals": {
+    "quantity": 88,
+    "value": "3415000.00"
+   },
+   "notes": [
+    "Sent lines, not voided, at their line price (before bill-level discounts)."
+   ]
+  }
+ },
+ "report-book/sales-by-hour.csv": {
+  "status": 200,
+  "body": "hour,quantity,value\n03:00,3,23000.00\n04:00,12,337000.00\n05:00,7,165000.00\n06:00,20,567000.00\n07:00,27,1704000.00\n08:00,19,619000.00\n"
+ },
+ "report-book/sales-by-waiter": {
+  "status": 200,
+  "body": {
+   "report": "sales-by-waiter",
+   "number": 5,
+   "title": "Sales by waiter",
+   "question": "Who sold what; tables, average bill",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "waiter",
+    "bills",
+    "tables",
+    "value",
+    "averageBill",
+    "refunded",
+    "net"
+   ],
+   "rows": [
+    {
+     "waiter": "Sanyu A.",
+     "bills": 5,
+     "tables": 2,
+     "value": "429000.00",
+     "averageBill": "85800.00",
+     "refunded": "0.00",
+     "net": "429000.00"
+    },
+    {
+     "waiter": "Brian O.",
+     "bills": 2,
+     "tables": 2,
+     "value": "160000.00",
+     "averageBill": "80000.00",
+     "refunded": "0.00",
+     "net": "160000.00"
+    }
+   ],
+   "totals": {
+    "bills": 7,
+    "value": "589000.00",
+    "refunded": "0.00",
+    "net": "589000.00"
+   },
+   "notes": [
+    "Value is what was taken in the range (the day report's paidTotal); refunds made in the range are apart, and net is value less refunds."
+   ]
+  }
+ },
+ "report-book/sales-by-waiter.csv": {
+  "status": 200,
+  "body": "waiter,bills,tables,value,averageBill,refunded,net\nSanyu A.,5,2,429000.00,85800.00,0.00,429000.00\nBrian O.,2,2,160000.00,80000.00,0.00,160000.00\n"
+ },
+ "report-book/payments-by-method": {
+  "status": 200,
+  "body": {
+   "report": "payments-by-method",
+   "number": 6,
+   "title": "Payments by method",
+   "question": "Cash, mobile money, card; pending and failed",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "method",
+    "status",
+    "count",
+    "value"
+   ],
+   "rows": [
+    {
+     "method": "APP",
+     "status": "COMPLETED",
+     "count": 1,
+     "value": "64000.00"
+    },
+    {
+     "method": "CARD",
+     "status": "COMPLETED",
+     "count": 2,
+     "value": "112000.00"
+    },
+    {
+     "method": "CASH",
+     "status": "COMPLETED",
+     "count": 2,
+     "value": "202000.00"
+    },
+    {
+     "method": "MOMO",
+     "status": "COMPLETED",
+     "count": 1,
+     "value": "88000.00"
+    },
+    {
+     "method": "ON_ACCOUNT",
+     "status": "COMPLETED",
+     "count": 2,
+     "value": "123000.00"
+    }
+   ],
+   "totals": {
+    "completed": "589000.00",
+    "taken": "589000.00"
+   },
+   "notes": []
+  }
+ },
+ "report-book/payments-by-method.csv": {
+  "status": 200,
+  "body": "method,status,count,value\nAPP,COMPLETED,1,64000.00\nCARD,COMPLETED,2,112000.00\nCASH,COMPLETED,2,202000.00\nMOMO,COMPLETED,1,88000.00\nON_ACCOUNT,COMPLETED,2,123000.00\n"
+ },
+ "report-book/voids": {
+  "status": 200,
+  "body": {
+   "report": "voids",
+   "number": 7,
+   "title": "Voids",
+   "question": "What was voided, by whom, why, made or not, value",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "at",
+    "item",
+    "quantity",
+    "value",
+    "reason",
+    "note",
+    "made",
+    "byUserId",
+    "orderId"
+   ],
+   "rows": [],
+   "totals": {
+    "lines": 0,
+    "value": "0.00"
+   },
+   "notes": []
+  }
+ },
+ "report-book/voids.csv": {
+  "status": 200,
+  "body": "at,item,quantity,value,reason,note,made,byUserId,orderId\n"
+ },
+ "report-book/discounts": {
+  "status": 200,
+  "body": {
+   "report": "discounts",
+   "number": 8,
+   "title": "Discounts and on the house",
+   "question": "Who gave what away, with which reason",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "at",
+    "type",
+    "value",
+    "amount",
+    "reason",
+    "status",
+    "byUserId",
+    "approvedById",
+    "orderId"
+   ],
+   "rows": [],
+   "totals": {
+    "entries": 0
+   },
+   "notes": []
+  }
+ },
+ "report-book/discounts.csv": {
+  "status": 200,
+  "body": "at,type,value,amount,reason,status,byUserId,approvedById,orderId\n"
+ },
+ "report-book/refunds": {
+  "status": 200,
+  "body": {
+   "report": "refunds",
+   "number": 9,
+   "title": "Refunds and reopened bills",
+   "question": "Money that went back",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "at",
+    "amount",
+    "reason",
+    "status",
+    "byUserId",
+    "approvedById",
+    "orderId",
+    "paymentId"
+   ],
+   "rows": [],
+   "totals": {
+    "refunded": "0.00"
+   },
+   "notes": [
+    "Reopened bills: there is no reopen action yet (07, Sensitive actions); none can appear."
+   ]
+  }
+ },
+ "report-book/refunds.csv": {
+  "status": 200,
+  "body": "at,amount,reason,status,byUserId,approvedById,orderId,paymentId\n"
+ },
+ "report-book/exceptions": {
+  "status": 200,
+  "body": {
+   "report": "exceptions",
+   "number": 10,
+   "title": "Exceptions",
+   "question": "Price changes, open items, drawer opened with no sale, bills changed after printing, reprints, walk-outs",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "at",
+    "what",
+    "who",
+    "why",
+    "value",
+    "approvedById",
+    "orderId",
+    "detail"
+   ],
+   "rows": [],
+   "totals": {
+    "exceptions": 0
+   },
+   "notes": [
+    "Bill reprints and bills changed after printing wait for a bill-print event (E4); none can appear yet."
+   ]
+  }
+ },
+ "report-book/exceptions.csv": {
+  "status": 200,
+  "body": "at,what,who,why,value,approvedById,orderId,detail\n"
+ },
+ "report-book/approvals": {
+  "status": 200,
+  "body": {
+   "report": "approvals",
+   "number": 11,
+   "title": "Approvals log",
+   "question": "Who asked, who answered, how long it took",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "askedAt",
+    "kind",
+    "level",
+    "summary",
+    "askedBy",
+    "status",
+    "answeredBy",
+    "via",
+    "waitSeconds",
+    "climbed"
+   ],
+   "rows": [],
+   "totals": {
+    "requests": 0
+   },
+   "notes": []
+  }
+ },
+ "report-book/approvals.csv": {
+  "status": 200,
+  "body": "askedAt,kind,level,summary,askedBy,status,answeredBy,via,waitSeconds,climbed\n"
+ },
+ "report-book/ticket-times": {
+  "status": 200,
+  "body": {
+   "report": "ticket-times",
+   "number": 12,
+   "title": "Ticket times",
+   "question": "How long food and drinks take, by station and hour; how many late",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "station",
+    "hour",
+    "tickets",
+    "averageMinutes",
+    "late"
+   ],
+   "rows": [
+    {
+     "station": "BAR",
+     "hour": "04:00",
+     "tickets": 2,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "BAR",
+     "hour": "05:00",
+     "tickets": 2,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "BAR",
+     "hour": "06:00",
+     "tickets": 3,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "BAR",
+     "hour": "07:00",
+     "tickets": 3,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "COLD_KITCHEN",
+     "hour": "04:00",
+     "tickets": 1,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "COLD_KITCHEN",
+     "hour": "07:00",
+     "tickets": 1,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "DESSERT",
+     "hour": "06:00",
+     "tickets": 1,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "KITCHEN",
+     "hour": "04:00",
+     "tickets": 1,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "KITCHEN",
+     "hour": "05:00",
+     "tickets": 1,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "KITCHEN",
+     "hour": "06:00",
+     "tickets": 3,
+     "averageMinutes": 14,
+     "late": 0
+    },
+    {
+     "station": "KITCHEN",
+     "hour": "07:00",
+     "tickets": 3,
+     "averageMinutes": 14,
+     "late": 0
+    }
+   ],
+   "totals": {
+    "tickets": 21
+   },
+   "notes": [
+    "\"Late\" is more than 15 minutes from sent to ready; a red time per station is a later setting (U5)."
+   ]
+  }
+ },
+ "report-book/ticket-times.csv": {
+  "status": 200,
+  "body": "station,hour,tickets,averageMinutes,late\nBAR,04:00,2,14,0\nBAR,05:00,2,14,0\nBAR,06:00,3,14,0\nBAR,07:00,3,14,0\nCOLD_KITCHEN,04:00,1,14,0\nCOLD_KITCHEN,07:00,1,14,0\nDESSERT,06:00,1,14,0\nKITCHEN,04:00,1,14,0\nKITCHEN,05:00,1,14,0\nKITCHEN,06:00,3,14,0\nKITCHEN,07:00,3,14,0\n"
+ },
+ "report-book/sold-out": {
+  "status": 200,
+  "body": {
+   "report": "sold-out",
+   "number": 13,
+   "title": "Sold-out log",
+   "question": "What ran out, from when to when, and the sales it probably cost",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "item",
+    "from",
+    "to",
+    "salesProbablyLost"
+   ],
+   "rows": [],
+   "totals": {
+    "times": 0
+   },
+   "notes": [
+    "salesProbablyLost is an estimate and stays empty until four weeks of sales exist."
+   ]
+  }
+ },
+ "report-book/sold-out.csv": {
+  "status": 200,
+  "body": "item,from,to,salesProbablyLost\n"
+ },
+ "report-book/stock-on-hand": {
+  "status": 200,
+  "body": {
+   "report": "stock-on-hand",
+   "number": 14,
+   "title": "Stock on hand",
+   "question": "What is in each store and what it is worth",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "store",
+    "item",
+    "onHand",
+    "value"
+   ],
+   "rows": [
+    {
+     "store": "Main store",
+     "item": "Beef sirloin",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beef fillet",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beef rib-eye",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beef T-bone",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beef rump",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beef tomahawk",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beef mince",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beef stewing cuts",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Lamb leg",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Lamb mince",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Goat meat",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Pork belly",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cooked ham",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Spiced pork sausage",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Bacon",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cured beef",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Whole chicken",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Chicken breast",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Chicken thigh",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Chicken wings",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Chicken livers",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Eggs",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Whole tilapia",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Nile perch fillet",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Salmon fillet",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "King prawns",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Squid",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Mussels",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Tuna loin",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Salted cod",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Smoked fish",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Potatoes",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sweet potatoes",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cassava",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Matooke",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Plantain",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Tomatoes",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Red onions",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Garlic",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Ginger",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Fresh chillies",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sweet peppers",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Button mushrooms",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Spinach",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Lettuce",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cucumbers",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Carrots",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Aubergines",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Pumpkin",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Beetroot",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sweet corn cobs",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Avocados",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Garden peas",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Leeks",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Fresh herbs, mixed",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Fresh mint",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Lemongrass",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Lemons",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Limes",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Oranges",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Passion fruit",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Pineapples",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Mangoes",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Watermelon",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sweet bananas",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Mixed berries, frozen",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Coconut milk",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Butter",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Full cream milk",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Low fat milk",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Oat milk",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cooking cream",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cheddar cheese",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Halloumi cheese",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Goat cheese",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Hard grating cheese",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Feta-style cheese",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Natural yoghurt",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Vanilla ice cream",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cream cheese",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Long grain rice",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Paella rice",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Risotto rice",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Spaghetti",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Penne",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Tagliatelle",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Wheat flour",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Breadcrumbs",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sugar",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Honey",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Red lentils",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Chickpeas",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Dry beans",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Quinoa",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Rolled oats",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Almonds",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Dark cooking chocolate",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Coffee beans",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Black tea leaves",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Green tea leaves",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cocoa powder",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Mixed spices",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Smoked paprika",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Curry powder",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Salt",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Black peppercorns",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Stock powder",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Brioche burger buns",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sliced bread loaf",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Baguette",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Chapati",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Flatbread",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Large tortillas",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Vegetable oil",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Olive oil",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Tomato passata",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Mayonnaise",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Red wine vinegar",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Soy sauce",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Basil pesto",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Green olives",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Pickled vegetables",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Blended Scotch whisky, house",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Single malt 12-year",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "London dry gin, house",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "House vodka",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "White rum",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Dark rum",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Silver tequila",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Coffee liqueur",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Orange liqueur",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sweet vermouth",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Bitter red aperitif",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Aromatic bitters",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "House lager, bottle 500 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Dark stout, bottle 500 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Draught lager keg",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "House red, bottle 750 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "House white, bottle 750 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cola, can 330 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Tonic water, can 330 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Soda water, can 330 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Ginger beer, can 330 ml",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Sugar syrup",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Coconut cream",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Pineapple juice, packed",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Cranberry juice, packed",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Ice",
+     "onHand": 0,
+     "value": "0.00"
+    },
+    {
+     "store": "Main store",
+     "item": "Still water, bottle 500 ml",
+     "onHand": 0,
+     "value": "0.00"
+    }
+   ],
+   "totals": {
+    "value": "0.00"
+   },
+   "notes": [
+    "Amounts are whole base units (grams, millilitres, thousandths of a piece). On hand is now, not at the end of the range."
+   ]
+  }
+ },
+ "report-book/stock-on-hand.csv": {
+  "status": 200,
+  "body": "store,item,onHand,value\nMain store,Beef sirloin,0,0.00\nMain store,Beef fillet,0,0.00\nMain store,Beef rib-eye,0,0.00\nMain store,Beef T-bone,0,0.00\nMain store,Beef rump,0,0.00\nMain store,Beef tomahawk,0,0.00\nMain store,Beef mince,0,0.00\nMain store,Beef stewing cuts,0,0.00\nMain store,Lamb leg,0,0.00\nMain store,Lamb mince,0,0.00\nMain store,Goat meat,0,0.00\nMain store,Pork belly,0,0.00\nMain store,Cooked ham,0,0.00\nMain store,Spiced pork sausage,0,0.00\nMain store,Bacon,0,0.00\nMain store,Cured beef,0,0.00\nMain store,Whole chicken,0,0.00\nMain store,Chicken breast,0,0.00\nMain store,Chicken thigh,0,0.00\nMain store,Chicken wings,0,0.00\nMain store,Chicken livers,0,0.00\nMain store,Eggs,0,0.00\nMain store,Whole tilapia,0,0.00\nMain store,Nile perch fillet,0,0.00\nMain store,Salmon fillet,0,0.00\nMain store,King prawns,0,0.00\nMain store,Squid,0,0.00\nMain store,Mussels,0,0.00\nMain store,Tuna loin,0,0.00\nMain store,Salted cod,0,0.00\nMain store,Smoked fish,0,0.00\nMain store,Potatoes,0,0.00\nMain store,Sweet potatoes,0,0.00\nMain store,Cassava,0,0.00\nMain store,Matooke,0,0.00\nMain store,Plantain,0,0.00\nMain store,Tomatoes,0,0.00\nMain store,Red onions,0,0.00\nMain store,Garlic,0,0.00\nMain store,Ginger,0,0.00\nMain store,Fresh chillies,0,0.00\nMain store,Sweet peppers,0,0.00\nMain store,Button mushrooms,0,0.00\nMain store,Spinach,0,0.00\nMain store,Lettuce,0,0.00\nMain store,Cucumbers,0,0.00\nMain store,Carrots,0,0.00\nMain store,Aubergines,0,0.00\nMain store,Pumpkin,0,0.00\nMain store,Beetroot,0,0.00\nMain store,Sweet corn cobs,0,0.00\nMain store,Avocados,0,0.00\nMain store,Garden peas,0,0.00\nMain store,Leeks,0,0.00\nMain store,\"Fresh herbs, mixed\",0,0.00\nMain store,Fresh mint,0,0.00\nMain store,Lemongrass,0,0.00\nMain store,Lemons,0,0.00\nMain store,Limes,0,0.00\nMain store,Oranges,0,0.00\nMain store,Passion fruit,0,0.00\nMain store,Pineapples,0,0.00\nMain store,Mangoes,0,0.00\nMain store,Watermelon,0,0.00\nMain store,Sweet bananas,0,0.00\nMain store,\"Mixed berries, frozen\",0,0.00\nMain store,Coconut milk,0,0.00\nMain store,Butter,0,0.00\nMain store,Full cream milk,0,0.00\nMain store,Low fat milk,0,0.00\nMain store,Oat milk,0,0.00\nMain store,Cooking cream,0,0.00\nMain store,Cheddar cheese,0,0.00\nMain store,Halloumi cheese,0,0.00\nMain store,Goat cheese,0,0.00\nMain store,Hard grating cheese,0,0.00\nMain store,Feta-style cheese,0,0.00\nMain store,Natural yoghurt,0,0.00\nMain store,Vanilla ice cream,0,0.00\nMain store,Cream cheese,0,0.00\nMain store,Long grain rice,0,0.00\nMain store,Paella rice,0,0.00\nMain store,Risotto rice,0,0.00\nMain store,Spaghetti,0,0.00\nMain store,Penne,0,0.00\nMain store,Tagliatelle,0,0.00\nMain store,Wheat flour,0,0.00\nMain store,Breadcrumbs,0,0.00\nMain store,Sugar,0,0.00\nMain store,Honey,0,0.00\nMain store,Red lentils,0,0.00\nMain store,Chickpeas,0,0.00\nMain store,Dry beans,0,0.00\nMain store,Quinoa,0,0.00\nMain store,Rolled oats,0,0.00\nMain store,Almonds,0,0.00\nMain store,Dark cooking chocolate,0,0.00\nMain store,Coffee beans,0,0.00\nMain store,Black tea leaves,0,0.00\nMain store,Green tea leaves,0,0.00\nMain store,Cocoa powder,0,0.00\nMain store,Mixed spices,0,0.00\nMain store,Smoked paprika,0,0.00\nMain store,Curry powder,0,0.00\nMain store,Salt,0,0.00\nMain store,Black peppercorns,0,0.00\nMain store,Stock powder,0,0.00\nMain store,Brioche burger buns,0,0.00\nMain store,Sliced bread loaf,0,0.00\nMain store,Baguette,0,0.00\nMain store,Chapati,0,0.00\nMain store,Flatbread,0,0.00\nMain store,Large tortillas,0,0.00\nMain store,Vegetable oil,0,0.00\nMain store,Olive oil,0,0.00\nMain store,Tomato passata,0,0.00\nMain store,Mayonnaise,0,0.00\nMain store,Red wine vinegar,0,0.00\nMain store,Soy sauce,0,0.00\nMain store,Basil pesto,0,0.00\nMain store,Green olives,0,0.00\nMain store,Pickled vegetables,0,0.00\nMain store,\"Blended Scotch whisky, house\",0,0.00\nMain store,Single malt 12-year,0,0.00\nMain store,\"London dry gin, house\",0,0.00\nMain store,House vodka,0,0.00\nMain store,White rum,0,0.00\nMain store,Dark rum,0,0.00\nMain store,Silver tequila,0,0.00\nMain store,Coffee liqueur,0,0.00\nMain store,Orange liqueur,0,0.00\nMain store,Sweet vermouth,0,0.00\nMain store,Bitter red aperitif,0,0.00\nMain store,Aromatic bitters,0,0.00\nMain store,\"House lager, bottle 500 ml\",0,0.00\nMain store,\"Dark stout, bottle 500 ml\",0,0.00\nMain store,Draught lager keg,0,0.00\nMain store,\"House red, bottle 750 ml\",0,0.00\nMain store,\"House white, bottle 750 ml\",0,0.00\nMain store,\"Cola, can 330 ml\",0,0.00\nMain store,\"Tonic water, can 330 ml\",0,0.00\nMain store,\"Soda water, can 330 ml\",0,0.00\nMain store,\"Ginger beer, can 330 ml\",0,0.00\nMain store,Sugar syrup,0,0.00\nMain store,Coconut cream,0,0.00\nMain store,\"Pineapple juice, packed\",0,0.00\nMain store,\"Cranberry juice, packed\",0,0.00\nMain store,Ice,0,0.00\nMain store,\"Still water, bottle 500 ml\",0,0.00\n"
+ },
+ "report-book/to-buy": {
+  "status": 200,
+  "body": {
+   "report": "to-buy",
+   "number": 15,
+   "title": "Low stock and To buy",
+   "question": "What to order now",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "store",
+    "item",
+    "onHand",
+    "minimum",
+    "fillTo",
+    "need"
+   ],
+   "rows": [],
+   "totals": {
+    "lines": 0
+   },
+   "notes": [
+    "Amounts are whole base units (grams, millilitres, thousandths of a piece). On hand is now, not at the end of the range."
+   ]
+  }
+ },
+ "report-book/to-buy.csv": {
+  "status": 200,
+  "body": "store,item,onHand,minimum,fillTo,need\n"
+ },
+ "report-book/stock-movements": {
+  "status": 400,
+  "body": {
+   "message": "Name the item: ?inventoryItemId=",
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ "report-book/stock-movements.csv": {
+  "status": 400,
+  "body": {
+   "message": "Name the item: ?inventoryItemId=",
+   "error": "Bad Request",
+   "statusCode": 400
+  }
+ },
+ "report-book/requests": {
+  "status": 200,
+  "body": {
+   "report": "requests",
+   "number": 17,
+   "title": "Requests",
+   "question": "Asked, issued, received, short, how long each took",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "askedAt",
+    "status",
+    "toStoreId",
+    "fromStoreId",
+    "lines",
+    "issuedAt",
+    "receivedAt",
+    "minutesToIssue",
+    "minutesToReceive",
+    "shortValue"
+   ],
+   "rows": [],
+   "totals": {
+    "requests": 0
+   },
+   "notes": []
+  }
+ },
+ "report-book/requests.csv": {
+  "status": 200,
+  "body": "askedAt,status,toStoreId,fromStoreId,lines,issuedAt,receivedAt,minutesToIssue,minutesToReceive,shortValue\n"
+ },
+ "report-book/waste": {
+  "status": 200,
+  "body": {
+   "report": "waste",
+   "number": 18,
+   "title": "Waste by reason",
+   "question": "What we threw away, why, what it cost; most wasted first",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "at",
+    "item",
+    "type",
+    "reason",
+    "amount",
+    "value",
+    "byUserId",
+    "note"
+   ],
+   "rows": [],
+   "totals": {
+    "rows": 0,
+    "value": "0.00"
+   },
+   "notes": [
+    "The sales a waste would have made are left out: no price per stock item exists to say it."
+   ]
+  }
+ },
+ "report-book/waste.csv": {
+  "status": 200,
+  "body": "at,item,type,reason,amount,value,byUserId,note\n"
+ },
+ "report-book/staff-meals": {
+  "status": 200,
+  "body": {
+   "report": "staff-meals",
+   "number": 19,
+   "title": "Staff meals",
+   "question": "What staff ate and its cost",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "at",
+    "item",
+    "type",
+    "reason",
+    "amount",
+    "value",
+    "byUserId",
+    "note"
+   ],
+   "rows": [],
+   "totals": {
+    "rows": 0,
+    "value": "0.00"
+   },
+   "notes": []
+  }
+ },
+ "report-book/staff-meals.csv": {
+  "status": 200,
+  "body": "at,item,type,reason,amount,value,byUserId,note\n"
+ },
+ "report-book/count-differences": {
+  "status": 200,
+  "body": {
+   "report": "count-differences",
+   "number": 20,
+   "title": "Count differences",
+   "question": "What the count found against the books, with the manager's note",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "closedAt",
+    "storeId",
+    "inventoryItemId",
+    "book",
+    "counted",
+    "difference",
+    "value",
+    "managerNote"
+   ],
+   "rows": [],
+   "totals": {
+    "value": "0.00"
+   },
+   "notes": []
+  }
+ },
+ "report-book/count-differences.csv": {
+  "status": 200,
+  "body": "closedAt,storeId,inventoryItemId,book,counted,difference,value,managerNote\n"
+ },
+ "report-book/used-against-sold": {
+  "status": 200,
+  "body": {
+   "report": "used-against-sold",
+   "number": 21,
+   "title": "Used against sold",
+   "question": "What the recipes say we should have used, against what left the store",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "item",
+    "recipesSay",
+    "leftTheStore",
+    "gap"
+   ],
+   "rows": [],
+   "totals": {
+    "items": 0
+   },
+   "notes": [
+    "Base units. \"Left the store\" is every outflow except moves between stores, net of count corrections."
+   ]
+  }
+ },
+ "report-book/used-against-sold.csv": {
+  "status": 200,
+  "body": "item,recipesSay,leftTheStore,gap\n"
+ },
+ "report-book/cost-and-margin": {
+  "status": 200,
+  "body": {
+   "report": "cost-and-margin",
+   "number": 22,
+   "title": "Cost and margin",
+   "question": "Cost, price and margin per item; items with no cost",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "item",
+    "serving",
+    "price",
+    "cost",
+    "margin",
+    "marginPercent",
+    "noCost"
+   ],
+   "rows": [],
+   "totals": {
+    "items": 0,
+    "withoutCost": 0
+   },
+   "notes": [
+    "Cost and margin are as of now (moving average); they have no date range."
+   ]
+  }
+ },
+ "report-book/cost-and-margin.csv": {
+  "status": 200,
+  "body": "item,serving,price,cost,margin,marginPercent,noCost\n"
+ },
+ "report-book/purchases": {
+  "status": 200,
+  "body": {
+   "report": "purchases",
+   "number": 23,
+   "title": "Purchases",
+   "question": "What was bought, from whom, price changes",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "at",
+    "supplier",
+    "inventoryItemId",
+    "amount",
+    "costPerBase",
+    "value",
+    "costChanged",
+    "changePct"
+   ],
+   "rows": [],
+   "totals": {
+    "lines": 0
+   },
+   "notes": []
+  }
+ },
+ "report-book/purchases.csv": {
+  "status": 200,
+  "body": "at,supplier,inventoryItemId,amount,costPerBase,value,costChanged,changePct\n"
+ },
+ "report-book/bookings": {
+  "status": 200,
+  "body": {
+   "report": "bookings",
+   "number": 24,
+   "title": "Bookings",
+   "question": "Seated, no-shows, cancelled, deposits",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "from": "2026-12-30",
+   "to": "2026-12-31",
+   "window": {
+    "start": "2026-12-30T02:00:00.000Z",
+    "end": "2027-01-01T02:00:00.000Z"
+   },
+   "columns": [
+    "status",
+    "bookings"
+   ],
+   "rows": [
+    {
+     "status": "COMPLETED",
+     "bookings": 1
+    },
+    {
+     "status": "SEATED",
+     "bookings": 2
+    },
+    {
+     "status": "NO_SHOW",
+     "bookings": 1
+    },
+    {
+     "status": "CONFIRMED",
+     "bookings": 3
+    },
+    {
+     "status": "CANCELLED",
+     "bookings": 1
+    },
+    {
+     "status": "PENDING",
+     "bookings": 1
+    }
+   ],
+   "totals": {
+    "bookings": 9,
+    "deposits": "50000.00"
+   },
+   "notes": []
+  }
+ },
+ "report-book/bookings.csv": {
+  "status": 200,
+  "body": "status,bookings\nCOMPLETED,1\nSEATED,2\nNO_SHOW,1\nCONFIRMED,3\nCANCELLED,1\nPENDING,1\n"
+ },
+ "dash/kpi/refresh": {
+  "status": 201,
+  "body": {
+   "id": "cmyb4uviy0007ju5c6fyms1ul",
+   "orgId": "cmyb4sn2t00017zcnkacn7gy1",
+   "branchId": "cmyb4sn3100037zcn23c96ruw",
+   "scopeType": "BRANCH",
+   "metricWindow": "TODAY",
+   "snapshotDate": "2026-12-30T21:00:00.000Z",
+   "grossSales": "1327000",
+   "netSales": "1124576",
+   "paymentCash": "202000",
+   "paymentCard": "112000",
+   "paymentMomo": "88000",
+   "refundsTotal": "0",
+   "ordersOpenCount": 17,
+   "ordersClosedCount": 7,
+   "lowStockCount": 149,
+   "anomalyOpenCount": 0,
+   "anomalyHighCount": 0,
+   "reservationsTodayCount": 6,
+   "eventsTodayCount": 0,
+   "avgOrderValue": "120636.36",
+   "metadata": null,
+   "calculatedAt": "2026-12-31T05:38:16.474Z",
+   "createdAt": "2026-12-31T05:38:16.474Z",
+   "updatedAt": "2026-12-31T05:38:16.474Z"
+  }
+ }
+}

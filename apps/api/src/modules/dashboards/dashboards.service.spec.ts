@@ -2,95 +2,72 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { DashboardsService } from './dashboards.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { JobsService } from '../jobs/jobs.service';
+import { MeasuresService } from '../../measures/measures.service';
 import { Decimal } from '@prisma/client/runtime/library';
 
+/**
+ * T17 part 6: the dashboards add up nothing themselves; every money figure is the register's
+ * (MeasuresService.values). These tests hold the dashboards to the register's answers and keep the
+ * invariants the older tests guarded (MP0-09 open orders, MP0-10 gross = net + tax, zeros not nulls).
+ */
 describe('DashboardsService', () => {
   let service: DashboardsService;
   let prisma: any;
   let audit: any;
+  let measures: any;
 
   const orgId = 'org-1';
   const branchId = 'branch-1';
+  const TODAY = '2026-12-31';
+
+  /** The register's answers, by measure id (strings, as the database returns them). */
+  let figures: Record<string, string | null>;
 
   beforeEach(async () => {
     prisma = {
-      order: {
-        aggregate: jest.fn(),
-        count: jest.fn(),
-        findMany: jest.fn(),
-      },
-      payment: {
-        groupBy: jest.fn(),
-      },
-      refund: {
-        aggregate: jest.fn(),
-      },
-      inventoryItem: {
-        findMany: jest.fn(),
-      },
-      anomalyEvent: {
-        count: jest.fn(),
-      },
-      reservation: {
-        count: jest.fn(),
-      },
-      event: {
-        count: jest.fn(),
-      },
-      shift: {
-        count: jest.fn(),
-      },
-      tillSession: {
-        count: jest.fn(),
-      },
+      order: { count: jest.fn(), findMany: jest.fn() },
+      branch: { findMany: jest.fn().mockResolvedValue([{ id: branchId }]) },
+      inventoryItem: { findMany: jest.fn() },
+      anomalyEvent: { count: jest.fn() },
+      reservation: { count: jest.fn() },
+      event: { count: jest.fn() },
+      shift: { count: jest.fn() },
+      tillSession: { count: jest.fn() },
       kpiSnapshot: {
         findMany: jest.fn(),
+        findFirst: jest.fn(),
         create: jest.fn(),
+        update: jest.fn(),
       },
-      kpiSubscription: {
-        findMany: jest.fn(),
-      },
+      kpiSubscription: { findMany: jest.fn() },
     };
     audit = { log: jest.fn().mockResolvedValue(undefined) };
+    figures = {};
+    measures = {
+      today: jest.fn().mockResolvedValue(TODAY),
+      values: jest.fn(async (_ctx: unknown, ids: string[]) =>
+        Object.fromEntries(
+          ids.map((id) => [id, figures[id] == null ? null : new Decimal(figures[id] as string)]),
+        ),
+      ),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DashboardsService,
         { provide: PrismaService, useValue: prisma },
         { provide: AuditService, useValue: audit },
+        { provide: JobsService, useValue: { register: jest.fn() } },
+        { provide: MeasuresService, useValue: measures },
       ],
     }).compile();
 
     service = module.get<DashboardsService>(DashboardsService);
   });
 
-  /**
-   * Helper: mock all aggregation primitives with sensible defaults.
-   *
-   * The sales figures obey the persisted identity `total = subtotal + tax - discount`
-   * (500000 + 20000 - 10000 = 510000), which is what the database actually stores —
-   * see the MP0-10 note on `aggregateSales`.
-   */
-  function mockDefaults() {
-    prisma.order.aggregate.mockResolvedValue({
-      _sum: {
-        subtotal: new Decimal(500000),
-        total: new Decimal(510000),
-        tax: new Decimal(20000),
-        discount: new Decimal(10000),
-      },
-      _count: 20,
-      _avg: { total: new Decimal(24000) },
-    });
-    prisma.payment.groupBy.mockResolvedValue([
-      { method: 'CASH', _sum: { amount: new Decimal(300000) } },
-      { method: 'CARD', _sum: { amount: new Decimal(100000) } },
-      { method: 'MOMO', _sum: { amount: new Decimal(80000) } },
-    ]);
-    prisma.refund.aggregate.mockResolvedValue({
-      _sum: { amount: new Decimal(15000) },
-    });
-    prisma.order.count.mockResolvedValue(3);
+  function counts(open = 3) {
+    prisma.order.count.mockResolvedValue(open);
     prisma.inventoryItem.findMany.mockResolvedValue([]);
     prisma.anomalyEvent.count.mockResolvedValue(0);
     prisma.reservation.count.mockResolvedValue(0);
@@ -99,30 +76,56 @@ describe('DashboardsService', () => {
     prisma.tillSession.count.mockResolvedValue(1);
   }
 
+  /** charged = net + tax, as the register keeps it (T17-D23). */
+  function mockDefaults() {
+    figures = {
+      'sales.charged': '510000',
+      'sales.net': '490000',
+      'tax.day': '20000',
+      'sales.gross': '500000',
+      'loss.discounts': '10000',
+      'loss.refunds': '15000',
+      'sales.bills': '20',
+      'sales.avg_bill': '24500',
+      'money.taken': '480000',
+      'money.taken_cash': '300000',
+      'money.taken_card': '100000',
+      'money.taken_momo': '80000',
+      'money.taken_ccm': '480000',
+    };
+    counts();
+  }
+
+  const askedFor = () => measures.values.mock.calls.map((c: any[]) => c[1]).flat();
+  const filtersOf = (i = 0) => measures.values.mock.calls[i][2];
+
   // ── Today Summary ──
 
-  it('should return today summary with live aggregation', async () => {
+  it('today summary: every money figure is the register answer', async () => {
     mockDefaults();
 
     const result = await service.getTodaySummary(orgId, branchId);
 
-    expect(result.date).toBeDefined();
-    // MP0-10: gross is the tax-inclusive billed amount, net is gross minus tax.
+    expect(result.date).toBe(TODAY);
     expect(result.grossSales).toEqual(new Decimal(510000));
     expect(result.netSales).toEqual(new Decimal(490000));
+    expect(result.taxTotal).toEqual(new Decimal(20000));
     expect(result.subtotalSales).toEqual(new Decimal(500000));
+    expect(result.discountTotal).toEqual(new Decimal(10000));
+    expect(result.refundsTotal).toEqual(new Decimal(15000));
     expect(result.paymentMix.cash).toEqual(new Decimal(300000));
     expect(result.paymentMix.card).toEqual(new Decimal(100000));
     expect(result.paymentMix.momo).toEqual(new Decimal(80000));
+    expect(result.closedOrders).toBe(20);
+    expect(result.avgOrderValue).toEqual(new Decimal(24500));
     expect(result.openOrders).toBe(3);
     expect(result.calculatedAt).toBeDefined();
-    expect(prisma.order.aggregate).toHaveBeenCalled();
-    expect(prisma.payment.groupBy).toHaveBeenCalled();
+    expect(filtersOf()).toEqual({ from: TODAY, to: TODAY, branchIds: [branchId] });
   });
 
   // ── Owner Dashboard ──
 
-  it('should return owner dashboard with today + MTD', async () => {
+  it('owner dashboard asks the register for today and for the month so far', async () => {
     mockDefaults();
 
     const result = await service.getOwnerDashboard(orgId, branchId);
@@ -136,8 +139,25 @@ describe('DashboardsService', () => {
     expect(result.reservationsTodayCount).toBeDefined();
     expect(result.eventsTodayCount).toBeDefined();
     expect(result.calculatedAt).toBeDefined();
-    // 2 calls to aggregateSales (today + mtd)
-    expect(prisma.order.aggregate).toHaveBeenCalledTimes(2);
+    const windows = measures.values.mock.calls.map((c: any[]) => c[2]);
+    expect(windows).toEqual(
+      expect.arrayContaining([
+        { from: TODAY, to: TODAY, branchIds: [branchId] },
+        { from: '2026-12-01', to: TODAY, branchIds: [branchId] },
+      ]),
+    );
+  });
+
+  it('a whole-company dashboard reads every branch of the organisation', async () => {
+    mockDefaults();
+    prisma.branch.findMany.mockResolvedValue([{ id: 'b-a' }, { id: 'b-b' }]);
+
+    await service.getOwnerDashboard(orgId, null);
+
+    expect(prisma.branch.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { organizationId: orgId } }),
+    );
+    expect(filtersOf().branchIds).toEqual(['b-a', 'b-b']);
   });
 
   // ── Manager Dashboard ──
@@ -147,27 +167,26 @@ describe('DashboardsService', () => {
 
     const result = await service.getManagerDashboard(orgId, branchId);
 
-    expect(result.today).toBeDefined();
+    expect(result.today.grossSales).toEqual(new Decimal(510000));
     expect(result.openOrders).toBeDefined();
     expect(result.shiftSummary.activeShifts).toBe(1);
     expect(result.shiftSummary.activeTills).toBe(1);
     expect(result.reservationsTodayCount).toBe(0);
-    expect(prisma.shift.count).toHaveBeenCalled();
-    expect(prisma.tillSession.count).toHaveBeenCalled();
   });
 
   // ── Payment Mix ──
 
-  it('should return payment mix with totals', async () => {
+  it('payment mix: the total is the register total of the three methods, not a sum here', async () => {
     mockDefaults();
+    figures['money.taken_ccm'] = '480001'; // proves the page shows the register figure
 
     const result = await service.getPaymentMix(orgId, branchId);
 
     expect(result.cash).toEqual(new Decimal(300000));
     expect(result.card).toEqual(new Decimal(100000));
     expect(result.momo).toEqual(new Decimal(80000));
-    expect(result.total).toEqual(new Decimal(480000));
-    expect(result.date).toBeDefined();
+    expect(result.total).toEqual(new Decimal(480001));
+    expect(result.date).toBe(TODAY);
   });
 
   // ── Open Orders ──
@@ -222,7 +241,6 @@ describe('DashboardsService', () => {
 
       const result = await service.getOpenOrders(orgId, branchId);
 
-      // Before MP0-09 the only number here was `count: 50` — the page length.
       expect(result.orders).toHaveLength(50);
       expect(result.count).toBe(50);
       expect(result.limit).toBe(50);
@@ -261,33 +279,21 @@ describe('DashboardsService', () => {
   // ── MP0-10: gross/net ordering ──
 
   describe('MP0-10 gross vs net sales', () => {
-    /**
-     * Controlled fixture reproducing the live inversion.
-     * subtotal 28,107,000 (ex-tax) · tax 5,059,260 · discount 152,160
-     *   → total = 28,107,000 + 5,059,260 - 152,160 = 33,014,100
-     * Before the fix: grossSales = 28,107,000 and netSales = 33,014,100 → net > gross.
-     * After the fix:  grossSales = 33,014,100 and netSales = 27,954,840 (= gross - tax).
-     */
-    const SUBTOTAL = new Decimal(28107000);
-    const TAX = new Decimal(5059260);
-    const DISCOUNT = new Decimal(152160);
-    const TOTAL = new Decimal(33014100);
+    const NET = '27954840';
+    const TAX = '5059260';
+    const CHARGED = '33014100'; // = NET + TAX
+    const GROSS = '28107000';
 
     function mockLiveShapedSales() {
-      prisma.order.aggregate.mockResolvedValue({
-        _sum: { subtotal: SUBTOTAL, total: TOTAL, tax: TAX, discount: DISCOUNT },
-        _count: 374,
-        _avg: { total: new Decimal(88273) },
-      });
-      prisma.payment.groupBy.mockResolvedValue([]);
-      prisma.refund.aggregate.mockResolvedValue({ _sum: { amount: null } });
-      prisma.order.count.mockResolvedValue(0);
-      prisma.inventoryItem.findMany.mockResolvedValue([]);
-      prisma.anomalyEvent.count.mockResolvedValue(0);
-      prisma.reservation.count.mockResolvedValue(0);
-      prisma.event.count.mockResolvedValue(0);
-      prisma.shift.count.mockResolvedValue(0);
-      prisma.tillSession.count.mockResolvedValue(0);
+      figures = {
+        'sales.charged': CHARGED,
+        'sales.net': NET,
+        'tax.day': TAX,
+        'sales.gross': GROSS,
+        'loss.discounts': '152160',
+        'sales.bills': '374',
+      };
+      counts(0);
     }
 
     it('today-summary: gross >= net, and gross = net + tax', async () => {
@@ -295,10 +301,10 @@ describe('DashboardsService', () => {
 
       const result = await service.getTodaySummary(orgId, branchId);
 
-      expect(result.grossSales).toEqual(TOTAL); // 33,014,100
-      expect(result.netSales).toEqual(new Decimal(27954840)); // 33,014,100 - 5,059,260
-      expect(result.taxTotal).toEqual(TAX);
-      expect(result.subtotalSales).toEqual(SUBTOTAL); // the old, ex-tax "gross"
+      expect(result.grossSales).toEqual(new Decimal(CHARGED));
+      expect(result.netSales).toEqual(new Decimal(NET));
+      expect(result.taxTotal).toEqual(new Decimal(TAX));
+      expect(result.subtotalSales).toEqual(new Decimal(GROSS));
       expect(new Decimal(result.grossSales).gte(new Decimal(result.netSales))).toBe(true);
       expect(new Decimal(result.netSales).add(result.taxTotal)).toEqual(
         new Decimal(result.grossSales),
@@ -313,58 +319,28 @@ describe('DashboardsService', () => {
       const stream = await service.getStreamMetrics(orgId, branchId);
 
       for (const scope of [manager.today, owner.today, owner.mtd]) {
-        expect(scope.grossSales).toEqual(TOTAL);
-        expect(scope.netSales).toEqual(new Decimal(27954840));
+        expect(scope.grossSales).toEqual(new Decimal(CHARGED));
+        expect(scope.netSales).toEqual(new Decimal(NET));
       }
-      expect(stream.grossSales).toEqual(TOTAL);
-      expect(stream.netSales).toEqual(new Decimal(27954840));
-    });
-
-    it('holds when there is no tax at all (POS-created orders)', async () => {
-      prisma.order.aggregate.mockResolvedValue({
-        _sum: {
-          subtotal: new Decimal(120000),
-          total: new Decimal(110000),
-          tax: new Decimal(0),
-          discount: new Decimal(10000),
-        },
-        _count: 4,
-        _avg: { total: new Decimal(27500) },
-      });
-      prisma.payment.groupBy.mockResolvedValue([]);
-      prisma.refund.aggregate.mockResolvedValue({ _sum: { amount: null } });
-      prisma.order.count.mockResolvedValue(0);
-      prisma.inventoryItem.findMany.mockResolvedValue([]);
-      prisma.anomalyEvent.count.mockResolvedValue(0);
-      prisma.reservation.count.mockResolvedValue(0);
-      prisma.event.count.mockResolvedValue(0);
-
-      const result = await service.getTodaySummary(orgId, branchId);
-
-      expect(result.grossSales).toEqual(new Decimal(110000));
-      expect(result.netSales).toEqual(new Decimal(110000));
-      expect(result.subtotalSales).toEqual(new Decimal(120000));
+      expect(stream.grossSales).toEqual(new Decimal(CHARGED));
+      expect(stream.netSales).toEqual(new Decimal(NET));
+      // every one of them asked the register for the same three measures
+      const asked = askedFor();
+      for (const id of ['sales.charged', 'sales.net', 'tax.day'])
+        expect(asked.filter((x: string) => x === id)).toHaveLength(4);
     });
 
     it('an empty day returns zeros, not nulls', async () => {
-      prisma.order.aggregate.mockResolvedValue({
-        _sum: { subtotal: null, total: null, tax: null, discount: null },
-        _count: 0,
-        _avg: { total: null },
-      });
-      prisma.payment.groupBy.mockResolvedValue([]);
-      prisma.refund.aggregate.mockResolvedValue({ _sum: { amount: null } });
-      prisma.order.count.mockResolvedValue(0);
-      prisma.inventoryItem.findMany.mockResolvedValue([]);
-      prisma.anomalyEvent.count.mockResolvedValue(0);
-      prisma.reservation.count.mockResolvedValue(0);
-      prisma.event.count.mockResolvedValue(0);
+      figures = {};
+      counts(0);
 
       const result = await service.getTodaySummary(orgId, branchId);
 
       expect(result.grossSales).toEqual(new Decimal(0));
       expect(result.netSales).toEqual(new Decimal(0));
       expect(result.subtotalSales).toEqual(new Decimal(0));
+      expect(result.refundsTotal).toEqual(new Decimal(0));
+      expect(result.closedOrders).toBe(0);
     });
   });
 
@@ -412,14 +388,7 @@ describe('DashboardsService', () => {
 
   it('should create a KPI snapshot and audit log', async () => {
     mockDefaults();
-    const mockSnapshot = {
-      id: 'snap-1',
-      orgId,
-      branchId,
-      scopeType: 'BRANCH',
-      metricWindow: 'TODAY',
-    };
-    prisma.kpiSnapshot.create.mockResolvedValue(mockSnapshot);
+    prisma.kpiSnapshot.create.mockResolvedValue({ id: 'snap-1' });
 
     const result = await service.refreshKpi(orgId, branchId, 'BRANCH', 'TODAY', 'user-1', {
       ipAddress: '127.0.0.1',
@@ -434,6 +403,10 @@ describe('DashboardsService', () => {
           branchId,
           scopeType: 'BRANCH',
           metricWindow: 'TODAY',
+          snapshotDate: new Date(`${TODAY}T00:00:00.000Z`),
+          grossSales: new Decimal(510000),
+          refundsTotal: new Decimal(15000),
+          ordersClosedCount: 20,
         }),
       }),
     );
@@ -447,17 +420,44 @@ describe('DashboardsService', () => {
     );
   });
 
-  it('should use MTD range when metricWindow is MTD', async () => {
+  it('should use the month so far when metricWindow is MTD', async () => {
     mockDefaults();
     prisma.kpiSnapshot.create.mockResolvedValue({ id: 'snap-2' });
 
     await service.refreshKpi(orgId, branchId, 'OWNER', 'MTD', 'user-1', {});
 
+    expect(filtersOf()).toEqual({ from: '2026-12-01', to: TODAY, branchIds: [branchId] });
     expect(prisma.kpiSnapshot.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ metricWindow: 'MTD' }),
+        data: expect.objectContaining({
+          metricWindow: 'MTD',
+          snapshotDate: new Date('2026-12-01T00:00:00.000Z'),
+        }),
       }),
     );
+  });
+
+  it("the clock's snapshot is written in its run's transaction, kept once a day, and not audited (T17-D22)", async () => {
+    mockDefaults();
+    const tx = {
+      kpiSnapshot: {
+        findFirst: jest.fn().mockResolvedValue({ id: 'kept-1' }),
+        update: jest.fn().mockResolvedValue({ id: 'kept-1' }),
+        create: jest.fn(),
+      },
+    };
+
+    const s = await service.refreshKpi(orgId, branchId, 'BRANCH', 'TODAY', null, {}, tx as any);
+
+    expect(s.id).toBe('kept-1');
+    expect(tx.kpiSnapshot.update).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'kept-1' } }),
+    );
+    expect(prisma.kpiSnapshot.create).not.toHaveBeenCalled();
+    expect(prisma.kpiSnapshot.update).not.toHaveBeenCalled();
+    expect(audit.log).not.toHaveBeenCalled();
+    // and the register read its figures in the same transaction
+    expect(measures.values.mock.calls[0][3]).toEqual({ db: tx });
   });
 
   // ── Snapshots List ──
@@ -486,52 +486,33 @@ describe('DashboardsService', () => {
 
     const result = await service.getStreamMetrics(orgId, branchId);
 
-    expect(result.grossSales).toBeDefined();
-    expect(result.netSales).toBeDefined();
+    expect(result.grossSales).toEqual(new Decimal(510000));
+    expect(result.netSales).toEqual(new Decimal(490000));
     expect(result.openOrders).toBeDefined();
     expect(result.anomalyOpenCount).toBeDefined();
-    expect(result.orderCount).toBeDefined();
+    expect(result.orderCount).toBe(20);
     expect(result.timestamp).toBeDefined();
   });
 
   // ── Branch Isolation ──
 
-  it('should scope aggregations to branchId', async () => {
+  it('should scope the register to the branch asked for', async () => {
     mockDefaults();
 
     await service.getTodaySummary(orgId, branchId);
 
-    // order aggregate should be scoped to branch
-    expect(prisma.order.aggregate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ orgId, branchId }),
-      }),
-    );
+    expect(measures.values.mock.calls[0][0]).toEqual({ organizationId: orgId, branchId });
+    expect(filtersOf().branchIds).toEqual([branchId]);
+    expect(prisma.branch.findMany).not.toHaveBeenCalled();
   });
 
   // ── Anomaly Summary ──
 
   it('should count open and high-severity anomalies', async () => {
+    counts(0);
     prisma.anomalyEvent.count
       .mockResolvedValueOnce(5) // open count
       .mockResolvedValueOnce(2); // high count
-    // Mock minimal other calls for owner dashboard
-    prisma.order.aggregate.mockResolvedValue({
-      _sum: {
-        subtotal: new Decimal(0),
-        total: new Decimal(0),
-        tax: new Decimal(0),
-        discount: new Decimal(0),
-      },
-      _count: 0,
-      _avg: { total: new Decimal(0) },
-    });
-    prisma.payment.groupBy.mockResolvedValue([]);
-    prisma.refund.aggregate.mockResolvedValue({ _sum: { amount: null } });
-    prisma.order.count.mockResolvedValue(0);
-    prisma.inventoryItem.findMany.mockResolvedValue([]);
-    prisma.reservation.count.mockResolvedValue(0);
-    prisma.event.count.mockResolvedValue(0);
 
     const result = await service.getOwnerDashboard(orgId, branchId);
 

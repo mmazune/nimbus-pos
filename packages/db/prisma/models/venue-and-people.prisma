@@ -33,6 +33,13 @@ model User {
     quickPinIssuedAt   DateTime?     @map("quick_pin_issued_at")
     quickPinIssuedById String?       @map("quick_pin_issued_by_id")
 
+    // T17 part 3: the sign-in address, last changed when and by whom, and the one before. A
+    // reset is never mailed to an address changed in the last 24 hours by anyone but its owner;
+    // the address before is told instead.
+    emailChangedAt   DateTime? @map("email_changed_at")
+    emailChangedById String?   @map("email_changed_by_id")
+    previousEmail    String?   @map("previous_email")
+
     // BG1 — Invitation Acceptance + Password Lifecycle
     mustChangePassword Boolean @default(false) @map("must_change_password")
 
@@ -334,6 +341,7 @@ model AuditLog {
     @@index([actorUserId])
     @@index([action])
     @@index([entityType])
+    @@index([entityId])
     @@index([orgId, branchId, createdAt])
     @@map("audit_logs")
 }
@@ -355,6 +363,7 @@ model ChangeLine {
 
     @@index([recordType, recordId])
     @@index([orgId, branchId, at])
+    @@index([at])
     @@map("change_log")
 }
 

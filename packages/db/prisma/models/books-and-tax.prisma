@@ -346,7 +346,11 @@ model JournalEntry {
     approvedAt       DateTime?     @map("approved_at")
     /// A hand entry above the limit waits here for the owner's yes (a draft that was asked).
     askedAt          DateTime?     @map("asked_at")
-    legalEntity      LegalEntity?  @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+    /// T17-D13: the owner's "no". The draft stays, never posts, and says who, when and why.
+    declinedAt       DateTime?     @map("declined_at")
+    declinedById     String?       @map("declined_by_id")
+    declinedWhy      String?       @map("declined_why")
+    legalEntity     LegalEntity?  @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
     year             FiscalYear?   @relation(fields: [yearId], references: [id], onDelete: Restrict)
 
     organization   Organization    @relation(fields: [orgId], references: [id], onDelete: Restrict)

@@ -4,12 +4,13 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { ChannelDispatcherService } from './channel-dispatcher.service';
 import { SourceSignalService } from './source-signal.service';
+import { JobsService } from '../jobs/jobs.service';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 
 describe('DigestService', () => {
     let service: DigestService;
     let prisma: Record<string, any>;
-    let dispatcher: { dispatch: jest.Mock };
+    let dispatcher: { dispatch: jest.Mock; hand: jest.Mock };
     let signals: Record<string, jest.Mock>;
     let audit: { log: jest.Mock };
 
@@ -28,7 +29,8 @@ describe('DigestService', () => {
             alertDelivery: { create: jest.fn() },
         };
         audit = { log: jest.fn() };
-        dispatcher = { dispatch: jest.fn() };
+        dispatcher = { dispatch: jest.fn(), hand: jest.fn() };
+        prisma.$transaction = jest.fn((fn: any) => fn(prisma));
         signals = {
             evaluateLowStock: jest.fn().mockResolvedValue([]),
             evaluateCashVariance: jest.fn().mockResolvedValue([]),
@@ -45,6 +47,7 @@ describe('DigestService', () => {
                 { provide: AuditService, useValue: audit },
                 { provide: ChannelDispatcherService, useValue: dispatcher },
                 { provide: SourceSignalService, useValue: signals },
+                { provide: JobsService, useValue: { register: jest.fn() } },
             ],
         }).compile();
         service = m.get(DigestService);

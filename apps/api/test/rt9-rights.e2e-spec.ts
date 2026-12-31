@@ -69,13 +69,13 @@ describe('RT9 the fix(rt6f) commits', () => {
     const first = await http()
       .post('/api/onboarding/invitations')
       .set(w.as(manager.token))
-      .send({ invitations: [{ email, roleName: 'Accountant' }] });
+      .send({ invitations: [{ email, roleName: 'Manager' }] });
     expect(first.status).toBeLessThan(300);
     const other = await otherOrgManager();
     const second = await http()
       .post('/api/onboarding/invitations')
       .set({ Authorization: `Bearer ${other.token}`, 'X-Branch-Id': other.branchId })
-      .send({ invitations: [{ email, roleName: 'Accountant' }] });
+      .send({ invitations: [{ email, roleName: 'Manager' }] });
     // T15 2b(c): no token in the answer; plant one the second organisation could have
     // [emulation], and try both doors: the link and the second organisation's till.
     const invitationId = second.body?.invitations?.[0]?.invitationId;

@@ -466,7 +466,7 @@ describe('A new waiter sets her own PIN', () => {
         .post('/api/onboarding/invitations')
         .set(w.as(manager))
         .send({
-          invitations: [{ email, roleName: 'Accountant', firstName: 'Grace', lastName: 'T6' }],
+          invitations: [{ email, roleName: 'Manager', firstName: 'Grace', lastName: 'T6' }],
         }),
     );
     expect(inv.status).toBeLessThan(300);

@@ -160,7 +160,7 @@ describe('LedgerService', () => {
       });
 
       // L1: "reversed" is read from the entry that points back; the stored status stays.
-      expect(result.data).toEqual([{ ...mockJournal, storedStatus: 'POSTED', reversedBy: null }]);
+      expect(result.data).toEqual([{ ...mockJournal, storedStatus: 'POSTED', reversedBy: null, reversalWaits: null }]);
       expect(result.total).toBe(1);
       const where = prisma.journalEntry.findMany.mock.calls[0][0].where;
       expect(where.AND[0]).toEqual(expect.objectContaining({ orgId: 'org-1' }));
@@ -182,7 +182,7 @@ describe('LedgerService', () => {
       expect(where.AND).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ orgId: 'org-1' }),
-          { status: 'POSTED', reversalEntry: { is: null } },
+          { status: 'POSTED', OR: [{ reversalEntry: { is: null } }, { reversalEntry: { is: { status: { not: 'POSTED' } } } }] },
           { sourceKey: 'ORDER_REVENUE' },
         ]),
       );
@@ -243,7 +243,7 @@ describe('LedgerService', () => {
         journalId: 'journal-1',
       });
 
-      expect(result).toEqual({ ...mockJournal, storedStatus: 'POSTED', reversedBy: null });
+      expect(result).toEqual({ ...mockJournal, storedStatus: 'POSTED', reversedBy: null, reversalWaits: null });
     });
 
     it('should throw NotFoundException when not found', async () => {

@@ -35,6 +35,12 @@ description = "pnpm check:event"
 weight = 1
 cmd = ["corepack", "pnpm@8.15.0", "check:event"]
 
+# T17 part 6: no page adds up money outside the register; no working timer outside the clock.
+[tasks.check-register]
+description = "pnpm check:register"
+weight = 1
+cmd = ["corepack", "pnpm@8.15.0", "check:register"]
+
 # T11 (1 Dec 2026): web checks and the browser runs for the touch screens. Run from the repo root.
 [tasks.web-verify]
 description = "pnpm verify:web (web lint, web typecheck, check:ui)"

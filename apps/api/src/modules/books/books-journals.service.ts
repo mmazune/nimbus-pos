@@ -12,6 +12,7 @@ import { BooksCtx, companyOf } from './company';
 import { DoorLine, postDraft, postJournal, reverseJournal } from './journal-door';
 import { kampalaToday } from './books-periods.service';
 import { refused } from './refusal';
+import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 
 type Db = Prisma.TransactionClient;
 const Decimal = Prisma.Decimal;
@@ -57,23 +58,45 @@ const total = (lines: { direction: string; amount: any }[]) =>
     .filter((l) => l.direction === 'DEBIT')
     .reduce((s, l) => s.add(new Decimal(l.amount)), new Decimal(0));
 
-/** How an entry reads back: its stored status, and "reversed" read from the entry that points back. */
+/**
+ * How an entry reads back: its stored status, and "reversed" read from the entry that points back.
+ * T17 part 0 (a): only a POSTED entry that points back turns it back; one waiting for the owner's
+ * yes is shown as `reversalWaits`, and the first entry still reads POSTED.
+ */
 export function withReversal<
-  T extends { status: string; reversalEntry?: { id: string; journalNumber: string } | null },
+  T extends {
+    status: string;
+    reversalEntry?: { id: string; journalNumber: string; status?: string } | null;
+  },
 >(e: T) {
+  const r = e.reversalEntry ?? null;
+  const done = !!r && (r.status === undefined || r.status === 'POSTED');
   return {
     ...e,
     storedStatus: e.status,
-    status: e.reversalEntry ? 'REVERSED' : e.status,
-    reversedBy: e.reversalEntry ?? null,
+    status: done ? 'REVERSED' : e.status,
+    reversedBy: done ? r : null,
+    reversalWaits: r && !done ? { id: r.id } : null,
   };
 }
+
+/** Who is acting, as the books need it (T17 part 0). */
+export interface Who {
+  /** Holds the owner's yes (`accounting:journals:approve`): above the limit they act alone. */
+  canApprove: boolean;
+}
+export const NOBODY_SPECIAL: Who = { canApprove: false };
+const APPROVE_RIGHT = 'accounting:journals:approve';
+export const whoOf = (user: { permissions?: string[] }): Who => ({
+  canApprove: (user.permissions ?? []).includes(APPROVE_RIGHT),
+});
 
 @Injectable()
 export class BooksJournalsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly alerts: StaffAlertsService,
   ) {}
 
   private async log(
@@ -106,37 +129,64 @@ export class BooksJournalsService {
       where: { id, orgId: ctx.organizationId, legalEntityId: le },
       include: {
         lines: { orderBy: { lineNo: 'asc' } },
-        reversalEntry: { select: { id: true, journalNumber: true } },
+        reversalEntry: { select: { id: true, journalNumber: true, status: true } },
       },
     });
     if (!e) throw new NotFoundException('Journal entry not found');
     return e;
   }
 
+  /** T17 part 0 (d): an entry waiting for the owner's yes is told to those who may give it. */
+  private async tellWaits(db: Db | PrismaService, ctx: BooksCtx, e: { id: string; totalDebit: any; reversedFromId?: string | null }) {
+    await this.alerts.raise(db as any, ctx, {
+      kind: 'BOOKS_WAITS_FOR_YES' as any,
+      subjectType: 'JournalEntry',
+      subjectId: e.id,
+      summary: e.reversedFromId
+        ? "An entry turned back above the limit waits for the owner's yes"
+        : "A hand entry above the limit waits for the owner's yes",
+      payload: { journalEntryId: e.id },
+    });
+  }
+
   /** B-JRN-003 and B-JRN-004: write by hand, and post it unless it is a draft or above the limit. */
-  async write(userId: string, ctx: BooksCtx, dto: HandEntry) {
+  async write(userId: string, ctx: BooksCtx, dto: HandEntry, who: Who = NOBODY_SPECIAL) {
+    // T17 part 0 (b): a hand entry names no paper of ours. A paper (a sale, a payment, a receipt)
+    // writes its own entry through its own rule; a hand that named one would make an entry the
+    // paper's undo then turns back, or a second entry for a paper that has one.
+    if (dto.sourceKey || dto.sourceDocumentId) {
+      throw new BadRequestException({
+        code: 'HAND_NAMES_NO_PAPER',
+        message: 'A hand entry names no paper of ours: a paper writes its own entry',
+      });
+    }
     const sum = total(dto.lines ?? []);
     const above = sum.gt(HAND_LIMIT);
+    // T17 part 0 (c): the one who holds the owner's yes, writing above the limit, has nobody to
+    // ask: it posts, and the trail says the owner acted alone. G-10 stays: no approver is written.
+    const alone = above && !dto.draft && who.canApprove;
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
         const le = await companyOf(tx, ctx);
-        return postJournal(tx, {
+        const r = await postJournal(tx, {
           orgId: ctx.organizationId,
           legalEntityId: le,
           branchId: ctx.branchId,
           date: dto.journalDate?.slice(0, 10),
           words: dto.description?.trim() || dto.reference?.trim() || 'Entry by hand',
           reference: dto.reference ?? null,
-          paper: dto.sourceKey ? { type: dto.sourceKey, id: dto.sourceDocumentId ?? null } : null,
+          paper: null,
           lines: (dto.lines ?? []).map((l) => ({ ...l })),
           eventKey: dto.key ? `HAND:${ctx.organizationId}:${dto.key}` : null,
           byHand: true,
           ruleKey: null,
           makerId: userId,
           kind: 'ADJUSTING',
-          status: dto.draft || above ? 'DRAFT' : 'POSTED',
-          asked: !dto.draft && above,
+          status: dto.draft || (above && !alone) ? 'DRAFT' : 'POSTED',
+          asked: !dto.draft && above && !alone,
         });
+        if (!r.again && r.entry.askedAt && r.entry.status === 'DRAFT') await this.tellWaits(tx, ctx, r.entry);
+        return r;
       }),
     );
     if (!out.again) {
@@ -147,6 +197,7 @@ export class BooksJournalsService {
         out.entry,
         {
           waitsForYes: !!out.entry.askedAt,
+          ...(alone ? { ownerActedAlone: true } : {}),
         },
       );
     }
@@ -154,31 +205,51 @@ export class BooksJournalsService {
       ...out.entry,
       again: out.again,
       waitsForYes: !!out.entry.askedAt && out.entry.status === 'DRAFT',
+      ownerActedAlone: alone && out.entry.status === 'POSTED',
     };
   }
 
   /** B-JRN-004: post a draft. Above the limit it is asked of the owner instead. */
-  async post(userId: string, ctx: BooksCtx, id: string) {
+  async post(userId: string, ctx: BooksCtx, id: string, who: Who = NOBODY_SPECIAL) {
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
         const e = await this.entryOf(tx, ctx, id);
         if (e.status !== 'DRAFT') throw new ConflictException('This entry is already posted');
-        if (e.byHand && new Decimal(e.totalDebit).gt(HAND_LIMIT)) {
+        if (e.declinedAt)
+          throw new ConflictException({
+            code: 'DECLINED',
+            message: `The owner said no to this entry: ${e.declinedWhy}`,
+          });
+        // A hand entry above the limit, a turning back above it (of any entry, hand or rule) and
+        // any draft already asked all need the owner's yes; /post never stands in for it.
+        const above = new Decimal(e.totalDebit).gt(HAND_LIMIT);
+        if (e.askedAt || (above && (e.byHand || !!e.reversedFromId))) {
+          if (who.canApprove && (!e.askedAt || e.makerId === userId)) {
+            // The owner posting their own entry above the limit: alone, and said so.
+            const entry = await postDraft(tx, id, { postedById: userId });
+            await this.alerts.clear(tx as any, ctx, 'BOOKS_WAITS_FOR_YES' as any, 'JournalEntry', id, 'posted by the owner');
+            return { entry, asked: false, alone: true };
+          }
           if (e.askedAt) throw new ConflictException("This entry waits for the owner's yes");
           await tx.journalEntry.update({ where: { id }, data: { askedAt: new Date() } });
-          return {
-            entry: await tx.journalEntry.findUniqueOrThrow({
-              where: { id },
-              include: { lines: true },
-            }),
-            asked: true,
-          };
+          const entry = await tx.journalEntry.findUniqueOrThrow({
+            where: { id },
+            include: { lines: true },
+          });
+          await this.tellWaits(tx, ctx, entry);
+          return { entry, asked: true, alone: false };
         }
-        return { entry: await postDraft(tx, id, { postedById: userId }), asked: false };
+        return { entry: await postDraft(tx, id, { postedById: userId }), asked: false, alone: false };
       }),
     );
-    await this.log(userId, ctx, out.asked ? 'JOURNAL_ASKED' : 'JOURNAL_POSTED', out.entry);
-    return { ...out.entry, waitsForYes: out.asked };
+    await this.log(
+      userId,
+      ctx,
+      out.asked ? 'JOURNAL_ASKED' : 'JOURNAL_POSTED',
+      out.entry,
+      out.alone ? { ownerActedAlone: true } : {},
+    );
+    return { ...out.entry, waitsForYes: out.asked, ownerActedAlone: out.alone };
   }
 
   /** B-JRN-005: the owner's yes to a hand entry above the limit. Never the one who wrote it (G-10). */
@@ -193,21 +264,78 @@ export class BooksJournalsService {
             code: 'SAME_PERSON',
             message: 'The one who wrote an entry does not say yes to it',
           });
-        return postDraft(tx, id, { postedById: userId, approvedById: userId });
+        const posted = await postDraft(tx, id, { postedById: userId, approvedById: userId });
+        await this.alerts.clear(tx as any, ctx, 'BOOKS_WAITS_FOR_YES' as any, 'JournalEntry', id, 'answered');
+        return posted;
       }),
     );
-    await this.log(userId, ctx, 'JOURNAL_APPROVED', entry, { makerId: entry.makerId });
+    await this.log(
+      userId,
+      ctx,
+      entry.reversedFromId ? 'JOURNAL_REVERSAL_APPROVED' : 'JOURNAL_APPROVED',
+      entry,
+      { makerId: entry.makerId, ...(entry.reversedFromId ? { originalJournalId: entry.reversedFromId } : {}) },
+    );
     return entry;
   }
 
-  /** B-JRN-006: turn an entry back, dated on an open day (today when not named). */
+  /**
+   * T17-D13: the owner's "no" to an entry that waits for a yes. The draft stays (nothing is
+   * removed), says who said no and why, and never posts; a declined turning back lets go of the
+   * entry it pointed at. Never the one who wrote it, as for the yes.
+   */
+  async decline(userId: string, ctx: BooksCtx, id: string, why: string) {
+    if (!why?.trim()) throw new BadRequestException('Say why the answer is no');
+    const entry = await refused(() =>
+      this.prisma.$transaction(async (tx) => {
+        const e = await this.entryOf(tx, ctx, id);
+        if (e.status !== 'DRAFT' || !e.askedAt || e.declinedAt)
+          throw new ConflictException('This entry does not wait for a yes');
+        if (e.makerId === userId)
+          throw new ForbiddenException({
+            code: 'SAME_PERSON',
+            message: 'The one who wrote an entry does not answer it',
+          });
+        const d = await tx.journalEntry.update({
+          where: { id },
+          data: {
+            askedAt: null,
+            declinedAt: new Date(),
+            declinedById: userId,
+            declinedWhy: why.trim(),
+            reversedFromId: null,
+            eventKey: null,
+          },
+          include: { lines: true },
+        });
+        await this.alerts.clear(tx as any, ctx, 'BOOKS_WAITS_FOR_YES' as any, 'JournalEntry', id, 'answered no');
+        return { ...d, wasTurningBackOf: e.reversedFromId };
+      }),
+    );
+    await this.log(userId, ctx, 'JOURNAL_DECLINED', entry, {
+      makerId: entry.makerId,
+      why: why.trim(),
+      ...(entry.wasTurningBackOf ? { originalJournalId: entry.wasTurningBackOf } : {}),
+    });
+    return entry;
+  }
+
+  /**
+   * B-JRN-006: turn an entry back, dated on an open day (today when not named).
+   * T17 part 0 (a): above the limit, turning back needs the owner's yes like writing does: the
+   * mirror is written as a draft that waits (the first entry stays POSTED until the yes), unless
+   * the one turning it back holds the yes themselves (then it posts, "owner acted alone").
+   */
   async reverse(
     userId: string,
     ctx: BooksCtx,
     id: string,
     dto: { reason?: string; date?: string },
+    who: Who = NOBODY_SPECIAL,
   ) {
     const date = dto.date ?? kampalaToday();
+    let alone = false;
+    let waits = false;
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
         const e = await this.entryOf(tx, ctx, id);
@@ -220,14 +348,26 @@ export class BooksJournalsService {
             message: `This entry stands behind a ${e.sourceKey.toLowerCase().replace(/_/g, ' ')}; it is turned back by undoing that paper`,
           });
         }
-        return reverseJournal(tx, id, { date, makerId: userId, reason: dto.reason ?? null });
+        const above = new Decimal(e.totalDebit).gt(HAND_LIMIT);
+        alone = above && who.canApprove;
+        waits = above && !who.canApprove;
+        const r = await reverseJournal(tx, id, {
+          date,
+          makerId: userId,
+          reason: dto.reason ?? null,
+          ...(waits ? { status: 'DRAFT' as const, asked: true } : {}),
+        });
+        if (waits && !r.again) await this.tellWaits(tx, ctx, r.entry);
+        return r;
       }),
     );
-    await this.log(userId, ctx, 'JOURNAL_REVERSED', out.entry, {
+    await this.log(userId, ctx, waits ? 'JOURNAL_REVERSAL_ASKED' : 'JOURNAL_REVERSED', out.entry, {
       originalJournalId: id,
       reason: dto.reason ?? null,
+      ...(waits ? { waitsForYes: true } : {}),
+      ...(alone ? { ownerActedAlone: true } : {}),
     });
-    return out.entry;
+    return { ...out.entry, waitsForYes: waits, ownerActedAlone: alone };
   }
 
   /** B-JRN-007: copy an entry as a new draft, dated today. */
@@ -268,9 +408,16 @@ export class BooksJournalsService {
    * next month. Both entries are written now; the second is dated the 1st. Under the limit only:
    * above it, the owner's yes comes first (write it, have it approved, then turn it back).
    */
-  async turningBack(userId: string, ctx: BooksCtx, dto: HandEntry) {
+  async turningBack(userId: string, ctx: BooksCtx, dto: HandEntry, who: Who = NOBODY_SPECIAL) {
+    if (dto.sourceKey || dto.sourceDocumentId) {
+      throw new BadRequestException({
+        code: 'HAND_NAMES_NO_PAPER',
+        message: 'A hand entry names no paper of ours: a paper writes its own entry',
+      });
+    }
     const sum = total(dto.lines ?? []);
-    if (sum.gt(HAND_LIMIT)) {
+    const alone = sum.gt(HAND_LIMIT) && who.canApprove;
+    if (sum.gt(HAND_LIMIT) && !alone) {
       throw new ConflictException(
         "Above UGX 5,000,000 an estimate needs the owner's yes first: write it, have it approved, then turn it back",
       );
@@ -310,8 +457,11 @@ export class BooksJournalsService {
       }),
     );
     if (!out.again)
-      await this.log(userId, ctx, 'JOURNAL_TURNING_BACK', out.first, { turnsBackOn: first });
-    return out;
+      await this.log(userId, ctx, 'JOURNAL_TURNING_BACK', out.first, {
+        turnsBackOn: first,
+        ...(alone ? { ownerActedAlone: true } : {}),
+      });
+    return { ...out, ownerActedAlone: alone };
   }
 
   /**
@@ -324,9 +474,11 @@ export class BooksJournalsService {
     ctx: BooksCtx,
     accountId: string,
     dto: { intoId: string; sure?: boolean },
+    who: Who = NOBODY_SPECIAL,
   ) {
     if (!dto.sure)
       throw new BadRequestException('A merge has no undo: send it again with sure: true');
+    let alone = false;
     const out = await refused(() =>
       this.prisma.$transaction(async (tx) => {
         const le = await companyOf(tx, ctx);
@@ -356,6 +508,17 @@ export class BooksJournalsService {
         let entry = null;
         if (!net.isZero()) {
           const amt = net.abs();
+          // T17 part 0 / T17-G3 (T17-D10): a merge moves its balance by a hand entry, so above
+          // the limit it needs the owner's yes like any hand entry. A merge has no draft (the
+          // account is put away in the same act), so above the limit only the owner merges.
+          if (amt.gt(HAND_LIMIT)) {
+            if (!who.canApprove)
+              throw new ForbiddenException({
+                code: 'MERGE_NEEDS_THE_OWNER',
+                message: "This merge moves more than UGX 5,000,000: it needs the owner's own hand",
+              });
+            alone = true;
+          }
           const r = await postJournal(tx, {
             orgId: ctx.organizationId,
             legalEntityId: le,
@@ -397,8 +560,9 @@ export class BooksJournalsService {
         intoId: dto.intoId,
         moved: out.moved,
         journalEntryId: out.entry?.id ?? null,
+        ...(alone ? { ownerActedAlone: true } : {}),
       },
     });
-    return out;
+    return { ...out, ownerActedAlone: alone };
   }
 }

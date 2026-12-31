@@ -26,6 +26,8 @@ interface BranchContext {
 interface AuditMeta {
   ipAddress?: string;
   userAgent?: string;
+  /** T17 part 8: the branch the person acted from, for a company-wide record (C-28). */
+  branchId?: string | null;
 }
 
 @Injectable()
@@ -214,13 +216,19 @@ export class AccountingService {
       },
     });
 
-    // C-28-EXEMPT: FISCAL_PERIOD_CREATED — FiscalPeriod has no branch_id column; controller holds ctx.branchId but the service signature does not thread it through (unlike the actingBranchId pattern used for POSTING_SOURCE_MAP_UPDATED/TAX_LEDGER_CONFIG_UPDATED elsewhere in this file). Deferred: needs a signature change, out of C-28 scope.
+    // T17 part 8 (C-28): a period is the company's; the line carries the branch it was made from.
     await this.audit.log({
       action: 'FISCAL_PERIOD_CREATED',
       actorUserId: userId,
       entityType: 'FiscalPeriod',
       entityId: period.id,
-      metadata: { name: dto.name, startsAt: dto.startsAt, endsAt: dto.endsAt },
+      branchId: meta.branchId ?? null,
+      metadata: {
+        name: dto.name,
+        startsAt: dto.startsAt,
+        endsAt: dto.endsAt,
+        branchId: meta.branchId ?? null,
+      },
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });
@@ -250,13 +258,14 @@ export class AccountingService {
       },
     });
 
-    // C-28-EXEMPT: FISCAL_PERIOD_OPENED — same signature-threading gap as FISCAL_PERIOD_CREATED above. Deferred.
+    // T17 part 8 (C-28): the branch it was opened from.
     await this.audit.log({
       action: 'FISCAL_PERIOD_OPENED',
       actorUserId: userId,
       entityType: 'FiscalPeriod',
       entityId: periodId,
-      metadata: { oldStatus: 'DRAFT', newStatus: 'OPEN' },
+      branchId: meta.branchId ?? null,
+      metadata: { oldStatus: 'DRAFT', newStatus: 'OPEN', branchId: meta.branchId ?? null },
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });

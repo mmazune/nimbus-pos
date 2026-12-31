@@ -161,9 +161,7 @@ describe('BG4.B POS Order Handoff (e2e)', () => {
             await prisma.kdsTicket.deleteMany({
                 where: { orderId: { in: createdOrderIds } },
             });
-            await prisma.auditLog.deleteMany({
-                where: { entityType: 'order', entityId: { in: createdOrderIds } },
-            });
+            // T17 part 8: the trail is kept as written; its rows stay.
             // Also wipe any split children we may have created via the API.
             const children = await prisma.order.findMany({
                 where: { splitFromOrderId: { in: createdOrderIds } },
@@ -172,9 +170,6 @@ describe('BG4.B POS Order Handoff (e2e)', () => {
             const childIds = children.map((c) => c.id);
             if (childIds.length) {
                 await prisma.kdsTicket.deleteMany({ where: { orderId: { in: childIds } } });
-                await prisma.auditLog.deleteMany({
-                    where: { entityType: 'order', entityId: { in: childIds } },
-                });
                 await prisma.order.deleteMany({ where: { id: { in: childIds } } });
             }
             await prisma.order.deleteMany({ where: { id: { in: createdOrderIds } } });

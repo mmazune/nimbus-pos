@@ -1,14 +1,41 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { JobsService } from '../jobs/jobs.service';
+import { MeasuresService } from '../../measures/measures.service';
 import { Prisma, KpiScopeType, KpiMetricWindow } from '@prisma/client';
+
+type Db = Prisma.TransactionClient | PrismaService;
 
 @Injectable()
 export class DashboardsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly jobs: JobsService,
+    private readonly measures: MeasuresService,
   ) {}
+
+  /**
+   * T17 part 2: today's KPI snapshot of each branch is kept by the clock (`kpi.snapshots`). It is
+   * written in the run's own transaction (`c.tx`), so a server that lost the run's lease cannot
+   * also write it (T17-D22).
+   */
+  onModuleInit() {
+    this.jobs.register('kpi.snapshots', async (c) => {
+      if (!c.run.orgId || !c.run.branchId) return { skipped: 'no venue' };
+      const s = await this.refreshKpi(
+        c.run.orgId,
+        c.run.branchId,
+        'BRANCH',
+        'TODAY',
+        null,
+        {},
+        c.tx,
+      );
+      return { snapshotId: s.id };
+    });
+  }
 
   // ── Helpers ──
 
@@ -16,14 +43,6 @@ export class DashboardsService {
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-    return { start, end };
-  }
-
-  private mtdRange(): { start: Date; end: Date } {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    const end = new Date(start.getTime());
-    end.setMonth(end.getMonth() + 1);
     return { start, end };
   }
 
@@ -51,97 +70,85 @@ export class DashboardsService {
    * Invariant: `grossSales = netSales + taxTotal`, and tax is never negative, so
    * `grossSales >= netSales` always holds.
    */
-  private async aggregateSales(
+  /**
+   * T17 part 6: the business days of a window, by the venue's own cut-off hour (OM-1): today, or the
+   * month so far. Before T17 the window was the server's calendar day from midnight.
+   */
+  private async days(orgId: string, window: 'TODAY' | 'MTD', day?: string) {
+    const today = day ?? (await this.measures.today(orgId));
+    return { from: window === 'MTD' ? `${today.slice(0, 8)}01` : today, to: today };
+  }
+
+  private async branchesOf(orgId: string, branchId: string | null) {
+    if (branchId) return [branchId];
+    const bs = await this.prisma.branch.findMany({
+      where: { organizationId: orgId },
+      select: { id: true },
+    });
+    return bs.map((b) => b.id);
+  }
+
+  /**
+   * T17 part 6: every money figure of the dashboards and the KPI snapshots comes from the register
+   * (apps/api/src/measures), by business day, from the lines of closed bills (T17-D21):
+   *   grossSales    = the lines' price VAT in, less refunds (`sales.charged`)
+   *   netSales      = the same before VAT (`sales.net`); grossSales = netSales + taxTotal
+   *   taxTotal      = their VAT less VAT given back (`tax.day`)
+   *   subtotalSales = before VAT and before discounts (`sales.gross`)
+   *   discountTotal = `loss.discounts`; refundsTotal = `loss.refunds`; payments `money.taken_*`
+   *   orderCount    = closed bills (`sales.bills`); avgOrderValue = `sales.avg_bill`
+   */
+  private async figures(
     orgId: string,
     branchId: string | null,
-    range: { start: Date; end: Date },
+    window: 'TODAY' | 'MTD',
+    db: Db = this.prisma,
+    day?: string,
   ) {
-    const where: any = {
-      orgId,
-      status: { in: ['CLOSED', 'SERVED'] },
-      createdAt: { gte: range.start, lt: range.end },
-    };
-    if (branchId) where.branchId = branchId;
-
-    const result = await this.prisma.order.aggregate({
-      where,
-      _sum: { subtotal: true, total: true, tax: true, discount: true },
-      _count: true,
-      _avg: { total: true },
-    });
-
-    const grossSales = result._sum.total ?? new Prisma.Decimal(0);
-    const taxTotal = result._sum.tax ?? new Prisma.Decimal(0);
-
+    const d = await this.days(orgId, window, day);
+    const branchIds = await this.branchesOf(orgId, branchId);
+    if (!branchIds.length) throw new Error('No branch');
+    const v = await this.measures.values(
+      { organizationId: orgId, branchId: branchIds[0] },
+      [
+        'sales.charged',
+        'sales.net',
+        'tax.day',
+        'sales.gross',
+        'loss.discounts',
+        'loss.refunds',
+        'sales.bills',
+        'sales.avg_bill',
+        'money.taken',
+        'money.taken_cash',
+        'money.taken_card',
+        'money.taken_momo',
+        'money.taken_ccm',
+      ],
+      { from: d.from, to: d.to, branchIds },
+      { db },
+    );
+    const z = (x: Prisma.Decimal | null) => x ?? new Prisma.Decimal(0);
     return {
-      grossSales,
-      netSales: grossSales.sub(taxTotal),
-      taxTotal,
-      discountTotal: result._sum.discount ?? new Prisma.Decimal(0),
-      subtotalSales: result._sum.subtotal ?? new Prisma.Decimal(0),
-      orderCount: result._count ?? 0,
-      avgOrderValue: result._avg.total ?? new Prisma.Decimal(0),
+      days: d,
+      sales: {
+        grossSales: z(v['sales.charged']),
+        netSales: z(v['sales.net']),
+        taxTotal: z(v['tax.day']),
+        discountTotal: z(v['loss.discounts']),
+        subtotalSales: z(v['sales.gross']),
+        orderCount: z(v['sales.bills']).toNumber(),
+        avgOrderValue: z(v['sales.avg_bill']),
+      },
+      refundsTotal: z(v['loss.refunds']),
+      paymentMix: {
+        cash: z(v['money.taken_cash']),
+        card: z(v['money.taken_card']),
+        momo: z(v['money.taken_momo']),
+      },
+      paymentTotal: z(v['money.taken']),
+      threeTotal: z(v['money.taken_ccm']),
     };
-  }
-
-  private async aggregatePaymentMix(
-    orgId: string,
-    branchId: string | null,
-    range: { start: Date; end: Date },
-  ) {
-    const where: any = {
-      orgId,
-      status: 'COMPLETED',
-      createdAt: { gte: range.start, lt: range.end },
-    };
-    if (branchId) where.branchId = branchId;
-
-    const payments = await this.prisma.payment.groupBy({
-      by: ['method'],
-      where,
-      _sum: { amount: true },
-    });
-
-    let cash = new Prisma.Decimal(0);
-    let card = new Prisma.Decimal(0);
-    let momo = new Prisma.Decimal(0);
-
-    for (const p of payments) {
-      const amount = p._sum.amount ?? new Prisma.Decimal(0);
-      switch (p.method) {
-        case 'CASH':
-          cash = amount;
-          break;
-        case 'CARD':
-          card = amount;
-          break;
-        case 'MOMO':
-          momo = amount;
-          break;
-      }
-    }
-
-    return { cash, card, momo };
-  }
-
-  private async aggregateRefunds(
-    orgId: string,
-    branchId: string | null,
-    range: { start: Date; end: Date },
-  ) {
-    const where: any = {
-      orgId,
-      status: 'COMPLETED',
-      createdAt: { gte: range.start, lt: range.end },
-    };
-    if (branchId) where.branchId = branchId;
-
-    const result = await this.prisma.refund.aggregate({
-      where,
-      _sum: { amount: true },
-    });
-
-    return result._sum.amount ?? new Prisma.Decimal(0);
   }
 
   /**
@@ -164,21 +171,6 @@ export class DashboardsService {
 
   private async countOpenOrders(orgId: string, branchId: string | null) {
     return this.prisma.order.count({ where: this.openOrdersWhere(orgId, branchId) });
-  }
-
-  private async countClosedOrders(
-    orgId: string,
-    branchId: string | null,
-    range: { start: Date; end: Date },
-  ) {
-    const where: any = {
-      orgId,
-      status: 'CLOSED',
-      createdAt: { gte: range.start, lt: range.end },
-    };
-    if (branchId) where.branchId = branchId;
-
-    return this.prisma.order.count({ where });
   }
 
   private async countLowStock(orgId: string, branchId: string | null) {
@@ -261,21 +253,17 @@ export class DashboardsService {
   // ── Today Summary (live aggregation) ──
 
   async getTodaySummary(orgId: string, branchId: string | null) {
-    const range = this.todayRange();
-
-    const [sales, paymentMix, refundsTotal, openOrders, closedOrders, lowStock, anomalies] =
-      await Promise.all([
-        this.aggregateSales(orgId, branchId, range),
-        this.aggregatePaymentMix(orgId, branchId, range),
-        this.aggregateRefunds(orgId, branchId, range),
-        this.countOpenOrders(orgId, branchId),
-        this.countClosedOrders(orgId, branchId, range),
-        this.countLowStock(orgId, branchId),
-        this.countAnomalies(orgId, branchId),
-      ]);
+    const [fig, openOrders, lowStock, anomalies] = await Promise.all([
+      this.figures(orgId, branchId, 'TODAY'),
+      this.countOpenOrders(orgId, branchId),
+      this.countLowStock(orgId, branchId),
+      this.countAnomalies(orgId, branchId),
+    ]);
+    const { sales, paymentMix, refundsTotal } = fig;
+    const closedOrders = sales.orderCount;
 
     return {
-      date: range.start.toISOString().split('T')[0],
+      date: fig.days.to,
       // MP0-10: grossSales = SUM(order.total) (tax-inclusive, discount applied);
       // netSales = grossSales - taxTotal; subtotalSales is the additive ex-tax,
       // pre-discount figure that used to be published as `grossSales`.
@@ -302,33 +290,23 @@ export class DashboardsService {
 
   // ── Owner Dashboard ──
 
-  async getOwnerDashboard(orgId: string, branchId: string | null) {
-    const todayRange = this.todayRange();
-    const mtdRange = this.mtdRange();
-
-    const [
-      todaySales,
-      mtdSales,
-      todayPaymentMix,
-      todayRefunds,
-      mtdRefunds,
-      openOrders,
-      lowStock,
-      anomalies,
-      reservationsToday,
-      eventsToday,
-    ] = await Promise.all([
-      this.aggregateSales(orgId, branchId, todayRange),
-      this.aggregateSales(orgId, branchId, mtdRange),
-      this.aggregatePaymentMix(orgId, branchId, todayRange),
-      this.aggregateRefunds(orgId, branchId, todayRange),
-      this.aggregateRefunds(orgId, branchId, mtdRange),
-      this.countOpenOrders(orgId, branchId),
-      this.countLowStock(orgId, branchId),
-      this.countAnomalies(orgId, branchId),
-      this.countReservationsToday(orgId, branchId),
-      this.countEventsToday(orgId, branchId),
-    ]);
+  async getOwnerDashboard(orgId: string, branchId: string | null, day?: string) {
+    const [today, mtd, openOrders, lowStock, anomalies, reservationsToday, eventsToday] =
+      await Promise.all([
+        this.figures(orgId, branchId, 'TODAY', this.prisma, day),
+        this.figures(orgId, branchId, 'MTD', this.prisma, day),
+        this.countOpenOrders(orgId, branchId),
+        this.countLowStock(orgId, branchId),
+        this.countAnomalies(orgId, branchId),
+        this.countReservationsToday(orgId, branchId),
+        this.countEventsToday(orgId, branchId),
+      ]);
+    const [todaySales, mtdSales] = [today.sales, mtd.sales];
+    const [todayRefunds, mtdRefunds, todayPaymentMix] = [
+      today.refundsTotal,
+      mtd.refundsTotal,
+      today.paymentMix,
+    ];
 
     return {
       today: {
@@ -369,15 +347,14 @@ export class DashboardsService {
   // ── Manager Dashboard ──
 
   async getManagerDashboard(orgId: string, branchId: string) {
-    const todayRange = this.todayRange();
-
-    const [todaySales, openOrders, lowStock, anomalies, reservationsToday] = await Promise.all([
-      this.aggregateSales(orgId, branchId, todayRange),
-      this.countOpenOrders(orgId, branchId),
-      this.countLowStock(orgId, branchId),
-      this.countAnomalies(orgId, branchId),
-      this.countReservationsToday(orgId, branchId),
-    ]);
+    const [{ sales: todaySales }, openOrders, lowStock, anomalies, reservationsToday] =
+      await Promise.all([
+        this.figures(orgId, branchId, 'TODAY'),
+        this.countOpenOrders(orgId, branchId),
+        this.countLowStock(orgId, branchId),
+        this.countAnomalies(orgId, branchId),
+        this.countReservationsToday(orgId, branchId),
+      ]);
 
     // Shift/till summary for the branch today
     const activeShifts = await this.prisma.shift.count({
@@ -414,15 +391,15 @@ export class DashboardsService {
   // ── Payment Mix ──
 
   async getPaymentMix(orgId: string, branchId: string | null) {
-    const range = this.todayRange();
-    const mix = await this.aggregatePaymentMix(orgId, branchId, range);
-    const total = mix.cash.add(mix.card).add(mix.momo);
+    const fig = await this.figures(orgId, branchId, 'TODAY');
+    const mix = fig.paymentMix;
     return {
       cash: mix.cash,
       card: mix.card,
       momo: mix.momo,
-      total,
-      date: range.start.toISOString().split('T')[0],
+      // T17: the register's own total of the three, not a sum here (money.taken_cash + card + momo).
+      total: fig.threeTotal,
+      date: fig.days.to,
       calculatedAt: new Date().toISOString(),
     };
   }
@@ -544,60 +521,60 @@ export class DashboardsService {
     branchId: string | null,
     scopeType: KpiScopeType,
     metricWindow: KpiMetricWindow,
-    userId: string,
+    userId: string | null,
     auditMeta: { ipAddress?: string; userAgent?: string },
+    /**
+     * T17 part 2: the clock passes its run's transaction. It keeps one row per branch and business
+     * day, written inside that transaction, and writes no audit line.
+     */
+    clockTx: Db | null = null,
   ) {
-    const range = metricWindow === 'MTD' ? this.mtdRange() : this.todayRange();
-
-    const [
-      sales,
-      paymentMix,
-      refundsTotal,
-      openOrders,
-      closedOrders,
-      lowStock,
-      anomalies,
-      reservationsToday,
-      eventsToday,
-    ] = await Promise.all([
-      this.aggregateSales(orgId, branchId, range),
-      this.aggregatePaymentMix(orgId, branchId, range),
-      this.aggregateRefunds(orgId, branchId, range),
-      this.countOpenOrders(orgId, branchId),
-      this.countClosedOrders(orgId, branchId, range),
-      this.countLowStock(orgId, branchId),
-      this.countAnomalies(orgId, branchId),
-      this.countReservationsToday(orgId, branchId),
-      this.countEventsToday(orgId, branchId),
-    ]);
+    const db: Db = clockTx ?? this.prisma;
+    const [fig, openOrders, lowStock, anomalies, reservationsToday, eventsToday] =
+      await Promise.all([
+        this.figures(orgId, branchId, metricWindow === 'MTD' ? 'MTD' : 'TODAY', db),
+        this.countOpenOrders(orgId, branchId),
+        this.countLowStock(orgId, branchId),
+        this.countAnomalies(orgId, branchId),
+        this.countReservationsToday(orgId, branchId),
+        this.countEventsToday(orgId, branchId),
+      ]);
+    const { sales, paymentMix, refundsTotal } = fig;
 
     const now = new Date();
-    const snapshotDate = range.start;
+    // T17: the snapshot is dated by the first business day of its window, not the server's midnight.
+    const snapshotDate = new Date(`${fig.days.from}T00:00:00.000Z`);
 
-    const snapshot = await this.prisma.kpiSnapshot.create({
-      data: {
-        orgId,
-        branchId,
-        scopeType,
-        metricWindow,
-        snapshotDate,
-        grossSales: sales.grossSales,
-        netSales: sales.netSales,
-        paymentCash: paymentMix.cash,
-        paymentCard: paymentMix.card,
-        paymentMomo: paymentMix.momo,
-        refundsTotal,
-        ordersOpenCount: openOrders,
-        ordersClosedCount: closedOrders,
-        lowStockCount: lowStock,
-        anomalyOpenCount: anomalies.openCount,
-        anomalyHighCount: anomalies.highCount,
-        reservationsTodayCount: reservationsToday,
-        eventsTodayCount: eventsToday,
-        avgOrderValue: sales.avgOrderValue,
-        calculatedAt: now,
-      },
-    });
+    const figures = {
+      grossSales: sales.grossSales,
+      netSales: sales.netSales,
+      paymentCash: paymentMix.cash,
+      paymentCard: paymentMix.card,
+      paymentMomo: paymentMix.momo,
+      refundsTotal,
+      ordersOpenCount: openOrders,
+      ordersClosedCount: sales.orderCount,
+      lowStockCount: lowStock,
+      anomalyOpenCount: anomalies.openCount,
+      anomalyHighCount: anomalies.highCount,
+      reservationsTodayCount: reservationsToday,
+      eventsTodayCount: eventsToday,
+      avgOrderValue: sales.avgOrderValue,
+      calculatedAt: now,
+    };
+    const place = { orgId, branchId, scopeType, metricWindow, snapshotDate };
+
+    if (clockTx) {
+      const kept = await db.kpiSnapshot.findFirst({
+        where: place,
+        orderBy: { calculatedAt: 'desc' },
+      });
+      return kept
+        ? db.kpiSnapshot.update({ where: { id: kept.id }, data: figures })
+        : db.kpiSnapshot.create({ data: { ...place, ...figures } });
+    }
+
+    const snapshot = await this.prisma.kpiSnapshot.create({ data: { ...place, ...figures } });
 
     await this.audit.log({
       action: 'KPI_REFRESH_TRIGGERED',
@@ -615,10 +592,8 @@ export class DashboardsService {
   // ── Stream Metrics (lightweight polling-compatible snapshot) ──
 
   async getStreamMetrics(orgId: string, branchId: string | null) {
-    const range = this.todayRange();
-
-    const [sales, openOrders, anomalies] = await Promise.all([
-      this.aggregateSales(orgId, branchId, range),
+    const [{ sales }, openOrders, anomalies] = await Promise.all([
+      this.figures(orgId, branchId, 'TODAY'),
       this.countOpenOrders(orgId, branchId),
       this.countAnomalies(orgId, branchId),
     ]);

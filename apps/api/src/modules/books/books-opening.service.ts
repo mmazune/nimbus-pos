@@ -11,6 +11,7 @@ import { AuditService } from '../../common/audit';
 import { BooksCtx, companyOf } from './company';
 import { postJournal } from './journal-door';
 import { refused } from './refusal';
+import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 
 type Db = Prisma.TransactionClient;
 const Decimal = Prisma.Decimal;
@@ -75,6 +76,7 @@ export class BooksOpeningService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly alerts: StaffAlertsService,
   ) {}
 
   private db() {
@@ -250,6 +252,14 @@ export class BooksOpeningService {
           },
         },
       });
+      // T17 part 0 (d): the first day is accepted by a second person; those who may are told.
+      await this.alerts.raise(tx as any, ctx, {
+        kind: 'BOOKS_SECOND_PERSON' as any,
+        subjectType: 'MoveIn',
+        subjectId: m.id,
+        summary: 'A first day of the books waits to be accepted by a second person',
+        payload: { moveInId: m.id },
+      });
       return this.view(m, checked);
     });
     await this.audit.log({
@@ -396,6 +406,7 @@ export class BooksOpeningService {
             journalEntryId: entry.id,
           },
         });
+        await this.alerts.clear(tx as any, ctx, 'BOOKS_SECOND_PERSON' as any, 'MoveIn', m.id, 'answered');
         return { moveIn: accepted, entry };
       }),
     );
@@ -421,10 +432,12 @@ export class BooksOpeningService {
       const { m } = await this.moveIn(tx, ctx, id);
       if (m.state !== 'DRAFT')
         throw new ConflictException(`This first day is already ${m.state.toLowerCase()}`);
-      return tx.moveIn.update({
+      const dropped = await tx.moveIn.update({
         where: { id },
         data: { state: 'DROPPED', droppedWhy: why.trim() },
       });
+      await this.alerts.clear(tx as any, ctx, 'BOOKS_SECOND_PERSON' as any, 'MoveIn', id, 'dropped');
+      return dropped;
     });
     await this.audit.log({
       action: 'OPENING_DROPPED',

@@ -1,13 +1,17 @@
+import { randomBytes } from 'crypto';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpException, NotFoundException } from '@nestjs/common';
 import { PasswordLifecycleService } from './password-lifecycle.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { OutboxService } from '../outbox/outbox.service';
 
 describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatus', () => {
   let service: PasswordLifecycleService;
 
-  const mockPrisma = {
+  const mockPrisma: any = {
+    $transaction: jest.fn((fn: any) => fn(mockPrisma)),
+    membership: { findFirst: jest.fn().mockResolvedValue(null) },
     user: { findUnique: jest.fn() },
     passwordResetToken: {
       count: jest.fn(),
@@ -31,6 +35,10 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
         PasswordLifecycleService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: AuditService, useValue: mockAudit },
+        {
+          provide: OutboxService,
+          useValue: { write: jest.fn(), drop: jest.fn(), linker: jest.fn() },
+        },
       ],
     }).compile();
 
@@ -133,6 +141,8 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
   it('never exposes the plaintext when NODE_ENV=production even if the dev flag is set', async () => {
     process.env.NIMBUS_EXPOSE_RESET_TOKENS = 'true';
     process.env.NODE_ENV = 'production';
+    const made = randomBytes(16).toString('hex'); // made at run time, never a literal
+    process.env.LINK_SECRET = made;
     mockActiveSubject();
     mockPrisma.passwordResetToken.count.mockResolvedValue(0);
 
@@ -140,6 +150,7 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
     expect(JSON.stringify(result)).not.toMatch(/far_/);
 
     process.env.NODE_ENV = 'test';
+    delete process.env.LINK_SECRET;
   });
 
   it('rate-limits per subject at the 3rd prior token in the rolling window (429) and audits it', async () => {

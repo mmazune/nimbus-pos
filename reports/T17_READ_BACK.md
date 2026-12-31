@@ -1,0 +1,36 @@
+# T17 read-back
+
+Model: Opus 5.5 (claude-opus-5-5). Branch `t17/measures` from `b6d05834` (rebuild/main after L1 was merged). Skills loaded first: build-start, data-money, slow-qa, pipeline; read as files: connected-systems, dashboard-craft (the content, numbers, honesty and performance rules), anticipate-gaps (small mode, `reports/T17_GAPS.md`).
+
+## What I am asked, in my words
+
+1. **Part 0.** Four repairs on top of L1, each red first: (a) turning back an entry above UGX 5,000,000 needs the owner's yes, as writing it did; (b) `POST /accounting/journals` refuses a `sourceKey` from the caller; (c) a person who is both Owner and Accountant writes above the limit and it goes through as "owner acted alone", with no approver written (G-10 stays); (d) an entry, a month or a first day waiting for a second person raises an alert to those who may answer, closed when answered. Then three break-tests for each of L1's five places.
+2. **Part 1.** A job runner on Postgres: `jobs` and `job_runs`, claim with `FOR UPDATE SKIP LOCKED` and a lease, key job + venue + due time, catch-up (per-day jobs once for each missed day, now-jobs once), three tries, the venue's clock with its cut-off, a clock the tests move.
+3. **Part 2.** Onto it: L1's nightly check, the climb of unanswered alerts, digests, KPI snapshots, payments that wait. No other working timer (the 5-second undo may stay, with the reason).
+4. **Part 3.** `outbox_messages` (waiting, sent, failed, dropped), written with the act, sent by the runner; mail over HTTPS with `fetch` to Resend behind one interface, key by name from the environment; no key → waits, "No sender is set"; provider id kept; one key sends once; SMS and Slack wait the same; old pretend-SENT deliveries marked never sent. No amount and no guest name in a message. First users: invitation, reset, digest, an alert that asks for mail. Close the hole first: the cover check runs when an invitation or a reset is made and when it is sent again; a reset never goes to an address changed in the last 24 hours by someone other than its owner, and the old address is told; no link or token anywhere after send.
+5. **Part 4.** The register: the 52 measures of `02` part 2 with every field, one `figureOf` and one `rowsFor` with the same filters (days, branch, section, person, hour); measures the records cannot answer say "not set up" with what they need and the run that brings them; OM-1 to OM-10; "as at" and what is missing; day flags with Uganda's 2027 holidays as editable data; one "late"; pay masked by L1 part 7's rule.
+6. **Part 5.** Kept daily totals by branch, section, hour, method and person; refreshed while a day is open, rebuilt at close and for a late fact with "changed after close"; no page sums raw lines for more than one day.
+7. **Part 6.** Every page with a figure reads the register; addresses and shapes stay; a changed figure is listed old / new / why; a `verify` check fails on a money sum for a page outside the register.
+8. **Part 7.** Each night, for each venue and the last 35 days: figure, sum of rows, kept total agree, or one alert to owner and accountant with the measure and the day; sales and tax agree with `GET /api/money/day-tax`.
+9. **Part 8.** One trail over `audit_logs` and `change_log`, filterable by person, day, kind, record; pay masked; the `C-28-EXEMPT` places counted; exportable; unchangeable in raw SQL.
+10. **Part 9.** The T17 routes of `actions.json` (jobs, climb run, failed messages, retry) and the registers "went wrong" and "broken".
+
+## Decisions taken before code
+
+- **T17-D1 Names.** Databases `nimbus_event_t17_*`. Routes stay under `/api` with the codebase's own nouns (as L1-D2): `GET /api/jobs`, `POST /api/jobs/:code/runs` (C-GAP-025, A-MSG-003's climb is `POST /api/jobs/alerts.climb/runs`), `GET /api/outbox-messages/failed` (B-ALR-007), `POST /api/outbox-messages/:id/retry` (B-ALR-008). The old `POST /api/alerts/deliveries/:id/retry` stays and now re-queues through the outbox.
+- **T17-D2 Demo copy and baseline.** `nimbus_event_t17_democopy` was loaded at `b6d05834` before any change (Done-when 10). Every figure page's answer on a clone of it is in `reports/proof/T17/baseline/base-b6d05834.json`; part 6's old/new table reads it.
+- **T17-D3 Net sales is the day-tax's.** Part 7 makes `GET /api/money/day-tax` the tie-out and the code wins over the document. So `sales.net` = the frozen `net_amount` of unvoided lines of CLOSED bills, by the bill's stored `trading_day`, less the net (amount − tax) of refund lines COMPLETED on that trading day (by `completed_at` and the cut-off, as L1 part 0 repaired). `sales.charged` = the same with `payable` (VAT in). A bill still open adds nothing to net sales; it is in `sales.open_tabs`. `02` OM-2 dates a line by its Send time; the stored bill day is what the code has and what the tax return uses, and OM-3's "carried in / carried out" is T21's day. Bills kept before tax was kept (`BEFORE_TAX_KEPT`) count their `payable` as charged and their net as unknown, said in "missing".
+- **T17-D4 One runner, injected clock.** The runner is a class over Prisma with a `now()` it is given. In the API it polls every 15 seconds, except under `NODE_ENV=test` or `JOBS_RUNNER=off`, so the 129 e2e boots never race; tests call `tick(at)`. Times are the branch's: its zone (`common/day/branch-time.ts`) and its cut-off hour (the organisation's `businessDayEndsHour`, as today).
+- **T17-D5 Fencing.** A claim sets `state = RUNNING`, a lease, the server's id and `token = token + 1`. The handler's writes and the finish (`UPDATE … WHERE id = $1 AND token = $2`) are one transaction; a finish that matches 0 rows throws and rolls the handler's work back. So a server that wakes after its run was taken over keeps nothing.
+- **T17-D6 No token stored.** An invitation or reset message holds no link. The sender makes a fresh token at send time, stores only its hash on the invitation or reset row, and puts the link in the body it hands to the provider; the stored body is the same text with the link left out. The change log records column names only (T16A), so nothing leaks there either.
+- **T17-D7 Mail provider.** Resend over `fetch`, behind `MailSender`. Names read from the environment: `RESEND_API_KEY`, `MAIL_FROM`, and `RESEND_BASE_URL` (default `https://api.resend.com`; tests point it at their own server on 127.0.0.1). The outbox key goes as Resend's `Idempotency-Key`. No key set → the message waits with "No sender is set".
+- **T17-D8 Kept totals and SQL changes.** No trigger rebuilds a kept total. An open day is rebuilt from its lines by the runner; a closed day is rebuilt only by the app's own late-fact call (and its old version kept, "changed after close"). A row changed in SQL on a closed day is therefore never absorbed: the comparison finds it.
+- **T17-D9 One door for part 0.** A turning-back above the limit and a merge above the limit become drafts asked of the owner, answered through the same `approve()`; the owner's own act above the limit posts at once with no approver and an audit line `ownerActedAlone: true`.
+
+## What I will not do
+
+Screens; the morning message's five lines (T27); posting sales to the books (L2); WhatsApp and push; choosing a provider. No new package. No real key, address or message.
+
+## First steps
+
+Part 0 (a to d, each red first), then the runner.
