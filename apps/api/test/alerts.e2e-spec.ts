@@ -130,8 +130,8 @@ describe('M40 Alerts + Digests + Owner Live (e2e)', () => {
 
     let sentDeliveryId: string;
 
-    // ── Test alert: happy path SENT ──
-    it('POST /alerts/test dispatches a SENT delivery for a healthy channel', async () => {
+    // ── Test alert: handed to the outbox, PENDING until it really leaves (T17 part 3) ──
+    it('POST /alerts/test hands a healthy channel its message: PENDING, never SENT before it leaves', async () => {
         const res = await request(app.getHttpServer())
             .post('/api/alerts/test')
             .set('Authorization', `Bearer ${ownerToken}`)
@@ -142,7 +142,9 @@ describe('M40 Alerts + Digests + Owner Live (e2e)', () => {
             });
         expect(res.status).toBe(200);
         expect(res.body.count).toBeGreaterThanOrEqual(1);
-        expect(res.body.deliveries[0].status).toBe('SENT');
+        expect(res.body.deliveries[0].status).toBe('PENDING');
+        expect(res.body.deliveries[0].sentAt).toBeNull();
+        expect(res.body.deliveries[0].outboxMessageId).toBeTruthy();
         sentDeliveryId = res.body.deliveries[0].id;
     });
 
@@ -159,7 +161,7 @@ describe('M40 Alerts + Digests + Owner Live (e2e)', () => {
         expect(res.status).toBe(200);
         expect(res.body.count).toBe(3);
         const statuses = res.body.deliveries.map((d: any) => d.status);
-        expect(statuses).toEqual(expect.arrayContaining(['SENT']));
+        expect(statuses).toEqual(['PENDING', 'PENDING', 'PENDING']);
     });
 
     // ── Forced failure path → RETRY_SCHEDULED ──
@@ -176,8 +178,8 @@ describe('M40 Alerts + Digests + Owner Live (e2e)', () => {
         expect(res.body.deliveries[0].failureReason).toBe('FORCED_TEST_FAILURE');
     });
 
-    // ── Retry must not duplicate SENT ──
-    it('POST /alerts/deliveries/:id/retry refuses to retry an already-SENT delivery', async () => {
+    // ── Retry must not send twice: a message waiting in the outbox is not handed again ──
+    it('POST /alerts/deliveries/:id/retry refuses while the message waits in the outbox', async () => {
         expect(sentDeliveryId).toBeTruthy();
         const res = await request(app.getHttpServer())
             .post(`/api/alerts/deliveries/${sentDeliveryId}/retry`)

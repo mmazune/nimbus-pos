@@ -69,8 +69,15 @@
         "rootDir": "src",
         "testRegex": ".*\\.spec\\.ts$",
         "transform": {
-            "^.+\\.(t|j)s$": "ts-jest"
+            "^.+\\.(t|j)s$": [
+                "ts-jest",
+                {
+                    "tsconfig": "<rootDir>/../tsconfig.jest.json"
+                }
+            ]
         },
+        "maxWorkers": 2,
+        "workerIdleMemoryLimit": "700MB",
         "collectCoverageFrom": [
             "**/*.(t|j)s"
         ],

@@ -10,6 +10,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import { ChannelDispatcherService } from './channel-dispatcher.service';
 import { SourceSignalService } from './source-signal.service';
 import { CreateDigestScheduleDto, UpdateDigestScheduleDto } from './dto';
+import { JobsService } from '../jobs/jobs.service';
 
 /**
  * Digest Service
@@ -18,9 +19,9 @@ import { CreateDigestScheduleDto, UpdateDigestScheduleDto } from './dto';
  * aggregates signals across the configured digestType, formats a single
  * payload, and dispatches it through every configured channel.
  *
- * No cron is wired (no BullMQ/Redis in the repo). Operators can trigger
- * digests via POST /api/alerts/digests/:id/run; future cron wiring will
- * call the same method.
+ * T17 part 2: the clock's job `digests.due` runs each ACTIVE schedule whose `nextRunAt` has
+ * come (`runDue`); POST /api/alerts/digests/:id/run still runs one by hand. Each run's
+ * deliveries go to the outbox (T17 part 3).
  */
 @Injectable()
 export class DigestService {
@@ -29,7 +30,46 @@ export class DigestService {
         private readonly audit: AuditService,
         private readonly dispatcher: ChannelDispatcherService,
         private readonly signals: SourceSignalService,
+        private readonly jobs: JobsService,
     ) { }
+
+    onModuleInit() {
+        this.jobs.register('digests.due', async (c) => this.runDue(c.now, c.run.scopeId === '*' ? c.run.orgId : null));
+    }
+
+    /**
+     * Every ACTIVE schedule due by `now` (of one organisation when asked from a venue). A schedule
+     * is taken by moving its `nextRunAt` first (one statement), so two servers never run it twice.
+     */
+    async runDue(now: Date, orgId: string | null = null) {
+        const due = await this.prisma.digestSchedule.findMany({
+            where: { status: 'ACTIVE', nextRunAt: { lte: now }, ...(orgId ? { orgId } : {}) },
+            select: { id: true, orgId: true, nextRunAt: true },
+            take: 200,
+        });
+        const ran: string[] = [];
+        const skipped: { id: string; why: string }[] = [];
+        for (const d of due) {
+            const took = await this.prisma.digestSchedule.updateMany({
+                where: { id: d.id, nextRunAt: d.nextRunAt },
+                data: { lastRunAt: now },
+            });
+            if (took.count !== 1) continue;
+            try {
+                await this.runDigest(null, d.orgId, d.id);
+                ran.push(d.id);
+            } catch (e) {
+                // One schedule with no channel does not stop the others; it waits for its next time.
+                skipped.push({ id: d.id, why: e instanceof Error ? e.message : String(e) });
+                const s = await this.prisma.digestSchedule.findUniqueOrThrow({ where: { id: d.id } });
+                await this.prisma.digestSchedule.update({
+                    where: { id: d.id },
+                    data: { nextRunAt: this.computeNextRunAt(s.frequency, s.hourLocal, s.dayOfWeek) },
+                });
+            }
+        }
+        return { ran: ran.length, skipped };
+    }
 
     async resolveOrgContext(userId: string): Promise<{ organizationId: string }> {
         const m = await this.prisma.membership.findFirst({
@@ -144,7 +184,7 @@ export class DigestService {
         return updated;
     }
 
-    async runDigest(userId: string, orgId: string, id: string) {
+    async runDigest(userId: string | null, orgId: string, id: string) {
         const schedule = await this.prisma.digestSchedule.findFirst({
             where: { id, orgId },
         });
@@ -172,7 +212,9 @@ export class DigestService {
                 alertType: `DIGEST:${schedule.digestType}`,
                 context: { sections },
             });
-            const delivery = await this.prisma.alertDelivery.create({
+            // T17 part 3: the delivery and its outbox message are written together or not at all.
+            const delivery = await this.prisma.$transaction(async (tx) => {
+              const d = await tx.alertDelivery.create({
                 data: {
                     orgId,
                     ruleId: null,
@@ -180,7 +222,7 @@ export class DigestService {
                     alertType: `DIGEST:${schedule.digestType}`,
                     severity: 'INFO' as any,
                     status: outcome.ok
-                        ? ('SENT' as any)
+                        ? ('PENDING' as any)
                         : outcome.retryable
                             ? ('RETRY_SCHEDULED' as any)
                             : ('FAILED' as any),
@@ -189,10 +231,21 @@ export class DigestService {
                     payload: { title: schedule.name, summary, sections } as any,
                     lastError: outcome.ok ? null : outcome.error,
                     failureReason: outcome.ok ? null : outcome.failureReason,
-                    sentAt: outcome.ok ? outcome.sentAt : null,
+                    sentAt: null, // T17 part 3: set by the outbox when it leaves
                     isTest: false,
                     triggeredById: userId,
                 },
+              });
+              if (outcome.ok)
+                await this.dispatcher.hand(
+                    tx,
+                    d,
+                    channel,
+                    { title: schedule.name, message: '', severity: 'INFO', alertType: `DIGEST:${schedule.digestType}` },
+                    1,
+                    schedule.branchId ?? null,
+                );
+              return d;
             });
             deliveries.push(delivery);
         }

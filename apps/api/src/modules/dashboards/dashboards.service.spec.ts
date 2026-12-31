@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { DashboardsService } from './dashboards.service';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { JobsService } from '../jobs/jobs.service';
 import { Decimal } from '@prisma/client/runtime/library';
 
 describe('DashboardsService', () => {
@@ -58,6 +59,7 @@ describe('DashboardsService', () => {
         DashboardsService,
         { provide: PrismaService, useValue: prisma },
         { provide: AuditService, useValue: audit },
+        { provide: JobsService, useValue: { register: jest.fn() } },
       ],
     }).compile();
 

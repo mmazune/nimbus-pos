@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { JobsService } from '../jobs/jobs.service';
 import { Prisma, KpiScopeType, KpiMetricWindow } from '@prisma/client';
 
 @Injectable()
@@ -8,7 +9,17 @@ export class DashboardsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly jobs: JobsService,
   ) {}
+
+  /** T17 part 2: today's KPI snapshot of each branch is kept by the clock (`kpi.snapshots`). */
+  onModuleInit() {
+    this.jobs.register('kpi.snapshots', async (c) => {
+      if (!c.run.orgId || !c.run.branchId) return { skipped: 'no venue' };
+      const s = await this.refreshKpi(c.run.orgId, c.run.branchId, 'BRANCH', 'TODAY', null, {}, true);
+      return { snapshotId: s.id };
+    });
+  }
 
   // ── Helpers ──
 
@@ -544,8 +555,10 @@ export class DashboardsService {
     branchId: string | null,
     scopeType: KpiScopeType,
     metricWindow: KpiMetricWindow,
-    userId: string,
+    userId: string | null,
     auditMeta: { ipAddress?: string; userAgent?: string },
+    /** T17 part 2: the clock keeps one row per branch and day, and writes no audit line. */
+    keptByClock = false,
   ) {
     const range = metricWindow === 'MTD' ? this.mtdRange() : this.todayRange();
 
@@ -574,13 +587,7 @@ export class DashboardsService {
     const now = new Date();
     const snapshotDate = range.start;
 
-    const snapshot = await this.prisma.kpiSnapshot.create({
-      data: {
-        orgId,
-        branchId,
-        scopeType,
-        metricWindow,
-        snapshotDate,
+    const figures = {
         grossSales: sales.grossSales,
         netSales: sales.netSales,
         paymentCash: paymentMix.cash,
@@ -596,8 +603,17 @@ export class DashboardsService {
         eventsTodayCount: eventsToday,
         avgOrderValue: sales.avgOrderValue,
         calculatedAt: now,
-      },
-    });
+    };
+    const place = { orgId, branchId, scopeType, metricWindow, snapshotDate };
+
+    if (keptByClock) {
+      const kept = await this.prisma.kpiSnapshot.findFirst({ where: place, orderBy: { calculatedAt: 'desc' } });
+      return kept
+        ? this.prisma.kpiSnapshot.update({ where: { id: kept.id }, data: figures })
+        : this.prisma.kpiSnapshot.create({ data: { ...place, ...figures } });
+    }
+
+    const snapshot = await this.prisma.kpiSnapshot.create({ data: { ...place, ...figures } });
 
     await this.audit.log({
       action: 'KPI_REFRESH_TRIGGERED',

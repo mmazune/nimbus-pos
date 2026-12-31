@@ -5737,6 +5737,8 @@ enum StaffAlertKind {
     BOOKS_SECOND_PERSON
     // T17 part 1: a job stopped after its last try.
     JOB_GAVE_UP
+    // T17 part 7: the nightly comparison found a figure, its rows or its kept total apart.
+    MEASURES_DIFFER
 }
 
 enum StaffAlertState {
@@ -5778,6 +5780,109 @@ model StaffAlertRead {
 
     @@unique([alertId, userId])
     @@map("staff_alert_reads")
+}
+
+// ── T17 parts 4, 5 and 7: the register of measures ──────────────────────────────────────────
+
+/// OM-7: what a business day was. A flag with no organisation is the national calendar (public
+/// holidays and their eves, seeded by Nimbus); a venue's own flag names its organisation, and its
+/// branch or none for every branch. Never removed: put away with who and when.
+enum DayFlagKind {
+    PUBLIC_HOLIDAY
+    HOLIDAY_EVE
+    PAY_WINDOW
+    TIGHT_WEEK
+    EVENT
+    MATCH_NIGHT
+    RAIN
+    POWER_CUT
+    CLOSED
+    SOFT_OPENING
+    SEASON
+}
+
+model DayFlag {
+    id          String      @id @default(cuid())
+    orgId       String?     @map("org_id")
+    branchId    String?     @map("branch_id")
+    businessDay String      @map("business_day")
+    kind        DayFlagKind
+    note        String?
+    setById     String?     @map("set_by_id")
+    createdAt   DateTime    @default(now()) @map("created_at")
+    removedAt   DateTime?   @map("removed_at")
+    removedById String?     @map("removed_by_id")
+
+    @@index([businessDay])
+    @@index([orgId, branchId, businessDay])
+    @@map("day_flags")
+}
+
+/// T17 part 5: the kept totals of a business day, by fact and by branch, section, hour, method and
+/// person ('' or -1 where a fact has none). Refreshed while a day is open, rebuilt at close and for
+/// a late fact. Pages read these for any closed day; nothing adds raw lines for more than one day.
+model DayTotal {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    businessDay String   @map("business_day")
+    fact        String
+    sectionId   String   @default("") @map("section_id")
+    hour        Int      @default(-1)
+    method      String   @default("")
+    personId    String   @default("") @map("person_id")
+    itemId      String   @default("") @map("item_id")
+    net         Decimal  @default(0) @db.Decimal(18, 2)
+    charged     Decimal  @default(0) @db.Decimal(18, 2)
+    gross       Decimal  @default(0) @db.Decimal(18, 2)
+    tax         Decimal  @default(0) @db.Decimal(18, 2)
+    discounts   Decimal  @default(0) @db.Decimal(18, 2)
+    cost        Decimal  @default(0) @db.Decimal(18, 2)
+    amount      Decimal  @default(0) @db.Decimal(18, 2)
+    qty         Int      @default(0)
+    count       Int      @default(0)
+    covers      Int      @default(0)
+    noCovers    Int      @default(0) @map("no_covers")
+    builtAt     DateTime @default(now()) @map("built_at")
+
+    @@unique([branchId, businessDay, fact, sectionId, hour, method, personId, itemId])
+    @@index([orgId, businessDay])
+    @@map("day_totals")
+}
+
+/// One build of a day's kept totals: when, why (OPEN refresh, CLOSE, LATE fact) and how many rows.
+model DayTotalBuild {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    businessDay String   @map("business_day")
+    why         String
+    rows        Int
+    builtAt     DateTime @default(now()) @map("built_at")
+
+    @@index([branchId, businessDay, builtAt])
+    @@map("day_total_builds")
+}
+
+/// T17 part 7: one comparison of one measure on one day: the figure, the sum of its rows, the kept
+/// total and, for sales and tax, the day-tax. Kept, never changed.
+model MeasureCheck {
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    businessDay String   @map("business_day")
+    measureId   String   @map("measure_id")
+    figure      Decimal? @db.Decimal(18, 2)
+    rowsSum     Decimal? @map("rows_sum") @db.Decimal(18, 2)
+    kept        Decimal? @db.Decimal(18, 2)
+    dayTax      Decimal? @map("day_tax") @db.Decimal(18, 2)
+    differs     Boolean
+    jobRunId    String?  @map("job_run_id")
+    checkedAt   DateTime @default(now()) @map("checked_at")
+
+    @@index([branchId, businessDay, measureId])
+    @@index([orgId, differs, checkedAt])
+    @@map("measure_checks")
 }
 
 // ═══ models/staff-rota-and-pay.prisma ═══

@@ -18,6 +18,10 @@ import { QuickPinService } from '../auth/quick-pin.service';
 import { claimDigits } from '../../common/money/digits';
 import { OrdersService } from '../orders/orders.service';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
+import { JobsService } from '../jobs/jobs.service';
+
+/** T17 part 2: a mobile-money payment waits this long before the clock raises its alert. */
+const WAITING_LIMIT_MIN = 10;
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 import { PinRefusal, rolesHere, underPinTries } from '../../common/pin/pin-on-device';
 import {
@@ -45,7 +49,42 @@ export class MoneyExceptionsService {
     private readonly quickPin: QuickPinService,
     private readonly orders: OrdersService,
     private readonly alerts: StaffAlertsService,
+    private readonly jobs: JobsService,
   ) {}
+
+  /**
+   * T17 part 2: the clock's job `payments.waiting` (every 5 minutes, each branch). A mobile-money
+   * payment still PENDING after `WAITING_LIMIT_MIN` raises PAYMENT_PENDING if nothing raised it
+   * (a payment started on another path, or an alert cleared by mistake). The alert says it is
+   * not confirmed; it never confirms anything (data-money: never move money on a guess).
+   */
+  onModuleInit() {
+    this.jobs.register('payments.waiting', async (c) => {
+      if (!c.run.orgId || !c.run.branchId) return { skipped: 'no venue' };
+      return this.raiseWaiting({ organizationId: c.run.orgId, branchId: c.run.branchId }, c.now, c.tx);
+    });
+  }
+
+  async raiseWaiting(ctx: { organizationId: string; branchId: string }, now: Date, db: unknown = this.prisma) {
+    const before = new Date(now.getTime() - WAITING_LIMIT_MIN * 60_000);
+    const waiting = await this.prisma.payment.findMany({
+      where: { branchId: ctx.branchId, method: 'MOMO', status: 'PENDING', createdAt: { lte: before } },
+      select: { id: true, orderId: true, amount: true },
+      take: 500,
+    });
+    let raised = 0;
+    for (const p of waiting) {
+      const made = await this.alerts.raise(db as any, ctx as any, {
+        kind: 'PAYMENT_PENDING',
+        subjectType: 'Payment',
+        subjectId: p.id,
+        summary: `Mobile money of ${money(p.amount).toFixed(0)} is not confirmed yet`,
+        payload: { orderId: p.orderId, amount: money(p.amount).toFixed(2), by: 'payments.waiting' },
+      } as any);
+      if (made) raised++;
+    }
+    return { waiting: waiting.length, raised };
+  }
 
   /** Answer rights from the roles that apply in this branch, not the token's. */
   private async permsHere(ctx: Ctx, me: { id: string }) {

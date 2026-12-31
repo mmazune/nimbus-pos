@@ -3,13 +3,13 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
+import { JobsService } from '../jobs/jobs.service';
 import { BooksCtx, companyOf } from './company';
 import { kampalaToday } from './books-periods.service';
 
@@ -73,14 +73,14 @@ const sensed = (side: string | null, debit: Decimal, credit: Decimal) =>
  * alert to the accountant and the owner when they differ.
  */
 @Injectable()
-export class BooksReadService implements OnModuleInit, OnModuleDestroy {
+export class BooksReadService implements OnModuleInit {
   private readonly log = new Logger('BooksNightlyCheck');
-  private timer: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly alerts: StaffAlertsService,
+    private readonly jobs: JobsService,
   ) {}
 
   private db() {
@@ -397,8 +397,14 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Runs the check for every company and raises one alert per company that differs. */
-  async nightlyCheck(byUserId: string | null = null) {
-    const companies = await this.prisma.legalEntity.findMany({ select: { id: true, orgId: true } });
+  async nightlyCheck(byUserId: string | null = null, orgId: string | null = null, tx: Db | null = null) {
+    // T17 part 2: on the clock, the alert and the trail line are written in the run's own
+    // transaction (`tx`), so a run whose lease was taken over leaves nothing behind.
+    const w = (tx ?? this.db()) as any;
+    const companies = await this.prisma.legalEntity.findMany({
+      where: orgId ? { orgId } : {},
+      select: { id: true, orgId: true },
+    });
     const out: { legalEntityId: string; differences: number }[] = [];
     for (const c of companies) {
       try {
@@ -411,7 +417,7 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
           });
           if (branch) {
             await this.alerts.raise(
-              this.db(),
+              w,
               { organizationId: c.orgId, branchId: branch.id } as any,
               {
                 kind: 'BOOKS_DIFFER',
@@ -422,18 +428,19 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
               } as any,
             );
           }
-          await this.audit.log({
-            action: 'BOOKS_BALANCES_DIFFER',
-            actorUserId: byUserId,
-            entityType: 'LegalEntity',
-            entityId: c.id,
-            metadata: {
+          await w.auditLog.create({
+            data: {
+              action: 'BOOKS_BALANCES_DIFFER',
+              actorUserId: byUserId,
+              entityType: 'LegalEntity',
+              entityId: c.id,
               orgId: c.orgId,
               branchId: branch?.id ?? null,
-              differences: d.length,
-              first: d.slice(0, 5),
+              metadata: JSON.parse(
+                JSON.stringify({ orgId: c.orgId, branchId: branch?.id ?? null, differences: d.length, first: d.slice(0, 5) }),
+              ),
             },
-          } as any);
+          });
         }
       } catch (e) {
         // One company's failure never stops the others (data-money, tenancy).
@@ -447,31 +454,15 @@ export class BooksReadService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  /** The check runs every night at 02:00 Kampala, while this process lives. */
+  /**
+   * T17 part 2: the check is the clock's job `books.nightly-check` (02:00 at each company's venue
+   * time, one run per company and night, missed nights caught up), no longer a timer of this
+   * process: two servers never both run it, and a night the server was down is run when it is back.
+   */
   onModuleInit() {
-    if (process.env.BOOKS_NIGHTLY_CHECK === 'off') return;
-    const schedule = () => {
-      const now = Date.now();
-      const k = new Date(now + 3 * 3600_000);
-      let next =
-        Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), 2, 0, 0) - 3 * 3600_000;
-      if (next <= now) next += 24 * 3600_000;
-      this.timer = setTimeout(async () => {
-        try {
-          const r = await this.nightlyCheck(null);
-          this.log.log(`nightly check: ${r.companies.length} companies, ${r.differ} differ`);
-        } catch (e) {
-          this.log.error(`nightly check failed: ${e instanceof Error ? e.message : String(e)}`);
-        }
-        schedule();
-      }, next - now);
-      this.timer.unref();
-    };
-    schedule();
-  }
-
-  onModuleDestroy() {
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
+    this.jobs.register('books.nightly-check', async (c) => {
+      const r = await this.nightlyCheck(null, c.run.orgId, c.tx as unknown as Db);
+      return { companies: r.companies.length, differ: r.differ };
+    });
   }
 }

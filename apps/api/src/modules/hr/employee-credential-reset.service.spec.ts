@@ -3,6 +3,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EmployeeCredentialResetService } from './employee-credential-reset.service';
 import { PrismaService } from '../../common/prisma';
 import { PasswordLifecycleService } from '../auth/password-lifecycle.service';
+import { OutboxService } from '../outbox/outbox.service';
 
 describe('EmployeeCredentialResetService', () => {
   let service: EmployeeCredentialResetService;
@@ -10,6 +11,9 @@ describe('EmployeeCredentialResetService', () => {
   const mockPrisma = {
     employee: { findUnique: jest.fn() },
     user: { findUnique: jest.fn() },
+    // T17 part 3: covers-target runs at trigger too; the manager here covers the employee.
+    userRole: { findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]) },
+    rolePermission: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const mockPasswordLifecycle = {
     adminForceReset: jest.fn(),
@@ -25,6 +29,7 @@ describe('EmployeeCredentialResetService', () => {
         EmployeeCredentialResetService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: PasswordLifecycleService, useValue: mockPasswordLifecycle },
+        { provide: OutboxService, useValue: { write: jest.fn() } },
       ],
     }).compile();
     service = module.get(EmployeeCredentialResetService);

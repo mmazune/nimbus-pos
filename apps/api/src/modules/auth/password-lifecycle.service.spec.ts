@@ -137,6 +137,7 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
   it('never exposes the plaintext when NODE_ENV=production even if the dev flag is set', async () => {
     process.env.NIMBUS_EXPOSE_RESET_TOKENS = 'true';
     process.env.NODE_ENV = 'production';
+    process.env.LINK_SECRET = 'unit-test-link-secret-not-real';
     mockActiveSubject();
     mockPrisma.passwordResetToken.count.mockResolvedValue(0);
 
@@ -144,6 +145,7 @@ describe('PasswordLifecycleService — B6.7 adminForceReset / getForceResetStatu
     expect(JSON.stringify(result)).not.toMatch(/far_/);
 
     process.env.NODE_ENV = 'test';
+    delete process.env.LINK_SECRET;
   });
 
   it('rate-limits per subject at the 3rd prior token in the rolling window (429) and audits it', async () => {

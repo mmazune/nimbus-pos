@@ -205,21 +205,23 @@ export class JobRunner {
           const day = businessDayOf(due, s.endsHour);
           if (job.catchUp === 'ONCE' && !job.atLocal) {
             // T17-D16: a job that beats every few minutes keeps ONE row per venue, put back to
-            // due for each beat once the last beat is over (done, or given up and told). A beat
-            // still running or waiting to try again is left alone. The rows never pile up.
+            // due for each beat once the last beat is done. A beat still running or waiting to try
+            // again is left alone. A beat that gave up is KEPT as it is, with its error, for the
+            // register of what went wrong (part 9), and the next beat gets a row of its own.
             const re = await this.db.$executeRaw`
               UPDATE job_runs SET state = 'DUE', due_at = ${due}, business_day = ${day}, tries = 0,
                      error = NULL, next_try_at = NULL, started_at = NULL, finished_at = NULL,
                      lease_until = NULL, result = NULL
                WHERE job_code = ${job.code} AND scope_id = ${s.scopeId} AND asked_by_id IS NULL
-                 AND state IN ('DONE', 'GAVE_UP') AND due_at < ${due}`;
+                 AND state = 'DONE' AND due_at < ${due}`;
             if (re) {
               planned += re;
               continue;
             }
             const live = await this.db.$queryRaw<{ n: number }[]>`
               SELECT count(*)::int AS n FROM job_runs
-               WHERE job_code = ${job.code} AND scope_id = ${s.scopeId} AND asked_by_id IS NULL`;
+               WHERE job_code = ${job.code} AND scope_id = ${s.scopeId} AND asked_by_id IS NULL
+                 AND state <> 'GAVE_UP'`;
             if (live[0].n > 0) continue;
           }
           planned += await this.db.$executeRaw`

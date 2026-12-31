@@ -13,7 +13,7 @@ describe('AlertsService', () => {
     let service: AlertsService;
     let prisma: Record<string, any>;
     let audit: { log: jest.Mock };
-    let dispatcher: { dispatch: jest.Mock };
+    let dispatcher: { dispatch: jest.Mock; hand: jest.Mock };
 
     beforeEach(async () => {
         prisma = {
@@ -41,7 +41,8 @@ describe('AlertsService', () => {
             },
         };
         audit = { log: jest.fn() };
-        dispatcher = { dispatch: jest.fn() };
+        dispatcher = { dispatch: jest.fn(), hand: jest.fn() };
+        prisma.$transaction = jest.fn((fn: any) => fn(prisma));
 
         const m = await Test.createTestingModule({
             providers: [
@@ -91,7 +92,7 @@ describe('AlertsService', () => {
         ).rejects.toThrow(ConflictException);
     });
 
-    it('dispatches a test alert and persists a SENT delivery', async () => {
+    it('hands a test alert to the outbox and keeps it PENDING until it leaves (T17)', async () => {
         prisma.alertChannel.findMany.mockResolvedValue([
             { id: 'ch1', code: 'email', type: 'EMAIL', status: 'ACTIVE', config: { to: 'a@b.com' } },
         ]);
@@ -108,7 +109,9 @@ describe('AlertsService', () => {
         } as any);
 
         expect(out.count).toBe(1);
-        expect(out.deliveries[0].status).toBe('SENT');
+        expect(out.deliveries[0].status).toBe('PENDING');
+        expect(out.deliveries[0].sentAt).toBeNull();
+        expect(dispatcher.hand).toHaveBeenCalledTimes(1);
         expect(audit.log).toHaveBeenCalledWith(
             expect.objectContaining({ action: 'ALERT_TEST_DISPATCHED' }),
         );
@@ -137,7 +140,7 @@ describe('AlertsService', () => {
         expect(out.deliveries[0].status).toBe('RETRY_SCHEDULED');
     });
 
-    it('retry: marks SENT when dispatch succeeds', async () => {
+    it('retry: hands it to the outbox again, PENDING (T17)', async () => {
         prisma.alertDelivery.findFirst.mockResolvedValue({
             id: 'd9',
             orgId: 'org-1',
@@ -151,10 +154,26 @@ describe('AlertsService', () => {
         prisma.alertDelivery.update.mockImplementation((args: any) => ({ id: 'd9', ...args.data }));
 
         const out = await service.retryDelivery('user-1', 'org-1', 'd9');
-        expect(out.status).toBe('SENT');
+        expect(out.status).toBe('PENDING');
+        expect(dispatcher.hand).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: 'd9' }), expect.anything(), expect.anything(), 2);
         expect(audit.log).toHaveBeenCalledWith(
             expect.objectContaining({ action: 'ALERT_DELIVERY_RETRIED' }),
         );
+    });
+
+    it('retry: refuses while the message still waits in the outbox, so it never leaves twice (T17)', async () => {
+        prisma.alertDelivery.findFirst.mockResolvedValue({
+            id: 'd8',
+            orgId: 'org-1',
+            status: 'PENDING',
+            outboxMessageId: 'om-1',
+            attemptCount: 1,
+            maxAttempts: 3,
+            payload: { title: 't', message: 'm', severity: 'INFO', alertType: 'TEST' },
+            channel: { id: 'ch1', code: 'email', type: 'EMAIL', status: 'ACTIVE', config: { to: 'a@b.com' } },
+        });
+        await expect(service.retryDelivery('user-1', 'org-1', 'd8')).rejects.toThrow(ConflictException);
+        expect(dispatcher.hand).not.toHaveBeenCalled();
     });
 
     it('retry: refuses when delivery missing', async () => {

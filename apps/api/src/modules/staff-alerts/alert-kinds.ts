@@ -15,6 +15,12 @@ export interface AlertKindRow {
   section: 'Floor' | 'Kitchen' | 'Store' | 'Approvals' | 'Till' | 'Today';
   wired: boolean;
   waitsFor?: string;
+  /**
+   * T17 part 3: an alert that asks for mail. 'raised': its first audience is mailed when it is
+   * raised; 'climbed': the people it climbs to are mailed when it climbs. Mailed by the clock's
+   * job `alerts.climb` (AlertMailService), once per alert and step (the outbox key).
+   */
+  mail?: 'raised' | 'climbed';
 }
 
 const MGR: JobRole[] = ['MANAGER', 'OWNER'];
@@ -200,6 +206,7 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     climbAfterMin: null,
     section: 'Today',
     wired: true,
+    mail: 'raised',
   },
   // T17 part 0 (d): a hand entry, or its turning-back, above UGX 5,000,000 waits for the owner's
   // yes. Only the owner may answer it; it clears itself when the entry is posted.
@@ -228,6 +235,17 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     climbAfterMin: 60,
     section: 'Today',
     wired: true,
+    mail: 'climbed',
+  },
+  // T17 part 7: the nightly comparison found a measure's figure, its rows, its kept total or the
+  // day-tax apart on a day. One alert per measure and day, to the owner and the accountant.
+  MEASURES_DIFFER: {
+    firstTold: ['OWNER', 'ACCOUNTANT'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+    mail: 'raised',
   },
 };
 

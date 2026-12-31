@@ -106,9 +106,7 @@ describe('BG4.A Receipts Surface (e2e)', () => {
     afterAll(async () => {
         if (receiptId) {
             await prisma.payment.deleteMany({ where: { orderId: receiptId } });
-            await prisma.auditLog.deleteMany({
-                where: { entityType: 'receipt', entityId: receiptId },
-            });
+            // T17 part 8: the trail is kept as written; its rows stay.
             await prisma.order.deleteMany({ where: { id: receiptId } });
         }
         await app.close();
