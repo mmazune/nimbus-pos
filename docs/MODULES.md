@@ -1,6 +1,6 @@
 # The API's modules, as they are
 
-This file has one line for each folder under `apps/api/src/modules` (63). Each line says what the module does and gives its route prefixes under `/api`. Why each is kept, and what was removed or parked, is in `docs/direction/keep-park-remove.md`. Code shared by all of them is in `apps/api/src/common`.
+This file has one line for each folder under `apps/api/src/modules` (66). Each line says what the module does and gives its route prefixes under `/api`. Why each is kept, and what was removed or parked, is in `docs/direction/keep-park-remove.md`. Code shared by all of them is in `apps/api/src/common`.
 
 The register of measures (T17) sits beside the modules, in `apps/api/src/measures`:
 
@@ -35,6 +35,7 @@ Its routes are `measures`, `day-flags`, `trail` and `registers`. Every page that
 | `day-close` | Closing the business day, carrying tables over, walk-outs, the report book. T21A: the day's life (open, closing, closed, signed; `common/day/day-here.ts` answers "which day is it here" for every writer), what is left (`common/day/what-is-left.ts`), the close by itself, by hand or forced, the papers handed in (DC, SR, DR, IN), late, back-dated and adjustment entries with report versions, the signature and opening again, the house reads of MTN, Airtel and the card machine | `day-close`, `days`, `handed-in`, `pos/orders`, `report-book` |
 | `device-registry` | Devices, printers and print routes | `devices` |
 | `discounts` | Discounts on a bill | `pos` |
+| `dishes` | T16B: a dish's life: written by a cook, looked at by the head chef (sent back once with a reason), weighed once by the store or the office, priced from a business day per channel, serving or extra (above 20 % waits for the owner), resting, retired; recipe versions never written over, a sold line keeps its own; allergies from the ingredients; the send's rules (hours, kitchen closed, last orders) | `dishes` |
 | `documents` | Stored files and the storage settings | `documents` |
 | `events` | Events, ticket classes, bookings, check-in | `events` |
 | `exports` | Data exports and their downloads | `exports` |
@@ -67,12 +68,14 @@ Its routes are `measures`, `day-flags`, `trail` and `registers`. Every page that
 | `refunds` | Refunds | `pos` |
 | `reliability` | Idempotency keys, sync jobs, replays and conflicts | `idempotency`, `sync` |
 | `reports` | Report runs, the report catalogue, exports of a run | `reports` |
+| `rights` | T19: the rights of each role and person, given and taken back, stand-ins, the walls (RS7, pay). T16B: the owner ticks any box over a wall with `sure`; one read page of every right by role, person and stand-in | `rights` |
 | `reservations` | Reservations, deposits, their history | `reservations` |
 | `seating` | Areas, tabs, putting tables away, seats, moving, joining and splitting tables | `areas`, `tables`, `tabs`, `handovers`, `pos` |
 | `settings` | Organisation settings: currency, tax, rounding, thresholds | `settings`, `thresholds` |
 | `shifts` | Shifts: start, end, the close summary | `shifts` |
 | `staff-alerts` | Alerts on staff screens, read and cleared | `alerts` |
-| `stock` | Stores, stock movements, requests, counts, deliveries, purchase orders, costs, sold out from stock | `stock`, `stores`, `stock-counts`, `store-requests`, `deliveries`, `purchase-orders`, `to-buy`, `cost` |
+| `stations` | T16B: the stations as records (the four codes of before, and the venue's own), each on its store, with its late minutes; closed tonight (its tickets go to another with its name), closed for food, last orders, put away never deleted; the acts on a ticket (one dish up, how long, ten more, cook first, the allergy read, an ingredient or a dish finished) | `stations`, `kds` |
+| `stock` | Stores, stock movements, requests, counts, deliveries, purchase orders, costs, sold out from stock. T16B: bottles and kegs, another bottle poured, the book of crates by brewery, stock sent station to station and signed at both ends, refused at the gate, a delivery counted by half, goods nobody ordered with a second name, a request withdrawn and the rest of a short one | `stock`, `stores`, `stock-counts`, `store-requests`, `deliveries`, `purchase-orders`, `to-buy`, `cost`, `bar`, `crates` |
 | `tenancy` | Organisations, branches, memberships | `orgs`, `branches`, `me` |
 | `tickets` | Holding and firing courses, the stations' ready list, the floor's state | `kds`, `floor`, `pos/orders` |
 | `tills` | Till sessions, cash movements, safe drops, reconciliation | `tills` |
