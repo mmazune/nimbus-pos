@@ -54,7 +54,7 @@ D1 to D10 are in the read-back (stations as records beside the enum; the state c
 - **D15.** A late sale (back-dated) writes its bill, its lines and its stock in one transaction.
 - **D16.** Late on a ticket = the dish's own minutes + the station's extra (5 unless set), else 15 (`measures/late.ts`).
 - **D17.** A clock-in left open is a line of its own on the day's list (ON_THE_CLOCK, "to see", not blocking a close by hand); like a shift left open it keeps the close by itself waiting until the night lets go (D6).
-- **D18.** A supervisor's refund on the same business night is hers at once (0h); the next day it waits as before.
+- **D18.** A supervisor's refund on the same business night is hers at once (0h); the next day it waits as before. The house's day decides only when the payment's moment lies inside its own stored day; a payment without a day, or whose moment lies before its day began (moved back by hand, as the T8 browser chain and the `refunds` and `rt6-money` specs do), keeps the clock's line of before. Found by the browser run (`t8/chains.spec.ts` "A refund the next day" went red); `refunds` and `rt6-money` are back to their base versions and pass unchanged.
 - **D19.** A recipe row of an extra (modifier option) is not versioned: it stays in `recipe_ingredients` and the sale reads it as before.
 - **D20.** The crate book's sums are named in `check:register`'s OUTSIDE list: crates and deposits are a count and a deposit, not a figure of the evening.
 - **D21.** The old answers differ only by added fields and the clock noise measured before the run (line 6); no old field was changed to hide one.
@@ -70,7 +70,7 @@ D1 to D10 are in the read-back (stations as records beside the enum; the state c
 ## Outside tests changed (rule 23)
 
 Each changed only where T16B changes a rule on purpose; none weakened:
-`k4-keys-guard` (14 new keys counted), `support/k4-rights-lists.ts` (the code check for `pos:menu:price:tonight`), `l1-rights` and `t6-approvals` and `rt6-money` (the manager's book keys, D8), `t19-roles-table` and `t19-checks` and `t6-rights-matrix` (the new keys per role), `t21a-after` and `t21a-attacks` and `refunds` (part 0's repairs: the red of before is now the answer of after), `t6-stock` (D28), and the unit specs `orders.service.spec.ts` and `kds.service.spec.ts` (mocks for the new station and menu lookups).
+`k4-keys-guard` (14 new keys counted), `support/k4-rights-lists.ts` (the code check for `pos:menu:price:tonight`), `l1-rights` and `t6-approvals` (the manager's book keys, D8), `t19-roles-table` and `t19-checks` and `t6-rights-matrix` (the new keys per role), `t21a-after` and `t21a-attacks` (part 0's repairs: the red of before is now the answer of after), `t6-stock` (D28), and the unit specs `orders.service.spec.ts` and `kds.service.spec.ts` (mocks for the new station and menu lookups).
 
 ## Left out, and why
 

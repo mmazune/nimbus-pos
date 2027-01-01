@@ -422,8 +422,8 @@ async function main() {
 
       // ── T16B part 5: the venue tracks its ten best sellers. Each sells by its recipe, and each
       // ingredient of theirs is counted in its kind with its supplier's price as its first cost,
-      // so the owner's cost page shows a true cost for them (T16B-D27). Shelves stay at 0: no
-      // stock is invented. The rest of the menu stays untracked, as before.
+      // so the owner's cost page shows a true cost for them (T16B-D27). What they are made from gets a first
+      // count below; the rest of the menu stays untracked, as before.
       const KIND: Record<string, ['WEIGHT' | 'VOLUME' | 'COUNT', number]> = {
         kg: ['WEIGHT', 1000],
         l: ['VOLUME', 1000],
@@ -447,6 +447,45 @@ async function main() {
           });
         }
         bump('tracked');
+      }
+      // The first count of what the ten are made from: enough on the Main store's shelf for 50
+      // servings of the dish that uses most of it, each written as an OPENING move at its cost,
+      // so the shelf equals its moves and no tracked dish reads low before its first sale
+      // (T16B-D27). The other stock items stay at 0, as before.
+      const mostPerServing = new Map<string, ReturnType<typeof D>>();
+      for (const itemName of TEN_BEST_SELLERS) {
+        for (const [sku, qty, waste] of recipes[itemName]) {
+          const s = stock.find((x) => x.sku === sku)!;
+          const base = D(qty)
+            .mul(D(1).add(D(waste).div(100)))
+            .mul(KIND[s.unit][1]);
+          const had = mostPerServing.get(sku);
+          if (!had || base.gt(had)) mostPerServing.set(sku, base);
+        }
+      }
+      for (const [sku, perServing] of mostPerServing) {
+        const s = stock.find((x) => x.sku === sku)!;
+        const inventoryItemId = stockIds.get(sku)!.id;
+        const amount = perServing.mul(50).ceil().toNumber();
+        const unitCost = D(s.unitCost).div(KIND[s.unit][1]).toDecimalPlaces(6);
+        await tx.stockMovement.create({
+          data: {
+            ...scope,
+            storeId: mainStore.id,
+            inventoryItemId,
+            amount,
+            type: 'OPENING',
+            reason: 'FIRST_COUNT',
+            note: 'The first count of what the ten best sellers are made from',
+            unitCost,
+            value: unitCost.mul(amount).toDecimalPlaces(2),
+          },
+        });
+        await tx.storeLevel.update({
+          where: { storeId_inventoryItemId: { storeId: mainStore.id, inventoryItemId } },
+          data: { onHand: amount },
+        });
+        bump('openingCounts');
       }
 
       const costOf = (itemName: string) => {
