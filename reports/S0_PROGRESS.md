@@ -6,26 +6,28 @@ Folder `~/Code/nimbus-s0`, branch `s0/kit`, cut from `rebuild/main` at `1838d639
 
 ## Where it stands
 
-| Part | State | Last commit | Proof |
+| Part | State | Commit | Proof |
 |---|---|---|---|
-| Preflight: install, db-generate, api-build, web-rebuild on :4300 | done | (none yet) | loadmaster #25235, #25238, #25240 |
-| Baseline browser run (suites A to E, fresh venues) | running | | `reports/proof/S0/baseline/suites/` |
-| "Before" role matrix (17 roles x every address) and the waiter's weight | queued behind the baseline | | `reports/proof/S0/matrix-before.tsv`, `weight-before.txt` |
-| Read-back, gaps grid | writing | | `reports/S0_READ_BACK.md`, `reports/S0_GAPS.md` |
-| 1 The look | todo | | |
-| 2 Letters, numbers, words | todo | | |
-| 3 The frame | todo | | |
-| 4 The stage parts | todo | | |
-| 5 The page parts | todo | | |
-| 6 It opens without a server | todo (spiked first, advisor) | | |
-| 7 The gallery | todo | | |
-| 8 Today's screens on the new tokens | todo | | |
+| Read-back, gaps grid, the before probe | done | ae206d61 | `S0_READ_BACK.md`, `S0_GAPS.md` |
+| Baseline browser run, on the base commit with nothing built beside it (S0-D18) | done: 136 passed, 1 failed (t8/pay at 390, an API 500), 12 skipped | e33c0931 | `proof/S0/baseline/suites/` |
+| Before: 17 roles x 122 addresses; the waiter's weight | done | e33c0931 | `proof/S0/matrix-before-*.tsv`, `weight-before.txt` |
+| 1 The look | done | 96581f0d | `proof/S0/rule-grey.txt` |
+| 2 Letters, numbers, words | done | cb80a7ff | `proof/S0/rule-words-format.txt` |
+| 3 The frame, 4 the stage parts | done | 04ca4114 | gallery |
+| 5 The page parts | done | 1996971a | gallery |
+| 6 It opens without a server | done; the after proof runs on the stack | 9f0c0388, 0cf1af39 | `proof/S0/rule-plain.txt`; `plain-open.txt` (after) |
+| 7 The gallery: the real case | done: 582 looks, 72,210 lines, 0 faults | 079801ea | `proof/S0/gallery-case-all.txt` |
+| 7 The gallery against the drawing | 18 pairs measured; differences listed with reasons in the report | this part | `proof/S0/drawing-vs-kit-*.tsv` |
+| Keys and a screen reader (Done-when 8) | done: 1,958 controls, 0 faults | this part | `proof/S0/keys-first.txt` |
+| After: role matrix, weight, Back walk, browser suites | next | | |
+| 8 Today's screens on the new tokens (17 roles, phone and laptop) | after the after-matrix screenshots | | |
+| Fresh reviewer's mark (Done-when 11) | after part 8 | | |
 
 ## Next
-Finish the read-back and the gaps grid; spike `output: 'export'` on a scratch copy of the build once the baseline and the before matrix have finished (no web build before then: the old build on :4300 is the only "before").
+Build the stack's web (`web-rebuild`); plain-probe; the after role matrix in two parts with screenshots; the weight; the Back walk; the browser suites; part 8 from the screenshots; the fresh reviewer; the report; `ccr ci`; push `s0/kit`.
 
 ## Decisions taken
-(numbered in `reports/S0_REPORT.md` as D1 onward; listed here as they are taken)
+S0-D1 to S0-D9 are in the read-back; S0-D10 onward are in `reports/S0_REPORT.md`.
 
 ## Left out, and why
-(none yet)
+Listed in `reports/S0_REPORT.md`.

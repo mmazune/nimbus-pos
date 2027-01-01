@@ -12,6 +12,7 @@
 // Writes reports/proof/S0/keys-<label>.txt; exits 1 on any control not reached, not seen or not named.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
+import { from } from "./ranges.mjs";
 
 const BASE = process.env.PW_BASE_URL || "http://localhost:4390";
 const label = process.argv[2] || "run";
@@ -38,18 +39,33 @@ for (const [w, h] of SIZES) {
   const page = await ctx.newPage();
   await page.setViewportSize({ width: w, height: h });
   for (const f of frames) {
+    if (w < from(f)) { lines.push(`n/a   ${f} at ${w}x${h}: not its screen (from ${from(f)} wide)`); continue; }
     await page.goto(`${BASE}/kit?only=${encodeURIComponent(f)}&fit=1`, { waitUntil: "load" });
     await page.locator(`[data-kit-frame="${f}"]`).waitFor({ timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
+    // parts measure their box and may swap (a bar for a tab bar) after the first paint: mark only
+    // once the frame's markup has stood still for three looks in a row
+    for (let last = "", same = 0, i = 0; same < 3 && i < 40; i++) {
+      const now = await page.locator(`[data-kit-frame="${f}"]`).evaluate((e) => e.innerHTML);
+      same = now === last ? same + 1 : 0;
+      last = now;
+      await page.waitForTimeout(100);
+    }
     // every control on the screen, marked so it can be found again
-    const all = await page.evaluate((sel) => {
+    const marked = await page.evaluate(([sel, lookSrc]) => {
+      const look = new Function("el", `return (${lookSrc})(el)`);
       const shown = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return false; } const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
       const out = [];
-      document.querySelectorAll(sel).forEach((el, i) => { if (el.closest("[data-kit-frame]") && shown(el) && !el.disabled && el.getAttribute("aria-disabled") !== "true") { el.setAttribute("data-s0-k", String(i)); out.push(String(i)); } });
+      document.querySelectorAll(sel).forEach((el, i) => {
+        if (!el.closest("[data-kit-frame]") || !shown(el) || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+        el.setAttribute("data-s0-k", String(i));
+        out.push({ k: String(i), rest: look(el), what: `<${el.tagName.toLowerCase()}> "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 24)}"` });
+      });
       return out;
-    }, CONTROLS);
-    const rest = {};
-    for (const k of all) rest[k] = await page.locator(`[data-s0-k="${k}"]`).evaluate(look);
+    }, [CONTROLS, look.toString()]);
+    const all = marked.map((m) => m.k);
+    const rest = Object.fromEntries(marked.map((m) => [m.k, m.rest]));
+    const whatOf = Object.fromEntries(marked.map((m) => [m.k, m.what]));
     await page.evaluate(() => (document.activeElement && document.activeElement.blur && document.activeElement.blur(), document.body.focus()));
     const reached = new Map();
     for (let i = 0; i < all.length * 2 + 20; i++) {
@@ -57,7 +73,7 @@ for (const [w, h] of SIZES) {
       const k = await page.evaluate(() => document.activeElement?.getAttribute("data-s0-k") ?? null);
       if (k == null) { if (i > all.length) break; continue; }
       if (reached.has(k)) break;
-      const el = page.locator(`[data-s0-k="${k}"]`);
+      const el = page.locator(":focus");
       const seen = await el.evaluate((e, lookSrc) => {
         const look = new Function("el", `return (${lookSrc})(el)`);
         const r = e.getBoundingClientRect();
@@ -72,7 +88,7 @@ for (const [w, h] of SIZES) {
     for (const k of all) {
       controls++;
       const r = reached.get(k);
-      const what = r?.snap || (await page.locator(`[data-s0-k="${k}"]`).evaluate((e) => `<${e.tagName.toLowerCase()}> "${(e.textContent || "").trim().slice(0, 24)}"`));
+      const what = r?.snap || whatOf[k];
       const named = r && /^- [a-z]+ "[^"]+"/.test(r.snap);
       const fault = !r ? "not reached" : !r.changed ? "focus not seen" : !r.inView ? "focused out of view" : !named ? "no name" : "";
       if (fault) { here++; bits.push(`  ${fault}: ${what}`); }

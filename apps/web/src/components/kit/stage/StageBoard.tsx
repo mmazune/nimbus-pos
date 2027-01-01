@@ -103,7 +103,7 @@ export function StageBoard({ tickets, mode = "screen", largePerColumn = 1, small
                 HEAD[l.key],
               ].join(" ")}
             >
-              <KitIcon name={LANE_ICON[l.key]} size="inButton" />
+              <KitIcon name={LANE_ICON[l.key]} size="lane" />
               <b className={["whitespace-nowrap", wall ? "text-kit-stage-wall-lane" : "text-kit-stage-lane"].join(" ")}>{en.ticket.lanes[l.key]}</b>
               <span className={["ml-auto tabular-nums", wall ? "rounded-kit-stage-wall-count bg-kit-stage-wall-count px-kit-5 text-kit-stage-wall-count" : "rounded-kit-stage-count bg-kit-stage-count px-kit-7 text-kit-stage-lane-count"].join(" ")}>{l.list.length}</span>
             </h3>

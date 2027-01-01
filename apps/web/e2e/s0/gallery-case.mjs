@@ -21,11 +21,7 @@ const TEXT = ["s", "m", "l"];
 // wider: a phone has the phone bar, the header band and the bottom sheet instead. The manager's
 // laptop frame (menu at the top) is for a machine with a mouse, 800 and wider. Every width left out
 // is written in the result as "not its screen", never skipped in silence.
-const RANGE = [
-  [/^(bar-(waiter|supervisor|storeKeeper|kitchen|cashier|states)|touch-header|order-header|sheet-middle|sheet-wide|wall-roomy|wall-compact)/, 1024],
-  [/^frame-manager-laptop/, 800],
-];
-const from = (f) => (RANGE.find(([re]) => re.test(f)) || [null, 0])[1];
+import { from } from "./ranges.mjs";
 const proof = new URL("../../../../reports/proof/S0/", import.meta.url).pathname;
 mkdirSync(proof, { recursive: true });
 

@@ -16,7 +16,7 @@ import { FOCUS, TAP } from "../states";
 /** The lead card: the one number of the page on deep blue, what it means in a sentence, its clock. */
 export function LeadCard({ label, value, line, clock, aside }: { label: string; value: string; line: string; clock: string; aside?: ReactNode }) {
   return (
-    <section data-kit-part="lead-card" className="flex flex-col gap-kit-8 rounded-kit-card-lg bg-kit-lead p-kit-20 font-kit text-kit-stage-ink">
+    <section data-kit-part="lead-card" className="flex flex-col gap-kit-8 rounded-kit-page-card bg-kit-lead p-kit-22 font-kit text-kit-stage-ink">
       <span className="text-kit-label text-kit-stage-ink-3">{label}</span>
       <b className="text-kit-big tabular-nums">{value}</b>
       <p className="text-kit-body text-kit-stage-ink-4">{line}</p>
@@ -36,7 +36,7 @@ export function PageTile({ label, value, clock, tone, onOpen }: { label: string;
       {tone ? <span className="sr-only">{tone}</span> : null}
     </>
   );
-  const cls = "flex min-h-kit-tile min-w-0 flex-col items-start gap-kit-4 rounded-kit-card bg-kit-card p-kit-16 text-left font-kit shadow-kit-raised";
+  const cls = "flex min-h-kit-tile min-w-0 flex-col items-start gap-kit-4 rounded-kit-page-card bg-kit-card p-kit-22 text-left font-kit shadow-kit-raised";
   return onOpen ? (
     <button type="button" data-kit-part="page-tile" onClick={onOpen} className={[cls, FOCUS, TAP].join(" ")}>
       {inner}
