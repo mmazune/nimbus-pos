@@ -1,2 +1,11 @@
 qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
 loadmaster: #25085 `api-e2e` started
+PASS test/t21a-perf.e2e-spec.ts (56.428 s)
+  ✓ the slowest routes at 60 presses a second, and the reads of one rights answer (48037 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        56.594 s
+Ran all test suites matching /t21a-perf/i.
+loadmaster: #25085 `api-e2e` passed in 57s (exit 0)

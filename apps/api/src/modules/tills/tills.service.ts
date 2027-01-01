@@ -322,7 +322,7 @@ export class TillsService implements OnModuleInit {
       userId !== till.operatorUserId &&
       (permissions.includes(ANSWER_KEY) || permissions.includes(ANSWER_MANAGER_KEY));
     const waits = overLimit && !signsNow;
-    const now = new Date();
+    const now = clock.now();
 
     const { reconciledTill, request } = await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.tillSession.updateMany({
@@ -527,7 +527,7 @@ export class TillsService implements OnModuleInit {
     }
 
     const timeStart = till.openedAt;
-    const timeEnd = till.closedAt || until || new Date();
+    const timeEnd = till.closedAt || until || clock.now();
 
     // EV-20: with several tills in one branch, each till counts its own cash. A payment
     // with no till code (the restaurant flow) is still counted, exactly as before.

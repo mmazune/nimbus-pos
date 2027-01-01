@@ -182,14 +182,17 @@ export class HandedInService {
     const writer =
       closerId ??
       (
-        await tx.userRole.findFirst({
+        await tx.membership.findFirst({
           where: { branchId: ctx.branchId, role: { jobRole: 'MANAGER' } },
+          orderBy: { createdAt: 'asc' },
           select: { userId: true },
         })
       )?.userId;
     if (!writer) return null;
     const had = await tx.handedIn.findFirst({ where: { branchId: ctx.branchId, businessDay: day, form: 'DR' } });
     if (had) return had;
+    // R-7: the day report lists what went wrong by itself, from T17's list, at its drafting.
+    const wrong = (await this.registers.wentWrong(ctx, day, day, clock.now())).lines;
     return tx.handedIn.create({
       data: {
         orgId: ctx.organizationId,
@@ -204,6 +207,7 @@ export class HandedInService {
         subjectType: 'BusinessDay',
         subjectId: day,
         figures: figures as Prisma.InputJsonValue,
+        wrong: wrong as unknown as Prisma.InputJsonValue,
       },
     });
   }

@@ -30,6 +30,7 @@ import {
 } from './dto';
 import { randomUUID } from 'crypto';
 import { closeOrderInTx } from '../orders/order-close';
+import { clock } from '../../common/clock';
 import { drawerLockShared } from '../tills/drawer-lock';
 import { ORDER_CLOSED } from '../orders/order-events';
 
@@ -366,6 +367,16 @@ export class PaymentsService {
         );
       }
       const change = totalHanded.sub(due);
+      // T21A part 5 (three blind drawers): cash taken by somebody holding exactly one open till
+      // here goes into that till; with none, or more than one, it stays every drawer's (EV-20).
+      const heldTills = cashHanded.gt(0)
+        ? await tx.tillSession.findMany({
+            where: { branchId: ctx.branchId, operatorUserId: userId, status: 'OPEN' },
+            select: { tillCode: true },
+            take: 2,
+          })
+        : [];
+      const cashTill = heldTills.length === 1 ? heldTills[0].tillCode : null;
 
       // E1F (N2): the change comes out of the cash rows from the last one backwards, so cash
       // 75,000 + 5,000 on 74,000 gives 6,000 change. Each row's stored amount is what it paid
@@ -438,6 +449,8 @@ export class PaymentsService {
               allowedById: who.allowedBy,
               appName: p.method === 'APP' ? p.appName!.trim() : null,
               enteredById: userId,
+              tillCode: p.method === 'CASH' ? cashTill : null,
+              createdAt: clock.now(),
               metadata: p.metadata ? (p.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
             },
           })

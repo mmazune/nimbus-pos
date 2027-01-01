@@ -73,7 +73,17 @@ export async function whatIsLeft(
           ],
         }
       : {};
-  const before = end ? { createdAt: { lt: end } } : {};
+  // A row with no day of its own (an ask, a shift, a payment waiting) belongs to this night until
+  // the next day opens (V3-66: the night runs past the hour until the last drawer is counted).
+  const later = w.day
+    ? await db.businessDay.findFirst({
+        where: { branchId: B, day: { gt: w.day }, openedAt: { not: null } },
+        orderBy: { day: 'asc' },
+        select: { openedAt: true },
+      })
+    : null;
+  const cut = later?.openedAt ?? null;
+  const before = cut ? { createdAt: { lt: cut } } : {};
 
   const [bills, tills, pending, intents, goods, asks, alone, shifts] = await Promise.all([
     db.order.findMany({
@@ -107,23 +117,36 @@ export async function whatIsLeft(
       },
       orderBy: { openedAt: 'asc' },
     }),
-    db.payment.findMany({ where: { branchId: B, status: 'PENDING', ...before } }),
+    db.payment.findMany({
+      where: {
+        branchId: B,
+        status: 'PENDING',
+        ...(w.day
+          ? {
+              OR: [
+                { tradingDay: { lte: w.day } },
+                { tradingDay: null, order: { tradingDay: { lte: w.day } } },
+              ],
+            }
+          : {}),
+      },
+    }),
     db.paymentIntent.findMany({
       where: { branchId: B, status: { in: ['PENDING', 'REQUIRES_ACTION'] }, ...before },
     }),
     db.storeRequest.findMany({ where: { branchId: B, status: 'ISSUED', ...before } }),
     db.approvalRequest.findMany({
-      where: { branchId: B, status: 'PENDING', ...(end ? { requestedAt: { lt: end } } : {}) },
+      where: { branchId: B, status: 'PENDING', ...(cut ? { requestedAt: { lt: cut } } : {}) },
       orderBy: { requestedAt: 'asc' },
       take: 500,
     }),
     db.approvalRequest.findMany({
-      where: { branchId: B, actedAlone: true, checkedAt: null, ...(end ? { requestedAt: { lt: end } } : {}) },
+      where: { branchId: B, actedAlone: true, checkedAt: null, ...(cut ? { requestedAt: { lt: cut } } : {}) },
       orderBy: { decidedAt: 'asc' },
       take: 500,
     }),
     db.shift.findMany({
-      where: { branchId: B, status: 'OPEN', ...(end ? { openedAt: { lt: end } } : {}) },
+      where: { branchId: B, status: 'OPEN', ...(cut ? { openedAt: { lt: cut } } : {}) },
       orderBy: { openedAt: 'asc' },
     }),
   ]);
@@ -273,7 +296,7 @@ export async function whatIsLeft(
   }
 
   if (w.day && end) {
-    await papersAndReads(db, ctx, w.day, end, out, ids);
+    await papersAndReads(db, ctx, w.day, end, cut, out, ids);
   }
 
   // Names, in one read.
@@ -294,10 +317,13 @@ async function papersAndReads(
   ctx: Ctx,
   day: string,
   end: Date,
+  cut: Date | null,
   out: LeftLine[],
   ids: Set<string>,
 ) {
   const B = ctx.branchId;
+  // The shifts of this night: opened from six hours before the day began until the next opening.
+  const from = new Date(end.getTime() - 30 * 3600_000);
   const [papers, reads, countedTills, shiftsHeld, methods] = await Promise.all([
     db.handedIn.findMany({
       where: { branchId: B, businessDay: day, state: { not: 'DRAFT' } },
@@ -327,7 +353,7 @@ async function papersAndReads(
     db.shift.findMany({
       where: {
         branchId: B,
-        openedAt: { lt: end, gte: new Date(end.getTime() - 36 * 3600_000) },
+        openedAt: { gte: from, ...(cut ? { lt: cut } : {}) },
       },
       select: { openedById: true },
     }),

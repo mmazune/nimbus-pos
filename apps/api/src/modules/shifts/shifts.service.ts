@@ -4,6 +4,8 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { ShiftStatus, TillSessionStatus, PaymentMethod, OrderStatus } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { dayForWrite } from '../../common/day/day-here';
+import { clock } from '../../common/clock';
 import { OpenShiftDto, CloseShiftDto } from './dto';
 
 interface BranchContext {
@@ -39,6 +41,10 @@ export class ShiftsService {
       throw new ConflictException('User already has an active shift in this branch');
     }
 
+    // T21A part 2: a shift opened is an act of the day: it opens the day if none is open yet (the
+    // first act, or the cut-off for somebody not on last night), and is refused inside a closed one.
+    await dayForWrite(this.prisma, ctx, userId);
+
     // One allocator for every number (never "the newest row, plus one").
     const shiftNumber = await allocateNumber(this.prisma, 'shift', ctx.branchId);
 
@@ -48,6 +54,7 @@ export class ShiftsService {
         branchId: ctx.branchId,
         shiftNumber,
         openedById: userId,
+        openedAt: clock.now(),
         status: ShiftStatus.OPEN,
         notes: dto.notes || null,
       },
@@ -141,7 +148,7 @@ export class ShiftsService {
       data: {
         status: ShiftStatus.CLOSED,
         closedById: userId,
-        closedAt: new Date(),
+        closedAt: clock.now(),
         notes: dto.notes || shift.notes,
       },
     });

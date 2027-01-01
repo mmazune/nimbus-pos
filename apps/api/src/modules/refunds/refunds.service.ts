@@ -14,6 +14,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { refundShares } from '../../common/money/refund-shares';
+import { dayHere } from '../../common/day/day-here';
 import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto } from './dto';
 import { ApprovalRequestsService, ANSWER_MANAGER_KEY, sameBusinessDay } from '../approval-requests';
 
@@ -196,12 +197,15 @@ export class RefundsService implements OnModuleInit {
       }
       // T19 0b: the amount is shared over the bill's lines by value, each share with its tax.
       const shares = await refundShares(tx, orderId, refundAmount);
+      // T21A part 6: a refund is the money of the day it is given (today), pointing at its bill's day.
+      const refundDay = (await dayHere(tx, ctx, { userId, early: true })).day;
       const refund = await tx.refund.create({
         data: {
           orgId: ctx.organizationId,
           branchId: ctx.branchId,
           orderId,
           paymentId: dto.paymentId,
+          businessDay: refundDay,
           provider: dto.provider ?? payment.method,
           amount: dto.amount,
           reason: dto.reason,
@@ -579,6 +583,7 @@ export class RefundsService implements OnModuleInit {
             branchId: ctx.branchId,
             orderId,
             paymentId: p.id,
+            businessDay: (await dayHere(tx, ctx, { userId, early: true })).day,
             provider: p.method,
             amount: p.amount,
             lines: { create: shares },
