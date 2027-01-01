@@ -1,20 +1,23 @@
 import { ForbiddenException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
-import { businessDayOf } from '../../modules/approval-requests/business-day';
+import { dayHere } from '../day/day-here';
 import { clock } from '../clock';
 
 type Tx = Prisma.TransactionClient;
 type Ctx = { organizationId: string; branchId: string };
 
 /** The four limits of an evening that add up (S-12, S-15, V3-62). */
-export type LimitCode = 'GIVE_AWAY' | 'TAKE_OFF' | 'ACT_ALONE' | 'PAY_OUT_ONE_NAME';
+/** ANSWER (T21A 0c): the yeses of a person whose right to answer was given with a limit. */
+export type LimitCode = 'GIVE_AWAY' | 'TAKE_OFF' | 'ACT_ALONE' | 'PAY_OUT_ONE_NAME' | 'ANSWER';
 
 const SETTING: Record<LimitCode, string> = {
   GIVE_AWAY: 'giveAwayEveningLimit',
   TAKE_OFF: 'takeOffEveningLimit',
   ACT_ALONE: 'actAloneEveningLimit',
   PAY_OUT_ONE_NAME: 'payOutOneNameEveningLimit',
+  // No venue setting: always passed as the grant's own limit.
+  ANSWER: 'answerEveningLimit',
 };
 
 export class LimitReached extends ForbiddenException {
@@ -57,8 +60,15 @@ export async function useLimit(
   },
 ): Promise<{ used: Decimal; limit: Decimal; left: Decimal } | null> {
   const s = await tx.orgSettings.findUnique({ where: { orgId: ctx.organizationId } });
-  const endsHour = s?.businessDayEndsHour ?? 5;
-  const day = businessDayOf(args.at ?? clock.now(), endsHour);
+  // T21A part 2: the evening is the business day this person's act belongs to (the night runs
+  // past the hour until the last drawer is counted), from the one function.
+  const day = (
+    await dayHere(tx, ctx, {
+      userId: args.userId,
+      at: args.at ?? clock.now(),
+      open: false,
+    })
+  ).day;
   const limit =
     args.limit ?? new Decimal(((s as any)?.[SETTING[args.code]] ?? defaults[args.code]).toString());
   const amount = new Decimal(args.amount.toString());
@@ -95,4 +105,5 @@ export const defaults: Record<LimitCode, number> = {
   TAKE_OFF: 100000,
   ACT_ALONE: 50000,
   PAY_OUT_ONE_NAME: 60000,
+  ANSWER: 0,
 };

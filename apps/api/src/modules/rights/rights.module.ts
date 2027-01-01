@@ -9,10 +9,11 @@ import { RolesService } from './roles.service';
 import { PeopleService } from './people.service';
 import { MayService } from './may.service';
 import { OpenTonightService } from './open-tonight.service';
+import { AuthModule } from '../auth/auth.module';
 
 /** T19: rights handed down, stand-ins, roles the business owns, people stopped, tonight's list. */
 @Module({
-  imports: [ApprovalRequestsModule, StaffAlertsModule],
+  imports: [ApprovalRequestsModule, StaffAlertsModule, AuthModule],
   controllers: [RightsController],
   providers: [
     RightsLog,

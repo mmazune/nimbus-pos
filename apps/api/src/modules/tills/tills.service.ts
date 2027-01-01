@@ -6,8 +6,11 @@ import {
   BadRequestException,
   Logger,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Decimal } from '@prisma/client/runtime/library';
+import { TILL_COUNTED } from '../../common/day/day-events';
 import {
   ShiftStatus,
   TillSessionStatus,
@@ -18,6 +21,8 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { dayForWrite } from '../../common/day/day-here';
+import { clock } from '../../common/clock';
 import { OpenTillDto, SafeDropDto, ReconcileTillDto } from './dto';
 import { normalizeTillCode } from '../quick-sale/till-code';
 import { ApprovalRequestsService, ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests';
@@ -99,6 +104,8 @@ export class TillsService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly approvals: ApprovalRequestsService,
+    // T21A part 4: a drawer counted tells the day (it may close by itself).
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   async openTill(userId: string, ctx: BranchContext, dto: OpenTillDto, meta: RequestMeta) {
@@ -135,11 +142,15 @@ export class TillsService implements OnModuleInit {
     }
 
     const openingFloat = new Decimal(dto.openingFloat);
+    // T21A part 2: the till stands on the day it opened in; it is opened on the one clock.
+    const businessDay = await dayForWrite(this.prisma, ctx, userId);
 
     const till = await this.prisma.tillSession.create({
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
+        businessDay,
+        openedAt: clock.now(),
         shiftId: activeShift.id,
         tillCode: dto.tillCode,
         operatorUserId: userId,
@@ -394,6 +405,17 @@ export class TillsService implements OnModuleInit {
       });
     }
 
+    // T21A part 5 and 4: the drawer count is handed in (the house fills its figures), then the
+    // day hears that a drawer is in. Both after the commit; a listener's failure never undoes it.
+    if (this.events) {
+      await this.events.emitAsync(TILL_COUNTED, {
+        ctx: { organizationId: ctx.organizationId, branchId: ctx.branchId },
+        tillId: till.id,
+        byUserId: userId,
+        reason: dto.varianceReason ?? null,
+      });
+    }
+
     return {
       ...reconciledTill,
       signOff: overLimit
@@ -491,8 +513,12 @@ export class TillsService implements OnModuleInit {
     tillSessionId: string,
     openingFloat: Decimal | number | string,
     ctx: BranchContext,
+    /** T21A 0g: read inside the caller's transaction (a take-over, under the drawer's lock). */
+    db: Prisma.TransactionClient | PrismaService = this.prisma,
+    /** T21A 0g: the end of the window when the till is being closed now. */
+    until?: Date,
   ): Promise<Decimal> {
-    const till = await this.prisma.tillSession.findUnique({
+    const till = await db.tillSession.findUnique({
       where: { id: tillSessionId },
     });
 
@@ -501,7 +527,7 @@ export class TillsService implements OnModuleInit {
     }
 
     const timeStart = till.openedAt;
-    const timeEnd = till.closedAt || new Date();
+    const timeEnd = till.closedAt || until || new Date();
 
     // EV-20: with several tills in one branch, each till counts its own cash. A payment
     // with no till code (the restaurant flow) is still counted, exactly as before.
@@ -523,7 +549,7 @@ export class TillsService implements OnModuleInit {
 
     // Cash taken on this till during its window. RF B4: a cash payment refunded since (now
     // REFUNDED) was still taken into the drawer; its refund is subtracted below, once.
-    const cashPayments = await this.prisma.payment.findMany({
+    const cashPayments = await db.payment.findMany({
       where: {
         ...onThisTill,
         status: { in: ['COMPLETED', 'REFUNDED'] },
@@ -537,7 +563,7 @@ export class TillsService implements OnModuleInit {
     }
 
     // Cash movements for this till
-    const movements = await this.prisma.cashMovement.findMany({
+    const movements = await db.cashMovement.findMany({
       where: { tillSessionId },
     });
 
@@ -570,7 +596,7 @@ export class TillsService implements OnModuleInit {
     // Completed refunds during the till period that took cash out of THIS drawer: refunds of
     // cash payments taken on this till. A mobile-money or card refund never leaves
     // the drawer, and another till's cash refund is that till's.
-    const refunds = await this.prisma.refund.findMany({
+    const refunds = await db.refund.findMany({
       where: {
         branchId: ctx.branchId,
         orgId: ctx.organizationId,

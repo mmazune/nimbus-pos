@@ -30,6 +30,7 @@ import {
 } from './dto';
 import { randomUUID } from 'crypto';
 import { closeOrderInTx } from '../orders/order-close';
+import { drawerLockShared } from '../tills/drawer-lock';
 import { ORDER_CLOSED } from '../orders/order-events';
 
 interface BranchContext {
@@ -313,6 +314,9 @@ export class PaymentsService {
 
     const result = await this.prisma.$transaction(async (tx) => {
       await assertDayOpen(tx, ctx, { orderId }); // A closed day takes no more sales
+      // T21A 0g: cash into the drawers never crosses a take-over's count (no till code: every drawer).
+      if (dto.payments.some((p) => p.method === 'CASH'))
+        await drawerLockShared(tx, ctx.branchId, null);
       // Lock the order, then judge everything against the locked state.
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({

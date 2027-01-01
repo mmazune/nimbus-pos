@@ -125,7 +125,7 @@ export class DayTotalsService implements OnModuleInit {
        GROUP BY 1`;
     const lastOf = new Map(last.map((r) => [r.d, r]));
     const closed = await db.businessDay.findMany({
-      where: { branchId, status: 'CLOSED', day: { gte: since, lt: today } },
+      where: { branchId, status: { in: ['CLOSED', 'SIGNED'] }, day: { gte: since, lt: today } },
       select: { day: true, closedAt: true },
     });
     const closedOf = new Map(closed.map((c) => [c.day, c.closedAt]));
@@ -133,7 +133,7 @@ export class DayTotalsService implements OnModuleInit {
     // Days that had sales and were never built, whatever their age: CLOSE or REBUILD, a few a beat.
     const never = await db.$queryRaw<{ d: string; closed: boolean }[]>`
       SELECT DISTINCT o.trading_day AS d,
-             EXISTS (SELECT 1 FROM business_days bd WHERE bd.branch_id = o.branch_id AND bd.day = o.trading_day AND bd.status = 'CLOSED') AS closed
+             EXISTS (SELECT 1 FROM business_days bd WHERE bd.branch_id = o.branch_id AND bd.day = o.trading_day AND bd.status IN ('CLOSED', 'SIGNED')) AS closed
         FROM orders o
        WHERE o.branch_id = ${branchId} AND o.trading_day < ${today}
          AND NOT EXISTS (SELECT 1 FROM day_total_builds b WHERE b.branch_id = o.branch_id AND b.business_day = o.trading_day)
@@ -151,7 +151,7 @@ export class DayTotalsService implements OnModuleInit {
       if (l.closes === 0) {
         await this.build(db, orgId, branchId, d, 'CLOSE');
         built.push({ day: d, why: 'CLOSE' });
-      } else if (l.at < closedAt || late.has(d)) {
+      } else if ((closedAt && l.at < closedAt) || late.has(d)) {
         await this.rebuildLate(db, orgId, branchId, d, l.at);
         built.push({ day: d, why: 'LATE' });
       }

@@ -399,7 +399,7 @@ export class StoresService {
     // One check at a time per device; every refusal counts as a try.
     return underPinTries(this.prisma, callerId, ctx.branchId, 'receive', async (tx) => {
       const u = await tx.user.findUnique({
-        where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+        where: { id: await this.quickPin.ownerOf(tx, ctx.branchId, String(pin)) },
         include: {
           userRoles: {
             include: { role: { include: { rolePermissions: { include: { permission: true } } } } },

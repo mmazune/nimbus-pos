@@ -5,5 +5,6 @@ import { QuickSaleService } from './quick-sale.service';
 @Module({
   controllers: [QuickSaleController],
   providers: [QuickSaleService],
+  exports: [QuickSaleService],
 })
 export class QuickSaleModule {}

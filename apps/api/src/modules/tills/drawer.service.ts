@@ -16,6 +16,7 @@ import { clock } from '../../common/clock';
 import { QuickPinService } from '../auth/quick-pin.service';
 import { ApprovalRequestsService } from '../approval-requests/approval-requests.service';
 import { TillsService } from './tills.service';
+import { drawerLockExclusive } from './drawer-lock';
 
 type Ctx = { organizationId: string; branchId: string };
 
@@ -136,10 +137,19 @@ export class DrawerService {
     const second = await this.twoNames(ctx, actorId, dto, 'take-over');
     const counted = new Decimal(dto.counted);
     if (counted.lt(0)) throw new BadRequestException('A count is not below zero');
-    const expected = await this.tills.computeExpectedCash(old.id, old.openingFloat, ctx as any);
-    const diff = counted.sub(expected);
-    const now = clock.now();
     const out = await this.prisma.$transaction(async (tx) => {
+      // T21A 0g: what should be there is worked out under the drawer's lock, inside this
+      // transaction: a cash payment lands wholly before it (counted here) or after (the new till).
+      await drawerLockExclusive(tx, ctx.branchId, old.tillCode);
+      const now = clock.now();
+      const expected = await this.tills.computeExpectedCash(
+        old.id,
+        old.openingFloat,
+        ctx as any,
+        tx,
+        now,
+      );
+      const diff = counted.sub(expected);
       const claimed = await tx.tillSession.updateMany({
         where: { id: old.id, status: TillSessionStatus.OPEN },
         data: {
@@ -223,7 +233,7 @@ export class DrawerService {
         old.tillCode,
       );
       return { fresh, toManager };
-    });
+    }, { timeout: 20_000, maxWait: 20_000 });
     await this.audit.log({
       actorUserId: actorId,
       action: 'TILL_TAKEN_OVER',

@@ -265,6 +265,70 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     section: 'Floor',
     wired: true,
   },
+  // T21A part 3: who closes tonight is named, and told (the alert's payload names the person).
+  DAY_CLOSER_NAMED: {
+    firstTold: ['SUPERVISOR', ...MGR],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+  },
+  // T21A part 4: the day closed (by itself, by the manager, or forced with two names).
+  DAY_CLOSED: {
+    firstTold: [...MGR, 'ACCOUNTANT'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+  },
+  // T21A part 5: a paper waits for its checker (the alert's payload names the level).
+  PAPER_TO_CHECK: {
+    firstTold: ['SUPERVISOR', ...MGR],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T21A part 5: nobody read a paper in its hours: the next person up, and both see it moved.
+  PAPER_CLIMBED: {
+    firstTold: MGR,
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T21A part 5: a paper came back with a question, to its writer.
+  PAPER_BACK: {
+    firstTold: ['WAITER', 'CASHIER', 'SUPERVISOR', ...MGR],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+  },
+  // T21A part 6: a late entry waits for its second person.
+  LATE_ENTRY_WAITING: {
+    firstTold: [...MGR, 'ACCOUNTANT'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T21A part 7 (G-94): days closed and not signed after 3 days; the owner is told once a day.
+  DAYS_NOT_SIGNED: {
+    firstTold: ['OWNER'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+  },
+  // T21A part 4: something to follow up passed its date.
+  FOLLOW_UP_LATE: {
+    firstTold: MGR,
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+  },
 };
 
 /** Who an open alert is for right now. */

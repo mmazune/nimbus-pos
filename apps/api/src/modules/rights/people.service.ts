@@ -8,6 +8,11 @@ import { clock } from '../../common/clock';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { GrantsService, Refused } from './grants.service';
 import { RightsLog } from './rights-log';
+import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
+import { QuickPinService } from '../auth/quick-pin.service';
+import { PasswordLifecycleService } from '../auth/password-lifecycle.service';
+import { FrontlineStaffOnboardingService } from '../hr/frontline-staff-onboarding.service';
 
 type Ctx = { organizationId: string; branchId: string };
 type Tx = Prisma.TransactionClient;
@@ -28,6 +33,8 @@ export class PeopleService {
     private readonly alerts: StaffAlertsService,
     private readonly grants: GrantsService,
     private readonly log: RightsLog,
+    private readonly pins: QuickPinService,
+    private readonly passwords: PasswordLifecycleService,
   ) {}
 
   /** Who takes over tonight: the supervisor on shift, else a manager on shift, else the actor. */
@@ -61,6 +68,7 @@ export class PeopleService {
     if (!a.permissions.includes(STOP_KEY)) throw new Refused('MAY_NOT', 'You may not stop people');
     if (!(bestLevel(a.jobRoles) < bestLevel(p.jobRoles)))
       throw new Refused('LEVEL', 'You stop only people below your own level (RS12)');
+    await this.assertAboveEverywhere(ctx, actorId, userId);
     await this.grants.assertNotLastOwner(this.prisma, ctx, userId);
     const member = await this.prisma.membership.findFirst({
       where: { userId, organizationId: ctx.organizationId },
@@ -72,8 +80,13 @@ export class PeopleService {
       const emp = await tx.employee.findUnique({ where: { userId } });
       if (emp && emp.orgId === ctx.organizationId)
         await tx.employee.update({ where: { id: emp.id }, data: { status } });
-      await tx.membership.updateMany({
+      // T21A 0f: which places were open, so that taking back opens exactly those again.
+      const places = await tx.membership.findMany({
         where: { userId, organizationId: ctx.organizationId, status: 'ACTIVE' },
+        select: { id: true },
+      });
+      await tx.membership.updateMany({
+        where: { id: { in: places.map((x) => x.id) } },
         data: { status: 'SUSPENDED' },
       });
       // Every open sign-in ends now, on every device.
@@ -91,6 +104,7 @@ export class PeopleService {
         actorId,
         forUserId: userId,
         after: {
+          memberships: places.map((x) => x.id),
           sessionsEnded: sessions.count,
           handedTo: h.to,
           bills: h.bills,
@@ -109,6 +123,121 @@ export class PeopleService {
       metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, handedTo: handed.to },
     });
     return handed;
+  }
+
+  /**
+   * T21A 0f: stopping, and taking back, need somebody above the person at every branch of this
+   * business where the person works: a waiter here who manages the other house is not stopped
+   * by this house's manager.
+   */
+  async assertAboveEverywhere(ctx: Ctx, actorId: string, userId: string) {
+    const places = await this.prisma.membership.findMany({
+      where: { userId, organizationId: ctx.organizationId },
+      select: { branchId: true },
+    });
+    for (const b of [...new Set(places.map((x) => x.branchId))]) {
+      const at = { organizationId: ctx.organizationId, branchId: b };
+      const [a, p] = await Promise.all([
+        rightsHere(this.prisma, actorId, at),
+        rightsHere(this.prisma, userId, at, { ignoreStop: true, noStandIn: true }),
+      ]);
+      if (!(bestLevel(a.jobRoles) < bestLevel(p.jobRoles)))
+        throw new Refused(
+          'LEVEL',
+          'This person works at another branch at your level or above: somebody above them there stops them',
+        );
+    }
+  }
+
+  /**
+   * T21A 0f: a stopped person taken back by somebody above them everywhere, with a reason. The
+   * roles stay as they were (stopping never touched them); the places the stop closed open again;
+   * the old password and PIN are ended, a new password is set through its link (T15: the link is
+   * never in the answer) and a new PIN is set by the person on the device.
+   */
+  async takeBack(ctx: Ctx, actorId: string, userId: string, why: string) {
+    if (!why.trim()) throw new BadRequestException({ code: 'WHY', message: 'Say why' });
+    if (actorId === userId) throw new Refused('TO_ONESELF', 'Nobody takes themselves back');
+    const a = await rightsHere(this.prisma, actorId, ctx);
+    if (!a.permissions.includes(STOP_KEY))
+      throw new Refused('MAY_NOT', 'You may not take people back');
+    const emp = await this.prisma.employee.findUnique({ where: { userId } });
+    if (emp && emp.orgId === ctx.organizationId && emp.status === 'TERMINATED')
+      throw new Refused('LET_GO', 'A person let go is taken on again, not taken back');
+    const stopped = await this.prisma.membership.findMany({
+      where: { userId, organizationId: ctx.organizationId, status: 'SUSPENDED' },
+      select: { id: true },
+    });
+    if (!stopped.length && emp?.status !== 'SUSPENDED')
+      throw new Refused('NOT_STOPPED', 'This person is not stopped');
+    await this.assertAboveEverywhere(ctx, actorId, userId);
+    const last = await this.prisma.rightsChange.findFirst({
+      where: { orgId: ctx.organizationId, forUserId: userId, what: 'PERSON_STOPPED' },
+      orderBy: { at: 'desc' },
+    });
+    const closed = ((last?.after as { memberships?: string[] } | null)?.memberships ?? []).filter(
+      (id) => stopped.some((s) => s.id === id),
+    );
+    const reopen = closed.length ? closed : stopped.map((s) => s.id);
+    const unusable = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+    await this.prisma.$transaction(async (tx) => {
+      if (emp && emp.orgId === ctx.organizationId)
+        await tx.employee.update({ where: { id: emp.id }, data: { status: 'ACTIVE' } });
+      await tx.membership.updateMany({ where: { id: { in: reopen } }, data: { status: 'ACTIVE' } });
+      // The old password and PIN end now: the person sets new ones.
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          passwordHash: unusable,
+          quickPinHash: null,
+          pinLookupHash: null,
+          quickPinEnabled: false,
+          failedPinAttempts: 0,
+          pinLockedUntil: null,
+        },
+      });
+      await this.log.write(tx, ctx, {
+        what: 'PERSON_TAKEN_BACK',
+        actorId,
+        forUserId: userId,
+        after: { memberships: reopen },
+        why: why.trim(),
+      });
+    });
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true, pinTier: true },
+    });
+    let passwordSetup: { expiresAt: Date; how: string } | null = null;
+    if (!FrontlineStaffOnboardingService.isSyntheticEmail(user.email)) {
+      const r = await this.passwords.adminForceReset(
+        userId,
+        { id: actorId, branchId: ctx.branchId },
+        {},
+      );
+      passwordSetup = { expiresAt: r.expiresAt, how: 'the link goes to the person, or a till' };
+    }
+    let pinSetup: unknown = null;
+    try {
+      const s = await this.pins.startPinSetup(
+        userId,
+        actorId,
+        user.pinTier ? 'RESET' : 'ONBOARDING',
+        ctx.branchId,
+      );
+      pinSetup = s.pinSetup;
+    } catch (e) {
+      // A role with no PIN sign-in (the owner, the accountant) gets none.
+      if (!(e instanceof BadRequestException)) throw e;
+    }
+    await this.audit.log({
+      actorUserId: actorId,
+      action: 'PERSON_TAKEN_BACK',
+      entityType: 'User',
+      entityId: userId,
+      metadata: { orgId: ctx.organizationId, branchId: ctx.branchId, memberships: reopen.length },
+    });
+    return { userId, memberships: reopen.length, passwordSetup, pinSetup };
   }
 
   /** Ends one role of a person now (a role changed): the next press reads without it. */

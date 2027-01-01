@@ -23,6 +23,7 @@ const SETTING: Record<LimitCode, string> = {
   TAKE_OFF: 'takeOffEveningLimit',
   ACT_ALONE: 'actAloneEveningLimit',
   PAY_OUT_ONE_NAME: 'payOutOneNameEveningLimit',
+  ANSWER: 'answerEveningLimit',
 };
 
 /**

@@ -14,6 +14,16 @@ const SIZES = [
   { w: 390, h: 844, tag: "390x844" },
 ] as const;
 
+/**
+ * T21A 0h (T19-D33): a screen is measured only once it is drawn. The store shell draws nothing
+ * until the sign-in boot answers, so right after `goto` the page can be blank: wait for the
+ * screen's own root, and for no "Reading…" line, before any count or hit test.
+ */
+async function drawn(page: import("@playwright/test").Page, root: string) {
+  await expect(page.locator(root).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/^Reading /)).toHaveCount(0, { timeout: 20_000 });
+}
+
 async function inv(name: string): Promise<string> {
   const r = await api<Json>((await as("manager1")).token, "GET", "/inventory/items");
   const rows: Json[] = Array.isArray(r) ? r : r.data ?? r.items ?? [];
@@ -37,11 +47,13 @@ for (const s of SIZES) {
     // J1 (rule 26, 3 in 4 suite runs on a busy machine): the list must have been read before its
     // controls are hit-tested; "Reading the requests…" has no control on it.
     await expect(page.getByText("Reading the requests…")).toHaveCount(0, { timeout: 20_000 });
+    await drawn(page, "[data-store-requests]");
     await shot8(page, `phase5-Store-Requests-${s.tag}.png`);
     await rule10(page, `Store-Requests ${s.tag}`, log);
 
     // Stock: tomatoes in the main store; set minimum 5 kg and fill-to 12 kg.
     await page.goto("/store/stock");
+    await drawn(page, "[data-store-stock]");
     // With one store there is no chooser, only its name.
     if (await page.getByRole("group", { name: "Stores" }).count()) await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
     await page.getByRole("button", { name: /^Tomatoes/ }).first().click();
@@ -68,6 +80,7 @@ for (const s of SIZES) {
 
     // Receive a delivery: tomatoes 6 kg at the usual price, and one line dearer.
     await page.goto("/store/receive");
+    await drawn(page, "[data-store-receive]");
     await page.getByLabel("Supplier").fill("Green Valley Farms");
     await page.getByLabel("Add an item").fill("Tomat");
     await page.locator("[data-store-receive-find]").getByRole("button", { name: /^Tomatoes/ }).first().click();
@@ -85,12 +98,13 @@ for (const s of SIZES) {
 
     // Count (blind) and To buy.
     await page.goto("/store/count");
+    await drawn(page, "[data-store-count]");
     // With one store there is no chooser, only its name.
     if (await page.getByRole("group", { name: "Stores" }).count()) await page.getByRole("group", { name: "Stores" }).getByRole("button", { name: main.name }).click();
     await shot8(page, `phase5-Store-Count-start-${s.tag}.png`);
     await rule10(page, `Store-Count start ${s.tag}`, log);
     await page.goto("/store/to-buy");
-    await expect(page.locator("[data-store-to-buy]")).toBeVisible();
+    await drawn(page, "[data-store-to-buy]");
     await shot8(page, `phase5-To-Buy-${s.tag}.png`);
     await rule10(page, `To-Buy ${s.tag}`, log);
     save8(`phase5-store-${s.tag}.json`, log);

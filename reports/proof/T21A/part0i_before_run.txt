@@ -1,0 +1,36 @@
+loadmaster: #25050 `api-e2e-at` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use); running: #25046 `test` for 2m42s (usually 6m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 1m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 2m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 3m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 4m00s)
+loadmaster: #25050 `api-e2e-at` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 5m00s)
+loadmaster: #25050 `api-e2e-at` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-e2e-at -- /private/tmp/claude-501/s/650546039665/scratchpad/base t21a-perf` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25050 `api-e2e-at` resumed its place in line
+loadmaster: #25050 `api-e2e-at` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #25047 `test` for 1m05s (usually 9m16s)
+qrun: queued, 1 ahead, ~4 min (waiting 6m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 7m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 8m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 9m01s)
+loadmaster: #25050 `api-e2e-at` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 10m01s)
+loadmaster: #25050 `api-e2e-at` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-e2e-at -- /private/tmp/claude-501/s/650546039665/scratchpad/base t21a-perf` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25050 `api-e2e-at` resumed its place in line
+loadmaster: #25050 `api-e2e-at` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #25047 `test` for 6m05s (usually 9m16s)
+qrun: queued, 1 ahead, ~4 min (waiting 11m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 12m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 13m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 14m01s)
+loadmaster: #25050 `api-e2e-at` has waited 4m00s; `loadmaster status` says what for
+loadmaster: #25050 `api-e2e-at` started after waiting 4m33s
+PASS test/t21a-perf.e2e-spec.ts (56.901 s)
+  ✓ the slowest routes at 60 presses a second, and the reads of one rights answer (48896 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        57.1 s
+Ran all test suites matching /t21a-perf/i.
+loadmaster: #25050 `api-e2e-at` passed in 57s (exit 0; waited 4m33s)

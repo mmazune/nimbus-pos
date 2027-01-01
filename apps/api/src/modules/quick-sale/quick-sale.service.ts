@@ -19,6 +19,7 @@ import { recalcBill } from '../../common/money/bill-store';
 import { freezeAtSend } from '../../common/money/line-cost';
 import { QuickSaleDto } from './dto';
 import { normalizeTillCode } from './till-code';
+import { drawerLockShared } from '../tills/drawer-lock';
 
 interface BranchContext {
   branchId: string;
@@ -95,7 +96,15 @@ export class QuickSaleService {
     private readonly audit: AuditService,
   ) {}
 
-  async quickSale(userId: string, ctx: BranchContext, rawDto: QuickSaleDto, meta: RequestMeta) {
+  async quickSale(
+    userId: string,
+    ctx: BranchContext,
+    rawDto: QuickSaleDto,
+    meta: RequestMeta,
+    // T21A part 6: a late entry let in by its second person lands on the closed day it was rung
+    // on (`lateInto`), or, for a signed day, today, pointing back. Only PastDaysService sets it.
+    late?: { lateInto: string | null; pointsBackTo: string; lateEntryId: string },
+  ) {
     // The DTO transform already normalises the till code; this keeps direct callers honest too.
     const dto: QuickSaleDto = { ...rawDto, tillCode: normalizeTillCode(rawDto.tillCode) };
 
@@ -111,7 +120,7 @@ export class QuickSaleService {
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try {
         const saved = await this.prisma.$transaction(
-          (tx) => this.write(tx, userId, ctx, dto, plan),
+          (tx) => this.write(tx, userId, ctx, dto, plan, late),
           { timeout: 15000, maxWait: 5000 },
         );
         // Read back after the commit, outside the branch lock: the items and their names are
@@ -363,8 +372,23 @@ export class QuickSaleService {
     ctx: BranchContext,
     dto: QuickSaleDto,
     plan: Plan,
+    late?: { lateInto: string | null; pointsBackTo: string; lateEntryId: string },
   ) {
-    await assertDayOpen(tx, ctx); // A closed day takes no more sales
+    // T21A part 2: the day the sale belongs to, from the one function; a late entry's own day.
+    let day: { day: string };
+    if (late?.lateInto) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext(${`day:${ctx.branchId}`}))`;
+      const d = await tx.businessDay.findUnique({
+        where: { branchId_day: { branchId: ctx.branchId, day: late.lateInto } },
+        select: { status: true },
+      });
+      if (d?.status !== 'CLOSED') {
+        throw new ConflictException({ code: 'NOT_CLOSED', message: 'A late entry goes into a closed day' });
+      }
+      day = { day: late.lateInto };
+    } else {
+      day = await assertDayOpen(tx, ctx, { userId });
+    }
     const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
     const order = await tx.order.create({
       data: {
@@ -372,6 +396,7 @@ export class QuickSaleService {
         branchId: ctx.branchId,
         userId,
         orderNumber,
+        tradingDay: day.day,
         status: OrderStatus.CLOSED,
         serviceType: ServiceType.TAKEAWAY,
         subtotal: plan.subtotal,
@@ -382,6 +407,9 @@ export class QuickSaleService {
         clientSaleId: dto.clientSaleId,
         metadata: {
           source: 'QUICK_SALE',
+          ...(late
+            ? { lateEntry: { id: late.lateEntryId, rungOn: late.pointsBackTo, into: late.lateInto } }
+            : {}),
           // 03 §2: soldAt defaults to now when the tablet sends none. Stored only; never used
           // for numbering, locking or ordering (createdAt stays the server's clock).
           soldAt: dto.soldAt ?? new Date().toISOString(),
@@ -415,6 +443,8 @@ export class QuickSaleService {
 
     const p = dto.payment;
     const isCash = p.method === 'CASH';
+    // T21A 0g: cash into this drawer never crosses a take-over's count.
+    if (isCash) await drawerLockShared(tx, ctx.branchId, dto.tillCode ?? null);
     const payment = await tx.payment.create({
       data: {
         orgId: ctx.organizationId,

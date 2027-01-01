@@ -567,6 +567,8 @@ model Delivery {
     id              String   @id @default(cuid())
     orgId           String   @map("org_id")
     branchId        String   @map("branch_id")
+    /// T21A part 2
+    businessDay     String?  @map("business_day")
     /// T13 phase 2: its number from the one allocator (null on rows made before).
     number        String?
     storeId         String   @map("store_id")

@@ -8,6 +8,7 @@ import { DigitKind, DigitUse, MoneySeen, Prisma } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PinRefusal, underPinTries } from '../pin/pin-on-device';
 import { rightsHere } from '../auth/rights-here';
+import { pinOwner } from '../auth/pin-lookup';
 import { tradingDayOf } from './bill-store';
 
 const Decimal = Prisma.Decimal;
@@ -52,8 +53,10 @@ export async function personFromPin(
   rights: string[] | null,
 ): Promise<string> {
   return underPinTries(prisma, callerId, ctx.branchId, what, async (tx) => {
+    // T21A part 1: the one lookup.
+    const ownerId = await pinOwner(tx as any, lookupHash, ctx.branchId, String(pin));
     const u = await tx.user.findUnique({
-      where: { pinLookupHash: lookupHash(ctx.branchId, String(pin)) },
+      where: { id: ownerId ?? '' },
       include: {
         userRoles: {
           include: { role: { include: { rolePermissions: { include: { permission: true } } } } },

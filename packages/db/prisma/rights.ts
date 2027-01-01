@@ -401,6 +401,19 @@ const ROWS: readonly Row[] = [
   ['pos:till:check-count', 'Ow Ma Su', 'Count a drawer without warning, with a second name (B-TIL-009)', 'T19 part 6'],
   ['pos:till:pay-out', 'Ow Ma Su Ca', 'Pay out of the drawer; above 20,000, and past 60,000 an evening on one name, a second name with PIN (S-12)', 'T19 part 6'],
   ['pos:till:cash-move', 'Ow Ma Su', 'The safe, a deposit or change money: always with a second name and PIN (T19 part 6)', 'T19 part 6'],
+  ['pos:day:open', 'Ow Ma', 'Open the next day by hand, before its cut-off (it opens by itself at the first act otherwise)', 'T21A part 2'],
+  ['pos:day:close', 'Ow Ma', 'Close the day, name who closes tonight, carry every open tab to tomorrow in one act', 'T21A part 4'],
+  ['pos:day:force-close', 'Ow Ma', 'Close the day with things left, with a second name and a reason: each thing left becomes a follow-up', 'T21A part 4'],
+  ['pos:day:report:sign', 'Ow Ma Ac', 'Sign a closed day (never the person who closed it); L2 posts from the signature', 'T21A part 7'],
+  ['pos:day:reopen', 'Ow Ma Ac', 'Open a signed day again, with a second person and a reason: 1 day back for the manager, 3 for the accountant', 'T21A part 7'],
+  ['pos:day:reads:write', 'Ow Ma Su Ca', 'Read MTN, Airtel or the card machine once for the house, blind (V3-80)', 'T21A part 8'],
+  ['pos:reports:day:read', 'Ow Ma Ac', "A day's state, its report and versions, the month's days, and the reads' differences after the close", 'T21A part 7'],
+  ['pos:period:closed-day:post', 'Ow Ma Ac', 'Post a back-dated entry or an adjustment into a closed day, or be its second person (RS35)', 'T21A part 6'],
+  ['pos:period:offline:accept-late', 'Ow Ma Ac', 'Let a late entry in (rung that night, arrived later) as its second person (RS35)', 'T21A part 6'],
+  ['pos:period:backdate:stock', 'Ow Ma Ac St SM', 'Enter a stock count, waste or delivery into a closed day, back-dated (never a sale or a payment)', 'T21A part 6'],
+  ['pos:handin:read', 'Ow Ma Ac Su Ca Wa Ch Ba St Pr Ev Ho Ru HC HB SM', 'Read the papers handed in that one may see: one\'s own, and what the table of T21A allows by role and state', 'T21A part 5'],
+  ['pos:handin:write', 'Ow Ma Ac Su Ca Wa Ch Ba St Pr Ev Ho Ru HC HB SM', 'Hand in a paper: a drawer count, a shift report, a day report or an incident', 'T21A part 5'],
+  ['pos:handin:check', 'Ow Ma Su', 'Check a paper handed in by somebody else: accept it, or send it back once with a question', 'T21A part 5'],
 ];
 
 export const ROLE_CODES: Readonly<Record<string, RoleName>> = {

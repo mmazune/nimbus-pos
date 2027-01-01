@@ -921,3 +921,21 @@ model PinSetupToken {
     @@index([userId, consumedAt])
     @@map("pin_setup_tokens")
 }
+
+/// T21A part 1: one PIN for the person, found per branch. The digits are checked against the
+/// person's one hash (`users.quick_pin_hash`); each branch where they work has its own lookup
+/// (HMAC of branch and digits), so the same digits may be another person's in another branch,
+/// and a clash inside one branch is refused without saying whose.
+model PersonPin {
+    id         String   @id @default(cuid())
+    userId     String   @map("user_id")
+    branchId   String   @map("branch_id")
+    lookupHash String   @map("lookup_hash")
+    /// SET (typed here), CARRIED (typed elsewhere, or at a sign-in here), BEFORE_T21A
+    setHow     String   @map("set_how")
+    setAt      DateTime @default(now()) @map("set_at")
+
+    @@unique([branchId, lookupHash])
+    @@unique([userId, branchId])
+    @@map("person_pins")
+}
