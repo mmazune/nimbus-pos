@@ -9,7 +9,7 @@
 // database only: a copy of waiter1's sign-in row under a new address, given the shipped role of that name.
 // Their password is waiter1's, read from T5_SIGNIN; nothing is printed or written but the role key.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { chromium } from "@playwright/test";
 
@@ -128,7 +128,12 @@ for (const [key, who] of ROLES.filter(([k]) => !PICK || PICK.includes(k))) {
     }
     rows.push([key, r, out.landed, out.heading, out.state].join("\t"));
     const base = out.landed.split("?")[0];
-    if (shots && out.state === "shown" && base === r && !shot.has(base)) {
+    // a picture only of the page itself: not of a role's access card (their words are not in the
+    // state test above, which must stay as it was for before and after to compare), and never over
+    // a picture an earlier part of the run already took
+    const gate = shots && (await page.evaluate(() => /access required|belongs to another role|screen only|workspace only/i.test(document.body.innerText || "")));
+    const name0 = base.replace(/^\//, "").replace(/\//g, "_") || "root";
+    if (shots && out.state === "shown" && !gate && base === r && !shot.has(base) && !existsSync(join(shots, `${name0}-390.png`))) {
       shot.add(base);
       const name = base.replace(/^\//, "").replace(/\//g, "_") || "root";
       await page.screenshot({ path: join(shots, `${name}-1280.png`) });
