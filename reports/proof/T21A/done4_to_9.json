@@ -63,8 +63,8 @@
       "run": 1,
       "race": "two closes",
       "answers": [
-        409,
-        200
+        200,
+        409
       ]
     },
     {
@@ -175,7 +175,7 @@
         "kind": "OPEN_TABLE",
         "blocks": true,
         "person": "Amina",
-        "page": "/waiter/orders/cmycbu3t6042id0udsbywp6e9",
+        "page": "/waiter/orders/cmyceq2080b8nlxdk0hugeez9",
         "waysOut": [
           "Take payment",
           "POST /api/pos/orders/:id/carry-over",
@@ -187,7 +187,7 @@
         "kind": "UNSENT_LINE",
         "blocks": true,
         "person": "Amina",
-        "page": "/waiter/orders/cmycbu3t6042id0udsbywp6e9",
+        "page": "/waiter/orders/cmyceq2080b8nlxdk0hugeez9",
         "waysOut": [
           "POST /api/pos/orders/:id/send",
           "DELETE /api/pos/orders/:id/items/:itemId"
@@ -197,7 +197,7 @@
         "kind": "OPEN_TABLE",
         "blocks": true,
         "person": "Amina",
-        "page": "/waiter/orders/cmycbu3up0431d0udvk5z2bim",
+        "page": "/waiter/orders/cmyceq21c0b96lxdkvqi0btlb",
         "waysOut": [
           "Take payment",
           "POST /api/pos/orders/:id/carry-over",
@@ -209,7 +209,7 @@
         "kind": "TILL_NOT_COUNTED",
         "blocks": true,
         "person": "Mercy",
-        "page": "/cashier/till?till=cmycbu3ue042sd0udpk0mok76",
+        "page": "/cashier/till?till=cmyceq2130b8xlxdkrrl0r7wp",
         "waysOut": [
           "POST /api/tills/:id/reconcile",
           "Answer its request for approval"
@@ -219,7 +219,7 @@
         "kind": "PAYMENT_PENDING",
         "blocks": true,
         "person": "Mercy",
-        "page": "/cashier/payments?payment=cmycbu3wk043jd0ud5dpuqejq",
+        "page": "/cashier/payments?payment=cmyceq22k0b9olxdk184k8izt",
         "waysOut": [
           "POST /api/payments/:id/confirm-pending (reference)",
           "POST /api/payments/:id/change-method"
@@ -229,7 +229,7 @@
         "kind": "REQUEST_ON_ITS_WAY",
         "blocks": true,
         "person": "Grace",
-        "page": "/store/receive?request=cmycbu3wp043ld0udt6dcwqnc",
+        "page": "/store/receive?request=cmyceq22n0b9qlxdk7v3ye7mm",
         "waysOut": [
           "POST /api/store-requests/:id/receive",
           "POST /api/store-requests/:id/not-arrived"
@@ -239,7 +239,7 @@
         "kind": "ACTED_ALONE",
         "blocks": false,
         "person": "Mercy",
-        "page": "/owner/alerts?ask=cmycbu3ws043nd0udk77hbr9s",
+        "page": "/owner/alerts?ask=cmyceq22p0b9slxdk990pevcp",
         "waysOut": [
           "POST /api/approval-requests/:id/check"
         ]
@@ -248,7 +248,7 @@
         "kind": "ASK_WAITING",
         "blocks": false,
         "person": "Amina",
-        "page": "/supervisor/approvals?ask=cmycbu3wq043md0udtqzrwbzo",
+        "page": "/supervisor/approvals?ask=cmyceq22o0b9rlxdkpept20a8",
         "waysOut": [
           "POST /api/approval-requests/:id/decide",
           "Withdraw it"
@@ -258,7 +258,7 @@
         "kind": "ON_SHIFT",
         "blocks": false,
         "person": "Amina",
-        "page": "/supervisor/team?person=cmycbu3rb0416d0ud4lbzj6g7",
+        "page": "/supervisor/team?person=cmyceq1yu0b7blxdk633ha5kb",
         "waysOut": [
           "POST /api/shifts/:id/close"
         ]
@@ -267,7 +267,7 @@
         "kind": "ON_SHIFT",
         "blocks": false,
         "person": "Mercy",
-        "page": "/supervisor/team?person=cmycbu3ro041jd0udpxjmwqsk",
+        "page": "/supervisor/team?person=cmyceq1z30b7olxdkj5yxh8qh",
         "waysOut": [
           "POST /api/shifts/:id/close"
         ]
@@ -276,7 +276,7 @@
         "kind": "ON_SHIFT",
         "blocks": false,
         "person": "Grace",
-        "page": "/supervisor/team?person=cmycbu3qw040td0udhkb8bckn",
+        "page": "/supervisor/team?person=cmyceq1yk0b6ylxdkcjhtmnmh",
         "waysOut": [
           "POST /api/shifts/:id/close"
         ]
@@ -294,7 +294,7 @@
         "kind": "PAPER_NOT_CHECKED",
         "blocks": false,
         "person": null,
-        "page": "/handed-in/cmycbu40i044jd0udk8x2kbzp",
+        "page": "/handed-in/cmyceq24k0baolxdkhozqx34x",
         "waysOut": [
           "POST /api/handed-in/:id/accept",
           "POST /api/handed-in/:id/send-back"

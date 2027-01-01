@@ -1,0 +1,486 @@
+qrun: `api-eslint` is a small check (usually 8s): fast lane, starting at once.
+loadmaster: #25155 `api-eslint` started
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/common/auth/limits.ts
+  73:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/common/auth/rights-here.ts
+    9:3   error  Replace `|·'user'⏎··|·'userRole'⏎··|·'membership'⏎··|·'employee'⏎··|·'role'⏎··|·'personGrant'⏎··|·'standIn'⏎·` with `'user'·|·'userRole'·|·'membership'·|·'employee'·|·'role'·|·'personGrant'·|·'standIn'`  prettier/prettier
+  233:24  error  Replace `string,·{·id:·string;·name:·string;·level:·string;·jobRole:·JobRole·|·null·}` with `⏎····string,⏎····{·id:·string;·name:·string;·level:·string;·jobRole:·JobRole·|·null·}⏎··`                      prettier/prettier
+  274:43  error  Replace `⏎······.map((r)·=>·r.jobRole)⏎······` with `.map((r)·=>·r.jobRole)`                                                                                                                                prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/common/money/digits.ts
+   57:42  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                  @typescript-eslint/no-explicit-any
+   82:45  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                  @typescript-eslint/no-explicit-any
+  174:30  error    Replace `db:·Db,·used:·{·claimedById:·string;·subjectLabel:·string;·amount:·Decimal;·createdAt:·Date;·last4:·string·}` with `⏎··db:·Db,⏎··used:·{⏎····claimedById:·string;⏎····subjectLabel:·string;⏎····amount:·Decimal;⏎····createdAt:·Date;⏎····last4:·string;⏎··},⏎`  prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/measures/measures.service.ts
+  793:19  error  Replace `·branchId:·{·in:·f.branchIds·},·day:·{·lte:·f.to·},·status:·{·in:·['CLOSED',·'SIGNED']·}` with `⏎············branchId:·{·in:·f.branchIds·},⏎············day:·{·lte:·f.to·},⏎············status:·{·in:·['CLOSED',·'SIGNED']·},⏎·········`  prettier/prettier
+  987:15  error  Replace `·branchId:·{·in:·branchIds·},·day:·{·in:·days·},·status:·{·in:·['CLOSED',·'SIGNED']·}` with `⏎········branchId:·{·in:·branchIds·},⏎········day:·{·in:·days·},⏎········status:·{·in:·['CLOSED',·'SIGNED']·},⏎·····`                        prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/measures/registers.service.ts
+   61:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  111:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  137:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/approval-requests/approval-requests.service.ts
+  454:22  error    Delete `⏎·····`                           prettier/prettier
+  647:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/auth/quick-pin.service.spec.ts
+   26:21  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+   30:17  error    Replace `·findUnique:·jest.fn().mockResolvedValue(null),·upsert:·jest.fn(),·createMany:·jest.fn(),·findFirst:·jest.fn().mockResolvedValue(null),·findMany:·jest.fn().mockResolvedValue([])` with `⏎······findUnique:·jest.fn().mockResolvedValue(null),⏎······upsert:·jest.fn(),⏎······createMany:·jest.fn(),⏎······findFirst:·jest.fn().mockResolvedValue(null),⏎······findMany:·jest.fn().mockResolvedValue([]),⏎···`  prettier/prettier
+   31:18  error    Replace `·findUnique:·jest.fn(),·findFirst:·jest.fn(),·findMany:·jest.fn().mockResolvedValue([])` with `⏎······findUnique:·jest.fn(),⏎······findFirst:·jest.fn(),⏎······findMany:·jest.fn().mockResolvedValue([]),⏎···`                                                                                                                                                                                                  prettier/prettier
+   48:32  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+   48:38  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  264:58  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  338:58  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  408:58  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  448:57  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  465:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  485:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  510:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  538:58  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/auth/quick-pin.service.ts
+   65:59  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  169:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  209:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  209:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  218:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  244:79  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  411:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  654:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/client-onboarding/client-onboarding.service.spec.ts
+   26:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   28:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   63:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  201:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  214:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  226:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  243:79  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  257:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  261:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  266:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  270:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  284:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  295:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  320:84  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  337:82  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  354:75  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  362:63  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  393:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  409:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  428:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  445:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  457:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  475:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/day-close/day-close.service.ts
+  121:13  error  Replace `·day:·r.day,·closedAt:·r.closedAt,·report:·r.report,·resetBatch:·r.resetBatch,·number:·r.number,·followUps:·r.followUps` with `⏎······day:·r.day,⏎······closedAt:·r.closedAt,⏎······report:·r.report,⏎······resetBatch:·r.resetBatch,⏎······number:·r.number,⏎······followUps:·r.followUps,⏎···`  prettier/prettier
+  129:59  error  Insert `⏎·····`                                                                                                                                                                                                                                                                                            prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/day-close/days.controller.ts
+  34:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/day-close/handed-in.service.ts
+  827:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/day-close/past-days.service.ts
+  323:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/money-capture/money-capture.service.ts
+   16:9    error    Replace `⏎··SLOW_WINDOW_MINUTES,⏎··digitsUsedToday,⏎··lastFour,⏎` with `·SLOW_WINDOW_MINUTES,·digitsUsedToday,·lastFour·`                                                                                                                                                                                                                                                                                              prettier/prettier
+   40:15   error    Replace `me:·Me,·action:·string,·ctx:·Ctx,·entityType:·string,·entityId:·string,·metadata:·Record<string,·unknown>` with `⏎····me:·Me,⏎····action:·string,⏎····ctx:·Ctx,⏎····entityType:·string,⏎····entityId:·string,⏎····metadata:·Record<string,·unknown>,⏎··`                                                                                                                                                      prettier/prettier
+   79:18   error    Replace `await·dayHere(this.prisma·as·unknown·as·Prisma.TransactionClient,·ctx,·{·open:·false·})` with `⏎······await·dayHere(this.prisma·as·unknown·as·Prisma.TransactionClient,·ctx,·{·open:·false·})⏎····`                                                                                                                                                                                                           prettier/prettier
+  159:15   error    Replace `·id:·orderId,·branchId:·ctx.branchId,·orgId:·ctx.organizationId,·status:·{·in:·OPEN·as·any·}` with `⏎········id:·orderId,⏎········branchId:·ctx.branchId,⏎········orgId:·ctx.organizationId,⏎········status:·{·in:·OPEN·as·any·},⏎·····`                                                                                                                                                                      prettier/prettier
+  159:102  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                               @typescript-eslint/no-explicit-any
+  186:38   error    Replace `·code:·'NOT_PAID',·message:·'A·dish·goes·back·from·a·paid·bill'` with `⏎··········code:·'NOT_PAID',⏎··········message:·'A·dish·goes·back·from·a·paid·bill',⏎·······`                                                                                                                                                                                                                                          prettier/prettier
+  214:39   error    Replace `·where:·{·orderId,·status:·'COMPLETED'·},·orderBy:·{·createdAt:·'asc'·}` with `⏎············where:·{·orderId,·status:·'COMPLETED'·},⏎············orderBy:·{·createdAt:·'asc'·},⏎·········`                                                                                                                                                                                                                    prettier/prettier
+  265:17   error    Replace `·id:·orderId,·branchId:·ctx.branchId,·orgId:·ctx.organizationId,·status:·{·equals:·'CLOSED'·},·reopenedAt:·null` with `⏎··········id:·orderId,⏎··········branchId:·ctx.branchId,⏎··········orgId:·ctx.organizationId,⏎··········status:·{·equals:·'CLOSED'·},⏎··········reopenedAt:·null,⏎·······`                                                                                                            prettier/prettier
+  266:16   error    Replace `·status:·'SERVED',·reopenedAt:·new·Date(),·reopenedById:·me.id,·reopenReason:·reason.trim()` with `⏎··········status:·'SERVED',⏎··········reopenedAt:·new·Date(),⏎··········reopenedById:·me.id,⏎··········reopenReason:·reason.trim(),⏎·······`                                                                                                                                                              prettier/prettier
+  287:14   error    Insert `⏎·····`                                                                                                                                                                                                                                                                                                                                                                                                        prettier/prettier
+  288:7    error    Insert `··`                                                                                                                                                                                                                                                                                                                                                                                                            prettier/prettier
+  289:1    error    Replace `······:·(await·dayHere(this.prisma·as·unknown·as·Prisma.TransactionClient,·ctx,·{·open:·false·}))` with `········:·(await·dayHere(this.prisma·as·unknown·as·Prisma.TransactionClient,·ctx,·{·open:·false·}))⏎············`                                                                                                                                                                                    prettier/prettier
+  291:8    error    Replace `·treatment:·string·|·null;·rate:·string·|·null;·gross:·string;·tax:·string;·owed:·string;·lines:·bigint` with `⏎········treatment:·string·|·null;⏎········rate:·string·|·null;⏎········gross:·string;⏎········tax:·string;⏎········owed:·string;⏎········lines:·bigint;⏎·····`                                                                                                                                prettier/prettier
+  322:56   error    Insert `⏎·····`                                                                                                                                                                                                                                                                                                                                                                                                        prettier/prettier
+  323:26   error    Replace `string,·{·treatment:·string;·ratePct:·string;·gross:·Decimal;·tax:·Decimal;·owed:·Decimal;·givenBack:·Decimal;·taxGivenBack:·Decimal;·lines:·number·}` with `⏎······string,⏎······{⏎········treatment:·string;⏎········ratePct:·string;⏎········gross:·Decimal;⏎········tax:·Decimal;⏎········owed:·Decimal;⏎········givenBack:·Decimal;⏎········taxGivenBack:·Decimal;⏎········lines:·number;⏎······}⏎····`  prettier/prettier
+  365:13   error    Replace `·tradingDay:·d,·byRate,·sold:·total('sold'),·tax:·total('tax'),·taxOwedNet:·total('taxOwedNet')` with `⏎······tradingDay:·d,⏎······byRate,⏎······sold:·total('sold'),⏎······tax:·total('tax'),⏎······taxOwedNet:·total('taxOwedNet'),⏎···`                                                                                                                                                                    prettier/prettier
+  406:15   error    Replace `·id:·depositId,·branchId:·ctx.branchId,·orgId:·ctx.organizationId,·status:·'RECEIVED'` with `⏎········id:·depositId,⏎········branchId:·ctx.branchId,⏎········orgId:·ctx.organizationId,⏎········status:·'RECEIVED',⏎·····`                                                                                                                                                                                    prettier/prettier
+  418:83   error    Replace `·method:·dto.method.trim()` with `⏎······method:·dto.method.trim(),⏎···`                                                                                                                                                                                                                                                                                                                                      prettier/prettier
+  457:15   error    Replace `·id:·orderId,·branchId:·ctx.branchId,·orgId:·ctx.organizationId,·agreedSpend:·{·not:·null·}` with `⏎········id:·orderId,⏎········branchId:·ctx.branchId,⏎········orgId:·ctx.organizationId,⏎········agreedSpend:·{·not:·null·},⏎·····`                                                                                                                                                                        prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/money-capture/waiting-list.ts
+   25:41  warning  Unexpected any. Specify a different type                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   39:13  error    Replace `ctx:·Ctx,·me:·Me,·dto:·{·name?:·string;·guests?:·number;·phone?:·string;·toldMinutes?:·number·}` with `⏎····ctx:·Ctx,⏎····me:·Me,⏎····dto:·{·name?:·string;·guests?:·number;·phone?:·string;·toldMinutes?:·number·},⏎··`                    prettier/prettier
+   44:65  error    Insert `⏎·····`                                                                                                                                                                                                                                      prettier/prettier
+   45:59  error    Insert `⏎·····`                                                                                                                                                                                                                                      prettier/prettier
+   47:47  error    Insert `⏎·····`                                                                                                                                                                                                                                      prettier/prettier
+   83:35  error    Replace `((r.seatedAt·??·r.leftAt)?.getTime()·??·now)·/·60000·-·r.createdAt.getTime()·/·60000` with `⏎··········((r.seatedAt·??·r.leftAt)?.getTime()·??·now)·/·60000·-·r.createdAt.getTime()·/·60000,⏎········`                                      prettier/prettier
+   98:61  error    Replace `·where:·{·id,·branchId:·ctx.branchId·}` with `⏎········where:·{·id,·branchId:·ctx.branchId·},⏎·····`                                                                                                                                        prettier/prettier
+  100:36  error    Replace `·code:·'WAITING_DONE',·message:·`Already·${row.status.toLowerCase()}`` with `⏎········code:·'WAITING_DONE',⏎········message:·`Already·${row.status.toLowerCase()}`,⏎·····`                                                                  prettier/prettier
+  124:13  error    Replace `·branchId,·status:·'WAITING',·OR:·[{·tradingDay:·null·},·{·tradingDay:·{·lte:·day·}·}]` with `⏎······branchId,⏎······status:·'WAITING',⏎······OR:·[{·tradingDay:·null·},·{·tradingDay:·{·lte:·day·}·}],⏎···`                                prettier/prettier
+  146:20  warning  Unexpected any. Specify a different type                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  159:10  error    Replace `@Param('id')·id:·string,·@Body()·dto:·{·tableId?:·string·},·@CurrentUser()·me:·Me,·@Req()·req:·Request` with `⏎····@Param('id')·id:·string,⏎····@Body()·dto:·{·tableId?:·string·},⏎····@CurrentUser()·me:·Me,⏎····@Req()·req:·Request,⏎··`  prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/money-exceptions/money-exceptions.service.ts
+   64:32  error    Replace `{·organizationId:·c.run.orgId,·branchId:·c.run.branchId·},·c.now,·c.tx` with `⏎········{·organizationId:·c.run.orgId,·branchId:·c.run.branchId·},⏎········c.now,⏎········c.tx,⏎······`                                                        prettier/prettier
+   68:22  error    Replace `ctx:·{·organizationId:·string;·branchId:·string·},·now:·Date,·db:·unknown·=·this.prisma` with `⏎····ctx:·{·organizationId:·string;·branchId:·string·},⏎····now:·Date,⏎····db:·unknown·=·this.prisma,⏎··`                                      prettier/prettier
+   71:15  error    Replace `·branchId:·ctx.branchId,·method:·'MOMO',·status:·'PENDING',·createdAt:·{·lte:·before·}` with `⏎········branchId:·ctx.branchId,⏎········method:·'MOMO',⏎········status:·'PENDING',⏎········createdAt:·{·lte:·before·},⏎·····`                  prettier/prettier
+   77:44  error    Replace `db·as·any,·ctx·as·any,` with `⏎········db·as·any,⏎········ctx·as·any,⏎·······`                                                                                                                                                                prettier/prettier
+   77:50  warning  Unexpected any. Specify a different type                                                                                                                                                                                                               @typescript-eslint/no-explicit-any
+   77:62  warning  Unexpected any. Specify a different type                                                                                                                                                                                                               @typescript-eslint/no-explicit-any
+   78:9   error    Insert `··`                                                                                                                                                                                                                                            prettier/prettier
+   79:9   error    Insert `··`                                                                                                                                                                                                                                            prettier/prettier
+   80:1   error    Insert `··`                                                                                                                                                                                                                                            prettier/prettier
+   81:9   error    Insert `··`                                                                                                                                                                                                                                            prettier/prettier
+   82:9   error    Replace `payload:·{·orderId:·p.orderId,·amount:·money(p.amount).toFixed(2),·by:·'payments.waiting'` with `··payload:·{⏎············orderId:·p.orderId,⏎············amount:·money(p.amount).toFixed(2),⏎············by:·'payments.waiting',⏎·········`  prettier/prettier
+   83:1   error    Replace `······}·as·any` with `········}·as·any,⏎······`                                                                                                                                                                                               prettier/prettier
+   83:12  warning  Unexpected any. Specify a different type                                                                                                                                                                                                               @typescript-eslint/no-explicit-any
+  130:45  warning  Unexpected any. Specify a different type                                                                                                                                                                                                               @typescript-eslint/no-explicit-any
+  597:57  error    Replace `·where:·{·id:·p.orderId·},·select:·{·orderNumber:·true·}` with `⏎··········where:·{·id:·p.orderId·},⏎··········select:·{·orderNumber:·true·},⏎·······`                                                                                        prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/orders/orders.service.spec.ts
+   22:22  error    Replace `.fn()` with `⏎····.fn()⏎····`    prettier/prettier
+   33:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  111:61  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  506:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  524:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  533:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  551:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  578:69  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  583:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  587:67  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  697:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/orders/orders.service.ts
+   324:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   465:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   466:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   524:54  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   525:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1913:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/payments/payments.service.spec.ts
+    1:43  error    Replace `·drawerLockShared:·jest.fn(),·drawerLockExclusive:·jest.fn()·` with `⏎··drawerLockShared:·jest.fn(),⏎··drawerLockExclusive:·jest.fn(),⏎`  prettier/prettier
+   13:22  error    Replace `.fn()` with `⏎····.fn()⏎····`                                                                                                             prettier/prettier
+   24:15  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+   25:14  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+   26:19  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+   27:21  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+   45:36  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+   65:40  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+   88:43  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+  197:65  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+  274:61  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+  321:60  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+  326:62  warning  Unexpected any. Specify a different type                                                                                                           @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/payments/payments.service.ts
+   92:21   error  Replace `ctx:·BranchContext,·pin:·string,·callerId:·string,·what:·string,·rights:·string[]·|·null` with `⏎····ctx:·BranchContext,⏎····pin:·string,⏎····callerId:·string,⏎····what:·string,⏎····rights:·string[]·|·null,⏎··`                              prettier/prettier
+  250:101  error  Insert `⏎·····`                                                                                                                                                                                                                                          prettier/prettier
+  255:20   error  Replace `·second:·null·as·string·|·null,·supervisor:·null·as·string·|·null,·allowedBy:·null·as·string·|·null` with `⏎········second:·null·as·string·|·null,⏎········supervisor:·null·as·string·|·null,⏎········allowedBy:·null·as·string·|·null,⏎·····`  prettier/prettier
+  264:43   error  Replace `ctx,·p.secondPersonPin,·userId,·'DIGITS_LET_THROUGH',·null` with `⏎··········ctx,⏎··········p.secondPersonPin,⏎··········userId,⏎··········'DIGITS_LET_THROUGH',⏎··········null,⏎········`                                                      prettier/prettier
+  273:47   error  Replace `ctx,·p.supervisorPin,·userId,·'NOT_SEEN_YES',·SUPERVISOR_RIGHTS` with `⏎··········ctx,⏎··········p.supervisorPin,⏎··········userId,⏎··········'NOT_SEEN_YES',⏎··········SUPERVISOR_RIGHTS,⏎········`                                            prettier/prettier
+  279:21   error  Insert `⏎·············`                                                                                                                                                                                                                                  prettier/prettier
+  431:27   error  Replace `·seenPath·||·p.method·===·'ON_ACCOUNT'·||·p.method·===·'APP'·?·'MANUAL_REFERENCE'` with `⏎················seenPath·||·p.method·===·'ON_ACCOUNT'·||·p.method·===·'APP'⏎··················?·'MANUAL_REFERENCE'⏎·················`                 prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/quick-sale/quick-sale.service.spec.ts
+   1:43  error  Replace `·drawerLockShared:·jest.fn(),·drawerLockExclusive:·jest.fn()·` with `⏎··drawerLockShared:·jest.fn(),⏎··drawerLockExclusive:·jest.fn(),⏎`  prettier/prettier
+  13:22  error  Replace `.fn()` with `⏎····.fn()⏎····`                                                                                                             prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/quick-sale/quick-sale.service.ts
+  386:38  error  Replace `·code:·'NOT_CLOSED',·message:·'A·late·entry·goes·into·a·closed·day'` with `⏎··········code:·'NOT_CLOSED',⏎··········message:·'A·late·entry·goes·into·a·closed·day',⏎·······`                                      prettier/prettier
+  411:16  error  Replace `·lateEntry:·{·id:·late.lateEntryId,·rungOn:·late.pointsBackTo,·into:·late.lateInto·}` with `⏎················lateEntry:·{·id:·late.lateEntryId,·rungOn:·late.pointsBackTo,·into:·late.lateInto·},⏎·············`  prettier/prettier
+  437:47  error  Replace `·where:·{·orderId:·order.id·},·select:·{·id:·true·}` with `⏎······where:·{·orderId:·order.id·},⏎······select:·{·id:·true·},⏎···`                                                                                  prettier/prettier
+  438:24  error  Replace `tx,·ctx,·order.id,·sold.map((l)·=>·l.id),·userId` with `⏎······tx,⏎······ctx,⏎······order.id,⏎······sold.map((l)·=>·l.id),⏎······userId,⏎····`                                                                    prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/refunds/refunds.service.spec.ts
+    1:48  error    Replace `·...jest.requireActual('../../common/day/day-here'),·dayForWrite:·jest.fn().mockResolvedValue('2026-12-26'),·dayHere:·jest.fn().mockResolvedValue({·id:·'bd-1',·day:·'2026-12-26',·number:·1,·status:·'OPEN'·})·` with `⏎··...jest.requireActual('../../common/day/day-here'),⏎··dayForWrite:·jest.fn().mockResolvedValue('2026-12-26'),⏎··dayHere:·jest⏎····.fn()⏎····.mockResolvedValue({·id:·'bd-1',·day:·'2026-12-26',·number:·1,·status:·'OPEN'·}),⏎`  prettier/prettier
+   19:15  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   20:14  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   21:18  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   60:34  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  107:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  111:63  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  129:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  133:63  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  153:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  157:63  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  173:56  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  176:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  180:63  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  199:56  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  202:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  206:88  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  231:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  266:65  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  269:11  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  272:15  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  391:14  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  391:74  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  405:66  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  443:55  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/reservations/reservations.service.spec.ts
+  10:22  error    Replace `.fn()` with `⏎····.fn()⏎····`    prettier/prettier
+  54:15  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  55:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  97:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/reservations/reservations.service.ts
+   827:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1012:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/rights/may.service.ts
+  67:38   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  69:100  error    Insert `⏎······`                          prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/rights/open-tonight.service.ts
+  29:36  error  Replace `'ACTED_ALONE',·'ASK',·'TILL',·'BILL',·'NOT_SENT',·'GOODS',·'ON_SHIFT'` with `⏎··'ACTED_ALONE',⏎··'ASK',⏎··'TILL',⏎··'BILL',⏎··'NOT_SENT',⏎··'GOODS',⏎··'ON_SHIFT',⏎`                                      prettier/prettier
+  43:57  error  Replace `·whatIsLeft(tx,·ctx,·{·day:·null,·endsHour:·E·})` with `⏎······whatIsLeft(tx,·ctx,·{·day:·null,·endsHour:·E·}),⏎····`                                                                                     prettier/prettier
+  81:16  error  Replace `(a,·b)·=>·FIRST.indexOf(a.kind)·-·FIRST.indexOf(b.kind)·||·a.since.localeCompare(b.since)` with `⏎······(a,·b)·=>·FIRST.indexOf(a.kind)·-·FIRST.indexOf(b.kind)·||·a.since.localeCompare(b.since),⏎····`  prettier/prettier
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/rights/rights.controller.ts
+  88:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/shifts/shifts.service.spec.ts
+    1:48  error    Replace `·...jest.requireActual('../../common/day/day-here'),·dayForWrite:·jest.fn().mockResolvedValue('2026-12-26'),·dayHere:·jest.fn().mockResolvedValue({·id:·'bd-1',·day:·'2026-12-26',·number:·1,·status:·'OPEN'·})·` with `⏎··...jest.requireActual('../../common/day/day-here'),⏎··dayForWrite:·jest.fn().mockResolvedValue('2026-12-26'),⏎··dayHere:·jest⏎····.fn()⏎····.mockResolvedValue({·id:·'bd-1',·day:·'2026-12-26',·number:·1,·status:·'OPEN'·}),⏎`  prettier/prettier
+   44:15  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   45:14  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  321:75  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/stock/report-book.service.ts
+   792:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1016:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1052:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1111:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1127:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1147:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1149:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1150:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1230:27  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1255:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1255:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/stock/stock.service.ts
+  394:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/stock/stores.service.ts
+  430:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  630:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  971:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  975:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/tills/drawer.service.ts
+  140:48  error    Insert `⏎······`                                                                                                        prettier/prettier
+  141:7   error    Insert `··`                                                                                                             prettier/prettier
+  142:1   error    Insert `··`                                                                                                             prettier/prettier
+  143:7   error    Insert `··`                                                                                                             prettier/prettier
+  144:1   error    Replace `······` with `········`                                                                                        prettier/prettier
+  145:1   error    Insert `··`                                                                                                             prettier/prettier
+  146:9   error    Insert `··`                                                                                                             prettier/prettier
+  147:1   error    Insert `··`                                                                                                             prettier/prettier
+  148:9   error    Insert `··`                                                                                                             prettier/prettier
+  148:16  warning  Unexpected any. Specify a different type                                                                                @typescript-eslint/no-explicit-any
+  149:9   error    Insert `··`                                                                                                             prettier/prettier
+  150:1   error    Insert `··`                                                                                                             prettier/prettier
+  151:7   error    Insert `··`                                                                                                             prettier/prettier
+  152:1   error    Insert `··`                                                                                                             prettier/prettier
+  153:1   error    Insert `··`                                                                                                             prettier/prettier
+  154:1   error    Replace `········` with `··········`                                                                                    prettier/prettier
+  155:9   error    Insert `··`                                                                                                             prettier/prettier
+  156:1   error    Insert `··`                                                                                                             prettier/prettier
+  157:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  158:1   error    Insert `··`                                                                                                             prettier/prettier
+  159:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  160:1   error    Insert `··`                                                                                                             prettier/prettier
+  161:13  error    Insert `··`                                                                                                             prettier/prettier
+  162:13  error    Insert `··`                                                                                                             prettier/prettier
+  163:1   error    Insert `··`                                                                                                             prettier/prettier
+  164:15  error    Insert `··`                                                                                                             prettier/prettier
+  165:1   error    Insert `··`                                                                                                             prettier/prettier
+  166:11  error    Insert `··`                                                                                                             prettier/prettier
+  167:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  168:1   error    Insert `··`                                                                                                             prettier/prettier
+  169:11  error    Insert `··`                                                                                                             prettier/prettier
+  170:1   error    Insert `··`                                                                                                             prettier/prettier
+  171:13  error    Insert `··`                                                                                                             prettier/prettier
+  172:1   error    Insert `··`                                                                                                             prettier/prettier
+  173:13  error    Insert `··`                                                                                                             prettier/prettier
+  174:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  175:1   error    Insert `··`                                                                                                             prettier/prettier
+  176:7   error    Insert `··`                                                                                                             prettier/prettier
+  177:1   error    Replace `······` with `········`                                                                                        prettier/prettier
+  178:7   error    Insert `··`                                                                                                             prettier/prettier
+  179:9   error    Insert `··`                                                                                                             prettier/prettier
+  180:1   error    Insert `··`                                                                                                             prettier/prettier
+  181:11  error    Insert `··`                                                                                                             prettier/prettier
+  182:11  error    Insert `··`                                                                                                             prettier/prettier
+  183:1   error    Insert `··`                                                                                                             prettier/prettier
+  184:11  error    Insert `··`                                                                                                             prettier/prettier
+  185:1   error    Insert `··`                                                                                                             prettier/prettier
+  186:11  error    Insert `··`                                                                                                             prettier/prettier
+  187:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  188:1   error    Insert `··`                                                                                                             prettier/prettier
+  189:11  error    Insert `··`                                                                                                             prettier/prettier
+  190:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  191:11  error    Insert `··`                                                                                                             prettier/prettier
+  192:1   error    Replace `············` with `··············`                                                                            prettier/prettier
+  193:1   error    Insert `··`                                                                                                             prettier/prettier
+  194:13  error    Insert `··`                                                                                                             prettier/prettier
+  195:1   error    Insert `··`                                                                                                             prettier/prettier
+  196:9   error    Insert `··`                                                                                                             prettier/prettier
+  197:1   error    Replace `······` with `········`                                                                                        prettier/prettier
+  198:1   error    Insert `··`                                                                                                             prettier/prettier
+  199:9   error    Insert `··`                                                                                                             prettier/prettier
+  200:1   error    Insert `··`                                                                                                             prettier/prettier
+  201:11  error    Insert `··`                                                                                                             prettier/prettier
+  202:1   error    Insert `··`                                                                                                             prettier/prettier
+  203:1   error    Insert `··`                                                                                                             prettier/prettier
+  204:11  error    Insert `··`                                                                                                             prettier/prettier
+  205:1   error    Insert `··`                                                                                                             prettier/prettier
+  206:11  error    Insert `··`                                                                                                             prettier/prettier
+  207:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  208:9   error    Insert `··`                                                                                                             prettier/prettier
+  209:1   error    Insert `··`                                                                                                             prettier/prettier
+  210:1   error    Replace `······` with `········`                                                                                        prettier/prettier
+  211:9   error    Insert `··`                                                                                                             prettier/prettier
+  212:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  213:1   error    Insert `··`                                                                                                             prettier/prettier
+  214:11  error    Insert `··`                                                                                                             prettier/prettier
+  215:11  error    Insert `··`                                                                                                             prettier/prettier
+  216:1   error    Insert `··`                                                                                                             prettier/prettier
+  217:11  error    Insert `··`                                                                                                             prettier/prettier
+  218:1   error    Insert `··`                                                                                                             prettier/prettier
+  219:11  error    Insert `··`                                                                                                             prettier/prettier
+  220:1   error    Replace `··········` with `············`                                                                                prettier/prettier
+  221:1   error    Insert `··`                                                                                                             prettier/prettier
+  222:11  error    Insert `··`                                                                                                             prettier/prettier
+  223:1   error    Replace `········` with `··········`                                                                                    prettier/prettier
+  224:1   error    Insert `··`                                                                                                             prettier/prettier
+  225:1   error    Insert `··`                                                                                                             prettier/prettier
+  226:1   error    Insert `··`                                                                                                             prettier/prettier
+  227:9   error    Insert `··`                                                                                                             prettier/prettier
+  228:1   error    Insert `··`                                                                                                             prettier/prettier
+  229:1   error    Insert `··`                                                                                                             prettier/prettier
+  230:9   error    Insert `··`                                                                                                             prettier/prettier
+  231:1   error    Insert `··`                                                                                                             prettier/prettier
+  232:9   error    Insert `··`                                                                                                             prettier/prettier
+  233:1   error    Replace `········` with `··········`                                                                                    prettier/prettier
+  234:7   error    Insert `··`                                                                                                             prettier/prettier
+  235:1   error    Insert `··`                                                                                                             prettier/prettier
+  236:1   error    Replace `····},·{·timeout:·20_000,·maxWait:·20_000·}` with `······},⏎······{·timeout:·20_000,·maxWait:·20_000·},⏎····`  prettier/prettier
+  276:88  warning  Unexpected any. Specify a different type                                                                                @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/src/modules/tills/tills.service.spec.ts
+    2:48  error    Replace `·...jest.requireActual('../../common/day/day-here'),·dayForWrite:·jest.fn().mockResolvedValue('2026-12-26'),·dayHere:·jest.fn().mockResolvedValue({·id:·'bd-1',·day:·'2026-12-26',·number:·1,·status:·'OPEN'·})·` with `⏎··...jest.requireActual('../../common/day/day-here'),⏎··dayForWrite:·jest.fn().mockResolvedValue('2026-12-26'),⏎··dayHere:·jest⏎····.fn()⏎····.mockResolvedValue({·id:·'bd-1',·day:·'2026-12-26',·number:·1,·status:·'OPEN'·}),⏎`  prettier/prettier
+   13:15  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   14:14  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   15:18  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   16:22  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   36:48  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+   45:34  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  247:69  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  284:69  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  323:69  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  365:14  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  385:14  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  400:14  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/k4-keys-guard.e2e-spec.ts
+  44:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t17-register.e2e-spec.ts
+   86:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   89:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  301:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  301:80  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  309:92  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  392:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  543:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t19-part0.e2e-spec.ts
+   85:75  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  119:14  error    Replace `·orgId:·w.orgId,·branchId:·v.B,·day:·SATS[0],·status:·'CLOSED',·closedAt:·new·Date(),·closedById:·manager.userId,·report:·{}` with `⏎········orgId:·w.orgId,⏎········branchId:·v.B,⏎········day:·SATS[0],⏎········status:·'CLOSED',⏎········closedAt:·new·Date(),⏎········closedById:·manager.userId,⏎········report:·{},⏎·····`  prettier/prettier
+  132:63  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  138:27  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  153:28  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  160:25  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  212:23  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  220:65  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  252:75  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  286:23  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  369:16  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  385:87  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+  387:18  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t19-roles-table.e2e-spec.ts
+  107:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  128:88  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-attacks.e2e-spec.ts
+   89:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  106:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  212:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  222:49  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-days.e2e-spec.ts
+   27:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   27:88  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   46:59  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  149:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  219:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  231:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  284:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  355:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  363:97  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  366:95  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  377:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  391:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  407:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  629:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  670:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  689:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-part0.e2e-spec.ts
+  189:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  341:89  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-perf.e2e-spec.ts
+  95:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-pin.e2e-spec.ts
+  153:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-read-table.e2e-spec.ts
+  101:64  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-real-case.e2e-spec.ts
+  31:59  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  56:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  56:90  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t21a-stamps.e2e-spec.ts
+  48:64  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  50:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  52:93  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  54:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  59:93  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  77:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/mosesmazune/Code/nimbus-t21a/apps/api/test/t9-day-will-not-close.e2e-spec.ts
+  119:82  warning  Unexpected any. Specify a different type                                                                                                                                                                                                            @typescript-eslint/no-explicit-any
+  124:72  warning  Unexpected any. Specify a different type                                                                                                                                                                                                            @typescript-eslint/no-explicit-any
+  224:38  warning  Unexpected any. Specify a different type                                                                                                                                                                                                            @typescript-eslint/no-explicit-any
+  235:12  error    Replace `await·w.prisma.businessDay.count({·where:·{·branchId:·B,·status:·{·in:·['CLOSED',·'SIGNED']·}·}·})` with `⏎······await·w.prisma.businessDay.count({⏎········where:·{·branchId:·B,·status:·{·in:·['CLOSED',·'SIGNED']·}·},⏎······}),⏎····`  prettier/prettier
+  315:34  warning  Unexpected any. Specify a different type                                                                                                                                                                                                            @typescript-eslint/no-explicit-any
+
+✖ 384 problems (172 errors, 212 warnings)
+  172 errors and 0 warnings potentially fixable with the `--fix` option.
+
+loadmaster: #25155 `api-eslint` failed in 9.7s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t21a/20270101T020827Z-api-eslint.log
