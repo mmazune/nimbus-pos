@@ -131,7 +131,7 @@ for (const [key, who] of ROLES.filter(([k]) => !PICK || PICK.includes(k))) {
     // a picture only of the page itself: not of a role's access card (their words are not in the
     // state test above, which must stay as it was for before and after to compare), and never over
     // a picture an earlier part of the run already took
-    const gate = shots && (await page.evaluate(() => /access required|belongs to another role|screen only|workspace only/i.test(document.body.innerText || "")));
+    const gate = shots && (await page.evaluate(() => /access required|belongs to another role|screen only|workspace only|keeper.s screen|not one of yours|not in this branch/i.test(document.body.innerText || "")));
     const name0 = base.replace(/^\//, "").replace(/\//g, "_") || "root";
     if (shots && out.state === "shown" && !gate && base === r && !shot.has(base) && !existsSync(join(shots, `${name0}-390.png`))) {
       shot.add(base);

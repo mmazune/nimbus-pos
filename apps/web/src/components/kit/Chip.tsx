@@ -7,10 +7,12 @@ export type ChipProps = {
   disabled?: boolean;
   onClick?: () => void;
   demo?: KitDemo;
+  /** What the chip stands on: the page (white chip, soft shadow) or inside a white card (the page colour). */
+  ground?: "page" | "card";
 };
 
 /** 44 px round chip; the chosen one filled. Three in a row at most, each fits its word. */
-export function Chip({ label, count, current = false, disabled, onClick, demo }: ChipProps) {
+export function Chip({ label, count, current = false, disabled, onClick, demo, ground = "page" }: ChipProps) {
   return (
     <button
       type="button"
@@ -23,7 +25,9 @@ export function Chip({ label, count, current = false, disabled, onClick, demo }:
           ? "bg-kit-neutral-t text-kit-muted cursor-not-allowed"
           : current
             ? "bg-kit-primary text-kit-on-primary"
-            : demo === "pressed"
+            : ground === "card"
+              ? demo === "pressed" ? "bg-kit-tonal text-kit-text" : "bg-kit-canvas text-kit-text active:bg-kit-tonal"
+              : demo === "pressed"
               ? "bg-kit-canvas text-kit-text shadow-kit-small"
               : "bg-kit-card text-kit-text shadow-kit-small active:bg-kit-canvas",
         FOCUS,

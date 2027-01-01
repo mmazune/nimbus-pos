@@ -74,7 +74,7 @@
   --color-status-info: var(--kit-color-page-link);
   --color-status-info-surface: var(--kit-color-page-tint);
   --color-status-neutral: var(--kit-color-page-ink-2);
-  --color-status-neutral-surface: var(--kit-color-page-field);
+  --color-status-neutral-surface: var(--kit-color-page-line); /* S0 part 8: the field tint vanished on the page */
 
   /* Role accents are derived from the brand navy #000033 (OKLCH hue 264) so the
      four profile heroes read as one navy family on a single 30deg hue ladder:

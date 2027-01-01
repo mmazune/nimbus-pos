@@ -294,7 +294,7 @@ export function ReceiptsScreen() {
   const top = (
     <div className="flex flex-col gap-kit-12 sm:flex-row sm:items-start">
       <div className="min-w-0 flex-1">
-        <Field label="Find a bill" search value={query} onChange={setQuery} placeholder="Find a bill by number, table or amount" inputMode="search" />
+        <Field label="Find a bill" search ground="page" value={query} onChange={setQuery} placeholder="Find a bill by number, table or amount" inputMode="search" />
       </div>
       <Segmented
         label="Which bills"

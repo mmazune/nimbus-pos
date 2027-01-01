@@ -223,7 +223,7 @@ export function ReceiveScreen() {
                 const it = items.byId.get(l.inventoryItemId);
                 const u = it ? displayUnit(it) : "";
                 return (
-                  <div key={l.key} className={phone ? "flex flex-col gap-kit-8 rounded-kit-control bg-kit-canvas p-kit-12" : "grid grid-cols-12 items-end gap-kit-8"}>
+                  <div key={l.key} className={phone ? "flex flex-col gap-kit-8 border-t border-kit-line pt-kit-12" : "grid grid-cols-12 items-end gap-kit-8"}>
                     <div className={phone ? "" : "col-span-6"}>
                       <SelectInput label="Item" quiet={!phone && i > 0} value={l.inventoryItemId} size={phone ? "touch" : "laptop"} onChange={(v) => setLines(lines.map((x) => (x.key === l.key ? { ...x, inventoryItemId: v } : x)))} options={[{ value: "", label: "Choose an item" }, ...sorted.map((s) => ({ value: s.id, label: `${s.name} · ${displayUnit(s)}` }))]} />
                     </div>

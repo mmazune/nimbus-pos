@@ -14,9 +14,9 @@ export function SetupTile({ name, line, onClick, muted = false }: SetupTileProps
       onClick={onClick}
       aria-label={en.tile.tableLine(name, line)}
       className={[
-        "flex h-kit-tile-compact w-full flex-col items-start justify-between rounded-kit-tile-compact bg-kit-card p-kit-12 text-start font-kit shadow-kit-small",
+        "flex h-kit-tile-compact w-full flex-col items-start justify-between rounded-kit-tile-compact bg-kit-canvas p-kit-12 text-start font-kit", // it stands in a white card: white on white vanished (S0 part 8)
         muted ? "text-kit-muted" : "text-kit-text",
-        "active:bg-kit-canvas",
+        "active:bg-kit-tonal",
         FOCUS,
         MOTION,
       ].join(" ")}

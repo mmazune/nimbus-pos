@@ -88,7 +88,7 @@ export function SoldOutScreen() {
           ]}
         />
         <div className="w-full min-w-kit-0 sm:w-auto sm:flex-1">
-          <Field label="Find an item" value={find} placeholder="Name or first letters" onChange={setFind} />
+          <Field label="Find an item" ground="page" value={find} placeholder="Name or first letters" onChange={setFind} />
         </div>
       </div>
       {failure ? <Text variant="body" tone="red">{failure}</Text> : null}
