@@ -5,7 +5,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
-import { businessDayOf } from '../approval-requests/business-day';
+import { dayForWrite, dayHere } from '../../common/day/day-here';
 import { ingredientsForLine, LineForStock } from './line-ingredients';
 import {
   MENU_AVAILABILITY_CHANGED,
@@ -101,11 +101,8 @@ export class StockAvailabilityService {
   }
 
   async overriddenToday(db: Db, ctx: Ctx, menuItemId: string) {
-    const s = await db.orgSettings.findUnique({
-      where: { orgId: ctx.organizationId },
-      select: { businessDayEndsHour: true },
-    });
-    const day = businessDayOf(new Date(), s?.businessDayEndsHour ?? 5);
+    // T21A part 2: "today" is the day the house is in, not the clock's.
+    const day = (await dayHere(db as Prisma.TransactionClient, ctx, { open: false })).day;
     const o = await db.stockAvailabilityOverride.findUnique({
       where: { menuItemId_businessDay: { menuItemId, businessDay: day } },
     });
@@ -287,11 +284,8 @@ export class StockAvailabilityService {
       });
     }
     const before = await this.answer(this.prisma, ctx, menuItemId);
-    const settings = await this.prisma.orgSettings.findUnique({
-      where: { orgId: ctx.organizationId },
-      select: { businessDayEndsHour: true },
-    });
-    const day = businessDayOf(new Date(), settings?.businessDayEndsHour ?? 5);
+    // T21A part 2: the mark belongs to the day the house is in (the night runs to its last count).
+    const day = await dayForWrite(this.prisma, ctx, me.id);
     const tasks = await this.prisma.$transaction(async (tx) => {
       await tx.stockAvailabilityOverride.upsert({
         where: { menuItemId_businessDay: { menuItemId, businessDay: day } },

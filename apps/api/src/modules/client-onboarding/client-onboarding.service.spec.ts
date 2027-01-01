@@ -49,7 +49,8 @@ function makePrisma() {
       findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]),
     },
     rolePermission: { findMany: jest.fn().mockResolvedValue([]) },
-    role: { findFirst: jest.fn() },
+    role: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
+    personGrant: { findMany: jest.fn().mockResolvedValue([]) },
     invitation: {
       updateMany: jest.fn().mockResolvedValue({ count: 0 }),
       create: jest.fn(),

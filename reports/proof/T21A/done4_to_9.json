@@ -1,0 +1,362 @@
+{
+  "week": {
+    "perDay": [
+      {
+        "day": "2026-11-02",
+        "paid": "44000.00",
+        "report": "44000.00",
+        "register": "44000.00"
+      },
+      {
+        "day": "2026-11-03",
+        "paid": "82000.00",
+        "report": "82000.00",
+        "register": "82000.00"
+      },
+      {
+        "day": "2026-11-04",
+        "paid": "120000.00",
+        "report": "120000.00",
+        "register": "120000.00"
+      },
+      {
+        "day": "2026-11-05",
+        "paid": "62000.00",
+        "report": "62000.00",
+        "register": "62000.00"
+      },
+      {
+        "day": "2026-11-06",
+        "paid": "100000.00",
+        "report": "100000.00",
+        "register": "100000.00"
+      },
+      {
+        "day": "2026-11-07",
+        "paid": "138000.00",
+        "report": "138000.00",
+        "register": "138000.00"
+      },
+      {
+        "day": "2026-11-08",
+        "paid": "80000.00",
+        "report": "80000.00",
+        "register": "80000.00"
+      }
+    ],
+    "week": "626000.00",
+    "sumOfDays": "626000.00"
+  },
+  "thousand": {
+    "answers": {
+      "ok": 308,
+      "409 DAY_CLOSED": 692
+    },
+    "landedBeforeClose": 308,
+    "onOtherDays": 0,
+    "report": "1540000.00",
+    "rows": "1540000.00",
+    "closedAt": "2026-11-12T19:00:00.000Z"
+  },
+  "races": [
+    {
+      "run": 1,
+      "race": "two closes",
+      "answers": [
+        409,
+        200
+      ]
+    },
+    {
+      "run": 1,
+      "race": "close and payment",
+      "sale": 200,
+      "report": "12000.00",
+      "rows": "12000.00"
+    },
+    {
+      "run": 1,
+      "race": "by itself and by hand",
+      "closedHow": "BY_ITSELF",
+      "press": 409
+    },
+    {
+      "run": 2,
+      "race": "two closes",
+      "answers": [
+        200,
+        409
+      ]
+    },
+    {
+      "run": 2,
+      "race": "close and payment",
+      "sale": 409,
+      "report": "0.00",
+      "rows": "0.00"
+    },
+    {
+      "run": 2,
+      "race": "by itself and by hand",
+      "closedHow": "BY_ITSELF",
+      "press": 409
+    },
+    {
+      "run": 3,
+      "race": "two closes",
+      "answers": [
+        200,
+        409
+      ]
+    },
+    {
+      "run": 3,
+      "race": "close and payment",
+      "sale": 200,
+      "report": "12000.00",
+      "rows": "12000.00"
+    },
+    {
+      "run": 3,
+      "race": "by itself and by hand",
+      "closedHow": "BY_ITSELF",
+      "press": 409
+    }
+  ],
+  "lines": {
+    "seen": [
+      {
+        "kind": "OPEN_TABLE",
+        "seen": true
+      },
+      {
+        "kind": "UNSENT_LINE",
+        "seen": true
+      },
+      {
+        "kind": "TILL_NOT_COUNTED",
+        "seen": true
+      },
+      {
+        "kind": "PAYMENT_PENDING",
+        "seen": true
+      },
+      {
+        "kind": "REQUEST_ON_ITS_WAY",
+        "seen": true
+      },
+      {
+        "kind": "ASK_WAITING",
+        "seen": true
+      },
+      {
+        "kind": "ACTED_ALONE",
+        "seen": true
+      },
+      {
+        "kind": "ON_SHIFT",
+        "seen": true
+      },
+      {
+        "kind": "PAPER_NOT_CHECKED",
+        "seen": true
+      },
+      {
+        "kind": "HOUSE_NOT_READ",
+        "seen": true
+      },
+      {
+        "kind": "PAPER_NOT_IN",
+        "seen": true
+      }
+    ],
+    "sample": [
+      {
+        "kind": "OPEN_TABLE",
+        "blocks": true,
+        "person": "Amina",
+        "page": "/waiter/orders/cmycbu3t6042id0udsbywp6e9",
+        "waysOut": [
+          "Take payment",
+          "POST /api/pos/orders/:id/carry-over",
+          "POST /api/days/:day/carry-all",
+          "POST /api/pos/orders/:id/walk-out (manager)"
+        ]
+      },
+      {
+        "kind": "UNSENT_LINE",
+        "blocks": true,
+        "person": "Amina",
+        "page": "/waiter/orders/cmycbu3t6042id0udsbywp6e9",
+        "waysOut": [
+          "POST /api/pos/orders/:id/send",
+          "DELETE /api/pos/orders/:id/items/:itemId"
+        ]
+      },
+      {
+        "kind": "OPEN_TABLE",
+        "blocks": true,
+        "person": "Amina",
+        "page": "/waiter/orders/cmycbu3up0431d0udvk5z2bim",
+        "waysOut": [
+          "Take payment",
+          "POST /api/pos/orders/:id/carry-over",
+          "POST /api/days/:day/carry-all",
+          "POST /api/pos/orders/:id/walk-out (manager)"
+        ]
+      },
+      {
+        "kind": "TILL_NOT_COUNTED",
+        "blocks": true,
+        "person": "Mercy",
+        "page": "/cashier/till?till=cmycbu3ue042sd0udpk0mok76",
+        "waysOut": [
+          "POST /api/tills/:id/reconcile",
+          "Answer its request for approval"
+        ]
+      },
+      {
+        "kind": "PAYMENT_PENDING",
+        "blocks": true,
+        "person": "Mercy",
+        "page": "/cashier/payments?payment=cmycbu3wk043jd0ud5dpuqejq",
+        "waysOut": [
+          "POST /api/payments/:id/confirm-pending (reference)",
+          "POST /api/payments/:id/change-method"
+        ]
+      },
+      {
+        "kind": "REQUEST_ON_ITS_WAY",
+        "blocks": true,
+        "person": "Grace",
+        "page": "/store/receive?request=cmycbu3wp043ld0udt6dcwqnc",
+        "waysOut": [
+          "POST /api/store-requests/:id/receive",
+          "POST /api/store-requests/:id/not-arrived"
+        ]
+      },
+      {
+        "kind": "ACTED_ALONE",
+        "blocks": false,
+        "person": "Mercy",
+        "page": "/owner/alerts?ask=cmycbu3ws043nd0udk77hbr9s",
+        "waysOut": [
+          "POST /api/approval-requests/:id/check"
+        ]
+      },
+      {
+        "kind": "ASK_WAITING",
+        "blocks": false,
+        "person": "Amina",
+        "page": "/supervisor/approvals?ask=cmycbu3wq043md0udtqzrwbzo",
+        "waysOut": [
+          "POST /api/approval-requests/:id/decide",
+          "Withdraw it"
+        ]
+      },
+      {
+        "kind": "ON_SHIFT",
+        "blocks": false,
+        "person": "Amina",
+        "page": "/supervisor/team?person=cmycbu3rb0416d0ud4lbzj6g7",
+        "waysOut": [
+          "POST /api/shifts/:id/close"
+        ]
+      },
+      {
+        "kind": "ON_SHIFT",
+        "blocks": false,
+        "person": "Mercy",
+        "page": "/supervisor/team?person=cmycbu3ro041jd0udpxjmwqsk",
+        "waysOut": [
+          "POST /api/shifts/:id/close"
+        ]
+      },
+      {
+        "kind": "ON_SHIFT",
+        "blocks": false,
+        "person": "Grace",
+        "page": "/supervisor/team?person=cmycbu3qw040td0udhkb8bckn",
+        "waysOut": [
+          "POST /api/shifts/:id/close"
+        ]
+      },
+      {
+        "kind": "PAPER_NOT_IN",
+        "blocks": false,
+        "person": "Grace",
+        "page": "/supervisor/handed-in?form=SR",
+        "waysOut": [
+          "POST /api/handed-in (form SR)"
+        ]
+      },
+      {
+        "kind": "PAPER_NOT_CHECKED",
+        "blocks": false,
+        "person": null,
+        "page": "/handed-in/cmycbu40i044jd0udk8x2kbzp",
+        "waysOut": [
+          "POST /api/handed-in/:id/accept",
+          "POST /api/handed-in/:id/send-back"
+        ]
+      },
+      {
+        "kind": "HOUSE_NOT_READ",
+        "blocks": false,
+        "person": null,
+        "page": "/manager/overview/close?read=CARD",
+        "waysOut": [
+          "POST /api/days/:day/reads"
+        ]
+      }
+    ]
+  },
+  "forced": {
+    "left": 14,
+    "followUps": 14,
+    "second": "the supervisor, by PIN"
+  },
+  "laws": {
+    "one": "OWN_PAPER",
+    "three": {
+      "api": "COUNT_NEVER_REPLACED",
+      "sql": "\nInvalid `prisma.$executeRaw()` invocation:\n\n\nRaw query failed. Code: `23514`. Message: `ERROR: T21A law 2: a paper that"
+    },
+    "four": {
+      "accepted": "ACCEPTED, follow-up open",
+      "settled": "SETTLED"
+    },
+    "two": {
+      "signature": "\nInvalid `prisma.$executeRaw()` invocation:\n\n\nRaw query failed. Code: `23514`. Message: `ERROR: T21A: day_signatures is ",
+      "report": "\nInvalid `prisma.$executeRaw()` invocation:\n\n\nRaw query failed. Code: `23514`. Message: `ERROR: T21A: version 1 of the r",
+      "closerSigns": "CLOSER_SIGNS"
+    }
+  },
+  "versions": {
+    "line": "as closed, now, 3 late entries",
+    "v1Identical": true,
+    "versions": [
+      {
+        "version": 1,
+        "why": "CLOSE",
+        "paidTotal": "30000.00"
+      },
+      {
+        "version": 2,
+        "why": "LATE",
+        "paidTotal": "45000.00"
+      },
+      {
+        "version": 3,
+        "why": "LATE",
+        "paidTotal": "60000.00"
+      },
+      {
+        "version": 4,
+        "why": "LATE",
+        "paidTotal": "75000.00"
+      }
+    ],
+    "keptDays": []
+  }
+}

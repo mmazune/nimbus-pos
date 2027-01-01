@@ -29,6 +29,9 @@ describe('EmployeeCredentialResetService', () => {
       findMany: jest.fn().mockResolvedValue([{ role: { jobRole: 'OWNER', rolePermissions: [] } }]),
     },
     rolePermission: { findMany: jest.fn().mockResolvedValue([]) },
+    // T21A 0b: covers-target reads the business's own roles and the extras given too.
+    role: { findMany: jest.fn().mockResolvedValue([]) },
+    personGrant: { findMany: jest.fn().mockResolvedValue([]) },
     membership: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const mockPasswordLifecycle = {

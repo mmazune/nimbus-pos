@@ -231,7 +231,8 @@ describe('A day that will not close', () => {
     const refused = await http().post('/api/day-close').set(asB(ppl.manager.token)).send({});
     expect([refused.status, refused.body.code]).toEqual([409, 'LOOSE_ENDS']);
     expect(refused.body.looseEnds).toHaveLength(3);
-    expect(await w.prisma.businessDay.count({ where: { branchId: B } })).toBe(0);
+    // T21A: the day has its row from its first act; a refused close leaves it not closed.
+    expect(await w.prisma.businessDay.count({ where: { branchId: B, status: { in: ['CLOSED', 'SIGNED'] } } })).toBe(0);
   });
 
   it('each is cleared its own way: a walk-out with a reason, the till counted, the request received', async () => {

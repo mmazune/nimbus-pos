@@ -55,6 +55,7 @@ const OUTSIDE = [
   { path: 'apps/api/src/modules/alerts/source-signal.service.ts', why: 'stock remaining for a low-stock alert: a count, not money' },
   { path: 'apps/api/src/modules/menu/menu-workspace.service.ts', why: "units sold per item to rank the menu workspace: a count, not money" },
   { path: 'apps/api/src/modules/events/events.service.ts', why: 'seats of an event: a count, not money' },
+  { path: 'apps/api/src/modules/day-close/days.service.ts', why: 'T21A part 8 (D19): what the system holds by MTN and by Airtel for one day, set beside the house read after it is taken blind; the register keeps no per-network figure' },
   { path: 'apps/api/src/modules/hms-integration/hms-integration.service.ts', why: "a sales feed for the hotel's system, outside the app; moved when the HMS link is rebuilt (not a page of part 6)" },
 ];
 
@@ -188,11 +189,64 @@ for (const p of files) {
 }
 for (const a of TIMER_ALLOW) if (!used.has(a)) fail(`stale timer allow entry: ${a.path} (${a.has})`);
 
+// 3. T21A part 2: nobody works the day out from the clock. The day is asked of the house
+// (`dayHere` in apps/api/src/common/day/, V3-66: the night belongs to its day until the last
+// drawer is counted). A line outside common/day that reads a day off a clock (businessDayOf,
+// tradingDayOf, sameBusinessDay, clockDay) carries `day-from-clock: <why>` on it or on one of the
+// three lines above it: a reader's window of "today", the clock's own jobs, a fallback for rows
+// from before T21A. Anything else fails.
+const DAY_FROM_CLOCK = /(?<![\w.])(?:businessDayOf|tradingDayOf|sameBusinessDay|clockDay)\s*\(/;
+// Files allowed to read a day off the clock, each with how many such calls it holds (one more
+// fails, one fewer fails as stale) and why none of them decides which day an act belongs to.
+const DAY_ALLOW = [
+  { path: 'apps/api/src/common/money/bill-store.ts', calls: 4, why: "tradingDayOf itself; the organisation's first day; a bill's VAT date from its own stored day, the clock only for rows from before T21A" },
+  { path: 'apps/api/src/measures/day-totals.service.ts', calls: 1, why: "the register: a reader's window, 'today' as a range asked of stored days" },
+  { path: 'apps/api/src/measures/registers.service.ts', calls: 1, why: "the register: a reader's window of stored days" },
+  { path: 'apps/api/src/measures/measures.service.ts', calls: 5, why: "the register: a reader's window of stored days (today, this week, this month)" },
+  { path: 'apps/api/src/measures/measures-compare.service.ts', calls: 1, why: "the register's comparisons: a reader's window of stored days" },
+  { path: 'apps/api/src/modules/approval-requests/business-day.ts', calls: 1, why: 'sameBusinessDay itself, kept for rows written before T21A that carry no day' },
+  { path: 'apps/api/src/modules/day-close/days.service.ts', calls: 4, why: "the day's own door: the clock's day is the floor the next day opens at (V3-66), never an act's day" },
+  { path: 'apps/api/src/modules/day-close/past-days.service.ts', calls: 1, why: "the day's own door: which days are past, asked against the clock's floor" },
+  { path: 'apps/api/src/modules/jobs/job-runner.ts', calls: 2, why: "the clock's own jobs: when a job is due is the clock's question" },
+  { path: 'apps/api/src/modules/refunds/refunds.service.ts', calls: 1, why: 'the same-day rule for a payment written before T21A, which carries no day' },
+  { path: 'apps/api/src/modules/stock/report-book.service.ts', calls: 1, why: "the report book: a reader's window of stored days" },
+];
+const dayLines = [];
+const dayCount = new Map();
+let dayHits = 0;
+for (const p of files) {
+  const f = rel(p);
+  if (f.startsWith('apps/api/src/common/day/')) continue;
+  const lines = readFileSync(p, 'utf8').split('\n');
+  lines.forEach((line, i) => {
+    if (/^\s*(\*|\/\*|\/\/)/.test(line)) return;
+    const code = line.replace(/\/\/.*$/, '');
+    if (!DAY_FROM_CLOCK.test(code) || /\bfunction\s+(?:businessDayOf|tradingDayOf|sameBusinessDay|clockDay)\b/.test(code)) return;
+    dayHits++;
+    if (DAY_ALLOW.some((a) => a.path === f)) {
+      dayCount.set(f, (dayCount.get(f) ?? 0) + 1);
+      return;
+    }
+    const near = [line, lines[i - 1], lines[i - 2], lines[i - 3]].filter((x) => x != null);
+    const why = near.map((x) => x.match(/day-from-clock:\s*(.+?)\s*(?:\*\/)?$/)).find(Boolean);
+    if (why) dayLines.push(`${f}:${i + 1} ${why[1].trim()}`);
+    else fail(`${f}:${i + 1} works the day out from the clock; ask dayHere (common/day) or say why with day-from-clock: ${line.trim()}`);
+  });
+}
+for (const a of DAY_ALLOW) {
+  const n = dayCount.get(a.path) ?? 0;
+  if (n !== a.calls) fail(`day-from-clock allow entry ${a.path}: ${n} calls, the entry says ${a.calls} (a new call needs a reason; a gone one makes the entry stale)`);
+  else dayLines.push(`${a.path} (${n}) ${a.why}`);
+}
+if (dayHits === 0) fail('0 clock-day calls found: the day rule looks at nothing');
+
 console.log(
-  `check:register: ${scanned} page files, ${exempt.length} lines exempt with a reason; ` +
+  `check:register: ${dayHits} clock-day calls outside common/day, ${dayLines.length} with a reason (day-from-clock); ` +
+    `${scanned} page files, ${exempt.length} lines exempt with a reason; ` +
     `${outsideFiles} other files that aggregate, ${outsideUsed.size} named with a reason; ` +
     `${files.length} API files, ${timers} timers, ${used.size} allowed with a reason`,
 );
 for (const e of exempt) console.log(`  exempt ${e}`);
+for (const d of dayLines) console.log(`  day-from-clock ${d}`);
 for (const o of OUTSIDE) console.log(`  outside ${o.path}: ${o.why}`);
 if (failed) process.exit(1);

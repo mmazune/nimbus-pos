@@ -1,0 +1,28 @@
+qrun: `db-migrate-deploy` is a small check (usually 4s): fast lane, starting at once.
+loadmaster: #25132 `db-migrate-deploy` started
+
+> nimbus-pos@0.0.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-t21a
+> pnpm --filter @nimbus-pos/db db:migrate:deploy
+
+
+> @nimbus-pos/db@0.1.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-t21a/packages/db
+> prisma migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "nimbus_event_t21a_oldclosed", schema "public" at "127.0.0.1:55432"
+
+108 migrations found in prisma/migrations
+
+Applying migration `20270102090000_t21a_days`
+Applying migration `20270102100000_t21a_change_lines`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20270102090000_t21a_days/
+    └─ migration.sql
+  └─ 20270102100000_t21a_change_lines/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+loadmaster: #25132 `db-migrate-deploy` passed in 1.2s (exit 0)

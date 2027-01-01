@@ -1,3 +1,4 @@
+jest.mock('../tills/drawer-lock', () => ({ drawerLockShared: jest.fn(), drawerLockExclusive: jest.fn() }));
 import { Test, TestingModule } from '@nestjs/testing';
 import { PaymentsService } from './payments.service';
 import { PrismaService } from '../../common/prisma';
@@ -9,7 +10,8 @@ import { NotFoundException, ConflictException, BadRequestException } from '@nest
 // The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
-  assertDayOpen: jest.fn().mockResolvedValue(undefined),
+  assertDayOpen: jest.fn().mockResolvedValue({ id: 'bd-1', day: '2026-12-26', number: 1, status: 'OPEN' }),
+  drawerLockShared: jest.fn(),
   lockDayExclusive: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../../common/pay/payment-guards', () => ({
@@ -67,6 +69,8 @@ describe('PaymentsService', () => {
         updateMany: jest.fn(),
       },
       reservationEvent: { create: jest.fn() },
+      // T21A: the cashier's own till, when they hold one (none here: every drawer's, as before)
+      tillSession: { findMany: jest.fn().mockResolvedValue([]) },
       auditLog: { create: jest.fn().mockResolvedValue({}) },
       $queryRaw: jest.fn().mockResolvedValue([]),
       // T16A: the close door's claim is one raw UPDATE answering the rows it closed

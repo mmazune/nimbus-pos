@@ -15,6 +15,18 @@ export interface CodeCheck {
 
 export const CODE_CHECKS: CodeCheck[] = [
   {
+    key: 'pos:day:force-close',
+    file: 'apps/api/src/modules/day-close/days.service.ts',
+    needle: "how === 'FORCED' ? ['pos:day:force-close']",
+    what: 'T21A part 4: a forced close, with a second name by PIN and a why; each line left becomes a follow-up',
+  },
+  {
+    key: 'pos:period:offline:accept-late',
+    file: 'apps/api/src/modules/day-close/past-days.service.ts',
+    needle: "LATE: 'pos:period:offline:accept-late'",
+    what: 'T21A part 6: the second person who lets a late sale (an offline device) into a closed day',
+  },
+  {
     key: 'pos:perm:person:grant',
     file: 'apps/api/src/modules/rights/grants.service.ts',
     needle: "GRANT_KEY = 'pos:perm:person:grant'",

@@ -393,7 +393,7 @@ export class DaysService implements OnModuleInit {
     byId: string | null,
     secondId: string | null,
     why: string | null,
-    now = clock.now(),
+    nowIn?: Date,
   ) {
     const E = await endsHourHere(this.prisma, ctx.organizationId);
     const start = dayStartsAt(day, E);
@@ -405,6 +405,8 @@ export class DaysService implements OnModuleInit {
         // this waits for those in flight and holds new ones back; nothing lands between the read
         // of what is left and the closed day.
         await lockDayExclusive(tx, ctx.branchId);
+        // The close's moment is read under the lock: every write that landed before it is before it.
+        const now = nowIn ?? clock.now();
         let d = await this.row(tx, ctx, day);
         if (d && (IS_CLOSED as string[]).includes(d.status)) {
           throw new ConflictException({
@@ -846,6 +848,16 @@ export class DaysService implements OnModuleInit {
     const d = await this.row(tx, ctx, day);
     if (!d || d.status !== 'CLOSED') throw new ConflictException({ code: 'NOT_CLOSED', message: `${day} is not closed` });
     const E = await endsHourHere(tx, ctx.organizationId);
+    // T17: only the day that changed is built again, and before its figures are read: the register
+    // answers a closed day from its kept build, so a version read first would show the entry
+    // before. A figure that moved is told to the owner and the accountant (T17-D24).
+    const lastBuilt = await tx.dayTotalBuild.findFirst({
+      where: { branchId: ctx.branchId, businessDay: day },
+      orderBy: { builtAt: 'desc' },
+      select: { builtAt: true },
+    });
+    if (lastBuilt) await this.totals.rebuildLate(tx, ctx.organizationId, ctx.branchId, day, lastBuilt.builtAt);
+    else await this.totals.build(tx, ctx.organizationId, ctx.branchId, day, 'LATE');
     const report = await this.reports.dayFigures(
       ctx,
       { from: day, to: day, start: dayStartsAt(day, E), end: dayStartsAt(dayAfter(day), E) },
@@ -868,8 +880,6 @@ export class DaysService implements OnModuleInit {
       },
     });
     await tx.businessDay.update({ where: { id: d.id }, data: { reportVersion: version, lateCount } });
-    // T17: only the day that changed is built again.
-    await this.totals.build(tx, ctx.organizationId, ctx.branchId, day, 'LATE');
     return { version, lateCount };
   }
 

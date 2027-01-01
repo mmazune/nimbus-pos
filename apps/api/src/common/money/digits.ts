@@ -9,7 +9,7 @@ import * as bcrypt from 'bcrypt';
 import { PinRefusal, underPinTries } from '../pin/pin-on-device';
 import { rightsHere } from '../auth/rights-here';
 import { pinOwner } from '../auth/pin-lookup';
-import { tradingDayOf } from './bill-store';
+import { dayHere } from '../day/day-here';
 
 const Decimal = Prisma.Decimal;
 type Decimal = Prisma.Decimal;
@@ -110,7 +110,8 @@ export interface DigitsIn {
 
 /** Who used these digits today, and for what. */
 export async function digitsUsedToday(db: Db, ctx: Ctx, kind: DigitKind, last4: string) {
-  const day = await tradingDayOf(db, ctx.organizationId);
+  // T21A part 2: the digits of the day the house is in (the night runs to its last count).
+  const day = (await dayHere(db, ctx, { open: false })).day;
   return db.digitClaim.findMany({
     where: { branchId: ctx.branchId, tradingDay: day, kind, last4 },
     orderBy: { claimNo: 'asc' },
@@ -124,7 +125,8 @@ export async function digitsUsedToday(db: Db, ctx: Ctx, kind: DigitKind, last4: 
  * used them and for what. Runs inside the payment's transaction, so a refusal writes nothing.
  */
 export async function claimDigits(db: Db, ctx: Ctx, d: DigitsIn) {
-  const day = await tradingDayOf(db, ctx.organizationId);
+  // T21A part 2: the digits of the day the house is in (the night runs to its last count).
+  const day = (await dayHere(db, ctx, { open: false })).day;
   const before = await db.digitClaim.findMany({
     where: { branchId: ctx.branchId, tradingDay: day, kind: d.kind, last4: d.last4 },
     orderBy: { claimNo: 'desc' },

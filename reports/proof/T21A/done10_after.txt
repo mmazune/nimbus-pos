@@ -1,0 +1,16 @@
+== democopy after
+business days by state | -
+closed days (closed_at set) that are not CLOSED or SIGNED | 0
+closed days with a version 1 of their report | 0
+users with a PIN lookup (unchanged column) | 21
+md5 of (user, lookup) pairs (unchanged column) | b7358d30b83bcba58b26306bc8026451
+person_pins rows carrying that same lookup | 0
+users with a PIN and no person_pins row | 21
+== oldclosed after
+business days by state | CLOSED=20
+closed days (closed_at set) that are not CLOSED or SIGNED | 0
+closed days with a version 1 of their report | 20
+users with a PIN lookup (unchanged column) | 28
+md5 of (user, lookup) pairs (unchanged column) | a15da2050264e4f1497809d29e101f3b
+person_pins rows carrying that same lookup | 27
+users with a PIN and no person_pins row | 1

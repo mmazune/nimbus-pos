@@ -1,0 +1,10 @@
+== democopy before
+users with a PIN lookup | 21
+business days | 0
+business days closed (closed_at set) | 0
+md5 of (user, lookup) pairs | b7358d30b83bcba58b26306bc8026451
+== oldclosed before
+users with a PIN lookup | 28
+business days | 20
+business days closed (closed_at set) | 20
+md5 of (user, lookup) pairs | a15da2050264e4f1497809d29e101f3b

@@ -9,7 +9,8 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { assertDayOpen } from '../../common/day/day-open';
-import { endsHourOf, recalcBill, tradingDayOf } from '../../common/money/bill-store';
+import { dayHere } from '../../common/day/day-here';
+import { endsHourOf, recalcBill } from '../../common/money/bill-store';
 import { shareByValue } from '../../common/money/bill';
 import { SOLD_BILL } from '../../measures/sources';
 import {
@@ -75,7 +76,7 @@ export class MoneyCaptureService {
 
   /** Today's windows, each with every bill taken "not seen" in it. */
   async listSlow(ctx: Ctx) {
-    const day = await tradingDayOf(this.prisma as unknown as Prisma.TransactionClient, ctx.organizationId);
+    const day = (await dayHere(this.prisma as unknown as Prisma.TransactionClient, ctx, { open: false })).day;
     const since = new Date(Date.now() - 36 * 3600_000);
     const windows = await this.prisma.slowMessageWindow.findMany({
       where: { branchId: ctx.branchId, openedAt: { gte: since } },
@@ -285,7 +286,7 @@ export class MoneyCaptureService {
   async dayTax(ctx: Ctx, day?: string) {
     const d = day && /^\d{4}-\d{2}-\d{2}$/.test(day)
       ? day
-      : await tradingDayOf(this.prisma as unknown as Prisma.TransactionClient, ctx.organizationId);
+      : (await dayHere(this.prisma as unknown as Prisma.TransactionClient, ctx, { open: false })).day;
     const sold = await this.prisma.$queryRaw<
       { treatment: string | null; rate: string | null; gross: string; tax: string; owed: string; lines: bigint }[]
     >`

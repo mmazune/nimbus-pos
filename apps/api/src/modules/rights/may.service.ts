@@ -5,8 +5,7 @@ import { rightsHere } from '../../common/auth/rights-here';
 import { bestLevel } from '../../common/auth/levels';
 import { LimitCode, defaults } from '../../common/auth/limits';
 import { onShift, tillHeld } from '../../common/auth/on-shift';
-import { businessDayOf } from '../approval-requests/business-day';
-import { clock } from '../../common/clock';
+import { dayHere } from '../../common/day/day-here';
 import { Refused } from './grants.service';
 
 type Ctx = { organizationId: string; branchId: string };
@@ -66,7 +65,8 @@ export class MayService {
     const amount = new Decimal(q.amount);
     const s = await this.prisma.orgSettings.findUnique({ where: { orgId: ctx.organizationId } });
     const limit = new Decimal(((s as any)?.[SETTING[ask.limit]] ?? defaults[ask.limit]).toString());
-    const day = businessDayOf(clock.now(), s?.businessDayEndsHour ?? 5);
+    // T21A 0d: the same evening the limit itself counts in (limits.ts asks the day the same way).
+    const day = (await this.prisma.$transaction((tx) => dayHere(tx, ctx, { userId, open: false }))).day;
     const [row] = await this.prisma.$queryRaw<{ s: string }[]>`
       SELECT COALESCE(sum(amount), 0)::text AS s FROM limit_uses
        WHERE branch_id = ${ctx.branchId} AND user_id = ${userId} AND code = ${ask.limit} AND business_day = ${day}`;

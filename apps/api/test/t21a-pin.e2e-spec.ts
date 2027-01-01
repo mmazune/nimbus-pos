@@ -2,6 +2,8 @@
 // second house, it works in both; a clash inside one branch is refused without saying whose; the
 // same digits may be another person's in another branch. With it the person signs in, answers
 // and takes over a till in both. Fictional cast only; PINs are made here and never written.
+import * as crypto from 'crypto';
+import * as bcrypt from 'bcrypt';
 import { bootWorld, T2World } from './support/t2-helpers';
 import { freshVenue, openShifts, orderWith, P, Venue } from './support/t13-helpers';
 
@@ -124,4 +126,27 @@ it('a clash inside one branch is refused without saying whose; the same digits a
   const inB = await signIn(b, one.digits);
   expect([inA.status, inA.body.user?.id]).toEqual([201, p1.userId]);
   expect([inB.status, inB.body.user?.id]).toEqual([201, p3.userId]);
+});
+
+// Done-when 3 (the demo PINs still work): a PIN written the way the demo venue's loader writes it
+// (packages/db/demo-venue/load.ts:57 and :227: the old one-branch lookup on the person, a bcrypt
+// hash, no set-up link, no person_pins row) signs in through the real route after T21A, and that
+// first sign-in carries it to the person's other branch (D15).
+it('a PIN written as the demo venue writes it, before T21A, still signs in, and is carried to the other house', async () => {
+  const p = await a.person('Waiter', 'Lydia');
+  const sup = await w.prisma.role.findFirstOrThrow({ where: { name: 'Waiter', orgId: null } });
+  await w.prisma.membership.create({ data: { userId: p.userId, organizationId: w.orgId, branchId: b.B, roleId: sup.id } });
+  const digits = fresh(6).slice(0, 6);
+  const pepper = process.env.QUICK_PIN_PEPPER ?? 'nimbus-dev-pin-pepper';
+  const lookup = crypto.createHmac('sha256', pepper).update(`${a.B}:${digits}`).digest('hex');
+  await w.prisma.user.update({
+    where: { id: p.userId },
+    data: { quickPinHash: await bcrypt.hash(digits, 10), pinLookupHash: lookup, quickPinEnabled: true, pinLength: 6, pinTier: 'LOW_6' } as any,
+  });
+  expect(await w.prisma.personPin.count({ where: { userId: p.userId } })).toBe(0);
+  const inA = await signIn(a, digits);
+  expect([inA.status, inA.body.user?.id]).toEqual([201, p.userId]);
+  // Carried by that sign-in: the same digits now open the second house too.
+  const inB = await signIn(b, digits);
+  expect([inB.status, inB.body.user?.id]).toEqual([201, p.userId]);
 });

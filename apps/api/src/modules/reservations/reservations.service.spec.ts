@@ -7,7 +7,8 @@ import { NotFoundException, ConflictException, BadRequestException } from '@nest
 // The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
-  assertDayOpen: jest.fn().mockResolvedValue(undefined),
+  assertDayOpen: jest.fn().mockResolvedValue({ id: 'bd-1', day: '2026-12-26', number: 1, status: 'OPEN' }),
+  drawerLockShared: jest.fn(),
   lockDayExclusive: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../../common/pay/payment-guards', () => ({

@@ -14,6 +14,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { refundShares } from '../../common/money/refund-shares';
+import { clock } from '../../common/clock';
 import { dayHere } from '../../common/day/day-here';
 import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto } from './dto';
 import { ApprovalRequestsService, ANSWER_MANAGER_KEY, sameBusinessDay } from '../approval-requests';
@@ -155,7 +156,13 @@ export class RefundsService implements OnModuleInit {
     // The bill's day is the day this payment was taken (orders carry no close time).
     const closedAt = payment.createdAt;
     const isManager = permissions.includes(ANSWER_MANAGER_KEY);
-    const sameDay = sameBusinessDay(closedAt, new Date(), endsHour);
+    // T21A part 2: "the same day" is the day the payment belongs to and the day asked of the
+    // house now (V3-66: the night runs until its last drawer is counted), not the clock's.
+    const todayHere = (
+      await this.prisma.$transaction((tx) => dayHere(tx, ctx, { userId, open: false }))
+    ).day;
+    const paidOn = payment.tradingDay ?? null;
+    const sameDay = paidOn ? paidOn === todayHere : sameBusinessDay(closedAt, clock.now(), endsHour);
     const autoApprove = isManager || sameDay;
     // J1 (RF S16 strict, D8): a mobile-money refund is given back only when the network's
     // reference for the send is typed. Agreed without one, it waits (PENDING, approvedById set).
