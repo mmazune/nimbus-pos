@@ -118,7 +118,7 @@ export function StageFloor({ counts, chosen, onChoose, jumps = [], sections, non
                   aria-current={on ? "true" : undefined}
                   onClick={() => jump(j.key)}
                   className={[
-                    "min-h-kit-stage-jump min-w-kit-target flex-1 whitespace-nowrap rounded-kit-stage-jump-button px-kit-6 text-kit-stage-jump",
+                    "min-h-kit-stage-jump min-w-max flex-1 whitespace-nowrap rounded-kit-stage-jump-button px-kit-6 text-kit-stage-jump",
                     on ? "bg-kit-stage-ink text-kit-wait-ink" : "text-kit-stage-ink-3",
                     FOCUS,
                     TAP,

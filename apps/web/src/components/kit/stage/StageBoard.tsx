@@ -1,3 +1,5 @@
+import { useLayoutEffect, useState } from "react";
+
 import { LANES, byCooking, type Lane } from "@/lib/late";
 import { useBox } from "@/lib/use-box";
 import { en } from "@/words/en";
@@ -106,37 +108,65 @@ export function StageBoard({ tickets, mode = "screen", largePerColumn = 1, small
               <span className={["ml-auto tabular-nums", wall ? "rounded-kit-stage-wall-count bg-kit-stage-wall-count px-kit-5 text-kit-stage-wall-count" : "rounded-kit-stage-count bg-kit-stage-count px-kit-7 text-kit-stage-lane-count"].join(" ")}>{l.list.length}</span>
             </h3>
             <div className="grid min-h-0 flex-1 gap-kit-12" style={{ gridTemplateColumns: `repeat(${c}, minmax(0, 1fr))` }}>
-              {columns.map((col, ci) => {
-                const large = wall ? col.slice(0, largePerColumn) : col;
-                const small = wall ? col.slice(largePerColumn, largePerColumn + smallPerColumn) : [];
-                const rest = wall ? col.slice(largePerColumn + smallPerColumn) : [];
-                return (
+              {columns.map((col, ci) =>
+                wall ? (
+                  <WallColumn key={ci} col={col} largePerColumn={largePerColumn} smallPerColumn={smallPerColumn} chosenId={chosenId} onPress={onPress} />
+                ) : (
                   <div key={ci} className="flex min-h-0 min-w-0 flex-col gap-kit-10">
-                    {large.map(({ id, waitedMin: _w, ...t }) => (
-                      <StageTicket key={id} {...t} size={wall ? "wall" : "large"} chosen={chosenId === id} dimmed={Boolean(chosenId) && chosenId !== id} onPress={onPress ? () => onPress(id) : undefined} onReady={!wall && onReady ? () => onReady(id) : undefined} />
+                    {col.map(({ id, waitedMin: _w, ...t }) => (
+                      <StageTicket key={id} {...t} size="large" chosen={chosenId === id} dimmed={Boolean(chosenId) && chosenId !== id} onPress={onPress ? () => onPress(id) : undefined} onReady={onReady ? () => onReady(id) : undefined} />
                     ))}
-                    {small.map(({ id, waitedMin: _w, ...t }) => (
-                      <StageTicket key={id} {...t} size="small" chosen={chosenId === id} dimmed={Boolean(chosenId) && chosenId !== id} onPress={onPress ? () => onPress(id) : undefined} />
-                    ))}
-                    {rest.length ? (
-                      <div data-kit-part="stage-rest" className="rounded-kit-stage-wall-ticket bg-kit-stage-raised p-kit-8 text-kit-stage-ink">
-                        <b className="text-kit-stage-head">{en.ticket.more(rest.length)}</b>
-                        <div className="mt-kit-4 grid grid-cols-kit-pad gap-kit-4">
-                          {rest.map((t) => (
-                            <span key={t.id} className={["rounded-kit-stage-count px-kit-6 text-center text-kit-stage-head", HEAD[t.lane === "first" ? "late" : (t.lane as "late")]].join(" ")}>
-                              {t.name}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
                   </div>
-                );
-              })}
+                ),
+              )}
             </div>
           </section>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * One column of a wall. It shows `largePerColumn` large tickets, then `smallPerColumn` small ones,
+ * then the names of the rest; when that does not fit the column's height (larger letters, a long
+ * ticket), it moves one more ticket down a step, measured on the rendered column, until it fits.
+ */
+function WallColumn({ col, largePerColumn, smallPerColumn, chosenId, onPress }: { col: BoardTicket[]; largePerColumn: number; smallPerColumn: number; chosenId?: string; onPress?: (id: string) => void }) {
+  const [ref, box] = useBox<HTMLDivElement>();
+  // The counts are kept for one set of tickets in one height; anything new starts again from the top.
+  const sig = `${col.map((t) => t.id).join(",")}|${box.height}|${largePerColumn}|${smallPerColumn}`;
+  const [kept, setFit] = useState({ sig, lg: largePerColumn, sm: smallPerColumn });
+  const fit = kept.sig === sig ? kept : { sig, lg: largePerColumn, sm: smallPerColumn };
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || el.scrollHeight <= el.clientHeight + 1) return;
+    if (fit.sm > 0) setFit({ sig, lg: fit.lg, sm: fit.sm - 1 });
+    else if (fit.lg > 0) setFit({ sig, lg: fit.lg - 1, sm: 0 });
+  });
+  const large = col.slice(0, fit.lg);
+  const small = col.slice(fit.lg, fit.lg + fit.sm);
+  const rest = col.slice(fit.lg + fit.sm);
+  return (
+    <div ref={ref} className="flex min-h-0 min-w-0 flex-col gap-kit-10">
+      {large.map(({ id, waitedMin: _w, ...t }) => (
+        <StageTicket key={id} {...t} size="wall" chosen={chosenId === id} dimmed={Boolean(chosenId) && chosenId !== id} onPress={onPress ? () => onPress(id) : undefined} />
+      ))}
+      {small.map(({ id, waitedMin: _w, ...t }) => (
+        <StageTicket key={id} {...t} size="small" chosen={chosenId === id} dimmed={Boolean(chosenId) && chosenId !== id} onPress={onPress ? () => onPress(id) : undefined} />
+      ))}
+      {rest.length ? (
+        <div data-kit-part="stage-rest" className="rounded-kit-stage-wall-ticket bg-kit-stage-raised p-kit-8 text-kit-stage-ink">
+          <b className="text-kit-stage-head">{en.ticket.more(rest.length)}</b>
+          <div className="mt-kit-4 grid grid-cols-kit-pad gap-kit-4">
+            {rest.map((t) => (
+              <span key={t.id} className={["rounded-kit-stage-count px-kit-6 text-center text-kit-stage-head", HEAD[t.lane === "first" ? "late" : (t.lane as "late")]].join(" ")}>
+                {t.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

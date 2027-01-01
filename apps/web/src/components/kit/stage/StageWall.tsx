@@ -1,4 +1,4 @@
-import { useBox } from "@/lib/use-box";
+import { useBox, useFitCount } from "@/lib/use-box";
 import { en } from "@/words/en";
 
 import { KitIcon } from "../KitIcon";
@@ -56,6 +56,7 @@ export function StageWall(props: StageWallProps) {
 }
 
 function WallLayout({ place, clock, alive = true, tickets, ready, served, typed, says, tone = "plain", onKey, chosenId, toMake, soldOut = [], onlyLeft = [] }: StageWallProps) {
+  const [readyRef, readyShown] = useFitCount<HTMLElement>(ready.length, ready.map((r) => r.id).join(","));
   return (
     <div data-kit-part="stage-wall" className="flex h-full min-h-0 flex-col bg-kit-stage-wall font-kit text-kit-stage-ink">
       <div className="grid min-h-0 flex-1 grid-cols-kit-wall">
@@ -68,7 +69,7 @@ function WallLayout({ place, clock, alive = true, tickets, ready, served, typed,
             <b className="ml-auto text-kit-stage-clock tabular-nums">{clock}</b>
             <i aria-label={alive ? en.wall.alive : en.wall.dead} role="img" className={["h-kit-stage-dot w-kit-stage-dot rounded-kit-full", alive ? "bg-kit-ready" : "bg-kit-late-word"].join(" ")} />
           </section>
-          <section aria-label={en.wall.ready} className="min-h-0 flex-1 overflow-hidden rounded-kit-stage-rail bg-kit-ready-t px-kit-12 py-kit-10 text-kit-ready-t-ink">
+          <section ref={readyRef} aria-label={en.wall.ready} className="min-h-0 flex-1 overflow-hidden rounded-kit-stage-rail bg-kit-ready-t px-kit-12 py-kit-10 text-kit-ready-t-ink">
             <h3 className="flex items-center gap-kit-8 text-kit-stage-rail-head">
               <KitIcon name="ready" />
               <b>{en.wall.ready}</b>
@@ -76,12 +77,17 @@ function WallLayout({ place, clock, alive = true, tickets, ready, served, typed,
             </h3>
             {ready.length ? (
               <div className="mt-kit-9 grid grid-cols-kit-two gap-kit-7">
-                {ready.map((r) => (
+                {ready.slice(0, readyShown).map((r) => (
                   <span key={r.id} className="rounded-kit-control bg-kit-ready-deep px-kit-8 py-kit-5 text-kit-stage-ink">
                     <b className="block text-kit-stage-ready-no">{r.name}</b>
                     <small className="text-kit-stage-band-min">{r.since}</small>
                   </span>
                 ))}
+                {readyShown < ready.length ? (
+                  <span data-kit-part="stage-rest" className="flex items-center rounded-kit-control px-kit-8 py-kit-5 text-kit-stage-head">
+                    {en.ticket.more(ready.length - readyShown)}
+                  </span>
+                ) : null}
               </div>
             ) : (
               <p className="mt-kit-8 text-kit-body">{en.wall.nothingReady}</p>

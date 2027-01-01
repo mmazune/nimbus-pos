@@ -1,7 +1,9 @@
 import type { AppProps } from "next/app";
 import Head from "next/head";
+import { useEffect } from "react";
 
 import { AppProviders } from "@/components/providers/AppProviders";
+import { keepPlace } from "@/lib/keep-place";
 import { RouteGuard } from "@/lib/route-guard";
 
 // Self-hosted Inter (variable, woff2, `font-display: swap`). The app no longer
@@ -14,7 +16,9 @@ import { RouteGuard } from "@/lib/route-guard";
 import "@fontsource-variable/inter";
 import "@/styles/globals.css";
 
-export default function NimbusApp({ Component, pageProps }: AppProps) {
+export default function NimbusApp({ Component, pageProps, router }: AppProps) {
+  // Back and Forward return to the line where the person left (lib/keep-place, Done-when 7).
+  useEffect(() => keepPlace(router), [router]);
   return (
     <AppProviders>
       <Head>

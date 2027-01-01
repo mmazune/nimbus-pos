@@ -68,7 +68,7 @@ export function FrameParts() {
         <Demo role="manager" phone={false} panel />
       </Frame>
       <Frame id="frame-states" label="The states · on the page and on the stage" width={1366} height={880}>
-        <div className="grid h-full grid-cols-kit-pad bg-kit-page">
+        <div className="grid min-h-full flex-none grid-cols-kit-floor bg-kit-page">
           {STATES.map((k) => (
             <FrameState key={k} kind={k} since={k === "failed" || k === "offline" ? "20:10" : undefined} action={k === "failed" ? { label: en.state.tryAgain, onPress: () => undefined } : undefined} />
           ))}

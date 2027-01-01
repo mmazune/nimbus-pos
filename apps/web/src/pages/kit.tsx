@@ -1,6 +1,6 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   ActionTile,
@@ -681,6 +681,27 @@ function NotHere() {
   );
 }
 
+/**
+ * `?only=<frame id>` (and `&fit=1`): the one frame, drawn into its own host at the top left; the
+ * rest of the gallery is still built (so every frame keeps its place in the tree) but not shown.
+ */
+function SoloPage({ only, fit }: { only: string; fit: boolean }) {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const solo = useMemo(() => ({ id: only, host, fit }), [only, host, fit]);
+  return (
+    <SoloContext.Provider value={solo}>
+      <Head>
+        <title>Kit · Nimbus POS</title>
+        <meta name="robots" content="noindex" />
+      </Head>
+      <div ref={setHost} data-kit-ready={host ? "yes" : "no"} data-kit-solo={only} className="bg-kit-canvas text-kit-text font-kit" />
+      <div className="hidden" aria-hidden="true">
+        <Gallery />
+      </div>
+    </SoloContext.Provider>
+  );
+}
+
 function KitGallery() {
   const router = useRouter();
   const only = router.isReady && typeof router.query.only === "string" ? router.query.only : null;
@@ -692,8 +713,10 @@ function KitGallery() {
     return () => cancelAnimationFrame(id);
   }, [router.isReady, only]);
   if (!router.isReady) return <div data-kit-ready="no" className="min-h-screen bg-kit-canvas" />;
+  const special = Boolean(only?.startsWith("fill-"));
+  if (only && !special) return <SoloPage only={only} fit={router.query.fit === "1"} />;
   return (
-    <SoloContext.Provider value={only}>
+    <SoloContext.Provider value={null}>
       <Head>
         <title>Kit · Nimbus POS</title>
         <meta name="robots" content="noindex" />

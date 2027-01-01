@@ -74,8 +74,8 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
       className={[
         "relative flex min-w-0 flex-col overflow-hidden text-left font-kit",
         phone
-          ? "h-kit-stage-card-phone rounded-kit-stage-card-phone px-kit-9 pt-kit-8"
-          : "h-kit-stage-card rounded-kit-stage-card px-kit-12 pt-kit-10",
+          ? "min-h-kit-stage-card-phone rounded-kit-stage-card-phone px-kit-9 pt-kit-8"
+          : "min-h-kit-stage-card rounded-kit-stage-card px-kit-12 pt-kit-10",
         GROUND[whose],
         demo === "pressed" ? "scale-95" : "active:scale-95",
         "transition-transform duration-kit-press ease-kit",
@@ -87,13 +87,13 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
       <span className="flex items-baseline justify-between gap-kit-4">
         <b
           className={[
-            "whitespace-nowrap",
+            "min-w-0 break-words",
             kind === "table" ? (phone ? "text-kit-stage-no-phone" : "text-kit-stage-no") : "text-kit-stage-tab-no",
           ].join(" ")}
         >
           {name}
         </b>
-        {meta ? <small className={["whitespace-nowrap text-kit-stage-meta", SMALL[whose]].join(" ")}>{meta}</small> : null}
+        {meta ? <small className={["flex-none whitespace-nowrap text-kit-stage-meta", SMALL[whose]].join(" ")}>{meta}</small> : null}
       </span>
       {line ? (
         <span className={["mt-kit-3 flex min-w-0 items-center gap-kit-6 text-kit-stage-line", SMALL[whose]].join(" ")}>
@@ -105,21 +105,21 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
               {initial}
             </i>
           ) : null}
-          <span className="min-w-0 overflow-hidden whitespace-nowrap">{line}</span>
+          <span className="min-w-0 break-words">{line}</span>
         </span>
       ) : null}
       {band && b ? (
         <span
           data-kit-part="stage-band"
           className={[
-            "mt-auto flex items-center whitespace-nowrap text-kit-stage-band",
-            phone ? "-mx-kit-9 h-kit-stage-band-phone gap-kit-4 pl-kit-8 pr-kit-7" : "-mx-kit-12 h-kit-stage-band gap-kit-5 pl-kit-10 pr-kit-9",
+            "mt-auto flex items-center text-kit-stage-band",
+            phone ? "-mx-kit-9 min-h-kit-stage-band-phone gap-kit-4 pl-kit-8 pr-kit-7" : "-mx-kit-12 min-h-kit-stage-band gap-kit-5 pl-kit-10 pr-kit-9",
             onOther ? `bg-kit-table-other-band ${b.onOther}` : b.look,
           ].join(" ")}
         >
           {phone ? null : <KitIcon name={b.icon} size="inButton" />}
-          <b className="min-w-0 overflow-hidden">{band.word}</b>
-          {band.minutes ? <small className="ml-auto flex-none text-kit-stage-band-min">{band.minutes}</small> : null}
+          <b className="min-w-0 break-words">{band.word}</b>
+          {band.minutes ? <small className="ml-auto flex-none whitespace-nowrap text-kit-stage-band-min">{band.minutes}</small> : null}
         </span>
       ) : null}
     </button>

@@ -71,14 +71,14 @@ export function StageTicket({ name, lane, waited, who, dishes, warnings = [], si
       <div
         data-kit-part="ticket-head"
         className={[
-          "flex items-center",
+          "flex flex-wrap items-center",
           small ? "min-h-kit-stage-ticket-head-sm gap-kit-8 px-kit-9" : wall ? "min-h-kit-stage-wall-head gap-kit-8 px-kit-10 pb-kit-10 pt-kit-2" : "min-h-kit-stage-ticket-head gap-kit-6 px-kit-12 pb-kit-12 pt-kit-4",
           HEAD[lane],
         ].join(" ")}
       >
         <b className={["flex-none whitespace-nowrap", small ? "text-kit-stage-head" : wall ? "text-kit-stage-wall-no" : "text-kit-stage-tkt-no"].join(" ")}>{name}</b>
-        <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap text-kit-stage-tkt-who">{part ?? who ?? ""}</span>
-        <span className={["flex-none whitespace-nowrap", wall ? "text-kit-stage-wall-min" : "text-kit-stage-tkt-min"].join(" ")}>{waited}</span>
+        <span className="flex-auto break-words text-kit-stage-tkt-who">{part ?? who ?? ""}</span>
+        <span className={["ml-auto flex-none whitespace-nowrap", wall ? "text-kit-stage-wall-min" : "text-kit-stage-tkt-min"].join(" ")}>{waited}</span>
       </div>
       <div className={["flex flex-col", small ? "px-kit-9 py-kit-4" : "px-kit-12 pb-kit-6 pt-kit-6"].join(" ")}>
         {warnings.map((w, i) => (
