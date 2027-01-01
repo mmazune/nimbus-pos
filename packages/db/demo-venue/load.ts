@@ -38,18 +38,21 @@ import { demoMoment, laterBy } from './moments';
 
 /** The oldest moment of the demo evening, in minutes back (a shift opened 330 minutes ago). */
 const DEMO_SPAN_MINUTES = 330;
-/** T16B part 5: the venue's ten best sellers by its own evening (data/service.json), tracked. */
+/** T16B part 5 (T16B-D27): the venue's ten best sellers by its own evening (data/service.json),
+ * tracked. The first four are the clear leaders (7, 4, 4 and 3 sold); the other six are taken
+ * from the dishes sold twice that have a recipe, leaving out the beef burger, whose mince and
+ * buns the older browser suites count, and the dishes the older suites take off and back on. */
 const TEN_BEST_SELLERS = [
   'House lager',
   'Draught lager',
   'Sparkling water',
   'Marinated olives',
-  'Crème caramel',
-  'African spiced tea',
-  'Goat curry with chapati',
   'Cola',
-  'Beef burger',
   'Chocolate lava cake',
+  'Mojito',
+  'Goat curry with chapati',
+  'Cappuccino',
+  'Crème caramel',
 ];
 import * as bcrypt from 'bcrypt';
 

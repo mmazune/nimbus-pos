@@ -177,3 +177,13 @@ CHANGED | .tables[].state | 1 | ['/api/floor/state']
 200 4f53cda18c2baa0c /api/inventory/batches  same
 200 89b93fa39654176e /api/devices/printers/routes  same
 ```
+
+## A fresh demo venue loaded by this run's loader (D27)
+
+The copies above were loaded at 1838d639, so they hold no tracked dish. A demo venue loaded by this run's loader tracks its ten best sellers (prompt line 79), so three of the old reads answer 10 rows where they answered 0, on purpose:
+
+- `GET /api/menu/availability`: 10 rows (the ten, each AVAILABLE) where there were 0;
+- `GET /api/menu/availability/stock`: 10 rows (45 to 50 servings left each, low at 5, mode WARN; demo_best_sellers.md) where there were 0;
+- `GET /api/cost/items`: 10 rows with a true cost (`demo_best_sellers.md`) where there were 0.
+
+`/api/menu/availability/unavailable` stays at 0 rows. The stock shelves hold the first count of what the ten are made from (24 OPENING moves); every other stock item stays at 0, as before.
