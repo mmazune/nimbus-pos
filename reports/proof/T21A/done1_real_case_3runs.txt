@@ -1,0 +1,16 @@
+qrun: `api-e2e` is a short task (usually 21s): starting at once, alongside what is running.
+loadmaster: #25103 `api-e2e` started
+PASS test/t21a-real-case.e2e-spec.ts (8.095 s)
+  T21A Done-when 1: the real case, run 1
+    ✓ the night, the close by itself, Sunday, the late bill, the signature and Tuesday's refund (1143 ms)
+  T21A Done-when 1: the real case, run 2
+    ✓ the night, the close by itself, Sunday, the late bill, the signature and Tuesday's refund (890 ms)
+  T21A Done-when 1: the real case, run 3
+    ✓ the night, the close by itself, Sunday, the late bill, the signature and Tuesday's refund (897 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        8.211 s
+Ran all test suites matching /t21a-real-case/i.
+loadmaster: #25103 `api-e2e` passed in 8.9s (exit 0)

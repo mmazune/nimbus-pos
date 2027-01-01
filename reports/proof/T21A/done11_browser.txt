@@ -1,0 +1,21 @@
+loadmaster: #25158 `browser-suites` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #25147 `api-e2e` for 9m58s (usually 9m38s)
+loadmaster: #25158 `browser-suites` started after waiting 34s
+t21a run 1 A:   1 failed
+t21a run 1 A:   12 skipped
+t21a run 1 A:   82 passed (4.2m)
+t21a run 1 A: pin-scan: 17 PINs, 133 files scanned, 0 found
+t21a run 1 A: exit 1
+t21a run 1 B:   20 passed (2.6m)
+t21a run 1 B: pin-scan: 17 PINs, 132 files scanned, 0 found
+t21a run 1 B: exit 0
+t21a run 1 C:   8 passed (1.7m)
+t21a run 1 C: pin-scan: 17 PINs, 132 files scanned, 0 found
+t21a run 1 C: exit 0
+t21a run 1 D:   9 passed (2.2m)
+t21a run 1 D:   4 passed (5.1m)
+t21a run 1 D: exit 0
+t21a run 1 E:   1 failed
+t21a run 1 E:   3 passed (57.2s)
+t21a run 1 E: exit 1
+loadmaster: #25158 `browser-suites` failed in 19m12s (exit 1; waited 34s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t21a/20270101T022905Z-browser-suites.log

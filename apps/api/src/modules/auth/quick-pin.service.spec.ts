@@ -26,7 +26,9 @@ describe('QuickPinService', () => {
   const mockPrisma: any = {
     branch: { findUnique: jest.fn() },
     user: { findUnique: jest.fn(), update: jest.fn() },
-    membership: { findUnique: jest.fn(), findFirst: jest.fn() },
+    // T21A part 1: one PIN per person per branch; none here, so the lookup of before answers.
+    personPin: { findUnique: jest.fn().mockResolvedValue(null), upsert: jest.fn(), createMany: jest.fn(), findFirst: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]) },
+    membership: { findUnique: jest.fn(), findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
     // The actor's rights in the PIN's branch (a manager who may manage people)
     userRole: {
       findMany: jest.fn().mockResolvedValue([
@@ -44,6 +46,7 @@ describe('QuickPinService', () => {
       findUnique: jest.fn(),
     },
     $transaction: jest.fn((fn: any): any => fn(mockPrisma)),
+    $executeRaw: jest.fn().mockResolvedValue(1),
     session: { create: jest.fn() },
     refreshToken: { create: jest.fn() },
   };
@@ -259,7 +262,8 @@ describe('QuickPinService', () => {
     });
     // Mock user.findUnique to return user for lookup hash call
     mockPrisma.user.findUnique.mockImplementation((args: any) => {
-      if (args.where.pinLookupHash === lookupHash) {
+      // T21A part 1: the one lookup finds the person, then the person is read by id.
+      if (args.where.pinLookupHash === lookupHash || ['u1', 'u2'].includes(args.where.id)) {
         return Promise.resolve({
           id: 'u1',
           email: 'waiter@demo.local',
@@ -332,7 +336,8 @@ describe('QuickPinService', () => {
       organizationId: 'o1',
     });
     mockPrisma.user.findUnique.mockImplementation((args: any) => {
-      if (args.where.pinLookupHash === lookupHash) {
+      // T21A part 1: the one lookup finds the person, then the person is read by id.
+      if (args.where.pinLookupHash === lookupHash || ['u1', 'u2'].includes(args.where.id)) {
         return Promise.resolve({
           id: 'u2',
           email: 'manager@demo.local',
@@ -401,7 +406,8 @@ describe('QuickPinService', () => {
       organizationId: 'o1',
     });
     mockPrisma.user.findUnique.mockImplementation((args: any) => {
-      if (args.where.pinLookupHash === lookupHash) {
+      // T21A part 1: the one lookup finds the person, then the person is read by id.
+      if (args.where.pinLookupHash === lookupHash || ['u1', 'u2'].includes(args.where.id)) {
         return Promise.resolve({
           id: 'u1',
           email: 'waiter@demo.local',
@@ -530,7 +536,8 @@ describe('QuickPinService', () => {
       organizationId: 'o1',
     });
     mockPrisma.user.findUnique.mockImplementation((args: any) => {
-      if (args.where.pinLookupHash === lookupHash) {
+      // T21A part 1: the one lookup finds the person, then the person is read by id.
+      if (args.where.pinLookupHash === lookupHash || ['u1', 'u2'].includes(args.where.id)) {
         return Promise.resolve({
           id: 'u1',
           isActive: true,

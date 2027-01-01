@@ -377,12 +377,17 @@ describe('T17 the register of measures', () => {
     // T19 0a: while the day is open its open bills count ("not paid yet"); closed, they do not.
     const openPart =
       (await measures.figureOf(ctx, 'sales.net', f, { now: tomorrow })).notPaidYet ?? '0.00';
-    await w.prisma.businessDay.create({
-      data: {
+    // T21A: the day already has its row (opened by its first act); it is closed here.
+    await w.prisma.businessDay.upsert({
+      where: { branchId_day: { branchId: v.B, day: today } },
+      update: { status: 'CLOSED', closedById: owner.userId, closedAt: new Date(), report: {} },
+      create: {
         orgId: w.orgId,
         branchId: v.B,
         day: today,
+        status: 'CLOSED',
         closedById: owner.userId,
+        closedAt: new Date(),
         report: {},
       } as any,
     });

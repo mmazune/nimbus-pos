@@ -1,3 +1,4 @@
+jest.mock('../../common/day/day-here', () => ({ ...jest.requireActual('../../common/day/day-here'), dayForWrite: jest.fn().mockResolvedValue('2026-12-26'), dayHere: jest.fn().mockResolvedValue({ id: 'bd-1', day: '2026-12-26', number: 1, status: 'OPEN' }) }));
 import { Test, TestingModule } from '@nestjs/testing';
 import { ShiftsService } from './shifts.service';
 import { PrismaService } from '../../common/prisma';

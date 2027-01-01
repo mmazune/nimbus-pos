@@ -1463,6 +1463,16 @@ export class ReportBookService {
     return answer;
   }
 
+  /** T21A part 8: what the card machine should show for a day, from the register. */
+  async cardTaken(ctx: Ctx, day: string): Promise<Decimal> {
+    const v = await this.measures.values(ctx, ['money.taken_card'], {
+      from: day,
+      to: day,
+      branchIds: [ctx.branchId],
+    });
+    return new Decimal(v['money.taken_card'] ?? 0);
+  }
+
   /**
    * Report 1's figures for a window of business days: payments, voids, discounts, refunds, waste,
    * tills. T17 part 6: every money figure is the register's (apps/api/src/measures), so report 1,

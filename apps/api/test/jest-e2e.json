@@ -12,6 +12,7 @@
     },
     "testTimeout": 120000,
     "maxWorkers": 1,
+    "workerIdleMemoryLimit": "1500MB",
     "testSequencer": "./support/e2e-sequencer.js",
     "testPathIgnorePatterns": [
         "/node_modules/"

@@ -18,7 +18,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
-import { tradingDayOf } from '../../common/money/bill-store';
+import { dayForWrite, dayHere } from '../../common/day/day-here';
 
 type Ctx = { organizationId: string; branchId: string };
 type Me = { id: string };
@@ -49,7 +49,8 @@ export class WaitingListService {
       data: {
         orgId: ctx.organizationId,
         branchId: ctx.branchId,
-        tradingDay: await tradingDayOf(this.prisma, ctx.organizationId, new Date()),
+        // T21A part 2: the day asked of the house (a name on the list is an act of the day).
+        tradingDay: await dayForWrite(this.prisma, ctx, me.id),
         name,
         guests,
         phone,
@@ -69,7 +70,7 @@ export class WaitingListService {
   }
 
   async list(ctx: Ctx) {
-    const day = await tradingDayOf(this.prisma, ctx.organizationId, new Date());
+    const day = (await this.prisma.$transaction((tx) => dayHere(tx, ctx, { open: false }))).day;
     const rows = await this.prisma.waitingEntry.findMany({
       where: { branchId: ctx.branchId, tradingDay: day },
       orderBy: { createdAt: 'asc' },

@@ -1,0 +1,67 @@
+loadmaster: #25120 `check-register` started
+
+> nimbus-pos@0.0.0 check:register /Users/mosesmazune/Code/nimbus-t21a
+> node tools/check-register.mjs
+
+check:register: apps/api/src/modules/orders/t21a-planted.ts:2 works the day out from the clock; ask dayHere (common/day) or say why with day-from-clock: export const planted = () => businessDayOf(new Date(), 5);
+check:register: 23 clock-day calls outside common/day, 11 with a reason (day-from-clock); 5 page files, 21 lines exempt with a reason; 25 other files that aggregate, 25 named with a reason; 634 API files, 6 timers, 6 allowed with a reason
+  exempt apps/api/src/modules/day-close/day-close.service.ts:216 one bill's own payments, to write its walk-out value: a write, not a page figure (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:41 the helper itself; every use of it is checked on its own line
+  exempt apps/api/src/modules/stock/report-book.service.ts:420 one till's own movements on its own row (T17-D31: no measure keeps one till)
+  exempt apps/api/src/modules/stock/report-book.service.ts:424 one till's own movements on its own row (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:432 one till's own movements on its own row (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:519 refunds on a waiter's own bills, a cut the register does not keep (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:992 a buying list for procurement, priced at cost; no page figure (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1090 staff meals at cost, its own list; no register measure yet (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1127 stock requests short at cost, its own list (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1255 events and reservations are not among the pages of T17 part 6 (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1277 a head count, not money (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1278 a head count, not money (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1284 a head count, not money (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1325 a head count, not money (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1327 events and reservations are not among the pages of T17 part 6 (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1328 events and reservations are not among the pages of T17 part 6 (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1389 events and reservations are not among the pages of T17 part 6 (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1394 events and reservations are not among the pages of T17 part 6 (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1414 events and reservations are not among the pages of T17 part 6 (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1425 a head count, not money (T17-D31)
+  exempt apps/api/src/modules/stock/report-book.service.ts:1427 events and reservations are not among the pages of T17 part 6 (T17-D31)
+  day-from-clock apps/api/src/common/money/bill-store.ts (4) tradingDayOf itself; the organisation's first day; a bill's VAT date from its own stored day, the clock only for rows from before T21A
+  day-from-clock apps/api/src/measures/day-totals.service.ts (1) the register: a reader's window, 'today' as a range asked of stored days
+  day-from-clock apps/api/src/measures/registers.service.ts (1) the register: a reader's window of stored days
+  day-from-clock apps/api/src/measures/measures.service.ts (5) the register: a reader's window of stored days (today, this week, this month)
+  day-from-clock apps/api/src/measures/measures-compare.service.ts (1) the register's comparisons: a reader's window of stored days
+  day-from-clock apps/api/src/modules/approval-requests/business-day.ts (1) sameBusinessDay itself, kept for rows written before T21A that carry no day
+  day-from-clock apps/api/src/modules/day-close/days.service.ts (4) the day's own door: the clock's day is the floor the next day opens at (V3-66), never an act's day
+  day-from-clock apps/api/src/modules/day-close/past-days.service.ts (1) the day's own door: which days are past, asked against the clock's floor
+  day-from-clock apps/api/src/modules/jobs/job-runner.ts (2) the clock's own jobs: when a job is due is the clock's question
+  day-from-clock apps/api/src/modules/refunds/refunds.service.ts (1) the same-day rule for a payment written before T21A, which carries no day
+  day-from-clock apps/api/src/modules/stock/report-book.service.ts (1) the report book: a reader's window of stored days
+  outside apps/api/src/modules/franchise-analytics/franchise-analytics.service.ts: the group pages (all branches, compare): not a page of part 6; moved to the register by T51, all branches and one branch
+  outside apps/api/src/modules/franchise/franchise.service.ts: the group overview (budgets, stock across branches): T51, as above
+  outside apps/api/src/modules/books/books-read.service.ts: the books: balances are sums of posted lines by rule (L1); the ledger is its own register, checked each night by books.nightly-check
+  outside apps/api/src/modules/books/journal-door.ts: an entry must balance: debits = credits of one entry before it posts (a write rule)
+  outside apps/api/src/modules/books/books-journals.service.ts: an entry must balance before it posts (a write rule)
+  outside apps/api/src/common/money/bill.ts: the bill function: adds up one bill as it is written; the register reads what it wrote
+  outside apps/api/src/common/money/refund-shares.ts: T19 0b: what of one bill line already went back, to share a refund over that bill (a write rule, under the order lock)
+  outside apps/api/src/common/auth/limits.ts: T19 part 4: what one person has used of an evening limit, read under the lock before the next act (a write rule, not a figure of the evening)
+  outside apps/api/src/modules/rights/may.service.ts: T19 part 8: "May I?" says how much of her own evening limit is left to one person (her own limit, not a figure of the evening)
+  outside apps/api/src/modules/money-capture/money-capture.service.ts: one bill's give-back and reopen: what that bill has paid (a write rule)
+  outside apps/api/src/modules/money-exceptions/money-exceptions.service.ts: a waiting payment never takes more than its bill has left (a write rule)
+  outside apps/api/src/modules/orders/orders.service.ts: a bill closes itself when what is paid covers it (a write rule)
+  outside apps/api/src/modules/receipts/receipts.service.ts: one receipt's VAT by rate, from that bill's own lines (the printed paper)
+  outside apps/api/src/modules/accounts-payable/accounts-payable.service.ts: what is owed to suppliers: procurement, not a figure of the evening (L-runs)
+  outside apps/api/src/modules/bank-rec/bank-rec.service.ts: a bank statement matched to the books: the books, not the evening
+  outside apps/api/src/modules/budget/budget.service.ts: budgets: planned amounts, not facts of the evening
+  outside apps/api/src/modules/budget/forecast.service.ts: a forecast from budgets and past months: not a figure of the evening
+  outside apps/api/src/modules/stock/stores.service.ts: stock quantities on hand and usage: counts of stock, the stock run owns them
+  outside apps/api/src/modules/stock/stock.service.ts: what a sale already put back into stock (a write rule)
+  outside apps/api/src/modules/inventory/inventory.service.ts: stock quantities remaining: counts, not money
+  outside apps/api/src/modules/alerts/source-signal.service.ts: stock remaining for a low-stock alert: a count, not money
+  outside apps/api/src/modules/menu/menu-workspace.service.ts: units sold per item to rank the menu workspace: a count, not money
+  outside apps/api/src/modules/events/events.service.ts: seats of an event: a count, not money
+  outside apps/api/src/modules/day-close/days.service.ts: T21A part 8 (D19): what the system holds by MTN and by Airtel for one day, set beside the house read after it is taken blind; the register keeps no per-network figure
+  outside apps/api/src/modules/hms-integration/hms-integration.service.ts: a sales feed for the hotel's system, outside the app; moved when the HMS link is rebuilt (not a page of part 6)
+ ELIFECYCLE  Command failed with exit code 1.
+loadmaster: #25120 `check-register` failed in 0.5s (exit 1)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t21a/20270101T013646Z-check-register.log

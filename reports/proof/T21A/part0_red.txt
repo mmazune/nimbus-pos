@@ -1,0 +1,372 @@
+loadmaster: #25049 `api-e2e-at` is waiting (weight 2, 1 job ahead) for 2 cores (4 of 3 in use); running: #25046 `test` for 1m04s (usually 6m00s), #25048 `build` for 1m03s (usually 1m57s)
+qrun: queued, 1 ahead, ~4 min (waiting 1m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 2m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 3m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 4m00s)
+loadmaster: #25049 `api-e2e-at` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 2 ahead, ~6 min (waiting 5m00s)
+loadmaster: #25049 `api-e2e-at` gave up after waiting 5m00s (1 job ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-e2e-at -- /private/tmp/claude-501/s/650546039665/scratchpad/base t21a-part0 t21a-pin` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25049 `api-e2e-at` resumed its place in line
+loadmaster: #25049 `api-e2e-at` is waiting (weight 2, 1 job ahead) for 2 cores (2 of 3 in use); running: #25046 `test` for 6m04s (usually 6m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 6m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 7m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 8m00s)
+qrun: queued, 1 ahead, ~4 min (waiting 9m00s)
+loadmaster: #25049 `api-e2e-at` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 10m00s)
+loadmaster: #25049 `api-e2e-at` gave up after waiting 5m00s (next in line) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-e2e-at -- /private/tmp/claude-501/s/650546039665/scratchpad/base t21a-part0 t21a-pin` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25049 `api-e2e-at` resumed its place in line
+loadmaster: #25049 `api-e2e-at` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #25047 `test` for 4m27s (usually 9m16s)
+qrun: queued, 1 ahead, ~4 min (waiting 11m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 12m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 13m01s)
+qrun: queued, 1 ahead, ~4 min (waiting 14m01s)
+loadmaster: #25049 `api-e2e-at` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 1 ahead, ~4 min (waiting 15m01s)
+loadmaster: #25049 `api-e2e-at` gave up after waiting 5m00s (next in line) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run api-e2e-at -- /private/tmp/claude-501/s/650546039665/scratchpad/base t21a-part0 t21a-pin` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25049 `api-e2e-at` resumed its place in line
+loadmaster: #25049 `api-e2e-at` is waiting (weight 2, next in line) for 2 cores (2 of 3 in use); running: #25047 `test` for 9m27s (usually 9m16s)
+loadmaster: #25049 `api-e2e-at` started after waiting 43s
+qrun: queued, 0 ahead, ~2 min (waiting 16m01s)
+FAIL test/t21a-part0.e2e-spec.ts (22.774 s)
+  ● 0a: a stand-in never walks through the wall of RS7 › a supervisor standing in for the manager carries none of the manager's buying, books, owner or Nimbus keys
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 69
+
+    - Array []
+    + Array [
+    +   "accounting:ap:bill:approve",
+    +   "accounting:ap:bill:read",
+    +   "accounting:ap:bill:write",
+    +   "accounting:ap:credit-note:read",
+    +   "accounting:ap:credit-note:write",
+    +   "accounting:ap:payment:write",
+    +   "accounting:ap:recurring:read",
+    +   "accounting:ap:recurring:write",
+    +   "accounting:ap:reminder:read",
+    +   "accounting:ap:reminder:write",
+    +   "accounting:ar:account:read",
+    +   "accounting:ar:account:write",
+    +   "accounting:ar:aging:read",
+    +   "accounting:ar:credit-note:read",
+    +   "accounting:ar:credit-note:write",
+    +   "accounting:ar:invoice:read",
+    +   "accounting:ar:invoice:write",
+    +   "accounting:ar:receipt:write",
+    +   "accounting:ledger:read",
+    +   "billing:pesapal:checkout",
+    +   "billing:subscription:write",
+    +   "dev:api-key:read",
+    +   "dev:api-key:write",
+    +   "dev:usage:read",
+    +   "dev:webhook:read",
+    +   "dev:webhook:write",
+    +   "finance:budget:read",
+    +   "finance:budget:update-actuals",
+    +   "finance:budget:write",
+    +   "finance:demand-calendar:read",
+    +   "finance:demand-calendar:write",
+    +   "franchise:transfer:approve",
+    +   "franchise:transfer:read",
+    +   "franchise:transfer:write",
+    +   "pos:accounting:accounts:read",
+    +   "pos:accounting:bank-accounts:create",
+    +   "pos:accounting:bank-accounts:read",
+    +   "pos:accounting:bank-entry:create",
+    +   "pos:accounting:bank-statements:import",
+    +   "pos:accounting:bank-statements:read",
+    +   "pos:accounting:cost-centers:create",
+    +   "pos:accounting:cost-centers:read",
+    +   "pos:accounting:journals:read",
+    +   "pos:accounting:period-close-runs:read",
+    +   "pos:accounting:periods:close",
+    +   "pos:accounting:periods:create",
+    +   "pos:accounting:periods:lock",
+    +   "pos:accounting:periods:open",
+    +   "pos:accounting:periods:read",
+    +   "pos:accounting:posting-errors:read",
+    +   "pos:accounting:posting-errors:resolve",
+    +   "pos:accounting:posting-runs:read",
+    +   "pos:accounting:posting-source-maps:read",
+    +   "pos:accounting:posting-source-maps:update",
+    +   "pos:accounting:posting:replay",
+    +   "pos:accounting:reconciliation:create",
+    +   "pos:accounting:reconciliation:match",
+    +   "pos:accounting:reconciliation:read",
+    +   "pos:accounting:tax-config:read",
+    +   "pos:accounting:tax-config:update",
+    +   "pos:purchasing:read",
+    +   "pos:purchasing:write",
+    +   "procurement:advisory:read",
+    +   "support:session:read",
+    +   "support:session:write",
+    +   "tenancy:branch:write",
+    +   "tenancy:org:write",
+    + ]
+
+      137 |     // Standing in works: she answers at manager level while it runs.
+      138 |     expect(during).toContain('pos:approvals:answer-manager');
+    > 139 |     expect(during.filter(walled)).toEqual([]);
+          |                                   ^
+      140 |     expect(after).toEqual(before);
+      141 |   });
+      142 |
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:139:35)
+
+  ● 0a: a stand-in never walks through the wall of RS7 › a stand-in is never the second person for giving a right
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 200
+
+      153 |       .send({ decision: 'APPROVE' });
+      154 |     await endStandIn(si);
+    > 155 |     expect(d.status).toBe(403);
+          |                      ^
+      156 |     const still = await w.prisma.personGrant.findUniqueOrThrow({ where: { id: g.body.id } });
+      157 |     expect(still.status).toBe('WAITING');
+      158 |   });
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:155:22)
+
+  ● 0b: an account stopped, or with a role to come, is never open to somebody below it › the manager may not reset the password of an accountant the owner has stopped
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "TARGET_HOLDS_MORE_RIGHTS",
+    +   200,
+    +   undefined,
+      ]
+
+      172 |       .set(v.as(manager.token))
+      173 |       .send({});
+    > 174 |     expect([reset.status, reset.body.code]).toEqual([403, 'TARGET_HOLDS_MORE_RIGHTS']);
+          |                                             ^
+      175 |   });
+      176 |
+      177 |   it('nor of a waiter whose owner role starts tomorrow', async () => {
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:174:45)
+
+  ● 0b: an account stopped, or with a role to come, is never open to somebody below it › nor of a waiter whose owner role starts tomorrow
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "TARGET_HOLDS_MORE_RIGHTS",
+    +   200,
+    +   undefined,
+      ]
+
+      191 |       .set(v.as(manager.token))
+      192 |       .send({});
+    > 193 |     expect([reset.status, reset.body.code]).toEqual([403, 'TARGET_HOLDS_MORE_RIGHTS']);
+          |                                             ^
+      194 |   });
+      195 | });
+      196 |
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:193:45)
+
+  ● 0c and 0d: every limit that is written is obeyed › 0c: an extra "may answer, up to 20,000 a night" stops at 20,000
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   409,
+    -   "LIMIT_REACHED",
+    +   200,
+    +   undefined,
+      ]
+
+      222 |       .set(v.as(cashier.token))
+      223 |       .send({ decision: 'APPROVE' });
+    > 224 |     expect([y2.status, y2.body.code]).toEqual([409, 'LIMIT_REACHED']);
+          |                                       ^
+      225 |   });
+      226 |
+      227 |   it('0c: "up to 20,000 for one act" refuses one of 25,000', async () => {
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:224:39)
+
+  ● 0c and 0d: every limit that is written is obeyed › 0c: "up to 20,000 for one act" refuses one of 25,000
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   409,
+    -   "LIMIT_REACHED",
+    +   200,
+    +   undefined,
+      ]
+
+      233 |       .set(v.as(p.token))
+      234 |       .send({ decision: 'APPROVE' });
+    > 235 |     expect([y.status, y.body.code]).toEqual([409, 'LIMIT_REACHED']);
+          |                                     ^
+      236 |   });
+      237 |
+      238 |   it("0d: a cashier given the right to answer has the evening's limit too", async () => {
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:235:37)
+
+  ● 0c and 0d: every limit that is written is obeyed › 0d: a cashier given the right to answer has the evening's limit too
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   409,
+    -   "LIMIT_REACHED",
+    +   200,
+    +   undefined,
+      ]
+
+      249 |       .set(v.as(cashier2.token))
+      250 |       .send({ decision: 'APPROVE' });
+    > 251 |     expect([y2.status, y2.body.code]).toEqual([409, 'LIMIT_REACHED']);
+          |                                       ^
+      252 |   });
+      253 |
+      254 |   it('0d: a cashier holding a till says no yes to a discount on money in her own drawer', async () => {
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:251:39)
+
+  ● 0c and 0d: every limit that is written is obeyed › 0d: a cashier holding a till says no yes to a discount on money in her own drawer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "HOLDS_A_TILL",
+    +   200,
+    +   undefined,
+      ]
+
+      263 |       .set(v.as(cashier.token))
+      264 |       .send({ decision: 'APPROVE' });
+    > 265 |     expect([y.status, y.body.code]).toEqual([403, 'HOLDS_A_TILL']);
+          |                                     ^
+      266 |   });
+      267 |
+      268 |   it("0e: who answers in the manager's place answers as the manager, with both names", async () => {
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:265:37)
+
+  ● 0c and 0d: every limit that is written is obeyed › 0e: who answers in the manager's place answers as the manager, with both names
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      274 |       .send({ decision: 'APPROVE' });
+      275 |     await endStandIn(si);
+    > 276 |     expect(y.status).toBe(200);
+          |                      ^
+      277 |     expect(y.body.answeredBy).toMatchObject({
+      278 |       userId: standIn.userId,
+      279 |       forUserId: manager.userId,
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:276:22)
+
+  ● 0f: stopping has a way back, and looks at every branch › somebody above takes a stopped person back, with a reason: the old roles, a new password and PIN
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      301 |       .set(v.as(manager.token))
+      302 |       .send({});
+    > 303 |     expect(noWhy.status).toBe(400);
+          |                          ^
+      304 |     const back = await http()
+      305 |       .post(`/api/rights/people/${p.userId}/take-back`)
+      306 |       .set(v.as(manager.token))
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:303:26)
+
+  ● 0f: stopping has a way back, and looks at every branch › a person is stopped only by somebody above them at every branch where they work
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   403,
+    -   "LEVEL",
+    +   200,
+    +   undefined,
+      ]
+
+      339 |       .set(v.as(manager.token))
+      340 |       .send({ kind: 'STOP', why: 'Sent home' });
+    > 341 |     expect([stop.status, stop.body.code]).toEqual([403, 'LEVEL']);
+          |                                           ^
+      342 |   });
+      343 | });
+      344 |
+
+      at Object.<anonymous> (t21a-part0.e2e-spec.ts:341:43)
+
+FAIL test/t21a-pin.e2e-spec.ts
+  ● one PIN, set in the second house, works in both; the person answers and takes over a till in both
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   201,
+    +   401,
+        201,
+      ]
+
+      68 |   const inA = await signIn(a, second.digits);
+      69 |   const inB = await signIn(b, second.digits);
+    > 70 |   expect([inA.status, inB.status]).toEqual([201, 201]);
+         |                                    ^
+      71 |   // The old digits no longer open anything.
+      72 |   expect((await signIn(a, first.digits)).status).toBe(401);
+      73 |   expect((await signIn(b, first.digits)).status).toBe(401);
+
+      at Object.<anonymous> (t21a-pin.e2e-spec.ts:70:36)
+
+Test Suites: 2 failed, 2 total
+Tests:       12 failed, 2 passed, 14 total
+Snapshots:   0 total
+Time:        27.861 s
+Ran all test suites matching /t21a-part0|t21a-pin/i.
+loadmaster: #25049 `api-e2e-at` failed in 28s (exit 1; waited 43s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t21a/20270101T004711Z-api-e2e-at.log

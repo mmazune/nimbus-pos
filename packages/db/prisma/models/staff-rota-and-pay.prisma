@@ -196,6 +196,8 @@ model AttendanceRecord {
     id             String           @id @default(cuid())
     orgId          String           @map("org_id")
     branchId       String           @map("branch_id")
+    /// T21A part 2: the business day of the clock-in.
+    businessDay    String?          @map("business_day")
     employeeId     String           @map("employee_id")
     userId         String?          @map("user_id")
     attendanceDate DateTime         @map("attendance_date") @db.Date

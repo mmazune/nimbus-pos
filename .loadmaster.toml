@@ -164,6 +164,14 @@ description = "eslint (never --fix) in <root>/apps/api; args: <root> <paths unde
 weight = 1
 cmd = ["sh", "-c", "cd \"$1/apps/api\" && shift && exec ./node_modules/.bin/eslint --format unix \"$@\"", "api-eslint-at"]
 
+# T21A (1 Jan 2027): the API e2e at another root (the base commit's archive, with this checkout's
+# node_modules linked in), to see a new test red on the code before the change. Args after --:
+# the root, then spec name fragments.
+[tasks.api-e2e-at]
+description = "API e2e in <root>/apps/api (T4 order); args: <root> <spec fragments>"
+weight = 2
+cmd = ["sh", "-c", "cd \"$1/apps/api\" && shift && exec ./node_modules/.bin/jest --config ./test/jest-e2e.json \"$@\"", "api-e2e-at"]
+
 [tasks.api-js-nocomments]
 description = "tsc of <root>/apps/api (tsconfig.build.json) with removeComments, no maps, into <out>; args: <root> <out>"
 weight = 1

@@ -1,0 +1,42 @@
+loadmaster: #25171 `browser-suites` is waiting (weight 2, 3 jobs ahead) for 2 cores (2 of 3 in use); running: #25167 `api-e2e` for 54s (usually 9m38s)
+qrun: queued, 3 ahead, ~8 min (waiting 1m00s)
+qrun: queued, 3 ahead, ~8 min (waiting 2m00s)
+qrun: queued, 3 ahead, ~8 min (waiting 3m00s)
+qrun: queued, 3 ahead, ~8 min (waiting 4m00s)
+loadmaster: #25171 `browser-suites` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 3 ahead, ~8 min (waiting 5m00s)
+loadmaster: #25171 `browser-suites` gave up after waiting 5m00s (3 jobs ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run browser-suites -- 1 t21a 'A E'` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25171 `browser-suites` resumed its place in line
+loadmaster: #25171 `browser-suites` is waiting (weight 2, 3 jobs ahead) for 2 cores (2 of 3 in use); running: #25167 `api-e2e` for 5m54s (usually 9m38s)
+qrun: queued, 3 ahead, ~8 min (waiting 6m00s)
+qrun: queued, 3 ahead, ~8 min (waiting 7m00s)
+qrun: queued, 3 ahead, ~8 min (waiting 8m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 9m00s)
+loadmaster: #25171 `browser-suites` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 2 ahead, ~6 min (waiting 10m00s)
+loadmaster: #25171 `browser-suites` gave up after waiting 5m00s (2 jobs ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run browser-suites -- 1 t21a 'A E'` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25171 `browser-suites` resumed its place in line
+loadmaster: #25171 `browser-suites` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use); running: #25168 `api-e2e-jest-order` for 1m39s (usually 7m38s)
+qrun: queued, 2 ahead, ~6 min (waiting 11m01s)
+qrun: queued, 2 ahead, ~6 min (waiting 12m00s)
+qrun: queued, 2 ahead, ~6 min (waiting 13m01s)
+qrun: queued, 2 ahead, ~6 min (waiting 14m00s)
+loadmaster: #25171 `browser-suites` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 2 ahead, ~6 min (waiting 15m01s)
+loadmaster: #25171 `browser-suites` gave up after waiting 5m00s (2 jobs ahead) for 2 cores (2 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run browser-suites -- 1 t21a 'A E'` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25171 `browser-suites` resumed its place in line
+loadmaster: #25171 `browser-suites` is waiting (weight 2, 2 jobs ahead) for 2 cores (2 of 3 in use); running: #25168 `api-e2e-jest-order` for 6m39s (usually 7m38s)
+qrun: queued, 2 ahead, ~6 min (waiting 16m01s)
+loadmaster: #25171 `browser-suites` started after waiting 1m25s
+t21a run 1 A:   12 skipped
+t21a run 1 A:   86 passed (3.9m)
+t21a run 1 A: pin-scan: 17 PINs, 132 files scanned, 0 found
+t21a run 1 A: exit 0
+t21a run 1 E:   1 failed
+t21a run 1 E:   3 passed (57.5s)
+t21a run 1 E: exit 1
+loadmaster: #25171 `browser-suites` failed in 5m42s (exit 1; waited 1m25s)
+qrun: the last 200 lines of this run are kept in /Users/mosesmazune/.claude-router/runs/nimbus-t21a/20270101T025208Z-browser-suites.log

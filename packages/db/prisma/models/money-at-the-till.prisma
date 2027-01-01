@@ -297,6 +297,8 @@ model Refund {
     id           String       @id @default(cuid())
     orgId        String       @map("org_id")
     branchId     String       @map("branch_id")
+    /// T21A part 2: the business day it is money of (asked of `dayHere`); null before T21A.
+    businessDay  String?      @map("business_day")
     orderId      String       @map("order_id")
     paymentId    String       @map("payment_id")
     provider     String
@@ -388,6 +390,8 @@ model TillSession {
     id             String            @id @default(cuid())
     orgId          String            @map("org_id")
     branchId       String            @map("branch_id")
+    /// T21A part 2: the business day the till opened in.
+    businessDay    String?           @map("business_day")
     shiftId        String            @map("shift_id")
     tillCode       String            @map("till_code")
     operatorUserId String            @map("operator_user_id")
@@ -446,6 +450,8 @@ model CashMovement {
     id            String           @id @default(cuid())
     orgId         String           @map("org_id")
     branchId      String           @map("branch_id")
+    /// T21A part 2
+    businessDay   String?          @map("business_day")
     tillSessionId String           @map("till_session_id")
     shiftId       String?          @map("shift_id")
     type          CashMovementType
@@ -714,19 +720,145 @@ model ApprovalRequest {
 
 /// T9 phase 4 — a business day closed (02-life-cycles.md section 11): no loose end left, then
 /// the day report is made and kept here.
+/// T21A part 2: the life of a day. The row is made when the day opens (by the first act, at the
+/// cut-off for whoever was not on last night's shift, or by hand), with its number; OPEN →
+/// CLOSING → CLOSED → SIGNED (a month lock is L1's). `report` is version 1, made at the close and
+/// never changed; later versions are in `day_report_versions`.
 model BusinessDay {
-    id         String    @id @default(cuid())
-    orgId      String    @map("org_id")
-    branchId   String    @map("branch_id")
-    day        String
-    status     String    @default("CLOSED")
-    closedById String    @map("closed_by_id")
-    closedAt   DateTime  @default(now()) @map("closed_at")
-    report     Json
-    resetBatch String?   @map("reset_batch")
+    id            String    @id @default(cuid())
+    orgId         String    @map("org_id")
+    branchId      String    @map("branch_id")
+    day           String
+    /// OPEN, CLOSING, CLOSED, SIGNED
+    status        String    @default("OPEN")
+    number        Int?
+    openedAt      DateTime? @map("opened_at")
+    openedById    String?   @map("opened_by_id")
+    /// FIRST_ACT, CUT_OFF, BY_HAND, BEFORE_T21A
+    openedHow     String?   @map("opened_how")
+    closingAt     DateTime? @map("closing_at")
+    /// Who closes tonight (B-DAY-005).
+    closerId      String?   @map("closer_id")
+    closedById    String?   @map("closed_by_id")
+    closedAt      DateTime? @map("closed_at")
+    /// BY_ITSELF, BY_HAND, FORCED
+    closedHow     String?   @map("closed_how")
+    closeSecondId String?   @map("close_second_id")
+    closeWhy      String?   @map("close_why")
+    /// A forced close: every line left, as it stood.
+    closeState    Json?     @map("close_state")
+    report        Json?
+    /// How many versions of the report exist (1 at the close).
+    reportVersion Int       @default(0) @map("report_version")
+    lateCount     Int       @default(0) @map("late_count")
+    resetBatch    String?   @map("reset_batch")
+    signedAt      DateTime? @map("signed_at")
+    signedById    String?   @map("signed_by_id")
 
     @@unique([branchId, day])
+    @@unique([branchId, number])
+    @@index([branchId, status])
     @@map("business_days")
+}
+
+/// T21A part 6: every version of a day's report. Version 1 is the close's; a late entry, a
+/// back-dated entry or an adjustment into a closed day makes the next one. Append-only.
+model DayReportVersion {
+    id            String   @id @default(cuid())
+    orgId         String   @map("org_id")
+    branchId      String   @map("branch_id")
+    businessDayId String   @map("business_day_id")
+    day           String
+    version       Int
+    /// CLOSE, LATE, BACKDATED, ADJUSTMENT, REOPEN
+    why           String
+    report        Json
+    lateCount     Int      @default(0) @map("late_count")
+    madeById      String?  @map("made_by_id")
+    madeAt        DateTime @default(now()) @map("made_at")
+
+    @@unique([businessDayId, version])
+    @@index([branchId, day])
+    @@map("day_report_versions")
+}
+
+/// T21A part 7: one row per signing of a day, and one per undoing it (a reopen). L2 posts from
+/// the SIGNED rows; nothing is posted in T21A. Append-only.
+model DaySignature {
+    id            String   @id @default(cuid())
+    orgId         String   @map("org_id")
+    branchId      String   @map("branch_id")
+    businessDayId String   @map("business_day_id")
+    day           String
+    version       Int
+    /// SIGNED, REOPENED
+    what          String
+    byUserId      String   @map("by_user_id")
+    secondById    String?  @map("second_by_id")
+    why           String?
+    ticks         Json?
+    figures       Json
+    at            DateTime @default(now())
+
+    @@index([branchId, day])
+    @@map("day_signatures")
+}
+
+/// T21A part 8 (V3-80, S-14): MTN, Airtel and the card machine, read once for the house, blind.
+/// A read is never replaced: a second read is made only after the first was sent back, beside it.
+model HouseRead {
+    id          String    @id @default(cuid())
+    orgId       String    @map("org_id")
+    branchId    String    @map("branch_id")
+    businessDay String    @map("business_day")
+    /// MTN, AIRTEL, CARD
+    source      String
+    amount      Decimal   @db.Decimal(18, 2)
+    byUserId    String    @map("by_user_id")
+    at          DateTime  @default(now())
+    previousId  String?   @unique @map("previous_id")
+    sentBackAt  DateTime? @map("sent_back_at")
+    sentBackById String?  @map("sent_back_by_id")
+    sentBackWhy String?   @map("sent_back_why")
+
+    @@index([branchId, businessDay])
+    @@map("house_reads")
+}
+
+/// T21A part 6 (V3-10, RS31 to RS35): an entry into a day after it closed. LATE (rung that
+/// night, arrived later), BACKDATED (a person chose an earlier date; never a sale or a payment),
+/// ADJUSTMENT (a correction, pointing at the original). Each with its reason, both people and
+/// its three clocks.
+model PastDayEntry {
+    id           String    @id @default(cuid())
+    orgId        String    @map("org_id")
+    branchId     String    @map("branch_id")
+    /// LATE, BACKDATED, ADJUSTMENT
+    kind         String
+    /// The day it is for.
+    businessDay  String    @map("business_day")
+    /// The day it is posted on: the day itself while closed, today when that day is signed.
+    postedDay    String    @map("posted_day")
+    recordedAt   DateTime  @default(now()) @map("recorded_at")
+    deviceAt     DateTime? @map("device_at")
+    reasonCode   String    @map("reason_code")
+    reasonWords  String?   @map("reason_words")
+    enteredById  String    @map("entered_by_id")
+    secondById   String?   @map("second_by_id")
+    /// WAITING, ACCEPTED, REFUSED
+    state        String    @default("WAITING")
+    subjectType  String?   @map("subject_type")
+    subjectId    String?   @map("subject_id")
+    pointsAtType String?   @map("points_at_type")
+    pointsAtId   String?   @map("points_at_id")
+    amount       Decimal?  @db.Decimal(18, 2)
+    payload      Json?
+    approvalId   String?   @map("approval_id")
+    decidedAt    DateTime? @map("decided_at")
+
+    @@index([branchId, businessDay])
+    @@index([branchId, postedDay])
+    @@map("past_day_entries")
 }
 
 /// T9 phase 5 — a tip given at payment: kept apart from sales, tied to the bill and the method.

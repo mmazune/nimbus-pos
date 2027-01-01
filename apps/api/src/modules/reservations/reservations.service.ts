@@ -285,12 +285,13 @@ export class ReservationsService {
       let orderId: string | null = null;
       if (dto.createOrder) {
         // Numbered by the one allocator, under the branch lock.
-        await assertDayOpen(tx, ctx); // A closed day takes no more sales
+        const day = await assertDayOpen(tx, ctx, { userId }); // T21A: the day it is here, now
         const order = await tx.order.create({
           data: {
             orgId: ctx.organizationId,
             branchId: ctx.branchId,
             userId,
+            tradingDay: day.day,
             tableId: seatTableId,
             orderNumber: await allocateOrderNumber(tx, ctx.branchId),
             serviceType: 'DINE_IN',

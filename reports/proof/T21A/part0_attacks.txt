@@ -1,0 +1,15 @@
+1. held: a manager role from tomorrow adds no key today
+2. held: a manager role that ended yesterday adds no key
+3. held: a stand-in whose hour has passed carries nothing, not ended by hand
+4. held: the supervisor's own ask refused to her (OWN_REQUEST)
+5. held: a cashier with no answer right refused
+6. held: two answers at once: 200 and 400, one decision stands (APPROVED)
+7. held: two 15,000 answers at once under a 20,000 evening: one passes, one LIMIT_REACHED
+8. held: a refused answer leaves the uses as they were (2 → 2)
+9. held: 26 hours on, the night of 2027-01-01 still open (V3-66): the 15,000 already used still counts, LIMIT_REACHED
+10. held: the take-over answer carries no expected figure
+11. held: the old till closed with expected 57,000 and its own difference -2,000
+12. held: the new till opened at the counted 57,000, held by the supervisor
+13. held: the stopped waiter's next press: 401
+14. held: the manager stopping the owner: 403 LEVEL
+15. held: the stopped waiter's bill now belongs to somebody on shift (the supervisor)

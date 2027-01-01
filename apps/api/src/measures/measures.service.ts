@@ -790,7 +790,7 @@ export class MeasuresService {
       }
       case 'money.clean_night': {
         const days = await db.businessDay.findMany({
-          where: { branchId: { in: f.branchIds }, day: { lte: f.to } },
+          where: { branchId: { in: f.branchIds }, day: { lte: f.to }, status: { in: ['CLOSED', 'SIGNED'] } },
           orderBy: { day: 'desc' },
           take: 60,
           select: { day: true },
@@ -984,7 +984,7 @@ export class MeasuresService {
   private async closedDays(db: Db, branchIds: string[], days: string[]): Promise<Set<string>> {
     if (!days.length) return new Set();
     const rows = await db.businessDay.findMany({
-      where: { branchId: { in: branchIds }, day: { in: days }, status: 'CLOSED' },
+      where: { branchId: { in: branchIds }, day: { in: days }, status: { in: ['CLOSED', 'SIGNED'] } },
       select: { branchId: true, day: true },
     });
     const n = new Map<string, number>();

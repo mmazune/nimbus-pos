@@ -1,3 +1,4 @@
+jest.mock('../tills/drawer-lock', () => ({ drawerLockShared: jest.fn(), drawerLockExclusive: jest.fn() }));
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, ConflictException, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -9,7 +10,8 @@ import { QuickSaleDto } from './dto';
 // The day lock and the payment guards (F8) are proven against the database in
 // test/rt9-*.e2e-spec.ts; these unit tests keep to the service's own logic.
 jest.mock('../../common/day/day-open', () => ({
-  assertDayOpen: jest.fn().mockResolvedValue(undefined),
+  assertDayOpen: jest.fn().mockResolvedValue({ id: 'bd-1', day: '2026-12-26', number: 1, status: 'OPEN' }),
+  drawerLockShared: jest.fn(),
   lockDayExclusive: jest.fn().mockResolvedValue(undefined),
 }));
 // T16A: the bill's tax by line (bill.spec, quick-sale e2e: tax 1,220 on 8,000) and what is frozen

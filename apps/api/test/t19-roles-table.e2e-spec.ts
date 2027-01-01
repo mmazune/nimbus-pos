@@ -37,6 +37,23 @@ export const T19_KEYS = [
   'pos:till:cash-move',
 ];
 
+/** The keys T21A adds, each to the holders rights.ts names. */
+const T21A_KEYS = [
+  'pos:day:open',
+  'pos:day:close',
+  'pos:day:force-close',
+  'pos:day:report:sign',
+  'pos:day:reopen',
+  'pos:day:reads:write',
+  'pos:reports:day:read',
+  'pos:period:closed-day:post',
+  'pos:period:offline:accept-late',
+  'pos:period:backdate:stock',
+  'pos:handin:read',
+  'pos:handin:write',
+  'pos:handin:check',
+];
+
 const ROLES = [
   'Owner',
   'Manager',
@@ -78,7 +95,8 @@ function readBefore() {
 it('17 roles: after equals before, except 0e and the keys T19 adds', async () => {
   const before = readBefore();
   expect([...before.keys()].sort()).toEqual([...ROLES].sort());
-  const t19 = new Set(T19_KEYS);
+  // T21A adds thirteen keys (migration 20270102090000_t21a_days; reports/T21A_CONNECTIONS.md).
+  const t19 = new Set([...T19_KEYS, ...T21A_KEYS]);
   const withRow = RIGHTS.filter((r) => r.hasRow).map((r) => r.key);
   const rows: string[] = [];
   const diff: string[] = [];

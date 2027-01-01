@@ -1,0 +1,11 @@
+2026-12-26T14:00:00.000Z  Saturday opened by the first act (FIRST_ACT), number 1
+2026-12-26T20:40:00.000Z  23:40 incident handed in by the supervisor, to the manager, urgent
+2026-12-26T21:45:00.000Z  00:45 the incident climbed to the owner; the manager and the owner both see CLIMBED
+2026-12-27T01:20:00.000Z  04:20 MTN 180,000 belongs to Saturday; the clock only warns (pastCutOff true, still OPEN)
+2026-12-27T01:30:00.000Z  04:30 three drawers counted blind; Mercy and Stella accepted by the system; Ivan 7,000 short, to the manager
+2026-12-27T01:35:00.000Z  04:35 the shift report was sent back once; a second send-back was refused; the supervisor answered
+2026-12-27T01:50:00.000Z  04:50 Saturday closed by itself; the day report lists 2 things that went wrong (INCIDENT, TILL); MTN and card differences 0.00, shown to the manager only
+2026-12-27T03:00:00.000Z  06:00 Sunday opened by the store keeper's first act (FIRST_ACT), number 2
+2026-12-27T08:00:00.000Z  11:00 the late 64,000 bill was entered by the cashier and accepted by the manager: "as closed, now, 1 late entry"; version 1 unchanged
+2026-12-27T09:00:00.000Z  12:00 the accountant signed Saturday
+2026-12-29T12:00:00.000Z  Tuesday 15:00 a 20,000 refund: its day is Tuesday, its bill's day is Saturday; signed Saturday did not move

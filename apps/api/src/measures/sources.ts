@@ -94,7 +94,7 @@ export const SOLD_BILL = Prisma.raw(
  */
 export const OPEN_DAY_BILL = Prisma.raw(
   `(o.status NOT IN ('CLOSED', 'VOIDED') AND o.merged_into_order_id IS NULL
-    AND NOT EXISTS (SELECT 1 FROM business_days bd WHERE bd.branch_id = o.branch_id AND bd.day = o.trading_day AND bd.status = 'CLOSED'))`,
+    AND NOT EXISTS (SELECT 1 FROM business_days bd WHERE bd.branch_id = o.branch_id AND bd.day = o.trading_day AND bd.status IN ('CLOSED', 'SIGNED')))`,
 );
 
 /** One source's rows for the days and branches; the other filters are applied by `rowsSql`. */

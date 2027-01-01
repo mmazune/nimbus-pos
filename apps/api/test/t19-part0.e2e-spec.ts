@@ -115,7 +115,8 @@ describe('T19 0a: an open evening counts its open tables', () => {
     const left = await orderWith(w, v, waiter, (await v.table('LEFT')).id, [[b.id, 1]]);
     await moveBill(left.orderId, SATS[0], '19:50');
     await w.prisma.businessDay.create({
-      data: { orgId: w.orgId, branchId: v.B, day: SATS[0], closedById: manager.userId, report: {} },
+      // T21A: a day row has its state; before T21A a row meant closed.
+      data: { orgId: w.orgId, branchId: v.B, day: SATS[0], status: 'CLOSED', closedAt: new Date(), closedById: manager.userId, report: {} },
     });
 
     const net = await measures.figureOf(ctx, 'sales.net', f(TODAY), {

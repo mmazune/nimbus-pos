@@ -118,9 +118,11 @@ model StockBatch {
 /// Manual stock adjustment. Positive or negative delta against an inventory item.
 /// Used for corrections, breakage, theft, etc.
 model StockAdjustment {
-    id        String   @id @default(cuid())
-    orgId     String   @map("org_id")
-    branchId  String   @map("branch_id")
+    id          String   @id @default(cuid())
+    orgId       String   @map("org_id")
+    branchId    String   @map("branch_id")
+    /// T21A part 2
+    businessDay String?  @map("business_day")
     itemId    String   @map("item_id")
     qtyDelta  Decimal  @map("qty_delta") @db.Decimal(10, 3)
     reason    String?
@@ -212,6 +214,8 @@ model StockMovement {
     id              String            @id @default(cuid())
     orgId           String            @map("org_id")
     branchId        String            @map("branch_id")
+    /// T21A part 2: waste, deliveries, transfers and counts stand on their business day.
+    businessDay     String?           @map("business_day")
     storeId         String            @map("store_id")
     inventoryItemId String            @map("inventory_item_id")
     amount          Int
@@ -310,6 +314,8 @@ model StockCount {
     id          String           @id @default(cuid())
     orgId       String           @map("org_id")
     branchId    String           @map("branch_id")
+    /// T21A part 2
+    businessDay String?          @map("business_day")
     /// T13 phase 2: its number from the one allocator (null on rows made before).
     number        String?
     storeId     String           @map("store_id")

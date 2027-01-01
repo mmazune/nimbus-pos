@@ -76,6 +76,10 @@ export class StopDto {
   @IsIn(['STOP', 'LET_GO']) kind!: 'STOP' | 'LET_GO';
   @IsString() @IsNotEmpty() @MaxLength(500) why!: string;
 }
+/** T21A 0f: taking a stopped person back. */
+export class TakeBackDto {
+  @IsOptional() @IsString() @MaxLength(500) why?: string;
+}
 export class ClashDto {
   @IsArray() @ArrayMaxSize(400) @IsString({ each: true }) keys!: string[];
 }
@@ -280,6 +284,18 @@ export class RightsController {
     @Req() req: Request,
   ) {
     return this.people.stop(ctxOf(req), me.id, userId, dto);
+  }
+
+  /** T21A 0f: a stopped person taken back: the old roles, a new password and a new PIN. */
+  @Post('people/:userId/take-back')
+  @Permissions('pos:people:stop')
+  takeBackPerson(
+    @Param('userId') userId: string,
+    @Body() dto: TakeBackDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
+    return this.people.takeBack(ctxOf(req), me.id, userId, dto.why ?? '');
   }
 
   /** Part 9: what is open tonight. */

@@ -5,6 +5,38 @@ import { rightsHere, RightsDb } from './rights-here';
 type Db = RightsDb & { rolePermission: Prisma.TransactionClient['rolePermission'] };
 
 /**
+ * T21A 0b: every key the account holds or will hold in this business, read from its records, not
+ * from "now": every role given to it for this business or for all (with the business's own
+ * version of a shipped role), whatever its dates, and every extra not ended or refused.
+ * Removals are left out on purpose: they end, and the account would hold the key again.
+ */
+export async function everythingOf(db: Db, userId: string, orgId: string): Promise<Set<string>> {
+  const out = new Set<string>();
+  const urs = await db.userRole.findMany({
+    where: { userId, OR: [{ orgId: null }, { orgId }] },
+    include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+  });
+  const shipped = [...new Set(urs.filter((u) => !u.role.orgId).map((u) => u.roleId))];
+  const own = shipped.length
+    ? await db.role.findMany({
+        where: { orgId, replacesId: { in: shipped } },
+        include: { rolePermissions: { include: { permission: true } } },
+      })
+    : [];
+  for (const ur of urs) {
+    if (ur.role.orgId && ur.role.orgId !== orgId) continue;
+    const role = (!ur.role.orgId && own.find((o) => o.replacesId === ur.roleId)) || ur.role;
+    for (const rp of role.rolePermissions) out.add(rp.permission.action);
+  }
+  const grants = await db.personGrant.findMany({
+    where: { userId, orgId, effect: { not: 'REMOVE' }, status: { in: ['ACTIVE', 'WAITING'] } },
+    select: { key: true },
+  });
+  for (const g of grants) out.add(g.key);
+  return out;
+}
+
+/**
  * T15 2b(c): a password is set on a venue till only by someone who already holds every right the
  * account will have here. Without this, a Manager could open a reset (or an invitation) for the
  * Owner or the Accountant on a till and type a password of his own: the account, and with it
@@ -36,6 +68,10 @@ export async function assertActorCoversTarget(
   // T19 0e (RS5, V3-100): the owner holds every right again, the books' writing keys included,
   // so he covers every account by his rights; the L1-D25 exception for the owner is gone.
   const wanted = new Set(target.permissions);
+  // T21A 0b: and everything the account has and will have, whatever it holds this minute: its
+  // roles before and after today, at every branch of this business, stopped or not, and the
+  // extras given to it that are not ended. A stopped accountant is still an accountant.
+  for (const k of await everythingOf(db, targetUserId, ctx.organizationId)) wanted.add(k);
   if (extraRoleIds.length) {
     const rps = await db.rolePermission.findMany({
       where: { roleId: { in: extraRoleIds } },

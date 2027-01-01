@@ -102,7 +102,7 @@ export class MoneyExceptionsService {
   private async supervisorFromPin(ctx: Ctx, pin: string, callerId: string, what: string) {
     return underPinTries(this.prisma, callerId, ctx.branchId, what, async (tx) => {
       const u = await tx.user.findUnique({
-        where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+        where: { id: await this.quickPin.ownerOf(tx, ctx.branchId, String(pin)) },
         include: {
           userRoles: {
             include: { role: { include: { rolePermissions: { include: { permission: true } } } } },

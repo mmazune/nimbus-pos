@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { accessSignOptions } from './token-keys';
 import { rightsHere } from '../../common/auth/rights-here';
+import { carryPin, pinOwner, setPinLookups } from '../../common/auth/pin-lookup';
 import * as crypto from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
@@ -34,6 +35,13 @@ const SALT_ROUNDS = 12;
 
 @Injectable()
 export class QuickPinService {
+  /** T21A part 1: the lookup maker every PIN function is given. */
+  readonly derive = (branchId: string, pin: string) => this.derivePinLookupHash(branchId, pin);
+
+  /** T21A part 1: whose PIN this is at this branch (the one lookup), or '' for nobody. */
+  async ownerOf(db: Parameters<typeof pinOwner>[0], branchId: string, pin: string) {
+    return (await pinOwner(db, this.derive, branchId, pin)) ?? '';
+  }
   private readonly pinPepper: string;
   private readonly accessTtl: string;
   private readonly refreshTtlMs: number;
@@ -67,9 +75,10 @@ export class QuickPinService {
 
     // 2. Derive lookup hash and find candidate user. The membership include
     // carries branch/org context for the successful login path.
-    const lookupHash = this.derivePinLookupHash(branchId, pin);
+    // T21A part 1: the one lookup (this branch's lookup of the person's one PIN).
+    const ownerId = await pinOwner(this.prisma, this.derive, branchId, pin);
     const user = await this.prisma.user.findUnique({
-      where: { pinLookupHash: lookupHash },
+      where: { id: ownerId ?? '' },
       include: {
         memberships: {
           where: { branchId },
@@ -265,6 +274,11 @@ export class QuickPinService {
         data: { failedPinAttempts: 0, pinLockedUntil: null },
       }),
     ]);
+    // T21A part 1: the PIN, just checked, is found from now on at every branch they work at.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('pins'))`;
+      await carryPin(tx, this.derive, user.id, pin);
+    });
 
     await this.audit.log({
       actorUserId: user.id,
@@ -522,11 +536,6 @@ export class QuickPinService {
       });
     }
 
-    const lookupHash = this.derivePinLookupHash(record.branchId, pin);
-    const clash = await this.prisma.user.findUnique({ where: { pinLookupHash: lookupHash } });
-    if (clash && clash.id !== user.id) {
-      throw new ConflictException({ code: 'PIN_TAKEN', message: 'Choose a different PIN' });
-    }
     const pinHash = await bcrypt.hash(pin, SALT_ROUNDS);
     const now = new Date();
 
@@ -538,11 +547,15 @@ export class QuickPinService {
       if (claimed.count !== 1) {
         throw new ConflictException('PIN setup link already used');
       }
+      // T21A part 1: one PIN for the person, found at every branch where they work; a clash in
+      // any of them is refused without saying whose (the old one-branch lookup is cleared).
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('pins'))`;
+      await setPinLookups(tx, this.derive, user.id, record.branchId, pin);
       await tx.user.update({
         where: { id: user.id },
         data: {
           quickPinHash: pinHash,
-          pinLookupHash: lookupHash,
+          pinLookupHash: null,
           quickPinEnabled: true,
           lastPinChangedAt: now,
           failedPinAttempts: 0,

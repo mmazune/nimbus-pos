@@ -154,6 +154,8 @@ model MoneyCount {
     id            String         @id @default(cuid())
     orgId         String         @map("org_id")
     branchId      String         @map("branch_id")
+    /// T21A part 2
+    businessDay   String?        @map("business_day")
     tillSessionId String         @map("till_session_id")
     kind          MoneyCountKind
     countedById   String         @map("counted_by_id")

@@ -24,6 +24,6 @@ import { RegistersService } from './registers.service';
     TrailService,
     RegistersService,
   ],
-  exports: [MeasuresService, DayTotalsService, DayFlagsService],
+  exports: [MeasuresService, DayTotalsService, DayFlagsService, RegistersService],
 })
 export class MeasuresModule {}

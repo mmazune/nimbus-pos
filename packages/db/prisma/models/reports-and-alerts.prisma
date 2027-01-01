@@ -905,6 +905,20 @@ enum StaffAlertKind {
     ACTED_ALONE
     /// T19 part 7 (S-36, S-47): a person was stopped; their tables, asks and till are yours.
     HANDED_TO_YOU
+    /// T21A part 3: you close tonight.
+    DAY_CLOSER_NAMED
+    /// T21A part 4: the day closed (by itself, by hand, or forced with two names).
+    DAY_CLOSED
+    /// T21A part 5: a paper waits for your check; it climbed to you; it came back to you.
+    PAPER_TO_CHECK
+    PAPER_CLIMBED
+    PAPER_BACK
+    /// T21A part 6: a late entry waits for its second person.
+    LATE_ENTRY_WAITING
+    /// T21A part 7 (G-94): days closed and not signed for more than 3 days.
+    DAYS_NOT_SIGNED
+    /// T21A part 5 and 4: a follow-up passed its date.
+    FOLLOW_UP_LATE
 }
 
 enum StaffAlertState {
@@ -1050,4 +1064,115 @@ model MeasureCheck {
     @@index([branchId, businessDay, measureId])
     @@index([orgId, differs, checkedAt])
     @@map("measure_checks")
+}
+
+// ── T21A part 5: papers handed in (12_REPORTS, the four laws) ───────────────────────────────
+
+/// A paper handed in: the drawer count (DC), the shift report (SR), the manager's day report (DR),
+/// an incident (IN). The house fills in `figures` from the register; the person adds `answers`.
+/// Once sent, `figures`, `answers` and `sent_at` never change (a trigger refuses it, law 2). A
+/// count counted again is a new paper that points at the one before (law 3). Accepted is not
+/// settled: what went wrong becomes follow-ups, and the paper is settled when they are done
+/// (law 4). Nobody checks their own (law 1).
+model HandedIn {
+    id           String    @id @default(cuid())
+    orgId        String    @map("org_id")
+    branchId     String    @map("branch_id")
+    businessDay  String    @map("business_day")
+    /// DC, SR, DR, IN
+    form         String
+    byUserId     String    @map("by_user_id")
+    /// DRAFT, SENT, BACK, ACCEPTED, SETTLED
+    state        String    @default("DRAFT")
+    /// Who checks it now: SUPERVISOR, MANAGER, OWNER.
+    toLevel      String    @map("to_level")
+    firstLevel   String    @map("first_level")
+    /// Money or safety: climbs after 1 hour instead of 12 (V3-55).
+    urgent       Boolean   @default(false)
+    climbsAt     DateTime? @map("climbs_at")
+    climbedAt    DateTime? @map("climbed_at")
+    subjectType  String?   @map("subject_type")
+    subjectId    String?   @map("subject_id")
+    previousId   String?   @unique @map("previous_id")
+    withUserId   String?   @map("with_user_id")
+    figures      Json?
+    answers      Json?
+    /// R-9: a guest's name and phone, a note about staff: the writer, the manager and the owner.
+    private      Json?
+    /// What went wrong, worked out by the house when it is sent (R-7: never left out).
+    wrong        Json?
+    /// A count's difference (R-2: hidden from the cashier and the supervisor until accepted).
+    difference   Decimal?  @db.Decimal(18, 2)
+    sentAt       DateTime? @map("sent_at")
+    backCount    Int       @default(0) @map("back_count")
+    acceptedAt   DateTime? @map("accepted_at")
+    acceptedById String?   @map("accepted_by_id")
+    /// SYSTEM (nothing wrong in it) or PERSON
+    acceptedHow  String?   @map("accepted_how")
+    settledAt    DateTime? @map("settled_at")
+    createdAt    DateTime  @default(now()) @map("created_at")
+    updatedAt    DateTime  @updatedAt @map("updated_at")
+
+    @@index([branchId, businessDay, form])
+    @@index([branchId, state, toLevel])
+    @@map("handed_in")
+}
+
+/// Everything that happened to a paper, in order. Append-only (a trigger refuses change).
+model HandedInEvent {
+    id         String   @id @default(cuid())
+    handedInId String   @map("handed_in_id")
+    /// SENT, ACCEPTED, BACK, ANSWERED, CLIMBED, READ, DECIDED, RECOUNTED, SETTLED
+    what       String
+    byUserId   String?  @map("by_user_id")
+    words      String?
+    toLevel    String?  @map("to_level")
+    at         DateTime @default(now())
+
+    @@index([handedInId, at])
+    @@map("handed_in_events")
+}
+
+/// R-3, R-5: a second person answers on their own screen ("Did you count 412,000 in Till 2 with
+/// Ivan?"). Kept as it was answered.
+model Confirmation {
+    id         String    @id @default(cuid())
+    orgId      String    @map("org_id")
+    branchId   String    @map("branch_id")
+    handedInId String    @map("handed_in_id")
+    personId   String    @map("person_id")
+    sentence   String
+    /// YES, NO
+    answer     String?
+    words      String?
+    askedAt    DateTime  @default(now()) @map("asked_at")
+    answeredAt DateTime? @map("answered_at")
+
+    @@index([personId, answeredAt])
+    @@map("confirmations")
+}
+
+/// Law 4 and a forced close: something to follow up, with who, what and by when, until it is done.
+model FollowUp {
+    id          String    @id @default(cuid())
+    orgId       String    @map("org_id")
+    branchId    String    @map("branch_id")
+    businessDay String    @map("business_day")
+    /// HandedIn, BusinessDay (a line left at a forced close), PastDayEntry
+    fromType    String    @map("from_type")
+    fromId      String    @map("from_id")
+    whoId       String?   @map("who_id")
+    what        String
+    byWhen      DateTime  @map("by_when")
+    /// OPEN, DONE
+    state       String    @default("OPEN")
+    doneAt      DateTime? @map("done_at")
+    doneById    String?   @map("done_by_id")
+    doneWords   String?   @map("done_words")
+    createdById String?   @map("created_by_id")
+    createdAt   DateTime  @default(now()) @map("created_at")
+
+    @@index([branchId, state])
+    @@index([fromType, fromId])
+    @@map("follow_ups")
 }

@@ -361,7 +361,7 @@ export class ApprovalRequestsService {
       'approval',
       async (tx) => {
         const u = await tx.user.findUnique({
-          where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
+          where: { id: await this.quickPin.ownerOf(tx, ctx.branchId, String(pin)) },
           include: {
             memberships: {
               where: { branchId: ctx.branchId, status: 'ACTIVE' },
@@ -449,9 +449,11 @@ export class ApprovalRequestsService {
 
     const now = new Date();
     const status = decision === 'APPROVE' ? 'APPROVED' : 'DECLINED';
-    // S-15: a supervisor's yes counts against her own evening limit, with her own word.
+    // S-15: a yes from anybody below the manager counts against their own evening limit, with
+    // their own word (T21A 0d: not only level 3). The manager's stand-in answers as the manager.
     const limitCode =
-      decision === 'APPROVE' && who.level === 3 ? LIMIT_OF_KIND[req.kind] : undefined;
+      decision === 'APPROVE' && who.level > 1 ? LIMIT_OF_KIND[req.kind] : undefined;
+    const grantLimit = decision === 'APPROVE' ? who.grantLimit : null;
     let done: ApprovalRequest;
     try {
       done = await this.prisma.$transaction(
@@ -487,6 +489,26 @@ export class ApprovalRequestsService {
                 subjectId: fresh.id,
                 approvalId: fresh.id,
               });
+            }
+            // T21A 0c: the right's own limit, for one act or for the evening.
+            if (grantLimit && fresh.amount && new Prisma.Decimal(fresh.amount).gt(0)) {
+              const amt = new Prisma.Decimal(fresh.amount);
+              if (grantLimit.per === 'ACT') {
+                if (amt.gt(grantLimit.amount))
+                  throw new LimitReached('ANSWER', grantLimit.amount, new Prisma.Decimal(0), amt);
+              } else {
+                await useLimit(tx, ctx, {
+                  code: 'ANSWER',
+                  limit: grantLimit.amount,
+                  userId: approverId,
+                  byUserId: approverId,
+                  amount: amt,
+                  how: 'yes',
+                  subjectType: 'ApprovalRequest',
+                  subjectId: fresh.id,
+                  approvalId: fresh.id,
+                });
+              }
             }
             await effect.approve(tx, fresh, approverId);
           } else await effect.decline(tx, fresh, approverId);
@@ -556,7 +578,7 @@ export class ApprovalRequestsService {
         standInFor: who.standInFor,
       },
     });
-    return this.shape(done);
+    return { ...this.shape(done), answeredBy: await this.answeredBy(approverId, who.standInFor) };
   }
 
   /** RS21: an accepted stand-in between these two, either way round, now. */
@@ -585,7 +607,38 @@ export class ApprovalRequestsService {
    */
   private async whoMayAnswer(ctx: Ctx, req: ApprovalRequest, approverId: string, pinHere = false) {
     const here = await rightsHere(this.prisma, approverId, ctx);
-    const level = bestLevel(here.jobRoles);
+    const ownLevel = bestLevel(here.jobRoles);
+    const via = here.sources.find(
+      (s) => (s.key === ANSWER_KEY || s.key === ANSWER_MANAGER_KEY) && s.from === 'STAND_IN',
+    );
+    const ownSource = here.sources.find(
+      (s) => (s.key === ANSWER_KEY || s.key === ANSWER_MANAGER_KEY) && s.from !== 'STAND_IN',
+    );
+    // T21A 0a: a stand-in is never the second person for giving a right (RS17).
+    if (req.kind === 'GRANT' && here.sources.some((s) => s.from === 'STAND_IN'))
+      throw new ForbiddenException({
+        code: 'STAND_IN_NOT_SECOND',
+        message: 'A stand-in is never the second person for giving a right',
+      });
+    // T21A 0e: answering in somebody's place is answering at their level, with both names.
+    const needsManager = req.level === 'MANAGER';
+    const throughStandIn =
+      !!via &&
+      (!ownSource ||
+        (needsManager && via.key === ANSWER_MANAGER_KEY && ownSource.key !== ANSWER_MANAGER_KEY));
+    let level = ownLevel;
+    let standInFor: string | null = null;
+    if (throughStandIn && via?.standInForId) {
+      standInFor = via.standInForId;
+      const theirs = await rightsHere(this.prisma, standInFor, ctx, { noStandIn: true });
+      level = Math.min(ownLevel, bestLevel(theirs.jobRoles));
+    }
+    // T21A 0c: a right to answer given with its own limit carries that limit.
+    const own = !throughStandIn ? ownSource : undefined;
+    const grantLimit =
+      own?.from === 'EXTRA' && own.limitAmount
+        ? { amount: new Prisma.Decimal(own.limitAmount), per: own.limitPer ?? 'EVENING' }
+        : null;
     if (await this.standInPair(ctx, approverId, req.requestedById))
       throw new ForbiddenException({
         code: 'STAND_IN_PAIR',
@@ -605,22 +658,36 @@ export class ApprovalRequestsService {
           code: 'NOT_ON_SHIFT',
           message: 'Only someone on shift here answers this (T19 part 5)',
         });
-      if (level === 3) {
+      // T21A 0d: everybody below the manager who holds a till answers nothing new (S-16).
+      if (level > 1) {
         const till = await tillHeld(this.prisma, ctx, approverId);
         if (till && req.requestedAt >= till.openedAt)
           throw new ForbiddenException({
             code: 'HOLDS_A_TILL',
-            message: 'A supervisor holding a till answers nothing new: the manager does (S-16)',
+            message: 'Somebody holding a till answers nothing new: the manager does (S-16)',
           });
       }
     }
-    const via = here.sources.find(
-      (s) => (s.key === ANSWER_KEY || s.key === ANSWER_MANAGER_KEY) && s.from === 'STAND_IN',
-    );
-    const ownKey = here.sources.some(
-      (s) => (s.key === ANSWER_KEY || s.key === ANSWER_MANAGER_KEY) && s.from !== 'STAND_IN',
-    );
-    return { level, standInFor: !ownKey && via ? (via.standInForId ?? null) : null };
+    return { level, standInFor, grantLimit };
+  }
+
+  /** T21A 0e: the names on an answer: who answered, and for whom. */
+  private async answeredBy(userId: string, forUserId: string | null) {
+    const ids = forUserId ? [userId, forUserId] : [userId];
+    const us = await this.prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, firstName: true, lastName: true, displayName: true },
+    });
+    const nameOf = (id: string) => {
+      const u = us.find((x) => x.id === id);
+      return u ? (u.displayName ?? [u.firstName, u.lastName].filter(Boolean).join(' ')) : null;
+    };
+    return {
+      userId,
+      name: nameOf(userId),
+      forUserId,
+      forName: forUserId ? nameOf(forUserId) : null,
+    };
   }
 
   /**

@@ -1,0 +1,28 @@
+qrun: `web-verify` is a short task (usually 15s): starting at once, alongside what is running.
+loadmaster: #25160 `web-verify` started
+
+> nimbus-pos@0.0.0 verify:web /Users/mosesmazune/Code/nimbus-t21a
+> pnpm --filter @nimbus-pos/web lint && pnpm --filter @nimbus-pos/web typecheck && node tools/check-ui.mjs && node tools/check-web-reach.mjs
+
+
+> @nimbus-pos/web@0.0.0 lint /Users/mosesmazune/Code/nimbus-t21a/apps/web
+> next lint
+
+✔ No ESLint warnings or errors
+
+> @nimbus-pos/web@0.0.0 typecheck /Users/mosesmazune/Code/nimbus-t21a/apps/web
+> tsc --noEmit
+
+check:ui apps/web/src/components/kit: 39 file(s)
+check:ui apps/web/src/screens: 99 file(s)
+check:ui scanned 138 files with 6 rules; 61 kit colour and type names
+check:ui allowed 0 hit(s) via 0 allow entries
+check:ui green
+kept    scripts/manager-b5-assertions.ts: kept with what it imports: reports/T10_REPORT.md (D10, D23) still names it as the check of the accounting pages' plain words (K3 part 5 rule: keep what a report still names)
+kept    src/lib/manager/top-nav.ts: imported by scripts/manager-b5-assertions.ts
+kept    src/lib/manager/routes.ts: imported by scripts/manager-b5-assertions.ts
+kept    src/components/pos-shell/types.ts: imported by scripts/manager-b5-assertions.ts
+kept    src/components/pos-shell/OperationalTopNav.tsx: imported by scripts/manager-b5-assertions.ts
+kept    src/lib/manager/permissions.ts: imported by scripts/manager-b5-assertions.ts
+check:reach: 123 pages, 507 files under src, 502 reached from a page; 0 unreachable (0 lines), 6 kept with a reason (2678 lines), 0 broken imports, 0 stale allow entries
+loadmaster: #25160 `web-verify` passed in 12s (exit 0)

@@ -1,7 +1,7 @@
 import { billFingerprint } from '../printing/bill-hash';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
 import { assertDayOpen } from '../../common/day/day-open';
-import { recalcBill, tradingDayOf } from '../../common/money/bill-store';
+import { recalcBill } from '../../common/money/bill-store';
 import { freezeAtSend } from '../../common/money/line-cost';
 import { assertNoPendingPayment } from '../../common/pay/payment-guards';
 import { allocateOrderNumber } from './order-number';
@@ -183,7 +183,8 @@ export class OrdersService {
     }
 
     const order = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx); // A closed day takes no more sales
+      // T21A part 2: the day this bill belongs to (the night it opened on), from the one function.
+      const dayNowHere = await assertDayOpen(tx, ctx, { userId });
       // J1 (T14 asked, D12): a table with an open bill takes no second order unless the person
       // says it is a second bill (`secondBill: true`, kept in the ORDER_CREATED audit row). A
       // split (split-items, split by guest) makes a second bill by its own routes. The table's
@@ -209,7 +210,7 @@ export class OrdersService {
       const orderNumber = await allocateOrderNumber(tx, ctx.branchId);
       // T16A part 7: a takeaway gets its own number of the day, from 101 (under the branch lock
       // the allocator above holds).
-      const tradingDay = await tradingDayOf(tx, ctx.organizationId);
+      const tradingDay = dayNowHere.day;
       let takeawayNo: number | null = null;
       if (dto.serviceType === 'TAKEAWAY') {
         const last = await tx.order.aggregate({
