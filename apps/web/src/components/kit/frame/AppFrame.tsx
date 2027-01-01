@@ -61,11 +61,11 @@ function TopMenu({ sections, current, homeHref, end }: { sections: readonly KitS
   const [ref, drop] = useShorten<HTMLElement>(5, `${sections.length}|${end?.place?.name}|${end?.person?.name}`);
   return (
     <nav ref={ref} aria-label={en.app.main} data-menu="top" className={["flex h-kit-app-bar flex-none items-stretch gap-kit-8 overflow-hidden bg-kit-primary font-kit text-kit-on-primary", drop < 5 ? "px-kit-32" : "px-kit-16"].join(" ")}>
-      <Link href={homeHref} aria-label={en.app.home} className={["flex flex-none items-center pr-kit-10 text-kit-on-primary", FOCUS].join(" ")}>
+      <Link href={homeHref} aria-label={en.app.home} className={["flex flex-none items-center pr-kit-2 text-kit-on-primary", FOCUS].join(" ")}>
         <NimbusLogomark size={30} aria-hidden />
       </Link>
       {end?.place ? (
-        <button type="button" onClick={end.place.onSwitch} aria-label={en.frame.switchPlace(end.place.name)} className={["flex flex-none items-center gap-kit-4 whitespace-nowrap pr-kit-8 text-kit-nav font-kit-bold", FOCUS, TAP].join(" ")}>
+        <button type="button" onClick={end.place.onSwitch} aria-label={en.frame.switchPlace(end.place.name)} className={["flex flex-none items-center gap-kit-4 whitespace-nowrap pr-kit-8 text-kit-top-place", FOCUS, TAP].join(" ")}>
           {drop < 3 ? end.place.name : null}
           <KitIcon name="caretDown" size="inButton" />
         </button>

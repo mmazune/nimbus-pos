@@ -338,7 +338,7 @@ export function PageTile({
         {value}
       </span>
       {change || vs ? (
-        <span className="flex flex-wrap items-center gap-x-kit-9 gap-y-kit-2 text-kit-owner-tile-line text-kit-page-ink-2">
+        <span className="mb-kit-8 flex flex-wrap items-center gap-x-kit-9 gap-y-kit-2 text-kit-owner-tile-line text-kit-page-ink-2">
           {change ? (
             <span className={["inline-flex items-center gap-kit-5 whitespace-nowrap text-kit-owner-tile-change tabular-nums", change.good ? "text-kit-green" : "text-kit-red"].join(" ")}>
               <Tri up={change.up} />

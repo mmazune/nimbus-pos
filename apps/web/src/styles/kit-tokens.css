@@ -178,6 +178,7 @@
   --kit-shadow-raised: 0 1px 2px rgb(0 0 51 / 0.06), 0 8px 24px rgb(0 0 51 / 0.07);
   --kit-shadow-small: 0 1px 2px rgb(0 0 51 / 0.08);
   --kit-shadow-up: 0 -8px 32px rgb(0 0 51 / 0.16);
+  --kit-shadow-sheet-mid: 0 24px 64px rgb(0 0 51 / 0.3); /* a centred terminal or tablet sheet (app.css .sheet) */
   /* hairline separators drawn as inset shadows (kit.css .row+.row, .foot, .cp, .dt) */
   --kit-shadow-line-top: inset 0 1px 0 var(--kit-color-line);
   --kit-shadow-line-bottom: inset 0 -1px 0 var(--kit-color-line);
@@ -215,6 +216,7 @@
   --kit-radius-rule: 4px;          /* the top of the rule under the current menu word (drawing .tnav ::after) */
   --kit-radius-top-rule: 3px;      /* its top corners */
   --kit-radius-chip: 22px;
+  --kit-radius-sheet-mid: 26px;    /* a centred sheet, rounded all round (app.css .sheet) */
   --kit-radius-sheet: 28px;
   --kit-radius-progress: 3px;
   --kit-radius-grab: 2px;
@@ -364,6 +366,7 @@
   --kit-type-stat-size: 26px;    --kit-type-stat-line: 32px;    --kit-type-stat-weight: 800;
   --kit-type-nav-size: 17px;     --kit-type-nav-line: 24px;     --kit-type-nav-weight: 600;
   --kit-type-top-nav-size: 15px; --kit-type-top-nav-line: 22px; --kit-type-top-nav-weight: 400; /* the laptop top menu's words (shell.css .m-sh .top nav button) */
+  --kit-type-top-place-size: 16px; --kit-type-top-place-line: 22px; --kit-type-top-place-weight: 700; /* the place name beside the mark (shell.css .m-sh .top .brand) */
   --kit-type-nav-on-weight: 800;
   --kit-type-chip-size: 14px;    --kit-type-chip-line: 20px;    --kit-type-chip-weight: 600;
   --kit-type-seg-size: 16px;     --kit-type-seg-line: 22px;     --kit-type-seg-weight: 600;

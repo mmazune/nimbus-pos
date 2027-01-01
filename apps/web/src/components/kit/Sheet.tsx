@@ -12,9 +12,9 @@ const PLACE: Record<SheetPlacement, string> = {
   bottom: "inset-x-kit-0 bottom-kit-0 max-h-kit-sheet-max rounded-t-kit-sheet px-kit-20 pb-kit-24 pt-kit-10",
   // terminal or tablet: a 500 px sheet in the middle of the screen, rounded all round, 20 px clear of
   // every edge (drawing app.css .sheet; only a phone's sheet rises from the bottom)
-  middle: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-mid max-w-kit-sheet-fit rounded-kit-sheet px-kit-24 pb-kit-24 pt-kit-10",
+  middle: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-mid max-w-kit-sheet-fit rounded-kit-sheet-mid shadow-kit-sheet-mid px-kit-24 pb-kit-20 pt-kit-22",
   // terminal or tablet: the same, 660 px wide (.sheet.wide)
-  wide: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-wide max-w-kit-sheet-fit rounded-kit-sheet px-kit-24 pb-kit-24 pt-kit-10",
+  wide: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-wide max-w-kit-sheet-fit rounded-kit-sheet-mid shadow-kit-sheet-mid px-kit-24 pb-kit-20 pt-kit-22",
   // laptop: a 440 px side panel under the 60 px top bar
   side: "bottom-kit-0 right-kit-0 top-kit-app-bar w-kit-sheet-side max-w-full rounded-tl-kit-sheet px-kit-24 pb-kit-24 pt-kit-20",
 };
@@ -51,9 +51,9 @@ export function Sheet({ placement, title, summary, onClose, footer, children }: 
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={["absolute flex flex-col gap-kit-16 bg-kit-card shadow-kit-up font-kit", PLACE[placement]].join(" ")}
+        className={["absolute flex flex-col gap-kit-16 bg-kit-card font-kit", placement === "bottom" || placement === "side" ? "shadow-kit-up" : "", PLACE[placement]].join(" ")}
       >
-        {placement === "side" ? null : (
+        {placement !== "bottom" ? null : (
           <span className="h-kit-grab-h w-kit-grab-w self-center rounded-kit-grab bg-kit-line" aria-hidden="true" />
         )}
         <div className="flex items-center gap-kit-12">

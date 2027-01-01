@@ -28,7 +28,7 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | 2 | Each part against the drawing: place and size within 2 px, colour equal; the differences listed with reasons | **Met with a list** [emulation]: 23 pairs, like for like (the kit part given the drawing part's width). The differences and their reasons are in "What differs from the drawing" below. | `proof/S0/drawing-vs-kit-after.tsv`, pictures in `proof/S0/drawing/` (not in git) |
 | 3 | The rules against grey, a server page, `fetch` and timers: each red on a planted fault, green after | **Met** [code]: grey (check:ui), server page, fetch and timer (check:plain), and the new token-name rule, each red on a plant and green after. | `proof/S0/rule-grey.txt`, `rule-plain.txt`, `rule-names.txt` |
 | 4 | Every pair of text and ground measured by a script; the lowest in the report | **Met** [emulation]: 10,445 lines of text in 53 frames at 1366 and 390, 69 pairs of ink and ground, 0 under the rule. **Lowest: 4.09 to 1**, white on the wall's late lane `rgb(221 70 101)`, large text (needs 3). Among body-size text the check:ui token pairs give a lowest of 4.82 (late ink on late). | `proof/S0/contrast-after.txt` |
-| 5 | Web server stopped: built files open from a plain folder server, a person signs in, the floor shows; the small file changed, the same build talks to another API | STACK-5 | `proof/S0/plain-open.txt` |
+| 5 | Web server stopped: built files open from a plain folder server, a person signs in, the floor shows; the small file changed, the same build talks to another API | **Met** [emulation], first on the stack built at 8b718feb (27 checks, 0 failures), then again on the final build: FINAL-5. (A) 115 page files that are not open are only the quiet frame; (B) port 4300 is answered by the plain folder server `e2e/s0/serve-out.mjs`, no Next.js; (C) the waiter signs in through the page and lands on `/waiter/floor` with its tables, asking the API on :5400; (D) `nimbus.json` changed to :5499, the same build asks :5499 with no rebuild; the machine's own setting wins over the file; the file put back; (F) a page made per branch opened straight from its address. The probe was red twice first, both its own faults (the body tag's `>` read as text; the sign-in button is named Email), fixed before the run. | `proof/S0/plain-open.txt` |
 | 6 | 17 roles: every address as before, or refuses as before; no page flashes what its person may not see (slowed line) | STACK-6 | `proof/S0/matrix-after-*.tsv`, `plain-open.txt` (E) |
 | 7 | Back: ten steps in, ten out, each at the line where it was left | STACK-7 | `proof/S0/back-walk.txt` |
 | 8 | Keys: every part reached and used with the keys, and seen; a reader names each | **Met** [emulation]: 1,921 controls at 1366 and 390: every one reached by Tab, its focus seen and in view, named by the accessibility tree; the 32 that are not native controls each answered Enter and Space (a click that works where the keys do not is a fault), 0 faults. | `proof/S0/keys-after.txt` |
@@ -38,7 +38,22 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 
 ### What differs from the drawing
 
-DIFFS
+From `proof/S0/drawing-vs-kit-after.tsv` (23 pairs, each kit part given the drawing part's width). Ground equal and ink equal on 20 of 23; place and size within 2 px on 13.
+
+| Part | Difference | Reason |
+|---|---|---|
+| table-mine, table-free, table-mine-phone, table-add, lane-head, pad-key, button-filled, ticket-head, ticket-tag, band-phone, tab-badge, field | within 2 px, colours equal | (the field equal since S0-D31) |
+| jump | words 6 px further right | the words are centred in both; what follows the word differs in the sample (the drawing's owner jump says "Bar 11 free", the kit's floor count a dot, "Bar" and a count), so the centred start moves. Size, radius, type and colours equal. |
+| button-filled-touch | words 20 px left | the gallery's button shows a short label ("filled · touch") where the drawing's says "I took it" in a centred button; the box is equal. |
+| top-menu | the first word 8 px right (before the last fix) | fixed after review 2: the mark and the place name now stand 10 px apart and the name is 16 px bold, as `shell.css .m-sh .top .brand` (the kit had 18 px and 17 px). Re-measured in the final run below. |
+| ticket | 44 px taller | sample content: the kit's sample ticket carries two dishes and a choice, the drawing's one dish. The head, the tag and the wait bar are each within 2 px. |
+| wall-ticket | 55 px taller | the same: more sample lines. |
+| wall | ground differs | a probe artefact: the drawing's `.wall` element has no ground of its own (the light blue read is the drawing page around the device); its navy comes from the device frame around it, which is the kit wall's navy. Seen side by side in the pictures of review 3. |
+| lead-card | 2 px shorter; the first words differ | the first text node is the legend in the drawing and the label line in the kit (the order in the markup differs, not on screen). |
+| tile | 18 px shorter | in the drawing the tile stands in a row beside the taller lead card and stretches to it (its chart has `margin-top:auto`); measured alone the kit tile is its content's height. The 8 px under the change line the kit lacked was added after review 2. |
+| heat | 107 px taller, first ink differs | the kit's chart part includes its title, sentence and "Show the table" head; the drawing's `.heat` is the grid alone. |
+| waffle (mosaic) | 130 px taller, first ink differs | the same: the kit part includes its head; the drawing's `.mosaic` is the blocks alone. |
+| ticket-pace | ink differs | the bar holds no words: the probe compares the ink of an empty element (inherited), not a colour on screen; its track and fill are the drawing's for each lane (S0_REVIEW_2 #5). |
 
 ## Decisions taken
 

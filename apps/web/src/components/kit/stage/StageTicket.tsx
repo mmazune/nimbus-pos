@@ -130,7 +130,7 @@ export function StageTicket({ name, lane, waited, who, dishes, warnings = [], si
             <span className="min-w-0 flex-1 break-words">
               <span className={d.void ? "text-kit-page-ink-2 line-through" : ""}>{d.name}</span>
               {d.choices ? <small className={["block font-kit-semibold", small ? "text-kit-small" : wall ? "text-kit-stage-wall-mod" : "text-kit-stage-mod"].join(" ")}>{d.choices}</small> : null}
-              {d.void ? <small className="block font-kit-bold text-kit-red">{en.ticket.doNotMake}</small> : null}
+              {d.void ? <small className="ml-kit-6 font-kit-semibold text-kit-red">{en.ticket.doNotMake}</small> : null}
             </span>
           </p>
         ))}
