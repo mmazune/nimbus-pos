@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { Pill } from "./Pill";
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
 
@@ -23,14 +25,14 @@ export type ItemTileProps = {
 
 /** A 96 px menu item on the order screen. */
 export function ItemTile({ name, price, left, check = false, was, offer, soldOut = false, soldOutSince, onClick, demo }: ItemTileProps) {
-  const soldWords = soldOutSince ? `Sold out since ${soldOutSince}` : "Sold out";
+  const soldWords = soldOutSince ? en.item.soldOutSince(soldOutSince) : en.item.soldOut;
   return (
     <button
       type="button"
       onClick={onClick}
       // A sold-out tile is not disabled: tapping it says why and since when.
       data-item-state={soldOut ? "soldOut" : check ? "check" : left !== undefined ? "left" : "available"}
-      aria-label={[name, soldOut ? soldWords : price, !soldOut && check ? "Check stock" : !soldOut && left !== undefined ? `${left} left` : "", !soldOut && offer ? `${offer}, usually ${was ?? ""}` : ""].filter(Boolean).join(", ")}
+      aria-label={[name, soldOut ? soldWords : price, !soldOut && check ? en.item.checkStock : !soldOut && left !== undefined ? en.item.left(left) : "", !soldOut && offer ? en.item.offer(offer, was ?? "") : ""].filter(Boolean).join(", ")}
       className={[
         "flex h-kit-item w-full min-w-0 flex-col justify-between rounded-kit-control px-kit-14 py-kit-12 text-left font-kit",
         soldOut
@@ -51,7 +53,7 @@ export function ItemTile({ name, price, left, check = false, was, offer, soldOut
           {/* A phone's tile has room for the price and the word, not the usual price too. */}
           {!soldOut && was ? <s className="hidden text-kit-small sm:inline">{was}</s> : null}
         </span>
-        {!soldOut && check ? <Pill tone="amber">Check stock</Pill> : !soldOut && left !== undefined ? <Pill tone="amber">{`${left} left`}</Pill> : !soldOut && offer ? <Pill tone="green">{offer}</Pill> : null}
+        {!soldOut && check ? <Pill tone="amber">{en.item.checkStock}</Pill> : !soldOut && left !== undefined ? <Pill tone="amber">{en.item.left(left)}</Pill> : !soldOut && offer ? <Pill tone="green">{offer}</Pill> : null}
       </span>
     </button>
   );

@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
 
 export type OrderLineState = "notSent" | "sent" | "voided" | "soldOut";
@@ -65,7 +67,7 @@ export function OrderLine({ quantity, name, choices, price, state, note, flush =
           {name}
         </span>
         {choices ? <span className="text-kit-small text-kit-muted">{choices}</span> : null}
-        {state === "soldOut" ? <span className="text-kit-small text-kit-red">{note ?? "Sold out. It will not send and is not on the bill."}</span> : null}
+        {state === "soldOut" ? <span className="text-kit-small text-kit-red">{note ?? en.item.soldOutLine}</span> : null}
       </span>
       <span className={["whitespace-nowrap text-kit-price", state === "voided" ? "text-kit-muted line-through" : state === "soldOut" ? "text-kit-red" : "text-kit-text"].join(" ")}>
         {price}

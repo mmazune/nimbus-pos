@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { KitIcon } from "./KitIcon";
 import type { KitSection } from "./sections";
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
@@ -22,7 +24,7 @@ function accessibleName(s: KitSection, count: number | undefined): string {
  * The terminal bottom bar (R8): 76 px navy, equal sections 56 px high, a 28 px
  * icon beside a 17 px label, the current one a white block, a count in a badge.
  */
-export function BottomBar({ sections, currentKey, counts, label = "Main", demo }: BarProps) {
+export function BottomBar({ sections, currentKey, counts, label = en.app.main, demo }: BarProps) {
   return (
     <nav
       aria-label={label}
@@ -76,7 +78,7 @@ export function BottomBar({ sections, currentKey, counts, label = "Main", demo }
  * The phone tab bar: 84 px navy, 56 px sections, a 24 px icon over a 12 px
  * label, the current one a white block, a count in a small badge.
  */
-export function TabBar({ sections, currentKey, counts, label = "Main", demo }: BarProps) {
+export function TabBar({ sections, currentKey, counts, label = en.app.main, demo }: BarProps) {
   return (
     <nav aria-label={label} className="flex h-kit-tab-bar flex-none gap-kit-4 bg-kit-primary px-kit-8 pb-kit-20 pt-kit-8 font-kit">
       {sections.map((s) => {

@@ -1,5 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 
+import { en } from "@/words/en";
+
 import { RoundAction } from "./Button";
 import { Text } from "./Text";
 
@@ -63,7 +65,7 @@ export function Sheet({ placement, title, summary, onClose, footer, children }: 
               </Text>
             ) : null}
           </div>
-          <RoundAction icon="close" label="Close" size="small" tone="field" onClick={onClose} />
+          <RoundAction icon="close" label={en.frame.close} size="small" tone="field" onClick={onClose} />
         </div>
         {/* A long sheet scrolls its body; the title and the footer stay in view. */}
         {children ? <div className="flex min-h-kit-0 flex-1 flex-col gap-kit-16 overflow-y-auto pb-kit-4">{children}</div> : null}

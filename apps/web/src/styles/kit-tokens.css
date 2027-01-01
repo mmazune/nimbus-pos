@@ -318,8 +318,18 @@
   --kit-type-round-label-size: 13px; --kit-type-round-label-line: 18px; --kit-type-round-label-weight: 600;
   --kit-type-ticket-mod-size: 16px; --kit-type-ticket-mod-line: 22px; --kit-type-ticket-mod-weight: 600;
 
+  /* ── Size of letters (S0 part 2, V3-53) ─────────────────────────
+   * Three steps, the drawing's LET: 1, 1.12, 1.25. Kept on the machine (nimbus.textSize) and set as
+   * data-text on <html>; a part may carry its own data-text (the gallery shows all three side by
+   * side). Every kit type style is multiplied by it (tailwind.config.ts), and the old rem-based
+   * screens follow through the root size (globals.css). */
+  --kit-text-scale: 1;
+
   /* ── Motion ───────────────────────────────────────────────────── */
   --kit-ease: cubic-bezier(0.19, 1, 0.22, 1);
   --kit-duration-press: 120ms;
   --kit-duration-sheet: 240ms;
 }
+
+[data-text="m"] { --kit-text-scale: 1.12; }
+[data-text="l"] { --kit-text-scale: 1.25; }

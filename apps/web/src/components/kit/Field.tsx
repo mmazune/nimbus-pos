@@ -1,5 +1,7 @@
 import { useId } from "react";
 
+import { en } from "@/words/en";
+
 import { KitIcon } from "./KitIcon";
 import { FOCUS_FORCED, type KitDemo } from "./states";
 
@@ -34,7 +36,7 @@ export function Field({ label, value, placeholder, onChange, size = "touch", inp
     <div className="flex flex-col font-kit">
       <label htmlFor={id} className={search ? "sr-only" : "mb-kit-6 block text-kit-label text-kit-text"}>
         {label}
-        {required ? <span className="text-kit-muted"> · Required</span> : null}
+        {required ? <span className="text-kit-muted">{` · ${en.page.required}`}</span> : null}
       </label>
       <span className="relative block">
       {search ? (

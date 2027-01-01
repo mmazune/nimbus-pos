@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { RoundAction } from "./Button";
 import type { KitDemo } from "./states";
 
@@ -16,11 +18,11 @@ export type StepperProps = {
 export function Stepper({ value, noun, onDecrease, onIncrease, demo }: StepperProps) {
   return (
     <div className="flex items-center gap-kit-8 font-kit">
-      <RoundAction icon="minus" label={`Fewer ${noun}`} size="small" tone="tonal" onClick={onDecrease} disabled={!onDecrease} demo={demo} />
+      <RoundAction icon="minus" label={en.item.fewer(noun)} size="small" tone="tonal" onClick={onDecrease} disabled={!onDecrease} demo={demo} />
       <b aria-live="polite" className="min-w-kit-stepper-value text-center text-kit-row text-kit-text">
         {value}
       </b>
-      <RoundAction icon="plus" label={`More ${noun}`} size="small" tone="tonal" onClick={onIncrease} disabled={!onIncrease} />
+      <RoundAction icon="plus" label={en.item.more(noun)} size="small" tone="tonal" onClick={onIncrease} disabled={!onIncrease} />
     </div>
   );
 }

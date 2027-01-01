@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { Key } from "./Key";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"] as const;
@@ -43,8 +45,8 @@ export function PinKeys({ onDigit, onBack, onClear, disabled }: PinKeysProps) {
       {KEYS.map((k) => (
         <Key
           key={k}
-          label={k === "back" ? "⌫" : k === "clear" ? "Clear" : k}
-          name={k === "back" ? "Delete one digit" : k === "clear" ? "Clear the PIN" : undefined}
+          label={k === "back" ? en.pin.back : k === "clear" ? en.pin.clear : k}
+          name={k === "back" ? en.pin.deleteOne : k === "clear" ? en.pin.clearAll : undefined}
           disabled={disabled}
           size="pin"
           onPress={() => (k === "back" ? onBack() : k === "clear" ? onClear() : onDigit(k))}

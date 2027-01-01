@@ -40,6 +40,7 @@ import {
   type TextVariant,
 } from "@/components/kit";
 import { Frame, SoloContext } from "@/components/kit-gallery/Frame";
+import { Letters } from "@/components/kit-gallery/Letters";
 import { CompactWall, RoomyWall } from "@/components/kit-gallery/Walls";
 
 /**
@@ -153,6 +154,10 @@ function Gallery() {
             ))}
           </div>
         </Card>
+      </Section>
+
+      <Section id="letters" title="Letters, numbers and the size of letters">
+        <Letters />
       </Section>
 
       <Section id="button" title="Button">

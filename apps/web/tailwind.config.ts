@@ -35,10 +35,11 @@ for (const name of kitTokenNames) {
   if (!m) continue;
   const t = m[1];
   const tracked = t === "title" || t === "title-lg" || t === "big" || t === "tile-no" || t === "tile-no-c";
+  // S0 part 2: the size of letters (three steps) multiplies every kit type style; see kit-tokens.css.
   kitFontSize[`kit-${t}`] = [
-    `var(--kit-type-${t}-size)`,
+    `calc(var(--kit-type-${t}-size) * var(--kit-text-scale))`,
     {
-      lineHeight: `var(--kit-type-${t}-line)`,
+      lineHeight: `calc(var(--kit-type-${t}-line) * var(--kit-text-scale))`,
       fontWeight: `var(--kit-type-${t}-weight)`,
       ...(tracked ? { letterSpacing: "var(--kit-track-tight)" } : t === "cap" ? { letterSpacing: "var(--kit-track-cap)" } : {}),
     },

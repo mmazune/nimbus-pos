@@ -65,6 +65,30 @@ const RULES = [
       /overflowX\s*:\s*["'`](?:auto|scroll)/.test(line) ||
       /overflow-x\s*:\s*(?:auto|scroll)/.test(line),
   },
+  // S0 part 2: a kit part never carries a word of its own (words come from apps/web/src/words/en.ts):
+  // JSX text with a word of two letters or more, or such a word written into aria-label, title,
+  // placeholder or alt. Comments are not read.
+  {
+    id: 'words',
+    kitOnly: true,
+    test: (line) => {
+      // comments, and key names compared with a key ("Escape", "Enter"), are not words
+      const code = line.replace(/\/\/.*$/, '').replace(/\/\*.*?\*\//g, '').replace(/\bkey\s*[!=]==?\s*(["'])[^"']*\1/g, '');
+      if (/^\s*\*/.test(line)) return false;
+      if (/^\s*import\b/.test(code)) return false;
+      // a quoted or template string that starts with a capital and a lowercase word: "Not sent", `Sold out since ${t}`
+      if (/(["'`])[A-Z][a-z]+(?:[ ,.'][^"'`]*)?\1/.test(code.replace(/\$\{[^}]*\}/g, 'x'))) return true;
+      return /(?:^|[^=\s>])\s*>\s*[^<>{}`'"=;()]*\b[A-Za-z]{2,}\b[^<>{}`'"=;()]*<\//.test(code) ||
+        /^\s*[A-Z][a-z]+(?: [a-z]+)*\s*$/.test(code) ||
+        /\b(?:aria-label|title|placeholder|alt)="[^"]*[A-Za-z]{2,}/.test(code);
+    },
+  },
+  // S0 part 2: dates, hours and money have one function each (apps/web/src/lib/format.ts).
+  {
+    id: 'format',
+    kitOnly: true,
+    test: (line) => /\bIntl\.|\.toLocale(?:String|DateString|TimeString)\(/.test(line.replace(/\/\/.*$/, '')),
+  },
   {
     id: 'raw-control',
     screensOnly: true,
@@ -125,6 +149,7 @@ for (const f of files) {
   lines.forEach((line, i) => {
     for (const rule of RULES) {
       if (rule.screensOnly && !f.screens) continue;
+      if (rule.kitOnly && f.screens) continue;
       if (!rule.test(line)) continue;
       const idx = allow.findIndex((a) => a.file === rel && a.rule === rule.id);
       if (idx !== -1) {

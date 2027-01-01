@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { en } from "@/words/en";
+
 import { FOCUS, MOTION } from "../states";
 
 export type SetupTileProps = { name: string; line: string; onClick?: () => void; muted?: boolean };
@@ -10,7 +12,7 @@ export function SetupTile({ name, line, onClick, muted = false }: SetupTileProps
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Table ${name}, ${line}`}
+      aria-label={en.tile.tableLine(name, line)}
       className={[
         "flex h-kit-tile-compact w-full flex-col items-start justify-between rounded-kit-tile-compact bg-kit-card p-kit-12 text-start font-kit shadow-kit-small",
         muted ? "text-kit-muted" : "text-kit-text",

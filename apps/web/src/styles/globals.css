@@ -168,7 +168,13 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-size: clamp(13.5px, calc(0.625vh + 9.25px), 16px);
+  /* S0 part 2: the size of letters on this machine multiplies the old screens' root size too. */
+  font-size: calc(clamp(13.5px, calc(0.625vh + 9.25px), 16px) * var(--kit-text-scale));
+}
+
+/* S0 part 2: figures of equal width wherever numbers line up (the drawing sets it on the body). */
+body {
+  font-variant-numeric: tabular-nums;
 }
 
 body {

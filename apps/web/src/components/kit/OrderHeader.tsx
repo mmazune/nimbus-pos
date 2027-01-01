@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { BarSearch, type SearchSize } from "./TouchHeader";
 import { KitIcon } from "./KitIcon";
 import { FOCUS, MOTION, TAP } from "./states";
@@ -42,7 +44,7 @@ export function OrderHeader({ backLabel, onBack, title, context, searchLabel, se
       {hideSearch ? null : <BarSearch label={searchLabel} size={searchSize} onClick={onSearch} />}
       <span
         title={personName}
-        aria-label={`Signed in: ${personName}`}
+        aria-label={en.person.signedIn(personName)}
         className="flex h-kit-target w-kit-target flex-none items-center justify-center rounded-kit-full bg-kit-on-primary text-kit-initials text-kit-primary"
       >
         {initials}

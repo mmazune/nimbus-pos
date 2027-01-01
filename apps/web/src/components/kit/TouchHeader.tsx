@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { RoundAction } from "./Button";
 import { KitIcon } from "./KitIcon";
 import { FOCUS, MOTION, TAP } from "./states";
@@ -50,7 +52,7 @@ export function TouchHeader({ title, context, searchLabel, searchSize = "regular
     <header className="flex h-kit-touch-header flex-none items-center gap-kit-20 bg-kit-primary px-kit-24 text-kit-on-primary font-kit">
       <a
         href={homeHref}
-        aria-label="Nimbus POS, home"
+        aria-label={en.app.home}
         className={["flex h-kit-target w-kit-target flex-none items-center justify-center rounded-kit-control", FOCUS].join(" ")}
       >
         <span className="block h-kit-mark w-kit-mark rounded-kit-qty bg-kit-on-primary" aria-hidden="true" />
@@ -63,7 +65,7 @@ export function TouchHeader({ title, context, searchLabel, searchSize = "regular
         <b className="font-kit-bold text-kit-on-primary">{person.name}</b> · {person.role}
         {person.station ? ` · ${person.station}` : ""}
       </span>
-      <RoundAction icon="lock" label="Lock the screen" size="small" tone="bar" onClick={onLock} />
+      <RoundAction icon="lock" label={en.person.lockScreen} size="small" tone="bar" onClick={onLock} />
     </header>
   );
 }
@@ -84,7 +86,7 @@ export type SlimHeaderProps = {
 export function SlimHeader({ title, context, end }: SlimHeaderProps) {
   return (
     <header className="flex h-kit-touch-header flex-none items-center gap-kit-12 bg-kit-primary px-kit-16 text-kit-on-primary font-kit sm:gap-kit-20 sm:px-kit-24" data-slim-header>
-      <span className="flex h-kit-target w-kit-target flex-none items-center justify-center" aria-label="Nimbus POS" role="img">
+      <span className="flex h-kit-target w-kit-target flex-none items-center justify-center" aria-label={en.app.name} role="img">
         <span className="block h-kit-mark w-kit-mark rounded-kit-qty bg-kit-on-primary" aria-hidden="true" />
       </span>
       <h1 className="m-kit-0 whitespace-nowrap text-kit-h">{title}</h1>

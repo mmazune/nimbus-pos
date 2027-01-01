@@ -1,0 +1,15 @@
+S0 part 2: the words rule and the format rule in tools/check-ui.mjs, seen red then green.
+
+(a) Before the words moved (today's kit): RED, more than 60 hits in 17 files (the listing was cut at 60). The first pass of the
+    rule caught only JSX text ("New tab" in TableTile.tsx:157); widened to quoted strings that start
+    with a capital word, it found every menu word in sections.ts, the tile states in TableTile.tsx,
+    "Sold out" in ItemTile.tsx, the PIN key names, "Close", "Back", "Main", "Search", "Alerts".
+    One false hit, a key name (Sheet.tsx: e.key === "Escape"), taught the rule to skip key compares.
+
+(b) Planted file apps/web/src/components/kit/ZzPlanted.tsx:
+      return <span aria-label="Planted word">{n.toLocaleString("en-GB")} Paid in full</span>;
+    HIT apps/web/src/components/kit/ZzPlanted.tsx:3  [words]
+    HIT apps/web/src/components/kit/ZzPlanted.tsx:3  [format]
+    check:ui RED: 2 hit(s), 0 problem(s)
+
+(c) Planted file removed, every word moved to apps/web/src/words/en.ts: check:ui green.

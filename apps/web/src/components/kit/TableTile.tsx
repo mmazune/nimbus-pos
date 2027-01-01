@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { KitIcon } from "./KitIcon";
 import { Pill, type PillTone } from "./Pill";
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
@@ -5,17 +7,17 @@ import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
 export type TableState = "free" | "open" | "notSent" | "ready" | "late" | "bill" | "joined" | "reserved" | "cleaning" | "held";
 
 const STATE: Record<TableState, { word: string; tone: PillTone }> = {
-  free: { word: "Free", tone: "green" },
-  open: { word: "Open", tone: "brand" },
-  notSent: { word: "Not sent", tone: "amber" },
-  ready: { word: "Ready", tone: "green" },
-  late: { word: "Late", tone: "red" },
-  bill: { word: "Bill", tone: "amber" },
-  reserved: { word: "Reserved", tone: "neutral" },
-  cleaning: { word: "Cleaning", tone: "neutral" },
-  joined: { word: "Joined", tone: "neutral" },
+  free: { word: en.tile.free, tone: "green" },
+  open: { word: en.tile.open, tone: "brand" },
+  notSent: { word: en.tile.notSent, tone: "amber" },
+  ready: { word: en.tile.ready, tone: "green" },
+  late: { word: en.tile.late, tone: "red" },
+  bill: { word: en.tile.bill, tone: "amber" },
+  reserved: { word: en.tile.reserved, tone: "neutral" },
+  cleaning: { word: en.tile.cleaning, tone: "neutral" },
+  joined: { word: en.tile.joined, tone: "neutral" },
   // T14 phase 4 (drawing Offline-Held): an order kept on this terminal while the line is down.
-  held: { word: "Held", tone: "amber" },
+  held: { word: en.tile.held, tone: "amber" },
 };
 
 /** States with nobody on them: a white tile with the small shadow. */
@@ -74,7 +76,7 @@ export function TableTile({ name, state, others = false, density, detail, who, a
       ? `bg-kit-canvas ${idle ? "shadow-kit-small" : "shadow-kit-raised"}`
       : `bg-kit-card active:bg-kit-canvas ${idle ? "shadow-kit-small" : "shadow-kit-raised"}`;
   const parts = splitTableName(name);
-  const label = [tab || parts.prefix ? name : `Table ${name}`, s.word, detail, who, amount].filter(Boolean).join(", ");
+  const label = [tab || parts.prefix ? name : en.tile.table(name), s.word, detail, who, amount].filter(Boolean).join(", ");
   return (
     <button
       type="button"
@@ -154,7 +156,7 @@ export function NewTabTile({ density, onClick, demo }: { density: "roomy" | "com
       ].join(" ")}
     >
       <KitIcon name="plus" />
-      New tab
+      {en.table.newTab}
     </button>
   );
 }
