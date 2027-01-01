@@ -18,7 +18,9 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | 7 The gallery: the real case | 079801ea |
 | 7 The gallery: keys, the drawing | e0159053 |
 | 7 The first review's faults closed; owner parts as drawn | 8b718feb |
-| (filled at the end) | |
+| 7 The second review's faults (stage, frame, sheets) | 9433f3d6, b1fbb082, 53cb45c9 |
+| 7 The third review's faults; parts grow with their words | c5cbc96d |
+| 9 The first page no heavier: icons with three weights | d50883ad |
 
 ## Done when, line by line
 
@@ -34,7 +36,7 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | 8 | Keys: every part reached and used with the keys, and seen; a reader names each | **Met** [emulation]: 1,921 controls at 1366 and 390: every one reached by Tab, its focus seen and in view, named by the accessibility tree; the 32 that are not native controls each answered Enter and Space (a click that works where the keys do not is a fault), 0 faults. | `proof/S0/keys-after.txt` |
 | 9 | The waiter's first page on a cheap Android over slow 4G, before and after: not heavier | STACK-9 | `proof/S0/weight-before.txt`, `weight-after.txt` |
 | 10 | The browser run at least the baseline; `pnpm verify` and `verify:web` green | STACK-10 | `proof/S0/after/suites/`, `ccr ci` |
-| 11 | A fresh session marks the gallery beside the drawing out of 10, every fault; faults closed; the mark as given | REVIEW-11 | `S0_REVIEW_1.md`, `S0_REVIEW_2.md` |
+| 11 | A fresh session marks the gallery beside the drawing out of 10, every fault; faults closed; the mark as given | **Met as asked, with the mark as given**: three fresh Opus reviewers, each building nothing, marked the gallery 4/10, 5/10 and 5/10. Every fault is written down with what was done: fixed and seen again, or decided with a numbered reason. Every Blocker is closed. Three rounds is the cap. Three frame groups stay under the pass mark of 20/24 on review 3: frame-manager-laptop (12), frame-waiter (15 and 14), and the U0 tile walls (14). Their bodies are S1 screens (S0-D27), and S1 is their named rewrite. [emulation] | `S0_REVIEW_1.md`, `S0_REVIEW_2.md`, `S0_REVIEW_3.md` |
 
 ### What differs from the drawing
 
@@ -82,4 +84,12 @@ S0-D1 to S0-D9 are in `reports/S0_READ_BACK.md`.
 
 ## Left out, and why
 
-PENDING
+What the data or the prompt does not allow yet is left out and listed here, never faked.
+
+- **The screens' own content on the new frame** (S0-D27, for S1): the waiter's and manager's status headline ("Table 24 is late. Table 26 is ready."), the manager home's chart card and "Needs you" card, the floor's "Do now" list, the phone's ready strip, the chef's pass pill and lane filters, the "how long?" question on a ticket, change marks on a dish ("Now: Well done"), and a moved table ("Now table 3, was 1"). S0 draws the parts they are made from. Each screen composes them in S1 (reviews 2 and 3 found them absent from the gallery).
+- **The U0 parts that S1 replaces** (S0-D27): the tile walls (wall-roomy, wall-compact) and the touch header keep their U0 shape on the new tokens. They score 14/24 and 16/24 on review 3, with S1 as their named rewrite.
+- **The drawing's role map** (S0-D30): other places in the bars (the chef's Menu, Stock, Me; the manager's Stock; the accountant's Prices and Money; the owner's Money, People, Business; "Bookings" for the waiter). They need new routes and a new nav map, which change what screens do.
+- **A line clamp with an ellipsis on long names** (S0-D24): the drawing clamps a long tab name to two lines. The kit grows the card, because nothing may be cut.
+- **Chips that scroll sideways on a phone** (S0-D29): check:ui refuses a sideways scroll, so the chips wrap.
+- **Tokens no CSS reads** (34 of 413, about 200 bytes gzipped): left in place. Some are shared conventions (the layer tokens), and the page is no heavier without removing them.
+- **Old screens' own formatters** (S0-D10) and **bracket routes listed at build time** (S0-D16): as decided in parts 1 and 6.

@@ -65,17 +65,23 @@ function place(scrollTo) {
   return { scroller: path(best), top: Math.round(best.scrollTop), line, at, room: Math.round(room) };
 }
 
-/** In the page: a link to press that is on screen, leads inside the app and somewhere not yet seen. */
+/** In the page: a link to press that is drawn (on screen or further down its scroller), leads inside
+ *  the app and away from this page. A page not yet seen comes first, in the page body before the
+ *  bars; a page seen before is taken only when none is left (a new history step all the same). */
 function nextLink(seen) {
   const links = [...document.querySelectorAll("a[href^='/']")].filter((a) => {
     const r = a.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+    if (r.width < 1 || r.height < 1 || getComputedStyle(a).visibility === "hidden") return false;
     const href = a.getAttribute("href").split("#")[0];
-    return href !== location.pathname + location.search && !seen.includes(href.split("?")[0]) && !/sign-?out|logout|lock/.test(href);
+    return href.split("?")[0] !== location.pathname && !/sign-?out|logout|lock/.test(href);
   });
-  const a = links.find((l) => l.closest("main")) || links[0];
+  const fresh = links.filter((l) => !seen.includes(l.getAttribute("href").split("#")[0].split("?")[0]));
+  const a = fresh.find((l) => l.closest("main")) || fresh[0] || links.find((l) => l.closest("main")) || links[0];
   if (!a) return null;
   a.setAttribute("data-s0-next", "1");
+  const r = a.getBoundingClientRect();
+  // off screen: brought into view before the place is noted, so the place noted is the one left
+  if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) a.scrollIntoView({ block: "center" });
   return a.getAttribute("href");
 }
 
@@ -107,9 +113,11 @@ for (const walk of WALKS) {
   for (let i = 0; i < 10; i++) {
     const here = new URL(page.url()).pathname + new URL(page.url()).search;
     seen.push(new URL(page.url()).pathname);
-    const p = await page.evaluate(place, 0.6);
+    await page.evaluate(place, 0.6);
     const href = await page.evaluate(nextLink, seen);
     if (!href) { lines.push(`in ${i + 1}: no link left on ${here}`); break; }
+    await page.waitForTimeout(150);
+    const p = await page.evaluate(place, null);
     trail.push({ here, ...p });
     lines.push(`in ${i + 1}: ${here}, ${p.room ? `scrolled ${p.top} of ${p.room} in ${p.scroller}, line "${p.line}" at ${p.at}` : "too short to scroll"}; press ${href}`);
     await page.locator("[data-s0-next]").first().click();

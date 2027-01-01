@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { en } from "@/words/en";
 
 import { KitIcon } from "./KitIcon";
@@ -35,7 +37,7 @@ export function BottomBar({ sections, currentKey, counts, label = en.app.main, d
         const count = counts?.[s.key];
         const look = demo?.key === s.key ? demo.look : undefined;
         return (
-          <a
+          <Link
             key={s.key}
             href={s.href}
             aria-current={on ? "page" : undefined}
@@ -67,7 +69,7 @@ export function BottomBar({ sections, currentKey, counts, label = en.app.main, d
                 {count}
               </span>
             ) : null}
-          </a>
+          </Link>
         );
       })}
     </nav>
@@ -86,7 +88,7 @@ export function TabBar({ sections, currentKey, counts, label = en.app.main, demo
         const count = counts?.[s.key];
         const look = demo?.key === s.key ? demo.look : undefined;
         return (
-          <a
+          <Link
             key={s.key}
             href={s.href}
             aria-current={on ? "page" : undefined}
@@ -118,7 +120,7 @@ export function TabBar({ sections, currentKey, counts, label = en.app.main, demo
               ) : null}
             </span>
             {s.short ?? s.label}
-          </a>
+          </Link>
         );
       })}
     </nav>
