@@ -163,7 +163,18 @@ export class RefundsService implements OnModuleInit {
     // (made before T21A), or whose payment's moment lies before its own day began (a moment
     // moved back by hand, as the browser suites of T8 do), keeps the clock's line.
     const billDay = payment.tradingDay ?? order.tradingDay ?? null;
-    const dayFitsMoment = billDay !== null && closedAt >= dayStartsAt(billDay, endsHour);
+    // The bill's day begins at its cut-off, or earlier when it was opened early (by hand, or for a
+    // bill carried over): a payment taken in that early hour is still of its own day.
+    const billDayRow = billDay
+      ? await this.prisma.businessDay.findUnique({
+          where: { branchId_day: { branchId: ctx.branchId, day: billDay } },
+          select: { openedAt: true },
+        })
+      : null;
+    const cutOff = billDay ? dayStartsAt(billDay, endsHour) : null;
+    const dayBegan =
+      cutOff && billDayRow?.openedAt && billDayRow.openedAt < cutOff ? billDayRow.openedAt : cutOff;
+    const dayFitsMoment = dayBegan !== null && closedAt >= dayBegan;
     const sameDay = dayFitsMoment
       ? (
           await this.prisma.$transaction((tx) =>

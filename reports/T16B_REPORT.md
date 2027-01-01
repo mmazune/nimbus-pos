@@ -18,7 +18,7 @@ Read-back: `reports/T16B_READ_BACK.md`. Gaps grid: `reports/T16B_GAPS.md`. Conne
 | 5 | Stock that tells the truth: moves from the station's own store, pieces beside the weight, staff food, buffet and owner's guests, waste over the limit takes two names, bottles and kegs, another bottle poured, the book of crates by brewery, station to station signed at both ends, refused at the gate with a photo, a delivery counted by half, goods nobody ordered with a second name, a request withdrawn and the rest of a short one | `stock/bar-and-store.*`, `stock.service.ts`, `stores.service.ts` |
 | 6 | Connections: 135 action rows, 47 built, 41 were there, 47 left | `reports/T16B_CONNECTIONS.md` |
 
-Demo venue: five recipes added (House lager, Draught lager, Cola, Sparkling water, African spiced tea) and the ten best sellers sold by recipe with a cost per base unit, so `GET /api/cost/items` has costs on them; shelves stay at 0, nothing invented (D27). `validate.ts` GREEN, lowest recipe cost share 9.3 %.
+Demo venue: five recipes added (House lager, Draught lager, Cola, Sparkling water, African spiced tea) and the ten best sellers sold by recipe with a cost per base unit and a first count of what they are made from, so `GET /api/cost/items` has costs on them and none reads low before a sale (D27). `validate.ts` GREEN, lowest recipe cost share 9.3 %.
 
 ## Done when, line by line
 
@@ -63,7 +63,7 @@ D1 to D10 are in the read-back (stations as records beside the enum; the state c
 - **D24.** The TABLE price of a dish is written onto the button's own price (`menu_items.price`, the serving's price), so every reader of before sees the live price.
 - **D25.** There is no owner price key: the owner's yes is hers by her job role OWNER (rule 5: the manager holds every key but pay, so a key would have reached him). `pos:menu:price:owner` was removed from the planned list.
 - **D26.** Goods nobody ordered are taken in marked `notOrdered`; a second name by PIN, or later by someone who may answer approvals (never the one who took them in); STOCK_SECOND_NAME stands until then.
-- **D27.** The demo venue sells its ten best sellers by recipe with a cost per base unit; shelves stay at 0 (no stock is invented); the rest of its menu stays untracked.
+- **D27.** The demo venue sells its ten best sellers by recipe with a cost per base unit, and what they are made from gets a first count on the Main store (50 servings of its biggest use, 25 OPENING moves, each shelf equal to its moves); the rest of its menu and its stock stay as before. First written with shelves at 0: the ten then answered LOW in `/api/menu/availability` and `/availability/stock`, and two browser screens of T10 and T12 went red; with the first count they answer AVAILABLE.
 - **D28.** More than the limit thrown away takes two names, a supervisor's own waste too (before T16B she needed no one). `t6-stock` was changed for this (rule 23, below).
 - **D29.** A one-night price never waits for the owner: it is the manager's, for tonight only.
 

@@ -701,6 +701,51 @@ describe("0h: a refund's same day is the house's day", () => {
     expect(refund.status).toBe('COMPLETED');
     expect(refund.businessDay).toBe(SAT);
   });
+
+  it('Sunday opened by hand at 04:00: a bill paid at 04:30 is refunded by the supervisor at 06:00 at once', async () => {
+    const { v, P: mk } = await venue('0h2', SAT);
+    const sup = await mk('Supervisor', 'Grace');
+    const cashier = await mk('Cashier', 'Mercy');
+    const manager = await mk('Manager', 'Moses');
+    const dish = await v.item('Paella', 45000);
+    at(SAT, '18:00');
+    await shiftOpen(v, manager);
+    at(SUN, '03:30');
+    const s = await w.prisma.shift.findFirstOrThrow({ where: { branchId: v.B, status: 'OPEN' } });
+    ok(
+      await http().post(`/api/shifts/${s.id}/close`).set(v.as(manager.token)).send({}),
+      [200, 201],
+    );
+    ok(await http().post(`/api/days/${SAT}/close`).set(v.as(manager.token)).send({}), [200]);
+    at(SUN, '04:00');
+    const opened = ok(
+      await http().post('/api/days/open').set(v.as(manager.token)).send({}),
+      [200, 201],
+    ).body;
+    expect(opened.day).toBe(SUN);
+    await shiftOpen(v, sup);
+    await shiftOpen(v, cashier);
+    await tillOpen(v, cashier, `T16B-H2-${w.run}`, 50000);
+    at(SUN, '04:30');
+    const o = await orderWith(w, v, sup, (await v.table('H2')).id, [[dish.id, 1]]);
+    ok(await pay(v, cashier, o.orderId, [{ method: 'CASH', amount: '45000.00' }]), [200]);
+    const pmt = await w.prisma.payment.findFirstOrThrow({ where: { orderId: o.orderId } });
+    expect(pmt.tradingDay).toBe(SUN);
+    at(SUN, '06:00');
+    const r = ok(
+      await http()
+        .post(`/api/pos/orders/${o.orderId}/refunds`)
+        .set(v.as(sup.token))
+        .send({ paymentId: pmt.id, amount: 10000, reason: 'Paella came cold' }),
+      [201],
+    ).body;
+    const refund = await w.prisma.refund.findUniqueOrThrow({ where: { id: r.id ?? r.refund?.id } });
+    note(
+      `0h Sunday opened by hand at 04:00, paid 04:30, the supervisor's refund at 06:00: ${refund.status}, day ${refund.businessDay}`,
+    );
+    expect(refund.status).toBe('COMPLETED');
+    expect(refund.businessDay).toBe(SUN);
+  });
 });
 
 // ── 0i. A stock row from a bill takes the bill's day ───────────────────────────────────────
