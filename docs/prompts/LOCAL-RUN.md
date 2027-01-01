@@ -1,4 +1,4 @@
-# Running a long run in a terminal on the owner's Mac (version 12, 31 Dec 2026)
+# Running a long run in a terminal on the owner's Mac (version 13, 1 Jan 2027)
 
 The owner runs the long runs as Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
@@ -7,8 +7,9 @@ The owner runs the long runs as Claude Code sessions in a terminal on his Mac. E
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
 | T19 rights and who answers, after T17 is merged | `~/Code/nimbus-t19` | `T19-rights-and-who-answers.md` | `t19/rights` | 4100 / 5200 | `nimbus_event_t19_…` | none |
+| T21A the day, on the server, after T19 is merged | `~/Code/nimbus-t21a` | `T21A-the-day.md` | `t21a/days` | 4200 / 5300 | `nimbus_event_t21a_…` | none |
 
-K5, T16A, L1 (`d1ff6c94`) and T17 (`bc5a59ab`) are finished and merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
+K5, T16A, L1 (`d1ff6c94`), T17 (`bc5a59ab`) and T19 (`dbea946c`) are finished and merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
 
 **No other session works on this repository beside you.** If an earlier report says something was left for a later run, it is yours when your prompt names it.
 

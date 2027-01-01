@@ -86,5 +86,8 @@ Our suite is the books. An outside program is an add-on that receives one journa
 
 **This brings seven runs forward** and takes T25, T41 and T42 into them: 39 named runs to the first venue instead of 33, about 52 with fixes. The reason: books begun on the first night need no going back; books begun later need every closed night posted again. Moses may overturn it.
 
+## Put right in the drawing on 1 January 2027
+Month end is a real one (Monday 7 December, closing November). Income tax opens its working: UGX 69,252,000 for July to December on UGX 230,838,812 taxed. Debts due within a year are one sum in both forms of the balance sheet. Three new papers: the VAT return in nine lines, tax kept back from a person, the bank against our books. An entry above UGX 5,000,000 waits for the owner, and so does turning it back. Fixed costs open into twelve. No accountant has marked it since.
+
 ## Not proven
 No server was run with these books. No Ugandan accountant has read the design; five of them, twenty minutes each, would raise its worth most. Statement files of MTN and Airtel merchants and of the banks have not been seen. Rates in the examples for cards, wallets and apps are illustrations.

@@ -353,3 +353,4 @@ button.who{min-height:44px;justify-content:center;border-radius:10px;padding:2px
 .own1 .rw .pr{display:flex;align-items:center;gap:8px}
 
 .app[data-office=y] .rw .pr{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+.app[data-office=y] .rw .pr:has(>.ic){flex-direction:row}

@@ -226,10 +226,14 @@ Reference venue [assumption, GF §2.1]: 60 tables, 25 staff logins, 9 order devi
 | A shop till: UgaPOS Premium, or POSPro entry tier | Per location per year; per month | UGX 1,800,000 + 150,000 on-site day = 1,950,000; 50,000 × 12 = 600,000 | No table service described; POSPro's listing says restaurant POS is not supported | [V GF §2.3] |
 | A spreadsheet or a book | None | 0 | The cost is loss, not price | none |
 
-Reading: software a Kampala owner can buy today costs UGX 2 to 5 million in year one, which is UGX 170,000 to 420,000 a month (GF §2.4). No seller found claims all five of table service, offline, mobile money, EFRIS and a public Uganda price (GF §1.5). Pesapal is both the top-end rival and the likeliest card partner (O10).
+| WeafPOS Desktop (Kampala) | Per year | UGX 750,000 | EFRIS built in, works offline, restaurant edition; mobile money matching not stated | [V Y1 §1, 31 Dec 2026] |
+| KwikServe (Kampala) | First year; then per year | UGX 1,200,000 to 1,500,000; then 600,000 | See Y1 | [V Y1 §1] |
+| SimuPOS (Kampala) | First year; then per year | UGX 850,000 to 2,500,000; then 600,000 to 1,500,000 | EFRIS "in development" in its own text | [V Y1 §1] |
+
+Reading, corrected 31 Dec 2026: software a Kampala owner can buy today starts at **UGX 750,000 a year**, with the tax receipts in it, and runs to UGX 5 million. The first reading (2 to 5 million, GF §2.4) had missed the makers in Kampala. Our placeholder prices are two to seven times the cheapest of them, so the price must rest on what they do not do: theft found, stock that matches, the owner's phone, the books. No seller found claims all five of table service, offline, mobile money, EFRIS and a public Uganda price (GF §1.5); WeafPOS claims four. Pesapal is both the top-end rival and the likeliest card partner (O10).
 
 ### 12. What buyers ask first
-The one Ugandan buyer's guide found is a vendor's own; it weights the choice as below [V GF §0 item 5]. EFRIS is not in it but is a gate: no local restaurant POS found states its EFRIS route in public (GF §10 item 3). No page read raises data ownership [UNKNOWN as a buyer concern]; a one-line export promise costs nothing.
+The one Ugandan buyer's guide found is a vendor's own; it weights the choice as below [V GF §0 item 5]. EFRIS is not in it but is a gate: two makers in Kampala now state it in public, WeafPOS as built in and SimuPOS as coming (Y1 §1; GF §10 item 3 had found none). No page read raises data ownership [UNKNOWN as a buyer concern]; a one-line export promise costs nothing.
 
 | Topic | Weight | What Nimbus must show |
 |---|---|---|

@@ -269,4 +269,25 @@ Each time by two fresh readers who built none of it: one who has run bars and re
 | **The whole** | **70** | **The whole** | **7** |
 
 **On the sheet that compares it with others** (a drawing can earn at most 65 of 100): 47.3 for a restaurant in Uganda, against 43.6 for Odoo, 38.9 for Restaurant365 and 30.3 for QuickBooks; for general accounting 45.3, against 57.1 for NetSuite and 47.1 for QuickBooks. The best parts of all nine together: 57.1.
-Seven of the designer's eight worst faults and part of the eighth, and two of the accountant's, were put right the same night; the rest is in `GAPS.md`, Pass 8. **Nobody has marked it since.**
+Eight of the designer's faults and two of the accountant's were put right the same night; the rest is in `GAPS.md`, Pass 8. **Nobody has marked it since.**
+
+### After the fifth round, 1 Jan 2027: the faults the two readers left open
+Not marked again: no fresh reader has seen these pages since. Closed, by the planner:
+
+| What stood wrong | Now |
+|---|---|
+| "Month end" said done for 31 days while the statements stopped on the 25th | It is Monday 7 December and she closes **November**: 21 of 30 lines are done, four are left for the day, the lock is tomorrow's. Her Today, Taxes, pay, statements and the bell all stand on that morning |
+| Income tax stood as one sum | The line opens its working: profit by month, what does not count, what the tax office allows for wear, what is taxed, 30 of 100, what is due, and what paying too little costs |
+| Debts due within a year differed between the two forms | One rule. Both say 111,497,203 within a year and 37,000,000 later |
+| The VAT return stood nowhere as it is typed | "The return, line by line": nine lines, each beside what the books say |
+| Tax kept back had no paper | A paper for each payment, sent to the person it was kept from |
+| The bank had no paper to sign | "Their paper against our books", with what only we have, and her name |
+| An entry above 5,000,000 was written at once | It goes to Naomi, and so does turning one back. With no internet it stays a draft without a number |
+| Fixed costs were one figure | Twelve costs, each with its day and its account |
+| Search found names only | A sum, a payee or a network's number finds the entries |
+| Back came to the top of the page, and one step only | Back finds the same line again, as many steps as he took. A part of a strip is never "back" |
+| 4 late, 3 late, 2 late | The owner and the manager read how many wait for food and how many for the bar; the kitchen says late and "to make first" apart |
+| A second job | Asked on the person's slip: 30 of every 100 from the first shilling |
+
+Still open: the year's end (L6), the payment slip of the tax office as a file (T43), cash sums no notes make (in the invented past), about 80 acts the script cannot reach.
+

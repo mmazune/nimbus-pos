@@ -111,6 +111,7 @@ They hold until Moses says otherwise. Where an older ruling differs, these win.
 | V3-100 | **The owner holds every right, the books too.** What he writes alone is marked "owner acted alone" (RS5, V3-31). L1 had left the books' writing keys to the accountant only | The planner's mistake: Moses said on 26 Dec "he can perform anything anyone can perform" |
 | V3-101 | **The books' writing keys can be handed to a manager by the owner**, one by one, with a second person. Pay can never be handed to a manager | So V3-99 is a start, not a wall |
 | V3-102 | **Tonight's sales are what was sent, paid or not**, and the answer says how much is not paid yet. A closed day counts closed bills | T17 counted closed bills only, against evenings whose bills are all closed: every night would have looked slow |
+| V3-103 | **How a run lands on a live venue.** It is added at opening, never in the middle of an evening, and never from Friday 16:00 to Monday 06:00. Each request says which version sent it; the server reads the version before as well, for 30 days. The database gets the new thing first and loses the old one two releases later. A day that is signed never changes. Each role reads one sentence on what is new, once | Pass 9: about 33 runs land after the first venue opens, and the plan built this in T59, after 25 of them (GAPS G9-1 to G9-9) |
 
 ## 3. The roles
 A person can hold two roles and picks one when the shift starts. "Bar" is the row of sections: at the foot where people tap, at the top where they sit at a computer (V3-85).

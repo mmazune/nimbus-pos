@@ -8,12 +8,12 @@ Written 26 Dec 2026 and rewritten 28 Dec 2026. The first version followed his wo
 
 | | Named runs | Fix runs to expect | Together |
 |---|---|---|---|
-| Done | 11 | | 11 |
+| Done | 12 | | 12 |
 | From today to the first venue live | 35 | about 13 | about 48 |
 | Everything after it | 33 | about 16 | about 49 |
 
 - **State on 28 Dec 2026, evening:** K12, RF, T14, T15, J1, K3 and K4 are done. J1 is merged. K3 and K4 are checked by the planner: they share no file, nothing on the web calls what K4 took out, and both merge into `rebuild/main` with nothing to settle. **K5 is done** and checked by the planner (no migration, the same 1,074 rights, code changed only where part 6 says). **T16A is done** (29 Dec): checked by the planner in its branch, its bill function, its four-digit rule and its close door; the other two places are read by L1. **L1 is next.** C1 waits for the hosting and the domain. Every role's screens are drawn on one page, changed after Moses's third look (V3-82 to V3-90), and wait for his yes.
-- **The accounting suite came in on 28 Dec, night** (V3-91, V3-96, `15_ACCOUNTING.md`). Seven runs join the way to the first venue: L1 the floor of the books, L2 the poster, L3 suppliers, L4 money places (takes in T25), L5 statements and the month, S4 the accountant's desk, S5 her books. **L1 is done** (31 Dec, `d1ff6c94`): read by the planner in its guards, its one door, its journals, months, reading and rights. No way past the guards was found; four things on top of them go into T17, two into L2 and L3 (GAPS, pass 8). **T17 is done** (31 Dec, `bc5a59ab`): one register of 52 measures, a clock, mail that really leaves, one trail. Read by the planner in its sources, clock, outbox and account doors; five repairs go into T19, the first of them on tonight's sales (GAPS, pass 8). **T19 is next.** T16B and S0 wait for a yes to the drawing. Where the seven stand: L1 beside S1; L2 after T16B and L1; L3 after S2B; L4 beside T21; L5 beside T26; S4 and S5 before R1. T41 and T42 go into L3 and L5. The table below is renumbered when T16A has reported.
+- **The accounting suite came in on 28 Dec, night** (V3-91, V3-96, `15_ACCOUNTING.md`). Seven runs join the way to the first venue: L1 the floor of the books, L2 the poster, L3 suppliers, L4 money places (takes in T25), L5 statements and the month, S4 the accountant's desk, S5 her books. **L1 is done** (31 Dec, `d1ff6c94`): read by the planner in its guards, its one door, its journals, months, reading and rights. No way past the guards was found; four things on top of them go into T17, two into L2 and L3 (GAPS, pass 8). **T17 is done** (31 Dec, `bc5a59ab`): one register of 52 measures, a clock, mail that really leaves, one trail. Read by the planner in its sources, clock, outbox and account doors; five repairs go into T19, the first of them on tonight's sales (GAPS, pass 8). **T19 is done** (1 Jan, `dbea946c`): one resolver for every right, extras, stand-ins, limits that add up, the till taken over, out at once. Read by the planner in its five places; nine repairs go into T21A, the first on a stand-in who walks through the wall of RS7 (GAPS, pass 9). **T21A is next:** the day, on the server. T21 is split: its page comes with S3. T16B and S0 wait for a yes to the drawing. Where the seven stand: L1 beside S1; L2 after T16B and L1; L3 after S2B; L4 beside T21; L5 beside T26; S4 and S5 before R1. T41 and T42 go into L3 and L5. The table below is renumbered when T16A has reported.
 - **Moses has said yes** to the dashboards ("no complaints") and to the reports ("gorgeous. They're fine").
 - The planner writes each later prompt when the run before it has reported, so that it starts from what is true and not from a guess.
 - **The planner draws; Terminal builds.** W1 to W4 are drawn, on one working page, `design/venue/`. Moses opens it before S0 and T16B start.
@@ -48,7 +48,7 @@ Size is in normal prompts. A step is two runs side by side, one on the server an
 | 1 | 6 | **K3** web clean-up. **Done** | 210 files and 21,003 lines out; every old address opens the screen that does the job; `design/screens/INVENTORY.md`, 1,855 rows, for S1 to S3 to be read against | 1 to 2 | |
 | 1 | 7 | **K4** server and rights clean-up. **Done** | Two dead modules and 24 old report makers out, five reports moved into the book; every key guards something or is retired; a test that fails on a route with no key | 1 | |
 | 2 | 8 | **K5** cheap to read | First K3 and K4 proven together. Then the database file split by subject, so that two server runs can work side by side; one place that says who may do what; the August demo out; the small faults the two runs found. `docs/prompts/K5-cheap-to-read.md` | 1 | K3, K4 merged |
-| 2 | 9 | **C1** the cloud online | The product on its own server and address, with a lock in the browser bar and a daily backup. A test copy: no real venue | 1 to 2 | Hosting and domain chosen |
+| 2 | 9 | **C1** the cloud online | The product on its own server and address, with a lock in the browser bar and a daily backup. A test copy: no real venue. Added by pass 9: each request says which version of the app sent it, and a check turns red when a database change drops or renames something (V3-103) | 2 | Hosting and domain chosen |
 | | | **2. True records, and a new face** | | | |
 | 3 | 10 | **T16A** capture: money and people | Tax on every line; guests; sections; times; cost at the sale; takeaway and what an app owes us; mobile money seen or not seen; a drawer for each place that takes money; pays later; waiting list; the host, head chef and head bartender; Kampala time; the company behind a branch; the change log and the owner of each record (V3-58). **From W1 (V3-68):** the 4 digits kept for every message and slip and refused a second time anywhere; one of several on a line can be voided, moved or given back; a bill opened again keeps its payments; a deposit with how it came and how it went back | 5 to 6 | K5 |
 | 3 | 11 | **C2** the trial on real machines | Two cheap Android tablets, a small computer and one printer: does the tablet still reach them after a restart, an update, an hour with no internet. A short run with Moses at the desk | 1 | C1; the machines |
@@ -66,8 +66,9 @@ Size is in normal prompts. A step is two runs side by side, one on the server an
 | 9 | 22 | **T18B** alone | Each machine keeps selling with no network and catches up once | 4 to 5 | T18A |
 | 10 | 23 | **T20** sign-in and machines | Face, finger or app for owners; a lost machine shut out | 3 | T19, T18A |
 | 10 | 24 | **T18D** the desktop app | For Windows: till and printing, drawer, scanner; opens with no internet; updates by the Store | 3 to 4 | T18B, T18P |
-| 11 | 25 | **T21** days | Open to locked; the night that runs past the hour; the chain of handed-in reports with its first four forms, accepted by exception; owns the screen Close the day | 4 to 5 | T19, S3 |
-| 11 | 26 | **T22** people and rights screens | The screens the first venue needs, and the two pages that an invitation and a new password open. **No mail key is set before they exist** | 1 to 2 | T20 |
+| next | 25 | **T21A** the day, on the server | Nine repairs of T19; one PIN in every house a person works in; open to locked; the night that runs past the hour; one list of what is left; the chain of handed-in reports with its first four forms, accepted by exception; what comes late; the signature. `docs/prompts/T21A-the-day.md` | 5 to 6 | T19 |
+| 11 | 25b | **T21B** its pages | Close the day, My papers, Handed in | 1 to 2 | T21A, S3 |
+| 11 | 26 | **T22** people and rights screens | The screens the first venue needs, and the two pages that an invitation and a new password open. **No mail key is set before they exist**. The PIN in two houses (G9-1) is built in T21A | 1 to 2 | T20 |
 | 12 | 27 | **T18V** the Nimbus box | The venue's own server on a small computer: copying both ways, signing in, numbers | 4 to 5 | T18B, T21 |
 | 13 | 28 | **T18W** the Nimbus box, change-over | It dies, it is stolen, it is replaced in 20 minutes, it is updated; the outage drill three times | 4 to 5 | T18V |
 | 13 | 29 | **T26** owner's home | The dashboard as drawn, on real figures | 5 to 6 | T17, S0 |
@@ -84,10 +85,12 @@ Size is in normal prompts. A step is two runs side by side, one on the server an
 | 18 | 38 | **R2** second reader | The money work, and one short outage drill. Reads a fixed commit | 1 | T23, T25 |
 | 18 | 39 | **T30** go-live kit | First-day steps, training mode, sample venue, import, full export, practised restore | 6 to 7 | T29, T28R |
 | | | **5. Go live** | | | |
-| 19 | 40 | **T32** the real venue | Its menu, staff, floor and machines; one full night with its people; the outage drill | 2 to 3 | A signed venue; a second box; somebody who answers the phone at 11 pm |
+| 19 | 40 | **T32** the real venue | Its menu, staff, floor and machines; one full night with its people; the outage drill; an update rehearsed on a copy of its data; a helper let in for one evening, reading only (V3-103) | 2 to 3 | A signed venue; a second box; somebody who answers the phone at 11 pm |
 | | | **Live** | The first night closed, tills counted, stock matching, and a named way back | | Moses's word |
 
 **The drawing:** every role is on one page, `design/venue/` (28 Dec), and waits for Moses's yes. K5, C1, T16A and C2 do not wait for it; T16B and S0 do.
+
+**Proposed, waits for Moses: T34S, the money phone reads itself** (2 prompts, after the quiet evening and before T25). A small Android app on the venue's own MTN and Airtel phone reads the payment messages and ticks the payments off on the till. No contract with either company. `research/w4/Y1_market_money_phone_tax.md`, part 2.
 
 **If the first venue must open sooner**, T18V and T18W can wait. The venue still sells when the internet drops, but each tablet is alone, a waiter's order can be paid at the till only from its printed bill, and nobody new can sign in. The planner advises against it.
 
@@ -103,6 +106,7 @@ Size is in normal prompts. A step is two runs side by side, one on the server an
 | Step 15, for the quiet evening | Nimbus and that bar registered with the data protection office. This has the longest unknown wait, so it starts now |
 | Now, not at the end | Five venue interviews: does the bar take money, how do they give credit, when does their night end. And one bar that will try it for a quiet evening after step 15 |
 | T25 (step 16) | One real MTN and one real Airtel wallet statement, as files |
+| Now, for C2 and T34S | A company account at Google Play, which needs a D-U-N-S number. Google asks every maker of an Android app to be known by name from 2027 |
 | T29 (step 17) | One drinks distributor's price list; an hour with a bartender and a chef |
 | T32 (step 19) | A signed venue, registered as well; a second box for its office; who answers the phone at night for the first four weekends |
 

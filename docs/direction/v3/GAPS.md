@@ -860,3 +860,50 @@ The marks by area are in `design/venue/SCREENS.md`. Round three's 15 dangers fro
 Five Ugandan accountants, twenty minutes each. Statement files of MTN, Airtel and a bank. Intuit's answer about keys for Kampala. An adviser on thirty tax points.
 
 **Clean passes: still none.**
+
+## Pass 9 (31 Dec 2026 to 1 Jan 2027): the second venue, and a run that lands on a live one
+
+**Lens:** one venue is open and trading. About 33 runs and their repairs still come. Then a second venue opens, of the same owner or of another. What breaks? Read against the code on `t19/rights` (`0e8bfe6e`), documents 03, 07 and 11, and new outside reading (`research/w4/Y1_market_money_phone_tax.md`). One reader, the planner; no helper agents.
+
+| No. | What happens | How bad | Evidence | Where it goes |
+|---|---|---|---|---|
+| G9-1 | **A person's PIN works in one house only.** The PIN is kept on the person, mixed with one branch's number. Naomi sets it in her second house, and it stops working in the first, with no word to anybody. A waiter lent for an evening cannot sign in. The plan says "one person, one PIN, many roles" | Stops service on the second venue's first night | `quick-pin.service.ts`: `derivePinLookupHash(branchId, pin)` is written to `User.pinLookupHash`, one slot for each person; `03` section 11 | T21A part 1: the slot moves to the person **in a house**. Cheap before the first venue; after it, everybody types a PIN again |
+| G9-2 | **Nothing tells an old tablet from a new server.** No request says which version of the app sent it. A tablet that slept for a week sends the old form of a bill to a server that has moved on | Money, on the morning after an update | No version is sent or read anywhere in `apps/` or `packages/`. The plan has the rule (NC-25) and builds it in T59, about 25 runs after the first venue opens | C1, new part: each request carries the app's version; the server knows the oldest it still understands; an older one is told "update at opening", never refused in the middle of a bill |
+| G9-3 | An outage's waiting list, written by last week's app, is sent to this week's server | Money lost or doubled | The list has no version of its own form | T18B: every waiting record carries the version of its form, and the server reads the last form for 30 days |
+| G9-4 | A change of the database lands while the venue sells. Two changes so far drop or rename something; harmless today, because nobody is live | Stops service | About 100 migrations; no check looks for a drop or a rename | C1: a check that turns red on a drop or a rename without a numbered decision. From T32: add first, fill, switch, and take away two releases later |
+| G9-5 | A new run brings new rights. The shipped roles get them; a role the owner made or changed herself does not, and a page is missing with no word why | Annoyance, then a call at 9 pm | T19 part 1 gives each business its own roles | From T19 on, each run names who gets each new right; the owner's own roles are listed to her once: "New since Monday: give it to whom?" |
+| G9-6 | A run mends how a figure is counted (T19 mends tonight's sales). Yesterday's page and today's page then differ and nobody says why | Trust | `measures/sources.ts` | Signed days never change. The figure's own "i" says from which day the new way counts |
+| G9-7 | Thirty-three runs change the screens of people who learned them in an hour of training | Annoyance; slower service on a Friday | No run has a line for it | Each run after T32 writes, for each role, one sentence on what is different. It shows once, at the first sign-in after the update, and never during service |
+| G9-8 | Something is wrong at the first venue at 11 pm and Nimbus cannot look in: the access a venue grants is T59 | Stops service | `11`, T59 | T32: the owner lets a named helper in for one evening, reading only, with an end time; it stands in "What changed" |
+| G9-9 | The first venue is the test. There is no second place with a full year of data to try a run on before it lands | Money | C1 makes a test copy, empty | T32: a nightly copy without names or phones, on which each run is first tried |
+
+**Looked at and in order:** bill numbers, stock, books and messages all carry their house or a number of their own; the clock works through each house by its own day end and catches up; roles belong to each business since T19.
+
+### What reading outside added
+| No. | What | Where it goes |
+|---|---|---|
+| G9-10 | **Restaurant tills made in Kampala cost far less than we wrote.** WeafPOS Desktop: UGX 750,000 a year with the tax receipts built in, and it works offline. Our placeholder prices are two to seven times that. `07` said "2 to 5 million" and "no local till states its tax route"; both are corrected | Moses: the price level (O8), before a price is spoken to anybody |
+| G9-11 | **The venue's own money phone can read its messages itself** and tick payments off, with no contract with MTN or Airtel. It was in the research (W11) and in no run | T34S, proposed after the quiet evening |
+| G9-12 | From January 2027 Google asks every maker of an Android app to be known by name | Moses: a company account at Google Play, with a D-U-N-S number. Free or nearly, weeks of waiting |
+| G9-13 | Whoever pays a second wage takes 30 of every 100 from the first shilling | Drawn on the person's slip; T39 |
+| G9-14 | Income tax for half a year: under 90 of every 100 of the right sum costs a fifth of the gap | Drawn on Taxes; T43 |
+| G9-15 | Buyers will ask for the tax number on the bill. Ours comes from the tax office's own app (V3-57 stands). A box on a paid bill where the cashier types that number, and a list of bills without one, links nothing and answers the question | Moses: yes or no |
+
+### Closed in the drawing by this pass
+G8-1 (month end is now Monday 7 December, closing November), G8-2, G8-3, G8-7, G8-8 (the paper; whether the house must withhold is still an adviser's word), G8-9 (Back finds the same line again, on every page), G8-10, G8-11, G8-12 in part, and from G8-6 the return line by line and the income tax sheet.
+
+**Clean passes: still none.** Every find of this pass is in how the thing lives after it opens. That lens has now been used once.
+
+### Found by reading T19 (1 Jan 2027)
+| No. | What | Where in the code | Run |
+|---|---|---|---|
+| G9-16 | **A stand-in walks through the wall of RS7.** A supervisor standing in for the manager holds buying, supplier and ledger rights for the night. The planner's own prompt named three exceptions and forgot this one | `rights-here.ts`, `standInMayCarry` | T21A part 0a |
+| G9-17 | **A stopped person's password can be set by somebody below her.** She holds nothing while she is stopped, so the comparison passes; the day she is back, the manager reads the pay | `covers-target.ts`, `employee-credential-reset.service.ts` | T21A part 0b |
+| G9-18 | A limit on an extra right is stored and shown, and no act obeys it | `limitAmount`, read only in `grants.service.ts` | T21A part 0c |
+| G9-19 | The evening limit and "who holds a till answers nothing" look at the supervisor's level only: a cashier with the right for one night has neither | `approval-requests.service.ts`, `who.level === 3` | T21A part 0d |
+| G9-20 | The manager's stand-in meets the supervisor's limit: 60,000 "goes to the manager", which is him, all night | the same, `limitCode` | T21A part 0e |
+| G9-21 | Stopping has no way back, and looks at one branch while it stops a person in all of them | `people.service.ts`, `stop` | T21A part 0f |
+| G9-22 | A take-over reads what should be there before it takes the lock | `drawer.service.ts`, `takeOver` | T21A part 0g |
+| G9-23 | Rights cost five to seven questions to the database at each press | `rights-here.ts` | T21A part 0i |
+| G9-24 | A business day exists only once it is closed, and 14 files work the day out from the clock; a night past the hour is cut in two | `business-day.ts` | T21A part 2 |
+

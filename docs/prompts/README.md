@@ -18,7 +18,8 @@ One prompt is one session, run in a terminal on the owner's Mac: `Implement docs
 | `T16A-capture-money-and-people.md` | T16A, finished 29 Dec: tax on every line, guests, mobile money seen or not seen, pays later, the new roles, the change log |
 | `L1-floor-of-the-books.md` | L1, finished 31 Dec: accounts, years and months, one door for every entry, guards in the database, opening balances |
 | `T17-measures-jobs-and-mail.md` | T17, finished 31 Dec: one definition for each number, jobs that run by themselves, mail that really leaves, one trail |
-| `T19-rights-and-who-answers.md` | T19, next: a right for one person or one night, limits that add up, stand-ins, taking over a till |
+| `T19-rights-and-who-answers.md` | T19, done 1 Jan 2027: a right for one person or one night, limits that add up, stand-ins, taking over a till |
+| `T21A-the-day.md` | T21A, next: nine repairs of T19, one PIN in every house, a day from the first act to the signature, papers that are handed in, what comes late |
 | `E2-menu-and-availability.md`, `RE1-review-order-truth.md`, `U1-shell-and-floor.md` | Earlier prompts kept for now; see `REBUILD.md` |
 
 Finished prompts (H0 to H1F2, U0, E1, T1 to T13, RT6) were removed in K12 on 26 Dec 2026 and stay readable at the tag: `git show archive/pre-cleanup-2026-12:docs/prompts/<file>`.
