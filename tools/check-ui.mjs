@@ -248,6 +248,19 @@ const PAIRS = [
 }
 console.log(`check:ui grey: ${greyRead} colour value(s) read from ${GREY_FILES.length} file(s)`);
 
+// S0 part 7: a colour token and a type token never share a name. Tailwind makes `text-kit-<name>` from
+// both, so the class would set the letters' size and also paint them in the colour (a ground meant for
+// a badge became the colour of its words: the wall's lane count at 22% white, found by the contrast
+// probe). Name a ground `<name>-bg`.
+{
+  const css = existsSync(TOKENS) ? readFileSync(TOKENS, 'utf8') : '';
+  const colours = new Set([...css.matchAll(/--kit-color-([a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  const types = new Set([...css.matchAll(/--kit-type-([a-z0-9-]+)-size\s*:/g)].map((m) => m[1]));
+  const both = [...colours].filter((n) => types.has(n));
+  for (const n of both) hits.push(`kit-tokens.css  [name]  --kit-color-${n} and --kit-type-${n}-* share a name: text-kit-${n} would set both the size and the colour`);
+  console.log(`check:ui names: ${colours.size} colour and ${types.size} type token names, ${both.length} shared`);
+}
+
 console.log(`check:ui scanned ${files.length} files with ${RULES.length} rules; ${kitText.size} kit colour and type names`);
 console.log(`check:ui allowed ${allowed} hit(s) via ${allow.length} allow entr${allow.length === 1 ? 'y' : 'ies'}`);
 if (files.length === 0) fail.push('0 files scanned');

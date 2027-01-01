@@ -21,7 +21,8 @@ Folder `~/Code/nimbus-s0`, branch `s0/kit`, cut from `rebuild/main` at `1838d639
 | Keys and a screen reader (Done-when 8) | done: 1,958 controls, 0 faults | this part | `proof/S0/keys-first.txt` |
 | After: role matrix, weight, Back walk, browser suites | next | | |
 | 8 Today's screens on the new tokens (17 roles, phone and laptop) | after the after-matrix screenshots | | |
-| Fresh reviewer's mark (Done-when 11) | after part 8 | | |
+| Fresh review 1 (Done-when 11) | given: 4 out of 10, 38 faults; each closed or decided | this part | `S0_REVIEW_1.md` |
+| Fresh review 2, by a new reader not told what changed | after the rebuild and the re-run probes | | |
 
 ## Next
 Build the stack's web (`web-rebuild`); plain-probe; the after role matrix in two parts with screenshots; the weight; the Back walk; the browser suites; part 8 from the screenshots; the fresh reviewer; the report; `ccr ci`; push `s0/kit`.

@@ -34,31 +34,94 @@ function ChartFrame({ title, sentence, table, kind, children }: Frame & { kind: 
       <div aria-hidden={asTable ? undefined : "true"} className={asTable ? "hidden" : ""}>
         {children}
       </div>
-      <table className={asTable ? "w-full text-kit-sup text-kit-page-ink" : "sr-only"}>
-        <caption className="sr-only">{`${title}: ${en.chart.table}`}</caption>
-        <thead>
-          <tr>
-            {table.head.map((h) => (
-              <th key={h} scope="col" className="py-kit-4 text-left font-kit-semibold text-kit-page-ink-2">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map((r, i) => (
-            <tr key={i} className="shadow-kit-line-top">
-              {r.map((c, k) => (
-                <td key={k} className={["py-kit-4 tabular-nums", k ? "text-right" : ""].join(" ")}>
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ChartTable title={title} table={table} shown={asTable} />
     </figure>
   );
+}
+
+export type ChartTableData = Frame["table"];
+
+/** The numbers of a chart as a table: read aloud always, shown when asked (the drawing's "View as table"). */
+export function ChartTable({ title, table, shown, dark = false }: { title: string; table: ChartTableData; shown: boolean; dark?: boolean }) {
+  // Nothing scrolls sideways (check:ui). A table of more than six columns (the heat: 17 hours) is shown as
+  // one block per row, its cells as "head: value" that wrap; the real table stays for the screen reader.
+  if (shown && table.head.length > 6) {
+    return (
+      <div className={["flex flex-col text-kit-sup", dark ? "text-kit-on-brand" : "text-kit-page-ink"].join(" ")}>
+        {table.rows.map((r, i) => (
+          <div key={i} className={["py-kit-6", dark ? "shadow-kit-owner-lead-line" : "shadow-kit-line-top"].join(" ")}>
+            <b className="font-kit-semibold">{r[0]}</b>
+            <p className="flex flex-wrap gap-x-kit-12">
+              {r.slice(1).map((c, k) => (
+                <span key={k} className="whitespace-nowrap tabular-nums">
+                  <span className={dark ? "text-kit-on-brand-2" : "text-kit-page-ink-2"}>{table.head[k + 1]}</span> {c}
+                </span>
+              ))}
+            </p>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    // the hidden table sits in an sr-only box: a table never shrinks below its content, so sr-only on the
+    // table itself would still push the page sideways.
+    <div className={shown ? "max-w-full" : "sr-only"}>
+    <table className={["w-full text-kit-sup", dark ? "text-kit-on-brand" : "text-kit-page-ink"].join(" ")}>
+      <caption className="sr-only">{`${title}: ${en.chart.table}`}</caption>
+      <thead>
+        <tr>
+          {table.head.map((h, i) => (
+            <th key={i} scope="col" className={["py-kit-4 text-left font-kit-semibold", dark ? "text-kit-on-brand-2" : "text-kit-page-ink-2"].join(" ")}>
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((r, i) => (
+          <tr key={i} className={dark ? "shadow-kit-owner-lead-line" : "shadow-kit-line-top"}>
+            {r.map((c, k) => (
+              <td key={k} className={["py-kit-4 tabular-nums", k ? "text-right" : ""].join(" ")}>
+                {c}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    </div>
+  );
+}
+
+/**
+ * A bar with its own corners (drawing charts.js slab): round at the top, nearly square at the foot.
+ * Lower-case path commands only, so the path reads as numbers.
+ */
+export function slab(x: number, y: number, w: number, h: number, top: number, foot: number): string {
+  if (h < 0.5 || w < 0.5) return "";
+  const t = Math.max(0, Math.min(top, w / 2, h / 2));
+  const f = Math.max(0, Math.min(foot, w / 2, h - t));
+  const r = (v: number) => Math.round(v * 10) / 10;
+  return [
+    `m${r(x)},${r(y + t)}`,
+    `a${r(t)},${r(t)} 0 0 1 ${r(t)},${r(-t)}`,
+    `h${r(w - 2 * t)}`,
+    `a${r(t)},${r(t)} 0 0 1 ${r(t)},${r(t)}`,
+    `v${r(h - t - f)}`,
+    `a${r(f)},${r(f)} 0 0 1 ${r(-f)},${r(f)}`,
+    `h${r(-(w - 2 * f))}`,
+    `a${r(f)},${r(f)} 0 0 1 ${r(-f)},${r(-f)}`,
+    "z",
+  ].join("");
+}
+
+/**
+ * About how wide a line of letters is, at the largest size of letters (1.25): the parts decide what
+ * fits from this, so a word is dropped whole rather than cut at any of the three sizes.
+ */
+export function wideAt(text: string, size: number): number {
+  return text.length * size * 1.25 * 0.62;
 }
 
 const H = 160;
@@ -154,43 +217,149 @@ export function SplitChart({ title, sentence, parts, fmt }: { title: string; sen
   );
 }
 
-/** Waffle: a hundred squares, so a share can be counted (drawing shell.js waffle). */
-export function WaffleChart({ title, sentence, parts }: { title: string; sentence: string; parts: readonly { label: string; value: number }[] }) {
+/** The mosaic's four blocks (drawing .m1 to .m4): the first deep blue with white words, the rest paler with navy. */
+const MOSAIC = [
+  "bg-kit-chart-b4 text-kit-on-brand",
+  "bg-kit-chart-mid text-kit-ink-brand",
+  "bg-kit-chart-b2 text-kit-ink-brand",
+  "bg-kit-chart-b1 text-kit-ink-brand",
+];
+
+/**
+ * Mosaic: each part a block as big as its share, named on the block with its count and its share
+ * (drawing dash.js mosaic, shell.css .mosaic). 600 wide and more the blocks stand side by side, 330
+ * high; narrower they lie one above the other, 420 high. A block too small to carry its name says
+ * nothing and is named in the line under the mosaic, as the drawing does. The counts are the parts
+ * themselves, so they always add up to the whole.
+ */
+export function WaffleChart({ title, sentence, parts, of }: { title: string; sentence: string; parts: readonly { label: string; value: number }[]; of?: string }) {
+  const [ref, box] = useBox<HTMLDivElement>();
   const total = parts.reduce((a, p) => a + p.value, 0) || 1;
-  const n = parts.map((p) => Math.floor((p.value / total) * 100));
-  const rest = parts.map((p, i) => [(p.value / total) * 100 - n[i], i] as const).sort((a, b) => b[0] - a[0]);
-  for (let z = 0; n.reduce((a, b) => a + b, 0) < 100 && rest.length; z++) n[rest[z % rest.length][1]]++;
-  const TONES = ["bg-kit-chart-b1", "bg-kit-chart-b3", "bg-kit-now-page", "bg-kit-chart-b5"];
+  const wide = box.width >= 600;
+  let at = 0;
+  const blocks = parts.map((p, i) => {
+    const share = p.value / total;
+    const b = { ...p, i, at, share, pct: Math.round(share * 100) };
+    at += share;
+    return b;
+  });
+  const fit = blocks.map((b) => {
+    const w = (wide ? box.width * b.share : box.width) - 4 - 24;
+    const h = (wide ? box.height : box.height * b.share) - 4;
+    const v = String(b.value);
+    const full = h >= 22 + (18 + 23) * 1.25 && w >= Math.max(wideAt(b.label, 14), wideAt(v, 18));
+    const share = full && h >= 22 + (18 + 23 + 18) * 1.25 && w >= wideAt(en.owner.shareOf(b.pct, of), 13);
+    const line = !full && h >= 17 * 1.25 + 4 && w >= wideAt(b.label, 13) + wideAt(v, 13) + 8;
+    return full ? (share ? "share" : "full") : line ? "line" : "bare";
+  });
+  const bare = blocks.filter((_, i) => fit[i] === "bare");
   return (
-    <ChartFrame kind="waffle" title={title} sentence={sentence} table={{ head: ["", "%"], rows: parts.map((p, i) => [p.label, `${n[i]}%`]) }}>
-      <div className="grid w-full max-w-kit-sheet-mid grid-cols-10 gap-kit-2">
-        {parts.flatMap((p, i) => Array.from({ length: n[i] }, (_, k) => <i key={`${i}-${k}`} className={["aspect-square rounded-kit-qty", TONES[i % TONES.length]].join(" ")} />))}
+    <ChartFrame kind="waffle" title={title} sentence={sentence} table={{ head: ["", en.owner.count, en.owner.share], rows: blocks.map((b) => [b.label, String(b.value), en.owner.shareOf(b.pct)]) }}>
+      <div ref={ref} className={["relative w-full", wide ? "h-kit-owner-mosaic" : "h-kit-owner-mosaic-tall"].join(" ")}>
+        {box.width > 0
+          ? blocks.map((b, i) => (
+              <div
+                key={b.label}
+                className="absolute p-kit-2"
+                style={wide ? { left: `${b.at * 100}%`, width: `${b.share * 100}%`, top: 0, bottom: 0 } : { top: `${b.at * 100}%`, height: `${b.share * 100}%`, left: 0, right: 0 }}
+              >
+                <div
+                  className={[
+                    "flex h-full w-full min-w-kit-0 flex-col rounded-kit-badge",
+                    fit[i] === "line" ? "justify-center px-kit-10" : "items-start px-kit-12 py-kit-11",
+                    MOSAIC[i % MOSAIC.length],
+                  ].join(" ")}
+                >
+                  {fit[i] === "line" ? (
+                    <span className="flex w-full items-center justify-between gap-kit-8 text-kit-owner-block-sm">
+                      <span>{b.label}</span>
+                      <b className="font-kit-bold tabular-nums">{b.value}</b>
+                    </span>
+                  ) : fit[i] !== "bare" ? (
+                    <>
+                      <span className="text-kit-owner-block">{b.label}</span>
+                      <b className="text-kit-owner-block-fig tabular-nums">{b.value}</b>
+                      {fit[i] === "share" ? <span className="text-kit-small">{en.owner.shareOf(b.pct, of)}</span> : null}
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            ))
+          : null}
       </div>
+      {bare.length ? <p className="text-kit-small text-kit-page-ink-2">{en.owner.tooThin(bare.map((b) => `${b.label} ${b.value}`).join(", "))}</p> : null}
     </ChartFrame>
   );
 }
 
-/** Heat: hours across, days down; deeper blue is busier. */
-export function HeatChart({ title, sentence, rows, cols, values, fmt }: { title: string; sentence: string; rows: readonly string[]; cols: readonly string[]; values: readonly (readonly number[])[]; fmt: (v: number) => string }) {
-  const top = Math.max(1, ...values.flat());
-  const TONES = ["bg-kit-chart-b5", "bg-kit-chart-b4", "bg-kit-chart-b3", "bg-kit-chart-b2", "bg-kit-chart-b1"];
+/** The five tints of the heat, quiet to busy (drawing .k1 to .k5). */
+const HEAT = ["bg-kit-chart-pale", "bg-kit-chart-b2", "bg-kit-chart-mid", "bg-kit-chart-b4", "bg-kit-chart-b5"];
+
+/**
+ * Heat: hours across, days down, a square cell for each hour in five tints, the busiest outlined
+ * (drawing dash.js heat, shell.css .heat). A closed hour is an empty place. Under 560 wide it turns
+ * (hours down, days across), as the drawing does; under 760 every second hour is named.
+ */
+export function HeatChart({ title, sentence, rows, cols, values, fmt }: { title: string; sentence: string; rows: readonly string[]; cols: readonly string[]; values: readonly (readonly (number | null)[])[]; fmt: (v: number) => string }) {
+  const [ref, box] = useBox<HTMLDivElement>();
+  const top = Math.max(1, ...values.flat().filter((v): v is number => v != null));
+  let peak: [number, number] = [-1, -1];
+  values.forEach((r, d) => r.forEach((v, h) => { if (v != null && (peak[0] < 0 || v > (values[peak[0]][peak[1]] ?? 0))) peak = [d, h]; }));
+  const tint = (v: number) => HEAT[[0.2, 0.4, 0.6, 0.8].filter((b) => v / top >= b).length];
+  const tall = box.width > 0 && box.width < 560;
+  const every = box.width < 760 ? 2 : 1;
+  const high = tall ? "h-kit-owner-heat-tall rounded-kit-owner-heat-tall" : box.width >= 760 ? "h-kit-owner-heat-lg rounded-kit-owner-heat" : "h-kit-owner-heat rounded-kit-owner-heat";
+  const cell = (d: number, h: number) => {
+    const v = values[d]?.[h];
+    return <i key={`${d}-${h}`} className={["block min-w-kit-0", high, v == null ? "" : tint(v), d === peak[0] && h === peak[1] ? "shadow-kit-owner-peak" : ""].join(" ")} />;
+  };
+  const label = "self-center text-kit-owner-note text-kit-page-ink-2 tabular-nums";
   return (
-    <ChartFrame kind="heat" title={title} sentence={sentence} table={{ head: ["", ...cols], rows: rows.map((r, i) => [r, ...values[i].map(fmt)]) }}>
-      <div className="grid gap-kit-2" style={{ gridTemplateColumns: `auto repeat(${cols.length}, minmax(0, 1fr))` }}>
-        <span />
-        {cols.map((c) => (
-          <span key={c} className="text-center text-kit-small text-kit-page-ink-2">
-            {c}
-          </span>
-        ))}
-        {rows.map((r, i) => (
-          <div key={r} className="contents">
-            <span className="pr-kit-8 text-kit-small text-kit-page-ink-2">{r}</span>
-            {values[i].map((v, k) => (
-              <i key={k} className={["h-kit-badge rounded-kit-qty", TONES[Math.min(4, Math.floor((v / top) * 4.999))]].join(" ")} />
+    <ChartFrame
+      kind="heat"
+      title={title}
+      sentence={sentence}
+      table={{ head: ["", ...cols], rows: rows.map((r, d) => [r, ...cols.map((_, h) => (values[d]?.[h] == null ? en.owner.closed : fmt(values[d][h] as number)))]) }}
+    >
+      <div ref={ref} className="w-full">
+        {box.width === 0 ? null : tall ? (
+          <div className="grid gap-kit-3" style={{ gridTemplateColumns: `var(--kit-size-owner-heat-label-tall) repeat(${rows.length}, minmax(0, 1fr))` }}>
+            <span />
+            {rows.map((r) => (
+              <span key={r} className={[label, "text-center"].join(" ")}>
+                {r}
+              </span>
+            ))}
+            {cols.map((c, h) => (
+              <div key={c} className="contents">
+                <span className={label}>{c}</span>
+                {rows.map((_, d) => cell(d, h))}
+              </div>
             ))}
           </div>
-        ))}
+        ) : (
+          <div className="grid gap-kit-4" style={{ gridTemplateColumns: `var(--kit-size-owner-heat-label) repeat(${cols.length}, minmax(0, var(--kit-size-owner-heat-col)))` }}>
+            {rows.map((r, d) => (
+              <div key={r} className="contents">
+                <span className={label}>{r}</span>
+                {cols.map((_, h) => cell(d, h))}
+              </div>
+            ))}
+            <span />
+            {cols.map((c, h) => (
+              <span key={c} className={[label, "text-center"].join(" ")}>
+                {h % every ? "" : c}
+              </span>
+            ))}
+          </div>
+        )}
+        <p className="mt-kit-12 flex flex-wrap items-center gap-kit-4 text-kit-small text-kit-page-ink-2">
+          {en.owner.quiet}
+          {HEAT.map((t) => (
+            <i key={t} className={["inline-block h-kit-owner-key w-kit-owner-key rounded-kit-owner-key", t].join(" ")} />
+          ))}
+          {en.owner.busy}
+        </p>
       </div>
     </ChartFrame>
   );

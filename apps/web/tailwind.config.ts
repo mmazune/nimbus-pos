@@ -160,10 +160,14 @@ const config: Config = {
       // S0 part 4: the floor's cards fill the row at one size a finger likes (drawing .tls), and the wall's rail.
       gridTemplateColumns: {
         "kit-floor": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min), 1fr))",
+        // the states side by side: as many as fit at 200 px, the rest share the row (no cell left alone)
+        "kit-states": "repeat(auto-fit, minmax(var(--kit-size-state-min), 1fr))",
         "kit-floor-phone": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min-phone), 1fr))",
         "kit-wall": "minmax(0, 1fr) var(--kit-size-stage-rail)",
         "kit-pad": "repeat(3, minmax(0, 1fr))",
         "kit-two": "repeat(2, minmax(0, 1fr))",
+        // page tiles, as many as fit their box (V3-51): two on a phone, four on a laptop
+        "kit-tiles": "repeat(auto-fit, minmax(var(--kit-size-page-tile-min), 1fr))",
       },
       // The drawing's hatch for a table closed tonight (.tbl.off), from two stage tokens.
       backgroundImage: {

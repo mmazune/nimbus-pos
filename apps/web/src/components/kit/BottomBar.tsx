@@ -61,7 +61,7 @@ export function BottomBar({ sections, currentKey, counts, label = en.app.main, d
                 aria-hidden="true"
                 className={[
                   "inline-flex h-kit-badge min-w-kit-badge flex-none items-center justify-center rounded-kit-badge px-kit-7 text-kit-badge",
-                  on ? "bg-kit-primary text-kit-on-primary" : "bg-kit-card text-kit-primary",
+                  "bg-kit-now text-kit-primary", // the drawing's nav .n: now orange, navy figures
                 ].join(" ")}
               >
                 {count}
@@ -105,19 +105,19 @@ export function TabBar({ sections, currentKey, counts, label = en.app.main, demo
               TAP,
             ].join(" ")}
           >
-            <KitIcon name={s.icon} current={on} />
+            {/* the count rides the icon's top corner, half over it, as in the drawing (nav .n) */}
+            <span className="relative flex">
+              <KitIcon name={s.icon} current={on} />
+              {count ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-kit-6 left-kit-14 inline-flex h-kit-badge-phone min-w-kit-badge-phone items-center justify-center rounded-kit-badge bg-kit-now px-kit-4 text-kit-badge-phone text-kit-primary"
+                >
+                  {count}
+                </span>
+              ) : null}
+            </span>
             {s.short ?? s.label}
-            {count ? (
-              <span
-                aria-hidden="true"
-                className={[
-                  "absolute right-kit-5 top-kit-1 inline-flex h-kit-badge-phone min-w-kit-badge-phone items-center justify-center rounded-kit-badge px-kit-4 text-kit-badge-phone",
-                  on ? "bg-kit-primary text-kit-on-primary" : "bg-kit-card text-kit-primary",
-                ].join(" ")}
-              >
-                {count}
-              </span>
-            ) : null}
           </a>
         );
       })}

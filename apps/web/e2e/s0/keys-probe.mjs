@@ -12,7 +12,7 @@
 // Writes reports/proof/S0/keys-<label>.txt; exits 1 on any control not reached, not seen or not named.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
-import { from } from "./ranges.mjs";
+import { notItsScreen } from "./ranges.mjs";
 
 const BASE = process.env.PW_BASE_URL || "http://localhost:4390";
 const label = process.argv[2] || "run";
@@ -33,13 +33,13 @@ const CONTROLS = "button, a[href], input, select, textarea, summary, [tabindex]:
 const look = (el) => { const c = getComputedStyle(el); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.backgroundColor, c.borderColor].join("|"); };
 
 const lines = [`# S0 Done-when 8: keys and a screen reader, ${new Date().toISOString()}, ${BASE}`, ""];
-let faults = 0, controls = 0;
+let faults = 0, controls = 0, keyed = 0, quiet = 0;
 const ctx = await browser.newContext({ reducedMotion: "reduce" });
 for (const [w, h] of SIZES) {
   const page = await ctx.newPage();
   await page.setViewportSize({ width: w, height: h });
   for (const f of frames) {
-    if (w < from(f)) { lines.push(`n/a   ${f} at ${w}x${h}: not its screen (from ${from(f)} wide)`); continue; }
+    if (notItsScreen(f, w)) { lines.push(`n/a   ${f} at ${w}x${h}: ${notItsScreen(f, w)}`); continue; }
     await page.goto(`${BASE}/kit?only=${encodeURIComponent(f)}&fit=1`, { waitUntil: "load" });
     await page.locator(`[data-kit-frame="${f}"]`).waitFor({ timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
@@ -83,25 +83,60 @@ for (const [w, h] of SIZES) {
       const native = await el.evaluate((e) => ["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA", "SUMMARY"].includes(e.tagName));
       reached.set(k, { ...seen, changed: seen.now !== rest[k], snap, native });
     }
+    // used: a control that is not native must answer Enter and Space itself. Press each key on it and
+    // compare the frame before and after; where neither changes anything, click it: if the click
+    // changes the frame the keys fail it, if nothing changes either way it is listed (no visible effect
+    // to test in the gallery), never counted as passed.
+    const frameHtml = () => page.locator(`[data-kit-frame="${f}"]`).evaluate((e) => e.innerHTML);
+    const usedOf = new Map();
+    for (const [k, r] of reached) {
+      // a focusable region is a scroll box that takes focus so the keys can scroll it: nothing to press
+      if (r.native || /^- region /.test(r.snap)) continue;
+      const loc = page.locator(`[data-s0-k="${k}"]`);
+      let used = "";
+      for (const key of ["Enter", " "]) {
+        if (!(await loc.count())) break;
+        await loc.focus();
+        const before = await frameHtml();
+        await page.keyboard.press(key === " " ? "Space" : key);
+        await page.waitForTimeout(120);
+        const after = await frameHtml();
+        if (after !== before) used = used ? `${used}+${key === " " ? "Space" : key}` : key === " " ? "Space" : key;
+        if (after !== before) { await page.keyboard.press("Escape"); await page.waitForTimeout(60); }
+      }
+      if (!used && (await loc.count())) {
+        const before = await frameHtml();
+        await loc.click({ trial: false }).catch(() => {});
+        await page.waitForTimeout(120);
+        const after = await frameHtml();
+        used = after !== before ? "FAIL" : "none";
+        if (after !== before) { await page.keyboard.press("Escape"); await page.waitForTimeout(60); }
+      }
+      usedOf.set(k, used);
+    }
     let here = 0;
     const bits = [];
     for (const k of all) {
       controls++;
       const r = reached.get(k);
       const what = r?.snap || whatOf[k];
-      const named = r && /^- [a-z]+ "[^"]+"/.test(r.snap);
-      const fault = !r ? "not reached" : !r.changed ? "focus not seen" : !r.inView ? "focused out of view" : !named ? "no name" : "";
+      // a name holding a colon comes back quoted whole: - 'button "Place: switch"'
+      const named = r && /^- '?[a-z]+ "[^"]+"/.test(r.snap);
+      const used = usedOf.get(k);
+      if (used !== undefined) { keyed++; if (used === "none") quiet++; }
+      const fault = !r ? "not reached" : !r.changed ? "focus not seen" : !r.inView ? "focused out of view" : !named ? "no name" : used === "FAIL" ? "a click works, Enter and Space do not" : "";
       if (fault) { here++; bits.push(`  ${fault}: ${what}`); }
+      else if (used === "none") bits.push(`  listed, no visible effect to test by click or key: ${what}`);
     }
     faults += here;
-    lines.push(`${here ? "FAULT" : "ok   "} ${f} at ${w}x${h}: ${all.length} controls, ${reached.size} reached by Tab, ${here} faults`);
+    lines.push(`${here ? "FAULT" : "ok   "} ${f} at ${w}x${h}: ${all.length} controls, ${reached.size} reached by Tab, ${[...usedOf.values()].filter((u) => u && u !== "none" && u !== "FAIL").length} of ${usedOf.size} not native answered the keys, ${here} faults`);
     lines.push(...bits.slice(0, 8));
     if (bits.length > 8) lines.push(`  and ${bits.length - 8} more`);
   }
   await page.close();
 }
 await browser.close();
-lines.push("", `${controls} controls looked at, ${faults} faults`);
+lines.push("", `${controls} controls looked at, ${keyed} of them not native and pressed with Enter and Space (${quiet} with no visible effect to test, listed), ${faults} faults`);
 writeFileSync(`${proof}keys-${label}.txt`, lines.join("\n") + "\n");
 console.log(lines.filter((l) => !l.startsWith("  ")).join("\n"));
 process.exit(faults || !controls ? 1 : 0);

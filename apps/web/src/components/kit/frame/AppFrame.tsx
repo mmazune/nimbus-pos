@@ -2,10 +2,14 @@ import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { useMenuPlace } from "@/lib/place";
-import { densityOf, useBox } from "@/lib/use-box";
+import { densityOf, useBox, useShorten } from "@/lib/use-box";
 import { en } from "@/words/en";
 
+import { NimbusLogomark } from "@/components/pos-shell/NimbusLogomark";
+
 import { BottomBar, TabBar } from "../BottomBar";
+import { KitIcon } from "../KitIcon";
+import { BarSearch } from "../TouchHeader";
 import { RoundAction } from "../Button";
 import type { KitSection } from "../sections";
 import { FOCUS, TAP } from "../states";
@@ -36,13 +40,36 @@ export type AppFrameProps = {
   foot?: ReactNode;
   /** screen: fills the window (100dvh); box: fills the box it is put in (the gallery's frames). */
   fills?: "screen" | "box";
+  /** Where the mark goes (the role's home), and what the top menu shows at its right. */
+  homeHref?: string;
+  topEnd?: FrameTopEnd;
   children: ReactNode;
 };
 
-function TopMenu({ sections, current }: { sections: readonly KitSection[]; current: string }) {
+/** What the top menu shows at its right (drawing `.abar`): each piece only when the screen gives it. */
+export type FrameTopEnd = {
+  /** The venue this screen reads, and the switch to another (the drawing's "Tapas Downtown ▾"). */
+  place?: { name: string; onSwitch: () => void };
+  onSearch?: () => void;
+  alerts?: { count: number; onOpen: () => void };
+  person?: { name: string; role: string };
+};
+
+function TopMenu({ sections, current, homeHref, end }: { sections: readonly KitSection[]; current: string; homeHref: string; end?: FrameTopEnd }) {
+  // Shortening order (app-shell 2.4): the person's role, then the search field's words, then the venue's name,
+  // then the person's name gives way to their initials in a round chip, then the 32 px sides narrow to 16.
+  const [ref, drop] = useShorten<HTMLElement>(5, `${sections.length}|${end?.place?.name}|${end?.person?.name}`);
   return (
-    <nav aria-label={en.app.main} data-menu="top" className="flex h-kit-app-bar flex-none items-stretch gap-kit-8 bg-kit-primary px-kit-24 font-kit text-kit-on-primary">
-      <span className="flex items-center pr-kit-16 text-kit-mark">{en.app.name}</span>
+    <nav ref={ref} aria-label={en.app.main} data-menu="top" className={["flex h-kit-app-bar flex-none items-stretch gap-kit-8 overflow-hidden bg-kit-primary font-kit text-kit-on-primary", drop < 5 ? "px-kit-32" : "px-kit-16"].join(" ")}>
+      <Link href={homeHref} aria-label={en.app.home} className={["flex flex-none items-center pr-kit-10 text-kit-on-primary", FOCUS].join(" ")}>
+        <NimbusLogomark size={30} aria-hidden />
+      </Link>
+      {end?.place ? (
+        <button type="button" onClick={end.place.onSwitch} aria-label={en.frame.switchPlace(end.place.name)} className={["flex flex-none items-center gap-kit-4 whitespace-nowrap pr-kit-8 text-kit-nav font-kit-bold", FOCUS, TAP].join(" ")}>
+          {drop < 3 ? end.place.name : null}
+          <KitIcon name="caretDown" size="inButton" />
+        </button>
+      ) : null}
       {sections.map((s) => {
         const on = s.key === current;
         return (
@@ -50,18 +77,40 @@ function TopMenu({ sections, current }: { sections: readonly KitSection[]; curre
             key={s.key}
             href={s.href}
             aria-current={on ? "page" : undefined}
-            className={["relative flex items-center whitespace-nowrap px-kit-12 text-kit-nav", on ? "font-kit-extrabold text-kit-on-primary" : "text-kit-on-primary-muted", FOCUS, TAP].join(" ")}
+            className={["relative flex flex-none items-center whitespace-nowrap px-kit-16 text-kit-nav", on ? "font-kit-bold text-kit-on-primary" : "text-kit-on-primary-muted", FOCUS, TAP].join(" ")}
           >
             {s.label}
-            {on ? <span aria-hidden="true" className="absolute inset-x-kit-8 bottom-kit-0 h-kit-rule bg-kit-card" /> : null}
+            {on ? <span aria-hidden="true" className="absolute inset-x-kit-14 bottom-kit-0 h-kit-rule rounded-t-kit-rule bg-kit-now" /> : null}
           </Link>
         );
       })}
+      <span className="min-w-0 flex-1" />
+      {end?.onSearch ? (
+        <span className="flex flex-none items-center">{drop < 2 ? <BarSearch label={en.frame.search} onClick={end.onSearch} /> : <RoundAction icon="search" label={en.frame.search} size="small" tone="bar" onClick={end.onSearch} />}</span>
+      ) : null}
+      {end?.alerts ? (
+        <span className="relative flex flex-none items-center">
+          <RoundAction icon="alerts" label={en.frame.alerts(end.alerts.count)} size="small" tone="bar" onClick={end.alerts.onOpen} />
+          {end.alerts.count ? <span aria-hidden="true" className="absolute right-kit-0 top-kit-6 rounded-kit-full bg-kit-now px-kit-5 text-kit-badge tabular-nums text-kit-primary">{end.alerts.count}</span> : null}
+        </span>
+      ) : null}
+      {end?.person ? (
+        <span className="flex flex-none items-center whitespace-nowrap text-kit-sup text-kit-on-primary-muted">
+          {drop < 4 ? (
+            <b className="font-kit-bold text-kit-on-primary">{end.person.name}</b>
+          ) : (
+            <b aria-label={end.person.name} className="flex h-kit-avatar w-kit-avatar items-center justify-center rounded-kit-full bg-kit-primary-2 font-kit-bold text-kit-on-primary">
+              {end.person.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}
+            </b>
+          )}
+          {drop < 1 ? ` · ${end.person.role}` : ""}
+        </span>
+      ) : null}
     </nav>
   );
 }
 
-export function AppFrame({ role, sections, current, counts, title, line, actions, onBack, ground = "page", asks, panel, foot, fills = "screen", children }: AppFrameProps) {
+export function AppFrame({ role, sections, current, counts, title, line, actions, onBack, ground = "page", asks, panel, foot, fills = "screen", homeHref = "/", topEnd, children }: AppFrameProps) {
   const place = useMenuPlace(role);
   const [boxRef, box] = useBox<HTMLDivElement>();
   const phone = densityOf(box.width) === "phone";
@@ -93,7 +142,7 @@ export function AppFrame({ role, sections, current, counts, title, line, actions
   const alonePanel = panel && !wide;
   return (
     <div ref={boxRef} data-kit-part="app-frame" data-menu-place={place} className={["flex min-h-0 w-full flex-col overflow-hidden font-kit", fills === "screen" ? "h-dvh" : "h-full", stage ? "bg-kit-stage" : "bg-kit-page"].join(" ")}>
-      {place === "top" ? <TopMenu sections={sections} current={current} /> : null}
+      {place === "top" ? <TopMenu sections={sections} current={current} homeHref={homeHref} end={topEnd} /> : null}
       {alonePanel ? head(panel.title, panel.line, panel.onClose, undefined, panelHead) : head(title, line, onBack, actions)}
       {!alonePanel && asks ? <div className="flex-none">{asks}</div> : null}
       <div className="flex min-h-0 flex-1">
@@ -116,7 +165,7 @@ export function AppFrame({ role, sections, current, counts, title, line, actions
                 <RoundAction icon="close" label={en.frame.close} size="small" tone="field" onClick={panel.onClose} />
               </div>
             ) : null}
-            <div className="min-h-0 flex-1 overflow-y-auto px-kit-20 pb-kit-16">{panel.body}</div>
+            <div className={["min-h-0 flex-1 overflow-y-auto px-kit-20 pb-kit-16", wide ? "" : "pt-kit-12"].join(" ")}>{panel.body}</div>
             {panel.foot ? <div className="flex-none px-kit-20 pb-kit-16 pt-kit-12 shadow-kit-foot">{panel.foot}</div> : null}
           </aside>
         ) : null}

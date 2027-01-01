@@ -43,7 +43,7 @@ let quiet = 0;
 const loud = [];
 for (const f of html) {
   if (OPEN.has(f)) continue;
-  const body = readFileSync(join(out, f), "utf8").split("<body")[1] || "";
+  const body = readFileSync(join(out, f), "utf8").split(/<body[^>]*>/)[1] || "";
   const visible = body.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   if (body.includes('data-guard="waiting"') && !/<nav|data-kit-part|<h1|<h2/.test(body) && visible === "") quiet++;
   else loud.push(f);
@@ -71,7 +71,7 @@ const w = people.get("waiter1");
   const asked = new Set();
   page.on("request", (r) => { const u = new URL(r.url()); if (u.pathname.startsWith("/api/")) asked.add(u.origin); });
   await page.goto(WEB + "/login", { waitUntil: "load" });
-  await page.getByRole("button", { name: /password/i }).first().click();
+  await page.getByRole("button", { name: /^email$/i }).first().click();
   await page.locator('input[name="email"]').fill(w.email);
   await page.locator('input[name="password"]').fill(w.password);
   await page.getByRole("button", { name: /^sign in$/i }).click();

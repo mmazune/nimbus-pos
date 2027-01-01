@@ -51,7 +51,7 @@ const BAND: Record<StageBandKind, { icon: OperationalIconName; look: string; onO
   late: { icon: "time", look: "bg-kit-late text-kit-late-ink", onOther: "text-kit-late-soft" },
   ready: { icon: "ready", look: "bg-kit-ready text-kit-ready-ink", onOther: "text-kit-ready-soft" },
   bill: { icon: "cashierReceipts", look: "bg-kit-bill text-kit-bill-ink", onOther: "text-kit-stage-ink" },
-  send: { icon: "warning", look: "bg-kit-send text-kit-send-ink", onOther: "text-kit-send" },
+  send: { icon: "send", look: "bg-kit-send text-kit-send-ink", onOther: "text-kit-send" },
   guests: { icon: "staff", look: "bg-kit-send text-kit-send-ink", onOther: "text-kit-send" },
   paid: { icon: "done", look: "bg-kit-ready-soft text-kit-ready-soft-ink", onOther: "text-kit-ready-soft" },
 };
@@ -100,7 +100,7 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
           {initial ? (
             <i
               aria-hidden="true"
-              className="flex h-kit-stage-avatar w-kit-stage-avatar flex-none items-center justify-center rounded-kit-full bg-kit-avatar text-kit-stage-avatar not-italic text-kit-stage-ink"
+              className="flex h-kit-stage-avatar w-kit-stage-avatar flex-none items-center justify-center rounded-kit-full bg-kit-avatar-bg text-kit-stage-avatar not-italic text-kit-stage-ink"
             >
               {initial}
             </i>
@@ -112,14 +112,14 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
         <span
           data-kit-part="stage-band"
           className={[
-            "mt-auto flex items-center text-kit-stage-band",
-            phone ? "-mx-kit-9 min-h-kit-stage-band-phone gap-kit-4 pl-kit-8 pr-kit-7" : "-mx-kit-12 min-h-kit-stage-band gap-kit-5 pl-kit-10 pr-kit-9",
+            "mt-auto flex items-center",
+            phone ? "-mx-kit-9 min-h-kit-stage-band-phone gap-kit-4 pl-kit-8 pr-kit-7 text-kit-stage-band-phone" : "-mx-kit-12 min-h-kit-stage-band gap-kit-5 pl-kit-10 pr-kit-9 text-kit-stage-band",
             onOther ? `bg-kit-table-other-band ${b.onOther}` : b.look,
           ].join(" ")}
         >
           {phone ? null : <KitIcon name={b.icon} size="inButton" />}
           <b className="min-w-0 break-words">{band.word}</b>
-          {band.minutes ? <small className="ml-auto flex-none whitespace-nowrap text-kit-stage-band-min">{band.minutes}</small> : null}
+          {band.minutes ? <small className={["ml-auto flex-none whitespace-nowrap", phone ? "text-kit-stage-band-min-phone" : "text-kit-stage-band-min"].join(" ")}>{band.minutes}</small> : null}
         </span>
       ) : null}
     </button>

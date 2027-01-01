@@ -15,7 +15,7 @@ const PLACE: Record<SheetPlacement, string> = {
   // terminal: over the menu, stopping short of the order column
   wide: "bottom-kit-0 left-kit-0 right-kit-sheet-wide-gap rounded-t-kit-sheet px-kit-24 pb-kit-24 pt-kit-10",
   // laptop: a 440 px side panel under the 60 px top bar
-  side: "bottom-kit-0 right-kit-0 top-kit-app-bar w-kit-sheet-side rounded-tl-kit-sheet px-kit-24 pb-kit-24 pt-kit-20",
+  side: "bottom-kit-0 right-kit-0 top-kit-app-bar w-kit-sheet-side max-w-full rounded-tl-kit-sheet px-kit-24 pb-kit-24 pt-kit-20",
 };
 
 export type SheetProps = {
@@ -44,7 +44,8 @@ export function Sheet({ placement, title, summary, onClose, footer, children }: 
 
   return (
     <>
-      <div className="absolute inset-kit-0 bg-kit-scrim" aria-hidden="true" onClick={onClose} />
+      {/* the drawing's laptop panel dims the page under the top bar only, and lightly (shell.css .scrim at 760 and up) */}
+      <div className={placement === "side" ? "absolute inset-x-kit-0 bottom-kit-0 top-kit-app-bar bg-kit-scrim-light" : "absolute inset-kit-0 bg-kit-scrim"} aria-hidden="true" onClick={onClose} />
       <section
         role="dialog"
         aria-modal="true"

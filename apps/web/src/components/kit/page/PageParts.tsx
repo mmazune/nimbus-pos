@@ -1,81 +1,450 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
+import { amount as amountOf, short, type MoneyIn } from "@/lib/format";
 import { useBox } from "@/lib/use-box";
 import { en } from "@/words/en";
 
 import { Button } from "../Button";
 import { KitIcon } from "../KitIcon";
-import { Pill, type PillTone } from "../Pill";
 import { FOCUS, TAP } from "../states";
+
+import { ChartTable, slab, wideAt, type Point } from "./Charts";
 
 /**
  * S0 part 5: the page parts (the office ground: white, no grey; drawing dash.js, office.js, desk.css).
  * Each takes plain data and calls back; none asks the API.
  */
 
-/** The lead card: the one number of the page on deep blue, what it means in a sentence, its clock. */
-export function LeadCard({ label, value, line, clock, aside }: { label: string; value: string; line: string; clock: string; aside?: ReactNode }) {
+/** A change: arrow and sign carry it; the colour only says whether it is good (drawing shell.js chg). */
+export type Change = { text: string; up: boolean; good: boolean };
+
+function Tri({ up }: { up: boolean }) {
   return (
-    <section data-kit-part="lead-card" className="flex flex-col gap-kit-8 rounded-kit-page-card bg-kit-lead p-kit-22 font-kit text-kit-stage-ink">
-      <span className="text-kit-label text-kit-stage-ink-3">{label}</span>
-      <b className="text-kit-big tabular-nums">{value}</b>
-      <p className="text-kit-body text-kit-stage-ink-4">{line}</p>
-      <small className="text-kit-small text-kit-stage-ink-2">{clock}</small>
-      {aside}
+    <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" className="flex-none fill-current">
+      <polygon points={up ? "5,1 9.6,9 0.4,9" : "5,9 0.4,1 9.6,1"} />
+    </svg>
+  );
+}
+
+/** The drawing's hatch (charts.js svg defs): 5 wide, a 1.6 line, turned 45 degrees. */
+function Hatch({ id, ground, line }: { id: string; ground: string; line: string }) {
+  return (
+    <defs>
+      <pattern id={id} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="5" height="5" className={ground} />
+        <rect width="1.6" height="5" className={line} />
+      </pattern>
+    </defs>
+  );
+}
+
+function useSvgId(stem: string) {
+  return `${stem}-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+}
+
+type Box = { width: number; height: number };
+
+/** The lead card's bars (drawing charts.js bars, dark): usual to the mark, brighter above it, hatched short of it, this hour orange, the rest our guess. */
+function LeadBars({ hours, box, fmt, hatch }: { hours: readonly Point[]; box: Box; fmt: (v: number) => string; hatch: string }) {
+  const W = box.width, H = box.height, n = hours.length;
+  if (!W || !H || !n) return null;
+  const slot = W / n;
+  const bw = Math.max(2, Math.min(54, slot - (slot > 36 ? 9 : slot > 18 ? 5 : slot > 9 ? 3 : 1.5)));
+  const foot = 23, lab = 22, base0 = H - foot;
+  const max = Math.max(1, ...hours.map((p) => Math.max(p.toCome ? 0 : p.value, p.usual ?? 0)));
+  const y = (v: number) => base0 - ((base0 - lab) * Math.max(0, v)) / max;
+  const px = max / (base0 - lab);
+  const rt = Math.min(9, bw * 0.3), rb = Math.min(3, bw * 0.15);
+  const xs = hours.map((_, i) => slot * (i + 0.5));
+  const now = hours.findIndex((p) => p.now);
+  let best = -1;
+  hours.forEach((p, i) => { if (!p.toCome && !p.now && (best < 0 || p.value > hours[best].value)) best = i; });
+  const bars = hours.map((p, i) => {
+    const x = xs[i] - bw / 2, isNow = i === now;
+    const piece = (a: number, z: number, cls: string, t: number, f: number, fill?: string) => {
+      const d = slab(x, y(z), bw, y(a) - y(z), t, f);
+      return d ? <path key={`${cls}-${a}`} className={cls} fill={fill} d={d} /> : null;
+    };
+    const main = isNow ? "fill-kit-lead-now" : "fill-kit-lead-b3";
+    const c = p.toCome ? null : p.value, b = p.usual ?? null;
+    if (c == null) return b ? [piece(0, b, "fill-kit-lead-future", rt, rb)] : [];
+    if (!b) return [piece(0, c, main, rt, rb)];
+    const top = Math.max(b, c), low = Math.min(b, c), cut = Math.max(0, Math.min(low, top - 5 * px)), gp = (cut / px > 6 ? 1.5 : 1) * px;
+    if (Math.abs(c - b) < b * 0.05 || top / px < 7) return [piece(0, c, main, rt, rb)];
+    return c < b
+      ? [piece(0, Math.min(c, cut), main, 1.5, rb), piece(Math.min(c, cut) + gp, b, "", rt, 1.5, `url(#${hatch})`)]
+      : [piece(0, cut, main, 1.5, rb), piece(cut + gp, c, isNow ? "fill-kit-lead-now-2" : "fill-kit-lead-above", rt, 1.5)];
+  });
+  // words on the chart: each is kept only where it touches no other (this hour first), inside the chart
+  type Word = { x: number; y: number; w: number; text: string; cls: string };
+  const kept: Word[] = [];
+  const put = (wd: Word) => {
+    const x = Math.max(wd.w / 2 + 1, Math.min(W - wd.w / 2 - 1, wd.x));
+    if (kept.some((k) => Math.abs(k.x - x) < (k.w + wd.w) / 2 + 6 && Math.abs(k.y - wd.y) < 18)) return;
+    kept.push({ ...wd, x });
+  };
+  const valueAt = (i: number) => {
+    const p = hours[i], top = Math.max(p.value, p.usual ?? 0);
+    const text = fmt(p.value);
+    put({ x: xs[i], y: y(top) - 6, w: wideAt(text, 12), text, cls: i === now ? "fill-kit-lead-now-word text-kit-bar" : "fill-kit-on-brand text-kit-bar" });
+  };
+  if (now >= 0) valueAt(now);
+  if (best >= 0) valueAt(best);
+  const lw = Math.max(...hours.map((p) => wideAt(p.label, 12)));
+  const every = [1, 2, 3, 4, 6, 8, 12].find((e) => slot * e >= lw + 8) ?? n;
+  if (now >= 0) put({ x: xs[now], y: H - 5, w: wideAt(hours[now].label, 12), text: hours[now].label, cls: "fill-kit-lead-now-word text-kit-bar" });
+  hours.forEach((p, i) => { if (i !== now && i % every === 0) put({ x: xs[i], y: H - 5, w: wideAt(p.label, 12), text: p.label, cls: "fill-kit-on-brand-2 text-kit-owner-note" }); });
+  return (
+    <svg width={W} height={H} role="presentation" className="block">
+      <Hatch id={hatch} ground="fill-kit-lead-hatch-bg" line="fill-kit-lead-hatch" />
+      {bars.map((b, i) => (
+        <g key={i}>{b}</g>
+      ))}
+      {kept.map((k, i) => (
+        <text key={i} x={k.x} y={k.y} textAnchor="middle" className={[k.cls, "tabular-nums"].join(" ")}>
+          {k.text}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+/** A key of the legend (drawing .keys span). */
+function Key({ tone, hatch, children }: { tone?: string; hatch?: string; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-kit-7">
+      {hatch ? (
+        <svg width="12" height="12" aria-hidden="true" className="flex-none rounded-kit-owner-key">
+          <Hatch id={hatch} ground="fill-kit-lead-hatch-bg" line="fill-kit-lead-hatch" />
+          <rect width="12" height="12" rx="4" fill={`url(#${hatch})`} />
+        </svg>
+      ) : (
+        <i aria-hidden="true" className={["h-kit-owner-key w-kit-owner-key flex-none rounded-kit-owner-key", tone].join(" ")} />
+      )}
+      {children}
+    </span>
+  );
+}
+
+export type LeadTarget = { value: MoneyIn; reach: MoneyIn; line: string };
+export type LeadFact = { label: string; value: string; line?: string };
+
+const num = (v: MoneyIn) => Number(v ?? 0);
+
+/**
+ * The lead card (drawing dash.js HB.hero, shell.css .hero): the one number of the page, huge, with a
+ * small "UGX", its change as a pill (good green or bad red on the dark ground) and what it is measured
+ * against; the hours as bars beside the usual; their legend; the road to the target; a few facts.
+ * On a box under 600 wide the number steps down to the drawing's narrow size, the chart to 142 high
+ * and the legend to its short words. The bars' numbers are a table, shown on the table button.
+ */
+export function LeadCard({
+  label, amount, change, line, hours, fmt = (v) => short(Math.round(v)), target, facts, onOpen, onTarget, aside,
+}: {
+  label: string; amount: MoneyIn; change?: Change; line: string; hours?: readonly Point[]; fmt?: (v: number) => string;
+  target?: LeadTarget; facts?: readonly LeadFact[]; onOpen?: () => void; onTarget?: () => void; aside?: ReactNode;
+}) {
+  const [ref, box] = useBox<HTMLElement>();
+  const [chartRef, chartBox] = useBox<HTMLDivElement>();
+  const [asTable, setAsTable] = useState(false);
+  const hatch = useSvgId("kit-lead-hatch");
+  const keyHatch = useSvgId("kit-lead-key");
+  const phone = box.width > 0 && box.width < 600;
+  const hasHours = Boolean(hours && hours.length);
+  const labelInner = (
+    <>
+      {label}
+      {onOpen ? <KitIcon name="caretRight" size="inButton" /> : null}
+    </>
+  );
+  const so = num(amount), T = target ? num(target.value) : 0, R = target ? num(target.reach) : 0;
+  const top = Math.max(T, R, so) * 1.06 || 1;
+  const pc = (v: number) => Math.max(0, Math.min(100, (v / top) * 100));
+  const tagAt = pc(T);
+  const tagShift = tagAt > 84 ? "translateX(-86%)" : tagAt < 16 ? "translateX(-14%)" : "translateX(-50%)";
+  const past = hours?.some((p) => p.now);
+  const future = hours?.some((p) => p.toCome);
+  return (
+    <section ref={ref} data-kit-part="lead-card" className={["bg-kit-lead font-kit text-kit-on-brand shadow-kit-owner-lead", phone ? "rounded-kit-card" : "rounded-kit-page-card"].join(" ")}>
+      <div className={["flex flex-col", phone ? "p-kit-16" : "p-kit-22"].join(" ")}>
+        <div className="flex min-h-kit-target items-center justify-between gap-kit-14">
+          {onOpen ? (
+            <button type="button" onClick={onOpen} className={["inline-flex min-h-kit-target min-w-kit-0 items-center gap-kit-3 text-left text-kit-sup text-kit-on-brand-2", FOCUS, TAP].join(" ")}>
+              {labelInner}
+            </button>
+          ) : (
+            <span className="min-w-kit-0 text-kit-sup text-kit-on-brand-2">{labelInner}</span>
+          )}
+          {hasHours ? (
+            <button
+              type="button"
+              aria-pressed={asTable}
+              aria-label={asTable ? en.owner.showChart : en.owner.showTable}
+              title={asTable ? en.owner.showChart : en.owner.showTable}
+              onClick={() => setAsTable((v) => !v)}
+              className={["flex h-kit-target w-kit-target flex-none items-center justify-center rounded-kit-seg bg-kit-ink-brand-2 text-kit-on-brand-2", FOCUS, TAP].join(" ")}
+            >
+              <KitIcon name={asTable ? "reportsChart" : "table"} size="inButton" />
+            </button>
+          ) : null}
+        </div>
+        <p className="flex flex-wrap items-baseline gap-x-kit-8 text-kit-on-brand">
+          <small className={[phone ? "text-kit-label" : "text-kit-owner-big-unit", "text-kit-on-brand-2"].join(" ")}>{en.owner.currency}</small>
+          <b className={phone ? "text-kit-big" : "text-kit-owner-big"}>{amountOf(amount)}</b>
+        </p>
+        <div className="mt-kit-4 flex min-h-kit-badge flex-wrap items-center gap-x-kit-9 gap-y-kit-4 text-kit-owner-line text-kit-on-brand-2">
+          {change ? (
+            <span className={["inline-flex items-center gap-kit-5 whitespace-nowrap rounded-kit-seg-button px-kit-9 py-kit-3 text-kit-owner-unit tabular-nums", change.good ? "bg-kit-lead-good-bg text-kit-lead-good" : "bg-kit-lead-bad-bg text-kit-lead-bad"].join(" ")}>
+              <Tri up={change.up} />
+              {change.text}
+            </span>
+          ) : null}
+          <span>{line}</span>
+        </div>
+        {hasHours && hours ? (
+          <>
+            <div ref={chartRef} aria-hidden="true" className={["mt-kit-14 w-full", asTable ? "hidden" : "", phone ? "h-kit-owner-lead-chart-sm" : "h-kit-owner-lead-chart"].join(" ")}>
+              <LeadBars hours={hours} box={chartBox} fmt={fmt} hatch={hatch} />
+            </div>
+            <div className={asTable ? "mt-kit-14" : ""}>
+              <ChartTable
+                dark
+                title={label}
+                shown={asTable}
+                table={{ head: [en.owner.hour, en.chart.now, en.chart.usual], rows: hours.map((p) => [p.label, p.toCome ? en.chart.stillToCome : fmt(p.value), p.usual != null ? fmt(p.usual) : ""]) }}
+              />
+            </div>
+            {asTable ? null : (
+              <div className="mt-kit-12 flex flex-wrap gap-x-kit-16 gap-y-kit-4 text-kit-small text-kit-on-brand-2">
+                <Key tone="bg-kit-lead-above">{en.owner.aboveUsual}</Key>
+                <Key hatch={keyHatch}>{phone ? en.owner.below : en.owner.belowUsual}</Key>
+                {past ? <Key tone="bg-kit-lead-now">{phone ? en.owner.now : en.owner.thisHour}</Key> : null}
+                {future ? <Key tone="bg-kit-lead-future">{phone ? en.owner.toCome : en.owner.stillToCome}</Key> : null}
+              </div>
+            )}
+          </>
+        ) : null}
+        {target ? (
+          (() => {
+            const road = (
+              <>
+                <span className="relative mb-kit-8 mt-kit-24 block h-kit-owner-track w-full rounded-kit-qty bg-kit-ink-brand-2">
+                  <i className="absolute inset-y-kit-0 left-kit-0 rounded-l-kit-qty bg-kit-lead-b3" style={{ width: `${pc(so)}%` }} />
+                  {R > so ? (
+                    <i className="absolute inset-y-kit-0 rounded-r-kit-qty bg-kit-lead-ahead" style={{ left: `calc(${pc(so)}% + var(--kit-space-2))`, width: `calc(${pc(R - so)}% - var(--kit-space-2))` }} />
+                  ) : null}
+                  <span className="absolute bottom-full flex flex-col items-center whitespace-nowrap text-kit-bar text-kit-on-brand" style={{ left: `${tagAt}%`, transform: tagShift }}>
+                    {en.chart.target(short(target.value))}
+                    <svg width="9" height="7" aria-hidden="true" className="fill-current">
+                      <polygon points="0,0 9,0 4.5,7" />
+                    </svg>
+                  </span>
+                </span>
+                <span className="flex items-start justify-between gap-kit-10 text-kit-small text-kit-on-brand-2">
+                  <span className="min-w-kit-0 text-left">{target.line}</span>
+                  {onTarget ? <KitIcon name="caretRight" size="inButton" /> : null}
+                </span>
+              </>
+            );
+            const cls = "mt-kit-12 block w-full pt-kit-10 shadow-kit-owner-lead-line";
+            return onTarget ? (
+              <button type="button" onClick={onTarget} className={[cls, "text-left", FOCUS, TAP].join(" ")}>
+                {road}
+              </button>
+            ) : (
+              <div className={cls}>{road}</div>
+            );
+          })()
+        ) : null}
+        {facts && facts.length ? (
+          <dl className={["mt-kit-16 grid gap-x-kit-20 gap-y-kit-12 pt-kit-14 shadow-kit-owner-lead-line", phone ? "grid-cols-kit-two" : "grid-cols-kit-pad"].join(" ")}>
+            {facts.map((f) => (
+              <div key={f.label} className="min-w-kit-0 break-words">
+                <dt className="text-kit-small text-kit-on-brand-2">{f.label}</dt>
+                <dd className="text-kit-owner-fact tabular-nums text-kit-on-brand">{f.value}</dd>
+                {f.line ? <dd className="text-kit-small text-kit-on-brand-2">{f.line}</dd> : null}
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {aside}
+      </div>
     </section>
   );
 }
 
-/** A tile: a label and one number, its clock; tapping it opens its rows. */
-export function PageTile({ label, value, clock, tone, onOpen }: { label: string; value: string; clock?: string; tone?: PillTone; onOpen?: () => void }) {
+/** A tile's small chart (drawing charts.js area, mini): the day as a line on its tide, the usual hatched behind, the now dot orange. */
+function TileLine({ points, box, hatch }: { points: readonly Point[]; box: Box; hatch: string }) {
+  const W = box.width, H = box.height, n = points.length;
+  if (!W || !H || n < 2) return null;
+  const foot = 3, top = 5;
+  const max = Math.max(1, ...points.map((p) => Math.max(p.toCome ? 0 : p.value, p.usual ?? 0)));
+  const X = (i: number) => 3 + ((W - 7) * i) / (n - 1);
+  const Y = (v: number) => H - foot - ((H - foot - top) * v) / max;
+  const pt = (i: number, v: number) => `${Math.round(X(i) * 10) / 10},${Math.round(Y(v) * 10) / 10}`;
+  const ground = H - foot;
+  const seen = points.map((p, i) => [p, i] as const).filter(([p]) => !p.toCome);
+  const last = seen.length ? seen[seen.length - 1][1] : -1;
+  const dot = points.findIndex((p) => p.now);
+  const at = dot >= 0 ? dot : last;
+  const hasBase = points.some((p) => p.usual != null);
+  return (
+    <svg width={W} height={H} role="presentation" className="block">
+      <Hatch id={hatch} ground="fill-kit-page" line="fill-kit-chart-hatch" />
+      {hasBase ? <polygon fill={`url(#${hatch})`} points={[...points.map((p, i) => pt(i, p.usual ?? 0)), `${X(n - 1)},${ground}`, `3,${ground}`].join(" ")} /> : null}
+      {seen.length > 1 ? (
+        <>
+          <polygon className="fill-kit-chart-area" points={[...seen.map(([p, i]) => pt(i, p.value)), `${X(last)},${ground}`, `${X(seen[0][1])},${ground}`].join(" ")} />
+          <polyline fill="none" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" className="stroke-kit-chart-b4" points={seen.map(([p, i]) => pt(i, p.value)).join(" ")} />
+        </>
+      ) : null}
+      {at >= 0 ? <circle cx={X(at)} cy={Y(points[at].value)} r="4.5" strokeWidth="2.5" className="fill-kit-now-page stroke-kit-card" /> : null}
+    </svg>
+  );
+}
+
+/**
+ * A tile (drawing shell.js tile, shell.css .tile): its label with a chevron when it opens, the figure,
+ * the change (green or red, with its arrow) and what it is against, a small line chart with the now
+ * dot, and a caption. On a box under 240 wide it takes the drawing's phone padding and figure.
+ */
+export function PageTile({
+  label, value, unit, change, vs, points, cap, onOpen,
+}: {
+  label: string; value: string; unit?: string; change?: Change; vs?: string; points?: readonly Point[]; cap?: ReactNode; onOpen?: () => void;
+}) {
+  const [ref, box] = useBox<HTMLDivElement>();
+  const [chartRef, chartBox] = useBox<HTMLSpanElement>();
+  const hatch = useSvgId("kit-tile-hatch");
+  const phone = box.width > 0 && box.width < 240;
   const inner = (
     <>
-      <span className="text-kit-sup text-kit-page-ink-2">{label}</span>
-      <b className="text-kit-stat tabular-nums text-kit-page-ink">{value}</b>
-      {clock ? <small className="text-kit-small text-kit-page-ink-2">{clock}</small> : null}
-      {tone ? <span className="sr-only">{tone}</span> : null}
+      <span className="flex min-w-kit-0 items-center gap-kit-3 text-kit-sup text-kit-page-ink-2">
+        <span className="min-w-kit-0 break-words">{label}</span>
+        {onOpen ? (
+          <span className="flex-none text-kit-page-chevron">
+            <KitIcon name="caretRight" size="inButton" />
+          </span>
+        ) : null}
+      </span>
+      <span className={["tabular-nums text-kit-page-ink", phone ? "text-kit-owner-fig-sm" : "text-kit-owner-fig"].join(" ")}>
+        {unit ? <small className="mr-kit-5 text-kit-owner-unit text-kit-page-ink-2">{unit}</small> : null}
+        {value}
+      </span>
+      {change || vs ? (
+        <span className="flex flex-wrap items-center gap-x-kit-9 gap-y-kit-2 text-kit-owner-tile-line text-kit-page-ink-2">
+          {change ? (
+            <span className={["inline-flex items-center gap-kit-5 whitespace-nowrap text-kit-owner-tile-change tabular-nums", change.good ? "text-kit-green" : "text-kit-red"].join(" ")}>
+              <Tri up={change.up} />
+              {change.text}
+            </span>
+          ) : null}
+          {vs ? <span>{vs}</span> : null}
+        </span>
+      ) : null}
+      {points && points.length > 1 ? (
+        <span className="mt-auto block w-full pt-kit-12" aria-hidden="true">
+          <span ref={chartRef} className={["block w-full", phone ? "h-kit-owner-tile-chart-sm" : "h-kit-owner-tile-chart"].join(" ")}>
+            <TileLine points={points} box={chartBox} hatch={hatch} />
+          </span>
+        </span>
+      ) : null}
+      {cap ? <span className="mt-kit-8 text-kit-owner-note text-kit-page-ink-2">{cap}</span> : null}
     </>
   );
-  const cls = "flex min-h-kit-tile min-w-0 flex-col items-start gap-kit-4 rounded-kit-page-card bg-kit-card p-kit-22 text-left font-kit shadow-kit-raised";
-  return onOpen ? (
-    <button type="button" data-kit-part="page-tile" onClick={onOpen} className={[cls, FOCUS, TAP].join(" ")}>
-      {inner}
-    </button>
-  ) : (
-    <div data-kit-part="page-tile" className={cls}>
-      {inner}
+  const cls = [
+    "flex h-full min-h-kit-tile w-full min-w-kit-0 flex-col items-start gap-kit-2 text-left font-kit",
+    phone ? "px-kit-14 pb-kit-12 pt-kit-14" : "p-kit-22",
+  ].join(" ");
+  return (
+    <div ref={ref} data-kit-part="page-tile" className={["flex min-w-kit-0 bg-kit-card shadow-kit-owner-card", phone ? "rounded-kit-card" : "rounded-kit-page-card"].join(" ")}>
+      {onOpen ? (
+        <button type="button" onClick={onOpen} className={[cls, phone ? "rounded-kit-card" : "rounded-kit-page-card", FOCUS, TAP].join(" ")}>
+          {inner}
+        </button>
+      ) : (
+        <div className={cls}>{inner}</div>
+      )}
     </div>
   );
 }
 
-export type Need = { id: string; title: string; line: string; tone: PillTone; word: string; action: string };
+/** One thing that needs the owner: a title, what it means, a figure (money or words) and the one thing to do. */
+export type Need = { id: string; title: string; line: string; amount?: MoneyIn; value?: string; action?: string };
 
-/** Needs you: the few things only this person can settle, each with its one action; the rest counted. */
-export function NeedsYou({ needs, others = 0, onAct, onAll }: { needs: readonly Need[]; others?: number; onAct?: (id: string) => void; onAll?: () => void }) {
+/**
+ * Needs you (drawing dash.js HB.needs, shell.css .first and .row): the head with a blue "All n" link;
+ * the first thing as a callout with its action and "See why"; each other as a row with its figure on
+ * the right and a chevron; what waits for an answer counted under them.
+ */
+export function NeedsYou({ needs, total, others = 0, onAct, onOpen, onAll }: { needs: readonly Need[]; total?: number; others?: number; onAct?: (id: string) => void; onOpen?: (id: string) => void; onAll?: () => void }) {
+  const [ref, box] = useBox<HTMLElement>();
+  const phone = box.width > 0 && box.width < 600;
+  const [first, ...rest] = needs;
+  const lead = first && first.action ? first : null;
+  const rows = lead ? rest : needs;
+  const figure = (n: Need) => (n.amount != null ? `${en.owner.currency} ${short(n.amount)}` : n.value ?? "");
   return (
-    <section data-kit-part="needs-you" aria-label={en.page.needsYou} className="rounded-kit-card bg-kit-card font-kit shadow-kit-raised">
-      <header className="flex items-center gap-kit-8 px-kit-16 pb-kit-8 pt-kit-14">
-        <h2 className="text-kit-h text-kit-page-ink">{en.page.needsYou}</h2>
-        <span className="ml-auto text-kit-sup text-kit-page-ink-2 tabular-nums">{needs.length}</span>
-      </header>
-      {needs.map((n) => (
-        <div key={n.id} className="flex min-h-kit-row items-center gap-kit-12 px-kit-16 py-kit-8 shadow-kit-line-top">
-          <div className="min-w-0 flex-1">
-            <p className="text-kit-row text-kit-page-ink">{n.title}</p>
-            <p className="text-kit-sup text-kit-page-ink-2">{n.line}</p>
+    <section ref={ref} data-kit-part="needs-you" aria-label={en.page.needsYou} className={["bg-kit-card font-kit shadow-kit-owner-card", phone ? "rounded-kit-card" : "rounded-kit-page-card"].join(" ")}>
+      <div className={phone ? "p-kit-16" : "p-kit-22"}>
+        <header className="flex min-h-kit-target items-center justify-between gap-kit-14">
+          <h2 className="min-w-kit-0 text-kit-owner-h text-kit-page-ink">{en.page.needsYou}</h2>
+          {onAll ? (
+            <button type="button" onClick={onAll} className={["inline-flex min-h-kit-target flex-none items-center gap-kit-5 whitespace-nowrap text-kit-label text-kit-page-link", FOCUS, TAP].join(" ")}>
+              {en.page.all(total ?? needs.length)}
+              <KitIcon name="caretRight" size="inButton" />
+            </button>
+          ) : null}
+        </header>
+        {lead ? (
+          <div className="mb-kit-4 mt-kit-8 rounded-kit-card-lg bg-kit-page-field px-kit-16 py-kit-14">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-kit-12 gap-y-kit-2">
+              <span className="min-w-kit-0 break-words text-kit-owner-h text-kit-page-ink">{lead.title}</span>
+              {lead.amount != null ? (
+                <span className="whitespace-nowrap text-kit-owner-fig-md tabular-nums text-kit-page-ink">
+                  <small className="mr-kit-4 text-kit-bar text-kit-page-ink-2">{en.owner.currency}</small>
+                  {short(lead.amount)}
+                </span>
+              ) : lead.value ? (
+                <span className="whitespace-nowrap text-kit-owner-fig-md tabular-nums text-kit-page-ink">{lead.value}</span>
+              ) : null}
+            </div>
+            <p className="mb-kit-12 mt-kit-2 text-kit-sup text-kit-page-ink-2">{lead.line}</p>
+            <div className="flex flex-wrap gap-kit-8">
+              <Button tone="filled" size="laptop" onClick={() => onAct?.(lead.id)}>
+                {lead.action}
+              </Button>
+              <Button tone="tonal" size="laptop" onClick={() => onOpen?.(lead.id)}>
+                {en.owner.seeWhy}
+              </Button>
+            </div>
           </div>
-          <Pill tone={n.tone}>{n.word}</Pill>
-          <Button tone="tonal" size="laptop" onClick={() => onAct?.(n.id)}>
-            {n.action}
-          </Button>
+        ) : null}
+        <div>
+          {rows.map((n, i) => (
+            <button
+              key={n.id}
+              type="button"
+              onClick={() => onOpen?.(n.id)}
+              className={["grid min-h-kit-row-s w-full items-center gap-x-kit-10 gap-y-kit-1 py-kit-10 text-left", i ? "shadow-kit-line-top" : "", FOCUS, TAP].join(" ")}
+              style={{ gridTemplateColumns: "minmax(0, 1fr) auto var(--kit-size-icon-sm)" }}
+            >
+              <span className="min-w-kit-0 break-words text-kit-owner-row text-kit-page-ink">{n.title}</span>
+              <span className="whitespace-nowrap text-right text-kit-owner-row tabular-nums text-kit-page-ink">{figure(n)}</span>
+              <span className="col-start-3 row-span-2 row-start-1 text-kit-page-chevron">
+                <KitIcon name="caretRight" size="inButton" />
+              </span>
+              <span className="col-span-2 min-w-kit-0 break-words text-kit-owner-row-sub text-kit-page-ink-2">{n.line}</span>
+            </button>
+          ))}
         </div>
-      ))}
-      {others ? (
-        <button type="button" onClick={onAll} className={["flex min-h-kit-target w-full items-center gap-kit-8 px-kit-16 text-kit-sup text-kit-page-link shadow-kit-line-top", FOCUS, TAP].join(" ")}>
-          {en.page.waitForOthers(others)}
-          <KitIcon name="caretRight" size="inButton" />
-        </button>
-      ) : null}
+        {others ? (
+          <button type="button" onClick={onAll} className={["mt-kit-4 inline-flex min-h-kit-target items-center gap-kit-5 text-kit-label text-kit-page-link", FOCUS, TAP].join(" ")}>
+            {en.page.waitForOthers(others)}
+            <KitIcon name="caretRight" size="inButton" />
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -187,15 +556,15 @@ export function ToastRegion({ toasts, onUndo, onClose }: { toasts: readonly { id
   return (
     <div data-kit-part="toast-region" aria-live="polite" className="pointer-events-none flex flex-col items-center gap-kit-8 p-kit-12 font-kit">
       {toasts.map((t) => (
-        <div key={t.id} role={t.bad ? "alert" : "status"} className={["pointer-events-auto flex min-h-kit-target items-center gap-kit-12 rounded-kit-control px-kit-16 text-kit-body shadow-kit-up", t.bad ? "bg-kit-red text-kit-stage-ink" : "bg-kit-page-ink text-kit-stage-ink"].join(" ")}>
-          <span>{t.text}</span>
+        <div key={t.id} role={t.bad ? "alert" : "status"} className={["pointer-events-auto flex min-h-kit-target max-w-full items-center gap-kit-12 rounded-kit-control px-kit-16 text-kit-body shadow-kit-up", t.bad ? "bg-kit-red text-kit-stage-ink" : "bg-kit-page-ink text-kit-stage-ink"].join(" ")}>
+          <span className="min-w-0 break-words py-kit-8">{t.text}</span>
           {t.undo ? (
-            <button type="button" onClick={() => onUndo?.(t.id)} className={["min-h-kit-target px-kit-8 font-kit-bold text-kit-stage-ink-3", FOCUS].join(" ")}>
+            <button type="button" onClick={() => onUndo?.(t.id)} className={["min-h-kit-target flex-none px-kit-8 font-kit-bold text-kit-stage-ink-3", FOCUS].join(" ")}>
               {en.page.undo}
             </button>
           ) : null}
           {t.bad ? (
-            <button type="button" aria-label={en.frame.close} onClick={() => onClose?.(t.id)} className={["flex min-h-kit-target min-w-kit-target items-center justify-center", FOCUS].join(" ")}>
+            <button type="button" aria-label={en.frame.close} onClick={() => onClose?.(t.id)} className={["flex min-h-kit-target min-w-kit-target flex-none items-center justify-center", FOCUS].join(" ")}>
               <KitIcon name="close" size="inButton" />
             </button>
           ) : null}

@@ -39,6 +39,8 @@ export const operationalIconNames = {
   alerts: "alerts",
   caretLeft: "caretLeft",
   caretRight: "caretRight",
+  send: "send",
+  alert: "alert",
   count: "count",
   done: "done",
   lock: "lock",

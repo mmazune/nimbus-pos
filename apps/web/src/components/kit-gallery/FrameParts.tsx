@@ -40,6 +40,8 @@ function Demo({ role, phone, panel: withPanel }: { role: "waiter" | "manager"; p
       asks={<AsksStrip asks={ASKS} />}
       panel={open ? { title: "Table 24", line: "Samuel · 4 guests · 31 min", body: <Rows n={8} />, foot: <Button tone="filled" fill>{en.frame.close}</Button>, onClose: () => setOpen(false) } : null}
       fills="box"
+      homeHref="#"
+      topEnd={role === "manager" ? { place: { name: "Tapas Downtown", onSwitch: () => undefined }, onSearch: () => undefined, alerts: { count: 3, onOpen: () => undefined }, person: { name: "Grace N.", role: "Manager" } } : undefined}
     >
       <div className="min-h-0 flex-1 overflow-y-auto px-kit-16 py-kit-12">
         <Button tone="tonal" onClick={() => setOpen(true)}>
@@ -68,15 +70,19 @@ export function FrameParts() {
         <Demo role="manager" phone={false} panel />
       </Frame>
       <Frame id="frame-states" label="The states · on the page and on the stage" width={1366} height={880}>
-        <div className="grid min-h-full flex-none grid-cols-kit-floor bg-kit-page">
+        <div className="flex min-h-full flex-none flex-col bg-kit-page">
+        <div className="grid flex-1 grid-cols-kit-states">
           {STATES.map((k) => (
             <FrameState key={k} kind={k} since={k === "failed" || k === "offline" ? "20:10" : undefined} action={k === "failed" ? { label: en.state.tryAgain, onPress: () => undefined } : undefined} />
           ))}
+        </div>
+        <div className="grid flex-1 grid-cols-kit-states">
           {(["empty", "alone", "failed"] as const).map((k) => (
             <div key={k} className="bg-kit-stage">
               <FrameState kind={k} ground="stage" />
             </div>
           ))}
+        </div>
         </div>
       </Frame>
     </div>

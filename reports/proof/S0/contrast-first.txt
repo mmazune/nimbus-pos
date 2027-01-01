@@ -1,0 +1,38 @@
+# S0 Done-when 4: every pair of text and ground, as drawn, 2027-01-01T13:38:11.287Z, http://localhost:4390
+
+UNDER case-wall-20:12 at 1366: "3" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-20:12 at 1366: "3" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-20:12 at 1366: "6" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-20:12 at 1366: "4" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+UNDER case-wall-20:12-1280 at 1366: "3" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-20:12-1280 at 1366: "3" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-20:12-1280 at 1366: "6" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-20:12-1280 at 1366: "4" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+UNDER case-wall-23:48 at 1366: "27" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-23:48 at 1366: "13" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-23:48 at 1366: "19" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-23:48 at 1366: "3" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+UNDER case-wall-23:48-1280 at 1366: "27" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-23:48-1280 at 1366: "13" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-23:48-1280 at 1366: "19" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-23:48-1280 at 1366: "3" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+UNDER case-wall-20:12 at 390: "3" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-20:12 at 390: "3" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-20:12 at 390: "6" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-20:12 at 390: "4" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+UNDER case-wall-20:12-1280 at 390: "3" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-20:12-1280 at 390: "3" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-20:12-1280 at 390: "6" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-20:12-1280 at 390: "4" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+UNDER case-wall-23:48 at 390: "27" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-23:48 at 390: "13" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-23:48 at 390: "19" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-23:48 at 390: "3" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+UNDER case-wall-23:48-1280 at 390: "27" 1.35 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(221, 70, 101), 20px
+UNDER case-wall-23:48-1280 at 390: "13" 1.07 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(255, 214, 110), 20px
+UNDER case-wall-23:48-1280 at 390: "19" 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255), 20px
+UNDER case-wall-23:48-1280 at 390: "3" 1.48 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(76, 105, 225), 20px
+
+10172 lines of words measured in 53 frames at 1366 and 390; 62 different pairs of ink and ground
+lowest: "6" in case-wall-20:12 at 1366, 1.04 to 1 (needs 3), rgba(255, 255, 255, 0.22) on rgb(228, 235, 255)
+32 under the rule

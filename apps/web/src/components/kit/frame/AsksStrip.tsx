@@ -18,15 +18,15 @@ export function AsksStrip({ asks, onOpen }: { asks: readonly Ask[]; onOpen?: (id
           type="button"
           onClick={() => onOpen?.(a.id)}
           className={[
-            "flex min-h-kit-target items-center gap-kit-8 rounded-kit-control px-kit-12 text-kit-sup",
+            "flex min-h-kit-target max-w-full items-center gap-kit-8 rounded-kit-control px-kit-12 py-kit-4 text-left text-kit-sup",
             a.state === "waiting" ? "bg-kit-amber-t text-kit-amber" : a.state === "yes" ? "bg-kit-green-t text-kit-green" : "bg-kit-red-t text-kit-red",
             FOCUS,
             TAP,
           ].join(" ")}
         >
-          <b>{a.state === "waiting" ? en.frame.askedOf(a.who) : en.frame.answered(a.who, a.state === "yes")}</b>
-          <span>{a.what}</span>
-          <small className="tabular-nums">{a.at}</small>
+          <b className="flex-none whitespace-nowrap">{a.state === "waiting" ? en.frame.askedOf(a.who) : en.frame.answered(a.who, a.state === "yes")}</b>
+          <span className="min-w-0 break-words">{a.what}</span>
+          <small className="flex-none tabular-nums">{a.at}</small>
         </button>
       ))}
     </div>

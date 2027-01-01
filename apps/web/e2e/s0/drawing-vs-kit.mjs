@@ -38,6 +38,12 @@ const PAIRS = [
   ["field", "owner", "ok", 1366, ".fld input", "page-parts-1366", '[data-kit-part="field"]', "O12"],
   ["heat", "owner", "ok", 1366, ".m-sh .heat", "page-parts-1366", '[data-kit-part="chart-heat"]', "O4"],
   ["waffle", "owner", "ok", 1366, ".m-sh .mosaic", "page-parts-1366", '[data-kit-part="chart-waffle"]', "O4"],
+  // the parts the first fresh review named
+  ["ticket-tag", "chef", "ok", 1366, ".tkt .tg1.ag", "case-board-20:12", '[data-warn="again"]'],
+  ["ticket-pace", "chef", "ok", 1366, ".tkt:not(.rest) .pace", "case-board-20:12", '[data-kit-part="ticket-head"] > i'],
+  ["band-phone", "waiter", "ok", 390, ".tbl.mine .bn", "stage-tables-phone", '[data-kit-part="stage-band"]'],
+  ["tab-badge", "waiter", "ok", 390, "nav button .n", "tabbar-waiter", 'nav a span[aria-hidden="true"]'],
+  ["top-menu", "manager", "ok", 1366, ".m-sh .top", "frame-manager-laptop", 'nav[data-menu="top"]'],
 ];
 
 const MEASURE = (el) => {
@@ -85,14 +91,21 @@ async function drawingShot(role, sit, width, sel, id, code) {
   await p.close();
   return m;
 }
-async function kitShot(frame, width, sel, id) {
+async function kitShot(frame, width, sel, id, drawnWidth) {
   const p = await browser.newPage({ viewport: { width, height: width === 1280 ? 720 : 1000 }, reducedMotion: "reduce" });
   await p.goto(`${WEB}/kit?only=${encodeURIComponent(frame)}`, { waitUntil: "load" });
   await p.waitForSelector('[data-kit-ready="yes"]', { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(200);
   const el = await p.evaluateHandle((sel) => [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && e.getBoundingClientRect().width > 4) || null, sel);
-  const m = (await el.jsonValue()) === null ? null : await p.evaluate(MEASURE, el);
-  if (m) await el.asElement().screenshot({ path: join(pics, `${id}-kit.png`) }).catch(() => {});
+  if ((await el.jsonValue()) === null) { await p.close(); return null; }
+  // like for like: the part is given the drawing's width (the box it stands in differs between the
+  // drawing's screen and the gallery's sample), so a size that still differs is the part's own
+  if (drawnWidth) {
+    await p.evaluate(([e, w]) => { e.style.width = `${w}px`; e.style.minWidth = `${w}px`; e.style.maxWidth = `${w}px`; e.style.flex = "none"; e.style.justifySelf = "start"; }, [el, drawnWidth]);
+    await p.waitForTimeout(150);
+  }
+  const m = await p.evaluate(MEASURE, el);
+  await el.asElement().screenshot({ path: join(pics, `${id}-kit.png`) }).catch(() => {});
   await p.close();
   return m;
 }
@@ -118,7 +131,7 @@ async function pixelShare(id) {
 
 for (const [id, role, sit, width, dsel, frame, ksel, code] of PAIRS) {
   const d = await drawingShot(role, sit, width, dsel, id, code).catch((e) => (console.log(`s0-draw: ${id} drawing: ${String(e.message).split("\n")[0]}`), null));
-  const k = await kitShot(frame, width, ksel, id).catch((e) => (console.log(`s0-draw: ${id} kit: ${String(e.message).split("\n")[0]}`), null));
+  const k = await kitShot(frame, width, ksel, id, d?.w).catch((e) => (console.log(`s0-draw: ${id} kit: ${String(e.message).split("\n")[0]}`), null));
   if (d) found.d++;
   if (k) found.k++;
   if (!d || !k) {

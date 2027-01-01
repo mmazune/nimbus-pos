@@ -69,18 +69,18 @@ function WallLayout({ place, clock, alive = true, tickets, ready, served, typed,
             <b className="ml-auto text-kit-stage-clock tabular-nums">{clock}</b>
             <i aria-label={alive ? en.wall.alive : en.wall.dead} role="img" className={["h-kit-stage-dot w-kit-stage-dot rounded-kit-full", alive ? "bg-kit-ready" : "bg-kit-late-word"].join(" ")} />
           </section>
-          <section ref={readyRef} aria-label={en.wall.ready} className="min-h-0 flex-1 overflow-hidden rounded-kit-stage-rail bg-kit-ready-t px-kit-12 py-kit-10 text-kit-ready-t-ink">
+          <section ref={readyRef} aria-label={en.wall.ready} className="min-h-0 shrink overflow-hidden rounded-kit-stage-rail bg-kit-stage-rail-ready px-kit-12 py-kit-10 text-kit-stage-ink">
             <h3 className="flex items-center gap-kit-8 text-kit-stage-rail-head">
-              <KitIcon name="ready" />
+              <span className="flex flex-none rounded-kit-stage-count bg-kit-ready p-kit-4 text-kit-ready-ink"><KitIcon name="ready" size="inButton" /></span>
               <b>{en.wall.ready}</b>
               <span className="ml-auto tabular-nums">{ready.length}</span>
             </h3>
             {ready.length ? (
               <div className="mt-kit-9 grid grid-cols-kit-two gap-kit-7">
                 {ready.slice(0, readyShown).map((r) => (
-                  <span key={r.id} className="rounded-kit-control bg-kit-ready-deep px-kit-8 py-kit-5 text-kit-stage-ink">
+                  <span key={r.id} className="rounded-kit-stage-lane bg-kit-ready px-kit-8 pb-kit-4 pt-kit-3 text-kit-ready-ink">
                     <b className="block text-kit-stage-ready-no">{r.name}</b>
-                    <small className="text-kit-stage-band-min">{r.since}</small>
+                    <small className="text-kit-stage-rail-since">{r.since}</small>
                   </span>
                 ))}
                 {readyShown < ready.length ? (
@@ -95,7 +95,7 @@ function WallLayout({ place, clock, alive = true, tickets, ready, served, typed,
           </section>
           <section aria-label={en.wall.served} className="rounded-kit-stage-rail bg-kit-stage-raised px-kit-12 py-kit-10">
             <h3 className="flex items-center gap-kit-8 text-kit-stage-rail-head">
-              <KitIcon name="done" />
+              <span className="flex flex-none rounded-kit-stage-count bg-kit-stage-served-icon p-kit-4 text-kit-stage-ink"><KitIcon name="done" size="inButton" /></span>
               <b>{en.wall.served}</b>
             </h3>
             <p className="mt-kit-4 flex flex-wrap gap-kit-10 text-kit-body">

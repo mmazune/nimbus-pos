@@ -1,0 +1,110 @@
+# S0 Done-when 8: keys and a screen reader, 2027-01-01T14:31:28.895Z, http://localhost:4390
+
+ok    frame-waiter-phone at 1366x768: 9 controls, 9 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    frame-waiter-tablet at 1366x768: 7 controls, 7 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    frame-manager-laptop at 1366x768: 14 controls, 14 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    frame-states at 1366x768: 1 controls, 1 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    stage-tables at 1366x768: 15 controls, 15 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    stage-tables-phone at 1366x768: 15 controls, 15 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    stage-tickets at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-20:12-800 at 1366x768: 77 controls, 77 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-20:12-390 at 1366x768: 77 controls, 77 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-20:12-1920 at 1366x768: 77 controls, 77 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-board-20:12 at 1366x768: 16 controls, 16 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-wall-20:12 at 1366x768: 12 controls, 12 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-wall-20:12-1280 at 1366x768: 12 controls, 12 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-23:48-800 at 1366x768: 121 controls, 121 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-23:48-390 at 1366x768: 121 controls, 121 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-23:48-1920 at 1366x768: 121 controls, 121 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-board-23:48 at 1366x768: 62 controls, 62 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-wall-23:48 at 1366x768: 12 controls, 12 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-wall-23:48-1280 at 1366x768: 12 controls, 12 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    page-parts-390 at 1366x768: 46 controls, 46 reached by Tab, 8 of 8 not native answered the keys, 0 faults
+ok    page-parts-1366 at 1366x768: 46 controls, 46 reached by Tab, 8 of 8 not native answered the keys, 0 faults
+ok    touch-header at 1366x768: 3 controls, 3 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    order-header at 1366x768: 2 controls, 2 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    band at 1366x768: 2 controls, 2 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    band-record at 1366x768: 1 controls, 1 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-waiter-1024 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-waiter-1280 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-waiter-1920 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-cashier-1024 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-cashier-1280 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-cashier-1920 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-supervisor-1024 at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-supervisor-1280 at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-supervisor-1920 at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-kitchen-1024 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-kitchen-1280 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-kitchen-1920 at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-storeKeeper-1024 at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-storeKeeper-1280 at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-storeKeeper-1920 at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-states at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    bar-states-focus at 1366x768: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+n/a   tabbar-waiter at 1366x768: not its screen (up to 800 wide)
+n/a   tabbar-manager at 1366x768: not its screen (up to 800 wide)
+n/a   tabbar-owner at 1366x768: not its screen (up to 800 wide)
+n/a   tabbar-accountant at 1366x768: not its screen (up to 800 wide)
+n/a   tabbar-states at 1366x768: not its screen (up to 800 wide)
+n/a   sheet-bottom at 1366x768: not its screen (up to 800 wide)
+ok    sheet-middle at 1366x768: 6 controls, 6 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    sheet-wide at 1366x768: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    sheet-side at 1366x768: 2 controls, 2 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    wall-roomy at 1366x768: 47 controls, 47 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    wall-compact at 1366x768: 50 controls, 50 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    frame-waiter-phone at 390x844: 6 controls, 6 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    frame-waiter-tablet at 390x844: 7 controls, 7 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+n/a   frame-manager-laptop at 390x844: not its screen (from 800 wide)
+ok    frame-states at 390x844: 1 controls, 1 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    stage-tables at 390x844: 15 controls, 15 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    stage-tables-phone at 390x844: 15 controls, 15 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    stage-tickets at 390x844: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-20:12-800 at 390x844: 77 controls, 77 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-20:12-390 at 390x844: 77 controls, 77 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-20:12-1920 at 390x844: 77 controls, 77 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-board-20:12 at 390x844: 16 controls, 16 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+n/a   case-wall-20:12 at 390x844: not its screen (from 1024 wide)
+n/a   case-wall-20:12-1280 at 390x844: not its screen (from 1024 wide)
+ok    case-floor-23:48-800 at 390x844: 121 controls, 121 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-23:48-390 at 390x844: 121 controls, 121 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-floor-23:48-1920 at 390x844: 121 controls, 121 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    case-board-23:48 at 390x844: 62 controls, 62 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+n/a   case-wall-23:48 at 390x844: not its screen (from 1024 wide)
+n/a   case-wall-23:48-1280 at 390x844: not its screen (from 1024 wide)
+ok    page-parts-390 at 390x844: 46 controls, 46 reached by Tab, 8 of 8 not native answered the keys, 0 faults
+ok    page-parts-1366 at 390x844: 46 controls, 46 reached by Tab, 8 of 8 not native answered the keys, 0 faults
+n/a   touch-header at 390x844: not its screen (from 1024 wide)
+n/a   order-header at 390x844: not its screen (from 1024 wide)
+ok    band at 390x844: 2 controls, 2 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    band-record at 390x844: 1 controls, 1 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+n/a   bar-waiter-1024 at 390x844: not its screen (from 1024 wide)
+n/a   bar-waiter-1280 at 390x844: not its screen (from 1024 wide)
+n/a   bar-waiter-1920 at 390x844: not its screen (from 1024 wide)
+n/a   bar-cashier-1024 at 390x844: not its screen (from 1024 wide)
+n/a   bar-cashier-1280 at 390x844: not its screen (from 1024 wide)
+n/a   bar-cashier-1920 at 390x844: not its screen (from 1024 wide)
+n/a   bar-supervisor-1024 at 390x844: not its screen (from 1024 wide)
+n/a   bar-supervisor-1280 at 390x844: not its screen (from 1024 wide)
+n/a   bar-supervisor-1920 at 390x844: not its screen (from 1024 wide)
+n/a   bar-kitchen-1024 at 390x844: not its screen (from 1024 wide)
+n/a   bar-kitchen-1280 at 390x844: not its screen (from 1024 wide)
+n/a   bar-kitchen-1920 at 390x844: not its screen (from 1024 wide)
+n/a   bar-storeKeeper-1024 at 390x844: not its screen (from 1024 wide)
+n/a   bar-storeKeeper-1280 at 390x844: not its screen (from 1024 wide)
+n/a   bar-storeKeeper-1920 at 390x844: not its screen (from 1024 wide)
+n/a   bar-states at 390x844: not its screen (from 1024 wide)
+n/a   bar-states-focus at 390x844: not its screen (from 1024 wide)
+ok    tabbar-waiter at 390x844: 4 controls, 4 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    tabbar-manager at 390x844: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    tabbar-owner at 390x844: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    tabbar-accountant at 390x844: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    tabbar-states at 390x844: 5 controls, 5 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+ok    sheet-bottom at 390x844: 9 controls, 9 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+n/a   sheet-middle at 390x844: not its screen (from 1024 wide)
+n/a   sheet-wide at 390x844: not its screen (from 1024 wide)
+ok    sheet-side at 390x844: 2 controls, 2 reached by Tab, 0 of 0 not native answered the keys, 0 faults
+n/a   wall-roomy at 390x844: not its screen (from 1024 wide)
+n/a   wall-compact at 390x844: not its screen (from 1024 wide)
+
+1921 controls looked at, 32 of them not native and pressed with Enter and Space (0 with no visible effect to test, listed), 0 faults

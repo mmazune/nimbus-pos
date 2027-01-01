@@ -21,7 +21,7 @@ const TEXT = ["s", "m", "l"];
 // wider: a phone has the phone bar, the header band and the bottom sheet instead. The manager's
 // laptop frame (menu at the top) is for a machine with a mouse, 800 and wider. Every width left out
 // is written in the result as "not its screen", never skipped in silence.
-import { from } from "./ranges.mjs";
+import { notItsScreen } from "./ranges.mjs";
 const proof = new URL("../../../../reports/proof/S0/", import.meta.url).pathname;
 mkdirSync(proof, { recursive: true });
 
@@ -85,12 +85,22 @@ function read() {
     leaves.push({ el, rects: seen });
     if ((c.overflowX !== "visible" || c.textOverflow === "ellipsis") && el.scrollWidth > el.clientWidth + 1)
       out.cut.push(`${name(el)}: text ${el.scrollWidth} in a box of ${el.clientWidth}`);
-    else {
+    else if (rects.some((q) => q.left < -1)) {
+      // past the window's left edge: no scroll reaches it
+      const off = rects.find((q) => q.left < -1);
+      out.cut.push(`${name(el)}: letters at ${Math.round(off.left)},${Math.round(off.top)}-${Math.round(off.right)},${Math.round(off.bottom)} past the window's left edge`);
+    } else {
       for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
         const ac = getComputedStyle(a);
         const clips = ac.overflowX === "hidden" || ac.overflowX === "clip" || ac.overflowY === "hidden" || ac.overflowY === "clip";
         const scrolls = ["auto", "scroll"].includes(ac.overflowX) || ["auto", "scroll"].includes(ac.overflowY);
-        if (scrolls) break;
+        if (scrolls) {
+          // a scroller reaches what is below and to the right of its start, never what is to its left or above
+          const b = a.getBoundingClientRect();
+          const off = rects.find((q) => q.left < b.left - 1 - a.scrollLeft);
+          if (off) out.cut.push(`${name(el)}: letters at ${Math.round(off.left)},${Math.round(off.top)} left of ${name(a)}, which scrolls from ${Math.round(b.left)}`);
+          break;
+        }
         if (!clips) continue;
         const b = a.getBoundingClientRect();
         const off = rects.find((q) => q.left < b.left - 1 || q.right > b.right + 1 || q.top < b.top - 1 || q.bottom > b.bottom + 1);
@@ -144,7 +154,7 @@ for (const t of TEXT) {
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript((t) => { try { localStorage.setItem("nimbus.textSize", t); } catch {} }, t);
     for (const f of frames) {
-      if (w < from(f)) { lines.push(`n/a   ${f} at ${w}x${h}, letters ${t}: not its screen (from ${from(f)} wide)`); continue; }
+      if (notItsScreen(f, w)) { lines.push(`n/a   ${f} at ${w}x${h}, letters ${t}: ${notItsScreen(f, w)}`); continue; }
       await page.goto(`${BASE}/kit?only=${encodeURIComponent(f)}&fit=1`, { waitUntil: "load" });
       const frame = page.locator(`[data-kit-frame="${f}"]`);
       await frame.waitFor({ timeout: 15000 });

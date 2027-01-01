@@ -10,7 +10,7 @@ import { KitIcon } from "../KitIcon";
 import { StageTicket, type StageTicketProps } from "./StageTicket";
 
 /** The drawing's lane marks (kitchen.js GR_): again, alert, later, dots, bell. */
-const LANE_ICON: Record<Lane, OperationalIconName> = { first: "refresh", late: "warning", soon: "time", wait: "more", new: "alerts" };
+const LANE_ICON: Record<Lane, OperationalIconName> = { first: "refresh", late: "alert", soon: "time", wait: "more", new: "alerts" };
 
 /**
  * S0 part 4: the board with lanes (drawing board.js `board`, kitchen.js `lanes`). One lane for each way a
@@ -105,7 +105,7 @@ export function StageBoard({ tickets, mode = "screen", largePerColumn = 1, small
             >
               <KitIcon name={LANE_ICON[l.key]} size="lane" />
               <b className={["whitespace-nowrap", wall ? "text-kit-stage-wall-lane" : "text-kit-stage-lane"].join(" ")}>{en.ticket.lanes[l.key]}</b>
-              <span className={["ml-auto tabular-nums", wall ? "rounded-kit-stage-wall-count bg-kit-stage-wall-count px-kit-5 text-kit-stage-wall-count" : "rounded-kit-stage-count bg-kit-stage-count px-kit-7 text-kit-stage-lane-count"].join(" ")}>{l.list.length}</span>
+              <span className={["ml-auto tabular-nums", wall ? "rounded-kit-stage-wall-count bg-kit-stage-wall-count-bg px-kit-5 text-kit-stage-wall-count" : "rounded-kit-stage-count bg-kit-stage-count px-kit-7 text-kit-stage-lane-count"].join(" ")}>{l.list.length}</span>
             </h3>
             <div className="grid min-h-0 flex-1 gap-kit-12" style={{ gridTemplateColumns: `repeat(${c}, minmax(0, 1fr))` }}>
               {columns.map((col, ci) =>

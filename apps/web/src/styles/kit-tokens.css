@@ -44,6 +44,8 @@
   --kit-color-stage-wall: #000033;      /* a wall screen's own ground */
   --kit-color-stage-raised: #14145C;    /* a part standing on the stage: the wall's rail, a quiet ticket */
   --kit-color-stage-raised-2: #22227E;  /* jump buttons and tracks on the stage */
+  --kit-color-stage-rail-ready: #0B3B3E; /* the wall's Ready panel (.rd1) */
+  --kit-color-stage-served-icon: #3C46B4; /* the Served mark on the wall (.sv1 .ic) */
   --kit-color-stage-edge: #3C46B4;      /* an outline on the stage (the wall's keypad, a new tab) */
   --kit-color-stage-edge-2: #4B57B8;    /* the dashed "new tab" card */
   --kit-color-stage-ink: #FFFFFF;
@@ -63,8 +65,8 @@
   --kit-color-table-closed-2: #2A2A86;
   --kit-color-table-other-band: #FFFFFF24; /* the band on somebody else's table: white at 14% */
   --kit-color-stage-count: #00003329;   /* the count on a lane head: navy at 16% (drawing .gl span) */
-  --kit-color-stage-wall-count: #FFFFFF38; /* the count on a wall's lane head: white at 22% */
-  --kit-color-avatar: #3C46B4;          /* the round initial on a table card (the drawing's eight hues: S0-D14) */
+  --kit-color-stage-wall-count-bg: #FFFFFF38; /* the count on a wall's lane head: white at 22% */
+  --kit-color-avatar-bg: #3C46B4;         /* the round initial on a table card (the drawing's eight hues: S0-D14) */
 
   /* what happens: the band at the foot of a table card, and the lanes of the board */
   --kit-color-late: #E0173C;            /* the band: food late */
@@ -139,6 +141,9 @@
   --kit-color-line: var(--kit-color-page-line);
   --kit-color-red: #C4112F;
   --kit-color-red-t: #FFE2E8;
+  --kit-color-again-ink: #8E1B2E;       /* "Make again" on a ticket (.tg1.ag) */
+  --kit-color-pace-track: #FFFFFF52;    /* the wait bar's track: white at 32 % (.pace) */
+  --kit-color-pace-fill: #FFFFFF;       /* the time gone (.pace i) */
   --kit-color-amber: #805000;
   --kit-color-amber-t: #FFEBB0;
   --kit-color-green: #00734A;
@@ -148,6 +153,23 @@
   --kit-color-tile-other: var(--kit-color-page-off);
   /* the flat dim behind a sheet — a flat tint, no blur */
   --kit-color-scrim: rgb(0 0 51 / 0.42);
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-color-page-chevron: #6F7DB8;    /* shell.css --d0: the chevron after a label or a row */
+  --kit-color-chart-pale: #E8EEFF;      /* .k1: the quietest heat cell */
+  --kit-color-chart-mid: #7E9FFC;       /* .k3, .m2: the middle heat cell, the second mosaic block */
+  --kit-color-chart-area: #2452FF21;    /* .wv: the tide under a tile's line, --mn at 13% */
+  --kit-color-lead-above: #B7CAFF;      /* .hero --ex: more than usual */
+  --kit-color-lead-hatch-bg: #14144F;   /* .hero --hb: the ground of the hatched end */
+  --kit-color-lead-hatch: #8390D6;      /* .hero --hl: the hatch lines, short of usual */
+  --kit-color-lead-future: #2A3196;     /* .hero .ft: still to come, our guess */
+  --kit-color-lead-ahead: #33337A;      /* .pace .tr0>u: where the night should still go */
+  --kit-color-lead-now-2: #FFD3B4;      /* .hero .nw2: this hour, above usual */
+  --kit-color-lead-now-word: #FFB37D;   /* .hero .vl.nw, .ax.on: the words of this hour */
+  --kit-color-lead-good-bg: #0E4A3B;    /* .hero .cc.good */
+  --kit-color-lead-good: #8FF0C4;
+  --kit-color-lead-bad-bg: #5A1230;     /* .hero .cc.bad */
+  --kit-color-lead-bad: #FFC2CC;
+  --kit-color-scrim-light: rgb(0 0 51 / 0.14); /* under a laptop side panel: the page stays readable (shell.css) */
 
   /* ── Depth ────────────────────────────────────────────────────── */
   --kit-shadow-raised: 0 1px 2px rgb(0 0 51 / 0.06), 0 8px 24px rgb(0 0 51 / 0.07);
@@ -168,6 +190,11 @@
   --kit-shadow-stage-chosen: 0 0 0 6px var(--kit-color-stage-ink), 0 0 0 11px var(--kit-color-new);
   /* a field with an error: a 2 px red ring */
   --kit-shadow-error: 0 0 0 2px var(--kit-color-red);
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-shadow-owner-card: 0 1px 2px rgb(0 0 51 / 0.04), 0 8px 24px rgb(0 0 51 / 0.045); /* --sh */
+  --kit-shadow-owner-lead: 0 6px 14px -5px rgb(0 0 51 / 0.3);                              /* .hero */
+  --kit-shadow-owner-lead-line: inset 0 1px 0 var(--kit-color-lead-line);                  /* .hero .pace border-top */
+  --kit-shadow-owner-peak:0 0 0 2px var(--kit-color-card), 0 0 0 4px var(--kit-color-ink-brand); /* .heat button[aria-pressed] */
 
   /* ── Radii ────────────────────────────────────────────────────── */
   --kit-radius-card: 20px;
@@ -182,15 +209,20 @@
   --kit-radius-seg-button: 9px;
   --kit-radius-qty: 8px;        /* quantity box on an order line, the app mark */
   --kit-radius-badge: 12px;
+  --kit-radius-rule: 4px;          /* the top of the rule under the current menu word (drawing .tnav ::after) */
   --kit-radius-chip: 22px;
   --kit-radius-sheet: 28px;
   --kit-radius-progress: 3px;
   --kit-radius-grab: 2px;
   --kit-radius-full: 9999px;
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-radius-owner-heat: 7px;       /* .heat button */
+  --kit-radius-owner-heat-tall: 6px;  /* .heat.v button */
+  --kit-radius-owner-key: 4px;        /* .keys i */
 
   /* ── Sizes (heights, widths, fixed boxes) ─────────────────────── */
   --kit-size-hairline: 1px;
-  --kit-size-rule: 3px;            /* active rule under a top-bar menu word */
+  --kit-size-rule: 4px;            /* active rule under a top-bar menu word (the drawing .tnav: 4, now colour) */
   --kit-size-grab-h: 4px;
   --kit-size-progress: 6px;
   --kit-size-icon-sm: 18px;
@@ -253,6 +285,21 @@
   --kit-size-sheet-mid: 760px;
   --kit-size-pick-grid: 208px;    /* three rows of 64 px option tiles, then the list scrolls (Table-Join) */
   --kit-size-sheet-max: calc(100% - 32px); /* a sheet always leaves 32 px of the screen above it (T5 look review) */
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-size-owner-lead-chart: 210px;     /* the hero's bars, laptop: by(142, 200, 210) */
+  --kit-size-owner-lead-chart-sm: 142px;  /* the hero's bars, phone */
+  --kit-size-owner-tile-chart: 58px;      /* a tile's small chart, laptop: by(44, 46, 58) */
+  --kit-size-owner-tile-chart-sm: 44px;   /* a tile's small chart, phone */
+  --kit-size-owner-track: 16px;           /* .pace .tr0 */
+  --kit-size-owner-key: 12px;             /* .keys i */
+  --kit-size-owner-heat: 30px;            /* .heat button */
+  --kit-size-owner-heat-lg: 35px;         /* .m-sh[data-mode=lap] .heat button */
+  --kit-size-owner-heat-tall: 26px;       /* .heat.v button */
+  --kit-size-owner-heat-label: 36px;      /* the day column of .heat */
+  --kit-size-owner-heat-label-tall: 44px; /* the hour column of .heat.v */
+  --kit-size-owner-heat-col: 40px;        /* the widest a heat column grows (the drawing's card, 7 of 12 at 1440) */
+  --kit-size-owner-mosaic: 330px;         /* .mosaic, 600 wide and more */
+  --kit-size-owner-mosaic-tall: 420px;    /* .mosaic, narrower */
 
   /* ── Spacing (gaps and padding, px) ───────────────────────────── */
   --kit-space-0: 0px;
@@ -275,6 +322,8 @@
   --kit-space-24: 24px;
   --kit-space-32: 32px;
   --kit-space-44: 44px; /* the first card overlaps the header band by 44 px */
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-space-11: 11px;         /* .mosaic button padding 11 12 */
 
   /* ── Type ─────────────────────────────────────────────────────── */
   --kit-font: "Inter Variable", Inter, system-ui, sans-serif;
@@ -331,12 +380,32 @@
   --kit-type-action-size: 16px;  --kit-type-action-line: 20px;  --kit-type-action-weight: 700;
   --kit-type-round-label-size: 13px; --kit-type-round-label-line: 18px; --kit-type-round-label-weight: 600;
   --kit-type-ticket-mod-size: 16px; --kit-type-ticket-mod-line: 22px; --kit-type-ticket-mod-weight: 600;
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-type-owner-big-size: 60px;      --kit-type-owner-big-line: 65px;      --kit-type-owner-big-weight: 800;  /* .big at its widest */
+  --kit-type-owner-big-unit-size: 20px; --kit-type-owner-big-unit-line: 24px; --kit-type-owner-big-unit-weight: 600; /* .big small, .34em */
+  --kit-type-owner-h-size: 16px;        --kit-type-owner-h-line: 22px;        --kit-type-owner-h-weight: 600;  /* h2, .first .ti */
+  --kit-type-owner-fig-size: 28px;      --kit-type-owner-fig-line: 34px;      --kit-type-owner-fig-weight: 700;  /* .mid */
+  --kit-type-owner-fig-sm-size: 24px;   --kit-type-owner-fig-sm-line: 30px;   --kit-type-owner-fig-sm-weight: 700; /* phone .tile .mid */
+  --kit-type-owner-fig-md-size: 22px;   --kit-type-owner-fig-md-line: 28px;   --kit-type-owner-fig-md-weight: 700; /* .first .va */
+  --kit-type-owner-unit-size: 13px;     --kit-type-owner-unit-line: 18px;     --kit-type-owner-unit-weight: 600; /* .mid small, .cc */
+  --kit-type-owner-line-size: 14px;     --kit-type-owner-line-line: 22px;     --kit-type-owner-line-weight: 400; /* .chline */
+  --kit-type-owner-tile-line-size: 13px; --kit-type-owner-tile-line-line: 20px; --kit-type-owner-tile-line-weight: 400; /* .tile .chline */
+  --kit-type-owner-tile-change-size: 13px; --kit-type-owner-tile-change-line: 20px; --kit-type-owner-tile-change-weight: 600; /* .tile .up */
+  --kit-type-owner-note-size: 12px;     --kit-type-owner-note-line: 16px;     --kit-type-owner-note-weight: 400; /* .ax, .cap, .heat .hl */
+  --kit-type-owner-row-size: 15px;      --kit-type-owner-row-line: 21px;      --kit-type-owner-row-weight: 600;  /* .row .ti, .row .va */
+  --kit-type-owner-row-sub-size: 13px;  --kit-type-owner-row-sub-line: 19px;  --kit-type-owner-row-sub-weight: 400; /* .row .de */
+  --kit-type-owner-fact-size: 18px;     --kit-type-owner-fact-line: 25px;     --kit-type-owner-fact-weight: 600; /* .side4 p b */
+  --kit-type-owner-block-size: 14px;    --kit-type-owner-block-line: 18px;    --kit-type-owner-block-weight: 600; /* .mosaic button */
+  --kit-type-owner-block-fig-size: 18px; --kit-type-owner-block-fig-line: 23px; --kit-type-owner-block-fig-weight: 700; /* .mosaic .v */
+  --kit-type-owner-block-sm-size: 13px; --kit-type-owner-block-sm-line: 17px; --kit-type-owner-block-sm-weight: 600; /* .mosaic .in1 */
 
   /* ── The stage parts (S0 part 4), from design/venue/app.css ──────
    * The table card (.tbl), its band (.bn), the floor (.tls, .jmp, .chips), the ticket (.tkt) and
    * its lane head (.gl), the wall (.wall, .wrail, .pd1). Phone values where the drawing has them. */
   --kit-size-stage-card: 108px;          --kit-size-stage-card-phone: 98px;
   --kit-size-stage-card-min: 154px;      --kit-size-stage-card-min-phone: 108px;
+  --kit-size-page-tile-min: 150px;       /* a page tile: two on a 360 phone, four on a laptop */
+  --kit-size-state-min: 200px;     /* a state in the gallery's states frame */
   --kit-size-stage-band: 32px;           --kit-size-stage-band-phone: 29px;
   --kit-size-stage-avatar: 20px;
   --kit-size-stage-jump: 44px;
@@ -344,13 +413,15 @@
   --kit-size-stage-ticket-head: 50px;    --kit-size-stage-wall-head: 48px;
   --kit-size-stage-ticket-head-sm: 28px;
   --kit-size-stage-rail: 218px;
+  --kit-size-pace: 4px;                  /* the wait bar under a ticket's head (.pace) */
   --kit-size-stage-pad-key: 44px;
   --kit-size-stage-dot: 10px;
   --kit-radius-stage-card: 18px;         --kit-radius-stage-card-phone: 14px;
   --kit-radius-stage-ticket: 18px;       --kit-radius-stage-wall-ticket: 16px;
   --kit-radius-stage-lane: 13px;         --kit-radius-stage-jump: 13px;
   --kit-radius-stage-jump-button: 10px;  --kit-radius-stage-key: 10px;
-  --kit-radius-stage-count: 8px;         --kit-radius-stage-rail: 14px;
+  --kit-radius-stage-count: 8px;         --kit-radius-stage-rail: 16px;
+  --kit-radius-pace: 2px;                /* the wait bar under a ticket's head (.pace) */
   --kit-radius-stage-wall-lane: 14px;    --kit-radius-stage-wall-count: 9px;
   --kit-type-stage-no-size: 29px;        --kit-type-stage-no-line: 31px;        --kit-type-stage-no-weight: 800;
   --kit-type-stage-no-phone-size: 25px;  --kit-type-stage-no-phone-line: 28px;  --kit-type-stage-no-phone-weight: 800;
@@ -359,6 +430,8 @@
   --kit-type-stage-line-size: 15px;      --kit-type-stage-line-line: 20px;      --kit-type-stage-line-weight: 600;
   --kit-type-stage-band-size: 14px;      --kit-type-stage-band-line: 18px;      --kit-type-stage-band-weight: 700;
   --kit-type-stage-band-min-size: 13px;  --kit-type-stage-band-min-line: 18px;  --kit-type-stage-band-min-weight: 600;
+  --kit-type-stage-band-phone-size: 12.5px; --kit-type-stage-band-phone-line: 21px; --kit-type-stage-band-phone-weight: 700; /* the band on a phone card (.bn b at 390) */
+  --kit-type-stage-band-min-phone-size: 12px; --kit-type-stage-band-min-phone-line: 18px; --kit-type-stage-band-min-phone-weight: 600;
   --kit-type-stage-avatar-size: 12px;    --kit-type-stage-avatar-line: 20px;    --kit-type-stage-avatar-weight: 700;
   --kit-type-stage-jump-size: 15px;      --kit-type-stage-jump-line: 20px;      --kit-type-stage-jump-weight: 600;
   --kit-type-stage-head-size: 17px;      --kit-type-stage-head-line: 24px;      --kit-type-stage-head-weight: 700;
@@ -366,6 +439,7 @@
   --kit-type-stage-lane-count-size: 17px; --kit-type-stage-lane-count-line: 26px; --kit-type-stage-lane-count-weight: 800;
   --kit-type-stage-tkt-no-size: 28px;    --kit-type-stage-tkt-no-line: 34px;    --kit-type-stage-tkt-no-weight: 800;
   --kit-type-stage-tkt-who-size: 14px;   --kit-type-stage-tkt-who-line: 20px;   --kit-type-stage-tkt-who-weight: 600;
+  --kit-type-stage-tag-size: 14px;       --kit-type-stage-tag-line: 22px;       --kit-type-stage-tag-weight: 700; /* a ticket's tag (.tg1): again, allergy, changed */
   --kit-type-stage-tkt-min-size: 16px;   --kit-type-stage-tkt-min-line: 26px;   --kit-type-stage-tkt-min-weight: 800;
   --kit-type-stage-dish-size: 18px;      --kit-type-stage-dish-line: 26px;      --kit-type-stage-dish-weight: 700;
   --kit-type-stage-mod-size: 15px;       --kit-type-stage-mod-line: 20px;       --kit-type-stage-mod-weight: 600;
@@ -378,6 +452,7 @@
   --kit-type-stage-wall-count-size: 20px; --kit-type-stage-wall-count-line: 32px; --kit-type-stage-wall-count-weight: 800;
   --kit-type-stage-rail-head-size: 19px; --kit-type-stage-rail-head-line: 26px; --kit-type-stage-rail-head-weight: 700;
   --kit-type-stage-ready-no-size: 26px;  --kit-type-stage-ready-no-line: 28px;  --kit-type-stage-ready-no-weight: 800;
+  --kit-type-stage-rail-since-size: 15px; --kit-type-stage-rail-since-line: 17px; --kit-type-stage-rail-since-weight: 600; /* the wall rail chip's minutes (.rd1 .up1 small) */
   --kit-type-stage-clock-size: 24px;     --kit-type-stage-clock-line: 30px;     --kit-type-stage-clock-weight: 800;
   --kit-type-stage-display-size: 30px;   --kit-type-stage-display-line: 34px;   --kit-type-stage-display-weight: 800;
   --kit-type-stage-key-size: 20px;       --kit-type-stage-key-line: 24px;       --kit-type-stage-key-weight: 700;

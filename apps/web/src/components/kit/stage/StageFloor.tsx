@@ -136,7 +136,7 @@ export function StageFloor({ counts, chosen, onChoose, jumps = [], sections, non
         {shown.length ? (
           shown.map((s) => (
             <section key={s.key} data-sec={s.key} aria-label={s.head}>
-              <header className="sticky top-kit-0 z-kit-sticky flex min-h-kit-section items-baseline gap-kit-8 bg-kit-stage">
+              <header className="sticky top-kit-0 z-kit-sticky flex items-baseline gap-kit-8 bg-kit-stage pb-kit-8 pt-kit-10">
                 <b className="text-kit-stage-head text-kit-stage-ink">{s.head}</b>
                 {s.sub ? <span className="text-kit-stage-meta text-kit-stage-ink-2">{s.sub}</span> : null}
               </header>

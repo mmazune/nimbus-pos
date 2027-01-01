@@ -82,7 +82,7 @@ export function StageGallery() {
   return (
     <div className="flex flex-col gap-kit-24" data-kit-part="stage-gallery">
       <Frame id="stage-tables" label="Table card · every state · on the stage" width={1366} height={560}>
-        <div className="grid min-h-full flex-none grid-cols-kit-floor content-start gap-kit-10 bg-kit-stage p-kit-14">
+        <div className="grid min-h-full flex-none grid-cols-kit-floor content-start items-start gap-kit-10 bg-kit-stage p-kit-14">
           {STATES.map(({ id, ...t }) => (
             <StageTable key={id} {...(t as Parameters<typeof StageTable>[0])} />
           ))}
@@ -90,7 +90,7 @@ export function StageGallery() {
         </div>
       </Frame>
       <Frame id="stage-tables-phone" label="Table card · phone" width={390} height={760}>
-        <div className="grid min-h-full flex-none grid-cols-kit-floor-phone content-start gap-kit-8 bg-kit-stage p-kit-12">
+        <div className="grid min-h-full flex-none grid-cols-kit-floor-phone content-start items-start gap-kit-8 bg-kit-stage p-kit-12">
           {STATES.map(({ id, ...t }) => (
             <StageTable key={id} {...(t as Parameters<typeof StageTable>[0])} density="phone" />
           ))}
@@ -98,7 +98,7 @@ export function StageGallery() {
         </div>
       </Frame>
       <Frame id="stage-tickets" label="Ticket · large, wall and small, in every lane" width={1366} height={520}>
-        <div className="grid min-h-full flex-none grid-cols-kit-floor content-start gap-kit-12 bg-kit-stage p-kit-14">
+        <div className="grid min-h-full flex-none grid-cols-kit-floor content-start items-start gap-kit-12 bg-kit-stage p-kit-14">
           {(["first", "late", "soon", "wait", "new"] as const).map((l, i) => (
             <StageTicket
               key={l}

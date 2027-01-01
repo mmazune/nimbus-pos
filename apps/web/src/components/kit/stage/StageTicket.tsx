@@ -1,6 +1,9 @@
 import type { Lane } from "@/lib/late";
 import { en } from "@/words/en";
 
+import type { OperationalIconName } from "@/components/pos-shell/role-icons";
+
+import { KitIcon } from "../KitIcon";
 import { FOCUS, TAP } from "../states";
 
 /**
@@ -29,6 +32,8 @@ export type StageTicketProps = {
   dimmed?: boolean;
   /** "1 of 2" when a long ticket is cut into parts. */
   part?: string;
+  /** How much of the dish's usual time has gone (minutes waited / usual minutes): the bar under the head. */
+  pace?: number;
   onReady?: () => void;
   onPress?: () => void;
 };
@@ -42,12 +47,14 @@ const HEAD: Record<Lane, string> = {
 };
 const WARN: Record<TicketWarning["kind"], string> = {
   allergy: "bg-kit-allergy text-kit-allergy-ink",
-  again: "bg-kit-red-t text-kit-red",
+  again: "bg-kit-red-t text-kit-again-ink",
   changed: "bg-kit-amber-t text-kit-amber",
   note: "bg-kit-tonal text-kit-primary",
 };
+// The drawing's tag (.tg1): a rounded strip the ticket's width, its sign first (again: the redo arrow).
+const WARN_ICON: Record<TicketWarning["kind"], OperationalIconName> = { allergy: "warning", again: "refresh", changed: "time", note: "more" };
 
-export function StageTicket({ name, lane, waited, who, dishes, warnings = [], size = "large", chosen = false, dimmed = false, part, onReady, onPress }: StageTicketProps) {
+export function StageTicket({ name, lane, waited, who, dishes, warnings = [], size = "large", chosen = false, dimmed = false, part, pace, onReady, onPress }: StageTicketProps) {
   const wall = size === "wall";
   const small = size === "small";
   const label = [en.table.table(name), en.ticket.lanes[lane === "first" ? "late" : lane], waited, ...warnings.map((w) => w.text), ...dishes.map((d) => `${d.qty} ${d.name}${d.void ? `, ${en.ticket.doNotMake}` : ""}`)].join(", ");
@@ -71,19 +78,28 @@ export function StageTicket({ name, lane, waited, who, dishes, warnings = [], si
       <div
         data-kit-part="ticket-head"
         className={[
-          "flex flex-wrap items-center",
-          small ? "min-h-kit-stage-ticket-head-sm gap-kit-8 px-kit-9" : wall ? "min-h-kit-stage-wall-head gap-kit-8 px-kit-10 pb-kit-10 pt-kit-2" : "min-h-kit-stage-ticket-head gap-kit-6 px-kit-12 pb-kit-12 pt-kit-4",
+          "flex flex-col justify-center",
+          small ? "min-h-kit-stage-ticket-head-sm px-kit-9" : wall ? "min-h-kit-stage-wall-head gap-kit-4 px-kit-10 pb-kit-8 pt-kit-2" : "min-h-kit-stage-ticket-head gap-kit-2 px-kit-12 pb-kit-8 pt-kit-4",
           HEAD[lane],
         ].join(" ")}
       >
-        <b className={["flex-none whitespace-nowrap", small ? "text-kit-stage-head" : wall ? "text-kit-stage-wall-no" : "text-kit-stage-tkt-no"].join(" ")}>{name}</b>
-        <span className="flex-auto break-words text-kit-stage-tkt-who">{part ?? who ?? ""}</span>
-        <span className={["ml-auto flex-none whitespace-nowrap", wall ? "text-kit-stage-wall-min" : "text-kit-stage-tkt-min"].join(" ")}>{waited}</span>
+        {/* one line: the number, who, the minutes; who wraps inside its own room, the minutes never move down */}
+        <span className={["flex items-center", small || wall ? "gap-kit-8" : "gap-kit-6"].join(" ")}>
+          <b className={["flex-none whitespace-nowrap", small ? "text-kit-stage-head" : wall ? "text-kit-stage-wall-no" : "text-kit-stage-tkt-no"].join(" ")}>{name}</b>
+          <span className="min-w-0 flex-1 break-words text-kit-stage-tkt-who">{part ?? who ?? ""}</span>
+          <span className={["flex-none whitespace-nowrap", wall ? "text-kit-stage-wall-min" : "text-kit-stage-tkt-min"].join(" ")}>{waited}</span>
+        </span>
+        {pace !== undefined && !small ? (
+          <i aria-hidden="true" className="block h-kit-pace overflow-hidden rounded-kit-pace bg-kit-pace-track">
+            <i className="block h-full rounded-kit-pace bg-kit-pace-fill" style={{ width: `${Math.round(100 * Math.min(1, Math.max(0, pace)))}%` }} />
+          </i>
+        ) : null}
       </div>
       <div className={["flex flex-col", small ? "px-kit-9 py-kit-4" : "px-kit-12 pb-kit-6 pt-kit-6"].join(" ")}>
         {warnings.map((w, i) => (
-          <p key={i} className={["mb-kit-3 rounded-kit-badge px-kit-7 text-kit-stage-tkt-who", WARN[w.kind]].join(" ")}>
-            {w.text}
+          <p key={i} data-warn={w.kind} className={["mb-kit-3 flex items-center gap-kit-6 rounded-kit-stage-wall-count px-kit-9 py-kit-2 text-kit-stage-tag", WARN[w.kind]].join(" ")}>
+            <KitIcon name={WARN_ICON[w.kind]} size="inButton" />
+            <span className="min-w-0 break-words">{w.text}</span>
           </p>
         ))}
         {dishes.map((d, i) => (

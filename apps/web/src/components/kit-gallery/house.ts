@@ -130,7 +130,9 @@ export function house(at: "20:12" | "23:48"): House {
     const n = [24, 26, 28, 31, 3, 9, 14, 44, 47, 36, 38, 52, 17, 20, 55, 41][i % 16] + (late ? Math.floor(i / 16) : 0);
     const dishes = Array.from({ length: 1 + (i % 4) }, (_, k) => ({ qty: 1 + ((i + k) % 3), name: DISHES[(i * 3 + k) % DISHES.length], choices: CHOICES[(i + k) % CHOICES.length] || undefined }));
     const warnings = i % 9 === 2 ? [{ kind: "allergy" as const, text: en.ticket.allergy("peanuts") }] : i === 5 ? [{ kind: "again" as const, text: en.ticket.again("dropped") }] : [];
-    return { id: `k${i}`, name: String(n), lane: l, waited: minutesShort(waited), waitedMin: waited, who: OTHERS[i % 4], dishes, warnings };
+    // the drawing's head (kitchen.js mins): "new" under a minute, "9 min late" once late, else "12 min"
+    const said = waited < 1 ? en.ticket.lanes.new : l === "late" || l === "first" ? en.ticket.lateBy(Math.max(1, waited - usual)) : en.ticket.waited(waited);
+    return { id: `k${i}`, name: String(n), lane: l, waited: said, waitedMin: waited, pace: waited / usual, who: OTHERS[i % 4], dishes, warnings };
   });
   return { label: at, clock: at, counts, jumps, sections, tickets, tabs: tabs.length, taken };
 }

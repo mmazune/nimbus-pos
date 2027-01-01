@@ -1,0 +1,10 @@
+== S0 rule: a colour token and a type token never share a name
+-- planted: --kit-color-avatar beside --kit-type-avatar-*
+check:ui names: 110 colour and 69 type token names, 1 shared
+check:ui scanned 149 files with 8 rules; 178 kit colour and type names
+HIT kit-tokens.css  [name]  --kit-color-avatar and --kit-type-avatar-* share a name: text-kit-avatar would set both the size and the colour
+check:ui RED: 1 hit(s), 0 problem(s)
+-- the plant removed
+check:ui names: 109 colour and 69 type token names, 0 shared
+check:ui scanned 149 files with 8 rules; 178 kit colour and type names
+check:ui green
