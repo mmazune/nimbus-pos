@@ -147,6 +147,8 @@ const config: Config = {
         ...kitGroup("--kit-size-"),
         ...kitGroup("--kit-space-"),
       },
+      // max-w-kit-<size>: a sheet's width cap (--kit-size-sheet-fit) reads the same size tokens
+      maxWidth: { ...kitGroup("--kit-size-") },
       borderRadius: {
         xs: "var(--radius-xs)",
         sm: "var(--radius-sm)",

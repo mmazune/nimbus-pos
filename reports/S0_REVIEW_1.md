@@ -83,7 +83,7 @@ Each line: the fault as the reviewer named it, then what was done. "Fixed" means
 | 29 | phone panel: first row against the header (Medium) | Fixed: 12 px above the body of a phone panel. |
 | 30 | states: orphan cell, narrow text (Medium) | Fixed: two rows, six page states then three stage states, each at least 200 px. |
 | 31 | sheet-bottom across 1366 (Medium) | Decided, S0-D23: the bottom sheet is the phone's sheet (the terminal uses the middle sheet, the laptop the side sheet); measured up to 800. |
-| 32 | sheet-middle on the bottom edge (Medium) | Decided: as drawn, "a centred 760 px sheet from the bottom" (the drawing's terminal sheet rises from the foot); nothing of it is cut. |
+| 32 | sheet-middle on the bottom edge (Medium) | Fixed in round 2 (first wrongly decided "as drawn"): the drawing's terminal and tablet sheet is centred on both axes, 500 px wide, rounded all round, 20 px clear of every edge (app.css `.sheet`; only `[data-mode=phone] .sheet` rises from the bottom). |
 | 33 | sheet-side: the top bar not dimmed (Medium) | As drawn: the drawing's laptop panel starts under the 60 px bar and dims only below it (`shell.css`, `.scrim{top:60px}`); the kit now does the same. |
 | 34 | the dim reads grey-lavender (Medium) | Fixed to the drawing: `rgb(0 0 51/.42)` over a phone or terminal (the drawing's `.shade`), `rgb(0 0 51/.14)` under a laptop side panel (`shell.css`). It looked grey over the gallery's empty white frames. |
 | 35 | accountant badge over the icon (Medium) | Fixed: the count rides the icon's top corner in every tab. |

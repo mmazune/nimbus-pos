@@ -17,11 +17,28 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | Baseline and before probe on the base commit | e33c0931 |
 | 7 The gallery: the real case | 079801ea |
 | 7 The gallery: keys, the drawing | e0159053 |
+| 7 The first review's faults closed; owner parts as drawn | 8b718feb |
 | (filled at the end) | |
 
 ## Done when, line by line
 
-PENDING
+| # | Line | Result | Proof |
+|---|---|---|---|
+| 1 | The real case on the gallery, both houses (20:12, 23:48): nothing cut, no text on text, no sideways scroll, five widths, three text sizes | **Met** [emulation]: 510 looks (53 frames x 5 widths x 3 text sizes, parts outside their screens written n/a, S0-D23), 64,032 lines of text read, 0 faults. The probe was seen red first: 36 faults on sheet-side at 360/390 once it learned to see text past the left edge, then the page-parts, wall and laptop-menu regressions after the owner parts, each fixed. | `proof/S0/gallery-case-all.txt` |
+| 2 | Each part against the drawing: place and size within 2 px, colour equal; the differences listed with reasons | **Met with a list** [emulation]: 23 pairs, like for like (the kit part given the drawing part's width). The differences and their reasons are in "What differs from the drawing" below. | `proof/S0/drawing-vs-kit-after.tsv`, pictures in `proof/S0/drawing/` (not in git) |
+| 3 | The rules against grey, a server page, `fetch` and timers: each red on a planted fault, green after | **Met** [code]: grey (check:ui), server page, fetch and timer (check:plain), and the new token-name rule, each red on a plant and green after. | `proof/S0/rule-grey.txt`, `rule-plain.txt`, `rule-names.txt` |
+| 4 | Every pair of text and ground measured by a script; the lowest in the report | **Met** [emulation]: 10,445 lines of text in 53 frames at 1366 and 390, 69 pairs of ink and ground, 0 under the rule. **Lowest: 4.09 to 1**, white on the wall's late lane `rgb(221 70 101)`, large text (needs 3). Among body-size text the check:ui token pairs give a lowest of 4.82 (late ink on late). | `proof/S0/contrast-after.txt` |
+| 5 | Web server stopped: built files open from a plain folder server, a person signs in, the floor shows; the small file changed, the same build talks to another API | STACK-5 | `proof/S0/plain-open.txt` |
+| 6 | 17 roles: every address as before, or refuses as before; no page flashes what its person may not see (slowed line) | STACK-6 | `proof/S0/matrix-after-*.tsv`, `plain-open.txt` (E) |
+| 7 | Back: ten steps in, ten out, each at the line where it was left | STACK-7 | `proof/S0/back-walk.txt` |
+| 8 | Keys: every part reached and used with the keys, and seen; a reader names each | **Met** [emulation]: 1,921 controls at 1366 and 390: every one reached by Tab, its focus seen and in view, named by the accessibility tree; the 32 that are not native controls each answered Enter and Space (a click that works where the keys do not is a fault), 0 faults. | `proof/S0/keys-after.txt` |
+| 9 | The waiter's first page on a cheap Android over slow 4G, before and after: not heavier | STACK-9 | `proof/S0/weight-before.txt`, `weight-after.txt` |
+| 10 | The browser run at least the baseline; `pnpm verify` and `verify:web` green | STACK-10 | `proof/S0/after/suites/`, `ccr ci` |
+| 11 | A fresh session marks the gallery beside the drawing out of 10, every fault; faults closed; the mark as given | REVIEW-11 | `S0_REVIEW_1.md`, `S0_REVIEW_2.md` |
+
+### What differs from the drawing
+
+DIFFS
 
 ## Decisions taken
 
@@ -45,6 +62,8 @@ S0-D1 to S0-D9 are in `reports/S0_READ_BACK.md`.
 - **S0-D27. The U0 parts that S1 replaces keep their shape on the new tokens.** The tile walls (wall-roomy, wall-compact) and the touch header are what today's waiter, cashier and supervisor terminals stand on; S1 replaces them with the stage floor and the drawn header, which S0 builds and checks against the drawing here. Re-drawing them in S0 would change today's screens twice. Their Blockers (the empty logo) are fixed; their look is carried to S1, named in "Left out".
 - **S0-D28. A band on another waiter's table follows the drawing's CSS, not its picture.** app.css gives `.tbl.oth .bn` white at 14 % with light status ink (`#8FF0C4` ready, `#FFB3BF` late); the first reviewer compared it with a band on one's own table, because the drawing's waiter floor at that moment held no other waiter's table with a band.
 - **S0-D29. Filter chips wrap; they never scroll sideways.** The drawing lets the phone's chips row scroll sideways; the real case (Done-when 1) and the shell's rule 10 forbid any sideways scroll, so the rule wins and the chips take a second row on a 360 or 390 phone.
+- **S0-D30. The bars name today's routes.** The drawing's role map gives some roles other places (the chef: Tickets, Menu, Stock, Me; the manager: Stock for Approvals; the accountant: Prices, Money; the owner: Money, People, Business; the waiter: Bookings). Changing them means new routes and a new nav map, which changes what the screens do; S0 keeps today's places and words, on the new look, and lists the role map for S1.
+- **S0-D31. The approved drawing wins over a skill's general value** where they differ on the same part: the laptop field is 52 px (the drawing's `.fld input`), not the kit skill's 44.
 
 ## Left out, and why
 

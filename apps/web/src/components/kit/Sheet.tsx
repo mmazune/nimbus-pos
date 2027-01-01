@@ -9,11 +9,12 @@ export type SheetPlacement = "bottom" | "middle" | "wide" | "side";
 
 const PLACE: Record<SheetPlacement, string> = {
   // phone: rises from the bottom with 28 px top corners and a grab handle
-  bottom: "inset-x-kit-0 bottom-kit-0 rounded-t-kit-sheet px-kit-20 pb-kit-24 pt-kit-10",
-  // terminal: a centred 760 px sheet from the bottom
-  middle: "bottom-kit-0 left-1/2 w-kit-sheet-mid -translate-x-1/2 rounded-t-kit-sheet px-kit-24 pb-kit-24 pt-kit-10",
-  // terminal: over the menu, stopping short of the order column
-  wide: "bottom-kit-0 left-kit-0 right-kit-sheet-wide-gap rounded-t-kit-sheet px-kit-24 pb-kit-24 pt-kit-10",
+  bottom: "inset-x-kit-0 bottom-kit-0 max-h-kit-sheet-max rounded-t-kit-sheet px-kit-20 pb-kit-24 pt-kit-10",
+  // terminal or tablet: a 500 px sheet in the middle of the screen, rounded all round, 20 px clear of
+  // every edge (drawing app.css .sheet; only a phone's sheet rises from the bottom)
+  middle: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-mid max-w-kit-sheet-fit rounded-kit-sheet px-kit-24 pb-kit-24 pt-kit-10",
+  // terminal or tablet: the same, 660 px wide (.sheet.wide)
+  wide: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-wide max-w-kit-sheet-fit rounded-kit-sheet px-kit-24 pb-kit-24 pt-kit-10",
   // laptop: a 440 px side panel under the 60 px top bar
   side: "bottom-kit-0 right-kit-0 top-kit-app-bar w-kit-sheet-side max-w-full rounded-tl-kit-sheet px-kit-24 pb-kit-24 pt-kit-20",
 };
@@ -50,7 +51,7 @@ export function Sheet({ placement, title, summary, onClose, footer, children }: 
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={["absolute flex max-h-kit-sheet-max flex-col gap-kit-16 bg-kit-card shadow-kit-up font-kit", PLACE[placement]].join(" ")}
+        className={["absolute flex flex-col gap-kit-16 bg-kit-card shadow-kit-up font-kit", PLACE[placement]].join(" ")}
       >
         {placement === "side" ? null : (
           <span className="h-kit-grab-h w-kit-grab-w self-center rounded-kit-grab bg-kit-line" aria-hidden="true" />
