@@ -1,0 +1,10 @@
+four take-outs from the main bar's store: WASTE, STAFF_MEAL, ON_THE_HOUSE, ON_THE_HOUSE; shelf 3000 → 2900 ml; the rooftop's stays 750
+54,000 of fish thrown away: manager alone 403 NEEDS_SUPERVISOR_PIN; with the supervisor's PIN 201, two names; 2 fish and 2,700 g on the row
+bottles: waiter 403; opened, read at 40 %, finished with the next opened; the next broken at 60 % without words 400, with words BROKEN and 450 ml left the shelf as waste
+poured vodka instead of gin: gin 2450 → 2500, vodka 3000 → 2950
+crates: waiter 403; 10 full in, 6 empties in, 4 back, 1 lost (no name 400, no PIN 403, then 21,500 with Rooftop S and the supervisor); book: 5 here, 2 empties, deposit 100,000; counted 4, one short
+unordered delivery: 1 fish and 1,350 g, use by 2027-01-04; marked not ordered, STOCK_SECOND_NAME raised; the taker signing it 403; the supervisor signs 201
+gate refusal: no reason 400, chef 403, store keeper 201 with a photo; stock rows before and after equal (13)
+half-counted delivery: saved at 6 L, then 12 L, resumed and taken in as the same row (true); shelf +12,000 ml; taken in twice 409
+request withdrawn: another bartender 403, the asker 201 WITHDRAWN; the rest of a short one: bar 403, store "TOMORROW" 201, said again 409
+station move: waiter 403; 750 ml off the main bar (2500 → 1750), the rooftop unchanged until signed; the sender signing 403; the head bartender signs, rooftop 750 → 1500; twice 409; to a station on another store: 201

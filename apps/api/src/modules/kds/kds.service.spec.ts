@@ -63,6 +63,8 @@ describe('KdsService', () => {
     beforeEach(() => {
       prisma.orderItem = { findMany: jest.fn() };
       prisma.auditLog = { create: jest.fn().mockResolvedValue({}) };
+      // T16B part 2: the stations are records already here, none named by these dishes.
+      prisma.station = { count: jest.fn().mockResolvedValue(4), findFirst: jest.fn().mockResolvedValue(null), findUnique: jest.fn().mockResolvedValue(null) };
       prisma.kdsTicket.create.mockImplementation(({ data }: any) =>
         Promise.resolve({ id: `ticket-${data.station}`, station: data.station }),
       );

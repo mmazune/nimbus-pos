@@ -15,6 +15,13 @@ export interface CodeCheck {
 
 export const CODE_CHECKS: CodeCheck[] = [
   {
+    // T16B part 3: a one-night price is the manager's; the price route checks it in code.
+    key: 'pos:menu:price:tonight',
+    file: 'apps/api/src/modules/dishes/dishes.service.ts',
+    needle: "!keys.includes('pos:menu:price:tonight')",
+    what: 'POST /api/dishes/:id/prices with tonight: only the manager sets a one-night price',
+  },
+  {
     key: 'pos:day:force-close',
     file: 'apps/api/src/modules/day-close/days.service.ts',
     needle: "? ['pos:day:force-close']",

@@ -92,7 +92,11 @@ describe('OrdersService', () => {
       },
       menuItem: {
         findFirst: jest.fn(),
+        // T16B part 3: the send asks each dish's hours; none set here.
+        findMany: jest.fn().mockResolvedValue([]),
       },
+      // T16B part 4: no station closed for food or past last orders here.
+      station: { findMany: jest.fn().mockResolvedValue([]) },
       modifierOption: {
         findMany: jest.fn(),
       },

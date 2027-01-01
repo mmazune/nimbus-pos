@@ -133,7 +133,9 @@ export class DishesService {
       this.prisma.recipeWeighing.findMany({ where: { menuItemId: id }, orderBy: { at: 'asc' } }),
     ]);
     const live = versions.find((v) => v.state === 'LIVE') ?? null;
-    const cost = live ? await this.costOf(this.prisma, live.lines) : null;
+    // Until a version is live, the cost is the newest version's (what it would cost on the shelf).
+    const costed = live ?? versions[versions.length - 1] ?? null;
+    const cost = costed ? await this.costOf(this.prisma, costed.lines) : null;
     return {
       id: d.id,
       name: d.name,
@@ -148,7 +150,7 @@ export class DishesService {
       restsUntil: d.restsUntil,
       stationId: d.stationId,
       photoDocumentId: d.photoDocumentId,
-      allergies: await this.allergiesOf(this.prisma, d, live?.lines ?? []),
+      allergies: await this.allergiesOf(this.prisma, d, (live ?? versions[versions.length - 1])?.lines ?? []),
       cost: cost === null ? { known: false, words: 'Cost not known: no recipe yet' } : { known: true, amount: cost.toFixed(2) },
       life: moves.map((m) => ({ from: m.fromState, to: m.toState, byId: m.byId, at: m.at, words: m.words, version: m.versionNo })),
       versions: versions.map((v) => ({
@@ -352,7 +354,8 @@ export class DishesService {
     const costBefore = live ? await this.costOf(this.prisma, live.lines) : null;
     const costThen = await this.costOf(this.prisma, lines);
     const v = await this.prisma.$transaction(async (tx) => {
-      if (last && ['WRITTEN', 'WITH_HEAD_CHEF', 'SENT_BACK', 'WAITS_FOR_MANAGER'].includes(last.state) && last.id !== live?.id)
+      // A version sent back keeps its state and its reason: the record is never written over.
+      if (last && ['WRITTEN', 'WITH_HEAD_CHEF', 'WAITS_FOR_MANAGER'].includes(last.state) && last.id !== live?.id)
         await tx.recipeVersion.update({ where: { id: last.id }, data: { state: 'REPLACED' } });
       return this.newVersion(tx, ctx, id, no, me.id, b.kind ?? 'FROM_NOW_ON', sells ? 'WAITS_FOR_MANAGER' : 'WRITTEN', lines, b.words ?? null, costBefore, costThen);
     });
@@ -427,7 +430,8 @@ export class DishesService {
     });
     const was = before?.amount ?? (channel === 'TABLE' && !b.servingId && !b.optionId && d.price.gt(0) ? d.price : null);
     const movePercent = was && was.gt(0) ? amount.sub(was).mul(100).div(was).toDecimalPlaces(2) : null;
-    const waits = !owner && movePercent !== null && movePercent.abs().gt(OWNER_MOVE_PERCENT);
+    // A one-night price is the manager's own act and never waits for the owner (T16B-D29).
+    const waits = !owner && !b.tonight && movePercent !== null && movePercent.abs().gt(OWNER_MOVE_PERCENT);
     const live = await this.prisma.recipeVersion.findFirst({ where: { menuItemId: id, state: 'LIVE' }, include: { lines: true } });
     const cost = live ? await this.costOf(this.prisma, live.lines) : null;
     const row = await this.prisma.$transaction(async (tx) => {

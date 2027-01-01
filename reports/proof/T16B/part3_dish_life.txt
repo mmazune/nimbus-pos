@@ -1,0 +1,22 @@
+write: refused to Accountant, Supervisor, Cashier, Waiter, Store Manager
+Brian (chef) writes it: BEING_WRITTEN; tilapia 810 g cleaned at 60 % = 1350 g as bought; allergies fish, mustard
+photo 500 KB: 400 PHOTO_SIZE; a PDF named .png: 400 PHOTO_KIND; a PNG: 201
+look: refused to Accountant, Supervisor, Cashier, Waiter, Chef, Store Manager, Bartender
+Sarah (head chef) sends it back: BEING_WRITTEN, "Too much rice for the plate"
+version 2 passes: TO_WEIGH
+weigh: refused to Supervisor, Cashier, Waiter, Chef, Head Chef, Bartender
+Peter (store) weighs one plate: WAITS_FOR_A_PRICE, off the recipe by -2.67 %
+price: refused to Supervisor, Cashier, Waiter, Chef, Head Chef, Store Manager, Bartender
+Irene (accountant) prices it 25,000 from 2027-01-01: ON_THE_MENU, cost 16800.00
+28,000 (+12 %): LIVE; 40,000 (+42.86 %): WAITS_FOR_YES
+the manager answers: 403 OWNERS_YES; its setter: 403 OWN_YES; Esther (owner) refuses: REFUSED
+bill A's line stays 25000; a new bill's line is 28000
+a price from 2099-01-01 taken back: TAKEN_BACK; the live one: 409 STARTED
+prices kept: 25000 ENDED, 28000 LIVE, 40000 REFUSED, 29000 TAKEN_BACK
+Brian rewrites it while it sells: version 3 WAITS_FOR_MANAGER, cost 16800.00 to 18800.00
+accept the cost: refused to Accountant, Supervisor, Cashier, Waiter, Chef, Head Chef, Store Manager, Bartender
+weighed again while it sells: ON_THE_MENU, 2 weighings
+one night: accountant 403; manager LIVE TONIGHT until 2027-01-01
+rest: refused to Accountant, Supervisor, Cashier, Waiter, Chef, Store Manager, Bartender
+its life: BEING_WRITTEN > HEAD_CHEF_LOOKS > BEING_WRITTEN > HEAD_CHEF_LOOKS > TO_WEIGH > WAITS_FOR_A_PRICE > ON_THE_MENU > RESTING > ON_THE_MENU; every step with who and when: true
+no recipe: on the menu, cost "Cost not known: no recipe yet"; sent outside 17:00-18:00: 409 OUTSIDE_HOURS: Breakfast katogo myczaelj: Sold every day, 17:00 to 18:00

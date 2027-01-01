@@ -38,6 +38,19 @@ import { demoMoment, laterBy } from './moments';
 
 /** The oldest moment of the demo evening, in minutes back (a shift opened 330 minutes ago). */
 const DEMO_SPAN_MINUTES = 330;
+/** T16B part 5: the venue's ten best sellers by its own evening (data/service.json), tracked. */
+const TEN_BEST_SELLERS = [
+  'House lager',
+  'Draught lager',
+  'Sparkling water',
+  'Marinated olives',
+  'Crème caramel',
+  'African spiced tea',
+  'Goat curry with chapati',
+  'Cola',
+  'Beef burger',
+  'Chocolate lava cake',
+];
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient({ datasources: { db: { url } } });
@@ -406,6 +419,35 @@ async function main() {
         })),
       });
       bump('storeLevels', stockIds.size);
+
+      // ── T16B part 5: the venue tracks its ten best sellers. Each sells by its recipe, and each
+      // ingredient of theirs is counted in its kind with its supplier's price as its first cost,
+      // so the owner's cost page shows a true cost for them (T16B-D27). Shelves stay at 0: no
+      // stock is invented. The rest of the menu stays untracked, as before.
+      const KIND: Record<string, ['WEIGHT' | 'VOLUME' | 'COUNT', number]> = {
+        kg: ['WEIGHT', 1000],
+        l: ['VOLUME', 1000],
+        ml: ['VOLUME', 1],
+        pc: ['COUNT', 1000],
+      };
+      const priced = new Set<string>();
+      for (const itemName of TEN_BEST_SELLERS) {
+        const id = itemIds.get(itemName);
+        const lines = recipes[itemName];
+        if (!id || !lines) throw new Error(`best seller ${itemName}: no item or no recipe`);
+        await tx.menuItem.update({ where: { id }, data: { soldAs: 'RECIPE' } });
+        for (const [sku] of lines) {
+          if (priced.has(sku)) continue;
+          priced.add(sku);
+          const s = stock.find((x) => x.sku === sku)!;
+          const [kind, perBase] = KIND[s.unit];
+          await tx.inventoryItem.update({
+            where: { id: stockIds.get(sku)!.id },
+            data: { stockKind: kind, costPerBase: D(s.unitCost).div(perBase).toDecimalPlaces(6) },
+          });
+        }
+        bump('tracked');
+      }
 
       const costOf = (itemName: string) => {
         const lines = recipes[itemName];

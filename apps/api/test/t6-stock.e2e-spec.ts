@@ -312,9 +312,10 @@ describe('Take out of stock: the limit, the PIN, the fixed reasons', () => {
       supervisor.userId,
       'WASTE',
     ]);
-    // A supervisor taking it out herself needs no one else.
+    // T16B part 5 (T16B-D28): more than the limit thrown away takes two names, a supervisor's
+    // own waste too (before T16B she needed no one else).
     const sup = await http().post('/api/stock/take-out').set(w.as(supervisor.token)).send(big);
-    expect([sup.status, sup.body.approvedById]).toEqual([201, null]);
+    expect([sup.status, sup.body.code]).toEqual([403, 'NEEDS_SUPERVISOR_PIN']);
   });
 
   it('a staff meal is its own type and says for whom; missing is its own type; we found more adds back', async () => {

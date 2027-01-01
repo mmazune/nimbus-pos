@@ -1,0 +1,22 @@
+# T16B Done-when 8: migrations on an empty database and on a copy of the demo venue
+
+empty database nimbus_event_t16b_empty: migrate deploy passed (loadmaster #25401); migrations finished:
+113
+
+demo copy nimbus_event_t16b_democopy (template of the demo base, loaded at 1838d639): migrate deploy passed (loadmaster #25408); the T16B migrations:
+20270103090000_t16b_enums
+20270103100000_t16b_menu_and_stock
+20270103110000_t16b_rights
+20270103120000_t16b_change_lines
+
+every dish of before: state | on the menu | weighed | count
+ON_THE_MENU|t|f|262
+
+stations made from the four codes, per branch:
+BAR|3
+COLD_KITCHEN|3
+DESSERT|3
+KITCHEN|3
+
+recipe versions (one LIVE per dish with a recipe) | prices (one LIVE TABLE price per dish):
+67|67|262|262

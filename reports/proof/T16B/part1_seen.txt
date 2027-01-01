@@ -8,4 +8,11 @@ manager ticks pos:accounting:journals:create on a waiters' role: 403 RS7_WALL
 owner -> supervisor over the wall, marked to pass on: 403 PASS_ON_WALL
 supervisor passes it to a waiter: 403 NOT_PASSED_ON
 stand-in for the accountant set: 201; the waiter then holds pos:accounting:journals:create: false
-the page: 378 rights (378 rows), 18 roles
+the page: 377 rights (377 rows), 18 roles
+manager posts 150,000: 201 POSTED
+manager turns it back: 201
+manager locks November: 201 LOCKED
+manager writes 6,000,000: 201, waits for the owner: true
+manager says yes to it himself: 403
+the owner says yes: 201
+manager reads pay: 403
