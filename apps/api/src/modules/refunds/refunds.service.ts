@@ -15,7 +15,7 @@ import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { refundShares } from '../../common/money/refund-shares';
 import { clock } from '../../common/clock';
-import { dayHere } from '../../common/day/day-here';
+import { dayHere, dayStartsAt } from '../../common/day/day-here';
 import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto } from './dto';
 import { ApprovalRequestsService, ANSWER_MANAGER_KEY, sameBusinessDay } from '../approval-requests';
 
@@ -160,9 +160,11 @@ export class RefundsService implements OnModuleInit {
     // the minute either side of it); the refund itself is stamped on the house's day (dayHere).
     // T16B part 0h (V3-108): the same day is the house's day. A bill of a night that is still the
     // day here now (a supervisor still on it at 06:00) is refunded at once; a bill without a day
-    // (made before T21A) keeps the clock's line.
+    // (made before T21A), or whose payment's moment lies before its own day began (a moment
+    // moved back by hand, as the browser suites of T8 do), keeps the clock's line.
     const billDay = payment.tradingDay ?? order.tradingDay ?? null;
-    const sameDay = billDay
+    const dayFitsMoment = billDay !== null && closedAt >= dayStartsAt(billDay, endsHour);
+    const sameDay = dayFitsMoment
       ? (
           await this.prisma.$transaction((tx) =>
             dayHere(tx, ctx, { userId, open: false, early: true }),
