@@ -1,4 +1,4 @@
-# S0 Done-when 1: the real case on the gallery, 2027-01-01T14:54:42.005Z
+# S0 Done-when 1: the real case on the gallery, 2027-01-01T19:35:36.996Z
 # http://localhost:4390, 53 frames x 5 sizes x 3 sizes of letters
 
 ok    frame-waiter-phone at 360x780, letters s: 24 lines read, cut 0, on text 0, sideways 0
@@ -332,9 +332,9 @@ ok    case-floor-20:12-1920 at 390x844, letters m: 245 lines read, cut 0, on tex
 ok    case-board-20:12 at 390x844, letters m: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 390x844, letters m: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 390x844, letters m: not its screen (from 1024 wide)
-ok    case-floor-23:48-800 at 390x844, letters m: 431 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-23:48-800 at 390x844, letters m: 424 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 390x844, letters m: 424 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-23:48-1920 at 390x844, letters m: 431 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-23:48-1920 at 390x844, letters m: 424 lines read, cut 0, on text 0, sideways 0
 ok    case-board-23:48 at 390x844, letters m: 676 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 390x844, letters m: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 390x844, letters m: not its screen (from 1024 wide)
@@ -797,4 +797,4 @@ ok    sheet-side at 1920x1080, letters l: 9 lines read, cut 0, on text 0, sidewa
 ok    wall-roomy at 1920x1080, letters l: 153 lines read, cut 0, on text 0, sideways 0
 ok    wall-compact at 1920x1080, letters l: 145 lines read, cut 0, on text 0, sideways 0
 
-looked 510 times, 63880 lines of text read, 0 faults
+looked 510 times, 63866 lines of text read, 0 faults

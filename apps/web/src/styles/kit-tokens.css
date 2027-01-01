@@ -289,7 +289,8 @@
   --kit-size-search-w-lg: 320px;   /* Order-Terminal */
   --kit-size-sheet-wide-gap: 372px; /* the wide sheet stops short of the order column */
   --kit-size-sheet-side: 440px;
-  --kit-size-sheet-mid: 500px;     /* a terminal or tablet sheet, centred (drawing app.css .sheet) */
+  --kit-size-sheet-mid: 760px;     /* the order screen's sheet column and a state's words (unchanged) */
+  --kit-size-sheet-centre: 500px;  /* a terminal or tablet sheet, centred (drawing app.css .sheet) */
   --kit-size-sheet-wide: 660px;    /* the wide one (.sheet.wide) */
   --kit-size-sheet-fit: calc(100% - 40px); /* a centred sheet keeps 20 px of the screen on every side */
   --kit-size-pick-grid: 208px;    /* three rows of 64 px option tiles, then the list scrolls (Table-Join) */

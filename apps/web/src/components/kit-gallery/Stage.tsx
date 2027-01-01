@@ -104,15 +104,16 @@ export function StageGallery() {
               key={l}
               name={String(24 + i)}
               lane={l}
-              waited={`${[34, 31, 16, 9, 1][i]} min`}
+              waited={i < 2 ? en.ticket.lateBy([14, 11][i]) : en.ticket.waited([16, 9, 1][i - 2])}
+              pace={[1.6, 1.4, 0.9, 0.5, 0.05][i]}
               who="Samuel"
               warnings={i === 0 ? [{ kind: "again", text: en.ticket.again("dropped") }] : i === 2 ? [{ kind: "allergy", text: en.ticket.allergy("peanuts") }] : []}
               dishes={[{ qty: 2, name: "Beef skewers", choices: "Medium, chips" }, { qty: 1, name: LONG_NAME }, ...(i === 3 ? [{ qty: 1, name: "Calamari", void: true }] : [])]}
               onReady={() => undefined}
             />
           ))}
-          <StageTicket name="44" lane="soon" waited="15 min" size="small" dishes={[{ qty: 1, name: "Goat stew", choices: "Hot" }]} />
-          <StageTicket name="9" lane="late" waited="29 min" size="wall" dishes={[{ qty: 3, name: "Chicken wings", choices: "Extra lime" }]} chosen />
+          <StageTicket name="44" lane="soon" waited="15 min" pace={0.85} size="small" dishes={[{ qty: 1, name: "Goat stew", choices: "Hot" }]} />
+          <StageTicket name="9" lane="late" waited={en.ticket.lateBy(9)} pace={1.5} size="wall" dishes={[{ qty: 3, name: "Chicken wings", choices: "Extra lime" }]} chosen />
         </div>
       </Frame>
       {(["20:12", "23:48"] as const).map((at) => (

@@ -26,7 +26,7 @@ export type FrameStateProps = {
 
 const LOOK: Record<FrameStateKind, { icon: OperationalIconName; title: string; body?: string; tint: string }> = {
   loading: { icon: "refresh", title: en.state.loading, tint: "bg-kit-tonal text-kit-primary" },
-  empty: { icon: "done", title: en.state.empty, tint: "bg-kit-tonal text-kit-primary" },
+  empty: { icon: "search", title: en.state.empty, tint: "bg-kit-tonal text-kit-primary" },
   failed: { icon: "warning", title: en.state.failed, body: en.state.failedBody, tint: "bg-kit-red-t text-kit-red" },
   offline: { icon: "warning", title: en.state.offline, body: en.state.offlineBody, tint: "bg-kit-amber-t text-kit-amber" },
   alone: { icon: "workstation", title: en.state.alone, body: en.state.aloneBody, tint: "bg-kit-amber-t text-kit-amber" },
@@ -46,8 +46,8 @@ export function FrameState({ kind, ground = "page", title, body, action, since }
       <span className={["flex h-kit-section w-kit-section items-center justify-center rounded-kit-full", l.tint].join(" ")}>
         <KitIcon name={l.icon} size="bar" />
       </span>
-      <b className={["text-kit-h", stage ? "text-kit-stage-ink" : "text-kit-page-ink"].join(" ")}>{title ?? l.title}</b>
-      {body ?? l.body ? <p className={["max-w-kit-sheet-mid text-kit-body", stage ? "text-kit-stage-ink-2" : "text-kit-page-ink-2"].join(" ")}>{body ?? l.body}</p> : null}
+      <b className={["text-balance text-kit-h", stage ? "text-kit-stage-ink" : "text-kit-page-ink"].join(" ")}>{title ?? l.title}</b>
+      {body ?? l.body ? <p className={["max-w-kit-sheet-mid text-pretty text-kit-body", stage ? "text-kit-stage-ink-2" : "text-kit-page-ink-2"].join(" ")}>{body ?? l.body}</p> : null}
       {since ? <small className={["text-kit-small", stage ? "text-kit-stage-ink-2" : "text-kit-page-ink-2"].join(" ")}>{en.state.lastCopy(since)}</small> : null}
       {action ? (
         <Button tone="tonal" onClick={action.onPress}>

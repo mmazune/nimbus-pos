@@ -46,8 +46,9 @@ export function Button({ tone, size = "touch", icon, fill = false, disabled, onC
       data-tone={tone}
       data-size={size}
       className={[
-        "inline-flex items-center justify-center gap-kit-8 whitespace-nowrap text-center font-kit",
-        size === "touch" ? "h-kit-button rounded-kit-button text-kit-button" : "h-kit-button-sm rounded-kit-button-sm text-kit-button-sm",
+        // one line where it fits; where its container is narrower than its words it wraps, never runs out
+        "inline-flex max-w-full items-center justify-center gap-kit-8 text-balance text-center font-kit",
+        size === "touch" ? "min-h-kit-button rounded-kit-button py-kit-6 text-kit-button" : "min-h-kit-button-sm rounded-kit-button-sm py-kit-4 text-kit-button-sm",
         plain ? "px-kit-12" : size === "touch" ? "px-kit-20" : "px-kit-14",
         fill ? "flex-1 min-w-kit-0" : "flex-none",
         disabled

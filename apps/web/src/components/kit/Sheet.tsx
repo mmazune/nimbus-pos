@@ -12,7 +12,7 @@ const PLACE: Record<SheetPlacement, string> = {
   bottom: "inset-x-kit-0 bottom-kit-0 max-h-kit-sheet-max rounded-t-kit-sheet px-kit-20 pb-kit-24 pt-kit-10",
   // terminal or tablet: a 500 px sheet in the middle of the screen, rounded all round, 20 px clear of
   // every edge (drawing app.css .sheet; only a phone's sheet rises from the bottom)
-  middle: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-mid max-w-kit-sheet-fit rounded-kit-sheet-mid shadow-kit-sheet-mid px-kit-24 pb-kit-20 pt-kit-22",
+  middle: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-centre max-w-kit-sheet-fit rounded-kit-sheet-mid shadow-kit-sheet-mid px-kit-24 pb-kit-20 pt-kit-22",
   // terminal or tablet: the same, 660 px wide (.sheet.wide)
   wide: "inset-kit-0 m-auto h-fit max-h-kit-sheet-fit w-kit-sheet-wide max-w-kit-sheet-fit rounded-kit-sheet-mid shadow-kit-sheet-mid px-kit-24 pb-kit-20 pt-kit-22",
   // laptop: a 440 px side panel under the 60 px top bar

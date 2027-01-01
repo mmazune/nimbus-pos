@@ -38,19 +38,19 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 
 ### What differs from the drawing
 
-From `proof/S0/drawing-vs-kit-after.tsv` (23 pairs, each kit part given the drawing part's width). Ground equal and ink equal on 20 of 23; place and size within 2 px on 13.
+From `proof/S0/drawing-vs-kit-after.tsv` (23 pairs, each kit part given the drawing part's width). Measured on the final gallery build: ground and ink equal on 18 of 23; place, size and the first words within 2 px on 14.
 
 | Part | Difference | Reason |
 |---|---|---|
-| table-mine, table-free, table-mine-phone, table-add, lane-head, pad-key, button-filled, ticket-head, ticket-tag, band-phone, tab-badge, field | within 2 px, colours equal | (the field equal since S0-D31) |
+| table-mine, table-free, table-mine-phone, table-add, lane-head, pad-key, button-filled, ticket-head, ticket-tag, band-phone, tab-badge, field | within 2 px, colours equal | (the field size equal since S0-D31; its ink reads "not equal" because the probe takes the wrapper ink, the label colour; the typed text is #06062B in both) |
 | jump | words 6 px further right | the words are centred in both; what follows the word differs in the sample (the drawing's owner jump says "Bar 11 free", the kit's floor count a dot, "Bar" and a count), so the centred start moves. Size, radius, type and colours equal. |
 | button-filled-touch | words 20 px left | the gallery's button shows a short label ("filled · touch") where the drawing's says "I took it" in a centred button; the box is equal. |
-| top-menu | the first word 8 px right (before the last fix) | fixed after review 2: the mark and the place name now stand 10 px apart and the name is 16 px bold, as `shell.css .m-sh .top .brand` (the kit had 18 px and 17 px). Re-measured in the final run below. |
+| top-menu | none in the final run (was 8 px) | fixed after review 2: the mark and the place name stand 10 px apart and the name is 16 px bold, as `shell.css .m-sh .top .brand`. |
 | ticket | 44 px taller | sample content: the kit's sample ticket carries two dishes and a choice, the drawing's one dish. The head, the tag and the wait bar are each within 2 px. |
 | wall-ticket | 55 px taller | the same: more sample lines. |
 | wall | ground differs | a probe artefact: the drawing's `.wall` element has no ground of its own (the light blue read is the drawing page around the device); its navy comes from the device frame around it, which is the kit wall's navy. Seen side by side in the pictures of review 3. |
 | lead-card | 2 px shorter; the first words differ | the first text node is the legend in the drawing and the label line in the kit (the order in the markup differs, not on screen). |
-| tile | 18 px shorter | in the drawing the tile stands in a row beside the taller lead card and stretches to it (its chart has `margin-top:auto`); measured alone the kit tile is its content's height. The 8 px under the change line the kit lacked was added after review 2. |
+| tile | 10 px shorter (was 18) | in the drawing the tile stands in a row beside the taller lead card and stretches to it (its chart has `margin-top:auto`); measured alone the kit tile is its content's height. The 8 px under the change line the kit lacked was added after review 2. |
 | heat | 107 px taller, first ink differs | the kit's chart part includes its title, sentence and "Show the table" head; the drawing's `.heat` is the grid alone. |
 | waffle (mosaic) | 130 px taller, first ink differs | the same: the kit part includes its head; the drawing's `.mosaic` is the blocks alone. |
 | ticket-pace | ink differs | the bar holds no words: the probe compares the ink of an empty element (inherited), not a colour on screen; its track and fill are the drawing's for each lane (S0_REVIEW_2 #5). |

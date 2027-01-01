@@ -38,7 +38,7 @@ function Demo({ role, phone, panel: withPanel }: { role: "waiter" | "manager"; p
       title={role === "manager" ? "Today" : "Floor"}
       line={role === "manager" ? "Sales UGX 4,812,000 · 3 things need you · as at 20:12" : "7 tables yours · 24 is late · 20:12"}
       asks={<AsksStrip asks={ASKS} />}
-      panel={open ? { title: "Table 24", line: "Samuel · 4 guests · 31 min", body: <Rows n={8} />, foot: <Button tone="filled" fill>{en.frame.close}</Button>, onClose: () => setOpen(false) } : null}
+      panel={open ? { title: "Table 24", line: "Samuel · 4 guests · 31 min", body: <Rows n={8} />, foot: <Button tone="filled" fill>Print the bill</Button>, onClose: () => setOpen(false) } : null}
       fills="box"
       homeHref="#"
       topEnd={role === "manager" ? { place: { name: "Tapas Downtown", onSwitch: () => undefined }, onSearch: () => undefined, alerts: { count: 3, onOpen: () => undefined }, person: { name: "Grace N.", role: "Manager" } } : undefined}

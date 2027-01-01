@@ -95,7 +95,8 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
             kind === "table" ? (phone ? "text-kit-stage-no-phone" : "text-kit-stage-no") : "text-kit-stage-tab-no",
           ].join(" ")}
         >
-          {name}
+          {/* "Tab 203": the word and its number never part (review 3) */}
+          {name.replace(/^(\S+) (\d+)/, "$1\u00a0$2")}
         </b>
         {meta ? <small className={["flex-none whitespace-nowrap text-kit-stage-meta", SMALL[whose]].join(" ")}>{meta}</small> : null}
       </span>
