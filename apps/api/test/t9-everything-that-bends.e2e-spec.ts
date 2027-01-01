@@ -27,7 +27,7 @@ const items: Record<string, string> = {};
 async function person(role: string, firstName: string): Promise<P> {
   const password = `T9-${randomBytes(12).toString('base64url')}#1a`;
   const email = `t9.bend.${role.replace(/\s/g, '').toLowerCase()}.${w.run}.${++seq}@example.test`;
-  const r = await w.prisma.role.findUniqueOrThrow({ where: { name: role } });
+  const r = await w.prisma.role.findFirstOrThrow({ where: { name: role, orgId: null } });
   const u = await w.prisma.user.create({
     data: { email, passwordHash: await bcrypt.hash(password, 4), firstName, lastName: `T9 ${seq}` },
   });

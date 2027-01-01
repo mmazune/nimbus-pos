@@ -97,8 +97,10 @@ export class MeasuresCompareService implements OnModuleInit {
                 ' OR ',
               )})`
             : Prisma.empty;
+          // T19 0a/D9: a paid-only term (the day's tax) sums its paid rows only.
+          const paid = t.paidOnly ? Prisma.sql`AND x.paid` : Prisma.empty;
           const [r] = await db.$queryRaw<{ s: string }[]>`
-            SELECT COALESCE(sum(x.${Prisma.raw(t.col)}), 0)::text AS s FROM (${rowsSql(t.fact, f, E)}) x WHERE true ${meth}`;
+            SELECT COALESCE(sum(x.${Prisma.raw(t.col)}), 0)::text AS s FROM (${rowsSql(t.fact, f, E)}) x WHERE true ${meth} ${paid}`;
           rowsOf.set(k, new Decimal(r.s));
           const kmeth = t.method?.length
             ? Prisma.sql`AND (${Prisma.join(
@@ -109,7 +111,9 @@ export class MeasuresCompareService implements OnModuleInit {
           const [q] = await db.$queryRaw<{ s: string }[]>`
             SELECT COALESCE(sum(${Prisma.raw(t.col)}), 0)::text AS s FROM day_totals
              WHERE branch_id = ${branchId} AND business_day = ${day} AND fact = ${t.fact} ${kmeth}`;
-          keptOf.set(k, new Decimal(q.s));
+          // A paid-only term is never read from the kept totals (measures.service sumOf): its
+          // kept side is its own paid rows, so only the figure, the rows and the day-tax are compared.
+          keptOf.set(k, t.paidOnly ? new Decimal(r.s) : new Decimal(q.s));
         }
         return {
           figure: figureOf.get(k)!.mul(t.sign),
@@ -138,8 +142,14 @@ export class MeasuresCompareService implements OnModuleInit {
           }
           tax = d.id === 'sales.charged' ? dayTax.sold : dayTax.tax;
         }
+        // T19 0a/D9: the day-tax counts paid bills only, so a day still open is compared with
+        // what of the figure is paid (the figure less "not paid yet").
+        const paidPart =
+          d.id === 'sales.charged'
+            ? figure.sub(await this.measures.notPaidYet(db, d.terms!, f, E))
+            : figure;
         const apart = (a: Decimal, b: Decimal | null) => b != null && a.sub(b).abs().gte(CENT);
-        const differs = apart(figure, rows) || apart(figure, keptSum) || apart(figure, tax);
+        const differs = apart(figure, rows) || apart(figure, keptSum) || apart(paidPart, tax);
         lines.push({
           businessDay: day,
           measureId: d.id,

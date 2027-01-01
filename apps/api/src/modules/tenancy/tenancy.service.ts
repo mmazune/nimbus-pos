@@ -137,7 +137,7 @@ export class TenancyService {
     });
 
     // Auto-create membership for the actor so they can immediately access the branch
-    const ownerRole = await this.prisma.role.findFirst({ where: { jobRole: 'OWNER' } });
+    const ownerRole = await this.prisma.role.findFirst({ where: { jobRole: 'OWNER', orgId: null } });
     if (ownerRole) {
       const existingMembership = await this.prisma.membership.findFirst({
         where: { userId: actorUserId, status: 'ACTIVE' },

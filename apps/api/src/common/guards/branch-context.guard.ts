@@ -33,7 +33,9 @@ export class BranchContextGuard implements CanActivate {
       membershipId: string;
     }>
   >();
-  private readonly cacheTtlMs = 30_000;
+  // T19 part 7: a membership stopped is refused at the next press within 5 s on every device;
+  // the rights themselves are read live (rights-here), this keeps only the branch's place.
+  private readonly cacheTtlMs = 2_000;
 
   constructor(
     private readonly reflector: Reflector,

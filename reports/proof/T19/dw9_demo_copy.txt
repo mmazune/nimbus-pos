@@ -1,0 +1,41 @@
+qrun: `db-migrate-deploy` is a small check (usually 7s): fast lane, starting at once.
+loadmaster: #24915 `db-migrate-deploy` resumed its place in line
+loadmaster: #24915 `db-migrate-deploy` started
+
+> nimbus-pos@0.0.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-t19
+> pnpm --filter @nimbus-pos/db db:migrate:deploy
+
+
+> @nimbus-pos/db@0.1.0 db:migrate:deploy /Users/mosesmazune/Code/nimbus-t19/packages/db
+> prisma migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "nimbus_event_t19_demo2", schema "public" at "127.0.0.1:55432"
+
+106 migrations found in prisma/migrations
+
+Applying migration `20270101090000_t19_0b_refund_shares`
+Applying migration `20270101090100_t19_0d_no_change_line`
+Applying migration `20270101090200_t19_0e_owner_books`
+Applying migration `20270101100000_t19_enums`
+Applying migration `20270101110000_t19_rights`
+Applying migration `20270101120000_t19_keys`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20270101090000_t19_0b_refund_shares/
+    └─ migration.sql
+  └─ 20270101090100_t19_0d_no_change_line/
+    └─ migration.sql
+  └─ 20270101090200_t19_0e_owner_books/
+    └─ migration.sql
+  └─ 20270101100000_t19_enums/
+    └─ migration.sql
+  └─ 20270101110000_t19_rights/
+    └─ migration.sql
+  └─ 20270101120000_t19_keys/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+loadmaster: #24915 `db-migrate-deploy` passed in 1.8s (exit 0)

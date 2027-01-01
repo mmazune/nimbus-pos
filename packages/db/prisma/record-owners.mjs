@@ -242,6 +242,31 @@ export const OWNERS = [
   ['Invitation', 'cloud', 'people'],
   ['PasswordResetToken', 'never-leaves', 'a secret'],
   ['PinSetupToken', 'never-leaves', 'a secret'],
+  // T17 (missing from this register until T19 found them)
+  ['DayFlag', 'cloud', 'a day marked by the manager'],
+  ['DayTotal', 'cloud', "a past day's kept totals, built by the cloud's clock"],
+  ['DayTotalBuild', 'cloud', 'one build of the kept totals'],
+  ['MeasureCheck', 'cloud', 'the nightly comparison of figures'],
+  // T19
+  ['PersonGrant', 'cloud', 'rights: an extra or a removal on one person'],
+  ['StandIn', 'cloud', 'rights: somebody stands in for a person who is away'],
+  ['RightsChange', 'cloud', 'rights: the log of every change, kept as written'],
+  ['LimitUse', 'venue', 'what a limit carried tonight, written where the act happened'],
+  ['MoneyCount', 'venue', 'a drawer counted by two people'],
+];
+
+/**
+ * T19 0d: the tables that leave no change_log line, each with its reason. The change-log
+ * coverage check (apps/api/test/l1-part0.e2e-spec.ts) refuses any other table without the
+ * trigger t16a_change_line, and refuses a table on this list that has it.
+ */
+// prettier-ignore
+export const NO_CHANGE_LINE = [
+  ['job_runs', "the clock's own bookkeeping: each beat claims, leases and ends runs; a line per beat would fill change_log with the clock's heartbeat, and the run itself is in job_runs with its times"],
+  ['day_totals', "rebuilt from rows already in change_log; a line per rebuild would copy each day's figures into change_log again"],
+  ['day_total_builds', 'one row per rebuild of day_totals, which is itself derived; its start, end and counts are the record'],
+  ['change_log', 'the log itself'],
+  ['_prisma_migrations', "Prisma's own table"],
 ];
 
 export const OWNER_KINDS = ['cloud', 'venue', 'never-leaves'];

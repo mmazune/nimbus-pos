@@ -93,8 +93,27 @@ describe('Part 7: who may read and write the books', () => {
     expect(await writes(people.Accountant)).toEqual([201, 200, 201, 201]);
   });
 
-  it('the owner, the manager and the auditor read it and write nothing by hand', async () => {
-    for (const r of ['Owner', 'Manager', 'Auditor']) {
+  it('T19 0e: the owner holds the writing keys again (RS5, V3-100); what he writes is marked "owner acted alone"', async () => {
+    for (const u of reads)
+      expect([u, (await w.http().get(u).set(v.as(people.Owner.token))).status]).toEqual([u, 200]);
+    const before = await w.prisma.auditLog.count({
+      where: { actorUserId: people.Owner.userId, action: 'OWNER_ACTED_ALONE' },
+    });
+    const got = await writes(people.Owner);
+    // The journal posts or waits for its own yes (201), the account is renamed (200), the year
+    // is there (201, or 409 when the accountant made it first), the first day is written (201).
+    expect(got[0]).toBe(201);
+    expect(got[1]).toBe(200);
+    expect([201, 409]).toContain(got[2]);
+    expect([201, 409]).toContain(got[3]);
+    const after = await w.prisma.auditLog.count({
+      where: { actorUserId: people.Owner.userId, action: 'OWNER_ACTED_ALONE' },
+    });
+    expect(after - before).toBeGreaterThanOrEqual(2);
+  });
+
+  it('the manager and the auditor read it and write nothing by hand', async () => {
+    for (const r of ['Manager', 'Auditor']) {
       for (const u of reads)
         expect([r, u, (await w.http().get(u).set(v.as(people[r].token))).status]).toEqual([
           r,
@@ -135,7 +154,7 @@ describe('Part 7: who may read and write the books', () => {
         r.holders.filter((h) => !['Owner', 'Manager', 'Accountant', 'Auditor'].includes(h)),
       ]).toEqual([k, []]);
     }
-    // The writes: the accountant, and the owner only for a yes.
+    // The writes: the accountant and (T19 0e) the owner; never the manager or the auditor.
     const writesOnly = BOOKS.filter((k) => !/read/.test(k));
     for (const k of writesOnly) {
       const h = RIGHTS.find((x) => x.key === k)!.holders;

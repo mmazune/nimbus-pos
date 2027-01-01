@@ -13,6 +13,7 @@ import { Prisma, RefundStatus, PaymentStatus, OrderStatus } from '@prisma/client
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
+import { refundShares } from '../../common/money/refund-shares';
 import { CreateRefundDto, ApproveRefundDto, PostCloseVoidDto } from './dto';
 import { ApprovalRequestsService, ANSWER_MANAGER_KEY, sameBusinessDay } from '../approval-requests';
 
@@ -193,6 +194,8 @@ export class RefundsService implements OnModuleInit {
           `Refund amount exceeds available balance. Max refundable: ${stillAvailable.toFixed(2)}`,
         );
       }
+      // T19 0b: the amount is shared over the bill's lines by value, each share with its tax.
+      const shares = await refundShares(tx, orderId, refundAmount);
       const refund = await tx.refund.create({
         data: {
           orgId: ctx.organizationId,
@@ -202,6 +205,7 @@ export class RefundsService implements OnModuleInit {
           provider: dto.provider ?? payment.method,
           amount: dto.amount,
           reason: dto.reason,
+          lines: { create: shares },
           status,
           createdById: userId,
           approvedById: autoApprove ? userId : null,
@@ -567,6 +571,8 @@ export class RefundsService implements OnModuleInit {
         where: { orderId, branchId: ctx.branchId, status: PaymentStatus.COMPLETED },
       });
       for (const p of handedBack) {
+        // T19 0b: each payment handed back is shared over the lines still holding money.
+        const shares = await refundShares(tx, orderId, new Decimal(p.amount));
         await tx.refund.create({
           data: {
             orgId: ctx.organizationId,
@@ -575,6 +581,7 @@ export class RefundsService implements OnModuleInit {
             paymentId: p.id,
             provider: p.method,
             amount: p.amount,
+            lines: { create: shares },
             reason: `Post-close void: ${dto.reason}`,
             status: RefundStatus.COMPLETED,
             createdById: userId,

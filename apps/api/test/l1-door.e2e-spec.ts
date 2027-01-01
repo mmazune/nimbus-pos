@@ -272,9 +272,10 @@ describe("Part 4: turning back, the owner's yes, and nobody else writes", () => 
     expect(
       (await w.http().post('/api/accounting/journals').set(v.as(manager.token)).send(body)).status,
     ).toBe(403);
-    expect(
-      (await w.http().post('/api/accounting/journals').set(v.as(owner.token)).send(body)).status,
-    ).toBe(403);
+    // T19 0e (RS5, V3-100): the owner holds every right again; what he writes in the books
+    // without the accountant's role is marked as done alone, and lands on his list.
+    const byOwner = await w.http().post('/api/accounting/journals').set(v.as(owner.token)).send(body);
+    expect([byOwner.status, byOwner.body.ownerActedAlone]).toEqual([201, true]);
     const est = await w
       .http()
       .post('/api/accounting/journals/turning-back')

@@ -247,6 +247,24 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     wired: true,
     mail: 'raised',
   },
+  // T19 part 5 (V3-62): nobody answered for the climb's minutes and the supervisor holding a till
+  // acted alone. On the owner's list until somebody above checks it.
+  ACTED_ALONE: {
+    firstTold: MGR,
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T19 part 7 (S-36, S-47): a person was stopped, let go or lost a right while working; their
+  // tables, asks and till went to the supervisor on shift.
+  HANDED_TO_YOU: {
+    firstTold: ['SUPERVISOR', ...MGR],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Floor',
+    wired: true,
+  },
 };
 
 /** Who an open alert is for right now. */

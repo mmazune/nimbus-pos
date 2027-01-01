@@ -284,7 +284,10 @@ describe('T17 the register of measures', () => {
     const tax = first.lines.find((l) => l.measureId === 'tax.day')!;
     expect(tax.dayTax).toBe(tax.figure);
     const charged = first.lines.find((l) => l.measureId === 'sales.charged')!;
-    expect(charged.dayTax).toBe(charged.figure);
+    // T19 0a/D9: the day-tax counts paid bills; the figure also counts the day's open bills.
+    const notPaid =
+      (await measures.figureOf(ctx, 'sales.charged', f, { now: tomorrow })).notPaidYet ?? '0.00';
+    expect(Number(charged.dayTax)).toBe(Number(charged.figure) - Number(notPaid));
 
     // Behind the API's back: one payment made larger in raw SQL.
     await w.prisma.$executeRawUnsafe(
@@ -371,6 +374,9 @@ describe('T17 the register of measures', () => {
     const tomorrow = new Date(Date.parse(`${dayAdd(today, 1)}T12:00:00+03:00`));
     const ctx = { organizationId: w.orgId, branchId: v.B, rights: [] as string[] };
     const f = { from: today, to: today, branchIds: [v.B] };
+    // T19 0a: while the day is open its open bills count ("not paid yet"); closed, they do not.
+    const openPart =
+      (await measures.figureOf(ctx, 'sales.net', f, { now: tomorrow })).notPaidYet ?? '0.00';
     await w.prisma.businessDay.create({
       data: {
         orgId: w.orgId,
@@ -383,10 +389,13 @@ describe('T17 the register of measures', () => {
     // Closed after its last build: built again, nothing moved, nothing told.
     const first = await totals.refresh(w.prisma, w.orgId, v.B, tomorrow);
     expect(first.built).toContainEqual({ day: today, why: 'LATE' });
-    const told0 = await w.prisma.staffAlert.count({
+    const told0 = await w.prisma.staffAlert.findMany({
       where: { branchId: v.B, subjectType: 'MeasureLate' },
     });
-    expect(told0).toBe(0);
+    // Closed after its last build: nothing paid moved. Only the figures that counted a bill
+    // still open (T19 0a) moved, and each is told; nothing at all when no bill was open.
+    if (openPart === '0.00') expect(told0).toHaveLength(0);
+    else expect(told0.map((a) => a.subjectId)).not.toContain(`money.collected@${today}`);
     expect((await measures.figureOf(ctx, 'sales.net', f, { now: tomorrow })).final).toBe(true);
 
     // A change in raw SQL after close, then the clock's beat: told, figure by figure, and on the trail.

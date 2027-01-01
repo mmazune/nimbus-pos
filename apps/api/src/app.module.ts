@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { SecretScrubInterceptor } from './common/interceptors/secret-scrub.interceptor';
+import { OwnerAloneInterceptor } from './common/auth/owner-alone.interceptor';
 import { ApprovalRequestsModule } from './modules/approval-requests/approval-requests.module';
 import { StockModule } from './modules/stock/stock.module';
 import { StaffAlertsModule } from './modules/staff-alerts/staff-alerts.module';
@@ -32,6 +33,7 @@ import { RefundsModule } from './modules/refunds/refunds.module';
 import { MoneyCaptureModule } from './modules/money-capture/money-capture.module';
 import { ShiftsModule } from './modules/shifts/shifts.module';
 import { TillsModule } from './modules/tills/tills.module';
+import { RightsModule } from './modules/rights/rights.module';
 import { QuickSaleModule } from './modules/quick-sale/quick-sale.module';
 import { ReservationsModule } from './modules/reservations/reservations.module';
 import { EventsModule } from './modules/events/events.module';
@@ -103,6 +105,7 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     MoneyCaptureModule,
     ShiftsModule,
     TillsModule,
+    RightsModule,
     QuickSaleModule,
     ReservationsModule,
     EventsModule,
@@ -146,6 +149,8 @@ import { HmsIntegrationModule } from './modules/hms-integration';
   providers: [
     // No answer ever carries a password, PIN or token hash.
     { provide: APP_INTERCEPTOR, useClass: SecretScrubInterceptor },
+    // T19 0e: a books write by the owner who is not the accountant is marked "owner acted alone".
+    { provide: APP_INTERCEPTOR, useClass: OwnerAloneInterceptor },
     AppService,
   ],
 })

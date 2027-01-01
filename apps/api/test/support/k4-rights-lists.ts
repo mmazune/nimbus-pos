@@ -15,6 +15,12 @@ export interface CodeCheck {
 
 export const CODE_CHECKS: CodeCheck[] = [
   {
+    key: 'pos:perm:person:grant',
+    file: 'apps/api/src/modules/rights/grants.service.ts',
+    needle: "GRANT_KEY = 'pos:perm:person:grant'",
+    what: 'T19: an extra without an end, or to anyone at any level below; without it only timed rights (pos:perm:temporary:grant)',
+  },
+  {
     key: 'pos:approvals:answer',
     file: 'apps/api/src/modules/approval-requests/approval-requests.service.ts',
     needle: "ANSWER_KEY = 'pos:approvals:answer'",

@@ -11,6 +11,9 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma';
 import { AuditService } from '../../common/audit';
 import { recalcBill } from '../../common/money/bill-store';
+import { rightsHere } from '../../common/auth/rights-here';
+import { bestLevel } from '../../common/auth/levels';
+import { useLimit } from '../../common/auth/limits';
 import { previewDiscount, saveSnapshot, snapshotLines } from '../../common/money/discount-snapshot';
 import {
   RequestDiscountDto,
@@ -78,7 +81,25 @@ export class DiscountsService {
         // compares the value asked, not capped, so a large ask always needs approval.
         const effective = previewDiscount(lines, dto.type, dto.value);
         const thresholdAmount = dto.type === 'FIXED' ? new Decimal(dto.value) : effective;
-        const auto = thresholdAmount.lte(threshold);
+        let auto = thresholdAmount.lte(threshold);
+        // T19 part 4 (S-15): a supervisor's own word counts against her evening limit, with
+        // her yes to others; past it the discount waits for the manager.
+        if (auto && effective.gt(0)) {
+          const here = await rightsHere(tx as any, userId, ctx);
+          if (bestLevel(here.jobRoles) === 3) {
+            const used = await useLimit(tx, ctx, {
+              code: 'GIVE_AWAY',
+              userId,
+              byUserId: userId,
+              amount: effective,
+              how: 'own',
+              subjectType: 'Order',
+              subjectId: orderId,
+              orNull: true,
+            });
+            if (!used) auto = false;
+          }
+        }
         const st = auto ? DiscountStatus.APPROVED : DiscountStatus.PENDING;
         const d = await tx.discount.create({
           data: {

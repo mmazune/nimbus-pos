@@ -1,3 +1,4 @@
+import { rightsHere } from '../../common/auth/rights-here';
 import {
   BadRequestException,
   ConflictException,
@@ -29,7 +30,7 @@ import { stockRootOf, lineageWhere } from '../orders/line-lineage';
 import { ingredientsForLine } from './line-ingredients';
 import { StockAvailabilityService } from './stock-availability.service';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
-import { PinRefusal, rolesHere, underPinTries } from '../../common/pin/pin-on-device';
+import { PinRefusal, underPinTries } from '../../common/pin/pin-on-device';
 import { DISPLAY_UNIT, toBase } from './units';
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
 
@@ -389,9 +390,8 @@ export class StockService {
           }),
         );
       }
-      const perms = rolesHere(approver!.userRoles, ctx).flatMap((ur) =>
-        ur.role.rolePermissions.map((rp) => rp.permission.action),
-      );
+      // T19-D3: the PIN's owner's rights here, from the one resolver.
+      const perms = (await rightsHere(tx as any, approver!.id, ctx)).permissions;
       if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
         return new PinRefusal(
           new ForbiddenException({

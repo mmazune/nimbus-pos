@@ -11,6 +11,7 @@ import { AuditService } from '../../common/audit';
 import { assertDayOpen } from '../../common/day/day-open';
 import { endsHourOf, recalcBill, tradingDayOf } from '../../common/money/bill-store';
 import { shareByValue } from '../../common/money/bill';
+import { SOLD_BILL } from '../../measures/sources';
 import {
   SLOW_WINDOW_MINUTES,
   digitsUsedToday,
@@ -294,7 +295,7 @@ export class MoneyCaptureService {
              COALESCE(sum(CASE WHEN i.tax_owed THEN i.tax_amount ELSE 0 END), 0)::text AS owed,
              count(*) AS lines
       FROM order_items i JOIN orders o ON o.id = i.order_id
-      WHERE o.branch_id = ${ctx.branchId} AND o.trading_day = ${d} AND o.status = 'CLOSED'
+      WHERE o.branch_id = ${ctx.branchId} AND o.trading_day = ${d} AND ${SOLD_BILL}
         AND o.tax_state = 'KEPT' AND i.voided_at IS NULL
       GROUP BY 1, 2 ORDER BY 1, 2`;
     // L1 part 0: tax goes back on the trading day the refund was done (completed_at, with the

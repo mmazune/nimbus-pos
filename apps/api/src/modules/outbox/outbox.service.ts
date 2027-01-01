@@ -64,7 +64,11 @@ export class OutboxService implements OnModuleInit {
     // and the provider's idempotency key is its outbox key (T17_CONNECTIONS.md). A run asked by
     // hand from one venue sends that venue's messages only (T17-D17).
     this.jobs.register('outbox.send', async (c) =>
-      this.sendDue(c.now, { orgId: c.run.scopeId === '*' ? c.run.orgId : null, budgetMs: 90_000 }),
+      this.sendDue(c.now, {
+        orgId: c.run.scopeId === '*' ? c.run.orgId : null,
+        budgetMs: 90_000,
+        wallAtNow: c.wallAtNow,
+      }),
     );
   }
 
@@ -114,10 +118,12 @@ export class OutboxService implements OnModuleInit {
    */
   async sendDue(
     now = new Date(),
-    only?: { ids?: string[]; orgId?: string | null; budgetMs?: number },
+    only?: { ids?: string[]; orgId?: string | null; budgetMs?: number; wallAtNow?: number },
   ) {
     const out = { sent: 0, waiting: 0, failed: 0, dropped: 0, retry: 0 };
     const started = Date.now();
+    // T19 0c: the wall clock when `now` was read (the beat's start); left out, this call's start.
+    const wallAtNow = only?.wallAtNow ?? started;
     const budget = only?.budgetMs ?? 90_000;
     const channels = (['EMAIL', 'SMS', 'SLACK'] as Channel[]).filter((c) => this.senderOf(c));
     const org = only?.orgId ?? null;
@@ -129,13 +135,15 @@ export class OutboxService implements OnModuleInit {
     for (let round = 0; round < 20 && channels.length; round++) {
       if (Date.now() - started > budget) break;
       const ids = only?.ids ?? null;
+      // T19 0c: a lock counts from the moment of taking, not from the beat's start.
+      const takenAt = new Date(now.getTime() + (Date.now() - wallAtNow));
       const batch = await this.prisma.$queryRaw<
         { id: string; channel: Channel; to: string; subject: string; body: string; key: string; linkKind: string | null; linkSubjectId: string | null; tries: number }[]
       >`
-        UPDATE outbox_messages m SET lock_until = ${new Date(now.getTime() + LOCK_MS)}
+        UPDATE outbox_messages m SET lock_until = ${new Date(takenAt.getTime() + LOCK_MS)}
          WHERE m.id IN (
            SELECT id FROM outbox_messages
-            WHERE state = 'WAITING' AND (lock_until IS NULL OR lock_until < ${now})
+            WHERE state = 'WAITING' AND (lock_until IS NULL OR lock_until < ${takenAt})
               AND (next_try_at IS NULL OR next_try_at <= ${now})
               AND channel::text = ANY(${channels}::text[])
               AND (${org}::text IS NULL OR org_id = ${org})

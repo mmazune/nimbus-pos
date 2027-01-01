@@ -50,7 +50,7 @@ export class FrontlineStaffOnboardingService {
 
     // ── Validate role + tier policy ──
     const role = await this.prisma.role.findFirst({
-      where: { name: dto.roleName, isActive: true },
+      where: { name: dto.roleName, isActive: true, orgId: null },
     });
     if (!role) {
       throw new BadRequestException(`Role "${dto.roleName}" not found`);

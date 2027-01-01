@@ -77,7 +77,7 @@ describe('POST /api/pos/quick-sale (e2e)', () => {
         lastName: 'H1',
       },
     });
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: roleName } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: roleName, orgId: null } });
     await prisma.userRole.create({ data: { userId: user.id, roleId: role.id } });
     for (const k of branchKeys) {
       await prisma.membership.create({

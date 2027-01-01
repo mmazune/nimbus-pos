@@ -345,7 +345,7 @@ export class ClientOnboardingService {
     inv: OnboardingInvitationDto,
     actorUserId: string,
   ) {
-    const role = await this.prisma.role.findFirst({ where: { name: inv.roleName } });
+    const role = await this.prisma.role.findFirst({ where: { name: inv.roleName, orgId: null } });
     if (!role) {
       throw new BadRequestException(`Role "${inv.roleName}" not found in system`);
     }

@@ -4,6 +4,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../common/prisma';
 import { keyForHeader, tokenKeys } from './token-keys';
+import { rightsHere } from '../../common/auth/rights-here';
 
 /** The token's header, read without trusting it (only to pick the key that checks it). */
 function decodeHeader(raw: string): { kid?: unknown; alg?: unknown } | null {
@@ -124,21 +125,38 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const orgId = branchId ? await this.orgOfBranch(branchId) : null;
     const scoped = !!(branchId && orgId);
 
-    if (scoped || roles.length === 0 || permissions.length === 0) {
+    if (scoped) {
+      // T19-D3: a request for a branch carries what the one resolver says is held there now:
+      // roles inside their dates, extras, a stand-in's yes, removals, and nothing at all for a
+      // person stopped or let go. Read on every request, so a change counts at the next press.
+      const here = await rightsHere(this.prisma, payload.sub, {
+        organizationId: orgId!,
+        branchId: branchId!,
+      });
+      if (here.stopped === 'INACTIVE') throw new UnauthorizedException('User not found or inactive');
+      roles = here.roles.map((r) => ({ id: r.id, name: r.name, level: r.level, jobRole: r.jobRole }));
+      permissions = here.permissions;
+    } else {
+      // T19-D15: a request that names no branch is read live too, never from the token: the
+      // roles held now (inside their dates, not put away), and nothing for a person let go or
+      // stopped. Removals are per branch: the session's own branch's removals come off.
+      const at = new Date();
+      const emp = await this.prisma.employee.findUnique({
+        where: { userId: payload.sub },
+        select: { status: true },
+      });
+      const stopped = emp?.status === 'SUSPENDED' || emp?.status === 'TERMINATED';
       const authzUser = await this.prisma.user.findUnique({
         where: { id: payload.sub },
         include: {
           userRoles: {
-            ...(scoped
-              ? {
-                  where: {
-                    AND: [
-                      { OR: [{ orgId: null }, { orgId: orgId! }] },
-                      { OR: [{ branchId: null }, { branchId: branchId! }] },
-                    ],
-                  },
-                }
-              : {}),
+            where: {
+              AND: [
+                { OR: [{ validFrom: null }, { validFrom: { lte: at } }] },
+                { OR: [{ validTo: null }, { validTo: { gt: at } }] },
+              ],
+              role: { putAwayAt: null },
+            },
             include: {
               role: {
                 include: {
@@ -169,6 +187,25 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
           ),
         ),
       ];
+      if (session.branchId) {
+        const off = await this.prisma.personGrant.findMany({
+          where: {
+            userId: payload.sub,
+            branchId: session.branchId,
+            effect: 'REMOVE',
+            status: 'ACTIVE',
+            fromAt: { lte: at },
+            OR: [{ untilAt: null }, { untilAt: { gt: at } }],
+          },
+          select: { key: true },
+        });
+        const gone = new Set(off.map((g) => g.key));
+        permissions = permissions.filter((k) => !gone.has(k));
+      }
+      if (stopped) {
+        roles = [];
+        permissions = [];
+      }
     }
 
     // Derive effective role level (highest)

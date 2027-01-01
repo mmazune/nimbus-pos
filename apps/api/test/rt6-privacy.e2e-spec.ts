@@ -37,7 +37,7 @@ afterAll(async () => w?.app.close());
 /** A person with a password nobody in the test knows, in the given branch and role. */
 async function personElsewhere(roleName: string, branchId: string) {
   const email = `rt6.${roleName.toLowerCase()}.${w.run}.${randomBytes(3).toString('hex')}@example.test`;
-  const role = await w.prisma.role.findUniqueOrThrow({ where: { name: roleName } });
+  const role = await w.prisma.role.findFirstOrThrow({ where: { name: roleName, orgId: null } });
   const user = await w.prisma.user.create({
     data: {
       email,
@@ -132,7 +132,7 @@ describe('Credentials (step 3)', () => {
             data: { organizationId: org.id, name: `RT6 Far Branch ${w.run}` } as any,
           })
         ).id,
-        roleId: (await w.prisma.role.findUniqueOrThrow({ where: { name: 'Waiter' } })).id,
+        roleId: (await w.prisma.role.findFirstOrThrow({ where: { name: 'Waiter', orgId: null } })).id,
       },
     });
     const status = await w

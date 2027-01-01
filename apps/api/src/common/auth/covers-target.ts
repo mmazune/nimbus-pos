@@ -1,11 +1,8 @@
 import { ForbiddenException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { rightsHere } from './rights-here';
+import { rightsHere, RightsDb } from './rights-here';
 
-type Db = {
-  userRole: Prisma.TransactionClient['userRole'];
-  rolePermission: Prisma.TransactionClient['rolePermission'];
-};
+type Db = RightsDb & { rolePermission: Prisma.TransactionClient['rolePermission'] };
 
 /**
  * T15 2b(c): a password is set on a venue till only by someone who already holds every right the
@@ -21,16 +18,23 @@ export async function assertActorCoversTarget(
   ctx: { organizationId: string; branchId: string },
   extraRoleIds: string[] = [],
 ): Promise<void> {
-  const [actor, target] = await Promise.all([
-    rightsHere(db, actorId, ctx),
+  // T19-D29: the actor's rights are read at every branch of this business where they are an
+  // active member (an invitation is pinned to the business's first branch, which need not be
+  // the inviter's); the target's at the branch the account is opened for.
+  const places = await db.membership.findMany({
+    where: { userId: actorId, organizationId: ctx.organizationId, status: 'ACTIVE' },
+    select: { branchId: true },
+  });
+  const branches = [...new Set([ctx.branchId, ...places.map((p) => p.branchId)])];
+  const [target, ...actorAt] = await Promise.all([
     rightsHere(db, targetUserId, ctx),
+    ...branches.map((b) =>
+      rightsHere(db, actorId, { organizationId: ctx.organizationId, branchId: b }),
+    ),
   ]);
-  // L1-D25: the Owner covers every account here. Before L1 he held every right, so this check
-  // let him through by his rights; L1 part 7 keeps the books' writing keys for the Accountant
-  // alone, and without this nobody could open an Accountant's account (the till is the only path:
-  // the mailer is not built). The rule it guards (a Manager typing a password for an account that
-  // holds more than he does) is unchanged.
-  if (actor.jobRoles.includes('OWNER')) return;
+  const actor = { permissions: [...new Set(actorAt.flatMap((a) => a.permissions))] };
+  // T19 0e (RS5, V3-100): the owner holds every right again, the books' writing keys included,
+  // so he covers every account by his rights; the L1-D25 exception for the owner is gone.
   const wanted = new Set(target.permissions);
   if (extraRoleIds.length) {
     const rps = await db.rolePermission.findMany({

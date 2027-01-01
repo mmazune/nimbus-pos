@@ -1,0 +1,6 @@
+routes 327, calls 747, pay seen by the manager 0
+
+skipped 3:
+/api/stream/kds
+/api/stream/metrics
+/api/stream/payments

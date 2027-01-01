@@ -81,7 +81,7 @@ let staffSeq = 0;
 export async function makeStaff(w: T2World, roleName: string, firstName: string) {
   const password = `T2-${randomBytes(12).toString('base64url')}#1a`;
   const email = `t2.${roleName.toLowerCase()}.${w.run}.${++staffSeq}@example.test`;
-  const role = await w.prisma.role.findUniqueOrThrow({ where: { name: roleName } });
+  const role = await w.prisma.role.findFirstOrThrow({ where: { name: roleName, orgId: null } });
   const user = await w.prisma.user.create({
     data: {
       email,

@@ -12,7 +12,7 @@ export async function makeEmployee(w: T2World, roleName: string, firstName: stri
   const password = `T6-${randomBytes(12).toString('base64url')}#1a`;
   const n = ++seq;
   const email = `t6.${roleName.replace(/\s+/g, '').toLowerCase()}.${w.run}.${n}@example.test`;
-  const role = await w.prisma.role.findUniqueOrThrow({ where: { name: roleName } });
+  const role = await w.prisma.role.findFirstOrThrow({ where: { name: roleName, orgId: null } });
   const user = await w.prisma.user.create({
     data: { email, passwordHash: await bcrypt.hash(password, 4), firstName, lastName: `T6 ${n}` },
   });

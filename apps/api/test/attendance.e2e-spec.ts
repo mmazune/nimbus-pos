@@ -75,7 +75,7 @@ describe('Attendance + Leave + Shift Swaps (e2e)', () => {
     // A person clocks, asks for leave and asks for a swap only for their OWN
     // linked employee profile (attendance.service.ts, a deliberate rule). So this spec makes two
     // staff of its own, each signed in as themselves; the owner reviews and approves.
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: 'Waiter' } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'Waiter', orgId: null } });
     const run = Date.now().toString(36);
     const selfTokens: string[] = [];
     const ids: string[] = [];

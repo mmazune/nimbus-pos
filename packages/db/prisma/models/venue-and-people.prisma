@@ -199,11 +199,22 @@ enum JobRole {
 /// Named role with a hierarchical level and optional job role.
 model Role {
     id          String    @id @default(cuid())
-    name        String    @unique
+    /// Unique among the shipped roles (org_id null) and within one business (T19 part 1);
+    /// both by partial indexes in the migration.
+    name        String
     description String?
     level       RoleLevel
     jobRole     JobRole?  @map("job_role")
     isActive    Boolean   @default(true) @map("is_active")
+    /// T19 part 1: null for the 17 shipped roles; a business's own role otherwise.
+    orgId       String?   @map("org_id")
+    /// The shipped role this business's role stands in place of (renamed or changed): whoever
+    /// holds the shipped role in this business holds this one instead.
+    replacesId  String?   @map("replaces_id")
+    /// The role it was copied from, when made as a new role.
+    madeFromId  String?   @map("made_from_id")
+    putAwayAt   DateTime? @map("put_away_at")
+    putAwayById String?   @map("put_away_by_id")
     createdAt   DateTime  @default(now()) @map("created_at")
     updatedAt   DateTime  @updatedAt @map("updated_at")
 
@@ -251,6 +262,10 @@ model UserRole {
     roleId    String   @map("role_id")
     orgId     String?  @map("org_id")
     branchId  String?  @map("branch_id")
+    /// T19 part 1: a role is held from a first day to a last day (null: no end).
+    validFrom DateTime? @map("valid_from")
+    validTo   DateTime? @map("valid_to")
+    givenById String?   @map("given_by_id")
     createdAt DateTime @default(now()) @map("created_at")
 
     user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -785,6 +800,12 @@ model OrgSettings {
     // T6 — the wait before a request for approval climbs to managers, the till difference a
     // supervisor must sign above, and the hour (Africa/Kampala) a business day ends.
     approvalClimbMinutes      Int      @default(3) @map("approval_climb_minutes")
+    // T19 part 4 (S-12, S-15, V3-62): limits per evening, the venue's to change.
+    giveAwayEveningLimit      Decimal  @default(50000) @map("give_away_evening_limit") @db.Decimal(18, 2)
+    takeOffEveningLimit       Decimal  @default(100000) @map("take_off_evening_limit") @db.Decimal(18, 2)
+    actAloneEveningLimit      Decimal  @default(50000) @map("act_alone_evening_limit") @db.Decimal(18, 2)
+    payOutSecondNameAbove     Decimal  @default(20000) @map("pay_out_second_name_above") @db.Decimal(18, 2)
+    payOutOneNameEveningLimit Decimal  @default(60000) @map("pay_out_one_name_evening_limit") @db.Decimal(18, 2)
     tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(18, 2)
     businessDayEndsHour       Int      @default(5) @map("business_day_ends_hour")
     // T6 — taking out of stock above this value needs a supervisor's PIN (01-decisions waiting point 6).

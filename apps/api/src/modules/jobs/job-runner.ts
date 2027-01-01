@@ -42,6 +42,9 @@ export interface JobCtx {
   tx: Db;
   run: JobRunRow;
   now: Date;
+  /** T19 0c: the wall clock (ms) at the moment the beat read `now`, so a handler that takes
+   * something (the outbox's lock) counts from its own moment of taking. */
+  wallAtNow?: number;
   /** The server that runs it. */
   server: string;
 }
@@ -259,17 +262,20 @@ export class JobRunner {
   }
 
   /** Takes up to `limit` due runs for this server: SKIP LOCKED, a lease, a new token. */
-  async claim(now = this.now(), o: TickOptions = {}): Promise<JobRunRow[]> {
+  async claim(now = this.now(), o: TickOptions = {}, takenAt: Date = now): Promise<JobRunRow[]> {
     const limit = o.limit ?? 20;
     const codes = o.jobCodes ?? null;
     const scopes = o.scopeIds ?? null;
+    // T19 0c: a lease counts from the moment of taking (`takenAt`), not from the beat's start:
+    // a beat that has already worked for a while gives a later run its whole lease, and a lease
+    // that ended while the beat worked is seen as ended.
     const runningTakeable = this.fence
-      ? Prisma.sql`(r2.state = 'RUNNING' AND r2.lease_until < ${now})`
+      ? Prisma.sql`(r2.state = 'RUNNING' AND r2.lease_until < ${takenAt})`
       : Prisma.sql`r2.state = 'RUNNING'`;
     return this.db.$queryRaw<JobRunRow[]>`
       UPDATE job_runs r
          SET state = 'RUNNING', tries = r.tries + 1, token = r.token + 1, claimed_by = ${this.server},
-             started_at = ${now}, lease_until = ${now}::timestamp + make_interval(secs => j.lease_seconds),
+             started_at = ${takenAt}, lease_until = ${takenAt}::timestamp + make_interval(secs => j.lease_seconds),
              next_try_at = NULL
         FROM jobs j
        WHERE j.code = r.job_code AND r.id IN (
@@ -290,14 +296,18 @@ export class JobRunner {
   }
 
   /** Runs one claimed run: the handler and the finish in one transaction, under its token. */
-  async execute(run: JobRunRow, now = this.now()): Promise<'done' | 'stale' | 'failed'> {
+  async execute(
+    run: JobRunRow,
+    now = this.now(),
+    wallAtNow = Date.now(),
+  ): Promise<'done' | 'stale' | 'failed'> {
     const handler = this.handlers.get(run.jobCode);
     try {
       if (!handler) throw new Error(`no handler for ${run.jobCode} on this server`);
       const lease = await this.db.$queryRaw<{ s: number }[]>`SELECT lease_seconds AS s FROM jobs WHERE code = ${run.jobCode}`;
       await this.db.$transaction(
         async (tx: Db) => {
-          const result = (await handler({ tx, run, now, server: this.server })) ?? {};
+          const result = (await handler({ tx, run, now, wallAtNow, server: this.server })) ?? {};
           const finished = new Date(Math.max(this.now().getTime(), now.getTime()));
           const n = this.fence
             ? await tx.$executeRaw`
@@ -360,16 +370,19 @@ export class JobRunner {
   /** One beat of the clock: plan, take, run, until nothing is due. */
   async tick(now = this.now(), o: TickOptions = {}): Promise<TickResult> {
     const out: TickResult = { planned: 0, claimed: 0, done: [], failed: [], stale: [], gaveUp: [] };
+    // T19 0c: the beat's clock moved on by the time actually spent in it.
+    const wall0 = Date.now();
+    const takenAt = () => new Date(now.getTime() + (Date.now() - wall0));
     if (!o.runIds) {
       out.planned = await this.plan(now, o);
       out.gaveUp.push(...(await this.sweepAbandoned(now, o)));
     }
     for (let round = 0; round < 50; round++) {
-      const runs = await this.claim(now, o);
+      const runs = await this.claim(now, o, takenAt());
       if (!runs.length) break;
       out.claimed += runs.length;
       for (const r of runs) {
-        const res = await this.execute(r, now);
+        const res = await this.execute(r, now, wall0);
         if (res === 'done') out.done.push(r.id);
         else if (res === 'stale') out.stale.push(r.id);
         else {

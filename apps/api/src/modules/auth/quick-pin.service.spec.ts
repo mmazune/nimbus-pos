@@ -7,6 +7,19 @@ import { AuditService } from '../../common/audit';
 import { SessionPlatform } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
+// T19 part 1: the one resolver is tested by its own e2e (t19-*); here the actor is a manager
+// who may manage people in the PIN's branch.
+jest.mock('../../common/auth/rights-here', () => ({
+  ...jest.requireActual('../../common/auth/rights-here'),
+  rightsHere: jest.fn(async () => ({
+    permissions: ['identity:user:write'],
+    jobRoles: ['MANAGER'],
+    roles: [],
+    sources: [],
+    removed: [],
+  })),
+}));
+
 describe('QuickPinService', () => {
   let service: QuickPinService;
 

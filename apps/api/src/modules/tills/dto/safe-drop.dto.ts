@@ -1,4 +1,12 @@
-import { IsNotEmpty, IsNumber, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class SafeDropDto {
@@ -12,4 +20,10 @@ export class SafeDropDto {
   @IsString()
   @MaxLength(500)
   reason!: string;
+
+  /** T19 part 6 (S-12): above 20,000 to the safe, a second person's PIN. */
+  @IsOptional()
+  @IsString()
+  @Length(4, 12)
+  secondPin?: string;
 }

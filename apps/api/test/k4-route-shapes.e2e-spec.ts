@@ -176,7 +176,7 @@ async function venueOwner() {
   });
   const password = `K4-${randomBytes(12).toString('base64url')}#1a`;
   const email = `k4.shapes.${w.run}.${++owners}@example.test`;
-  const role = await w.prisma.role.findUniqueOrThrow({ where: { name: 'Owner' } });
+  const role = await w.prisma.role.findFirstOrThrow({ where: { name: 'Owner', orgId: null } });
   const user = await w.prisma.user.create({
     data: {
       email,

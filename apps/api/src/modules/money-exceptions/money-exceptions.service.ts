@@ -23,7 +23,7 @@ import { JobsService } from '../jobs/jobs.service';
 /** T17 part 2: a mobile-money payment waits this long before the clock raises its alert. */
 const WAITING_LIMIT_MIN = 10;
 import { ANSWER_KEY, ANSWER_MANAGER_KEY } from '../approval-requests/approval-requests.service';
-import { PinRefusal, rolesHere, underPinTries } from '../../common/pin/pin-on-device';
+import { PinRefusal, underPinTries } from '../../common/pin/pin-on-device';
 import {
   ActorLike,
   assertWaiterOrderOwnership,
@@ -126,9 +126,8 @@ export class MoneyExceptionsService {
           new UnauthorizedException({ code: 'PIN_NOT_RECOGNISED', message: 'PIN not recognised' }),
         );
       }
-      const perms = rolesHere(u!.userRoles, ctx).flatMap((ur) =>
-        ur.role.rolePermissions.map((rp) => rp.permission.action),
-      );
+      // T19-D3: the PIN's owner's rights here, from the one resolver.
+      const perms = (await rightsHere(tx as any, u!.id, ctx)).permissions;
       if (!perms.includes(ANSWER_KEY) && !perms.includes(ANSWER_MANAGER_KEY)) {
         return new PinRefusal(
           new ForbiddenException({

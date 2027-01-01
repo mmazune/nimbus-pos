@@ -25,6 +25,22 @@ import { AuditService } from '../../common/audit';
 import { QuickPinService } from '../auth/quick-pin.service';
 import { SAFE_USER_SELECT } from '../../common/projection/people';
 import { StaffAlertsService } from '../staff-alerts/staff-alerts.service';
+import { bestLevel } from '../../common/auth/levels';
+import { LimitCode, LimitReached, useLimit } from '../../common/auth/limits';
+import { onShift, tillHeld } from '../../common/auth/on-shift';
+import { clock } from '../../common/clock';
+
+/** S-15, V3-62: the evening limit each kind of yes counts against. */
+const LIMIT_OF_KIND: Partial<Record<ApprovalKind, LimitCode>> = {
+  DISCOUNT: 'GIVE_AWAY',
+  VOID_LINE: 'TAKE_OFF',
+};
+/** Asks about money at the till: the answerer is on shift here (T19-D17). */
+const TILL_KINDS: ApprovalKind[] = ['REFUND', 'TILL_VARIANCE', 'VOID_LINE', 'DISCOUNT'];
+/** What a supervisor holding a till may do alone after the climb (V3-62). */
+const ALONE_KINDS: ApprovalKind[] = ['DISCOUNT', 'VOID_LINE'];
+export const ACT_ALONE_KEY = 'pos:approvals:act-alone';
+export const CHECK_ALONE_KEY = 'pos:approvals:check';
 
 /** Answer a request at supervisor level (supervisor, manager, owner). */
 export const ANSWER_KEY = 'pos:approvals:answer';
@@ -110,8 +126,11 @@ export class ApprovalRequestsService {
       requestedById: string;
     },
   ) {
-    const now = new Date();
+    const now = clock.now();
     const minutes = await this.climbMinutes(ctx.organizationId, tx);
+    // T19 part 5 (S-16, V3-62): where it goes.
+    const routed = await this.route(tx, ctx, args.requestedById, args.level);
+    args = { ...args, level: routed.level };
     const created = await tx.approvalRequest.create({
       data: {
         orgId: ctx.organizationId,
@@ -126,6 +145,7 @@ export class ApprovalRequestsService {
         payload: args.payload ?? Prisma.JsonNull,
         requestedById: args.requestedById,
         requestedAt: now,
+        climbedToId: routed.climbedToId,
         // A manager-level request has nowhere higher to climb.
         climbsAt:
           args.level === ApprovalLevel.SUPERVISOR
@@ -156,7 +176,7 @@ export class ApprovalRequestsService {
   }
 
   /** Marks every due request as climbed. Safe to call any time; idempotent. */
-  async sweepClimbs(ctx: Ctx, now = new Date()) {
+  async sweepClimbs(ctx: Ctx, now = clock.now()) {
     const due = await this.prisma.approvalRequest.findMany({
       where: {
         orgId: ctx.organizationId,
@@ -165,12 +185,15 @@ export class ApprovalRequestsService {
         climbedAt: null,
         climbsAt: { lte: now },
       },
-      select: { id: true },
+      select: { id: true, requestedById: true, climbedToId: true },
     });
     for (const r of due) {
+      // T19 part 5: it climbs to the managers, or to a manager's stand-in when none is on shift.
+      const to =
+        r.climbedToId ?? (await this.awayManagersStandIn(this.prisma, ctx, r.requestedById));
       const done = await this.prisma.approvalRequest.updateMany({
         where: { id: r.id, climbedAt: null, status: 'PENDING' },
-        data: { climbedAt: now },
+        data: { climbedAt: now, climbedToId: to },
       });
       if (done.count === 1) {
         await this.audit.log({
@@ -281,10 +304,11 @@ export class ApprovalRequestsService {
     id: string,
     decision: 'APPROVE' | 'DECLINE',
     note?: string,
+    o: { version?: number; amount?: string } = {},
   ) {
     // The approver's rights in this branch, not every role in the token.
     const here = await rightsHere(this.prisma, approver.id, ctx);
-    return this.answer(ctx, id, approver.id, here.permissions, decision, 'APPROVALS', note);
+    return this.answer(ctx, id, approver.id, here.permissions, decision, 'APPROVALS', note, o);
   }
 
   /**
@@ -300,6 +324,7 @@ export class ApprovalRequestsService {
     pin: string,
     decision: 'APPROVE' | 'DECLINE',
     note?: string,
+    o: { version?: number; amount?: string } = {},
   ) {
     const req = await this.prisma.approvalRequest.findFirst({
       where: { id, orgId: ctx.organizationId, branchId: ctx.branchId },
@@ -338,11 +363,6 @@ export class ApprovalRequestsService {
         const u = await tx.user.findUnique({
           where: { pinLookupHash: this.quickPin.derivePinLookupHash(ctx.branchId, String(pin)) },
           include: {
-            userRoles: {
-              include: {
-                role: { include: { rolePermissions: { include: { permission: true } } } },
-              },
-            },
             memberships: {
               where: { branchId: ctx.branchId, status: 'ACTIVE' },
               select: { id: true },
@@ -375,19 +395,9 @@ export class ApprovalRequestsService {
         return u!;
       },
     );
-    const perms = [
-      ...new Set(
-        approver!.userRoles
-          // Only roles that apply here (no org/branch on the role = everywhere).
-          .filter(
-            (ur) =>
-              (!ur.orgId || ur.orgId === ctx.organizationId) &&
-              (!ur.branchId || ur.branchId === ctx.branchId),
-          )
-          .flatMap((ur) => ur.role.rolePermissions.map((rp) => rp.permission.action)),
-      ),
-    ];
-    return this.answer(ctx, id, approver!.id, perms, decision, 'PIN_ON_DEVICE', note);
+    // T19-D3: the PIN's owner's rights here, from the one resolver (extras, stand-ins, removals).
+    const perms = (await rightsHere(this.prisma, approver!.id, ctx)).permissions;
+    return this.answer(ctx, id, approver!.id, perms, decision, 'PIN_ON_DEVICE', note, o);
   }
 
   private async answer(
@@ -398,6 +408,7 @@ export class ApprovalRequestsService {
     decision: 'APPROVE' | 'DECLINE',
     via: ApprovalChannel,
     note?: string,
+    o: { version?: number; amount?: string } = {},
   ) {
     if (decision !== 'APPROVE' && decision !== 'DECLINE') {
       throw new BadRequestException('decision must be APPROVE or DECLINE');
@@ -421,39 +432,78 @@ export class ApprovalRequestsService {
           req.level === 'MANAGER' ? 'A manager answers this one' : 'A supervisor answers this one',
       });
     }
+    // T19 part 5: the answer is for this ask, at this version and amount, once (RS48).
+    if (o.version != null && o.version !== req.version)
+      throw new ConflictException({
+        code: 'ASK_CHANGED',
+        message: 'The ask changed: read it again',
+      });
+    if (o.amount != null && (req.amount == null || !new Prisma.Decimal(o.amount).eq(req.amount)))
+      throw new ConflictException({
+        code: 'ASK_CHANGED',
+        message: 'The amount is not the one asked',
+      });
+    const who = await this.whoMayAnswer(ctx, req, approverId, via === 'PIN_ON_DEVICE');
     const effect = this.effects.get(req.kind);
     if (!effect) throw new ConflictException(`No engine answers ${req.kind} requests`);
 
     const now = new Date();
     const status = decision === 'APPROVE' ? 'APPROVED' : 'DECLINED';
+    // S-15: a supervisor's yes counts against her own evening limit, with her own word.
+    const limitCode =
+      decision === 'APPROVE' && who.level === 3 ? LIMIT_OF_KIND[req.kind] : undefined;
     let done: ApprovalRequest;
     try {
-      done = await this.prisma.$transaction(async (tx) => {
-        const claimed = await tx.approvalRequest.updateMany({
-          where: { id: req.id, status: 'PENDING' },
-          data: {
-            status,
-            decidedById: approverId,
-            decidedAt: now,
-            decidedVia: via,
-            decisionNote: note ?? null,
-          },
-        });
-        if (claimed.count !== 1) throw new ConflictException('Request already answered');
-        if (this.alerts) {
-          for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
-            await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+      done = await this.prisma.$transaction(
+        async (tx) => {
+          const claimed = await tx.approvalRequest.updateMany({
+            where: { id: req.id, status: 'PENDING' },
+            data: {
+              status,
+              decidedById: approverId,
+              decidedAt: now,
+              decidedVia: via,
+              decisionNote: note ?? null,
+            },
+          });
+          if (claimed.count !== 1) throw new ConflictException('Request already answered');
+          if (this.alerts) {
+            for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const) {
+              await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'answered');
+            }
           }
-        }
-        const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
-        if (decision === 'APPROVE') {
-          const why = effect.stale ? await effect.stale(tx, fresh) : null;
-          if (why) throw new StaleRequest(why);
-          await effect.approve(tx, fresh, approverId);
-        } else await effect.decline(tx, fresh, approverId);
-        return fresh;
-      });
+          const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
+          if (decision === 'APPROVE') {
+            const why = effect.stale ? await effect.stale(tx, fresh) : null;
+            if (why) throw new StaleRequest(why);
+            if (limitCode && fresh.amount && new Prisma.Decimal(fresh.amount).gt(0)) {
+              await useLimit(tx, ctx, {
+                code: limitCode,
+                userId: approverId,
+                byUserId: approverId,
+                amount: fresh.amount,
+                how: 'yes',
+                subjectType: 'ApprovalRequest',
+                subjectId: fresh.id,
+                approvalId: fresh.id,
+              });
+            }
+            await effect.approve(tx, fresh, approverId);
+          } else await effect.decline(tx, fresh, approverId);
+          return fresh;
+        },
+        { timeout: 20_000, maxWait: 20_000 },
+      );
     } catch (e) {
+      if (e instanceof LimitReached) {
+        // S-15: above her limit the question goes to the manager by itself.
+        await this.prisma.approvalRequest.updateMany({
+          where: { id: req.id, status: 'PENDING' },
+          data: { level: 'MANAGER', climbedAt: new Date() },
+        });
+        const body = e.getResponse() as Record<string, unknown>;
+        throw new ConflictException({ ...body, code: 'LIMIT_REACHED', goneTo: 'MANAGER' });
+      }
       if (!(e instanceof StaleRequest)) throw e;
       // The thing asked about changed meanwhile; the request is cancelled with the
       // reason (never left PENDING and climbing), its alert cleared, and the answer says why.
@@ -503,8 +553,260 @@ export class ApprovalRequestsService {
         via,
         climbed: !!req.climbedAt,
         requestedById: req.requestedById,
+        standInFor: who.standInFor,
       },
     });
     return this.shape(done);
+  }
+
+  /** RS21: an accepted stand-in between these two, either way round, now. */
+  private standInPair(ctx: Ctx, a: string, b: string, db: Tx | PrismaService = this.prisma) {
+    const at = clock.now();
+    return (db as Tx).standIn.findFirst({
+      where: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        status: 'ACCEPTED',
+        fromAt: { lte: at },
+        untilAt: { gt: at },
+        OR: [
+          { coveredUserId: a, standInUserId: b },
+          { coveredUserId: b, standInUserId: a },
+        ],
+      },
+    });
+  }
+
+  /**
+   * T19 part 5, the rules every channel obeys before an answer: not the asker (checked before),
+   * never the two of a stand-in (RS21), on shift here for an ask about money at the till, and not
+   * a supervisor who holds a till (S-16) for an ask made since she took it. The owner is on
+   * shift wherever he is (RS5).
+   */
+  private async whoMayAnswer(ctx: Ctx, req: ApprovalRequest, approverId: string, pinHere = false) {
+    const here = await rightsHere(this.prisma, approverId, ctx);
+    const level = bestLevel(here.jobRoles);
+    if (await this.standInPair(ctx, approverId, req.requestedById))
+      throw new ForbiddenException({
+        code: 'STAND_IN_PAIR',
+        message: 'A stand-in and the one they stand for never answer each other (RS21)',
+      });
+    const handedTo = (req.payload as any)?.handedToId;
+    if (handedTo && handedTo === approverId)
+      throw new ForbiddenException({
+        code: 'OWN_REQUEST',
+        message: 'This ask was handed to you: someone else answers it',
+      });
+    if (TILL_KINDS.includes(req.kind) && level !== 0) {
+      // T19-D32: a PIN typed on this branch's terminal, at the asker's side, is the person here
+      // now (RS46: active at that branch); the PIN is matched in this branch only.
+      if (!pinHere && !(await onShift(this.prisma, ctx, approverId)))
+        throw new ForbiddenException({
+          code: 'NOT_ON_SHIFT',
+          message: 'Only someone on shift here answers this (T19 part 5)',
+        });
+      if (level === 3) {
+        const till = await tillHeld(this.prisma, ctx, approverId);
+        if (till && req.requestedAt >= till.openedAt)
+          throw new ForbiddenException({
+            code: 'HOLDS_A_TILL',
+            message: 'A supervisor holding a till answers nothing new: the manager does (S-16)',
+          });
+      }
+    }
+    const via = here.sources.find(
+      (s) => (s.key === ANSWER_KEY || s.key === ANSWER_MANAGER_KEY) && s.from === 'STAND_IN',
+    );
+    const ownKey = here.sources.some(
+      (s) => (s.key === ANSWER_KEY || s.key === ANSWER_MANAGER_KEY) && s.from !== 'STAND_IN',
+    );
+    return { level, standInFor: !ownKey && via ? (via.standInForId ?? null) : null };
+  }
+
+  /**
+   * S-16 and V3-62: who an ask goes to. A supervisor who holds a till asks the manager. A manager
+   * who is not on shift has his stand-in asked in his place (`climbedToId`).
+   */
+  async route(tx: Tx, ctx: Ctx, askerId: string, level: ApprovalLevel) {
+    let lv = level;
+    const asker = await rightsHere(tx, askerId, ctx);
+    if (
+      lv === 'SUPERVISOR' &&
+      bestLevel(asker.jobRoles) === 3 &&
+      (await tillHeld(tx, ctx, askerId))
+    )
+      lv = 'MANAGER';
+    let to: string | null = null;
+    if (lv === 'MANAGER') to = await this.awayManagersStandIn(tx, ctx, askerId);
+    return { level: lv, climbedToId: to };
+  }
+
+  /** The stand-in of a manager, when no manager is on shift here (RS21). */
+  private async awayManagersStandIn(tx: Tx | PrismaService, ctx: Ctx, askerId: string) {
+    const shifts = await (tx as Tx).shift.findMany({
+      where: { branchId: ctx.branchId, status: 'OPEN', NOT: { openedById: askerId } },
+      select: { openedById: true },
+    });
+    for (const s of shifts) {
+      const r = await rightsHere(tx, s.openedById, ctx, { noStandIn: true });
+      if (r.permissions.includes(ANSWER_MANAGER_KEY) && !r.jobRoles.includes('OWNER')) return null;
+    }
+    const at = clock.now();
+    const sis = await (tx as Tx).standIn.findMany({
+      where: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        status: 'ACCEPTED',
+        fromAt: { lte: at },
+        untilAt: { gt: at },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    for (const s of sis) {
+      if (s.standInUserId === askerId || s.coveredUserId === askerId) continue;
+      const covered = await rightsHere(tx, s.coveredUserId, ctx, { noStandIn: true });
+      if (covered.permissions.includes(ANSWER_MANAGER_KEY)) return s.standInUserId;
+    }
+    return null;
+  }
+
+  /**
+   * V3-62: nobody answered in the venue's wait (3 minutes): the supervisor who asked, holding a
+   * till, acts alone, up to her evening limit (S-15 counted too). It is not an answer: nobody is
+   * named as deciding; it is marked "acted alone", told to the managers, first on the owner's
+   * list until someone checks it.
+   */
+  async actAlone(ctx: Ctx, userId: string, id: string, o: { version?: number } = {}) {
+    const req = await this.prisma.approvalRequest.findFirst({
+      where: { id, orgId: ctx.organizationId, branchId: ctx.branchId },
+    });
+    if (!req) throw new NotFoundException('Request not found');
+    if (req.requestedById !== userId)
+      throw new ForbiddenException({
+        code: 'NOT_YOURS',
+        message: 'Only the one who asked acts alone',
+      });
+    if (req.status !== 'PENDING') throw new ConflictException(`Request is ${req.status}`);
+    if (o.version != null && o.version !== req.version)
+      throw new ConflictException({
+        code: 'ASK_CHANGED',
+        message: 'The ask changed: read it again',
+      });
+    if (!ALONE_KINDS.includes(req.kind))
+      throw new ForbiddenException({
+        code: 'NOT_ALONE',
+        message: 'This kind of ask is never done alone',
+      });
+    const here = await rightsHere(this.prisma, userId, ctx);
+    if (!here.permissions.includes(ACT_ALONE_KEY))
+      throw new ForbiddenException({ code: 'NO_RIGHT', message: 'You may not act alone' });
+    if (!(await tillHeld(this.prisma, ctx, userId)))
+      throw new ForbiddenException({
+        code: 'NO_TILL',
+        message: 'Only a supervisor who holds a till acts alone (V3-62)',
+      });
+    const minutes = await this.climbMinutes(ctx.organizationId);
+    const now = clock.now();
+    if (now.getTime() - req.requestedAt.getTime() < minutes * 60_000)
+      throw new ConflictException({
+        code: 'TOO_SOON',
+        message: `Wait ${minutes} minutes for an answer first`,
+      });
+    const effect = this.effects.get(req.kind);
+    if (!effect) throw new ConflictException(`No engine answers ${req.kind} requests`);
+    const amount = new Prisma.Decimal(req.amount ?? 0);
+    const done = await this.prisma.$transaction(
+      async (tx) => {
+        const claimed = await tx.approvalRequest.updateMany({
+          where: { id: req.id, status: 'PENDING', version: req.version },
+          data: {
+            status: 'APPROVED',
+            actedAlone: true,
+            decidedAt: now,
+            decisionNote: 'Acted alone: nobody answered',
+          },
+        });
+        if (claimed.count !== 1) throw new ConflictException('Request already answered');
+        const fresh = await tx.approvalRequest.findUniqueOrThrow({ where: { id: req.id } });
+        const why = effect.stale ? await effect.stale(tx, fresh) : null;
+        if (why)
+          throw new ConflictException({
+            code: 'REQUEST_STALE',
+            message: `This request can no longer be done: ${why}`,
+          });
+        if (amount.gt(0)) {
+          const use = {
+            userId,
+            byUserId: userId,
+            amount,
+            subjectType: 'ApprovalRequest',
+            subjectId: req.id,
+            approvalId: req.id,
+            at: now,
+          };
+          await useLimit(tx, ctx, { ...use, code: 'ACT_ALONE', how: 'alone' });
+          const also = LIMIT_OF_KIND[req.kind];
+          if (also) await useLimit(tx, ctx, { ...use, code: also, how: 'own' });
+        }
+        await effect.approve(tx, fresh, userId);
+        if (this.alerts) {
+          for (const k of ['APPROVAL_WAITING', 'TILL_DIFFERENCE'] as const)
+            await this.alerts.clear(tx, ctx, k, 'ApprovalRequest', req.id, 'acted alone');
+          await this.alerts.raise(tx, ctx, {
+            kind: 'ACTED_ALONE',
+            subjectType: 'ApprovalRequest',
+            subjectId: req.id,
+            summary: `Acted alone: ${req.summary}`,
+            payload: { kind: req.kind, amount: amount.toFixed(2), by: userId },
+          });
+        }
+        return fresh;
+      },
+      { timeout: 20_000, maxWait: 20_000 },
+    );
+    if (effect.after) await effect.after(done, 'APPROVE', userId);
+    await this.audit.log({
+      actorUserId: userId,
+      action: 'APPROVAL_ACTED_ALONE',
+      entityType: 'ApprovalRequest',
+      entityId: req.id,
+      metadata: { branchId: ctx.branchId, kind: req.kind, amount: amount.toFixed(2) },
+    });
+    return this.shape(done);
+  }
+
+  /** A manager checks an act done alone; it leaves the owner's list. Never the one who acted. */
+  async checkAlone(ctx: Ctx, userId: string, id: string, note?: string) {
+    const req = await this.prisma.approvalRequest.findFirst({
+      where: { id, orgId: ctx.organizationId, branchId: ctx.branchId, actedAlone: true },
+    });
+    if (!req) throw new NotFoundException('Not an act done alone');
+    if (req.requestedById === userId)
+      throw new ForbiddenException({
+        code: 'OWN_REQUEST',
+        message: 'Someone else checks what you did alone',
+      });
+    const here = await rightsHere(this.prisma, userId, ctx);
+    if (!here.permissions.includes(CHECK_ALONE_KEY))
+      throw new ForbiddenException({ code: 'NO_RIGHT', message: 'You may not check this' });
+    const n = await this.prisma.approvalRequest.updateMany({
+      where: { id, checkedAt: null },
+      data: {
+        checkedById: userId,
+        checkedAt: clock.now(),
+        decisionNote: note ? `Acted alone; checked: ${note}` : undefined,
+      },
+    });
+    if (n.count !== 1) throw new ConflictException('Already checked');
+    if (this.alerts)
+      await this.alerts.clear(this.prisma, ctx, 'ACTED_ALONE', 'ApprovalRequest', id, 'checked');
+    await this.audit.log({
+      actorUserId: userId,
+      action: 'APPROVAL_ALONE_CHECKED',
+      entityType: 'ApprovalRequest',
+      entityId: id,
+      metadata: { branchId: ctx.branchId },
+    });
+    return this.shape(await this.prisma.approvalRequest.findUniqueOrThrow({ where: { id } }));
   }
 }

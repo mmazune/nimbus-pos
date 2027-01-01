@@ -901,6 +901,10 @@ enum StaffAlertKind {
     JOB_GAVE_UP
     // T17 part 7: the nightly comparison found a figure, its rows or its kept total apart.
     MEASURES_DIFFER
+    /// T19 part 5 (V3-62): a supervisor acted alone after nobody answered.
+    ACTED_ALONE
+    /// T19 part 7 (S-36, S-47): a person was stopped; their tables, asks and till are yours.
+    HANDED_TO_YOU
 }
 
 enum StaffAlertState {

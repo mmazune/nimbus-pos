@@ -46,7 +46,7 @@ describe('RT9 fixes, probed', () => {
       ['Supervisor', a.v.B],
       ['Waiter', b.v.B],
     ] as const) {
-      const r = await w.prisma.role.findUniqueOrThrow({ where: { name: role } });
+      const r = await w.prisma.role.findFirstOrThrow({ where: { name: role, orgId: null } });
       await w.prisma.userRole.create({
         data: { userId: u.id, roleId: r.id, orgId: w.orgId, branchId: B },
       });

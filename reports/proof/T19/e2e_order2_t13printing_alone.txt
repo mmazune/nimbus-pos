@@ -1,0 +1,18 @@
+qrun: `api-e2e` is a short task (usually 27s): starting at once, alongside what is running.
+loadmaster: #24997 `api-e2e` started
+PASS test/t13-printing.e2e-spec.ts (23.86 s)
+  A bill printed, a round added, printed again, paid, the receipt printed
+    ✓ Esther prints the bill of table 2: number, version 1, a job in the BILL queue (700 ms)
+    ✓ the bill station takes the job, prints the 80 mm HTML with the venue header, says printed (266 ms)
+    ✓ a round is added after printing: "Bill changed" on the order, and an alert for the cashier and waiter (315 ms)
+    ✓ printed again: version 2 under the same number, saying it replaces version 1; the alert clears (302 ms)
+    ✓ a jammed printer: the job fails with its reason, is retried, then printed (107 ms)
+    ✓ paid in cash, then the receipt printed — and printed again on request (385 ms)
+    ✓ the bill numbers come from the allocator: ten tables printed at once, ten numbers (4562 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        24.122 s
+Ran all test suites matching /t13-printing/i.
+loadmaster: #24997 `api-e2e` passed in 25s (exit 0)

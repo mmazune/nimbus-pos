@@ -1,0 +1,30 @@
+loadmaster: #24918 `api-e2e` started after waiting 6m39s
+PASS test/t19-real-case.e2e-spec.ts (14.271 s)
+  ✓ the real case: Saturday night to Sunday morning (4652 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        14.413 s
+Ran all test suites matching /t19-real-case/i.
+loadmaster: #24918 `api-e2e` passed in 15s (exit 0; waited 6m39s)
+loadmaster: #24921 `api-e2e` started after waiting 1m51s
+PASS test/t19-real-case.e2e-spec.ts (8.993 s)
+  ✓ the real case: Saturday night to Sunday morning (3781 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        9.106 s
+Ran all test suites matching /t19-real-case/i.
+loadmaster: #24921 `api-e2e` passed in 9.9s (exit 0; waited 1m51s)
+loadmaster: #24923 `api-e2e` started after waiting 25s
+PASS test/t19-real-case.e2e-spec.ts (13.96 s)
+  ✓ the real case: Saturday night to Sunday morning (6471 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        14.078 s
+Ran all test suites matching /t19-real-case/i.
+loadmaster: #24923 `api-e2e` passed in 14s (exit 0; waited 25s)
