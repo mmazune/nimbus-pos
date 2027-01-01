@@ -115,9 +115,10 @@ export function loadRuntimeConfig(): Promise<void> {
  * The raw door for what is not JSON (a document, a file to download), with the same address as every
  * other call. Errors are passed through as fetch gives them, so each caller keeps its own words.
  */
-export async function apiRaw(path: string, init: RequestInit = {}): Promise<Response> {
+export async function apiRaw(path: string, init: Omit<RequestInit, "method" | "body"> & { method?: "GET" } = {}): Promise<Response> {
   await loadRuntimeConfig();
-  return fetch(`${apiBase()}${normalizePath(path)}`, init);
+  // Reads only: every write goes through apiRequest, the one function for writes.
+  return fetch(`${apiBase()}${normalizePath(path)}`, { ...init, method: "GET" });
 }
 
 function normalizePath(path: string) {
@@ -205,6 +206,12 @@ export function isLineUp() {
   return lineUp;
 }
 
+/**
+ * The one function for every call to the API, and so for every write (S0-D17). A write is any method
+ * but GET. Its place for later (T18A, T18B): a write that finds the line down may be kept on the
+ * machine and sent again in order, here and nowhere else; the screens that call this do not change.
+ * Today a write that finds the line down fails as before (NETWORK_ERROR), and the screen says so.
+ */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {
     Accept: "application/json",

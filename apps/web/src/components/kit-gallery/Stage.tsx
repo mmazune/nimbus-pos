@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 
 import { StageBoard } from "@/components/kit/stage/StageBoard";
 import { StageFloor } from "@/components/kit/stage/StageFloor";
-import { StageTable } from "@/components/kit/stage/StageTable";
+import { StageAdd, StageTable } from "@/components/kit/stage/StageTable";
 import { StageTicket } from "@/components/kit/stage/StageTicket";
 import { StageWall } from "@/components/kit/stage/StageWall";
 import { short } from "@/lib/format";
@@ -86,6 +86,7 @@ export function StageGallery() {
           {STATES.map(({ id, ...t }) => (
             <StageTable key={id} {...(t as Parameters<typeof StageTable>[0])} />
           ))}
+          <StageAdd word={en.table.newTab} />
         </div>
       </Frame>
       <Frame id="stage-tables-phone" label="Table card · phone" width={390} height={760}>
@@ -93,6 +94,7 @@ export function StageGallery() {
           {STATES.map(({ id, ...t }) => (
             <StageTable key={id} {...(t as Parameters<typeof StageTable>[0])} density="phone" />
           ))}
+          <StageAdd word={en.table.newTab} density="phone" />
         </div>
       </Frame>
       <Frame id="stage-tickets" label="Ticket · large, wall and small, in every lane" width={1366} height={520}>
@@ -128,6 +130,9 @@ export function StageGallery() {
             <CaseBoard at={at} />
           </Frame>
           <Frame id={`case-wall-${at}`} label={`${at} · the kitchen's television`} width={1920} height={1080}>
+            <CaseWall at={at} />
+          </Frame>
+          <Frame id={`case-wall-${at}-1280`} label={`${at} · the kitchen's television, at the drawing's 1280 × 720`} width={1280} height={720}>
             <CaseWall at={at} />
           </Frame>
         </div>

@@ -114,6 +114,10 @@ for (const [key, who] of ROLES) {
     try {
       await page.goto(WEB + r, { waitUntil: "load", timeout: 20000 });
       await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+      // S0 part 6: the one browser guard shows a quiet frame until it knows who is signed in; a build
+      // without it (the "before") has no such frame, and this returns at once.
+      await page.waitForFunction(() => !document.querySelector('[data-guard="waiting"]'), null, { timeout: 10000 }).catch(() => {});
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(300);
       out = await look(page);
     } catch (e) {

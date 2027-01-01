@@ -49,7 +49,7 @@ export function Frame({ id, label, width, height, children }: FrameProps) {
     </div>
   );
 
-  if (solo) return inner;
+  if (solo) return solo === id ? inner : null;
 
   const scale = available ? Math.min(1, available / width) : 1;
   return (

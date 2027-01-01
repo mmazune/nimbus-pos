@@ -2,7 +2,13 @@ import { LANES, byCooking, type Lane } from "@/lib/late";
 import { useBox } from "@/lib/use-box";
 import { en } from "@/words/en";
 
+import type { OperationalIconName } from "@/components/pos-shell/role-icons";
+
+import { KitIcon } from "../KitIcon";
 import { StageTicket, type StageTicketProps } from "./StageTicket";
+
+/** The drawing's lane marks (kitchen.js GR_): again, alert, later, dots, bell. */
+const LANE_ICON: Record<Lane, OperationalIconName> = { first: "refresh", late: "warning", soon: "time", wait: "more", new: "alerts" };
 
 /**
  * S0 part 4: the board with lanes (drawing board.js `board`, kitchen.js `lanes`). One lane for each way a
@@ -88,14 +94,16 @@ export function StageBoard({ tickets, mode = "screen", largePerColumn = 1, small
         return (
           <section key={l.key} data-lane={l.key} aria-label={`${en.ticket.lanes[l.key]}, ${l.list.length}`} className="flex min-h-0 min-w-0 flex-col gap-kit-8" style={{ gridColumn: `span ${c}` }}>
             <h3
+              data-kit-part="lane-head"
               className={[
-                "flex flex-none items-center gap-kit-8 rounded-kit-stage-lane px-kit-10",
-                wall ? "h-kit-stage-wall-lane-head text-kit-stage-wall-lane" : "h-kit-stage-lane-head text-kit-stage-head",
+                "flex flex-none items-center",
+                wall ? "h-kit-stage-wall-lane-head gap-kit-6 rounded-kit-stage-wall-lane pl-kit-7 pr-kit-6" : "h-kit-stage-lane-head gap-kit-8 rounded-kit-stage-lane px-kit-9",
                 HEAD[l.key],
               ].join(" ")}
             >
-              <b className="whitespace-nowrap">{en.ticket.lanes[l.key]}</b>
-              <span className={["ml-auto rounded-kit-stage-count px-kit-7 tabular-nums", wall ? "text-kit-stage-wall-count" : ""].join(" ")}>{l.list.length}</span>
+              <KitIcon name={LANE_ICON[l.key]} size="inButton" />
+              <b className={["whitespace-nowrap", wall ? "text-kit-stage-wall-lane" : "text-kit-stage-lane"].join(" ")}>{en.ticket.lanes[l.key]}</b>
+              <span className={["ml-auto tabular-nums", wall ? "rounded-kit-stage-wall-count bg-kit-stage-wall-count px-kit-5 text-kit-stage-wall-count" : "rounded-kit-stage-count bg-kit-stage-count px-kit-7 text-kit-stage-lane-count"].join(" ")}>{l.list.length}</span>
             </h3>
             <div className="grid min-h-0 flex-1 gap-kit-12" style={{ gridTemplateColumns: `repeat(${c}, minmax(0, 1fr))` }}>
               {columns.map((col, ci) => {

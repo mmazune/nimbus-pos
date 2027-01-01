@@ -45,6 +45,7 @@ export function Field({ label, value, placeholder, onChange, size = "touch", inp
         </span>
       ) : null}
       <input
+        data-kit-part="field"
         id={id}
         name={name}
         type={type}

@@ -1,3 +1,4 @@
+import { useBox } from "@/lib/use-box";
 import { en } from "@/words/en";
 
 import { KitIcon } from "../KitIcon";
@@ -35,7 +36,26 @@ export type StageWallProps = {
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "enter"] as const;
 
-export function StageWall({ place, clock, alive = true, tickets, ready, served, typed, says, tone = "plain", onKey, chosenId, toMake, soldOut = [], onlyLeft = [] }: StageWallProps) {
+/**
+ * The drawing lays a wall out for a 1280 x 720 television and zooms that layout to the screen it
+ * stands on (index.html, the kwall device). The kit does the same: its sizes are the drawing's at
+ * 1280, and the whole wall is zoomed to its own box, so a 1920 x 1080 screen shows it at 1.5.
+ */
+const WALL_BASE = { width: 1280, height: 720 };
+
+export function StageWall(props: StageWallProps) {
+  const [ref, box] = useBox<HTMLDivElement>();
+  const z = box.width && box.height ? Math.min(box.width / WALL_BASE.width, box.height / WALL_BASE.height) : 1;
+  return (
+    <div ref={ref} className="h-full min-h-0 overflow-hidden bg-kit-stage-wall">
+      <div style={box.width ? { zoom: z, width: box.width / z, height: box.height / z } : { height: "100%" }}>
+        <WallLayout {...props} />
+      </div>
+    </div>
+  );
+}
+
+function WallLayout({ place, clock, alive = true, tickets, ready, served, typed, says, tone = "plain", onKey, chosenId, toMake, soldOut = [], onlyLeft = [] }: StageWallProps) {
   return (
     <div data-kit-part="stage-wall" className="flex h-full min-h-0 flex-col bg-kit-stage-wall font-kit text-kit-stage-ink">
       <div className="grid min-h-0 flex-1 grid-cols-kit-wall">
@@ -94,6 +114,7 @@ export function StageWall({ place, clock, alive = true, tickets, ready, served, 
                 <button
                   key={k}
                   type="button"
+                  data-kit-part="pad-key"
                   onClick={() => onKey?.(k)}
                   aria-label={k === "clear" ? en.wall.clear : k === "enter" ? en.wall.enterReady : k}
                   className={[

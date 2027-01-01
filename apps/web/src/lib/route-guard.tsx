@@ -1,5 +1,8 @@
 import { useRouter } from "next/router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { FrameState } from "@/components/kit/frame/FrameState";
+import { en } from "@/words/en";
 
 import { ACCOUNTING_LANDING } from "@/lib/accounting/routes";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -93,9 +96,21 @@ export function isOpen(path: string) {
   return OPEN.some((r) => r.test(path));
 }
 
-/** The quiet frame a page shows until it is let in: the stage ground, nothing of the page. */
+/**
+ * The quiet frame a page shows until it is let in: the ground and, after 300 ms in the browser, the
+ * loading part with its words (the built file holds only the ground: nothing of any page).
+ */
 function Quiet() {
-  return <main aria-busy="true" data-guard="waiting" className="min-h-dvh bg-kit-canvas" />;
+  const [said, setSaid] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSaid(true), 300);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <main aria-busy="true" data-guard="waiting" className="flex min-h-dvh items-center justify-center bg-kit-canvas p-kit-24 font-kit">
+      {said ? <FrameState kind="loading" title={en.state.opening} /> : null}
+    </main>
+  );
 }
 
 export function RouteGuard({ children }: { children: ReactNode }) {

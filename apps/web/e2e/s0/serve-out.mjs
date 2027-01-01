@@ -11,6 +11,7 @@
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
+import { createGzip } from "node:zlib";
 
 const root = resolve(process.argv[2] ?? "out");
 const port = Number(process.argv[3] ?? 4300);
@@ -49,9 +50,15 @@ createServer((req, res) => {
     res.writeHead(404).end();
     return;
   }
+  const type = TYPES[extname(hit)] ?? "application/octet-stream";
+  // Text goes gzipped when the browser says it takes it, as every static host (and next start) does.
+  const zip = /^(text\/|application\/(json|manifest)|image\/svg)/.test(type) && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "");
   res.writeHead(found ? 200 : 404, {
-    "content-type": TYPES[extname(hit)] ?? "application/octet-stream",
+    "content-type": type,
     "cache-control": hit.includes("/_next/static/") ? "public, max-age=31536000, immutable" : "no-cache",
+    vary: "accept-encoding",
+    ...(zip ? { "content-encoding": "gzip" } : {}),
   });
-  createReadStream(hit).pipe(res);
+  const body = createReadStream(hit);
+  (zip ? body.pipe(createGzip()) : body).pipe(res);
 }).listen(port, "127.0.0.1", () => console.log(`serve-out: ${root} on http://localhost:${port}`));

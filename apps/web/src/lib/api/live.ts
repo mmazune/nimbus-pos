@@ -4,6 +4,9 @@
  * clock. Today both ask again on a timer, exactly as the screens did before (the same intervals, the
  * same "not in the background"). Later the inside may listen instead (a stream, a socket, a queue on
  * the machine for T18A and T18B) without opening a screen: change `live` and `useEvery`, nothing else.
+ * How (S0-D17): `live(ms)` keeps its signature; a listening inside returns `refetchInterval: false`
+ * and calls queryClient.invalidateQueries for the query's key when the stream says it changed, with
+ * the timer kept as the fallback while the stream is down.
  * `pnpm check:ui` fails on `refetchInterval` or `setInterval` anywhere outside this file.
  */
 import { useEffect, useRef } from "react";

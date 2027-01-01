@@ -30,8 +30,10 @@ case "${1:-}" in
   rebuild)
     stop
     cd "$web"
-    NEXT_PUBLIC_KIT_GALLERY=1 NEXT_PUBLIC_API_BASE_URL="http://localhost:$ap" corepack pnpm@8.15.0 exec next build > "$state/build.log" 2>&1 \
+    # S0 part 6: no API address is baked in; the small file beside the app says which API to ask.
+    NEXT_PUBLIC_KIT_GALLERY=1 corepack pnpm@8.15.0 exec next build > "$state/build.log" 2>&1 \
       || { tail -40 "$state/build.log" >&2; echo "web.sh: next build failed" >&2; exit 1; }
+    printf '{ "api": "http://localhost:%s" }\n' "$ap" > "$web/out/nimbus.json"
     # S0 part 6: the build is plain files in out/; a plain folder server (no Next.js) serves them.
     # The server leaves the caller's process group (setsid), so a loadmaster slot is not held by it.
     nohup perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' node "$web/e2e/s0/serve-out.mjs" "$web/out" "$wp" > "$state/start.log" 2>&1 &

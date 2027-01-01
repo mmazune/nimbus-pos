@@ -141,7 +141,7 @@ export function StageAdd({ word, density = "roomy", onPress }: { word: string; d
       ].join(" ")}
     >
       <KitIcon name="plus" />
-      <b>{word}</b>
+      <b className="font-kit-bold">{word}</b>
     </button>
   );
 }

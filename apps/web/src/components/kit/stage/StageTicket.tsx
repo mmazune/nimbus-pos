@@ -69,9 +69,10 @@ export function StageTicket({ name, lane, waited, who, dishes, warnings = [], si
       ].join(" ")}
     >
       <div
+        data-kit-part="ticket-head"
         className={[
-          "flex items-center gap-kit-8",
-          small ? "min-h-kit-stage-ticket-head-sm px-kit-9" : wall ? "min-h-kit-stage-wall-head px-kit-12 pb-kit-10 pt-kit-3" : "min-h-kit-stage-ticket-head px-kit-12 pb-kit-10 pt-kit-8",
+          "flex items-center",
+          small ? "min-h-kit-stage-ticket-head-sm gap-kit-8 px-kit-9" : wall ? "min-h-kit-stage-wall-head gap-kit-8 px-kit-10 pb-kit-10 pt-kit-2" : "min-h-kit-stage-ticket-head gap-kit-6 px-kit-12 pb-kit-12 pt-kit-4",
           HEAD[lane],
         ].join(" ")}
       >

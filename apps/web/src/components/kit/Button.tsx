@@ -43,10 +43,12 @@ export function Button({ tone, size = "touch", icon, fill = false, disabled, onC
       disabled={disabled}
       onClick={onClick}
       data-action={action}
+      data-tone={tone}
+      data-size={size}
       className={[
-        "inline-flex items-center justify-center gap-kit-8 rounded-kit-control whitespace-nowrap text-center text-kit-button font-kit",
-        size === "touch" ? "h-kit-button" : "h-kit-button-sm",
-        plain ? "px-kit-12" : "px-kit-20",
+        "inline-flex items-center justify-center gap-kit-8 whitespace-nowrap text-center font-kit",
+        size === "touch" ? "h-kit-button rounded-kit-button text-kit-button" : "h-kit-button-sm rounded-kit-button-sm text-kit-button-sm",
+        plain ? "px-kit-12" : size === "touch" ? "px-kit-20" : "px-kit-14",
         fill ? "flex-1 min-w-kit-0" : "flex-none",
         disabled
           ? plain

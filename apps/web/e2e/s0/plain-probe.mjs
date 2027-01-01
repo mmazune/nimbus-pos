@@ -1,7 +1,7 @@
 // S0 part 6, Done-when 5 and the flash half of 6. Run inside the browser stack, after web.sh rebuild
 // (which builds out/ and serves it with the plain folder server e2e/s0/serve-out.mjs):
 //   loadmaster run browser-probe -- e2e/s0/plain-probe.mjs
-// Writes reports/proof/S0/plain-open.txt and reports/proof/S0/no-flash.txt. Prints no password.
+// Writes reports/proof/S0/plain-open.txt. Prints no password.
 //
 //  A. The built files: every page that is not open (sign-in, lock, kit) is, as a file, only the quiet
 //     frame: no menu, no part, no words of the page.
@@ -9,9 +9,10 @@
 //  C. A person signs in through the page (email and password) and the floor shows.
 //  D. The small file beside the app is changed to another API address: the app asks that address.
 //     The machine's own setting (nimbus.api) wins over the file. The file is put back.
-//  E. Slowed line (150 ms, 400 kbit/s): a waiter opens a manager page, a signed-out person opens the
-//     floor, a waiter opens the floor. Every frame is watched; a frame that shows the page to the wrong
-//     person (its menu or its parts) is a flash.
+//  E. Slowed line (150 ms, 400 kbit/s), one page per kind of shell: its rightful person first (the
+//     control: the page's signature, its heading or its menu words, is seen), then another role and
+//     nobody. Every frame is watched; a frame of theirs with the page's signature is a flash.
+//  F. A page made per id (a branch) opened straight from its address: the 404.html hand-off.
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, relative } from "node:path";
@@ -112,7 +113,8 @@ async function signIn(p) {
   const res = await fetch(`${API}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: p.email, password: p.password }) });
   return res.json();
 }
-async function watch(label, tokens, address, forbidden) {
+// What a page looks like when its rightful person has it: its menu words and its first heading.
+async function frames(tokens, address) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await ctx.addInitScript(([a, r, b]) => {
     if (a) { localStorage.setItem("nimbus.accessToken", a); if (r) localStorage.setItem("nimbus.refreshToken", r); }
@@ -121,9 +123,11 @@ async function watch(label, tokens, address, forbidden) {
     window.__s0frames = frames;
     const look = () => {
       const t = (document.body?.innerText || "").replace(/\s+/g, " ").trim().slice(0, 200);
-      const nav = [...document.querySelectorAll("nav a, nav button")].map((e) => e.textContent.trim()).filter(Boolean).slice(0, 8).join("|");
-      const k = `${location.pathname}#${nav}#${t.slice(0, 80)}`;
-      if (frames[frames.length - 1]?.k !== k) frames.push({ k, at: Math.round(performance.now()), path: location.pathname, nav, t, quiet: Boolean(document.querySelector('[data-guard="waiting"]')) });
+      const vis = (e) => e.getClientRects().length > 0;
+      const nav = [...document.querySelectorAll("nav a, nav button, [role=navigation] a, [role=navigation] button, header a, [role=tablist] button")].filter(vis).map((e) => e.textContent.trim()).filter(Boolean).slice(0, 12).join("|");
+      const h = ([...document.querySelectorAll("h1, h2")].find(vis)?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      const k = `${location.pathname}#${nav}#${h}#${t.slice(0, 80)}`;
+      if (frames[frames.length - 1]?.k !== k) frames.push({ k, at: Math.round(performance.now()), path: location.pathname, nav, h, t, quiet: Boolean(document.querySelector('[data-guard="waiting"]')) });
       requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
@@ -135,21 +139,58 @@ async function watch(label, tokens, address, forbidden) {
   await page.goto(WEB + address, { waitUntil: "load", timeout: 120000 });
   await page.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(1500);
-  const frames = await page.evaluate(() => window.__s0frames);
-  const flashes = frames.filter((f) => forbidden(f));
-  say(`E. ${label}: ${address} → ${frames.length} distinct frames; ends at ${frames.at(-1)?.path} "${frames.at(-1)?.t.slice(0, 70)}"`);
-  for (const f of frames.slice(0, 8)) say(`     ${String(f.at).padStart(6)} ms  ${f.quiet ? "quiet" : f.path}  ${f.nav ? `[${f.nav}] ` : ""}${f.t.slice(0, 70)}`);
-  check(flashes.length === 0, `${label}: no frame shows what this person may not see${flashes.length ? ` (${flashes.length}: ${flashes[0].t.slice(0, 60)})` : ""}`);
+  const got = await page.evaluate(() => window.__s0frames);
   await ctx.close();
+  return got;
 }
-const waiterTokens = await signIn(w);
-const MANAGER_WORDS = /\b(Staff|Stock|Settings|Approvals|Accounting)\b/;
-await watch("a waiter opens the manager's overview", waiterTokens, "/manager/overview", (f) => !f.quiet && MANAGER_WORDS.test(f.nav));
-await watch("nobody signed in opens the floor", null, "/waiter/floor", (f) => !f.quiet && /\/waiter/.test(f.path) && /table/i.test(f.t) && !/sign|return|restor/i.test(f.t));
-await watch("a waiter opens the floor", waiterTokens, "/waiter/floor", (f) => !f.quiet && f.path !== "/waiter/floor" && /password|quick pin/i.test(f.t));
+const show = (f) => `     ${String(f.at).padStart(6)} ms  ${f.quiet ? "quiet" : f.path}  ${f.h ? `"${f.h}" ` : ""}${f.nav ? `[${f.nav.slice(0, 60)}] ` : ""}${f.quiet ? "" : f.t.slice(0, 50)}`;
+// The page's own look, as its rightful person sees it at the end: its heading and its menu words.
+const signature = (f) => ({ h: f.h, nav: new Set(f.nav.split("|").filter(Boolean)) });
+const shows = (sig, f) => {
+  if (f.quiet) return false;
+  const shared = f.nav.split("|").filter((w) => sig.nav.has(w)).length;
+  return (sig.h && f.h === sig.h) || (sig.nav.size >= 3 && shared >= 3);
+};
+// One page per kind of shell. The rightful person first (the control: the signature must be seen),
+// then somebody else, and nobody; no frame of theirs may carry the page's signature.
+const FAMILIES = [
+  ["the manager's overview", "/manager/overview", "manager1", ["waiter1"]],
+  ["the owner's today", "/owner/today", "owner1", ["waiter1"]],
+  ["the cashier's floor", "/cashier/floor", "cashier1", ["chef1"]],
+  ["the kitchen's tickets", "/kitchen", "chef1", ["waiter1"]],
+  ["the store's requests", "/store/requests", "store1", ["waiter1"]],
+  ["the supervisor's floor", "/supervisor/floor", "supervisor1", ["waiter1"]],
+  ["the waiter's floor", "/waiter/floor", "waiter1", ["chef1"]],
+];
+const tokensOf = new Map();
+const tok = async (who) => { if (!tokensOf.has(who)) tokensOf.set(who, await signIn(people.get(who))); return tokensOf.get(who); };
+for (const [what, address, rightful, others] of FAMILIES) {
+  const own = await frames(await tok(rightful), address);
+  const end = own.at(-1);
+  const sig = signature(end);
+  say(`E. ${what}, ${address}, as ${rightful} over the slow line: ${own.length} frames, ends "${end.h}" [${end.nav.slice(0, 70)}]`);
+  for (const f of own.slice(0, 5)) say(show(f));
+  check(!end.quiet && shows(sig, end) && (sig.h || sig.nav.size >= 3), `control: ${rightful} sees ${address}, and its signature is seen (${sig.h ? "heading" : ""}${sig.nav.size >= 3 ? ` ${sig.nav.size} menu words` : ""})`);
+  for (const who of [...others, null]) {
+    const fr = await frames(who ? await tok(who) : null, address);
+    const flashes = fr.filter((f) => shows(sig, f));
+    say(`E. ${what} as ${who ?? "nobody signed in"}: ${fr.length} frames, ends at ${fr.at(-1)?.path} "${fr.at(-1)?.h || fr.at(-1)?.t.slice(0, 50)}"`);
+    for (const f of fr.slice(0, 5)) say(show(f));
+    check(flashes.length === 0, `${who ?? "nobody"} on ${address}: no frame shows the page${flashes.length ? ` (${flashes.length} did: ${show(flashes[0]).trim()})` : ""}`);
+  }
+}
+
+// F. a page made per id, opened straight from its address (the 404.html hand-off), by its person
+{
+  const address = `/owner/branches/${BRANCH}`;
+  const fr = await frames(await tok("owner1"), address);
+  const end = fr.at(-1);
+  say(`F. ${address} opened straight as owner1: ends at ${end.path} "${end.h}"`);
+  for (const f of fr.slice(0, 6)) say(show(f));
+  check(end.path === address && !end.quiet && !/There is no page here/.test(end.t) && Boolean(end.h), "a page made per id opens from its own address, keeping it");
+}
 await browser.close();
 
 say(`plain-probe: ${bad ? `RED, ${bad} failed` : "green"}`);
-writeFileSync(join(proof, "plain-open.txt"), lines.filter((l) => !/^(E\.| {5})/.test(l) || false).join("\n") + "\n");
-writeFileSync(join(proof, "no-flash.txt"), lines.filter((l) => /^(E\.| {5})|no frame/.test(l)).join("\n") + "\n");
+writeFileSync(join(proof, "plain-open.txt"), lines.join("\n") + "\n");
 process.exit(bad ? 1 : 0);

@@ -70,7 +70,7 @@ function Parts({ width }: { width: number }) {
         <Field label="Phone" placeholder="+256 700 000 123" required hint="Only for the receipt" size={width < 600 ? "touch" : "laptop"} />
         <Field label="Amount" value="UGX 1,234,567,890" error="More than the bill" size={width < 600 ? "touch" : "laptop"} />
       </div>
-      <div className="grid grid-cols-kit-two gap-kit-8 rounded-kit-card bg-kit-card p-kit-16 shadow-kit-raised" data-kit-part="buttons">
+      <div className="flex flex-wrap items-start gap-kit-8 rounded-kit-card bg-kit-card p-kit-16 shadow-kit-raised" data-kit-part="buttons">
         {(["touch", "laptop"] as const).flatMap((size) =>
           (["filled", "tonal", "text", "danger"] as const).map((tone) => (
             <Button key={`${size}-${tone}`} tone={tone} size={size}>
