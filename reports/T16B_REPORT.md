@@ -63,16 +63,20 @@ D1 to D10 are in the read-back (stations as records beside the enum; the state c
 - **D24.** The TABLE price of a dish is written onto the button's own price (`menu_items.price`, the serving's price), so every reader of before sees the live price.
 - **D25.** There is no owner price key: the owner's yes is hers by her job role OWNER (rule 5: the manager holds every key but pay, so a key would have reached him). `pos:menu:price:owner` was removed from the planned list.
 - **D26.** Goods nobody ordered are taken in marked `notOrdered`; a second name by PIN, or later by someone who may answer approvals (never the one who took them in); STOCK_SECOND_NAME stands until then.
-- **D27.** The demo venue sells its ten best sellers by recipe with a cost per base unit. What they are made from gets a first count on the Main store: enough for 50 servings of its biggest use, 25 OPENING moves, each shelf equal to its moves. The rest of its menu and its stock stay as before.
-  - **The ten**, by units sold in the demo evening: House lager 7, Draught lager 4 and Sparkling water 4, then seven of the 27 dishes sold twice that have a recipe: Negroni, Cola, Chocolate lava cake, Mojito, Goat curry with chapati, Cappuccino and Crème caramel (`demo_best_sellers.md`).
-  - **Left out: Marinated olives (3 sold).** The T10 suite "writes from the screens reach the server" takes this dish off and puts it back. Once it is tracked, the screen shows no "Back on the menu" button. The API's answers for it agree with each other (`olives_probe.txt`), so this is handed to S0.
-  - **Left out: the Beef burger (2 sold).** T8 "Twelve buns short" and T10 journey 5 count its buns and mince.
-  - **How the older suites decided it.** The same suites with nothing tracked ran 137 of 137 (`browser/bisect/`, and `browser/ctl-D.txt` on the final build). Every red in the tries came from the demo data:
-    - shelves at 0: the ten read LOW;
-    - the burger's count: buns and mince;
-    - the olives tracked: red in three runs with three lists (`browser/try10-D.txt`, `browser/probe-D.txt`).
+- **D27.** The demo venue sells its ten best sellers by recipe with a cost per base unit. What they are made from gets a first count on the Main store: enough for 50 servings of its biggest use, 24 OPENING moves, each shelf equal to its moves. The rest of its menu and its stock stay as before.
+  - **The ten**, by units sold in the demo evening: House lager 7, Draught lager 4, Sparkling water 4 and Marinated olives 3. Then six of the 27 dishes sold twice that have a recipe: Cola, Chocolate lava cake, Mojito, Goat curry with chapati, Cappuccino and Crème caramel (`demo_best_sellers.md`).
+  - **Left out: the Beef burger (2 sold).** With it in, T8 "Twelve buns short" and T10 journey 5 went red, because they count its buns and mince. Without it they are green.
+  - **Shelves at 0 were tried first.** The ten then read LOW before any sale, so the first count stays.
 - **D28.** More than the limit thrown away takes two names, a supervisor's own waste too (before T16B she needed no one). `t6-stock` was changed for this (rule 23, below).
 - **D29.** A one-night price never waits for the owner: it is the manager's, for tonight only.
+- **D30. One older browser test goes red while the demo tracks dishes; it is handed to S0, and the browser is reported as 136 of 137, not 137 of 137.**
+  - **The test:** T10 `screens.proof.ts:123` "writes from the screens reach the server". It takes Marinated olives off from the screen; the API then lists them under `/availability/unavailable`, which the test checks. The test then waits 20 s for a "Back on the menu" button that does not come.
+  - **Green with nothing tracked:** the whole browser run, 137 of 137 (`browser/bisect/`), and part D on the final build (`browser/ctl-D.txt`).
+  - **Red with something tracked, in four runs with four lists** (`browser/try10-D.txt`, `browser/probe-D.txt`, `browser/probe2-D.txt`, `browser/negroni-D.txt`). It stayed red even with the olives themselves untracked. The only pass with dishes tracked was a run in which the two journeys before it never ran, because journey 5 had failed.
+  - **The API side was checked:** the olives' answers agree with each other before, after and once back. That holds in the AVAILABLE state and in the LOW state: workspace, `/availability`, `/availability?since`, `/unavailable` and `/availability/stock` (`olives_probe.txt`).
+  - **What comes before it:** journey 6 closes a FULL count that writes 150 COUNT_ADJUST moves. No shelf of the ten reaches 0 there.
+  - **One gap in older code:** `/availability?since` leaves out the stock block, so after "back on" it reads AVAILABLE/MANUAL where the full read says LOW/STOCK. This code has no change since the base, so it is listed for S0 and not changed here.
+  - **Why it stays:** prompt line 79 asks for the ten tracked with a true cost, and `apps/web` is S0's and was not opened, not even the test.
 
 ## Outside tests changed (rule 23)
 

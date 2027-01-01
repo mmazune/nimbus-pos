@@ -1,4 +1,8 @@
-Marinated olives on nimbus_event_t16b_d27e, a manager takes them off (POST /api/menu/items/:id/sold-out), the menu's answers before and after:
+# Marinated olives, taken off and put back by a manager through the API, on two demo copies
+
+## 1. Everything AVAILABLE (nimbus_event_t16b_d27e, the olives tracked, 45 servings)
+
+```
 before /api/menu/workspace | {"status": 200, "size": 211616, "rows": [{"id": "cmydhisys00g1wjwdyy38wl9o", "name": "Marinated olives", "description": null, "initials": "mo", "section": "FOOD", "groupId": "cmydhisk70083wjwd6vqf5wau", "subgroupId": "cmydhiskf0085wjwdpeeqdt0j", "itemType": "FOOD", "station": "COLD_KITCHEN", "price": "12000", "offer": null, "tax": {"id": "cmydhiwjm02e8wjwd8g03whve", "name": "VAT 18 %", "rate": "18"}, "servings": [], "choiceGroups": [], "availability": {"state": "AVAILABLE", "left": null, "lowAt"
 before /api/menu/availability | {"status": 200, "size": 2427, "rows": [{"menuItemId": "cmydhisys00g1wjwdyy38wl9o", "availability": {"state": "AVAILABLE", "left": null, "lowAt": 5, "source": null, "since": null, "byUserId": null, "stock": {"left": 45, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
 before /api/menu/availability/unavailable | {"status": 200, "size": 12, "rows": []}
@@ -8,6 +12,46 @@ after /api/menu/workspace | {"status": 200, "size": 211664, "rows": [{"id": "cmy
 after /api/menu/availability | {"status": 200, "size": 2475, "rows": [{"menuItemId": "cmydhisys00g1wjwdyy38wl9o", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T22:38:27.571Z", "byUserId": "cmydkqolm0015wu4z388f415t", "stock": {"left": 45, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
 after /api/menu/availability/unavailable | {"status": 200, "size": 255, "rows": [{"menuItemId": "cmydhisys00g1wjwdyy38wl9o", "name": "Marinated olives", "station": "COLD_KITCHEN", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T22:38:27.571Z", "byUserId": "cmydkqolm0015wu4z388f415t"}}]}
 after /api/menu/availability/stock | {"status": 200, "size": 2850, "rows": [{"menuItemId": "cmydhisys00g1wjwdyy38wl9o", "name": "Marinated olives", "station": "COLD_KITCHEN", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T22:38:27.571Z", "byUserId": "cmydkqolm0015wu4z388f415t", "stock": {"left": 45, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
+```
 
-The watcher during the T10 run (probe-D.txt):
+## 2. The ten LOW (nimbus_event_t16b_d27c, the ten's shelves cut to 1/25 by SQL on the copy, about 2 servings)
+
+```
+before /api/menu/workspace | {"status": 200, "ms": 252, "rows": [{"id": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "description": null, "initials": "mo", "section": "FOOD", "groupId": "cmydfcq0w0083atwtpivaxprm", "subgroupId": "cmydfcq100085atwtaof08u8j", "itemType": "FOOD", "station": "COLD_KITCHEN", "price": "12000", "offer": null, "tax": {"id": "cmydfcrqf02e7atwteuwqghfb", "name": "VAT 18 %", "rate": "18"}, "servings": [], "choiceGroups": [], "availability": {"state": "LOW", "left": 2, "lowAt": 5, "source":
+before /api/menu/availability | {"status": 200, "ms": 166, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "availability": {"state": "LOW", "left": 2, "lowAt": 5, "source": "STOCK", "since": null, "byUserId": null, "stock": {"left": 2, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
+before /api/menu/availability?since=SINCE | {"status": 200, "ms": 21, "rows": []}
+before /api/menu/availability/unavailable | {"status": 200, "ms": 14, "rows": []}
+before /api/menu/availability/stock | {"status": 200, "ms": 108, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "station": "COLD_KITCHEN", "availability": {"state": "LOW", "left": 2, "lowAt": 5, "source": "STOCK", "since": null, "byUserId": null, "stock": {"left": 2, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
+sold-out | {"status": 200, "body": {"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T23:48:47.123Z", "byUserId": "cmydn94bu0015se5ho5szrjks"}}}
+after /api/menu/workspace | {"status": 200, "ms": 176, "rows": [{"id": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "description": null, "initials": "mo", "section": "FOOD", "groupId": "cmydfcq0w0083atwtpivaxprm", "subgroupId": "cmydfcq100085atwtaof08u8j", "itemType": "FOOD", "station": "COLD_KITCHEN", "price": "12000", "offer": null, "tax": {"id": "cmydfcrqf02e7atwteuwqghfb", "name": "VAT 18 %", "rate": "18"}, "servings": [], "choiceGroups": [], "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "
+after /api/menu/availability | {"status": 200, "ms": 161, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T23:48:47.123Z", "byUserId": "cmydn94bu0015se5ho5szrjks", "stock": {"left": 2, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
+after /api/menu/availability?since=SINCE | {"status": 200, "ms": 17, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T23:48:47.123Z", "byUserId": "cmydn94bu0015se5ho5szrjks"}}]}
+after /api/menu/availability/unavailable | {"status": 200, "ms": 11, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "station": "COLD_KITCHEN", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T23:48:47.123Z", "byUserId": "cmydn94bu0015se5ho5szrjks"}}]}
+after /api/menu/availability/stock | {"status": 200, "ms": 92, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "station": "COLD_KITCHEN", "availability": {"state": "SOLD_OUT", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T23:48:47.123Z", "byUserId": "cmydn94bu0015se5ho5szrjks", "stock": {"left": 2, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
+available | {"status": 200, "body": {"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "availability": {"state": "AVAILABLE", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T23:48:47.604Z", "byUserId": "cmydn94bu0015se5ho5szrjks"}}}
+back /api/menu/workspace | {"status": 200, "ms": 138, "rows": [{"id": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "description": null, "initials": "mo", "section": "FOOD", "groupId": "cmydfcq0w0083atwtpivaxprm", "subgroupId": "cmydfcq100085atwtaof08u8j", "itemType": "FOOD", "station": "COLD_KITCHEN", "price": "12000", "offer": null, "tax": {"id": "cmydfcrqf02e7atwteuwqghfb", "name": "VAT 18 %", "rate": "18"}, "servings": [], "choiceGroups": [], "availability": {"state": "LOW", "left": 2, "lowAt": 5, "source":
+back /api/menu/availability | {"status": 200, "ms": 127, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "availability": {"state": "LOW", "left": 2, "lowAt": 5, "source": "STOCK", "since": "2027-01-01T23:48:47.604Z", "byUserId": "cmydn94bu0015se5ho5szrjks", "stock": {"left": 2, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
+back /api/menu/availability?since=SINCE | {"status": 200, "ms": 12, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "availability": {"state": "AVAILABLE", "left": null, "lowAt": 5, "source": "MANUAL", "since": "2027-01-01T23:48:47.604Z", "byUserId": "cmydn94bu0015se5ho5szrjks"}}]}
+back /api/menu/availability/unavailable | {"status": 200, "ms": 11, "rows": []}
+back /api/menu/availability/stock | {"status": 200, "ms": 92, "rows": [{"menuItemId": "cmydfcqb500g1atwt5zq51oyu", "name": "Marinated olives", "station": "COLD_KITCHEN", "availability": {"state": "LOW", "left": 2, "lowAt": 5, "source": "STOCK", "since": "2027-01-01T23:48:47.604Z", "byUserId": "cmydn94bu0015se5ho5szrjks", "stock": {"left": 2, "mode": "WARN", "lowServings": 5, "overriddenToday": false, "checkStock": false}}}]}
+```
+
+## 3. What T10 part D does to the stock before the proof test (a watcher on the stack database, probe2-D.txt)
+
+```
+02:39:11 nimbus_event_t16b_e6b39edc counts=- moves=- tenAtZero=0 manual=-
+02:39:45 nimbus_event_t16b_e6b39edc counts=- moves=OPENING:24 tenAtZero=0 manual=-
+02:41:36 nimbus_event_t16b_e6b39edc counts=- moves=RECEIVE:1,OPENING:25 tenAtZero=0 manual=-
+02:41:48 nimbus_event_t16b_e6b39edc counts=FULL:OPEN moves=RECEIVE:1,OPENING:25 tenAtZero=0 manual=-
+02:42:04 nimbus_event_t16b_e6b39edc counts=FULL:CLOSED moves=RECEIVE:1,COUNT_ADJUST:150,OPENING:25 tenAtZero=0 manual=-
+02:47:28 nimbus_event_t16b_e6b39edc counts=FULL:CLOSED moves=RECEIVE:1,COUNT_ADJUST:150,OPENING:25 tenAtZero=0 manual=Marinated olives:SOLD_OUT
+```
+
+## 4. The dish the proof test takes off (the first watcher, probe-D.txt and the final run)
+
+```
 01:36:49 nimbus_event_t16b_bad2f028|Marinated olives|SOLD_OUT|MANUAL||2027-01-01 22:36:48.833
+02:06:41 nimbus_event_t16b_d36986fc|Marinated olives|SOLD_OUT|MANUAL||2027-01-01 23:06:40.015
+02:09:47 nimbus_event_t16b_1ad111ca|Marinated olives|SOLD_OUT|MANUAL||2027-01-01 23:09:46.119
+02:09:50 nimbus_event_t16b_1ad111ca|Marinated olives|AVAILABLE|MANUAL||2027-01-01 23:09:49.431
+```
