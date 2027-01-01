@@ -32,7 +32,7 @@ Its routes are `measures`, `day-flags`, `trail` and `registers`. Every page that
 | `client-onboarding` | A new venue's set-up steps and invitations | `onboarding` |
 | `controlplane` | Feature flags, maintenance windows, training sessions, their audit | `flags`, `maintenance-windows`, `training` |
 | `dashboards` | Dashboard figures and the live figures stream | `dash`, `stream` |
-| `day-close` | Closing the business day, carrying tables over, walk-outs, the report book | `day-close`, `pos/orders`, `report-book` |
+| `day-close` | Closing the business day, carrying tables over, walk-outs, the report book. T21A: the day's life (open, closing, closed, signed; `common/day/day-here.ts` answers "which day is it here" for every writer), what is left (`common/day/what-is-left.ts`), the close by itself, by hand or forced, the papers handed in (DC, SR, DR, IN), late, back-dated and adjustment entries with report versions, the signature and opening again, the house reads of MTN, Airtel and the card machine | `day-close`, `days`, `handed-in`, `pos/orders`, `report-book` |
 | `device-registry` | Devices, printers and print routes | `devices` |
 | `discounts` | Discounts on a bill | `pos` |
 | `documents` | Stored files and the storage settings | `documents` |

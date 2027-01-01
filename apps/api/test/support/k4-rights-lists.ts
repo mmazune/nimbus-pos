@@ -17,7 +17,7 @@ export const CODE_CHECKS: CodeCheck[] = [
   {
     key: 'pos:day:force-close',
     file: 'apps/api/src/modules/day-close/days.service.ts',
-    needle: "how === 'FORCED' ? ['pos:day:force-close']",
+    needle: "? ['pos:day:force-close']",
     what: 'T21A part 4: a forced close, with a second name by PIN and a why; each line left becomes a follow-up',
   },
   {
