@@ -282,7 +282,8 @@ export async function dayHere(
     .filter((d) => (NOT_CLOSED as string[]).includes(d.status))
     .sort((a, b) => a.day.localeCompare(b.day));
   // An older night still open (its last drawer not counted): whoever was on it stays in it.
-  const holds = opened.length && opts.userId ? await nightHoldsHoursHere(tx, ctx.organizationId) : 4;
+  const holds =
+    opened.length && opts.userId ? await nightHoldsHoursHere(tx, ctx.organizationId) : 4;
   for (const d of opened) {
     if (d.day >= today) return ref(d);
     const cutOff = dayStartsAt(dayAfter(d.day), E);

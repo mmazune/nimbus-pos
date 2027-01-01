@@ -49,7 +49,10 @@ beforeAll(async () => {
 afterAll(async () => {
   clock.reset();
   fs.mkdirSync(PROOF, { recursive: true });
-  fs.writeFileSync(path.join(PROOF, `part0_seen_${process.env.T16B_LABEL ?? 'run'}.txt`), seen.join('\n') + '\n');
+  fs.writeFileSync(
+    path.join(PROOF, `part0_seen_${process.env.T16B_LABEL ?? 'run'}.txt`),
+    seen.join('\n') + '\n',
+  );
   if (w) {
     await w.prisma.orgSettings.update({
       where: { orgId: w.orgId },
@@ -70,7 +73,10 @@ const shiftOpen = async (v: Venue, p: P) =>
   ok(await http().post('/api/shifts/open').set(v.as(p.token)).send({}), [200, 201, 409]).body;
 const tillOpen = async (v: Venue, p: P, code: string, float = 50000) =>
   ok(
-    await http().post('/api/tills/open').set(v.as(p.token)).send({ tillCode: code, openingFloat: float }),
+    await http()
+      .post('/api/tills/open')
+      .set(v.as(p.token))
+      .send({ tillCode: code, openingFloat: float }),
     [200, 201],
   ).body;
 const pay = async (v: Venue, p: P, orderId: string, payments: Record<string, unknown>[]) =>
@@ -96,7 +102,13 @@ describe('0a: the night lets go', () => {
     const mercyTill = await tillOpen(v, mercy, `T16B-M-${w.run}`);
     // Samuel clocks in at the door and never clocks out.
     const emp = await w.prisma.employee.findFirstOrThrow({ where: { userId: samuel.userId } });
-    ok(await http().post('/api/hr/attendance/clock').set(v.as(samuel.token)).send({ employeeId: emp.id }), [200, 201]);
+    ok(
+      await http()
+        .post('/api/hr/attendance/clock')
+        .set(v.as(samuel.token))
+        .send({ employeeId: emp.id }),
+      [200, 201],
+    );
     at(SAT, '21:00');
     const sat = await orderWith(w, v, samuel, (await v.table('S1')).id, [[starter.id, 1]]);
     ok(await pay(v, mercy, sat.orderId, [{ method: 'CASH', amount: '12000.00' }]), [200]);
@@ -123,21 +135,32 @@ describe('0a: the night lets go', () => {
       await http()
         .post('/api/handed-in')
         .set(v.as(irene.token))
-        .send({ form: 'IN', answers: { kind: 'SUPPLIER', what: "The supplier's paper for the gas came today" } }),
+        .send({
+          form: 'IN',
+          answers: { kind: 'SUPPLIER', what: "The supplier's paper for the gas came today" },
+        }),
       [201],
     ).body;
-    note(`0a paper written Sunday by Irene (signed in since Friday): day ${paper.businessDay ?? paper.day}`);
+    note(
+      `0a paper written Sunday by Irene (signed in since Friday): day ${paper.businessDay ?? paper.day}`,
+    );
     expect(paper.businessDay ?? paper.day).toBe(SUN);
 
     // Saturday's list names the shift, the clock-in and the drawer; Saturday has not moved.
     const manager = await mk('Manager', 'Moses');
     const satDay = ok(await http().get(`/api/days/${SAT}`).set(v.as(manager.token)), [200]).body;
     const kinds = (satDay.left as { kind: string; personId: string | null }[]).map(
-      (l) => `${l.kind}:${l.personId === samuel.userId ? 'Samuel' : l.personId === mercy.userId ? 'Mercy' : '?'}`,
+      (l) =>
+        `${l.kind}:${l.personId === samuel.userId ? 'Samuel' : l.personId === mercy.userId ? 'Mercy' : '?'}`,
     );
     note(`0a Saturday's list: ${kinds.join(', ')}`);
     expect(kinds).toEqual(
-      expect.arrayContaining(['ON_SHIFT:Samuel', 'ON_SHIFT:Mercy', 'TILL_NOT_COUNTED:Mercy', 'ON_THE_CLOCK:Samuel']),
+      expect.arrayContaining([
+        'ON_SHIFT:Samuel',
+        'ON_SHIFT:Mercy',
+        'TILL_NOT_COUNTED:Mercy',
+        'ON_THE_CLOCK:Samuel',
+      ]),
     );
     const satPaidAfter = await w.prisma.payment.aggregate({
       where: { branchId: v.B, tradingDay: SAT },
@@ -145,12 +168,15 @@ describe('0a: the night lets go', () => {
     });
     expect(String(satPaidAfter._sum.amount)).toBe(String(satPaidBefore._sum.amount));
     // The sale was never refused, and the drawer's paper says how much of another day it holds.
-    const till = ok(await http().get(`/api/tills/${mercyTill.id}/summary`).set(v.as(manager.token)), [200]).body;
+    const till = ok(
+      await http().get(`/api/tills/${mercyTill.id}/summary`).set(v.as(manager.token)),
+      [200],
+    ).body;
     note(`0a Mercy's Saturday drawer: other days ${JSON.stringify(till.fromOtherDays ?? null)}`);
     expect(till.fromOtherDays).toEqual([{ day: SUN, cash: '64000.00' }]);
   });
 
-  it('seven days on which one person never closes her shift: each day\'s money is that day\'s own', async () => {
+  it("seven days on which one person never closes her shift: each day's money is that day's own", async () => {
     const start = '2027-02-01';
     const { v, P: mk } = await venue('0a week', start);
     const ruth = await mk('Cashier', 'Ruth');
@@ -165,7 +191,10 @@ describe('0a: the night lets go', () => {
       days.push(d);
       at(d, '12:00');
       const o = await orderWith(w, v, ruth, (await v.table(`W${i}`)).id, [[dish.id, i + 1]]);
-      ok(await pay(v, ruth, o.orderId, [{ method: 'CASH', amount: `${8000 * (i + 1)}.00` }]), [200]);
+      ok(
+        await pay(v, ruth, o.orderId, [{ method: 'CASH', amount: `${8000 * (i + 1)}.00` }]),
+        [200],
+      );
     }
     const byDay: string[] = [];
     for (let i = 0; i < 7; i++) {
@@ -196,10 +225,15 @@ describe("0b: late cash belongs to its own night's drawer", () => {
     ok(await pay(v, ivan, a.orderId, [{ method: 'CASH', amount: '64000.00' }]), [200]);
     at(SUN, '04:30');
     ok(
-      await http().post(`/api/tills/${satTill.id}/reconcile`).set(v.as(ivan.token)).send({ countedCash: 114000 }),
+      await http()
+        .post(`/api/tills/${satTill.id}/reconcile`)
+        .set(v.as(ivan.token))
+        .send({ countedCash: 114000 }),
       [200],
     );
-    const s = await w.prisma.shift.findFirstOrThrow({ where: { branchId: v.B, openedById: ivan.userId, status: 'OPEN' } });
+    const s = await w.prisma.shift.findFirstOrThrow({
+      where: { branchId: v.B, openedById: ivan.userId, status: 'OPEN' },
+    });
     ok(await http().post(`/api/shifts/${s.id}/close`).set(v.as(ivan.token)).send({}), [200, 201]);
     at(SUN, '04:50');
     ok(await http().post(`/api/days/${SAT}/close`).set(v.as(manager.token)).send({}), [200]);
@@ -224,11 +258,25 @@ describe("0b: late cash belongs to its own night's drawer", () => {
         }),
       [201],
     ).body;
-    ok(await http().post(`/api/days/entries/${late.id}/decide`).set(v.as(manager.token)).send({ yes: true }), [200]);
-    const today = ok(await http().get(`/api/tills/${sunTill.id}/summary`).set(v.as(manager.token)), [200]).body;
-    note(`0b Sunday's drawer should hold ${today.computedExpectedCash} after the late 64,000 of Saturday`);
+    ok(
+      await http()
+        .post(`/api/days/entries/${late.id}/decide`)
+        .set(v.as(manager.token))
+        .send({ yes: true }),
+      [200],
+    );
+    const today = ok(
+      await http().get(`/api/tills/${sunTill.id}/summary`).set(v.as(manager.token)),
+      [200],
+    ).body;
+    note(
+      `0b Sunday's drawer should hold ${today.computedExpectedCash} after the late 64,000 of Saturday`,
+    );
     expect(String(today.computedExpectedCash)).toBe('50000');
-    const night = ok(await http().get(`/api/tills/${satTill.id}/summary`).set(v.as(manager.token)), [200]).body;
+    const night = ok(
+      await http().get(`/api/tills/${satTill.id}/summary`).set(v.as(manager.token)),
+      [200],
+    ).body;
     note(`0b Saturday's drawer: late cash ${night.lateCash ?? null}`);
     expect(night.lateCash).toBe('64000.00');
   });
@@ -265,7 +313,9 @@ describe('0c: a bill a forced close left behind is paid at once', () => {
       .post(`/api/pos/orders/${t9.orderId}/items`)
       .set(v.as(waiter.token))
       .send({ menuItemId: extra.id, quantity: 1 });
-    note(`0c adding to the left bill: ${more.status} ${more.body.code} who=${JSON.stringify(more.body.whoCarries ?? null)}`);
+    note(
+      `0c adding to the left bill: ${more.status} ${more.body.code} who=${JSON.stringify(more.body.whoCarries ?? null)}`,
+    );
     expect(more.status).toBe(409);
     expect(more.body.code).toBe('CARRY_FIRST');
     expect(more.body.whoCarries).toEqual(expect.arrayContaining(['SUPERVISOR', 'MANAGER']));
@@ -316,13 +366,32 @@ describe('0d: late entries do their act on that day, in the act that lets them i
           reasonCode: 'WASTE_NOT_ENTERED',
           words: 'Two plates dropped at the grill',
           subjectType: 'Waste',
-          payload: { lines: [{ inventoryItemId: item.id, amount: 300, unit: 'g', reason: 'BURNT_DROPPED_OR_BROKEN' }] },
+          payload: {
+            lines: [
+              {
+                inventoryItemId: item.id,
+                amount: 300,
+                unit: 'g',
+                reason: 'BURNT_DROPPED_OR_BROKEN',
+              },
+            ],
+          },
         }),
       [201],
     ).body;
-    ok(await http().post(`/api/days/entries/${e.id}/decide`).set(v.as(manager.token)).send({ yes: true }), [200]);
-    const rows = await w.prisma.stockMovement.findMany({ where: { inventoryItemId: item.id, type: 'WASTE' } });
-    note(`0d back-dated waste let in: ${rows.length} stock rows, days ${rows.map((r) => r.businessDay).join(',')}`);
+    ok(
+      await http()
+        .post(`/api/days/entries/${e.id}/decide`)
+        .set(v.as(manager.token))
+        .send({ yes: true }),
+      [200],
+    );
+    const rows = await w.prisma.stockMovement.findMany({
+      where: { inventoryItemId: item.id, type: 'WASTE' },
+    });
+    note(
+      `0d back-dated waste let in: ${rows.length} stock rows, days ${rows.map((r) => r.businessDay).join(',')}`,
+    );
     expect(rows.map((r) => [r.amount, r.businessDay])).toEqual([[-300, SAT]]);
   });
 
@@ -339,18 +408,30 @@ describe('0d: late entries do their act on that day, in the act that lets them i
         }),
       [201],
     ).body;
-    ok(await http().post(`/api/days/entries/${e.id}/decide`).set(v.as(owner.token)).send({ yes: true }), [200]);
-    const rows = await w.prisma.stockMovement.findMany({ where: { inventoryItemId: item.id, type: 'COUNT_ADJUST' } });
-    note(`0d back-dated count let in: ${rows.map((r) => `${r.amount}@${r.businessDay}`).join(',')}`);
+    ok(
+      await http()
+        .post(`/api/days/entries/${e.id}/decide`)
+        .set(v.as(owner.token))
+        .send({ yes: true }),
+      [200],
+    );
+    const rows = await w.prisma.stockMovement.findMany({
+      where: { inventoryItemId: item.id, type: 'COUNT_ADJUST' },
+    });
+    note(
+      `0d back-dated count let in: ${rows.map((r) => `${r.amount}@${r.businessDay}`).join(',')}`,
+    );
     // The shelf held -300 g after the waste; counted 2,000 g: +2,300 on Saturday.
     expect(rows.map((r) => [r.amount, r.businessDay])).toEqual([[2300, SAT]]);
   });
 
   it('a wrong way of paying is not offered as an adjustment; a tip is a new row on that day', async () => {
-    const r = await http()
-      .post(`/api/days/${SAT}/adjustments`)
-      .set(v.as(manager.token))
-      .send({ reasonCode: 'METHOD_WRONG', words: 'Card, not cash', subjectType: 'Payment', payload: {} });
+    const r = await http().post(`/api/days/${SAT}/adjustments`).set(v.as(manager.token)).send({
+      reasonCode: 'METHOD_WRONG',
+      words: 'Card, not cash',
+      subjectType: 'Payment',
+      payload: {},
+    });
     note(`0d METHOD_WRONG: ${r.status} ${r.body.code}`);
     expect(r.status).toBe(409);
     expect(r.body.code).toBe('NOT_OFFERED');
@@ -375,10 +456,17 @@ describe('0d: late entries do their act on that day, in the act that lets them i
       [201],
     ).body;
     const days = w.app.get(DaysService);
-    const spy = jest.spyOn(days, 'newVersion').mockRejectedValueOnce(new Error('the version failed'));
-    const r = await http().post(`/api/days/entries/${e.id}/decide`).set(v.as(owner.token)).send({ yes: true });
+    const spy = jest
+      .spyOn(days, 'newVersion')
+      .mockRejectedValueOnce(new Error('the version failed'));
+    const r = await http()
+      .post(`/api/days/entries/${e.id}/decide`)
+      .set(v.as(owner.token))
+      .send({ yes: true });
     spy.mockRestore();
-    const orders = await w.prisma.order.count({ where: { branchId: v.B, items: { some: { menuItemId: dish.id } } } });
+    const orders = await w.prisma.order.count({
+      where: { branchId: v.B, items: { some: { menuItemId: dish.id } } },
+    });
     note(`0d version fails inside the yes: answer ${r.status}, bills written ${orders}`);
     expect(r.status).toBeGreaterThanOrEqual(500);
     expect(orders).toBe(0);
@@ -404,12 +492,15 @@ describe('0e: whoever stood beside it does not accept it', () => {
     );
     const dc = await w.prisma.handedIn.findFirstOrThrow({ where: { branchId: v.B, form: 'DC' } });
     expect(dc.withUserId).toBe(moses.userId);
-    const r = await http().post(`/api/handed-in/${dc.id}/accept`).set(v.as(moses.token)).send({ words: 'ok' });
+    const r = await http()
+      .post(`/api/handed-in/${dc.id}/accept`)
+      .set(v.as(moses.token))
+      .send({ words: 'ok' });
     note(`0e the one who stood beside the count accepts it: ${r.status} ${r.body.code ?? ''}`);
     expect(r.status).toBe(403);
   });
 
-  it("the second name of a forced close does not sign the day; reopening a signed day needs a second who may open or sign", async () => {
+  it('the second name of a forced close does not sign the day; reopening a signed day needs a second who may open or sign', async () => {
     const { v, P: mk } = await venue('0e sign', SAT);
     const m1 = await mk('Manager', 'Moses');
     const m2 = await mk('Manager', 'Ruth');
@@ -483,7 +574,8 @@ describe('0f: a paper opened and not answered still climbs', () => {
 
 // ── 0g. PINs ───────────────────────────────────────────────────────────────────────────────
 describe('0g: a PIN', () => {
-  const fresh = (n: number) => String(200000 + ((Date.now() * 11 + n * 7919) % 700000)).slice(0, 6) + '53';
+  const fresh = (n: number) =>
+    String(200000 + ((Date.now() * 11 + n * 7919) % 700000)).slice(0, 6) + '53';
   async function setPin(v: Venue, p: P, issuer: P, pin: string) {
     const s = await http()
       .post(`/api/auth/users/${p.userId}/issue-quick-pin`)
@@ -509,7 +601,10 @@ describe('0g: a PIN', () => {
     expect((await setPin(v, old, manager, digits)).status).toBe(200);
     // Peter leaves: his account and his place here are ended.
     await w.prisma.user.update({ where: { id: old.userId }, data: { isActive: false } });
-    await w.prisma.membership.updateMany({ where: { userId: old.userId }, data: { status: 'INACTIVE' } as any });
+    await w.prisma.membership.updateMany({
+      where: { userId: old.userId },
+      data: { status: 'INACTIVE' } as any,
+    });
     const r = await setPin(v, next, manager, digits);
     note(`0g a leaver's digits: ${r.status} ${r.body.code ?? ''}`);
     expect(r.status).toBe(200);
@@ -522,7 +617,9 @@ describe('0g: a PIN', () => {
     const managerA = await a.person('Manager', 'Moses');
     const ownerB = await bx.P('Owner', 'Esther');
     const grace = await a.person('Supervisor', 'Grace');
-    const sup = await w.prisma.role.findFirstOrThrow({ where: { name: 'Supervisor', orgId: null } });
+    const sup = await w.prisma.role.findFirstOrThrow({
+      where: { name: 'Supervisor', orgId: null },
+    });
     const m = await w.prisma.membership.create({
       data: { userId: grace.userId, organizationId: w.orgId, branchId: b.B, roleId: sup.id },
     });
@@ -554,12 +651,16 @@ describe('0g: a PIN', () => {
     expect(gracePin.status).toBe(200);
     expect((await setPin(b, brian, managerB, gracePin.digits)).status).toBe(200);
     // Then Grace starts working in the second house too; her next sign-in carries her PIN there.
-    const sup = await w.prisma.role.findFirstOrThrow({ where: { name: 'Supervisor', orgId: null } });
+    const sup = await w.prisma.role.findFirstOrThrow({
+      where: { name: 'Supervisor', orgId: null },
+    });
     await w.prisma.membership.create({
       data: { userId: grace.userId, organizationId: w.orgId, branchId: b.B, roleId: sup.id },
     });
     const r = await signIn(a, gracePin.digits);
-    note(`0g a PIN that clashes in the second house at sign-in: ${r.status} notCarried=${JSON.stringify(r.body.notCarried ?? null)}`);
+    note(
+      `0g a PIN that clashes in the second house at sign-in: ${r.status} notCarried=${JSON.stringify(r.body.notCarried ?? null)}`,
+    );
     expect(r.status).toBe(201);
     expect(r.body.notCarried).toEqual([expect.objectContaining({ branchId: b.B })]);
     const alert = await w.prisma.staffAlert.findFirst({
@@ -594,7 +695,9 @@ describe("0h: a refund's same day is the house's day", () => {
       [201],
     ).body;
     const refund = await w.prisma.refund.findUniqueOrThrow({ where: { id: r.id ?? r.refund?.id } });
-    note(`0h the supervisor's refund at 06:00 on Saturday's night: ${refund.status}, day ${refund.businessDay}`);
+    note(
+      `0h the supervisor's refund at 06:00 on Saturday's night: ${refund.status}, day ${refund.businessDay}`,
+    );
     expect(refund.status).toBe('COMPLETED');
     expect(refund.businessDay).toBe(SAT);
   });
@@ -609,9 +712,21 @@ describe("0i: stock stands on the bill's day, and the register reads the stored 
     const manager = await mk('Manager', 'Moses');
     const allan = await mk('Bartender', 'Allan');
     const beer = await w.prisma.inventoryItem.create({
-      data: { orgId: w.orgId, branchId: v.B, name: `Beer T16B ${w.run}`, unit: 'pc', stockKind: 'COUNT', costPerBase: 3 } as any,
+      data: {
+        orgId: w.orgId,
+        branchId: v.B,
+        name: `Beer T16B ${w.run}`,
+        unit: 'pc',
+        stockKind: 'COUNT',
+        costPerBase: 3,
+      } as any,
     });
-    const dish = await v.item('Beer', 6000, { soldAs: 'AS_BOUGHT', stockItemId: beer.id, station: 'BAR', itemType: 'DRINK' });
+    const dish = await v.item('Beer', 6000, {
+      soldAs: 'AS_BOUGHT',
+      stockItemId: beer.id,
+      station: 'BAR',
+      itemType: 'DRINK',
+    });
     at(SAT, '17:00');
     await shiftOpen(v, samuel);
     await shiftOpen(v, allan);
@@ -619,23 +734,36 @@ describe("0i: stock stands on the bill's day, and the register reads the stored 
     const o = await orderWith(w, v, samuel, (await v.table('I1')).id, [[dish.id, 1]], false);
     at(SUN, '05:10');
     await shiftOpen(v, keeper); // Sunday opens at the cut-off
-    const sunDay = await w.prisma.businessDay.findUnique({ where: { branchId_day: { branchId: v.B, day: SUN } } });
+    const sunDay = await w.prisma.businessDay.findUnique({
+      where: { branchId_day: { branchId: v.B, day: SUN } },
+    });
     expect(sunDay?.status).toBe('OPEN');
     at(SUN, '05:20');
-    ok(await http().post(`/api/pos/orders/${o.orderId}/send`).set(v.as(samuel.token)).send({}), [200, 201]);
-    const rows = await w.prisma.stockMovement.findMany({ where: { inventoryItemId: beer.id, type: 'SALE' } });
-    note(`0i stock of Saturday's bill sent at 05:20: days ${rows.map((r) => r.businessDay).join(',')}`);
+    ok(
+      await http().post(`/api/pos/orders/${o.orderId}/send`).set(v.as(samuel.token)).send({}),
+      [200, 201],
+    );
+    const rows = await w.prisma.stockMovement.findMany({
+      where: { inventoryItemId: beer.id, type: 'SALE' },
+    });
+    note(
+      `0i stock of Saturday's bill sent at 05:20: days ${rows.map((r) => r.businessDay).join(',')}`,
+    );
     expect(rows.map((r) => r.businessDay)).toEqual([SAT]);
     // Waste written by Samuel (still on Saturday's night) at 05:25 is Saturday's in the register.
     at(SUN, '05:25');
     ok(
-      await http()
-        .post('/api/stock/take-out')
-        .set(v.as(allan.token))
-        .send({ inventoryItemId: beer.id, amount: '1', unit: 'pc', reason: 'BURNT_DROPPED_OR_BROKEN' }),
+      await http().post('/api/stock/take-out').set(v.as(allan.token)).send({
+        inventoryItemId: beer.id,
+        amount: '1',
+        unit: 'pc',
+        reason: 'BURNT_DROPPED_OR_BROKEN',
+      }),
       [200, 201],
     );
-    const waste = await w.prisma.stockMovement.findFirstOrThrow({ where: { inventoryItemId: beer.id, type: 'WASTE' } });
+    const waste = await w.prisma.stockMovement.findFirstOrThrow({
+      where: { inventoryItemId: beer.id, type: 'WASTE' },
+    });
     expect(waste.businessDay).toBe(SAT);
     const fig = ok(
       await http().get(`/api/measures/stock.waste?from=${SAT}&to=${SAT}`).set(v.as(manager.token)),

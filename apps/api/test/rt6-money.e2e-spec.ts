@@ -125,7 +125,10 @@ describe('Refund by business day (step 5)', () => {
       );
       // T16B 0h: the bill's day is planted with its moment (the house day decides, not the clock).
       const tradingDay = new Date(at.getTime() - 2 * 3600_000).toISOString().slice(0, 10);
-      await w.prisma.payment.update({ where: { id: paymentId }, data: { createdAt: at, tradingDay } });
+      await w.prisma.payment.update({
+        where: { id: paymentId },
+        data: { createdAt: at, tradingDay },
+      });
       const r = await w
         .http()
         .post(`/api/pos/orders/${orderId}/refunds`)

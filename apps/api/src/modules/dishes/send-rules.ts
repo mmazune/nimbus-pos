@@ -51,7 +51,15 @@ export async function refuseOutOfHours(
   if (!lines.length) return;
   const items = await tx.menuItem.findMany({
     where: { id: { in: [...new Set(lines.map((l) => l.menuItemId))] } },
-    select: { id: true, name: true, sellHours: true, isAlcohol: true, itemType: true, stationId: true, station: true },
+    select: {
+      id: true,
+      name: true,
+      sellHours: true,
+      isAlcohol: true,
+      itemType: true,
+      stationId: true,
+      station: true,
+    },
   });
   const stations = await tx.station.findMany({
     where: {
@@ -69,20 +77,44 @@ export async function refuseOutOfHours(
     if (!it) continue;
     const h = it.sellHours as Hours;
     if (!insideHours(h, now)) {
-      refused.push({ lineId: l.id, name: it.name, why: 'OUTSIDE_HOURS', when: `Sold ${hoursWords(h)}` });
+      refused.push({
+        lineId: l.id,
+        name: it.name,
+        why: 'OUTSIDE_HOURS',
+        when: `Sold ${hoursWords(h)}`,
+      });
       continue;
     }
     const st = stations.find((s) => (it.stationId ? s.id === it.stationId : s.code === it.station));
     if (st?.foodClosedAt && st.kind === 'FOOD') {
-      refused.push({ lineId: l.id, name: it.name, why: 'KITCHEN_CLOSED', when: `${st.name} is closed for food tonight` });
+      refused.push({
+        lineId: l.id,
+        name: it.name,
+        why: 'KITCHEN_CLOSED',
+        when: `${st.name} is closed for food tonight`,
+      });
       continue;
     }
     if (st?.lastOrdersEndAt && st.lastOrdersEndAt <= now) {
-      refused.push({ lineId: l.id, name: it.name, why: 'LAST_ORDERS_OVER', when: `Last orders at ${st.name} ended` });
+      refused.push({
+        lineId: l.id,
+        name: it.name,
+        why: 'LAST_ORDERS_OVER',
+        when: `Last orders at ${st.name} ended`,
+      });
       continue;
     }
-    if (settings?.alcoholHoursOn && it.isAlcohol && !insideHours(settings.alcoholHours as Hours, now)) {
-      refused.push({ lineId: l.id, name: it.name, why: 'ALCOHOL_HOURS', when: `Alcohol is sold ${hoursWords(settings.alcoholHours as Hours)}` });
+    if (
+      settings?.alcoholHoursOn &&
+      it.isAlcohol &&
+      !insideHours(settings.alcoholHours as Hours, now)
+    ) {
+      refused.push({
+        lineId: l.id,
+        name: it.name,
+        why: 'ALCOHOL_HOURS',
+        when: `Alcohol is sold ${hoursWords(settings.alcoholHours as Hours)}`,
+      });
     }
   }
   if (refused.length)

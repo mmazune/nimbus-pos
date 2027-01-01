@@ -86,7 +86,10 @@ async function release(db: Db, derive: Derive, ownerId: string, branchId: string
       where: { id: row.id },
       data: { lookupHash: `released:${row.id}`, setHow: 'RELEASED' },
     });
-  const old = await db.user.findUnique({ where: { pinLookupHash: lookupHash }, select: { id: true } });
+  const old = await db.user.findUnique({
+    where: { pinLookupHash: lookupHash },
+    select: { id: true },
+  });
   if (old && old.id === ownerId)
     await db.user.update({ where: { id: old.id }, data: { pinLookupHash: null } });
 }

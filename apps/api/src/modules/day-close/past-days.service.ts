@@ -128,11 +128,24 @@ export class PastDaysService {
       b.reasonCode !== 'DELIVERY_NOT_ENTERED' &&
       !(Array.isArray(pl.lines) && pl.lines.length)
     )
-      throw new BadRequestException({ code: 'LINES', message: 'A back-dated count or waste names its lines' });
+      throw new BadRequestException({
+        code: 'LINES',
+        message: 'A back-dated count or waste names its lines',
+      });
     if (kind === 'ADJUSTMENT' && b.reasonCode === 'TIP_WRONG' && (!pl.orderId || !b.amount))
-      throw new BadRequestException({ code: 'TIP', message: 'A tip names its bill and the difference' });
-    if (kind === 'ADJUSTMENT' && b.reasonCode === 'COVERS_WRONG' && (!pl.orderId || pl.guests == null))
-      throw new BadRequestException({ code: 'COVERS', message: 'Covers name the bill and the right number' });
+      throw new BadRequestException({
+        code: 'TIP',
+        message: 'A tip names its bill and the difference',
+      });
+    if (
+      kind === 'ADJUSTMENT' &&
+      b.reasonCode === 'COVERS_WRONG' &&
+      (!pl.orderId || pl.guests == null)
+    )
+      throw new BadRequestException({
+        code: 'COVERS',
+        message: 'Covers name the bill and the right number',
+      });
     if (kind === 'LATE' && !b.sale)
       throw new BadRequestException({ code: 'SALE', message: 'A late entry carries its sale' });
     const perms = (await rightsHere(this.prisma, me.id, ctx)).permissions;
@@ -364,7 +377,10 @@ export class PastDaysService {
       (e.payload as { lines?: Record<string, unknown>[]; storeId?: string } | null)?.lines ?? [];
     if (e.reasonCode === 'DELIVERY_NOT_ENTERED') return null;
     if (!lines.length)
-      throw new BadRequestException({ code: 'LINES', message: 'A back-dated entry names its lines' });
+      throw new BadRequestException({
+        code: 'LINES',
+        message: 'A back-dated entry names its lines',
+      });
     const storeId = (e.payload as { storeId?: string } | null)?.storeId;
     const store = storeId
       ? await tx.store.findFirstOrThrow({ where: { id: storeId, branchId: ctx.branchId } })
@@ -378,7 +394,13 @@ export class PastDaysService {
       });
       if (!item) throw new NotFoundException('Stock item not found in this branch');
       let amount: number;
-      let type: 'WASTE' | 'STAFF_MEAL' | 'ON_THE_HOUSE' | 'MISSING' | 'RETURN_TO_SUPPLIER' | 'COUNT_ADJUST';
+      let type:
+        | 'WASTE'
+        | 'STAFF_MEAL'
+        | 'ON_THE_HOUSE'
+        | 'MISSING'
+        | 'RETURN_TO_SUPPLIER'
+        | 'COUNT_ADJUST';
       let reason: string;
       if (e.reasonCode === 'WASTE_NOT_ENTERED') {
         const why = String(l.reason ?? 'SPOILED_OR_EXPIRED') as TakeOutReason;
@@ -432,7 +454,10 @@ export class PastDaysService {
     const orderId = p.orderId ? String(p.orderId) : null;
     if (e.reasonCode === 'TIP_WRONG') {
       if (!orderId || e.amount == null)
-        throw new BadRequestException({ code: 'TIP', message: 'A tip names its bill and the difference' });
+        throw new BadRequestException({
+          code: 'TIP',
+          message: 'A tip names its bill and the difference',
+        });
       const o = await tx.order.findFirstOrThrow({ where: { id: orderId, branchId: ctx.branchId } });
       const t = await tx.tip.create({
         data: {
@@ -440,7 +465,7 @@ export class PastDaysService {
           branchId: ctx.branchId,
           orderId: o.id,
           amount: e.amount,
-          method: (String(p.method ?? 'CASH') as never),
+          method: String(p.method ?? 'CASH') as never,
           byUserId: me.id,
           createdAt: clock.now(),
         },
@@ -450,13 +475,21 @@ export class PastDaysService {
         action: 'TIP_ADJUSTED',
         entityType: 'Tip',
         entityId: t.id,
-        metadata: { branchId: ctx.branchId, orderId: o.id, day: day ?? o.tradingDay, amount: String(e.amount) },
+        metadata: {
+          branchId: ctx.branchId,
+          orderId: o.id,
+          day: day ?? o.tradingDay,
+          amount: String(e.amount),
+        },
       });
       return t.id;
     }
     if (e.reasonCode === 'COVERS_WRONG') {
       if (!orderId || p.guests == null)
-        throw new BadRequestException({ code: 'COVERS', message: 'Covers name the bill and the right number' });
+        throw new BadRequestException({
+          code: 'COVERS',
+          message: 'Covers name the bill and the right number',
+        });
       const o = await tx.order.findFirstOrThrow({ where: { id: orderId, branchId: ctx.branchId } });
       await tx.order.update({ where: { id: o.id }, data: { guestCount: Number(p.guests) } });
       await this.audit.log({
@@ -464,7 +497,12 @@ export class PastDaysService {
         action: 'COVERS_ADJUSTED',
         entityType: 'Order',
         entityId: o.id,
-        metadata: { branchId: ctx.branchId, from: o.guestCount, to: Number(p.guests), day: o.tradingDay },
+        metadata: {
+          branchId: ctx.branchId,
+          from: o.guestCount,
+          to: Number(p.guests),
+          day: o.tradingDay,
+        },
       });
       return o.id;
     }

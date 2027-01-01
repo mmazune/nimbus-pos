@@ -190,7 +190,13 @@ export class TicketsService {
     await this.orders.releaseDueFires(ctx.branchId);
     const now = Date.now();
     const sla = await this.slaMap(ctx.branchId);
-    const extra = (await this.prisma.orgSettings.findUnique({ where: { orgId: ctx.organizationId }, select: { lateExtraMinutes: true } }))?.lateExtraMinutes ?? 5;
+    const extra =
+      (
+        await this.prisma.orgSettings.findUnique({
+          where: { orgId: ctx.organizationId },
+          select: { lateExtraMinutes: true },
+        })
+      )?.lateExtraMinutes ?? 5;
     const tables = await this.prisma.table.findMany({
       where: { branchId: ctx.branchId, orgId: ctx.organizationId, isActive: true },
       select: {
@@ -211,7 +217,13 @@ export class TicketsService {
         userId: true,
         items: {
           where: { voidedAt: null },
-          select: { id: true, sentAt: true, heldAt: true, fireAt: true, menuItem: { select: { usualMinutes: true } } },
+          select: {
+            id: true,
+            sentAt: true,
+            heldAt: true,
+            fireAt: true,
+            menuItem: { select: { usualMinutes: true } },
+          },
         },
       },
     });
@@ -251,7 +263,8 @@ export class TicketsService {
         ];
         const late = tickets.filter(
           (k) =>
-            k.status !== 'READY' && now - k.startedAt.getTime() >= lateAfterMs(k, lines, ticketsByLine, sla, extra),
+            k.status !== 'READY' &&
+            now - k.startedAt.getTime() >= lateAfterMs(k, lines, ticketsByLine, sla, extra),
         ).length;
         const ready = tickets.filter((k) => k.status === 'READY' && !k.collectedAt).length;
         const notSent = lines.filter((l) => !l.sentAt && !l.heldAt).length;

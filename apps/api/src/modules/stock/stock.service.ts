@@ -164,7 +164,8 @@ export class StockService {
     // T16B part 0i: the row stands on its own day. A sale carries its bill's day; anything else
     // the day here for whoever moves it (somebody still on Saturday's night writes on Saturday).
     // Left empty, the database stamps the newest open day (T21A's trigger), as before.
-    const day = m.businessDay !== undefined ? m.businessDay : await this.moverDay(tx, ctx, m.userId);
+    const day =
+      m.businessDay !== undefined ? m.businessDay : await this.moverDay(tx, ctx, m.userId);
     const rows = await tx.$queryRaw<{ id: string }[]>`
       INSERT INTO "stock_movements" ("id","org_id","branch_id","store_id","inventory_item_id","amount","type",
         "reason","note","ref_type","ref_id","order_item_id","user_id","approved_by_id","unit_cost","value","dedupe_key",

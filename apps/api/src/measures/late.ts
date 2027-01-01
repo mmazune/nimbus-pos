@@ -15,7 +15,10 @@ export const KITCHEN_LATE_AFTER_MINUTES = 15;
  * those plus the venue's extra minutes (5 by default, or its station's own); a dish without any
  * keeps the 15 of before. The kitchen screen, the lane and the measures all ask this one function.
  */
-export function allowedMinutesFor(usualMinutes: number | null | undefined, extraMinutes = 5): number {
+export function allowedMinutesFor(
+  usualMinutes: number | null | undefined,
+  extraMinutes = 5,
+): number {
   return usualMinutes != null && usualMinutes > 0
     ? usualMinutes + Math.max(0, extraMinutes)
     : KITCHEN_LATE_AFTER_MINUTES;

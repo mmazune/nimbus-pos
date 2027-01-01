@@ -32,13 +32,23 @@ export class KitchenActsController {
 
   @Post('tickets/:id/lines/:lineId/up')
   @Permissions('pos:kds:write')
-  up(@Param('id') id: string, @Param('lineId') lineId: string, @CurrentUser() me: Me, @Req() req: Request) {
+  up(
+    @Param('id') id: string,
+    @Param('lineId') lineId: string,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.acts.up(ctxOf(req), me, id, lineId);
   }
 
   @Post('tickets/:id/lines/:lineId/allergy-read')
   @Permissions('pos:kds:write')
-  allergyRead(@Param('id') id: string, @Param('lineId') lineId: string, @CurrentUser() me: Me, @Req() req: Request) {
+  allergyRead(
+    @Param('id') id: string,
+    @Param('lineId') lineId: string,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.acts.allergyRead(ctxOf(req), me, id, lineId);
   }
 
@@ -50,7 +60,12 @@ export class KitchenActsController {
 
   @Post('questions/:id/answer')
   @Permissions('pos:kds:write')
-  answer(@Param('id') id: string, @Body() b: AnswerDto, @CurrentUser() me: Me, @Req() req: Request) {
+  answer(
+    @Param('id') id: string,
+    @Body() b: AnswerDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.acts.answer(ctxOf(req), me, id, b.minutes);
   }
 

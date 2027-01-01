@@ -15,7 +15,13 @@ import { BarAndStoreService } from './bar-and-store.service';
 
 @Module({
   imports: [AuthModule, WriteGuardModule],
-  controllers: [StockController, StoresController, StockAvailabilityController, CostController, BarAndStoreController],
+  controllers: [
+    StockController,
+    StoresController,
+    StockAvailabilityController,
+    CostController,
+    BarAndStoreController,
+  ],
   providers: [
     StockService,
     StoresService,

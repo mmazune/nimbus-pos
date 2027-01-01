@@ -303,7 +303,9 @@ describe('Refunds: a supervisor on the same day, a manager after', () => {
       // T16B 0h: the bill's day is planted with its moment.
       data: {
         createdAt: new Date(Date.now() - 2 * 24 * 3600_000),
-        tradingDay: new Date(Date.now() - 2 * 24 * 3600_000 - 2 * 3600_000).toISOString().slice(0, 10),
+        tradingDay: new Date(Date.now() - 2 * 24 * 3600_000 - 2 * 3600_000)
+          .toISOString()
+          .slice(0, 10),
       },
     });
     const r = await w
@@ -357,7 +359,9 @@ describe('Refunds: a supervisor on the same day, a manager after', () => {
       // T16B 0h: the bill's day is planted with its moment.
       data: {
         createdAt: new Date(Date.now() - 3 * 24 * 3600_000),
-        tradingDay: new Date(Date.now() - 3 * 24 * 3600_000 - 2 * 3600_000).toISOString().slice(0, 10),
+        tradingDay: new Date(Date.now() - 3 * 24 * 3600_000 - 2 * 3600_000)
+          .toISOString()
+          .slice(0, 10),
       },
     });
     const r = await w

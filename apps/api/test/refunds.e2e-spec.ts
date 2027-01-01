@@ -230,7 +230,9 @@ describe('Refunds (e2e)', () => {
       // T16B 0h: the bill's day is planted with its moment.
       data: {
         createdAt: new Date(Date.now() - 2 * 24 * 3600_000),
-        tradingDay: new Date(Date.now() - 2 * 24 * 3600_000 - 2 * 3600_000).toISOString().slice(0, 10),
+        tradingDay: new Date(Date.now() - 2 * 24 * 3600_000 - 2 * 3600_000)
+          .toISOString()
+          .slice(0, 10),
       },
     });
     const sup = await request(app.getHttpServer())

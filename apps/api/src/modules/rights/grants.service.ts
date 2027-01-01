@@ -323,12 +323,12 @@ export class GrantsService implements OnModuleInit {
     });
     const opens = (p?.description ?? key).split(' — ')[0];
     const who = people.userId
-      ? (
+      ? ((
           await this.prisma.user.findUnique({
             where: { id: people.userId },
             select: { firstName: true, displayName: true },
           })
-        )?.firstName ?? 'this person'
+        )?.firstName ?? 'this person')
       : `everybody who is ${people.roleName ?? 'in this role'}`;
     const n = people.count === 1 ? '1 person' : `${people.count} people`;
     return {

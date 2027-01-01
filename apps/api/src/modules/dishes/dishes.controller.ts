@@ -3,7 +3,16 @@ import { Request } from 'express';
 import { JwtAuthGuard, PermissionGuard, BranchContextGuard } from '../../common/guards';
 import { CurrentUser, Permissions, RequireBranchContext } from '../../common/decorators';
 import { DishesService } from './dishes.service';
-import { AllergyDto, PriceDto, RestDto, RewriteDto, WeighDto, WordsDto, WriteDishDto, YesNoDto } from './dto';
+import {
+  AllergyDto,
+  PriceDto,
+  RestDto,
+  RewriteDto,
+  WeighDto,
+  WordsDto,
+  WriteDishDto,
+  YesNoDto,
+} from './dto';
 
 const ctxOf = (req: Request) => (req as any).branchContext;
 type Me = { id: string };
@@ -52,13 +61,23 @@ export class DishesController {
 
   @Post(':id/recipe')
   @Permissions('pos:dish:write')
-  rewrite(@Param('id') id: string, @Body() b: RewriteDto, @CurrentUser() me: Me, @Req() req: Request) {
+  rewrite(
+    @Param('id') id: string,
+    @Body() b: RewriteDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.dishes.rewrite(ctxOf(req), me, id, b);
   }
 
   @Post(':id/allergies')
   @Permissions('pos:dish:write')
-  allergy(@Param('id') id: string, @Body() b: AllergyDto, @CurrentUser() me: Me, @Req() req: Request) {
+  allergy(
+    @Param('id') id: string,
+    @Body() b: AllergyDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.dishes.addAllergy(ctxOf(req), me, id, b);
   }
 
@@ -82,7 +101,12 @@ export class DishesController {
 
   @Post('prices/:priceId/answer')
   @Permissions('pos:menu:price')
-  answerPrice(@Param('priceId') id: string, @Body() b: YesNoDto, @CurrentUser() me: Me, @Req() req: Request) {
+  answerPrice(
+    @Param('priceId') id: string,
+    @Body() b: YesNoDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.dishes.answerPrice(ctxOf(req), me, id, b);
   }
 
@@ -94,7 +118,12 @@ export class DishesController {
 
   @Post('recipes/:versionId/answer')
   @Permissions('pos:dish:accept-cost')
-  answerCost(@Param('versionId') id: string, @Body() b: YesNoDto, @CurrentUser() me: Me, @Req() req: Request) {
+  answerCost(
+    @Param('versionId') id: string,
+    @Body() b: YesNoDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.dishes.answerCost(ctxOf(req), me, id, b);
   }
 

@@ -285,7 +285,11 @@ export class RolesService {
         WALLED.includes(r.jobRole as JobRole) &&
         (isClass(k, 'buying') || isClass(k, 'ledger'))
       )
-        wall(k, 'RS7_WALL', `${r.name} never holds buying, supplier, invoice or ledger rights (RS7)`);
+        wall(
+          k,
+          'RS7_WALL',
+          `${r.name} never holds buying, supplier, invoice or ledger rights (RS7)`,
+        );
       if (isClass(k, 'pay')) wall(k, 'PAY_BELOW_OWNER', 'Pay sits only in the owner role (R14)');
     }
     if (overWall.length && !dto.sure) {

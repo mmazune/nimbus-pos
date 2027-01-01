@@ -66,7 +66,10 @@ const shiftOpen = async (v: Venue, p: P) =>
   ok(await http().post('/api/shifts/open').set(v.as(p.token)).send({}), [200, 201, 409]).body;
 const tillOpen = async (v: Venue, p: P, code: string, float = 50000) =>
   ok(
-    await http().post('/api/tills/open').set(v.as(p.token)).send({ tillCode: code, openingFloat: float }),
+    await http()
+      .post('/api/tills/open')
+      .set(v.as(p.token))
+      .send({ tillCode: code, openingFloat: float }),
     [200, 201],
   ).body;
 const pay = async (v: Venue, p: P, orderId: string, amount: string) =>
@@ -78,7 +81,8 @@ const dayOf = async (orderId: string) =>
   (await w.prisma.order.findUniqueOrThrow({ where: { id: orderId } })).tradingDay;
 const tick = (v: Venue) => w.app.get(DaysService).tick({ organizationId: w.orgId, branchId: v.B });
 const status = async (v: Venue, day: string) =>
-  (await w.prisma.businessDay.findUnique({ where: { branchId_day: { branchId: v.B, day } } }))?.status;
+  (await w.prisma.businessDay.findUnique({ where: { branchId_day: { branchId: v.B, day } } }))
+    ?.status;
 
 // ── 1. dayHere, the one answer to "which day is it" ────────────────────────────────────────
 describe('1. dayHere', () => {
@@ -143,7 +147,9 @@ describe('1. dayHere', () => {
       .send({ tableId: (await v.table('C2')).id, serviceType: 'DINE_IN' });
     await shiftOpen(v, mercy);
     const p = await pay(v, mercy, left.orderId, '48000.00');
-    note(`1c a new bill at 02:30 after the close: ${r.status} ${r.body.code ?? ''}; the left bill paid: ${p.status}, day ${await dayOf(left.orderId)}`);
+    note(
+      `1c a new bill at 02:30 after the close: ${r.status} ${r.body.code ?? ''}; the left bill paid: ${p.status}, day ${await dayOf(left.orderId)}`,
+    );
     expect(r.status).toBe(409);
     expect(p.status).toBe(200);
     expect(await dayOf(left.orderId)).toBe(SUN);
@@ -170,10 +176,19 @@ describe('2. the close by itself waits for the list', () => {
     at(SAT, '17:00');
     await shiftOpen(v, samuel);
     const emp = await w.prisma.employee.findFirstOrThrow({ where: { userId: samuel.userId } });
-    ok(await http().post('/api/hr/attendance/clock').set(v.as(samuel.token)).send({ employeeId: emp.id }), [200, 201]);
+    ok(
+      await http()
+        .post('/api/hr/attendance/clock')
+        .set(v.as(samuel.token))
+        .send({ employeeId: emp.id }),
+      [200, 201],
+    );
     at(SUN, '03:00');
     const sh = await w.prisma.shift.findFirstOrThrow({ where: { branchId: v.B, status: 'OPEN' } });
-    ok(await http().post(`/api/shifts/${sh.id}/close`).set(v.as(samuel.token)).send({}), [200, 201]);
+    ok(
+      await http().post(`/api/shifts/${sh.id}/close`).set(v.as(samuel.token)).send({}),
+      [200, 201],
+    );
     at(SUN, '10:00');
     await tick(v);
     const s = await status(v, SAT);
@@ -188,7 +203,10 @@ describe('2. the close by itself waits for the list', () => {
     await shiftOpen(v, samuel);
     at(SUN, '03:00');
     const sh = await w.prisma.shift.findFirstOrThrow({ where: { branchId: v.B, status: 'OPEN' } });
-    ok(await http().post(`/api/shifts/${sh.id}/close`).set(v.as(samuel.token)).send({}), [200, 201]);
+    ok(
+      await http().post(`/api/shifts/${sh.id}/close`).set(v.as(samuel.token)).send({}),
+      [200, 201],
+    );
     at(SUN, '10:00');
     await tick(v);
     const s = await status(v, SAT);
@@ -206,7 +224,14 @@ describe('3. the day a stock row stands on', () => {
     keeper = await v.person('Store Manager', 'Peter');
     judith = await v.person('Store Manager', 'Judith');
     item = await w.prisma.inventoryItem.create({
-      data: { orgId: w.orgId, branchId: v.B, name: `Rice T16B ${w.run}`, unit: 'g', stockKind: 'WEIGHT', costPerBase: 0.01 } as any,
+      data: {
+        orgId: w.orgId,
+        branchId: v.B,
+        name: `Rice T16B ${w.run}`,
+        unit: 'g',
+        stockKind: 'WEIGHT',
+        costPerBase: 0.01,
+      } as any,
     });
     at(SAT, '17:00');
     await shiftOpen(v, keeper);
@@ -225,7 +250,9 @@ describe('3. the day a stock row stands on', () => {
   it("the keeper still on Saturday's night writes a late waste on Saturday", async () => {
     at(SUN, '05:20');
     await takeOut(keeper, '100');
-    const r = await w.prisma.stockMovement.findFirstOrThrow({ where: { inventoryItemId: item.id, userId: keeper.userId } });
+    const r = await w.prisma.stockMovement.findFirstOrThrow({
+      where: { inventoryItemId: item.id, userId: keeper.userId },
+    });
     note(`3a Peter (on since 17:00) throws 100 g away at 05:20: ${r.businessDay}`);
     expect(r.businessDay).toBe(SAT);
   });
@@ -233,22 +260,31 @@ describe('3. the day a stock row stands on', () => {
   it('Judith, who came at 05:10, writes the same minute on Sunday', async () => {
     at(SUN, '05:20');
     await takeOut(judith, '200');
-    const r = await w.prisma.stockMovement.findFirstOrThrow({ where: { inventoryItemId: item.id, userId: judith.userId } });
+    const r = await w.prisma.stockMovement.findFirstOrThrow({
+      where: { inventoryItemId: item.id, userId: judith.userId },
+    });
     note(`3b Judith at 05:20: ${r.businessDay}`);
     expect(r.businessDay).toBe(SUN);
   });
 
   it('a row with nobody behind it takes the newest day that is open (the stamp on insert)', async () => {
     const stock = w.app.get(StockService);
-    const store = await stock.mainStore(w.prisma as any, { organizationId: w.orgId, branchId: v.B });
+    const store = await stock.mainStore(w.prisma as any, {
+      organizationId: w.orgId,
+      branchId: v.B,
+    });
     const row = await w.prisma.$transaction((tx) =>
-      stock.move(tx, { organizationId: w.orgId, branchId: v.B }, {
-        storeId: store.id,
-        inventoryItemId: item.id,
-        amount: 50,
-        type: 'COUNT_ADJUST',
-        reason: 'T16B attack 3c',
-      }),
+      stock.move(
+        tx,
+        { organizationId: w.orgId, branchId: v.B },
+        {
+          storeId: store.id,
+          inventoryItemId: item.id,
+          amount: 50,
+          type: 'COUNT_ADJUST',
+          reason: 'T16B attack 3c',
+        },
+      ),
     );
     note(`3c a row with no person: ${row?.businessDay}`);
     expect(row?.businessDay).toBe(SUN);
@@ -342,7 +378,9 @@ describe('5. who sees a paper', () => {
     const o = ok(await http().get(`/api/handed-in/${dcId}`).set(v.as(owner.token)), [200]).body;
     const m = ok(await http().get(`/api/handed-in/${dcId}`).set(v.as(manager.token)), [200]).body;
     const c = ok(await http().get(`/api/handed-in/${dcId}`).set(v.as(cashier.token)), [200]).body;
-    note(`5a difference seen: owner ${o.difference}, manager ${m.difference}, writer ${c.difference ?? 'hidden'}`);
+    note(
+      `5a difference seen: owner ${o.difference}, manager ${m.difference}, writer ${c.difference ?? 'hidden'}`,
+    );
     expect(o.difference).toBe('-40000.00');
     expect(m.difference).toBe('-40000.00');
     expect(c.difference).toBeUndefined();
@@ -351,7 +389,9 @@ describe('5. who sees a paper', () => {
   it('the auditor reads nothing that is not yet accepted', async () => {
     const r = await http().get(`/api/handed-in/${dcId}`).set(v.as(auditor.token));
     const l = await http().get('/api/handed-in').set(v.as(auditor.token));
-    note(`5b the auditor opens the sent count: ${r.status}; her list: ${l.status} ${l.body.count ?? ''}`);
+    note(
+      `5b the auditor opens the sent count: ${r.status}; her list: ${l.status} ${l.body.count ?? ''}`,
+    );
     expect([403, 404]).toContain(r.status);
     if (l.status === 200) expect(l.body.count).toBe(0);
     else expect(l.status).toBe(403);

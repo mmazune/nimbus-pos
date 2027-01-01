@@ -703,7 +703,12 @@ export class StoresService {
       purchaseOrderId?: string;
       supplierName?: string;
       storeId?: string;
-      lines: ({ inventoryItemId: string; unitCost: string; useBy?: string; pieces?: number } & AmountIn)[];
+      lines: ({
+        inventoryItemId: string;
+        unitCost: string;
+        useBy?: string;
+        pieces?: number;
+      } & AmountIn)[];
       /** T16B part 5: the half-counted delivery this finishes (its row is taken in, not made again). */
       draftId?: string;
       /** T16B part 5: goods nobody ordered take a second name (a supervisor's PIN), now or after. */
@@ -719,7 +724,10 @@ export class StoresService {
       : null;
     if (dto.draftId && !draft) throw new NotFoundException('No such delivery being counted');
     if (draft && draft.state !== 'COUNTING')
-      throw new ConflictException({ code: 'TAKEN_IN', message: 'This delivery was taken in already' });
+      throw new ConflictException({
+        code: 'TAKEN_IN',
+        message: 'This delivery was taken in already',
+      });
     const store = dto.storeId
       ? await this.store(ctx, dto.storeId)
       : await this.stock.mainStore(this.prisma, ctx);
@@ -765,7 +773,10 @@ export class StoresService {
         state: 'TAKEN_IN',
       };
       const d = draft
-        ? await tx.delivery.update({ where: { id: draft.id }, data: { ...head, draft: Prisma.JsonNull } })
+        ? await tx.delivery.update({
+            where: { id: draft.id },
+            data: { ...head, draft: Prisma.JsonNull },
+          })
         : await tx.delivery.create({
             data: { orgId: ctx.organizationId, branchId: ctx.branchId, ...head },
           });

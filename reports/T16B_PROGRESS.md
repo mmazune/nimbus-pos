@@ -8,21 +8,25 @@ Model: Opus 5.5 (claude-opus-5-5). Folder `~/Code/nimbus-t16b`, branch `t16b/men
 
 | Part | State | Last commit |
 |---|---|---|
-| Preflight (T21A report exists; api-e2e green on a fresh database) | running | |
-| Gaps grid `reports/T16B_GAPS.md` | todo | |
-| 0 Put right what T21A left | todo | |
-| 1 Every right is a tick | todo | |
-| 2 The venue's own stations | todo | |
-| 3 A dish has a life | todo | |
-| 4 The ticket says what the cook needs | todo | |
-| 5 Stock that tells the truth | todo | |
-| 6 Connections | todo | |
-| Report | todo | |
+| Preflight (T21A report exists; api-e2e green on a fresh database) | done | 834afecf |
+| Gaps grid `reports/T16B_GAPS.md` | done | 834afecf |
+| 0 Put right what T21A left | done, seen red first (`proof/T16B/part0_seen_red.txt`, `part0_seen_after.txt`) | 834afecf |
+| 1 Every right is a tick | done (`part1_seen.txt`, `roles_diff.txt`) | 834afecf |
+| 2 The venue's own stations | done (`part2_seen.txt`) | 834afecf |
+| 3 A dish has a life | done (`part3_dish_life.txt`) | 834afecf |
+| 4 The ticket says what the cook needs | done (`part4_seen.txt`) | 3c8e8184 |
+| 5 Stock that tells the truth | done (`part5_seen.txt`, `done7_saturday.md`) | 3c8e8184 |
+| 6 Connections | done: 135 rows, 47 built, 41 were there, 47 left | 930a5653 |
+| Report | `reports/T16B_REPORT.md` | see git log |
 
 ## Decisions taken
 
-(numbered D1 onward as they are taken)
+D1 to D10 in `reports/T16B_READ_BACK.md`; D3b and D11 to D29 in `reports/T16B_REPORT.md` ("Decisions taken").
 
 ## Left out, and why
 
+The "Not in it" of the prompt and the 47 left rows of `reports/T16B_CONNECTIONS.md`, each with its reason.
+
 ## Outside tests changed (rule 23)
+
+Listed in `reports/T16B_REPORT.md`.

@@ -122,10 +122,7 @@ export class StationsService {
     return s;
   }
 
-  shape(
-    s: Prisma.StationGetPayload<object>,
-    all: Prisma.StationGetPayload<object>[] = [],
-  ) {
+  shape(s: Prisma.StationGetPayload<object>, all: Prisma.StationGetPayload<object>[] = []) {
     const to = s.redirectToId ? all.find((x) => x.id === s.redirectToId) : null;
     return {
       id: s.id,
@@ -177,7 +174,9 @@ export class StationsService {
           prepStation: OLD_CODES.includes(code as PrepStation)
             ? (code as PrepStation)
             : CODE_OF_KIND[b.kind],
-          sortOrder: b.sortOrder ?? (await this.prisma.station.count({ where: { branchId: ctx.branchId } })) + 1,
+          sortOrder:
+            b.sortOrder ??
+            (await this.prisma.station.count({ where: { branchId: ctx.branchId } })) + 1,
           storeId: b.storeId ?? null,
           lateMinutes: b.lateMinutes ?? null,
           printerId: b.printerId ?? null,
@@ -187,7 +186,10 @@ export class StationsService {
       })
       .catch((e: unknown) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
-          throw new ConflictException({ code: 'CODE_TAKEN', message: `A station ${code} exists here` });
+          throw new ConflictException({
+            code: 'CODE_TAKEN',
+            message: `A station ${code} exists here`,
+          });
         throw e;
       });
     await this.event(ctx, s.id, 'MADE', me.id, null, 0, name);
@@ -203,7 +205,8 @@ export class StationsService {
 
   async change(ctx: Ctx, me: Me, id: string, b: StationInput) {
     const s = await this.one(ctx, id);
-    if (s.putAwayAt) throw new ConflictException({ code: 'PUT_AWAY', message: 'This station is put away' });
+    if (s.putAwayAt)
+      throw new ConflictException({ code: 'PUT_AWAY', message: 'This station is put away' });
     if (b.storeId) await this.storeHere(ctx, b.storeId);
     if (b.lateMinutes != null && (b.lateMinutes < 0 || b.lateMinutes > 240))
       throw new BadRequestException({ code: 'LATE', message: 'Late minutes are 0 to 240' });
@@ -236,11 +239,15 @@ export class StationsService {
    */
   async closeTonight(ctx: Ctx, me: Me, id: string, b: { sendToId?: string; why?: string }) {
     const s = await this.one(ctx, id);
-    if (s.putAwayAt) throw new ConflictException({ code: 'PUT_AWAY', message: 'This station is put away' });
+    if (s.putAwayAt)
+      throw new ConflictException({ code: 'PUT_AWAY', message: 'This station is put away' });
     if (s.closedTonightAt)
       throw new ConflictException({ code: 'CLOSED', message: `${s.name} is closed already` });
     if (!b.sendToId)
-      throw new BadRequestException({ code: 'SEND_TO', message: 'Say which station takes its tickets' });
+      throw new BadRequestException({
+        code: 'SEND_TO',
+        message: 'Say which station takes its tickets',
+      });
     const to = await this.one(ctx, b.sendToId);
     if (to.id === s.id)
       throw new BadRequestException({ code: 'SAME', message: 'A station does not send to itself' });
@@ -250,7 +257,10 @@ export class StationsService {
         message: `${to.name} makes ${to.kind === 'FOOD' ? 'food' : 'drinks'}`,
       });
     if (to.closedTonightAt || to.putAwayAt)
-      throw new ConflictException({ code: 'TARGET_CLOSED', message: `${to.name} is closed tonight` });
+      throw new ConflictException({
+        code: 'TARGET_CLOSED',
+        message: `${to.name} is closed tonight`,
+      });
     const day = await dayNow(this.prisma, ctx);
     const now = clock.now();
     const moved = await this.prisma.$transaction(async (tx) => {
@@ -309,7 +319,11 @@ export class StationsService {
           movedFromStationId: from.id,
           metadata: {
             ...((t.metadata as Prisma.JsonObject | null) ?? {}),
-            movedFrom: { stationId: from.id, name: from.name, words: `from the ${from.name.toLowerCase()}` },
+            movedFrom: {
+              stationId: from.id,
+              name: from.name,
+              words: `from the ${from.name.toLowerCase()}`,
+            },
           } as Prisma.InputJsonValue,
         },
       });
@@ -388,7 +402,10 @@ export class StationsService {
   /** Last orders in N minutes: every waiter is told (A-KIT-015). */
   async lastOrders(ctx: Ctx, me: Me, id: string, minutes: number) {
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120)
-      throw new BadRequestException({ code: 'MINUTES', message: 'Last orders in 1 to 120 minutes' });
+      throw new BadRequestException({
+        code: 'MINUTES',
+        message: 'Last orders in 1 to 120 minutes',
+      });
     const s = await this.one(ctx, id);
     const now = clock.now();
     const done = await this.prisma.station.update({
@@ -453,9 +470,17 @@ export class StationsService {
             orderItem: {
               include: {
                 menuItem: {
-                  select: { id: true, name: true, kitchenName: true, usualMinutes: true, metadata: true },
+                  select: {
+                    id: true,
+                    name: true,
+                    kitchenName: true,
+                    usualMinutes: true,
+                    metadata: true,
+                  },
                 },
-                order: { select: { id: true, allergies: true, table: { select: { label: true } } } },
+                order: {
+                  select: { id: true, allergies: true, table: { select: { label: true } } },
+                },
               },
             },
           },
@@ -481,7 +506,9 @@ export class StationsService {
           startedAt: t.startedAt,
           first: t.firstAt ? { at: t.firstAt, why: t.firstWhy } : null,
           etaAt: t.etaAt,
-          movedFrom: (t.metadata as { movedFrom?: { name: string; words: string } } | null)?.movedFrom ?? null,
+          movedFrom:
+            (t.metadata as { movedFrom?: { name: string; words: string } } | null)?.movedFrom ??
+            null,
           allowedMinutes: allowed,
           minutesLate: minutesLate(t.startedAt, now, allowed),
           lines,
@@ -562,7 +589,12 @@ export function ticketLine(
     allergyReadAt?: Date | null;
     upAt?: Date | null;
     readyAt?: Date | null;
-    menuItem: { name: string; kitchenName?: string | null; usualMinutes?: number | null; metadata?: Prisma.JsonValue };
+    menuItem: {
+      name: string;
+      kitchenName?: string | null;
+      usualMinutes?: number | null;
+      metadata?: Prisma.JsonValue;
+    };
     order?: { allergies?: string[] } | null;
   },
   voidedAt: Date | null = null,
@@ -570,8 +602,11 @@ export function ticketLine(
   const meta = (li.metadata as Record<string, unknown> | null) ?? {};
   const itemMeta = (li.menuItem.metadata as Record<string, unknown> | null) ?? {};
   const open = !!(meta.openItem || itemMeta.openItemCarrier);
-  const chosen = (meta.selectedModifiers as { name?: string; optionName?: string }[] | undefined) ?? [];
-  const words = open ? (li.notes?.trim() || (meta.openItem as { name?: string } | undefined)?.name || null) : null;
+  const chosen =
+    (meta.selectedModifiers as { name?: string; optionName?: string }[] | undefined) ?? [];
+  const words = open
+    ? li.notes?.trim() || (meta.openItem as { name?: string } | undefined)?.name || null
+    : null;
   return {
     lineId: li.id,
     menuItemId: li.menuItemId,

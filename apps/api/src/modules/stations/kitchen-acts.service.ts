@@ -39,7 +39,9 @@ export class KitchenActsService {
 
   private async line(ctx: Ctx, ticketId: string, lineId: string) {
     const t = await this.ticket(ctx, ticketId);
-    const ti = await this.prisma.kdsTicketItem.findFirst({ where: { ticketId: t.id, orderItemId: lineId } });
+    const ti = await this.prisma.kdsTicketItem.findFirst({
+      where: { ticketId: t.id, orderItemId: lineId },
+    });
     if (!ti) throw new NotFoundException('That dish is not on this ticket');
     return { t, ti };
   }
@@ -52,7 +54,13 @@ export class KitchenActsService {
       data: { upAt: clock.now(), upById: me.id },
       select: { id: true, upAt: true },
     });
-    await this.audit.log({ actorUserId: me.id, action: 'KDS_DISH_UP', entityType: 'KdsTicket', entityId: t.id, metadata: { branchId: ctx.branchId, lineId } });
+    await this.audit.log({
+      actorUserId: me.id,
+      action: 'KDS_DISH_UP',
+      entityType: 'KdsTicket',
+      entityId: t.id,
+      metadata: { branchId: ctx.branchId, lineId },
+    });
     return { ticketId: t.id, lineId: li.id, upAt: li.upAt };
   }
 
@@ -64,7 +72,13 @@ export class KitchenActsService {
       data: { allergyReadAt: clock.now(), allergyReadById: me.id },
       select: { id: true, allergyReadAt: true },
     });
-    await this.audit.log({ actorUserId: me.id, action: 'KDS_ALLERGY_READ', entityType: 'KdsTicket', entityId: t.id, metadata: { branchId: ctx.branchId, lineId } });
+    await this.audit.log({
+      actorUserId: me.id,
+      action: 'KDS_ALLERGY_READ',
+      entityType: 'KdsTicket',
+      entityId: t.id,
+      metadata: { branchId: ctx.branchId, lineId },
+    });
     return { ticketId: t.id, lineId: li.id, allergyReadAt: li.allergyReadAt };
   }
 
@@ -72,16 +86,25 @@ export class KitchenActsService {
   async ask(ctx: Ctx, me: Me, ticketId: string) {
     const t = await this.ticket(ctx, ticketId);
     const q = await this.prisma.stationQuestion.create({
-      data: { orgId: ctx.organizationId, branchId: ctx.branchId, ticketId: t.id, kind: 'HOW_LONG', askedById: me.id },
+      data: {
+        orgId: ctx.organizationId,
+        branchId: ctx.branchId,
+        ticketId: t.id,
+        kind: 'HOW_LONG',
+        askedById: me.id,
+      },
     });
     return this.questionShape(q);
   }
 
   /** The station answers: so many minutes. The ticket carries the time promised. */
   async answer(ctx: Ctx, me: Me, questionId: string, minutes: number) {
-    const q = await this.prisma.stationQuestion.findFirst({ where: { id: questionId, branchId: ctx.branchId } });
+    const q = await this.prisma.stationQuestion.findFirst({
+      where: { id: questionId, branchId: ctx.branchId },
+    });
     if (!q) throw new NotFoundException('No such question here');
-    if (q.answeredAt) throw new ConflictException({ code: 'ANSWERED', message: 'Answered already' });
+    if (q.answeredAt)
+      throw new ConflictException({ code: 'ANSWERED', message: 'Answered already' });
     const now = clock.now();
     const eta = new Date(now.getTime() + minutes * 60_000);
     const [done] = await this.prisma.$transaction([
@@ -124,7 +147,10 @@ export class KitchenActsService {
     if (!w) throw new BadRequestException({ code: 'WHY', message: 'Say why it goes first' });
     const t = await this.ticket(ctx, ticketId);
     if (!['QUEUED', 'RECALLED'].includes(t.status))
-      throw new ConflictException({ code: 'NOT_WAITING', message: 'Only a ticket still to make goes first' });
+      throw new ConflictException({
+        code: 'NOT_WAITING',
+        message: 'Only a ticket still to make goes first',
+      });
     const done = await this.prisma.kdsTicket.update({
       where: { id: t.id },
       data: { firstAt: clock.now(), firstById: me.id, firstWhy: w },
@@ -136,7 +162,13 @@ export class KitchenActsService {
       summary: `Order ${t.order.orderNumber}: cook it first (${w})`,
       payload: { ticketId: t.id, orderId: t.orderId, why: w, stationId: t.stationId },
     });
-    await this.audit.log({ actorUserId: me.id, action: 'KDS_TICKET_FIRST', entityType: 'KdsTicket', entityId: t.id, metadata: { branchId: ctx.branchId, why: w } });
+    await this.audit.log({
+      actorUserId: me.id,
+      action: 'KDS_TICKET_FIRST',
+      entityType: 'KdsTicket',
+      entityId: t.id,
+      metadata: { branchId: ctx.branchId, why: w },
+    });
     return { id: done.id, firstAt: done.firstAt, why: done.firstWhy };
   }
 
@@ -144,11 +176,17 @@ export class KitchenActsService {
    * An ingredient is finished: every dish made with it is sold out for tonight, and each comes
    * off the tickets still to make, its waiter told. A dish finished: the same for that one dish.
    */
-  async finished(ctx: Ctx, me: Me, b: { inventoryItemId?: string; menuItemId?: string; why?: string }) {
+  async finished(
+    ctx: Ctx,
+    me: Me,
+    b: { inventoryItemId?: string; menuItemId?: string; why?: string },
+  ) {
     let dishIds: string[] = [];
     let what = '';
     if (b.inventoryItemId) {
-      const inv = await this.prisma.inventoryItem.findFirst({ where: { id: b.inventoryItemId, branchId: ctx.branchId } });
+      const inv = await this.prisma.inventoryItem.findFirst({
+        where: { id: b.inventoryItemId, branchId: ctx.branchId },
+      });
       if (!inv) throw new NotFoundException('No such stock item here');
       what = inv.name;
       dishIds = [
@@ -162,19 +200,36 @@ export class KitchenActsService {
         ),
       ];
     } else if (b.menuItemId) {
-      const d = await this.prisma.menuItem.findFirst({ where: { id: b.menuItemId, branchId: ctx.branchId } });
+      const d = await this.prisma.menuItem.findFirst({
+        where: { id: b.menuItemId, branchId: ctx.branchId },
+      });
       if (!d) throw new NotFoundException('No such dish here');
       what = d.name;
       dishIds = [d.id];
-    } else throw new BadRequestException({ code: 'WHAT', message: 'Say which ingredient or dish is finished' });
+    } else
+      throw new BadRequestException({
+        code: 'WHAT',
+        message: 'Say which ingredient or dish is finished',
+      });
     const now = clock.now();
-    const dishes = await this.prisma.menuItem.findMany({ where: { id: { in: dishIds } }, select: { id: true, name: true } });
+    const dishes = await this.prisma.menuItem.findMany({
+      where: { id: { in: dishIds } },
+      select: { id: true, name: true },
+    });
     const off = await this.prisma.$transaction(async (tx) => {
       for (const d of dishes)
         await tx.menuItemAvailability.upsert({
           where: { menuItemId: d.id },
           update: { state: 'SOLD_OUT', source: 'MANUAL', since: now, byUserId: me.id },
-          create: { orgId: ctx.organizationId, branchId: ctx.branchId, menuItemId: d.id, state: 'SOLD_OUT', source: 'MANUAL', since: now, byUserId: me.id },
+          create: {
+            orgId: ctx.organizationId,
+            branchId: ctx.branchId,
+            menuItemId: d.id,
+            state: 'SOLD_OUT',
+            source: 'MANUAL',
+            since: now,
+            byUserId: me.id,
+          },
         });
       // Their lines still to make come off the tickets (the bill keeps them; the waiter voids).
       const lines = await tx.kdsTicketItem.findMany({
@@ -183,32 +238,85 @@ export class KitchenActsService {
           orderItem: { menuItemId: { in: dishIds }, readyAt: null, upAt: null, voidedAt: null },
           ticket: { branchId: ctx.branchId, status: { in: ['QUEUED', 'RECALLED'] } },
         },
-        include: { orderItem: { select: { id: true, orderId: true, order: { select: { userId: true, orderNumber: true } }, menuItem: { select: { name: true } } } } },
+        include: {
+          orderItem: {
+            select: {
+              id: true,
+              orderId: true,
+              order: { select: { userId: true, orderNumber: true } },
+              menuItem: { select: { name: true } },
+            },
+          },
+        },
       });
-      for (const l of lines) await tx.kdsTicketItem.update({ where: { id: l.id }, data: { voidedAt: now } });
+      for (const l of lines)
+        await tx.kdsTicketItem.update({ where: { id: l.id }, data: { voidedAt: now } });
       return lines;
     });
     const byOrder = new Map<string, typeof off>();
-    for (const l of off) byOrder.set(l.orderItem.orderId, [...(byOrder.get(l.orderItem.orderId) ?? []), l]);
+    for (const l of off)
+      byOrder.set(l.orderItem.orderId, [...(byOrder.get(l.orderItem.orderId) ?? []), l]);
     for (const [orderId, ls] of byOrder)
       await this.alerts.raise(this.prisma as unknown as Tx, ctx, {
         kind: 'DISH_FINISHED' as any,
         subjectType: 'Order',
         subjectId: orderId,
         summary: `Order ${ls[0].orderItem.order.orderNumber}: ${[...new Set(ls.map((l) => l.orderItem.menuItem.name))].join(', ')} finished (${what}); tell the table`,
-        payload: { orderId, waiterId: ls[0].orderItem.order.userId, lines: ls.map((l) => l.orderItem.id), what },
+        payload: {
+          orderId,
+          waiterId: ls[0].orderItem.order.userId,
+          lines: ls.map((l) => l.orderItem.id),
+          what,
+        },
       });
-    await this.audit.log({ actorUserId: me.id, action: 'KDS_FINISHED', entityType: b.inventoryItemId ? 'InventoryItem' : 'MenuItem', entityId: b.inventoryItemId ?? b.menuItemId!, metadata: { branchId: ctx.branchId, dishes: dishIds, linesOff: off.length, why: b.why ?? null } });
-    return { finished: what, dishes: dishes.map((d) => d.name), linesOff: off.length, waitersTold: byOrder.size };
+    await this.audit.log({
+      actorUserId: me.id,
+      action: 'KDS_FINISHED',
+      entityType: b.inventoryItemId ? 'InventoryItem' : 'MenuItem',
+      entityId: b.inventoryItemId ?? b.menuItemId!,
+      metadata: {
+        branchId: ctx.branchId,
+        dishes: dishIds,
+        linesOff: off.length,
+        why: b.why ?? null,
+      },
+    });
+    return {
+      finished: what,
+      dishes: dishes.map((d) => d.name),
+      linesOff: off.length,
+      waitersTold: byOrder.size,
+    };
   }
 
   /** The questions on a station's tickets, asked and answered. */
   async questions(ctx: Ctx, ticketIds: string[]) {
-    const rows = await this.prisma.stationQuestion.findMany({ where: { branchId: ctx.branchId, ticketId: { in: ticketIds } }, orderBy: { createdAt: 'asc' } });
+    const rows = await this.prisma.stationQuestion.findMany({
+      where: { branchId: ctx.branchId, ticketId: { in: ticketIds } },
+      orderBy: { createdAt: 'asc' },
+    });
     return rows.map((q) => this.questionShape(q));
   }
 
-  private questionShape(q: { id: string; ticketId: string; kind: string; askedById: string | null; minutes: number | null; answer: string | null; answeredAt: Date | null; createdAt: Date }) {
-    return { id: q.id, ticketId: q.ticketId, kind: q.kind, askedById: q.askedById, minutes: q.minutes, answer: q.answer, answeredAt: q.answeredAt, at: q.createdAt };
+  private questionShape(q: {
+    id: string;
+    ticketId: string;
+    kind: string;
+    askedById: string | null;
+    minutes: number | null;
+    answer: string | null;
+    answeredAt: Date | null;
+    createdAt: Date;
+  }) {
+    return {
+      id: q.id,
+      ticketId: q.ticketId,
+      kind: q.kind,
+      askedById: q.askedById,
+      minutes: q.minutes,
+      answer: q.answer,
+      answeredAt: q.answeredAt,
+      at: q.createdAt,
+    };
   }
 }

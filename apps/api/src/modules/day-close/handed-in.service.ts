@@ -190,7 +190,9 @@ export class HandedInService {
           openedAt: t.openedAt.toISOString(),
           countedAt: (t.reconciledAt ?? now).toISOString(),
           // T16B parts 0a and 0b: the paper says how much of another day this drawer holds.
-          ...(e.otherDays?.fromOtherDays.length ? { fromOtherDays: e.otherDays.fromOtherDays } : {}),
+          ...(e.otherDays?.fromOtherDays.length
+            ? { fromOtherDays: e.otherDays.fromOtherDays }
+            : {}),
         },
         answers: { why: e.reason ?? null },
         difference: diff,

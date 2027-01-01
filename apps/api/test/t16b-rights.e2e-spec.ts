@@ -14,9 +14,23 @@ const LEDGER = 'pos:accounting:journals:create';
 const PAY = 'pos:hr:compensation:read';
 const PROOF = path.resolve(__dirname, '../../../reports/proof/T16B');
 const ROLES = [
-  'Owner', 'Manager', 'Accountant', 'Supervisor', 'Cashier', 'Waiter', 'Chef', 'Bartender',
-  'Stock Manager', 'Procurement', 'Event Manager', 'Host', 'Runner', 'Head Chef', 'Head Bartender',
-  'Store Manager', 'Auditor',
+  'Owner',
+  'Manager',
+  'Accountant',
+  'Supervisor',
+  'Cashier',
+  'Waiter',
+  'Chef',
+  'Bartender',
+  'Stock Manager',
+  'Procurement',
+  'Event Manager',
+  'Host',
+  'Runner',
+  'Head Chef',
+  'Head Bartender',
+  'Store Manager',
+  'Auditor',
 ];
 
 let w: T2World;
@@ -57,7 +71,9 @@ afterAll(async () => {
 describe('the owner ticks a wall', () => {
   it('for a waiter: one sentence first, then sure; it counts at the next press; she takes it back', async () => {
     const ask = await give(owner, waiter, LEDGER);
-    note(`owner -> waiter ${LEDGER} without sure: ${ask.status} ${ask.body.code} wall=${ask.body.wall} people=${ask.body.people}: ${ask.body.message}`);
+    note(
+      `owner -> waiter ${LEDGER} without sure: ${ask.status} ${ask.body.code} wall=${ask.body.wall} people=${ask.body.people}: ${ask.body.message}`,
+    );
     expect(ask.status).toBe(409);
     expect(ask.body.code).toBe('SURE');
     expect(ask.body.wall).toBe('RS7_WALL');
@@ -70,7 +86,9 @@ describe('the owner ticks a wall', () => {
     const alert = await w.prisma.staffAlert.findFirst({
       where: { branchId: v.B, kind: 'RIGHT_OVER_WALL' as any, subjectId: g.body.id },
     });
-    note(`given with sure: ${g.status}, by ${g.body.givenById === owner.userId ? 'the owner' : g.body.givenById}; told: ${alert ? alert.summary : 'nobody'}`);
+    note(
+      `given with sure: ${g.status}, by ${g.body.givenById === owner.userId ? 'the owner' : g.body.givenById}; told: ${alert ? alert.summary : 'nobody'}`,
+    );
     expect(g.body.givenById).toBe(owner.userId);
     expect(alert).not.toBeNull();
     const back = await http()
@@ -84,7 +102,9 @@ describe('the owner ticks a wall', () => {
 
   it('for a manager: pay, over the R14 wall, the same way', async () => {
     const ask = await give(owner, manager, PAY);
-    note(`owner -> manager ${PAY} without sure: ${ask.status} ${ask.body.code} wall=${ask.body.wall}`);
+    note(
+      `owner -> manager ${PAY} without sure: ${ask.status} ${ask.body.code} wall=${ask.body.wall}`,
+    );
     expect(ask.status).toBe(409);
     expect(ask.body.wall).toBe('PAY_TO_MANAGER');
     const g = await give(owner, manager, PAY, { sure: true });
@@ -98,7 +118,7 @@ describe('the owner ticks a wall', () => {
     expect((await keysOf(manager)).has(PAY)).toBe(false);
   });
 
-  it("for a role: the box is ticked for everybody in it, after one sentence that says how many", async () => {
+  it('for a role: the box is ticked for everybody in it, after one sentence that says how many', async () => {
     const roles = (await http().get('/api/rights/roles').set(v.as(owner.token))).body as any[];
     const waiterRole = roles.find((r) => r.name === 'Waiter');
     const copy = await http()
@@ -110,7 +130,9 @@ describe('the owner ticks a wall', () => {
       .post(`/api/rights/roles/${copy.body.id}/change`)
       .set(v.as(owner.token))
       .send({ add: [LEDGER], why: 'T16B part 1' });
-    note(`owner ticks ${LEDGER} on a waiters' role without sure: ${ask.status} ${ask.body.code} people=${ask.body.people}`);
+    note(
+      `owner ticks ${LEDGER} on a waiters' role without sure: ${ask.status} ${ask.body.code} people=${ask.body.people}`,
+    );
     expect(ask.status).toBe(409);
     expect(ask.body.code).toBe('SURE');
     const ok = await http()
@@ -132,14 +154,18 @@ describe('nobody else can', () => {
   it('a grant: the manager gives a waiter the books, with sure or without', async () => {
     const a = await give(manager, waiter, LEDGER);
     const b = await give(manager, waiter, LEDGER, { sure: true });
-    note(`manager -> waiter ${LEDGER}: ${a.status} ${a.body.code}; with sure ${b.status} ${b.body.code}`);
+    note(
+      `manager -> waiter ${LEDGER}: ${a.status} ${a.body.code}; with sure ${b.status} ${b.body.code}`,
+    );
     expect([a.status, a.body.code]).toEqual([403, 'RS7_WALL']);
     expect([b.status, b.body.code]).toEqual([403, 'RS7_WALL']);
   });
 
   it("a role: the manager ticks the books on a waiters' role", async () => {
     const roles = (await http().get('/api/rights/roles').set(v.as(manager.token))).body as any[];
-    const mine = roles.find((r) => r.name === `Waiter T16B ${w.run}`) ?? roles.find((r) => r.name === 'Waiter');
+    const mine =
+      roles.find((r) => r.name === `Waiter T16B ${w.run}`) ??
+      roles.find((r) => r.name === 'Waiter');
     const r = await http()
       .post(`/api/rights/roles/${mine.id}/change`)
       .set(v.as(manager.token))
@@ -155,7 +181,10 @@ describe('nobody else can', () => {
     expect([p.status, p.body.code]).toEqual([403, 'PASS_ON_WALL']);
     const g = await give(owner, supervisor, LEDGER, { sure: true });
     expect(g.status).toBe(201);
-    const on = await give(supervisor, waiter, LEDGER, { untilAt: new Date(Date.now() + 3600_000).toISOString(), noEnd: false });
+    const on = await give(supervisor, waiter, LEDGER, {
+      untilAt: new Date(Date.now() + 3600_000).toISOString(),
+      noEnd: false,
+    });
     note(`supervisor passes it to a waiter: ${on.status} ${on.body.code}`);
     expect(on.status).toBe(403);
     // A waiter standing in for the accountant carries none of the books (RS7 for stand-ins).
@@ -170,12 +199,20 @@ describe('nobody else can', () => {
         why: 'Irene is away',
       });
     if ([200, 201].includes(si.status)) {
-      await http().post(`/api/rights/stand-ins/${si.body.id}/answer`).set(v.as(waiter.token)).send({ yes: true });
+      await http()
+        .post(`/api/rights/stand-ins/${si.body.id}/answer`)
+        .set(v.as(waiter.token))
+        .send({ yes: true });
     }
     const ks = await keysOf(waiter);
-    note(`stand-in for the accountant set: ${si.status}; the waiter then holds ${LEDGER}: ${ks.has(LEDGER)}`);
+    note(
+      `stand-in for the accountant set: ${si.status}; the waiter then holds ${LEDGER}: ${ks.has(LEDGER)}`,
+    );
     expect(ks.has(LEDGER)).toBe(false);
-    await http().post(`/api/rights/grants/${g.body.id}/take-back`).set(v.as(owner.token)).send({ why: 'done' });
+    await http()
+      .post(`/api/rights/grants/${g.body.id}/take-back`)
+      .set(v.as(owner.token))
+      .send({ why: 'done' });
   });
 });
 
@@ -212,12 +249,23 @@ describe('V3-105: the manager writes in the books', () => {
     ],
   });
   beforeAll(async () => {
-    a1 = (await w.prisma.account.findFirstOrThrow({ where: { code: '6830', legalEntity: { branches: { some: { id: v.B } } } } })).id;
-    a2 = (await w.prisma.account.findFirstOrThrow({ where: { code: '6820', legalEntity: { branches: { some: { id: v.B } } } } })).id;
+    a1 = (
+      await w.prisma.account.findFirstOrThrow({
+        where: { code: '6830', legalEntity: { branches: { some: { id: v.B } } } },
+      })
+    ).id;
+    a2 = (
+      await w.prisma.account.findFirstOrThrow({
+        where: { code: '6820', legalEntity: { branches: { some: { id: v.B } } } },
+      })
+    ).id;
   });
 
   it('posts, turns back and locks a month', async () => {
-    const e = await http().post('/api/accounting/journals').set(v.as(manager.token)).send(entry('150000'));
+    const e = await http()
+      .post('/api/accounting/journals')
+      .set(v.as(manager.token))
+      .send(entry('150000'));
     note(`manager posts 150,000: ${e.status} ${e.body.status ?? e.body.entry?.status}`);
     expect(e.status).toBe(201);
     const id = e.body.id ?? e.body.entry?.id;
@@ -228,7 +276,10 @@ describe('V3-105: the manager writes in the books', () => {
     note(`manager turns it back: ${back.status}`);
     expect([200, 201]).toContain(back.status);
     await http().post('/api/accounting/years').set(v.as(manager.token)).send({ day: '2026-12-15' });
-    const le = (await w.prisma.branch.findUniqueOrThrow({ where: { id: v.B }, select: { legalEntityId: true } } as any)) as any;
+    const le = (await w.prisma.branch.findUniqueOrThrow({
+      where: { id: v.B },
+      select: { legalEntityId: true },
+    } as any)) as any;
     const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({
       where: { legalEntityId: le.legalEntityId, startsOn: new Date('2026-11-01') },
     });
@@ -241,15 +292,24 @@ describe('V3-105: the manager writes in the books', () => {
   });
 
   it('above 5,000,000 he waits for the owner, and never gives his own yes', async () => {
-    const e = await http().post('/api/accounting/journals').set(v.as(manager.token)).send(entry('6000000'));
+    const e = await http()
+      .post('/api/accounting/journals')
+      .set(v.as(manager.token))
+      .send(entry('6000000'));
     expect(e.status).toBe(201);
     const id = e.body.id ?? e.body.entry?.id;
     note(`manager writes 6,000,000: ${e.status}, waits for the owner: ${e.body.waitsForYes}`);
     expect(e.body.waitsForYes).toBe(true);
-    const yes = await http().post(`/api/accounting/journals/${id}/approve`).set(v.as(manager.token)).send({});
+    const yes = await http()
+      .post(`/api/accounting/journals/${id}/approve`)
+      .set(v.as(manager.token))
+      .send({});
     note(`manager says yes to it himself: ${yes.status}`);
     expect(yes.status).toBe(403);
-    const oyes = await http().post(`/api/accounting/journals/${id}/approve`).set(v.as(owner.token)).send({});
+    const oyes = await http()
+      .post(`/api/accounting/journals/${id}/approve`)
+      .set(v.as(owner.token))
+      .send({});
     note(`the owner says yes: ${oyes.status}`);
     expect([200, 201]).toContain(oyes.status);
   });
@@ -280,15 +340,24 @@ describe('before and after, all 17 roles', () => {
       const added = [...after].filter((k) => !was.has(k)).sort();
       const gone = [...was].filter((k) => !after.has(k)).sort();
       rows.push(`${role}\t${after.size}\t${[...after].sort().join(' ')}`);
-      diff.push(`${role}: before ${was.size}, after ${after.size}; +${added.length}${added.length ? ` (${added.join(' ')})` : ''}; -${gone.length}${gone.length ? ` (${gone.join(' ')})` : ''}`);
+      diff.push(
+        `${role}: before ${was.size}, after ${after.size}; +${added.length}${added.length ? ` (${added.join(' ')})` : ''}; -${gone.length}${gone.length ? ` (${gone.join(' ')})` : ''}`,
+      );
       expect(gone).toEqual([]);
       // What each role gained is exactly the T16B lines of rights.ts that name it.
-      const listed = RIGHTS.filter((r) => r.hasRow && r.holders.includes(role as any) && !was.has(r.key)).map((r) => r.key).sort();
+      const listed = RIGHTS.filter(
+        (r) => r.hasRow && r.holders.includes(role as any) && !was.has(r.key),
+      )
+        .map((r) => r.key)
+        .sort();
       expect([role, added]).toEqual([role, listed]);
     }
     fs.writeFileSync(path.join(PROOF, 'roles_after.tsv'), rows.join('\n') + '\n');
     fs.writeFileSync(path.join(PROOF, 'roles_diff.txt'), diff.join('\n') + '\n');
-    const mgr = rows.find((r) => r.startsWith('Manager\t'))!.split('\t')[2].split(' ');
+    const mgr = rows
+      .find((r) => r.startsWith('Manager\t'))!
+      .split('\t')[2]
+      .split(' ');
     expect(mgr).not.toContain(PAY);
   });
 });

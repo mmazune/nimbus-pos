@@ -155,7 +155,11 @@ run('T16B old answers on the demo venue', () => {
       const res = await w.http().get(r).set(h);
       const body = stable(res.body);
       const sha = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 16);
-      out[r.replace(/[a-z0-9]{25}/g, (id) => `<${id.slice(-6)}>`)] = { status: res.status, sha, body };
+      out[r.replace(/[a-z0-9]{25}/g, (id) => `<${id.slice(-6)}>`)] = {
+        status: res.status,
+        sha,
+        body,
+      };
     }
     fs.writeFileSync(OUT as string, JSON.stringify({ frozenAt: frozen, routes: out }, null, 1));
     expect(Object.keys(out).length).toBe(routes.length);

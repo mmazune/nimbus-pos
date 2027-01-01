@@ -20,7 +20,8 @@ export class RecipeLineDto {
   @IsString() inventoryItemId!: string;
   @IsNumberString() amount!: string;
   @IsString() @MaxLength(10) unit!: string;
-  @IsOptional() @IsIn(['AS_BOUGHT', 'CLEANED', 'COOKED', 'ON_THE_PLATE'])
+  @IsOptional()
+  @IsIn(['AS_BOUGHT', 'CLEANED', 'COOKED', 'ON_THE_PLATE'])
   weightWord?: 'AS_BOUGHT' | 'CLEANED' | 'COOKED' | 'ON_THE_PLATE';
   @IsOptional() @IsNumberString() yieldPercent?: string;
   @IsOptional() @IsString() @MaxLength(200) note?: string;
@@ -44,7 +45,11 @@ export class WriteDishDto {
   @IsOptional() @IsIn(['FOOD', 'DRINK']) itemType?: 'FOOD' | 'DRINK';
   @IsOptional() choices?: unknown;
   @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) allergensAdded?: string[];
-  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => RecipeLineDto) recipe?: RecipeLineDto[];
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => RecipeLineDto)
+  recipe?: RecipeLineDto[];
   @IsOptional() @IsString() @MaxLength(300) words?: string;
 }
 

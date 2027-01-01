@@ -100,7 +100,12 @@ export class KdsService {
       await StationsService.ensureOldIn(tx, ctx);
     const stationGroups = new Map<
       string,
-      { station: string; stationId: string | null; movedFrom: { id: string; name: string } | null; ids: string[] }
+      {
+        station: string;
+        stationId: string | null;
+        movedFrom: { id: string; name: string } | null;
+        ids: string[];
+      }
     >();
     for (const line of lines) {
       const t = await StationsService.target(tx, ctx, line.menuItem);

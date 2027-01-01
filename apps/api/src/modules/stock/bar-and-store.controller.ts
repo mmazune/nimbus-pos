@@ -77,7 +77,11 @@ export class MoveLineDto {
 export class SendDto {
   @IsString() fromStationId!: string;
   @IsString() toStationId!: string;
-  @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => MoveLineDto) lines!: MoveLineDto[];
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => MoveLineDto)
+  lines!: MoveLineDto[];
   @IsOptional() @IsString() @MaxLength(200) words?: string;
 }
 export class ReceiveDto {
@@ -134,7 +138,12 @@ export class BarAndStoreController {
 
   @Post('bar/bottles/:id/end')
   @Permissions('pos:bar:bottles')
-  end(@Param('id') id: string, @Body() b: EndBottleDto, @CurrentUser() me: Me, @Req() req: Request) {
+  end(
+    @Param('id') id: string,
+    @Body() b: EndBottleDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.bs.endBottle(ctxOf(req), me, id, b);
   }
 
@@ -170,7 +179,12 @@ export class BarAndStoreController {
 
   @Post('stock/station-moves/:id/receive')
   @Permissions('pos:stock:move')
-  receive(@Param('id') id: string, @Body() b: ReceiveDto, @CurrentUser() me: Me, @Req() req: Request) {
+  receive(
+    @Param('id') id: string,
+    @Body() b: ReceiveDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.bs.receiveFromStation(ctxOf(req), me, id, b);
   }
 
@@ -194,7 +208,12 @@ export class BarAndStoreController {
 
   @Patch('stores/deliveries/counting/:id')
   @Permissions('pos:delivery:gate')
-  saveCounting(@Param('id') id: string, @Body() b: SaveCountingDto, @CurrentUser() me: Me, @Req() req: Request) {
+  saveCounting(
+    @Param('id') id: string,
+    @Body() b: SaveCountingDto,
+    @CurrentUser() me: Me,
+    @Req() req: Request,
+  ) {
     return this.bs.saveCounting(ctxOf(req), me, id, b);
   }
 
