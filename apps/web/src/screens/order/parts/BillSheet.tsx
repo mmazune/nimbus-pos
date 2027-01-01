@@ -18,6 +18,7 @@ import { shortNumber } from "@/screens/shared/words";
 import { formatMoney, groupShillings, toMinor } from "../data/money";
 import { choicesText, type OrderLineModel } from "../data/order";
 import { listPrintJobs, printBillOnServer, printKey, readDocument, type PrintedBill, type PrintJob } from "../data/printing";
+import { live as liveQuery, useEvery } from "@/lib/api/live"; // `live` is a local name below
 
 type Ctx = { token: string; branchId: string };
 
@@ -99,14 +100,10 @@ export function BillSheet({ placement, ctx, orderId, title, meta, lines, totalMi
     queryKey: ["order-screen", "print-job", printed?.job.id],
     enabled: Boolean(ctx && printed),
     queryFn: async () => (await listPrintJobs(ctx as Ctx, printed!.job.station)).find((j) => j.id === printed!.job.id) ?? printed!.job,
-    refetchInterval: (q) => (q.state.data && ["PRINTED", "FAILED"].includes(q.state.data.status)) || (printed && Date.now() - printed.at > 60_000) ? false : 2_000,
+    ...liveQuery((q: { state: { data?: PrintJob } }): number | false => (q.state.data && ["PRINTED", "FAILED"].includes(q.state.data.status)) || (printed && Date.now() - printed.at > 60_000) ? false : 2_000),
     retry: false,
   });
-  useEffect(() => {
-    if (!printed) return;
-    const t = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(t);
-  }, [printed]);
+  useEvery(printed ? 1_000 : null, () => setNow(Date.now()));
   useEffect(() => {
     if (!printed || !ctx) return;
     let live = true;

@@ -18,6 +18,7 @@ import { useWide } from "../floor/useWide";
 import { useBusinessDay } from "../shared/useBusinessDay";
 import { errorWords } from "../shared/words";
 import { bringBack, hhmm, loadTickets, tableWord, type KitchenTicket } from "./kitchen-data";
+import { live } from "@/lib/api/live";
 
 export function DoneScreen() {
   const { accessToken, branchId, user } = useAuth();
@@ -34,7 +35,7 @@ export function DoneScreen() {
     queryKey: ["kitchen", "done", branchId, stations.join(",")],
     enabled: Boolean(ctx),
     queryFn: () => loadTickets(ctx!, stations, "READY"),
-    refetchInterval: 8_000,
+    ...live(8_000),
   });
   const since = span === "hour" ? Date.now() - 3600_000 : bday.startMs;
   const done = (q.data ?? [])

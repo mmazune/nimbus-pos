@@ -24,6 +24,7 @@ import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
 import { amountWords, listRequests, loadLevels, loadStores, loadSuggestion, storeForStations, type Ctx } from "../store/stock-data";
 import { errorWords } from "../shared/words";
 import { markAvailable, markSoldOut, type KitchenLine, type KitchenTicket } from "./kitchen-data";
+import { live } from "@/lib/api/live";
 
 /**
  * The banner reads the alert engine. STORE_LOW is raised once when an item of
@@ -39,7 +40,7 @@ export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: r
     enabled: Boolean(ctx),
     // The suggestion is read live (every 30 s): T9 raises STORE_LOW only when stock moves, not when a
     // minimum is set, so the alert alone would miss an item set low by hand (T11 decision 19).
-    refetchInterval: 30_000,
+    ...live(30_000),
     queryFn: async () => {
       const store = storeForStations(await loadStores(ctx!), stations);
       if (!store) return null;
@@ -51,7 +52,7 @@ export function LowStockBanner({ ctx, stations }: { ctx: Ctx | null; stations: r
   const waitingQ = useQuery({
     queryKey: ["kitchen", "requests-waiting", ctx?.branchId, store?.id],
     enabled: Boolean(ctx && store),
-    refetchInterval: 10_000,
+    ...live(10_000),
     queryFn: () => listRequests(ctx!, { status: "REQUESTED", storeId: store!.id }),
   });
   if (!store) return null;

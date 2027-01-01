@@ -39,6 +39,7 @@ import { shortNumber } from "../shared/words";
 import { PayPane } from "./parts/PayPane";
 import { PhoneOrderScreen } from "./phone/PhoneOrderScreen";
 import { useIsPhone } from "./useIsPhone";
+import { live, useEvery } from "@/lib/api/live";
 
 export type OrderScreenProps = {
   role: OrderRole;
@@ -168,7 +169,7 @@ export function OrderScreen(props: OrderScreenProps) {
     queryKey: ["order-screen", "happy-hours", branchId],
     enabled: Boolean(ctx),
     queryFn: () => listHappyHours(ctx!),
-    refetchInterval: 60_000,
+    ...live(60_000),
     retry: false,
   });
   const happyAt = happyQ.dataUpdatedAt;
@@ -194,7 +195,7 @@ export function OrderScreen(props: OrderScreenProps) {
     queryKey: ["order-screen", "pay-extras", branchId, session.order?.id],
     enabled: Boolean(ctx && paying && session.order?.id),
     queryFn: () => loadPayExtras(ctx!, session.order!.id),
-    refetchInterval: 10_000,
+    ...live(10_000),
   });
   const [refundOpen, setRefundOpen] = useState(false);
   const [paidDone, setPaidDone] = useState(false);
@@ -212,7 +213,7 @@ export function OrderScreen(props: OrderScreenProps) {
     queryKey: ["order-screen", "bill-state", branchId, session.order?.id],
     enabled: Boolean(ctx && session.order?.id),
     queryFn: () => billState(ctx!, session.order!.id),
-    refetchInterval: 15_000,
+    ...live(15_000),
     retry: false,
   });
   const [now, setNow] = useState(() => Date.now());
@@ -247,18 +248,13 @@ export function OrderScreen(props: OrderScreenProps) {
   // A fire in its 3-second undo window (drawing Order-Hold-Fire): names, the server's deadline, Undo.
   const [firing, setFiring] = useState<{ fireId: string; until: number; names: string } | null>(null);
   const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!firing) return;
-    const t = window.setInterval(() => {
-      setTick((n) => n + 1);
-      if (Date.now() > firing.until + 500) {
-        setFiring(null);
-        void session.refresh();
-      }
-    }, 250);
-    return () => window.clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firing]);
+  useEvery(firing ? 250 : null, () => {
+    setTick((n) => n + 1);
+    if (firing && Date.now() > firing.until + 500) {
+      setFiring(null);
+      void session.refresh();
+    }
+  });
   const doFire = async () => {
     const names = session.lines.filter((l) => l.state === "unsent" && l.held && l.serverId).map((l) => l.name);
     const r = await session.fire();
@@ -286,10 +282,7 @@ export function OrderScreen(props: OrderScreenProps) {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(t);
-  }, []);
+  useEvery(30_000, () => setNow(Date.now()));
 
   useEffect(() => {
     if (menu && !nav) setNav(firstNav(menu));

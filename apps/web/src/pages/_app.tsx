@@ -2,6 +2,7 @@ import type { AppProps } from "next/app";
 import Head from "next/head";
 
 import { AppProviders } from "@/components/providers/AppProviders";
+import { RouteGuard } from "@/lib/route-guard";
 
 // Self-hosted Inter (variable, woff2, `font-display: swap`). The app no longer
 // depends on a system-installed Inter. `next/font/google` is the usual choice,
@@ -35,7 +36,9 @@ export default function NimbusApp({ Component, pageProps }: AppProps) {
         <meta name="theme-color" content="#000033" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <Component {...pageProps} />
+      <RouteGuard>
+        <Component {...pageProps} />
+      </RouteGuard>
     </AppProviders>
   );
 }

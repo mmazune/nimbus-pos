@@ -39,6 +39,7 @@ import { listApprovalRequests } from "../shared/approval-requests";
 import { AlertsCard, supervisorAlerts } from "./AlertsCard";
 import { REQUESTS_KEY, useRequestsLeft } from "./RequestsCard";
 import { describeRequest, REQUEST_ICON, REQUEST_WORD, RequestPanel, requestSince } from "./RequestPanel";
+import { live } from "@/lib/api/live";
 
 /**
  * Approvals (T1 phase 5, drawing Supervisor-Approvals) on the approval routes
@@ -196,7 +197,7 @@ export function ApprovalsScreen() {
       queryFn: () => fetchNeedsAction(d, token, branch),
       retry: shouldRetryApiRequest,
       staleTime: 15_000,
-      refetchInterval: 30_000,
+      ...live(30_000),
     })),
   });
   const midnight = new Date(bday.startMs);
@@ -252,7 +253,7 @@ export function ApprovalsScreen() {
   // The requests asked on a device and the alerts passed up count too, so the header, the tab and
   // the bar's badge say the same number.
   // The requests asked on a device are rows of this list (and the panel answers them).
-  const reqQ = useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: Boolean(token && branch), queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting"), refetchInterval: 5_000 });
+  const reqQ = useQuery({ queryKey: [...REQUESTS_KEY, branch], enabled: Boolean(token && branch), queryFn: () => listApprovalRequests({ token, branchId: branch }, "waiting"), ...live(5_000) });
   const reqs = reqQ.data ?? [];
   const asked = reqs.length;
   const selectedReq = view === "waiting" ? reqs.find((r) => `request:${r.id}` === selectedKey) ?? null : null;

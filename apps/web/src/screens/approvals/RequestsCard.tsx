@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { decideApprovalRequest, listApprovalRequests, personShort, staleWords, type ApprovalRequest } from "../shared/approval-requests";
 import { groupCents, toCents } from "../floor/floor-model";
+import { live } from "@/lib/api/live";
 
 const KIND_WORD: Record<string, string> = {
   TILL_VARIANCE: "Till difference",
@@ -73,7 +74,7 @@ export function RequestsCard() {
     queryKey: [...REQUESTS_KEY, branchId],
     enabled: Boolean(ctx),
     queryFn: () => listApprovalRequests(ctx!, "waiting"),
-    refetchInterval: 5_000, // As often as the alerts that badge Approvals
+    ...live(5_000), // As often as the alerts that badge Approvals
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ tone: "green" | "red"; text: string } | null>(null);

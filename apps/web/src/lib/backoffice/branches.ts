@@ -7,6 +7,7 @@ import { BO, useBoQuery } from "./api";
 import { addDays, businessDay, periodRange, type ReportAnswer } from "./reports";
 import { useBackOffice } from "./session";
 import type { ApprovalRequest, DashManager, Page, ToBuy, Unavailable } from "./types";
+import { live } from "@/lib/api/live";
 
 export type ClosedDay = { day: string; closedAt: string; closedById: string | null; report: Record<string, unknown> };
 
@@ -53,7 +54,7 @@ export function useBranchesToday() {
         enabled: Boolean(s.token) && (!path.includes("day") || Boolean(day)),
         queryFn: ({ signal }: { signal: AbortSignal }) => apiRequest<unknown>(path, { token: s.token, branchId: b.id, signal }),
         retry: shouldRetryApiRequest,
-        refetchInterval: k.startsWith("closed") ? 120_000 : 60_000,
+        ...live(k.startsWith("closed") ? 120_000 : 60_000),
         staleTime: 10_000,
       })),
     ),

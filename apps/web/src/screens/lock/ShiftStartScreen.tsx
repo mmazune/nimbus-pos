@@ -13,6 +13,7 @@ import { useStationTerminalLabel } from "@/components/pos-shell/station";
 import { apiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { landingFor, roleWord, station, venueOf } from "@/lib/auth/landing";
+import { useEvery } from "@/lib/api/live";
 
 function greeting(d: Date) {
   const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Africa/Kampala" }).format(d));
@@ -33,10 +34,7 @@ export function ShiftStartScreen() {
   const name = [user?.firstName, user?.lastName ? `${user.lastName.charAt(0)}.` : null].filter(Boolean).join(" ") || user?.displayName || "";
   const venue = venueOf(user, branchId) ?? station.venueName() ?? "";
 
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(t);
-  }, []);
+  useEvery(15_000, () => setNow(new Date()));
   useEffect(() => {
     if (!isLoading && !isAuthenticated) window.location.replace("/lock");
   }, [isAuthenticated, isLoading]);

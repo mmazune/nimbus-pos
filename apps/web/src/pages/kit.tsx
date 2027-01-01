@@ -1,5 +1,5 @@
-import type { GetServerSideProps } from "next";
 import Head from "next/head";
+import { useRouter } from "next/router";
 import { useEffect, useState, type ReactNode } from "react";
 
 import {
@@ -39,6 +39,8 @@ import {
   type TerminalRole,
   type TextVariant,
 } from "@/components/kit";
+import { FrameState } from "@/components/kit/frame/FrameState";
+import { en } from "@/words/en";
 import { Frame, SoloContext } from "@/components/kit-gallery/Frame";
 import { BackWalk, FrameParts } from "@/components/kit-gallery/FrameParts";
 import { Letters } from "@/components/kit-gallery/Letters";
@@ -52,12 +54,12 @@ import { CompactWall, RoomyWall } from "@/components/kit-gallery/Walls";
  * inside device-wide frames, and the two tile walls. All names and figures are
  * made up. `?only=<frame id>` renders one frame alone at its real size.
  */
-type KitPageProps = { only: string | null };
-
-export const getServerSideProps: GetServerSideProps<KitPageProps> = async ({ query }) => {
-  if (process.env.NEXT_PUBLIC_KIT_GALLERY !== "1") return { notFound: true };
-  return { props: { only: typeof query.only === "string" ? query.only : null } };
-};
+/*
+ * S0 part 6: the app is plain files, so the setting is read at build time and the frame to show from
+ * the address in the browser. Without the setting the built page is the same "not here" as any unknown
+ * address, and the gallery's code is left out of the build.
+ */
+const GALLERY_ON = process.env.NEXT_PUBLIC_KIT_GALLERY === "1";
 
 const STATES: readonly { key: string; caption: string; demo?: KitDemo; disabled?: boolean }[] = [
   { key: "idle", caption: "Idle" },
@@ -664,13 +666,32 @@ function Fill({ only }: { only: string }) {
   );
 }
 
-export default function KitPage({ only }: KitPageProps) {
+export default function KitPage() {
+  return GALLERY_ON ? <KitGallery /> : <NotHere />;
+}
+
+function NotHere() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-kit-canvas p-kit-24 font-kit text-kit-text">
+      <Head>
+        <meta name="robots" content="noindex" />
+      </Head>
+      <FrameState kind="empty" title={en.state.notHere} body={en.state.notHereBody} />
+    </main>
+  );
+}
+
+function KitGallery() {
+  const router = useRouter();
+  const only = router.isReady && typeof router.query.only === "string" ? router.query.only : null;
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    if (!router.isReady) return;
     // Let the frames measure their width first, then flag the page for the spec.
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [router.isReady, only]);
+  if (!router.isReady) return <div data-kit-ready="no" className="min-h-screen bg-kit-canvas" />;
   return (
     <SoloContext.Provider value={only}>
       <Head>

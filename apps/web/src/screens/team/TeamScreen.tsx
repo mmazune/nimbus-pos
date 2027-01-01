@@ -22,6 +22,7 @@ import { changeWaiter, listStaff } from "../order/data/order";
 import { formatMoney, toMinor } from "../order/data/money";
 import { useBusinessDay } from "../shared/useBusinessDay";
 import { errorWords } from "../shared/words";
+import { live } from "@/lib/api/live";
 
 type Ord = { id: string; status: string; userId: string | null; tableId: string | null; table?: { label?: string | null } | null; total?: string | number | null; createdAt?: string | null };
 
@@ -56,7 +57,7 @@ export function TeamScreen() {
   const onNowQ = useQuery({
     queryKey: ["supervisor", "team", "on-now", branchId],
     enabled: Boolean(ctx),
-    refetchInterval: 20_000,
+    ...live(20_000),
     retry: false,
     queryFn: () => apiRequest<{ data: OnNow[]; total: number; at: string }>("/api/shifts/on-now", ctx!),
   });
@@ -64,7 +65,7 @@ export function TeamScreen() {
   const q = useQuery({
     queryKey: ["supervisor", "team", branchId],
     enabled: Boolean(ctx),
-    refetchInterval: 20_000,
+    ...live(20_000),
     queryFn: async () => {
       const [open, recent, staff] = await Promise.all([
         apiRequest<{ data: Ord[] }>("/api/pos/orders?excludeStatus=CLOSED,VOIDED&pageSize=200", ctx!),

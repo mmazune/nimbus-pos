@@ -26,6 +26,7 @@ import { seatReservation } from "@/lib/waiter/reservation-api";
 import { openTab } from "@/screens/order/data/seating";
 import { IncomingHandover } from "@/screens/floor/Handover";
 import { useActiveShift } from "@/lib/waiter/useActiveShift";
+import { live } from "@/lib/api/live";
 
 function getErrorCopy(error: unknown) {
   if (error instanceof ApiError) {
@@ -94,7 +95,7 @@ export function WaiterFloorScreen() {
     },
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
 
   useEffect(() => {

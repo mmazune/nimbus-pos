@@ -1,4 +1,4 @@
-import { API_BASE_URL, ApiError, apiRequest } from "../api/client";
+import { apiRaw, ApiError, apiRequest } from "../api/client";
 import { projectManagerReportCatalog } from "./reports-catalog";
 import { projectManagerReportRun } from "./reports-model";
 import type {
@@ -232,8 +232,8 @@ export async function downloadManagerReportExport(
 
   let response: Response;
   try {
-    response = await fetch(
-      `${API_BASE_URL}/api/reports/exports/${encodeURIComponent(artifactId)}/download`,
+    response = await apiRaw(
+      `/api/reports/exports/${encodeURIComponent(artifactId)}/download`,
       {
         method: "GET",
         headers: {

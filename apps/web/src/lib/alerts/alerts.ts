@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { live } from "@/lib/api/live";
 
 export type AlertSection = "Floor" | "Kitchen" | "Store" | "Approvals" | "Till" | "Today";
 
@@ -46,8 +47,7 @@ export function useMyAlerts(enabled = true) {
     queryKey: alertsKey(branchId),
     enabled: on,
     queryFn: () => loadMyAlerts({ token: accessToken as string, branchId: branchId as string }),
-    refetchInterval: ALERTS_POLL_MS,
-    refetchIntervalInBackground: false,
+    ...live(ALERTS_POLL_MS),
     staleTime: ALERTS_POLL_MS,
     retry: false,
   });

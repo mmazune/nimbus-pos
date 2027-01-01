@@ -6,7 +6,7 @@
  * token and shown in the app, so a venue with no printer can still print it from the browser or
  * save it as a PDF.
  */
-import { API_BASE_URL, apiRequest, ApiError } from "@/lib/api/client";
+import { apiRaw, apiRequest, ApiError } from "@/lib/api/client";
 
 type Ctx = { token: string; branchId: string };
 
@@ -96,7 +96,7 @@ export async function takeNext(ctx: Ctx, station: string): Promise<PrintJob | nu
 export async function readDocument(ctx: Ctx, path: string, as: "html"): Promise<string>;
 export async function readDocument(ctx: Ctx, path: string, as: "pdf"): Promise<Blob>;
 export async function readDocument(ctx: Ctx, path: string, as: "html" | "pdf"): Promise<string | Blob> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await apiRaw(path, {
     headers: { Authorization: `Bearer ${ctx.token}`, "X-Branch-Id": ctx.branchId, Accept: as === "pdf" ? "application/pdf" : "text/html" },
   });
   if (!res.ok) throw new ApiError({ status: res.status, code: res.status === 404 ? "NOT_FOUND" : "UNKNOWN", message: "The document could not be read", details: null });

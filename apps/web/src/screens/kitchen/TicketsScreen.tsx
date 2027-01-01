@@ -8,7 +8,7 @@
  * chef cannot read the staff list), and the drawing's "Low in the store" (stock is E6/E7).
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Button, Card, Chip, Pill, Text } from "@/components/kit";
 import { ticketsKey, useStations } from "@/components/kitchen/KitchenShell";
@@ -21,6 +21,7 @@ import { stationWord } from "../ready/ReadyScreen";
 import { errorWords } from "../shared/words";
 import { LowStockBanner, OpeningList, RemakeSheet } from "./KitchenExtras";
 import { ageOf, hhmm, loadTickets, markReady, tableWord, toMakeNow, type KitchenTicket } from "./kitchen-data";
+import { live, useEvery } from "@/lib/api/live";
 
 export const kitchenMenuKey = (branchId: string | null | undefined) => ["kitchen", "menu", branchId] as const;
 
@@ -90,19 +91,16 @@ export function TicketsScreen() {
   const canAvailability = Boolean(user?.permissions?.includes("pos:menu:availability:write"));
   const phone = typeof window !== "undefined" && window.innerWidth < 640;
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 15_000);
-    return () => window.clearInterval(t);
-  }, []);
+  useEvery(15_000, () => setNow(Date.now()));
   const ctx = accessToken && branchId ? { token: accessToken, branchId } : null;
   const q = useQuery({
     queryKey: ticketsKey(branchId, stations),
     enabled: Boolean(ctx),
     queryFn: () => loadTickets(ctx!, stations),
-    refetchInterval: 5_000,
+    ...live(5_000),
     staleTime: 2_000,
   });
-  const menuQ = useQuery({ queryKey: kitchenMenuKey(branchId), enabled: Boolean(ctx), queryFn: () => loadMenu(ctx!.token, ctx!.branchId), refetchInterval: 15_000 });
+  const menuQ = useQuery({ queryKey: kitchenMenuKey(branchId), enabled: Boolean(ctx), queryFn: () => loadMenu(ctx!.token, ctx!.branchId), ...live(15_000) });
   const open = useMemo(() => (q.data ?? []).filter((t) => t.status !== "READY"), [q.data]);
   const shown = station ? open.filter((t) => t.station === station) : open;
   const oldest = open[0] ? ageOf(open[0], now).minutes : null;

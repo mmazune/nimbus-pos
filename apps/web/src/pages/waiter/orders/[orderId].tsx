@@ -1,13 +1,8 @@
-import type { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 
 import { PageShell, Skeleton } from "@/components/ui";
 import { WaiterLegacyOrderRedirect } from "@/components/waiter/orders";
 import { WaiterShell } from "@/components/waiter/shell";
-
-export const getServerSideProps: GetServerSideProps = async () => ({
-  props: {},
-});
 
 export default function WaiterOrderDetailPage() {
   const router = useRouter();

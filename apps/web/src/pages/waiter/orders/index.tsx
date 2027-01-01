@@ -1,12 +1,4 @@
-import type { GetServerSideProps } from "next";
-
-export const getServerSideProps: GetServerSideProps = async () => ({
-  redirect: {
-    destination: "/waiter/floor",
-    permanent: false,
-  },
-});
-
-export default function WaiterOrdersPage() {
+/** Sends the person on: the address is in REDIRECTS, src/lib/route-guard.tsx (S0 part 6). */
+export default function WaiterOrdersIndexPage() {
   return null;
 }

@@ -60,7 +60,65 @@ function normalizeApiBaseUrl(value: string | undefined) {
   return withoutTrailingSlash.replace(/\/api$/i, "");
 }
 
-export const API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL);
+/**
+ * S0 part 6: which API this app talks to is read while it runs, not baked into the build (V3-87).
+ * In order: the machine's own setting (localStorage "nimbus.api", set on the machine), then the small
+ * file beside the app (`/nimbus.json`, `{ "api": "https://…" }`, read once at start by
+ * loadRuntimeConfig), then the address the build was given (NEXT_PUBLIC_API_BASE_URL), then
+ * http://localhost:3001 as before. One build serves any number of venues.
+ */
+export const API_SETTING_KEY = "nimbus.api";
+export const RUNTIME_CONFIG_PATH = "/nimbus.json";
+let apiFromFile: string | null = null;
+
+export function apiBase(): string {
+  if (typeof window !== "undefined") {
+    try {
+      const own = window.localStorage.getItem(API_SETTING_KEY);
+      if (own && own.trim()) return normalizeApiBaseUrl(own);
+    } catch {
+      /* storage blocked: the file or the build decides */
+    }
+  }
+  if (apiFromFile) return normalizeApiBaseUrl(apiFromFile);
+  return normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL);
+}
+
+let configRead: Promise<void> | null = null;
+
+/**
+ * Reads the small file beside the app once; every call to the API waits for it (a local file: a few
+ * milliseconds). A missing or broken file, or one slower than 3 s, leaves the build's address.
+ */
+export function loadRuntimeConfig(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (!configRead) {
+    configRead = (async () => {
+      const controller = new AbortController();
+      const t = globalThis.setTimeout(() => controller.abort(), 3_000);
+      try {
+        const r = await fetch(RUNTIME_CONFIG_PATH, { cache: "no-store", signal: controller.signal });
+        if (!r.ok) return;
+        const j = (await r.json()) as { api?: unknown };
+        if (typeof j.api === "string" && j.api.trim()) apiFromFile = j.api.trim();
+      } catch {
+        /* no file: the build's address stands */
+      } finally {
+        globalThis.clearTimeout(t);
+      }
+    })();
+  }
+  return configRead;
+}
+
+/**
+ * The raw door for what is not JSON (a document, a file to download), with the same address as every
+ * other call. Errors are passed through as fetch gives them, so each caller keeps its own words.
+ */
+export async function apiRaw(path: string, init: RequestInit = {}): Promise<Response> {
+  await loadRuntimeConfig();
+  return fetch(`${apiBase()}${normalizePath(path)}`, init);
+}
 
 function normalizePath(path: string) {
   return path.startsWith("/") ? path : `/${path}`;
@@ -166,7 +224,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     headers["X-Branch-Id"] = options.branchId;
   }
 
-  const url = `${API_BASE_URL}${normalizePath(path)}`;
+  await loadRuntimeConfig();
+  const url = `${apiBase()}${normalizePath(path)}`;
   let response: Response;
   const timeoutMs = options.timeoutMs ?? 30_000;
 
@@ -192,7 +251,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     throw new ApiError({
       status: 0,
       code: "NETWORK_ERROR",
-      message: `Cannot reach Nimbus API at ${API_BASE_URL}. Check that the API is running and that CORS allows ${webOrigin}.`,
+      message: `Cannot reach Nimbus API at ${apiBase()}. Check that the API is running and that CORS allows ${webOrigin}.`,
       details: { url, cause: error instanceof Error ? error.message : String(error) },
     });
   }

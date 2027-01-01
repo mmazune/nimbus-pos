@@ -1,5 +1,7 @@
 import { memo, useEffect, useState } from "react";
 
+import { useEvery } from "@/lib/api/live";
+
 function formatTime(date: Date) {
   return new Intl.DateTimeFormat("en", {
     hour: "2-digit",
@@ -11,13 +13,9 @@ export const CurrentTime = memo(function CurrentTime() {
   const [time, setTime] = useState("");
 
   useEffect(() => {
-    const update = () => setTime(formatTime(new Date()));
-
-    update();
-    const timer = window.setInterval(update, 30_000);
-
-    return () => window.clearInterval(timer);
+    setTime(formatTime(new Date()));
   }, []);
+  useEvery(30_000, () => setTime(formatTime(new Date())));
 
   return (
     <time className="tabular-nums" aria-live="off">

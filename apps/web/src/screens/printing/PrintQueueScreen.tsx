@@ -23,6 +23,7 @@ import { useWide } from "../floor/useWide";
 import { printHere } from "../order/parts/BillSheet";
 import { listPrintJobs, markPrinted, printAgain, printKey, readDocument, retryJob, takeNext, type PrintJob } from "../order/data/printing";
 import { errorWords, shortNumber } from "../shared/words";
+import { live } from "@/lib/api/live";
 
 const STATUS: Record<string, { word: string; tone: PillTone }> = {
   QUEUED: { word: "Waiting", tone: "amber" },
@@ -55,7 +56,7 @@ export function PrintQueueScreen() {
   const q = useQuery({
     queryKey: ["print-queue", branchId],
     enabled: Boolean(ctx),
-    refetchInterval: 5_000,
+    ...live(5_000),
     queryFn: () => listPrintJobs(ctx!),
   });
   const all = q.data ?? [];

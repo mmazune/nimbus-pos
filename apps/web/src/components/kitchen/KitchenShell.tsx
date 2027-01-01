@@ -7,6 +7,7 @@ import { TouchShell } from "@/components/pos-shell/TouchShell";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { isBartender } from "@/lib/auth/role";
 import { BAR_STATIONS, CHEF_STATIONS, loadTickets } from "@/screens/kitchen/kitchen-data";
+import { live } from "@/lib/api/live";
 
 /** The stations this person works: a bartender the bar, a chef the kitchen side; a lead sees all. */
 export function useStations(): readonly string[] {
@@ -29,7 +30,7 @@ export function KitchenShell({ children }: { children: ReactNode }) {
     queryKey: ticketsKey(branchId, stations),
     enabled: Boolean(accessToken && branchId && (isKitchen || isSupervisor || isManager)),
     queryFn: () => loadTickets({ token: accessToken as string, branchId: branchId as string }, stations),
-    refetchInterval: 5_000,
+    ...live(5_000),
     staleTime: 2_000,
   });
   if (isLoading || !accessToken || !isAuthenticated) return null;

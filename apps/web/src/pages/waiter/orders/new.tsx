@@ -1,17 +1,4 @@
-import type { GetServerSideProps } from "next";
-
-export const getServerSideProps: GetServerSideProps = async ({ query }) => {
-  const tableId = typeof query.tableId === "string" ? query.tableId : "";
-  return {
-    redirect: {
-      destination: tableId
-        ? `/waiter/floor?tableId=${encodeURIComponent(tableId)}`
-        : "/waiter/floor",
-      permanent: false,
-    },
-  };
-};
-
+/** Sent on by QUERY_REDIRECTS, src/lib/route-guard.tsx (S0 part 6): a table named stays chosen. */
 export default function WaiterNewOrderPage() {
   return null;
 }

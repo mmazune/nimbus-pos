@@ -45,6 +45,7 @@ import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useManagerBranch } from "@/lib/manager/branch-context";
 import { managerQueryKey } from "@/lib/manager/state";
+import { live } from "@/lib/api/live";
 
 /**
  * Accounting Configuration + Reporting — WRITE-ENABLED React Query bindings,
@@ -88,7 +89,7 @@ export function useBudgetsList(params: ListBudgetsParams): UseQueryResult<Budget
   return useQuery({
     enabled,
     retry: 1,
-    refetchInterval: false,
+    ...live(false as const),
     queryKey: managerQueryKey("accounting-budgets-list", branchId, params),
     queryFn: () => listBudgetsRequest(token, scope, params),
   });
@@ -139,7 +140,7 @@ export function useDemandCalendarList(
   return useQuery({
     enabled,
     retry: 1,
-    refetchInterval: false,
+    ...live(false as const),
     queryKey: managerQueryKey("accounting-demand-calendar-list", branchId, params),
     queryFn: () => listDemandCalendarRequest(token, scope, params),
   });
@@ -193,7 +194,7 @@ export function useForecast(params: ForecastParams): UseQueryResult<ForecastRunR
   return useQuery({
     enabled,
     retry: 1,
-    refetchInterval: false,
+    ...live(false as const),
     queryKey: managerQueryKey("accounting-forecast", branchId, params),
     queryFn: () => getForecastRequest(token, scope, params),
   });
@@ -219,7 +220,7 @@ export function useChartOfAccountsList(
   return useQuery({
     enabled,
     retry: 1,
-    refetchInterval: false,
+    ...live(false as const),
     queryKey: managerQueryKey("accounting-chart-of-accounts-list", branchId, params),
     queryFn: () => listChartOfAccountsRequest(token, scope, params),
   });
@@ -247,7 +248,7 @@ export function useCostCentersList(): UseQueryResult<CostCenterRow[]> {
   return useQuery({
     enabled,
     retry: 1,
-    refetchInterval: false,
+    ...live(false as const),
     queryKey: managerQueryKey("accounting-cost-centres-list", branchId),
     queryFn: () => listCostCentersRequest(token, scope),
   });
@@ -271,7 +272,7 @@ export function usePostingSourceMapsList(): UseQueryResult<PostingSourceMapRow[]
   return useQuery({
     enabled,
     retry: 1,
-    refetchInterval: false,
+    ...live(false as const),
     queryKey: managerQueryKey("accounting-posting-source-maps-list", branchId),
     queryFn: () => listPostingSourceMapsRequest(token, scope),
   });
@@ -300,7 +301,7 @@ export function useTaxConfig(): UseQueryResult<TaxLedgerConfigRow> {
     // A 404 means "not configured yet" — a real, final answer, not a
     // transient failure worth retrying once (unlike every other query here).
     retry: (failureCount, error) => !isNotFoundError(error) && failureCount < 1,
-    refetchInterval: false,
+    ...live(false as const),
     queryKey: managerQueryKey("accounting-tax-config", branchId),
     queryFn: () => getTaxConfigRequest(token, scope),
   });

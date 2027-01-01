@@ -4,6 +4,7 @@ import { ApiError, apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
 import { refusalSentence } from "@/lib/api/refusals";
 
 import { useBackOffice } from "./session";
+import { live } from "@/lib/api/live";
 
 /** Every back-office read is under this key, so a write can refresh only its own screen's data. */
 export const BO = "backoffice";
@@ -20,7 +21,7 @@ export function useBoQuery<T>(key: QueryKey, path: string | null, opts: { branch
     enabled: Boolean(s.token && branchId && path),
     queryFn: ({ signal }) => apiRequest<T>(path as string, { token: s.token, branchId, signal }),
     retry: shouldRetryApiRequest,
-    refetchInterval: opts.refetchMs,
+    ...live(opts.refetchMs),
     staleTime: 10_000,
   });
 }

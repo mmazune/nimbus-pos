@@ -55,6 +55,7 @@ import {
   viewOf,
   type ResView,
 } from "./reservations-model";
+import { live } from "@/lib/api/live";
 
 type Role = "waiter" | "supervisor";
 const KEY = ["t1", "reservations"] as const;
@@ -150,7 +151,7 @@ export function ReservationsScreen({ role }: { role: Role }) {
     queryFn: () => allPages((page) => fetchSupervisorActiveReservations(token, branch, { ...businessDayWindow(day, endsHour), page, pageSize: 100 })),
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
   const activeQ = useQuery({
     queryKey: [...KEY, "active", branch],
@@ -158,7 +159,7 @@ export function ReservationsScreen({ role }: { role: Role }) {
     queryFn: () => allPages((page) => fetchSupervisorActiveReservations(token, branch, { page, pageSize: 100 })),
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
   const historyQ = useQuery({
     queryKey: [...KEY, "history", branch, historyPage],
@@ -179,7 +180,7 @@ export function ReservationsScreen({ role }: { role: Role }) {
     },
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
   const tiles: FloorTile[] = useMemo(() => floorQ.data ?? [], [floorQ.data]);
 

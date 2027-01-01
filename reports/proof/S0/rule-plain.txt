@@ -1,0 +1,30 @@
+# S0 part 6 — the plain rules (server-page, fetch, timer), 2027-01-01 12:22
+## (a) RED on the real code, mid-move (two files still had server pages and timers)
+PLAIN [timer] src/components/cashier/floor/CashierFloorScreen.tsx:99 refetchInterval: 30_000,
+PLAIN [timer] src/components/kitchen/KitchenShell.tsx:32 refetchInterval: 5_000,
+PLAIN [timer] src/components/supervisor/floor/SupervisorFloorScreen.tsx:81 refetchInterval: 30_000,
+PLAIN [timer] src/components/supervisor/shell/SupervisorShell.tsx:36 refetchInterval: 60_000,
+PLAIN [timer] src/components/supervisor/shell/SupervisorShell.tsx:46 refetchInterval: 15_000,
+PLAIN [timer] src/components/waiter/floor/WaiterFloorScreen.tsx:97 refetchInterval: 30_000,
+PLAIN [timer] src/lib/alerts/alerts.ts:49 refetchInterval: ALERTS_POLL_MS,
+PLAIN [timer] src/lib/backoffice/api.ts:23 refetchInterval: opts.refetchMs,
+PLAIN [timer] src/lib/backoffice/branches.ts:56 refetchInterval: k.startsWith("closed") ? 120_000 : 60_000,
+PLAIN [timer] src/lib/manager/accounting-configuration-queries.ts:91 refetchInterval: false,
+PLAIN [timer] src/lib/manager/accounting-configuration-queries.ts:142 refetchInterval: false,
+PLAIN [timer] src/lib/manager/accounting-configuration-queries.ts:196 refetchInterval: false,
+...
+check:plain: 531 code files read; 61 hits (server-page, fetch, timer)
+
+## (b) every hit moved: green on the real code (see (d), run the same way after the plant was removed)
+
+## (c) planted: apps/web/src/pages/zz-planted.tsx (getServerSideProps) and apps/web/src/screens/ZzPlanted.tsx (setInterval around fetch)
+PLAIN [server-page] src/pages/zz-planted.tsx:3 export const getServerSideProps = async () => ({ props: {} });
+PLAIN [fetch] src/screens/ZzPlanted.tsx:5 const t = window.setInterval(() => void fetch("/api/health"), 5_000);
+PLAIN [timer] src/screens/ZzPlanted.tsx:5 const t = window.setInterval(() => void fetch("/api/health"), 5_000);
+check:plain: 533 code files read; 3 hits (server-page, fetch, timer)
+exit: 1
+
+## (d) the plant removed: green
+check:reach: 125 pages, 533 files under src, 528 reached from a page; 0 unreachable (0 lines), 6 kept with a reason (2678 lines), 0 broken imports, 0 stale allow entries
+check:plain: 531 code files read; 0 hits (server-page, fetch, timer)
+exit: 0

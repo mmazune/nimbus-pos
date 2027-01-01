@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { getApprovalRequest, listApprovalRequests, type ApprovalRequest } from "@/screens/shared/approval-requests";
+import { live } from "@/lib/api/live";
 
 type Ctx = { token: string; branchId: string };
 
@@ -25,7 +26,7 @@ export function useMyAsks(ctx: Ctx | null, orderId: string | null, enabled: bool
     queryKey: ["order-screen", "my-asks", ctx?.branchId, orderId],
     enabled: Boolean(ctx && orderId && enabled),
     queryFn: async () => (await listApprovalRequests(ctx as Ctx, "mine")).filter((r) => ASK_KINDS.has(r.kind) && orderOf(r) === orderId),
-    refetchInterval: (query) => ((query.state.data ?? []).some((r) => r.status === "PENDING") || seen.current.size > 0 ? 5_000 : false),
+    ...live((query: { state: { data?: ApprovalRequest[] } }): number | false =>((query.state.data ?? []).some((r) => r.status === "PENDING") || seen.current.size > 0 ? 5_000 : false)),
     retry: false,
   });
   const rows = q.data ?? [];
