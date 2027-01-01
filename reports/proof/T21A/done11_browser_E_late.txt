@@ -1,0 +1,5 @@
+loadmaster: #25203 `browser-suites` started
+t21a run 1 E:   1 failed
+t21a run 1 E:   9 passed (7.1m)
+t21a run 1 E: exit 1
+loadmaster: #25203 `browser-suites` failed in 2m46s (exit 1)

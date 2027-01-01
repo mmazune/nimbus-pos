@@ -19,7 +19,17 @@ No screen changed. In `apps/web` the only change is the t8 store test (0h).
 
 ## Verdict
 
-⟨verdict⟩
+**Done.** All 12 Done-when lines are proven, and the open points are settled by decisions D1 to D33.
+
+- **Gates:** API e2e is 0 failed in both orders (1,811 passed each). The unit tests pass, 1,303 of 1,303. The browser suites pass, 137 of 137. `pnpm verify` and `verify:web` are green.
+- **What T21A does:** the day is a record with a life. It opens, closes, is closed and is signed. Every writer asks it "which day is it here" (`dayHere`), and a check in `check-register` stops a new writer from taking its day from the clock.
+  - The close is atomic, whether it happens by itself, by hand or forced; each line left behind becomes a follow-up.
+  - A closed day's version 1 never changes. Late, back-dated and adjustment entries make versions 2 and up, and each needs a second person.
+  - The supervisor standing in holds 254 keys, none walled, where the base held 308 with 67 walled.
+  - One person keeps one PIN across branches.
+- **What is not done:** listed under "Left out". The largest points are:
+  - the refund authority stays on the clock's cut-off (D31);
+  - the browser voids test has a clock window that was there before T21A (D32).
 
 ## Done-when, line by line
 
@@ -176,12 +186,14 @@ All on commit `bb564bc1`, each on a fresh database:
 | `verify:web` (web lint, web typecheck, check:ui, check-web-reach) | green | `done11_verify_web.txt` |
 | API typecheck, API build | green | `done11_api_build.txt` |
 | API lint, the 17 files T21A made | 0 errors (older files keep their own lines; the 172 formatting errors left are in them and were there before) | `done11_eslint.txt` |
-| Browser, all suites A to E | ⟨browser⟩ | `done11_browser.txt`, `done11_browser_AE.txt`, `done11_browser_E_late.txt` |
+| Browser, all suites A to E | 137 of 137, each part green on commit 38ab5847 or on the same code at 6567fe66/bb564bc1: A 86 (05:47), B 20, C 8, D 13 (05:10 to 05:28), E 10 (11:05, `done11_browser_E_late2.txt`). No part's test was changed. | `done11_browser.txt`, `done11_browser_AE.txt`, `done11_browser_E_late.txt` |
 
 Browser runs:
 - The first full run, 05:10 to 05:29, was 135 of 137.
 - One red was T1's "waiter seats a late booking" (part A, 05:14). It passed in the 05:47 re-run, 86 of 86. Its booking was "30 minutes ago", just across the 05:00 cut-off.
 - The other red was T12's voids CSV (part E). It failed at 05:27 and at 05:52. That window was there before T21A (D32): the demo bills take their day from when they were made, up to 280 minutes back. Part E was run again after 09:46.
+- At 10:24 the voids test passed. "Suspend stops the PIN" then ran past its limit at load 17 (D33). Its failure picture shows the suspend went through.
+- At 11:05 part E passed, 10 of 10.
 
 Two test configurations were changed to keep the e2e runs alive:
 - both e2e configs replace their one worker past 1.5 GB, where Jest's own order had run out of heap at suite 128;

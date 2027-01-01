@@ -1,0 +1,16 @@
+loadmaster: #25205 `browser-suites` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #25204 `guide` for 11s (usually 4m07s)
+qrun: queued, 0 ahead, ~2 min (waiting 1m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 2m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 3m00s)
+qrun: queued, 0 ahead, ~2 min (waiting 4m00s)
+loadmaster: #25205 `browser-suites` has waited 4m00s; `loadmaster status` says what for
+qrun: queued, 0 ahead, ~2 min (waiting 5m00s)
+loadmaster: #25205 `browser-suites` gave up after waiting 5m00s (next in line) for 2 cores (3 of 3 in use) (exit 75)
+loadmaster: next: run `loadmaster run browser-suites -- 1 t21a E` again from /Users/mosesmazune/Code/nimbus-t21a within 120s: it resumes its place in line
+loadmaster: #25205 `browser-suites` resumed its place in line
+loadmaster: #25205 `browser-suites` is waiting (weight 2, next in line) for 2 cores (3 of 3 in use); running: #25204 `guide` for 5m11s (usually 4m07s)
+qrun: queued, 0 ahead, ~2 min (waiting 6m01s)
+loadmaster: #25205 `browser-suites` started after waiting 1m00s
+t21a run 1 E:   10 passed (1.9m)
+t21a run 1 E: exit 0
+loadmaster: #25205 `browser-suites` passed in 3m18s (exit 0; waited 1m00s)
