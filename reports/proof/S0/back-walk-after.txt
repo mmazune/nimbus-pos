@@ -1,0 +1,47 @@
+# S0 Done-when 7: Back, 2027-01-01T21:35:49.846Z, http://localhost:4300
+
+## manager1 at 1280 x 800, from /manager/overview
+in 1: /manager/overview, too short to scroll; press /manager/operations/floor
+in 2: /manager/operations/floor, too short to scroll; press /manager/menu
+in 3: /manager/menu, scrolled 0 of 892 in document, line "Starters and soups · 13" at 316; press /manager/stock
+in 4: /manager/stock, scrolled 0 of 7956 in document, line "All stores Main store" at 272; press /manager/staff/directory
+in 5: /manager/staff/directory, scrolled 0 of 596 in document, line "Lydia Achieng" at 318; press /manager/more
+in 6: /manager/more, scrolled 0 of 1652 in document, line "Reports" at 316; press /manager/overview
+in 7: /manager/overview, too short to scroll; press /manager/operations/floor
+in 8: /manager/operations/floor, too short to scroll; press /manager/overview
+in 9: /manager/overview, too short to scroll; press /manager/operations/floor
+in 10: /manager/operations/floor, too short to scroll; press /manager/overview
+out 1: ok    /manager/operations/floor
+out 2: ok    /manager/overview
+out 3: ok    /manager/operations/floor
+out 4: ok    /manager/overview
+out 5: ok    /manager/more, scrolled 0 (left at 0), line "Reports" at 316 (left "Reports" at 316)
+out 6: ok    /manager/staff/directory, scrolled 0 (left at 0), line "Lydia Achieng" at 318 (left "Lydia Achieng" at 318)
+out 7: ok    /manager/stock, scrolled 0 (left at 0), line "All stores Main store" at 272 (left "All stores Main store" at 272)
+out 8: ok    /manager/menu, scrolled 0 (left at 0), line "Starters and soups · 13" at 316 (left "Starters and soups · 13" at 316)
+out 9: ok    /manager/operations/floor
+out 10: ok    /manager/overview
+
+## owner1 at 390 x 844, from /owner/today
+in 1: /owner/today, too short to scroll; press /owner/branches
+in 2: /owner/branches, too short to scroll; press /owner/reports
+in 3: /owner/reports, scrolled 739 of 1232 in document, line "Cash, mobile money, card; pending and failed" at 316; press /owner/alerts
+in 4: /owner/alerts, scrolled 167 of 278 in document, line "The main store needs buying" at 335; press /owner/more
+in 5: /owner/more, too short to scroll; press /owner/today
+in 6: /owner/today, too short to scroll; press /owner/branches
+in 7: /owner/branches, too short to scroll; press /owner/today
+in 8: /owner/today, too short to scroll; press /owner/branches
+in 9: /owner/branches, too short to scroll; press /owner/today
+in 10: /owner/today, too short to scroll; press /owner/branches
+out 1: ok    /owner/today
+out 2: ok    /owner/branches
+out 3: ok    /owner/today
+out 4: ok    /owner/branches
+out 5: ok    /owner/today
+out 6: ok    /owner/more
+out 7: ok    /owner/alerts, scrolled 167 (left at 167), line "The main store needs buying" at 335 (left "The main store needs buying" at 335)
+out 8: ok    /owner/reports, scrolled 739 (left at 739), line "Cash, mobile money, card; pending and failed" at 316 (left "Cash, mobile money, card; pending and failed" at 316)
+out 9: ok    /owner/branches
+out 10: ok    /owner/today
+
+20 steps in, 0 out of place or short

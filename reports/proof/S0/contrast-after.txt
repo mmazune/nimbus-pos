@@ -1,4 +1,4 @@
-# S0 Done-when 4: every pair of text and ground, as drawn, 2027-01-01T19:39:48.471Z, http://localhost:4390
+# S0 Done-when 4: every pair of text and ground, as drawn, 2027-01-01T20:05:01.347Z, http://localhost:4390
 
 
 10889 lines of words measured in 53 frames at 1366 and 390; 69 different pairs of ink and ground
