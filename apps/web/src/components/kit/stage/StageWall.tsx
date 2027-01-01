@@ -1,0 +1,133 @@
+import { en } from "@/words/en";
+
+import { KitIcon } from "../KitIcon";
+import { FOCUS, TAP } from "../states";
+import { StageBoard, type BoardTicket } from "./StageBoard";
+
+/**
+ * S0 part 4: the screen on the wall (drawing board.js `wallV`, app.css `.wl1 .wmn .wrail .pk1 .pd1`).
+ * Read from three metres, worked from a number pad: the big number on the ticket, then Enter. Beside the
+ * board: what is Ready and waits to be taken, what was Served, and the pad. At the foot what to make.
+ * The wall keeps no state of its own: the screen holds what was typed and says what the pad means.
+ */
+export type WallReady = { id: string; name: string; since: string };
+export type WallServed = { id: string; name: string; at: string };
+
+export type StageWallProps = {
+  place: string;
+  clock: string;
+  /** false: nothing reaches this screen; the foot of the board says so. */
+  alive?: boolean;
+  tickets: readonly BoardTicket[];
+  ready: readonly WallReady[];
+  served: readonly WallServed[];
+  /** What was typed on the pad so far. */
+  typed: string;
+  /** What the pad means now: "Type an order's number, then Enter". */
+  says: string;
+  tone?: "plain" | "go" | "no";
+  onKey?: (key: string) => void;
+  chosenId?: string;
+  toMake: readonly string[];
+  soldOut?: readonly string[];
+  onlyLeft?: readonly string[];
+};
+
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "enter"] as const;
+
+export function StageWall({ place, clock, alive = true, tickets, ready, served, typed, says, tone = "plain", onKey, chosenId, toMake, soldOut = [], onlyLeft = [] }: StageWallProps) {
+  return (
+    <div data-kit-part="stage-wall" className="flex h-full min-h-0 flex-col bg-kit-stage-wall font-kit text-kit-stage-ink">
+      <div className="grid min-h-0 flex-1 grid-cols-kit-wall">
+        <div className="min-h-0 px-kit-12 py-kit-10">
+          <StageBoard tickets={tickets} mode="wall" chosenId={chosenId} empty={en.state.empty} />
+        </div>
+        <aside className="flex min-h-0 flex-col gap-kit-10 py-kit-10 pr-kit-12">
+          <section className="flex min-h-kit-stage-ticket-head items-center gap-kit-10 rounded-kit-stage-rail bg-kit-primary px-kit-12">
+            <b className="text-kit-stage-rail-head">{place}</b>
+            <b className="ml-auto text-kit-stage-clock tabular-nums">{clock}</b>
+            <i aria-label={alive ? en.wall.alive : en.wall.dead} role="img" className={["h-kit-stage-dot w-kit-stage-dot rounded-kit-full", alive ? "bg-kit-ready" : "bg-kit-late-word"].join(" ")} />
+          </section>
+          <section aria-label={en.wall.ready} className="min-h-0 flex-1 overflow-hidden rounded-kit-stage-rail bg-kit-ready-t px-kit-12 py-kit-10 text-kit-ready-t-ink">
+            <h3 className="flex items-center gap-kit-8 text-kit-stage-rail-head">
+              <KitIcon name="ready" />
+              <b>{en.wall.ready}</b>
+              <span className="ml-auto tabular-nums">{ready.length}</span>
+            </h3>
+            {ready.length ? (
+              <div className="mt-kit-9 grid grid-cols-kit-two gap-kit-7">
+                {ready.map((r) => (
+                  <span key={r.id} className="rounded-kit-control bg-kit-ready-deep px-kit-8 py-kit-5 text-kit-stage-ink">
+                    <b className="block text-kit-stage-ready-no">{r.name}</b>
+                    <small className="text-kit-stage-band-min">{r.since}</small>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-kit-8 text-kit-body">{en.wall.nothingReady}</p>
+            )}
+          </section>
+          <section aria-label={en.wall.served} className="rounded-kit-stage-rail bg-kit-stage-raised px-kit-12 py-kit-10">
+            <h3 className="flex items-center gap-kit-8 text-kit-stage-rail-head">
+              <KitIcon name="done" />
+              <b>{en.wall.served}</b>
+            </h3>
+            <p className="mt-kit-4 flex flex-wrap gap-kit-10 text-kit-body">
+              {served.length ? (
+                served.map((s) => (
+                  <span key={s.id}>
+                    {s.name} <small className="text-kit-stage-ink-2">{s.at}</small>
+                  </span>
+                ))
+              ) : (
+                <small className="text-kit-stage-ink-2">{en.wall.nothingServed}</small>
+              )}
+            </p>
+          </section>
+          <section aria-label={en.wall.pad} className="rounded-kit-stage-rail bg-kit-stage-raised px-kit-12 py-kit-10">
+            <div className="mb-kit-8 flex min-h-kit-target items-center gap-kit-8" aria-live="polite">
+              {typed ? <b className="text-kit-stage-display tabular-nums">{typed}</b> : null}
+              <span className={["text-kit-stage-jump", tone === "go" ? "text-kit-ready-soft" : tone === "no" ? "text-kit-late-soft" : "text-kit-stage-ink-2"].join(" ")}>{says}</span>
+            </div>
+            <div className="grid grid-cols-kit-pad gap-kit-6">
+              {KEYS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => onKey?.(k)}
+                  aria-label={k === "clear" ? en.wall.clear : k === "enter" ? en.wall.enterReady : k}
+                  className={[
+                    "flex h-kit-stage-pad-key items-center justify-center rounded-kit-stage-key text-kit-stage-key",
+                    k === "enter" ? (tone === "go" ? "bg-kit-ready text-kit-ready-ink" : "bg-kit-new-2 text-kit-stage-ink") : "bg-kit-stage-raised-2 text-kit-stage-ink",
+                    FOCUS,
+                    TAP,
+                  ].join(" ")}
+                >
+                  {k === "clear" ? <KitIcon name="back" size="inButton" /> : k === "enter" ? <KitIcon name="success" size="inButton" /> : k}
+                </button>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
+      <footer className="flex flex-none flex-wrap items-center gap-kit-12 bg-kit-stage-raised px-kit-16 py-kit-8 text-kit-stage-head">
+        <span className="text-kit-stage-ink-2">{en.ticket.toMake}</span>
+        {toMake.map((m) => (
+          <b key={m}>{m}</b>
+        ))}
+        {soldOut.length ? <span className="ml-auto text-kit-stage-ink-2">{en.ticket.soldOut}</span> : null}
+        {soldOut.map((m) => (
+          <b key={m} className="text-kit-late-soft">
+            {m}
+          </b>
+        ))}
+        {onlyLeft.length ? <span className="text-kit-stage-ink-2">{en.ticket.onlyLeft}</span> : null}
+        {onlyLeft.map((m) => (
+          <b key={m} className="text-kit-soon">
+            {m}
+          </b>
+        ))}
+      </footer>
+    </div>
+  );
+}

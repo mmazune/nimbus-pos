@@ -61,6 +61,8 @@
   --kit-color-table-paid-edge: #19D387;
   --kit-color-table-closed: #12124F;    /* closed for tonight: a dark, hatched card */
   --kit-color-table-closed-2: #2A2A86;
+  --kit-color-table-other-band: #FFFFFF24; /* the band on somebody else's table: white at 14% */
+  --kit-color-avatar: #3C46B4;          /* the round initial on a table card (the drawing's eight hues: S0-D14) */
 
   /* what happens: the band at the foot of a table card, and the lanes of the board */
   --kit-color-late: #E0173C;            /* the band: food late */
@@ -157,6 +159,11 @@
   --kit-shadow-panel-bottom: 0 1px 0 var(--kit-color-line);
   /* keyboard focus: a white ring then a link-blue ring, readable on white and on navy */
   --kit-shadow-focus: 0 0 0 2px var(--kit-color-card), 0 0 0 4px var(--kit-color-link);
+  /* S0 part 4: outlines on the stage, drawn as inset rings (drawing .tbl.bkd, .tbl.pd, .tbl.add, .wall .tkt.on) */
+  --kit-shadow-stage-booked: inset 0 0 0 1.5px var(--kit-color-table-booked-edge);
+  --kit-shadow-stage-paid: inset 0 0 0 1.5px var(--kit-color-table-paid-edge);
+  --kit-shadow-stage-add: inset 0 0 0 2px var(--kit-color-stage-edge-2);
+  --kit-shadow-stage-chosen: 0 0 0 6px var(--kit-color-stage-ink), 0 0 0 11px var(--kit-color-new);
   /* a field with an error: a 2 px red ring */
   --kit-shadow-error: 0 0 0 2px var(--kit-color-red);
 
@@ -318,12 +325,70 @@
   --kit-type-round-label-size: 13px; --kit-type-round-label-line: 18px; --kit-type-round-label-weight: 600;
   --kit-type-ticket-mod-size: 16px; --kit-type-ticket-mod-line: 22px; --kit-type-ticket-mod-weight: 600;
 
+  /* ── The stage parts (S0 part 4), from design/venue/app.css ──────
+   * The table card (.tbl), its band (.bn), the floor (.tls, .jmp, .chips), the ticket (.tkt) and
+   * its lane head (.gl), the wall (.wall, .wrail, .pd1). Phone values where the drawing has them. */
+  --kit-size-stage-card: 108px;          --kit-size-stage-card-phone: 98px;
+  --kit-size-stage-card-min: 154px;      --kit-size-stage-card-min-phone: 108px;
+  --kit-size-stage-band: 32px;           --kit-size-stage-band-phone: 29px;
+  --kit-size-stage-avatar: 20px;
+  --kit-size-stage-jump: 44px;
+  --kit-size-stage-lane-head: 36px;      --kit-size-stage-wall-lane-head: 44px;
+  --kit-size-stage-ticket-head: 52px;    --kit-size-stage-wall-head: 46px;
+  --kit-size-stage-ticket-head-sm: 28px;
+  --kit-size-stage-rail: 218px;
+  --kit-size-stage-pad-key: 44px;
+  --kit-size-stage-dot: 10px;
+  --kit-radius-stage-card: 18px;         --kit-radius-stage-card-phone: 14px;
+  --kit-radius-stage-ticket: 16px;       --kit-radius-stage-wall-ticket: 13px;
+  --kit-radius-stage-lane: 12px;         --kit-radius-stage-jump: 13px;
+  --kit-radius-stage-jump-button: 10px;  --kit-radius-stage-key: 10px;
+  --kit-radius-stage-count: 8px;         --kit-radius-stage-rail: 14px;
+  --kit-type-stage-no-size: 29px;        --kit-type-stage-no-line: 31px;        --kit-type-stage-no-weight: 800;
+  --kit-type-stage-no-phone-size: 25px;  --kit-type-stage-no-phone-line: 28px;  --kit-type-stage-no-phone-weight: 800;
+  --kit-type-stage-tab-no-size: 20px;    --kit-type-stage-tab-no-line: 31px;    --kit-type-stage-tab-no-weight: 800;
+  --kit-type-stage-meta-size: 14px;      --kit-type-stage-meta-line: 18px;      --kit-type-stage-meta-weight: 600;
+  --kit-type-stage-line-size: 15px;      --kit-type-stage-line-line: 20px;      --kit-type-stage-line-weight: 600;
+  --kit-type-stage-band-size: 14px;      --kit-type-stage-band-line: 18px;      --kit-type-stage-band-weight: 700;
+  --kit-type-stage-band-min-size: 13px;  --kit-type-stage-band-min-line: 18px;  --kit-type-stage-band-min-weight: 600;
+  --kit-type-stage-avatar-size: 12px;    --kit-type-stage-avatar-line: 20px;    --kit-type-stage-avatar-weight: 700;
+  --kit-type-stage-jump-size: 15px;      --kit-type-stage-jump-line: 20px;      --kit-type-stage-jump-weight: 600;
+  --kit-type-stage-head-size: 17px;      --kit-type-stage-head-line: 24px;      --kit-type-stage-head-weight: 700;
+  --kit-type-stage-tkt-no-size: 28px;    --kit-type-stage-tkt-no-line: 34px;    --kit-type-stage-tkt-no-weight: 800;
+  --kit-type-stage-tkt-who-size: 14px;   --kit-type-stage-tkt-who-line: 20px;   --kit-type-stage-tkt-who-weight: 600;
+  --kit-type-stage-tkt-min-size: 16px;   --kit-type-stage-tkt-min-line: 26px;   --kit-type-stage-tkt-min-weight: 800;
+  --kit-type-stage-dish-size: 18px;      --kit-type-stage-dish-line: 26px;      --kit-type-stage-dish-weight: 700;
+  --kit-type-stage-mod-size: 15px;       --kit-type-stage-mod-line: 20px;       --kit-type-stage-mod-weight: 600;
+  --kit-type-stage-dish-sm-size: 16px;   --kit-type-stage-dish-sm-line: 20px;   --kit-type-stage-dish-sm-weight: 700;
+  --kit-type-stage-wall-no-size: 36px;   --kit-type-stage-wall-no-line: 40px;   --kit-type-stage-wall-no-weight: 800;
+  --kit-type-stage-wall-min-size: 22px;  --kit-type-stage-wall-min-line: 32px;  --kit-type-stage-wall-min-weight: 800;
+  --kit-type-stage-wall-dish-size: 23px; --kit-type-stage-wall-dish-line: 28px; --kit-type-stage-wall-dish-weight: 800;
+  --kit-type-stage-wall-mod-size: 18px;  --kit-type-stage-wall-mod-line: 22px;  --kit-type-stage-wall-mod-weight: 700;
+  --kit-type-stage-wall-lane-size: 21px; --kit-type-stage-wall-lane-line: 28px; --kit-type-stage-wall-lane-weight: 800;
+  --kit-type-stage-wall-count-size: 23px; --kit-type-stage-wall-count-line: 32px; --kit-type-stage-wall-count-weight: 800;
+  --kit-type-stage-rail-head-size: 19px; --kit-type-stage-rail-head-line: 26px; --kit-type-stage-rail-head-weight: 700;
+  --kit-type-stage-ready-no-size: 26px;  --kit-type-stage-ready-no-line: 28px;  --kit-type-stage-ready-no-weight: 800;
+  --kit-type-stage-clock-size: 24px;     --kit-type-stage-clock-line: 30px;     --kit-type-stage-clock-weight: 800;
+  --kit-type-stage-display-size: 30px;   --kit-type-stage-display-line: 34px;   --kit-type-stage-display-weight: 800;
+  --kit-type-stage-key-size: 20px;       --kit-type-stage-key-line: 24px;       --kit-type-stage-key-weight: 700;
+
   /* ── Size of letters (S0 part 2, V3-53) ─────────────────────────
    * Three steps, the drawing's LET: 1, 1.12, 1.25. Kept on the machine (nimbus.textSize) and set as
    * data-text on <html>; a part may carry its own data-text (the gallery shows all three side by
    * side). Every kit type style is multiplied by it (tailwind.config.ts), and the old rem-based
    * screens follow through the root size (globals.css). */
   --kit-text-scale: 1;
+
+  /* ── Layers (S0 part 3): the only numbers a part may stack by (app-shell §5) ── */
+  --kit-layer-base: 0;
+  --kit-layer-sticky: 10;
+  --kit-layer-bottom-bar: 20;
+  --kit-layer-scrim: 30;
+  --kit-layer-panel: 40;
+  --kit-layer-sheet: 50;
+  --kit-layer-popover: 60;
+  --kit-layer-toast: 70;
+  --kit-layer-system: 80;
 
   /* ── Motion ───────────────────────────────────────────────────── */
   --kit-ease: cubic-bezier(0.19, 1, 0.22, 1);

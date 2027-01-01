@@ -40,7 +40,9 @@ import {
   type TextVariant,
 } from "@/components/kit";
 import { Frame, SoloContext } from "@/components/kit-gallery/Frame";
+import { BackWalk, FrameParts } from "@/components/kit-gallery/FrameParts";
 import { Letters } from "@/components/kit-gallery/Letters";
+import { CaseBoard, CaseFloor, CaseWall, StageGallery } from "@/components/kit-gallery/Stage";
 import { CompactWall, RoomyWall } from "@/components/kit-gallery/Walls";
 
 /**
@@ -158,6 +160,14 @@ function Gallery() {
 
       <Section id="letters" title="Letters, numbers and the size of letters">
         <Letters />
+      </Section>
+
+      <Section id="frame" title="The frame: menu, head, panel, asks, states">
+        <FrameParts />
+      </Section>
+
+      <Section id="stage" title="The stage: tables, floor, tickets, board, wall">
+        <StageGallery />
       </Section>
 
       <Section id="button" title="Button">
@@ -637,6 +647,18 @@ function Gallery() {
   );
 }
 
+/** `?only=fill-<part>-<hour>`: one part of the real case filling the window, for the width probes. */
+function Fill({ only }: { only: string }) {
+  const [, part, at] = only.split("-") as [string, string, "20:12" | "23:48"];
+  if (part === "back") return <BackWalk step={Number(at) || 1} />;
+  const hour = at === "23:48" ? "23:48" : "20:12";
+  return (
+    <div className="h-screen w-screen" data-fill={only}>
+      {part === "board" ? <CaseBoard at={hour} /> : part === "wall" ? <CaseWall at={hour} /> : <CaseFloor at={hour} />}
+    </div>
+  );
+}
+
 export default function KitPage({ only }: KitPageProps) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -651,7 +673,7 @@ export default function KitPage({ only }: KitPageProps) {
         <meta name="robots" content="noindex" />
       </Head>
       <div data-kit-ready={ready ? "yes" : "no"} className="min-h-screen bg-kit-canvas text-kit-text font-kit">
-        {only === "wall-roomy" ? <RoomyWall /> : only === "wall-compact" ? <CompactWall /> : <Gallery />}
+        {only === "wall-roomy" ? <RoomyWall /> : only === "wall-compact" ? <CompactWall /> : only?.startsWith("fill-") ? <Fill only={only} /> : <Gallery />}
       </div>
     </SoloContext.Provider>
   );

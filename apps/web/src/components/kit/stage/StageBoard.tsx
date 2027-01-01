@@ -1,0 +1,134 @@
+import { LANES, byCooking, type Lane } from "@/lib/late";
+import { useBox } from "@/lib/use-box";
+import { en } from "@/words/en";
+
+import { StageTicket, type StageTicketProps } from "./StageTicket";
+
+/**
+ * S0 part 4: the board with lanes (drawing board.js `board`, kitchen.js `lanes`). One lane for each way a
+ * ticket can stand: late on the left, new on the right. The columns follow the width of the box it stands
+ * in; a lane with more tickets takes more of them. On the wall the first tickets of a lane stay large and
+ * the others stand small under them; what still does not fit is counted, with its numbers, never cut.
+ */
+export type BoardTicket = StageTicketProps & { id: string; waitedMin: number };
+
+export type StageBoardProps = {
+  tickets: readonly BoardTicket[];
+  /** wall: no scrolling, read from three metres; screen: the kitchen's own screen, it scrolls. */
+  mode?: "screen" | "wall";
+  /** How many large tickets stand in a column on the wall before the rest go small. */
+  largePerColumn?: number;
+  /** How many small tickets a wall column holds before they are only counted. */
+  smallPerColumn?: number;
+  chosenId?: string;
+  onPress?: (id: string) => void;
+  onReady?: (id: string) => void;
+  empty?: string;
+};
+
+const HEAD: Record<(typeof LANES)[number]["key"], string> = {
+  late: "bg-kit-late-lane text-kit-late-ink",
+  soon: "bg-kit-soon text-kit-soon-ink",
+  wait: "bg-kit-wait text-kit-wait-ink",
+  new: "bg-kit-new text-kit-stage-ink",
+};
+
+function columnsFor(width: number): number {
+  if (width <= 0) return 4;
+  if (width < 600) return 1;
+  if (width < 700) return 2;
+  if (width < 900) return 3;
+  if (width < 1000) return 4;
+  if (width < 1340) return 5;
+  return 6;
+}
+
+/** Shares the columns: each lane one, the rest to the lanes that wait the most per column. */
+function share(counts: number[], cols: number): number[] {
+  const c: number[] = counts.map((n) => (n ? 1 : 0));
+  let left = cols - c.reduce((a, b) => a + b, 0);
+  while (left > 0) {
+    let best = -1;
+    let most = 0;
+    counts.forEach((n, i) => {
+      if (!n || c[i] >= n) return;
+      const per = n / c[i];
+      if (per > most) {
+        most = per;
+        best = i;
+      }
+    });
+    if (best < 0) break;
+    c[best]++;
+    left--;
+  }
+  return c;
+}
+
+export function StageBoard({ tickets, mode = "screen", largePerColumn = 1, smallPerColumn = 4, chosenId, onPress, onReady, empty }: StageBoardProps) {
+  const [ref, box] = useBox<HTMLDivElement>();
+  const wall = mode === "wall";
+  const lanes = LANES.map((l) => ({ ...l, list: byCooking(tickets.filter((t) => (l.holds as readonly Lane[]).includes(t.lane))) }));
+  const present = lanes.filter((l) => l.list.length);
+  const cols = Math.max(columnsFor(box.width), present.length);
+  const spans = share(lanes.map((l) => l.list.length), box.width < 600 && box.width > 0 ? present.length : cols);
+  return (
+    <div
+      ref={ref}
+      data-kit-part="stage-board"
+      className={["grid min-h-0 gap-kit-12 bg-kit-stage font-kit", wall ? "h-full overflow-hidden" : ""].join(" ")}
+      style={{ gridTemplateColumns: box.width > 0 && box.width < 600 ? "minmax(0,1fr)" : `repeat(${spans.reduce((a, b) => a + b, 0) || 1}, minmax(0, 1fr))` }}
+    >
+      {present.length === 0 ? <p className="py-kit-24 text-kit-body text-kit-stage-ink-2">{empty}</p> : null}
+      {lanes.map((l, i) => {
+        if (!l.list.length) return null;
+        const c = box.width > 0 && box.width < 600 ? 1 : spans[i];
+        const columns: BoardTicket[][] = Array.from({ length: c }, () => []);
+        l.list.forEach((t, k) => columns[k % c].push(t));
+        return (
+          <section key={l.key} data-lane={l.key} aria-label={`${en.ticket.lanes[l.key]}, ${l.list.length}`} className="flex min-h-0 min-w-0 flex-col gap-kit-8" style={{ gridColumn: `span ${c}` }}>
+            <h3
+              className={[
+                "flex flex-none items-center gap-kit-8 rounded-kit-stage-lane px-kit-10",
+                wall ? "h-kit-stage-wall-lane-head text-kit-stage-wall-lane" : "h-kit-stage-lane-head text-kit-stage-head",
+                HEAD[l.key],
+              ].join(" ")}
+            >
+              <b className="whitespace-nowrap">{en.ticket.lanes[l.key]}</b>
+              <span className={["ml-auto rounded-kit-stage-count px-kit-7 tabular-nums", wall ? "text-kit-stage-wall-count" : ""].join(" ")}>{l.list.length}</span>
+            </h3>
+            <div className="grid min-h-0 flex-1 gap-kit-12" style={{ gridTemplateColumns: `repeat(${c}, minmax(0, 1fr))` }}>
+              {columns.map((col, ci) => {
+                const large = wall ? col.slice(0, largePerColumn) : col;
+                const small = wall ? col.slice(largePerColumn, largePerColumn + smallPerColumn) : [];
+                const rest = wall ? col.slice(largePerColumn + smallPerColumn) : [];
+                return (
+                  <div key={ci} className="flex min-h-0 min-w-0 flex-col gap-kit-10">
+                    {large.map(({ id, waitedMin: _w, ...t }) => (
+                      <StageTicket key={id} {...t} size={wall ? "wall" : "large"} chosen={chosenId === id} dimmed={Boolean(chosenId) && chosenId !== id} onPress={onPress ? () => onPress(id) : undefined} onReady={!wall && onReady ? () => onReady(id) : undefined} />
+                    ))}
+                    {small.map(({ id, waitedMin: _w, ...t }) => (
+                      <StageTicket key={id} {...t} size="small" chosen={chosenId === id} dimmed={Boolean(chosenId) && chosenId !== id} onPress={onPress ? () => onPress(id) : undefined} />
+                    ))}
+                    {rest.length ? (
+                      <div data-kit-part="stage-rest" className="rounded-kit-stage-wall-ticket bg-kit-stage-raised p-kit-8 text-kit-stage-ink">
+                        <b className="text-kit-stage-head">{en.ticket.more(rest.length)}</b>
+                        <div className="mt-kit-4 grid grid-cols-kit-pad gap-kit-4">
+                          {rest.map((t) => (
+                            <span key={t.id} className={["rounded-kit-stage-count px-kit-6 text-center text-kit-stage-head", HEAD[t.lane === "first" ? "late" : (t.lane as "late")]].join(" ")}>
+                              {t.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

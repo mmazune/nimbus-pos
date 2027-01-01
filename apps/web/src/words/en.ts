@@ -131,6 +131,12 @@ export const en = {
     clear: "Clear the last digit",
     ready: "Ready",
     served: "Served",
+    alive: "This screen is alive",
+    dead: "Nothing arrives",
+    nothingReady: "Nothing waits to be taken.",
+    nothingServed: "Nothing in 10 minutes",
+    pad: "Number pad",
+    enterReady: "Enter, ready",
   },
   page: {
     needsYou: "Needs you",

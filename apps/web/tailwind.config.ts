@@ -34,7 +34,7 @@ for (const name of kitTokenNames) {
   const m = /^--kit-type-(.+)-size$/.exec(name);
   if (!m) continue;
   const t = m[1];
-  const tracked = t === "title" || t === "title-lg" || t === "big" || t === "tile-no" || t === "tile-no-c";
+  const tracked = t === "title" || t === "title-lg" || t === "big" || t === "tile-no" || t === "tile-no-c" || /^stage-.*(no|clock|display)/.test(t);
   // S0 part 2: the size of letters (three steps) multiplies every kit type style; see kit-tokens.css.
   kitFontSize[`kit-${t}`] = [
     `calc(var(--kit-type-${t}-size) * var(--kit-text-scale))`,
@@ -155,6 +155,20 @@ const config: Config = {
         xl: "var(--radius-xl)",
         "2xl": "var(--radius-2xl)",
         ...kitGroup("--kit-radius-"),
+      },
+      zIndex: kitGroup("--kit-layer-"),
+      // S0 part 4: the floor's cards fill the row at one size a finger likes (drawing .tls), and the wall's rail.
+      gridTemplateColumns: {
+        "kit-floor": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min), 1fr))",
+        "kit-floor-phone": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min-phone), 1fr))",
+        "kit-wall": "minmax(0, 1fr) var(--kit-size-stage-rail)",
+        "kit-pad": "repeat(3, minmax(0, 1fr))",
+        "kit-two": "repeat(2, minmax(0, 1fr))",
+      },
+      // The drawing's hatch for a table closed tonight (.tbl.off), from two stage tokens.
+      backgroundImage: {
+        "kit-hatch":
+          "repeating-linear-gradient(-45deg, var(--kit-color-table-closed-2) 0 1.6px, var(--kit-color-table-closed) 1.6px 7px)",
       },
       boxShadow: {
         subtle: "var(--shadow-subtle)",
