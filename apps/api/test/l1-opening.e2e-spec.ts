@@ -146,15 +146,8 @@ describe('Part 6: the first day', () => {
       });
     expect(r.body).toMatchObject({ ready: true, wrong: [] });
     goodId = r.body.id;
-    expect(
-      (
-        await w
-          .http()
-          .post(`/api/accounting/opening-balances/${goodId}/accept`)
-          .set(as(naomi))
-          .send({})
-      ).status,
-    ).toBe(403);
+    // T16B (V3-105, D8): the manager holds the first-day key now, so he is no longer tried as
+    // one who may not accept; t16b-part1 proves his book keys.
     const self = await w
       .http()
       .post(`/api/accounting/opening-balances/${goodId}/accept`)

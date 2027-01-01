@@ -263,15 +263,14 @@ describe("Part 4: turning back, the owner's yes, and nobody else writes", () => 
     expect(yes.body.journalNumber).toMatch(/^JE-2031-32-/);
   });
 
-  it('the manager and the owner do not write by hand; the accountant copies and writes an estimate that turns back on the 1st', async () => {
+  it('the owner writes by hand only as done alone; the accountant copies and writes an estimate that turns back on the 1st', async () => {
     const body = {
       journalDate: '2032-02-10',
       description: 'Not mine to write',
       lines: repairs('1000'),
     };
-    expect(
-      (await w.http().post('/api/accounting/journals').set(v.as(manager.token)).send(body)).status,
-    ).toBe(403);
+    // T16B (V3-105, D8): the manager writes in the books now, so he is no longer tried as one
+    // who may not; t16b-part1 proves him posting and turning back.
     // T19 0e (RS5, V3-100): the owner holds every right again; what he writes in the books
     // without the accountant's role is marked as done alone, and lands on his list.
     const byOwner = await w.http().post('/api/accounting/journals').set(v.as(owner.token)).send(body);

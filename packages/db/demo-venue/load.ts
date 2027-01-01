@@ -39,14 +39,16 @@ import { demoMoment, laterBy } from './moments';
 /** The oldest moment of the demo evening, in minutes back (a shift opened 330 minutes ago). */
 const DEMO_SPAN_MINUTES = 330;
 /** T16B part 5 (T16B-D27): the venue's ten best sellers by its own evening (data/service.json),
- * tracked. The first four are the clear leaders (7, 4, 4 and 3 sold); the other six are taken
- * from the dishes sold twice that have a recipe, leaving out the beef burger, whose mince and
- * buns the older browser suites count, and the dishes the older suites take off and back on. */
+ * tracked. House lager (7 sold), Draught lager and Sparkling water (4 each) lead; the other seven
+ * are taken from the dishes sold twice that have a recipe. Left out: the Marinated olives (3 sold),
+ * which the older T10 browser suite takes off and puts back (its screen shows no "Back on the
+ * menu" for them once tracked, handed to S0), and the Beef burger (sold twice), whose mince and
+ * buns the older suites count. */
 const TEN_BEST_SELLERS = [
   'House lager',
   'Draught lager',
   'Sparkling water',
-  'Marinated olives',
+  'Negroni',
   'Cola',
   'Chocolate lava cake',
   'Mojito',

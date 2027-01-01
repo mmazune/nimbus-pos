@@ -280,15 +280,29 @@ describe('V3-105: the manager writes in the books', () => {
       where: { id: v.B },
       select: { legalEntityId: true },
     } as any)) as any;
-    const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({
-      where: { legalEntityId: le.legalEntityId, startsOn: new Date('2026-11-01') },
+    // A month no other suite locks (April 2027, in the same year), opened again at the end with
+    // the owner's yes, so the month is left as it was found and the suite runs in any order.
+    const apr = await w.prisma.fiscalPeriod.findFirstOrThrow({
+      where: { legalEntityId: le.legalEntityId, startsOn: new Date('2027-04-01') },
     });
     const lock = await http()
-      .post(`/api/accounting/months/${nov.id}/lock`)
+      .post(`/api/accounting/months/${apr.id}/lock`)
       .set(v.as(manager.token))
-      .send({ reason: 'November is done' });
-    note(`manager locks November: ${lock.status} ${lock.body.month?.status}`);
+      .send({ reason: 'April is done' });
+    note(`manager locks April 2027: ${lock.status} ${lock.body.month?.status}`);
     expect(lock.status).toBe(201);
+    expect(lock.body.month.status).toBe('LOCKED');
+    const ask = await http()
+      .post(`/api/accounting/months/${apr.id}/reopen-requests`)
+      .set(v.as(manager.token))
+      .send({ reason: 'T16B: opened again after the proof' });
+    expect(ask.status).toBe(201);
+    const yes = await http()
+      .post(`/api/accounting/months/${apr.id}/reopen`)
+      .set(v.as(owner.token))
+      .send({});
+    note(`the owner opens it again on the manager's ask: ${yes.status} ${yes.body.month?.status}`);
+    expect([yes.status, yes.body.month?.status]).toEqual([201, 'OPEN']);
   });
 
   it('above 5,000,000 he waits for the owner, and never gives his own yes', async () => {

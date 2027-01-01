@@ -128,7 +128,7 @@ describe('Part 1: every company has the chart from birth', () => {
 });
 
 describe('Part 1: renamed or rested, never deleted; the type frozen once it has a line', () => {
-  it('the accountant renames and moves an account; the manager may not', async () => {
+  it('the accountant renames and moves an account; the manager may too (T16B, V3-105)', async () => {
     const le = await ensureCompany(w.prisma as any, w.orgId, v.B);
     const a = await w.prisma.account.findFirstOrThrow({
       where: { legalEntityId: le, code: '6998' },
@@ -136,12 +136,13 @@ describe('Part 1: renamed or rested, never deleted; the type frozen once it has 
     const parent = await w.prisma.account.findFirstOrThrow({
       where: { legalEntityId: le, code: '6990' },
     });
-    const no = await w
+    // T16B (V3-105, D8): the manager holds the accounts' key now.
+    const byManager = await w
       .http()
       .patch(`/api/accounting/accounts/${a.id}`)
       .set(v.as(manager.token))
-      .send({ name: 'x' });
-    expect(no.status).toBe(403);
+      .send({ name: `Other costs (manager) ${w.run}` });
+    expect(byManager.status).toBe(200);
     const r = await w
       .http()
       .patch(`/api/accounting/accounts/${a.id}`)

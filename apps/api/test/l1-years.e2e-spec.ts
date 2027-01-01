@@ -68,17 +68,9 @@ describe('Part 2: a year of the company with twelve months', () => {
       .send({ day: '2027-03-09' });
     expect(again.status).toBe(201);
     expect(again.body).toMatchObject({ made: false, year: { id: y.id } });
-    // The manager reads them and does not make them.
+    // The manager reads them. (T16B, V3-105, D8: he holds the months' keys now, so he is no
+    // longer tried as one who may not make them; t16b-part1 proves his book keys.)
     expect((await w.http().get('/api/accounting/years').set(v.as(manager.token))).status).toBe(200);
-    expect(
-      (
-        await w
-          .http()
-          .post('/api/accounting/years')
-          .set(v.as(manager.token))
-          .send({ day: '2028-01-01' })
-      ).status,
-    ).toBe(403);
   });
 
   /** An organisation of its own, so a second company never sits beside the seed's one. */
@@ -136,15 +128,8 @@ describe('Part 2: open, locked, opened again by two people with a reason that st
     const nov = await w.prisma.fiscalPeriod.findFirstOrThrow({
       where: { legalEntityId: le, startsOn: new Date('2026-11-01') },
     });
-    expect(
-      (
-        await w
-          .http()
-          .post(`/api/accounting/months/${nov.id}/lock`)
-          .set(v.as(manager.token))
-          .send({})
-      ).status,
-    ).toBe(403);
+    // T16B (V3-105, D8): the manager locks months now, so he is no longer tried as one who
+    // may not; t16b-part1 proves him locking November.
     const lock = await w
       .http()
       .post(`/api/accounting/months/${nov.id}/lock`)

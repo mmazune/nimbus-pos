@@ -11,7 +11,8 @@ stand-in for the accountant set: 201; the waiter then holds pos:accounting:journ
 the page: 377 rights (377 rows), 18 roles
 manager posts 150,000: 201 POSTED
 manager turns it back: 201
-manager locks November: 201 LOCKED
+manager locks April 2027: 201 LOCKED
+the owner opens it again on the manager's ask: 201 OPEN
 manager writes 6,000,000: 201, waits for the owner: true
 manager says yes to it himself: 403
 the owner says yes: 201
