@@ -145,6 +145,7 @@ export const en = {
     showTable: "Show the table",
     hideTable: "Hide the table",
     moreColumns: "More columns",
+    columnsLeft: (n: number) => `${n} ${n === 1 ? "column does" : "columns do"} not fit here; the panel shows them all.`,
     rows: (n: number) => `${n} ${n === 1 ? "row" : "rows"}`,
     tick: "Tick",
     mayDo: "What each role may do",

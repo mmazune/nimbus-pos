@@ -42,6 +42,7 @@ import {
 import { Frame, SoloContext } from "@/components/kit-gallery/Frame";
 import { BackWalk, FrameParts } from "@/components/kit-gallery/FrameParts";
 import { Letters } from "@/components/kit-gallery/Letters";
+import { PageGallery } from "@/components/kit-gallery/Page";
 import { CaseBoard, CaseFloor, CaseWall, StageGallery } from "@/components/kit-gallery/Stage";
 import { CompactWall, RoomyWall } from "@/components/kit-gallery/Walls";
 
@@ -168,6 +169,10 @@ function Gallery() {
 
       <Section id="stage" title="The stage: tables, floor, tickets, board, wall">
         <StageGallery />
+      </Section>
+
+      <Section id="page" title="The page: lead, tiles, needs you, table, rights, fields, buttons, toast, charts">
+        <PageGallery />
       </Section>
 
       <Section id="button" title="Button">
