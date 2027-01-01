@@ -20,3 +20,31 @@ KITCHEN|3
 
 recipe versions (one LIVE per dish with a recipe) | prices (one LIVE TABLE price per dish):
 67|67|262|262
+
+## Nothing lost: rows per table, demo base (nimbus_event_t16b_demobase, loaded at 1838d639) against the migrated copy
+
+All 231 tables of before are still there; none has fewer rows. Only these differ (table | before | after; NEW = a table T16B adds):
+
+```
+_prisma_migrations|109|113
+bottle_substitutions|NEW|0
+change_log|4959|5673
+crate_kinds|NEW|0
+crate_moves|NEW|0
+dish_state_moves|NEW|262
+gate_refusals|NEW|0
+menu_item_prices|NEW|262
+open_bottles|NEW|0
+permissions|363|377
+recipe_version_lines|NEW|260
+recipe_versions|NEW|67
+recipe_weighings|NEW|0
+role_permissions|1312|1382
+station_events|NEW|0
+station_questions|NEW|0
+stations|NEW|12
+stock_transfers|NEW|0
+```
+
+recipe_ingredients: 262 before and 262 after (the table is kept as it was). Its 260 rows of a whole dish are copied into each dish's first version (recipe_version_lines 260); the 2 rows of an extra (modifier option) stay only in recipe_ingredients, where the sale reads them as before. change_log grows by the rows the backfill wrote; permissions +14 and role_permissions +70 are the new keys and their holders (roles_diff.txt).
+Tables with fewer rows after: 0
