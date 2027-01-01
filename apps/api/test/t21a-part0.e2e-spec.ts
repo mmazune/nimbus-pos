@@ -177,7 +177,9 @@ describe('0b: an account stopped, or with a role to come, is never open to someb
   it('nor of a waiter whose owner role starts tomorrow', async () => {
     const p = await v.person('Waiter', 'Brian');
     const emp = await w.prisma.employee.findFirstOrThrow({ where: { userId: p.userId } });
-    const ownerRole = await w.prisma.role.findFirstOrThrow({ where: { name: 'Owner', orgId: null } });
+    const ownerRole = await w.prisma.role.findFirstOrThrow({
+      where: { name: 'Owner', orgId: null },
+    });
     await w.prisma.userRole.create({
       data: {
         userId: p.userId,
@@ -316,7 +318,9 @@ describe('0f: stopping has a way back, and looks at every branch', () => {
     expect(rolesAfter.sort()).toEqual(rolesBefore.sort());
     const emp = await w.prisma.employee.findFirstOrThrow({ where: { userId: p.userId } });
     expect(emp.status).toBe('ACTIVE');
-    const m = await w.prisma.membership.findFirstOrThrow({ where: { userId: p.userId, branchId: v.B } });
+    const m = await w.prisma.membership.findFirstOrThrow({
+      where: { userId: p.userId, branchId: v.B },
+    });
     expect(m.status).toBe('ACTIVE');
     // The old password and the old PIN no longer sign in.
     const user = await w.prisma.user.findUniqueOrThrow({ where: { id: p.userId } });
@@ -327,7 +331,9 @@ describe('0f: stopping has a way back, and looks at every branch', () => {
   it('a person is stopped only by somebody above them at every branch where they work', async () => {
     const p = await v.person('Waiter', 'Peter');
     const v2 = await freshVenue(w, 'T21A part 0 second house');
-    const mgrRole = await w.prisma.role.findFirstOrThrow({ where: { name: 'Manager', orgId: null } });
+    const mgrRole = await w.prisma.role.findFirstOrThrow({
+      where: { name: 'Manager', orgId: null },
+    });
     await w.prisma.membership.create({
       data: { userId: p.userId, organizationId: w.orgId, branchId: v2.B, roleId: mgrRole.id },
     });

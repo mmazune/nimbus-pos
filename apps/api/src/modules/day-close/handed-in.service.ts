@@ -72,7 +72,9 @@ export function sightOf(
   if (writer) return { see: true, difference: accepted, private: true };
   const roles = new Set(viewer.roles);
   if (roles.has('ACCOUNTANT')) {
-    return form === 'DC' || form === 'DR' ? { see: accepted, difference: accepted, private: false } : none;
+    return form === 'DC' || form === 'DR'
+      ? { see: accepted, difference: accepted, private: false }
+      : none;
   }
   if (roles.has('AUDITOR')) return { see: accepted, difference: accepted, private: false };
   if (roles.has('SUPERVISOR')) {
@@ -103,13 +105,31 @@ export class HandedInService {
     return { level: bestLevel(r.jobRoles), roles: r.jobRoles, perms: r.permissions };
   }
 
-  private async event(db: Tx | PrismaService, paperId: string, what: string, byId: string | null, words?: string | null, toLevel?: string | null) {
+  private async event(
+    db: Tx | PrismaService,
+    paperId: string,
+    what: string,
+    byId: string | null,
+    words?: string | null,
+    toLevel?: string | null,
+  ) {
     await db.handedInEvent.create({
-      data: { handedInId: paperId, what, byUserId: byId, words: words ?? null, toLevel: toLevel ?? null, at: clock.now() },
+      data: {
+        handedInId: paperId,
+        what,
+        byUserId: byId,
+        words: words ?? null,
+        toLevel: toLevel ?? null,
+        at: clock.now(),
+      },
     });
   }
 
-  private async toCheck(db: Tx | PrismaService, ctx: Ctx, p: { id: string; form: string; toLevel: string; businessDay: string }) {
+  private async toCheck(
+    db: Tx | PrismaService,
+    ctx: Ctx,
+    p: { id: string; form: string; toLevel: string; businessDay: string },
+  ) {
     await this.alerts.raise(db as Tx, ctx, {
       kind: 'PAPER_TO_CHECK',
       subjectType: 'HandedIn',
@@ -138,7 +158,13 @@ export class HandedInService {
       select: { id: true },
     });
     if (had) return had; // law 3: a count is never replaced
-    const day = t.businessDay ?? (await this.prisma.$transaction((tx) => dayHere(tx, e.ctx, { userId: t.operatorUserId, open: false }))).day;
+    const day =
+      t.businessDay ??
+      (
+        await this.prisma.$transaction((tx) =>
+          dayHere(tx, e.ctx, { userId: t.operatorUserId, open: false }),
+        )
+      ).day;
     const diff = new Decimal(t.countedCash).sub(new Decimal(t.expectedCash));
     const near = diff.abs().lte(R1_OFF);
     const now = clock.now();
@@ -172,7 +198,15 @@ export class HandedInService {
       },
     });
     await this.event(this.prisma, p.id, 'SENT', e.byUserId, null, p.toLevel);
-    if (near) await this.event(this.prisma, p.id, 'ACCEPTED', null, 'Nothing wrong in it: accepted by the house', p.toLevel);
+    if (near)
+      await this.event(
+        this.prisma,
+        p.id,
+        'ACCEPTED',
+        null,
+        'Nothing wrong in it: accepted by the house',
+        p.toLevel,
+      );
     else await this.toCheck(this.prisma, e.ctx, p);
     return p;
   }
@@ -189,7 +223,9 @@ export class HandedInService {
         })
       )?.userId;
     if (!writer) return null;
-    const had = await tx.handedIn.findFirst({ where: { branchId: ctx.branchId, businessDay: day, form: 'DR' } });
+    const had = await tx.handedIn.findFirst({
+      where: { branchId: ctx.branchId, businessDay: day, form: 'DR' },
+    });
     if (had) return had;
     // R-7: the day report lists what went wrong by itself, from T17's list, at its drafting.
     const wrong = (await this.registers.wentWrong(ctx, day, day, clock.now())).lines;
@@ -231,13 +267,23 @@ export class HandedInService {
   ) {
     if (!FORMS.includes(b.form)) throw new BadRequestException('DC, SR, DR or IN');
     const v = await this.viewer(ctx, me.id);
-    if (!v.perms.includes('pos:handin:write')) throw new ForbiddenException({ code: 'MAY_NOT', message: 'Handing in papers is not yours here' });
+    if (!v.perms.includes('pos:handin:write'))
+      throw new ForbiddenException({
+        code: 'MAY_NOT',
+        message: 'Handing in papers is not yours here',
+      });
     if (b.form === 'DR') {
-      throw new BadRequestException({ code: 'DR_IS_DRAFTED', message: 'The day report is drafted by the house at the close: send it' });
+      throw new BadRequestException({
+        code: 'DR_IS_DRAFTED',
+        message: 'The day report is drafted by the house at the close: send it',
+      });
     }
     if (b.form === 'DC') return this.recount(ctx, me, b);
     const now = clock.now();
-    const day = b.day ?? (await this.prisma.$transaction((tx) => dayHere(tx, ctx, { userId: me.id, open: false }))).day;
+    const day =
+      b.day ??
+      (await this.prisma.$transaction((tx) => dayHere(tx, ctx, { userId: me.id, open: false })))
+        .day;
     const answers = (b.answers ?? {}) as Record<string, unknown>;
     let wrong: unknown[] = [];
     let figures: Record<string, unknown> = {};
@@ -248,7 +294,9 @@ export class HandedInService {
       const w = await this.registers.wentWrong(ctx, day, day, now);
       wrong = w.lines;
       figures = { day, wentWrong: w.lines.length };
-      const lines = Array.isArray(answers.lines) ? (answers.lines as { ok?: boolean; words?: string }[]) : [];
+      const lines = Array.isArray(answers.lines)
+        ? (answers.lines as { ok?: boolean; words?: string }[])
+        : [];
       // R-4: a check is yes or no; a no has a reason in words.
       for (const l of lines) {
         if (l.ok === false && (!l.words || l.words.trim().length < 2)) {
@@ -267,7 +315,9 @@ export class HandedInService {
       figures = { day, kind };
     }
     const p = await this.prisma.$transaction(async (tx) => {
-      const d = await tx.businessDay.findUnique({ where: { branchId_day: { branchId: ctx.branchId, day } } });
+      const d = await tx.businessDay.findUnique({
+        where: { branchId_day: { branchId: ctx.branchId, day } },
+      });
       if (d && (IS_CLOSED as string[]).includes(d.status) && b.form === 'SR') {
         // A paper for a closed day still goes in (it was the night's): it lands as it is.
       }
@@ -295,7 +345,15 @@ export class HandedInService {
         },
       });
       await this.event(tx, row.id, 'SENT', me.id, null, toLevel);
-      if (systemOk) await this.event(tx, row.id, 'ACCEPTED', null, 'Nothing wrong in it: accepted by the house', toLevel);
+      if (systemOk)
+        await this.event(
+          tx,
+          row.id,
+          'ACCEPTED',
+          null,
+          'Nothing wrong in it: accepted by the house',
+          toLevel,
+        );
       else await this.toCheck(tx, ctx, row);
       if (b.form === 'IN') {
         // The owner and the supervisor are told of an incident as it is handed in.
@@ -320,14 +378,37 @@ export class HandedInService {
   }
 
   /** Law 3: a second count is a new paper pointing at the first, with a second person (R-3). */
-  private async recount(ctx: Ctx, me: Me, b: { previousId?: string; counted?: string; secondPin?: string; answers?: Record<string, unknown> }) {
+  private async recount(
+    ctx: Ctx,
+    me: Me,
+    b: {
+      previousId?: string;
+      counted?: string;
+      secondPin?: string;
+      answers?: Record<string, unknown>;
+    },
+  ) {
     if (!b.previousId) {
-      throw new ConflictException({ code: 'COUNT_NEVER_REPLACED', message: 'A drawer count is handed in by the count itself; a second count points at the first' });
+      throw new ConflictException({
+        code: 'COUNT_NEVER_REPLACED',
+        message:
+          'A drawer count is handed in by the count itself; a second count points at the first',
+      });
     }
-    const prev = await this.prisma.handedIn.findFirst({ where: { id: b.previousId, branchId: ctx.branchId, form: 'DC' } });
+    const prev = await this.prisma.handedIn.findFirst({
+      where: { id: b.previousId, branchId: ctx.branchId, form: 'DC' },
+    });
     if (!prev) throw new NotFoundException('No such count here');
-    if (prev.state !== 'BACK') throw new ConflictException({ code: 'NOT_SENT_BACK', message: 'A second count comes only after a send-back' });
-    return this.answer(ctx, me, prev.id, { answers: b.answers ?? {}, counted: b.counted, secondPin: b.secondPin });
+    if (prev.state !== 'BACK')
+      throw new ConflictException({
+        code: 'NOT_SENT_BACK',
+        message: 'A second count comes only after a send-back',
+      });
+    return this.answer(ctx, me, prev.id, {
+      answers: b.answers ?? {},
+      counted: b.counted,
+      secondPin: b.secondPin,
+    });
   }
 
   // ── checking ──────────────────────────────────────────────────────────────────────────────
@@ -336,11 +417,20 @@ export class HandedInService {
     const p = await this.prisma.handedIn.findFirst({ where: { id, branchId: ctx.branchId } });
     if (!p) throw new NotFoundException('No such paper here');
     // Law 1: nobody checks their own.
-    if (p.byUserId === me.id) throw new ForbiddenException({ code: 'OWN_PAPER', message: 'Nobody checks their own paper' });
+    if (p.byUserId === me.id)
+      throw new ForbiddenException({ code: 'OWN_PAPER', message: 'Nobody checks their own paper' });
     const v = await this.viewer(ctx, me.id);
-    if (!v.perms.includes('pos:handin:check')) throw new ForbiddenException({ code: 'MAY_NOT', message: 'Checking papers is not yours here' });
+    if (!v.perms.includes('pos:handin:check'))
+      throw new ForbiddenException({
+        code: 'MAY_NOT',
+        message: 'Checking papers is not yours here',
+      });
     if (v.level > LV[p.toLevel as Level]) {
-      throw new ForbiddenException({ code: 'NOT_YOURS_TO_CHECK', message: `This one is for the ${p.toLevel.toLowerCase()}`, toLevel: p.toLevel });
+      throw new ForbiddenException({
+        code: 'NOT_YOURS_TO_CHECK',
+        message: `This one is for the ${p.toLevel.toLowerCase()}`,
+        toLevel: p.toLevel,
+      });
     }
     return { p, v };
   }
@@ -348,15 +438,27 @@ export class HandedInService {
   /** POST /api/handed-in/:id/accept: yes (R-4); accepted is not settled (law 4). */
   async accept(ctx: Ctx, me: Me, id: string, words?: string) {
     const { p } = await this.checkable(ctx, me, id);
-    if (p.state !== 'SENT') throw new ConflictException({ code: 'NOT_WAITING', message: `It is ${p.state.toLowerCase()}` });
+    if (p.state !== 'SENT')
+      throw new ConflictException({
+        code: 'NOT_WAITING',
+        message: `It is ${p.state.toLowerCase()}`,
+      });
     const now = clock.now();
-    const needsSettling = (p.form === 'DC' && p.difference && !new Decimal(p.difference).isZero()) || p.form === 'IN';
+    const needsSettling =
+      (p.form === 'DC' && p.difference && !new Decimal(p.difference).isZero()) || p.form === 'IN';
     const r = await this.prisma.$transaction(async (tx) => {
       const n = await tx.handedIn.updateMany({
         where: { id: p.id, state: 'SENT' },
-        data: { state: 'ACCEPTED', acceptedAt: now, acceptedById: me.id, acceptedHow: 'PERSON', climbsAt: null },
+        data: {
+          state: 'ACCEPTED',
+          acceptedAt: now,
+          acceptedById: me.id,
+          acceptedHow: 'PERSON',
+          climbsAt: null,
+        },
       });
-      if (n.count !== 1) throw new ConflictException({ code: 'NOT_WAITING', message: 'Somebody answered it first' });
+      if (n.count !== 1)
+        throw new ConflictException({ code: 'NOT_WAITING', message: 'Somebody answered it first' });
       await this.event(tx, p.id, 'ACCEPTED', me.id, words ?? null, p.toLevel);
       if (needsSettling) {
         await tx.followUp.create({
@@ -367,7 +469,7 @@ export class HandedInService {
             fromType: 'HandedIn',
             fromId: p.id,
             whoId: me.id,
-            what: p.form === 'DC' ? 'Settle the drawer\'s difference' : 'Settle the incident',
+            what: p.form === 'DC' ? "Settle the drawer's difference" : 'Settle the incident',
             byWhen: new Date(now.getTime() + 7 * 86_400_000),
             createdById: me.id,
           },
@@ -377,40 +479,85 @@ export class HandedInService {
       await this.alerts.clear(tx, ctx, 'PAPER_CLIMBED', 'HandedIn', p.id, 'accepted');
       return tx.handedIn.findUniqueOrThrow({ where: { id: p.id } });
     });
-    await this.audit.log({ actorUserId: me.id, action: 'PAPER_ACCEPTED', entityType: 'HandedIn', entityId: p.id, metadata: { branchId: ctx.branchId, form: p.form } });
+    await this.audit.log({
+      actorUserId: me.id,
+      action: 'PAPER_ACCEPTED',
+      entityType: 'HandedIn',
+      entityId: p.id,
+      metadata: { branchId: ctx.branchId, form: p.form },
+    });
     return this.shape(r, await this.sight(ctx, me, r));
   }
 
   /** POST /api/handed-in/:id/send-back: a question, once; a count needs a second person (R-3). */
   async sendBack(ctx: Ctx, me: Me, id: string, question: string, secondPin?: string) {
-    if (!question || question.trim().length < 2) throw new BadRequestException({ code: 'R4', message: 'A send-back asks a question in words' });
+    if (!question || question.trim().length < 2)
+      throw new BadRequestException({
+        code: 'R4',
+        message: 'A send-back asks a question in words',
+      });
     const { p } = await this.checkable(ctx, me, id);
-    if (p.state !== 'SENT') throw new ConflictException({ code: 'NOT_WAITING', message: `It is ${p.state.toLowerCase()}` });
+    if (p.state !== 'SENT')
+      throw new ConflictException({
+        code: 'NOT_WAITING',
+        message: `It is ${p.state.toLowerCase()}`,
+      });
     // Sent back once: the answer to a send-back is the last word before yes or no.
     const chain = await this.chainOf(p.id);
     if (chain.some((c) => c.backCount > 0) || p.backCount > 0) {
-      throw new ConflictException({ code: 'BACK_ONCE', message: 'A paper is sent back once; now it is yes or no' });
+      throw new ConflictException({
+        code: 'BACK_ONCE',
+        message: 'A paper is sent back once; now it is yes or no',
+      });
     }
     let secondId: string | null = null;
     if (p.form === 'DC') {
-      if (!secondPin) throw new BadRequestException({ code: 'SECOND', message: 'A second count needs a second person' });
-      secondId = await personFromPin(this.prisma, (b, x) => this.quickPin.derivePinLookupHash(b, x), ctx, secondPin, me.id, 'handin.recount', null);
-      if (secondId === me.id || secondId === p.byUserId) throw new BadRequestException({ code: 'SECOND', message: 'The second person is somebody else' });
+      if (!secondPin)
+        throw new BadRequestException({
+          code: 'SECOND',
+          message: 'A second count needs a second person',
+        });
+      secondId = await personFromPin(
+        this.prisma,
+        (b, x) => this.quickPin.derivePinLookupHash(b, x),
+        ctx,
+        secondPin,
+        me.id,
+        'handin.recount',
+        null,
+      );
+      if (secondId === me.id || secondId === p.byUserId)
+        throw new BadRequestException({
+          code: 'SECOND',
+          message: 'The second person is somebody else',
+        });
     }
     const now = clock.now();
     const r = await this.prisma.$transaction(async (tx) => {
-      const n = await tx.handedIn.updateMany({ where: { id: p.id, state: 'SENT' }, data: { state: 'BACK', backCount: 1, climbsAt: null } });
-      if (n.count !== 1) throw new ConflictException({ code: 'NOT_WAITING', message: 'Somebody answered it first' });
+      const n = await tx.handedIn.updateMany({
+        where: { id: p.id, state: 'SENT' },
+        data: { state: 'BACK', backCount: 1, climbsAt: null },
+      });
+      if (n.count !== 1)
+        throw new ConflictException({ code: 'NOT_WAITING', message: 'Somebody answered it first' });
       await this.event(tx, p.id, 'BACK', me.id, question.trim(), p.toLevel);
       if (secondId) {
-        const t = p.subjectId ? await tx.tillSession.findUnique({ where: { id: p.subjectId }, select: { tillCode: true } }) : null;
+        const t = p.subjectId
+          ? await tx.tillSession.findUnique({
+              where: { id: p.subjectId },
+              select: { tillCode: true },
+            })
+          : null;
         await tx.confirmation.create({
           data: {
             orgId: ctx.organizationId,
             branchId: ctx.branchId,
             handedInId: p.id,
             personId: secondId,
-            sentence: `Will you count till ${t?.tillCode ?? ''} again with its cashier?`.replace('  ', ' '),
+            sentence: `Will you count till ${t?.tillCode ?? ''} again with its cashier?`.replace(
+              '  ',
+              ' ',
+            ),
             answer: 'YES',
             answeredAt: now,
           },
@@ -426,7 +573,13 @@ export class HandedInService {
       });
       return tx.handedIn.findUniqueOrThrow({ where: { id: p.id } });
     });
-    await this.audit.log({ actorUserId: me.id, action: 'PAPER_SENT_BACK', entityType: 'HandedIn', entityId: p.id, metadata: { branchId: ctx.branchId, form: p.form, secondId } });
+    await this.audit.log({
+      actorUserId: me.id,
+      action: 'PAPER_SENT_BACK',
+      entityType: 'HandedIn',
+      entityId: p.id,
+      metadata: { branchId: ctx.branchId, form: p.form, secondId },
+    });
     return this.shape(r, await this.sight(ctx, me, r));
   }
 
@@ -434,59 +587,84 @@ export class HandedInService {
    * POST /api/handed-in/:id/answer: the writer answers a send-back. What was sent never changes
    * (law 2): the answer is a new paper pointing at the old one, sent again to the same level.
    */
-  async answer(ctx: Ctx, me: Me, id: string, b: { answers?: Record<string, unknown>; counted?: string; secondPin?: string }) {
+  async answer(
+    ctx: Ctx,
+    me: Me,
+    id: string,
+    b: { answers?: Record<string, unknown>; counted?: string; secondPin?: string },
+  ) {
     const p = await this.prisma.handedIn.findFirst({ where: { id, branchId: ctx.branchId } });
     if (!p) throw new NotFoundException('No such paper here');
-    if (p.byUserId !== me.id) throw new ForbiddenException({ code: 'NOT_YOURS', message: 'Only its writer answers it' });
-    if (p.state !== 'BACK') throw new ConflictException({ code: 'NOT_BACK', message: 'It was not sent back' });
+    if (p.byUserId !== me.id)
+      throw new ForbiddenException({ code: 'NOT_YOURS', message: 'Only its writer answers it' });
+    if (p.state !== 'BACK')
+      throw new ConflictException({ code: 'NOT_BACK', message: 'It was not sent back' });
     const now = clock.now();
     let figures = p.figures as Record<string, unknown> | null;
     let difference = p.difference;
     if (p.form === 'DC') {
       // A second count (R-3): the house's figure stays, the new count is the person's.
-      if (!b.counted) throw new BadRequestException({ code: 'COUNTED', message: 'A second count says what was counted' });
+      if (!b.counted)
+        throw new BadRequestException({
+          code: 'COUNTED',
+          message: 'A second count says what was counted',
+        });
       const counted = new Decimal(b.counted);
       figures = { ...(figures ?? {}), counted: counted.toFixed(2), recount: true };
-      difference = counted.sub(new Decimal(String((p.figures as Record<string, unknown>)?.expected ?? '0')));
+      difference = counted.sub(
+        new Decimal(String((p.figures as Record<string, unknown>)?.expected ?? '0')),
+      );
     }
     // The old paper stays as it was sent back; the unique `previous_id` lets one answer through.
-    const r = await this.prisma.$transaction(async (tx) => {
-      const row = await tx.handedIn.create({
-        data: {
-          orgId: p.orgId,
-          branchId: p.branchId,
-          businessDay: p.businessDay,
-          form: p.form,
-          byUserId: p.byUserId,
-          withUserId: p.withUserId,
-          state: 'SENT',
-          toLevel: p.toLevel,
-          firstLevel: p.firstLevel,
-          urgent: p.urgent,
-          climbsAt: this.climbsAt(p.urgent, now),
-          subjectType: p.subjectType,
-          subjectId: p.subjectId,
-          previousId: p.id,
-          figures: (figures ?? Prisma.JsonNull) as Prisma.InputJsonValue,
-          answers: { ...((p.answers as Record<string, unknown>) ?? {}), ...(b.answers ?? {}) } as Prisma.InputJsonValue,
-          private: (p.private ?? Prisma.JsonNull) as Prisma.InputJsonValue,
-          wrong: (p.wrong ?? Prisma.JsonNull) as Prisma.InputJsonValue,
-          difference,
-          sentAt: now,
-          backCount: 1,
-        },
+    const r = await this.prisma
+      .$transaction(async (tx) => {
+        const row = await tx.handedIn.create({
+          data: {
+            orgId: p.orgId,
+            branchId: p.branchId,
+            businessDay: p.businessDay,
+            form: p.form,
+            byUserId: p.byUserId,
+            withUserId: p.withUserId,
+            state: 'SENT',
+            toLevel: p.toLevel,
+            firstLevel: p.firstLevel,
+            urgent: p.urgent,
+            climbsAt: this.climbsAt(p.urgent, now),
+            subjectType: p.subjectType,
+            subjectId: p.subjectId,
+            previousId: p.id,
+            figures: (figures ?? Prisma.JsonNull) as Prisma.InputJsonValue,
+            answers: {
+              ...((p.answers as Record<string, unknown>) ?? {}),
+              ...(b.answers ?? {}),
+            } as Prisma.InputJsonValue,
+            private: (p.private ?? Prisma.JsonNull) as Prisma.InputJsonValue,
+            wrong: (p.wrong ?? Prisma.JsonNull) as Prisma.InputJsonValue,
+            difference,
+            sentAt: now,
+            backCount: 1,
+          },
+        });
+        await this.event(tx, p.id, 'ANSWERED', me.id, null, p.toLevel);
+        await this.event(
+          tx,
+          row.id,
+          p.form === 'DC' ? 'RECOUNTED' : 'SENT',
+          me.id,
+          null,
+          p.toLevel,
+        );
+        await this.alerts.clear(tx, ctx, 'PAPER_BACK', 'HandedIn', p.id, 'answered');
+        await this.toCheck(tx, ctx, row);
+        return row;
+      })
+      .catch((e) => {
+        if ((e as { code?: string })?.code === 'P2002') {
+          throw new ConflictException({ code: 'NOT_BACK', message: 'Answered already' });
+        }
+        throw e;
       });
-      await this.event(tx, p.id, 'ANSWERED', me.id, null, p.toLevel);
-      await this.event(tx, row.id, p.form === 'DC' ? 'RECOUNTED' : 'SENT', me.id, null, p.toLevel);
-      await this.alerts.clear(tx, ctx, 'PAPER_BACK', 'HandedIn', p.id, 'answered');
-      await this.toCheck(tx, ctx, row);
-      return row;
-    }).catch((e) => {
-      if ((e as { code?: string })?.code === 'P2002') {
-        throw new ConflictException({ code: 'NOT_BACK', message: 'Answered already' });
-      }
-      throw e;
-    });
     return this.shape(r, await this.sight(ctx, me, r));
   }
 
@@ -494,8 +672,10 @@ export class HandedInService {
   async send(ctx: Ctx, me: Me, id: string, answers: Record<string, unknown>) {
     const p = await this.prisma.handedIn.findFirst({ where: { id, branchId: ctx.branchId } });
     if (!p) throw new NotFoundException('No such paper here');
-    if (p.byUserId !== me.id) throw new ForbiddenException({ code: 'NOT_YOURS', message: 'Only its writer sends it' });
-    if (p.state !== 'DRAFT') throw new ConflictException({ code: 'SENT_ALREADY', message: 'It was sent' });
+    if (p.byUserId !== me.id)
+      throw new ForbiddenException({ code: 'NOT_YOURS', message: 'Only its writer sends it' });
+    if (p.state !== 'DRAFT')
+      throw new ConflictException({ code: 'SENT_ALREADY', message: 'It was sent' });
     const now = clock.now();
     // R-7: what went wrong is listed by the house; she adds words, never leaves a line out.
     const w = await this.registers.wentWrong(ctx, p.businessDay, p.businessDay, now);
@@ -511,7 +691,8 @@ export class HandedInService {
           climbsAt: this.climbsAt(false, now),
         },
       });
-      if (n.count !== 1) throw new ConflictException({ code: 'SENT_ALREADY', message: 'It was sent' });
+      if (n.count !== 1)
+        throw new ConflictException({ code: 'SENT_ALREADY', message: 'It was sent' });
       await this.event(tx, p.id, 'SENT', me.id, null, p.toLevel);
       const row = await tx.handedIn.findUniqueOrThrow({ where: { id: p.id } });
       await this.toCheck(tx, ctx, row);
@@ -522,13 +703,26 @@ export class HandedInService {
 
   /** POST /api/handed-in/:id/settle: law 4, accepted is not settled; settling takes words. */
   async settle(ctx: Ctx, me: Me, id: string, words: string) {
-    if (!words || words.trim().length < 2) throw new BadRequestException({ code: 'R4', message: 'Settling says how, in words' });
+    if (!words || words.trim().length < 2)
+      throw new BadRequestException({ code: 'R4', message: 'Settling says how, in words' });
     const p = await this.prisma.handedIn.findFirst({ where: { id, branchId: ctx.branchId } });
     if (!p) throw new NotFoundException('No such paper here');
-    if (p.byUserId === me.id) throw new ForbiddenException({ code: 'OWN_PAPER', message: 'Nobody settles their own paper' });
+    if (p.byUserId === me.id)
+      throw new ForbiddenException({
+        code: 'OWN_PAPER',
+        message: 'Nobody settles their own paper',
+      });
     const v = await this.viewer(ctx, me.id);
-    if (v.level > 1) throw new ForbiddenException({ code: 'NEEDS_MANAGER', message: 'The manager or the owner settles' });
-    if (p.state !== 'ACCEPTED') throw new ConflictException({ code: 'NOT_ACCEPTED', message: 'Only an accepted paper is settled' });
+    if (v.level > 1)
+      throw new ForbiddenException({
+        code: 'NEEDS_MANAGER',
+        message: 'The manager or the owner settles',
+      });
+    if (p.state !== 'ACCEPTED')
+      throw new ConflictException({
+        code: 'NOT_ACCEPTED',
+        message: 'Only an accepted paper is settled',
+      });
     const now = clock.now();
     await this.prisma.$transaction(async (tx) => {
       await tx.handedIn.update({ where: { id: p.id }, data: { state: 'SETTLED', settledAt: now } });
@@ -558,23 +752,43 @@ export class HandedInService {
       const due = p.climbsAt && p.climbsAt <= now;
       const opened = !p.urgent
         ? await this.prisma.businessDay.findFirst({
-            where: { branchId: ctx.branchId, day: { gt: p.businessDay }, openedAt: { lte: now, gte: p.sentAt ?? now } },
+            where: {
+              branchId: ctx.branchId,
+              day: { gt: p.businessDay },
+              openedAt: { lte: now, gte: p.sentAt ?? now },
+            },
             select: { id: true },
           })
         : null;
       if (!due && !opened) continue;
       const read = await this.prisma.handedInEvent.findFirst({
-        where: { handedInId: p.id, what: 'READ', toLevel: p.toLevel, at: { gte: p.climbedAt ?? p.sentAt ?? p.createdAt } },
+        where: {
+          handedInId: p.id,
+          what: 'READ',
+          toLevel: p.toLevel,
+          at: { gte: p.climbedAt ?? p.sentAt ?? p.createdAt },
+        },
       });
       if (read) continue;
       const to = UP[p.toLevel as Level];
       if (!to) continue;
       const moved = await this.prisma.handedIn.updateMany({
         where: { id: p.id, state: 'SENT', toLevel: p.toLevel },
-        data: { toLevel: to, climbedAt: now, climbsAt: to === 'OWNER' ? null : this.climbsAt(p.urgent, now) },
+        data: {
+          toLevel: to,
+          climbedAt: now,
+          climbsAt: to === 'OWNER' ? null : this.climbsAt(p.urgent, now),
+        },
       });
       if (moved.count !== 1) continue;
-      await this.event(this.prisma, p.id, 'CLIMBED', null, `Nobody read it in ${p.urgent ? '1 hour' : '12 hours'}`, to);
+      await this.event(
+        this.prisma,
+        p.id,
+        'CLIMBED',
+        null,
+        `Nobody read it in ${p.urgent ? '1 hour' : '12 hours'}`,
+        to,
+      );
       await this.alerts.raise(this.prisma as unknown as Tx, ctx, {
         kind: 'PAPER_CLIMBED',
         subjectType: 'HandedIn',
@@ -591,9 +805,15 @@ export class HandedInService {
 
   private async chainOf(id: string) {
     const out: { id: string; backCount: number }[] = [];
-    let cur = await this.prisma.handedIn.findUnique({ where: { id }, select: { id: true, previousId: true, backCount: true } });
+    let cur = await this.prisma.handedIn.findUnique({
+      where: { id },
+      select: { id: true, previousId: true, backCount: true },
+    });
     while (cur?.previousId) {
-      cur = await this.prisma.handedIn.findUnique({ where: { id: cur.previousId }, select: { id: true, previousId: true, backCount: true } });
+      cur = await this.prisma.handedIn.findUnique({
+        where: { id: cur.previousId },
+        select: { id: true, previousId: true, backCount: true },
+      });
       if (cur) out.push(cur);
     }
     return out;
@@ -628,14 +848,16 @@ export class HandedInService {
       figures,
       answers: p.answers,
       wrong: p.wrong,
-      difference: s.difference && p.difference !== null ? new Decimal(p.difference).toFixed(2) : undefined,
+      difference:
+        s.difference && p.difference !== null ? new Decimal(p.difference).toFixed(2) : undefined,
       private: s.private ? p.private : undefined,
       sentAt: p.sentAt,
       backCount: p.backCount,
       acceptedAt: p.acceptedAt,
       acceptedById: p.acceptedById,
       acceptedHow: p.acceptedHow,
-      acceptedLine: p.acceptedHow === 'SYSTEM' ? 'Nothing wrong in it: accepted by the house' : undefined,
+      acceptedLine:
+        p.acceptedHow === 'SYSTEM' ? 'Nothing wrong in it: accepted by the house' : undefined,
       settledAt: p.settledAt,
       ...(events ? { events } : {}),
     };
@@ -651,8 +873,21 @@ export class HandedInService {
     if (p.state === 'SENT' && p.byUserId !== me.id && v.level <= LV[p.toLevel as Level]) {
       await this.event(this.prisma, p.id, 'READ', me.id, null, p.toLevel);
     }
-    const events = await this.prisma.handedInEvent.findMany({ where: { handedInId: p.id }, orderBy: { at: 'asc' } });
-    return this.shape(p, s, events.map((e) => ({ what: e.what, byUserId: e.byUserId, words: e.words, toLevel: e.toLevel, at: e.at })));
+    const events = await this.prisma.handedInEvent.findMany({
+      where: { handedInId: p.id },
+      orderBy: { at: 'asc' },
+    });
+    return this.shape(
+      p,
+      s,
+      events.map((e) => ({
+        what: e.what,
+        byUserId: e.byUserId,
+        words: e.words,
+        toLevel: e.toLevel,
+        at: e.at,
+      })),
+    );
   }
 
   /** GET /api/handed-in?day=&form=&state=: what the reader may see, nothing else. */

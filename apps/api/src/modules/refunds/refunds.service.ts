@@ -156,13 +156,9 @@ export class RefundsService implements OnModuleInit {
     // The bill's day is the day this payment was taken (orders carry no close time).
     const closedAt = payment.createdAt;
     const isManager = permissions.includes(ANSWER_MANAGER_KEY);
-    // T21A part 2: "the same day" is the day the payment belongs to and the day asked of the
-    // house now (V3-66: the night runs until its last drawer is counted), not the clock's.
-    const todayHere = (
-      await this.prisma.$transaction((tx) => dayHere(tx, ctx, { userId, open: false }))
-    ).day;
-    const paidOn = payment.tradingDay ?? null;
-    const sameDay = paidOn ? paidOn === todayHere : sameBusinessDay(closedAt, clock.now(), endsHour);
+    // T21A-D31: who may refund at once keeps T6's line, the cut-off hour of the clock (RT6 proves
+    // the minute either side of it); the refund itself is stamped on the house's day (dayHere).
+    const sameDay = sameBusinessDay(closedAt, clock.now(), endsHour);
     const autoApprove = isManager || sameDay;
     // J1 (RF S16 strict, D8): a mobile-money refund is given back only when the network's
     // reference for the send is typed. Agreed without one, it waits (PENDING, approvedById set).

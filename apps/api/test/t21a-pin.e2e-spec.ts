@@ -11,7 +11,7 @@ jest.setTimeout(240_000);
 
 let w: T2World;
 let a: Venue, b: Venue;
-let ownerA: P, managerA: P, waiterA: P, cashierA: P;
+let managerA: P, waiterA: P, cashierA: P;
 let ownerB: P, waiterB: P, cashierB: P;
 let grace: P;
 
@@ -21,7 +21,7 @@ beforeAll(async () => {
   w = await bootWorld();
   a = await freshVenue(w, 'T21A pin first house');
   b = await freshVenue(w, 'T21A pin second house');
-  ownerA = await a.person('Owner', 'Esther');
+  await a.person('Owner', 'Esther');
   managerA = await a.person('Manager', 'Moses');
   waiterA = await a.person('Waiter', 'Amina');
   cashierA = await a.person('Cashier', 'Mercy');
@@ -58,7 +58,8 @@ const signIn = (v: Venue, pin: string) =>
   http().post('/api/auth/quick-pin-login').send({ branchId: v.B, pin, platform: 'POS_DESKTOP' });
 
 /** A six- or eight-digit PIN nobody in the test database will have picked. */
-const fresh = (n: number) => String(100000 + ((Date.now() * 7 + n * 7919) % 800000)).slice(0, 6) + '31';
+const fresh = (n: number) =>
+  String(100000 + ((Date.now() * 7 + n * 7919) % 800000)).slice(0, 6) + '31';
 
 it('one PIN, set in the second house, works in both; the person answers and takes over a till in both', async () => {
   const first = await setPin(a, grace, managerA, fresh(1));
@@ -135,13 +136,21 @@ it('a clash inside one branch is refused without saying whose; the same digits a
 it('a PIN written as the demo venue writes it, before T21A, still signs in, and is carried to the other house', async () => {
   const p = await a.person('Waiter', 'Lydia');
   const sup = await w.prisma.role.findFirstOrThrow({ where: { name: 'Waiter', orgId: null } });
-  await w.prisma.membership.create({ data: { userId: p.userId, organizationId: w.orgId, branchId: b.B, roleId: sup.id } });
+  await w.prisma.membership.create({
+    data: { userId: p.userId, organizationId: w.orgId, branchId: b.B, roleId: sup.id },
+  });
   const digits = fresh(6).slice(0, 6);
   const pepper = process.env.QUICK_PIN_PEPPER ?? 'nimbus-dev-pin-pepper';
   const lookup = crypto.createHmac('sha256', pepper).update(`${a.B}:${digits}`).digest('hex');
   await w.prisma.user.update({
     where: { id: p.userId },
-    data: { quickPinHash: await bcrypt.hash(digits, 10), pinLookupHash: lookup, quickPinEnabled: true, pinLength: 6, pinTier: 'LOW_6' } as any,
+    data: {
+      quickPinHash: await bcrypt.hash(digits, 10),
+      pinLookupHash: lookup,
+      quickPinEnabled: true,
+      pinLength: 6,
+      pinTier: 'LOW_6',
+    } as any,
   });
   expect(await w.prisma.personPin.count({ where: { userId: p.userId } })).toBe(0);
   const inA = await signIn(a, digits);

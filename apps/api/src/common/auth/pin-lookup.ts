@@ -84,13 +84,13 @@ export async function setPinLookups(
  */
 export async function carryPin(db: Db, derive: Derive, userId: string, pin: string) {
   const have = await db.personPin.findMany({ where: { userId }, select: { branchId: true } });
-  const missing = (await branchesOf(db, userId)).filter(
-    (b) => !have.some((h) => h.branchId === b),
-  );
+  const missing = (await branchesOf(db, userId)).filter((b) => !have.some((h) => h.branchId === b));
   for (const b of missing) {
     if (await takenHere(db, derive, userId, b, pin)) continue;
     await db.personPin
-      .create({ data: { userId, branchId: b, lookupHash: derive(b, String(pin)), setHow: 'CARRIED' } })
+      .create({
+        data: { userId, branchId: b, lookupHash: derive(b, String(pin)), setHow: 'CARRIED' },
+      })
       .catch((e: unknown) => {
         // Taken at the same moment by somebody else: left, as a clash is.
         if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')) throw e;

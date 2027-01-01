@@ -81,7 +81,12 @@ export async function onThatNight(
       select: { id: true },
     }),
     db.shift.findFirst({
-      where: { branchId: ctx.branchId, openedById: userId, status: 'OPEN', openedAt: { lt: cutOff } },
+      where: {
+        branchId: ctx.branchId,
+        openedById: userId,
+        status: 'OPEN',
+        openedAt: { lt: cutOff },
+      },
       select: { id: true },
     }),
     db.attendanceRecord.findFirst({
@@ -192,7 +197,13 @@ export async function dayHere(
   if (opts.orderId) {
     const o = await tx.order.findUnique({
       where: { id: opts.orderId },
-      select: { id: true, tradingDay: true, splitFromOrderId: true, metadata: true, createdAt: true },
+      select: {
+        id: true,
+        tradingDay: true,
+        splitFromOrderId: true,
+        metadata: true,
+        createdAt: true,
+      },
     });
     let billDay = o?.tradingDay ?? null;
     if (o && !billDay && o.splitFromOrderId) {
@@ -249,13 +260,18 @@ export async function dayHere(
   if (last && last.day >= today && (IS_CLOSED as string[]).includes(last.status)) {
     if (!open) return ref(last);
     if (!opts.early) {
-      throw new DayClosed(last.day, last.closedAt, dayStartsAt(dayAfter(last.day), E).toISOString());
+      throw new DayClosed(
+        last.day,
+        last.closedAt,
+        dayStartsAt(dayAfter(last.day), E).toISOString(),
+      );
     }
     return openDay(tx, ctx, dayAfter(last.day), 'FIRST_ACT', opts.userId ?? null, at);
   }
   // Past the cut-off, for somebody who was not on last night's shift (or an act with no
   // person): the clock's day, opened by itself at the cut-off.
-  if (!open) return newest && !opts.userId ? ref(newest) : { id: '', day: today, number: 0, status: 'OPEN' };
+  if (!open)
+    return newest && !opts.userId ? ref(newest) : { id: '', day: today, number: 0, status: 'OPEN' };
   return openDay(tx, ctx, today, newest ? 'CUT_OFF' : 'FIRST_ACT', opts.userId ?? null, at);
 }
 

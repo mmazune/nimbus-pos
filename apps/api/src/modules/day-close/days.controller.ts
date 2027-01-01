@@ -1,7 +1,16 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { Request } from 'express';
 import {
-  IsArray,
   IsBoolean,
   IsIn,
   IsNumberString,
@@ -195,14 +204,24 @@ export class DaysController {
   @Post('days/:day/closer')
   @HttpCode(200)
   @Permissions('pos:day:close')
-  closer(@Param('day') day: string, @Body() b: CloserDto, @CurrentUser() u: Me, @Req() req: Request) {
+  closer(
+    @Param('day') day: string,
+    @Body() b: CloserDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.days.nameCloser(ctx(req), u, day, b.userId);
   }
 
   @Post('days/:day/carry-all')
   @HttpCode(200)
   @Permissions('pos:orders:read')
-  carryAll(@Param('day') day: string, @Body() b: CarryDto, @CurrentUser() u: Me, @Req() req: Request) {
+  carryAll(
+    @Param('day') day: string,
+    @Body() b: CarryDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.days.carryAll(ctx(req), u, day, b.reason);
   }
 
@@ -247,13 +266,23 @@ export class DaysController {
 
   @Post('days/:day/backdated')
   @Permissions('pos:period:backdate:stock')
-  backdated(@Param('day') day: string, @Body() b: PastDto, @CurrentUser() u: Me, @Req() req: Request) {
+  backdated(
+    @Param('day') day: string,
+    @Body() b: PastDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.past.enter(ctx(req), u, day, 'BACKDATED', b);
   }
 
   @Post('days/:day/adjustments')
   @Permissions('pos:period:closed-day:post')
-  adjustment(@Param('day') day: string, @Body() b: PastDto, @CurrentUser() u: Me, @Req() req: Request) {
+  adjustment(
+    @Param('day') day: string,
+    @Body() b: PastDto,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
     return this.past.enter(ctx(req), u, day, 'ADJUSTMENT', b);
   }
 
@@ -274,8 +303,18 @@ export class DaysController {
 
   @Get('handed-in')
   @Permissions('pos:handin:read')
-  list(@Query('day') day: string, @Query('form') form: string, @Query('state') state: string, @CurrentUser() u: Me, @Req() req: Request) {
-    return this.papers.list(ctx(req), u, { day: day || undefined, form: form || undefined, state: state || undefined });
+  list(
+    @Query('day') day: string,
+    @Query('form') form: string,
+    @Query('state') state: string,
+    @CurrentUser() u: Me,
+    @Req() req: Request,
+  ) {
+    return this.papers.list(ctx(req), u, {
+      day: day || undefined,
+      form: form || undefined,
+      state: state || undefined,
+    });
   }
 
   @Post('handed-in')

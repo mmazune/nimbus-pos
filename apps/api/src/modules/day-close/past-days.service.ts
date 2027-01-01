@@ -44,7 +44,8 @@ export function daysBackFor(kind: PastKind, level: number, roles: string[]): num
   if (level === 0) return 100_000;
   if (level === 1) return kind === 'BACKDATED' ? 7 : 3;
   if (level === 2) return 7;
-  if (kind === 'BACKDATED' && (roles.includes('STOCK_MANAGER') || roles.includes('STORE_MANAGER'))) return 2;
+  if (kind === 'BACKDATED' && (roles.includes('STOCK_MANAGER') || roles.includes('STORE_MANAGER')))
+    return 2;
   return 0;
 }
 
@@ -95,32 +96,54 @@ export class PastDaysService {
       payload?: Record<string, unknown>;
     },
   ) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new BadRequestException('A day is written YYYY-MM-DD');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day))
+      throw new BadRequestException('A day is written YYYY-MM-DD');
     if (!PAST_REASONS[kind].includes(b.reasonCode)) {
-      throw new BadRequestException({ code: 'REASON', message: `The reason is one of ${PAST_REASONS[kind].join(', ')}` });
+      throw new BadRequestException({
+        code: 'REASON',
+        message: `The reason is one of ${PAST_REASONS[kind].join(', ')}`,
+      });
     }
     if (kind === 'BACKDATED' && ['Order', 'Payment', 'Sale'].includes(b.subjectType ?? 'Sale')) {
-      throw new BadRequestException({ code: 'NEVER_A_SALE', message: 'A sale or a payment is never back-dated: ring it today' });
+      throw new BadRequestException({
+        code: 'NEVER_A_SALE',
+        message: 'A sale or a payment is never back-dated: ring it today',
+      });
     }
-    if (kind === 'LATE' && !b.sale) throw new BadRequestException({ code: 'SALE', message: 'A late entry carries its sale' });
+    if (kind === 'LATE' && !b.sale)
+      throw new BadRequestException({ code: 'SALE', message: 'A late entry carries its sale' });
     const perms = (await rightsHere(this.prisma, me.id, ctx)).permissions;
     const mayEnter =
       kind === 'LATE'
         ? perms.includes('pos:orders:write') && perms.includes('pos:orders:close')
         : perms.includes(RIGHT_OF[kind]) || perms.includes('pos:period:closed-day:post');
-    if (!mayEnter) throw new ForbiddenException({ code: 'MAY_NOT', message: 'This entry is not yours to make here' });
-    const d = await this.prisma.businessDay.findUnique({ where: { branchId_day: { branchId: ctx.branchId, day } } });
+    if (!mayEnter)
+      throw new ForbiddenException({
+        code: 'MAY_NOT',
+        message: 'This entry is not yours to make here',
+      });
+    const d = await this.prisma.businessDay.findUnique({
+      where: { branchId_day: { branchId: ctx.branchId, day } },
+    });
     if (!d || !['CLOSED', 'SIGNED'].includes(d.status)) {
-      throw new ConflictException({ code: 'DAY_NOT_CLOSED', message: `${day} is not closed: it takes the act as it is` });
+      throw new ConflictException({
+        code: 'DAY_NOT_CLOSED',
+        message: `${day} is not closed: it takes the act as it is`,
+      });
     }
     const deviceAt = b.deviceAt ? new Date(b.deviceAt) : null;
-    if (deviceAt && Number.isNaN(deviceAt.getTime())) throw new BadRequestException('deviceAt is a time');
+    if (deviceAt && Number.isNaN(deviceAt.getTime()))
+      throw new BadRequestException('deviceAt is a time');
     const now = clock.now();
     const E = await endsHourHere(this.prisma, ctx.organizationId);
     // A late sale was rung that night: its device clock names a moment inside the day.
     if (kind === 'LATE' && deviceAt) {
       const inDay = deviceAt >= dayStartsAt(day, E) && deviceAt < dayStartsAt(dayAfter(day), E);
-      if (!inDay) throw new BadRequestException({ code: 'NOT_THAT_NIGHT', message: 'It was not rung on that day' });
+      if (!inDay)
+        throw new BadRequestException({
+          code: 'NOT_THAT_NIGHT',
+          message: 'It was not rung on that day',
+        });
     }
     const today = await this.today(ctx);
     const e = await this.prisma.pastDayEntry.create({
@@ -168,20 +191,36 @@ export class PastDaysService {
   async decide(ctx: Ctx, me: Me, id: string, yes: boolean, words?: string) {
     const e = await this.prisma.pastDayEntry.findFirst({ where: { id, branchId: ctx.branchId } });
     if (!e) throw new NotFoundException('No such entry here');
-    if (e.state !== 'WAITING') throw new ConflictException({ code: 'DECIDED', message: `It is ${e.state.toLowerCase()}` });
-    if (e.enteredById === me.id) throw new ForbiddenException({ code: 'SECOND', message: 'The second person is somebody else' });
+    if (e.state !== 'WAITING')
+      throw new ConflictException({ code: 'DECIDED', message: `It is ${e.state.toLowerCase()}` });
+    if (e.enteredById === me.id)
+      throw new ForbiddenException({
+        code: 'SECOND',
+        message: 'The second person is somebody else',
+      });
     const kind = e.kind as PastKind;
     const r = await rightsHere(this.prisma, me.id, ctx);
     if (!r.permissions.includes(RIGHT_OF[kind])) {
-      throw new ForbiddenException({ code: 'MAY_NOT', message: 'Letting this in is not yours here' });
+      throw new ForbiddenException({
+        code: 'MAY_NOT',
+        message: 'Letting this in is not yours here',
+      });
     }
-    if (!yes && (!words || words.trim().length < 2)) throw new BadRequestException({ code: 'R4', message: 'A no has a reason in words' });
+    if (!yes && (!words || words.trim().length < 2))
+      throw new BadRequestException({ code: 'R4', message: 'A no has a reason in words' });
     const lv = bestLevel(r.jobRoles);
     const today = await this.today(ctx);
-    const back = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${e.businessDay}T00:00:00Z`)) / 86_400_000);
+    const back = Math.round(
+      (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${e.businessDay}T00:00:00Z`)) / 86_400_000,
+    );
     const may = daysBackFor(kind, lv, r.jobRoles);
     if (yes && back > may) {
-      throw new ForbiddenException({ code: 'TOO_FAR_BACK', message: `You may let in entries up to ${may} days back`, daysBack: back, mayGoBack: may });
+      throw new ForbiddenException({
+        code: 'TOO_FAR_BACK',
+        message: `You may let in entries up to ${may} days back`,
+        daysBack: back,
+        mayGoBack: may,
+      });
     }
     const now = clock.now();
     if (!yes) {
@@ -189,8 +228,16 @@ export class PastDaysService {
         where: { id: e.id, state: 'WAITING' },
         data: { state: 'REFUSED', secondById: me.id, decidedAt: now },
       });
-      if (n.count !== 1) throw new ConflictException({ code: 'DECIDED', message: 'Decided already' });
-      await this.alerts.clear(this.prisma as unknown as Prisma.TransactionClient, ctx, 'LATE_ENTRY_WAITING', 'PastDayEntry', e.id, 'refused');
+      if (n.count !== 1)
+        throw new ConflictException({ code: 'DECIDED', message: 'Decided already' });
+      await this.alerts.clear(
+        this.prisma as unknown as Prisma.TransactionClient,
+        ctx,
+        'LATE_ENTRY_WAITING',
+        'PastDayEntry',
+        e.id,
+        'refused',
+      );
       return this.shape(await this.prisma.pastDayEntry.findUniqueOrThrow({ where: { id: e.id } }));
     }
     // Claim it first, so two second people never let it in twice.
@@ -198,23 +245,35 @@ export class PastDaysService {
       where: { id: e.id, state: 'WAITING' },
       data: { state: 'ACCEPTED', secondById: me.id, decidedAt: now },
     });
-    if (claimed.count !== 1) throw new ConflictException({ code: 'DECIDED', message: 'Decided already' });
-    const d = await this.prisma.businessDay.findUniqueOrThrow({ where: { branchId_day: { branchId: ctx.branchId, day: e.businessDay } } });
+    if (claimed.count !== 1)
+      throw new ConflictException({ code: 'DECIDED', message: 'Decided already' });
+    const d = await this.prisma.businessDay.findUniqueOrThrow({
+      where: { branchId_day: { branchId: ctx.branchId, day: e.businessDay } },
+    });
     let subjectId: string | null = null;
     try {
       if (kind === 'LATE') {
         const sale = (e.payload as { sale?: QuickSaleDto } | null)?.sale;
         // A signed day never moves: the sale is today's and points back at the day it was rung.
         const into = d.status === 'SIGNED' ? null : e.businessDay;
-        const res = await this.quickSale.quickSale(e.enteredById, ctx as never, sale as QuickSaleDto, {} as never, {
-          lateInto: into,
-          pointsBackTo: e.businessDay,
-          lateEntryId: e.id,
-        });
+        const res = await this.quickSale.quickSale(
+          e.enteredById,
+          ctx as never,
+          sale as QuickSaleDto,
+          {} as never,
+          {
+            lateInto: into,
+            pointsBackTo: e.businessDay,
+            lateEntryId: e.id,
+          },
+        );
         subjectId = (res as { order?: { id?: string } }).order?.id ?? null;
       }
     } catch (err) {
-      await this.prisma.pastDayEntry.update({ where: { id: e.id }, data: { state: 'WAITING', secondById: null, decidedAt: null } });
+      await this.prisma.pastDayEntry.update({
+        where: { id: e.id },
+        data: { state: 'WAITING', secondById: null, decidedAt: null },
+      });
       throw err;
     }
     const version = await this.prisma.$transaction(async (tx) => {
@@ -227,9 +286,18 @@ export class PastDaysService {
         },
       });
       // A closed day gets a new version of its report; a signed day never moves.
-      return d.status === 'CLOSED' ? this.days.newVersion(tx, ctx, e.businessDay, kind, me.id) : null;
+      return d.status === 'CLOSED'
+        ? this.days.newVersion(tx, ctx, e.businessDay, kind, me.id)
+        : null;
     });
-    await this.alerts.clear(this.prisma as unknown as Prisma.TransactionClient, ctx, 'LATE_ENTRY_WAITING', 'PastDayEntry', e.id, 'let in');
+    await this.alerts.clear(
+      this.prisma as unknown as Prisma.TransactionClient,
+      ctx,
+      'LATE_ENTRY_WAITING',
+      'PastDayEntry',
+      e.id,
+      'let in',
+    );
     await this.audit.log({
       actorUserId: me.id,
       action: 'PAST_DAY_LET_IN',
@@ -237,7 +305,10 @@ export class PastDaysService {
       entityId: e.id,
       metadata: { branchId: ctx.branchId, kind, day: e.businessDay, subjectId, version },
     });
-    return { ...this.shape(await this.prisma.pastDayEntry.findUniqueOrThrow({ where: { id: e.id } })), report: version };
+    return {
+      ...this.shape(await this.prisma.pastDayEntry.findUniqueOrThrow({ where: { id: e.id } })),
+      report: version,
+    };
   }
 
   /** GET /api/days/:day/entries: the late-entries list (RS37): what, when, how late, who. */
@@ -265,7 +336,9 @@ export class PastDaysService {
       subjectType: e.subjectType,
       subjectId: e.subjectId,
       pointsAt: e.pointsAtType ? { type: e.pointsAtType, id: e.pointsAtId } : null,
-      howLateMin: e.deviceAt ? Math.round((new Date(e.recordedAt).getTime() - new Date(e.deviceAt).getTime()) / 60_000) : null,
+      howLateMin: e.deviceAt
+        ? Math.round((new Date(e.recordedAt).getTime() - new Date(e.deviceAt).getTime()) / 60_000)
+        : null,
     };
   }
 }

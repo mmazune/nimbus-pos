@@ -13,12 +13,32 @@ import * as path from 'path';
 jest.setTimeout(600_000);
 
 const ROLES = [
-  'Owner', 'Manager', 'Accountant', 'Supervisor', 'Stock Manager', 'Store Manager', 'Procurement', 'Event Manager',
-  'Head Chef', 'Head Bartender', 'Cashier', 'Waiter', 'Bartender', 'Chef', 'Host', 'Runner', 'Auditor',
+  'Owner',
+  'Manager',
+  'Accountant',
+  'Supervisor',
+  'Stock Manager',
+  'Store Manager',
+  'Procurement',
+  'Event Manager',
+  'Head Chef',
+  'Head Bartender',
+  'Cashier',
+  'Waiter',
+  'Bartender',
+  'Chef',
+  'Host',
+  'Runner',
+  'Auditor',
 ];
 const FORMS = ['DC', 'SR', 'DR', 'IN'] as const;
 const STATES = ['DRAFT', 'SENT', 'BACK', 'ACCEPTED', 'SETTLED'] as const;
-const WRITER_ROLE: Record<string, string> = { DC: 'Cashier', SR: 'Supervisor', DR: 'Manager', IN: 'Waiter' };
+const WRITER_ROLE: Record<string, string> = {
+  DC: 'Cashier',
+  SR: 'Supervisor',
+  DR: 'Manager',
+  IN: 'Waiter',
+};
 const PROOF = path.resolve(__dirname, '../../../reports/proof/T21A');
 
 let w: T2World;
@@ -69,10 +89,15 @@ it('every role reads every form in every state as the rule says, through the API
     !s.see ? '·' : `see${s.difference ? ' +diff' : ''}${s.private ? ' +note' : ''}`;
   const readers: [string, P, boolean][] = [
     ...ROLES.map((r) => [r, people[r], false] as [string, P, boolean]),
-    ...FORMS.map((f) => [`writer of ${f} (${WRITER_ROLE[f]})`, writers[f], true] as [string, P, boolean]),
+    ...FORMS.map(
+      (f) => [`writer of ${f} (${WRITER_ROLE[f]})`, writers[f], true] as [string, P, boolean],
+    ),
   ];
   for (const [label, p, isWriter] of readers) {
-    const roleRow = await w.prisma.membership.findFirstOrThrow({ where: { userId: p.userId, branchId: v.B }, include: { role: true } });
+    const roleRow = await w.prisma.membership.findFirstOrThrow({
+      where: { userId: p.userId, branchId: v.B },
+      include: { role: true },
+    });
     const jobRoles = [roleRow.role.jobRole].filter(Boolean) as any[];
     const level = bestLevel(jobRoles);
     const perms: string[] = (
@@ -93,10 +118,15 @@ it('every role reads every form in every state as the rule says, through the API
         const got = {
           see: r.status === 200,
           // What should have been there (and the difference, for a count): R-2's blind part.
-          difference: r.status === 200 && (r.body.difference !== undefined || r.body.figures?.expected !== undefined),
+          difference:
+            r.status === 200 &&
+            (r.body.difference !== undefined || r.body.figures?.expected !== undefined),
           private: r.status === 200 && r.body.private !== undefined && r.body.private !== null,
         };
-        if (JSON.stringify(got) !== JSON.stringify(want)) mismatches.push(`${label} ${form} ${state}: rule ${JSON.stringify(want)}, API ${r.status} ${JSON.stringify(got)}`);
+        if (JSON.stringify(got) !== JSON.stringify(want))
+          mismatches.push(
+            `${label} ${form} ${state}: rule ${JSON.stringify(want)}, API ${r.status} ${JSON.stringify(got)}`,
+          );
         line.push(cell(got));
       }
     }
@@ -106,7 +136,7 @@ it('every role reads every form in every state as the rule says, through the API
   const table = [
     '# T21A: who reads which paper (Done-when 8)',
     '',
-    'Read through `GET /api/handed-in/:id` by each role, role by role, and compared with `sightOf`. `·` = not shown (404 or 403); `see` = shown; `+diff` = the difference and what should have been there (R-2: blind until accepted); `+note` = the private box (R-9). The writer rows show one form each, in the form\'s own columns.',
+    "Read through `GET /api/handed-in/:id` by each role, role by role, and compared with `sightOf`. `·` = not shown (404 or 403); `see` = shown; `+diff` = the difference and what should have been there (R-2: blind until accepted); `+note` = the private box (R-9). The writer rows show one form each, in the form's own columns.",
     '',
     head,
     `|${'---|'.repeat(2 + FORMS.length * STATES.length)}`,

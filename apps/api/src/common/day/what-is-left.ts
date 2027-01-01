@@ -67,10 +67,7 @@ export async function whatIsLeft(
   const byDay = (stamp: string, clockField: string) =>
     w.day && end
       ? {
-          OR: [
-            { [stamp]: { lte: w.day } },
-            { [stamp]: null, [clockField]: { lt: end } },
-          ],
+          OR: [{ [stamp]: { lte: w.day } }, { [stamp]: null, [clockField]: { lt: end } }],
         }
       : {};
   // A row with no day of its own (an ask, a shift, a payment waiting) belongs to this night until
@@ -141,7 +138,12 @@ export async function whatIsLeft(
       take: 500,
     }),
     db.approvalRequest.findMany({
-      where: { branchId: B, actedAlone: true, checkedAt: null, ...(cut ? { requestedAt: { lt: cut } } : {}) },
+      where: {
+        branchId: B,
+        actedAlone: true,
+        checkedAt: null,
+        ...(cut ? { requestedAt: { lt: cut } } : {}),
+      },
       orderBy: { decidedAt: 'asc' },
       take: 500,
     }),
@@ -346,7 +348,14 @@ async function papersAndReads(
       where: {
         branchId: B,
         status: { in: ['RECONCILED', 'CLOSED'] },
-        OR: [{ businessDay: day }, { businessDay: null, openedAt: { lt: end }, closedAt: { gte: new Date(end.getTime() - 48 * 3600_000) } }],
+        OR: [
+          { businessDay: day },
+          {
+            businessDay: null,
+            openedAt: { lt: end },
+            closedAt: { gte: new Date(end.getTime() - 48 * 3600_000) },
+          },
+        ],
       },
       select: { id: true, tillCode: true, operatorUserId: true, closedAt: true },
     }),

@@ -34,7 +34,10 @@ beforeAll(async () => {
 afterAll(async () => {
   clock.reset();
   fs.mkdirSync(PROOF, { recursive: true });
-  fs.writeFileSync(path.join(PROOF, 'part0_attacks.txt'), held.map((h, i) => `${i + 1}. held: ${h}`).join('\n') + '\n');
+  fs.writeFileSync(
+    path.join(PROOF, 'part0_attacks.txt'),
+    held.map((h, i) => `${i + 1}. held: ${h}`).join('\n') + '\n',
+  );
   await w?.app.close();
 });
 
@@ -51,7 +54,10 @@ async function standIn(covered: P, stand: P, untilMs: number) {
       why: 'Away',
     });
   expect(si.status).toBe(201);
-  const yes = await http().post(`/api/rights/stand-ins/${si.body.id}/answer`).set(v.as(stand.token)).send({ yes: true });
+  const yes = await http()
+    .post(`/api/rights/stand-ins/${si.body.id}/answer`)
+    .set(v.as(stand.token))
+    .send({ yes: true });
   expect(yes.status).toBe(200);
   return si.body.id as string;
 }
@@ -73,7 +79,15 @@ describe('1. rights-here: the one resolver', () => {
     const p = await v.person('Waiter', 'Brian');
     const before = await keysOf(p);
     const r = await w.prisma.role.findFirstOrThrow({ where: { name: 'Manager', orgId: null } });
-    await w.prisma.userRole.create({ data: { userId: p.userId, roleId: r.id, orgId: w.orgId, branchId: v.B, validFrom: new Date(Date.now() + 86_400_000) } as any });
+    await w.prisma.userRole.create({
+      data: {
+        userId: p.userId,
+        roleId: r.id,
+        orgId: w.orgId,
+        branchId: v.B,
+        validFrom: new Date(Date.now() + 86_400_000),
+      } as any,
+    });
     expect(await keysOf(p)).toEqual(before);
     note('a manager role from tomorrow adds no key today');
   });
@@ -81,7 +95,16 @@ describe('1. rights-here: the one resolver', () => {
     const p = await v.person('Waiter', 'Joan');
     const before = await keysOf(p);
     const r = await w.prisma.role.findFirstOrThrow({ where: { name: 'Manager', orgId: null } });
-    await w.prisma.userRole.create({ data: { userId: p.userId, roleId: r.id, orgId: w.orgId, branchId: v.B, validFrom: new Date(Date.now() - 3 * 86_400_000), validTo: new Date(Date.now() - 86_400_000) } as any });
+    await w.prisma.userRole.create({
+      data: {
+        userId: p.userId,
+        roleId: r.id,
+        orgId: w.orgId,
+        branchId: v.B,
+        validFrom: new Date(Date.now() - 3 * 86_400_000),
+        validTo: new Date(Date.now() - 86_400_000),
+      } as any,
+    });
     expect(await keysOf(p)).toEqual(before);
     note('a manager role that ended yesterday adds no key');
   });
@@ -103,14 +126,20 @@ describe('2. approval-requests: who may answer', () => {
   it('nobody answers their own ask', async () => {
     const b = await bill('ATK-2A');
     const a = await discountAsk(supervisor, b.orderId, 5000);
-    const y = await http().post(`/api/approval-requests/${a}/decide`).set(v.as(supervisor.token)).send({ decision: 'APPROVE' });
+    const y = await http()
+      .post(`/api/approval-requests/${a}/decide`)
+      .set(v.as(supervisor.token))
+      .send({ decision: 'APPROVE' });
     expect(y.status).toBe(403);
     note(`the supervisor's own ask refused to her (${y.body.code ?? y.status})`);
   });
   it('a cashier with no right to answer is refused', async () => {
     const b = await bill('ATK-2B');
     const a = await discountAsk(waiter, b.orderId, 5000);
-    const y = await http().post(`/api/approval-requests/${a}/decide`).set(v.as(cashier.token)).send({ decision: 'APPROVE' });
+    const y = await http()
+      .post(`/api/approval-requests/${a}/decide`)
+      .set(v.as(cashier.token))
+      .send({ decision: 'APPROVE' });
     expect(y.status).toBe(403);
     note('a cashier with no answer right refused');
   });
@@ -118,8 +147,14 @@ describe('2. approval-requests: who may answer', () => {
     const b = await bill('ATK-2C');
     const a = await discountAsk(waiter, b.orderId, 5000);
     const [x, y] = await Promise.all([
-      http().post(`/api/approval-requests/${a}/decide`).set(v.as(supervisor.token)).send({ decision: 'APPROVE' }),
-      http().post(`/api/approval-requests/${a}/decide`).set(v.as(manager.token)).send({ decision: 'REJECT' }),
+      http()
+        .post(`/api/approval-requests/${a}/decide`)
+        .set(v.as(supervisor.token))
+        .send({ decision: 'APPROVE' }),
+      http()
+        .post(`/api/approval-requests/${a}/decide`)
+        .set(v.as(manager.token))
+        .send({ decision: 'REJECT' }),
     ]);
     expect([x.status, y.status].filter((s) => s === 200)).toHaveLength(1);
     const row = await w.prisma.approvalRequest.findUniqueOrThrow({ where: { id: a } });
@@ -136,31 +171,56 @@ describe('3. limits: the lock, the day, only added', () => {
     const g = await http()
       .post(`/api/rights/people/${c.userId}/grants`)
       .set(v.as(owner.token))
-      .send({ key: 'pos:approvals:answer', why: 'She answers tonight', noEnd: true, limitAmount: '20000', limitPer: 'EVENING' });
+      .send({
+        key: 'pos:approvals:answer',
+        why: 'She answers tonight',
+        noEnd: true,
+        limitAmount: '20000',
+        limitPer: 'EVENING',
+      });
     expect(g.status).toBe(201);
     if (g.body.status === 'WAITING') {
       const pg = await w.prisma.personGrant.findUniqueOrThrow({ where: { id: g.body.id } });
-      const d = await http().post(`/api/approval-requests/${pg.approvalId}/decide`).set(v.as(manager.token)).send({ decision: 'APPROVE' });
+      const d = await http()
+        .post(`/api/approval-requests/${pg.approvalId}/decide`)
+        .set(v.as(manager.token))
+        .send({ decision: 'APPROVE' });
       expect(d.status).toBe(200);
     }
   });
   it('two answers at once never pass the evening limit together', async () => {
     const [b1, b2] = [await bill('ATK-3A1'), await bill('ATK-3A2')];
-    const [a1, a2] = [await discountAsk(waiter, b1.orderId, 15000), await discountAsk(waiter, b2.orderId, 15000)];
+    const [a1, a2] = [
+      await discountAsk(waiter, b1.orderId, 15000),
+      await discountAsk(waiter, b2.orderId, 15000),
+    ];
     const [x, y] = await Promise.all([
-      http().post(`/api/approval-requests/${a1}/decide`).set(v.as(c.token)).send({ decision: 'APPROVE' }),
-      http().post(`/api/approval-requests/${a2}/decide`).set(v.as(c.token)).send({ decision: 'APPROVE' }),
+      http()
+        .post(`/api/approval-requests/${a1}/decide`)
+        .set(v.as(c.token))
+        .send({ decision: 'APPROVE' }),
+      http()
+        .post(`/api/approval-requests/${a2}/decide`)
+        .set(v.as(c.token))
+        .send({ decision: 'APPROVE' }),
     ]);
     expect([x.status, y.status].sort()).toEqual([200, 409]);
     note('two 15,000 answers at once under a 20,000 evening: one passes, one LIMIT_REACHED');
   });
   it('a use is only ever added: a refusal writes no use and removes none', async () => {
-    const before = await w.prisma.limitUse.count({ where: { userId: c.userId } } as any).catch(() => -1);
+    const before = await w.prisma.limitUse
+      .count({ where: { userId: c.userId } } as any)
+      .catch(() => -1);
     const b = await bill('ATK-3B');
     const a = await discountAsk(waiter, b.orderId, 15000);
-    const y = await http().post(`/api/approval-requests/${a}/decide`).set(v.as(c.token)).send({ decision: 'APPROVE' });
+    const y = await http()
+      .post(`/api/approval-requests/${a}/decide`)
+      .set(v.as(c.token))
+      .send({ decision: 'APPROVE' });
     expect(y.status).toBe(409);
-    const after = await w.prisma.limitUse.count({ where: { userId: c.userId } } as any).catch(() => -1);
+    const after = await w.prisma.limitUse
+      .count({ where: { userId: c.userId } } as any)
+      .catch(() => -1);
     expect(after).toBe(before);
     note(`a refused answer leaves the uses as they were (${before} → ${after})`);
   });
@@ -169,11 +229,19 @@ describe('3. limits: the lock, the day, only added', () => {
     clock.set(() => t);
     const b = await bill('ATK-3C');
     const a = await discountAsk(waiter, b.orderId, 15000);
-    const y = await http().post(`/api/approval-requests/${a}/decide`).set(v.as(c.token)).send({ decision: 'APPROVE' });
-    const day = await w.prisma.businessDay.findFirst({ where: { branchId: v.B, status: 'OPEN' }, orderBy: { day: 'asc' } });
+    const y = await http()
+      .post(`/api/approval-requests/${a}/decide`)
+      .set(v.as(c.token))
+      .send({ decision: 'APPROVE' });
+    const day = await w.prisma.businessDay.findFirst({
+      where: { branchId: v.B, status: 'OPEN' },
+      orderBy: { day: 'asc' },
+    });
     clock.reset();
     expect([y.status, y.body.code]).toEqual([409, 'LIMIT_REACHED']);
-    note(`26 hours on, the night of ${day?.day} still open (V3-66): the 15,000 already used still counts, LIMIT_REACHED`);
+    note(
+      `26 hours on, the night of ${day?.day} still open (V3-66): the 15,000 already used still counts, LIMIT_REACHED`,
+    );
   });
 });
 
@@ -188,12 +256,21 @@ describe('4. the take-over', () => {
     secondPin = await v.pinFor(second, manager);
   });
   const takeOver = async (code: string, counted: string) => {
-    const till = await http().post('/api/tills/open').set(v.as(c.token)).send({ tillCode: code, openingFloat: 50000 });
+    const till = await http()
+      .post('/api/tills/open')
+      .set(v.as(c.token))
+      .send({ tillCode: code, openingFloat: 50000 });
     expect(till.status).toBe(201);
     const b = await bill(`${code}-B`, 7000);
-    const pay = await http().post(`/api/pos/orders/${b.orderId}/close`).set(v.as(c.token)).send({ payments: [{ method: 'CASH', amount: '7000.00' }] });
+    const pay = await http()
+      .post(`/api/pos/orders/${b.orderId}/close`)
+      .set(v.as(c.token))
+      .send({ payments: [{ method: 'CASH', amount: '7000.00' }] });
     expect(pay.status).toBe(200);
-    const take = await http().post(`/api/tills/${till.body.id}/take-over`).set(v.as(sup.token)).send({ counted, myPin: supPin, secondPin });
+    const take = await http()
+      .post(`/api/tills/${till.body.id}/take-over`)
+      .set(v.as(sup.token))
+      .send({ counted, myPin: supPin, secondPin });
     expect(take.status).toBe(200);
     return { old: till.body.id as string, take };
   };
@@ -215,7 +292,10 @@ describe('4. the take-over', () => {
     const t = await w.prisma.tillSession.findUniqueOrThrow({ where: { id: take.body.newTillId } });
     expect(t.openingFloat.toFixed(2)).toBe('57000.00');
     expect(t.operatorUserId).toBe(sup.userId);
-    await w.prisma.tillSession.update({ where: { id: t.id }, data: { status: 'CLOSED', closedAt: new Date() } });
+    await w.prisma.tillSession.update({
+      where: { id: t.id },
+      data: { status: 'CLOSED', closedAt: new Date() },
+    });
     note('the new till opened at the counted 57,000, held by the supervisor');
   });
 });
@@ -224,14 +304,20 @@ describe('5. stop and hand-over', () => {
   it('a stopped person is refused on the next press', async () => {
     const p = await v.person('Waiter', 'Peter');
     expect((await http().get('/api/rights/me').set(v.as(p.token))).status).toBe(200);
-    const s = await http().post(`/api/rights/people/${p.userId}/stop`).set(v.as(manager.token)).send({ kind: 'STOP', why: 'Sent home' });
+    const s = await http()
+      .post(`/api/rights/people/${p.userId}/stop`)
+      .set(v.as(manager.token))
+      .send({ kind: 'STOP', why: 'Sent home' });
     expect(s.status).toBe(200);
     const next = await http().get('/api/rights/me').set(v.as(p.token));
     expect([401, 403]).toContain(next.status);
     note(`the stopped waiter's next press: ${next.status}`);
   });
   it('the manager may not stop the owner', async () => {
-    const s = await http().post(`/api/rights/people/${owner.userId}/stop`).set(v.as(manager.token)).send({ kind: 'STOP', why: 'No' });
+    const s = await http()
+      .post(`/api/rights/people/${owner.userId}/stop`)
+      .set(v.as(manager.token))
+      .send({ kind: 'STOP', why: 'No' });
     expect(s.status).toBe(403);
     note(`the manager stopping the owner: ${s.status} ${s.body.code ?? ''}`);
   });
@@ -240,10 +326,15 @@ describe('5. stop and hand-over', () => {
     await openShifts(w, v, [p]);
     const dish = await v.item('Dish ATK-5C', 9000);
     const b = await orderWith(w, v, p, (await v.table('ATK-5C')).id, [[dish.id, 1]]);
-    const s = await http().post(`/api/rights/people/${p.userId}/stop`).set(v.as(manager.token)).send({ kind: 'STOP', why: 'Sent home' });
+    const s = await http()
+      .post(`/api/rights/people/${p.userId}/stop`)
+      .set(v.as(manager.token))
+      .send({ kind: 'STOP', why: 'Sent home' });
     expect(s.status).toBe(200);
     const o = await w.prisma.order.findUniqueOrThrow({ where: { id: b.orderId } });
     expect(o.userId).not.toBe(p.userId);
-    note(`the stopped waiter's bill now belongs to somebody on shift (${o.userId === supervisor.userId ? 'the supervisor' : 'another'})`);
+    note(
+      `the stopped waiter's bill now belongs to somebody on shift (${o.userId === supervisor.userId ? 'the supervisor' : 'another'})`,
+    );
   });
 });

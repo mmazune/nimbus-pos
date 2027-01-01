@@ -37,10 +37,20 @@ it("a cash movement written without a day stands on its drawer's day; one with a
   });
   expect(open.day).toBe(session.businessDay);
 
-  const base = { orgId: w.orgId, branchId: v.B, tillSessionId: session.id, amount: '500.00', createdById: cashier.userId };
-  const noDay = await w.prisma.cashMovement.create({ data: { ...base, type: 'PAID_OUT', reason: 'Charcoal' } as any });
+  const base = {
+    orgId: w.orgId,
+    branchId: v.B,
+    tillSessionId: session.id,
+    amount: '500.00',
+    createdById: cashier.userId,
+  };
+  const noDay = await w.prisma.cashMovement.create({
+    data: { ...base, type: 'PAID_OUT', reason: 'Charcoal' } as any,
+  });
   expect((noDay as any).businessDay).toBe(session.businessDay);
-  const withDay = await w.prisma.cashMovement.create({ data: { ...base, type: 'PAID_OUT', reason: 'Back-dated', businessDay: '2026-12-01' } as any });
+  const withDay = await w.prisma.cashMovement.create({
+    data: { ...base, type: 'PAID_OUT', reason: 'Back-dated', businessDay: '2026-12-01' } as any,
+  });
   expect((withDay as any).businessDay).toBe('2026-12-01');
 
   // A fact with no drawer, written in raw SQL as a job might (a goods delivery into a store):
@@ -59,9 +69,18 @@ it('with no day open at the branch, a fact stays without a day (readers keep the
   const other = await freshVenue(w, 'T21A stamps, no day');
   const p = await other.person('Cashier', 'Sam');
   const store = await w.prisma.store.create({
-    data: { orgId: w.orgId, branchId: other.B, name: `Stamp store 2 ${w.run}`, kind: 'POINT' } as any,
+    data: {
+      orgId: w.orgId,
+      branchId: other.B,
+      name: `Stamp store 2 ${w.run}`,
+      kind: 'POINT',
+    } as any,
   });
-  expect(await w.prisma.businessDay.count({ where: { branchId: other.B, status: { in: ['OPEN', 'CLOSING'] } } })).toBe(0);
+  expect(
+    await w.prisma.businessDay.count({
+      where: { branchId: other.B, status: { in: ['OPEN', 'CLOSING'] } },
+    }),
+  ).toBe(0);
   const [row] = await w.prisma.$queryRaw<{ business_day: string | null }[]>`
     INSERT INTO "deliveries" ("id", "org_id", "branch_id", "store_id", "received_by_id")
     VALUES ('t21a_st_' || md5(random()::text), ${w.orgId}, ${other.B}, ${store.id}, ${p.userId})

@@ -139,7 +139,13 @@ export class DaysService implements OnModuleInit {
           timeout: 20_000,
         });
     const perms = await this.perms(ctx, me.id);
-    const who = await this.names([r?.openedById, r?.closerId, r?.closedById, r?.closeSecondId, r?.signedById]);
+    const who = await this.names([
+      r?.openedById,
+      r?.closerId,
+      r?.closedById,
+      r?.closeSecondId,
+      r?.signedById,
+    ]);
     const cutOff = dayStartsAt(dayAfter(day), E);
     const reads = await this.readsOf(ctx, day, perms, closed);
     return {
@@ -223,7 +229,11 @@ export class DaysService implements OnModuleInit {
       });
       const today = clockDay(now, E);
       if (last && (NOT_CLOSED as string[]).includes(last.status) && last.day >= today) {
-        throw new ConflictException({ code: 'DAY_OPEN', message: `${last.day} is open already`, day: last.day });
+        throw new ConflictException({
+          code: 'DAY_OPEN',
+          message: `${last.day} is open already`,
+          day: last.day,
+        });
       }
       const next = last && last.day >= today ? dayAfter(last.day) : today;
       return openDay(tx, ctx, next, 'BY_HAND', me.id, now);
@@ -240,7 +250,13 @@ export class DaysService implements OnModuleInit {
 
   /** POST /api/days/:day/closer: who closes tonight is named, and told. */
   async nameCloser(ctx: Ctx, me: Me, dayIn: string | undefined, userId: string) {
-    await this.need(ctx, me, ['pos:day:close'], 'NEEDS_MANAGER', 'A manager names who closes tonight');
+    await this.need(
+      ctx,
+      me,
+      ['pos:day:close'],
+      'NEEDS_MANAGER',
+      'A manager names who closes tonight',
+    );
     const day = await this.whichDay(ctx, dayIn);
     const member = await this.prisma.membership.findFirst({
       where: { branchId: ctx.branchId, userId, status: 'ACTIVE' },
@@ -344,9 +360,13 @@ export class DaysService implements OnModuleInit {
     await this.need(
       ctx,
       me,
-      how === 'FORCED' ? ['pos:day:force-close'] : ['pos:day:close', 'pos:approvals:answer-manager'],
+      how === 'FORCED'
+        ? ['pos:day:force-close']
+        : ['pos:day:close', 'pos:approvals:answer-manager'],
       'NEEDS_MANAGER',
-      how === 'FORCED' ? 'A manager forces the close, with a second name' : 'A manager closes the day',
+      how === 'FORCED'
+        ? 'A manager forces the close, with a second name'
+        : 'A manager closes the day',
     );
     const day = await this.whichDay(ctx, dayIn);
     let secondId: string | null = null;
@@ -355,7 +375,10 @@ export class DaysService implements OnModuleInit {
         throw new BadRequestException({ code: 'WHY', message: 'A forced close says why' });
       }
       if (!o.secondPin) {
-        throw new BadRequestException({ code: 'SECOND', message: 'A forced close needs a second name' });
+        throw new BadRequestException({
+          code: 'SECOND',
+          message: 'A forced close needs a second name',
+        });
       }
       secondId = await personFromPin(
         this.prisma,
@@ -364,10 +387,18 @@ export class DaysService implements OnModuleInit {
         o.secondPin,
         me.id,
         'day.force-close',
-        ['pos:day:close', 'pos:day:force-close', 'pos:approvals:answer', 'pos:approvals:answer-manager'],
+        [
+          'pos:day:close',
+          'pos:day:force-close',
+          'pos:approvals:answer',
+          'pos:approvals:answer-manager',
+        ],
       );
       if (secondId === me.id) {
-        throw new BadRequestException({ code: 'SECOND', message: 'The second name is somebody else' });
+        throw new BadRequestException({
+          code: 'SECOND',
+          message: 'The second name is somebody else',
+        });
       }
     }
     return this.closeCore(ctx, day, how, me.id, secondId, o.why?.trim() ?? null);
@@ -422,7 +453,11 @@ export class DaysService implements OnModuleInit {
         }
         const lines = await whatIsLeft(tx, ctx, { day, endsHour: E });
         if (how === 'BY_ITSELF' && lines.length > 0) {
-          throw new ConflictException({ code: 'LOOSE_ENDS', message: 'Something is left', left: lines });
+          throw new ConflictException({
+            code: 'LOOSE_ENDS',
+            message: 'Something is left',
+            left: lines,
+          });
         }
         const blocking = lines.filter((l) => l.blocks);
         if (how === 'BY_HAND' && blocking.length > 0) {
@@ -444,7 +479,9 @@ export class DaysService implements OnModuleInit {
             closedHow: how,
             closeSecondId: secondId,
             closeWhy: why,
-            closeState: lines.length ? (lines as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
+            closeState: lines.length
+              ? (lines as unknown as Prisma.InputJsonValue)
+              : Prisma.JsonNull,
             report: report as unknown as Prisma.InputJsonValue,
             reportVersion: 1,
             resetBatch: batchId,
@@ -616,7 +653,12 @@ export class DaysService implements OnModuleInit {
     d0.setUTCDate(d0.getUTCDate() - UNSIGNED_AFTER_DAYS);
     const before = d0.toISOString().slice(0, 10);
     const waiting = await this.prisma.businessDay.findMany({
-      where: { branchId: ctx.branchId, status: 'CLOSED', day: { lte: before }, openedHow: { not: 'BEFORE_T21A' } },
+      where: {
+        branchId: ctx.branchId,
+        status: 'CLOSED',
+        day: { lte: before },
+        openedHow: { not: 'BEFORE_T21A' },
+      },
       select: { day: true },
       orderBy: { day: 'asc' },
     });
@@ -669,7 +711,13 @@ export class DaysService implements OnModuleInit {
 
   /** POST /api/days/:day/sign: somebody who did not close it; one record L2 posts from. */
   async sign(ctx: Ctx, me: Me, dayIn: string, ticks?: Record<string, unknown>) {
-    await this.need(ctx, me, ['pos:day:report:sign'], 'NEEDS_SIGNER', 'The accountant, the manager or the owner signs');
+    await this.need(
+      ctx,
+      me,
+      ['pos:day:report:sign'],
+      'NEEDS_SIGNER',
+      'The accountant, the manager or the owner signs',
+    );
     const day = await this.whichDay(ctx, dayIn);
     const out = await this.prisma.$transaction(async (tx) => {
       await lockDayExclusive(tx, ctx.branchId);
@@ -681,7 +729,10 @@ export class DaysService implements OnModuleInit {
         });
       }
       if (me.id === d.closedById || me.id === d.closerId) {
-        throw new ForbiddenException({ code: 'CLOSER_SIGNS', message: 'Whoever closed the day does not sign it' });
+        throw new ForbiddenException({
+          code: 'CLOSER_SIGNS',
+          message: 'Whoever closed the day does not sign it',
+        });
       }
       const v = await tx.dayReportVersion.findUniqueOrThrow({
         where: { businessDayId_version: { businessDayId: d.id, version: d.reportVersion } },
@@ -713,15 +764,29 @@ export class DaysService implements OnModuleInit {
       entityId: out.businessDayId,
       metadata: { branchId: ctx.branchId, day, version: out.version, signatureId: out.id },
     });
-    return { day, status: 'SIGNED' as const, signatureId: out.id, version: out.version, at: out.at };
+    return {
+      day,
+      status: 'SIGNED' as const,
+      signatureId: out.id,
+      version: out.version,
+      at: out.at,
+    };
   }
 
   /** POST /api/days/:day/reopen: a second person by PIN, a reason, and how far back one may go. */
   async reopen(ctx: Ctx, me: Me, dayIn: string, o: { secondPin?: string; why?: string }) {
-    await this.need(ctx, me, ['pos:day:reopen'], 'NEEDS_SIGNER', 'The accountant, the manager or the owner opens a signed day');
+    await this.need(
+      ctx,
+      me,
+      ['pos:day:reopen'],
+      'NEEDS_SIGNER',
+      'The accountant, the manager or the owner opens a signed day',
+    );
     const day = await this.whichDay(ctx, dayIn);
-    if (!o.why || o.why.trim().length < 3) throw new BadRequestException({ code: 'WHY', message: 'Say why' });
-    if (!o.secondPin) throw new BadRequestException({ code: 'SECOND', message: 'A second person is needed' });
+    if (!o.why || o.why.trim().length < 3)
+      throw new BadRequestException({ code: 'WHY', message: 'Say why' });
+    if (!o.secondPin)
+      throw new BadRequestException({ code: 'SECOND', message: 'A second person is needed' });
     const secondId = await personFromPin(
       this.prisma,
       (b, x) => this.quickPin.derivePinLookupHash(b, x),
@@ -731,12 +796,18 @@ export class DaysService implements OnModuleInit {
       'day.reopen',
       ['pos:day:reopen', 'pos:day:report:sign', 'pos:reports:day:read'],
     );
-    if (secondId === me.id) throw new BadRequestException({ code: 'SECOND', message: 'The second person is somebody else' });
+    if (secondId === me.id)
+      throw new BadRequestException({
+        code: 'SECOND',
+        message: 'The second person is somebody else',
+      });
     const r = await rightsHere(this.prisma, me.id, ctx);
     const lv = bestLevel(r.jobRoles);
     const E = await endsHourHere(this.prisma, ctx.organizationId);
     const today = clockDay(clock.now(), E);
-    const back = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86_400_000);
+    const back = Math.round(
+      (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86_400_000,
+    );
     const may = REOPEN_DAYS_BACK[lv] ?? -1;
     if (back > may) {
       throw new ForbiddenException({
@@ -793,7 +864,11 @@ export class DaysService implements OnModuleInit {
     const by = new Map(rows.map((r) => [r.day, r]));
     const first = new Date(`${month}-01T00:00:00Z`);
     const days: unknown[] = [];
-    for (let d = new Date(first); d.getUTCMonth() === first.getUTCMonth(); d.setUTCDate(d.getUTCDate() + 1)) {
+    for (
+      let d = new Date(first);
+      d.getUTCMonth() === first.getUTCMonth();
+      d.setUTCDate(d.getUTCDate() + 1)
+    ) {
       const k = d.toISOString().slice(0, 10);
       const r = by.get(k);
       days.push({
@@ -812,7 +887,9 @@ export class DaysService implements OnModuleInit {
       SELECT EXISTS (
         SELECT 1 FROM accounting_periods p JOIN branches b ON b.legal_entity_id = p.legal_entity_id
          WHERE b.id = ${ctx.branchId} AND p.status = 'LOCKED'
-           AND to_char(p.starts_on, 'YYYY-MM') = ${month}) AS locked`.catch(() => [{ locked: false }]);
+           AND to_char(p.starts_on, 'YYYY-MM') = ${month}) AS locked`.catch(() => [
+      { locked: false },
+    ]);
     return { month, locked: !!lock[0]?.locked, days };
   }
 
@@ -822,7 +899,8 @@ export class DaysService implements OnModuleInit {
   async report(ctx: Ctx, dayIn: string) {
     const day = await this.whichDay(ctx, dayIn);
     const d = await this.row(this.prisma, ctx, day);
-    if (!d || !(IS_CLOSED as string[]).includes(d.status)) throw new NotFoundException(`${day} is not closed`);
+    if (!d || !(IS_CLOSED as string[]).includes(d.status))
+      throw new NotFoundException(`${day} is not closed`);
     const vs = await this.prisma.dayReportVersion.findMany({
       where: { businessDayId: d.id },
       orderBy: { version: 'asc' },
@@ -837,16 +915,30 @@ export class DaysService implements OnModuleInit {
           ? `as closed, now, ${d.lateCount} late entr${d.lateCount === 1 ? 'y' : 'ies'}`
           : 'as closed',
       asClosed: first ? { version: 1, madeAt: first.madeAt, report: first.report } : null,
-      now: last ? { version: last.version, madeAt: last.madeAt, why: last.why, report: last.report } : null,
-      versions: vs.map((v) => ({ version: v.version, why: v.why, madeAt: v.madeAt, lateCount: v.lateCount })),
+      now: last
+        ? { version: last.version, madeAt: last.madeAt, why: last.why, report: last.report }
+        : null,
+      versions: vs.map((v) => ({
+        version: v.version,
+        why: v.why,
+        madeAt: v.madeAt,
+        lateCount: v.lateCount,
+      })),
       lateCount: d.lateCount,
     };
   }
 
   /** A new version of a closed day's report, after something came in late (part 6). */
-  async newVersion(tx: Tx, ctx: Ctx, day: string, why: 'LATE' | 'BACKDATED' | 'ADJUSTMENT', byId: string | null) {
+  async newVersion(
+    tx: Tx,
+    ctx: Ctx,
+    day: string,
+    why: 'LATE' | 'BACKDATED' | 'ADJUSTMENT',
+    byId: string | null,
+  ) {
     const d = await this.row(tx, ctx, day);
-    if (!d || d.status !== 'CLOSED') throw new ConflictException({ code: 'NOT_CLOSED', message: `${day} is not closed` });
+    if (!d || d.status !== 'CLOSED')
+      throw new ConflictException({ code: 'NOT_CLOSED', message: `${day} is not closed` });
     const E = await endsHourHere(tx, ctx.organizationId);
     // T17: only the day that changed is built again, and before its figures are read: the register
     // answers a closed day from its kept build, so a version read first would show the entry
@@ -856,7 +948,8 @@ export class DaysService implements OnModuleInit {
       orderBy: { builtAt: 'desc' },
       select: { builtAt: true },
     });
-    if (lastBuilt) await this.totals.rebuildLate(tx, ctx.organizationId, ctx.branchId, day, lastBuilt.builtAt);
+    if (lastBuilt)
+      await this.totals.rebuildLate(tx, ctx.organizationId, ctx.branchId, day, lastBuilt.builtAt);
     else await this.totals.build(tx, ctx.organizationId, ctx.branchId, day, 'LATE');
     const report = await this.reports.dayFigures(
       ctx,
@@ -879,7 +972,10 @@ export class DaysService implements OnModuleInit {
         madeAt: clock.now(),
       },
     });
-    await tx.businessDay.update({ where: { id: d.id }, data: { reportVersion: version, lateCount } });
+    await tx.businessDay.update({
+      where: { id: d.id },
+      data: { reportVersion: version, lateCount },
+    });
     return { version, lateCount };
   }
 
@@ -887,15 +983,23 @@ export class DaysService implements OnModuleInit {
 
   /** POST /api/days/:day/reads: one person reads each source, blind; the answer never says more. */
   async read(ctx: Ctx, me: Me, dayIn: string | undefined, source: string, amount: string) {
-    await this.need(ctx, me, ['pos:day:reads:write'], 'MAY_NOT', 'Reading the phones is for the cashier or above');
-    if (!['MTN', 'AIRTEL', 'CARD'].includes(source)) throw new BadRequestException('MTN, AIRTEL or CARD');
+    await this.need(
+      ctx,
+      me,
+      ['pos:day:reads:write'],
+      'MAY_NOT',
+      'Reading the phones is for the cashier or above',
+    );
+    if (!['MTN', 'AIRTEL', 'CARD'].includes(source))
+      throw new BadRequestException('MTN, AIRTEL or CARD');
     let amt: Decimal;
     try {
       amt = new Decimal(amount);
     } catch {
       throw new BadRequestException('An amount is a number');
     }
-    if (amt.isNeg() || amt.decimalPlaces() > 2) throw new BadRequestException('An amount is 0 or more');
+    if (amt.isNeg() || amt.decimalPlaces() > 2)
+      throw new BadRequestException('An amount is 0 or more');
     const day = await this.whichDay(ctx, dayIn);
     const r = await this.prisma.$transaction(async (tx) => {
       // The read goes in while the day is not closed; it is never replaced (law 3).
@@ -909,7 +1013,10 @@ export class DaysService implements OnModuleInit {
         select: { id: true },
       });
       if (had) {
-        throw new ConflictException({ code: 'READ_ALREADY', message: `${source} is read for the house already` });
+        throw new ConflictException({
+          code: 'READ_ALREADY',
+          message: `${source} is read for the house already`,
+        });
       }
       return tx.houseRead.create({
         data: {

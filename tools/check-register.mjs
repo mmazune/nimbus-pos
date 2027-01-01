@@ -208,7 +208,7 @@ const DAY_ALLOW = [
   { path: 'apps/api/src/modules/day-close/days.service.ts', calls: 4, why: "the day's own door: the clock's day is the floor the next day opens at (V3-66), never an act's day" },
   { path: 'apps/api/src/modules/day-close/past-days.service.ts', calls: 1, why: "the day's own door: which days are past, asked against the clock's floor" },
   { path: 'apps/api/src/modules/jobs/job-runner.ts', calls: 2, why: "the clock's own jobs: when a job is due is the clock's question" },
-  { path: 'apps/api/src/modules/refunds/refunds.service.ts', calls: 1, why: 'the same-day rule for a payment written before T21A, which carries no day' },
+  { path: 'apps/api/src/modules/refunds/refunds.service.ts', calls: 1, why: "T21A-D31: who may refund at once keeps T6's cut-off line (RT6); the refund itself is stamped by dayHere" },
   { path: 'apps/api/src/modules/stock/report-book.service.ts', calls: 1, why: "the report book: a reader's window of stored days" },
 ];
 const dayLines = [];
