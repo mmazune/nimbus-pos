@@ -98,7 +98,7 @@ export function StageGallery() {
         </div>
       </Frame>
       <Frame id="stage-tickets" label="Ticket · large, wall and small, in every lane" width={1366} height={520}>
-        <div className="grid min-h-full flex-none grid-cols-kit-floor content-start items-start gap-kit-12 bg-kit-stage p-kit-14">
+        <div className="grid min-h-full flex-none grid-cols-kit-tickets content-start items-start gap-kit-12 bg-kit-stage p-kit-14">
           {(["first", "late", "soon", "wait", "new"] as const).map((l, i) => (
             <StageTicket
               key={l}

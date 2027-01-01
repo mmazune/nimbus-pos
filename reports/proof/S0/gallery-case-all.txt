@@ -1,4 +1,4 @@
-# S0 Done-when 1: the real case on the gallery, 2027-01-01T14:26:57.390Z
+# S0 Done-when 1: the real case on the gallery, 2027-01-01T14:54:42.005Z
 # http://localhost:4390, 53 frames x 5 sizes x 3 sizes of letters
 
 ok    frame-waiter-phone at 360x780, letters s: 24 lines read, cut 0, on text 0, sideways 0
@@ -7,21 +7,21 @@ n/a   frame-manager-laptop at 360x780, letters s: not its screen (from 800 wide)
 ok    frame-states at 360x780, letters s: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 360x780, letters s: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 360x780, letters s: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 360x780, letters s: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 360x780, letters s: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 360x780, letters s: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 360x780, letters s: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 360x780, letters s: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 360x780, letters s: 190 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 360x780, letters s: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 360x780, letters s: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 360x780, letters s: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 360x780, letters s: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 360x780, letters s: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 360x780, letters s: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 360x780, letters s: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 360x780, letters s: 676 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 360x780, letters s: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 360x780, letters s: not its screen (from 1024 wide)
-ok    page-parts-390 at 360x780, letters s: 201 lines read, cut 0, on text 0, sideways 0
-ok    page-parts-1366 at 360x780, letters s: 201 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-390 at 360x780, letters s: 200 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-1366 at 360x780, letters s: 200 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 360x780, letters s: not its screen (from 1024 wide)
 n/a   order-header at 360x780, letters s: not its screen (from 1024 wide)
 ok    band at 360x780, letters s: 2 lines read, cut 0, on text 0, sideways 0
@@ -60,21 +60,21 @@ n/a   frame-manager-laptop at 390x844, letters s: not its screen (from 800 wide)
 ok    frame-states at 390x844, letters s: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 390x844, letters s: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 390x844, letters s: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 390x844, letters s: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 390x844, letters s: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 390x844, letters s: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 390x844, letters s: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 390x844, letters s: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 390x844, letters s: 190 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 390x844, letters s: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 390x844, letters s: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 390x844, letters s: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 390x844, letters s: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 390x844, letters s: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 390x844, letters s: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 390x844, letters s: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 390x844, letters s: 676 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 390x844, letters s: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 390x844, letters s: not its screen (from 1024 wide)
-ok    page-parts-390 at 390x844, letters s: 202 lines read, cut 0, on text 0, sideways 0
-ok    page-parts-1366 at 390x844, letters s: 202 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-390 at 390x844, letters s: 201 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-1366 at 390x844, letters s: 201 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 390x844, letters s: not its screen (from 1024 wide)
 n/a   order-header at 390x844, letters s: not its screen (from 1024 wide)
 ok    band at 390x844, letters s: 2 lines read, cut 0, on text 0, sideways 0
@@ -113,17 +113,17 @@ ok    frame-manager-laptop at 800x1280, letters s: 26 lines read, cut 0, on text
 ok    frame-states at 800x1280, letters s: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 800x1280, letters s: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 800x1280, letters s: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 800x1280, letters s: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 800x1280, letters s: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 800x1280, letters s: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 800x1280, letters s: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 800x1280, letters s: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 800x1280, letters s: 190 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 800x1280, letters s: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 800x1280, letters s: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 800x1280, letters s: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 800x1280, letters s: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 800x1280, letters s: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 800x1280, letters s: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 800x1280, letters s: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 800x1280, letters s: 673 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 800x1280, letters s: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 800x1280, letters s: not its screen (from 1024 wide)
 ok    page-parts-390 at 800x1280, letters s: 231 lines read, cut 0, on text 0, sideways 0
@@ -166,19 +166,19 @@ ok    frame-manager-laptop at 1366x768, letters s: 98 lines read, cut 0, on text
 ok    frame-states at 1366x768, letters s: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 1366x768, letters s: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 1366x768, letters s: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 1366x768, letters s: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 1366x768, letters s: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 1366x768, letters s: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 1366x768, letters s: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 1366x768, letters s: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 1366x768, letters s: 190 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12 at 1366x768, letters s: 208 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12-1280 at 1366x768, letters s: 208 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 1366x768, letters s: 187 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12 at 1366x768, letters s: 205 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12-1280 at 1366x768, letters s: 205 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-800 at 1366x768, letters s: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 1366x768, letters s: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 1366x768, letters s: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 1366x768, letters s: 703 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48 at 1366x768, letters s: 218 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48-1280 at 1366x768, letters s: 218 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 1366x768, letters s: 676 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48 at 1366x768, letters s: 222 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48-1280 at 1366x768, letters s: 222 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1366x768, letters s: 249 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1366x768, letters s: 249 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1366x768, letters s: 5 lines read, cut 0, on text 0, sideways 0
@@ -219,19 +219,19 @@ ok    frame-manager-laptop at 1920x1080, letters s: 98 lines read, cut 0, on tex
 ok    frame-states at 1920x1080, letters s: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 1920x1080, letters s: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 1920x1080, letters s: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 1920x1080, letters s: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 1920x1080, letters s: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 1920x1080, letters s: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 1920x1080, letters s: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 1920x1080, letters s: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 1920x1080, letters s: 190 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12 at 1920x1080, letters s: 208 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12-1280 at 1920x1080, letters s: 208 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 1920x1080, letters s: 187 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12 at 1920x1080, letters s: 205 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12-1280 at 1920x1080, letters s: 205 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-800 at 1920x1080, letters s: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 1920x1080, letters s: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 1920x1080, letters s: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 1920x1080, letters s: 703 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48 at 1920x1080, letters s: 218 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48-1280 at 1920x1080, letters s: 218 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 1920x1080, letters s: 676 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48 at 1920x1080, letters s: 222 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48-1280 at 1920x1080, letters s: 222 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1920x1080, letters s: 250 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1920x1080, letters s: 250 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1920x1080, letters s: 5 lines read, cut 0, on text 0, sideways 0
@@ -272,21 +272,21 @@ n/a   frame-manager-laptop at 360x780, letters m: not its screen (from 800 wide)
 ok    frame-states at 360x780, letters m: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 360x780, letters m: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 360x780, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 360x780, letters m: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 360x780, letters m: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 360x780, letters m: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 360x780, letters m: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 360x780, letters m: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 360x780, letters m: 190 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 360x780, letters m: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 360x780, letters m: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 360x780, letters m: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 360x780, letters m: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 360x780, letters m: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 360x780, letters m: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 360x780, letters m: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 360x780, letters m: 676 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 360x780, letters m: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 360x780, letters m: not its screen (from 1024 wide)
-ok    page-parts-390 at 360x780, letters m: 201 lines read, cut 0, on text 0, sideways 0
-ok    page-parts-1366 at 360x780, letters m: 201 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-390 at 360x780, letters m: 200 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-1366 at 360x780, letters m: 200 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 360x780, letters m: not its screen (from 1024 wide)
 n/a   order-header at 360x780, letters m: not its screen (from 1024 wide)
 ok    band at 360x780, letters m: 2 lines read, cut 0, on text 0, sideways 0
@@ -324,22 +324,22 @@ ok    frame-waiter-tablet at 390x844, letters m: 74 lines read, cut 0, on text 0
 n/a   frame-manager-laptop at 390x844, letters m: not its screen (from 800 wide)
 ok    frame-states at 390x844, letters m: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 390x844, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tables-phone at 390x844, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 390x844, letters m: 60 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-20:12-800 at 390x844, letters m: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-20:12-390 at 390x844, letters m: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-20:12-1920 at 390x844, letters m: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 390x844, letters m: 190 lines read, cut 0, on text 0, sideways 0
+ok    stage-tables-phone at 390x844, letters m: 56 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 390x844, letters m: 58 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-20:12-800 at 390x844, letters m: 245 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-20:12-390 at 390x844, letters m: 245 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-20:12-1920 at 390x844, letters m: 245 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 390x844, letters m: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 390x844, letters m: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 390x844, letters m: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 390x844, letters m: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-23:48-390 at 390x844, letters m: 431 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-23:48-390 at 390x844, letters m: 424 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 390x844, letters m: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 390x844, letters m: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 390x844, letters m: 676 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 390x844, letters m: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 390x844, letters m: not its screen (from 1024 wide)
-ok    page-parts-390 at 390x844, letters m: 202 lines read, cut 0, on text 0, sideways 0
-ok    page-parts-1366 at 390x844, letters m: 202 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-390 at 390x844, letters m: 201 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-1366 at 390x844, letters m: 201 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 390x844, letters m: not its screen (from 1024 wide)
 n/a   order-header at 390x844, letters m: not its screen (from 1024 wide)
 ok    band at 390x844, letters m: 2 lines read, cut 0, on text 0, sideways 0
@@ -378,17 +378,17 @@ ok    frame-manager-laptop at 800x1280, letters m: 26 lines read, cut 0, on text
 ok    frame-states at 800x1280, letters m: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 800x1280, letters m: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 800x1280, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 800x1280, letters m: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 800x1280, letters m: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 800x1280, letters m: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 800x1280, letters m: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 800x1280, letters m: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 800x1280, letters m: 190 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 800x1280, letters m: 182 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 800x1280, letters m: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 800x1280, letters m: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 800x1280, letters m: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 800x1280, letters m: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 800x1280, letters m: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 800x1280, letters m: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 800x1280, letters m: 665 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 800x1280, letters m: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 800x1280, letters m: not its screen (from 1024 wide)
 ok    page-parts-390 at 800x1280, letters m: 231 lines read, cut 0, on text 0, sideways 0
@@ -430,20 +430,20 @@ ok    frame-waiter-tablet at 1366x768, letters m: 74 lines read, cut 0, on text 
 ok    frame-manager-laptop at 1366x768, letters m: 98 lines read, cut 0, on text 0, sideways 0
 ok    frame-states at 1366x768, letters m: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 1366x768, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tables-phone at 1366x768, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 1366x768, letters m: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tables-phone at 1366x768, letters m: 56 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 1366x768, letters m: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 1366x768, letters m: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 1366x768, letters m: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 1366x768, letters m: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 1366x768, letters m: 190 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12 at 1366x768, letters m: 183 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12-1280 at 1366x768, letters m: 183 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 1366x768, letters m: 187 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12 at 1366x768, letters m: 204 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12-1280 at 1366x768, letters m: 204 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-800 at 1366x768, letters m: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 1366x768, letters m: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 1366x768, letters m: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 1366x768, letters m: 703 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48 at 1366x768, letters m: 193 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48-1280 at 1366x768, letters m: 193 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 1366x768, letters m: 676 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48 at 1366x768, letters m: 212 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48-1280 at 1366x768, letters m: 212 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1366x768, letters m: 249 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1366x768, letters m: 249 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1366x768, letters m: 5 lines read, cut 0, on text 0, sideways 0
@@ -483,20 +483,20 @@ ok    frame-waiter-tablet at 1920x1080, letters m: 74 lines read, cut 0, on text
 ok    frame-manager-laptop at 1920x1080, letters m: 98 lines read, cut 0, on text 0, sideways 0
 ok    frame-states at 1920x1080, letters m: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 1920x1080, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tables-phone at 1920x1080, letters m: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 1920x1080, letters m: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tables-phone at 1920x1080, letters m: 56 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 1920x1080, letters m: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 1920x1080, letters m: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 1920x1080, letters m: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 1920x1080, letters m: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 1920x1080, letters m: 190 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12 at 1920x1080, letters m: 183 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12-1280 at 1920x1080, letters m: 183 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 1920x1080, letters m: 187 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12 at 1920x1080, letters m: 204 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12-1280 at 1920x1080, letters m: 204 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-800 at 1920x1080, letters m: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 1920x1080, letters m: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 1920x1080, letters m: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 1920x1080, letters m: 703 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48 at 1920x1080, letters m: 193 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48-1280 at 1920x1080, letters m: 193 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 1920x1080, letters m: 676 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48 at 1920x1080, letters m: 212 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48-1280 at 1920x1080, letters m: 212 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1920x1080, letters m: 250 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1920x1080, letters m: 250 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1920x1080, letters m: 5 lines read, cut 0, on text 0, sideways 0
@@ -537,21 +537,21 @@ n/a   frame-manager-laptop at 360x780, letters l: not its screen (from 800 wide)
 ok    frame-states at 360x780, letters l: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 360x780, letters l: 57 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables-phone at 360x780, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 360x780, letters l: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 360x780, letters l: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 360x780, letters l: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 360x780, letters l: 253 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 360x780, letters l: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 360x780, letters l: 190 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 360x780, letters l: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 360x780, letters l: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 360x780, letters l: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 360x780, letters l: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 360x780, letters l: 431 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 360x780, letters l: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 360x780, letters l: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 360x780, letters l: 676 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 360x780, letters l: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 360x780, letters l: not its screen (from 1024 wide)
-ok    page-parts-390 at 360x780, letters l: 201 lines read, cut 0, on text 0, sideways 0
-ok    page-parts-1366 at 360x780, letters l: 201 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-390 at 360x780, letters l: 200 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-1366 at 360x780, letters l: 200 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 360x780, letters l: not its screen (from 1024 wide)
 n/a   order-header at 360x780, letters l: not its screen (from 1024 wide)
 ok    band at 360x780, letters l: 2 lines read, cut 0, on text 0, sideways 0
@@ -589,22 +589,22 @@ ok    frame-waiter-tablet at 390x844, letters l: 74 lines read, cut 0, on text 0
 n/a   frame-manager-laptop at 390x844, letters l: not its screen (from 800 wide)
 ok    frame-states at 390x844, letters l: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 390x844, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tables-phone at 390x844, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 390x844, letters l: 60 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-20:12-800 at 390x844, letters l: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-20:12-390 at 390x844, letters l: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-20:12-1920 at 390x844, letters l: 253 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 390x844, letters l: 190 lines read, cut 0, on text 0, sideways 0
+ok    stage-tables-phone at 390x844, letters l: 54 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 390x844, letters l: 58 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-20:12-800 at 390x844, letters l: 243 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-20:12-390 at 390x844, letters l: 243 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-20:12-1920 at 390x844, letters l: 243 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 390x844, letters l: 187 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 390x844, letters l: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 390x844, letters l: not its screen (from 1024 wide)
-ok    case-floor-23:48-800 at 390x844, letters l: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-23:48-390 at 390x844, letters l: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-floor-23:48-1920 at 390x844, letters l: 431 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 390x844, letters l: 703 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-23:48-800 at 390x844, letters l: 420 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-23:48-390 at 390x844, letters l: 420 lines read, cut 0, on text 0, sideways 0
+ok    case-floor-23:48-1920 at 390x844, letters l: 420 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 390x844, letters l: 676 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 390x844, letters l: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 390x844, letters l: not its screen (from 1024 wide)
-ok    page-parts-390 at 390x844, letters l: 202 lines read, cut 0, on text 0, sideways 0
-ok    page-parts-1366 at 390x844, letters l: 202 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-390 at 390x844, letters l: 201 lines read, cut 0, on text 0, sideways 0
+ok    page-parts-1366 at 390x844, letters l: 201 lines read, cut 0, on text 0, sideways 0
 n/a   touch-header at 390x844, letters l: not its screen (from 1024 wide)
 n/a   order-header at 390x844, letters l: not its screen (from 1024 wide)
 ok    band at 390x844, letters l: 2 lines read, cut 0, on text 0, sideways 0
@@ -642,18 +642,18 @@ ok    frame-waiter-tablet at 800x1280, letters l: 74 lines read, cut 0, on text 
 ok    frame-manager-laptop at 800x1280, letters l: 26 lines read, cut 0, on text 0, sideways 0
 ok    frame-states at 800x1280, letters l: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 800x1280, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tables-phone at 800x1280, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 800x1280, letters l: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tables-phone at 800x1280, letters l: 56 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 800x1280, letters l: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 800x1280, letters l: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 800x1280, letters l: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 800x1280, letters l: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 800x1280, letters l: 188 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 800x1280, letters l: 177 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-20:12 at 800x1280, letters l: not its screen (from 1024 wide)
 n/a   case-wall-20:12-1280 at 800x1280, letters l: not its screen (from 1024 wide)
 ok    case-floor-23:48-800 at 800x1280, letters l: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 800x1280, letters l: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 800x1280, letters l: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 800x1280, letters l: 683 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 800x1280, letters l: 645 lines read, cut 0, on text 0, sideways 0
 n/a   case-wall-23:48 at 800x1280, letters l: not its screen (from 1024 wide)
 n/a   case-wall-23:48-1280 at 800x1280, letters l: not its screen (from 1024 wide)
 ok    page-parts-390 at 800x1280, letters l: 231 lines read, cut 0, on text 0, sideways 0
@@ -692,23 +692,23 @@ n/a   wall-roomy at 800x1280, letters l: not its screen (from 1024 wide)
 n/a   wall-compact at 800x1280, letters l: not its screen (from 1024 wide)
 ok    frame-waiter-phone at 1366x768, letters l: 93 lines read, cut 0, on text 0, sideways 0
 ok    frame-waiter-tablet at 1366x768, letters l: 74 lines read, cut 0, on text 0, sideways 0
-ok    frame-manager-laptop at 1366x768, letters l: 97 lines read, cut 0, on text 0, sideways 0
+ok    frame-manager-laptop at 1366x768, letters l: 98 lines read, cut 0, on text 0, sideways 0
 ok    frame-states at 1366x768, letters l: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 1366x768, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tables-phone at 1366x768, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 1366x768, letters l: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tables-phone at 1366x768, letters l: 52 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 1366x768, letters l: 57 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 1366x768, letters l: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 1366x768, letters l: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 1366x768, letters l: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 1366x768, letters l: 190 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12 at 1366x768, letters l: 146 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12-1280 at 1366x768, letters l: 146 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 1366x768, letters l: 187 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12 at 1366x768, letters l: 177 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12-1280 at 1366x768, letters l: 177 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-800 at 1366x768, letters l: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 1366x768, letters l: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 1366x768, letters l: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 1366x768, letters l: 703 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48 at 1366x768, letters l: 146 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48-1280 at 1366x768, letters l: 146 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 1366x768, letters l: 673 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48 at 1366x768, letters l: 197 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48-1280 at 1366x768, letters l: 197 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1366x768, letters l: 249 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1366x768, letters l: 249 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1366x768, letters l: 5 lines read, cut 0, on text 0, sideways 0
@@ -748,20 +748,20 @@ ok    frame-waiter-tablet at 1920x1080, letters l: 74 lines read, cut 0, on text
 ok    frame-manager-laptop at 1920x1080, letters l: 98 lines read, cut 0, on text 0, sideways 0
 ok    frame-states at 1920x1080, letters l: 18 lines read, cut 0, on text 0, sideways 0
 ok    stage-tables at 1920x1080, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tables-phone at 1920x1080, letters l: 57 lines read, cut 0, on text 0, sideways 0
-ok    stage-tickets at 1920x1080, letters l: 60 lines read, cut 0, on text 0, sideways 0
+ok    stage-tables-phone at 1920x1080, letters l: 52 lines read, cut 0, on text 0, sideways 0
+ok    stage-tickets at 1920x1080, letters l: 58 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-800 at 1920x1080, letters l: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-390 at 1920x1080, letters l: 257 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-20:12-1920 at 1920x1080, letters l: 257 lines read, cut 0, on text 0, sideways 0
-ok    case-board-20:12 at 1920x1080, letters l: 190 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12 at 1920x1080, letters l: 146 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-20:12-1280 at 1920x1080, letters l: 146 lines read, cut 0, on text 0, sideways 0
+ok    case-board-20:12 at 1920x1080, letters l: 187 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12 at 1920x1080, letters l: 177 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-20:12-1280 at 1920x1080, letters l: 177 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-800 at 1920x1080, letters l: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-390 at 1920x1080, letters l: 435 lines read, cut 0, on text 0, sideways 0
 ok    case-floor-23:48-1920 at 1920x1080, letters l: 435 lines read, cut 0, on text 0, sideways 0
-ok    case-board-23:48 at 1920x1080, letters l: 703 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48 at 1920x1080, letters l: 146 lines read, cut 0, on text 0, sideways 0
-ok    case-wall-23:48-1280 at 1920x1080, letters l: 146 lines read, cut 0, on text 0, sideways 0
+ok    case-board-23:48 at 1920x1080, letters l: 676 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48 at 1920x1080, letters l: 197 lines read, cut 0, on text 0, sideways 0
+ok    case-wall-23:48-1280 at 1920x1080, letters l: 197 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-390 at 1920x1080, letters l: 250 lines read, cut 0, on text 0, sideways 0
 ok    page-parts-1366 at 1920x1080, letters l: 250 lines read, cut 0, on text 0, sideways 0
 ok    touch-header at 1920x1080, letters l: 5 lines read, cut 0, on text 0, sideways 0
@@ -797,4 +797,4 @@ ok    sheet-side at 1920x1080, letters l: 9 lines read, cut 0, on text 0, sidewa
 ok    wall-roomy at 1920x1080, letters l: 153 lines read, cut 0, on text 0, sideways 0
 ok    wall-compact at 1920x1080, letters l: 145 lines read, cut 0, on text 0, sideways 0
 
-looked 510 times, 64032 lines of text read, 0 faults
+looked 510 times, 63880 lines of text read, 0 faults

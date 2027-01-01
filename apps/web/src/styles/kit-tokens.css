@@ -144,6 +144,9 @@
   --kit-color-again-ink: #8E1B2E;       /* "Make again" on a ticket (.tg1.ag) */
   --kit-color-pace-track: #FFFFFF52;    /* the wait bar's track: white at 32 % (.pace) */
   --kit-color-pace-fill: #FFFFFF;       /* the time gone (.pace i) */
+  --kit-color-pace-track-soon: #33230A33; /* on the Almost late lane: dark amber at 20 % (.g-soon .pace) */
+  --kit-color-pace-track-wait: #00003329; /* on the Waiting lane: navy at 16 % (.g-wait .pace) */
+  --kit-color-pace-fill-wait: #2452FF;  /* the time gone on the Waiting lane (.g-wait .pace i) */
   --kit-color-amber: #805000;
   --kit-color-amber-t: #FFEBB0;
   --kit-color-green: #00734A;
@@ -210,6 +213,7 @@
   --kit-radius-qty: 8px;        /* quantity box on an order line, the app mark */
   --kit-radius-badge: 12px;
   --kit-radius-rule: 4px;          /* the top of the rule under the current menu word (drawing .tnav ::after) */
+  --kit-radius-top-rule: 3px;      /* its top corners */
   --kit-radius-chip: 22px;
   --kit-radius-sheet: 28px;
   --kit-radius-progress: 3px;
@@ -223,6 +227,7 @@
   /* ── Sizes (heights, widths, fixed boxes) ─────────────────────── */
   --kit-size-hairline: 1px;
   --kit-size-rule: 4px;            /* active rule under a top-bar menu word (the drawing .tnav: 4, now colour) */
+  --kit-size-top-rule: 3px;        /* under the current word of the laptop top menu (shell.css .m-sh .top nav ::after) */
   --kit-size-grab-h: 4px;
   --kit-size-progress: 6px;
   --kit-size-icon-sm: 18px;
@@ -244,7 +249,7 @@
   --kit-size-round-sm: 44px;
   --kit-size-chip: 44px;
   --kit-size-seg: 44px;
-  --kit-size-field-sm: 44px;
+  --kit-size-field-sm: 52px;       /* a laptop field: the drawing's .fld input is 52 on the laptop too (was 44) */
   --kit-size-row-cell-c: 48px;
   --kit-size-round: 48px;
   --kit-size-option: 48px;
@@ -356,6 +361,7 @@
   --kit-type-tab-no-size: 20px;  --kit-type-tab-no-line: 28px;  --kit-type-tab-no-weight: 800;
   --kit-type-stat-size: 26px;    --kit-type-stat-line: 32px;    --kit-type-stat-weight: 800;
   --kit-type-nav-size: 17px;     --kit-type-nav-line: 24px;     --kit-type-nav-weight: 600;
+  --kit-type-top-nav-size: 15px; --kit-type-top-nav-line: 22px; --kit-type-top-nav-weight: 400; /* the laptop top menu's words (shell.css .m-sh .top nav button) */
   --kit-type-nav-on-weight: 800;
   --kit-type-chip-size: 14px;    --kit-type-chip-line: 20px;    --kit-type-chip-weight: 600;
   --kit-type-seg-size: 16px;     --kit-type-seg-line: 22px;     --kit-type-seg-weight: 600;
@@ -410,6 +416,7 @@
   --kit-size-stage-avatar: 20px;
   --kit-size-stage-jump: 44px;
   --kit-size-stage-lane-head: 38px;      --kit-size-stage-wall-lane-head: 44px;
+  --kit-size-stage-ticket-min: 211px;    /* a ticket on the board: the drawing's lane at 1366 */
   --kit-size-stage-ticket-head: 50px;    --kit-size-stage-wall-head: 48px;
   --kit-size-stage-ticket-head-sm: 28px;
   --kit-size-stage-rail: 218px;

@@ -1,4 +1,5 @@
 import type { OperationalIconName } from "@/components/pos-shell/role-icons";
+import { useShorten } from "@/lib/use-box";
 import { en } from "@/words/en";
 
 import { KitIcon } from "../KitIcon";
@@ -59,6 +60,9 @@ const BAND: Record<StageBandKind, { icon: OperationalIconName; look: string; onO
 export function StageTable({ name, kind = "table", whose, meta, line, initial, band, density = "roomy", onPress, demo }: StageTableProps) {
   const phone = density === "phone";
   const b = band ? BAND[band.kind] : null;
+  // The band stays on one line (drawing .bn nowrap): when it is short the sign goes, then the minutes,
+  // and only then may its words take a second line; a word is never broken or cut.
+  const [bandRef, bandDrop] = useShorten<HTMLSpanElement>(3, `${band?.word ?? ""}|${band?.minutes ?? ""}|${density}`);
   const onOther = whose === "other";
   const label = [kind === "table" ? en.tile.table(name) : name, meta, line, band ? [band.word, band.minutes].filter(Boolean).join(" ") : ""]
     .filter(Boolean)
@@ -110,6 +114,7 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
       ) : null}
       {band && b ? (
         <span
+          ref={bandRef}
           data-kit-part="stage-band"
           className={[
             "mt-auto flex items-center",
@@ -117,9 +122,9 @@ export function StageTable({ name, kind = "table", whose, meta, line, initial, b
             onOther ? `bg-kit-table-other-band ${b.onOther}` : b.look,
           ].join(" ")}
         >
-          {phone ? null : <KitIcon name={b.icon} size="inButton" />}
-          <b className="min-w-0 break-words">{band.word}</b>
-          {band.minutes ? <small className={["ml-auto flex-none whitespace-nowrap", phone ? "text-kit-stage-band-min-phone" : "text-kit-stage-band-min"].join(" ")}>{band.minutes}</small> : null}
+          {phone || bandDrop >= 1 ? null : <KitIcon name={b.icon} size="inButton" />}
+          <b className={bandDrop >= 3 ? "min-w-0" : "flex-none whitespace-nowrap"}>{band.word}</b>
+          {band.minutes && bandDrop < 2 ? <small className={["ml-auto flex-none whitespace-nowrap", phone ? "text-kit-stage-band-min-phone" : "text-kit-stage-band-min"].join(" ")}>{band.minutes}</small> : null}
         </span>
       ) : null}
     </button>

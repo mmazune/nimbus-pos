@@ -69,7 +69,7 @@ export function Button({ tone, size = "touch", icon, fill = false, disabled, onC
   );
 }
 
-export type IconActionTone = "tonal" | "filled" | "card" | "onPrimary" | "bar" | "field";
+export type IconActionTone = "tonal" | "filled" | "card" | "onPrimary" | "bar" | "bare" | "field";
 
 const ICON_TONE: Record<IconActionTone, { idle: string; pressed: string }> = {
   tonal: { idle: "bg-kit-tonal text-kit-primary active:bg-kit-tonal-2", pressed: "bg-kit-tonal-2 text-kit-primary" },
@@ -79,6 +79,8 @@ const ICON_TONE: Record<IconActionTone, { idle: string; pressed: string }> = {
   // bare on a navy bar (kit.css `.bar .rb`): no ground until pressed
   bar: { idle: "bg-kit-primary-2 text-kit-on-primary active:bg-kit-primary", pressed: "bg-kit-primary text-kit-on-primary" }, // drawing .abar .rb: navy-2
   field: { idle: "bg-kit-field text-kit-text active:bg-kit-tonal-2", pressed: "bg-kit-tonal-2 text-kit-text" },
+  // the laptop top menu's bell and search (shell.css .m-sh .top .rb): no ground until pressed
+  bare: { idle: "text-kit-on-primary active:bg-kit-primary-2", pressed: "bg-kit-primary-2 text-kit-on-primary" },
 };
 
 export type SquareActionProps = Base & {

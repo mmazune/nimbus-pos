@@ -592,7 +592,7 @@ function Gallery() {
                 <>
                   <Stepper value="1" noun="burgers" onDecrease={noop} onIncrease={noop} />
                   <Button tone="filled" fill>
-                    Add · UGX 31,000
+                    Add · UGX 28,000
                   </Button>
                 </>
               }
@@ -626,7 +626,7 @@ function Gallery() {
             </Sheet>
           </Frame>
           <Frame id="sheet-wide" label="Sheet · wide · over the menu" width={1280} height={800}>
-            <Sheet placement="wide" title="Split the bill" summary="UGX 98,000 · 3 guests" onClose={noop} footer={<Button tone="filled">Split in 3 · UGX 32,667 each</Button>}>
+            <Sheet placement="wide" title="Split the bill" summary="UGX 98,000 · 3 guests" onClose={noop} footer={<Button tone="filled">Split in 3 · UGX 32,700, 32,700, 32,600</Button>}>
               <div className="grid grid-cols-3 gap-kit-8">
                 <OptionTile label="Evenly" second="By the number of guests" current />
                 <OptionTile label="By item" second="Each pays their own" />

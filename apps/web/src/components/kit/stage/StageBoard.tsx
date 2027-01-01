@@ -24,7 +24,7 @@ export type StageBoardProps = {
   tickets: readonly BoardTicket[];
   /** wall: no scrolling, read from three metres; screen: the kitchen's own screen, it scrolls. */
   mode?: "screen" | "wall";
-  /** How many large tickets stand in a column on the wall before the rest go small. */
+  /** At most this many large tickets in a wall column (all, unless given); the rest go small when they do not fit. */
   largePerColumn?: number;
   /** How many small tickets a wall column holds before they are only counted. */
   smallPerColumn?: number;
@@ -73,7 +73,7 @@ function share(counts: number[], cols: number): number[] {
   return c;
 }
 
-export function StageBoard({ tickets, mode = "screen", largePerColumn = 1, smallPerColumn = 4, chosenId, onPress, onReady, empty }: StageBoardProps) {
+export function StageBoard({ tickets, mode = "screen", largePerColumn = Number.POSITIVE_INFINITY, smallPerColumn = 4, chosenId, onPress, onReady, empty }: StageBoardProps) {
   const [ref, box] = useBox<HTMLDivElement>();
   const wall = mode === "wall";
   const lanes = LANES.map((l) => ({ ...l, list: byCooking(tickets.filter((t) => (l.holds as readonly Lane[]).includes(t.lane))) }));
@@ -128,21 +128,24 @@ export function StageBoard({ tickets, mode = "screen", largePerColumn = 1, small
 }
 
 /**
- * One column of a wall. It shows `largePerColumn` large tickets, then `smallPerColumn` small ones,
- * then the names of the rest; when that does not fit the column's height (larger letters, a long
- * ticket), it moves one more ticket down a step, measured on the rendered column, until it fits.
+ * One column of a wall. Every ticket stands large (up to `largePerColumn`) while the column holds them;
+ * when it does not (larger letters, a long ticket), the lowest large one goes small, measured on the
+ * rendered column, up to `smallPerColumn` small ones; past those the rest are named at the foot.
  */
 function WallColumn({ col, largePerColumn, smallPerColumn, chosenId, onPress }: { col: BoardTicket[]; largePerColumn: number; smallPerColumn: number; chosenId?: string; onPress?: (id: string) => void }) {
   const [ref, box] = useBox<HTMLDivElement>();
   // The counts are kept for one set of tickets in one height; anything new starts again from the top.
   const sig = `${col.map((t) => t.id).join(",")}|${box.height}|${largePerColumn}|${smallPerColumn}`;
-  const [kept, setFit] = useState({ sig, lg: largePerColumn, sm: smallPerColumn });
-  const fit = kept.sig === sig ? kept : { sig, lg: largePerColumn, sm: smallPerColumn };
+  const lg0 = Math.min(largePerColumn, col.length);
+  const [kept, setFit] = useState({ sig, lg: lg0, sm: smallPerColumn });
+  const fit = kept.sig === sig ? kept : { sig, lg: lg0, sm: smallPerColumn };
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || el.scrollHeight <= el.clientHeight + 1) return;
-    if (fit.sm > 0) setFit({ sig, lg: fit.lg, sm: fit.sm - 1 });
-    else if (fit.lg > 0) setFit({ sig, lg: fit.lg - 1, sm: 0 });
+    // the drawing keeps tickets large while they fit: the lowest large one goes small first, and only
+    // when none is large do the small ones give way to the names at the foot
+    if (fit.lg > 0) setFit({ sig, lg: fit.lg - 1, sm: fit.sm });
+    else if (fit.sm > 0) setFit({ sig, lg: 0, sm: fit.sm - 1 });
   });
   const large = col.slice(0, fit.lg);
   const small = col.slice(fit.lg, fit.lg + fit.sm);

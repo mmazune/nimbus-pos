@@ -84,9 +84,15 @@ function LeadBars({ hours, box, fmt, hatch }: { hours: readonly Point[]; box: Bo
     kept.push({ ...wd, x });
   };
   const valueAt = (i: number) => {
-    const p = hours[i], top = Math.max(p.value, p.usual ?? 0);
+    const p = hours[i];
     const text = fmt(p.value);
-    put({ x: xs[i], y: y(top) - 6, w: wideAt(text, 12), text, cls: i === now ? "fill-kit-lead-now-word text-kit-bar" : "fill-kit-on-brand text-kit-bar" });
+    const w = wideAt(text, 12);
+    // the label stands clear of every bar under its width, not only its own (a wide label over a thin
+    // bar would sit on a taller neighbour); with no room left above them it is not drawn
+    const under = hours.filter((_, j) => Math.abs(xs[j] - xs[i]) < w / 2 + bw / 2);
+    const ly = Math.min(...under.map((q) => y(Math.max(q.toCome ? 0 : q.value, q.usual ?? 0)))) - 6;
+    if (ly < 12) return;
+    put({ x: xs[i], y: ly, w, text, cls: i === now ? "fill-kit-lead-now-word text-kit-bar" : "fill-kit-on-brand text-kit-bar" });
   };
   if (now >= 0) valueAt(now);
   if (best >= 0) valueAt(best);

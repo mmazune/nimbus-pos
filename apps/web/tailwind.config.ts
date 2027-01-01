@@ -162,6 +162,8 @@ const config: Config = {
         "kit-floor": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min), 1fr))",
         // the states side by side: as many as fit at 200 px, the rest share the row (no cell left alone)
         "kit-states": "repeat(auto-fit, minmax(var(--kit-size-state-min), 1fr))",
+        // tickets side by side at the drawing's board lane width (211 px at 1366), as many as fit
+        "kit-tickets": "repeat(auto-fill, minmax(min(100%, var(--kit-size-stage-ticket-min)), 1fr))",
         "kit-floor-phone": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min-phone), 1fr))",
         "kit-wall": "minmax(0, 1fr) var(--kit-size-stage-rail)",
         "kit-pad": "repeat(3, minmax(0, 1fr))",

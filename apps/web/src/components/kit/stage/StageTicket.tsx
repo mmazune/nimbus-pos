@@ -1,4 +1,5 @@
 import type { Lane } from "@/lib/late";
+import { useShorten } from "@/lib/use-box";
 import { en } from "@/words/en";
 
 import type { OperationalIconName } from "@/components/pos-shell/role-icons";
@@ -53,10 +54,20 @@ const WARN: Record<TicketWarning["kind"], string> = {
 };
 // The drawing's tag (.tg1): a rounded strip the ticket's width, its sign first (again: the redo arrow).
 const WARN_ICON: Record<TicketWarning["kind"], OperationalIconName> = { allergy: "warning", again: "refresh", changed: "time", note: "more" };
+// The wait bar takes its lane's ink on a track made for the lane (drawing .pace, .g-soon .pace, .g-wait .pace).
+const PACE: Record<Lane, [string, string]> = {
+  first: ["bg-kit-pace-track", "bg-kit-pace-fill"],
+  late: ["bg-kit-pace-track", "bg-kit-pace-fill"],
+  new: ["bg-kit-pace-track", "bg-kit-pace-fill"],
+  soon: ["bg-kit-pace-track-soon", "bg-kit-soon-ink"],
+  wait: ["bg-kit-pace-track-wait", "bg-kit-pace-fill-wait"],
+};
 
 export function StageTicket({ name, lane, waited, who, dishes, warnings = [], size = "large", chosen = false, dimmed = false, part, pace, onReady, onPress }: StageTicketProps) {
   const wall = size === "wall";
   const small = size === "small";
+  const shownWho = part ?? (lane === "late" || lane === "first" ? undefined : who);
+  const [headRef, drop] = useShorten<HTMLSpanElement>(2, `${name}|${shownWho ?? ""}|${waited}`);
   const label = [en.table.table(name), en.ticket.lanes[lane === "first" ? "late" : lane], waited, ...warnings.map((w) => w.text), ...dishes.map((d) => `${d.qty} ${d.name}${d.void ? `, ${en.ticket.doNotMake}` : ""}`)].join(", ");
   return (
     <section
@@ -83,15 +94,18 @@ export function StageTicket({ name, lane, waited, who, dishes, warnings = [], si
           HEAD[lane],
         ].join(" ")}
       >
-        {/* one line: the number, who, the minutes; who wraps inside its own room, the minutes never move down */}
-        <span className={["flex items-center", small || wall ? "gap-kit-8" : "gap-kit-6"].join(" ")}>
+        {/* one line: the number, who, the minutes. Who is never broken inside a word: when the line is
+            short it gives way first (it is in the ticket's spoken name anyway), then the minutes take a
+            second line. A late ticket carries no name, as the drawing's board.js hd() */}
+        <span ref={headRef} className={["flex items-center", drop >= 2 ? "flex-wrap" : "", small || wall ? "gap-kit-8" : "gap-kit-6"].join(" ")}>
           <b className={["flex-none whitespace-nowrap", small ? "text-kit-stage-head" : wall ? "text-kit-stage-wall-no" : "text-kit-stage-tkt-no"].join(" ")}>{name}</b>
-          <span className="min-w-0 flex-1 break-words text-kit-stage-tkt-who">{part ?? who ?? ""}</span>
+          {shownWho && drop < 1 ? <span className="flex-none whitespace-nowrap text-kit-stage-tkt-who">{shownWho}</span> : null}
+          <span className="min-w-0 flex-1" />
           <span className={["flex-none whitespace-nowrap", wall ? "text-kit-stage-wall-min" : "text-kit-stage-tkt-min"].join(" ")}>{waited}</span>
         </span>
         {pace !== undefined && !small ? (
-          <i aria-hidden="true" className="block h-kit-pace overflow-hidden rounded-kit-pace bg-kit-pace-track">
-            <i className="block h-full rounded-kit-pace bg-kit-pace-fill" style={{ width: `${Math.round(100 * Math.min(1, Math.max(0, pace)))}%` }} />
+          <i aria-hidden="true" className={["block h-kit-pace overflow-hidden rounded-kit-pace", PACE[lane][0]].join(" ")}>
+            <i className={["block h-full rounded-kit-pace", PACE[lane][1]].join(" ")} style={{ width: `${Math.round(100 * Math.min(1, Math.max(0, pace)))}%` }} />
           </i>
         ) : null}
       </div>
@@ -108,14 +122,15 @@ export function StageTicket({ name, lane, waited, who, dishes, warnings = [], si
             className={[
               "flex items-baseline gap-kit-9",
               small ? "text-kit-stage-dish-sm" : wall ? "text-kit-stage-wall-dish" : "text-kit-stage-dish",
-              d.void ? "text-kit-page-ink-2 line-through" : "",
             ].join(" ")}
           >
-            <b className="min-w-kit-stage-avatar flex-none tabular-nums">{d.qty}</b>
+            {/* a dish taken off: the count in red, only the dish struck and grey, the do-not-make note in red and
+                not struck (the drawing's removed line) */}
+            <b className={["min-w-kit-stage-avatar flex-none tabular-nums", d.void ? "text-kit-red" : ""].join(" ")}>{d.qty}</b>
             <span className="min-w-0 flex-1 break-words">
-              {d.name}
+              <span className={d.void ? "text-kit-page-ink-2 line-through" : ""}>{d.name}</span>
               {d.choices ? <small className={["block font-kit-semibold", small ? "text-kit-small" : wall ? "text-kit-stage-wall-mod" : "text-kit-stage-mod"].join(" ")}>{d.choices}</small> : null}
-              {d.void ? <small className="ml-kit-6 no-underline">{en.ticket.doNotMake}</small> : null}
+              {d.void ? <small className="block font-kit-bold text-kit-red">{en.ticket.doNotMake}</small> : null}
             </span>
           </p>
         ))}

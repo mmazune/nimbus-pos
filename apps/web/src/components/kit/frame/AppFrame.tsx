@@ -77,25 +77,25 @@ function TopMenu({ sections, current, homeHref, end }: { sections: readonly KitS
             key={s.key}
             href={s.href}
             aria-current={on ? "page" : undefined}
-            className={["relative flex flex-none items-center whitespace-nowrap px-kit-16 text-kit-nav", on ? "font-kit-bold text-kit-on-primary" : "text-kit-on-primary-muted", FOCUS, TAP].join(" ")}
+            className={["relative flex flex-none items-center whitespace-nowrap px-kit-14 text-kit-top-nav", on ? "font-kit-bold text-kit-on-primary" : "text-kit-on-primary-muted", FOCUS, TAP].join(" ")}
           >
             {s.label}
-            {on ? <span aria-hidden="true" className="absolute inset-x-kit-14 bottom-kit-0 h-kit-rule rounded-t-kit-rule bg-kit-now" /> : null}
+            {on ? <span aria-hidden="true" className="absolute inset-x-kit-14 bottom-kit-0 h-kit-top-rule rounded-t-kit-top-rule bg-kit-on-primary" /> : null}
           </Link>
         );
       })}
       <span className="min-w-0 flex-1" />
       {end?.onSearch ? (
-        <span className="flex flex-none items-center">{drop < 2 ? <BarSearch label={en.frame.search} onClick={end.onSearch} /> : <RoundAction icon="search" label={en.frame.search} size="small" tone="bar" onClick={end.onSearch} />}</span>
+        <span className="flex flex-none items-center">{drop < 2 ? <BarSearch label={en.frame.search} onClick={end.onSearch} /> : <RoundAction icon="search" label={en.frame.search} size="small" tone="bare" onClick={end.onSearch} />}</span>
       ) : null}
       {end?.alerts ? (
         <span className="relative flex flex-none items-center">
-          <RoundAction icon="alerts" label={en.frame.alerts(end.alerts.count)} size="small" tone="bar" onClick={end.alerts.onOpen} />
-          {end.alerts.count ? <span aria-hidden="true" className="absolute right-kit-0 top-kit-6 rounded-kit-full bg-kit-now px-kit-5 text-kit-badge tabular-nums text-kit-primary">{end.alerts.count}</span> : null}
+          <RoundAction icon="alerts" label={en.frame.alerts(end.alerts.count)} size="small" tone="bare" onClick={end.alerts.onOpen} />
+          {end.alerts.count ? <span aria-hidden="true" className="absolute right-kit-0 top-kit-6 rounded-kit-full bg-kit-card px-kit-5 text-kit-badge tabular-nums text-kit-primary">{end.alerts.count}</span> : null}
         </span>
       ) : null}
       {end?.person ? (
-        <span className="flex flex-none items-center whitespace-nowrap text-kit-sup text-kit-on-primary-muted">
+        <span className="flex flex-none flex-col items-end justify-center whitespace-nowrap text-kit-sup text-kit-on-primary-muted">
           {drop < 4 ? (
             <b className="font-kit-bold text-kit-on-primary">{end.person.name}</b>
           ) : (
@@ -103,7 +103,7 @@ function TopMenu({ sections, current, homeHref, end }: { sections: readonly KitS
               {end.person.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}
             </b>
           )}
-          {drop < 1 ? ` · ${end.person.role}` : ""}
+          {drop < 1 ? <span>{end.person.role}</span> : null}
         </span>
       ) : null}
     </nav>
