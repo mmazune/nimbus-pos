@@ -1,6 +1,6 @@
 /* REP: the look of the accepted reports, under .m-rep. Dark colour: where to start and the answer. White cards: everything you can open. One warm colour: not final yet.
    What the frame has already (card, button, pill, segment, select, link) is not said again here. PAPER stands on the same rules and adds its own in paper.css. */
-.m-rep{--b0:#000033;--bx-2:#17174A;--bx-3:#23235C;--on-2:#B4B8DA;--main:#2F5BEA;--tip:#C9D5FB;--g:var(--gap)}
+.m-rep{--b0:#000033;--bx-2:#12124F;--bx-3:#24246B;--on-2:#BCC6F5;--main:#2452FF;--tip:#C9D5FB;--g:var(--gap)}
 .m-rep .card{container:none;display:block}
 .m-rep .r-nfin{display:inline-flex;align-items:center;height:24px;border-radius:12px;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
 .m-rep .plot{margin:0!important;border-radius:0}
@@ -111,7 +111,7 @@
 .m-rep .r-rh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px;padding-top:0}
 .m-rep .r-rh .r-tt{flex:1 1 340px;min-width:0}
 .m-rep .r-rh .r-qq{color:var(--mute);font-size:16px;line-height:23px;margin-top:3px}
-.m-rep .r-rh .r-aa{display:flex;gap:8px;align-items:center}
+.m-rep .r-rh .r-aa{display:flex;flex-wrap:wrap;max-width:100%;gap:8px;align-items:center}
 .m-rep .r-ctls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 14px}
 .m-rep .r-stp{display:inline-flex;align-items:center;background:#fff;border-radius:13px;box-shadow:var(--sh-s);height:44px;min-width:0}
 .m-rep .r-stp b{font-weight:600;font-size:15px;padding:0 4px;white-space:nowrap;min-width:128px;text-align:center}
@@ -217,8 +217,8 @@
 .m-rep .r-w{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .m-rep .r-w::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--mute));flex:none}
 .m-rep .r-w.r-wg{--c:var(--green)}
-.m-rep .r-w.r-wa{--c:#C98A00}
-.m-rep .r-w.r-wr{--c:#C9304A;color:var(--red);font-weight:600}
+.m-rep .r-w.r-wa{--c:#D18F00}
+.m-rep .r-w.r-wr{--c:#D5153A;color:var(--red);font-weight:600}
 .m-rep .r-ib{flex:none;width:64px;height:7px;border-radius:4px;background:var(--field);overflow:hidden}
 .m-rep .r-ib i{display:block;height:100%;background:var(--main);border-radius:4px}
 .m-rep .r-pl{display:block}
@@ -277,9 +277,9 @@
 .m-rep .r-hr em{font-style:normal;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .m-rep .r-hr:hover b{text-decoration:underline;text-underline-offset:3px}
 .m-rep .r-dt{width:10px;height:10px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px var(--tonal-2);flex:none}
-.m-rep .r-dt.r-a{background:#C98A00;box-shadow:none}
+.m-rep .r-dt.r-a{background:#D18F00;box-shadow:none}
 .m-rep .r-dt.r-g{background:var(--green);box-shadow:none}
-.m-rep .r-dt.r-r{background:#C9304A;box-shadow:none}
+.m-rep .r-dt.r-r{background:#D5153A;box-shadow:none}
 .m-rep .r-cc{position:relative;padding-bottom:12px}
 .m-rep .r-cc .r-who{background:var(--b0);color:#fff}
 .m-rep .r-cc .r-who.r-s{width:36px;height:36px}
@@ -431,16 +431,16 @@
 .m-rep .r-fn b{color:var(--ink);font-weight:600}
 .m-rep .r-xl{background:#fff;box-shadow:0 1px 2px rgb(0 0 51/.08),0 10px 30px rgb(0 0 51/.12);font:400 11.5px/16px Calibri,Carlito,Inter,sans-serif;overflow:hidden}
 .m-rep .r-xl .r-gx{display:grid}
-.m-rep .r-xl .r-gx>*{padding:3px 7px;box-shadow:inset -1px -1px 0 #EDEFF3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px}
-.m-rep .r-xl .r-hd{background:#F3F4F6;color:#6B7280;text-align:center;font-size:11px}
+.m-rep .r-xl .r-gx>*{padding:3px 7px;box-shadow:inset -1px -1px 0 #EEF3FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px}
+.m-rep .r-xl .r-hd{background:#F1F5FF;color:#525A85;text-align:center;font-size:11px}
 .m-rep .r-xl .r-hx{background:var(--b0);color:#fff;font-weight:700;display:flex;justify-content:space-between;gap:4px}
 .m-rep .r-xl .r-hx i{font-style:normal;opacity:.7;font-size:9px}
 .m-rep .r-xl .r-rx{text-align:right}
 .m-rep .r-xl .r-ttx{font-weight:700;background:var(--field)}
 .m-rep .r-xl .r-bigx{font-weight:700;font-size:17px;line-height:22px;color:var(--b0)}
 .m-rep .r-xl .r-sp{grid-column:2/-1;overflow:hidden}
-.m-rep .r-xl .r-tabsx{display:flex;gap:2px;background:#F3F4F6;padding:5px 8px 0}
-.m-rep .r-xl .r-tabsx span{padding:5px 12px;border-radius:6px 6px 0 0;color:#6B7280;font-size:12px}
+.m-rep .r-xl .r-tabsx{display:flex;gap:2px;background:#F1F5FF;padding:5px 8px 0}
+.m-rep .r-xl .r-tabsx span{padding:5px 12px;border-radius:6px 6px 0 0;color:#525A85;font-size:12px}
 .m-rep .r-xl .r-tabsx span:first-child{background:#fff;color:var(--b0);font-weight:700}
 .m-rep .r-csv{background:#fff;box-shadow:0 1px 2px rgb(0 0 51/.08),0 10px 30px rgb(0 0 51/.12);padding:18px;font:400 11.5px/19px ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:hidden}
 .m-rep .r-csv div{overflow:hidden;text-overflow:ellipsis}
@@ -496,7 +496,7 @@
 .m-sh .bk0+.m-rep>.r-band:first-child{margin-top:-44px;padding-top:44px}
 .m-sh .bk0+.m-rep[data-mode=mid]>.r-band:first-child{margin-top:-50px;padding-top:52px}
 .m-sh .bk0+.m-rep[data-mode=lap]>.r-band:first-child{margin-top:-52px;padding-top:58px}
-.m-sh .page:has(>.m-rep>.r-band)>.bk0{position:relative;z-index:1;color:#B4B8DA;background:#000033;--focus:0 0 0 2px #000033,0 0 0 4px #fff}
+.m-sh .page:has(>.m-rep>.r-band)>.bk0{position:relative;z-index:1;color:#BCC6F5;background:#000033;--focus:0 0 0 2px #000033,0 0 0 4px #fff}
 .m-rep .r-band h1{font-size:23px;line-height:29px;margin:0}
 .m-rep[data-mode=mid] .r-band h1{font-size:26px;line-height:32px}
 .m-rep[data-mode=lap] .r-band h1{font-size:30px;line-height:37px}

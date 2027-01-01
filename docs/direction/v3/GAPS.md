@@ -887,7 +887,7 @@ Five Ugandan accountants, twenty minutes each. Statement files of MTN, Airtel an
 | G9-12 | From January 2027 Google asks every maker of an Android app to be known by name | Moses: a company account at Google Play, with a D-U-N-S number. Free or nearly, weeks of waiting |
 | G9-13 | Whoever pays a second wage takes 30 of every 100 from the first shilling | Drawn on the person's slip; T39 |
 | G9-14 | Income tax for half a year: under 90 of every 100 of the right sum costs a fifth of the gap | Drawn on Taxes; T43 |
-| G9-15 | Buyers will ask for the tax number on the bill. Ours comes from the tax office's own app (V3-57 stands). A box on a paid bill where the cashier types that number, and a list of bills without one, links nothing and answers the question | Moses: yes or no |
+| G9-15 | Buyers will ask for the tax number on the bill. Ours comes from the tax office's own app (V3-57 stands). A box on a paid bill where the cashier types that number, and a list of bills without one, links nothing and answers the question | **Closed 1 Jan: no** (V3-106). One tax, the VAT on food and drinks; the venue chooses where a guest reads it |
 
 ### Closed in the drawing by this pass
 G8-1 (month end is now Monday 7 December, closing November), G8-2, G8-3, G8-7, G8-8 (the paper; whether the house must withhold is still an adviser's word), G8-9 (Back finds the same line again, on every page), G8-10, G8-11, G8-12 in part, and from G8-6 the return line by line and the income tax sheet.
@@ -906,4 +906,22 @@ G8-1 (month end is now Monday 7 December, closing November), G8-2, G8-3, G8-7, G
 | G9-22 | A take-over reads what should be there before it takes the lock | `drawer.service.ts`, `takeOver` | T21A part 0g |
 | G9-23 | Rights cost five to seven questions to the database at each press | `rights-here.ts` | T21A part 0i |
 | G9-24 | A business day exists only once it is closed, and 14 files work the day out from the clock; a night past the hour is cut in two | `business-day.ts` | T21A part 2 |
+| G9-25 | In the drawing a link inside a row of a laptop table is 20 px high (bills, entries, tax lines). With a finger on a till it is missed | `check.js`, "too small to tap" | S0 part 5: the whole row is the thing pressed, 44 px |
 
+### Found by reading T21A (1 Jan 2027, `1e496440`)
+
+Read by the planner, not run: the day function, the close, the one list, late entries, the papers, PINs, the day stamp. The close itself holds: one lock, one list, nothing lands between the reading and the closing. The stand-in no longer passes the wall, a stopped person is compared by what she will hold again, and rights cost one question instead of seven.
+
+| No. | What | Where in the code | Run |
+|---|---|---|---|
+| G9-26 | **A forgotten shift, clock-in, drawer or long sign-in holds its person on last night for ever.** Samuel forgets to close his shift on Saturday: all he sells on Sunday lands on Saturday, and Saturday cannot close by itself because his shift is on the list | `common/day/day-here.ts`, `onThatNight` has no end; `shifts.service.ts` refuses a second open shift | T16B part 0a, V3-108 |
+| G9-27 | **Late cash raises what today's drawer should hold.** The payment of a late sale is written now, with its till's code; today's cashier is short by it | `quick-sale.service.ts` writes no time; `tills.service.ts`, `computeExpectedCash` goes by the clock | T16B part 0b, V3-110 |
+| G9-28 | **A bill that a forced close left open cannot be paid.** The payment answers "closed" and points to late entries, which take only new sales. The way out today: a supervisor carries it over first | `dayHere` with `orderId`; `past-days.service.ts` | T16B part 0c, V3-109 |
+| G9-29 | **Two of the three kinds of late entry do nothing.** A back-dated count, waste or delivery, and an adjustment, are accepted, make a new version of the report, and change no stock and no figure | `past-days.service.ts`, `decide`: only LATE writes | T16B part 0d, V3-110 |
+| G9-30 | Somebody who counted a drawer with its cashier can accept that count; the second name of a forced close can sign the day; the second person on a signed day needs only the right to read | `handed-in.service.ts` `checkable`; `days.service.ts` `sign`, `reopen` | T16B part 0e, V3-111 |
+| G9-31 | A paper that somebody opened never climbs again, answered or not. R-8 says "checked" | `handed-in.service.ts`, `climb` | T16B part 0f |
+| G9-32 | A leaver's four digits stay taken; somebody who moves away and comes back is looked up by her old PIN; a PIN that clashes in the second house is skipped and nobody is told | `common/auth/pin-lookup.ts`, `carryPin` | T16B part 0g |
+| G9-33 | A supervisor's refund after the cut-off, while the night still runs, waits for a manager (T21A-D31) | `refunds.service.ts` | T16B part 0h |
+| G9-34 | Stock stands on "the newest open day": once somebody opens Sunday at 05:10, what Saturday's last table eats leaves the shelf on Sunday, while its sale is Saturday's. The register reads stock by the clock all the same | migration `t21a_day_stamps`; `measures.service.ts` | T16B part 0i |
+| G9-35 | The voids browser test fails from 05:00 to 09:40 (T21A-D32) | `packages/db/demo-venue/load.ts` | T16B part 0j |
+| G9-36 | A second count after a send-back stays on the paper; the drawer keeps its first figure. L2 must post from the accepted paper | `handed-in.service.ts`, `answer` | L2 |

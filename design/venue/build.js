@@ -1,7 +1,7 @@
 // node build.js: one self-contained page. Nothing in it comes from outside.
 const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), { icons, logo } = JSON.parse(R('brand.json'));
 /* every builder's own files: x.js is one IIFE with one global, x.css has every rule under a class of its own */
-const EXTRA = ['dash.js', 'rep.js', 'paper.js', 'books.js', 'acc.js', 'desk.js', 'need.js', 'boss.js', 'event.js', 'crew.js', 'marks.js'].filter(f => fs.existsSync(path.join(__dirname, f))), CSS = ['shell.css', ...EXTRA.map(f => f.replace('.js', '.css'))].filter(f => fs.existsSync(path.join(__dirname, f)));
+const EXTRA = ['dash.js', 'rep.js', 'paper.js', 'books.js', 'acc.js', 'desk.js', 'need.js', 'boss.js', 'event.js', 'crew.js', 'right.js', 'marks.js'].filter(f => fs.existsSync(path.join(__dirname, f))), CSS = ['shell.css', ...EXTRA.map(f => f.replace('.js', '.css'))].filter(f => fs.existsSync(path.join(__dirname, f)));
 /* the old pages' CSS stops where a new page begins (.m-sh), so neither can spoil the other. An old browser without @scope gets it plain */
 const old0 = R('app.css'), root = old0.match(/:root\{[^}]*\}/g).join(''), old = old0.replace(/:root\{[^}]*\}/g, ''), kf = root + 'html{height:100%;-webkit-text-size-adjust:100%}*{box-sizing:border-box}' + [...old.matchAll(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g)].map(m => m[0]).join('');
 const js = [`const ICONS=${JSON.stringify(icons)},LOGO=${JSON.stringify(logo)};`, ...['charts.js', 'tree.js', 'ui.js', 'floor.js', 'tables.js', 'order.js', 'pay.js', 'money.js', 'people.js', 'kitchen.js', 'board.js', 'bar.js', 'store.js', 'office.js', 'setup.js', 'night.js', 'shell.js', ...EXTRA, 'app.js'].map(R)].join('\n');

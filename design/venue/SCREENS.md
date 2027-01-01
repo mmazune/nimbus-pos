@@ -291,3 +291,18 @@ Not marked again: no fresh reader has seen these pages since. Closed, by the pla
 
 Still open: the year's end (L6), the payment slip of the tax office as a file (T43), cash sums no notes make (in the invented past), about 80 acts the script cannot reach.
 
+
+### 1 Jan 2027, night: accepted, and the look changed
+Moses: "The drawings are okay. I just wanted it to feel more premium… the display screens. They're a bit too gray… visually striking, shows the points." **Nobody has marked the new look yet.**
+
+| What | Before | Now |
+|---|---|---|
+| Floor, tabs, kitchen, bar, walls | On pale grey | **The stage**: navy. Tickets stand white on it, and only what asks for something has a full colour |
+| A table | Mine dark blue, free pale green, taken grey | Yours bright blue, free emerald, taken indigo. The band at its foot is the brightest thing on the card |
+| Waiting tickets | Slate heads | Light heads with a blue line that fills up; late red, almost late yellow, new blue |
+| Office, orders, bills, tills | Grey ground, grey buttons, grey letters | **The page**: near white and blue. Letters are navy or a blue that reads 7 to 1 |
+| Greys in the whole product | 40 and more | None |
+
+**Compared on 1 Jan, noon (V3-112).** White beside colourful, 18 screens, up to nine situations. Colourful stays for the floor, the tabs, the kitchen, the bar and the walls; white without grey stays for the office. Mended after the measuring: own tables `#1A3FD9` (was `#2452FF`), late `#D3123A`, almost late `#FFCB45`, waiting `#DCE5FF`, new `#1A3FD9`, small words on a table card `#F2F5FF` and heavier.
+
+**New page O16, What each role may do:** 134 rights in 15 kinds of work, a box to tick for each of 16 roles; one role, or all together; find, tick all, same as another role; what opens the books or somebody's pay asks first. **The manager writes in the books** (A23 to A28, A33), with the accountant's limit. **The tax on our papers** (Settings): on the bill, on the receipt, on both, on neither.

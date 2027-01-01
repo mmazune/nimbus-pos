@@ -1,4 +1,4 @@
-# Running a long run in a terminal on the owner's Mac (version 13, 1 Jan 2027)
+# Running a long run in a terminal on the owner's Mac (version 15, 1 Jan 2027, noon)
 
 The owner runs the long runs as Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
@@ -6,14 +6,14 @@ The owner runs the long runs as Claude Code sessions in a terminal on his Mac. E
 
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
-| T19 rights and who answers, after T17 is merged | `~/Code/nimbus-t19` | `T19-rights-and-who-answers.md` | `t19/rights` | 4100 / 5200 | `nimbus_event_t19_…` | none |
-| T21A the day, on the server, after T19 is merged | `~/Code/nimbus-t21a` | `T21A-the-day.md` | `t21a/days` | 4200 / 5300 | `nimbus_event_t21a_…` | none |
+| S0 the kit and the look, in the browser, beside T16B | `~/Code/nimbus-s0` | `S0-the-kit-and-the-look.md` | `s0/kit` | 4300 / 5400 | `nimbus_event_s0_…` | none |
+| T16B menu and stock, on the server, beside S0 | `~/Code/nimbus-t16b` | `T16B-menu-and-stock.md` | `t16b/menu-stock` | 4400 / 5500 | `nimbus_event_t16b_…` | none |
 
-K5, T16A, L1 (`d1ff6c94`), T17 (`bc5a59ab`) and T19 (`dbea946c`) are finished and merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
+K5, T16A, L1 (`d1ff6c94`), T17 (`bc5a59ab`), T19 (`dbea946c`) and T21A (`1e496440`) are finished and merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
 
-**No other session works on this repository beside you.** If an earlier report says something was left for a later run, it is yours when your prompt names it.
+**T16B and S0 run side by side, and nobody else.** T16B owns `apps/api/**` and `packages/**`, S0 owns `apps/web/**`; neither opens the other's files. Heavy checks wait their turn in `loadmaster`: wait, never go round it. If an earlier report says something was left for a later run, it is yours when your prompt names it.
 
-**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-102). Where an older document differs, they win. The screens of every role are drawn in `design/venue/` (rules in its `SCREENS.md`). URA receipts are out (V3-57): build nothing for them.
+**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-112). Where an older document differs, they win. The screens of every role are drawn in `design/venue/` (rules in its `SCREENS.md`). URA receipts are out (V3-57): build nothing for them.
 
 ## The Mac
 

@@ -76,9 +76,9 @@ const fitText = (t, s, w, max) => { t = String(t); if (wide(t, s, w) <= max) ret
 const wrap = (t, s, w, max) => { const out = []; let l = ''; for (const x of String(t).split(' ')) { const n = l ? l + ' ' + x : x; if (l && wide(n, s, w) > max) { out.push(l); l = x; } else l = n; } if (l) out.push(l); return out; };
 class Page {
   constructor(w, h) { this.w = w; this.h = h; this.o = []; }
-  text(x, y, t, { s = 8.5, w = 400, c = '#0B1024', a = 'l' } = {}) { t = String(t); const W = wide(t, s, w); this.o.push(['t', x, y, t, s, w, c, a]); return W; }
+  text(x, y, t, { s = 8.5, w = 400, c = '#06062B', a = 'l' } = {}) { t = String(t); const W = wide(t, s, w); this.o.push(['t', x, y, t, s, w, c, a]); return W; }
   box(x, y, w, h, c, r = 0) { if (w > 0 && h > 0) this.o.push(['r', x, y, w, h, c, Math.min(r, w / 2, h / 2)]); }
-  line(x1, y1, x2, y2, c = '#E6E8F0', w = .6) { this.o.push(['l', x1, y1, x2, y2, c, w]); }
+  line(x1, y1, x2, y2, c = '#DCE4FA', w = .6) { this.o.push(['l', x1, y1, x2, y2, c, w]); }
   hatch(x, y, w, h, c, r = 0) { if (w > .5 && h > .5) this.o.push(['h', x, y, w, h, c, r]); }
   mark(L, x, y, h, c) { const k = h / L.h; this.o.push(['p', L.p, x, y, k, c, L]); return L.w * k; }
 }
@@ -98,13 +98,13 @@ function toSVG(pg, { cls = '', label = '' } = {}) {
 }
 const stripes = ([x, y, w, h]) => { const out = []; for (let d = -h; d < w; d += 3.6) out.push([x + d, y + h, x + d + h, y]); return out; };
 const THEME = {
-  pos: { ink: '#0B1024', mute: '#596073', line: '#E1E4EC', tint: '#F1F3F8', brand: '#000033', main: '#2F5BEA', tip: '#A9C1FF', hat: '#B7C0D8', c: ['#2F5BEA', '#DDB35A', '#A9C1FF', '#D0D4E6', '#0F2684', '#F1DFB8', '#6C92FA', '#85610F', '#C6CCDC', '#17174A'] } };
+  pos: { ink: '#06062B', mute: '#474F7D', line: '#DCE4FA', tint: '#F1F5FF', brand: '#000033', main: '#2452FF', tip: '#A9C1FF', hat: '#B7C0D8', c: ['#2452FF', '#F5B52E', '#A9C1FF', '#C3D2FF', '#0F2684', '#FFE2A0', '#5C8BFF', '#855600', '#B7C5F2', '#12124F'] } };
 for (const t of Object.values(THEME)) t.paper = '#FFFFFF';
 const DARK = {
-  pos: { ink: '#FFFFFF', mute: '#B4B8DA', line: '#23235C', tint: '#17174A', brand: '#FFFFFF', main: '#4F7BFF', tip: '#B7CAFF', hat: '#7C88CC', c: ['#4F7BFF', '#E6C983', '#B7CAFF', '#2C3178', '#87A5FF', '#F7E8C4', '#DCE6FF', '#A98B45', '#5A64B0', '#FFFFFF'] } };
+  pos: { ink: '#FFFFFF', mute: '#BCC6F5', line: '#24246B', tint: '#12124F', brand: '#FFFFFF', main: '#4F7BFF', tip: '#B7CAFF', hat: '#7C88CC', c: ['#4F7BFF', '#FFD166', '#B7CAFF', '#2C3178', '#87A5FF', '#FFE9B8', '#DCE6FF', '#A98B45', '#5A64B0', '#FFFFFF'] } };
 DARK.pos.paper = '#000033';
 // another product brings its own two sets of colours on its app object: theme for white paper, dark for the dark panel and the cover
-const themeOf = A => A.theme || THEME.pos, darkOf = A => A.dark || DARK.pos, GOOD = '#0B6B45', BAD = '#B02A3A', WARN = '#7F5600';
+const themeOf = A => A.theme || THEME.pos, darkOf = A => A.dark || DARK.pos, GOOD = '#00734A', BAD = '#C4112F', WARN = '#805000';
 /* ---------- the pictures ---------- */
 // where a name would be cut beside its bar, it stands above it
 const above_ = (p, w, s) => p.t === 'rank' && p.d.some(d => wide(d.l, s + .5) > w * .42 - 8);
@@ -142,7 +142,7 @@ function layPages(A, out, opt, close) {
   const pages = [], sides = pages.sides = [], LG = LOGOS[A.logo], lh = A.logoH, bot = () => H - 52; let pg, y;
   const NT = on.notes ? [...(R.note || []), ...(P.live && P.k !== 'now' ? [A.shut + '.'] : [])].flatMap(t => fold(t, 8, 400, W - 2 * M)) : [], after = (NT.length ? 22 + NT.length * 11.5 : 0) + (out.signed ? 74 : opt.sign ? 64 : 0);
   const fresh = first => { if (pg) pg.end = y; pg = new Page(W, H); pages.push(pg); pg.box(0, 0, W, 5, T.brand); if (first) { pg.mark(LG, M, 30, lh, T.brand); pg.text(W - M, 38, A.place, { s: 10, w: 600, c: T.ink, a: 'r' }); [A.sub, A.addr].filter(Boolean).forEach((t, i) => pg.text(W - M, 50 + i * 10.5, t, { s: 7.5, c: T.mute, a: 'r' })); y = 30 + lh + 44; } else { pg.mark(LG, M, 24, 15, T.brand); pg.text(W - M, 34, `${R.n} \u00b7 ${P.label}`, { s: 8, c: T.mute, a: 'r' }); pg.line(M, 48, W - M, 48, T.line); y = 66; } };
-  fresh(true); pg.text(M, y, R.n, { s: 23, w: 800, c: T.ink }); y += 18; let x = M + pg.text(M, y, P.label, { s: 10.5, w: 600, c: T.ink }) + 10; if (P.pill) x += pill(pg, x, y - .5, P.pill[0], { g: GOOD, r: BAD, a: WARN }[P.pill[1]] || T.mute, { g: '#DFF5E9', r: '#FCE8EB', a: '#FFF0CC' }[P.pill[1]] || T.tint) + 8; else if (P.live && P.k !== 'now') x += pill(pg, x, y - .5, A.live, WARN, '#FFF0CC') + 8; if (opt.filterLabel) x += pg.text(x, y, opt.filterLabel, { s: 9, c: T.mute });
+  fresh(true); pg.text(M, y, R.n, { s: 23, w: 800, c: T.ink }); y += 18; let x = M + pg.text(M, y, P.label, { s: 10.5, w: 600, c: T.ink }) + 10; if (P.pill) x += pill(pg, x, y - .5, P.pill[0], { g: GOOD, r: BAD, a: WARN }[P.pill[1]] || T.mute, { g: '#CFF8E2', r: '#FFE2E8', a: '#FFEBB0' }[P.pill[1]] || T.tint) + 8; else if (P.live && P.k !== 'now') x += pill(pg, x, y - .5, A.live, WARN, '#FFEBB0') + 8; if (opt.filterLabel) x += pg.text(x, y, opt.filterLabel, { s: 9, c: T.mute });
   if (out.say) { y += 8 * gap; for (const l of fold(out.say, 11, 400, W - 2 * M)) { y += 15; pg.text(M, y, l, { s: 11, c: T.ink }); } }
   const top = out.top.filter(t => t.v != null); if (on.top && top.length) { y += 16 * gap; const n = top.length, g = 8, cw = (W - 2 * M - g * (n - 1)) / n, CH_ = top.some(t => t.b != null || t.note) ? 58 : 45, F = top.map(t => TYPE[t.t].F(t.v)); let s = 14.5; while (s > 8 && F.some((f, i) => top[i].t !== 't' && wide(f, s, 800) > cw - 20)) s -= .5; top.forEach((t, i) => { const X = M + i * (cw + g), ch = changeOf(t.v, t.b, t.t), small = q => { let k = 8; while (k > 6 && wide(q, k, 600) > cw - 20) k -= .25; return k; }; pg.box(X, y, cw, CH_, T.tint, 7); pg.text(X + 11, y + 16, t.n, { s: small(t.n), c: T.mute }); pg.text(X + 11, y + 34, F[i], { s: t.t === 't' ? Math.min(s, 10.5, 10.5 * (cw - 20) / wide(F[i], 10.5, 800)) : s, w: 800, c: T.ink }); const good = ch && ch.d && ch.t !== 'No change' ? (t.up === null ? T.mute : (ch.d > 0) === (t.up !== false) ? GOOD : BAD) : T.mute, q = ch ? `${ch.t === 'No change' ? '' : ch.d > 0 ? '\u25b2 ' : ch.d < 0 ? '\u25bc ' : ''}${ch.t}` : t.note || ''; if (q) pg.text(X + 11, y + 48.5, q, { s: small(q), w: ch ? 600 : 400, c: ch ? good : T.mute }); }); y += CH_; if (P.prev && top.some(t => t.b != null)) { y += 13; pg.text(M, y, `Changes are against ${P.vs}.`, { s: 7.5, c: T.mute }); } }
   if (on.pic && out.pic && out.pic.d.some(d => d.v)) { const h = picHeight(out.pic, W - 2 * M) * (close > 1 ? .8 : 1); y += 26 * gap; pg.text(M, y, out.pic.n, { s: 9.5, w: 600, c: T.ink }); if (out.pic.t === 'bars' && out.pic.d.some(d => d.b != null)) { let X = W - M; (p => [[p[1], 0], [p[0], 1]])(keysOf(out.pic, P)).forEach(([l, k]) => { const lw = wide(l, 7.5); pg.text(X - lw, y, l, { s: 7.5, c: T.mute }); X -= lw + 11; k ? pg.box(X, y - 6, 7, 7, T.tip, 2) : pg.hatch(X, y - 6, 7, 7, T.hat, 2); X -= 10; }); } y += 9; drawPic(pg, out.pic, M, y, W - 2 * M, h, T); y += h; }
