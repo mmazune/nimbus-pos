@@ -19,13 +19,14 @@ Folder `~/Code/nimbus-s0`, branch `s0/kit`, cut from `rebuild/main` at `1838d639
 | 7 The gallery: the real case | done: 582 looks, 72,210 lines, 0 faults | 079801ea | `proof/S0/gallery-case-all.txt` |
 | 7 The gallery against the drawing | 18 pairs measured; differences listed with reasons in the report | this part | `proof/S0/drawing-vs-kit-*.tsv` |
 | Keys and a screen reader (Done-when 8) | done: 1,958 controls, 0 faults | this part | `proof/S0/keys-first.txt` |
-| After: role matrix, weight, Back walk, browser suites | next | | |
-| 8 Today's screens on the new tokens (17 roles, phone and laptop) | after the after-matrix screenshots | | |
+| After on ecee84b8: role matrix, plain folder, weight, Back walk | done: 2,074 rows, 17 differ (all /kit); 27 checks, 0 failures; 305,966 bytes (before 306,763); 20 steps, 0 out of place | d881796a, 05ec596f, ecee84b8 | `proof/S0/matrix-after-*.tsv`, `plain-open.txt`, `weight-final.txt`, `back-walk-after.txt` |
+| After: browser suites | running (02:11) | | `proof/S0/after/` |
+| 8 Today's screens on the new tokens (17 roles, phone and laptop) | done: 95 pages, 190 pictures, six fresh reviewers; colour faults mended, layout carried (S0-D32) | fd508430, ecee84b8, 069f1471 | report, part 8 |
 | Fresh review 1 (Done-when 11) | given: 4 out of 10, 38 faults; each closed or decided | this part | `S0_REVIEW_1.md` |
-| Fresh review 2, by a new reader not told what changed | after the rebuild and the re-run probes | | |
+| Fresh reviews 2 and 3 | given: 5 and 5 out of 10; faults closed or decided; three rounds is the cap | 9433f3d6 to c5cbc96d | `S0_REVIEW_2.md`, `S0_REVIEW_3.md` |
 
 ## Next
-Build the stack's web (`web-rebuild`); plain-probe; the after role matrix in two parts with screenshots; the weight; the Back walk; the browser suites; part 8 from the screenshots; the fresh reviewer; the report; `ccr ci`; push `s0/kit`.
+The browser suites on ecee84b8; then the qa file, `ccr ci --full`, the push of s0/kit, the report's closing block.
 
 ## Decisions taken
 S0-D1 to S0-D9 are in the read-back; S0-D10 onward are in `reports/S0_REPORT.md`.

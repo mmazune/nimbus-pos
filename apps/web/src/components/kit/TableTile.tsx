@@ -93,7 +93,8 @@ export function TableTile({ name, state, others = false, density, detail, who, a
         TAP,
       ].join(" ")}
     >
-      <span className="flex flex-wrap items-start justify-between gap-kit-6">
+      {/* the state word may wrap under the name on a narrow compact tile: no row gap, so the tile keeps its 84 px (T1 floor spec) */}
+      <span className="flex flex-wrap items-start justify-between gap-x-kit-6 gap-y-kit-0">
         {parts.prefix ? (
           // roomy: prefix small above the number; compact and phone (84 px tall): on one line,
           // or the number, the prefix and the pill do not fit
