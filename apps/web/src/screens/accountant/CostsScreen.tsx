@@ -153,7 +153,7 @@ export function CostsScreen() {
   );
   const search = (phone: boolean) => (
     <div className={phone ? "" : "w-kit-search-w-lg"}>
-      <Field label="Find an item" search ground="page" placeholder="Find an item" value={typeof router.query.q === "string" ? router.query.q : ""} onChange={(v) => go({ q: v || undefined })} size={phone ? "touch" : "laptop"} inputMode="search" />
+      <Field label="Find an item" search ground={phone ? "page" : "card"} placeholder="Find an item" value={typeof router.query.q === "string" ? router.query.q : ""} onChange={(v) => go({ q: v || undefined })} size={phone ? "touch" : "laptop"} inputMode="search" />
     </div>
   );
   const empty = <Empty icon="revenue" line={view === "no-cost" ? "Every item has a cost." : view === "changed" ? "No cost changed on a delivery." : "No items match."} />;

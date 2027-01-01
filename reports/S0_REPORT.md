@@ -22,6 +22,7 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | 7 The third review's faults; parts grow with their words | c5cbc96d |
 | 9 The first page no heavier: icons with three weights | d50883ad |
 | 7 Back after every kind of step: nothing saved over the place, a reloaded page finds it by address | d881796a, 05ec596f |
+| 8 Today's screens on the new tokens: what the colours broke, mended | fd508430, ecee84b8 |
 
 ## Done when, line by line
 
@@ -35,7 +36,7 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | 6 | 17 roles: every address as before, or refuses as before; no page flashes what its person may not see (slowed line) | STACK-6 | `proof/S0/matrix-after-*.tsv`, `plain-open.txt` (E) |
 | 7 | Back: ten steps in, ten out, each at the line where it was left | **Met** [emulation] on 05ec596f: two walks (manager at 1280 on the rail, owner at 390 on the bottom bar, whose plain links reload the page), 20 steps in, 20 out, 0 out of place; the owner's reports page left at 739 px and alerts at 167 px came back to 739 and 167 with the same line at the same height. The first run on d50883ad failed (two returns at 0): the leaving page shrank the document and its clamp to 0 was saved over the kept place, and a page reloaded by Back had no kept place at all; both mended in `lib/keep-place.ts` | `proof/S0/back-walk-after.txt` |
 | 8 | Keys: every part reached and used with the keys, and seen; a reader names each | **Met** [emulation]: 1,921 controls at 1366 and 390: every one reached by Tab, its focus seen and in view, named by the accessibility tree; the 32 that are not native controls each answered Enter and Space (a click that works where the keys do not is a fault), 0 faults. | `proof/S0/keys-after.txt` |
-| 9 | The waiter's first page on a cheap Android over slow 4G, before and after: not heavier | **Met** [emulation] on 05ec596f: 305,937 bytes in 25 responses after, 306,763 in 25 before (826 fewer; 4,487 ms against 4,584 ms to a still network). On the way it was heavier twice and mended: 320,435 while the icons carried six weights (now three, `scripts/phosphor-lite.mjs`), and 308,786 while the bottom bar used Next links (reverted; Back is kept by address instead) | `proof/S0/weight-before.txt`, `weight-final.txt` | `proof/S0/weight-before.txt`, `weight-after.txt` |
+| 9 | The waiter's first page on a cheap Android over slow 4G, before and after: not heavier | **Met** [emulation] on 05ec596f: 305,937 bytes in 25 responses after, 306,763 in 25 before (826 fewer; 4,487 ms against 4,584 ms to a still network). On the way it was heavier twice and mended: 320,435 while the icons carried six weights (now three, `scripts/phosphor-lite.mjs`), and 308,786 while the bottom bar used Next links (reverted; Back is kept by address instead) | `proof/S0/weight-before.txt`, `weight-final.txt` |
 | 10 | The browser run at least the baseline; `pnpm verify` and `verify:web` green | STACK-10 | `proof/S0/after/suites/`, `ccr ci` |
 | 11 | A fresh session marks the gallery beside the drawing out of 10, every fault; faults closed; the mark as given | **Met as asked, with the mark as given**: three fresh Opus reviewers, each building nothing, marked the gallery 4/10, 5/10 and 5/10. Every fault is written down with what was done: fixed and seen again, or decided with a numbered reason. Every Blocker is closed. Three rounds is the cap. Three frame groups stay under the pass mark of 20/24 on review 3: frame-manager-laptop (12), frame-waiter (15 and 14), and the U0 tile walls (14). Their bodies are S1 screens (S0-D27), and S1 is their named rewrite. [emulation] | `S0_REVIEW_1.md`, `S0_REVIEW_2.md`, `S0_REVIEW_3.md` |
 
@@ -57,6 +58,32 @@ From `proof/S0/drawing-vs-kit-after.tsv` (23 pairs, each kit part given the draw
 | heat | 107 px taller, first ink differs | the kit's chart part includes its title, sentence and "Show the table" head; the drawing's `.heat` is the grid alone. |
 | waffle (mosaic) | 130 px taller, first ink differs | the same: the kit part includes its head; the drawing's `.mosaic` is the blocks alone. |
 | ticket-pace | ink differs | the bar holds no words: the probe compares the ink of an empty element (inherited), not a colour on screen; its track and fill are the drawing's for each lane (S0_REVIEW_2 #5). |
+
+## Part 8: today's screens on the new tokens
+
+The after role run pictures every page a role may open at 1280 and 390 (95 pages, 190 pictures; the 5 pages asked with a made-up id show "could not load" before and after alike and have no picture). Four fresh reviewers, each building nothing, looked at every picture for what the new colours broke. [emulation]
+
+The first try was void: the two halves of the role run each pictured a page the first time any role reached it, so the second half (ending with the store keeper) overwrote the first's pictures with access cards, and 46 of 50 pictures per reviewer were the card. The picture step now skips an access card and never overwrites (fd508430, ecee84b8).
+
+Mended (each a colour fault the new tokens made):
+
+| Fault the reviewers saw | Where | Mend |
+|---|---|---|
+| The old second-rank button, white with a soft shadow, barely seen on the new white card | every lock card ("Return to login"), and 22 files of old screens | the old `secondary` button takes the kit's tonal ground (fd508430) |
+| A kit chip inside a white card, white on white | print queue (cashier, supervisor) | `Chip ground="card"` takes the page colour |
+| A kit search field on the page ground, its tint the page's own | receipts, sold out; menu and costs on a phone (on a laptop their field is in the white top bar and keeps the field tint, as drawn; the re-look caught the first mend making it white on white there) | `Field ground="page"`: white with the small shadow |
+| "Read-only", "This branch" badges with no ground on the page | the manager's accounting pages | the neutral badge stands on the hairline tint |
+| Floor set-up tiles white on their white card | manager settings, floor | the tile takes the page colour |
+| Receive lines on a phone: fields in a block of their own tint | manager stock, receive | the lines are split by a hairline |
+| A coloured edge bar on each card (the kit has no stripes) | manager accounting dashboard | the bar is gone; the accent stays as data |
+
+Seen and not mended, with the reason (S0-D32):
+
+- **Layout of the older manager and accounting pages at 390** (title cut beside chips and a button, the filter field squeezed to a stub, tables running off the right edge, a tab cut): S0 changed no size, spacing or code of these pages (`git diff 1838d639` on the old tokens and on `components/manager/accounting`, `manager/shell` is empty), so the crowding was there before; these pages were built for a laptop and are rebuilt in S3.
+- **Older screens' own structure** on the accounting pages (the title on the page ground over a thin line, thin-bordered cards, tables with spaced capitals), the sign-in keypad's bordered keys and its branch box that shows the branch id: their shape, not their colour; carried to the screens' rebuilds. The sign-in screen's "Enter" in its disabled state is the old disabled look.
+- **Pages asked with a made-up id** (`/waiter/orders/sample`, a person or branch "not here"): they answer with their refusal or "could not be found" as before; the wording of the old order page is its own.
+- **The soft shadow under a card** read by two reviewers as "a clipped band": it is the kit card's shadow, not clipped.
+- **From the re-look of the mended pages** (a fifth fresh reviewer, 22 pictures): mends 1 and 3 to 6 read right; carried as medium: the accounting pages' old "Filter by" field (an old part's own look), the chosen area row on floor set-up (the kit row's chosen tint, faint on white), "Add a line" and "Put this area away" in link blue (the kit's text rank, as drawn), and the "Organisation data" badge in the info colours (it says something different from the neutral ones).
 
 ## Decisions taken
 
@@ -82,6 +109,8 @@ S0-D1 to S0-D9 are in `reports/S0_READ_BACK.md`.
 - **S0-D29. Filter chips wrap; they never scroll sideways.** The drawing lets the phone's chips row scroll sideways; the real case (Done-when 1) and the shell's rule 10 forbid any sideways scroll, so the rule wins and the chips take a second row on a 360 or 390 phone.
 - **S0-D30. The bars name today's routes.** The drawing's role map gives some roles other places (the chef: Tickets, Menu, Stock, Me; the manager: Stock for Approvals; the accountant: Prices, Money; the owner: Money, People, Business; the waiter: Bookings). Changing them means new routes and a new nav map, which changes what the screens do; S0 keeps today's places and words, on the new look, and lists the role map for S1.
 - **S0-D31. The approved drawing wins over a skill's general value** where they differ on the same part: the laptop field is 52 px (the drawing's `.fld input`), not the kit skill's 44.
+- **S0-D32. Part 8 mends colour, not layout.** The prompt asks to mend what the new colours broke. A fault whose cause is a page's own size, spacing or structure, unchanged by S0 (checked by diff), is listed for the page's rebuild and not reshaped here: reshaping today's pages in S0 would change them twice, the reason of S0-D27.
+- **S0-D33. A kit part says what it stands on** where its look depends on the ground: `Chip ground="card"` and `Field ground="page"`. The defaults are the drawing's (a chip on the page, a field in a card), so every gallery part and every proof taken on it is unchanged.
 
 ## Left out, and why
 
