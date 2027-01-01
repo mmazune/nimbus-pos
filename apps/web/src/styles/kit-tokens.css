@@ -12,30 +12,137 @@
  * the focus ring and the pressed grounds. Both reuse kit.css colours.
  */
 :root {
-  /* ── Colour roles ─────────────────────────────────────────────── */
-  --kit-color-canvas: #F2F3F7;
-  --kit-color-card: #FFFFFF;
-  --kit-color-primary: #000033;
-  --kit-color-primary-2: #1E1E52;
-  --kit-color-on-primary: #FFFFFF;
-  --kit-color-on-primary-muted: #C3C5D9;
-  --kit-color-tonal: #E4E6F1;
-  --kit-color-tonal-2: #D5D8EA;
-  --kit-color-field: #ECEEF3;
-  --kit-color-text: #101828;
-  --kit-color-muted: #5A6272;
-  --kit-color-link: #2B56B2;
-  --kit-color-line: #E3E5EA;
-  --kit-color-red: #A8323F;
-  --kit-color-red-t: #FCE9EC;
-  --kit-color-amber: #7A5A0B;
-  --kit-color-amber-t: #FFF3D6;
-  --kit-color-green: #0F6B46;
-  --kit-color-green-t: #E5F5EC;
-  --kit-color-neutral-t: #ECEEF3;
-  /* someone else's open table (kit.css `.tbl.other`) */
-  --kit-color-tile-other: #E9EAF1;
-  /* the flat dim behind a sheet (kit.css `.scrim`) — a flat tint, no blur */
+  /* ── Colour (S0, 1 Jan 2027) ──────────────────────────────────────
+   * Taken from design/venue (app.css: the three :root lines and "THE STAGE"; shell.css: the office
+   * tokens), V3-107 and V3-112. Two grounds:
+   *   the page  near white and blue, where people read and write: orders, bills, tills, the office
+   *   the stage navy, where people work with tables and tickets: floor, tabs, kitchen, bar, walls
+   * On the stage colour means something to do: green ready or free, blue yours or new, yellow soon,
+   * red late, purple an allergy. Orange is "now" and nothing else. Nothing is grey: tools/check-ui.mjs
+   * fails on a token whose red, green and blue lie within 8 of each other (white and the scrim apart).
+   * The names below the first block are the U0 names; each now points at the new value, so the kit's
+   * 39 files moved without an edit. */
+
+  /* the page */
+  --kit-color-page: #EEF3FF;            /* app.css --canvas: the ground of every page */
+  --kit-color-page-card: #FFFFFF;       /* a card on the page */
+  --kit-color-page-ink: #06062B;        /* text on the page */
+  --kit-color-page-ink-2: #474F7D;      /* second lines, labels */
+  --kit-color-page-tint: #DCE6FF;       /* tonal buttons, chosen chips */
+  --kit-color-page-tint-2: #C3D2FF;     /* a tint one step deeper (pressed) */
+  --kit-color-page-field: #F1F5FF;      /* a field, a quiet block inside a card */
+  --kit-color-page-line: #DCE4FA;       /* hairlines */
+  --kit-color-page-link: #1D4DF0;
+  --kit-color-page-off: #DFE7FB;        /* a thing that is off or closed on the page */
+  --kit-color-ink-brand: #000033;       /* the brand navy: the bar, the one filled button */
+  --kit-color-ink-brand-2: #12124F;     /* the brand navy, pressed or raised */
+  --kit-color-on-brand: #FFFFFF;
+  --kit-color-on-brand-2: #BCC6F5;      /* small words on navy */
+
+  /* the stage */
+  --kit-color-stage: #0A0A42;           /* the board behind the floor, the tickets and the walls */
+  --kit-color-stage-wall: #000033;      /* a wall screen's own ground */
+  --kit-color-stage-raised: #14145C;    /* a part standing on the stage: the wall's rail, a quiet ticket */
+  --kit-color-stage-raised-2: #22227E;  /* jump buttons and tracks on the stage */
+  --kit-color-stage-edge: #3C46B4;      /* an outline on the stage (the wall's keypad, a new tab) */
+  --kit-color-stage-edge-2: #4B57B8;    /* the dashed "new tab" card */
+  --kit-color-stage-ink: #FFFFFF;
+  --kit-color-stage-ink-2: #BCC6F5;     /* second lines on the stage */
+  --kit-color-stage-ink-3: #C9D5FF;     /* words on a jump button */
+  --kit-color-stage-ink-4: #F2F5FF;     /* small words on one's own table (the white look's kept rule) */
+
+  /* whose a table is: it fills the card (V3-83) */
+  --kit-color-table-mine: #1A3FD9;
+  --kit-color-table-free: #0B7355;
+  --kit-color-table-free-ink: #E9FFF4;
+  --kit-color-table-other: #25257E;
+  --kit-color-table-booked: #14145C;
+  --kit-color-table-booked-edge: #5C6BE0;
+  --kit-color-table-paid-edge: #19D387;
+  --kit-color-table-closed: #12124F;    /* closed for tonight: a dark, hatched card */
+  --kit-color-table-closed-2: #2A2A86;
+
+  /* what happens: the band at the foot of a table card, and the lanes of the board */
+  --kit-color-late: #E0173C;            /* the band: food late */
+  --kit-color-late-lane: #D3123A;       /* the lane and the ticket head: late */
+  --kit-color-late-ink: #FFFFFF;
+  --kit-color-late-soft: #FFB3BF;       /* late words on someone else's table */
+  --kit-color-late-word: #FF5C77;       /* the late dot on a count chip */
+  --kit-color-ready: #19D387;           /* ready on the stage */
+  --kit-color-ready-ink: #00281A;
+  --kit-color-ready-deep: #00804A;      /* ready as a solid word colour */
+  --kit-color-ready-soft: #8FF0C4;      /* ready words on someone else's table; paid band */
+  --kit-color-ready-soft-ink: #00331F;
+  --kit-color-ready-t: #CFF8E2;         /* the quiet "Ready" on a ticket */
+  --kit-color-ready-t-ink: #004D2E;
+  --kit-color-soon: #FFCB45;            /* almost late */
+  --kit-color-soon-ink: #120A00;
+  --kit-color-send: #FFBE2E;            /* not sent, new guests */
+  --kit-color-send-ink: #2B1C00;
+  --kit-color-bill: #DCE6FF;            /* bill out */
+  --kit-color-bill-ink: #06062B;
+  --kit-color-wait: #DCE5FF;            /* waiting: the lane */
+  --kit-color-wait-ink: #000033;
+  --kit-color-new: #1A3FD9;             /* new: the lane */
+  --kit-color-new-2: #2452FF;           /* the keypad's Enter, a progress bar */
+  --kit-color-new-word: #6F93FF;        /* the bill dot on a count chip, icons on the stage */
+  --kit-color-allergy: #7A1FD1;
+  --kit-color-allergy-ink: #FFFFFF;
+  --kit-color-now: #FF9147;             /* now, on the stage */
+  --kit-color-now-page: #F06A00;        /* now, on the office page */
+  --kit-color-now-t: #FFE9DA;
+  --kit-color-now-ink: #A34300;
+
+  /* the page's status pairs: a word on a tint */
+  --kit-color-bad: #D5153A;             /* a problem, in a chart or a sentence */
+
+  /* charts (shell.css): one blue ramp for amounts, one gold family for the second of a pair */
+  --kit-color-chart-b1: #DDE6FF;
+  --kit-color-chart-b2: #A9C1FF;
+  --kit-color-chart-b3: #5C8BFF;
+  --kit-color-chart-b4: #2452FF;
+  --kit-color-chart-b5: #0F2684;
+  --kit-color-chart-w1: #FFF3D6;
+  --kit-color-chart-w2: #FFE2A0;
+  --kit-color-chart-w3: #F5B52E;
+  --kit-color-chart-w4: #855600;
+  --kit-color-chart-hatch: #BACBFA;     /* the hatched end: what is missing */
+  --kit-color-chart-dim: #B7C5F2;       /* still to come */
+  /* the same on the dark lead card */
+  --kit-color-lead: #000033;
+  --kit-color-lead-line: #24246B;
+  --kit-color-lead-b1: #1B1F63;
+  --kit-color-lead-b2: #2C3FA8;
+  --kit-color-lead-b3: #4F7BFF;
+  --kit-color-lead-b4: #87A5FF;
+  --kit-color-lead-gold: #FFD166;
+  --kit-color-lead-now: #FF8A3D;
+  --kit-color-lead-link: #A9C1FF;
+
+  /* the U0 names, now pointing at the new values */
+  --kit-color-canvas: var(--kit-color-page);
+  --kit-color-card: var(--kit-color-page-card);
+  --kit-color-primary: var(--kit-color-ink-brand);
+  --kit-color-primary-2: var(--kit-color-ink-brand-2);
+  --kit-color-on-primary: var(--kit-color-on-brand);
+  --kit-color-on-primary-muted: var(--kit-color-on-brand-2);
+  --kit-color-tonal: var(--kit-color-page-tint);
+  --kit-color-tonal-2: var(--kit-color-page-tint-2);
+  --kit-color-field: var(--kit-color-page-field);
+  --kit-color-text: var(--kit-color-page-ink);
+  --kit-color-muted: var(--kit-color-page-ink-2);
+  --kit-color-link: var(--kit-color-page-link);
+  --kit-color-line: var(--kit-color-page-line);
+  --kit-color-red: #C4112F;
+  --kit-color-red-t: #FFE2E8;
+  --kit-color-amber: #805000;
+  --kit-color-amber-t: #FFEBB0;
+  --kit-color-green: #00734A;
+  --kit-color-green-t: #CFF8E2;
+  --kit-color-neutral-t: var(--kit-color-page-off);
+  /* someone else's open table on a page (the old terminals keep a light floor until S1) */
+  --kit-color-tile-other: var(--kit-color-page-off);
+  /* the flat dim behind a sheet — a flat tint, no blur */
   --kit-color-scrim: rgb(0 0 51 / 0.42);
 
   /* ── Depth ────────────────────────────────────────────────────── */

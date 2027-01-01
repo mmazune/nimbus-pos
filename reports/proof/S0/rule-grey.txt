@@ -1,0 +1,28 @@
+== S0 rule against grey, seen red: (a) the U0 tokens as they were on 1838d639; (b) today's tokens with one grey token planted; (c) today's files
+-- (a)
+check:ui grey: 65 colour value(s) read from 2 file(s)
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-kit-tokens.css:16  [grey]  --kit-color-canvas is rgb(242 243 247): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-kit-tokens.css:24  [grey]  --kit-color-field is rgb(236 238 243): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-kit-tokens.css:28  [grey]  --kit-color-line is rgb(227 229 234): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-kit-tokens.css:35  [grey]  --kit-color-neutral-t is rgb(236 238 243): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-kit-tokens.css:37  [grey]  --kit-color-tile-other is rgb(233 234 241): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:15  [grey]  --color-brand-silver is rgb(179 180 175): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:16  [grey]  --color-brand-graphite is rgb(107 107 107): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:28  [grey]  --color-page-bg is rgb(246 247 249): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:31  [grey]  --color-surface-muted is rgb(236 236 236): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:33  [grey]  --color-border-subtle is rgb(227 229 232): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:40  [grey]  --color-skeleton-base is rgb(236 236 236): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:41  [grey]  --color-skeleton-highlight is rgb(247 247 247): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:54  [grey]  --color-chart-series-4 is rgb(179 180 175): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:56  [grey]  --color-chart-track is rgb(227 229 232): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:73  [grey]  --color-status-neutral is rgb(97 99 103): red, green and blue lie within 8 of each other
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/old-globals.css:74  [grey]  --color-status-neutral-surface is rgb(241 242 244): red, green and blue lie within 8 of each other
+check:ui RED: 16 hit(s), 0 problem(s)
+exit 0
+-- (b)
+check:ui grey: 95 colour value(s) read from 1 file(s)
+HIT ../../../../private/tmp/claude-501/s/739564366274/scratchpad/plant/planted.css:327  [grey]  --kit-color-planted-grey is rgb(122 123 128): red, green and blue lie within 8 of each other
+check:ui RED: 1 hit(s), 0 problem(s)
+-- (c)
+check:ui grey: 100 colour value(s) read from 2 file(s)
+check:ui green

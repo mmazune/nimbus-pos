@@ -140,6 +140,89 @@ allow.forEach((a, idx) => {
   if (!allowUsed.has(idx)) fail.push(`stale allow entry (matches nothing): ${a.file} [${a.rule}]`);
 });
 
+// S0 part 1: nothing is grey. Every colour token born in kit-tokens.css or globals.css (the two files a
+// colour may be born in) is read: a hex, an rgb()/rgba(), or a bare "R G B" triplet. A colour whose red,
+// green and blue lie within 8 of each other is grey and fails. White (#FFFFFF) and the scrim are the only
+// exceptions (the prompt's words). NIMBUS_GREY_FILES (paths, comma-separated) swaps the files read, for
+// the planted-fault proof.
+const GREY_FILES = (process.env.NIMBUS_GREY_FILES || `${TOKENS},${join(WEB, 'styles/globals.css')}`).split(',');
+let greyRead = 0;
+for (const file of GREY_FILES) {
+  if (!existsSync(file)) { fail.push(`grey: colour file missing: ${relative(ROOT, file)}`); continue; }
+  readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    const decl = /^\s*(--[a-z0-9-]+)\s*:\s*([^;]+);/.exec(line);
+    if (!decl) return;
+    const [, name, value] = decl;
+    const rgbs = [];
+    for (const m of value.matchAll(/#([0-9a-fA-F]{3,8})\b/g)) {
+      let h = m[1];
+      if (h.length === 3 || h.length === 4) h = h.slice(0, 3).split('').map((c) => c + c).join('');
+      rgbs.push([0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16)));
+    }
+    for (const m of value.matchAll(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/g)) rgbs.push([+m[1], +m[2], +m[3]]);
+    const trip = /^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s*$/.exec(value);
+    if (trip) rgbs.push([+trip[1], +trip[2], +trip[3]]);
+    for (const [r, g, b] of rgbs) {
+      greyRead += 1;
+      if (r === 255 && g === 255 && b === 255) continue;
+      if (/scrim/.test(name)) continue;
+      if (Math.max(r, g, b) - Math.min(r, g, b) <= 8) {
+        hits.push(`${relative(ROOT, file)}:${i + 1}  [grey]  ${name} is rgb(${r} ${g} ${b}): red, green and blue lie within 8 of each other`);
+      }
+    }
+  });
+}
+if (greyRead === 0) fail.push('grey: no colour read from the token files');
+
+// S0 part 1: every pair of text and ground the kit paints, measured (WCAG 2 contrast). 4.5 to 1, or
+// 3 to 1 where the letters are 24 px or more ("big"). The pairs are the ones the parts use; the rendered
+// gallery is measured as well, pair by pair, by apps/web/e2e/s0/gallery.spec.ts.
+const PAIRS = [
+  // the page
+  ['page-ink', 'page'], ['page-ink-2', 'page'], ['page-ink', 'page-card'], ['page-ink-2', 'page-card'],
+  ['page-ink', 'page-field'], ['page-ink-2', 'page-field'], ['page-ink', 'page-tint'], ['ink-brand', 'page-tint'],
+  ['page-link', 'page-card'], ['page-link', 'page'], ['on-brand', 'ink-brand'], ['on-brand-2', 'ink-brand'],
+  ['red', 'page-card'], ['red', 'red-t'], ['amber', 'page-card'], ['amber', 'amber-t'], ['green', 'page-card'],
+  ['green', 'green-t'], ['bad', 'page-card'], ['now-ink', 'now-t'], ['page-ink', 'page-off'],
+  ['on-brand', 'lead'], ['on-brand-2', 'lead'], ['lead-link', 'lead'], ['lead-gold', 'lead'],
+  // the stage
+  ['stage-ink', 'stage'], ['stage-ink-2', 'stage'], ['stage-ink-3', 'stage-raised-2'], ['stage-ink', 'stage-raised'],
+  ['stage-ink-2', 'stage-raised'], ['stage-ink', 'stage-wall'], ['stage-ink-2', 'stage-wall'],
+  ['stage-ink-4', 'table-mine'], ['stage-ink', 'table-mine'], ['table-free-ink', 'table-free'], ['stage-ink', 'table-free'],
+  ['stage-ink', 'table-other'], ['stage-ink-3', 'table-other'], ['stage-ink', 'table-booked'], ['stage-ink-2', 'table-booked'],
+  ['late-ink', 'late'], ['late-ink', 'late-lane'], ['ready-ink', 'ready'], ['ready-soft-ink', 'ready-soft'],
+  ['ready-t-ink', 'ready-t'], ['soon-ink', 'soon'], ['send-ink', 'send'], ['bill-ink', 'bill'], ['wait-ink', 'wait'],
+  ['stage-ink', 'new'], ['stage-ink', 'new-2'], ['allergy-ink', 'allergy'], ['late-soft', 'table-other'],
+  ['ready-soft', 'table-other'], ['now', 'stage'], ['page-ink', 'page-card'],
+];
+{
+  const css = existsSync(TOKENS) ? readFileSync(TOKENS, 'utf8') : '';
+  const raw = new Map([...css.matchAll(/--kit-color-([a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const resolve = (n, depth = 0) => {
+    const v = raw.get(n);
+    if (!v || depth > 5) return null;
+    const ref = /^var\(--kit-color-([a-z0-9-]+)\)$/.exec(v);
+    if (ref) return resolve(ref[1], depth + 1);
+    const h = /^#([0-9a-fA-F]{6})$/.exec(v);
+    return h ? [0, 2, 4].map((k) => parseInt(h[1].slice(k, k + 2), 16)) : null;
+  };
+  const lum = ([r, g, b]) => {
+    const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  let low = null;
+  for (const [t, g] of PAIRS) {
+    const a = resolve(t), b = resolve(g);
+    if (!a || !b) { fail.push(`contrast: token missing or not a plain colour: ${!a ? t : g}`); continue; }
+    const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x);
+    const ratio = (l1 + 0.05) / (l2 + 0.05);
+    if (!low || ratio < low.ratio) low = { ratio, t, g };
+    if (ratio < 4.5) hits.push(`kit-tokens.css  [contrast]  ${t} on ${g} is ${ratio.toFixed(2)} to 1, under 4.5`);
+  }
+  if (low) console.log(`check:ui contrast: ${PAIRS.length} pairs measured; the lowest is ${low.t} on ${low.g}, ${low.ratio.toFixed(2)} to 1`);
+}
+console.log(`check:ui grey: ${greyRead} colour value(s) read from ${GREY_FILES.length} file(s)`);
+
 console.log(`check:ui scanned ${files.length} files with ${RULES.length} rules; ${kitText.size} kit colour and type names`);
 console.log(`check:ui allowed ${allowed} hit(s) via ${allow.length} allow entr${allow.length === 1 ? 'y' : 'ies'}`);
 if (files.length === 0) fail.push('0 files scanned');
