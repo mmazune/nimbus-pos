@@ -97,7 +97,10 @@ async function look(page) {
 const browser = await chromium.launch();
 const rows = ["role\tasked\tlanded\theading\tstate"];
 const shot = new Set();
-for (const [key, who] of ROLES) {
+// S0_ROLES=owner,manager,... runs only those roles (a part of the run; the 45 min limit of one task).
+const PICK = process.env.S0_ROLES ? process.env.S0_ROLES.split(",") : null;
+const PART = PICK ? `-${PICK[0]}` : "";
+for (const [key, who] of ROLES.filter(([k]) => !PICK || PICK.includes(k))) {
   const p = people.get(who);
   const tokens = await signIn(p);
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -138,11 +141,11 @@ for (const [key, who] of ROLES) {
   console.log(`s0-matrix: ${key} ${ALL.length} addresses`);
   await ctx.close();
 }
-writeFileSync(join(proof, `matrix-${label}.tsv`), rows.join("\n") + "\n");
+writeFileSync(join(proof, `matrix-${label}${PART}.tsv`), rows.join("\n") + "\n");
 
 // Done-when 9: the waiter's first page on a cheap Android phone over slow 4G (Lighthouse's numbers:
 // 150 ms, 1.6 Mbit/s down, 750 kbit/s up, CPU 4 times slower). Bytes over the wire, cold cache.
-{
+if (!PICK || PICK.includes("waiter")) {
   const tokens = await signIn(people.get("waiter1"));
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await ctx.addInitScript(([a, r, b]) => {
