@@ -6,8 +6,11 @@ import {
   Logger,
   NotFoundException,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
+import { StationsService } from '../stations/stations.service';
+import { DishesService } from '../dishes/dishes.service';
 import { Prisma } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { randomUUID } from 'crypto';
@@ -72,6 +75,8 @@ export class DaysService implements OnModuleInit {
     private readonly jobs: JobsService,
     private readonly quickPin: QuickPinService,
     private readonly papers: HandedInService,
+    @Optional() private readonly stations?: StationsService,
+    @Optional() private readonly dishes?: DishesService,
   ) {}
 
   onModuleInit() {
@@ -488,6 +493,13 @@ export class DaysService implements OnModuleInit {
             closerId: d!.closerId ?? byId,
           },
         });
+        // T16B part 2: the day's close opens every station closed tonight.
+        await this.stations?.openAfterClose(tx, ctx, day);
+        // T16B-D23: prices and resting dishes whose day is tomorrow start at this close.
+        const next = new Date(`${day}T00:00:00Z`);
+        next.setUTCDate(next.getUTCDate() + 1);
+        await this.dishes?.applyDue(tx, ctx, next.toISOString().slice(0, 10));
+        await this.dishes?.wakeResting(tx, ctx, next.toISOString().slice(0, 10));
         await tx.dayReportVersion.create({
           data: {
             orgId: ctx.organizationId,
@@ -734,6 +746,13 @@ export class DaysService implements OnModuleInit {
           message: 'Whoever closed the day does not sign it',
         });
       }
+      // T16B part 0e (V3-111): the second name of a forced close stood beside it; not the signer.
+      if (d.closeSecondId && me.id === d.closeSecondId) {
+        throw new ForbiddenException({
+          code: 'SECOND_SIGNS',
+          message: 'You were the second name of this close: somebody else signs it',
+        });
+      }
       const v = await tx.dayReportVersion.findUniqueOrThrow({
         where: { businessDayId_version: { businessDayId: d.id, version: d.reportVersion } },
       });
@@ -794,7 +813,8 @@ export class DaysService implements OnModuleInit {
       o.secondPin,
       me.id,
       'day.reopen',
-      ['pos:day:reopen', 'pos:day:report:sign', 'pos:reports:day:read'],
+      // T16B part 0e: the second may open or sign a day; reading its report is not enough.
+      ['pos:day:reopen', 'pos:day:report:sign'],
     );
     if (secondId === me.id)
       throw new BadRequestException({

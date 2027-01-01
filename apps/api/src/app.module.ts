@@ -27,6 +27,8 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { SeatingModule } from './modules/seating/seating.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
 import { KdsModule } from './modules/kds/kds.module';
+import { StationsModule } from './modules/stations/stations.module';
+import { DishesModule } from './modules/dishes/dishes.module';
 import { DiscountsModule } from './modules/discounts/discounts.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { RefundsModule } from './modules/refunds/refunds.module';
@@ -99,6 +101,8 @@ import { HmsIntegrationModule } from './modules/hms-integration';
     SeatingModule,
     TicketsModule,
     KdsModule,
+    StationsModule,
+    DishesModule,
     DiscountsModule,
     PaymentsModule,
     RefundsModule,

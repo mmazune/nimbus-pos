@@ -1,0 +1,24 @@
+0a order taken Sunday 11:10 by Samuel (shift open since Saturday): day 2026-12-27
+0a cash taken Sunday by Mercy (Saturday's drawer still open): day 2026-12-27
+0a paper written Sunday by Irene (signed in since Friday): day 2026-12-27
+0a Saturday's list: TILL_NOT_COUNTED:Mercy, ON_SHIFT:Samuel, ON_SHIFT:Mercy, ON_THE_CLOCK:Samuel
+0a Mercy's Saturday drawer: other days [{"day":"2026-12-27","cash":"64000.00"}]
+0a seven days, Ruth's shift never closed: 2027-02-01 8000; 2027-02-02 16000; 2027-02-03 24000; 2027-02-04 32000; 2027-02-05 40000; 2027-02-06 48000; 2027-02-07 56000
+0b Sunday's drawer should hold 50000 after the late 64,000 of Saturday
+0b Saturday's drawer: late cash 64000.00
+0c adding to the left bill: 409 CARRY_FIRST who=["SUPERVISOR","MANAGER"]
+0c paying the left bill: 200 
+0d back-dated waste let in: 1 stock rows, days 2026-12-26
+0d back-dated count let in: 2300@2026-12-26
+0d METHOD_WRONG: 409 NOT_OFFERED
+0d version fails inside the yes: answer 500, bills written 0
+0e the one who stood beside the count accepts it: 403 STOOD_BESIDE
+0e the forced close's second name signs: 403 SECOND_SIGNS
+0e reopen with a reader as the second: 403 NEEDS_SUPERVISOR
+0f opened at 20:10, not answered: at 21:20 it stands at OWNER
+0g a leaver's digits: 200 
+0g back in B: the PIN she has now 201, the old one 401
+0g a PIN that clashes in the second house at sign-in: 201 notCarried=[{"branchId":"cmycva5yp01e2116tp0fikwiy","branchName":"T13 T16B 0 0g clash B mycv9vxs","words":"Your PIN is somebody else's at T13 T16B 0 0g clash B mycv9vxs: set a new one there"}]
+0h the supervisor's refund at 06:00 on Saturday's night: COMPLETED, day 2026-12-26
+0i stock of Saturday's bill sent at 05:20: days 2026-12-26
+0i the register's waste for Saturday: 3000.00

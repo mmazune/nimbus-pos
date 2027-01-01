@@ -329,6 +329,103 @@ export const ALERT_KINDS: Record<StaffAlertKind, AlertKindRow> = {
     section: 'Today',
     wired: true,
   },
+  // T16B part 0g: a PIN that could not be carried here (the digits are somebody else's here).
+  PIN_NOT_CARRIED: {
+    firstTold: MGR,
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Today',
+    wired: true,
+  },
+  // T16B part 1 (V3-104): the owner gave a right over a wall; told at once.
+  RIGHT_OVER_WALL: {
+    firstTold: ['OWNER', 'MANAGER'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T16B part 3 (V3-44): a dish's life, each step told to whoever takes the next one.
+  DISH_TO_LOOK: {
+    firstTold: ['HEAD_CHEF', 'HEAD_BARTENDER'],
+    climbsTo: MGR,
+    climbAfterMin: 24 * 60,
+    section: 'Kitchen',
+    wired: true,
+  },
+  DISH_SENT_BACK: {
+    firstTold: ['CHEF', 'BARTENDER'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Kitchen',
+    wired: true,
+  },
+  DISH_TO_WEIGH: {
+    firstTold: ['HEAD_CHEF', 'HEAD_BARTENDER', 'STOCK_MANAGER', 'STORE_MANAGER'],
+    climbsTo: MGR,
+    climbAfterMin: 24 * 60,
+    section: 'Kitchen',
+    wired: true,
+  },
+  DISH_TO_PRICE: {
+    firstTold: MGR,
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  PRICE_WAITS_FOR_OWNER: {
+    firstTold: ['OWNER'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+    mail: 'raised',
+  },
+  RECIPE_COST_CHANGED: {
+    firstTold: MGR,
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Approvals',
+    wired: true,
+  },
+  // T16B parts 2 and 4: the kitchen's calls, told to the floor.
+  STATION_CLOSED: {
+    firstTold: ['WAITER', 'SUPERVISOR', 'CASHIER', ...MGR],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Floor',
+    wired: true,
+  },
+  LAST_ORDERS: {
+    firstTold: ['WAITER', 'SUPERVISOR', 'HOST'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Floor',
+    wired: true,
+  },
+  DISH_FINISHED: {
+    firstTold: ['WAITER', 'SUPERVISOR', 'CHEF', 'BARTENDER', ...MGR],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Floor',
+    wired: true,
+  },
+  TICKET_FIRST: {
+    firstTold: ['CHEF', 'BARTENDER', 'HEAD_CHEF', 'HEAD_BARTENDER'],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Kitchen',
+    wired: true,
+  },
+  // T16B part 5: a stock act over its limit waits for a second name.
+  STOCK_SECOND_NAME: {
+    firstTold: ['STOCK_MANAGER', 'STORE_MANAGER', ...MGR],
+    climbsTo: [],
+    climbAfterMin: null,
+    section: 'Store',
+    wired: true,
+  },
 };
 
 /** Who an open alert is for right now. */

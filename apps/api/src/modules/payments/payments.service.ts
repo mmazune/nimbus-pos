@@ -314,7 +314,8 @@ export class PaymentsService {
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx, { orderId }); // A closed day takes no more sales
+      // T16B 0c (V3-109): paying a bill a close left behind carries it to today by itself.
+      await assertDayOpen(tx, ctx, { orderId, userId, pay: true });
       // T21A 0g: cash into the drawers never crosses a take-over's count (no till code: every drawer).
       if (dto.payments.some((p) => p.method === 'CASH'))
         await drawerLockShared(tx, ctx.branchId, null);
@@ -1117,7 +1118,7 @@ export class PaymentsService {
     // E1F (B3, S4): the gate, the balance check and the payment row are one transaction under
     // the order's row lock, so a reference cannot be posted on an order a close is finishing.
     const payment = await this.prisma.$transaction(async (tx) => {
-      await assertDayOpen(tx, ctx, { orderId: dto.orderId });
+      await assertDayOpen(tx, ctx, { orderId: dto.orderId, userId, pay: true });
       await tx.$queryRaw`SELECT "id" FROM "orders" WHERE "id" = ${dto.orderId} AND "branch_id" = ${ctx.branchId} FOR UPDATE`;
       const order = await tx.order.findFirst({
         where: { id: dto.orderId, branchId: ctx.branchId, orgId: ctx.organizationId },

@@ -98,6 +98,25 @@ model MenuItem {
     isOffer          Boolean      @default(false) @map("is_offer")
     offerPrice       Decimal?     @map("offer_price") @db.Decimal(18, 2)
     offerNote        String?      @map("offer_note")
+    // T16B part 2: the station as a record (`station` keeps the old code its tickets carry).
+    stationId        String?      @map("station_id")
+    // T16B part 3 (V3-44): a dish's life. `isActive` is written only by the state (ON_THE_MENU).
+    dishState        DishState    @default(ON_THE_MENU) @map("dish_state")
+    stateSince       DateTime?    @map("state_since")
+    writtenById      String?      @map("written_by_id")
+    kitchenName      String?      @map("kitchen_name")
+    photoDocumentId  String?      @map("photo_document_id")
+    usualMinutes     Int?         @map("usual_minutes")
+    /// When it may be sent: { days: [1..7] (Mon=1), from: "12:00", to: "16:00" }; null = always.
+    sellHours        Json?        @map("sell_hours")
+    restsUntil       String?      @map("rests_until")
+    weighedAt        DateTime?    @map("weighed_at")
+    weighedById      String?      @map("weighed_by_id")
+    /// Allergies a cook added; the ingredients' own are read from the recipe and never removed.
+    allergensAdded   String[]     @default([]) @map("allergens_added")
+    recipeVersionNo  Int?         @map("recipe_version_no")
+    sentBackOnce     Boolean      @default(false) @map("sent_back_once")
+    isAlcohol        Boolean      @default(false) @map("is_alcohol")
     createdAt        DateTime     @default(now()) @map("created_at")
     updatedAt        DateTime     @updatedAt @map("updated_at")
 

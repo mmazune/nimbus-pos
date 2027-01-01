@@ -227,7 +227,11 @@ describe('Refunds (e2e)', () => {
     const prisma = app.get(PrismaService);
     await prisma.payment.update({
       where: { id: paymentId },
-      data: { createdAt: new Date(Date.now() - 2 * 24 * 3600_000) },
+      // T16B 0h: the bill's day is planted with its moment.
+      data: {
+        createdAt: new Date(Date.now() - 2 * 24 * 3600_000),
+        tradingDay: new Date(Date.now() - 2 * 24 * 3600_000 - 2 * 3600_000).toISOString().slice(0, 10),
+      },
     });
     const sup = await request(app.getHttpServer())
       .post('/api/auth/login')

@@ -1,0 +1,11 @@
+owner -> waiter pos:accounting:journals:create without sure: 409 SURE wall=RS7_WALL people=1: Over a wall (Waiters, cashiers and supervisors never hold buying, supplier, invoice or ledger rights (RS7)): this lets Amina write a journal entry by hand, post a draft, copy one, write an estimate that turns back on the 1st — 1 person. Send sure: true to give it.
+given with sure: 201, by the owner; told: The owner gave pos:accounting:journals:create over a wall (RS7_WALL)
+taken back: 200
+owner -> manager pos:hr:compensation:read without sure: 409 SURE wall=PAY_TO_MANAGER
+owner ticks pos:accounting:journals:create on a waiters' role without sure: 409 SURE people=0
+manager -> waiter pos:accounting:journals:create: 403 RS7_WALL; with sure 403 RS7_WALL
+manager ticks pos:accounting:journals:create on a waiters' role: 403 RS7_WALL
+owner -> supervisor over the wall, marked to pass on: 403 PASS_ON_WALL
+supervisor passes it to a waiter: 403 NOT_PASSED_ON
+stand-in for the accountant set: 201; the waiter then holds pos:accounting:journals:create: false
+the page: 378 rights (378 rows), 18 roles

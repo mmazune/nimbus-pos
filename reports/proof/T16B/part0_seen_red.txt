@@ -1,0 +1,16 @@
+0a order taken Sunday 11:10 by Samuel (shift open since Saturday): day 2026-12-26
+0a seven days, Ruth's shift never closed: 2027-02-01 224000; 2027-02-02 0; 2027-02-03 0; 2027-02-04 0; 2027-02-05 0; 2027-02-06 0; 2027-02-07 0
+0b Sunday's drawer should hold 50000 after the late 64,000 of Saturday
+0b Saturday's drawer: late cash null
+0c adding to the left bill: 409 DAY_CLOSED who=null
+0d back-dated waste let in: 0 stock rows, days 
+0d back-dated count let in: 
+0d METHOD_WRONG: 201 undefined
+0e the one who stood beside the count accepts it: 200 
+0e the forced close's second name signs: 200 
+0f opened at 20:10, not answered: at 21:20 it stands at MANAGER
+0g a leaver's digits: 409 PIN_TAKEN
+0g back in B: the PIN she has now 401, the old one 401
+0g a PIN that clashes in the second house at sign-in: 201 notCarried=null
+0h the supervisor's refund at 06:00 on Saturday's night: PENDING, day 2026-12-26
+0i stock of Saturday's bill sent at 05:20: days 2026-12-27

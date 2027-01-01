@@ -8,9 +8,9 @@ import { JobRole, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../../common/prisma';
 import { rightsHere } from '../../common/auth/rights-here';
 import { bestLevel, LEVEL, WALLED } from '../../common/auth/levels';
-import { isClass } from '../../common/auth/rights-classes';
+import { classesOf, isClass } from '../../common/auth/rights-classes';
 import { clock } from '../../common/clock';
-import { Refused } from './grants.service';
+import { GrantsService, Refused } from './grants.service';
 import { RightsLog } from './rights-log';
 
 type Ctx = { organizationId: string; branchId: string };
@@ -36,6 +36,7 @@ export class RolesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly log: RightsLog,
+    private readonly grants: GrantsService,
   ) {}
 
   private shape(r: RoleWithKeys, shippedId?: string) {
@@ -73,6 +74,89 @@ export class RolesService {
       ),
       ...own.filter((r) => !r.replacesId).map((r) => this.shape(r)),
     ];
+  }
+
+  /**
+   * T16B part 1 (V3-104): the whole page in one read. Every right in plain words, its kind of
+   * work, and who has it here: by role, by person (an extra), by stand-in (whose rights they
+   * carry today). GET /api/rights/page.
+   */
+  async page(ctx: Ctx) {
+    const now = clock.now();
+    const [perms, roles, grants, standIns] = await Promise.all([
+      this.prisma.permission.findMany({
+        select: { action: true, description: true },
+        orderBy: { action: 'asc' },
+      }),
+      this.list(ctx),
+      this.prisma.personGrant.findMany({
+        where: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          status: 'ACTIVE',
+          fromAt: { lte: now },
+          OR: [{ untilAt: null }, { untilAt: { gt: now } }],
+        },
+        select: { key: true, effect: true, userId: true, untilAt: true, givenById: true },
+      }),
+      this.prisma.standIn.findMany({
+        where: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          status: 'ACCEPTED',
+          fromAt: { lte: now },
+          untilAt: { gt: now },
+        },
+        select: { coveredUserId: true, standInUserId: true, untilAt: true },
+      }),
+    ]);
+    const ids = new Set<string>([
+      ...grants.map((g) => g.userId),
+      ...standIns.flatMap((s) => [s.coveredUserId, s.standInUserId]),
+    ]);
+    const names = new Map(
+      (
+        await this.prisma.user.findMany({
+          where: { id: { in: [...ids] } },
+          select: { id: true, firstName: true, displayName: true },
+        })
+      ).map((u) => [u.id, u.displayName ?? u.firstName ?? 'Somebody']),
+    );
+    const covered = new Map<string, string[]>();
+    for (const s of standIns) {
+      if (!covered.has(s.coveredUserId))
+        covered.set(
+          s.coveredUserId,
+          (await rightsHere(this.prisma, s.coveredUserId, ctx, { at: now })).permissions,
+        );
+    }
+    const rights = perms.map((p) => {
+      const [words, route] = (p.description ?? p.action).split(' — ');
+      return {
+        key: p.action,
+        words,
+        route: route ?? null,
+        kind: classesOf(p.action) ?? ['plain'],
+        byRole: roles.filter((r) => (r.keys as string[]).includes(p.action)).map((r) => r.name),
+        byPerson: grants
+          .filter((g) => g.key === p.action)
+          .map((g) => ({
+            userId: g.userId,
+            name: names.get(g.userId) ?? null,
+            effect: g.effect,
+            until: g.untilAt,
+          })),
+        byStandIn: standIns
+          .filter((s) => (covered.get(s.coveredUserId) ?? []).includes(p.action))
+          .map((s) => ({
+            userId: s.standInUserId,
+            name: names.get(s.standInUserId) ?? null,
+            for: names.get(s.coveredUserId) ?? null,
+            until: s.untilAt,
+          })),
+      };
+    });
+    return { count: rights.length, roles: roles.length, rights };
   }
 
   private async mayManage(ctx: Ctx, actorId: string, role: Role) {
@@ -176,28 +260,50 @@ export class RolesService {
     ctx: Ctx,
     actorId: string,
     id: string,
-    dto: { add?: string[]; remove?: string[]; why?: string },
+    dto: { add?: string[]; remove?: string[]; why?: string; sure?: boolean },
   ) {
     const r = await this.find(ctx, id);
     const a = await this.mayManage(ctx, actorId, r);
     const add = [...new Set(dto.add ?? [])];
     const remove = [...new Set(dto.remove ?? [])];
+    // T16B part 1 (V3-104): the owner ticks any box of any role. Over a wall the answer says in
+    // one sentence what it opens and to how many people, and waits for `sure`; below the owner
+    // every wall stays a refusal.
+    const owner = bestLevel(a.jobRoles) === 0;
+    const overWall: { key: string; code: string; message: string }[] = [];
+    const wall = (key: string, code: string, message: string) => {
+      if (owner) overWall.push({ key, code, message });
+      else throw new Refused(code, message);
+    };
     for (const k of add) {
       if (!a.permissions.includes(k))
         throw new Refused('NOT_HELD', `You can only add a right you hold here today: ${k} (RS13)`);
-      if (isClass(k, 'owner') || isClass(k, 'nimbus'))
-        throw new Refused('OWNER_ONLY', `${k} sits in no role (RS10)`);
+      if (isClass(k, 'nimbus')) throw new Refused('OWNER_ONLY', `${k} sits in no role (RS10)`);
+      if (isClass(k, 'owner')) wall(k, 'OWNER_ONLY', `${k} sits in no role (RS10)`);
       if (
         r.jobRole &&
         WALLED.includes(r.jobRole as JobRole) &&
         (isClass(k, 'buying') || isClass(k, 'ledger'))
       )
-        throw new Refused(
-          'RS7_WALL',
-          `${r.name} never holds buying, supplier, invoice or ledger rights (RS7)`,
-        );
-      if (isClass(k, 'pay'))
-        throw new Refused('PAY_BELOW_OWNER', 'Pay sits only in the owner role (R14)');
+        wall(k, 'RS7_WALL', `${r.name} never holds buying, supplier, invoice or ledger rights (RS7)`);
+      if (isClass(k, 'pay')) wall(k, 'PAY_BELOW_OWNER', 'Pay sits only in the owner role (R14)');
+    }
+    if (overWall.length && !dto.sure) {
+      const people = await this.prisma.membership.count({
+        where: { organizationId: ctx.organizationId, roleId: r.id, status: 'ACTIVE' },
+      });
+      const first = overWall[0];
+      const sentence = await this.grants.wallSentence(
+        ctx,
+        first.key,
+        { roleName: r.name, count: people },
+        first,
+      );
+      throw new ConflictException({
+        ...sentence,
+        keys: overWall.map((x) => x.key),
+        walls: overWall.map((x) => x.code),
+      });
     }
     const perms = await this.prisma.permission.findMany({
       where: { action: { in: [...add, ...remove] } },
@@ -221,9 +327,26 @@ export class RolesService {
         actorId,
         roleId: v.id,
         before: { keys: before },
-        after: { keys: this.shape(done).keys, added: add, removed: remove },
+        after: {
+          keys: this.shape(done).keys,
+          added: add,
+          removed: remove,
+          ...(overWall.length ? { overWall: overWall.map((x) => `${x.key}:${x.code}`) } : {}),
+        },
         why: dto.why ?? null,
       });
+      if (overWall.length) {
+        // T16B part 1: told to whoever it touches (the managers and owners of this house).
+        await tx.$executeRaw`
+          INSERT INTO "staff_alerts" ("id","org_id","branch_id","kind","subject_type","subject_id",
+                                      "state","summary","payload","raised_at")
+          VALUES (${`cwallr${v.id}${Date.now().toString(36)}`}, ${ctx.organizationId}, ${ctx.branchId},
+                  'RIGHT_OVER_WALL'::"StaffAlertKind", 'Role', ${v.id}, 'OPEN',
+                  ${`The owner ticked ${overWall.map((x) => x.key).join(', ')} for ${v.name}, over a wall`},
+                  ${JSON.stringify({ roleId: v.id, keys: overWall.map((x) => x.key) })}::jsonb,
+                  (now() AT TIME ZONE 'UTC'))
+          ON CONFLICT DO NOTHING`;
+      }
       return this.shape(done);
     });
   }

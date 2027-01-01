@@ -189,6 +189,8 @@ export class HandedInService {
           expected: new Decimal(t.expectedCash).toFixed(2),
           openedAt: t.openedAt.toISOString(),
           countedAt: (t.reconciledAt ?? now).toISOString(),
+          // T16B parts 0a and 0b: the paper says how much of another day this drawer holds.
+          ...(e.otherDays?.fromOtherDays.length ? { fromOtherDays: e.otherDays.fromOtherDays } : {}),
         },
         answers: { why: e.reason ?? null },
         difference: diff,
@@ -419,6 +421,13 @@ export class HandedInService {
     // Law 1: nobody checks their own.
     if (p.byUserId === me.id)
       throw new ForbiddenException({ code: 'OWN_PAPER', message: 'Nobody checks their own paper' });
+    // T16B part 0e (V3-111): whoever stood beside it (counted the drawer with its cashier) does
+    // not accept it either.
+    if (p.withUserId && p.withUserId === me.id)
+      throw new ForbiddenException({
+        code: 'STOOD_BESIDE',
+        message: 'You counted this with them: somebody else checks it',
+      });
     const v = await this.viewer(ctx, me.id);
     if (!v.perms.includes('pos:handin:check'))
       throw new ForbiddenException({
@@ -761,15 +770,9 @@ export class HandedInService {
           })
         : null;
       if (!due && !opened) continue;
-      const read = await this.prisma.handedInEvent.findFirst({
-        where: {
-          handedInId: p.id,
-          what: 'READ',
-          toLevel: p.toLevel,
-          at: { gte: p.climbedAt ?? p.sentAt ?? p.createdAt },
-        },
-      });
-      if (read) continue;
+      // T16B part 0f (V3-111): "checked", not "read". A paper opened and not answered still
+      // climbs after its hours (T21A let an opening alone stop the climb). It waits in SENT until
+      // somebody accepts it or sends it back, so only an answer stops it.
       const to = UP[p.toLevel as Level];
       if (!to) continue;
       const moved = await this.prisma.handedIn.updateMany({
@@ -786,7 +789,7 @@ export class HandedInService {
         p.id,
         'CLIMBED',
         null,
-        `Nobody read it in ${p.urgent ? '1 hour' : '12 hours'}`,
+        `Nobody answered it in ${p.urgent ? '1 hour' : '12 hours'}`,
         to,
       );
       await this.alerts.raise(this.prisma as unknown as Tx, ctx, {

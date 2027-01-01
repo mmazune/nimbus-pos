@@ -808,6 +808,13 @@ model OrgSettings {
     payOutOneNameEveningLimit Decimal  @default(60000) @map("pay_out_one_name_evening_limit") @db.Decimal(18, 2)
     tillVarianceLimit         Decimal  @default(10000) @map("till_variance_limit") @db.Decimal(18, 2)
     businessDayEndsHour       Int      @default(5) @map("business_day_ends_hour")
+    // T16B part 0a (V3-108): nobody stays on a night later than this many hours after its cut-off.
+    nightHoldsHours           Int      @default(4) @map("night_holds_hours")
+    // T16B part 4: a ticket is late at the dish's own minutes plus these.
+    lateExtraMinutes          Int      @default(5) @map("late_extra_minutes")
+    // T16B part 3: hours when alcohol may be sent; off unless the venue turns it on.
+    alcoholHoursOn            Boolean  @default(false) @map("alcohol_hours_on")
+    alcoholHours              Json?    @map("alcohol_hours")
     // T6 — taking out of stock above this value needs a supervisor's PIN (01-decisions waiting point 6).
     wasteValueLimit           Decimal  @default(50000) @map("waste_value_limit") @db.Decimal(18, 2)
     // T6 phase 5 — a count line differing by more than the larger of these needs the manager's

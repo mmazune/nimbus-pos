@@ -1,0 +1,72 @@
+T16B part 0, red at the base (1838d639), run #25275 on nimbus_event_t16b_pre, 1 Jan 2027
+Each test, then its failing line (expected / received):
+  ● 0a: the night lets go › Saturday ran late and nobody closed it: Sunday's order, cash and paper stand on Sunday, Saturday's list names what was left
+    Expected: "2026-12-27"
+    Received: "2026-12-26"
+    > 117 |     expect(o.tradingDay).toBe(SUN);
+  ● 0a: the night lets go › seven days on which one person never closes her shift: each day's money is that day's own
+    Expected: "2027-02-01 8000"
+    Received: "2027-02-01 224000"
+    > 179 |     for (let i = 0; i < 7; i++) expect(byDay[i]).toBe(`${days[i]} ${8000 * (i + 1)}`);
+  ● 0b: late cash belongs to its own night's drawer › a late cash sale does not raise what today's drawer should hold; Saturday's drawer paper says so
+    Expected: "64000.00"
+    Received: undefined
+    > 233 |     expect(night.lateCash).toBe('64000.00');
+  ● 0c: a bill a forced close left behind is paid at once › the cashier takes Table 9's 48,000 at once, and it is today's; any other act says who carries it
+    Expected: "CARRY_FIRST"
+    Received: "DAY_CLOSED"
+    > 270 |     expect(more.body.code).toBe('CARRY_FIRST');
+  ● 0d: late entries do their act on that day, in the act that lets them in › a back-dated waste writes its stock on Saturday inside the yes
+    - Expected  - 6
+    + Received  + 1
+    > 326 |     expect(rows.map((r) => [r.amount, r.businessDay])).toEqual([[-300, SAT]]);
+  ● 0d: late entries do their act on that day, in the act that lets them in › a back-dated count writes its difference on Saturday
+    - Expected  - 6
+    + Received  + 1
+    > 346 |     expect(rows.map((r) => [r.amount, r.businessDay])).toEqual([[2300, SAT]]);
+  ● 0d: late entries do their act on that day, in the act that lets them in › a wrong way of paying is not offered as an adjustment; a tip is a new row on that day
+    Expected: 409
+    Received: 201
+    > 355 |     expect(r.status).toBe(409);
+  ● 0d: late entries do their act on that day, in the act that lets them in › a late sale and its new version are one transaction
+    400 {"message":["sale.tillCode must be shorter than or equal to 50 characters","sale.tillCode must be longer than or equal to 1 characters","sale.tillCode must be a string"],"error":"Bad Request",
+    > 32 |   if (!want.includes(r.status)) throw new Error(`${r.status} ${JSON.stringify(r.body)}`);
+  ● 0e: whoever stood beside it does not accept it › the manager who counted a drawer with its cashier does not accept that count
+    Expected: 403
+    Received: 200
+    > 408 |     expect(r.status).toBe(403);
+  ● 0e: whoever stood beside it does not accept it › the second name of a forced close does not sign the day; reopening a signed day needs a second who may open or sign
+    Expected: 403
+    Received: 200
+    > 431 |     expect(r.status).toBe(403);
+  ● 0f: a paper opened and not answered still climbs › the manager opens an urgent incident and does nothing: after the hour it climbs to the owner
+    Expected: "OWNER"
+    Received: "MANAGER"
+    > 479 |     expect(now.toLevel).toBe('OWNER');
+  ● 0g: a PIN › the digits of somebody who left are free again
+    Expected: 200
+    Received: 409
+    > 514 |     expect(r.status).toBe(200);
+  ● 0g: a PIN › somebody who moves away and comes back is found by the PIN she has now
+    - Expected  - 1
+    + Received  + 1
+    > 539 |     expect([now.status, old.status]).toEqual([201, 401]);
+  ● 0g: a PIN › a PIN that could not be carried to a second house is said to the person and her manager
+    Expected: [ObjectContaining {"branchId": "cmycsiofm00stxkg58d7wrrc1"}]
+    Received: undefined
+    > 563 |     expect(r.body.notCarried).toEqual([expect.objectContaining({ branchId: b.B })]);
+  ● 0h: a refund's same day is the house's day › a supervisor on Saturday's night refunds Saturday's bill at 06:00 at once: it is still Saturday
+    Expected: "COMPLETED"
+    Received: "PENDING"
+    > 597 |     expect(refund.status).toBe('COMPLETED');
+  ● 0i: stock stands on the bill's day, and the register reads the stored day › Saturday's last table sent at 05:20, after Sunday opened: its stock leaves on Saturday
+    - Expected  - 1
+    + Received  + 1
+    > 627 |     expect(rows.map((r) => r.businessDay)).toEqual([SAT]);
+
+0j (t16b-part0j): Test suite failed to run: TS2307 Cannot find module '../../../packages/db/demo-venue/moments' (the loader has no rule for the cut-off; T21A-D32)
+
+0d 'one transaction': the first two attempts stopped on the test's own sale (no till code; then a card without its fields, 400). At the base the late sale is written by quickSale in its own transaction and the version after it in another (past-days.service.ts decide, lines 259-291): a failed version leaves the bill written. T16B-D15.
+
+Tests:       16 failed, 16 total
+Snapshots:   0 total

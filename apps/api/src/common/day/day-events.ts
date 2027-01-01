@@ -9,4 +9,6 @@ export interface TillCounted {
   tillId: string;
   byUserId: string;
   reason: string | null;
+  /** T16B parts 0a and 0b: cash of other days in this drawer, and cash rung late for its night. */
+  otherDays?: { lateCash: string; fromOtherDays: { day: string; cash: string }[] };
 }

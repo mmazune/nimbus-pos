@@ -115,20 +115,25 @@ describe('part 6: back-dated entries and adjustments', () => {
     const day = '2026-10-12';
     const x = await venue('T21A past', day);
     await closedDay(x, day, 'P1');
+    // T16B 0d: an entry does its act, so it names what it changes.
+    const rice = await w.prisma.inventoryItem.create({
+      data: { orgId: w.orgId, branchId: x.v.B, name: `Rice T21A ${w.run}`, unit: 'g', stockKind: 'WEIGHT', costPerBase: 0.01 } as any,
+    });
+    const bill = await w.prisma.order.findFirstOrThrow({ where: { branchId: x.v.B, tradingDay: day } });
     at(plus(day, 1), '12:00');
     const sale = await http().post(`/api/days/${day}/backdated`).set(x.v.as(x.manager.token)).send({ reasonCode: 'COUNT_NOT_ENTERED', subjectType: 'Sale' });
     expect([sale.status, sale.body.code]).toEqual([400, 'NEVER_A_SALE']);
     const badReason = await http().post(`/api/days/${day}/backdated`).set(x.v.as(x.manager.token)).send({ reasonCode: 'FORGOT', subjectType: 'StockCount' });
     expect([badReason.status, badReason.body.code]).toEqual([400, 'REASON']);
     const count = ok(
-      await http().post(`/api/days/${day}/backdated`).set(x.v.as(x.manager.token)).send({ reasonCode: 'COUNT_NOT_ENTERED', subjectType: 'StockCount', words: 'The bar count was on paper' }),
+      await http().post(`/api/days/${day}/backdated`).set(x.v.as(x.manager.token)).send({ reasonCode: 'COUNT_NOT_ENTERED', subjectType: 'StockCount', words: 'The bar count was on paper', payload: { lines: [{ inventoryItemId: rice.id, counted: 1000, unit: 'g' }] } }),
       [201],
     ).body;
     const self = await http().post(`/api/days/entries/${count.id}/decide`).set(x.v.as(x.manager.token)).send({ yes: true });
     expect([self.status, self.body.code]).toEqual([403, 'SECOND']);
     ok(await http().post(`/api/days/entries/${count.id}/decide`).set(x.v.as(x.owner.token)).send({ yes: true }), [200]);
     const adj = ok(
-      await http().post(`/api/days/${day}/adjustments`).set(x.v.as(x.accountant.token)).send({ reasonCode: 'TIP_WRONG', subjectType: 'Payment', amount: '2000.00', words: 'Tip keyed as 20,000' }),
+      await http().post(`/api/days/${day}/adjustments`).set(x.v.as(x.accountant.token)).send({ reasonCode: 'TIP_WRONG', subjectType: 'Payment', amount: '2000.00', words: 'Tip keyed as 20,000', payload: { orderId: bill.id } }),
       [201],
     ).body;
     ok(await http().post(`/api/days/entries/${adj.id}/decide`).set(x.v.as(x.manager.token)).send({ yes: true }), [200]);

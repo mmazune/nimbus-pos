@@ -1,0 +1,15 @@
+1. 1a Samuel (on since 17:00) at 05:30: 2027-03-06; Amina (came at 05:30): 2027-03-07
+2. 1b Samuel's shift never closed: 08:59 2027-03-06, 09:01 2027-03-07
+3. 1c a new bill at 02:30 after the close: 409 DAY_CLOSED; the left bill paid: 200, day 2027-03-07
+4. 2a a shift still open from Saturday, tick at 10:00: Saturday is OPEN
+5. 2b shift closed, clock-in left open, tick at 10:00: Saturday is OPEN
+6. 2c nothing left, tick at 10:00: Saturday is CLOSED
+7. 3a Peter (on since 17:00) throws 100 g away at 05:20: 2027-03-06
+8. 3b Judith at 05:20: 2027-03-07
+9. 3c a row with no person: 2027-03-07
+10. 4a Grace at 06:00: COMPLETED
+11. 4b Brian (came 06:05) at 06:05: PENDING
+12. 4c the manager at 18:00: COMPLETED
+13. 5a difference seen: owner -40000.00, manager -40000.00, writer hidden
+14. 5b the auditor opens the sent count: 403; her list: 403 
+15. 5c a waiter with the extra grant opens the count: 404

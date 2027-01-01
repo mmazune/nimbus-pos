@@ -25,6 +25,8 @@ export interface TruthCtx {
   userByKey: Map<string, string>;
   tillCode: string;
   ago: (min: number) => Date;
+  /** T16B 0j: minutes after a moment, never after the load's now. */
+  later: (at: Date, min: number) => Date;
   bump: (k: string, n?: number) => void;
 }
 
@@ -167,7 +169,7 @@ export async function tellTheTruth(tx: Tx, c: TruthCtx) {
             ? {
                 readyAt: ready,
                 readyById: user(l.menuItem?.station === 'BAR' ? 'bartender1' : 'chef1'),
-                ...(paidAt ? { collectedAt: new Date(ready.getTime() + 2 * 60_000), collectedById: o.userId } : {}),
+                ...(paidAt ? { collectedAt: c.later(ready, 2), collectedById: o.userId } : {}),
               }
             : {}),
         },
@@ -251,7 +253,7 @@ export async function tellTheTruth(tx: Tx, c: TruthCtx) {
           quantity: qty,
           price: D(it.price.toString()),
           subtotal: sub,
-          sentAt: new Date(at.getTime() + 3 * 60_000),
+          sentAt: c.later(at, 3),
           createdAt: new Date(at.getTime() + (k + 1) * 1000),
         },
       });
@@ -278,7 +280,7 @@ export async function tellTheTruth(tx: Tx, c: TruthCtx) {
     [[5, 1], [7, 2]],
   ] as [number, number][][]).entries()) {
     const b = await newBill({ minutesAgo: 280 - i * 40, serviceType: 'DINE_IN', lines });
-    const paidAt = new Date(b.at.getTime() + 50 * 60_000);
+    const paidAt = c.later(b.at, 50);
     await tx.payment.create({
       data: {
         ...scope,
@@ -310,7 +312,7 @@ export async function tellTheTruth(tx: Tx, c: TruthCtx) {
     ],
     extra: { takeawayNo: 101, takeawayName: 'Boda Eats 4471' },
   });
-  const handed = new Date(app.at.getTime() + 25 * 60_000);
+  const handed = c.later(app.at, 25);
   await tx.order.update({
     where: { id: app.order.id },
     data: {

@@ -127,8 +127,14 @@ describe('The seed matches rights.ts', () => {
       (k) => !(actual.get(k) ?? []).includes('Manager') && !NOT_ROLE_RIGHTS.includes(k) && !books.has(k),
     );
     expect(missing).toEqual(['pos:hr:compensation:read']);
-    // And none of those is held by the manager either.
-    for (const k of books) expect([k, (actual.get(k) ?? []).includes('Manager')]).toEqual([k, false]);
+    // T16B part 1 (V3-105): the manager holds the books' writing keys too; the owner's yes above
+    // the limit stays the owner's alone.
+    for (const k of books)
+      expect([k, (actual.get(k) ?? []).includes('Manager')]).toEqual([
+        k,
+        (RIGHTS.find((r) => r.key === k)?.holders as string[]).includes('Manager'),
+      ]);
+    expect((actual.get('accounting:journals:approve') ?? []).includes('Manager')).toBe(false);
   });
 
   it('R14 line 2: waiter, cashier and supervisor hold no accounting, finance, procurement or payroll right', () => {

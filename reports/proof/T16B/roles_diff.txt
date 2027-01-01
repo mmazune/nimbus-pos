@@ -1,0 +1,17 @@
+Owner: before 363, after 378; +15 (pos:bar:bottles pos:crates:write pos:delivery:gate pos:dish:accept-cost pos:dish:look pos:dish:rest pos:dish:weigh pos:dish:write pos:kds:first pos:menu:price pos:menu:price:owner pos:menu:price:tonight pos:station:setup pos:station:tonight pos:stock:move); -0
+Manager: before 350, after 373; +23 (accounting:accounts:edit accounting:months:lock accounting:months:reopen accounting:opening:accept accounting:opening:write accounting:years:write pos:accounting:accounts:create pos:accounting:journals:create pos:accounting:journals:reverse pos:bar:bottles pos:crates:write pos:delivery:gate pos:dish:accept-cost pos:dish:look pos:dish:rest pos:dish:weigh pos:dish:write pos:kds:first pos:menu:price pos:menu:price:tonight pos:station:setup pos:station:tonight pos:stock:move); -0
+Accountant: before 140, after 142; +2 (pos:dish:weigh pos:menu:price); -0
+Supervisor: before 136, after 139; +3 (pos:bar:bottles pos:kds:first pos:station:tonight); -0
+Cashier: before 66, after 66; +0; -0
+Waiter: before 46, after 46; +0; -0
+Chef: before 28, after 30; +2 (pos:dish:write pos:stock:move); -0
+Bartender: before 28, after 32; +4 (pos:bar:bottles pos:crates:write pos:dish:write pos:stock:move); -0
+Stock Manager: before 20, after 24; +4 (pos:crates:write pos:delivery:gate pos:dish:weigh pos:stock:move); -0
+Procurement: before 7, after 7; +0; -0
+Event Manager: before 20, after 20; +0; -0
+Host: before 14, after 14; +0; -0
+Runner: before 6, after 6; +0; -0
+Head Chef: before 31, after 37; +6 (pos:dish:look pos:dish:rest pos:dish:write pos:kds:first pos:station:tonight pos:stock:move); -0
+Head Bartender: before 30, after 38; +8 (pos:bar:bottles pos:crates:write pos:dish:look pos:dish:rest pos:dish:write pos:kds:first pos:station:tonight pos:stock:move); -0
+Store Manager: before 21, after 25; +4 (pos:crates:write pos:delivery:gate pos:dish:weigh pos:stock:move); -0
+Auditor: before 6, after 6; +0; -0

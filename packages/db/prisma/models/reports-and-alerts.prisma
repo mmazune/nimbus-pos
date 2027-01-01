@@ -919,6 +919,24 @@ enum StaffAlertKind {
     DAYS_NOT_SIGNED
     /// T21A part 5 and 4: a follow-up passed its date.
     FOLLOW_UP_LATE
+    /// T16B part 0g: a PIN could not be carried to a branch (the digits are somebody's there).
+    PIN_NOT_CARRIED
+    /// T16B part 1: the owner ticked a right over a wall; told to whoever it touches.
+    RIGHT_OVER_WALL
+    /// T16B part 3: a dish's life.
+    DISH_TO_LOOK
+    DISH_SENT_BACK
+    DISH_TO_WEIGH
+    DISH_TO_PRICE
+    PRICE_WAITS_FOR_OWNER
+    RECIPE_COST_CHANGED
+    /// T16B parts 2 and 4: stations and tickets.
+    STATION_CLOSED
+    LAST_ORDERS
+    DISH_FINISHED
+    TICKET_FIRST
+    /// T16B part 5: two names needed (waste over the limit, goods nobody ordered).
+    STOCK_SECOND_NAME
 }
 
 enum StaffAlertState {

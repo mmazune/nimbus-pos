@@ -275,10 +275,40 @@ export class QuickPinService {
       }),
     ]);
     // T21A part 1: the PIN, just checked, is found from now on at every branch they work at.
-    await this.prisma.$transaction(async (tx) => {
+    // T16B part 0g: a branch where the digits are somebody else's is said to the person (in
+    // this answer) and to that branch's manager (an alert); never whose.
+    const notCarried = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('pins'))`;
-      await carryPin(tx, this.derive, user.id, pin);
+      return carryPin(tx, this.derive, user.id, pin);
     });
+    for (const b of notCarried) {
+      const at = await this.prisma.branch.findUnique({
+        where: { id: b },
+        select: { id: true, organizationId: true, name: true },
+      });
+      if (!at) continue;
+      await this.prisma.$executeRaw`
+        INSERT INTO "staff_alerts" ("id","org_id","branch_id","kind","subject_type","subject_id",
+                                    "state","summary","payload","raised_at")
+        VALUES (${`cpin${Date.now().toString(36)}${b.slice(-6)}${user.id.slice(-6)}`},
+                ${at.organizationId}, ${at.id}, 'PIN_NOT_CARRIED'::"StaffAlertKind", 'User',
+                ${user.id}, 'OPEN',
+                ${`${user.displayName ?? user.firstName ?? 'Somebody'} needs a new PIN here: theirs is taken in this house`},
+                ${JSON.stringify({ userId: user.id })}::jsonb, (now() AT TIME ZONE 'UTC'))
+        ON CONFLICT ("branch_id","kind","subject_type","subject_id") WHERE "state" = 'OPEN'
+        DO NOTHING`;
+    }
+    if (notCarried.length) {
+      const names = await this.prisma.branch.findMany({
+        where: { id: { in: notCarried } },
+        select: { id: true, name: true },
+      });
+      (result as Record<string, unknown>).notCarried = names.map((n) => ({
+        branchId: n.id,
+        branchName: n.name,
+        words: `Your PIN is somebody else's at ${n.name}: set a new one there`,
+      }));
+    }
 
     await this.audit.log({
       actorUserId: user.id,

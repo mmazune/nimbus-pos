@@ -24,6 +24,7 @@ export type LeftKind =
   | 'ASK_WAITING'
   | 'ACTED_ALONE'
   | 'ON_SHIFT'
+  | 'ON_THE_CLOCK'
   | 'PAPER_NOT_IN'
   | 'PAPER_NOT_CHECKED'
   | 'HOUSE_NOT_READ';
@@ -82,7 +83,7 @@ export async function whatIsLeft(
   const cut = later?.openedAt ?? null;
   const before = cut ? { createdAt: { lt: cut } } : {};
 
-  const [bills, tills, pending, intents, goods, asks, alone, shifts] = await Promise.all([
+  const [bills, tills, pending, intents, goods, asks, alone, shifts, clocks] = await Promise.all([
     db.order.findMany({
       where: {
         branchId: B,
@@ -151,9 +152,21 @@ export async function whatIsLeft(
       where: { branchId: B, status: 'OPEN', ...(cut ? { openedAt: { lt: cut } } : {}) },
       orderBy: { openedAt: 'asc' },
     }),
+    // T16B part 0a: somebody still clocked in from that night (to see; it never holds the day).
+    db.attendanceRecord.findMany({
+      where: {
+        branchId: B,
+        clockInAt: { not: null, ...(cut ? { lt: cut } : {}) },
+        clockOutAt: null,
+        ...(w.day ? { OR: [{ businessDay: w.day }, { businessDay: null }] } : {}),
+      },
+      select: { id: true, userId: true, clockInAt: true },
+      orderBy: { clockInAt: 'asc' },
+    }),
   ]);
 
   const ids = new Set<string>();
+  for (const c of clocks) if (c.userId) ids.add(c.userId);
   for (const b of bills) ids.add(b.userId);
   for (const t of tills) ids.add(t.operatorUserId);
   for (const r of [...asks, ...alone]) ids.add(r.requestedById);
@@ -294,6 +307,19 @@ export async function whatIsLeft(
       page: `/supervisor/team?person=${s.openedById}`,
       waysOut: ['POST /api/shifts/:id/close'],
       since: s.openedAt.toISOString(),
+    });
+  }
+  for (const c of clocks) {
+    out.push({
+      kind: 'ON_THE_CLOCK',
+      blocks: false,
+      subjectType: 'AttendanceRecord',
+      subjectId: c.id,
+      summary: 'Still clocked in',
+      ...P(c.userId),
+      page: `/supervisor/team?person=${c.userId ?? ''}`,
+      waysOut: ['POST /api/hr/attendance/clock'],
+      since: (c.clockInAt as Date).toISOString(),
     });
   }
 

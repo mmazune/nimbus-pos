@@ -13,6 +13,7 @@ import {
 } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../common/prisma';
+import { clock } from '../../common/clock';
 import { AuditService } from '../../common/audit';
 import { allocateOrderNumber } from '../orders/order-number';
 import { recalcBill } from '../../common/money/bill-store';
@@ -103,7 +104,13 @@ export class QuickSaleService {
     meta: RequestMeta,
     // T21A part 6: a late entry let in by its second person lands on the closed day it was rung
     // on (`lateInto`), or, for a signed day, today, pointing back. Only PastDaysService sets it.
-    late?: { lateInto: string | null; pointsBackTo: string; lateEntryId: string },
+    late?: {
+      lateInto: string | null;
+      pointsBackTo: string;
+      lateEntryId: string;
+      /** T16B 0d: what the yes writes beside the sale, in the same transaction. */
+      inSameTx?: (tx: Prisma.TransactionClient, orderId: string) => Promise<unknown>;
+    },
   ) {
     // The DTO transform already normalises the till code; this keeps direct callers honest too.
     const dto: QuickSaleDto = { ...rawDto, tillCode: normalizeTillCode(rawDto.tillCode) };
@@ -120,7 +127,11 @@ export class QuickSaleService {
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try {
         const saved = await this.prisma.$transaction(
-          (tx) => this.write(tx, userId, ctx, dto, plan, late),
+          async (tx) => {
+            const w = await this.write(tx, userId, ctx, dto, plan, late);
+            if (late?.inSameTx) await late.inSameTx(tx, w.orderId);
+            return w;
+          },
           { timeout: 15000, maxWait: 5000 },
         );
         // Read back after the commit, outside the branch lock: the items and their names are
@@ -372,7 +383,13 @@ export class QuickSaleService {
     ctx: BranchContext,
     dto: QuickSaleDto,
     plan: Plan,
-    late?: { lateInto: string | null; pointsBackTo: string; lateEntryId: string },
+    late?: {
+      lateInto: string | null;
+      pointsBackTo: string;
+      lateEntryId: string;
+      /** T16B 0d: what the yes writes beside the sale, in the same transaction. */
+      inSameTx?: (tx: Prisma.TransactionClient, orderId: string) => Promise<unknown>;
+    },
   ) {
     // T21A part 2: the day the sale belongs to, from the one function; a late entry's own day.
     let day: { day: string };
@@ -468,6 +485,8 @@ export class QuickSaleService {
         externalTransactionId: p.externalTransactionId,
         payerPhone: p.payerPhone,
         enteredById: userId,
+        // T16B 0b (as T21A-D23 for the till): the house clock, which the test clock moves too.
+        createdAt: clock.now(),
       },
     });
     return { orderId: order.id, payment };

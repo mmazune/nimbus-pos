@@ -45,6 +45,8 @@ export interface GiveDto {
   mayPassOn?: boolean;
   /** RS17: the owner alone, with nobody else who could be the second person. */
   ownerAlone?: boolean;
+  /** T16B part 1 (V3-104): the owner has read what a right over a wall opens. */
+  sure?: boolean;
 }
 
 /** Two duties that must be kept apart (RS17, B-RGT-011): named before the save. */
@@ -186,7 +188,13 @@ export class GrantsService implements OnModuleInit {
     userId: string,
     dto: GiveDto,
     at = clock.now(),
-  ): Promise<{ giver: RightsAnswer; receiver: RightsAnswer; until: Date | null; from: Date }> {
+  ): Promise<{
+    giver: RightsAnswer;
+    receiver: RightsAnswer;
+    until: Date | null;
+    from: Date;
+    overWall: { code: string; message: string } | null;
+  }> {
     const key = dto.key;
     // A right with a row (rights.ts: the seed and the migrations make one per key that has one).
     const right = await (db as Tx).permission.findUnique({
@@ -198,11 +206,6 @@ export class GrantsService implements OnModuleInit {
       throw new Refused('NOT_GIVEN', 'Nobody at a venue can hold this right');
     if (giverId === userId)
       throw new Refused('TO_ONESELF', 'Nobody gives a right to themselves (RS15)');
-    if (isClass(key, 'owner'))
-      throw new Refused(
-        'OWNER_ONLY',
-        "This is one of the owner's own acts: it cannot be given (RS10)",
-      );
     if (!dto.why?.trim()) throw new BadRequestException({ code: 'WHY', message: 'Say why' });
     const [giver, receiver] = await Promise.all([
       rightsHere(db, giverId, ctx, { at }),
@@ -210,6 +213,19 @@ export class GrantsService implements OnModuleInit {
     ]);
     const gl = bestLevel(giver.jobRoles);
     const rl = bestLevel(receiver.jobRoles);
+    // T16B part 1 (V3-104): the owner gives any right to anybody below her. A wall (RS7, pay to a
+    // manager or below the owner, an owner's act) is not a refusal for her: the answer says what
+    // it opens and waits for `sure`. Below the owner every wall stays a refusal, as T19 built it.
+    let overWall: { code: string; message: string } | null = null;
+    const wall = (code: string, message: string) => {
+      if (gl === 0 && dto.effect !== 'REMOVE') {
+        overWall = overWall ?? { code, message };
+        return;
+      }
+      throw new Refused(code, message);
+    };
+    if (isClass(key, 'owner'))
+      wall('OWNER_ONLY', "This is one of the owner's own acts: it cannot be given (RS10)");
     if (!(gl < rl))
       throw new Refused('LEVEL', 'You give rights only to people below your own level (RS12)');
     const from = dto.fromAt ? new Date(dto.fromAt) : at;
@@ -271,24 +287,57 @@ export class GrantsService implements OnModuleInit {
       const walled =
         receiver.jobRoles.length > 0 && receiver.jobRoles.every((r) => WALLED.includes(r));
       if (walled && (isClass(key, 'buying') || isClass(key, 'ledger')))
-        throw new Refused(
+        wall(
           'RS7_WALL',
           'Waiters, cashiers and supervisors never hold buying, supplier, invoice or ledger rights (RS7)',
         );
       // R14: pay never to a manager, never below the owner.
       if (isClass(key, 'pay') && receiver.jobRoles.includes('MANAGER'))
-        throw new Refused('PAY_TO_MANAGER', 'A manager never holds pay (R14)');
-      if (isClass(key, 'pay') && rl > 0)
-        throw new Refused('PAY_BELOW_OWNER', 'Pay is never given below the owner (R14)');
+        wall('PAY_TO_MANAGER', 'A manager never holds pay (R14)');
+      else if (isClass(key, 'pay') && rl > 0)
+        wall('PAY_BELOW_OWNER', 'Pay is never given below the owner (R14)');
       if (dto.mayPassOn && gl !== 0)
         throw new Refused('PASS_ON_OWNER', 'Only the owner marks a right to be passed on (RS16)');
+      // What the owner gives over a wall is never passed on: the wall stays for everybody else.
+      if (overWall && dto.mayPassOn)
+        throw new Refused('PASS_ON_WALL', 'A right given over a wall is not passed on (V3-104)');
     } else {
       // A removal: the giver must hold the right too, so nobody strips what they could not give.
       if (!giver.permissions.includes(key))
         throw new Refused('NOT_HELD', 'You can only take away a right you hold here today');
       await this.assertNotLastOwner(db, ctx, userId, key);
     }
-    return { giver, receiver, until, from };
+    return { giver, receiver, until, from, overWall };
+  }
+
+  /** T16B part 1: the one sentence the owner reads before a right goes over a wall. */
+  async wallSentence(
+    ctx: Ctx,
+    key: string,
+    people: { userId?: string; roleName?: string; count: number },
+    wall: { code: string; message: string },
+  ) {
+    const p = await this.prisma.permission.findUnique({
+      where: { action: key },
+      select: { description: true },
+    });
+    const opens = (p?.description ?? key).split(' — ')[0];
+    const who = people.userId
+      ? (
+          await this.prisma.user.findUnique({
+            where: { id: people.userId },
+            select: { firstName: true, displayName: true },
+          })
+        )?.firstName ?? 'this person'
+      : `everybody who is ${people.roleName ?? 'in this role'}`;
+    const n = people.count === 1 ? '1 person' : `${people.count} people`;
+    return {
+      code: 'SURE',
+      wall: wall.code,
+      opens,
+      people: people.count,
+      message: `Over a wall (${wall.message}): this lets ${who} ${opens.charAt(0).toLowerCase()}${opens.slice(1)} — ${n}. Send sure: true to give it.`,
+    };
   }
 
   /** Gives an extra or a removal. Sensitive ones wait for a second person (RS17). */
@@ -301,8 +350,16 @@ export class GrantsService implements OnModuleInit {
       await this.refused(ctx, giverId, userId, dto, e);
       throw e;
     }
+    // T16B part 1 (V3-104): over a wall the owner reads one sentence first and answers `sure`.
+    const overWall = checked.overWall;
+    if (overWall && !dto.sure) {
+      throw new ConflictException(
+        await this.wallSentence(ctx, dto.key, { userId, count: 1 }, overWall),
+      );
+    }
     const clash = dto.effect === 'REMOVE' ? [] : await this.clashes(ctx, userId, [dto.key]);
-    const second = dto.effect !== 'REMOVE' && needsSecondPerson(dto.key);
+    // Over a wall it is the owner's own act, written with her name: no second person waits.
+    const second = dto.effect !== 'REMOVE' && needsSecondPerson(dto.key) && !overWall;
     const gl = bestLevel(checked.giver.jobRoles);
     const alone = second && gl === 0 && !!dto.ownerAlone;
     if (alone && (await this.secondPeople(ctx, giverId, userId)).length > 0)
@@ -344,11 +401,43 @@ export class GrantsService implements OnModuleInit {
         what: second && !alone ? 'GRANT_WAITING' : 'GRANT_GIVEN',
         actorId: giverId,
         forUserId: userId,
-        after: { ...this.shape(g), clashes: clash, ownerActedAlone: alone || undefined },
+        after: {
+          ...this.shape(g),
+          clashes: clash,
+          ownerActedAlone: alone || undefined,
+          overWall: overWall ? (overWall as { code: string }).code : undefined,
+        },
         why: g.why,
       });
+      if (overWall) {
+        // Told to whoever it touches: the person, and the managers and owners of the house.
+        await tx.$executeRaw`
+          INSERT INTO "staff_alerts" ("id","org_id","branch_id","kind","subject_type","subject_id",
+                                      "state","summary","payload","raised_at")
+          VALUES (${`cwall${g.id}`}, ${ctx.organizationId}, ${ctx.branchId},
+                  'RIGHT_OVER_WALL'::"StaffAlertKind", 'PersonGrant', ${g.id}, 'OPEN',
+                  ${`The owner gave ${dto.key} over a wall (${(overWall as { code: string }).code})`},
+                  ${JSON.stringify({ userId, key: dto.key, wall: (overWall as { code: string }).code })}::jsonb,
+                  (now() AT TIME ZONE 'UTC'))
+          ON CONFLICT DO NOTHING`;
+      }
       return tx.personGrant.findUniqueOrThrow({ where: { id: g.id } });
     });
+    if (overWall) {
+      await this.audit.log({
+        actorUserId: giverId,
+        action: 'RIGHT_GIVEN_OVER_WALL',
+        entityType: 'PersonGrant',
+        entityId: g.id,
+        metadata: {
+          orgId: ctx.organizationId,
+          branchId: ctx.branchId,
+          key: g.key,
+          userId,
+          wall: (overWall as { code: string }).code,
+        },
+      });
+    }
     if (alone) {
       await this.audit.log({
         actorUserId: giverId,

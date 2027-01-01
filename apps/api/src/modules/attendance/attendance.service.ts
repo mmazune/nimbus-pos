@@ -6,6 +6,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma';
+import { clock } from '../../common/clock';
 import { COLLEAGUE_EMPLOYEE_SELECT, SAFE_USER_SELECT } from '../../common/projection/people';
 import { AuditService } from '../../common/audit';
 import {
@@ -58,7 +59,7 @@ export class AttendanceService {
       throw new ForbiddenException('Current user can only clock their own linked employee profile');
     }
 
-    const today = new Date();
+    const today = clock.now(); // T16B 0a: the house clock (a test moves it too)
     today.setHours(0, 0, 0, 0);
 
     // Check if record exists for today
@@ -76,7 +77,7 @@ export class AttendanceService {
       if (existing.clockOutAt) {
         throw new ConflictException(`Employee "${dto.employeeId}" already clocked out for today`);
       }
-      const now = new Date();
+      const now = clock.now();
       const record = await this.prisma.attendanceRecord.update({
         where: { id: existing.id },
         data: {
@@ -107,7 +108,7 @@ export class AttendanceService {
       orderBy: { branchId: 'desc' }, // prefer branch-specific
     });
 
-    const now = new Date();
+    const now = clock.now();
     let lateMinutes = 0;
     let status: 'CLOCKED_IN' | 'LATE' = 'CLOCKED_IN';
 

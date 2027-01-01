@@ -1,0 +1,8 @@
+.at | 1 | ['/api/floor/state']
+.cursor | 1 | ['/api/menu/availability']
+.data[].elapsedSeconds | 6 | ['/api/kds/queue', '/api/kds/queue?pageSize=200', '/api/kds/queue?station=BAR']
+.data[].remainingSecondsToAmber | 4 | ['/api/kds/queue', '/api/kds/queue?pageSize=200', '/api/kds/queue?station=BAR']
+.data[].remainingSecondsToRed | 5 | ['/api/kds/queue', '/api/kds/queue?pageSize=200', '/api/kds/queue?station=BAR']
+.data[].urgencyState | 5 | ['/api/kds/queue', '/api/kds/queue?pageSize=200', '/api/kds/queue?station=BAR']
+.tables[].counts.late | 1 | ['/api/floor/state']
+.tables[].state | 1 | ['/api/floor/state']

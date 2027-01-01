@@ -34,6 +34,10 @@ const { PrismaClient, Prisma } = require('@prisma/client') as typeof import('@pr
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { tellTheTruth } = require('./truth') as typeof import('./truth');
 import * as crypto from 'node:crypto';
+import { demoMoment, laterBy } from './moments';
+
+/** The oldest moment of the demo evening, in minutes back (a shift opened 330 minutes ago). */
+const DEMO_SPAN_MINUTES = 330;
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient({ datasources: { db: { url } } });
@@ -129,7 +133,10 @@ async function main() {
   }
 
   const now = Date.now();
-  const ago = (min: number) => new Date(now - min * 60_000);
+  // T16B part 0j (T21A-D32): never before today's cut-off (the house's 05:00; the loader sets no
+  // other hour), the evening pressed into the time since it when loaded just after it.
+  const ago = (min: number) => demoMoment(now, min, 5, DEMO_SPAN_MINUTES);
+  const later = (at: Date, min: number) => laterBy(at, min, now);
   const items = flatItems(data.menu);
   const counts: Record<string, number> = {};
   const bump = (k: string, n = 1) => (counts[k] = (counts[k] ?? 0) + n);
@@ -500,7 +507,7 @@ async function main() {
           },
         });
         if (plan.booking) orderByBooking.set(plan.booking, order.id);
-        const sentAt = status === 'NEW' ? null : new Date(createdAt.getTime() + 4 * 60_000);
+        const sentAt = status === 'NEW' ? null : later(createdAt, 4);
         let subtotal = D(0);
         const sentLineIds: { id: string; station: string }[] = [];
         const writeLines = async (lines: LineRow[], sent: Date | null, offsetMin: number) => {
@@ -547,7 +554,7 @@ async function main() {
                     ? lineSubtotal.sub(cu.mul(qty)).div(lineSubtotal).mul(100).toDecimalPlaces(2)
                     : null,
                 sentAt: sent,
-                createdAt: new Date(createdAt.getTime() + offsetMin * 60_000),
+                createdAt: later(createdAt, offsetMin),
               },
             });
             subtotal = subtotal.add(lineSubtotal);
@@ -573,7 +580,7 @@ async function main() {
               station,
               status: ticketStatus as never,
               startedAt: sentAt!,
-              readyAt: ticketStatus === 'READY' ? new Date(sentAt!.getTime() + 14 * 60_000) : null,
+              readyAt: ticketStatus === 'READY' ? later(sentAt!, 14) : null,
               createdAt: sentAt!,
               items: { create: ids.map((orderItemId) => ({ orderItemId })) },
             },
@@ -776,6 +783,7 @@ async function main() {
         userByKey,
         tillCode: till.code,
         ago,
+        later,
         bump,
       });
     },
