@@ -17,11 +17,12 @@ Model: Opus 5.5 (claude-opus-5-5). Folder `~/Code/nimbus-t16b`, branch `t16b/men
 | 4 The ticket says what the cook needs | done (`part4_seen.txt`) | 3c8e8184 |
 | 5 Stock that tells the truth | done (`part5_seen.txt`, `done7_saturday.md`) | 3c8e8184 |
 | 6 Connections | done: 135 rows, 47 built, 41 were there, 47 left | 930a5653 |
+| Checks | API e2e both orders 0 failed (1910 of 1922, 12 skipped, each); browser 135 of 137 on the final demo, 137 of 137 with nothing tracked (D30, D31); api-unit 1303; verify:web green | see git log |
 | Report | `reports/T16B_REPORT.md` | see git log |
 
 ## Decisions taken
 
-D1 to D10 in `reports/T16B_READ_BACK.md`; D3b and D11 to D29 in `reports/T16B_REPORT.md` ("Decisions taken").
+D1 to D10 in `reports/T16B_READ_BACK.md`; D3b and D11 to D31 in `reports/T16B_REPORT.md` ("Decisions taken").
 
 ## Left out, and why
 

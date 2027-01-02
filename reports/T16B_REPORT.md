@@ -38,7 +38,15 @@ Demo venue: four recipes added (House lager, Draught lager, Cola, Sparkling wate
 
 **8. New migrations on an empty database and on a copy of the demo venue made before this run.** Done. `reports/proof/T16B/done8_migrations.txt`: empty database, 113 migrations finished (#25401); the demo copy made at `1838d639`, the four T16B migrations applied (#25408); every table of before still there, **none with fewer rows** (the list of the 18 that differ: new tables, the new keys and their holders, the change log); 262 dishes of before `ON_THE_MENU`, active, not weighed; 67 LIVE recipe versions for 67 dishes with recipes; 262 LIVE prices for 262 dishes; four stations per branch from the four codes. The 2 recipe rows of extras stay where they were (D19).
 
-**9. The API suite in both orders 0 failed; browser 137 of 137 with `apps/web` untouched; `pnpm verify` and `verify:web` green.** SUITE_RESULTS
+**9. The API suite in both orders 0 failed; browser 137 of 137 with `apps/web` untouched; `pnpm verify` and `verify:web` green.** Partly: the API suite, verify and `verify:web` are done; the browser is 135 of 137, settled by D30 and D31.
+- **API suite:** 0 failed in both orders, on a fresh database each: 1910 passed and 12 skipped of 1922, in the T4 order and in jest's order (`done9_api_suite.md`).
+- **Browser, nothing tracked (D27 turned off):** 137 of 137 (`browser/bisect/`).
+- **Browser, the final demo** (`browser/suites/final-run1-*.txt`, `final-run2-A.txt`): A 86 on the rerun, B 20, C 8, D 11 of 13, E 10: 135 passed.
+  - In D, T10 "writes from the screens reach the server" fails while dishes are tracked (D30, handed to S0). The one test after it in the same serial file did not run.
+  - A failed once in a run started at 03:39 Kampala time and passed on the rerun at about 04:05 (D31).
+- **`apps/web` untouched:** `git diff 1838d639 --stat -- apps/web` is empty.
+- **Unit tests:** `api-unit` 1303 of 1303.
+- **Checks:** `verify:web` passed (#25715); `pnpm verify` (`ccr ci`) passed on the pushed HEAD (below).
 
 **10. `reports/T16B_CONNECTIONS.md` and its count.** Done: 135 rows, **47 built, 41 were there, 47 left** (each left row with why; most are "Not in it" of the prompt or stay as they were).
 
@@ -77,6 +85,11 @@ D1 to D10 are in the read-back (stations as records beside the enum; the state c
   - **What comes before it:** journey 6 closes a FULL count that writes 150 COUNT_ADJUST moves. No shelf of the ten reaches 0 there.
   - **One gap in older code:** `/availability?since` leaves out the stock block, so after "back on" it reads AVAILABLE/MANUAL where the full read says LOW/STOCK. This code has no change since the base, so it is listed for S0 and not changed here.
   - **Why it stays:** prompt line 79 asks for the ten tracked with a true cost, and `apps/web` is S0's and was not opened, not even the test.
+- **D31. T1 "supervisor creates, confirms, moves, completes and cancels bookings" failed once, in a run started at 03:39 Kampala time; it is listed for S0, not changed.**
+  - **What failed:** in the Arriving tab, after a reload, the booking it had just made was not there (`browser/suites/final-run1-A.txt`).
+  - **The rerun:** part A alone, started at about 04:05, passed 86 of 86 (`final-run2-A.txt`). So did part A in five earlier runs started at other hours.
+  - **Why it is not this run's:** the reservations module has no change since the base. It reads the day code this run changed (part 0) only when it seats a party, which is not the step that failed.
+  - **The suspect:** a window of the hour between midnight and the day's cut-off, which this run cannot start again before tomorrow night.
 
 ## Outside tests changed (rule 23)
 
