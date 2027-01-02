@@ -1,4 +1,4 @@
-# S0 Done-when 7: Back, 2027-01-01T21:35:49.846Z, http://localhost:4300
+# S0 Done-when 7: Back, 2027-01-01T23:10:57.161Z, http://localhost:4300
 
 ## manager1 at 1280 x 800, from /manager/overview
 in 1: /manager/overview, too short to scroll; press /manager/operations/floor

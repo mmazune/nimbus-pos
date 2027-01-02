@@ -1,5 +1,5 @@
 S0 weight (final): the waiter's first page, /waiter/floor, cold cache, 390x844, slow 4G (150 ms, 1.6 Mbit/s) and CPU x4
 landed /waiter/floor
-app files: 25 responses, 305937 bytes over the wire
+app files: 25 responses, 305989 bytes over the wire
 API answers: 317952 bytes
-until the network was still: 4487 ms
+until the network was still: 4493 ms

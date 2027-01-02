@@ -39,6 +39,20 @@ function walk(dir, out = []) {
 }
 
 const isFile = (p) => existsSync(p) && statSync(p).isFile();
+
+// `modularizeImports` in next.config.mjs rewrites a named import from a package to one of our files
+// (S0 part 9: `@phosphor-icons/react` → `@/lib/phosphor-lite/<Name>`). Such a file is reached when a
+// name is imported from the package. Read from the config's text: package → transform.
+const REWRITES = new Map();
+{
+  const cfg = join(WEB, 'next.config.mjs');
+  const text = isFile(cfg) ? readFileSync(cfg, 'utf8') : '';
+  const block = text.match(/modularizeImports\s*:\s*\{([\s\S]*?)\n\s*\},?\n\s*\}/);
+  const re = /["']([^"']+)["']\s*:\s*\{\s*transform\s*:\s*["']([^"']+)["']/g;
+  let m;
+  while (block && (m = re.exec(block[1]))) REWRITES.set(m[1], m[2]);
+}
+
 function resolveFile(base) {
   if (isFile(base)) return base;
   for (const e of EXT) if (isFile(base + e)) return base + e;
@@ -124,6 +138,15 @@ function reach(starts) {
   const asked = new Map(); // file → Set of names already followed, or ALL
   const stack = starts.map((f) => [f, ALL]);
   const go = (from, spec, names) => {
+    const rewrite = REWRITES.get(spec);
+    if (rewrite && names !== ALL) {
+      // each name to its own file; a name with no file is a type (erased before the rewrite)
+      for (const n of names) {
+        const t = target(from, rewrite.replace('{{member}}', n));
+        if (t && t.startsWith(SRC + '/')) stack.push([t, ALL]);
+      }
+      return;
+    }
     const t = target(from, spec);
     if (t) {
       if (t.startsWith(SRC + '/')) stack.push([t, names]);

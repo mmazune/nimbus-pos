@@ -103,3 +103,33 @@ test('red when there is nothing to walk', () => {
   const r = run(tree({ 'src/lib/x.ts': 'export default 1;\n' }));
   assert.equal(r.status, 1);
 });
+
+// S0 part 9: next.config.mjs `modularizeImports` sends a named import from a package to one of our files.
+const CONFIG = 'const c = {\n  modularizeImports: {\n    "icons-pkg": {\n      transform: "@/lib/icons/{{member}}",\n      skipDefaultConversion: true,\n    },\n  },\n};\nexport default c;\n';
+
+test('a file named by a modularizeImports rewrite is reached through the name imported from the package', () => {
+  const r = run(
+    tree({
+      ...GOOD,
+      'next.config.mjs': CONFIG,
+      'src/pages/c.tsx': "import { Bell, type IconWeight } from 'icons-pkg';\nexport default Bell;\n",
+      'src/lib/icons/Bell.ts': 'export const Bell = 1;\n',
+    }),
+  );
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /0 unreachable/);
+});
+
+test('red on a rewritten file whose name nobody imports from the package', () => {
+  const r = run(
+    tree({
+      ...GOOD,
+      'next.config.mjs': CONFIG,
+      'src/pages/c.tsx': "import { Bell } from 'icons-pkg';\nexport default Bell;\n",
+      'src/lib/icons/Bell.ts': 'export const Bell = 1;\n',
+      'src/lib/icons/Gear.ts': 'export const Gear = 2;\n',
+    }),
+  );
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /UNREACHABLE src\/lib\/icons\/Gear\.ts/);
+});

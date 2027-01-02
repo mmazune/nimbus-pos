@@ -1,4 +1,4 @@
-# S0 Done-when 1: the real case on the gallery, 2027-01-01T20:00:33.878Z
+# S0 Done-when 1: the real case on the gallery, 2027-01-02T00:19:50.197Z
 # http://localhost:4390, 53 frames x 5 sizes x 3 sizes of letters
 
 ok    frame-waiter-phone at 360x780, letters s: 24 lines read, cut 0, on text 0, sideways 0
