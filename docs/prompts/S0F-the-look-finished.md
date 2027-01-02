@@ -27,7 +27,7 @@ The real case. Esther opens her laptop at 20:12: one sentence says how the night
 
 - **D30 is a fault in the app, older than T16B.** `MenuItemScreen.tsx` shows "Mark sold out" before `/api/menu/workspace` has answered. Press it then, and the refresh after the save joins the old question that is still on its way: the old answer comes in and stays until the next refresh. With that answer held back two seconds the button changed after 33.2 seconds; without, after 1.1. The save itself was right each time. Dishes that are tracked make the answer slower, so T16B's demo showed it. `useBoWrite` in `lib/backoffice/api.ts` is behind every save of the office.
 - **D31 is a fault in the test.** `e2e/t1/reservations.spec.ts` books one guest 90 minutes ahead and one 120 minutes ahead. Between 03:00 and 03:30 in Kampala the first falls before 05:00 and the second after it, so the second is rightly on the next day's list.
-- `frame-manager-laptop` opens as the title "Today", two pills, one button "Details" and a list of tables. The drawing has the sentence, the chart card and "Needs you".
+- `frame-manager-laptop` opens as the title "Today", two pills, one button "Details" and a list of tables. The drawing has the sentence, the chart card and "Needs you". Its bar reads Today, Floor, Stock, Reports, More; the gallery's reads Approvals where the drawing has Stock. The drawing's sentence stands on the light ground, not in the navy bar.
 - S0's fixes after the third review were never marked by a fresh reader.
 
 ## Parts
