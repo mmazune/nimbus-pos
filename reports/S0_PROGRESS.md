@@ -20,13 +20,14 @@ Folder `~/Code/nimbus-s0`, branch `s0/kit`, cut from `rebuild/main` at `1838d639
 | 7 The gallery against the drawing | 18 pairs measured; differences listed with reasons in the report | this part | `proof/S0/drawing-vs-kit-*.tsv` |
 | Keys and a screen reader (Done-when 8) | done: 1,958 controls, 0 faults | this part | `proof/S0/keys-first.txt` |
 | After on ecee84b8: role matrix, plain folder, weight, Back walk | done: 2,074 rows, 17 differ (all /kit); 27 checks, 0 failures; 305,966 bytes (before 306,763); 20 steps, 0 out of place | d881796a, 05ec596f, ecee84b8 | `proof/S0/matrix-after-*.tsv`, `plain-open.txt`, `weight-final.txt`, `back-walk-after.txt` |
-| After: browser suites | running (02:11) | | `proof/S0/after/` |
+| After: browser suites | done on 1f2bc6ef: 137 passed, 0 failed, 12 skipped (baseline 136, 1, 12); two faults found on the way and mended | 0c2fda9e, 1f2bc6ef | `proof/S0/after/suites/` |
+| verify, verify:web | green on b04b7cfc (ccr ci, 5 steps; loadmaster web-verify 25704) | b04b7cfc | `ccr ci` |
 | 8 Today's screens on the new tokens (17 roles, phone and laptop) | done: 95 pages, 190 pictures, six fresh reviewers; colour faults mended, layout carried (S0-D32) | fd508430, ecee84b8, 069f1471 | report, part 8 |
 | Fresh review 1 (Done-when 11) | given: 4 out of 10, 38 faults; each closed or decided | this part | `S0_REVIEW_1.md` |
 | Fresh reviews 2 and 3 | given: 5 and 5 out of 10; faults closed or decided; three rounds is the cap | 9433f3d6 to c5cbc96d | `S0_REVIEW_2.md`, `S0_REVIEW_3.md` |
 
 ## Next
-The browser suites on ecee84b8; then the qa file, `ccr ci --full`, the push of s0/kit, the report's closing block.
+Done: the report is written; the qa file, `ccr ci` on the report commit and the push of s0/kit close the run.
 
 ## Decisions taken
 S0-D1 to S0-D9 are in the read-back; S0-D10 onward are in `reports/S0_REPORT.md`.
