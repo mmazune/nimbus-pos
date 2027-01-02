@@ -925,3 +925,36 @@ Read by the planner, not run: the day function, the close, the one list, late en
 | G9-34 | Stock stands on "the newest open day": once somebody opens Sunday at 05:10, what Saturday's last table eats leaves the shelf on Sunday, while its sale is Saturday's. The register reads stock by the clock all the same | migration `t21a_day_stamps`; `measures.service.ts` | T16B part 0i |
 | G9-35 | The voids browser test fails from 05:00 to 09:40 (T21A-D32) | `packages/db/demo-venue/load.ts` | T16B part 0j |
 | G9-36 | A second count after a send-back stays on the paper; the drawer keeps its first figure. L2 must post from the accepted paper | `handed-in.service.ts`, `answer` | L2 |
+
+### Found by reading and running T16B (2 Jan 2027, `d21d2619`, with S0 merged beside it)
+
+Read by the planner and run on a copy where both branches stand together. "Shown" means it happened on a running server; "read" means it was only read in the code. What held: the rights over walls, the four migrations, the repairs of T21A, stock from the station's own store.
+
+| No. | What | Where in the code | Seen | Run |
+|---|---|---|---|---|
+| G9-37 | **A price of another house can be changed.** An `optionId` of another branch, or of another company, is taken: 201, and its 2,000 became 99,000 | `dishes.service.ts`, `setPrice` checks the serving, not the choice | Shown | L2 part 0a |
+| G9-38 | **A busy close can fail.** The close holds the day's lock, then asks for the closing hour outside its own transaction. When sales that wait for the lock hold every connection it gets none, answers 500 after 10 seconds, and the day stays open. Failed with 5 and with 9 connections, passed with 30. Older than T16B: it is in `1838d639` too | `days.service.ts`, `closeCore`; `measures.service.ts`, `values`, `endsHour` | Shown | L2 part 0b |
+| G9-39 | **The old way to change a price is still open.** A manager took a dish from 21,000 to 60,000 with no owner's yes and no history; the sold line names the 21,000 price. Today's item screen uses this way | `PATCH /menu/items/:id`; by reading also servings, choices, `POST /menu/items` | Shown | L2 part 0c, V3-114 |
+| G9-40 | The 20 % line can be walked up: 20,000 to 39,900 in five steps on one day | `dishes.service.ts` | Shown | L2 part 0d, V3-115 |
+| G9-41 | A one-night price stays for ever on a serving, and on a dish with no earlier price row | `dishes.service.ts`; the migration gives rows to dishes only | Shown | L2 part 0e, V3-113 |
+| G9-42 | When nobody closes Saturday, Sunday sells at Saturday's one-night price, and a price set from Sunday does not start | T16B-D23, `applyDue` runs at the close | Shown | L2 part 0e, V3-113 |
+| G9-43 | A takeaway price is kept and never used: set at 25,000, the line said 20,000. The app prices read the same way | `orders.service.ts` | Shown | L2 part 0f |
+| G9-44 | One delivery taken in three times at once stands three times: 18,000 on the shelf for 6,000 | `receiveDelivery`, `draftId` | Shown | L2 part 0g |
+| G9-45 | Bacon that is finished, and is only an extra, puts the whole burger out and takes it off tickets. The empty ticket stays on the board, and the waiters' screens are not told | `kitchen-acts.service.ts`, `finished` | Shown | L2 part 0h |
+| G9-46 | Closing Saturday late opens the kitchen that Sunday had closed | `stations.service.ts`, `openAfterClose` has no day | Read | L2 part 0i |
+| G9-47 | An older price that is approved late replaces a newer one; answering and taking back a price can happen twice | `answerPrice`, `takeBackPrice` | Read | L2 part 0i |
+| G9-48 | An ingredient with no cost counts as 0 and the dish's cost says "known" | `costOf` | Read | L2 part 0i |
+| G9-49 | A bottle's state is read outside the transaction; a broken bottle skips the two names; crates can go under zero; "another bottle poured" does not check whose line it is | `bar-and-store.service.ts` | Read | L2 part 0j |
+| G9-50 | No thing knows its group of goods: the category is free text, so the books cannot choose a stock or a sales account | `InventoryItem.category` | Read | L2 part 1 |
+| G9-55 | **Sending a big order is slow on a small computer.** 8 lines over 4 dishes that share 3 ingredients took 2.7 to 4.1 seconds on a busy machine with 4 cores; the database gives up at 5. The same before T16B (2.7 to 3.3), so it is old. On the Mac it passes | the send and its stock moves; `t9-self-review.e2e-spec.ts` | Shown | L2 part 0l |
+
+### Found by reading S0 (2 Jan 2027, `f2944cf0`)
+
+What held: the app opens without a server, a page never flashes what its person may not see, keeping your place, one way to write and one to listen.
+
+| No. | What | Where in the code | Seen | Run |
+|---|---|---|---|---|
+| G9-51 | **A save can look as if it did nothing, for up to half a minute** (T16B's D30). Pressed while the page's first answer is on its way, the refresh takes that old answer. Right after 33.2 seconds with the answer held back two seconds, after 1.1 without. Older than S0 and T16B | `lib/backoffice/api.ts`, `useBoWrite`; `MenuItemScreen.tsx` | Shown | S0F part 0a |
+| G9-52 | T16B's D31 is the test's own fault: between 03:00 and 03:30 its two bookings fall on two business days | `e2e/t1/reservations.spec.ts` | Read | S0F part 0b |
+| G9-53 | Keeping your place reads every element at each scroll, and gives up after 3 seconds; a `nimbus.json` that failed once is not asked for again | `keep-place`, the client | Read | S0F part 0c |
+| G9-54 | The gallery was marked 4, 5 and 5 of 10; the heads have no sentence and the manager's frame holds a list of tables | `/kit` | Shown | S0F parts 1 to 6 |
