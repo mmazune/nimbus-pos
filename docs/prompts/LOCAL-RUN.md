@@ -1,4 +1,4 @@
-# Running a long run in a terminal on the owner's Mac (version 15, 1 Jan 2027, noon)
+# Running a long run in a terminal on the owner's Mac (version 16, 2 Jan 2027)
 
 The owner runs the long runs as Claude Code sessions in a terminal on his Mac. Everything in `LONG-RUN-RULES.md` holds. These lines replace the parts of it that assume a cloud container.
 
@@ -6,14 +6,14 @@ The owner runs the long runs as Claude Code sessions in a terminal on his Mac. E
 
 | Session | Folder | Prompt | Branch | Web / API ports | Databases | Redis |
 |---|---|---|---|---|---|---|
-| S0 the kit and the look, in the browser, beside T16B | `~/Code/nimbus-s0` | `S0-the-kit-and-the-look.md` | `s0/kit` | 4300 / 5400 | `nimbus_event_s0_…` | none |
-| T16B menu and stock, on the server, beside S0 | `~/Code/nimbus-t16b` | `T16B-menu-and-stock.md` | `t16b/menu-stock` | 4400 / 5500 | `nimbus_event_t16b_…` | none |
+| T16BF prices, the close and the shelf, on the server, beside S0F | `~/Code/nimbus-t16bf` | `T16BF-prices-close-and-shelf.md` | `t16bf/repairs` | 4500 / 5600 | `nimbus_event_t16bf_…` | none |
+| S0F the look, finished, in the browser, beside T16BF | `~/Code/nimbus-s0f` | `S0F-the-look-finished.md` | `s0f/kit` | 4300 / 5400 | `nimbus_event_s0f_…` | none |
 
-K5, T16A, L1 (`d1ff6c94`), T17 (`bc5a59ab`), T19 (`dbea946c`) and T21A (`1e496440`) are finished and merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
+K5, T16A, L1 (`d1ff6c94`), T17 (`bc5a59ab`), T19 (`dbea946c`), T21A (`1e496440`), T16B (`d21d2619`) and S0 (`f2944cf0`) are finished and merged into `rebuild/main`. Your folder is cut from there, so your prompt, this file and `LONG-RUN-RULES.md` are in it. Never check out or edit `rebuild/main`.
 
-**T16B and S0 run side by side, and nobody else.** T16B owns `apps/api/**` and `packages/**`, S0 owns `apps/web/**`; neither opens the other's files. Heavy checks wait their turn in `loadmaster`: wait, never go round it. If an earlier report says something was left for a later run, it is yours when your prompt names it.
+**T16BF and S0F run side by side, and nobody else.** T16BF owns `apps/api/**` and `packages/**`, S0F owns `apps/web/**`; neither opens the other's files. Heavy checks wait their turn in `loadmaster`: wait, never go round it. If an earlier report says something was left for a later run, it is yours when your prompt names it.
 
-**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-112). Where an older document differs, they win. The screens of every role are drawn in `design/venue/` (rules in its `SCREENS.md`). URA receipts are out (V3-57): build nothing for them.
+**The newest rulings** are in `docs/direction/v3/13_WHOLE_APPLICATION.md` (V3-42 to V3-115). Where an older document differs, they win. The screens of every role are drawn in `design/venue/` (rules in its `SCREENS.md`). URA receipts are out (V3-57): build nothing for them.
 
 ## The Mac
 
