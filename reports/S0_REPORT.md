@@ -22,9 +22,13 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | 7 The third review's faults; parts grow with their words | c5cbc96d |
 | 9 The first page no heavier: icons with three weights | d50883ad |
 | 7 Back after every kind of step: nothing saved over the place, a reloaded page finds it by address | d881796a, 05ec596f |
-| 8 Today's screens on the new tokens: what the colours broke, mended | fd508430, ecee84b8 |
+| 8 Today's screens on the new tokens: what the colours broke, mended | fd508430, ecee84b8, 069f1471 |
+| 10 The browser run: two faults it found, mended (the compact tile, wrapped words in tiles and buttons) | 0c2fda9e, 1f2bc6ef |
+| 10 verify:web: check:reach follows the icon rewrite; the after proofs on the final build | b04b7cfc |
 
 ## Done when, line by line
+
+Which build each proof ran on: the role run, the plain folder run, the Back walk and part 8's pictures on ecee84b8; the browser run, the gallery's real case and the weight again on 1f2bc6ef. Between the two, five files changed by six lines, each a class string or a `ground` value (`git diff --stat ecee84b8 1f2bc6ef -- apps/web/src`); b04b7cfc changes only the reach check and the proofs. The keys, contrast and drawing probes ran on the gallery at c5cbc96d and d50883ad; the kit parts' defaults are the same since (S0-D33), and the real case, re-run on 1f2bc6ef, reads the same 63,866 lines.
 
 | # | Line | Result | Proof |
 |---|---|---|---|
@@ -37,7 +41,7 @@ Branch `s0/kit`, cut from `rebuild/main` at `1838d639`. Go back to: `1838d639` (
 | 7 | Back: ten steps in, ten out, each at the line where it was left | **Met** [emulation] on 05ec596f and again on ecee84b8: two walks (manager at 1280 on the rail, owner at 390 on the bottom bar, whose plain links reload the page), 20 steps in, 20 out, 0 out of place; the owner's reports page left at 739 px and alerts at 167 px came back to 739 and 167 with the same line at the same height. The first run on d50883ad failed (two returns at 0): the leaving page shrank the document and its clamp to 0 was saved over the kept place, and a page reloaded by Back had no kept place at all; both mended in `lib/keep-place.ts` | `proof/S0/back-walk-after.txt` |
 | 8 | Keys: every part reached and used with the keys, and seen; a reader names each | **Met** [emulation]: 1,921 controls at 1366 and 390: every one reached by Tab, its focus seen and in view, named by the accessibility tree; the 32 that are not native controls each answered Enter and Space (a click that works where the keys do not is a fault), 0 faults. | `proof/S0/keys-after.txt` |
 | 9 | The waiter's first page on a cheap Android over slow 4G, before and after: not heavier | **Met** [emulation] on 1f2bc6ef: 305,989 bytes in 25 responses after, 306,763 in 25 before (774 fewer; 305,937 on 05ec596f, 305,966 on ecee84b8). On the way it was heavier twice and mended: 320,435 while the icons carried six weights (now three, `scripts/phosphor-lite.mjs`), and 308,786 while the bottom bar used Next links (reverted; Back is kept by address instead) | `proof/S0/weight-before.txt`, `weight-final.txt` |
-| 10 | The browser run at least the baseline; `pnpm verify` and `verify:web` green | **Met** [emulation] on 1f2bc6ef, run 02:11 to 04:09 outside T12's hours: **137 passed, 0 failed, 12 skipped**, against the baseline's 136 passed, 1 failed (t8/pay at 390, an API 500 on the base commit), 12 skipped; part by part A 86, B 20, C 8, D 13, E 10. On the way two runs failed and were mended, each a real fault S0 made: t1/floor at 1024 (a compact tile 90 px, not 84, when its state word wrapped: 0c2fda9e) and t8/pay at 390 (the chosen payment choice pushed 12 px off screen by tiles and a button grown with wrapped words: 1f2bc6ef); no test was changed. `ccr ci --full` on the pushed commit: CI-LINE | `proof/S0/after/suites/`, `proof/S0/baseline/suites/` |
+| 10 | The browser run at least the baseline; `pnpm verify` and `verify:web` green | **Met** [emulation] on 1f2bc6ef, run 02:11 to 04:09 outside T12's hours: **137 passed, 0 failed, 12 skipped**, against the baseline's 136 passed, 1 failed (t8/pay at 390, an API 500 on the base commit), 12 skipped; part by part A 86, B 20, C 8, D 13, E 10. On the way two runs failed and were mended, each a real fault S0 made: t1/floor at 1024 (a compact tile 90 px, not 84, when its state word wrapped: 0c2fda9e) and t8/pay at 390 (the chosen payment choice pushed 12 px off screen by tiles and a button grown with wrapped words: 1f2bc6ef); no test was changed. `pnpm verify` through `ccr ci`: green on b04b7cfc (5 steps) and again on the report commit before the push; `verify:web` (web lint, web typecheck, check:ui, check:reach, check:plain): green, loadmaster #25704, after check:reach learned the icon rewrite (it was red on the 56 icon files) | `proof/S0/after/suites/`, `proof/S0/baseline/suites/` |
 | 11 | A fresh session marks the gallery beside the drawing out of 10, every fault; faults closed; the mark as given | **Met as asked, with the mark as given**: three fresh Opus reviewers, each building nothing, marked the gallery 4/10, 5/10 and 5/10. Every fault is written down with what was done: fixed and seen again, or decided with a numbered reason. Every Blocker is closed. Three rounds is the cap. Three frame groups stay under the pass mark of 20/24 on review 3: frame-manager-laptop (12), frame-waiter (15 and 14), and the U0 tile walls (14). Their bodies are S1 screens (S0-D27), and S1 is their named rewrite. [emulation] | `S0_REVIEW_1.md`, `S0_REVIEW_2.md`, `S0_REVIEW_3.md` |
 
 ### What differs from the drawing
@@ -124,3 +128,16 @@ What the data or the prompt does not allow yet is left out and listed here, neve
 - **Chips that scroll sideways on a phone** (S0-D29): check:ui refuses a sideways scroll, so the chips wrap.
 - **Tokens no CSS reads** (34 of 413, about 200 bytes gzipped): left in place. Some are shared conventions (the layer tokens), and the page is no heavier without removing them.
 - **Old screens' own formatters** (S0-D10) and **bracket routes listed at build time** (S0-D16): as decided in parts 1 and 6.
+- **The older manager and accounting pages at a 390 phone** (S0-D32): titles cut beside their chips, the filter field squeezed, tables running off the edge. Their layout was never built for a phone and S0 did not change it; S3 rebuilds them.
+- **Older screens' own structure** (S0-D32): the accounting pages' title line and bordered cards, the "Filter by" field, the sign-in keypad's bordered keys and its branch box that shows an id. Carried to each screen's rebuild.
+
+## Closing
+
+Verdict: every Done-when line met or settled by a numbered decision; the gallery marked 4, 5 and 5 out of 10 by three fresh reviewers, as given, with S0F drafted as the rewrite.
+Go back to: `1838d639` (the base); the last part commit before the report is b04b7cfc.
+Attack first: (1) `lib/route-guard.tsx`, the one browser guard where the 84 guards now stand (S0-D15), on a slower line than the probe's;
+(2) `lib/keep-place.ts`, Back by entry and by address, on a page that loads its list late;
+(3) `lib/api/live.ts` and `apiRequest`, the two seams T18 will open (S0-D17);
+(4) the `ground` props and the old `secondary` button on the 22 older files that use it (part 8);
+(5) the role run's 17 `/kit` differences and its picture step, which skips access cards by their words.
+You need to: read S0_REPORT.md and the three reviews, then merge s0/kit on your word; place reports/S0F_PROMPT_DRAFT.md in docs/prompts.
