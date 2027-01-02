@@ -1,11 +1,18 @@
 # L2: the poster. The books write themselves (server)
 
-MODEL: Opus. Size: 5 normal prompts, one long session.
-SKILLS: `build-start`, `data-money`, `slow-qa`, `pipeline`. Load them before you open any code (rule 8).
+DRAFT until T16BF is merged and Moses has answered on the new rights.
+
+MODEL: Opus. Size: five parts, one long session.
+EFFORT: high (money, rights and migrations).
+SKILLS: `build-start`, `data-money`, `prompt-frame`, `slow-qa`, `pipeline`. Load them before you open any code (rule 8).
 
 Read `LONG-RUN-RULES.md` and `LOCAL-RUN.md` first (they are in your folder, `docs/prompts/`). They bind you.
 
+FIRST: before the first change, say in one or two sentences what you will do.
+
 ## Defaults
+
+Defaults: the lines below; where none fits, the smallest choice that can be undone.
 
 - Folder `~/Code/nimbus-l2`, branch `l2/poster`, cut from `rebuild/main` after T16BF was merged.
 - Ports: API 5700, web 4600. Databases: `nimbus_event_l2_…`, throwaway and local only, dropped at the end. Redis: none.
@@ -16,10 +23,14 @@ Read `LONG-RUN-RULES.md` and `LOCAL-RUN.md` first (they are in your folder, `doc
 
 ## Who rules
 
+Who rules: the planner rules; do not ask Moses. What only Moses may say goes on the Owner list, and the work goes on without it.
+
 1. Moses. Only he merges, deploys, pushes to `rebuild/main` or `main`, gives a role a right, or sends anything to a real person. Never the shared Neon database, never a `.env*` file, never a person's PIN.
 2. Then this prompt, then the newest rulings in `13_WHOLE_APPLICATION.md`, then the older ones. Where the code and a document differ, the code says what is; write the difference down.
 
 ## Ship policy
+
+Ship policy: push your own branch when green; no merge and no deploy.
 
 Commit after every part. Push only `l2/poster`, and only when `pnpm verify` is green on that commit. You never merge and you never deploy.
 
@@ -88,15 +99,15 @@ Supplier invoices, payment runs, held tax (L3). Statements from banks and wallet
 
 ## Report
 
-`reports/L2_REPORT.md`: every line of "Done when" with its proof, the decisions taken, the commit to go back to, and the five places a second reader should attack first. Then print this block, ten lines at most, and STOP:
+`reports/L2_REPORT.md`: every line of "Done when" with its proof, the decisions taken, the commit to go back to, and the five places a second reader should attack first. Then print this block, eight lines, and STOP (it replaces the "You need to:" block of the older rules):
 
 ```
+PROMPT L2, RESULT done | partly | stopped
+TESTS pass | fail
+QUESTION none | …
 Verdict: …
 Go back to: …
 Attack first: …
-You need to: …
-PROMPT L2
-RESULT done | partly | stopped
-TESTS pass | fail
-QUESTION none | …
+Planner needs to: …
+Owner list: …
 ```
