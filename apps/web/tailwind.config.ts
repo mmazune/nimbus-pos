@@ -34,11 +34,12 @@ for (const name of kitTokenNames) {
   const m = /^--kit-type-(.+)-size$/.exec(name);
   if (!m) continue;
   const t = m[1];
-  const tracked = t === "title" || t === "title-lg" || t === "big" || t === "tile-no" || t === "tile-no-c";
+  const tracked = t === "title" || t === "title-lg" || t === "big" || t === "tile-no" || t === "tile-no-c" || /^stage-.*(no|clock|display)/.test(t);
+  // S0 part 2: the size of letters (three steps) multiplies every kit type style; see kit-tokens.css.
   kitFontSize[`kit-${t}`] = [
-    `var(--kit-type-${t}-size)`,
+    `calc(var(--kit-type-${t}-size) * var(--kit-text-scale))`,
     {
-      lineHeight: `var(--kit-type-${t}-line)`,
+      lineHeight: `calc(var(--kit-type-${t}-line) * var(--kit-text-scale))`,
       fontWeight: `var(--kit-type-${t}-weight)`,
       ...(tracked ? { letterSpacing: "var(--kit-track-tight)" } : t === "cap" ? { letterSpacing: "var(--kit-track-cap)" } : {}),
     },
@@ -146,6 +147,8 @@ const config: Config = {
         ...kitGroup("--kit-size-"),
         ...kitGroup("--kit-space-"),
       },
+      // max-w-kit-<size>: a sheet's width cap (--kit-size-sheet-fit) reads the same size tokens
+      maxWidth: { ...kitGroup("--kit-size-") },
       borderRadius: {
         xs: "var(--radius-xs)",
         sm: "var(--radius-sm)",
@@ -154,6 +157,26 @@ const config: Config = {
         xl: "var(--radius-xl)",
         "2xl": "var(--radius-2xl)",
         ...kitGroup("--kit-radius-"),
+      },
+      zIndex: kitGroup("--kit-layer-"),
+      // S0 part 4: the floor's cards fill the row at one size a finger likes (drawing .tls), and the wall's rail.
+      gridTemplateColumns: {
+        "kit-floor": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min), 1fr))",
+        // the states side by side: as many as fit at 200 px, the rest share the row (no cell left alone)
+        "kit-states": "repeat(auto-fit, minmax(var(--kit-size-state-min), 1fr))",
+        // tickets side by side at the drawing's board lane width (211 px at 1366), as many as fit
+        "kit-tickets": "repeat(auto-fill, minmax(min(100%, var(--kit-size-stage-ticket-min)), 1fr))",
+        "kit-floor-phone": "repeat(auto-fill, minmax(var(--kit-size-stage-card-min-phone), 1fr))",
+        "kit-wall": "minmax(0, 1fr) var(--kit-size-stage-rail)",
+        "kit-pad": "repeat(3, minmax(0, 1fr))",
+        "kit-two": "repeat(2, minmax(0, 1fr))",
+        // page tiles, as many as fit their box (V3-51): two on a phone, four on a laptop
+        "kit-tiles": "repeat(auto-fit, minmax(var(--kit-size-page-tile-min), 1fr))",
+      },
+      // The drawing's hatch for a table closed tonight (.tbl.off), from two stage tokens.
+      backgroundImage: {
+        "kit-hatch":
+          "repeating-linear-gradient(-45deg, var(--kit-color-table-closed-2) 0 1.6px, var(--kit-color-table-closed) 1.6px 7px)",
       },
       boxShadow: {
         subtle: "var(--shadow-subtle)",

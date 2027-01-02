@@ -7,7 +7,7 @@
  * route returns only what is still waiting, and no route lists collected tickets.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button, Card, Pill, Text } from "@/components/kit";
 import { useTouchHeader } from "@/components/pos-shell/TouchShell";
@@ -16,6 +16,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 
 import { formatMinutes } from "../floor/floor-model";
 import { errorWords } from "../shared/words";
+import { live, useEvery } from "@/lib/api/live";
 
 export type ReadyTicket = {
   id: string;
@@ -52,7 +53,7 @@ export function useReadyCount(enabled: boolean) {
     queryKey: readyKey(branchId),
     enabled: enabled && Boolean(accessToken && branchId),
     queryFn: () => loadReady(accessToken as string, branchId as string),
-    refetchInterval: 8_000,
+    ...live(8_000),
     staleTime: 3_000,
   });
   return q.data?.length ?? 0;
@@ -66,15 +67,12 @@ export function ReadyScreen() {
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(t);
-  }, []);
+  useEvery(30_000, () => setNow(Date.now()));
   const q = useQuery({
     queryKey: readyKey(branchId),
     enabled: Boolean(accessToken && branchId),
     queryFn: () => loadReady(accessToken as string, branchId as string),
-    refetchInterval: 5_000,
+    ...live(5_000),
     staleTime: 2_000,
   });
   const tickets = q.data ?? [];

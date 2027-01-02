@@ -3,6 +3,8 @@ import {
   CreditCard,
   DeviceMobile,
   ArrowLeft,
+  ArrowRight,
+  Warning,
   Bank,
   Bell,
   CallBell,
@@ -88,6 +90,9 @@ export const operationalIcons = {
   alerts: Bell,
   caretLeft: CaretLeft,
   caretRight: CaretRight,
+  // S0: the drawing's "send" (a table not sent yet) and "alert" (a late lane): an arrow and a triangle
+  send: ArrowRight,
+  alert: Warning,
   count: ClipboardText,
   done: Check,
   lock: LockSimple,

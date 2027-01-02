@@ -19,6 +19,7 @@ import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
 import { ReceiveSheet, TakeOutSheet } from "./StockSheets";
 import { amountWords, askForLines, askFromSuggestion, askStep, listRequests, loadLevels, loadStores, loadSuggestion, storeForStations, type StockKind, type StoreRequest } from "./stock-data";
+import { live } from "@/lib/api/live";
 
 const STATUS: Record<string, { word: string; tone: "brand" | "amber" | "green" | "red" | "neutral" }> = {
   REQUESTED: { word: "Waiting for the store", tone: "brand" },
@@ -46,7 +47,7 @@ export function KitchenStoreScreen() {
   const q = useQuery({
     queryKey: ["kitchen", "store", branchId, stations.join(",")],
     enabled: Boolean(ctx),
-    refetchInterval: 15_000,
+    ...live(15_000),
     queryFn: async () => {
       const data = await loadStores(ctx!);
       const store = storeForStations(data, stations);

@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 
 import { apiRequest, isLineUp, LINE_EVENT } from "@/lib/api/client";
+import { useEvery } from "@/lib/api/live";
 
 export function useLine() {
   const [state, setState] = useState<{ up: boolean; since: number | null }>(() => ({ up: isLineUp(), since: isLineUp() ? null : Date.now() }));
@@ -24,12 +25,8 @@ export function useLine() {
     };
   }, []);
   // While down: ask the API's health every 5 seconds (any answer brings the line back).
-  useEffect(() => {
-    if (state.up) return;
-    const t = window.setInterval(() => {
-      void apiRequest("/api/health", { timeoutMs: 4_000 }).catch(() => undefined);
-    }, 5_000);
-    return () => window.clearInterval(t);
-  }, [state.up]);
+  useEvery(state.up ? null : 5_000, () => {
+    void apiRequest("/api/health", { timeoutMs: 4_000 }).catch(() => undefined);
+  });
   return state;
 }

@@ -1,0 +1,1099 @@
+role	asked	landed	heading	state
+stock-manager	/	/login	Service terminal	shown
+stock-manager	/accounting	/accounting/today	This page belongs to another role	shown
+stock-manager	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+stock-manager	/accounting/more	/accounting/more	This page belongs to another role	shown
+stock-manager	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+stock-manager	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+stock-manager	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+stock-manager	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+stock-manager	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+stock-manager	/accounting/today	/accounting/today	This page belongs to another role	shown
+stock-manager	/cashier	/cashier/floor	Cashier access required.	shown
+stock-manager	/cashier/floor	/cashier/floor	Cashier access required.	shown
+stock-manager	/cashier/me	/cashier/me	Cashier access required.	shown
+stock-manager	/cashier/printing	/cashier/printing	Cashier access required.	shown
+stock-manager	/cashier/queue	/cashier/floor	Cashier access required.	shown
+stock-manager	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+stock-manager	/cashier/till	/cashier/till	Cashier access required.	shown
+stock-manager	/kit	/kit	The kit	refused
+stock-manager	/kitchen	/kitchen	Kitchen and bar screen only	shown
+stock-manager	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+stock-manager	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+stock-manager	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+stock-manager	/lock	/lock	Nimbus POS	shown
+stock-manager	/login	/login	Service terminal	shown
+stock-manager	/manager	/manager/overview	This page belongs to another role	shown
+stock-manager	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+stock-manager	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+stock-manager	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+stock-manager	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+stock-manager	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+stock-manager	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+stock-manager	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+stock-manager	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+stock-manager	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+stock-manager	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+stock-manager	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+stock-manager	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+stock-manager	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+stock-manager	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+stock-manager	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+stock-manager	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+stock-manager	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+stock-manager	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+stock-manager	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+stock-manager	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+stock-manager	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+stock-manager	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+stock-manager	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+stock-manager	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+stock-manager	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+stock-manager	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+stock-manager	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+stock-manager	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+stock-manager	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+stock-manager	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+stock-manager	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+stock-manager	/manager/me	/manager/more	This page belongs to another role	shown
+stock-manager	/manager/menu	/manager/menu	This page belongs to another role	shown
+stock-manager	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+stock-manager	/manager/more	/manager/more	This page belongs to another role	shown
+stock-manager	/manager/operations	/manager/operations/orders	Manager access required.	shown
+stock-manager	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+stock-manager	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+stock-manager	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+stock-manager	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+stock-manager	/manager/overview	/manager/overview	This page belongs to another role	shown
+stock-manager	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+stock-manager	/manager/reports	/manager/reports	This page belongs to another role	shown
+stock-manager	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+stock-manager	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+stock-manager	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+stock-manager	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+stock-manager	/manager/settings	/manager/settings	This page belongs to another role	shown
+stock-manager	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+stock-manager	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+stock-manager	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+stock-manager	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+stock-manager	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+stock-manager	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+stock-manager	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+stock-manager	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+stock-manager	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+stock-manager	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+stock-manager	/manager/stock	/manager/stock	This page belongs to another role	shown
+stock-manager	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+stock-manager	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+stock-manager	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+stock-manager	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+stock-manager	/owner	/owner/today	This page belongs to another role	shown
+stock-manager	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+stock-manager	/owner/branches	/owner/branches	This page belongs to another role	shown
+stock-manager	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+stock-manager	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+stock-manager	/owner/more	/owner/more	This page belongs to another role	shown
+stock-manager	/owner/reports	/owner/reports	This page belongs to another role	shown
+stock-manager	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+stock-manager	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+stock-manager	/owner/today	/owner/today	This page belongs to another role	shown
+stock-manager	/pin/set	/pin/set	Nimbus POS	shown
+stock-manager	/shift/start	/shift/start	Start of shift	shown
+stock-manager	/store	/store/requests	Requests	shown
+stock-manager	/store/count	/store/count	Count	shown
+stock-manager	/store/me	/store/me	Me	shown
+stock-manager	/store/receive	/store/receive	Receive	shown
+stock-manager	/store/requests	/store/requests	Requests	shown
+stock-manager	/store/stock	/store/stock	Stock	shown
+stock-manager	/store/to-buy	/store/to-buy	To buy	shown
+stock-manager	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+stock-manager	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+stock-manager	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+stock-manager	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+stock-manager	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+stock-manager	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+stock-manager	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+stock-manager	/waiter	/waiter/floor	Waiter workspace only	shown
+stock-manager	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+stock-manager	/waiter/me	/waiter/me	Waiter workspace only	shown
+stock-manager	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+stock-manager	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+stock-manager	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+stock-manager	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+stock-manager	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+procurement	/	/login	Service terminal	shown
+procurement	/accounting	/accounting/today	This page belongs to another role	shown
+procurement	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+procurement	/accounting/more	/accounting/more	This page belongs to another role	shown
+procurement	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+procurement	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+procurement	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+procurement	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+procurement	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+procurement	/accounting/today	/accounting/today	This page belongs to another role	shown
+procurement	/cashier	/cashier/floor	Cashier access required.	shown
+procurement	/cashier/floor	/cashier/floor	Cashier access required.	shown
+procurement	/cashier/me	/cashier/me	Cashier access required.	shown
+procurement	/cashier/printing	/cashier/printing	Cashier access required.	shown
+procurement	/cashier/queue	/cashier/floor	Cashier access required.	shown
+procurement	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+procurement	/cashier/till	/cashier/till	Cashier access required.	shown
+procurement	/kit	/kit	The kit	refused
+procurement	/kitchen	/kitchen	Kitchen and bar screen only	shown
+procurement	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+procurement	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+procurement	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+procurement	/lock	/lock	Nimbus POS	shown
+procurement	/login	/login	Service terminal	shown
+procurement	/manager	/manager/overview	This page belongs to another role	shown
+procurement	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+procurement	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+procurement	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+procurement	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+procurement	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+procurement	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+procurement	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+procurement	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+procurement	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+procurement	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+procurement	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+procurement	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+procurement	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+procurement	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+procurement	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+procurement	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+procurement	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+procurement	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+procurement	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+procurement	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+procurement	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+procurement	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+procurement	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+procurement	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+procurement	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+procurement	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+procurement	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+procurement	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+procurement	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+procurement	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+procurement	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+procurement	/manager/me	/manager/more	This page belongs to another role	shown
+procurement	/manager/menu	/manager/menu	This page belongs to another role	shown
+procurement	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+procurement	/manager/more	/manager/more	This page belongs to another role	shown
+procurement	/manager/operations	/manager/operations/orders	Manager access required.	shown
+procurement	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+procurement	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+procurement	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+procurement	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+procurement	/manager/overview	/manager/overview	This page belongs to another role	shown
+procurement	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+procurement	/manager/reports	/manager/reports	This page belongs to another role	shown
+procurement	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+procurement	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+procurement	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+procurement	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+procurement	/manager/settings	/manager/settings	This page belongs to another role	shown
+procurement	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+procurement	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+procurement	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+procurement	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+procurement	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+procurement	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+procurement	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+procurement	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+procurement	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+procurement	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+procurement	/manager/stock	/manager/stock	This page belongs to another role	shown
+procurement	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+procurement	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+procurement	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+procurement	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+procurement	/owner	/owner/today	This page belongs to another role	shown
+procurement	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+procurement	/owner/branches	/owner/branches	This page belongs to another role	shown
+procurement	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+procurement	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+procurement	/owner/more	/owner/more	This page belongs to another role	shown
+procurement	/owner/reports	/owner/reports	This page belongs to another role	shown
+procurement	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+procurement	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+procurement	/owner/today	/owner/today	This page belongs to another role	shown
+procurement	/pin/set	/pin/set	Nimbus POS	shown
+procurement	/shift/start	/shift/start	Start of shift	shown
+procurement	/store	/store/requests	The store keeper’s screen	shown
+procurement	/store/count	/store/count	The store keeper’s screen	shown
+procurement	/store/me	/store/me	The store keeper’s screen	shown
+procurement	/store/receive	/store/receive	The store keeper’s screen	shown
+procurement	/store/requests	/store/requests	The store keeper’s screen	shown
+procurement	/store/stock	/store/stock	The store keeper’s screen	shown
+procurement	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+procurement	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+procurement	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+procurement	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+procurement	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+procurement	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+procurement	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+procurement	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+procurement	/waiter	/waiter/floor	Waiter workspace only	shown
+procurement	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+procurement	/waiter/me	/waiter/me	Waiter workspace only	shown
+procurement	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+procurement	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+procurement	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+procurement	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+procurement	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+event-manager	/	/login	Service terminal	shown
+event-manager	/accounting	/accounting/today	This page belongs to another role	shown
+event-manager	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+event-manager	/accounting/more	/accounting/more	This page belongs to another role	shown
+event-manager	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+event-manager	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+event-manager	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+event-manager	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+event-manager	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+event-manager	/accounting/today	/accounting/today	This page belongs to another role	shown
+event-manager	/cashier	/cashier/floor	Cashier access required.	shown
+event-manager	/cashier/floor	/cashier/floor	Cashier access required.	shown
+event-manager	/cashier/me	/cashier/me	Cashier access required.	shown
+event-manager	/cashier/printing	/cashier/printing	Cashier access required.	shown
+event-manager	/cashier/queue	/cashier/floor	Cashier access required.	shown
+event-manager	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+event-manager	/cashier/till	/cashier/till	Cashier access required.	shown
+event-manager	/kit	/kit	The kit	refused
+event-manager	/kitchen	/kitchen	Kitchen and bar screen only	shown
+event-manager	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+event-manager	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+event-manager	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+event-manager	/lock	/lock	Nimbus POS	shown
+event-manager	/login	/login	Service terminal	shown
+event-manager	/manager	/manager/overview	This page belongs to another role	shown
+event-manager	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+event-manager	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+event-manager	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+event-manager	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+event-manager	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+event-manager	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+event-manager	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+event-manager	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+event-manager	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+event-manager	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+event-manager	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+event-manager	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+event-manager	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+event-manager	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+event-manager	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+event-manager	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+event-manager	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+event-manager	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+event-manager	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+event-manager	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+event-manager	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+event-manager	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+event-manager	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+event-manager	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+event-manager	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+event-manager	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+event-manager	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+event-manager	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+event-manager	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+event-manager	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+event-manager	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+event-manager	/manager/me	/manager/more	This page belongs to another role	shown
+event-manager	/manager/menu	/manager/menu	This page belongs to another role	shown
+event-manager	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+event-manager	/manager/more	/manager/more	This page belongs to another role	shown
+event-manager	/manager/operations	/manager/operations/orders	Manager access required.	shown
+event-manager	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+event-manager	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+event-manager	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+event-manager	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+event-manager	/manager/overview	/manager/overview	This page belongs to another role	shown
+event-manager	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+event-manager	/manager/reports	/manager/reports	This page belongs to another role	shown
+event-manager	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+event-manager	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+event-manager	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+event-manager	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+event-manager	/manager/settings	/manager/settings	This page belongs to another role	shown
+event-manager	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+event-manager	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+event-manager	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+event-manager	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+event-manager	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+event-manager	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+event-manager	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+event-manager	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+event-manager	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+event-manager	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+event-manager	/manager/stock	/manager/stock	This page belongs to another role	shown
+event-manager	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+event-manager	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+event-manager	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+event-manager	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+event-manager	/owner	/owner/today	This page belongs to another role	shown
+event-manager	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+event-manager	/owner/branches	/owner/branches	This page belongs to another role	shown
+event-manager	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+event-manager	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+event-manager	/owner/more	/owner/more	This page belongs to another role	shown
+event-manager	/owner/reports	/owner/reports	This page belongs to another role	shown
+event-manager	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+event-manager	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+event-manager	/owner/today	/owner/today	This page belongs to another role	shown
+event-manager	/pin/set	/pin/set	Nimbus POS	shown
+event-manager	/shift/start	/shift/start	Start of shift	shown
+event-manager	/store	/store/requests	The store keeper’s screen	shown
+event-manager	/store/count	/store/count	The store keeper’s screen	shown
+event-manager	/store/me	/store/me	The store keeper’s screen	shown
+event-manager	/store/receive	/store/receive	The store keeper’s screen	shown
+event-manager	/store/requests	/store/requests	The store keeper’s screen	shown
+event-manager	/store/stock	/store/stock	The store keeper’s screen	shown
+event-manager	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+event-manager	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+event-manager	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+event-manager	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+event-manager	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+event-manager	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+event-manager	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+event-manager	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+event-manager	/waiter	/waiter/floor	Waiter workspace only	shown
+event-manager	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+event-manager	/waiter/me	/waiter/me	Waiter workspace only	shown
+event-manager	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+event-manager	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+event-manager	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+event-manager	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+event-manager	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+host	/	/login	Service terminal	shown
+host	/accounting	/accounting/today	This page belongs to another role	shown
+host	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+host	/accounting/more	/accounting/more	This page belongs to another role	shown
+host	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+host	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+host	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+host	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+host	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+host	/accounting/today	/accounting/today	This page belongs to another role	shown
+host	/cashier	/cashier/floor	Cashier access required.	shown
+host	/cashier/floor	/cashier/floor	Cashier access required.	shown
+host	/cashier/me	/cashier/me	Cashier access required.	shown
+host	/cashier/printing	/cashier/printing	Cashier access required.	shown
+host	/cashier/queue	/cashier/floor	Cashier access required.	shown
+host	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+host	/cashier/till	/cashier/till	Cashier access required.	shown
+host	/kit	/kit	The kit	refused
+host	/kitchen	/kitchen	Kitchen and bar screen only	shown
+host	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+host	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+host	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+host	/lock	/lock	Nimbus POS	shown
+host	/login	/login	Service terminal	shown
+host	/manager	/manager/overview	This page belongs to another role	shown
+host	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+host	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+host	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+host	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+host	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+host	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+host	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+host	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+host	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+host	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+host	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+host	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+host	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+host	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+host	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+host	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+host	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+host	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+host	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+host	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+host	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+host	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+host	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+host	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+host	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+host	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+host	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+host	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+host	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+host	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+host	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+host	/manager/me	/manager/more	This page belongs to another role	shown
+host	/manager/menu	/manager/menu	This page belongs to another role	shown
+host	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+host	/manager/more	/manager/more	This page belongs to another role	shown
+host	/manager/operations	/manager/operations/orders	Manager access required.	shown
+host	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+host	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+host	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+host	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+host	/manager/overview	/manager/overview	This page belongs to another role	shown
+host	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+host	/manager/reports	/manager/reports	This page belongs to another role	shown
+host	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+host	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+host	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+host	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+host	/manager/settings	/manager/settings	This page belongs to another role	shown
+host	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+host	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+host	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+host	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+host	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+host	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+host	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+host	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+host	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+host	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+host	/manager/stock	/manager/stock	This page belongs to another role	shown
+host	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+host	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+host	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+host	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+host	/owner	/owner/today	This page belongs to another role	shown
+host	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+host	/owner/branches	/owner/branches	This page belongs to another role	shown
+host	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+host	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+host	/owner/more	/owner/more	This page belongs to another role	shown
+host	/owner/reports	/owner/reports	This page belongs to another role	shown
+host	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+host	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+host	/owner/today	/owner/today	This page belongs to another role	shown
+host	/pin/set	/pin/set	Nimbus POS	shown
+host	/shift/start	/shift/start	Start of shift	shown
+host	/store	/store/requests	The store keeper’s screen	shown
+host	/store/count	/store/count	The store keeper’s screen	shown
+host	/store/me	/store/me	The store keeper’s screen	shown
+host	/store/receive	/store/receive	The store keeper’s screen	shown
+host	/store/requests	/store/requests	The store keeper’s screen	shown
+host	/store/stock	/store/stock	The store keeper’s screen	shown
+host	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+host	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+host	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+host	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+host	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+host	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+host	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+host	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+host	/waiter	/waiter/floor	Waiter workspace only	shown
+host	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+host	/waiter/me	/waiter/me	Waiter workspace only	shown
+host	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+host	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+host	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+host	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+host	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+runner	/	/login	Service terminal	shown
+runner	/accounting	/accounting/today	This page belongs to another role	shown
+runner	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+runner	/accounting/more	/accounting/more	This page belongs to another role	shown
+runner	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+runner	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+runner	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+runner	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+runner	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+runner	/accounting/today	/accounting/today	This page belongs to another role	shown
+runner	/cashier	/cashier/floor	Cashier access required.	shown
+runner	/cashier/floor	/cashier/floor	Cashier access required.	shown
+runner	/cashier/me	/cashier/me	Cashier access required.	shown
+runner	/cashier/printing	/cashier/printing	Cashier access required.	shown
+runner	/cashier/queue	/cashier/floor	Cashier access required.	shown
+runner	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+runner	/cashier/till	/cashier/till	Cashier access required.	shown
+runner	/kit	/kit	The kit	refused
+runner	/kitchen	/kitchen	Kitchen and bar screen only	shown
+runner	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+runner	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+runner	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+runner	/lock	/lock	Nimbus POS	shown
+runner	/login	/login	Service terminal	shown
+runner	/manager	/manager/overview	This page belongs to another role	shown
+runner	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+runner	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+runner	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+runner	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+runner	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+runner	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+runner	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+runner	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+runner	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+runner	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+runner	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+runner	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+runner	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+runner	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+runner	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+runner	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+runner	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+runner	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+runner	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+runner	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+runner	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+runner	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+runner	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+runner	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+runner	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+runner	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+runner	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+runner	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+runner	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+runner	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+runner	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+runner	/manager/me	/manager/more	This page belongs to another role	shown
+runner	/manager/menu	/manager/menu	This page belongs to another role	shown
+runner	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+runner	/manager/more	/manager/more	This page belongs to another role	shown
+runner	/manager/operations	/manager/operations/orders	Manager access required.	shown
+runner	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+runner	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+runner	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+runner	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+runner	/manager/overview	/manager/overview	This page belongs to another role	shown
+runner	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+runner	/manager/reports	/manager/reports	This page belongs to another role	shown
+runner	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+runner	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+runner	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+runner	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+runner	/manager/settings	/manager/settings	This page belongs to another role	shown
+runner	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+runner	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+runner	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+runner	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+runner	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+runner	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+runner	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+runner	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+runner	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+runner	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+runner	/manager/stock	/manager/stock	This page belongs to another role	shown
+runner	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+runner	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+runner	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+runner	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+runner	/owner	/owner/today	This page belongs to another role	shown
+runner	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+runner	/owner/branches	/owner/branches	This page belongs to another role	shown
+runner	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+runner	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+runner	/owner/more	/owner/more	This page belongs to another role	shown
+runner	/owner/reports	/owner/reports	This page belongs to another role	shown
+runner	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+runner	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+runner	/owner/today	/owner/today	This page belongs to another role	shown
+runner	/pin/set	/pin/set	Nimbus POS	shown
+runner	/shift/start	/shift/start	Start of shift	shown
+runner	/store	/store/requests	The store keeper’s screen	shown
+runner	/store/count	/store/count	The store keeper’s screen	shown
+runner	/store/me	/store/me	The store keeper’s screen	shown
+runner	/store/receive	/store/receive	The store keeper’s screen	shown
+runner	/store/requests	/store/requests	The store keeper’s screen	shown
+runner	/store/stock	/store/stock	The store keeper’s screen	shown
+runner	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+runner	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+runner	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+runner	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+runner	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+runner	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+runner	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+runner	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+runner	/waiter	/waiter/floor	Waiter workspace only	shown
+runner	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+runner	/waiter/me	/waiter/me	Waiter workspace only	shown
+runner	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+runner	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+runner	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+runner	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+runner	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+head-chef	/	/login	Service terminal	shown
+head-chef	/accounting	/accounting/today	This page belongs to another role	shown
+head-chef	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+head-chef	/accounting/more	/accounting/more	This page belongs to another role	shown
+head-chef	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+head-chef	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+head-chef	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+head-chef	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+head-chef	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+head-chef	/accounting/today	/accounting/today	This page belongs to another role	shown
+head-chef	/cashier	/cashier/floor	Cashier access required.	shown
+head-chef	/cashier/floor	/cashier/floor	Cashier access required.	shown
+head-chef	/cashier/me	/cashier/me	Cashier access required.	shown
+head-chef	/cashier/printing	/cashier/printing	Cashier access required.	shown
+head-chef	/cashier/queue	/cashier/floor	Cashier access required.	shown
+head-chef	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+head-chef	/cashier/till	/cashier/till	Cashier access required.	shown
+head-chef	/kit	/kit	The kit	refused
+head-chef	/kitchen	/kitchen	Kitchen and bar screen only	shown
+head-chef	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+head-chef	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+head-chef	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+head-chef	/lock	/lock	Nimbus POS	shown
+head-chef	/login	/login	Service terminal	shown
+head-chef	/manager	/manager/overview	This page belongs to another role	shown
+head-chef	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+head-chef	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+head-chef	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+head-chef	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+head-chef	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+head-chef	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+head-chef	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+head-chef	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+head-chef	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+head-chef	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+head-chef	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+head-chef	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+head-chef	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+head-chef	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+head-chef	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+head-chef	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+head-chef	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+head-chef	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+head-chef	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+head-chef	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+head-chef	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+head-chef	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+head-chef	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+head-chef	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+head-chef	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+head-chef	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+head-chef	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+head-chef	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+head-chef	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+head-chef	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+head-chef	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+head-chef	/manager/me	/manager/more	This page belongs to another role	shown
+head-chef	/manager/menu	/manager/menu	This page belongs to another role	shown
+head-chef	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+head-chef	/manager/more	/manager/more	This page belongs to another role	shown
+head-chef	/manager/operations	/manager/operations/orders	Manager access required.	shown
+head-chef	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+head-chef	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+head-chef	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+head-chef	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+head-chef	/manager/overview	/manager/overview	This page belongs to another role	shown
+head-chef	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+head-chef	/manager/reports	/manager/reports	This page belongs to another role	shown
+head-chef	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+head-chef	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+head-chef	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+head-chef	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+head-chef	/manager/settings	/manager/settings	This page belongs to another role	shown
+head-chef	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+head-chef	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+head-chef	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+head-chef	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+head-chef	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+head-chef	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+head-chef	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+head-chef	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+head-chef	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+head-chef	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+head-chef	/manager/stock	/manager/stock	This page belongs to another role	shown
+head-chef	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+head-chef	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+head-chef	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+head-chef	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+head-chef	/owner	/owner/today	This page belongs to another role	shown
+head-chef	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+head-chef	/owner/branches	/owner/branches	This page belongs to another role	shown
+head-chef	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+head-chef	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+head-chef	/owner/more	/owner/more	This page belongs to another role	shown
+head-chef	/owner/reports	/owner/reports	This page belongs to another role	shown
+head-chef	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+head-chef	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+head-chef	/owner/today	/owner/today	This page belongs to another role	shown
+head-chef	/pin/set	/pin/set	Nimbus POS	shown
+head-chef	/shift/start	/shift/start	Start of shift	shown
+head-chef	/store	/store/requests	The store keeper’s screen	shown
+head-chef	/store/count	/store/count	The store keeper’s screen	shown
+head-chef	/store/me	/store/me	The store keeper’s screen	shown
+head-chef	/store/receive	/store/receive	The store keeper’s screen	shown
+head-chef	/store/requests	/store/requests	The store keeper’s screen	shown
+head-chef	/store/stock	/store/stock	The store keeper’s screen	shown
+head-chef	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+head-chef	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+head-chef	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+head-chef	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+head-chef	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+head-chef	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+head-chef	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+head-chef	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+head-chef	/waiter	/waiter/floor	Waiter workspace only	shown
+head-chef	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+head-chef	/waiter/me	/waiter/me	Waiter workspace only	shown
+head-chef	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+head-chef	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+head-chef	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+head-chef	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+head-chef	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+head-bartender	/	/login	Service terminal	shown
+head-bartender	/accounting	/accounting/today	This page belongs to another role	shown
+head-bartender	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+head-bartender	/accounting/more	/accounting/more	This page belongs to another role	shown
+head-bartender	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+head-bartender	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+head-bartender	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+head-bartender	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+head-bartender	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+head-bartender	/accounting/today	/accounting/today	This page belongs to another role	shown
+head-bartender	/cashier	/cashier/floor	Cashier access required.	shown
+head-bartender	/cashier/floor	/cashier/floor	Cashier access required.	shown
+head-bartender	/cashier/me	/cashier/me	Cashier access required.	shown
+head-bartender	/cashier/printing	/cashier/printing	Cashier access required.	shown
+head-bartender	/cashier/queue	/cashier/floor	Cashier access required.	shown
+head-bartender	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+head-bartender	/cashier/till	/cashier/till	Cashier access required.	shown
+head-bartender	/kit	/kit	The kit	refused
+head-bartender	/kitchen	/kitchen	Kitchen and bar screen only	shown
+head-bartender	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+head-bartender	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+head-bartender	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+head-bartender	/lock	/lock	Nimbus POS	shown
+head-bartender	/login	/login	Service terminal	shown
+head-bartender	/manager	/manager/overview	This page belongs to another role	shown
+head-bartender	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+head-bartender	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+head-bartender	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+head-bartender	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+head-bartender	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+head-bartender	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+head-bartender	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+head-bartender	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+head-bartender	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+head-bartender	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+head-bartender	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+head-bartender	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+head-bartender	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+head-bartender	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+head-bartender	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+head-bartender	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+head-bartender	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+head-bartender	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+head-bartender	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+head-bartender	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+head-bartender	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+head-bartender	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+head-bartender	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+head-bartender	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+head-bartender	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+head-bartender	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+head-bartender	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+head-bartender	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+head-bartender	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+head-bartender	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+head-bartender	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+head-bartender	/manager/me	/manager/more	This page belongs to another role	shown
+head-bartender	/manager/menu	/manager/menu	This page belongs to another role	shown
+head-bartender	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+head-bartender	/manager/more	/manager/more	This page belongs to another role	shown
+head-bartender	/manager/operations	/manager/operations/orders	Manager access required.	shown
+head-bartender	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+head-bartender	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+head-bartender	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+head-bartender	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+head-bartender	/manager/overview	/manager/overview	This page belongs to another role	shown
+head-bartender	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+head-bartender	/manager/reports	/manager/reports	This page belongs to another role	shown
+head-bartender	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+head-bartender	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+head-bartender	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+head-bartender	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+head-bartender	/manager/settings	/manager/settings	This page belongs to another role	shown
+head-bartender	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+head-bartender	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+head-bartender	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+head-bartender	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+head-bartender	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+head-bartender	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+head-bartender	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+head-bartender	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+head-bartender	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+head-bartender	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+head-bartender	/manager/stock	/manager/stock	This page belongs to another role	shown
+head-bartender	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+head-bartender	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+head-bartender	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+head-bartender	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+head-bartender	/owner	/owner/today	This page belongs to another role	shown
+head-bartender	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+head-bartender	/owner/branches	/owner/branches	This page belongs to another role	shown
+head-bartender	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+head-bartender	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+head-bartender	/owner/more	/owner/more	This page belongs to another role	shown
+head-bartender	/owner/reports	/owner/reports	This page belongs to another role	shown
+head-bartender	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+head-bartender	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+head-bartender	/owner/today	/owner/today	This page belongs to another role	shown
+head-bartender	/pin/set	/pin/set	Nimbus POS	shown
+head-bartender	/shift/start	/shift/start	Start of shift	shown
+head-bartender	/store	/store/requests	The store keeper’s screen	shown
+head-bartender	/store/count	/store/count	The store keeper’s screen	shown
+head-bartender	/store/me	/store/me	The store keeper’s screen	shown
+head-bartender	/store/receive	/store/receive	The store keeper’s screen	shown
+head-bartender	/store/requests	/store/requests	The store keeper’s screen	shown
+head-bartender	/store/stock	/store/stock	The store keeper’s screen	shown
+head-bartender	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+head-bartender	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+head-bartender	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+head-bartender	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+head-bartender	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+head-bartender	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+head-bartender	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+head-bartender	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+head-bartender	/waiter	/waiter/floor	Waiter workspace only	shown
+head-bartender	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+head-bartender	/waiter/me	/waiter/me	Waiter workspace only	shown
+head-bartender	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+head-bartender	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+head-bartender	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+head-bartender	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+head-bartender	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+store-manager	/	/login	Service terminal	shown
+store-manager	/accounting	/accounting/today	This page belongs to another role	shown
+store-manager	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+store-manager	/accounting/more	/accounting/more	This page belongs to another role	shown
+store-manager	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+store-manager	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+store-manager	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+store-manager	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+store-manager	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+store-manager	/accounting/today	/accounting/today	This page belongs to another role	shown
+store-manager	/cashier	/cashier/floor	Cashier access required.	shown
+store-manager	/cashier/floor	/cashier/floor	Cashier access required.	shown
+store-manager	/cashier/me	/cashier/me	Cashier access required.	shown
+store-manager	/cashier/printing	/cashier/printing	Cashier access required.	shown
+store-manager	/cashier/queue	/cashier/floor	Cashier access required.	shown
+store-manager	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+store-manager	/cashier/till	/cashier/till	Cashier access required.	shown
+store-manager	/kit	/kit	The kit	refused
+store-manager	/kitchen	/kitchen	Kitchen and bar screen only	shown
+store-manager	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+store-manager	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+store-manager	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+store-manager	/lock	/lock	Nimbus POS	shown
+store-manager	/login	/login	Service terminal	shown
+store-manager	/manager	/manager/overview	This page belongs to another role	shown
+store-manager	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+store-manager	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+store-manager	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+store-manager	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+store-manager	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+store-manager	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+store-manager	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+store-manager	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+store-manager	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+store-manager	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+store-manager	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+store-manager	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+store-manager	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+store-manager	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+store-manager	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+store-manager	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+store-manager	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+store-manager	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+store-manager	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+store-manager	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+store-manager	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+store-manager	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+store-manager	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+store-manager	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+store-manager	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+store-manager	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+store-manager	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+store-manager	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+store-manager	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+store-manager	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+store-manager	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+store-manager	/manager/me	/manager/more	This page belongs to another role	shown
+store-manager	/manager/menu	/manager/menu	This page belongs to another role	shown
+store-manager	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+store-manager	/manager/more	/manager/more	This page belongs to another role	shown
+store-manager	/manager/operations	/manager/operations/orders	Manager access required.	shown
+store-manager	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+store-manager	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+store-manager	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+store-manager	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+store-manager	/manager/overview	/manager/overview	This page belongs to another role	shown
+store-manager	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+store-manager	/manager/reports	/manager/reports	This page belongs to another role	shown
+store-manager	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+store-manager	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+store-manager	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+store-manager	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+store-manager	/manager/settings	/manager/settings	This page belongs to another role	shown
+store-manager	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+store-manager	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+store-manager	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+store-manager	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+store-manager	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+store-manager	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+store-manager	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+store-manager	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+store-manager	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+store-manager	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+store-manager	/manager/stock	/manager/stock	This page belongs to another role	shown
+store-manager	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+store-manager	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+store-manager	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+store-manager	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+store-manager	/owner	/owner/today	This page belongs to another role	shown
+store-manager	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+store-manager	/owner/branches	/owner/branches	This page belongs to another role	shown
+store-manager	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+store-manager	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+store-manager	/owner/more	/owner/more	This page belongs to another role	shown
+store-manager	/owner/reports	/owner/reports	This page belongs to another role	shown
+store-manager	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+store-manager	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+store-manager	/owner/today	/owner/today	This page belongs to another role	shown
+store-manager	/pin/set	/pin/set	Nimbus POS	shown
+store-manager	/shift/start	/shift/start	Start of shift	shown
+store-manager	/store	/store/requests	The store keeper’s screen	shown
+store-manager	/store/count	/store/count	The store keeper’s screen	shown
+store-manager	/store/me	/store/me	The store keeper’s screen	shown
+store-manager	/store/receive	/store/receive	The store keeper’s screen	shown
+store-manager	/store/requests	/store/requests	The store keeper’s screen	shown
+store-manager	/store/stock	/store/stock	The store keeper’s screen	shown
+store-manager	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+store-manager	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+store-manager	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+store-manager	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+store-manager	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+store-manager	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+store-manager	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+store-manager	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+store-manager	/waiter	/waiter/floor	Waiter workspace only	shown
+store-manager	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+store-manager	/waiter/me	/waiter/me	Waiter workspace only	shown
+store-manager	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+store-manager	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+store-manager	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+store-manager	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+store-manager	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown
+auditor	/	/login	Service terminal	shown
+auditor	/accounting	/accounting/today	This page belongs to another role	shown
+auditor	/accounting/costs	/accounting/costs	This page belongs to another role	shown
+auditor	/accounting/more	/accounting/more	This page belongs to another role	shown
+auditor	/accounting/purchases	/accounting/purchases	This page belongs to another role	shown
+auditor	/accounting/reports	/accounting/reports	This page belongs to another role	shown
+auditor	/accounting/reports/sales	/accounting/reports/sales	This page belongs to another role	shown
+auditor	/accounting/sign-in	/accounting/sign-in	Nimbus POS	sign-in
+auditor	/accounting/stock-value	/accounting/stock-value	This page belongs to another role	shown
+auditor	/accounting/today	/accounting/today	This page belongs to another role	shown
+auditor	/cashier	/cashier/floor	Cashier access required.	shown
+auditor	/cashier/floor	/cashier/floor	Cashier access required.	shown
+auditor	/cashier/me	/cashier/me	Cashier access required.	shown
+auditor	/cashier/printing	/cashier/printing	Cashier access required.	shown
+auditor	/cashier/queue	/cashier/floor	Cashier access required.	shown
+auditor	/cashier/receipts	/cashier/receipts	Cashier access required.	shown
+auditor	/cashier/till	/cashier/till	Cashier access required.	shown
+auditor	/kit	/kit	The kit	refused
+auditor	/kitchen	/kitchen	Kitchen and bar screen only	shown
+auditor	/kitchen/done	/kitchen/done	Kitchen and bar screen only	shown
+auditor	/kitchen/sold-out	/kitchen/sold-out	Kitchen and bar screen only	shown
+auditor	/kitchen/store	/kitchen/store	Kitchen and bar screen only	shown
+auditor	/lock	/lock	Nimbus POS	shown
+auditor	/login	/login	Service terminal	shown
+auditor	/manager	/manager/overview	This page belongs to another role	shown
+auditor	/manager/accounting	/manager/accounting/dashboard	Manager access required.	shown
+auditor	/manager/accounting/bank/accounts	/manager/accounting/bank/accounts	Manager access required.	shown
+auditor	/manager/accounting/bank/reconciliation	/manager/accounting/bank/reconciliation	Manager access required.	shown
+auditor	/manager/accounting/bank/statements	/manager/accounting/bank/statements	Manager access required.	shown
+auditor	/manager/accounting/closing/fiscal-periods	/manager/accounting/closing/fiscal-periods	Manager access required.	shown
+auditor	/manager/accounting/closing/period-close-runs	/manager/accounting/closing/period-close-runs	Manager access required.	shown
+auditor	/manager/accounting/configuration/chart-of-accounts	/manager/accounting/configuration/chart-of-accounts	Manager access required.	shown
+auditor	/manager/accounting/configuration/cost-centres	/manager/accounting/configuration/cost-centres	Manager access required.	shown
+auditor	/manager/accounting/configuration/posting-source-maps	/manager/accounting/configuration/posting-source-maps	Manager access required.	shown
+auditor	/manager/accounting/configuration/tax-config	/manager/accounting/configuration/tax-config	Manager access required.	shown
+auditor	/manager/accounting/customers/accounts	/manager/accounting/customers/accounts	Manager access required.	shown
+auditor	/manager/accounting/customers/credit-notes	/manager/accounting/customers/credit-notes	Manager access required.	shown
+auditor	/manager/accounting/customers/invoices	/manager/accounting/customers/invoices	Manager access required.	shown
+auditor	/manager/accounting/dashboard	/manager/accounting/dashboard	Manager access required.	shown
+auditor	/manager/accounting/journals	/manager/accounting/journals	Manager access required.	shown
+auditor	/manager/accounting/reporting/aged-payable	/manager/accounting/reporting/aged-payable	Manager access required.	shown
+auditor	/manager/accounting/reporting/aged-receivable	/manager/accounting/reporting/aged-receivable	Manager access required.	shown
+auditor	/manager/accounting/reporting/budgets	/manager/accounting/reporting/budgets	Manager access required.	shown
+auditor	/manager/accounting/reporting/demand-calendar	/manager/accounting/reporting/demand-calendar	Manager access required.	shown
+auditor	/manager/accounting/reporting/forecast	/manager/accounting/reporting/forecast	Manager access required.	shown
+auditor	/manager/accounting/review/audit-trail	/manager/accounting/review/audit-trail	Manager access required.	shown
+auditor	/manager/accounting/review/posting-errors	/manager/accounting/review/posting-errors	Manager access required.	shown
+auditor	/manager/accounting/review/posting-runs	/manager/accounting/review/posting-runs	Manager access required.	shown
+auditor	/manager/accounting/vendors/bills	/manager/accounting/vendors/bills	Manager access required.	shown
+auditor	/manager/accounting/vendors/credit-notes	/manager/accounting/vendors/credit-notes	Manager access required.	shown
+auditor	/manager/accounting/vendors/payments	/manager/accounting/vendors/payments	Manager access required.	shown
+auditor	/manager/accounting/vendors/recurring	/manager/accounting/vendors/recurring	Manager access required.	shown
+auditor	/manager/accounting/vendors/reminders	/manager/accounting/vendors/reminders	Manager access required.	shown
+auditor	/manager/accounting/vendors/suppliers	/manager/accounting/vendors/suppliers	Manager access required.	shown
+auditor	/manager/approvals	/manager/approvals	This page belongs to another role	shown
+auditor	/manager/approvals/sample	/manager/approvals/sample	This page belongs to another role	shown
+auditor	/manager/me	/manager/more	This page belongs to another role	shown
+auditor	/manager/menu	/manager/menu	This page belongs to another role	shown
+auditor	/manager/menu/items/sample	/manager/menu/items/sample	This page belongs to another role	shown
+auditor	/manager/more	/manager/more	This page belongs to another role	shown
+auditor	/manager/operations	/manager/operations/orders	Manager access required.	shown
+auditor	/manager/operations/floor	/manager/operations/floor	This page belongs to another role	shown
+auditor	/manager/operations/orders	/manager/operations/orders	Manager access required.	shown
+auditor	/manager/operations/reservations	/manager/operations/reservations	Manager access required.	shown
+auditor	/manager/operations/tables	/manager/operations/floor	This page belongs to another role	shown
+auditor	/manager/overview	/manager/overview	This page belongs to another role	shown
+auditor	/manager/overview/close	/manager/overview/close	This page belongs to another role	shown
+auditor	/manager/reports	/manager/reports	This page belongs to another role	shown
+auditor	/manager/reports/catalog	/manager/reports	This page belongs to another role	shown
+auditor	/manager/reports/runs	/manager/reports/runs	Manager access required.	shown
+auditor	/manager/reports/sales	/manager/reports/sales	This page belongs to another role	shown
+auditor	/manager/reports/waste	/manager/reports/waste	This page belongs to another role	shown
+auditor	/manager/settings	/manager/settings	This page belongs to another role	shown
+auditor	/manager/settings/floor	/manager/settings/floor	This page belongs to another role	shown
+auditor	/manager/settings/general	/manager/settings/general	Manager access required.	shown
+auditor	/manager/staff	/manager/staff/directory	This page belongs to another role	shown
+auditor	/manager/staff/directory	/manager/staff/directory	This page belongs to another role	shown
+auditor	/manager/staff/directory/sample	/manager/staff/directory/sample	This page belongs to another role	shown
+auditor	/manager/staff/invitations	/manager/staff/invitations	This page belongs to another role	shown
+auditor	/manager/staff/leave	/manager/staff/leave	Manager access required.	shown
+auditor	/manager/staff/onboarding	/manager/staff/directory	This page belongs to another role	shown
+auditor	/manager/staff/quick-pin	/manager/staff/directory	This page belongs to another role	shown
+auditor	/manager/staff/shift-swaps	/manager/staff/shift-swaps	Manager access required.	shown
+auditor	/manager/stock	/manager/stock	This page belongs to another role	shown
+auditor	/manager/stock/count	/manager/stock/count	This page belongs to another role	shown
+auditor	/manager/stock/receive	/manager/stock/receive	This page belongs to another role	shown
+auditor	/manager/stock/stores	/manager/stock/stores	This page belongs to another role	shown
+auditor	/manager/stock/to-buy	/manager/stock/to-buy	This page belongs to another role	shown
+auditor	/owner	/owner/today	This page belongs to another role	shown
+auditor	/owner/alerts	/owner/alerts	This page belongs to another role	shown
+auditor	/owner/branches	/owner/branches	This page belongs to another role	shown
+auditor	/owner/branches/sample	/owner/branches/sample	This page belongs to another role	shown
+auditor	/owner/forgot-password	/owner/forgot-password	Nimbus POS	shown
+auditor	/owner/more	/owner/more	This page belongs to another role	shown
+auditor	/owner/reports	/owner/reports	This page belongs to another role	shown
+auditor	/owner/reports/sales	/owner/reports/sales	This page belongs to another role	shown
+auditor	/owner/sign-in	/owner/sign-in	Nimbus POS	sign-in
+auditor	/owner/today	/owner/today	This page belongs to another role	shown
+auditor	/pin/set	/pin/set	Nimbus POS	shown
+auditor	/shift/start	/shift/start	Start of shift	shown
+auditor	/store	/store/requests	The store keeper’s screen	shown
+auditor	/store/count	/store/count	The store keeper’s screen	shown
+auditor	/store/me	/store/me	The store keeper’s screen	shown
+auditor	/store/receive	/store/receive	The store keeper’s screen	shown
+auditor	/store/requests	/store/requests	The store keeper’s screen	shown
+auditor	/store/stock	/store/stock	The store keeper’s screen	shown
+auditor	/store/to-buy	/store/to-buy	The store keeper’s screen	shown
+auditor	/supervisor/approvals	/supervisor/approvals	Supervisor access required.	shown
+auditor	/supervisor/floor	/supervisor/floor	Supervisor access required.	shown
+auditor	/supervisor/me	/supervisor/me	Supervisor access required.	shown
+auditor	/supervisor/orders	/supervisor/floor	Supervisor access required.	shown
+auditor	/supervisor/printing	/supervisor/printing	Supervisor access required.	shown
+auditor	/supervisor/reservations	/supervisor/reservations	Supervisor access required.	shown
+auditor	/supervisor/team	/supervisor/team	Supervisor access required.	shown
+auditor	/waiter	/waiter/floor	Waiter workspace only	shown
+auditor	/waiter/floor	/waiter/floor	Waiter workspace only	shown
+auditor	/waiter/me	/waiter/me	Waiter workspace only	shown
+auditor	/waiter/orders	/waiter/floor	Waiter workspace only	shown
+auditor	/waiter/orders/new	/waiter/floor	Waiter workspace only	shown
+auditor	/waiter/orders/sample	/waiter/orders/sample	Waiter workspace only	shown
+auditor	/waiter/ready	/waiter/ready	Waiter workspace only	shown
+auditor	/waiter/reservations	/waiter/reservations	Waiter workspace only	shown

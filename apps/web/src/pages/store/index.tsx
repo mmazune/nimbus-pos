@@ -1,7 +1,4 @@
-import type { GetServerSideProps } from "next";
-
-export const getServerSideProps: GetServerSideProps = async () => ({ redirect: { destination: "/store/requests", permanent: false } });
-
-export default function Page() {
+/** Sends the person on: the address is in REDIRECTS, src/lib/route-guard.tsx (S0 part 6). */
+export default function StoreIndexPage() {
   return null;
 }

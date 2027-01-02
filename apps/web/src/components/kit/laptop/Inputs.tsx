@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from "react";
 
+import { en } from "@/words/en";
+
 const INPUT =
   "w-full rounded-kit-control bg-kit-field px-kit-14 text-kit-body text-kit-text outline-none placeholder:text-kit-muted focus-visible:shadow-kit-focus focus:shadow-kit-focus";
 
@@ -19,7 +21,7 @@ function Frame({ id, label, hint, error, required, quiet, children }: Common & {
     <div className="flex min-w-0 flex-col font-kit">
       <label htmlFor={id} className={quiet ? "sr-only" : "mb-kit-6 block text-kit-label text-kit-text"}>
         {label}
-        {required ? <span className="text-kit-muted"> · Required</span> : null}
+        {required ? <span className="text-kit-muted">{` · ${en.page.required}`}</span> : null}
       </label>
       {children}
       {hint ? <p id={`${id}-hint`} className="mt-kit-6 text-kit-small text-kit-muted">{hint}</p> : null}

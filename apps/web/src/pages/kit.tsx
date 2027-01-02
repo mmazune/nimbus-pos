@@ -1,6 +1,6 @@
-import type { GetServerSideProps } from "next";
 import Head from "next/head";
-import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/router";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   ActionTile,
@@ -39,7 +39,14 @@ import {
   type TerminalRole,
   type TextVariant,
 } from "@/components/kit";
+import { FrameState } from "@/components/kit/frame/FrameState";
+import { SetupTile } from "@/components/kit/laptop/SetupTile";
+import { en } from "@/words/en";
 import { Frame, SoloContext } from "@/components/kit-gallery/Frame";
+import { BackWalk, FrameParts } from "@/components/kit-gallery/FrameParts";
+import { Letters } from "@/components/kit-gallery/Letters";
+import { PageGallery } from "@/components/kit-gallery/Page";
+import { CaseBoard, CaseFloor, CaseWall, StageGallery } from "@/components/kit-gallery/Stage";
 import { CompactWall, RoomyWall } from "@/components/kit-gallery/Walls";
 
 /**
@@ -48,12 +55,12 @@ import { CompactWall, RoomyWall } from "@/components/kit-gallery/Walls";
  * inside device-wide frames, and the two tile walls. All names and figures are
  * made up. `?only=<frame id>` renders one frame alone at its real size.
  */
-type KitPageProps = { only: string | null };
-
-export const getServerSideProps: GetServerSideProps<KitPageProps> = async ({ query }) => {
-  if (process.env.NEXT_PUBLIC_KIT_GALLERY !== "1") return { notFound: true };
-  return { props: { only: typeof query.only === "string" ? query.only : null } };
-};
+/*
+ * S0 part 6: the app is plain files, so the setting is read at build time and the frame to show from
+ * the address in the browser. Without the setting the built page is the same "not here" as any unknown
+ * address, and the gallery's code is left out of the build.
+ */
+const GALLERY_ON = process.env.NEXT_PUBLIC_KIT_GALLERY === "1";
 
 const STATES: readonly { key: string; caption: string; demo?: KitDemo; disabled?: boolean }[] = [
   { key: "idle", caption: "Idle" },
@@ -153,6 +160,22 @@ function Gallery() {
             ))}
           </div>
         </Card>
+      </Section>
+
+      <Section id="letters" title="Letters, numbers and the size of letters">
+        <Letters />
+      </Section>
+
+      <Section id="frame" title="The frame: menu, head, panel, asks, states">
+        <FrameParts />
+      </Section>
+
+      <Section id="stage" title="The stage: tables, floor, tickets, board, wall">
+        <StageGallery />
+      </Section>
+
+      <Section id="page" title="The page: lead, tiles, needs you, table, rights, fields, buttons, toast, charts">
+        <PageGallery />
       </Section>
 
       <Section id="button" title="Button">
@@ -309,6 +332,44 @@ function Gallery() {
           <Field label="Reference" value="Not needed for cash" disabled />
           <Field label="Phone" value="+256 700 000 1" error="That number is too short." inputMode="tel" onChange={noop} />
         </div>
+        <Frame id="grounds" label="Parts by their ground (part 8): chips on a card, fields on the page, set-up tiles" width={1280} height={640}>
+          <div className="flex flex-col gap-kit-20 p-kit-24">
+            <Card label="Chips on a card (ground card)" padding="regular">
+              <Wrap>
+                <S caption="idle">
+                  <Chip label="Kitchen" count={4} ground="card" />
+                </S>
+                <S caption="current">
+                  <Chip label="All printers" count={7} current ground="card" />
+                </S>
+                <S caption="pressed">
+                  <Chip label="Bar" count={2} demo="pressed" ground="card" />
+                </S>
+                <S caption="keyboard focus">
+                  <Chip label="Till" count={1} demo="focus" ground="card" />
+                </S>
+                <S caption="disabled">
+                  <Chip label="Terrace" count={0} disabled ground="card" />
+                </S>
+              </Wrap>
+            </Card>
+            <Text variant="small" tone="muted">
+              Fields on the page ground (ground page): white with a soft shadow
+            </Text>
+            <div className="grid grid-cols-1 gap-kit-20 md:grid-cols-3">
+              <Field label="Find a receipt" placeholder="Number or amount" search ground="page" onChange={noop} />
+              <Field label="Find an item" value="Chips" demo="focus" search ground="page" onChange={noop} />
+              <Field label="Sold out" value="Not in this branch" disabled ground="page" />
+            </div>
+            <Card label="Floor set-up tiles (in a white card, as Manager-Floor)" padding="regular">
+              <div className="grid grid-cols-2 gap-kit-12 md:grid-cols-4">
+                <SetupTile name="T1" line="4 seats" onClick={noop} />
+                <SetupTile name="T12" line="6 seats" onClick={noop} />
+                <SetupTile name="V3" line="Not in use" muted onClick={noop} />
+              </div>
+            </Card>
+          </div>
+        </Frame>
       </Section>
 
       <Section id="tiles" title="TableTile">
@@ -570,7 +631,7 @@ function Gallery() {
                 <>
                   <Stepper value="1" noun="burgers" onDecrease={noop} onIncrease={noop} />
                   <Button tone="filled" fill>
-                    Add · UGX 31,000
+                    Add · UGX 28,000
                   </Button>
                 </>
               }
@@ -604,7 +665,7 @@ function Gallery() {
             </Sheet>
           </Frame>
           <Frame id="sheet-wide" label="Sheet · wide · over the menu" width={1280} height={800}>
-            <Sheet placement="wide" title="Split the bill" summary="UGX 98,000 · 3 guests" onClose={noop} footer={<Button tone="filled">Split in 3 · UGX 32,667 each</Button>}>
+            <Sheet placement="wide" title="Split the bill" summary="UGX 98,000 · 3 guests" onClose={noop} footer={<Button tone="filled">Split in 3 · UGX 32,700, 32,700, 32,600</Button>}>
               <div className="grid grid-cols-3 gap-kit-8">
                 <OptionTile label="Evenly" second="By the number of guests" current />
                 <OptionTile label="By item" second="Each pays their own" />
@@ -632,21 +693,75 @@ function Gallery() {
   );
 }
 
-export default function KitPage({ only }: KitPageProps) {
+/** `?only=fill-<part>-<hour>`: one part of the real case filling the window, for the width probes. */
+function Fill({ only }: { only: string }) {
+  const [, part, at] = only.split("-") as [string, string, "20:12" | "23:48"];
+  if (part === "back") return <BackWalk step={Number(at) || 1} />;
+  const hour = at === "23:48" ? "23:48" : "20:12";
+  return (
+    <div className="h-screen w-screen" data-fill={only}>
+      {part === "board" ? <CaseBoard at={hour} /> : part === "wall" ? <CaseWall at={hour} /> : <CaseFloor at={hour} />}
+    </div>
+  );
+}
+
+export default function KitPage() {
+  return GALLERY_ON ? <KitGallery /> : <NotHere />;
+}
+
+function NotHere() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-kit-canvas p-kit-24 font-kit text-kit-text">
+      <Head>
+        <meta name="robots" content="noindex" />
+      </Head>
+      <FrameState kind="empty" title={en.state.notHere} body={en.state.notHereBody} />
+    </main>
+  );
+}
+
+/**
+ * `?only=<frame id>` (and `&fit=1`): the one frame, drawn into its own host at the top left; the
+ * rest of the gallery is still built (so every frame keeps its place in the tree) but not shown.
+ */
+function SoloPage({ only, fit }: { only: string; fit: boolean }) {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const solo = useMemo(() => ({ id: only, host, fit }), [only, host, fit]);
+  return (
+    <SoloContext.Provider value={solo}>
+      <Head>
+        <title>Kit · Nimbus POS</title>
+        <meta name="robots" content="noindex" />
+      </Head>
+      <div ref={setHost} data-kit-ready={host ? "yes" : "no"} data-kit-solo={only} className="bg-kit-canvas text-kit-text font-kit" />
+      <div className="hidden" aria-hidden="true">
+        <Gallery />
+      </div>
+    </SoloContext.Provider>
+  );
+}
+
+function KitGallery() {
+  const router = useRouter();
+  const only = router.isReady && typeof router.query.only === "string" ? router.query.only : null;
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    if (!router.isReady) return;
     // Let the frames measure their width first, then flag the page for the spec.
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [router.isReady, only]);
+  if (!router.isReady) return <div data-kit-ready="no" className="min-h-screen bg-kit-canvas" />;
+  const special = Boolean(only?.startsWith("fill-"));
+  if (only && !special) return <SoloPage only={only} fit={router.query.fit === "1"} />;
   return (
-    <SoloContext.Provider value={only}>
+    <SoloContext.Provider value={null}>
       <Head>
         <title>Kit · Nimbus POS</title>
         <meta name="robots" content="noindex" />
       </Head>
       <div data-kit-ready={ready ? "yes" : "no"} className="min-h-screen bg-kit-canvas text-kit-text font-kit">
-        {only === "wall-roomy" ? <RoomyWall /> : only === "wall-compact" ? <CompactWall /> : <Gallery />}
+        {only === "wall-roomy" ? <RoomyWall /> : only === "wall-compact" ? <CompactWall /> : only?.startsWith("fill-") ? <Fill only={only} /> : <Gallery />}
       </div>
     </SoloContext.Provider>
   );

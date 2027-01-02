@@ -27,6 +27,7 @@ import { useCashierReadiness } from "@/lib/cashier/readiness";
 
 import { CashierFindBillDialog } from "./CashierFindBillDialog";
 import { OrderScreen } from "@/screens/order/OrderScreen";
+import { live } from "@/lib/api/live";
 
 function getErrorCopy(error: unknown) {
   if (error instanceof ApiError) {
@@ -96,7 +97,7 @@ export function CashierFloorScreen() {
     },
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
 
   useEffect(() => {

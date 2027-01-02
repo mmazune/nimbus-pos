@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
 import { amountWords, declineRequest, issueRequest, listRequests, loadLevels, typedAmount, type StoreRequest } from "./stock-data";
+import { live } from "@/lib/api/live";
 
 function hhmm(iso?: string | null) {
   return iso ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Kampala" }).format(new Date(iso)) : "";
@@ -32,7 +33,7 @@ export function RequestsScreen() {
   const q = useQuery({
     queryKey: ["store", "requests-screen", branchId],
     enabled: Boolean(ctx),
-    refetchInterval: 5_000, // As often as the alerts that badge it
+    ...live(5_000), // As often as the alerts that badge it
     queryFn: async () => {
       const [waiting, losses, lv] = await Promise.all([listRequests(ctx!, { status: "REQUESTED" }), listRequests(ctx!, { losses: true }), loadLevels(ctx!)]);
       return { waiting: [...waiting].reverse(), losses, stores: lv.stores, levels: lv.levels };

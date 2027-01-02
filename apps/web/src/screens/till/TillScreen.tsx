@@ -22,6 +22,7 @@ import { listApprovalRequests } from "../shared/approval-requests";
 import { noSale } from "../order/data/exceptions";
 import { formatMoney, toMinor } from "../order/data/money";
 import { alertsOf, useMyAlerts } from "@/lib/alerts/alerts";
+import { live } from "@/lib/api/live";
 
 /**
  * Till (T1 phase 4, drawing Cashier-Till) on the existing till routes, with the
@@ -121,7 +122,7 @@ export function TillScreen() {
     queryFn: () => getCashierTillSummary(token, branch, tillId as string),
     retry: shouldRetryApiRequest,
     staleTime: 10_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
   const detailQ = useQuery({
     queryKey: ["cashier", "till-detail", branchId, tillId],

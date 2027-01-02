@@ -1,0 +1,6 @@
+# S0 Done-when 4: every pair of text and ground, as drawn, 2027-01-02T01:34:30.265Z, http://localhost:4390
+
+
+10935 lines of words measured in 54 frames at 1366 and 390; 69 different pairs of ink and ground
+lowest: "3" in case-wall-20:12 at 1366, 4.09 to 1 (needs 3), rgb(255, 255, 255) on rgb(221, 70, 101)
+0 under the rule

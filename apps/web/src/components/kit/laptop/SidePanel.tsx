@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { en } from "@/words/en";
+
 import { KitIcon } from "../KitIcon";
 import { FOCUS } from "../states";
 
@@ -36,7 +38,7 @@ export function SidePanel({ title, line, status, onClose, footer, children }: Si
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={en.frame.close}
             className={`flex h-kit-target w-kit-target flex-none items-center justify-center rounded-kit-full bg-kit-tonal text-kit-primary ${FOCUS}`}
           >
             <KitIcon name="close" />

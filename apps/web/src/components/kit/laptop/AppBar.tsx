@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import { NimbusLogomark } from "@/components/pos-shell/NimbusLogomark";
+import { en } from "@/words/en";
 
 import { KitIcon } from "../KitIcon";
 import { FOCUS, MOTION } from "../states";
@@ -40,7 +41,7 @@ export function AppBar({
   initials,
   personName,
   searchHref,
-  searchPlaceholder = "Search",
+  searchPlaceholder = en.frame.search,
   alertsHref,
   alertsCount,
   accountHref,
@@ -56,12 +57,12 @@ export function AppBar({
       <Link
         href={homeHref}
         className={`flex h-kit-target flex-none items-center gap-kit-12 rounded-kit-control text-kit-mark ${FOCUS}`}
-        aria-label="Nimbus POS, Today"
+        aria-label={en.app.today}
       >
         <span aria-hidden="true" className="flex h-kit-mark w-kit-mark items-center justify-center rounded-kit-badge bg-kit-card text-kit-primary"><NimbusLogomark size={20} aria-hidden /></span>
-        <span className="whitespace-nowrap">Nimbus POS</span>
+        <span className="whitespace-nowrap">{en.app.name}</span>
       </Link>
-      <nav aria-label="Main" className="flex h-full min-w-0 items-stretch gap-kit-8">
+      <nav aria-label={en.app.main} className="flex h-full min-w-0 items-stretch gap-kit-8">
         {items.map((item) => {
           const on = item.key === currentKey;
           return (
@@ -98,7 +99,7 @@ export function AppBar({
         </form>
         <Link
           href={alertsHref}
-          aria-label={alertsCount ? `Alerts, ${alertsCount}` : "Alerts"}
+          aria-label={alertsCount ? en.nav.alertsCount(alertsCount) : en.nav.alerts}
           className={`relative flex h-kit-target w-kit-target items-center justify-center rounded-kit-full ${FOCUS}`}
         >
           <KitIcon name="alerts" />

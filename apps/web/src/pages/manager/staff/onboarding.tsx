@@ -1,8 +1,4 @@
-import type { GetServerSideProps } from "next";
-
-/** Replaced by Staff: Add a person. Old links land there. */
-export const getServerSideProps: GetServerSideProps = async () => ({ redirect: { destination: "/manager/staff/directory", permanent: false } });
-
-export default function RedirectPage() {
+/** Sends the person on: the address is in REDIRECTS, src/lib/route-guard.tsx (S0 part 6). */
+export default function ManagerStaffOnboardingPage() {
   return null;
 }

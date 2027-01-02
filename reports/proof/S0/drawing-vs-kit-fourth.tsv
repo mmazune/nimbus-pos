@@ -1,0 +1,19 @@
+part	width	drawing w×h	kit w×h	Δw	Δh	Δ words x,y	ground drawing	ground kit	ground equal	ink equal	letters drawing	letters kit	corner d/k	pixels differing	verdict
+table-mine	1366	158×108	159×108	1	0	0,0	rgb(26, 63, 217)	rgb(26, 63, 217)	yes	yes	29px 800 "24"	29px 800 "24"	18px/18px	31.3%	within
+table-free	1366	158×108	159×108	1	0	0,0	rgb(11, 115, 85)	rgb(11, 115, 85)	yes	yes	29px 800 "1"	29px 800 "12"	18px/18px	6.0%	within
+table-mine-phone	390	119×98	117×98	-2	0	0,0	rgb(26, 63, 217)	rgb(26, 63, 217)	yes	yes	25px 800 "24"	25px 800 "24"	14px/14px	38.1%	within
+table-add	1366	158×108	159×108	1	0	0,0	rgb(10, 10, 66)	rgb(10, 10, 66)	yes	yes	15px 700 "New tab"	15px 700 "New tab"	18px/18px	3.3%	within
+jump	1366	194×44	470×44	276	0	144,0	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	yes	15px 600 "Bar"	15px 600 "Bar"	10px/10px	60.6%	differs
+ticket	1366	211×171	214×207	3	36	0,0	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	yes	28px 800 "42"	28px 800 "9"	18px/18px	51.0%	differs
+ticket-head	1366	211×50	214×50	3	0	0,0	rgb(211, 18, 58)	rgb(211, 18, 58)	yes	yes	28px 800 "42"	28px 800 "9"	0px/0px	20.2%	differs
+lane-head	1366	211×38	214×38	3	0	-4,1	rgb(211, 18, 58)	rgb(211, 18, 58)	yes	yes	16px 700 "Late"	16px 700 "Late"	13px/13px	12.0%	differs
+wall	1280	1280×720	1280×720	0	0	-4,0	rgb(238, 243, 255)	rgb(0, 0, 51)	no	yes	18px 800 "Late"	18px 800 "Late"	0px/0px	44.6%	differs
+wall-ticket	1280	198×110	198×153	0	43	0,0	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	yes	30px 800 "42"	30px 800 "9"	16px/16px	45.3%	differs
+pad-key	1280	57×44	57×44	0	0	0,0	rgb(34, 34, 126)	rgb(34, 34, 126)	yes	yes	20px 700 "1"	20px 700 "1"	10px/10px	0.0%	within
+lead-card	1366	863×616	1334×168	471	-448	-2,-513	rgb(0, 0, 51)	rgb(0, 0, 51)	yes	no	13px 400 "Best hour"	14px 600 "Sales tonight"	24px/16px	84.5%	differs
+tile	1366	314×238	323×110	9	-128	-6,-6	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	yes	14px 400 "Guests"	14px 400 "Open tables"	24px/20px	57.9%	differs
+button-filled	1366	117×44	118×44	1	0	0,0	rgb(0, 0, 51)	rgb(0, 0, 51)	yes	yes	14px 700 "I have seen it"	14px 700 "filled · laptop"	13px/13px	13.2%	within
+button-filled-touch	390	326×52	138×52	-188	0	-114,0	rgb(0, 0, 51)	rgb(0, 0, 51)	yes	yes	16px 700 "I took it"	16px 700 "filled · touch"	15px/15px	62.0%	differs
+field	1366	802×52	1302×44	500	-8		rgb(241, 245, 255)	rgb(241, 245, 255)	yes	no			14px/14px	51.5%	differs
+heat	1366	709×289	1334×312	625	23	16,8	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	no	12px 400 "Mon"	17px 700 "Busy hours this week"	0px/20px	86.6%	differs
+waffle	1366	709×330	1334×872	625	542	2,5	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	no	14px 600 "Cocktails"	17px 700 "Tables taken"	0px/20px	98.7%	differs

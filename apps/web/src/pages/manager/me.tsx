@@ -1,8 +1,4 @@
-import type { GetServerSideProps } from "next";
-
-/** The manager's account lives in More (name, branch, sign out). Old links land there. */
-export const getServerSideProps: GetServerSideProps = async () => ({ redirect: { destination: "/manager/more", permanent: false } });
-
+/** Sends the person on: the address is in REDIRECTS, src/lib/route-guard.tsx (S0 part 6). */
 export default function ManagerMePage() {
   return null;
 }

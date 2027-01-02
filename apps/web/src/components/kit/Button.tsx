@@ -43,10 +43,13 @@ export function Button({ tone, size = "touch", icon, fill = false, disabled, onC
       disabled={disabled}
       onClick={onClick}
       data-action={action}
+      data-tone={tone}
+      data-size={size}
       className={[
-        "inline-flex items-center justify-center gap-kit-8 rounded-kit-control whitespace-nowrap text-center text-kit-button font-kit",
-        size === "touch" ? "h-kit-button" : "h-kit-button-sm",
-        plain ? "px-kit-12" : "px-kit-20",
+        // one line where it fits; where its container is narrower than its words it wraps, never runs out
+        "inline-flex max-w-full items-center justify-center gap-kit-8 text-balance text-center font-kit",
+        size === "touch" ? "min-h-kit-button rounded-kit-button py-kit-4 text-kit-button" : "min-h-kit-button-sm rounded-kit-button-sm py-kit-4 text-kit-button-sm",
+        plain ? "px-kit-12" : size === "touch" ? "px-kit-20" : "px-kit-14",
         fill ? "flex-1 min-w-kit-0" : "flex-none",
         disabled
           ? plain
@@ -67,7 +70,7 @@ export function Button({ tone, size = "touch", icon, fill = false, disabled, onC
   );
 }
 
-export type IconActionTone = "tonal" | "filled" | "card" | "onPrimary" | "bar" | "field";
+export type IconActionTone = "tonal" | "filled" | "card" | "onPrimary" | "bar" | "bare" | "field";
 
 const ICON_TONE: Record<IconActionTone, { idle: string; pressed: string }> = {
   tonal: { idle: "bg-kit-tonal text-kit-primary active:bg-kit-tonal-2", pressed: "bg-kit-tonal-2 text-kit-primary" },
@@ -75,8 +78,10 @@ const ICON_TONE: Record<IconActionTone, { idle: string; pressed: string }> = {
   card: { idle: "bg-kit-card text-kit-primary shadow-kit-small active:bg-kit-canvas", pressed: "bg-kit-canvas text-kit-primary shadow-kit-small" },
   onPrimary: { idle: "bg-kit-primary-2 text-kit-on-primary active:bg-kit-primary", pressed: "bg-kit-primary text-kit-on-primary" },
   // bare on a navy bar (kit.css `.bar .rb`): no ground until pressed
-  bar: { idle: "bg-kit-primary text-kit-on-primary active:bg-kit-primary-2", pressed: "bg-kit-primary-2 text-kit-on-primary" },
+  bar: { idle: "bg-kit-primary-2 text-kit-on-primary active:bg-kit-primary", pressed: "bg-kit-primary text-kit-on-primary" }, // drawing .abar .rb: navy-2
   field: { idle: "bg-kit-field text-kit-text active:bg-kit-tonal-2", pressed: "bg-kit-tonal-2 text-kit-text" },
+  // the laptop top menu's bell and search (shell.css .m-sh .top .rb): no ground until pressed
+  bare: { idle: "text-kit-on-primary active:bg-kit-primary-2", pressed: "bg-kit-primary-2 text-kit-on-primary" },
 };
 
 export type SquareActionProps = Base & {

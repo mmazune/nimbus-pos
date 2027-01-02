@@ -12,6 +12,7 @@ import { FloorScreen } from "@/screens/floor/FloorScreen";
 import { OrderScreen } from "@/screens/order/OrderScreen";
 import { errorWords } from "@/screens/shared/words";
 import { usePhone } from "@/screens/backoffice/usePhone";
+import { live } from "@/lib/api/live";
 
 const VIEWER = { ownership: "names" as const };
 
@@ -47,7 +48,7 @@ export function ManagerFloorScreen() {
     },
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
   const tables = useMemo(
     () =>

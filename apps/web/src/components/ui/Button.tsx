@@ -17,7 +17,9 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary",
   secondary:
-    "bg-surface text-text-primary shadow-subtle hover:bg-surface-muted disabled:bg-surface-muted disabled:text-text-muted",
+    // S0 part 8: the kit's second rank (tonal). White with a soft shadow vanished on the new white
+    // cards; a tint ground reads as a button on the card and on the page alike.
+    "bg-kit-tonal text-kit-primary hover:bg-kit-tonal-2 disabled:bg-surface-muted disabled:text-text-muted",
   tertiary:
     "bg-transparent text-text-secondary hover:bg-surface-muted disabled:text-text-muted",
   // Tertiary-on-dark: used inside brand-navy surfaces (operational header).

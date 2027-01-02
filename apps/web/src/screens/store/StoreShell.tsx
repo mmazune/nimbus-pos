@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { isStoreKeeper } from "@/lib/auth/landing";
 
 import { listRequests } from "./stock-data";
+import { live } from "@/lib/api/live";
 
 export function StoreShell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -24,7 +25,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
     queryKey: ["store", "requests", branchId, "REQUESTED"],
     enabled: Boolean(accessToken && branchId && allowed),
     queryFn: () => listRequests({ token: accessToken as string, branchId: branchId as string }, { status: "REQUESTED" }),
-    refetchInterval: 5_000, // As often as the alerts
+    ...live(5_000), // As often as the alerts
   });
   if (isLoading || !accessToken || !isAuthenticated) return null;
   if (!allowed) {

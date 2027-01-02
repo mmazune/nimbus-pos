@@ -22,6 +22,7 @@ import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
 import { markAvailable, markSoldOut, setLeft, weHaveIt } from "./kitchen-data";
 import { kitchenMenuKey } from "./TicketsScreen";
+import { live } from "@/lib/api/live";
 
 const QUICK = [5, 10, 12, 20];
 
@@ -37,7 +38,7 @@ export function SoldOutScreen() {
   const [count, setCount] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const q = useQuery({ queryKey: kitchenMenuKey(branchId), enabled: Boolean(ctx), queryFn: () => loadMenu(ctx!.token, ctx!.branchId), refetchInterval: 5_000 });
+  const q = useQuery({ queryKey: kitchenMenuKey(branchId), enabled: Boolean(ctx), queryFn: () => loadMenu(ctx!.token, ctx!.branchId), ...live(5_000) });
   const alerts = useMyAlerts();
   const stockSince = (id: string) => {
     const a = alertsOf(alerts.data, "ITEM_SOLD_OUT").find((x) => x.subjectId === id);
@@ -87,7 +88,7 @@ export function SoldOutScreen() {
           ]}
         />
         <div className="w-full min-w-kit-0 sm:w-auto sm:flex-1">
-          <Field label="Find an item" value={find} placeholder="Name or first letters" onChange={setFind} />
+          <Field label="Find an item" ground="page" value={find} placeholder="Name or first letters" onChange={setFind} />
         </div>
       </div>
       {failure ? <Text variant="body" tone="red">{failure}</Text> : null}

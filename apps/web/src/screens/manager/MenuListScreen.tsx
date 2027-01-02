@@ -69,7 +69,7 @@ export function MenuListScreen() {
   const open = (id: string) => void router.push(`/manager/menu/items/${id}`);
   const searchField = (phone: boolean) => (
     <div className={phone ? "" : "w-kit-search-w-lg"}>
-      <Field label="Find an item" search placeholder="Find an item" value={q(router.query.q)} onChange={(v) => go({ q: v })} size={phone ? "touch" : "laptop"} inputMode="search" />
+      <Field label="Find an item" search ground={phone ? "page" : "card"} placeholder="Find an item" value={q(router.query.q)} onChange={(v) => go({ q: v })} size={phone ? "touch" : "laptop"} inputMode="search" />
     </div>
   );
   const newItem = <Button tone="filled" size="laptop" icon="plus" onClick={() => void router.push("/manager/menu/items/new")}>New item</Button>;

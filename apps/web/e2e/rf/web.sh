@@ -29,7 +29,7 @@ case "${1:-}" in
     cd "$web"
     NEXT_PUBLIC_KIT_GALLERY=1 NEXT_PUBLIC_API_BASE_URL=http://localhost:4200 corepack pnpm@8.15.0 exec next build > "$state/build.log" 2>&1 \
       || { tail -40 "$state/build.log" >&2; echo "rf web.sh: next build failed" >&2; exit 1; }
-    nohup perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' corepack pnpm@8.15.0 exec next start -p 3200 > "$state/start.log" 2>&1 &
+    nohup perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' node "$web/e2e/s0/serve-out.mjs" "$web/out" 3200 > "$state/start.log" 2>&1 &
     top=$!
     for _ in $(seq 1 60); do curl -s -o /dev/null http://localhost:3200/login && break; sleep 1; done
     children "$top" > "$pids"

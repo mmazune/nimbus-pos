@@ -24,6 +24,7 @@ import { fetchSupervisorOrderDetail } from "@/lib/supervisor/orders";
 
 import { SupervisorFindOrderDialog } from "./SupervisorFindOrderDialog";
 import { OrderScreen } from "@/screens/order/OrderScreen";
+import { live } from "@/lib/api/live";
 
 function getErrorCopy(error: unknown) {
   if (error instanceof ApiError) {
@@ -78,7 +79,7 @@ export function SupervisorFloorScreen() {
     },
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
 
   const tables = useMemo(

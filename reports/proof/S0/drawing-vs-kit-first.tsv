@@ -1,0 +1,18 @@
+part	width	drawing w×h	kit w×h	Δw	Δh	Δ words x,y	ground drawing	ground kit	ground equal	ink equal	letters drawing	letters kit	corner d/k	pixels differing	verdict
+table-mine	1366	158×108	159×108	1	0	0,0	rgb(26, 63, 217)	rgb(26, 63, 217)	yes	yes	29px 800 "24"	29px 800 "24"	18px/18px	31.3%	within
+table-free	1366	158×108	159×108	1	0	0,0	rgb(11, 115, 85)	rgb(11, 115, 85)	yes	yes	29px 800 "1"	29px 800 "12"	18px/18px	6.0%	within
+table-mine-phone	390	119×98	159×108	40	10	3,1	rgb(26, 63, 217)	rgb(26, 63, 217)	yes	yes	25px 800 "24"	29px 800 "24"	14px/18px	61.3%	differs
+table-add	1366	158×108	186×108	28	0	13,0	rgb(10, 10, 66)	rgb(10, 10, 66)	yes	yes	15px 700 "New tab"	15px 900 "New tab"	18px/18px	19.9%	differs
+jump	1366	not found	173×44												missing
+ticket	1366	211×171	157×416	-54	245	0,4	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	yes	28px 800 "42"	28px 800 "24"	18px/16px	82.8%	differs
+ticket-head	1366	211×50	157×52	-54	2	0,4	rgb(211, 18, 58)	rgb(211, 18, 58)	yes	yes	28px 800 "42"	28px 800 "24"	0px/0px	45.6%	differs
+lane-head	1366	211×38	214×36	3	-2	-29,0	rgb(211, 18, 58)	rgb(211, 18, 58)	yes	yes	16px 700 "Late"	17px 900 "Late"	13px/12px	22.4%	differs
+wall	1920	1280×720	1920×1080	640	360	-25,-2	rgb(238, 243, 255)	rgb(0, 0, 51)	no	yes	18px 800 "Late"	21px 900 "Late"	0px/0px	scaled 1.389	differs
+wall-ticket	1920	198×110	270×166	72	56	2,-1	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	yes	30px 800 "42"	36px 800 "9"	16px/13px	scaled 1.389	differs
+pad-key	1920	not found	57×44												missing
+lead-card	1366	863×616	358×190	-505	-426	-2,-513	rgb(0, 0, 51)	rgb(0, 0, 51)	yes	no	13px 400 "Tables free"	14px 600 "Sales tonight"	24px/16px	89.4%	differs
+tile	1366	314×228	172×110	-142	-118	-6,-6	rgb(255, 255, 255)	rgb(255, 255, 255)	yes	yes	14px 400 "Food and drinks, minutes"	14px 400 "Open tables"	24px/20px	77.6%	differs
+button-filled	1366	75×44	159×52	84	8	17,3	rgb(0, 0, 51)	rgb(0, 0, 51)	yes	yes	14px 700 "Read it"	16px 700 "filled · touch"	13px/14px	68.2%	differs
+field	1366	not found	326×52												missing
+heat	1366	not found	358×332												missing
+waffle	1366	not found	358×458												missing

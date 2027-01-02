@@ -1,0 +1,301 @@
+=== baseline run 1 part C on 1996971a 2027-01-01T09:43:30Z
+specs: e2e/t8/chains.spec.ts e2e/t8/t11-alerts-chain.spec.ts e2e/t8/t11-bends-chain.spec.ts e2e/t8/t11-mince-chain.spec.ts 
+t8-stack: database nimbus_event_s0_02afeb10
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-s0/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  testPlan         1
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  storeLevels      149
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+  taxGroups        3
+  sections         3
+  guestCounts      21
+  billsWorkedOut   24
+  paysLaterBills   2
+  appOrders        1
+  deposits         1
+  secondPersonYes  1
+t8-stack: API pid 59971 on :5400, branch cmyct3ej10003cgbxs7kjurzb
+Running 8 tests using 1 worker
+[1/8] [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens
+  1) [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens ───────────
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        29 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-chains-Twelve-buns-short-through-the-screens-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-chains-Twelve-buns-short-through-the-screens-vp-1440x900/error-context.md
+[2/8] [vp-1440x900] › e2e/t8/chains.spec.ts:198:5 › A burger takes 150 g of mince, through the screens
+  2) [vp-1440x900] › e2e/t8/chains.spec.ts:198:5 › A burger takes 150 g of mince, through the screens 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        29 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-chains-A-burger-takes-150-g-of-mince-through-the-screens-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-chains-A-burger-takes-150-g-of-mince-through-the-screens-vp-1440x900/error-context.md
+[3/8] [vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager
+[vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager
+  3) [vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        29 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-chains-A-refund-the-nex-b30cf-s-refund-asks-for-a-manager-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-chains-A-refund-the-nex-b30cf-s-refund-asks-for-a-manager-vp-1440x900/error-context.md
+[4/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered
+  4) [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        29 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-alerts-chain-store--3769c-e-keeper-gone-when-answered-vp-1440x900/error-context.md
+[5/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered
+  5) [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        29 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-mobile-cfb58-l-until-the-code-is-entered-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-alerts-chain-mobile-cfb58-l-until-the-code-is-entered-vp-1440x900/error-context.md
+[6/8] [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:185:5 › a till over the limit: the supervisor's Approvals badge, gone once answered
+  6) [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:185:5 › a till over the limit: the supervisor's Approvals badge, gone once answered 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        28 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-alerts-chain-a-till-daf97-ls-badge-gone-once-answered-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-alerts-chain-a-till-daf97-ls-badge-gone-once-answered-vp-1440x900/error-context.md
+[7/8] [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens
+  7) [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        29 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-bends-chain-Everyth-909cf-ends-from-the-touch-screens-vp-1440x900/error-context.md
+[8/8] [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:114:5 › Mince runs out, through the screens, on two terminals at once
+  8) [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:114:5 › Mince runs out, through the screens, on two terminals at once 
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^enter$/i })
+        - locator resolved to <button disabled type="submit" class="inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,box-shadow,filter,transform] duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none bg-brand-navy-900 text-text-inverse shadow-subtle hover:bg-brand-navy-800 disabled:bg-brand-silver disabled:text-text-primary min-h-10 px-4 text-sm mt-3 w-full">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        29 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      91 |   await page.locator('input[name="branchId"]').fill(BRANCH());
+      92 |   for (const d of pin) await page.getByRole("button", { name: d, exact: true }).click();
+    > 93 |   await page.getByRole("button", { name: /^enter$/i }).click();
+         |                                                        ^
+      94 |   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 45_000 });
+      95 | }
+      96 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-mince-chain-Mince-r-a6caf-ns-on-two-terminals-at-once-vp-1440x900/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/.evidence/test-output/t8-t11-mince-chain-Mince-r-a6caf-ns-on-two-terminals-at-once-vp-1440x900/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/.evidence/test-output/t8-t11-mince-chain-Mince-r-a6caf-ns-on-two-terminals-at-once-vp-1440x900/error-context.md
+  8 failed
+    [vp-1440x900] › e2e/t8/chains.spec.ts:98:5 › Twelve buns short, through the screens ────────────
+    [vp-1440x900] › e2e/t8/chains.spec.ts:198:5 › A burger takes 150 g of mince, through the screens 
+    [vp-1440x900] › e2e/t8/chains.spec.ts:301:5 › A refund the next day: the supervisor's refund asks for a manager 
+    [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:67:5 › store low and a request waiting: shown to the chef and the store keeper, gone when answered 
+    [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:144:5 › mobile money pending: on the cashier's Till until the code is entered 
+    [vp-1440x900] › e2e/t8/t11-alerts-chain.spec.ts:185:5 › a till over the limit: the supervisor's Approvals badge, gone once answered 
+    [vp-1440x900] › e2e/t8/t11-bends-chain.spec.ts:105:5 › Everything that bends, from the touch screens 
+    [vp-1440x900] › e2e/t8/t11-mince-chain.spec.ts:114:5 › Mince runs out, through the screens, on two terminals at once 
+pin-scan: 17 PINs, 140 files scanned, 0 found
+exit 1

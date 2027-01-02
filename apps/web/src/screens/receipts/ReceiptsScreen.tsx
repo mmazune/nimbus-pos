@@ -24,6 +24,7 @@ import { useWide } from "../floor/useWide";
 import { useBusinessDay } from "../shared/useBusinessDay";
 import { errorWords } from "../shared/words";
 import { PinSheet } from "../shared/PinSheet";
+import { live } from "@/lib/api/live";
 
 /**
  * Receipts (T1 phase 4, drawing Cashier-Receipts): today's and earlier paid
@@ -117,7 +118,7 @@ export function ReceiptsScreen() {
     queryFn: () => apiRequest<{ data?: Order[]; total?: number }>(`/api/pos/orders?status=CLOSED&pageSize=${TODAY_READ}&page=1`, { token, branchId: branch }),
     retry: shouldRetryApiRequest,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
   const earlierQ = useQuery({
     queryKey: [...KEY, "earlier", branch, earlierPage],
@@ -293,7 +294,7 @@ export function ReceiptsScreen() {
   const top = (
     <div className="flex flex-col gap-kit-12 sm:flex-row sm:items-start">
       <div className="min-w-0 flex-1">
-        <Field label="Find a bill" search value={query} onChange={setQuery} placeholder="Find a bill by number, table or amount" inputMode="search" />
+        <Field label="Find a bill" search ground="page" value={query} onChange={setQuery} placeholder="Find a bill by number, table or amount" inputMode="search" />
       </div>
       <Segmented
         label="Which bills"

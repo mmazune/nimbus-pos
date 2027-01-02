@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils/cn";
  *     ▌ <count label>                        <amount>
  *     ▌ ──────────── mini chart OR checklist OR nothing ────────────
  *
- * Faithful details kept: a **coloured left accent bar**; **counts are the
+ * Faithful details kept (the left accent bar dropped in S0 part 8); **counts are the
  * drill-in links and amounts are plain data**; mixed-weight actions (one
  * primary, the rest outlined secondaries); a card may legitimately carry **no
  * chart at all**, or a **checklist instead of a chart**; the grid does not force
@@ -40,14 +40,6 @@ import { cn } from "@/lib/utils/cn";
  */
 
 export type ManagerDashboardCardAccent = "brand" | "info" | "success" | "warning" | "danger";
-
-const accentBarClasses: Record<ManagerDashboardCardAccent, string> = {
-  brand: "bg-role-manager",
-  info: "bg-status-info",
-  success: "bg-status-success",
-  warning: "bg-status-warning",
-  danger: "bg-status-danger",
-};
 
 export type ManagerDashboardCardProps = {
   title: string;
@@ -90,14 +82,14 @@ export function ManagerDashboardCard({
   return (
     <section
       data-manager-dashboard-card={testId}
+      // S0 part 8: no coloured edge bar on the new look (the kit has no stripes); the accent stays as data
+      data-accent={accent}
       aria-label={title}
       className={cn(
         "relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-surface pl-4 shadow-subtle",
         className,
       )}
     >
-      {/* The Odoo card's 3-4px coloured left accent bar. */}
-      <span className={cn("absolute inset-y-0 left-0 w-1", accentBarClasses[accent])} aria-hidden />
 
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
         <div className="flex min-w-0 items-start justify-between gap-3">

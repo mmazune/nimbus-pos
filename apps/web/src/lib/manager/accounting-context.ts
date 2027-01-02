@@ -24,6 +24,7 @@ import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useManagerBranch } from "@/lib/manager/branch-context";
 import { managerQueryKey } from "@/lib/manager/state";
+import { live } from "@/lib/api/live";
 
 /**
  * Accounting dashboard — React Query binding.
@@ -93,7 +94,7 @@ export function useAccountingDashboard(): AccountingDashboardSnapshot {
 
   const shared = {
     enabled: isEnabled,
-    refetchInterval: isEnabled ? ACCOUNTING_POLL_MS : (false as const),
+    ...live(isEnabled ? ACCOUNTING_POLL_MS : (false as const)),
     retry: 1,
   };
 

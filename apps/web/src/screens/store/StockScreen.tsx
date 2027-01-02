@@ -21,6 +21,7 @@ import { useWide } from "../floor/useWide";
 import { errorWords } from "../shared/words";
 import { TakeOutSheet } from "./StockSheets";
 import { amountWords, loadLevels, loadMovements, loadSuggestion, setLevels, typedAmount, type Level } from "./stock-data";
+import { live } from "@/lib/api/live";
 
 const MOVE_WORD: Record<string, string> = {
   RECEIVE: "Delivery received",
@@ -57,7 +58,7 @@ export function StockScreen() {
   const canTakeOut = Boolean(user?.permissions?.includes("pos:stock:take-out"));
   const canToBuy = Boolean(user?.permissions?.includes("pos:purchasing:read"));
 
-  const q = useQuery({ queryKey: ["store", "levels", branchId], enabled: Boolean(ctx), refetchInterval: 15_000, queryFn: () => loadLevels(ctx!) });
+  const q = useQuery({ queryKey: ["store", "levels", branchId], enabled: Boolean(ctx), ...live(15_000), queryFn: () => loadLevels(ctx!) });
   const stores = q.data?.stores ?? [];
   const store = stores.find((s) => s.id === storeId) ?? stores.find((s) => s.kind === "MAIN") ?? stores[0] ?? null;
   // An item below its minimum in this store is also told by the alert engine (STORE_LOW, TO_BUY).

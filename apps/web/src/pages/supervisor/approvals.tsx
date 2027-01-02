@@ -1,11 +1,5 @@
-import type { GetServerSideProps } from "next";
-
 import { SupervisorShell } from "@/components/supervisor/shell";
 import { ApprovalsScreen } from "@/screens/approvals/ApprovalsScreen";
-
-export const getServerSideProps: GetServerSideProps = async () => ({
-  props: {},
-});
 
 /**
  * The kit Approvals screen (drawing Supervisor-Approvals) on the

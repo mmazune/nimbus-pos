@@ -10,6 +10,7 @@ import { approvalKeys, type ApprovalWorkspaceDomain } from "@/lib/supervisor/app
 import { fetchNeedsAction } from "@/lib/supervisor/approvals-workspace";
 import { REQUESTS_KEY, useRequestsLeft } from "@/screens/approvals/RequestsCard";
 import { listApprovalRequests } from "@/screens/shared/approval-requests";
+import { live } from "@/lib/api/live";
 
 type SupervisorShellProps = {
   children: ReactNode;
@@ -33,7 +34,7 @@ function useWaitingApprovals(): number | undefined {
       queryFn: () => fetchNeedsAction(d, accessToken as string, branchId as string),
       retry: shouldRetryApiRequest,
       staleTime: 15_000,
-      refetchInterval: 60_000,
+      ...live(60_000),
     })),
   });
   // The void and discount requests asked on a device, read with the Approvals screen's
@@ -43,7 +44,7 @@ function useWaitingApprovals(): number | undefined {
     enabled: ready,
     queryFn: () => listApprovalRequests({ token: accessToken as string, branchId: branchId as string }, "waiting"),
     retry: shouldRetryApiRequest,
-    refetchInterval: 15_000,
+    ...live(15_000),
   });
   // As on the Approvals screen: a request leaving "waiting" reads the queue again (its copy of the discount).
   useRequestsLeft(reqQ.data, branchId);

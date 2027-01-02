@@ -1,5 +1,4 @@
 import { Backspace } from "@phosphor-icons/react";
-import type { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
@@ -20,10 +19,6 @@ import {
   isWaiterCompatible, getKitchenLandingPath, isKitchenCompatible } from "@/lib/auth/role";
 import { landingFor, station, venueOf } from "@/lib/auth/landing";
 import type { AuthMeResponse } from "@/lib/auth/types";
-
-export const getServerSideProps: GetServerSideProps = async () => ({
-  props: {},
-});
 
 type LoginMode = "pin" | "password";
 

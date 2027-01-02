@@ -1,0 +1,141 @@
+A. built files: 123 pages in out/, 115 not open; 115 are only the quiet frame
+ok   no page file shows anything of its page
+B. port 4300 is answered by: cnode → node /Users/mosesmazune/Code/nimbus-s0/apps/web/e2e/s0/serve-out.mjs /Users/mosesmazune/Code/nimbus-s0/apps/web/out 4300
+ok   the web port is the plain folder server, no Next.js server
+C. signed in as the waiter through the page; landed /waiter/floor, heading "Floor", 1 table tiles; API asked at http://localhost:5400
+ok   a person signs in and the floor shows, from plain files
+D1. nimbus.json says http://localhost:5499: the app asked http://localhost:5499
+ok   changing the small file switches the API (no rebuild)
+D2. the machine's own setting nimbus.api = http://localhost:5400 over the file: the app asked http://localhost:5400
+ok   the machine's own setting wins over the file
+D3. nimbus.json put back: { "api": "http://localhost:5400" }
+E. the manager's overview, /manager/overview, as manager1 over the slow line: 5 frames, ends "Today · Fri 1 Jan" [Nimbus POS|Floor|Menu|Stock|Staff|More|DM]
+       2318 ms  quiet  
+       4260 ms  quiet  
+       5376 ms  /manager/overview  
+       5396 ms  /manager/overview  "Today · Sat 2 Jan" [Nimbus POS|Floor|Menu|Stock|Staff|More|DM] Nimbus POS Floor Menu Stock Staff More Search Tapa
+       5573 ms  /manager/overview  "Today · Fri 1 Jan" [Nimbus POS|Floor|Menu|Stock|Staff|More|DM] Nimbus POS Floor Menu Stock Staff More Search Tapa
+ok   control: manager1 sees /manager/overview, and its signature is seen (heading 7 menu words)
+E. the manager's overview as waiter1: 3 frames, ends at /manager/overview "This page belongs to another role"
+       2376 ms  quiet  
+       4266 ms  quiet  
+       4666 ms  /manager/overview  "This page belongs to another role" This page belongs to another role Your own screens
+ok   waiter1 on /manager/overview: no frame shows the page
+E. the manager's overview as nobody signed in: 3 frames, ends at /owner/sign-in "Nimbus POS"
+       2349 ms  quiet  
+       4350 ms  /owner/sign-in  
+       4363 ms  /owner/sign-in  "Nimbus POS" Nimbus POS Owner, manager and accountant Sign in E
+ok   nobody on /manager/overview: no frame shows the page
+E. the owner's today, /owner/today, as owner1 over the slow line: 4 frames, ends "Today" [Nimbus POS|Today|Branches|Reports|Alerts|More|AK]
+       2325 ms  quiet  
+       4350 ms  quiet  
+       5471 ms  /owner/today  "Today" [Nimbus POS|Today|Branches|Reports|Alerts|More|AK] Nimbus POS Today Branches Reports Alerts More Sear
+       5666 ms  /owner/today  "Today" [Nimbus POS|Today|Branches|Reports|Alerts|More|AK] Nimbus POS Today Branches Reports Alerts More Sear
+ok   control: owner1 sees /owner/today, and its signature is seen (heading 7 menu words)
+E. the owner's today as waiter1: 4 frames, ends at /owner/today "This page belongs to another role"
+       2386 ms  quiet  
+       4376 ms  quiet  
+       4759 ms  /owner/today  
+       4774 ms  /owner/today  "This page belongs to another role" This page belongs to another role Your own screens
+ok   waiter1 on /owner/today: no frame shows the page
+E. the owner's today as nobody signed in: 2 frames, ends at /owner/sign-in "Nimbus POS"
+       2326 ms  quiet  
+       4502 ms  /owner/sign-in  "Nimbus POS" Nimbus POS Owner, manager and accountant Sign in E
+ok   nobody on /owner/today: no frame shows the page
+E. the cashier's floor, /cashier/floor, as cashier1 over the slow line: 5 frames, ends "Floor" [Floor|Receipts|Till|Me]
+       2388 ms  quiet  
+       5901 ms  quiet  
+       6434 ms  /cashier/floor  "Floor" [Floor|Receipts|Till|Me] Floor Mirembe A. · Cashier · Terminal 01 Reading t
+       6444 ms  /cashier/floor  "Floor" [Floor|Receipts|Till|Me] Floor Find a table Mirembe A. · Cashier · Terminal
+       8966 ms  /cashier/floor  "Floor" [Floor|Receipts|Till|Me] Floor Bar · 1 of 10 tables open · as at 01:30 Find
+ok   control: cashier1 sees /cashier/floor, and its signature is seen (heading 4 menu words)
+E. the cashier's floor as chef1: 3 frames, ends at /cashier/floor "Cashier access required."
+       2353 ms  quiet  
+       5909 ms  quiet  
+       6260 ms  /cashier/floor  "Cashier access required." Cashier access required. Sign in with a cashier PI
+ok   chef1 on /cashier/floor: no frame shows the page
+E. the cashier's floor as nobody signed in: 4 frames, ends at /login "Service terminal"
+       2409 ms  quiet  
+       5621 ms  /cashier/floor  Returning to login
+       6028 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+       6043 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+ok   nobody on /cashier/floor: no frame shows the page
+E. the kitchen's tickets, /kitchen, as chef1 over the slow line: 6 frames, ends "Kitchen" [Tickets9|Done|Sold out|Store]
+       2350 ms  quiet  
+       4299 ms  quiet  
+       4713 ms  /kitchen  "Tickets" [Tickets|Done|Sold out|Store] Tickets Esther N. · Chef · Terminal 01 All station
+       4724 ms  /kitchen  "Kitchen" [Tickets|Done|Sold out|Store] Kitchen Esther N. · Chef · Terminal 01 All station
+       6619 ms  /kitchen  "Kitchen" [Tickets9|Done|Sold out|Store] Kitchen Esther N. · Chef · Terminal 01 All station
+ok   control: chef1 sees /kitchen, and its signature is seen (heading 4 menu words)
+E. the kitchen's tickets as waiter1: 3 frames, ends at /kitchen "Kitchen and bar screen only"
+       2358 ms  quiet  
+       4285 ms  quiet  
+       4701 ms  /kitchen  "Kitchen and bar screen only" Kitchen and bar screen only Sign in with a chef or
+ok   waiter1 on /kitchen: no frame shows the page
+E. the kitchen's tickets as nobody signed in: 4 frames, ends at /login "Service terminal"
+       2379 ms  quiet  
+       4410 ms  /login  
+       4427 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+       4458 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+ok   nobody on /kitchen: no frame shows the page
+E. the store's requests, /store/requests, as store1 over the slow line: 4 frames, ends "Requests" [Requests|Stock|Receive|Count|Me]
+       2409 ms  quiet  
+       4050 ms  quiet  
+       4471 ms  /store/requests  "Requests" [Requests|Stock|Receive|Count|Me] Requests Peter W. · Store keeper · Terminal 01 Rea
+       5735 ms  /store/requests  "Requests" [Requests|Stock|Receive|Count|Me] Requests 0 waiting · as at 01:31 Peter W. · Store 
+ok   control: store1 sees /store/requests, and its signature is seen (heading 5 menu words)
+E. the store's requests as waiter1: 3 frames, ends at /store/requests "The store keeper’s screen"
+       2348 ms  quiet  
+       4058 ms  quiet  
+       4438 ms  /store/requests  "The store keeper’s screen" The store keeper’s screen Sign in with a store kee
+ok   waiter1 on /store/requests: no frame shows the page
+E. the store's requests as nobody signed in: 2 frames, ends at /lock "Nimbus POS"
+       2409 ms  quiet  
+       4070 ms  /lock  "Nimbus POS" Nimbus POS Terminal 01 01:31 · Sat 2 Jan Saturday 
+ok   nobody on /store/requests: no frame shows the page
+E. the supervisor's floor, /supervisor/floor, as supervisor1 over the slow line: 5 frames, ends "Floor" [Floor|Reservations|Approvals|Team|Me]
+       2385 ms  quiet  
+       6090 ms  quiet  
+       6691 ms  /supervisor/floor  "Floor" [Floor|Reservations|Approvals|Team|Me] Floor Patience A. · Supervisor · Terminal 01 Readi
+       6702 ms  /supervisor/floor  "Floor" [Floor|Reservations|Approvals|Team|Me] Floor Find a table Patience A. · Supervisor · Term
+       9344 ms  /supervisor/floor  "Floor" [Floor|Reservations|Approvals|Team|Me] Floor Bar · 1 of 10 tables open · as at 01:31 Find
+ok   control: supervisor1 sees /supervisor/floor, and its signature is seen (heading 5 menu words)
+E. the supervisor's floor as waiter1: 3 frames, ends at /supervisor/floor "Supervisor access required."
+       2384 ms  quiet  
+       6087 ms  quiet  
+       6500 ms  /supervisor/floor  "Supervisor access required." Supervisor access required. Sign in with a supervi
+ok   waiter1 on /supervisor/floor: no frame shows the page
+E. the supervisor's floor as nobody signed in: 4 frames, ends at /login "Service terminal"
+       2376 ms  quiet  
+       5779 ms  /supervisor/floor  Returning to login
+       6231 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+       6244 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+ok   nobody on /supervisor/floor: no frame shows the page
+E. the waiter's floor, /waiter/floor, as waiter1 over the slow line: 7 frames, ends "Floor" [My tables · 6|All tables|Floor|Reservations|Ready10|Me]
+       2381 ms  quiet  
+       5961 ms  quiet  
+       6379 ms  /waiter/floor  "Floor" [Floor|Reservations|Ready|Me] Floor Sanyu A. · Waiter · Terminal 01 Reading the 
+       6385 ms  /waiter/floor  "Floor" [Floor|Reservations|Ready|Me] Floor Find a table Sanyu A. · Waiter · Terminal 01
+       9035 ms  /waiter/floor  "Floor" [Floor|Reservations|Ready10|Me] Floor Find a table Sanyu A. · Waiter · Terminal 01
+ok   control: waiter1 sees /waiter/floor, and its signature is seen (heading 6 menu words)
+E. the waiter's floor as chef1: 3 frames, ends at /waiter/floor "Waiter workspace only"
+       2407 ms  quiet  
+       5967 ms  quiet  
+       6384 ms  /waiter/floor  "Waiter workspace only" Waiter workspace only Sign in with a waiter PIN to
+ok   chef1 on /waiter/floor: no frame shows the page
+E. the waiter's floor as nobody signed in: 5 frames, ends at /login "Service terminal"
+       2409 ms  quiet  
+       5673 ms  /waiter/floor  Returning to login
+       6079 ms  /login  Returning to login
+       6095 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+       6111 ms  /login  "Service terminal" Nimbus POS Nimbus POS Service terminal WORKSTATION
+ok   nobody on /waiter/floor: no frame shows the page
+F. /owner/branches/cmydkekdd0003cf9wsor0jw8y opened straight as owner1: ends at /owner/branches/cmydkekdd0003cf9wsor0jw8y "Tapas Downtown"
+       1991 ms  /owner/branches/cmydkekdd0003cf9wsor0jw8y  Opening
+       5252 ms  quiet  
+       5553 ms  quiet  
+       5637 ms  /owner/branches/cmydkekdd0003cf9wsor0jw8y  
+       5656 ms  /owner/branches/cmydkekdd0003cf9wsor0jw8y  "Branch" [Nimbus POS|Today|Branches|Reports|Alerts|More|AK] Nimbus POS Today Branches Reports Alerts More Sear
+       5855 ms  /owner/branches/cmydkekdd0003cf9wsor0jw8y  "Tapas Downtown" [Nimbus POS|Today|Branches|Reports|Alerts|More|AK] Nimbus POS Today Branches Reports Alerts More Sear
+ok   a page made per id opens from its own address, keeping it
+plain-probe: green

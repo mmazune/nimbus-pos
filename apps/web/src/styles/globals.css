@@ -8,37 +8,40 @@
   /* Brand core — Nimbus POS Brand Identity (Aug 2026). Canonical navy #000033
      (RGB 0 0 51 / CMYK 94 89 43 65). 950/800 are derived shade/tint of the
      canonical 900 to preserve the dark-surface hierarchy (header vs hover). */
-  --color-brand-navy-950: #000024;
-  --color-brand-navy-900: #000033;
-  --color-brand-navy-800: #1E1E52;
-  --color-brand-white: #FFFFFF;
-  --color-brand-silver: #B3B4AF; /* brand Light Grey */
-  --color-brand-graphite: #6B6B6B; /* brand Dark Grey (sampled from Brand Identity guide swatch; the guide's printed hex is a typo) */
+  /* S0 (1 Jan 2027): every colour below points at a kit token (kit-tokens.css), so the old screens
+     stand on the new look (V3-107, V3-112) and colours are born in one file. Nothing is grey: the
+     brand's "light grey" and "dark grey" became the blue-tinted small-word colours of the drawing. */
+  --color-brand-navy-950: var(--kit-color-stage-wall);
+  --color-brand-navy-900: var(--kit-color-ink-brand);
+  --color-brand-navy-800: var(--kit-color-ink-brand-2);
+  --color-brand-white: var(--kit-color-on-brand);
+  --color-brand-silver: var(--kit-color-on-brand-2);
+  --color-brand-graphite: var(--kit-color-page-ink-2);
 
   /* Channel triplets (space-separated R G B) for tokens consumed with Tailwind
-     opacity modifiers (e.g. bg-brand-navy-950/40). Keep in sync with the hex
-     values above/below — Tailwind cannot alpha-modify a bare hex var. */
-  --color-brand-navy-950-ch: 0 0 36;
+     opacity modifiers (e.g. bg-brand-navy-950/40). Tailwind cannot alpha-modify a var, so these
+     repeat the kit values as numbers: the grey rule reads them too. */
+  --color-brand-navy-950-ch: 0 0 51;
   --color-brand-white-ch: 255 255 255;
-  --color-status-success-ch: 17 119 78;
-  --color-status-warning-ch: 138 100 16;
-  --color-status-danger-ch: 183 56 76;
-  --color-status-info-ch: 43 105 178;
+  --color-status-success-ch: 0 115 74;
+  --color-status-warning-ch: 128 80 0;
+  --color-status-danger-ch: 196 17 47;
+  --color-status-info-ch: 29 77 240;
 
-  --color-page-bg: #F6F7F9;
-  --color-surface: #FFFFFF;
-  --color-surface-raised: #FFFFFF;
-  --color-surface-muted: #ECECEC;
+  --color-page-bg: var(--kit-color-page);
+  --color-surface: var(--kit-color-page-card);
+  --color-surface-raised: var(--kit-color-page-card);
+  --color-surface-muted: var(--kit-color-page-field);
   --color-surface-navy: var(--color-brand-navy-900);
-  --color-border-subtle: #E3E5E8;
-  --color-border-strong: #B8BCC2;
-  --color-text-primary: #101828;
-  --color-text-secondary: #4B5563;
-  --color-text-muted: #6B7280;
-  --color-text-inverse: #FFFFFF;
-  --color-focus-ring: var(--color-brand-navy-900);
-  --color-skeleton-base: #ECECEC;
-  --color-skeleton-highlight: #F7F7F7;
+  --color-border-subtle: var(--kit-color-page-line);
+  --color-border-strong: var(--kit-color-chart-dim);
+  --color-text-primary: var(--kit-color-page-ink);
+  --color-text-secondary: var(--kit-color-page-ink-2);
+  --color-text-muted: var(--kit-color-page-ink-2);
+  --color-text-inverse: var(--kit-color-on-brand);
+  --color-focus-ring: var(--kit-color-page-link);
+  --color-skeleton-base: var(--kit-color-page-off);
+  --color-skeleton-highlight: var(--kit-color-page-field);
 
   /* Chart series tokens (Track B2, 2026-08-20 — Manager Overview dashboard).
      Compositional series (payment mix, share bars) are BRAND-MONOCHROME: a four
@@ -48,12 +51,12 @@
      renders its own text label and value. Severity ramps
      (open-order aging) deliberately do NOT use these; they reuse the existing
      status ink tokens, because there the colour IS the semantic. */
-  --color-chart-series-1: #000033;
-  --color-chart-series-2: #33356B;
-  --color-chart-series-3: #7C7EA3;
-  --color-chart-series-4: #B3B4AF;
-  /* Unfilled remainder of a meter / donut ring. */
-  --color-chart-track: #E3E5E8;
+  --color-chart-series-1: var(--kit-color-chart-b5);
+  --color-chart-series-2: var(--kit-color-chart-b4);
+  --color-chart-series-3: var(--kit-color-chart-b3);
+  --color-chart-series-4: var(--kit-color-chart-b2);
+  /* Unfilled remainder of a meter. */
+  --color-chart-track: var(--kit-color-page-line);
 
   /* Status ink tokens are darkened so each clears WCAG AA (4.5:1) as text on
      BOTH its own -surface token AND plain #FFFFFF, and so white text sitting on
@@ -62,16 +65,16 @@
      / #FFFFFF): warning 4.99 / 5.37, success 5.06 / 5.57, danger 5.00 / 5.70,
      info 4.95 / 5.58. Surface tokens are unchanged. Keep the -ch triplets above
      in sync — Tailwind resolves text-status-* through those, not these hexes. */
-  --color-status-success: #11774E;
-  --color-status-success-surface: #EAF7F1;
-  --color-status-warning: #8A6410;
-  --color-status-warning-surface: #FFF6DF;
-  --color-status-danger: #B7384C;
-  --color-status-danger-surface: #FDECEF;
-  --color-status-info: #2B69B2;
-  --color-status-info-surface: #EAF2FF;
-  --color-status-neutral: #616367;
-  --color-status-neutral-surface: #F1F2F4;
+  --color-status-success: var(--kit-color-green);
+  --color-status-success-surface: var(--kit-color-green-t);
+  --color-status-warning: var(--kit-color-amber);
+  --color-status-warning-surface: var(--kit-color-amber-t);
+  --color-status-danger: var(--kit-color-red);
+  --color-status-danger-surface: var(--kit-color-red-t);
+  --color-status-info: var(--kit-color-page-link);
+  --color-status-info-surface: var(--kit-color-page-tint);
+  --color-status-neutral: var(--kit-color-page-ink-2);
+  --color-status-neutral-surface: var(--kit-color-page-line); /* S0 part 8: the field tint vanished on the page */
 
   /* Role accents are derived from the brand navy #000033 (OKLCH hue 264) so the
      four profile heroes read as one navy family on a single 30deg hue ladder:
@@ -165,7 +168,13 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-size: clamp(13.5px, calc(0.625vh + 9.25px), 16px);
+  /* S0 part 2: the size of letters on this machine multiplies the old screens' root size too. */
+  font-size: calc(clamp(13.5px, calc(0.625vh + 9.25px), 16px) * var(--kit-text-scale));
+}
+
+/* S0 part 2: figures of equal width wherever numbers line up (the drawing sets it on the body). */
+body {
+  font-variant-numeric: tabular-nums;
 }
 
 body {

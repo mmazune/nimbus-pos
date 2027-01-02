@@ -34,7 +34,7 @@ export function ActionTile({ icon, title, line, danger = false, disabled, onClic
       disabled={disabled}
       data-action={action}
       className={[
-        "flex h-kit-action w-full min-w-0 items-center gap-kit-12 rounded-kit-control px-kit-16 text-left font-kit",
+        "flex min-h-kit-action w-full min-w-0 items-center gap-kit-12 rounded-kit-control px-kit-16 py-kit-10 text-left font-kit",
         ground,
         FOCUS,
         focusLook(demo),

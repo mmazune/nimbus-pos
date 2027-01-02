@@ -1,11 +1,5 @@
-import type { GetServerSideProps } from "next";
-
 import { ManagerSettingsScreen } from "@/components/manager/settings";
 import { ManagerShell } from "@/components/manager/shell";
-
-export const getServerSideProps: GetServerSideProps = async () => ({
-  props: {},
-});
 
 /**
  * Manager Settings. Replaces the M-P1 honest foundation page with the

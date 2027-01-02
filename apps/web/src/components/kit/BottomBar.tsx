@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { KitIcon } from "./KitIcon";
 import type { KitSection } from "./sections";
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
@@ -22,7 +24,7 @@ function accessibleName(s: KitSection, count: number | undefined): string {
  * The terminal bottom bar (R8): 76 px navy, equal sections 56 px high, a 28 px
  * icon beside a 17 px label, the current one a white block, a count in a badge.
  */
-export function BottomBar({ sections, currentKey, counts, label = "Main", demo }: BarProps) {
+export function BottomBar({ sections, currentKey, counts, label = en.app.main, demo }: BarProps) {
   return (
     <nav
       aria-label={label}
@@ -59,7 +61,7 @@ export function BottomBar({ sections, currentKey, counts, label = "Main", demo }
                 aria-hidden="true"
                 className={[
                   "inline-flex h-kit-badge min-w-kit-badge flex-none items-center justify-center rounded-kit-badge px-kit-7 text-kit-badge",
-                  on ? "bg-kit-primary text-kit-on-primary" : "bg-kit-card text-kit-primary",
+                  "bg-kit-now text-kit-primary", // the drawing's nav .n: now orange, navy figures
                 ].join(" ")}
               >
                 {count}
@@ -76,7 +78,7 @@ export function BottomBar({ sections, currentKey, counts, label = "Main", demo }
  * The phone tab bar: 84 px navy, 56 px sections, a 24 px icon over a 12 px
  * label, the current one a white block, a count in a small badge.
  */
-export function TabBar({ sections, currentKey, counts, label = "Main", demo }: BarProps) {
+export function TabBar({ sections, currentKey, counts, label = en.app.main, demo }: BarProps) {
   return (
     <nav aria-label={label} className="flex h-kit-tab-bar flex-none gap-kit-4 bg-kit-primary px-kit-8 pb-kit-20 pt-kit-8 font-kit">
       {sections.map((s) => {
@@ -103,19 +105,19 @@ export function TabBar({ sections, currentKey, counts, label = "Main", demo }: B
               TAP,
             ].join(" ")}
           >
-            <KitIcon name={s.icon} current={on} />
+            {/* the count rides the icon's top corner, half over it, as in the drawing (nav .n) */}
+            <span className="relative flex">
+              <KitIcon name={s.icon} current={on} />
+              {count ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-kit-6 left-kit-14 inline-flex h-kit-badge-phone min-w-kit-badge-phone items-center justify-center rounded-kit-badge bg-kit-now px-kit-4 text-kit-badge-phone text-kit-primary"
+                >
+                  {count}
+                </span>
+              ) : null}
+            </span>
             {s.short ?? s.label}
-            {count ? (
-              <span
-                aria-hidden="true"
-                className={[
-                  "absolute right-kit-5 top-kit-1 inline-flex h-kit-badge-phone min-w-kit-badge-phone items-center justify-center rounded-kit-badge px-kit-4 text-kit-badge-phone",
-                  on ? "bg-kit-primary text-kit-on-primary" : "bg-kit-card text-kit-primary",
-                ].join(" ")}
-              >
-                {count}
-              </span>
-            ) : null}
           </a>
         );
       })}

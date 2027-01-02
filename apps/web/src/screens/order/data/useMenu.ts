@@ -9,6 +9,7 @@ import { useRef } from "react";
 import { alertsKey, type StaffAlert } from "@/lib/alerts/alerts";
 
 import { applyAvailability, loadAvailabilityChanges, loadMenu, loadStockAvailability, type ApiAvailability, type MenuWorkspace } from "./menu";
+import { live } from "@/lib/api/live";
 
 /** How often the terminal asks what changed. Two polls fit inside the 10-second promise. */
 export const AVAILABILITY_POLL_MS = 4_000;
@@ -52,8 +53,7 @@ export function useMenu(ctx: { token: string; branchId: string } | null) {
   useQuery({
     queryKey: ["order-screen", "menu-changes", branchId],
     enabled: Boolean(ctx && menuQ.data),
-    refetchInterval: AVAILABILITY_POLL_MS,
-    refetchIntervalInBackground: false,
+    ...live(AVAILABILITY_POLL_MS),
     queryFn: async () => {
       const since = cursorRef.current ?? new Date(Date.now() - 60_000).toISOString();
       const res = await loadAvailabilityChanges(ctx!.token, ctx!.branchId, since);
@@ -81,8 +81,7 @@ export function useMenu(ctx: { token: string; branchId: string } | null) {
   useQuery({
     queryKey: ["order-screen", "menu-stock", branchId],
     enabled: Boolean(ctx && menuQ.data),
-    refetchInterval: STOCK_POLL_MS,
-    refetchIntervalInBackground: false,
+    ...live(STOCK_POLL_MS),
     retry: false,
     queryFn: async () => {
       const items = await loadStockAvailability(ctx!.token, ctx!.branchId);

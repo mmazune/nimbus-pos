@@ -15,7 +15,7 @@ function Wall({ tiles, density, columns, compactScreen }: { tiles: readonly Samp
         homeHref="#"
       />
       <main data-kit-wall={density} className={["flex min-h-0 flex-1 flex-col gap-kit-16 py-kit-16", compactScreen ? "px-kit-24" : "px-kit-32"].join(" ")}>
-        <div className="flex items-center justify-between gap-kit-12">
+        <div className="flex flex-wrap items-center justify-between gap-kit-12">
           <div className="flex items-center gap-kit-8" aria-label="Areas">
             {areas.map((a, i) => (
               <Chip key={a.key} label={a.label} count={a.count} current={i === 0} />

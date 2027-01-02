@@ -13,6 +13,7 @@ import { Button, OptionTile, Row, RowGroup, Sheet, Text } from "@/components/kit
 import { apiRequest } from "@/lib/api/client";
 import { formatMoney, groupShillings, toMinor } from "@/screens/order/data/money";
 import { answerHandover, colleaguesOnFloor, listHandovers, offerHandover, type Handover } from "@/screens/order/data/seating";
+import { live } from "@/lib/api/live";
 
 type Ctx = { token: string; branchId: string };
 
@@ -96,7 +97,7 @@ export function IncomingHandover({ ctx, phone, onAnswered }: { ctx: Ctx; phone: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string | null>(null);
-  const q = useQuery({ queryKey: ["handover", "incoming", ctx.branchId], queryFn: () => listHandovers(ctx), refetchInterval: 5_000, staleTime: 2_000 });
+  const q = useQuery({ queryKey: ["handover", "incoming", ctx.branchId], queryFn: () => listHandovers(ctx), ...live(5_000), staleTime: 2_000 });
   const h: Handover | undefined = q.data?.incoming.find((x) => x.id !== hidden);
   if (!h) return null;
   const n = h.tables.length;

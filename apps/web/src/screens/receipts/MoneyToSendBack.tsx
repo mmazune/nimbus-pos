@@ -6,6 +6,7 @@ import { apiRequest, shouldRetryApiRequest } from "@/lib/api/client";
 
 import { groupCents, toCents } from "../floor/floor-model";
 import { errorWords, shortNumber } from "../shared/words";
+import { live } from "@/lib/api/live";
 
 /**
  * J1 (RF S16 strict): mobile-money refunds that are agreed but not yet sent back. Each waits
@@ -37,7 +38,7 @@ export function useAwaitingRefunds(token: string, branch: string, enabled: boole
     enabled,
     queryFn: () => apiRequest<AwaitingRefund[]>("/api/pos/refunds/awaiting-reference", { token, branchId: branch }),
     retry: shouldRetryApiRequest,
-    refetchInterval: 30_000,
+    ...live(30_000),
   });
 }
 

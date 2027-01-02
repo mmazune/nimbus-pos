@@ -21,6 +21,7 @@ import { apiRequest } from "@/lib/api/client";
 import { getStoredTokens } from "@/lib/auth/token-storage";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { landingFor, station, venueOf, worksInShifts } from "@/lib/auth/landing";
+import { useEvery } from "@/lib/api/live";
 
 const MIN = 6;
 const MAX = 8;
@@ -49,9 +50,8 @@ export function LockScreen() {
     setBranchId(station.branchId());
     setVenue(station.venueName());
     setLockedBy(station.lockedBy());
-    const t = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(t);
   }, []);
+  useEvery(15_000, () => setNow(new Date()));
 
   const c = clockWords(now);
 

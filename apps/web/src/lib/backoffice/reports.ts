@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "@/lib/api/client";
+import { apiRaw } from "@/lib/api/client";
 
 import { figure, toCents } from "./money";
 
@@ -203,7 +203,7 @@ export async function downloadReportCsv(token: string, branchId: string, path: s
   const controller = new AbortController();
   const timer = globalThis.setTimeout(() => controller.abort("timeout"), 30_000);
   try {
-    const r = await fetch(`${API_BASE_URL}${path}`, {
+    const r = await apiRaw(path, {
       headers: { Authorization: `Bearer ${token}`, "X-Branch-Id": branchId },
       signal: controller.signal,
     });

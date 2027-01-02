@@ -1,5 +1,7 @@
 import { useId } from "react";
 
+import { en } from "@/words/en";
+
 import { KitIcon } from "./KitIcon";
 import { FOCUS_FORCED, type KitDemo } from "./states";
 
@@ -22,10 +24,12 @@ export type FieldProps = {
   name?: string;
   type?: "text" | "email" | "password";
   autoComplete?: string;
+  /** What the field stands on: a white card (the default) or the page ground. */
+  ground?: "card" | "page";
 };
 
 /** Filled field, no outline at rest, a 2 px focus ring; the label above at 14 px semi-bold. */
-export function Field({ label, value, placeholder, onChange, size = "touch", inputMode = "text", hint, error, required, disabled, demo, search = false, name, type = "text", autoComplete }: FieldProps & { demo?: KitDemo }) {
+export function Field({ label, value, placeholder, onChange, size = "touch", inputMode = "text", hint, error, required, disabled, demo, search = false, name, type = "text", autoComplete, ground = "card" }: FieldProps & { demo?: KitDemo }) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -34,7 +38,7 @@ export function Field({ label, value, placeholder, onChange, size = "touch", inp
     <div className="flex flex-col font-kit">
       <label htmlFor={id} className={search ? "sr-only" : "mb-kit-6 block text-kit-label text-kit-text"}>
         {label}
-        {required ? <span className="text-kit-muted"> · Required</span> : null}
+        {required ? <span className="text-kit-muted">{` · ${en.page.required}`}</span> : null}
       </label>
       <span className="relative block">
       {search ? (
@@ -43,6 +47,7 @@ export function Field({ label, value, placeholder, onChange, size = "touch", inp
         </span>
       ) : null}
       <input
+        data-kit-part="field"
         id={id}
         name={name}
         type={type}
@@ -57,7 +62,9 @@ export function Field({ label, value, placeholder, onChange, size = "touch", inp
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={[
-          "w-full rounded-kit-control bg-kit-field text-kit-body text-kit-text outline-none placeholder:text-kit-muted focus-visible:shadow-kit-focus focus:shadow-kit-focus",
+          "w-full rounded-kit-control text-kit-body text-kit-text outline-none placeholder:text-kit-muted focus-visible:shadow-kit-focus focus:shadow-kit-focus",
+          // the field tint is for a field in a card; on the page ground it would vanish, so there it is white
+          ground === "page" ? "bg-kit-card shadow-kit-small" : "bg-kit-field",
           search ? "pl-kit-44 pr-kit-14" : "px-kit-14",
           size === "touch" ? "h-kit-field" : "h-kit-field-sm",
           disabled ? "cursor-not-allowed text-kit-muted" : "",

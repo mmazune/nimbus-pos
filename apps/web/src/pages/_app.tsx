@@ -1,7 +1,10 @@
 import type { AppProps } from "next/app";
 import Head from "next/head";
+import { useEffect } from "react";
 
 import { AppProviders } from "@/components/providers/AppProviders";
+import { keepPlace } from "@/lib/keep-place";
+import { RouteGuard } from "@/lib/route-guard";
 
 // Self-hosted Inter (variable, woff2, `font-display: swap`). The app no longer
 // depends on a system-installed Inter. `next/font/google` is the usual choice,
@@ -13,7 +16,9 @@ import { AppProviders } from "@/components/providers/AppProviders";
 import "@fontsource-variable/inter";
 import "@/styles/globals.css";
 
-export default function NimbusApp({ Component, pageProps }: AppProps) {
+export default function NimbusApp({ Component, pageProps, router }: AppProps) {
+  // Back and Forward return to the line where the person left (lib/keep-place, Done-when 7).
+  useEffect(() => keepPlace(router), [router]);
   return (
     <AppProviders>
       <Head>
@@ -35,7 +40,9 @@ export default function NimbusApp({ Component, pageProps }: AppProps) {
         <meta name="theme-color" content="#000033" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <Component {...pageProps} />
+      <RouteGuard>
+        <Component {...pageProps} />
+      </RouteGuard>
     </AppProviders>
   );
 }

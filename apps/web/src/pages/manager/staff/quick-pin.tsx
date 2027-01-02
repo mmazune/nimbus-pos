@@ -1,8 +1,4 @@
-import type { GetServerSideProps } from "next";
-
-/** Replaced by a person's PIN card: Send a PIN reset. */
-export const getServerSideProps: GetServerSideProps = async () => ({ redirect: { destination: "/manager/staff/directory", permanent: false } });
-
-export default function RedirectPage() {
+/** Sends the person on: the address is in REDIRECTS, src/lib/route-guard.tsx (S0 part 6). */
+export default function ManagerStaffQuickPinPage() {
   return null;
 }

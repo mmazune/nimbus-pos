@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { RoundAction } from "./Button";
 import type { OperationalIconName } from "@/components/pos-shell/role-icons";
 
@@ -15,7 +17,7 @@ export type HeaderBandProps = {
 };
 
 /** Phone header band in the brand navy, 20 px padding. */
-export function HeaderBand({ title, summary, actions, onBack, backLabel = "Back" }: HeaderBandProps) {
+export function HeaderBand({ title, summary, actions, onBack, backLabel = en.frame.back }: HeaderBandProps) {
   return (
     <header className="flex-none bg-kit-primary p-kit-20 text-kit-on-primary font-kit">
       <div className="flex items-center gap-kit-12">

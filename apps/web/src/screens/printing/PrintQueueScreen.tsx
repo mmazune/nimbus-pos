@@ -23,6 +23,7 @@ import { useWide } from "../floor/useWide";
 import { printHere } from "../order/parts/BillSheet";
 import { listPrintJobs, markPrinted, printAgain, printKey, readDocument, retryJob, takeNext, type PrintJob } from "../order/data/printing";
 import { errorWords, shortNumber } from "../shared/words";
+import { live } from "@/lib/api/live";
 
 const STATUS: Record<string, { word: string; tone: PillTone }> = {
   QUEUED: { word: "Waiting", tone: "amber" },
@@ -55,7 +56,7 @@ export function PrintQueueScreen() {
   const q = useQuery({
     queryKey: ["print-queue", branchId],
     enabled: Boolean(ctx),
-    refetchInterval: 5_000,
+    ...live(5_000),
     queryFn: () => listPrintJobs(ctx!),
   });
   const all = q.data ?? [];
@@ -126,7 +127,7 @@ export function PrintQueueScreen() {
       <div className="flex flex-col gap-kit-12" data-print-queue={station}>
         <div className="flex flex-wrap gap-kit-8" role="group" aria-label="Stations">
           {stations.map((s) => (
-            <Chip key={s} label={STATION_WORD[s] ?? s} count={all.filter((j) => j.station === s && j.status !== "PRINTED").length || undefined} current={s === station} onClick={() => { setStation(s); setOpen(null); }} />
+            <Chip key={s} label={STATION_WORD[s] ?? s} count={all.filter((j) => j.station === s && j.status !== "PRINTED").length || undefined} current={s === station} ground="card" onClick={() => { setStation(s); setOpen(null); }} />
           ))}
         </div>
         {/* A refusal (another station took the job) has a way forward: read the queue again now. */}

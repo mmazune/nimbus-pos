@@ -12,36 +12,173 @@
  * the focus ring and the pressed grounds. Both reuse kit.css colours.
  */
 :root {
-  /* ── Colour roles ─────────────────────────────────────────────── */
-  --kit-color-canvas: #F2F3F7;
-  --kit-color-card: #FFFFFF;
-  --kit-color-primary: #000033;
-  --kit-color-primary-2: #1E1E52;
-  --kit-color-on-primary: #FFFFFF;
-  --kit-color-on-primary-muted: #C3C5D9;
-  --kit-color-tonal: #E4E6F1;
-  --kit-color-tonal-2: #D5D8EA;
-  --kit-color-field: #ECEEF3;
-  --kit-color-text: #101828;
-  --kit-color-muted: #5A6272;
-  --kit-color-link: #2B56B2;
-  --kit-color-line: #E3E5EA;
-  --kit-color-red: #A8323F;
-  --kit-color-red-t: #FCE9EC;
-  --kit-color-amber: #7A5A0B;
-  --kit-color-amber-t: #FFF3D6;
-  --kit-color-green: #0F6B46;
-  --kit-color-green-t: #E5F5EC;
-  --kit-color-neutral-t: #ECEEF3;
-  /* someone else's open table (kit.css `.tbl.other`) */
-  --kit-color-tile-other: #E9EAF1;
-  /* the flat dim behind a sheet (kit.css `.scrim`) — a flat tint, no blur */
+  /* ── Colour (S0, 1 Jan 2027) ──────────────────────────────────────
+   * Taken from design/venue (app.css: the three :root lines and "THE STAGE"; shell.css: the office
+   * tokens), V3-107 and V3-112. Two grounds:
+   *   the page  near white and blue, where people read and write: orders, bills, tills, the office
+   *   the stage navy, where people work with tables and tickets: floor, tabs, kitchen, bar, walls
+   * On the stage colour means something to do: green ready or free, blue yours or new, yellow soon,
+   * red late, purple an allergy. Orange is "now" and nothing else. Nothing is grey: tools/check-ui.mjs
+   * fails on a token whose red, green and blue lie within 8 of each other (white and the scrim apart).
+   * The names below the first block are the U0 names; each now points at the new value, so the kit's
+   * 39 files moved without an edit. */
+
+  /* the page */
+  --kit-color-page: #EEF3FF;            /* app.css --canvas: the ground of every page */
+  --kit-color-page-card: #FFFFFF;       /* a card on the page */
+  --kit-color-page-ink: #06062B;        /* text on the page */
+  --kit-color-page-ink-2: #474F7D;      /* second lines, labels */
+  --kit-color-page-tint: #DCE6FF;       /* tonal buttons, chosen chips */
+  --kit-color-page-tint-2: #C3D2FF;     /* a tint one step deeper (pressed) */
+  --kit-color-page-field: #F1F5FF;      /* a field, a quiet block inside a card */
+  --kit-color-page-line: #DCE4FA;       /* hairlines */
+  --kit-color-page-link: #1D4DF0;
+  --kit-color-page-off: #DFE7FB;        /* a thing that is off or closed on the page */
+  --kit-color-ink-brand: #000033;       /* the brand navy: the bar, the one filled button */
+  --kit-color-ink-brand-2: #12124F;     /* the brand navy, pressed or raised */
+  --kit-color-on-brand: #FFFFFF;
+  --kit-color-on-brand-2: #BCC6F5;      /* small words on navy */
+
+  /* the stage */
+  --kit-color-stage: #0A0A42;           /* the board behind the floor, the tickets and the walls */
+  --kit-color-stage-wall: #000033;      /* a wall screen's own ground */
+  --kit-color-stage-raised: #14145C;    /* a part standing on the stage: the wall's rail, a quiet ticket */
+  --kit-color-stage-raised-2: #22227E;  /* jump buttons and tracks on the stage */
+  --kit-color-stage-rail-ready: #0B3B3E; /* the wall's Ready panel (.rd1) */
+  --kit-color-stage-served-icon: #3C46B4; /* the Served mark on the wall (.sv1 .ic) */
+  --kit-color-stage-edge: #3C46B4;      /* an outline on the stage (the wall's keypad, a new tab) */
+  --kit-color-stage-edge-2: #4B57B8;    /* the dashed "new tab" card */
+  --kit-color-stage-ink: #FFFFFF;
+  --kit-color-stage-ink-2: #BCC6F5;     /* second lines on the stage */
+  --kit-color-stage-ink-3: #C9D5FF;     /* words on a jump button */
+  --kit-color-stage-ink-4: #F2F5FF;     /* small words on one's own table (the white look's kept rule) */
+
+  /* whose a table is: it fills the card (V3-83) */
+  --kit-color-table-mine: #1A3FD9;
+  --kit-color-table-free: #0B7355;
+  --kit-color-table-free-ink: #E9FFF4;
+  --kit-color-table-other: #25257E;
+  --kit-color-table-booked: #14145C;
+  --kit-color-table-booked-edge: #5C6BE0;
+  --kit-color-table-paid-edge: #19D387;
+  --kit-color-table-closed: #12124F;    /* closed for tonight: a dark, hatched card */
+  --kit-color-table-closed-2: #2A2A86;
+  --kit-color-table-other-band: #FFFFFF24; /* the band on somebody else's table: white at 14% */
+  --kit-color-stage-count: #00003329;   /* the count on a lane head: navy at 16% (drawing .gl span) */
+  --kit-color-stage-wall-count-bg: #FFFFFF38; /* the count on a wall's lane head: white at 22% */
+  --kit-color-avatar-bg: #3C46B4;         /* the round initial on a table card (the drawing's eight hues: S0-D14) */
+
+  /* what happens: the band at the foot of a table card, and the lanes of the board */
+  --kit-color-late: #E0173C;            /* the band: food late */
+  --kit-color-late-lane: #D3123A;       /* the lane and the ticket head: late */
+  --kit-color-late-ink: #FFFFFF;
+  --kit-color-late-soft: #FFB3BF;       /* late words on someone else's table */
+  --kit-color-late-word: #FF5C77;       /* the late dot on a count chip */
+  --kit-color-ready: #19D387;           /* ready on the stage */
+  --kit-color-ready-ink: #00281A;
+  --kit-color-ready-deep: #00804A;      /* ready as a solid word colour */
+  --kit-color-ready-soft: #8FF0C4;      /* ready words on someone else's table; paid band */
+  --kit-color-ready-soft-ink: #00331F;
+  --kit-color-ready-t: #CFF8E2;         /* the quiet "Ready" on a ticket */
+  --kit-color-ready-t-ink: #004D2E;
+  --kit-color-soon: #FFCB45;            /* almost late */
+  --kit-color-soon-ink: #120A00;
+  --kit-color-send: #FFBE2E;            /* not sent, new guests */
+  --kit-color-send-ink: #2B1C00;
+  --kit-color-bill: #DCE6FF;            /* bill out */
+  --kit-color-bill-ink: #06062B;
+  --kit-color-wait: #DCE5FF;            /* waiting: the lane */
+  --kit-color-wait-ink: #000033;
+  --kit-color-new: #1A3FD9;             /* new: the lane */
+  --kit-color-new-2: #2452FF;           /* the keypad's Enter, a progress bar */
+  --kit-color-new-word: #6F93FF;        /* the bill dot on a count chip, icons on the stage */
+  --kit-color-allergy: #7A1FD1;
+  --kit-color-allergy-ink: #FFFFFF;
+  --kit-color-now: #FF9147;             /* now, on the stage */
+  --kit-color-now-page: #F06A00;        /* now, on the office page */
+  --kit-color-now-t: #FFE9DA;
+  --kit-color-now-ink: #A34300;
+
+  /* the page's status pairs: a word on a tint */
+  --kit-color-bad: #D5153A;             /* a problem, in a chart or a sentence */
+
+  /* charts (shell.css): one blue ramp for amounts, one gold family for the second of a pair */
+  --kit-color-chart-b1: #DDE6FF;
+  --kit-color-chart-b2: #A9C1FF;
+  --kit-color-chart-b3: #5C8BFF;
+  --kit-color-chart-b4: #2452FF;
+  --kit-color-chart-b5: #0F2684;
+  --kit-color-chart-w1: #FFF3D6;
+  --kit-color-chart-w2: #FFE2A0;
+  --kit-color-chart-w3: #F5B52E;
+  --kit-color-chart-w4: #855600;
+  --kit-color-chart-hatch: #BACBFA;     /* the hatched end: what is missing */
+  --kit-color-chart-dim: #B7C5F2;       /* still to come */
+  /* the same on the dark lead card */
+  --kit-color-lead: #000033;
+  --kit-color-lead-line: #24246B;
+  --kit-color-lead-b1: #1B1F63;
+  --kit-color-lead-b2: #2C3FA8;
+  --kit-color-lead-b3: #4F7BFF;
+  --kit-color-lead-b4: #87A5FF;
+  --kit-color-lead-gold: #FFD166;
+  --kit-color-lead-now: #FF8A3D;
+  --kit-color-lead-link: #A9C1FF;
+
+  /* the U0 names, now pointing at the new values */
+  --kit-color-canvas: var(--kit-color-page);
+  --kit-color-card: var(--kit-color-page-card);
+  --kit-color-primary: var(--kit-color-ink-brand);
+  --kit-color-primary-2: var(--kit-color-ink-brand-2);
+  --kit-color-on-primary: var(--kit-color-on-brand);
+  --kit-color-on-primary-muted: var(--kit-color-on-brand-2);
+  --kit-color-tonal: var(--kit-color-page-tint);
+  --kit-color-tonal-2: var(--kit-color-page-tint-2);
+  --kit-color-field: var(--kit-color-page-field);
+  --kit-color-text: var(--kit-color-page-ink);
+  --kit-color-muted: var(--kit-color-page-ink-2);
+  --kit-color-link: var(--kit-color-page-link);
+  --kit-color-line: var(--kit-color-page-line);
+  --kit-color-red: #C4112F;
+  --kit-color-red-t: #FFE2E8;
+  --kit-color-again-ink: #8E1B2E;       /* "Make again" on a ticket (.tg1.ag) */
+  --kit-color-pace-track: #FFFFFF52;    /* the wait bar's track: white at 32 % (.pace) */
+  --kit-color-pace-fill: #FFFFFF;       /* the time gone (.pace i) */
+  --kit-color-pace-track-soon: #33230A33; /* on the Almost late lane: dark amber at 20 % (.g-soon .pace) */
+  --kit-color-pace-track-wait: #00003329; /* on the Waiting lane: navy at 16 % (.g-wait .pace) */
+  --kit-color-pace-fill-wait: #2452FF;  /* the time gone on the Waiting lane (.g-wait .pace i) */
+  --kit-color-amber: #805000;
+  --kit-color-amber-t: #FFEBB0;
+  --kit-color-green: #00734A;
+  --kit-color-green-t: #CFF8E2;
+  --kit-color-neutral-t: var(--kit-color-page-off);
+  /* someone else's open table on a page (the old terminals keep a light floor until S1) */
+  --kit-color-tile-other: var(--kit-color-page-off);
+  /* the flat dim behind a sheet — a flat tint, no blur */
   --kit-color-scrim: rgb(0 0 51 / 0.42);
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-color-page-chevron: #6F7DB8;    /* shell.css --d0: the chevron after a label or a row */
+  --kit-color-chart-pale: #E8EEFF;      /* .k1: the quietest heat cell */
+  --kit-color-chart-mid: #7E9FFC;       /* .k3, .m2: the middle heat cell, the second mosaic block */
+  --kit-color-chart-area: #2452FF21;    /* .wv: the tide under a tile's line, --mn at 13% */
+  --kit-color-lead-above: #B7CAFF;      /* .hero --ex: more than usual */
+  --kit-color-lead-hatch-bg: #14144F;   /* .hero --hb: the ground of the hatched end */
+  --kit-color-lead-hatch: #8390D6;      /* .hero --hl: the hatch lines, short of usual */
+  --kit-color-lead-future: #2A3196;     /* .hero .ft: still to come, our guess */
+  --kit-color-lead-ahead: #33337A;      /* .pace .tr0>u: where the night should still go */
+  --kit-color-lead-now-2: #FFD3B4;      /* .hero .nw2: this hour, above usual */
+  --kit-color-lead-now-word: #FFB37D;   /* .hero .vl.nw, .ax.on: the words of this hour */
+  --kit-color-lead-good-bg: #0E4A3B;    /* .hero .cc.good */
+  --kit-color-lead-good: #8FF0C4;
+  --kit-color-lead-bad-bg: #5A1230;     /* .hero .cc.bad */
+  --kit-color-lead-bad: #FFC2CC;
+  --kit-color-scrim-light: rgb(0 0 51 / 0.14); /* under a laptop side panel: the page stays readable (shell.css) */
 
   /* ── Depth ────────────────────────────────────────────────────── */
   --kit-shadow-raised: 0 1px 2px rgb(0 0 51 / 0.06), 0 8px 24px rgb(0 0 51 / 0.07);
   --kit-shadow-small: 0 1px 2px rgb(0 0 51 / 0.08);
   --kit-shadow-up: 0 -8px 32px rgb(0 0 51 / 0.16);
+  --kit-shadow-sheet-mid: 0 24px 64px rgb(0 0 51 / 0.3); /* a centred terminal or tablet sheet (app.css .sheet) */
   /* hairline separators drawn as inset shadows (kit.css .row+.row, .foot, .cp, .dt) */
   --kit-shadow-line-top: inset 0 1px 0 var(--kit-color-line);
   --kit-shadow-line-bottom: inset 0 -1px 0 var(--kit-color-line);
@@ -50,28 +187,49 @@
   --kit-shadow-panel-bottom: 0 1px 0 var(--kit-color-line);
   /* keyboard focus: a white ring then a link-blue ring, readable on white and on navy */
   --kit-shadow-focus: 0 0 0 2px var(--kit-color-card), 0 0 0 4px var(--kit-color-link);
+  /* S0 part 4: outlines on the stage, drawn as inset rings (drawing .tbl.bkd, .tbl.pd, .tbl.add, .wall .tkt.on) */
+  --kit-shadow-stage-booked: inset 0 0 0 1.5px var(--kit-color-table-booked-edge);
+  --kit-shadow-stage-paid: inset 0 0 0 1.5px var(--kit-color-table-paid-edge);
+  --kit-shadow-stage-add: inset 0 0 0 2px var(--kit-color-stage-edge-2);
+  --kit-shadow-stage-chosen: 0 0 0 6px var(--kit-color-stage-ink), 0 0 0 11px var(--kit-color-new);
   /* a field with an error: a 2 px red ring */
   --kit-shadow-error: 0 0 0 2px var(--kit-color-red);
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-shadow-owner-card: 0 1px 2px rgb(0 0 51 / 0.04), 0 8px 24px rgb(0 0 51 / 0.045); /* --sh */
+  --kit-shadow-owner-lead: 0 6px 14px -5px rgb(0 0 51 / 0.3);                              /* .hero */
+  --kit-shadow-owner-lead-line: inset 0 1px 0 var(--kit-color-lead-line);                  /* .hero .pace border-top */
+  --kit-shadow-owner-peak:0 0 0 2px var(--kit-color-card), 0 0 0 4px var(--kit-color-ink-brand); /* .heat button[aria-pressed] */
 
   /* ── Radii ────────────────────────────────────────────────────── */
   --kit-radius-card: 20px;
   --kit-radius-card-lg: 16px;   /* laptop card, kitchen ticket, roomy table tile */
   --kit-radius-tile: 16px;
   --kit-radius-tile-compact: 14px;
-  --kit-radius-control: 14px;   /* button, field, square action, item, key, banner */
+  --kit-radius-page-card: 24px; /* the owner page's tile and lead card (design/venue O1: corner 24) */
+  --kit-radius-control: 14px;   /* field, square action, item, key, banner */
+  --kit-radius-button: 15px;    /* the touch button (drawing .btn, 52 high) */
+  --kit-radius-button-sm: 13px; /* the laptop button (drawing .m-sh .btn, 44 high) */
   --kit-radius-seg: 12px;       /* segmented track, option tile, measure button, search */
   --kit-radius-seg-button: 9px;
   --kit-radius-qty: 8px;        /* quantity box on an order line, the app mark */
   --kit-radius-badge: 12px;
+  --kit-radius-rule: 4px;          /* the top of the rule under the current menu word (drawing .tnav ::after) */
+  --kit-radius-top-rule: 3px;      /* its top corners */
   --kit-radius-chip: 22px;
+  --kit-radius-sheet-mid: 26px;    /* a centred sheet, rounded all round (app.css .sheet) */
   --kit-radius-sheet: 28px;
   --kit-radius-progress: 3px;
   --kit-radius-grab: 2px;
   --kit-radius-full: 9999px;
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-radius-owner-heat: 7px;       /* .heat button */
+  --kit-radius-owner-heat-tall: 6px;  /* .heat.v button */
+  --kit-radius-owner-key: 4px;        /* .keys i */
 
   /* ── Sizes (heights, widths, fixed boxes) ─────────────────────── */
   --kit-size-hairline: 1px;
-  --kit-size-rule: 3px;            /* active rule under a top-bar menu word */
+  --kit-size-rule: 4px;            /* active rule under a top-bar menu word (the drawing .tnav: 4, now colour) */
+  --kit-size-top-rule: 3px;        /* under the current word of the laptop top menu (shell.css .m-sh .top nav ::after) */
   --kit-size-grab-h: 4px;
   --kit-size-progress: 6px;
   --kit-size-icon-sm: 18px;
@@ -93,7 +251,7 @@
   --kit-size-round-sm: 44px;
   --kit-size-chip: 44px;
   --kit-size-seg: 44px;
-  --kit-size-field-sm: 44px;
+  --kit-size-field-sm: 52px;       /* a laptop field: the drawing's .fld input is 52 on the laptop too (was 44) */
   --kit-size-row-cell-c: 48px;
   --kit-size-round: 48px;
   --kit-size-option: 48px;
@@ -131,9 +289,27 @@
   --kit-size-search-w-lg: 320px;   /* Order-Terminal */
   --kit-size-sheet-wide-gap: 372px; /* the wide sheet stops short of the order column */
   --kit-size-sheet-side: 440px;
-  --kit-size-sheet-mid: 760px;
+  --kit-size-sheet-mid: 760px;     /* the order screen's sheet column and a state's words (unchanged) */
+  --kit-size-sheet-centre: 500px;  /* a terminal or tablet sheet, centred (drawing app.css .sheet) */
+  --kit-size-sheet-wide: 660px;    /* the wide one (.sheet.wide) */
+  --kit-size-sheet-fit: calc(100% - 40px); /* a centred sheet keeps 20 px of the screen on every side */
   --kit-size-pick-grid: 208px;    /* three rows of 64 px option tiles, then the list scrolls (Table-Join) */
   --kit-size-sheet-max: calc(100% - 32px); /* a sheet always leaves 32 px of the screen above it (T5 look review) */
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-size-owner-lead-chart: 210px;     /* the hero's bars, laptop: by(142, 200, 210) */
+  --kit-size-owner-lead-chart-sm: 142px;  /* the hero's bars, phone */
+  --kit-size-owner-tile-chart: 58px;      /* a tile's small chart, laptop: by(44, 46, 58) */
+  --kit-size-owner-tile-chart-sm: 44px;   /* a tile's small chart, phone */
+  --kit-size-owner-track: 16px;           /* .pace .tr0 */
+  --kit-size-owner-key: 12px;             /* .keys i */
+  --kit-size-owner-heat: 30px;            /* .heat button */
+  --kit-size-owner-heat-lg: 35px;         /* .m-sh[data-mode=lap] .heat button */
+  --kit-size-owner-heat-tall: 26px;       /* .heat.v button */
+  --kit-size-owner-heat-label: 36px;      /* the day column of .heat */
+  --kit-size-owner-heat-label-tall: 44px; /* the hour column of .heat.v */
+  --kit-size-owner-heat-col: 40px;        /* the widest a heat column grows (the drawing's card, 7 of 12 at 1440) */
+  --kit-size-owner-mosaic: 330px;         /* .mosaic, 600 wide and more */
+  --kit-size-owner-mosaic-tall: 420px;    /* .mosaic, narrower */
 
   /* ── Spacing (gaps and padding, px) ───────────────────────────── */
   --kit-space-0: 0px;
@@ -152,9 +328,12 @@
   --kit-space-16: 16px;
   --kit-space-18: 18px;
   --kit-space-20: 20px;
+  --kit-space-22: 22px;         /* the owner page's tile and lead card (design/venue O1: padding 22) */
   --kit-space-24: 24px;
   --kit-space-32: 32px;
   --kit-space-44: 44px; /* the first card overlaps the header band by 44 px */
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-space-11: 11px;         /* .mosaic button padding 11 12 */
 
   /* ── Type ─────────────────────────────────────────────────────── */
   --kit-font: "Inter Variable", Inter, system-ui, sans-serif;
@@ -187,10 +366,13 @@
   --kit-type-tab-no-size: 20px;  --kit-type-tab-no-line: 28px;  --kit-type-tab-no-weight: 800;
   --kit-type-stat-size: 26px;    --kit-type-stat-line: 32px;    --kit-type-stat-weight: 800;
   --kit-type-nav-size: 17px;     --kit-type-nav-line: 24px;     --kit-type-nav-weight: 600;
+  --kit-type-top-nav-size: 15px; --kit-type-top-nav-line: 22px; --kit-type-top-nav-weight: 400; /* the laptop top menu's words (shell.css .m-sh .top nav button) */
+  --kit-type-top-place-size: 16px; --kit-type-top-place-line: 22px; --kit-type-top-place-weight: 700; /* the place name beside the mark (shell.css .m-sh .top .brand) */
   --kit-type-nav-on-weight: 800;
   --kit-type-chip-size: 14px;    --kit-type-chip-line: 20px;    --kit-type-chip-weight: 600;
   --kit-type-seg-size: 16px;     --kit-type-seg-line: 22px;     --kit-type-seg-weight: 600;
   --kit-type-button-size: 16px;  --kit-type-button-line: 22px;  --kit-type-button-weight: 700;
+  --kit-type-button-sm-size: 14px; --kit-type-button-sm-line: 22px; --kit-type-button-sm-weight: 700;
   --kit-type-option-size: 15px;  --kit-type-option-line: 20px;  --kit-type-option-weight: 600;
   --kit-type-option-lg-size: 18px; --kit-type-option-lg-line: 24px; --kit-type-option-lg-weight: 700;
   --kit-type-item-size: 16px;    --kit-type-item-line: 20px;    --kit-type-item-weight: 600;
@@ -210,9 +392,107 @@
   --kit-type-action-size: 16px;  --kit-type-action-line: 20px;  --kit-type-action-weight: 700;
   --kit-type-round-label-size: 13px; --kit-type-round-label-line: 18px; --kit-type-round-label-weight: 600;
   --kit-type-ticket-mod-size: 16px; --kit-type-ticket-mod-line: 22px; --kit-type-ticket-mod-weight: 600;
+  /* S0 owner parts (drawing .m-sh) */
+  --kit-type-owner-big-size: 60px;      --kit-type-owner-big-line: 65px;      --kit-type-owner-big-weight: 800;  /* .big at its widest */
+  --kit-type-owner-big-unit-size: 20px; --kit-type-owner-big-unit-line: 24px; --kit-type-owner-big-unit-weight: 600; /* .big small, .34em */
+  --kit-type-owner-h-size: 16px;        --kit-type-owner-h-line: 22px;        --kit-type-owner-h-weight: 600;  /* h2, .first .ti */
+  --kit-type-owner-fig-size: 28px;      --kit-type-owner-fig-line: 34px;      --kit-type-owner-fig-weight: 700;  /* .mid */
+  --kit-type-owner-fig-sm-size: 24px;   --kit-type-owner-fig-sm-line: 30px;   --kit-type-owner-fig-sm-weight: 700; /* phone .tile .mid */
+  --kit-type-owner-fig-md-size: 22px;   --kit-type-owner-fig-md-line: 28px;   --kit-type-owner-fig-md-weight: 700; /* .first .va */
+  --kit-type-owner-unit-size: 13px;     --kit-type-owner-unit-line: 18px;     --kit-type-owner-unit-weight: 600; /* .mid small, .cc */
+  --kit-type-owner-line-size: 14px;     --kit-type-owner-line-line: 22px;     --kit-type-owner-line-weight: 400; /* .chline */
+  --kit-type-owner-tile-line-size: 13px; --kit-type-owner-tile-line-line: 20px; --kit-type-owner-tile-line-weight: 400; /* .tile .chline */
+  --kit-type-owner-tile-change-size: 13px; --kit-type-owner-tile-change-line: 20px; --kit-type-owner-tile-change-weight: 600; /* .tile .up */
+  --kit-type-owner-note-size: 12px;     --kit-type-owner-note-line: 16px;     --kit-type-owner-note-weight: 400; /* .ax, .cap, .heat .hl */
+  --kit-type-owner-row-size: 15px;      --kit-type-owner-row-line: 21px;      --kit-type-owner-row-weight: 600;  /* .row .ti, .row .va */
+  --kit-type-owner-row-sub-size: 13px;  --kit-type-owner-row-sub-line: 19px;  --kit-type-owner-row-sub-weight: 400; /* .row .de */
+  --kit-type-owner-fact-size: 18px;     --kit-type-owner-fact-line: 25px;     --kit-type-owner-fact-weight: 600; /* .side4 p b */
+  --kit-type-owner-block-size: 14px;    --kit-type-owner-block-line: 18px;    --kit-type-owner-block-weight: 600; /* .mosaic button */
+  --kit-type-owner-block-fig-size: 18px; --kit-type-owner-block-fig-line: 23px; --kit-type-owner-block-fig-weight: 700; /* .mosaic .v */
+  --kit-type-owner-block-sm-size: 13px; --kit-type-owner-block-sm-line: 17px; --kit-type-owner-block-sm-weight: 600; /* .mosaic .in1 */
+
+  /* ── The stage parts (S0 part 4), from design/venue/app.css ──────
+   * The table card (.tbl), its band (.bn), the floor (.tls, .jmp, .chips), the ticket (.tkt) and
+   * its lane head (.gl), the wall (.wall, .wrail, .pd1). Phone values where the drawing has them. */
+  --kit-size-stage-card: 108px;          --kit-size-stage-card-phone: 98px;
+  --kit-size-stage-card-min: 154px;      --kit-size-stage-card-min-phone: 108px;
+  --kit-size-page-tile-min: 150px;       /* a page tile: two on a 360 phone, four on a laptop */
+  --kit-size-state-min: 200px;     /* a state in the gallery's states frame */
+  --kit-size-stage-band: 32px;           --kit-size-stage-band-phone: 29px;
+  --kit-size-stage-avatar: 20px;
+  --kit-size-stage-jump: 44px;
+  --kit-size-stage-lane-head: 38px;      --kit-size-stage-wall-lane-head: 44px;
+  --kit-size-stage-ticket-min: 211px;    /* a ticket on the board: the drawing's lane at 1366 */
+  --kit-size-stage-ticket-head: 50px;    --kit-size-stage-wall-head: 48px;
+  --kit-size-stage-ticket-head-sm: 28px;
+  --kit-size-stage-rail: 218px;
+  --kit-size-pace: 4px;                  /* the wait bar under a ticket's head (.pace) */
+  --kit-size-stage-pad-key: 44px;
+  --kit-size-stage-dot: 10px;
+  --kit-radius-stage-card: 18px;         --kit-radius-stage-card-phone: 14px;
+  --kit-radius-stage-ticket: 18px;       --kit-radius-stage-wall-ticket: 16px;
+  --kit-radius-stage-lane: 13px;         --kit-radius-stage-jump: 13px;
+  --kit-radius-stage-jump-button: 10px;  --kit-radius-stage-key: 10px;
+  --kit-radius-stage-count: 8px;         --kit-radius-stage-rail: 16px;
+  --kit-radius-pace: 2px;                /* the wait bar under a ticket's head (.pace) */
+  --kit-radius-stage-wall-lane: 14px;    --kit-radius-stage-wall-count: 9px;
+  --kit-type-stage-no-size: 29px;        --kit-type-stage-no-line: 31px;        --kit-type-stage-no-weight: 800;
+  --kit-type-stage-no-phone-size: 25px;  --kit-type-stage-no-phone-line: 28px;  --kit-type-stage-no-phone-weight: 800;
+  --kit-type-stage-tab-no-size: 20px;    --kit-type-stage-tab-no-line: 31px;    --kit-type-stage-tab-no-weight: 800;
+  --kit-type-stage-meta-size: 14px;      --kit-type-stage-meta-line: 18px;      --kit-type-stage-meta-weight: 600;
+  --kit-type-stage-line-size: 15px;      --kit-type-stage-line-line: 20px;      --kit-type-stage-line-weight: 600;
+  --kit-type-stage-band-size: 14px;      --kit-type-stage-band-line: 18px;      --kit-type-stage-band-weight: 700;
+  --kit-type-stage-band-min-size: 13px;  --kit-type-stage-band-min-line: 18px;  --kit-type-stage-band-min-weight: 600;
+  --kit-type-stage-band-phone-size: 12.5px; --kit-type-stage-band-phone-line: 21px; --kit-type-stage-band-phone-weight: 700; /* the band on a phone card (.bn b at 390) */
+  --kit-type-stage-band-min-phone-size: 12px; --kit-type-stage-band-min-phone-line: 18px; --kit-type-stage-band-min-phone-weight: 600;
+  --kit-type-stage-avatar-size: 12px;    --kit-type-stage-avatar-line: 20px;    --kit-type-stage-avatar-weight: 700;
+  --kit-type-stage-jump-size: 15px;      --kit-type-stage-jump-line: 20px;      --kit-type-stage-jump-weight: 600;
+  --kit-type-stage-head-size: 17px;      --kit-type-stage-head-line: 24px;      --kit-type-stage-head-weight: 700;
+  --kit-type-stage-lane-size: 16px;      --kit-type-stage-lane-line: 21px;      --kit-type-stage-lane-weight: 700;
+  --kit-type-stage-lane-count-size: 17px; --kit-type-stage-lane-count-line: 26px; --kit-type-stage-lane-count-weight: 800;
+  --kit-type-stage-tkt-no-size: 28px;    --kit-type-stage-tkt-no-line: 34px;    --kit-type-stage-tkt-no-weight: 800;
+  --kit-type-stage-tkt-who-size: 14px;   --kit-type-stage-tkt-who-line: 20px;   --kit-type-stage-tkt-who-weight: 600;
+  --kit-type-stage-tag-size: 14px;       --kit-type-stage-tag-line: 22px;       --kit-type-stage-tag-weight: 700; /* a ticket's tag (.tg1): again, allergy, changed */
+  --kit-type-stage-tkt-min-size: 16px;   --kit-type-stage-tkt-min-line: 26px;   --kit-type-stage-tkt-min-weight: 800;
+  --kit-type-stage-dish-size: 18px;      --kit-type-stage-dish-line: 26px;      --kit-type-stage-dish-weight: 700;
+  --kit-type-stage-mod-size: 15px;       --kit-type-stage-mod-line: 20px;       --kit-type-stage-mod-weight: 600;
+  --kit-type-stage-dish-sm-size: 16px;   --kit-type-stage-dish-sm-line: 20px;   --kit-type-stage-dish-sm-weight: 700;
+  --kit-type-stage-wall-no-size: 30px;   --kit-type-stage-wall-no-line: 36px;   --kit-type-stage-wall-no-weight: 800;
+  --kit-type-stage-wall-min-size: 18px;  --kit-type-stage-wall-min-line: 28px;  --kit-type-stage-wall-min-weight: 800;
+  --kit-type-stage-wall-dish-size: 19px; --kit-type-stage-wall-dish-line: 24px; --kit-type-stage-wall-dish-weight: 800;
+  --kit-type-stage-wall-mod-size: 18px;  --kit-type-stage-wall-mod-line: 22px;  --kit-type-stage-wall-mod-weight: 700;
+  --kit-type-stage-wall-lane-size: 18px; --kit-type-stage-wall-lane-line: 21px; --kit-type-stage-wall-lane-weight: 800;
+  --kit-type-stage-wall-count-size: 20px; --kit-type-stage-wall-count-line: 32px; --kit-type-stage-wall-count-weight: 800;
+  --kit-type-stage-rail-head-size: 19px; --kit-type-stage-rail-head-line: 26px; --kit-type-stage-rail-head-weight: 700;
+  --kit-type-stage-ready-no-size: 26px;  --kit-type-stage-ready-no-line: 28px;  --kit-type-stage-ready-no-weight: 800;
+  --kit-type-stage-rail-since-size: 15px; --kit-type-stage-rail-since-line: 17px; --kit-type-stage-rail-since-weight: 600; /* the wall rail chip's minutes (.rd1 .up1 small) */
+  --kit-type-stage-clock-size: 24px;     --kit-type-stage-clock-line: 30px;     --kit-type-stage-clock-weight: 800;
+  --kit-type-stage-display-size: 30px;   --kit-type-stage-display-line: 34px;   --kit-type-stage-display-weight: 800;
+  --kit-type-stage-key-size: 20px;       --kit-type-stage-key-line: 24px;       --kit-type-stage-key-weight: 700;
+
+  /* ── Size of letters (S0 part 2, V3-53) ─────────────────────────
+   * Three steps, the drawing's LET: 1, 1.12, 1.25. Kept on the machine (nimbus.textSize) and set as
+   * data-text on <html>; a part may carry its own data-text (the gallery shows all three side by
+   * side). Every kit type style is multiplied by it (tailwind.config.ts), and the old rem-based
+   * screens follow through the root size (globals.css). */
+  --kit-text-scale: 1;
+
+  /* ── Layers (S0 part 3): the only numbers a part may stack by (app-shell §5) ── */
+  --kit-layer-base: 0;
+  --kit-layer-sticky: 10;
+  --kit-layer-bottom-bar: 20;
+  --kit-layer-scrim: 30;
+  --kit-layer-panel: 40;
+  --kit-layer-sheet: 50;
+  --kit-layer-popover: 60;
+  --kit-layer-toast: 70;
+  --kit-layer-system: 80;
 
   /* ── Motion ───────────────────────────────────────────────────── */
   --kit-ease: cubic-bezier(0.19, 1, 0.22, 1);
   --kit-duration-press: 120ms;
   --kit-duration-sheet: 240ms;
 }
+
+[data-text="m"] { --kit-text-scale: 1.12; }
+[data-text="l"] { --kit-text-scale: 1.25; }

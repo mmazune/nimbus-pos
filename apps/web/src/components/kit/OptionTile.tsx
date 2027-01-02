@@ -20,7 +20,8 @@ export type OptionTileProps = {
 
 /** A short choice in a grid: 48 plain, 64 with a second line, 96 with an icon. The chosen one filled navy. */
 export function OptionTile({ label, second, icon, current = false, pick = false, disabled, onClick, demo }: OptionTileProps) {
-  const height = icon ? "h-kit-option-xl gap-kit-4" : second ? "h-kit-option-tall" : "h-kit-option gap-kit-6";
+  // a minimum, never a fixed height: a tile grows with words that wrap (review 3: words cut at 390)
+  const height = icon ? "min-h-kit-option-xl gap-kit-4 py-kit-2" : second ? "min-h-kit-option-tall py-kit-6" : "min-h-kit-option gap-kit-6 py-kit-6";
   const type = icon ? "text-kit-action" : "text-kit-option";
   return (
     <button

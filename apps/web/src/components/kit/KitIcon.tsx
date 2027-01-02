@@ -5,10 +5,11 @@ import {
   type OperationalIconName,
 } from "@/components/pos-shell/role-icons";
 
-export type KitIconSize = "inButton" | "default" | "bar";
+export type KitIconSize = "inButton" | "lane" | "default" | "bar";
 
 const SIZE: Record<KitIconSize, number> = {
   inButton: operationalIconSizes.kitInButton,
+  lane: operationalIconSizes.kitLane,
   default: operationalIconSizes.kitDefault,
   bar: operationalIconSizes.kitBar,
 };

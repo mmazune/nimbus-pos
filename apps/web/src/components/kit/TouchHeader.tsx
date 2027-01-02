@@ -1,3 +1,7 @@
+import { en } from "@/words/en";
+
+import { useShorten } from "@/lib/use-box";
+import { NimbusLogomark } from "@/components/pos-shell/NimbusLogomark";
 import { RoundAction } from "./Button";
 import { KitIcon } from "./KitIcon";
 import { FOCUS, MOTION, TAP } from "./states";
@@ -46,24 +50,31 @@ export type TouchHeaderProps = {
 
 /** The 64 px header on touch terminals: mark, title, context, search, who is signed in, lock. */
 export function TouchHeader({ title, context, searchLabel, searchSize = "regular", onSearch, person, onLock, homeHref }: TouchHeaderProps) {
+  // When the row runs out of room (a small monitor, larger letters) it drops, in this order, the
+  // station, the role, then the line of context: the title, search, name and lock always stay.
+  const [ref, drop] = useShorten<HTMLElement>(3, `${title}|${context}|${person.name}|${person.role}|${person.station}`);
+  const station = drop < 1 ? person.station : undefined;
+  const role = drop < 2 ? person.role : undefined;
+  context = drop < 3 ? context : undefined;
   return (
-    <header className="flex h-kit-touch-header flex-none items-center gap-kit-20 bg-kit-primary px-kit-24 text-kit-on-primary font-kit">
+    <header ref={ref} className="flex h-kit-touch-header flex-none items-center gap-kit-20 bg-kit-primary px-kit-24 text-kit-on-primary font-kit">
       <a
         href={homeHref}
-        aria-label="Nimbus POS, home"
+        aria-label={en.app.home}
         className={["flex h-kit-target w-kit-target flex-none items-center justify-center rounded-kit-control", FOCUS].join(" ")}
       >
-        <span className="block h-kit-mark w-kit-mark rounded-kit-qty bg-kit-on-primary" aria-hidden="true" />
+        <NimbusLogomark size={32} aria-hidden />
       </a>
       <h1 className="m-kit-0 whitespace-nowrap text-kit-h">{title}</h1>
       {context ? <span className="whitespace-nowrap text-kit-sup text-kit-on-primary-muted">{context}</span> : null}
       <span className="min-w-0 flex-1" />
       {searchLabel ? <BarSearch label={searchLabel} size={searchSize} onClick={onSearch} /> : null}
       <span className="whitespace-nowrap text-kit-sup text-kit-on-primary-muted">
-        <b className="font-kit-bold text-kit-on-primary">{person.name}</b> · {person.role}
-        {person.station ? ` · ${person.station}` : ""}
+        <b className="font-kit-bold text-kit-on-primary">{person.name}</b>
+        {role ? ` · ${role}` : ""}
+        {station ? ` · ${station}` : ""}
       </span>
-      <RoundAction icon="lock" label="Lock the screen" size="small" tone="bar" onClick={onLock} />
+      <RoundAction icon="lock" label={en.person.lockScreen} size="small" tone="bar" onClick={onLock} />
     </header>
   );
 }
@@ -84,8 +95,8 @@ export type SlimHeaderProps = {
 export function SlimHeader({ title, context, end }: SlimHeaderProps) {
   return (
     <header className="flex h-kit-touch-header flex-none items-center gap-kit-12 bg-kit-primary px-kit-16 text-kit-on-primary font-kit sm:gap-kit-20 sm:px-kit-24" data-slim-header>
-      <span className="flex h-kit-target w-kit-target flex-none items-center justify-center" aria-label="Nimbus POS" role="img">
-        <span className="block h-kit-mark w-kit-mark rounded-kit-qty bg-kit-on-primary" aria-hidden="true" />
+      <span className="flex h-kit-target w-kit-target flex-none items-center justify-center" aria-label={en.app.name} role="img">
+        <NimbusLogomark size={32} aria-hidden />
       </span>
       <h1 className="m-kit-0 whitespace-nowrap text-kit-h">{title}</h1>
       {context ? <span className="hidden whitespace-nowrap text-kit-sup text-kit-on-primary-muted sm:inline">{context}</span> : null}

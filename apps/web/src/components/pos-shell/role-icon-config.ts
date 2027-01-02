@@ -39,6 +39,8 @@ export const operationalIconNames = {
   alerts: "alerts",
   caretLeft: "caretLeft",
   caretRight: "caretRight",
+  send: "send",
+  alert: "alert",
   count: "count",
   done: "done",
   lock: "lock",
@@ -79,6 +81,8 @@ export const operationalIconSizes = {
   kitBar: 28,
   kitDefault: 24,
   kitInButton: 18,
+  // the icon at the head of a kitchen lane (the drawing, .gl svg: 22)
+  kitLane: 22,
 } as const;
 
 export const operationalIconWeights = {

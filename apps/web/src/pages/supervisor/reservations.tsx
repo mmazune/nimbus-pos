@@ -1,11 +1,5 @@
-import type { GetServerSideProps } from "next";
-
 import { SupervisorShell } from "@/components/supervisor/shell";
 import { ReservationsScreen } from "@/screens/reservations/ReservationsScreen";
-
-export const getServerSideProps: GetServerSideProps = async () => ({
-  props: {},
-});
 
 /**
  * The kit Reservations screen (drawing Reservations-Supervisor)

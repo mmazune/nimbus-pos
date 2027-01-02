@@ -1,0 +1,125 @@
+=== baseline run 1 part D on 1996971a 2027-01-01T09:47:17Z
+specs: e2e/t10 journeys + proof
+t10-stack: database nimbus_event_s0_571069c8
+== validate the data files
+demo-venue validator: /Users/mosesmazune/Code/nimbus-s0/packages/db/demo-venue/data
+  people             21
+  tables             64
+  areas              4
+  menuItems          242
+  itemsWithChoices   83
+  servings           157
+  stockItems         149
+  recipes            57
+  openTables         17
+  bookingsToday      9
+  paidBills          4
+  recipe cost as % of price: lowest 9.3, median 20.8, highest 45.2
+GREEN: 0 errors
+== migrate (prisma migrate deploy)
+   the guarded database holds the E1 migration
+== seed roles and permissions (db:seed; it also makes its own small demo org)
+== load Tapas Downtown
+Tapas Downtown loaded:
+  testPlan         1
+  tables           64
+  people           21
+  menuItems        242
+  stockItems       149
+  recipes          57
+  storeLevels      149
+  orderLines       56
+  kitchenTickets   38
+  payments         5
+  paidBills        4
+  openTables       17
+  bookingsToday    9
+  taxGroups        3
+  sections         3
+  guestCounts      21
+  billsWorkedOut   24
+  paysLaterBills   2
+  appOrders        1
+  deposits         1
+  secondPersonYes  1
+t10-stack: API pid 70254 on :5400, branch cmyct85bm0003nnelph9nzduf
+Running 9 tests using 1 worker
+[1/9] [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar
+  1) [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar ──
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Sign in', exact: true })
+        - locator resolved to <button disabled type="submit" data-size="touch" data-tone="filled" class="inline-flex items-center justify-center gap-kit-8 rounded-kit-control whitespace-nowrap text-center text-kit-button font-kit h-kit-button px-kit-20 flex-none bg-kit-neutral-t text-kit-muted cursor-not-allowed outline-none focus-visible:shadow-kit-focus  transition-colors duration-kit-press ease-kit select-none touch-manipulation">Sign in</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        39 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      23 |   await page.getByLabel("Email").fill(p.email);
+      24 |   await page.getByLabel("Password").fill(p.password);
+    > 25 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+         |                                                                    ^
+      26 |   await page.waitForURL((u) => !u.pathname.endsWith("/sign-in"));
+      27 |   return page;
+      28 | }
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t10/.out/journeys-each-role-lands-on-its-own-Today-with-its-drawn-bar-t10/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/t10/.out/journeys-each-role-lands-on-its-own-Today-with-its-drawn-bar-t10/error-context.md
+[2/9] [t10] › e2e/t10/journeys.spec.ts:91:5 › journey 1: add a menu item with a recipe and see its cost
+[3/9] [t10] › e2e/t10/journeys.spec.ts:141:5 › journey 2: add eight tables to Main hall
+[4/9] [t10] › e2e/t10/journeys.spec.ts:170:5 › journey 3: onboard a waiter and hand her the setup code
+[5/9] [t10] › e2e/t10/journeys.spec.ts:215:5 › journey 4: a void, approved by the manager from the phone
+[6/9] [t10] › e2e/t10/journeys.spec.ts:242:5 › journey 4b: answer a request for approval from the phone (a till difference)
+[7/9] [t10] › e2e/t10/journeys.spec.ts:272:5 › journey 5: receive a delivery and see the average cost change
+[8/9] [t10] › e2e/t10/journeys.spec.ts:309:5 › journey 6: close a count with a note
+[9/9] [t10] › e2e/t10/journeys.spec.ts:345:5 › owner screens across branches
+  1 failed
+    [t10] › e2e/t10/journeys.spec.ts:68:5 › each role lands on its own Today, with its drawn bar ───
+  8 did not run
+Running 4 tests using 1 worker
+[1/4] [t10] › e2e/t10/screens.proof.ts:68:5 › Done-when 4: no developer words on any back-office page, three roles, both sizes
+  1) [t10] › e2e/t10/screens.proof.ts:68:5 › Done-when 4: no developer words on any back-office page, three roles, both sizes 
+    TimeoutError: locator.click: Timeout 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Sign in', exact: true })
+        - locator resolved to <button disabled type="submit" data-size="touch" data-tone="filled" class="inline-flex items-center justify-center gap-kit-8 rounded-kit-control whitespace-nowrap text-center text-kit-button font-kit h-kit-button px-kit-20 flex-none bg-kit-neutral-t text-kit-muted cursor-not-allowed outline-none focus-visible:shadow-kit-focus  transition-colors duration-kit-press ease-kit select-none touch-manipulation">Sign in</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        39 × waiting for element to be visible, enabled and stable
+           - element is not enabled
+         - retrying click action
+           - waiting 500ms
+      23 |   await page.getByLabel("Email").fill(p.email);
+      24 |   await page.getByLabel("Password").fill(p.password);
+    > 25 |   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+         |                                                                    ^
+      26 |   await page.waitForURL((u) => !u.pathname.endsWith("/sign-in"));
+      27 |   return page;
+      28 | }
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    e2e/t10/.out/screens.proof.ts-Done-when-c3be5-page-three-roles-both-sizes-t10/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: e2e/t10/.out/screens.proof.ts-Done-when-c3be5-page-three-roles-both-sizes-t10/error-context.md
+[2/4] [t10] › e2e/t10/screens.proof.ts:91:5 › every kept page is reachable from a bar or More
+[3/4] [t10] › e2e/t10/screens.proof.ts:123:5 › writes from the screens reach the server
+[4/4] [t10] › e2e/t10/screens.proof.ts:223:5 › proof: an item sold by measure, the business day, the owner and accountant on a phone
+  1 failed
+    [t10] › e2e/t10/screens.proof.ts:68:5 › Done-when 4: no developer words on any back-office page, three roles, both sizes 
+  3 did not run
+exit 1

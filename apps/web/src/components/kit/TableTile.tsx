@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { KitIcon } from "./KitIcon";
 import { Pill, type PillTone } from "./Pill";
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
@@ -5,17 +7,17 @@ import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
 export type TableState = "free" | "open" | "notSent" | "ready" | "late" | "bill" | "joined" | "reserved" | "cleaning" | "held";
 
 const STATE: Record<TableState, { word: string; tone: PillTone }> = {
-  free: { word: "Free", tone: "green" },
-  open: { word: "Open", tone: "brand" },
-  notSent: { word: "Not sent", tone: "amber" },
-  ready: { word: "Ready", tone: "green" },
-  late: { word: "Late", tone: "red" },
-  bill: { word: "Bill", tone: "amber" },
-  reserved: { word: "Reserved", tone: "neutral" },
-  cleaning: { word: "Cleaning", tone: "neutral" },
-  joined: { word: "Joined", tone: "neutral" },
+  free: { word: en.tile.free, tone: "green" },
+  open: { word: en.tile.open, tone: "brand" },
+  notSent: { word: en.tile.notSent, tone: "amber" },
+  ready: { word: en.tile.ready, tone: "green" },
+  late: { word: en.tile.late, tone: "red" },
+  bill: { word: en.tile.bill, tone: "amber" },
+  reserved: { word: en.tile.reserved, tone: "neutral" },
+  cleaning: { word: en.tile.cleaning, tone: "neutral" },
+  joined: { word: en.tile.joined, tone: "neutral" },
   // T14 phase 4 (drawing Offline-Held): an order kept on this terminal while the line is down.
-  held: { word: "Held", tone: "amber" },
+  held: { word: en.tile.held, tone: "amber" },
 };
 
 /** States with nobody on them: a white tile with the small shadow. */
@@ -74,7 +76,7 @@ export function TableTile({ name, state, others = false, density, detail, who, a
       ? `bg-kit-canvas ${idle ? "shadow-kit-small" : "shadow-kit-raised"}`
       : `bg-kit-card active:bg-kit-canvas ${idle ? "shadow-kit-small" : "shadow-kit-raised"}`;
   const parts = splitTableName(name);
-  const label = [tab || parts.prefix ? name : `Table ${name}`, s.word, detail, who, amount].filter(Boolean).join(", ");
+  const label = [tab || parts.prefix ? name : en.tile.table(name), s.word, detail, who, amount].filter(Boolean).join(", ");
   return (
     <button
       type="button"
@@ -83,7 +85,7 @@ export function TableTile({ name, state, others = false, density, detail, who, a
       aria-label={label}
       className={[
         "flex w-full min-w-0 flex-col justify-between text-left text-kit-text font-kit",
-        roomy ? "h-kit-tile rounded-kit-tile px-kit-14 py-kit-12" : "h-kit-tile-compact rounded-kit-tile-compact px-kit-12 py-kit-10",
+        roomy ? "min-h-kit-tile rounded-kit-tile px-kit-14 py-kit-12" : "min-h-kit-tile-compact rounded-kit-tile-compact px-kit-12 py-kit-10",
         disabled ? "cursor-not-allowed bg-kit-neutral-t text-kit-muted" : ground,
         FOCUS,
         focusLook(demo),
@@ -91,16 +93,17 @@ export function TableTile({ name, state, others = false, density, detail, who, a
         TAP,
       ].join(" ")}
     >
-      <span className="flex items-start justify-between gap-kit-6">
+      {/* the state word may wrap under the name on a narrow compact tile: no row gap, so the tile keeps its 84 px (T1 floor spec) */}
+      <span className="flex flex-wrap items-start justify-between gap-x-kit-6 gap-y-kit-0">
         {parts.prefix ? (
           // roomy: prefix small above the number; compact and phone (84 px tall): on one line,
           // or the number, the prefix and the pill do not fit
-          <span className={roomy ? "flex min-w-0 flex-col" : "flex min-w-0 items-baseline gap-kit-4"}>
+          <span className={roomy ? "flex flex-none flex-col" : "flex flex-none items-baseline gap-kit-4"}>
             <span className="whitespace-nowrap text-kit-bar text-kit-muted">{parts.prefix}</span>
             <span className={["whitespace-nowrap", roomy ? "text-kit-tile-no" : "text-kit-tile-no-c"].join(" ")}>{parts.number}</span>
           </span>
         ) : (
-          <span className={["min-w-0 whitespace-nowrap", tab ? "text-kit-tab-no" : roomy ? "text-kit-tile-no" : "text-kit-tile-no-c"].join(" ")}>{name}</span>
+          <span className={[tab ? "min-w-0 break-words" : "flex-none whitespace-nowrap", tab ? "text-kit-tab-no" : roomy ? "text-kit-tile-no" : "text-kit-tile-no-c"].join(" ")}>{name}</span>
         )}
         {phone ? (
           <span className="whitespace-nowrap text-kit-bar text-kit-muted">{short ?? ""}</span>
@@ -154,7 +157,7 @@ export function NewTabTile({ density, onClick, demo }: { density: "roomy" | "com
       ].join(" ")}
     >
       <KitIcon name="plus" />
-      New tab
+      {en.table.newTab}
     </button>
   );
 }

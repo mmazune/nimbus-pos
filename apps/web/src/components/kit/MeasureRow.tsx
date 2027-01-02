@@ -1,3 +1,5 @@
+import { en } from "@/words/en";
+
 import { Pill } from "./Pill";
 import { FOCUS, MOTION, TAP, focusLook, type KitDemo } from "./states";
 
@@ -29,7 +31,7 @@ export function MeasureRow({ name, measures, onPick, soldOut, left, check = fals
         {name}
         {soldOut ? <span className="text-kit-sup text-kit-muted">{soldOut}</span> : null}
       </span>
-      {!soldOut && check ? <Pill tone="amber">Check stock</Pill> : !soldOut && left !== undefined ? <Pill tone="amber">{`${left} left`}</Pill> : !soldOut && offer ? <Pill tone="green">{offer}</Pill> : null}
+      {!soldOut && check ? <Pill tone="amber">{en.item.checkStock}</Pill> : !soldOut && left !== undefined ? <Pill tone="amber">{en.item.left(left)}</Pill> : !soldOut && offer ? <Pill tone="green">{offer}</Pill> : null}
       {measures.map((m) => {
         const look = demo?.key === m.key ? demo.look : undefined;
         return (
